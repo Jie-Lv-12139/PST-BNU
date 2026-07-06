@@ -210,3 +210,6 @@ large run for a valid decomposition.
 - Added a finite Edge-SOC LP-vertex strengthening loop. The loop separates the
   worst induced LP vertex and reduces the measured residual under a small
   iteration budget, while still not closing a full SOCP proof.
+- Added a batch Edge-SOC LP-vertex strengthening loop. Each iteration separates
+  one worst induced LP vertex per leaf-edge box; the 54-node finite audit lowers
+  the residual further, but still records the remaining conic-proof gap.

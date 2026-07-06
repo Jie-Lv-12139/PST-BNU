@@ -182,6 +182,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Finite LP-vertex separation reduces but does not close the residual gap.",
     ),
     EvidenceSpec(
+        "Edge-SOC LP batch strengthening loop",
+        "partial",
+        True,
+        "results/validation/edge_soc_lp_batch.md",
+        "Per-box LP-vertex separation lowers the finite residual gap further.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,
