@@ -238,6 +238,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Validated AT and Edge-SOC cuts are exported as solver-neutral descriptors.",
     ),
     EvidenceSpec(
+        "Leaf cut pool descriptor audit",
+        "partial",
+        True,
+        "results/validation/leaf_cut_pool_audit.md",
+        "Exported cut descriptors pass sign and feasible-point checks.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

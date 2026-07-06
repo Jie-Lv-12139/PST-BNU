@@ -234,3 +234,6 @@ large run for a valid decomposition.
 - Added a leaf relaxation cut-pool export. Validated AT planes and Edge-SOC
   support cuts are now available as solver-neutral affine descriptors, while
   still not claiming solver callback integration.
+- Added a leaf cut-pool descriptor audit. The exported descriptors now pass a
+  unified sign-convention check against analytic AT candidates and rank-one
+  Edge-SOC feasible points before solver integration.
