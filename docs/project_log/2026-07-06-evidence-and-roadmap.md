@@ -1,0 +1,101 @@
+# 2026-07-06 Evidence And Roadmap
+
+## Objective Snapshot
+
+The active project goal is to test the proposed decomposition theory from both
+theoretical and numerical angles, with numerical evidence taking precedence.
+After that, the implementation should move toward PST tap optimization where
+PST tap positions live in the master problem and AC-like power-flow recourse is
+solved in subproblems. If the approach is effective, it should be exercised on a
+larger case such as the 54-node data from the `10` project, and then extended
+toward PST siting and sizing.
+
+## Current Evidence
+
+- Local repository initialized on branch `main`.
+- Python virtual environment exists at `.venv/`.
+- Baseline commit: `57de014 chore: initialize research workspace`.
+- Source documents in `literature/`:
+  - `codex_implementation_plan_parametric_obbt_acopf.md`
+  - Kocuk et al. 2018, matrix-minor SOCP spatial branch-and-cut for AC OPF
+  - Luo and Mehrotra 2021/2022, DR two-stage stochastic MICP decomposition
+- Reference code found in `../17 分支定界+移相变压器`.
+- 54-node data found in `../10_reabiliy_副本/data/54_nodes`.
+
+## Theory Audit Targets
+
+The implementation plan identifies several conditions that must hold before a
+strong convergence or validity claim is made:
+
+- Master cuts must lower-bound recourse: `eta >= valid lower bound`.
+- Parametric OBBT signs must follow the conic dual derivation.
+- Fixed-incumbent OBBT constants cannot be promoted to global master cuts.
+- Spatial leaf boxes must cover the full relevant AC feasible region.
+- Nodes pruned for the current incumbent must still be terminal leaves for
+  disjunctive cut generation unless a global infeasibility proof exists.
+- Complete recourse or explicit slack is needed for infeasible-node handling.
+- Strong duality and dual status must be checked before using node cuts.
+- First-stage variables must enter subproblems affinely, or be reformulated via
+  finite disjunction, indicators, big-M, or perspective-safe constructs.
+- Exact finite convergence requires exact subproblem oracles. Partial spatial
+  trees support only valid anytime lower-bounding claims.
+
+## Numerical Validation Ladder
+
+The numerical path should be staged so that failed assumptions are caught early:
+
+1. Toy conic recourse:
+   - enumerate all binary `y`;
+   - generate parametric cuts;
+   - verify every cut against all `y`;
+   - compare decomposition result with exhaustive truth.
+2. Small PST AC-like case:
+   - use finite tap enumeration as numerical ground truth;
+   - test master-tap / subproblem-flow decomposition;
+   - compare selected tap and objective against enumeration.
+3. Kocuk BIM/SOCP bridge:
+   - reuse or port the finite-disjunction tap modeling pattern from `17`;
+   - verify lifted master choice matches fixed-tap enumeration on a small case.
+4. Larger 54-node case:
+   - copy needed data into this repo;
+   - run a bounded experiment first;
+   - report tap choice, objective, feasibility diagnostics, and AC-like residuals.
+5. PST siting and sizing:
+   - begin only after tap optimization has a passing small and larger-case
+     validation record.
+
+## Reference Implementation Findings
+
+From `../17 分支定界+移相变压器/src/kocuk_bim`:
+
+- `tap_endogenous.py` implements a finite tap-disjunction BIM SOCP model.
+- It uses an exact-one binary selector over tap scenarios.
+- Each tap scenario has local scaled variables and perspective-style bounds.
+- Tests check equivalence against fixed-tap enumeration on a 4-node case.
+- The reference uses `gurobipy`, so this project needs a solver availability
+  check before deciding whether to port directly or implement a solver-neutral
+  toy validation first.
+
+From `../17 分支定界+移相变压器/src/kocuk_bim/spatial_bc.py`:
+
+- The spatial branch-and-cut follows Kocuk's root relaxation plus branch rule.
+- Branching is driven by angle residual
+  `theta_j - theta_i - atan(s_ij / c_ij)`.
+- The implementation maintains lower and upper bounds, node counts, and AC
+  diagnostic fields.
+
+## Working Decision
+
+The next implementation should not start with the 54-node case. It should first
+prove the cut machinery on a small enumerated problem where the true answer is
+available. After that, the PST tap model can be brought in with numerical
+equivalence tests against fixed-tap enumeration. This avoids mistaking a passing
+large run for a valid decomposition.
+
+## Immediate Next Steps
+
+- Create a short design/spec for the validation-first implementation route.
+- Add minimal project files: package skeleton, tests, and dependency list.
+- Write failing tests for toy cut validity and exhaustive-vs-decomposition
+  agreement before production code.
+- Commit after each validated milestone.
