@@ -73,6 +73,16 @@ from .spatial_branching import (
     select_spatial_branch,
     split_spatial_bounds,
 )
+from .spatial_tree import (
+    SpatialTreeCertificate,
+    SpatialTreeCoverageProbe,
+    SpatialTreeLeaf,
+    box_volume,
+    build_case54_spatial_tree_coverage_probe,
+    certify_box_partition,
+    render_spatial_tree_coverage_report,
+    split_leaf_box,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -164,6 +174,14 @@ __all__ = [
     "render_spatial_branching_report",
     "select_spatial_branch",
     "split_spatial_bounds",
+    "SpatialTreeCertificate",
+    "SpatialTreeCoverageProbe",
+    "SpatialTreeLeaf",
+    "box_volume",
+    "build_case54_spatial_tree_coverage_probe",
+    "certify_box_partition",
+    "render_spatial_tree_coverage_report",
+    "split_leaf_box",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",

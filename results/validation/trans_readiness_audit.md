@@ -21,6 +21,7 @@
 | Kocuk SOCP branch-and-cut migration map | partial | True | PASS | `results/validation/kocuk_migration_audit.md` |
 | BIM/SOCP lifted AC diagnostic | partial | True | PASS | `results/validation/socp_diagnostics.md` |
 | Kocuk spatial branching kernel | partial | True | PASS | `results/validation/spatial_branching_probe.md` |
+| Spatial tree leaf coverage certificate | partial | True | PASS | `results/validation/spatial_tree_coverage.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
 
@@ -32,6 +33,7 @@
 - **Kocuk SOCP branch-and-cut migration map:** Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.
 - **BIM/SOCP lifted AC diagnostic:** AC voltage states satisfy lifted edge-SOC checks; no SOCP lower-bound proof yet.
 - **Kocuk spatial branching kernel:** Branch rule and immutable box split are ported; no SOCP node lower bounds yet.
+- **Spatial tree leaf coverage certificate:** Leaf boxes cover the constant parent box; no SOCP leaf relaxation proof yet.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.
 

@@ -129,6 +129,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Spatial tree leaf coverage certificate",
+            "partial",
+            True,
+            "results/validation/spatial_tree_coverage.md",
+            "Leaf boxes cover the constant parent box; no SOCP leaf relaxation proof yet.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

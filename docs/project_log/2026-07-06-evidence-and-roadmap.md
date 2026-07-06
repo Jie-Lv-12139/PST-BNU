@@ -156,3 +156,7 @@ large run for a valid decomposition.
   select the largest arctangent residual, choose `c_ij` or `s_ij` by the wider
   interior margin, and split bound boxes immutably. This is still only a
   branch-rule probe, not a solver-backed spatial branch-and-cut tree.
+- Added a spatial tree coverage certificate for constant `c/s` boxes. It checks
+  same dimensions, root containment, no positive-volume interior overlap, and
+  volume equality for the generated leaf boxes. This validates the geometric
+  cover requirement before solver-backed SOCP leaf relaxations are attempted.
