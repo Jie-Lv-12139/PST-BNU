@@ -243,3 +243,6 @@ large run for a valid decomposition.
 - Added a descriptor separation callback step. One solver-neutral per-box
   separation pass appends Edge-SOC descriptors and lowers the maximum finite LP
   residual, while a closed branch-and-cut loop remains open.
+- Added a conic solver availability gate. The current `.venv` has no available
+  cvxpy/scipy/gurobi-style dependency path, so solver-backed SOCP closure is a
+  recorded environment blocker rather than an implicit assumption.

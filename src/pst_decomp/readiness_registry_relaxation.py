@@ -12,6 +12,13 @@ RELAXATION_SPECS: tuple[EvidenceSpec, ...] = (
         "Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.",
     ),
     EvidenceSpec(
+        "Conic solver availability gate",
+        "partial",
+        True,
+        "results/validation/conic_solver_availability.md",
+        "Current solver-backed SOCP closure requires an available conic-capable dependency path.",
+    ),
+    EvidenceSpec(
         "BIM/SOCP lifted AC diagnostic",
         "partial",
         True,

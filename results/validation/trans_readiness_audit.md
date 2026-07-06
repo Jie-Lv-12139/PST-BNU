@@ -22,6 +22,7 @@
 | Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
 | Decomposition load stress sweep | partial | True | PASS | `results/validation/decomposition_stress.md` |
 | Kocuk SOCP branch-and-cut migration map | partial | True | PASS | `results/validation/kocuk_migration_audit.md` |
+| Conic solver availability gate | partial | True | MISSING | `results/validation/conic_solver_availability.md` |
 | BIM/SOCP lifted AC diagnostic | partial | True | PASS | `results/validation/socp_diagnostics.md` |
 | Kocuk spatial branching kernel | partial | True | PASS | `results/validation/spatial_branching_probe.md` |
 | Spatial tree leaf coverage certificate | partial | True | PASS | `results/validation/spatial_tree_coverage.md` |
@@ -59,6 +60,7 @@
 - **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
 - **Decomposition load stress sweep:** Finite decomposition trace matches exhaustive enumeration across load scales.
 - **Kocuk SOCP branch-and-cut migration map:** Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.
+- **Conic solver availability gate:** Current solver-backed SOCP closure requires an available conic-capable dependency path.
 - **BIM/SOCP lifted AC diagnostic:** AC voltage states satisfy lifted edge-SOC checks; no SOCP lower-bound proof yet.
 - **Kocuk spatial branching kernel:** Branch rule and immutable box split are ported; no SOCP node lower bounds yet.
 - **Spatial tree leaf coverage certificate:** Leaf boxes cover the constant parent box; no SOCP leaf relaxation proof yet.
