@@ -161,6 +161,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Edge-SOC separating cut sanity",
+            "partial",
+            True,
+            "results/validation/edge_soc_cut_sanity.md",
+            "A separating plane is validated on samples; it is not solver-integrated yet.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

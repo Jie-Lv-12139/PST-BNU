@@ -172,3 +172,7 @@ large run for a valid decomposition.
   evaluates `cij^2+sij^2 <= cii*cjj` over local boxes and records the maximum
   violation, giving a concrete target for future Edge-SOC constraints and edge
   cuts without claiming those cuts are implemented.
+- Added an Edge-SOC separating-plane sanity check. The cut is derived from the
+  standard SOC transform, separates the sampled relaxed worst point, and is
+  validated against sampled rank-one AC points; it is not yet integrated into
+  a solver loop or lower-bound node relaxation.

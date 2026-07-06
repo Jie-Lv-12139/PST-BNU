@@ -102,10 +102,15 @@ from .at_envelopes import (
 )
 from .edge_soc import (
     EdgeSOCCertificate,
+    EdgeSOCCut,
+    EdgeSOCCutSanityProbe,
     EdgeSOCProbe,
+    build_case54_edge_soc_cut_sanity_probe,
     build_case54_edge_soc_probe,
     edge_soc_residual,
+    render_edge_soc_cut_sanity_report,
     render_edge_soc_report,
+    separate_edge_soc_point,
     sample_edge_soc_box,
 )
 from .case54_ac import (
@@ -221,10 +226,15 @@ __all__ = [
     "render_at_envelope_report",
     "validate_at_planes",
     "EdgeSOCCertificate",
+    "EdgeSOCCut",
+    "EdgeSOCCutSanityProbe",
     "EdgeSOCProbe",
+    "build_case54_edge_soc_cut_sanity_probe",
     "build_case54_edge_soc_probe",
     "edge_soc_residual",
+    "render_edge_soc_cut_sanity_report",
     "render_edge_soc_report",
+    "separate_edge_soc_point",
     "sample_edge_soc_box",
     "Case54ACConfig",
     "Case54ACResult",
