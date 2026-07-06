@@ -6,6 +6,7 @@ from pst_decomp.readiness import (
     overall_readiness_verdict,
     read_report_status,
 )
+from pst_decomp.readiness_registry import READINESS_SPECS
 
 
 ROOT = Path(".")
@@ -40,6 +41,14 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Full near-AC decomposition benchmark", blocking)
         self.assertIn("Baseline, scalability, and ablation benchmark", blocking)
         self.assertIn("Manuscript claim/reference integrity gate", blocking)
+
+    def test_registry_contains_current_trans_evidence_without_status_io(self):
+        requirements = {spec.requirement for spec in READINESS_SPECS}
+
+        self.assertIn("Toy recourse cut validity", requirements)
+        self.assertIn("Decomposition load stress sweep", requirements)
+        self.assertIn("Manuscript claim/reference integrity gate", requirements)
+        self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
 
     def test_overall_verdict_is_not_ready_until_blocking_gaps_close(self):
         matrix = build_trans_readiness_matrix(ROOT)

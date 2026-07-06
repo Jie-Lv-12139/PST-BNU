@@ -202,3 +202,5 @@ large run for a valid decomposition.
 - Added a decomposition load stress sweep. The finite master/subproblem trace
   is rerun across load scales and compared with exhaustive site/size/tap
   enumeration for each scale.
+- Split the Trans-readiness evidence registry out of `readiness.py` so future
+  validation rows can be added without violating the 300-line file limit.
