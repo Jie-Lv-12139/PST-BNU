@@ -168,6 +168,9 @@ large run for a valid decomposition.
   The standard-library implementation builds two upper and two lower planes per
   local `cij/sij` box, shifts them conservatively, and validates them on grids.
   This is numerical envelope evidence, not a SOCP node or dual-cut proof.
+- Added a dense arctangent-envelope stress sweep. The same local AT planes are
+  revalidated on a 41x41 grid for every 54-node leaf branch box, increasing
+  numerical confidence before solver-backed AT/EC cuts are attempted.
 - Added sampled Edge-SOC diagnostics on certified leaf boxes. The probe
   evaluates `cij^2+sij^2 <= cii*cjj` over local boxes and records the maximum
   violation, giving a concrete target for future Edge-SOC constraints and edge

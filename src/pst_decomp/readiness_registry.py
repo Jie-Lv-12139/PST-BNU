@@ -126,6 +126,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Local arctangent envelope planes pass sampled checks; no SOCP node dual cuts yet.",
     ),
     EvidenceSpec(
+        "Dense AT envelope stress sweep",
+        "partial",
+        True,
+        "results/validation/at_envelope_dense.md",
+        "Arctangent envelope planes pass a denser grid on all case54 leaf boxes.",
+    ),
+    EvidenceSpec(
         "Sampled Edge-SOC leaf diagnostics",
         "partial",
         True,
