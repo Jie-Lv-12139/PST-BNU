@@ -177,6 +177,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Analytic Edge-SOC box worst-point cuts",
+            "partial",
+            True,
+            "results/validation/edge_soc_box_cuts.md",
+            "Per-box analytic worst points are cut closed; node lower bounds remain open.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

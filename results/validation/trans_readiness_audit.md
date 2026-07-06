@@ -27,6 +27,7 @@
 | Sampled Edge-SOC leaf diagnostics | partial | True | ANALYZED | `results/validation/edge_soc_sampling.md` |
 | Edge-SOC separating cut sanity | partial | True | PASS | `results/validation/edge_soc_cut_sanity.md` |
 | Sampled Edge-SOC cut loop closure | partial | True | PASS | `results/validation/edge_soc_cut_loop.md` |
+| Analytic Edge-SOC box worst-point cuts | partial | True | PASS | `results/validation/edge_soc_box_cuts.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
 
@@ -44,6 +45,7 @@
 - **Sampled Edge-SOC leaf diagnostics:** Leaf boxes are sampled for SOC violations; edge cuts are not implemented yet.
 - **Edge-SOC separating cut sanity:** A separating plane is validated on samples; it is not solver-integrated yet.
 - **Sampled Edge-SOC cut loop closure:** A finite sampled separation loop closes; full solver integration remains open.
+- **Analytic Edge-SOC box worst-point cuts:** Per-box analytic worst points are cut closed; node lower bounds remain open.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.
 

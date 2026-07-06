@@ -180,3 +180,7 @@ large run for a valid decomposition.
   worst remaining sampled SOC-violating point until no sampled relaxed point is
   both uncut and SOC-violating, while still not claiming solver-backed SOCP
   lower-bound closure.
+- Added analytic Edge-SOC box worst-point diagnostics. For each certified
+  leaf-edge box, the probe evaluates the point with lowest voltage squares and
+  largest `cij/sij` magnitudes, then confirms those representative worst points
+  are closed by the current cut loop without claiming node-level lower bounds.
