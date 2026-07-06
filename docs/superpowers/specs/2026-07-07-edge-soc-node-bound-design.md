@@ -15,16 +15,17 @@ machinery to node-bound behavior rather than only SOC residual behavior.
 
 ## Recommended Approach
 
-Use a compact edge-local linear objective that penalizes low voltage-square
-variables and rewards large absolute branch projection through negative
-`cij/sij` coefficients:
+Use a data-derived edge-local linear objective. First enumerate initial LP
+vertices, find the vertex with largest Edge-SOC residual, build its separating
+Edge-SOC plane, and minimize the negative of that plane's left-hand side. This
+objective asks whether the strengthened cut set raises the lower bound in the
+specific direction that exposed the initial relaxation gap.
 
-`min cii + cjj - 0.25*cij - 0.10*sij`
-
-This objective is intentionally diagnostic, not an OPF cost. It is linear, so
-the finite LP optimum can be found by enumerating LP vertices with the existing
-`enumerate_lp_vertices` helper. A stronger cut set should not lower the LP
-minimum; if the minimum increases, the report records lower-bound improvement.
+This objective is intentionally diagnostic, not an OPF cost. It is linear and
+reproducible, so the finite LP optimum can be found by enumerating LP vertices
+with the existing `enumerate_lp_vertices` helper. A stronger cut set should not
+lower the LP minimum; if the minimum increases, the report records lower-bound
+improvement.
 
 ## Alternatives Considered
 
@@ -54,8 +55,9 @@ minimum; if the minimum increases, the report records lower-bound improvement.
 2. Generate initial Edge-SOC cuts from original box vertices.
 3. Generate batch-strengthened cuts using the current batch loop.
 4. Enumerate finite LP vertices for both cut sets.
-5. Minimize the diagnostic objective over each finite vertex set.
-6. Report initial bound, strengthened bound, delta, vertex counts, and status.
+5. Derive the diagnostic linear objective from the initial worst LP vertex.
+6. Minimize that objective over each finite vertex set.
+7. Report initial bound, strengthened bound, delta, vertex counts, and status.
 
 ## Status Semantics
 

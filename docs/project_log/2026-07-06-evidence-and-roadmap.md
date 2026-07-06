@@ -213,3 +213,6 @@ large run for a valid decomposition.
 - Added a batch Edge-SOC LP-vertex strengthening loop. Each iteration separates
   one worst induced LP vertex per leaf-edge box; the 54-node finite audit lowers
   the residual further, but still records the remaining conic-proof gap.
+- Added an Edge-SOC node-bound audit. A data-derived diagnostic LP objective
+  shows the batch cuts raise a finite lower-bound surrogate, which is closer to
+  node-relaxation evidence while remaining short of a conic solver proof.

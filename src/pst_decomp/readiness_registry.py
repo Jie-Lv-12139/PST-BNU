@@ -189,6 +189,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Per-box LP-vertex separation lowers the finite residual gap further.",
     ),
     EvidenceSpec(
+        "Edge-SOC LP node-bound audit",
+        "partial",
+        True,
+        "results/validation/edge_soc_node_bound.md",
+        "Batch cuts improve a finite LP lower-bound surrogate; no conic solver proof yet.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

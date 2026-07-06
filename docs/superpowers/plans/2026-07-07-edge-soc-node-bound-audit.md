@@ -4,7 +4,7 @@
 
 **Goal:** Add a solver-neutral finite LP objective audit that quantifies whether Edge-SOC strengthening cuts improve a node-relaxation-style lower bound.
 
-**Architecture:** Create a new focused module instead of expanding the residual-strengthening files. The module builds initial and batch-strengthened cut sets, enumerates finite LP vertices with existing helpers, minimizes a diagnostic linear objective, and renders a scoped validation report.
+**Architecture:** Create a new focused module instead of expanding the residual-strengthening files. The module builds initial and batch-strengthened cut sets, enumerates finite LP vertices with existing helpers, derives a diagnostic linear objective from the initial worst LP vertex, and renders a scoped validation report.
 
 **Tech Stack:** Python standard library, `unittest`, existing `pst_decomp` Edge-SOC LP vertex enumerator and batch-strengthening loop.
 
@@ -76,14 +76,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from .edge_soc import EdgeSOCCut
+from .edge_soc import EdgeSOCCut, edge_soc_residual, separate_edge_soc_point
 from .edge_soc_loop import EdgePoint, run_sampled_edge_soc_cut_loop
 from .edge_soc_lp import Bounds4D, _case54_edge_boxes, enumerate_lp_vertices
 from .edge_soc_lp_batch import _batch_cuts
 from .edge_soc_lp_strengthening import _original_vertices
 
 
-OBJECTIVE_COEFFICIENTS = (1.0, 1.0, -0.25, -0.10)
+DiagnosticObjective = tuple[float, float, float, float]
 
 
 @dataclass(frozen=True)
@@ -95,9 +95,10 @@ class EdgeSOCNodeBoundSummary:
     minimizer: EdgePoint
 ```
 
-Add a result dataclass, objective helper, cut construction helper, audit runner,
-case54 wrapper, and report renderer. Status is `PASS` only if the strengthened
-finite LP minimum improves by more than tolerance.
+Add a result dataclass, objective helper, diagnostic-objective derivation from
+the initial worst LP vertex, cut construction helper, audit runner, case54
+wrapper, and report renderer. Status is `PASS` only if the strengthened finite
+LP minimum improves by more than tolerance.
 
 - [ ] **Step 2: Run target test**
 
