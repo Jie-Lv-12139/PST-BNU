@@ -110,3 +110,12 @@ large run for a valid decomposition.
 - This is a numerical bridge, not yet a full decomposition or siting/sizing
   result. The next useful step is to add a stronger objective/constraint set and
   compare against a larger candidate branch set.
+
+## PST Siting/Sizing Prototype Update
+
+- Work moved to branch `feat/pst-siting-sizing` for the siting/sizing milestone.
+- The current prototype treats site, size option, and tap as finite master
+  choices, then calls the 54-node AC power-flow subproblem for each fixed choice.
+- The first size model changes tap range, phase step, rating label, and install
+  cost. It does not yet enforce thermal capacity constraints, so it is a
+  numerical closed-loop prototype rather than a final planning model.
