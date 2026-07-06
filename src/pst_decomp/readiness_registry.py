@@ -203,6 +203,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Strengthened LP bound nearly reaches an analytic local Edge-SOC support bound.",
     ),
     EvidenceSpec(
+        "Edge-SOC conic support sweep",
+        "partial",
+        True,
+        "results/validation/edge_soc_conic_sweep.md",
+        "All case54 leaf-edge boxes close against local analytic support bounds.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

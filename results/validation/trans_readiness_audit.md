@@ -38,6 +38,7 @@
 | Edge-SOC LP batch strengthening loop | partial | True | IMPROVED | `results/validation/edge_soc_lp_batch.md` |
 | Edge-SOC LP node-bound audit | partial | True | PASS | `results/validation/edge_soc_node_bound.md` |
 | Edge-SOC conic support gap audit | partial | True | PASS | `results/validation/edge_soc_conic_gap.md` |
+| Edge-SOC conic support sweep | partial | True | PASS | `results/validation/edge_soc_conic_sweep.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Repeated case54 benchmark timing | partial | True | PASS | `results/validation/case54_repeat_timing.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
@@ -67,6 +68,7 @@
 - **Edge-SOC LP batch strengthening loop:** Per-box LP-vertex separation lowers the finite residual gap further.
 - **Edge-SOC LP node-bound audit:** Batch cuts improve a finite LP lower-bound surrogate; no conic solver proof yet.
 - **Edge-SOC conic support gap audit:** Strengthened LP bound nearly reaches an analytic local Edge-SOC support bound.
+- **Edge-SOC conic support sweep:** All case54 leaf-edge boxes close against local analytic support bounds.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Repeated case54 benchmark timing:** Repeated runs show objective stability; broader external cases remain open.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.

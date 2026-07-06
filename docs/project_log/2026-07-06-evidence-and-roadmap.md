@@ -219,3 +219,6 @@ large run for a valid decomposition.
 - Added an Edge-SOC conic support gap audit. The strengthened LP surrogate is
   compared with an analytic local Edge-SOC support lower bound and closes the
   gap to numerical tolerance, without claiming a full network SOCP solve.
+- Added an Edge-SOC conic support sweep. Every 54-node leaf-edge box now has a
+  local worst-direction support audit that closes to tolerance under the batch
+  cuts, broadening the local conic-bound evidence beyond a single direction.
