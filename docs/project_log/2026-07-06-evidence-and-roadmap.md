@@ -160,3 +160,7 @@ large run for a valid decomposition.
   same dimensions, root containment, no positive-volume interior overlap, and
   volume equality for the generated leaf boxes. This validates the geometric
   cover requirement before solver-backed SOCP leaf relaxations are attempted.
+- Added a leaf envelope validity gate for later Kocuk-style AT/EC updates. It
+  checks paired `cij`/`sij` constant bounds, positive `cij` lower bounds, and
+  finite arctangent ranges on certified leaves, while recording that AT/EC cuts
+  and SOCP node relaxations are still not implemented.

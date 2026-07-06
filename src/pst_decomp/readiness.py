@@ -137,6 +137,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Leaf AT/EC envelope input validity",
+            "partial",
+            True,
+            "results/validation/leaf_envelope_validity.md",
+            "Leaf bounds are safe for local AT/EC recomputation; cuts are not implemented yet.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

@@ -83,6 +83,14 @@ from .spatial_tree import (
     render_spatial_tree_coverage_report,
     split_leaf_box,
 )
+from .leaf_envelopes import (
+    LeafEnvelopeCertificate,
+    LeafEnvelopeIssue,
+    LeafEnvelopeProbe,
+    build_case54_leaf_envelope_probe,
+    certify_leaf_envelope_inputs,
+    render_leaf_envelope_report,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -182,6 +190,12 @@ __all__ = [
     "certify_box_partition",
     "render_spatial_tree_coverage_report",
     "split_leaf_box",
+    "LeafEnvelopeCertificate",
+    "LeafEnvelopeIssue",
+    "LeafEnvelopeProbe",
+    "build_case54_leaf_envelope_probe",
+    "certify_leaf_envelope_inputs",
+    "render_leaf_envelope_report",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",
