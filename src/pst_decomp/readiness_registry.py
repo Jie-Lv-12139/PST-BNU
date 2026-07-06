@@ -175,6 +175,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "LP-relaxation vertices still expose residual after current cuts.",
     ),
     EvidenceSpec(
+        "Edge-SOC LP vertex strengthening loop",
+        "partial",
+        True,
+        "results/validation/edge_soc_lp_strengthening.md",
+        "Finite LP-vertex separation reduces but does not close the residual gap.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

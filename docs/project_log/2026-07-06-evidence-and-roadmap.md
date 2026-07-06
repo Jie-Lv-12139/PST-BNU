@@ -207,3 +207,6 @@ large run for a valid decomposition.
 - Added an Edge-SOC finite LP-vertex audit. Current cuts close original lifted
   box vertices, but induced LP-relaxation vertices still expose a measurable
   residual gap before a solver-backed conic lower-bound proof.
+- Added a finite Edge-SOC LP-vertex strengthening loop. The loop separates the
+  worst induced LP vertex and reduces the measured residual under a small
+  iteration budget, while still not closing a full SOCP proof.
