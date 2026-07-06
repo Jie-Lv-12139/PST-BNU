@@ -240,3 +240,6 @@ large run for a valid decomposition.
 - Added a leaf cut-pool LP attachment audit. The exported Edge-SOC descriptors
   are now loaded through a generic finite LP adapter and close a diagnostic
   support-bound gap, while residual closure and callback integration remain open.
+- Added a descriptor separation callback step. One solver-neutral per-box
+  separation pass appends Edge-SOC descriptors and lowers the maximum finite LP
+  residual, while a closed branch-and-cut loop remains open.

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Execute one callback-like Edge-SOC descriptor separation step on the finite LP adapter and verify it reduces residual-violating LP vertices.
+**Goal:** Execute one callback-like Edge-SOC descriptor separation step on the finite LP adapter and verify it reduces the worst finite LP residual.
 
 **Architecture:** Reuse the generic descriptor LP vertex adapter, load the exported Edge-SOC descriptors, scan each case54 leaf-edge box for its worst residual LP vertex, append one separating descriptor per violated box, and compare before/after residual summaries. This is a solver-neutral callback rehearsal, not a full residual closure proof.
 
@@ -132,7 +132,7 @@ Expected: report begins with `Status: IMPROVED`.
 
 - [ ] **Step 1: Add readiness evidence**
 
-Add an `EvidenceSpec` named `Descriptor separation callback step` pointing to `results/validation/descriptor_separation_step.md`; note that one solver-neutral separation step improves residuals but full branch-and-cut closure remains open.
+Add an `EvidenceSpec` named `Descriptor separation callback step` pointing to `results/validation/descriptor_separation_step.md`; note that one solver-neutral separation step lowers the maximum residual but full branch-and-cut closure remains open.
 
 - [ ] **Step 2: Regenerate readiness report**
 

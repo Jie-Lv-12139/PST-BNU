@@ -252,6 +252,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Descriptor-attached LP closes a diagnostic support bound; full residual closure remains open.",
     ),
     EvidenceSpec(
+        "Descriptor separation callback step",
+        "partial",
+        True,
+        "results/validation/descriptor_separation_step.md",
+        "One solver-neutral separation step lowers the maximum LP residual; full closure remains open.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,
