@@ -196,3 +196,6 @@ large run for a valid decomposition.
 - Added a 54-node near-AC load stress sweep for PST tap optimization. The sweep
   reruns finite tap optimization across load-scale scenarios and records
   convergence, voltage limits, residuals, and selected taps.
+- Added a PST siting/sizing load stress sweep. The finite master reruns joint
+  site, size, and tap choices across load scales while preserving capacity
+  filtering and near-AC subproblem checks.

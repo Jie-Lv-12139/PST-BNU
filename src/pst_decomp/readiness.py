@@ -105,6 +105,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "PST siting/sizing load stress sweep",
+            "partial",
+            True,
+            "results/validation/pst_siting_stress.md",
+            "Joint site/size/tap optimization is rerun across load scales.",
+        ),
+        _item(
+            root,
             "Full near-AC decomposition benchmark",
             "partial",
             True,

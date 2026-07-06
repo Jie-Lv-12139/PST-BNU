@@ -80,8 +80,12 @@ def default_case54_size_options() -> tuple[PSTSizeOption, ...]:
     )
 
 
-def _candidate_config(site: Site, size: PSTSizeOption) -> Case54ACConfig:
-    base = Case54ACConfig.smoke(tap_values=size.tap_values)
+def _candidate_config(
+    site: Site,
+    size: PSTSizeOption,
+    load_scale: float,
+) -> Case54ACConfig:
+    base = Case54ACConfig.smoke(tap_values=size.tap_values, load_scale=load_scale)
     return replace(
         base,
         pst_from_node=site[0],
@@ -148,6 +152,8 @@ def enumerate_siting_sizing(
     case: Case54Data,
     sites: tuple[Site, ...] | None = None,
     sizes: tuple[PSTSizeOption, ...] | None = None,
+    *,
+    load_scale: float = 0.05,
 ) -> tuple[PSTSitingSizingCandidate, ...]:
     site_domain = sites if sites is not None else default_case54_candidate_sites(case)
     size_domain = sizes if sizes is not None else default_case54_size_options()
@@ -155,7 +161,7 @@ def enumerate_siting_sizing(
 
     for site in site_domain:
         for size in size_domain:
-            config = _candidate_config(site, size)
+            config = _candidate_config(site, size, load_scale)
             for tap in size.tap_values:
                 flow = solve_case54_fixed_tap(case, config, tap)
                 candidates.append(_candidate_from_flow(case, site, size, flow))
@@ -167,8 +173,15 @@ def optimize_siting_sizing(
     case: Case54Data,
     sites: tuple[Site, ...] | None = None,
     sizes: tuple[PSTSizeOption, ...] | None = None,
+    *,
+    load_scale: float = 0.05,
 ) -> PSTSitingSizingResult:
-    candidates = enumerate_siting_sizing(case, sites, sizes)
+    candidates = enumerate_siting_sizing(
+        case,
+        sites,
+        sizes,
+        load_scale=load_scale,
+    )
     feasible = tuple(item for item in candidates if item.status == "converged")
     if not feasible:
         return PSTSitingSizingResult("infeasible", None, None, None, float("inf"), candidates)
