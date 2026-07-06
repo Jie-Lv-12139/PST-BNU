@@ -144,3 +144,7 @@ large run for a valid decomposition.
 - Added a pre-manuscript claim integrity ledger. Core claims now bind to PASS
   validation reports, and a limitation claim explicitly blocks submission-ready
   overclaims until a full manuscript reference/claim audit is performed.
+- Added a Kocuk migration audit against `../17 分支定界+移相变压器/src/kocuk_bim`.
+  The audit finds tap-endogenous selector, BIM SOCP, and Spatial B&C source
+  anchors, while recording that solver-backed strong cut semantics are not yet
+  ported into this project.

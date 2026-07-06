@@ -49,6 +49,12 @@ from .decomposition_benchmark import (
     render_decomposition_report,
     run_finite_decomposition_benchmark,
 )
+from .kocuk_migration import (
+    KocukMigrationAudit,
+    KocukMigrationItem,
+    audit_kocuk_migration,
+    render_kocuk_migration_report,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -122,6 +128,10 @@ __all__ = [
     "DecompositionTraceRow",
     "render_decomposition_report",
     "run_finite_decomposition_benchmark",
+    "KocukMigrationAudit",
+    "KocukMigrationItem",
+    "audit_kocuk_migration",
+    "render_kocuk_migration_report",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",

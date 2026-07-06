@@ -18,6 +18,7 @@
 | 54-node near-AC tap smoke | partial | True | PASS | `results/validation/case54_ac_smoke.md` |
 | PST siting/sizing capacity gate | partial | True | PASS | `results/validation/pst_siting_validation.md` |
 | Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
+| Kocuk SOCP branch-and-cut migration map | partial | True | PASS | `results/validation/kocuk_migration_audit.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
 
@@ -26,6 +27,7 @@
 - **54-node near-AC tap smoke:** Large-case AC residual closes, but this is smoke-scale validation.
 - **PST siting/sizing capacity gate:** Finite site/size/tap master filters branch PST MVA violations.
 - **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
+- **Kocuk SOCP branch-and-cut migration map:** Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.
 

@@ -105,6 +105,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Kocuk SOCP branch-and-cut migration map",
+            "partial",
+            True,
+            "results/validation/kocuk_migration_audit.md",
+            "Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,
