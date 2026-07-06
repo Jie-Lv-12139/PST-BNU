@@ -216,3 +216,6 @@ large run for a valid decomposition.
 - Added an Edge-SOC node-bound audit. A data-derived diagnostic LP objective
   shows the batch cuts raise a finite lower-bound surrogate, which is closer to
   node-relaxation evidence while remaining short of a conic solver proof.
+- Added an Edge-SOC conic support gap audit. The strengthened LP surrogate is
+  compared with an analytic local Edge-SOC support lower bound and closes the
+  gap to numerical tolerance, without claiming a full network SOCP solve.

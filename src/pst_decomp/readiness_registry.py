@@ -196,6 +196,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Batch cuts improve a finite LP lower-bound surrogate; no conic solver proof yet.",
     ),
     EvidenceSpec(
+        "Edge-SOC conic support gap audit",
+        "partial",
+        True,
+        "results/validation/edge_soc_conic_gap.md",
+        "Strengthened LP bound nearly reaches an analytic local Edge-SOC support bound.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,
