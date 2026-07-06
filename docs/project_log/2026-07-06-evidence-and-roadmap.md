@@ -190,3 +190,6 @@ large run for a valid decomposition.
 - Added finite Edge-SOC vertex coverage for each certified leaf-edge box. The
   cut loop is run on all lifted endpoint vertices and closes every violating
   vertex while still not replacing a solver-backed node lower-bound proof.
+- Added repeated case54 benchmark timing. The repeated suite checks scenario
+  candidate-count and objective stability across runs, while broader external
+  case coverage remains a separate manuscript-readiness gap.

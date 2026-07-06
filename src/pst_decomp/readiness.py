@@ -209,6 +209,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Repeated case54 benchmark timing",
+            "partial",
+            True,
+            "results/validation/case54_repeat_timing.md",
+            "Repeated runs show objective stability; broader external cases remain open.",
+        ),
+        _item(
+            root,
             "Manuscript claim/reference integrity gate",
             "partial",
             True,
