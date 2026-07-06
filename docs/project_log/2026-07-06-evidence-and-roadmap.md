@@ -123,3 +123,12 @@ large run for a valid decomposition.
   options whose rating is exceeded. This makes the first sizing variable
   operational, though it still lacks full network thermal limits and investment
   budget constraints.
+
+## Trans Readiness Gate
+
+- Added a reproducible readiness ledger to prevent overclaiming smoke-test
+  evidence as a Transactions-level result.
+- The current verdict is `not_ready_for_trans_submission`: toy theory checks,
+  small PST/AC bridges, 54-node smoke, and capacity-gated siting are recorded as
+  evidence, while full decomposition benchmarking, baseline/scalability
+  comparisons, and manuscript claim/reference integrity remain blocking gaps.

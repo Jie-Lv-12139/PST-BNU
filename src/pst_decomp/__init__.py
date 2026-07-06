@@ -56,6 +56,13 @@ from .pst_siting import (
     enumerate_siting_sizing,
     optimize_siting_sizing,
 )
+from .readiness import (
+    EvidenceItem,
+    build_trans_readiness_matrix,
+    overall_readiness_verdict,
+    read_report_status,
+    render_trans_readiness_report,
+)
 
 __all__ = [
     "AffineCut",
@@ -104,4 +111,9 @@ __all__ = [
     "default_case54_size_options",
     "enumerate_siting_sizing",
     "optimize_siting_sizing",
+    "EvidenceItem",
+    "build_trans_readiness_matrix",
+    "overall_readiness_verdict",
+    "read_report_status",
+    "render_trans_readiness_report",
 ]

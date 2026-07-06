@@ -1,0 +1,37 @@
+# Trans Readiness Audit
+
+## Material Passport
+
+- artifact_type: `validation_report`
+- scope: `theory_to_pst_numerical_closure`
+- verification_status: `ANALYZED`
+- verdict: `not_ready_for_trans_submission`
+
+## Evidence Matrix
+
+| requirement | state | blocking | evidence_status | evidence |
+| --- | --- | --- | --- | --- |
+| Toy recourse cut validity | proved | True | PASS | `results/validation/toy_validation.md` |
+| Master-tap/subproblem bridge | proved | True | PASS | `results/validation/pst_bridge_validation.md` |
+| Two-bus near-AC tap optimization | proved | True | PASS | `results/validation/ac_pf_tap_validation.md` |
+| 54-node data provenance and parser | proved | True | PASS | `results/validation/case54_inventory.md` |
+| 54-node near-AC tap smoke | partial | True | PASS | `results/validation/case54_ac_smoke.md` |
+| PST siting/sizing capacity gate | partial | True | PASS | `results/validation/pst_siting_validation.md` |
+| Full near-AC decomposition benchmark | missing | True | MISSING | `not yet produced` |
+| Baseline, scalability, and ablation benchmark | missing | True | MISSING | `not yet produced` |
+| Manuscript claim/reference integrity gate | missing | True | MISSING | `not yet produced` |
+
+## Blocking Gaps
+
+- **54-node near-AC tap smoke:** Large-case AC residual closes, but this is smoke-scale validation.
+- **PST siting/sizing capacity gate:** Finite site/size/tap master filters branch PST MVA violations.
+- **Full near-AC decomposition benchmark:** Need full branch-and-cut or decomposition evidence beyond enumeration.
+- **Baseline, scalability, and ablation benchmark:** Need comparisons versus enumeration, no-PST, fixed-site, and runtime scaling.
+- **Manuscript claim/reference integrity gate:** Need claim-to-source audit before any paper submission claim.
+
+## Interpretation
+
+The current evidence is strong enough to justify continuing the
+algorithmic path, but not strong enough to claim Transactions-level
+submission readiness. Numerical PASS reports are treated as authoritative
+within their scoped experiments; smoke tests remain partial evidence.
