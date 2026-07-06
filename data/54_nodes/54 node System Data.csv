@@ -1,0 +1,15 @@
+﻿Base power (MVA),1,,,Upper limit for transformer of existing substations (MVA),,7.5
+Base voltage (KV),13.5,,,,,
+Upper bound for voltage (pu),1.05,,,Upper limit of existing feeders (MVA),,6.28
+Lower bound for voltage (pu),0.95,,,Failure rates per year and km of existing feeders ,,0.1
+Number of load levels,3,,,Interruption duration for repair and switching (h),,3
+Loading factors of load levels (%),Load level 1,70,,Interruption duration for switching only (h),,0.5
+,Load level 2,83,,,,
+,Load level 3,100,,,,
+Duration of load levels (h/year),Load level 1,2000,,,,
+,Load level 2,5760,,,,
+,Load level 3,1000,,,,
+,,,,,,
+,,,,,,
+,,,,,,
+System power factor,0.9,,,,,

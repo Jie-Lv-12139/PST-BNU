@@ -1,0 +1,146 @@
+V_BASE: 13.5
+S_BASE: 1.0
+Z_BASE: 182.25
+TRANS_UPPER_LIMIT: 7.5
+LINE_UPPER_LIMIT: 6.28
+V_LOWER_BOUND: 0.95
+V_UPPER_BOUND: 1.05
+LOAD_LEVEL_1: 70
+LOAD_LEVEL_2: 83
+LOAD_LEVEL_3: 100
+TIME_LEVEL_1: 0.228
+TIME_LEVEL_2: 0.658
+TIME_LEVEL_3: 0.114
+POWER_FACTOR: 0.9
+XY_SCALE: 0.001135
+INITIAL_LOAD_STATUS: 1
+CASE: C
+R_PER_KILO: 0.1
+X_PER_KILO: 0.5
+SOP_CAPACITY_PER_UNIT: 0.1
+V_SUBSTATION: 1.04
+LINE_LENGTHS_TIMES: 10
+SWITCH_PER_STAGE: 3
+GRID_PURCHASE_PRICE: 0.35
+SELL_PRICE: 0.55
+LOAD_SHEDDING_COST: 10
+GENERATION_COST: 1
+NIDG_INIT_P_RATIO: 0.5
+SWITCH_COST: 0.1
+OPT_MODE: ceb_crd_soft
+CRD_MODE: SOFT
+CRD_PENALTY: 10
+SOP_POLYGON_SIDES: 16
+GUROBI:
+  MIPGap: 0.0001
+  TimeLimit: 300
+  Heuristics: 0.05
+  Threads: 0
+CRD_THRESHOLDS:
+  IDS:
+    IDS_MAX_HOURS: 1.0
+    IFS_MAX_COUNT: 1
+    PNSS_MAX_MWH: 0.02
+  IFS:
+    IDS_MAX_HOURS: 2.0
+    IFS_MAX_COUNT: 2
+    PNSS_MAX_MWH: 0.05
+  PNSS:
+    IDS_MAX_HOURS: 4.0
+    IFS_MAX_COUNT: 3
+    PNSS_MAX_MWH: 0.1
+  SPECIAL:
+    IDS_MAX_HOURS: 1.0
+    IFS_MAX_COUNT: 1
+    PNSS_MAX_MWH: 0.02
+  NORMAL:
+    IDS_MAX_HOURS: 6.0
+    IFS_MAX_COUNT: 6
+    PNSS_MAX_MWH: 1.0
+STAGE_NAMES:
+- 阶段1
+- 阶段2
+- 阶段3
+- 阶段4
+- 阶段5
+- 阶段6
+- 阶段7
+STAGE_DURATIONS:
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+- 1.0
+CIC:
+  Residential:
+    from_0h_to_4h: 3.669
+    from_4h_to_8h: 8.8752
+    from_8h_to_16h: 17.5898
+    from_16h_to_24h: 22.0135
+  Primary_Ind:
+    from_0h_to_4h: 5.7554
+    from_4h_to_8h: 11.233
+    from_8h_to_16h: 22.257
+    from_16h_to_24h: 29.3364
+  Secondary_Ind:
+    from_0h_to_4h: 46.5414
+    from_4h_to_8h: 111.9056
+    from_8h_to_16h: 247.4578
+    from_16h_to_24h: 310.1256
+  Tertiary_Ind:
+    from_0h_to_4h: 30.2526
+    from_4h_to_8h: 70.1873
+    from_8h_to_16h: 153.3082
+    from_16h_to_24h: 195.429
+PV:
+  HOUR_1: 0
+  HOUR_2: 0
+  HOUR_3: 0
+  HOUR_4: 0
+  HOUR_5: 5
+  HOUR_6: 14
+  HOUR_7: 22
+  HOUR_8: 38
+  HOUR_9: 52
+  HOUR_10: 60
+  HOUR_11: 52
+  HOUR_12: 34
+  HOUR_13: 27
+  HOUR_14: 25
+  HOUR_15: 25
+  HOUR_16: 17
+  HOUR_17: 9
+  HOUR_18: 4
+  HOUR_19: 1
+  HOUR_20: 0
+  HOUR_21: 0
+  HOUR_22: 0
+  HOUR_23: 0
+  HOUR_24: 0
+WT:
+  HOUR_1: 18
+  HOUR_2: 2
+  HOUR_3: 0
+  HOUR_4: 18
+  HOUR_5: 36
+  HOUR_6: 44
+  HOUR_7: 10
+  HOUR_8: 18
+  HOUR_9: 18
+  HOUR_10: 44
+  HOUR_11: 52
+  HOUR_12: 70
+  HOUR_13: 79
+  HOUR_14: 100
+  HOUR_15: 88
+  HOUR_16: 100
+  HOUR_17: 100
+  HOUR_18: 97
+  HOUR_19: 100
+  HOUR_20: 100
+  HOUR_21: 100
+  HOUR_22: 79
+  HOUR_23: 60
+  HOUR_24: 18
