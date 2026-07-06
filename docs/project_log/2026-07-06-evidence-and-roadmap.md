@@ -264,3 +264,7 @@ large run for a valid decomposition.
 - Added a BIM/SOCP siting-sizing bridge. A small 54-node site/size/tap master
   now calls solver-backed lifted subproblems and agrees with the existing
   near-AC finite optimizer on the same candidate domain.
+- Added a BIM/SOCP siting-sizing load stress sweep. The solver-backed
+  site/size/tap bridge now reruns across load scales and continues to agree
+  with the near-AC finite optimizer, while broad external-case MISOCP evidence
+  remains open.

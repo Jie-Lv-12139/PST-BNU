@@ -52,12 +52,13 @@ def _candidate(
     size,
     tap: int,
     *,
+    load_scale: float,
     tap_penalty: float,
 ) -> BIMSOCPSitingSizingCandidate:
     result = solve_case54_fixed_tap_bim_socp(
         data_dir,
         tap=tap,
-        config=_candidate_config(site, size, load_scale=0.05),
+        config=_candidate_config(site, size, load_scale=load_scale),
     )
     master_objective = (
         result.objective_value
@@ -98,18 +99,26 @@ def run_case54_bim_socp_siting_sizing(
     data_dir: str | Path,
     *,
     site_limit: int = 2,
+    load_scale: float = 0.05,
     tap_penalty: float = 0.002,
 ) -> BIMSOCPSitingSizingResult:
     case = load_case54(data_dir)
     sites = default_case54_candidate_sites(case, limit=site_limit)
     sizes = default_case54_size_options()
-    near_ac = optimize_siting_sizing(case, sites, sizes)
+    near_ac = optimize_siting_sizing(case, sites, sizes, load_scale=load_scale)
     candidates: tuple[BIMSOCPSitingSizingCandidate, ...] = ()
     for site in sites:
         for size in sizes:
             for tap in size.tap_values:
                 candidates = candidates + (
-                    _candidate(data_dir, site, size, tap, tap_penalty=tap_penalty),
+                    _candidate(
+                        data_dir,
+                        site,
+                        size,
+                        tap,
+                        load_scale=load_scale,
+                        tap_penalty=tap_penalty,
+                    ),
                 )
     best = _select_best(candidates)
     solved = sum(1 for item in candidates if item.subproblem_status == "PASS")

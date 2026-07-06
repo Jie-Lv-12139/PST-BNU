@@ -48,6 +48,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Toy recourse cut validity", requirements)
         self.assertIn("54-node BIM/SOCP master tap sweep", requirements)
         self.assertIn("54-node BIM/SOCP siting-sizing bridge", requirements)
+        self.assertIn("BIM/SOCP siting-sizing load stress sweep", requirements)
         self.assertIn("Edge-SOC solver-backed node smoke", requirements)
         self.assertIn("Network lifted Edge-SOC solver smoke", requirements)
         self.assertIn("Fixed-tap BIM/SOCP feasibility smoke", requirements)
