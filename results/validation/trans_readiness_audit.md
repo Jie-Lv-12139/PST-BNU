@@ -19,6 +19,7 @@
 | PST siting/sizing capacity gate | partial | True | PASS | `results/validation/pst_siting_validation.md` |
 | Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
 | Kocuk SOCP branch-and-cut migration map | partial | True | PASS | `results/validation/kocuk_migration_audit.md` |
+| BIM/SOCP lifted AC diagnostic | partial | True | PASS | `results/validation/socp_diagnostics.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
 
@@ -28,6 +29,7 @@
 - **PST siting/sizing capacity gate:** Finite site/size/tap master filters branch PST MVA violations.
 - **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
 - **Kocuk SOCP branch-and-cut migration map:** Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.
+- **BIM/SOCP lifted AC diagnostic:** AC voltage states satisfy lifted edge-SOC checks; no SOCP lower-bound proof yet.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.
 

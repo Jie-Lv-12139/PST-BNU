@@ -55,6 +55,15 @@ from .kocuk_migration import (
     audit_kocuk_migration,
     render_kocuk_migration_report,
 )
+from .socp_diagnostics import (
+    Case54SOCPDiagnostics,
+    LiftedBranchDiagnostic,
+    SOCPDiagnosticSummary,
+    build_case54_socp_diagnostics,
+    lifted_branch_diagnostics,
+    render_socp_diagnostics_report,
+    summarize_socp_diagnostics,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -132,6 +141,13 @@ __all__ = [
     "KocukMigrationItem",
     "audit_kocuk_migration",
     "render_kocuk_migration_report",
+    "Case54SOCPDiagnostics",
+    "LiftedBranchDiagnostic",
+    "SOCPDiagnosticSummary",
+    "build_case54_socp_diagnostics",
+    "lifted_branch_diagnostics",
+    "render_socp_diagnostics_report",
+    "summarize_socp_diagnostics",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",

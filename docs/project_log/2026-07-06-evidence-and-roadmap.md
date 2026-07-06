@@ -148,3 +148,7 @@ large run for a valid decomposition.
   The audit finds tap-endogenous selector, BIM SOCP, and Spatial B&C source
   anchors, while recording that solver-backed strong cut semantics are not yet
   ported into this project.
+- Added a solver-neutral BIM/SOCP lifted diagnostic for the 54-node near-AC
+  solution. It maps AC voltages to `c_ii`, `c_ij`, and `s_ij`, checks edge-SOC
+  tightness and arctangent consistency, and explicitly records that this is not
+  a SOCP lower-bound or strong-cut proof.

@@ -113,6 +113,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "BIM/SOCP lifted AC diagnostic",
+            "partial",
+            True,
+            "results/validation/socp_diagnostics.md",
+            "AC voltage states satisfy lifted edge-SOC checks; no SOCP lower-bound proof yet.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,
