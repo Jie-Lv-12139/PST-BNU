@@ -38,6 +38,15 @@ from .case54 import (
     load_nodes,
     load_top_level_params,
 )
+from .case54_ac import (
+    Case54ACConfig,
+    Case54ACResult,
+    Case54TapOptimizationResult,
+    build_ybus,
+    enumerate_case54_taps,
+    optimize_case54_tap,
+    solve_case54_fixed_tap,
+)
 
 __all__ = [
     "AffineCut",
@@ -72,4 +81,11 @@ __all__ = [
     "load_case54",
     "load_nodes",
     "load_top_level_params",
+    "Case54ACConfig",
+    "Case54ACResult",
+    "Case54TapOptimizationResult",
+    "build_ybus",
+    "enumerate_case54_taps",
+    "optimize_case54_tap",
+    "solve_case54_fixed_tap",
 ]

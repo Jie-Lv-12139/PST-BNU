@@ -99,3 +99,14 @@ large run for a valid decomposition.
 - Write failing tests for toy cut validity and exhaustive-vs-decomposition
   agreement before production code.
 - Commit after each validated milestone.
+
+## 54-Node AC Smoke Update
+
+- Added a dependency-free 54-node AC power-flow smoke solver with finite PST tap
+  enumeration on branch `51 -> 1`.
+- Generated `results/validation/case54_ac_smoke.md`.
+- Current smoke result: all taps in `(-2, -1, 0, 1, 2)` converge; the local
+  objective selects tap `0` at 5% load scale.
+- This is a numerical bridge, not yet a full decomposition or siting/sizing
+  result. The next useful step is to add a stronger objective/constraint set and
+  compare against a larger candidate branch set.
