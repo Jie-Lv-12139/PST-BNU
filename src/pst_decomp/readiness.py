@@ -121,6 +121,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Kocuk spatial branching kernel",
+            "partial",
+            True,
+            "results/validation/spatial_branching_probe.md",
+            "Branch rule and immutable box split are ported; no SOCP node lower bounds yet.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

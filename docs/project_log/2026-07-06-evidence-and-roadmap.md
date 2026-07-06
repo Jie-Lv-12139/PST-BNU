@@ -152,3 +152,7 @@ large run for a valid decomposition.
   solution. It maps AC voltages to `c_ii`, `c_ij`, and `s_ij`, checks edge-SOC
   tightness and arctangent consistency, and explicitly records that this is not
   a SOCP lower-bound or strong-cut proof.
+- Added a solver-neutral spatial branching kernel that follows the Kocuk rule:
+  select the largest arctangent residual, choose `c_ij` or `s_ij` by the wider
+  interior margin, and split bound boxes immutably. This is still only a
+  branch-rule probe, not a solver-backed spatial branch-and-cut tree.

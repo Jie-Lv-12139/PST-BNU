@@ -64,6 +64,15 @@ from .socp_diagnostics import (
     render_socp_diagnostics_report,
     summarize_socp_diagnostics,
 )
+from .spatial_branching import (
+    SpatialBranchDecision,
+    SpatialBranchingProbe,
+    SpatialBranchPoint,
+    build_case54_spatial_branching_probe,
+    render_spatial_branching_report,
+    select_spatial_branch,
+    split_spatial_bounds,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -148,6 +157,13 @@ __all__ = [
     "lifted_branch_diagnostics",
     "render_socp_diagnostics_report",
     "summarize_socp_diagnostics",
+    "SpatialBranchDecision",
+    "SpatialBranchingProbe",
+    "SpatialBranchPoint",
+    "build_case54_spatial_branching_probe",
+    "render_spatial_branching_report",
+    "select_spatial_branch",
+    "split_spatial_bounds",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",
