@@ -153,6 +153,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Sampled Edge-SOC leaf diagnostics",
+            "partial",
+            True,
+            "results/validation/edge_soc_sampling.md",
+            "Leaf boxes are sampled for SOC violations; edge cuts are not implemented yet.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

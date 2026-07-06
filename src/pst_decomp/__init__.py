@@ -100,6 +100,14 @@ from .at_envelopes import (
     render_at_envelope_report,
     validate_at_planes,
 )
+from .edge_soc import (
+    EdgeSOCCertificate,
+    EdgeSOCProbe,
+    build_case54_edge_soc_probe,
+    edge_soc_residual,
+    render_edge_soc_report,
+    sample_edge_soc_box,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -212,6 +220,12 @@ __all__ = [
     "compute_at_planes",
     "render_at_envelope_report",
     "validate_at_planes",
+    "EdgeSOCCertificate",
+    "EdgeSOCProbe",
+    "build_case54_edge_soc_probe",
+    "edge_soc_residual",
+    "render_edge_soc_report",
+    "sample_edge_soc_box",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",
