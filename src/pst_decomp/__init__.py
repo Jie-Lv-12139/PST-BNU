@@ -125,6 +125,11 @@ from .edge_soc_box import (
     edge_soc_box_worst_point,
     render_edge_soc_box_cut_report,
 )
+from .edge_soc_cut_validity import (
+    EdgeSOCCutValidityProbe,
+    build_case54_edge_soc_cut_validity_probe,
+    render_edge_soc_cut_validity_report,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -256,6 +261,9 @@ __all__ = [
     "build_case54_edge_soc_box_cut_probe",
     "edge_soc_box_worst_point",
     "render_edge_soc_box_cut_report",
+    "EdgeSOCCutValidityProbe",
+    "build_case54_edge_soc_cut_validity_probe",
+    "render_edge_soc_cut_validity_report",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",

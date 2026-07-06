@@ -185,6 +185,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Edge-SOC cut-loop validity audit",
+            "partial",
+            True,
+            "results/validation/edge_soc_cut_validity.md",
+            "Generated cuts are source-separating and sampled-valid on rank-one AC points.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

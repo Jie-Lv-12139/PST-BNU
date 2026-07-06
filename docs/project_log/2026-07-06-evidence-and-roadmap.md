@@ -184,3 +184,6 @@ large run for a valid decomposition.
   leaf-edge box, the probe evaluates the point with lowest voltage squares and
   largest `cij/sij` magnitudes, then confirms those representative worst points
   are closed by the current cut loop without claiming node-level lower bounds.
+- Added an Edge-SOC cut-loop validity audit. All generated loop cuts are checked
+  for source separation and sampled rank-one AC validity, strengthening the
+  strong-cut evidence chain without claiming solver-backed SOCP lower bounds.
