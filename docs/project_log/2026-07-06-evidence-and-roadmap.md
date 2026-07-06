@@ -258,3 +258,6 @@ large run for a valid decomposition.
 - Added a fixed-tap BIM/SOCP feasibility smoke audit. Clarabel now solves a
   54-node lifted subproblem with P/Q balance, source voltage fixing, voltage
   bounds, and all branch Edge-SOC cones for tap 0.
+- Added a BIM/SOCP master tap sweep. The finite tap master now calls a
+  solver-backed lifted subproblem for every 54-node smoke tap and selects the
+  same tap as the existing near-AC optimizer under a small tap penalty.

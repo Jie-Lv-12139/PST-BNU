@@ -40,6 +40,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Large-case AC residual closes, but this is smoke-scale validation.",
     ),
     EvidenceSpec(
+        "54-node BIM/SOCP master tap sweep",
+        "partial",
+        True,
+        "results/validation/bim_socp_tap_sweep.md",
+        "Finite tap master calls solver-backed BIM/SOCP subproblems and matches the near-AC best tap.",
+    ),
+    EvidenceSpec(
         "54-node near-AC load stress sweep",
         "partial",
         True,
