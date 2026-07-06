@@ -6,7 +6,7 @@ from pst_decomp.readiness import (
     overall_readiness_verdict,
     read_report_status,
 )
-from pst_decomp.readiness_registry import READINESS_SPECS
+from pst_decomp.readiness_registry import READINESS_SPEC_GROUPS, READINESS_SPECS
 
 
 ROOT = Path(".")
@@ -49,6 +49,20 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Decomposition load stress sweep", requirements)
         self.assertIn("Manuscript claim/reference integrity gate", requirements)
         self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
+
+    def test_registry_is_split_into_named_groups(self):
+        group_names = tuple(name for name, _specs in READINESS_SPEC_GROUPS)
+
+        self.assertEqual(group_names, ("core", "relaxation", "publication"))
+        self.assertEqual(
+            sum(len(specs) for _name, specs in READINESS_SPEC_GROUPS),
+            len(READINESS_SPECS),
+        )
+        self.assertEqual(READINESS_SPECS[0].requirement, "Toy recourse cut validity")
+        self.assertEqual(
+            READINESS_SPECS[-1].requirement,
+            "Manuscript claim/reference integrity gate",
+        )
 
     def test_overall_verdict_is_not_ready_until_blocking_gaps_close(self):
         matrix = build_trans_readiness_matrix(ROOT)
