@@ -40,6 +40,13 @@ RELAXATION_SPECS: tuple[EvidenceSpec, ...] = (
         "Power-balance BIM/SOCP fixed-tap subproblem solves; optimization lower-bound closure remains open.",
     ),
     EvidenceSpec(
+        "BIM/SOCP voltage objective lower-bound audit",
+        "partial",
+        True,
+        "results/validation/bim_socp_lower_bound.md",
+        "Fixed-tap BIM/SOCP voltage-square optima lower-bound near-AC lifted voltage objectives on the 54-node tap domain.",
+    ),
+    EvidenceSpec(
         "BIM/SOCP lifted AC diagnostic",
         "partial",
         True,

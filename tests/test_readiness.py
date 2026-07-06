@@ -52,6 +52,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Edge-SOC solver-backed node smoke", requirements)
         self.assertIn("Network lifted Edge-SOC solver smoke", requirements)
         self.assertIn("Fixed-tap BIM/SOCP feasibility smoke", requirements)
+        self.assertIn("BIM/SOCP voltage objective lower-bound audit", requirements)
         self.assertIn("Decomposition load stress sweep", requirements)
         self.assertIn("Manuscript claim/reference integrity gate", requirements)
         self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
