@@ -111,13 +111,13 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
             "results/validation/case54_benchmarks.md",
             "Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.",
         ),
-        EvidenceItem(
+        _item(
+            root,
             "Manuscript claim/reference integrity gate",
-            "missing",
+            "partial",
             True,
-            "",
-            "MISSING",
-            "Need claim-to-source audit before any paper submission claim.",
+            "results/validation/claim_integrity_audit.md",
+            "Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.",
         ),
     )
 

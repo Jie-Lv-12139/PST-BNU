@@ -141,3 +141,6 @@ large run for a valid decomposition.
   subproblem; the trace matches exhaustive enumeration on the same finite domain.
   This closes one numerical loop but is still not a Kocuk-style SOCP/Benders
   branch-and-cut proof.
+- Added a pre-manuscript claim integrity ledger. Core claims now bind to PASS
+  validation reports, and a limitation claim explicitly blocks submission-ready
+  overclaims until a full manuscript reference/claim audit is performed.

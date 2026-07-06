@@ -58,6 +58,13 @@ from .case54_ac import (
     optimize_case54_tap,
     solve_case54_fixed_tap,
 )
+from .claim_integrity import (
+    ClaimAudit,
+    ClaimRecord,
+    audit_default_claims,
+    default_claim_registry,
+    render_claim_integrity_report,
+)
 from .pst_siting import (
     PSTSizeOption,
     PSTSitingSizingCandidate,
@@ -122,6 +129,11 @@ __all__ = [
     "enumerate_case54_taps",
     "optimize_case54_tap",
     "solve_case54_fixed_tap",
+    "ClaimAudit",
+    "ClaimRecord",
+    "audit_default_claims",
+    "default_claim_registry",
+    "render_claim_integrity_report",
     "PSTSizeOption",
     "PSTSitingSizingCandidate",
     "PSTSitingSizingResult",
