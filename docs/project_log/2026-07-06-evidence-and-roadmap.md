@@ -176,3 +176,7 @@ large run for a valid decomposition.
   standard SOC transform, separates the sampled relaxed worst point, and is
   validated against sampled rank-one AC points; it is not yet integrated into
   a solver loop or lower-bound node relaxation.
+- Added a finite sampled Edge-SOC cut loop. The loop repeatedly separates the
+  worst remaining sampled SOC-violating point until no sampled relaxed point is
+  both uncut and SOC-violating, while still not claiming solver-backed SOCP
+  lower-bound closure.

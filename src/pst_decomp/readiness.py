@@ -169,6 +169,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Sampled Edge-SOC cut loop closure",
+            "partial",
+            True,
+            "results/validation/edge_soc_cut_loop.md",
+            "A finite sampled separation loop closes; full solver integration remains open.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

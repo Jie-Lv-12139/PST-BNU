@@ -113,6 +113,12 @@ from .edge_soc import (
     separate_edge_soc_point,
     sample_edge_soc_box,
 )
+from .edge_soc_loop import (
+    EdgeSOCCutLoopResult,
+    build_case54_edge_soc_cut_loop_probe,
+    render_edge_soc_cut_loop_report,
+    run_sampled_edge_soc_cut_loop,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -236,6 +242,10 @@ __all__ = [
     "render_edge_soc_report",
     "separate_edge_soc_point",
     "sample_edge_soc_box",
+    "EdgeSOCCutLoopResult",
+    "build_case54_edge_soc_cut_loop_probe",
+    "render_edge_soc_cut_loop_report",
+    "run_sampled_edge_soc_cut_loop",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",
