@@ -231,6 +231,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Coverage, analytic AT, and Edge-SOC local gates pass together.",
     ),
     EvidenceSpec(
+        "Leaf relaxation cut pool export",
+        "partial",
+        True,
+        "results/validation/leaf_cut_pool.md",
+        "Validated AT and Edge-SOC cuts are exported as solver-neutral descriptors.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

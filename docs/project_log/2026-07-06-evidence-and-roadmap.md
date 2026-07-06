@@ -231,3 +231,6 @@ large run for a valid decomposition.
 - Added a leaf relaxation evidence bundle. The bundle checks that spatial
   coverage, analytic AT envelopes, and Edge-SOC conic support closure all pass
   together for the same 54-node leaf branch boxes.
+- Added a leaf relaxation cut-pool export. Validated AT planes and Edge-SOC
+  support cuts are now available as solver-neutral affine descriptors, while
+  still not claiming solver callback integration.
