@@ -136,3 +136,8 @@ large run for a valid decomposition.
   site-and-size, and site-limit scaling rows. This turns the baseline/scalability
   gap from missing evidence into partial evidence, but repeat timing, broader
   cases, and a real decomposition benchmark are still required.
+- Added a finite-master decomposition benchmark: site, size, and tap remain in
+  the master layer; each fixed candidate calls the 54-node near-AC power-flow
+  subproblem; the trace matches exhaustive enumeration on the same finite domain.
+  This closes one numerical loop but is still not a Kocuk-style SOCP/Benders
+  branch-and-cut proof.

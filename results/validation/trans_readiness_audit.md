@@ -17,7 +17,7 @@
 | 54-node data provenance and parser | proved | True | PASS | `results/validation/case54_inventory.md` |
 | 54-node near-AC tap smoke | partial | True | PASS | `results/validation/case54_ac_smoke.md` |
 | PST siting/sizing capacity gate | partial | True | PASS | `results/validation/pst_siting_validation.md` |
-| Full near-AC decomposition benchmark | missing | True | MISSING | `not yet produced` |
+| Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Manuscript claim/reference integrity gate | missing | True | MISSING | `not yet produced` |
 
@@ -25,7 +25,7 @@
 
 - **54-node near-AC tap smoke:** Large-case AC residual closes, but this is smoke-scale validation.
 - **PST siting/sizing capacity gate:** Finite site/size/tap master filters branch PST MVA violations.
-- **Full near-AC decomposition benchmark:** Need full branch-and-cut or decomposition evidence beyond enumeration.
+- **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Manuscript claim/reference integrity gate:** Need claim-to-source audit before any paper submission claim.
 

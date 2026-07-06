@@ -95,13 +95,13 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
             "results/validation/pst_siting_validation.md",
             "Finite site/size/tap master filters branch PST MVA violations.",
         ),
-        EvidenceItem(
+        _item(
+            root,
             "Full near-AC decomposition benchmark",
-            "missing",
+            "partial",
             True,
-            "",
-            "MISSING",
-            "Need full branch-and-cut or decomposition evidence beyond enumeration.",
+            "results/validation/decomposition_benchmark.md",
+            "Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.",
         ),
         _item(
             root,

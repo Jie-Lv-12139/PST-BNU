@@ -43,6 +43,12 @@ from .case54 import (
     load_nodes,
     load_top_level_params,
 )
+from .decomposition_benchmark import (
+    DecompositionBenchmarkResult,
+    DecompositionTraceRow,
+    render_decomposition_report,
+    run_finite_decomposition_benchmark,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -105,6 +111,10 @@ __all__ = [
     "load_case54",
     "load_nodes",
     "load_top_level_params",
+    "DecompositionBenchmarkResult",
+    "DecompositionTraceRow",
+    "render_decomposition_report",
+    "run_finite_decomposition_benchmark",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",
