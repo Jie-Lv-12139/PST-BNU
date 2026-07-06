@@ -261,3 +261,6 @@ large run for a valid decomposition.
 - Added a BIM/SOCP master tap sweep. The finite tap master now calls a
   solver-backed lifted subproblem for every 54-node smoke tap and selects the
   same tap as the existing near-AC optimizer under a small tap penalty.
+- Added a BIM/SOCP siting-sizing bridge. A small 54-node site/size/tap master
+  now calls solver-backed lifted subproblems and agrees with the existing
+  near-AC finite optimizer on the same candidate domain.

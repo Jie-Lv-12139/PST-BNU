@@ -61,6 +61,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Finite site/size/tap master filters branch PST MVA violations.",
     ),
     EvidenceSpec(
+        "54-node BIM/SOCP siting-sizing bridge",
+        "partial",
+        True,
+        "results/validation/bim_socp_siting_sizing.md",
+        "Small-domain site/size/tap master calls solver-backed BIM/SOCP subproblems and matches near-AC selection.",
+    ),
+    EvidenceSpec(
         "PST siting/sizing load stress sweep",
         "partial",
         True,

@@ -178,12 +178,13 @@ def solve_case54_fixed_tap_bim_socp(
     data_dir: str | Path,
     *,
     tap: int,
+    config: Case54ACConfig | None = None,
     solver_name: str = "CLARABEL",
     balance_tolerance: float = 1e-8,
     soc_tolerance: float = 1e-8,
 ) -> BIMSOCPFeasibilityResult:
     case = load_case54(data_dir)
-    config = Case54ACConfig.smoke()
+    active_config = config if config is not None else Case54ACConfig.smoke()
     order = _node_order(case)
     branches = tuple(case.branches)
     v_sq = cp.Variable(len(order), name="v_sq")
@@ -191,7 +192,7 @@ def solve_case54_fixed_tap_bim_socp(
     s_var = cp.Variable(len(branches), name="s")
     problem = cp.Problem(
         cp.Minimize(cp.sum_squares(v_sq - 1.0)),
-        _constraints(case, config, tap, v_sq, c_var, s_var),
+        _constraints(case, active_config, tap, v_sq, c_var, s_var),
     )
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
@@ -217,7 +218,14 @@ def solve_case54_fixed_tap_bim_socp(
     v_values = tuple(float(item) for item in v_sq.value.tolist())
     c_values = tuple(float(item) for item in c_var.value.tolist())
     s_values = tuple(float(item) for item in s_var.value.tolist())
-    max_p, max_q, max_soc = _residuals(case, config, tap, v_values, c_values, s_values)
+    max_p, max_q, max_soc = _residuals(
+        case,
+        active_config,
+        tap,
+        v_values,
+        c_values,
+        s_values,
+    )
     max_balance = max(max_p, max_q)
     status = (
         "PASS"
