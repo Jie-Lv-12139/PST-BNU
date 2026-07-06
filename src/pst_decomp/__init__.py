@@ -91,6 +91,15 @@ from .leaf_envelopes import (
     certify_leaf_envelope_inputs,
     render_leaf_envelope_report,
 )
+from .at_envelopes import (
+    ATEnvelopeCertificate,
+    ATEnvelopeProbe,
+    ATPlane,
+    build_case54_at_envelope_probe,
+    compute_at_planes,
+    render_at_envelope_report,
+    validate_at_planes,
+)
 from .case54_ac import (
     Case54ACConfig,
     Case54ACResult,
@@ -196,6 +205,13 @@ __all__ = [
     "build_case54_leaf_envelope_probe",
     "certify_leaf_envelope_inputs",
     "render_leaf_envelope_report",
+    "ATEnvelopeCertificate",
+    "ATEnvelopeProbe",
+    "ATPlane",
+    "build_case54_at_envelope_probe",
+    "compute_at_planes",
+    "render_at_envelope_report",
+    "validate_at_planes",
     "Case54ACConfig",
     "Case54ACResult",
     "Case54TapOptimizationResult",

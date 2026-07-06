@@ -164,3 +164,7 @@ large run for a valid decomposition.
   checks paired `cij`/`sij` constant bounds, positive `cij` lower bounds, and
   finite arctangent ranges on certified leaves, while recording that AT/EC cuts
   and SOCP node relaxations are still not implemented.
+- Added sampled arctangent-envelope plane generation on certified leaf boxes.
+  The standard-library implementation builds two upper and two lower planes per
+  local `cij/sij` box, shifts them conservatively, and validates them on grids.
+  This is numerical envelope evidence, not a SOCP node or dual-cut proof.

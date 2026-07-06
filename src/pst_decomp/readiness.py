@@ -145,6 +145,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Sampled AT envelope construction",
+            "partial",
+            True,
+            "results/validation/at_envelope_sampling.md",
+            "Local arctangent envelope planes pass sampled checks; no SOCP node dual cuts yet.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,
