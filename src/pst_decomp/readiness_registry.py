@@ -133,6 +133,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Arctangent envelope planes pass a denser grid on all case54 leaf boxes.",
     ),
     EvidenceSpec(
+        "Analytic AT envelope candidate audit",
+        "partial",
+        True,
+        "results/validation/at_envelope_analytic.md",
+        "AT planes pass finite corner and stationary-point candidate checks.",
+    ),
+    EvidenceSpec(
         "Sampled Edge-SOC leaf diagnostics",
         "partial",
         True,

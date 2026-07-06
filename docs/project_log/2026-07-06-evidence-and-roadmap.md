@@ -171,6 +171,9 @@ large run for a valid decomposition.
 - Added a dense arctangent-envelope stress sweep. The same local AT planes are
   revalidated on a 41x41 grid for every 54-node leaf branch box, increasing
   numerical confidence before solver-backed AT/EC cuts are attempted.
+- Added an analytic arctangent-envelope candidate audit. For each local AT
+  plane, corners, edge stationary points, and interior stationary points are
+  checked, moving the AT evidence beyond grid sampling.
 - Added sampled Edge-SOC diagnostics on certified leaf boxes. The probe
   evaluates `cij^2+sij^2 <= cii*cjj` over local boxes and records the maximum
   violation, giving a concrete target for future Edge-SOC constraints and edge

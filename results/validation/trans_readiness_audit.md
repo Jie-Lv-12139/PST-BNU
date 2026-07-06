@@ -28,6 +28,7 @@
 | Leaf AT/EC envelope input validity | partial | True | PASS | `results/validation/leaf_envelope_validity.md` |
 | Sampled AT envelope construction | partial | True | PASS | `results/validation/at_envelope_sampling.md` |
 | Dense AT envelope stress sweep | partial | True | PASS | `results/validation/at_envelope_dense.md` |
+| Analytic AT envelope candidate audit | partial | True | PASS | `results/validation/at_envelope_analytic.md` |
 | Sampled Edge-SOC leaf diagnostics | partial | True | ANALYZED | `results/validation/edge_soc_sampling.md` |
 | Edge-SOC separating cut sanity | partial | True | PASS | `results/validation/edge_soc_cut_sanity.md` |
 | Sampled Edge-SOC cut loop closure | partial | True | PASS | `results/validation/edge_soc_cut_loop.md` |
@@ -59,6 +60,7 @@
 - **Leaf AT/EC envelope input validity:** Leaf bounds are safe for local AT/EC recomputation; cuts are not implemented yet.
 - **Sampled AT envelope construction:** Local arctangent envelope planes pass sampled checks; no SOCP node dual cuts yet.
 - **Dense AT envelope stress sweep:** Arctangent envelope planes pass a denser grid on all case54 leaf boxes.
+- **Analytic AT envelope candidate audit:** AT planes pass finite corner and stationary-point candidate checks.
 - **Sampled Edge-SOC leaf diagnostics:** Leaf boxes are sampled for SOC violations; edge cuts are not implemented yet.
 - **Edge-SOC separating cut sanity:** A separating plane is validated on samples; it is not solver-integrated yet.
 - **Sampled Edge-SOC cut loop closure:** A finite sampled separation loop closes; full solver integration remains open.
