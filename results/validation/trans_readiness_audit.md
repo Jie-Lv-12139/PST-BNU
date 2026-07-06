@@ -20,6 +20,7 @@
 | PST siting/sizing capacity gate | partial | True | PASS | `results/validation/pst_siting_validation.md` |
 | PST siting/sizing load stress sweep | partial | True | PASS | `results/validation/pst_siting_stress.md` |
 | Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
+| Decomposition load stress sweep | partial | True | PASS | `results/validation/decomposition_stress.md` |
 | Kocuk SOCP branch-and-cut migration map | partial | True | PASS | `results/validation/kocuk_migration_audit.md` |
 | BIM/SOCP lifted AC diagnostic | partial | True | PASS | `results/validation/socp_diagnostics.md` |
 | Kocuk spatial branching kernel | partial | True | PASS | `results/validation/spatial_branching_probe.md` |
@@ -43,6 +44,7 @@
 - **PST siting/sizing capacity gate:** Finite site/size/tap master filters branch PST MVA violations.
 - **PST siting/sizing load stress sweep:** Joint site/size/tap optimization is rerun across load scales.
 - **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
+- **Decomposition load stress sweep:** Finite decomposition trace matches exhaustive enumeration across load scales.
 - **Kocuk SOCP branch-and-cut migration map:** Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.
 - **BIM/SOCP lifted AC diagnostic:** AC voltage states satisfy lifted edge-SOC checks; no SOCP lower-bound proof yet.
 - **Kocuk spatial branching kernel:** Branch rule and immutable box split are ported; no SOCP node lower bounds yet.

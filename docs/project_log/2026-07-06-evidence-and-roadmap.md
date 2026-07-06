@@ -199,3 +199,6 @@ large run for a valid decomposition.
 - Added a PST siting/sizing load stress sweep. The finite master reruns joint
   site, size, and tap choices across load scales while preserving capacity
   filtering and near-AC subproblem checks.
+- Added a decomposition load stress sweep. The finite master/subproblem trace
+  is rerun across load scales and compared with exhaustive site/size/tap
+  enumeration for each scale.

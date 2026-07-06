@@ -121,6 +121,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Decomposition load stress sweep",
+            "partial",
+            True,
+            "results/validation/decomposition_stress.md",
+            "Finite decomposition trace matches exhaustive enumeration across load scales.",
+        ),
+        _item(
+            root,
             "Kocuk SOCP branch-and-cut migration map",
             "partial",
             True,

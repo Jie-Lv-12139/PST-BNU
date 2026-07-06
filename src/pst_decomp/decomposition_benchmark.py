@@ -65,6 +65,7 @@ def _singleton_result(
     site: Site,
     size: PSTSizeOption,
     tap: int,
+    load_scale: float,
 ):
     singleton_size = PSTSizeOption(
         name=size.name,
@@ -73,7 +74,12 @@ def _singleton_result(
         install_cost=size.install_cost,
         rating_mva=size.rating_mva,
     )
-    result = optimize_siting_sizing(case, (site,), (singleton_size,))
+    result = optimize_siting_sizing(
+        case,
+        (site,),
+        (singleton_size,),
+        load_scale=load_scale,
+    )
     return result.candidates[0]
 
 
@@ -81,6 +87,8 @@ def run_finite_decomposition_benchmark(
     case: Case54Data,
     sites: tuple[Site, ...],
     sizes: tuple[PSTSizeOption, ...],
+    *,
+    load_scale: float = 0.05,
 ) -> DecompositionBenchmarkResult:
     candidates = _master_order(sites, sizes)
     trace: list[DecompositionTraceRow] = []
@@ -90,7 +98,7 @@ def run_finite_decomposition_benchmark(
     incumbent = float("inf")
 
     for iteration, (site, size, tap) in enumerate(candidates, start=1):
-        candidate = _singleton_result(case, site, size, tap)
+        candidate = _singleton_result(case, site, size, tap, load_scale)
         if candidate.status == "converged" and candidate.objective < incumbent:
             incumbent = candidate.objective
             best_site = site
@@ -112,7 +120,12 @@ def run_finite_decomposition_benchmark(
             )
         )
 
-    exhaustive = optimize_siting_sizing(case, sites, sizes)
+    exhaustive = optimize_siting_sizing(
+        case,
+        sites,
+        sizes,
+        load_scale=load_scale,
+    )
     gap = abs(incumbent - exhaustive.objective)
     status = "optimal" if exhaustive.status == "optimal" and gap <= 1e-9 else "mismatch"
     return DecompositionBenchmarkResult(
