@@ -116,6 +116,10 @@ large run for a valid decomposition.
 - Work moved to branch `feat/pst-siting-sizing` for the siting/sizing milestone.
 - The current prototype treats site, size option, and tap as finite master
   choices, then calls the 54-node AC power-flow subproblem for each fixed choice.
-- The first size model changes tap range, phase step, rating label, and install
-  cost. It does not yet enforce thermal capacity constraints, so it is a
-  numerical closed-loop prototype rather than a final planning model.
+- The initial size model changed tap range, phase step, rating label, and
+  install cost but did not yet enforce thermal capacity constraints.
+- Capacity gate follow-up: `feat/pst-siting-sizing` now computes apparent MVA on
+  the selected PST branch from the solved AC voltage state and excludes size
+  options whose rating is exceeded. This makes the first sizing variable
+  operational, though it still lacks full network thermal limits and investment
+  budget constraints.

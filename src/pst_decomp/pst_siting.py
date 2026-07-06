@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+import cmath
+import math
 from dataclasses import dataclass, replace
 
 from .case54 import Case54Data
-from .case54_ac import Case54ACConfig, Case54ACResult, solve_case54_fixed_tap
+from .case54_ac import (
+    Case54ACConfig,
+    Case54ACResult,
+    _series_y,
+    solve_case54_fixed_tap,
+)
 
 
 Site = tuple[int, int]
@@ -15,7 +22,7 @@ class PSTSizeOption:
     tap_values: tuple[int, ...]
     step_deg: float
     install_cost: float
-    rating_mva: float = 1.0
+    rating_mva: float = 10.0
 
 
 @dataclass(frozen=True)
@@ -29,6 +36,8 @@ class PSTSitingSizingCandidate:
     v_max: float
     real_loss: float
     mean_abs_angle: float
+    pst_flow_mva: float
+    capacity_margin_mva: float
     flow_objective: float
     objective: float
     iterations: int
@@ -82,26 +91,57 @@ def _candidate_config(site: Site, size: PSTSizeOption) -> Case54ACConfig:
 
 
 def _candidate_from_flow(
+    case: Case54Data,
     site: Site,
     size: PSTSizeOption,
     flow: Case54ACResult,
 ) -> PSTSitingSizingCandidate:
-    penalty = 0.0 if flow.status == "converged" else 1000.0
+    pst_flow = _pst_flow_mva(case, site, size, flow)
+    margin = size.rating_mva - pst_flow
+    status = flow.status
+    if flow.status == "converged" and margin < -1e-9:
+        status = "capacity_violation"
+    penalty = 0.0 if status == "converged" else 1000.0 + max(0.0, -margin)
     objective = flow.objective + size.install_cost + penalty
     return PSTSitingSizingCandidate(
         site=site,
         size=size,
         tap=flow.tap,
-        status=flow.status,
+        status=status,
         max_residual=flow.max_residual,
         v_min=flow.v_min,
         v_max=flow.v_max,
         real_loss=flow.real_loss,
         mean_abs_angle=flow.mean_abs_angle,
+        pst_flow_mva=pst_flow,
+        capacity_margin_mva=margin,
         flow_objective=flow.objective,
         objective=objective,
         iterations=flow.iterations,
     )
+
+
+def _pst_flow_mva(
+    case: Case54Data,
+    site: Site,
+    size: PSTSizeOption,
+    flow: Case54ACResult,
+) -> float:
+    branch = next(
+        item
+        for item in case.branches
+        if (item.from_node, item.to_node) == site
+    )
+    pos = {node_id: idx for idx, node_id in enumerate(flow.node_order)}
+    vf = flow.voltages[pos[site[0]]]
+    vt = flow.voltages[pos[site[1]]]
+    y = _series_y(case, branch.length_km)
+    alpha = math.radians(float(flow.tap) * size.step_deg)
+    i_from = y * vf - y * cmath.exp(1j * alpha) * vt
+    i_to = y * vt - y * cmath.exp(-1j * alpha) * vf
+    s_from = vf * i_from.conjugate()
+    s_to = vt * i_to.conjugate()
+    return max(abs(s_from), abs(s_to)) * float(case.params.get("S_BASE", 1.0))
 
 
 def enumerate_siting_sizing(
@@ -118,7 +158,7 @@ def enumerate_siting_sizing(
             config = _candidate_config(site, size)
             for tap in size.tap_values:
                 flow = solve_case54_fixed_tap(case, config, tap)
-                candidates.append(_candidate_from_flow(site, size, flow))
+                candidates.append(_candidate_from_flow(case, site, size, flow))
 
     return tuple(candidates)
 

@@ -20,11 +20,17 @@ def build_report() -> str:
     sizes = default_case54_size_options()
     result = optimize_siting_sizing(case, sites, sizes)
     converged = tuple(item for item in result.candidates if item.status == "converged")
-    worst_residual = max((item.max_residual for item in converged), default=float("inf"))
+    solved = tuple(
+        item
+        for item in result.candidates
+        if item.status in {"converged", "capacity_violation"}
+    )
+    worst_residual = max((item.max_residual for item in solved), default=float("inf"))
     status = "PASS" if (
         result.status == "optimal"
         and result.best_site is not None
-        and len(converged) == len(result.candidates)
+        and len(converged) > 0
+        and len(solved) == len(result.candidates)
         and worst_residual <= 1e-6
     ) else "FAIL"
 
@@ -47,6 +53,12 @@ def build_report() -> str:
         f"- best_tap: `{result.best_tap}`",
         f"- objective: `{result.objective:.10f}`",
         "",
+        "## Capacity Gate",
+        "",
+        "- status `converged` means AC residual and PST MVA rating both pass.",
+        "- status `capacity_violation` means the AC solve converged but the",
+        "  selected size rating is smaller than the computed PST branch MVA.",
+        "",
         "## Size Options",
         "",
         "| name | rating_mva | tap_values | step_deg | install_cost |",
@@ -61,14 +73,14 @@ def build_report() -> str:
         "",
         "## Candidate Table",
         "",
-        "| site | size | tap | status | residual | v_min | v_max | loss | objective |",
-        "| --- | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |",
+        "| site | size | tap | status | pst_mva | margin | residual | objective |",
+        "| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |",
     ])
     for item in sorted(result.candidates, key=lambda row: row.objective):
         lines.append(
             f"| {item.site} | {item.size.name} | {item.tap} | {item.status} | "
-            f"{item.max_residual:.3e} | {item.v_min:.8f} | "
-            f"{item.v_max:.8f} | {item.real_loss:.10f} | "
+            f"{item.pst_flow_mva:.8f} | {item.capacity_margin_mva:.8f} | "
+            f"{item.max_residual:.3e} | "
             f"{item.objective:.10f} |"
         )
     lines.extend([
@@ -78,8 +90,8 @@ def build_report() -> str:
         "This is the first closed-loop numerical PST siting/sizing prototype.",
         "The master domain is finite: site, size option, and tap. Each fixed",
         "choice calls the 54-node AC power-flow subproblem. The present size",
-        "model changes tap range, phase step, rating label, and install cost;",
-        "thermal capacity constraints are still a future strengthening step.",
+        "model changes tap range, phase step, rating, and install cost. Thermal",
+        "feasibility is now enforced on the selected PST branch apparent MVA.",
     ])
     return "\n".join(lines) + "\n"
 

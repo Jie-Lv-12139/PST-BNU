@@ -65,6 +65,24 @@ class PSTSitingSizingTests(unittest.TestCase):
         self.assertEqual(result.best_tap, expected.tap)
         self.assertAlmostEqual(result.objective, expected.objective)
 
+    def test_size_rating_filters_overloaded_candidates(self):
+        case = load_case54(DATA_DIR)
+        sites = ((51, 1),)
+        sizes = (
+            PSTSizeOption("undersized", (0,), 1.25, 0.0, rating_mva=0.0001),
+            PSTSizeOption("adequate", (0,), 1.25, 0.0, rating_mva=1.0),
+        )
+
+        candidates = enumerate_siting_sizing(case, sites, sizes)
+        by_size = {item.size.name: item for item in candidates}
+        result = optimize_siting_sizing(case, sites, sizes)
+
+        self.assertGreater(by_size["undersized"].pst_flow_mva, 0.0001)
+        self.assertEqual(by_size["undersized"].status, "capacity_violation")
+        self.assertEqual(by_size["adequate"].status, "converged")
+        self.assertEqual(result.status, "optimal")
+        self.assertEqual(result.best_size_name, "adequate")
+
 
 if __name__ == "__main__":
     unittest.main()

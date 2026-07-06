@@ -58,6 +58,8 @@ class Case54ACResult:
     mean_abs_angle: float
     objective: float
     iterations: int
+    node_order: tuple[int, ...]
+    voltages: tuple[complex, ...]
 
 
 @dataclass(frozen=True)
@@ -260,6 +262,8 @@ def solve_case54_fixed_tap(
         mean_abs_angle=float(mean_angle),
         objective=float(objective),
         iterations=iterations,
+        node_order=order,
+        voltages=tuple(voltages),
     )
 
 
