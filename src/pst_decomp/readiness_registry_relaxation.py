@@ -33,6 +33,13 @@ RELAXATION_SPECS: tuple[EvidenceSpec, ...] = (
         "Shared-voltage network Edge-SOC projection solves; OPF/SOCP lower-bound proof remains open.",
     ),
     EvidenceSpec(
+        "Fixed-tap BIM/SOCP feasibility smoke",
+        "partial",
+        True,
+        "results/validation/bim_socp_feasibility.md",
+        "Power-balance BIM/SOCP fixed-tap subproblem solves; optimization lower-bound closure remains open.",
+    ),
+    EvidenceSpec(
         "BIM/SOCP lifted AC diagnostic",
         "partial",
         True,

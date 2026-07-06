@@ -255,3 +255,6 @@ large run for a valid decomposition.
 - Added a network-coupled lifted Edge-SOC solver smoke audit. Clarabel now
   projects the selected 54-node near-AC lift through shared bus-voltage-square
   variables and all branch cones, without claiming an OPF/SOCP lower bound.
+- Added a fixed-tap BIM/SOCP feasibility smoke audit. Clarabel now solves a
+  54-node lifted subproblem with P/Q balance, source voltage fixing, voltage
+  bounds, and all branch Edge-SOC cones for tap 0.
