@@ -24,6 +24,7 @@
 | Kocuk SOCP branch-and-cut migration map | partial | True | PASS | `results/validation/kocuk_migration_audit.md` |
 | Conic solver availability gate | partial | True | PASS | `results/validation/conic_solver_availability.md` |
 | Edge-SOC solver-backed node smoke | partial | True | PASS | `results/validation/edge_soc_socp_node.md` |
+| Network lifted Edge-SOC solver smoke | partial | True | PASS | `results/validation/network_socp_projection.md` |
 | BIM/SOCP lifted AC diagnostic | partial | True | PASS | `results/validation/socp_diagnostics.md` |
 | Kocuk spatial branching kernel | partial | True | PASS | `results/validation/spatial_branching_probe.md` |
 | Spatial tree leaf coverage certificate | partial | True | PASS | `results/validation/spatial_tree_coverage.md` |
@@ -63,6 +64,7 @@
 - **Kocuk SOCP branch-and-cut migration map:** Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.
 - **Conic solver availability gate:** Current solver-backed SOCP closure requires an available conic-capable dependency path.
 - **Edge-SOC solver-backed node smoke:** Clarabel solves local Edge-SOC SOCP boxes; full network SOCP closure remains open.
+- **Network lifted Edge-SOC solver smoke:** Shared-voltage network Edge-SOC projection solves; OPF/SOCP lower-bound proof remains open.
 - **BIM/SOCP lifted AC diagnostic:** AC voltage states satisfy lifted edge-SOC checks; no SOCP lower-bound proof yet.
 - **Kocuk spatial branching kernel:** Branch rule and immutable box split are ported; no SOCP node lower bounds yet.
 - **Spatial tree leaf coverage certificate:** Leaf boxes cover the constant parent box; no SOCP leaf relaxation proof yet.

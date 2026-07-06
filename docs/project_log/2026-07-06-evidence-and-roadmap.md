@@ -252,3 +252,6 @@ large run for a valid decomposition.
 - Added a solver-backed Edge-SOC SOCP node smoke audit. Clarabel now solves
   each local four-variable 54-node leaf-edge cone box to the analytic support
   bound, while full network SOCP closure and callback integration remain open.
+- Added a network-coupled lifted Edge-SOC solver smoke audit. Clarabel now
+  projects the selected 54-node near-AC lift through shared bus-voltage-square
+  variables and all branch cones, without claiming an OPF/SOCP lower bound.

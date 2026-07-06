@@ -26,6 +26,13 @@ RELAXATION_SPECS: tuple[EvidenceSpec, ...] = (
         "Clarabel solves local Edge-SOC SOCP boxes; full network SOCP closure remains open.",
     ),
     EvidenceSpec(
+        "Network lifted Edge-SOC solver smoke",
+        "partial",
+        True,
+        "results/validation/network_socp_projection.md",
+        "Shared-voltage network Edge-SOC projection solves; OPF/SOCP lower-bound proof remains open.",
+    ),
+    EvidenceSpec(
         "BIM/SOCP lifted AC diagnostic",
         "partial",
         True,
