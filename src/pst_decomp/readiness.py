@@ -193,6 +193,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "Edge-SOC leaf-box vertex coverage",
+            "partial",
+            True,
+            "results/validation/edge_soc_vertex_coverage.md",
+            "All finite leaf-edge box vertices are cut closed; solver lower bounds remain open.",
+        ),
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
             "partial",
             True,

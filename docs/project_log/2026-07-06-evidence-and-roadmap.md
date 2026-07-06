@@ -187,3 +187,6 @@ large run for a valid decomposition.
 - Added an Edge-SOC cut-loop validity audit. All generated loop cuts are checked
   for source separation and sampled rank-one AC validity, strengthening the
   strong-cut evidence chain without claiming solver-backed SOCP lower bounds.
+- Added finite Edge-SOC vertex coverage for each certified leaf-edge box. The
+  cut loop is run on all lifted endpoint vertices and closes every violating
+  vertex while still not replacing a solver-backed node lower-bound proof.
