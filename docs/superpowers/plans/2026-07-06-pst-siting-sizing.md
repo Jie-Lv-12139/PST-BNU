@@ -171,3 +171,47 @@ git commit -m "test: validate pst siting sizing"
 ```
 
 Expected: local commit succeeds; remote remains untouched.
+
+## Task 6: Capacity-Constrained Size Gate
+
+**Files:**
+- Modify: `tests/test_pst_siting.py`
+- Modify: `src/pst_decomp/case54_ac.py`
+- Modify: `src/pst_decomp/pst_siting.py`
+- Modify: `experiments/run_pst_siting_validation.py`
+- Modify: `results/validation/pst_siting_validation.md`
+- Modify: `docs/project_log/2026-07-06-evidence-and-roadmap.md`
+
+- [ ] **Step 1: Write the failing test**
+
+Add a test where two size options have the same tap domain and install cost, but
+the smaller option has an unrealistically low `rating_mva`. Expected behavior:
+the small option reports `capacity_violation`, and the optimizer selects the
+larger rating.
+
+- [ ] **Step 2: Run test to verify RED**
+
+Run:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m unittest tests.test_pst_siting -v
+```
+
+Expected: fails because candidates do not expose `pst_flow_mva` and capacity
+violations are not enforced yet.
+
+- [ ] **Step 3: Implement minimal capacity calculation**
+
+Expose solved voltage state from `Case54ACResult`, compute the apparent MVA on
+the PST branch in `pst_siting.py`, set status to `capacity_violation` when the
+candidate exceeds `size.rating_mva`, and exclude those candidates from the
+optimizer's feasible set.
+
+- [ ] **Step 4: Verify and commit**
+
+Run the targeted tests, full tests, report generator, line-count check, and
+`git diff --check`. Commit with:
+
+```bash
+git commit -m "test: enforce pst size capacity"
+```
