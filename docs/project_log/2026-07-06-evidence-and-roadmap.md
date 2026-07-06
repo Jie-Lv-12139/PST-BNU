@@ -228,3 +228,6 @@ large run for a valid decomposition.
 - Added an Edge-SOC conic support sweep. Every 54-node leaf-edge box now has a
   local worst-direction support audit that closes to tolerance under the batch
   cuts, broadening the local conic-bound evidence beyond a single direction.
+- Added a leaf relaxation evidence bundle. The bundle checks that spatial
+  coverage, analytic AT envelopes, and Edge-SOC conic support closure all pass
+  together for the same 54-node leaf branch boxes.

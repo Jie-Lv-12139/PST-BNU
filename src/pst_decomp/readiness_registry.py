@@ -224,6 +224,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "All case54 leaf-edge boxes close against local analytic support bounds.",
     ),
     EvidenceSpec(
+        "Leaf relaxation evidence bundle",
+        "partial",
+        True,
+        "results/validation/leaf_relaxation_bundle.md",
+        "Coverage, analytic AT, and Edge-SOC local gates pass together.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,
