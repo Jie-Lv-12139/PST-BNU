@@ -245,6 +245,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "Exported cut descriptors pass sign and feasible-point checks.",
     ),
     EvidenceSpec(
+        "Leaf cut pool LP attachment audit",
+        "partial",
+        True,
+        "results/validation/leaf_cut_pool_lp_attachment.md",
+        "Descriptor-attached LP closes a diagnostic support bound; full residual closure remains open.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

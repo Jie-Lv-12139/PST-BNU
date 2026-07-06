@@ -237,3 +237,6 @@ large run for a valid decomposition.
 - Added a leaf cut-pool descriptor audit. The exported descriptors now pass a
   unified sign-convention check against analytic AT candidates and rank-one
   Edge-SOC feasible points before solver integration.
+- Added a leaf cut-pool LP attachment audit. The exported Edge-SOC descriptors
+  are now loaded through a generic finite LP adapter and close a diagnostic
+  support-bound gap, while residual closure and callback integration remain open.
