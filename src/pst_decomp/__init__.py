@@ -29,6 +29,11 @@ from .ac_pf import (
     optimize_ac_taps,
     solve_fixed_tap_ac,
 )
+from .benchmarks import (
+    BenchmarkResult,
+    render_benchmark_report,
+    run_case54_benchmark_suite,
+)
 from .case54 import (
     Case54Branch,
     Case54Data,
@@ -90,6 +95,9 @@ __all__ = [
     "enumerate_ac_taps",
     "optimize_ac_taps",
     "solve_fixed_tap_ac",
+    "BenchmarkResult",
+    "render_benchmark_report",
+    "run_case54_benchmark_suite",
     "Case54Branch",
     "Case54Data",
     "Case54Node",

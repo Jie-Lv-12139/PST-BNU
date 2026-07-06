@@ -132,3 +132,7 @@ large run for a valid decomposition.
   small PST/AC bridges, 54-node smoke, and capacity-gated siting are recorded as
   evidence, while full decomposition benchmarking, baseline/scalability
   comparisons, and manuscript claim/reference integrity remain blocking gaps.
+- Added a first 54-node benchmark suite with no-PST, fixed-site, site-ablation,
+  site-and-size, and site-limit scaling rows. This turns the baseline/scalability
+  gap from missing evidence into partial evidence, but repeat timing, broader
+  cases, and a real decomposition benchmark are still required.

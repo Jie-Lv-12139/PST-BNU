@@ -103,13 +103,13 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
             "MISSING",
             "Need full branch-and-cut or decomposition evidence beyond enumeration.",
         ),
-        EvidenceItem(
+        _item(
+            root,
             "Baseline, scalability, and ablation benchmark",
-            "missing",
+            "partial",
             True,
-            "",
-            "MISSING",
-            "Need comparisons versus enumeration, no-PST, fixed-site, and runtime scaling.",
+            "results/validation/case54_benchmarks.md",
+            "Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.",
         ),
         EvidenceItem(
             "Manuscript claim/reference integrity gate",
