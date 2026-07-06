@@ -193,3 +193,6 @@ large run for a valid decomposition.
 - Added repeated case54 benchmark timing. The repeated suite checks scenario
   candidate-count and objective stability across runs, while broader external
   case coverage remains a separate manuscript-readiness gap.
+- Added a 54-node near-AC load stress sweep for PST tap optimization. The sweep
+  reruns finite tap optimization across load-scale scenarios and records
+  convergence, voltage limits, residuals, and selected taps.

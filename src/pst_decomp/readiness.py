@@ -89,6 +89,14 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
         ),
         _item(
             root,
+            "54-node near-AC load stress sweep",
+            "partial",
+            True,
+            "results/validation/case54_load_stress.md",
+            "Tap optimization converges across load scales; external cases remain open.",
+        ),
+        _item(
+            root,
             "PST siting/sizing capacity gate",
             "partial",
             True,

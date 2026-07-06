@@ -16,6 +16,7 @@
 | Two-bus near-AC tap optimization | proved | True | PASS | `results/validation/ac_pf_tap_validation.md` |
 | 54-node data provenance and parser | proved | True | PASS | `results/validation/case54_inventory.md` |
 | 54-node near-AC tap smoke | partial | True | PASS | `results/validation/case54_ac_smoke.md` |
+| 54-node near-AC load stress sweep | partial | True | PASS | `results/validation/case54_load_stress.md` |
 | PST siting/sizing capacity gate | partial | True | PASS | `results/validation/pst_siting_validation.md` |
 | Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
 | Kocuk SOCP branch-and-cut migration map | partial | True | PASS | `results/validation/kocuk_migration_audit.md` |
@@ -37,6 +38,7 @@
 ## Blocking Gaps
 
 - **54-node near-AC tap smoke:** Large-case AC residual closes, but this is smoke-scale validation.
+- **54-node near-AC load stress sweep:** Tap optimization converges across load scales; external cases remain open.
 - **PST siting/sizing capacity gate:** Finite site/size/tap master filters branch PST MVA violations.
 - **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
 - **Kocuk SOCP branch-and-cut migration map:** Upstream PST/SOCP/spatial-B&C components are mapped; solver-backed strong cuts are not ported.
