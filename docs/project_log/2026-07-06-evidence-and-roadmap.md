@@ -249,3 +249,6 @@ large run for a valid decomposition.
 - Installed the local conic solver stack in `.venv` and recorded it in
   `requirements-conic.txt`. The solver availability gate now detects cvxpy,
   clarabel, scs, and scipy as available paths for solver-backed SOCP work.
+- Added a solver-backed Edge-SOC SOCP node smoke audit. Clarabel now solves
+  each local four-variable 54-node leaf-edge cone box to the analytic support
+  bound, while full network SOCP closure and callback integration remain open.

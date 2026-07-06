@@ -19,6 +19,13 @@ RELAXATION_SPECS: tuple[EvidenceSpec, ...] = (
         "Current solver-backed SOCP closure requires an available conic-capable dependency path.",
     ),
     EvidenceSpec(
+        "Edge-SOC solver-backed node smoke",
+        "partial",
+        True,
+        "results/validation/edge_soc_socp_node.md",
+        "Clarabel solves local Edge-SOC SOCP boxes; full network SOCP closure remains open.",
+    ),
+    EvidenceSpec(
         "BIM/SOCP lifted AC diagnostic",
         "partial",
         True,
