@@ -168,6 +168,13 @@ READINESS_SPECS: tuple[EvidenceSpec, ...] = (
         "All finite leaf-edge box vertices are cut closed; solver lower bounds remain open.",
     ),
     EvidenceSpec(
+        "Edge-SOC LP vertex gap audit",
+        "partial",
+        True,
+        "results/validation/edge_soc_lp_audit.md",
+        "LP-relaxation vertices still expose residual after current cuts.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

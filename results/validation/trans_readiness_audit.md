@@ -33,6 +33,7 @@
 | Analytic Edge-SOC box worst-point cuts | partial | True | PASS | `results/validation/edge_soc_box_cuts.md` |
 | Edge-SOC cut-loop validity audit | partial | True | PASS | `results/validation/edge_soc_cut_validity.md` |
 | Edge-SOC leaf-box vertex coverage | partial | True | PASS | `results/validation/edge_soc_vertex_coverage.md` |
+| Edge-SOC LP vertex gap audit | partial | True | LIMIT | `results/validation/edge_soc_lp_audit.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Repeated case54 benchmark timing | partial | True | PASS | `results/validation/case54_repeat_timing.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
@@ -57,6 +58,7 @@
 - **Analytic Edge-SOC box worst-point cuts:** Per-box analytic worst points are cut closed; node lower bounds remain open.
 - **Edge-SOC cut-loop validity audit:** Generated cuts are source-separating and sampled-valid on rank-one AC points.
 - **Edge-SOC leaf-box vertex coverage:** All finite leaf-edge box vertices are cut closed; solver lower bounds remain open.
+- **Edge-SOC LP vertex gap audit:** LP-relaxation vertices still expose residual after current cuts.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Repeated case54 benchmark timing:** Repeated runs show objective stability; broader external cases remain open.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.

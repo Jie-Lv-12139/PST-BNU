@@ -204,3 +204,6 @@ large run for a valid decomposition.
   enumeration for each scale.
 - Split the Trans-readiness evidence registry out of `readiness.py` so future
   validation rows can be added without violating the 300-line file limit.
+- Added an Edge-SOC finite LP-vertex audit. Current cuts close original lifted
+  box vertices, but induced LP-relaxation vertices still expose a measurable
+  residual gap before a solver-backed conic lower-bound proof.
