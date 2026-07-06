@@ -246,3 +246,6 @@ large run for a valid decomposition.
 - Added a conic solver availability gate. The current `.venv` has no available
   cvxpy/scipy/gurobi-style dependency path, so solver-backed SOCP closure is a
   recorded environment blocker rather than an implicit assumption.
+- Installed the local conic solver stack in `.venv` and recorded it in
+  `requirements-conic.txt`. The solver availability gate now detects cvxpy,
+  clarabel, scs, and scipy as available paths for solver-backed SOCP work.

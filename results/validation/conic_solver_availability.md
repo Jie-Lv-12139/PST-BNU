@@ -1,6 +1,6 @@
 # Conic Solver Availability
 
-Status: MISSING
+Status: PASS
 
 ## Material Passport
 
@@ -12,16 +12,16 @@ Status: MISSING
 
 | candidate | modules | available |
 | --- | --- | --- |
-| cvxpy+clarabel | `cvxpy, clarabel` | False |
-| cvxpy+scs | `cvxpy, scs` | False |
+| cvxpy+clarabel | `cvxpy, clarabel` | True |
+| cvxpy+scs | `cvxpy, scs` | True |
 | cvxpy+ecos | `cvxpy, ecos` | False |
-| scipy-lp-only | `scipy` | False |
+| scipy-lp-only | `scipy` | True |
 | gurobipy | `gurobipy` | False |
 
 ## Summary
 
 - candidate_count: `5`
-- available_candidate_count: `0`
+- available_candidate_count: `3`
 
 ## Interpretation
 
