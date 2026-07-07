@@ -295,3 +295,5 @@ large run for a valid decomposition.
 - Added a BIM/SOCP loss-weighted load stress sweep. The stronger lower bound
   keeps pruning across 54-node load scales under an explicit numerical stress
   tolerance, while still not claiming full AC/MISOCP proof.
+- Added a small ring AC PST validation. The 3-bus ring selects nonzero tap
+  `-1` with zero-tap worse, replacing two-bus-only small-case evidence.

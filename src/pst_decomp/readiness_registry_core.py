@@ -26,6 +26,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Fixed tap subproblem solves nonlinear AC equations.",
     ),
     EvidenceSpec(
+        "Small ring AC PST nonzero tap",
+        "proved",
+        True,
+        "results/validation/ring_ac_pst_validation.md",
+        "Three-bus ring AC power-flow enumeration selects a nonzero PST tap.",
+    ),
+    EvidenceSpec(
         "54-node data provenance and parser",
         "proved",
         True,

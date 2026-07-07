@@ -14,6 +14,7 @@
 | Toy recourse cut validity | proved | True | PASS | `results/validation/toy_validation.md` |
 | Master-tap/subproblem bridge | proved | True | PASS | `results/validation/pst_bridge_validation.md` |
 | Two-bus near-AC tap optimization | proved | True | PASS | `results/validation/ac_pf_tap_validation.md` |
+| Small ring AC PST nonzero tap | proved | True | PASS | `results/validation/ring_ac_pst_validation.md` |
 | 54-node data provenance and parser | proved | True | PASS | `results/validation/case54_inventory.md` |
 | 54-node near-AC tap smoke | partial | True | PASS | `results/validation/case54_ac_smoke.md` |
 | 54-node BIM/SOCP master tap sweep | partial | True | PASS | `results/validation/bim_socp_tap_sweep.md` |
