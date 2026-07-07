@@ -278,3 +278,7 @@ large run for a valid decomposition.
 - Added a BIM/SOCP siting-sizing lower-bound load stress sweep. The same
   small-domain lower-bound relation now holds across 54-node load-scale
   scenarios, while broader external-case proof remains open.
+- Added a BIM/SOCP lower-bound finite master loop. The master orders
+  site/size/tap candidates by solver-backed lower bounds and updates an
+  incumbent with near-AC surrogate subproblems; the loop matches exhaustive
+  finite-domain optimum while exposing that the current bounds do not prune.

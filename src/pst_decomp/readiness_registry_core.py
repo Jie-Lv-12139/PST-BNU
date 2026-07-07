@@ -89,6 +89,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Small-domain BIM/SOCP lower-bound relation survives 54-node load-scale stress scenarios.",
     ),
     EvidenceSpec(
+        "BIM/SOCP lower-bound finite master loop",
+        "partial",
+        True,
+        "results/validation/bim_socp_finite_master_loop.md",
+        "Finite master loop ordered by BIM/SOCP lower bounds matches the near-AC surrogate optimum while exposing weak pruning.",
+    ),
+    EvidenceSpec(
         "PST siting/sizing load stress sweep",
         "partial",
         True,
