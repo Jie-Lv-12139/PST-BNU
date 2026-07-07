@@ -9,6 +9,7 @@ import cvxpy as cp
 
 from .at_envelopes import compute_at_planes
 from .ring_ac_pst import RingACCase, RingACPFTapResult, _ybus
+from .ring_socp_residuals import ring_lifted_residuals
 from .spatial_branching import Bounds
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
@@ -158,48 +159,6 @@ def _angle_residuals(
     return residuals
 
 
-def _residuals(
-    case: RingACCase,
-    tap: int,
-    v_values: tuple[float, ...],
-    c_values: tuple[float, ...],
-    s_values: tuple[float, ...],
-) -> tuple[float, float, float]:
-    ybus = _ybus(case, tap)
-    max_p = 0.0
-    max_q = 0.0
-    for node in range(1, case.bus_count):
-        p_value = 0.0
-        q_value = 0.0
-        for other in range(case.bus_count):
-            y_value = ybus[node][other]
-            if abs(y_value) == 0.0:
-                continue
-            if node == other:
-                c_item, s_item = v_values[node], 0.0
-            else:
-                for idx, branch in enumerate(case.branches):
-                    if branch.from_bus == node and branch.to_bus == other:
-                        c_item, s_item = c_values[idx], s_values[idx]
-                        break
-                    if branch.from_bus == other and branch.to_bus == node:
-                        c_item, s_item = c_values[idx], -s_values[idx]
-                        break
-                else:
-                    raise ValueError(f"missing branch {node}->{other}")
-            p_value += y_value.real * c_item + y_value.imag * s_item
-            q_value += y_value.real * s_item - y_value.imag * c_item
-        p_load, q_load = case.pq_loads[node]
-        max_p = max(max_p, abs(p_value + p_load))
-        max_q = max(max_q, abs(q_value + q_load))
-    max_soc = 0.0
-    for idx, branch in enumerate(case.branches):
-        lhs = c_values[idx] * c_values[idx] + s_values[idx] * s_values[idx]
-        rhs = v_values[branch.from_bus] * v_values[branch.to_bus]
-        max_soc = max(max_soc, max(0.0, lhs - rhs))
-    return max_p, max_q, max_soc
-
-
 def solve_ring_socp_node(
     case: RingACCase,
     tap: int,
@@ -268,6 +227,27 @@ def solve_ring_socp_node(
     problem = cp.Problem(objective, constraints)
     requested = solver_name if solver_name is not None else preferred_conic_solver()
     actual_solver, status, value = _solve_with_fallback(problem, requested)
+    if v_sq.value is None or c_var.value is None or s_var.value is None or theta_var.value is None:
+        nan_v = tuple(float("nan") for _ in range(bus_count))
+        nan_e = tuple(float("nan") for _ in range(branch_count))
+        return RingSOCPNodeResult(
+            tap=tap,
+            solver_name=actual_solver,
+            solver_status=status,
+            dual_available=False,
+            objective_value=value,
+            bus_count=bus_count,
+            branch_count=branch_count,
+            v_sq=nan_v,
+            c_values=nan_e,
+            s_values=nan_e,
+            theta_values=nan_v,
+            angle_residuals=(),
+            max_angle_residual=float("inf"),
+            max_soc_violation=float("inf"),
+            max_p_balance_residual=float("inf"),
+            max_q_balance_residual=float("inf"),
+        )
     values = (
         tuple(float(item) for item in v_sq.value.tolist()),
         tuple(float(item) for item in c_var.value.tolist()),
@@ -275,7 +255,7 @@ def solve_ring_socp_node(
         tuple(float(item) for item in theta_var.value.tolist()),
     )
     angle_residuals = _angle_residuals(case, values[1], values[2], values[3])
-    max_p, max_q, max_soc = _residuals(case, tap, values[0], values[1], values[2])
+    max_p, max_q, max_soc = ring_lifted_residuals(case, tap, values[0], values[1], values[2])
     return RingSOCPNodeResult(
         tap=tap,
         solver_name=actual_solver,

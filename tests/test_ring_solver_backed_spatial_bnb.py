@@ -8,6 +8,7 @@ from pst_decomp.ring_socp_node import (
     solve_ring_socp_node,
 )
 from pst_decomp.ring_spatial_bnb import solve_ring_fixed_tap_spatial_bnb
+from pst_decomp.ring_two_stage_decomposition import solve_ring_two_stage_pst
 
 
 class RingSolverBackedSpatialBNBTests(unittest.TestCase):
@@ -36,6 +37,15 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertGreater(result.solved_node_count, 1)
         self.assertEqual(result.coverage.status, "PASS")
         self.assertLessEqual(result.upper_bound - result.lower_bound, 1e-3)
+
+    def test_two_stage_master_selects_nonzero_pst_on_ring(self):
+        result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
+
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(result.best_tap, -1)
+        self.assertTrue(result.zero_tap_feasible)
+        self.assertGreater(result.zero_tap_objective, result.objective_value)
+        self.assertTrue(result.pst_on_ring)
 
 
 if __name__ == "__main__":
