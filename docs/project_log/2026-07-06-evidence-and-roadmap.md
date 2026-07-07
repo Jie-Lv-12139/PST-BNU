@@ -272,3 +272,6 @@ large run for a valid decomposition.
   site/size/tap bridge now reruns across load scales and continues to agree
   with the near-AC finite optimizer, while broad external-case MISOCP evidence
   remains open.
+- Added a BIM/SOCP siting-sizing lower-bound audit. The voltage-square
+  lower-bound relation now covers the small 54-node site/size/tap candidate
+  domain, while full siting/sizing MISOCP proof remains open.

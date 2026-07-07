@@ -75,6 +75,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Solver-backed site/size/tap bridge aligns with near-AC selection across load scales.",
     ),
     EvidenceSpec(
+        "BIM/SOCP siting-sizing lower-bound audit",
+        "partial",
+        True,
+        "results/validation/bim_socp_siting_sizing_lower_bound.md",
+        "Small-domain site/size/tap BIM/SOCP voltage-square optima lower-bound near-AC lifted candidate objectives.",
+    ),
+    EvidenceSpec(
         "PST siting/sizing load stress sweep",
         "partial",
         True,

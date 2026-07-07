@@ -21,6 +21,7 @@
 | PST siting/sizing capacity gate | partial | True | PASS | `results/validation/pst_siting_validation.md` |
 | 54-node BIM/SOCP siting-sizing bridge | partial | True | PASS | `results/validation/bim_socp_siting_sizing.md` |
 | BIM/SOCP siting-sizing load stress sweep | partial | True | PASS | `results/validation/bim_socp_siting_sizing_stress.md` |
+| BIM/SOCP siting-sizing lower-bound audit | partial | True | PASS | `results/validation/bim_socp_siting_sizing_lower_bound.md` |
 | PST siting/sizing load stress sweep | partial | True | PASS | `results/validation/pst_siting_stress.md` |
 | Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
 | Decomposition load stress sweep | partial | True | PASS | `results/validation/decomposition_stress.md` |
@@ -66,6 +67,7 @@
 - **PST siting/sizing capacity gate:** Finite site/size/tap master filters branch PST MVA violations.
 - **54-node BIM/SOCP siting-sizing bridge:** Small-domain site/size/tap master calls solver-backed BIM/SOCP subproblems and matches near-AC selection.
 - **BIM/SOCP siting-sizing load stress sweep:** Solver-backed site/size/tap bridge aligns with near-AC selection across load scales.
+- **BIM/SOCP siting-sizing lower-bound audit:** Small-domain site/size/tap BIM/SOCP voltage-square optima lower-bound near-AC lifted candidate objectives.
 - **PST siting/sizing load stress sweep:** Joint site/size/tap optimization is rerun across load scales.
 - **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
 - **Decomposition load stress sweep:** Finite decomposition trace matches exhaustive enumeration across load scales.
