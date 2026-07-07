@@ -16,12 +16,12 @@ Status: PASS
 | cvxpy+scs | `cvxpy, scs` | True |
 | cvxpy+ecos | `cvxpy, ecos` | False |
 | scipy-lp-only | `scipy` | True |
-| gurobipy | `gurobipy` | False |
+| gurobipy | `gurobipy` | True |
 
 ## Summary
 
 - candidate_count: `5`
-- available_candidate_count: `3`
+- available_candidate_count: `4`
 
 ## Interpretation
 
