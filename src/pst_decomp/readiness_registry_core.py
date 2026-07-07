@@ -16,7 +16,7 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "proved",
         True,
         "results/validation/parametric_obbt_validation.md",
-        "OBBT dual certificates generate global lower/upper Ry+Qx>=s cuts checked over all toy binary y.",
+        "Linear and SOC OBBT dual certificates generate global lower/upper Ry+Qx>=s cuts checked over all toy binary y.",
     ),
     EvidenceSpec(
         "Master-tap/subproblem bridge",

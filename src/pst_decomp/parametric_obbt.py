@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Literal, Sequence
 
 from .toy import AffineCut
@@ -50,6 +51,60 @@ class LinearParametricRelaxation:
 
 
 @dataclass(frozen=True)
+class SecondOrderConeParametricConstraint:
+    """One affine SOC row in the convention F_x x + F_y y - g in SOC."""
+
+    x_matrix: tuple[tuple[float, ...], ...]
+    y_matrix: tuple[tuple[float, ...], ...]
+    offset_vector: tuple[float, ...]
+    variable_names: tuple[str, ...]
+    y_names: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        cone_dim = len(self.offset_vector)
+        if cone_dim < 2:
+            raise ValueError("SOC dimension must be at least two")
+        if len(self.x_matrix) != cone_dim or len(self.y_matrix) != cone_dim:
+            raise ValueError("SOC affine maps must match cone dimension")
+        if any(len(row) != len(self.variable_names) for row in self.x_matrix):
+            raise ValueError("all SOC x rows must match variable count")
+        if any(len(row) != len(self.y_names) for row in self.y_matrix):
+            raise ValueError("all SOC y rows must match y count")
+
+    @property
+    def cone_dim(self) -> int:
+        return len(self.offset_vector)
+
+    @property
+    def x_dim(self) -> int:
+        return len(self.variable_names)
+
+    @property
+    def y_dim(self) -> int:
+        return len(self.y_names)
+
+    def variable_index(self, name: str) -> int:
+        try:
+            return self.variable_names.index(name)
+        except ValueError as exc:
+            raise ValueError(f"unknown conic variable: {name}") from exc
+
+    def cone_value(
+        self,
+        y: Sequence[int | float],
+        x: Sequence[float],
+    ) -> tuple[float, ...]:
+        _check_width("y", y, self.y_dim)
+        _check_width("x", x, self.x_dim)
+        return tuple(
+            _dot(self.x_matrix[row], x)
+            + _dot(self.y_matrix[row], y)
+            - float(self.offset_vector[row])
+            for row in range(self.cone_dim)
+        )
+
+
+@dataclass(frozen=True)
 class ParametricOBBTCut:
     sense: Literal["lower", "upper"]
     variable_name: str
@@ -95,12 +150,18 @@ class ParametricOBBTValidation:
     status: str
     lower_cut: ParametricOBBTCut
     upper_cut: ParametricOBBTCut
+    soc_lower_cut: ParametricOBBTCut
+    soc_upper_cut: ParametricOBBTCut
     recourse_cut: AffineCut
     lower_cut_valid_all_y: bool
     upper_cut_valid_all_y: bool
+    soc_lower_cut_valid_all_y: bool
+    soc_upper_cut_valid_all_y: bool
+    soc_points_feasible: bool
     recourse_dual_uses_parametric_cut: bool
     y_count: int
     feasible_point_count: int
+    soc_feasible_point_count: int
 
 
 def generate_parametric_obbt_cut(
@@ -150,11 +211,11 @@ def generate_parametric_obbt_cut(
         sense=sense,
         variable_name=variable_name,
         variable_index=variable_index,
-        bound_coefficients=tuple(float(value) for value in bound_coefficients),
-        bound_constant=float(bound_constant),
-        r_coefficients=tuple(float(value) for value in r_coefficients),
-        q_coefficients=tuple(float(value) for value in q_coefficients),
-        rhs=float(rhs),
+        bound_coefficients=_clean_tuple(bound_coefficients),
+        bound_constant=_clean_float(bound_constant),
+        r_coefficients=_clean_tuple(r_coefficients),
+        q_coefficients=_clean_tuple(q_coefficients),
+        rhs=_clean_float(rhs),
         dual=dual_tuple,
         source_dual_status=source_dual_status,
     )
@@ -209,12 +270,78 @@ def solve_parametric_obbt_cut(
     )
 
 
+def generate_soc_parametric_obbt_cut(
+    constraint: SecondOrderConeParametricConstraint,
+    *,
+    variable_name: str,
+    sense: Literal["lower", "upper"],
+    dual: Sequence[float],
+    tolerance: float = TOLERANCE,
+    source_dual_status: str = "provided_soc_dual",
+) -> ParametricOBBTCut:
+    dual_tuple = tuple(float(value) for value in dual)
+    _check_width("soc dual", dual_tuple, constraint.cone_dim)
+    if not _is_soc_member(dual_tuple, tolerance):
+        raise ValueError("SOC dual certificate must belong to the dual cone")
+
+    variable_index = constraint.variable_index(variable_name)
+    target_sign = 1.0 if sense == "lower" else -1.0
+    stationarity = _transpose_matvec(constraint.x_matrix, dual_tuple)
+    target = tuple(
+        target_sign if idx == variable_index else 0.0
+        for idx in range(constraint.x_dim)
+    )
+    if not _close_tuple(stationarity, target, tolerance):
+        raise ValueError("SOC dual certificate does not satisfy F_x^T eta = +/- e_j")
+
+    y_dual = _transpose_matvec(constraint.y_matrix, dual_tuple)
+    offset_dot_dual = _dot(constraint.offset_vector, dual_tuple)
+    unit_q = tuple(1.0 if idx == variable_index else 0.0 for idx in range(constraint.x_dim))
+
+    if sense == "lower":
+        bound_coefficients = tuple(-value for value in y_dual)
+        bound_constant = offset_dot_dual
+        r_coefficients = tuple(-value for value in bound_coefficients)
+        q_coefficients = unit_q
+        rhs = bound_constant
+    elif sense == "upper":
+        bound_coefficients = y_dual
+        bound_constant = -offset_dot_dual
+        r_coefficients = bound_coefficients
+        q_coefficients = tuple(-value for value in unit_q)
+        rhs = -bound_constant
+    else:
+        raise ValueError("sense must be 'lower' or 'upper'")
+
+    return ParametricOBBTCut(
+        sense=sense,
+        variable_name=variable_name,
+        variable_index=variable_index,
+        bound_coefficients=_clean_tuple(bound_coefficients),
+        bound_constant=_clean_float(bound_constant),
+        r_coefficients=_clean_tuple(r_coefficients),
+        q_coefficients=_clean_tuple(q_coefficients),
+        rhs=_clean_float(rhs),
+        dual=dual_tuple,
+        source_dual_status=source_dual_status,
+    )
+
+
 def validate_parametric_cut_on_points(
     cut: ParametricOBBTCut,
     points: Sequence[tuple[Sequence[int | float], Sequence[float]]],
     tolerance: float = TOLERANCE,
 ) -> bool:
     return all(cut.is_satisfied(y, x, tolerance) for y, x in points)
+
+
+def is_soc_constraint_satisfied(
+    constraint: SecondOrderConeParametricConstraint,
+    y: Sequence[int | float],
+    x: Sequence[float],
+    tolerance: float = TOLERANCE,
+) -> bool:
+    return _is_soc_member(constraint.cone_value(y, x), tolerance)
 
 
 def build_recourse_lower_bound_from_duals(
@@ -295,7 +422,24 @@ def build_sample_parametric_obbt_validation() -> ParametricOBBTValidation:
         sense="upper",
         y_fixed=(1, 0),
     )
+    soc_lower_constraint = _sample_soc_lower_constraint()
+    soc_upper_constraint = _sample_soc_upper_constraint()
+    soc_lower = generate_soc_parametric_obbt_cut(
+        soc_lower_constraint,
+        variable_name="z",
+        sense="lower",
+        dual=(1.0, 0.0, 0.0),
+        source_dual_status="soc_dual_certificate",
+    )
+    soc_upper = generate_soc_parametric_obbt_cut(
+        soc_upper_constraint,
+        variable_name="z",
+        sense="upper",
+        dual=(1.0, 0.0, 0.0),
+        source_dual_status="soc_dual_certificate",
+    )
     points = _sample_feasible_points()
+    soc_points = _sample_conic_feasible_points()
     recourse_cut = build_recourse_lower_bound_from_duals(
         objective=(1.0,),
         recourse_matrix=(),
@@ -307,21 +451,45 @@ def build_sample_parametric_obbt_validation() -> ParametricOBBTValidation:
     )
     lower_valid = validate_parametric_cut_on_points(lower, points)
     upper_valid = validate_parametric_cut_on_points(upper, points)
+    soc_lower_valid = validate_parametric_cut_on_points(soc_lower, soc_points)
+    soc_upper_valid = validate_parametric_cut_on_points(soc_upper, soc_points)
+    soc_points_feasible = all(
+        is_soc_constraint_satisfied(soc_lower_constraint, y, x)
+        and is_soc_constraint_satisfied(soc_upper_constraint, y, x)
+        for y, x in soc_points
+    )
     recourse_uses_parametric = (
         recourse_cut.coefficients == lower.bound_coefficients
         and abs(recourse_cut.constant - lower.bound_constant) <= TOLERANCE
     )
-    status = "PASS" if lower_valid and upper_valid and recourse_uses_parametric else "FAIL"
+    status = (
+        "PASS"
+        if (
+            lower_valid
+            and upper_valid
+            and soc_lower_valid
+            and soc_upper_valid
+            and soc_points_feasible
+            and recourse_uses_parametric
+        )
+        else "FAIL"
+    )
     return ParametricOBBTValidation(
         status=status,
         lower_cut=lower,
         upper_cut=upper,
+        soc_lower_cut=soc_lower,
+        soc_upper_cut=soc_upper,
         recourse_cut=recourse_cut,
         lower_cut_valid_all_y=lower_valid,
         upper_cut_valid_all_y=upper_valid,
+        soc_lower_cut_valid_all_y=soc_lower_valid,
+        soc_upper_cut_valid_all_y=soc_upper_valid,
+        soc_points_feasible=soc_points_feasible,
         recourse_dual_uses_parametric_cut=recourse_uses_parametric,
         y_count=4,
         feasible_point_count=len(points),
+        soc_feasible_point_count=len(soc_points),
     )
 
 
@@ -335,12 +503,18 @@ def render_parametric_obbt_report(result: ParametricOBBTValidation) -> str:
         "",
         "- artifact_type: `validation_report`",
         "- scope: `parametric_obbt_dual_cut_generation`",
-        "- limitation: `toy linear-conic evidence before AC SOCP integration`",
+        "- conic_scope: `toy_soc_parametric_obbt_dual_validation`",
+        "- limitation: `AC SOCP integration remains the next layer`",
         "",
-        "## Generated Cuts",
+        "## Generated Linear Cuts",
         "",
         _format_cut("lower", result.lower_cut),
         _format_cut("upper", result.upper_cut),
+        "",
+        "## Generated SOC Cuts",
+        "",
+        _format_cut("soc lower", result.soc_lower_cut),
+        _format_cut("soc upper", result.soc_upper_cut),
         "",
         "## All-y Validity",
         "",
@@ -348,6 +522,14 @@ def render_parametric_obbt_report(result: ParametricOBBTValidation) -> str:
         f"- feasible_points_checked: `{result.feasible_point_count}`",
         f"- lower_cut_valid_all_y: `{result.lower_cut_valid_all_y}`",
         f"- upper_cut_valid_all_y: `{result.upper_cut_valid_all_y}`",
+        "",
+        "## Toy Conic All-y Validity",
+        "",
+        f"- binary_y_vectors_checked: `{result.y_count}`",
+        f"- conic_feasible_points_checked: `{result.soc_feasible_point_count}`",
+        f"- soc_points_feasible: `{result.soc_points_feasible}`",
+        f"- soc_lower_cut_valid_all_y: `{result.soc_lower_cut_valid_all_y}`",
+        f"- soc_upper_cut_valid_all_y: `{result.soc_upper_cut_valid_all_y}`",
         "",
         "## Luo-Mehrotra Recourse Link",
         "",
@@ -358,9 +540,10 @@ def render_parametric_obbt_report(result: ParametricOBBTValidation) -> str:
         "## Interpretation",
         "",
         "This report verifies the planned pOBBT object directly: OBBT dual",
-        "certificates generate lower and upper affine bounds, each bound is",
-        "stored as `R y + Q x >= s`, and the resulting `Q x >= s - R y` row",
-        "contributes through its dual multiplier to a recourse lower bound.",
+        "certificates, including explicit SOC-dual certificates, generate lower",
+        "and upper affine bounds. Each bound is stored as `R y + Q x >= s`,",
+        "and the resulting `Q x >= s - R y` row contributes through its dual",
+        "multiplier to a recourse lower bound.",
     ]
     return "\n".join(lines) + "\n"
 
@@ -401,6 +584,22 @@ def _close_tuple(
     )
 
 
+def _clean_float(value: float, tolerance: float = TOLERANCE) -> float:
+    numeric = float(value)
+    return 0.0 if abs(numeric) <= tolerance else numeric
+
+
+def _clean_tuple(values: Sequence[float]) -> tuple[float, ...]:
+    return tuple(_clean_float(value) for value in values)
+
+
+def _is_soc_member(vector: Sequence[float], tolerance: float) -> bool:
+    if len(vector) < 2:
+        raise ValueError("SOC vector must have dimension at least two")
+    tail_norm = math.sqrt(sum(float(value) * float(value) for value in vector[1:]))
+    return float(vector[0]) + tolerance >= tail_norm
+
+
 def _normalize_matrix(
     matrix: Sequence[Sequence[float]],
     width: int,
@@ -439,6 +638,47 @@ def _sample_feasible_points() -> tuple[tuple[tuple[int, int], tuple[float]], ...
     return tuple(points)
 
 
+def _sample_soc_lower_constraint() -> SecondOrderConeParametricConstraint:
+    return SecondOrderConeParametricConstraint(
+        x_matrix=((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+        y_matrix=((2.0, -1.0), (0.0, 0.0), (0.0, 0.0)),
+        offset_vector=(1.0, 0.0, 0.0),
+        variable_names=("z", "u", "v"),
+        y_names=("build_a", "build_b"),
+    )
+
+
+def _sample_soc_upper_constraint() -> SecondOrderConeParametricConstraint:
+    return SecondOrderConeParametricConstraint(
+        x_matrix=((-1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)),
+        y_matrix=((1.0, -1.0), (0.0, 0.0), (0.0, 0.0)),
+        offset_vector=(-5.0, 0.0, 0.0),
+        variable_names=("z", "u", "v"),
+        y_names=("build_a", "build_b"),
+    )
+
+
+def _sample_conic_feasible_points() -> tuple[tuple[tuple[int, int], tuple[float, float, float]], ...]:
+    points: list[tuple[tuple[int, int], tuple[float, float, float]]] = []
+    cone_tail = (0.2, 0.15)
+    cone_margin = math.sqrt(cone_tail[0] * cone_tail[0] + cone_tail[1] * cone_tail[1])
+    for y0 in (0, 1):
+        for y1 in (0, 1):
+            y = (y0, y1)
+            lower = 1.0 - 2.0 * y0 + y1
+            upper = 5.0 + y0 - y1
+            points.extend(
+                (
+                    (y, (lower, 0.0, 0.0)),
+                    (y, ((lower + upper) / 2.0, 0.0, 0.0)),
+                    (y, (upper, 0.0, 0.0)),
+                    (y, (lower + cone_margin, cone_tail[0], cone_tail[1])),
+                    (y, (upper - cone_margin, cone_tail[0], cone_tail[1])),
+                )
+            )
+    return tuple(points)
+
+
 def _format_cut(label: str, cut: ParametricOBBTCut) -> str:
     return "\n".join(
         (
@@ -449,9 +689,9 @@ def _format_cut(label: str, cut: ParametricOBBTCut) -> str:
             f"- bound_coefficients: `{cut.bound_coefficients}`",
             f"- bound_constant: `{cut.bound_constant:.10f}`",
             f"- r_coefficients: `{cut.r_coefficients}`",
-        f"- q_coefficients: `{cut.q_coefficients}`",
-        f"- rhs: `{cut.rhs:.10f}`",
-        f"- source_dual_status: `{cut.source_dual_status}`",
-        "",
-    )
+            f"- q_coefficients: `{cut.q_coefficients}`",
+            f"- rhs: `{cut.rhs:.10f}`",
+            f"- source_dual_status: `{cut.source_dual_status}`",
+            "",
+        )
     )
