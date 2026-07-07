@@ -46,6 +46,7 @@ class TransReadinessTests(unittest.TestCase):
         requirements = {spec.requirement for spec in READINESS_SPECS}
 
         self.assertIn("Toy recourse cut validity", requirements)
+        self.assertIn("Parametric OBBT dual cut generation", requirements)
         self.assertIn("Small ring AC PST nonzero tap", requirements)
         self.assertIn("54-node BIM/SOCP master tap sweep", requirements)
         self.assertIn("54-node BIM/SOCP siting-sizing bridge", requirements)

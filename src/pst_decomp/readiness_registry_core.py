@@ -12,6 +12,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Cuts match exhaustive truth on a finite toy recourse model.",
     ),
     EvidenceSpec(
+        "Parametric OBBT dual cut generation",
+        "proved",
+        True,
+        "results/validation/parametric_obbt_validation.md",
+        "OBBT dual certificates generate global lower/upper Ry+Qx>=s cuts checked over all toy binary y.",
+    ),
+    EvidenceSpec(
         "Master-tap/subproblem bridge",
         "proved",
         True,

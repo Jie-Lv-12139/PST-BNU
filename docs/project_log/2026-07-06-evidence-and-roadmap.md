@@ -297,3 +297,9 @@ large run for a valid decomposition.
   tolerance, while still not claiming full AC/MISOCP proof.
 - Added a small ring AC PST validation. The 3-bus ring selects nonzero tap
   `-1` with zero-tap worse, replacing two-bus-only small-case evidence.
+- Refocused the evidence chain on the planned parametric OBBT object. Added
+  lower and upper OBBT dual cut generation in the form `R y + Q x >= s`,
+  verified both cuts against all binary `y` in a toy relaxation, and showed the
+  parametric cut row entering a Luo-Mehrotra-style recourse dual lower bound.
+  The 54-node and ring studies remain supporting smoke evidence, not the core
+  mathematical contribution.

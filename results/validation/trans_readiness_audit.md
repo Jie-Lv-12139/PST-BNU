@@ -12,6 +12,7 @@
 | requirement | state | blocking | evidence_status | evidence |
 | --- | --- | --- | --- | --- |
 | Toy recourse cut validity | proved | True | PASS | `results/validation/toy_validation.md` |
+| Parametric OBBT dual cut generation | proved | True | PASS | `results/validation/parametric_obbt_validation.md` |
 | Master-tap/subproblem bridge | proved | True | PASS | `results/validation/pst_bridge_validation.md` |
 | Two-bus near-AC tap optimization | proved | True | PASS | `results/validation/ac_pf_tap_validation.md` |
 | Small ring AC PST nonzero tap | proved | True | PASS | `results/validation/ring_ac_pst_validation.md` |

@@ -17,7 +17,7 @@ class RingBranch:
 @dataclass(frozen=True)
 class RingACCase:
     branches: tuple[RingBranch, ...]
-    pq_loads: dict[int, tuple[float, float]]
+    pq_loads: tuple[tuple[float, float], ...]
     tap_values: tuple[int, ...]
     step_deg: float
     tap_weight: float
@@ -42,7 +42,7 @@ class RingACCase:
                 RingBranch(1, 2, 0.015, 0.12, False),
                 RingBranch(2, 0, 0.02, 0.18, False),
             ),
-            pq_loads={1: (1.0, 0.25), 2: (-0.2, -0.02)},
+            pq_loads=((0.0, 0.0), (1.0, 0.25), (-0.2, -0.02)),
             tap_values=tuple(range(-6, 7)),
             step_deg=2.5,
             tap_weight=0.002,
