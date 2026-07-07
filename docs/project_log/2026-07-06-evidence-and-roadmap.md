@@ -327,3 +327,11 @@ large run for a valid decomposition.
   and certifies every tap either by fixed-tap gap closure or incumbent
   lower-bound dominance. This completes the small ring Route A milestone while
   keeping 54-node full closure as a separate later milestone.
+- Finalized the user-goal closure record. Gurobi availability is now recorded in
+  `requirements-conic.txt` and `results/validation/conic_solver_availability.md`;
+  the theory closure report now explicitly cites
+  `results/validation/ring_solver_backed_spatial_bnb.md` for the solver-backed
+  Kocuk spatial BNB and strict finite-tap/two-stage AC split. The final
+  verification pass ran the full unittest suite with 169 passing tests, reran
+  both ring-BNB and theory-mainline report writers, and left the git worktree
+  clean after the closure commits.
