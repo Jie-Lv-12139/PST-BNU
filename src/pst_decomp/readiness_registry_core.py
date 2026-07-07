@@ -96,6 +96,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Finite master loop ordered by BIM/SOCP lower bounds matches the near-AC surrogate optimum while exposing weak pruning.",
     ),
     EvidenceSpec(
+        "BIM/SOCP finite master loop load stress sweep",
+        "partial",
+        True,
+        "results/validation/bim_socp_finite_master_loop_stress.md",
+        "Lower-bound finite master loop closes across 54-node load-scale scenarios while pruning remains weak.",
+    ),
+    EvidenceSpec(
         "PST siting/sizing load stress sweep",
         "partial",
         True,

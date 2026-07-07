@@ -282,3 +282,7 @@ large run for a valid decomposition.
   site/size/tap candidates by solver-backed lower bounds and updates an
   incumbent with near-AC surrogate subproblems; the loop matches exhaustive
   finite-domain optimum while exposing that the current bounds do not prune.
+- Added a BIM/SOCP finite master loop load stress sweep. The
+  lower-bound-ordered finite master/subproblem loop closes across 54-node
+  load scales while recording that current SOCP bounds still provide weak
+  pruning.
