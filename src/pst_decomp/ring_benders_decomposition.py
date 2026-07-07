@@ -8,6 +8,11 @@ from scipy.optimize import Bounds as ScipyBounds
 from scipy.optimize import LinearConstraint, milp
 
 from .ring_benders_cglp import solve_leaf_cglp_cut
+from .luo_mehrotra_decomposition import (
+    ScenarioCut,
+    aggregate_scenario_cuts,
+    solve_worst_case_distribution,
+)
 from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
 from .ring_socp_node import ring_ac_lifted_objective
 from .ring_spatial_bnb import RingFixedTapSpatialBNBResult, solve_ring_fixed_tap_spatial_bnb
@@ -68,6 +73,10 @@ class RingBendersCut:
     raw_symbolic_node_cut_count: int
     max_raw_symbolic_node_cut_value_gap: float
     validated_all_taps: bool
+    scenario_count: int = 1
+    scenario_probabilities: tuple[float, ...] = (1.0,)
+    scenario_names: tuple[str, ...] = ("ring_pst",)
+    scenario_aggregation_source: str = "single_scenario_cglp_aggregation"
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
@@ -215,6 +224,65 @@ def _tap_penalty(case: RingACCase, tap: int) -> float:
     return case.tap_weight * abs(tap)
 
 
+def _aggregate_recourse_scenarios(
+    *,
+    cglp_cut,
+    y_current: Sequence[int | float],
+    scenario_count: int,
+    total_variation_radius: float,
+) -> tuple[
+    tuple[float, ...],
+    float,
+    str,
+    tuple[float, ...],
+    tuple[str, ...],
+    str,
+]:
+    if scenario_count <= 0:
+        raise ValueError("scenario_count must be positive")
+    if scenario_count == 1:
+        return (
+            cglp_cut.coefficients,
+            cglp_cut.constant,
+            "luo_mehrotra_leaf_cglp_single_scenario",
+            (1.0,),
+            ("ring_pst",),
+            "single_scenario_cglp_aggregation",
+        )
+    scenario_names = tuple(f"ring_pst_omega_{idx + 1}" for idx in range(scenario_count))
+    scenario_cuts = tuple(
+        ScenarioCut(
+            scenario=name,
+            coefficients=cglp_cut.coefficients,
+            constant=cglp_cut.constant,
+            leaf_count=cglp_cut.leaf_count,
+            cglp_objective=cglp_cut.constant
+            + sum(float(value) * coefficient for value, coefficient in zip(y_current, cglp_cut.coefficients)),
+            node_ids=tuple(f"{name}:{node_id}" for node_id in cglp_cut.node_ids),
+        )
+        for name in scenario_names
+    )
+    values = tuple(cut.value(y_current) for cut in scenario_cuts)
+    nominal = tuple(1.0 / scenario_count for _ in scenario_cuts)
+    probabilities = solve_worst_case_distribution(
+        values,
+        nominal=nominal,
+        total_variation_radius=total_variation_radius,
+    )
+    aggregated = aggregate_scenario_cuts(
+        probabilities=probabilities,
+        scenario_cuts=scenario_cuts,
+    )
+    return (
+        aggregated.coefficients,
+        aggregated.constant,
+        "luo_mehrotra_worst_case_aggregated_scenario_cuts",
+        aggregated.probabilities,
+        aggregated.scenario_names,
+        aggregated.source,
+    )
+
+
 def _has_ring_network(case: RingACCase) -> bool:
     return case.bus_count >= 3 and case.branch_count >= case.bus_count
 
@@ -277,6 +345,8 @@ def solve_ring_benders_pst(
     global_floor: float = 0.0,
     parametric_all_tap_rows: bool = False,
     use_cut_loop: bool = True,
+    scenario_count: int = 1,
+    total_variation_radius: float = 0.0,
 ) -> RingBendersPSTResult:
     cuts: tuple[RingBendersCut, ...] = ()
     iterations: tuple[RingBendersIteration, ...] = ()
@@ -315,11 +385,24 @@ def solve_ring_benders_pst(
             parametric_max_nodes=max_nodes_per_tap,
             use_cut_loop=use_cut_loop,
         )
+        (
+            aggregated_coefficients,
+            aggregated_constant,
+            cut_source,
+            scenario_probabilities,
+            scenario_names,
+            aggregation_source,
+        ) = _aggregate_recourse_scenarios(
+            cglp_cut=cglp_cut,
+            y_current=master.y,
+            scenario_count=scenario_count,
+            total_variation_radius=total_variation_radius,
+        )
         cut = RingBendersCut(
             selected_tap=master.selected_tap,
-            coefficients=cglp_cut.coefficients,
-            constant=cglp_cut.constant,
-            source="luo_mehrotra_leaf_cglp_single_scenario",
+            coefficients=aggregated_coefficients,
+            constant=aggregated_constant,
+            source=cut_source,
             row_mode=cglp_cut.row_mode,
             dual_backed_leaf_count=cglp_cut.dual_backed_leaf_count,
             dual_row_count=cglp_cut.dual_row_count,
@@ -407,6 +490,10 @@ def solve_ring_benders_pst(
                 cglp_cut.max_raw_symbolic_node_cut_value_gap
             ),
             validated_all_taps=False,
+            scenario_count=scenario_count,
+            scenario_probabilities=scenario_probabilities,
+            scenario_names=scenario_names,
+            scenario_aggregation_source=aggregation_source,
         )
         cut = RingBendersCut(
             selected_tap=cut.selected_tap,
@@ -480,6 +567,10 @@ def solve_ring_benders_pst(
             raw_symbolic_node_cut_count=cut.raw_symbolic_node_cut_count,
             max_raw_symbolic_node_cut_value_gap=cut.max_raw_symbolic_node_cut_value_gap,
             validated_all_taps=_validate_cut(case, cut, gap_tolerance),
+            scenario_count=cut.scenario_count,
+            scenario_probabilities=cut.scenario_probabilities,
+            scenario_names=cut.scenario_names,
+            scenario_aggregation_source=cut.scenario_aggregation_source,
         )
         cuts = cuts + (cut,)
         oracles = oracles + (oracle,)
@@ -531,7 +622,11 @@ def solve_ring_benders_pst(
         has_ring_network=_has_ring_network(case),
         zero_tap_feasible=zero.status == "converged",
         zero_tap_objective=zero_objective,
-        aggregation_status="single_scenario_cglp_aggregation",
+        aggregation_status=(
+            "worst_case_probability_aggregation"
+            if scenario_count > 1
+            else "single_scenario_cglp_aggregation"
+        ),
         dual_row_status=(
             "FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
             if parametric_all_tap_rows

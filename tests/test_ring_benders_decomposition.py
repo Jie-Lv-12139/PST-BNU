@@ -122,6 +122,33 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertTrue(any(abs(value) > 1e-9 for value in nonselected_cut_values))
 
+    def test_benders_loop_aggregates_luo_mehrotra_scenario_cuts(self):
+        case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=2,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            parametric_all_tap_rows=True,
+            scenario_count=2,
+            total_variation_radius=0.4,
+        )
+
+        self.assertEqual(result.aggregation_status, "worst_case_probability_aggregation")
+        self.assertTrue(
+            all(
+                cut.source == "luo_mehrotra_worst_case_aggregated_scenario_cuts"
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(all(cut.scenario_count == 2 for cut in result.cuts))
+        self.assertTrue(
+            all(abs(sum(cut.scenario_probabilities) - 1.0) <= 1e-8 for cut in result.cuts)
+        )
+        self.assertTrue(
+            all(cut.scenario_aggregation_source == "worst_case_probability_aggregation" for cut in result.cuts)
+        )
+
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),

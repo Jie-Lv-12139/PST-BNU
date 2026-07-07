@@ -41,6 +41,9 @@ Status: PARTIAL
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
   and finite-domain CGLP rows use
   raw symbolic multiplier node cuts assembled from audited SOCP dual objective rows.
+  Finite-support scenario cuts are also aggregated through the
+  Luo-Mehrotra worst-case probability LP without changing the physical
+  PST recourse.
   They are still not a complete symbolic parametric multiplier-row system
   for every raw AC/SOCP constraint multiplier.
 - not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed

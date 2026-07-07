@@ -12,6 +12,8 @@ def main() -> None:
         max_nodes_per_tap=12,
         gap_tolerance=1e-3,
         parametric_all_tap_rows=True,
+        scenario_count=2,
+        total_variation_radius=0.4,
     )
     output = Path("results/validation/ring_benders_decomposition.md")
     output.parent.mkdir(parents=True, exist_ok=True)

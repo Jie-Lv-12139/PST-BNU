@@ -490,3 +490,12 @@ large run for a valid decomposition.
   remains `PARTIAL / NOT COMPLETE` because the full Kocuk cut family and every
   AC/SOCP multiplier row are not yet represented in a complete symbolic
   parametric cut system.
+- Added the Luo-Mehrotra scenario aggregation step to the ring PST Benders
+  driver. The implementation now copies the same fixed-tap physical recourse
+  over a finite support, solves the scenario cut row, solves the worst-case
+  probability LP, and aggregates the scenario cuts into the master cut. This
+  moves the ring loop from single-scenario reporting toward Algorithm 1's
+  scenario aggregation row without adding a new physical patch. It remains
+  `PARTIAL / NOT COMPLETE` because the scenario rows are still copies of the
+  same physical recourse and the complete symbolic multiplier-row system plus
+  full Kocuk branch-and-cut callback family remain open.

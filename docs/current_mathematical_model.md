@@ -108,6 +108,10 @@ eta >= theta_leaf * y_t
 
 In finite-domain mode, each tap gets local one-hot leaf regions before the
 CGLP projection, producing cut coefficients over the full one-hot vector.
+The ring Benders driver can also copy the same fixed-tap physical recourse
+over a finite scenario support and aggregate the resulting scenario cuts with
+the Luo-Mehrotra worst-case probability LP. This is a mathematical aggregation
+step only; it does not add another physical patch beyond the PST tap.
 
 The implementation now carries the following raw solver provenance into the
 Benders cut/report trace:
@@ -133,6 +137,7 @@ Benders cut/report trace:
 - raw symbolic multiplier objective gap after same-source PST/affine
   replacement;
 - full raw constraint inventory and dual objective reconstruction gap.
+- worst-case probability aggregation metadata for finite-support scenario cuts.
 
 The raw PST finite-domain multiplier contribution applies solver multipliers to
 the exported `W x >= r - T y` rows. The raw PST symbolic master-row candidates
@@ -182,9 +187,11 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    leaf-level raw symbolic multiplier candidates with a closed fixed-leaf
    objective reconstruction audit. A stronger finite-domain demo trace closes
    the numerical Benders gap, and raw symbolic multiplier node cuts now feed
-   the finite-domain CGLP. The code still lacks a complete symbolic parametric
-   multiplier-row system generated from every raw AC/SOCP constraint multiplier
-   together with the full Kocuk branch-and-cut family.
+   the finite-domain CGLP. The Benders driver also has Luo-Mehrotra worst-case
+   probability aggregation over finite-support copies of the same physical
+   recourse. The code still lacks a complete symbolic parametric multiplier-row
+   system generated from every raw AC/SOCP constraint multiplier together with
+   the full Kocuk branch-and-cut family.
 
 Until both gaps are closed and verified on the nonzero-tap ring demo, the
 project must remain labeled PARTIAL / NOT COMPLETE.
