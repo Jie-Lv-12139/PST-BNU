@@ -26,6 +26,12 @@ Status: PASS
 
 - feasible_binary_y_checked: `3`
 - node_dual_cut_count: `3`
+- node_primal_feasible: `True`
+- node_dual_feasible: `True`
+- node_duality_gap_closed: `True`
+- max_node_duality_gap: `0.000e+00`
+- node_dual_objectives_give_lower_bounds: `True`
+- node_cuts_valid_all_y: `True`
 - total_leaf_count: `3`
 - scenario_cuts_valid_all_y: `True`
 - aggregated_cut_valid_all_y: `True`

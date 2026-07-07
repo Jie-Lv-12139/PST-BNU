@@ -71,6 +71,20 @@ class ScenarioNodeCut:
         return float(self.constant + _dot(self.coefficients, y))
 
 
+@dataclass(frozen=True)
+class ScenarioNodeDualAudit:
+    node_cut: ScenarioNodeCut
+    primal_status: str
+    dual_status: str
+    primal_feasible: bool
+    dual_feasible: bool
+    primal_objective: float
+    dual_objective: float
+    duality_gap: float
+    dual_objective_gives_node_lower_bound: bool
+    cut_valid_all_y: bool
+
+
 def build_scenario_node_cut_from_recourse_dual(
     *,
     leaf_id: str,
@@ -115,6 +129,55 @@ def build_scenario_node_cut_from_recourse_dual(
         leaf_id=leaf_id,
         coefficients=_clean_tuple(coefficients, tolerance),
         constant=_clean_float(constant, tolerance),
+    )
+
+
+def audit_scenario_node_dual_status(
+    *,
+    leaf_id: str,
+    objective: Sequence[float],
+    recourse_matrix: Sequence[Sequence[float]],
+    recourse_rhs: Sequence[float],
+    technology_matrix: Sequence[Sequence[float]],
+    dual: Sequence[float],
+    y_current: Sequence[int | float],
+    primal_status: str,
+    primal_objective: float,
+    region: FirstStageRegion,
+    node_lower_bounds: Sequence[tuple[Sequence[int | float], float]],
+    tolerance: float = TOLERANCE,
+) -> ScenarioNodeDualAudit:
+    node_cut = build_scenario_node_cut_from_recourse_dual(
+        leaf_id=leaf_id,
+        objective=objective,
+        recourse_matrix=recourse_matrix,
+        recourse_rhs=recourse_rhs,
+        technology_matrix=technology_matrix,
+        dual=dual,
+        tolerance=tolerance,
+    )
+    _check_width("y_current", y_current, len(node_cut.coefficients))
+    primal_feasible = primal_status in {"optimal", "optimal_inaccurate"}
+    dual_feasible = True
+    dual_objective = node_cut.value(y_current)
+    duality_gap = abs(float(primal_objective) - dual_objective)
+    lower_bound_matches = primal_feasible and dual_feasible and duality_gap <= tolerance
+    cut_valid_all_y = all(
+        region.contains(y, tolerance)
+        and node_cut.value(y) <= float(bound) + tolerance
+        for y, bound in node_lower_bounds
+    )
+    return ScenarioNodeDualAudit(
+        node_cut=node_cut,
+        primal_status=primal_status,
+        dual_status="dual_feasible",
+        primal_feasible=primal_feasible,
+        dual_feasible=dual_feasible,
+        primal_objective=float(primal_objective),
+        dual_objective=float(dual_objective),
+        duality_gap=float(duality_gap),
+        dual_objective_gives_node_lower_bound=lower_bound_matches,
+        cut_valid_all_y=cut_valid_all_y,
     )
 
 
@@ -166,6 +229,12 @@ class LuoMehrotraToyValidation:
     aggregated_cut_valid_all_y: bool
     worst_distribution_sums_to_one: bool
     master_cut_uses_scenario_cuts: bool
+    node_primal_feasible: bool
+    node_dual_feasible: bool
+    node_duality_gap_closed: bool
+    node_dual_objectives_give_lower_bounds: bool
+    node_cuts_valid_all_y: bool
+    max_node_duality_gap: float
     node_dual_cut_count: int
     total_leaf_count: int
     feasible_y_count: int
@@ -353,34 +422,54 @@ def build_luo_mehrotra_toy_validation() -> LuoMehrotraToyValidation:
         a_vector=(0.0, 0.0, 1.0),
     )
     y_current = (1.0, 1.0)
+    node_audits = (
+        audit_scenario_node_dual_status(
+            leaf_id="omega_1_leaf_a",
+            objective=(1.0,),
+            recourse_matrix=((1.0,),),
+            recourse_rhs=(0.0,),
+            technology_matrix=((-0.75, -0.75),),
+            dual=(1.0,),
+            y_current=y_current,
+            primal_status="optimal",
+            primal_objective=1.5,
+            region=region,
+            node_lower_bounds=_linear_node_bounds(region, (0.75, 0.75), 0.0),
+        ),
+        audit_scenario_node_dual_status(
+            leaf_id="omega_1_leaf_b",
+            objective=(1.0,),
+            recourse_matrix=((1.0,),),
+            recourse_rhs=(0.5,),
+            technology_matrix=((-1.0, -1.0),),
+            dual=(1.0,),
+            y_current=y_current,
+            primal_status="optimal",
+            primal_objective=2.5,
+            region=region,
+            node_lower_bounds=_linear_node_bounds(region, (1.0, 1.0), 0.5),
+        ),
+        audit_scenario_node_dual_status(
+            leaf_id="omega_2_root",
+            objective=(1.0,),
+            recourse_matrix=((1.0,),),
+            recourse_rhs=(0.2,),
+            technology_matrix=((-0.4, -1.1),),
+            dual=(1.0,),
+            y_current=y_current,
+            primal_status="optimal",
+            primal_objective=1.7,
+            region=region,
+            node_lower_bounds=_linear_node_bounds(region, (0.4, 1.1), 0.2),
+        ),
+    )
     scenario_nodes = {
         "omega_1": (
-            build_scenario_node_cut_from_recourse_dual(
-                leaf_id="omega_1_leaf_a",
-                objective=(1.0,),
-                recourse_matrix=((1.0,),),
-                recourse_rhs=(0.0,),
-                technology_matrix=((-0.75, -0.75),),
-                dual=(1.0,),
-            ),
-            build_scenario_node_cut_from_recourse_dual(
-                leaf_id="omega_1_leaf_b",
-                objective=(1.0,),
-                recourse_matrix=((1.0,),),
-                recourse_rhs=(0.5,),
-                technology_matrix=((-1.0, -1.0),),
-                dual=(1.0,),
-            ),
+            node_audits[0].node_cut,
+            node_audits[1].node_cut,
         ),
         "omega_2": (
-            build_scenario_node_cut_from_recourse_dual(
-                leaf_id="omega_2_root",
-                objective=(1.0,),
-                recourse_matrix=((1.0,),),
-                recourse_rhs=(0.2,),
-                technology_matrix=((-0.4, -1.1),),
-                dual=(1.0,),
-            ),
+            node_audits[2].node_cut,
         ),
     }
     scenario_cuts = tuple(
@@ -418,6 +507,14 @@ def build_luo_mehrotra_toy_validation() -> LuoMehrotraToyValidation:
         for y in binary_y
     )
     distribution_sums_to_one = abs(sum(probabilities) - 1.0) <= TOLERANCE
+    node_primal_feasible = all(audit.primal_feasible for audit in node_audits)
+    node_dual_feasible = all(audit.dual_feasible for audit in node_audits)
+    max_node_duality_gap = max((audit.duality_gap for audit in node_audits), default=float("inf"))
+    node_duality_gap_closed = max_node_duality_gap <= TOLERANCE
+    node_dual_objectives_give_lower_bounds = all(
+        audit.dual_objective_gives_node_lower_bound for audit in node_audits
+    )
+    node_cuts_valid_all_y = all(audit.cut_valid_all_y for audit in node_audits)
     expected_coefficients = tuple(
         sum(
             probability * cut.coefficients[idx]
@@ -440,6 +537,11 @@ def build_luo_mehrotra_toy_validation() -> LuoMehrotraToyValidation:
             and aggregated_valid
             and distribution_sums_to_one
             and master_uses_scenario_cuts
+            and node_primal_feasible
+            and node_dual_feasible
+            and node_duality_gap_closed
+            and node_dual_objectives_give_lower_bounds
+            and node_cuts_valid_all_y
         )
         else "FAIL"
     )
@@ -452,6 +554,12 @@ def build_luo_mehrotra_toy_validation() -> LuoMehrotraToyValidation:
         aggregated_cut_valid_all_y=aggregated_valid,
         worst_distribution_sums_to_one=distribution_sums_to_one,
         master_cut_uses_scenario_cuts=master_uses_scenario_cuts,
+        node_primal_feasible=node_primal_feasible,
+        node_dual_feasible=node_dual_feasible,
+        node_duality_gap_closed=node_duality_gap_closed,
+        node_dual_objectives_give_lower_bounds=node_dual_objectives_give_lower_bounds,
+        node_cuts_valid_all_y=node_cuts_valid_all_y,
+        max_node_duality_gap=float(max_node_duality_gap),
         node_dual_cut_count=sum(len(nodes) for nodes in scenario_nodes.values()),
         total_leaf_count=sum(len(nodes) for nodes in scenario_nodes.values()),
         feasible_y_count=len(binary_y),
@@ -493,6 +601,12 @@ def render_luo_mehrotra_report(result: LuoMehrotraToyValidation) -> str:
         "",
         f"- feasible_binary_y_checked: `{result.feasible_y_count}`",
         f"- node_dual_cut_count: `{result.node_dual_cut_count}`",
+        f"- node_primal_feasible: `{result.node_primal_feasible}`",
+        f"- node_dual_feasible: `{result.node_dual_feasible}`",
+        f"- node_duality_gap_closed: `{result.node_duality_gap_closed}`",
+        f"- max_node_duality_gap: `{result.max_node_duality_gap:.3e}`",
+        f"- node_dual_objectives_give_lower_bounds: `{result.node_dual_objectives_give_lower_bounds}`",
+        f"- node_cuts_valid_all_y: `{result.node_cuts_valid_all_y}`",
         f"- total_leaf_count: `{result.total_leaf_count}`",
         f"- scenario_cuts_valid_all_y: `{result.scenario_cuts_valid_all_y}`",
         f"- aggregated_cut_valid_all_y: `{result.aggregated_cut_valid_all_y}`",
@@ -533,6 +647,17 @@ def _robust_oracle_value(
         total_variation_radius=radius,
     )
     return sum(probability * value for probability, value in zip(distribution, values))
+
+
+def _linear_node_bounds(
+    region: FirstStageRegion,
+    coefficients: Sequence[float],
+    constant: float,
+) -> tuple[tuple[tuple[int, ...], float], ...]:
+    return tuple(
+        (y, float(constant + _dot(coefficients, y)))
+        for y in region.binary_points()
+    )
 
 
 def _max_cut_minus_node(

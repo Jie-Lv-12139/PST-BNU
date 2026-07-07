@@ -48,6 +48,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Toy recourse cut validity", requirements)
         self.assertIn("Parametric OBBT dual cut generation", requirements)
         self.assertIn("Luo-Mehrotra leaf CGLP aggregation", requirements)
+        self.assertIn("Luo-Mehrotra node dual status audit", requirements)
         self.assertIn("Small ring AC PST nonzero tap", requirements)
         self.assertIn("54-node BIM/SOCP master tap sweep", requirements)
         self.assertIn("54-node BIM/SOCP siting-sizing bridge", requirements)

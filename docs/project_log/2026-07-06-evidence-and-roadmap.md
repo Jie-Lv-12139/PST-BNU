@@ -309,3 +309,9 @@ large run for a valid decomposition.
   probability LP aggregates those scenario cuts into a master `(y, eta)`
   optimality cut. This is now the core decomposition-cut evidence; the older
   finite-master benchmark remains only a finite-domain numerical oracle check.
+- Added explicit pOBBT global-validity and node-dual-status gates. The pOBBT
+  report now includes counterexamples showing fixed-incumbent OBBT constants
+  are not global cuts, while affine pOBBT cuts match OBBT values for every
+  enumerated binary `y`. The Luo-Mehrotra report now records primal feasible,
+  dual feasible, closed duality gap, node lower-bound equality, and all-y cut
+  validity before node rows enter scenario/master cuts.

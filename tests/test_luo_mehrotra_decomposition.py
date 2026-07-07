@@ -4,6 +4,7 @@ from pst_decomp.luo_mehrotra_decomposition import (
     FirstStageRegion,
     ScenarioNodeCut,
     aggregate_scenario_cuts,
+    audit_scenario_node_dual_status,
     build_scenario_node_cut_from_recourse_dual,
     build_luo_mehrotra_toy_validation,
     render_luo_mehrotra_report,
@@ -33,6 +34,33 @@ class LuoMehrotraDecompositionTests(unittest.TestCase):
         self.assertEqual(node.coefficients, (0.4, 1.1))
         self.assertAlmostEqual(node.constant, 0.2)
         self.assertAlmostEqual(node.value((1.0, 1.0)), 1.7)
+
+    def test_node_dual_status_records_strong_duality_gate(self):
+        region = self._two_leaf_region()
+        audit = audit_scenario_node_dual_status(
+            leaf_id="v_dual",
+            objective=(1.0,),
+            recourse_matrix=((1.0,),),
+            recourse_rhs=(0.2,),
+            technology_matrix=((-0.4, -1.1),),
+            dual=(1.0,),
+            y_current=(1.0, 1.0),
+            primal_status="optimal",
+            primal_objective=1.7,
+            region=region,
+            node_lower_bounds=tuple(
+                ((y, 0.2 + 0.4 * y[0] + 1.1 * y[1])
+                 for y in region.binary_points())
+            ),
+        )
+
+        self.assertTrue(audit.primal_feasible)
+        self.assertTrue(audit.dual_feasible)
+        self.assertEqual(audit.dual_status, "dual_feasible")
+        self.assertAlmostEqual(audit.dual_objective, 1.7, places=8)
+        self.assertLessEqual(audit.duality_gap, 1e-8)
+        self.assertTrue(audit.dual_objective_gives_node_lower_bound)
+        self.assertTrue(audit.cut_valid_all_y)
 
     def test_two_leaf_cglp_reproduces_luo_mehrotra_scenario_cut(self):
         leaves = (
@@ -99,10 +127,18 @@ class LuoMehrotraDecompositionTests(unittest.TestCase):
         self.assertTrue(result.aggregated_cut_valid_all_y)
         self.assertTrue(result.worst_distribution_sums_to_one)
         self.assertTrue(result.master_cut_uses_scenario_cuts)
+        self.assertTrue(result.node_primal_feasible)
+        self.assertTrue(result.node_dual_feasible)
+        self.assertTrue(result.node_duality_gap_closed)
+        self.assertTrue(result.node_dual_objectives_give_lower_bounds)
+        self.assertTrue(result.node_cuts_valid_all_y)
         self.assertGreaterEqual(result.total_leaf_count, 3)
         self.assertIn("luo_mehrotra_leaf_epigraph_cglp", report)
         self.assertIn("scenario_cuts_valid_all_y", report)
         self.assertIn("aggregated_cut_valid_all_y", report)
+        self.assertIn("node_primal_feasible", report)
+        self.assertIn("node_duality_gap_closed", report)
+        self.assertIn("node_dual_objectives_give_lower_bounds", report)
         self.assertIn("node_dual_cut_count", report)
         self.assertIn("worst_case_probability_aggregation", report)
 
