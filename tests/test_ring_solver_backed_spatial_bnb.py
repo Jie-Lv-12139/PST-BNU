@@ -635,6 +635,48 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(result.max_obbt_dual_bound_improvement, 0.0)
         self.assertEqual(result.coverage.status, "PASS")
 
+    def test_spatial_bnb_runs_all_implemented_kocuk_callback_policy(self):
+        case = RingACCase.sample()
+        root_bounds = build_ring_root_bounds(
+            case,
+            c_bounds=(0.7, 1.2),
+            s_bounds=(-0.6, 0.6),
+        )
+
+        result = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            root_bounds=root_bounds,
+            max_nodes=6,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            cut_tolerance=1e-6,
+            max_cut_rounds=4,
+        )
+
+        self.assertEqual(
+            result.kocuk_callback_policy_status,
+            "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY",
+        )
+        self.assertEqual(result.cut_loop_status, "DYNAMIC_AT_ENVELOPE_CUT_LOOP")
+        self.assertEqual(
+            result.cycle_mccormick_cut_loop_status,
+            "KOCUK_SEP_M_D_CYCLE_DISCRETIZED_CUT_LOOP",
+        )
+        self.assertEqual(result.cycle_sdp_cut_loop_status, "KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP")
+        self.assertEqual(
+            result.cycle_ms_cut_loop_status,
+            "KOCUK_SEP_M_D_S_CYCLE_DISCRETIZED_MCCORMICK_SDP_CUT_LOOP",
+        )
+        self.assertEqual(
+            result.obbt_status,
+            "KOCUK_OPTIMIZATION_AND_DUAL_BASED_BOUND_TIGHTENING",
+        )
+        self.assertGreater(result.obbt_problem_count, 0)
+        self.assertGreater(result.obbt_dual_bound_row_count, 0)
+        self.assertGreater(result.cycle_ms_separated_cut_count, 0)
+        self.assertEqual(result.coverage.status, "PASS")
+
     def test_two_stage_master_selects_nonzero_pst_on_ring(self):
         result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
 
@@ -650,6 +692,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
 
         self.assertIn("Status: PASS", text)
         self.assertIn("solver_backed_spatial_bnb", text)
+        self.assertIn("kocuk_callback_policy", text)
         self.assertIn("kocuk_edge_minor_ec_rows", text)
         self.assertIn("cycle_mccormick_sep_loop", text)
         self.assertIn("cycle_sdp_sep_loop", text)

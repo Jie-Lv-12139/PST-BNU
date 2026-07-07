@@ -13,6 +13,7 @@ class RingTapOracleRow:
     status: str
     solver_name: str
     ac_status: str
+    kocuk_callback_policy_status: str
     lower_bound: float
     upper_bound: float
     master_lower_bound: float
@@ -89,6 +90,7 @@ def _row(
         status=oracle.status,
         solver_name=oracle.solver_name,
         ac_status=ac_result.status,
+        kocuk_callback_policy_status=oracle.kocuk_callback_policy_status,
         lower_bound=oracle.lower_bound,
         upper_bound=ac_objective,
         master_lower_bound=oracle.lower_bound + penalty,
@@ -136,6 +138,7 @@ def solve_ring_two_stage_pst(
     case: RingACCase,
     max_nodes_per_tap: int = 12,
     gap_tolerance: float = 1e-3,
+    use_kocuk_callback_policy: bool = False,
     use_obbt_bound_tightening: bool = False,
     use_obbt_dual_improvement: bool = False,
     use_cut_loop: bool = True,
@@ -151,6 +154,7 @@ def solve_ring_two_stage_pst(
             tap,
             max_nodes=max_nodes_per_tap,
             gap_tolerance=gap_tolerance,
+            use_kocuk_callback_policy=use_kocuk_callback_policy,
             use_obbt_bound_tightening=use_obbt_bound_tightening,
             use_obbt_dual_improvement=use_obbt_dual_improvement,
             use_cut_loop=use_cut_loop,
@@ -217,6 +221,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         sorted({row.cycle_ms_cut_loop_status for row in result.rows})
     )
     obbt_statuses = ", ".join(sorted({row.obbt_status for row in result.rows}))
+    kocuk_callback_policy_statuses = ", ".join(
+        sorted({row.kocuk_callback_policy_status for row in result.rows})
+    )
     obbt_dual_statuses = ", ".join(
         sorted({row.obbt_dual_improvement_status for row in result.rows})
     )
@@ -235,6 +242,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "",
         f"- solver_backed_spatial_bnb: `{result.solver_backed_spatial_bnb}`",
         f"- solver_backend: `{solver_names}`",
+        f"- kocuk_callback_policy: `{kocuk_callback_policy_statuses}`",
         "- kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`",
         f"- cycle_mccormick_sep_loop: `{cycle_cut_loop_statuses}`",
         f"- cycle_sdp_sep_loop: `{cycle_sdp_cut_loop_statuses}`",

@@ -279,6 +279,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("architecture_status: `BENDERS_LOOP`", text)
         self.assertIn("benders_gap_closed:", text)
         self.assertIn("theory_closure_status: `NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE`", text)
+        self.assertIn("kocuk_callback_policy", text)
         self.assertIn("not_full_luo_mehrotra_closure", text)
         self.assertIn("single_scenario_cglp_aggregation", text)
         self.assertIn("audited SOCP dual objective rows", text)

@@ -22,6 +22,7 @@ Status: PARTIAL
 - pst_on_ring: `True`
 - aggregation_status: `worst_case_probability_aggregation`
 - dual_row_status: `FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO`
+- kocuk_callback_policy: `DISABLED`
 - cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`
 - cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`
 - cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`

@@ -4,6 +4,9 @@ from .ring_benders_decomposition import RingBendersPSTResult
 
 
 def render_ring_benders_report(result: RingBendersPSTResult) -> str:
+    kocuk_callback_policy_statuses = ", ".join(
+        sorted({oracle.kocuk_callback_policy_status for oracle in result.oracles})
+    )
     obbt_statuses = ", ".join(
         sorted({oracle.obbt_status for oracle in result.oracles})
     )
@@ -35,6 +38,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- pst_on_ring: `{result.pst_on_ring}`",
         f"- aggregation_status: `{result.aggregation_status}`",
         f"- dual_row_status: `{result.dual_row_status}`",
+        f"- kocuk_callback_policy: `{kocuk_callback_policy_statuses}`",
         "- cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`",
         "- cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`",
         "- cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`",

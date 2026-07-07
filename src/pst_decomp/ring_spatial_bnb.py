@@ -50,6 +50,7 @@ class RingFixedTapSpatialBNBResult:
     status: str
     tap: int
     solver_name: str
+    kocuk_callback_policy_status: str
     lower_bound: float
     upper_bound: float
     gap: float
@@ -554,6 +555,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     gap_tolerance: float = 1e-3,
     angle_tolerance: float = 1e-4,
     max_nodes: int = 16,
+    use_kocuk_callback_policy: bool = False,
     use_obbt_bound_tightening: bool = False,
     use_obbt_dual_improvement: bool = False,
     use_cut_loop: bool = False,
@@ -564,6 +566,13 @@ def solve_ring_fixed_tap_spatial_bnb(
     max_cut_rounds: int = 8,
 ) -> RingFixedTapSpatialBNBResult:
     root = build_ring_root_bounds(case) if root_bounds is None else dict(root_bounds)
+    if use_kocuk_callback_policy:
+        use_obbt_bound_tightening = True
+        use_obbt_dual_improvement = True
+        use_cut_loop = True
+        use_cycle_mccormick_cut_loop = True
+        use_cycle_discretized_mccormick_cut_loop = True
+        use_cycle_sdp_cut_loop = True
     ac_result = solve_ring_fixed_tap(case, tap)
     upper_bound = ring_ac_lifted_objective(case, ac_result)
     root_loop = _solve_node(
@@ -641,6 +650,7 @@ def solve_ring_fixed_tap_spatial_bnb(
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
                 use_obbt_dual_improvement=use_obbt_dual_improvement,
+                use_kocuk_callback_policy=use_kocuk_callback_policy,
                 cut_loop_node_count=cut_loop_node_count,
                 cut_loop_solve_count=cut_loop_solve_count,
                 separated_cut_count=separated_cut_count,
@@ -803,6 +813,7 @@ def solve_ring_fixed_tap_spatial_bnb(
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
         use_obbt_dual_improvement=use_obbt_dual_improvement,
+        use_kocuk_callback_policy=use_kocuk_callback_policy,
         cut_loop_node_count=cut_loop_node_count,
         cut_loop_solve_count=cut_loop_solve_count,
         separated_cut_count=separated_cut_count,
@@ -848,6 +859,7 @@ def _result(
     use_cycle_sdp_cut_loop: bool,
     use_obbt_bound_tightening: bool,
     use_obbt_dual_improvement: bool,
+    use_kocuk_callback_policy: bool,
     cut_loop_node_count: int,
     cut_loop_solve_count: int,
     separated_cut_count: int,
@@ -881,6 +893,11 @@ def _result(
         status=status if coverage.status == "PASS" else "COVERAGE_FAIL",
         tap=tap,
         solver_name=solver_name,
+        kocuk_callback_policy_status=(
+            "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY"
+            if use_kocuk_callback_policy
+            else "DISABLED"
+        ),
         lower_bound=lower_bound,
         upper_bound=upper_bound,
         gap=upper_bound - lower_bound,

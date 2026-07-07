@@ -46,13 +46,14 @@ Status: PARTIAL
   PST recourse.
   They are still not a complete symbolic parametric multiplier-row system
   for every raw AC/SOCP constraint multiplier.
-- not_full_kocuk_branch_and_cut: the ring oracle now has solver-backed
+- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed
+  KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with
   Type-1 edge-minor EC rows, a 3-cycle SEP(M) McCormick cut loop,
   a discretized 3-cycle SEP(M_C^D) cut loop, a 3-cycle SEP(S) SDP
   cut loop, a combined 3-cycle SEP(M,S) cut loop,
   optimization-based bound tightening, dual-based OBBT row reuse, and a
-  dynamic AT envelope cut loop before spatial branching, but it still does not implement a
-  full callback loop over all Kocuk strong cuts.
+  dynamic AT envelope cut loop before spatial branching, but it still does not implement
+  generic multi-cycle/network callback scheduling for every Kocuk strong cut family.
 
 ## Demo Summary
 

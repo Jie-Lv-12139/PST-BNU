@@ -560,3 +560,13 @@ large run for a valid decomposition.
   `-1` and `pst_on_ring=True`. This is still `PARTIAL / NOT COMPLETE`:
   the complete callback policy over all Kocuk strong cuts and the complete
   Luo-Mehrotra symbolic multiplier-row master-cut system remain open.
+- Added `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`, a single fixed-tap
+  solver-backed policy that turns on the currently implemented Kocuk pieces
+  together: optimization-based OBBT, dual-based OBBT row reuse, dynamic AT
+  envelope callbacks, discretized SEP(M_C^D), SEP(S), and the combined
+  SEP(M_D,S) cycle callback before spatial branching. The ring solver-backed
+  validation entry now runs this policy directly on the full finite tap domain
+  with best tap `-1` and `pst_on_ring=True`, reducing the prior module-only
+  evidence gap. This is still `PARTIAL / NOT COMPLETE`: generic
+  multi-cycle/network callback scheduling and the complete Luo-Mehrotra
+  symbolic multiplier-row master-cut system remain open.
