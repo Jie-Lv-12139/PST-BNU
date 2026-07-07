@@ -344,6 +344,7 @@ def solve_ring_benders_pst(
     gap_tolerance: float = 1e-3,
     global_floor: float = 0.0,
     parametric_all_tap_rows: bool = False,
+    use_selected_tap_raw_symbolic_node_rows: bool = False,
     use_kocuk_callback_policy: bool = False,
     use_obbt_bound_tightening: bool = False,
     use_obbt_dual_improvement: bool = False,
@@ -395,6 +396,7 @@ def solve_ring_benders_pst(
             global_floor=global_floor,
             parametric_all_tap_rows=parametric_all_tap_rows,
             parametric_max_nodes=max_nodes_per_tap,
+            use_selected_tap_raw_symbolic_node_rows=use_selected_tap_raw_symbolic_node_rows,
             use_kocuk_callback_policy=use_kocuk_callback_policy,
             use_obbt_bound_tightening=use_obbt_bound_tightening,
             use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -648,7 +650,11 @@ def solve_ring_benders_pst(
         dual_row_status=(
             "FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
             if parametric_all_tap_rows
-            else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+            else (
+                "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
+                if use_selected_tap_raw_symbolic_node_rows
+                else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+            )
         ),
         iterations=iterations,
         cuts=cuts,

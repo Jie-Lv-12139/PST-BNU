@@ -565,6 +565,7 @@ def solve_leaf_cglp_cut(
     global_floor: float,
     parametric_all_tap_rows: bool = False,
     parametric_max_nodes: int = 4,
+    use_selected_tap_raw_symbolic_node_rows: bool = False,
     use_kocuk_callback_policy: bool = False,
     use_obbt_bound_tightening: bool = False,
     use_obbt_dual_improvement: bool = False,
@@ -775,10 +776,25 @@ def solve_leaf_cglp_cut(
                 leaf.node,
                 tap_values,
             )
-            coefficients = tuple(
-                leaf.node.dual_objective_value - global_floor if idx == selected_idx else 0.0
-                for idx in range(len(tap_values))
-            )
+            if use_selected_tap_raw_symbolic_node_rows:
+                (
+                    coefficients,
+                    constant,
+                    raw_symbolic_node_cut_gap,
+                ) = _raw_symbolic_multiplier_node_cut(
+                    leaf.node,
+                    tap_values,
+                )
+                raw_symbolic_node_cut_count = 1
+            else:
+                coefficients = tuple(
+                    leaf.node.dual_objective_value - global_floor
+                    if idx == selected_idx else 0.0
+                    for idx in range(len(tap_values))
+                )
+                constant = global_floor
+                raw_symbolic_node_cut_gap = float("inf")
+                raw_symbolic_node_cut_count = 0
             row_dual_objective = leaf.node.dual_objective_value
             row_primal_lower_bound = leaf.node.objective_value
             row_duality_gap = leaf.node.dual_objective_gap
@@ -787,7 +803,7 @@ def solve_leaf_cglp_cut(
                 RingLeafDualRow(
                     leaf_id=leaf_id,
                     coefficients=coefficients,
-                    constant=global_floor,
+                    constant=constant,
                     primal_lower_bound=row_primal_lower_bound,
                     dual_objective=row_dual_objective,
                     duality_gap=row_duality_gap,
@@ -848,8 +864,8 @@ def solve_leaf_cglp_cut(
                     ),
                     raw_symbolic_multiplier_candidate_count=raw_symbolic_candidate_count,
                     max_raw_symbolic_multiplier_objective_gap=raw_symbolic_objective_gap,
-                    raw_symbolic_node_cut_count=0,
-                    max_raw_symbolic_node_cut_value_gap=float("inf"),
+                    raw_symbolic_node_cut_count=raw_symbolic_node_cut_count,
+                    max_raw_symbolic_node_cut_value_gap=raw_symbolic_node_cut_gap,
                 ),
             )
     node_cuts = tuple(
@@ -905,8 +921,12 @@ def solve_leaf_cglp_cut(
             "RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_ON_FIXED_TAP_REGIONS_NOT_FULL_KOCUK_LUO"
             if parametric_all_tap_rows and dual_rows
             else (
-                "PERSPECTIVE_LEAF_EPIGRAPH_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_AC_SOC"
-                if dual_rows else "NO_SYMBOLIC_LEAF_ROWS_FALLBACK_ROOT_CUT"
+                "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
+                if use_selected_tap_raw_symbolic_node_rows and dual_rows
+                else (
+                    "PERSPECTIVE_LEAF_EPIGRAPH_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_AC_SOC"
+                    if dual_rows else "NO_SYMBOLIC_LEAF_ROWS_FALLBACK_ROOT_CUT"
+                )
             )
         ),
         raw_pst_constraint_dual_row_count=sum(
@@ -1055,6 +1075,10 @@ def solve_leaf_cglp_cut(
         row_mode=(
             "finite_domain_raw_symbolic_multiplier_node_rows"
             if parametric_all_tap_rows
-            else "selected_tap_dual_objective_rows"
+            else (
+                "selected_tap_raw_symbolic_multiplier_node_rows"
+                if use_selected_tap_raw_symbolic_node_rows and dual_rows
+                else "selected_tap_dual_objective_rows"
+            )
         ),
     )

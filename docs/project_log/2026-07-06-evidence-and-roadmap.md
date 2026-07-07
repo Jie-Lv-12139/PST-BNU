@@ -570,3 +570,14 @@ large run for a valid decomposition.
   evidence gap. This is still `PARTIAL / NOT COMPLETE`: generic
   multi-cycle/network callback scheduling and the complete Luo-Mehrotra
   symbolic multiplier-row master-cut system remain open.
+- Added selected-tap BNU raw symbolic multiplier node rows to the ring
+  Benders CGLP path. The active ring Benders validation now solves the
+  one-hot tap master, calls the selected second-stage Kocuk oracle with
+  `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`, projects the selected leaf raw
+  symbolic multiplier node row through the Luo-Mehrotra scenario-node CGLP, and
+  aggregates two finite-support scenario copies through the worst-case
+  probability LP. The validation report closes the demo numerical Benders gap
+  with best tap `-1`, `pst_on_ring=True`, and only 8 of 13 taps evaluated. This
+  is still `PARTIAL / NOT COMPLETE`: generic Kocuk callbacks and complete
+  symbolic multiplier-row coverage for every raw AC/SOCP constraint remain
+  open.

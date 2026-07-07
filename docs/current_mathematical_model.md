@@ -45,8 +45,14 @@ eta >= alpha + sum_{t in T} beta_t y_t
 ```
 
 This is a Benders-style master, not an upfront full tap enumeration. The current
-cuts are generated from solver-backed fixed-tap oracles, but they are still not
-the complete Luo-Mehrotra symbolic multiplier-row cut system.
+ring Benders validation uses selected-tap BNU raw symbolic multiplier node rows:
+the master selects one tap, the second-stage Kocuk oracle solves that tap, and
+the selected leaf's raw symbolic multiplier node row is projected through the
+Luo-Mehrotra scenario-node CGLP before the next master solve. The demo Benders
+trace closes the numerical gap after evaluating 8 of the 13 finite taps, with
+best tap `-1`; this is not the earlier finite-domain all-tap oracle rehearsal.
+The cuts are still not the complete Luo-Mehrotra symbolic multiplier-row cut
+system.
 
 The ring report now separates two statuses. `benders_gap_closed` records whether
 the numerical master-oracle gap is closed on the demo trace. `Status: PARTIAL`
@@ -197,8 +203,8 @@ Benders cut/report trace:
   `SOC(t, x)`;
 - leaf-level raw symbolic multiplier candidates assembled from the PST,
   affine, and conic symbolic pieces;
-- raw symbolic multiplier node cuts that feed the finite-domain CGLP over
-  fixed-tap local regions;
+- raw symbolic multiplier node cuts that feed either the selected-tap BNU
+  scenario-node CGLP or the finite-domain CGLP over fixed-tap local regions;
 - raw symbolic multiplier objective reconstruction audit against the solver
   dual objective;
 - raw symbolic multiplier objective gap after same-source PST/affine
@@ -212,10 +218,13 @@ then expose the corresponding master-side affine pieces using the solver dual
 objective convention `lambda * (T y - r)`. In the leaf-level raw symbolic
 multiplier candidate, these PST parametric pieces replace their same-source
 fixed-y affine constants instead of being added a second time.
-In finite-domain local-region mode, the resulting raw symbolic multiplier node cuts feed the finite-domain CGLP
-after fixed-tap local-region normalization instead of remaining only as
-report-side candidate rows. Their raw values are audited at the fixed-tap
-spatial leaves before being passed to the local-region projection.
+In selected-tap BNU mode, the resulting raw symbolic multiplier node cut from
+the selected Kocuk leaf feeds the Luo-Mehrotra scenario-node CGLP directly
+without calling auxiliary fixed-tap oracles for every tap. In finite-domain
+local-region mode, the same raw symbolic multiplier node-cut construction feeds
+the finite-domain CGLP after fixed-tap local-region normalization instead of
+remaining only as report-side candidate rows. Their raw values are audited at
+the source spatial leaves before projection.
 The raw affine multiplier contribution applies solver multipliers to every
 exported non-SOC affine recourse row. The raw affine symbolic constant-row
 candidates expose the `lambda * b` pieces for affine rows that do not carry a
@@ -254,16 +263,17 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    families and networks.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row
-   candidates, raw affine multiplier contribution, and raw affine symbolic
+   candidates, raw affine multiplier contribution, raw affine symbolic
    constant-row candidates, raw conic symbolic support-row candidates, and
    leaf-level raw symbolic multiplier candidates with a closed fixed-leaf
-   objective reconstruction audit. Raw symbolic multiplier node cuts now feed
-   the finite-domain CGLP, and the numerical Benders gap is tracked separately
-   from theory closure. The Benders driver also has Luo-Mehrotra worst-case
-   probability aggregation over finite-support copies of the same physical
-   recourse. The code still lacks a complete symbolic parametric multiplier-row
-   system generated from every raw AC/SOCP constraint multiplier together with
-   the full Kocuk branch-and-cut family.
+   objective reconstruction audit. Selected-tap raw symbolic multiplier node
+   cuts now feed the BNU scenario-node CGLP, the numerical Benders gap closes
+   on the nonzero-tap ring demo before all taps are evaluated, and the Benders
+   driver also has Luo-Mehrotra worst-case probability aggregation over
+   finite-support copies of the same physical recourse. The code still lacks a
+   complete symbolic parametric multiplier-row system generated from every raw
+   AC/SOCP constraint multiplier together with the full Kocuk branch-and-cut
+   family.
 
 Until both gaps are closed and verified on the nonzero-tap ring demo, the
 project must remain labeled PARTIAL / NOT COMPLETE.

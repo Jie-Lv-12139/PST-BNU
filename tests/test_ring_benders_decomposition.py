@@ -101,6 +101,34 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(cut.dual_row_count, cut.dual_backed_leaf_count)
         self.assertLessEqual(cut.max_dual_row_gap, 1e-7)
 
+    def test_leaf_cglp_cut_exports_selected_tap_bnu_symbolic_node_rows(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        oracle = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            max_nodes=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+        )
+
+        cut = solve_leaf_cglp_cut(
+            case=case,
+            tap_values=case.tap_values,
+            selected_tap=-1,
+            oracle=oracle,
+            global_floor=0.0,
+            use_selected_tap_raw_symbolic_node_rows=True,
+        )
+
+        solved_leaf_count = sum(1 for leaf in oracle.leaves if leaf.node.dual_available)
+        self.assertEqual(cut.row_mode, "selected_tap_raw_symbolic_multiplier_node_rows")
+        self.assertEqual(cut.dual_row_count, solved_leaf_count)
+        self.assertLess(cut.dual_row_count, len(case.tap_values))
+        self.assertEqual(cut.raw_symbolic_node_cut_count, cut.dual_row_count)
+        self.assertLessEqual(cut.max_raw_symbolic_node_cut_value_gap, 1e-7)
+        self.assertGreater(cut.raw_symbolic_multiplier_piece_row_count, 0)
+        self.assertGreater(cut.raw_pst_symbolic_master_row_count, 0)
+
     def test_benders_loop_can_use_finite_domain_parametric_leaf_rows(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
         result = solve_ring_benders_pst(
@@ -139,6 +167,34 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertTrue(any(abs(value) > 1e-9 for value in nonselected_cut_values))
 
+    def test_benders_loop_can_use_selected_tap_bnu_rows_without_all_tap_oracles(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=3,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+        )
+
+        self.assertEqual(
+            result.dual_row_status,
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO",
+        )
+        self.assertTrue(
+            all(
+                cut.row_mode == "selected_tap_raw_symbolic_multiplier_node_rows"
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(
+            all(cut.dual_row_count < len(case.tap_values) for cut in result.cuts)
+        )
+        self.assertTrue(all(cut.raw_symbolic_node_cut_count == cut.dual_row_count for cut in result.cuts))
+        self.assertTrue(all(cut.max_raw_symbolic_node_cut_value_gap <= 1e-7 for cut in result.cuts))
+        self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
+
     def test_benders_loop_aggregates_luo_mehrotra_scenario_cuts(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
         result = solve_ring_benders_pst(
@@ -169,16 +225,30 @@ class RingBendersDecompositionTests(unittest.TestCase):
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
-            max_iterations=6,
-            max_nodes_per_tap=12,
+            max_iterations=8,
+            max_nodes_per_tap=4,
             gap_tolerance=1e-3,
-            parametric_all_tap_rows=True,
-            use_cycle_sdp_cut_loop=False,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            use_kocuk_callback_policy=True,
+            scenario_count=2,
+            total_variation_radius=0.4,
         )
 
         self.assertTrue(result.benders_gap_closed)
         self.assertLessEqual(result.gap, 1e-3)
         self.assertEqual(result.best_tap, -1)
+        self.assertLess(len(result.evaluated_taps), len(RingACCase.sample().tap_values))
+        self.assertEqual(
+            result.dual_row_status,
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO",
+        )
+        self.assertTrue(
+            all(
+                oracle.kocuk_callback_policy_status
+                == "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY"
+                for oracle in result.oracles
+            )
+        )
         self.assertEqual(result.status, "PARTIAL")
         self.assertEqual(
             result.theory_closure_status,
@@ -282,7 +352,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("kocuk_callback_policy", text)
         self.assertIn("not_full_luo_mehrotra_closure", text)
         self.assertIn("single_scenario_cglp_aggregation", text)
-        self.assertIn("audited SOCP dual objective rows", text)
+        self.assertIn("audited SOCP dual rows", text)
         self.assertIn("not yet symbolic parametric multiplier rows", text)
         self.assertIn("dual_leaves", text)
         self.assertIn("dual_row_gap", text)
@@ -315,7 +385,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_symbolic_piece_rows", text)
         self.assertIn("raw_symbolic_replaced_affine", text)
         self.assertIn("raw_symbolic_node_cuts", text)
-        self.assertIn("raw symbolic multiplier node cuts feed the CGLP", text)
+        self.assertIn("raw symbolic multiplier node cuts feed", text)
         self.assertIn("raw_symbolic_candidates", text)
         self.assertIn("raw_symbolic_gap", text)
         self.assertIn("raw_recourse_unexported", text)

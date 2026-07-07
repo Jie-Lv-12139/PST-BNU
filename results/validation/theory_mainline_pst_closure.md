@@ -37,10 +37,10 @@ Status: PARTIAL
   raw PST symbolic master-row candidates, raw affine symbolic constant-row
   candidates, raw conic symbolic support-row candidates, leaf-level raw
   symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are
-  propagated to the Benders trace and finite-domain local-region CGLP,
+  propagated to the Benders trace and selected-tap BNU scenario-node CGLP,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
-  and finite-domain CGLP rows use
-  raw symbolic multiplier node cuts assembled from audited SOCP dual objective rows.
+  and the active Benders validation uses
+  raw symbolic multiplier node cuts assembled from audited SOCP dual rows.
   Finite-support scenario cuts are also aggregated through the
   Luo-Mehrotra worst-case probability LP without changing the physical
   PST recourse.

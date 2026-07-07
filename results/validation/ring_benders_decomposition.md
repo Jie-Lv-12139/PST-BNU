@@ -13,33 +13,35 @@ Status: PARTIAL
 - architecture_status: `BENDERS_LOOP`
 - best_tap: `-1`
 - objective_value: `0.0142931211`
-- lower_bound: `0.0060000000`
-- gap: `8.293e-03`
-- benders_gap_closed: `False`
+- lower_bound: `0.0142765387`
+- gap: `1.658e-05`
+- benders_gap_closed: `True`
 - theory_closure_status: `NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE`
 - first_selected_tap: `0`
-- evaluated_taps: `(0, -1, 1, -2, 2, -3)`
+- evaluated_taps: `(0, 1, -1, 2, -2, 3, -3, 4)`
 - pst_on_ring: `True`
 - aggregation_status: `worst_case_probability_aggregation`
-- dual_row_status: `FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO`
-- kocuk_callback_policy: `DISABLED`
+- dual_row_status: `SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO`
+- kocuk_callback_policy: `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`
 - cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`
 - cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`
 - cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`
-- obbt_bound_tightening: `DISABLED`
-- obbt_dual_improvement: `DISABLED`
+- obbt_bound_tightening: `KOCUK_OPTIMIZATION_AND_DUAL_BASED_BOUND_TIGHTENING`
+- obbt_dual_improvement: `KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT`
 - dynamic_at_envelope_cut_loop: `DYNAMIC_AT_ENVELOPE_CUT_LOOP`
 
 ## Iteration Trace
 
 | iter | tap | master_LB | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 1 | 0 | 0.0000000000 | 0.0137148104 | 0.0146665259 | 0 | 1.467e-02 | 18 | 18 | 1 | 7 | 8 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 51 | 1.654e-08 | 0.000e+00 | 51 | 153 | 51 | 255 | 51 | 255 | 153 | 1.047e+01 | 153 | 1.125e+01 | 1.228e-08 | 2767 | 2741 | 1.557e+03 | 1.042e+02 | 2741 | 1.042e+02 | 1.228e-08 | 153 | 7.265e+02 | 0.000e+00 | 4.612e-08 | 2894 | 153 | 51 | 1.699e-12 | 51 | 1.699e-12 | 2716 | 2563 | 0.000e+00 | 2767 | 153 | 0 | 1.228e-08 | 4.612e-08 | finite_domain_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
-| 2 | -1 | 0.0020000000 | 0.0135561639 | 0.0142931211 | -1 | 1.229e-02 | 8 | 2 | 0 | 4 | 4 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 51 | 1.654e-08 | 0.000e+00 | 51 | 153 | 51 | 255 | 51 | 255 | 153 | 1.047e+01 | 153 | 1.125e+01 | 1.228e-08 | 2767 | 2741 | 1.557e+03 | 1.042e+02 | 2741 | 1.042e+02 | 1.228e-08 | 153 | 7.265e+02 | 0.000e+00 | 4.612e-08 | 2894 | 153 | 51 | 1.699e-12 | 51 | 1.699e-12 | 2716 | 2563 | 0.000e+00 | 2767 | 153 | 0 | 1.228e-08 | 4.612e-08 | finite_domain_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
-| 3 | 1 | 0.0020000000 | 0.0191975121 | 0.0201404605 | -1 | 1.229e-02 | 16 | 18 | 2 | 5 | 7 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 51 | 1.654e-08 | 0.000e+00 | 51 | 153 | 51 | 255 | 51 | 255 | 153 | 1.047e+01 | 153 | 1.125e+01 | 1.228e-08 | 2767 | 2741 | 1.557e+03 | 1.042e+02 | 2741 | 1.042e+02 | 1.228e-08 | 153 | 7.265e+02 | 0.000e+00 | 4.612e-08 | 2894 | 153 | 51 | 1.699e-12 | 51 | 1.699e-12 | 2716 | 2563 | 0.000e+00 | 2767 | 153 | 0 | 1.228e-08 | 4.612e-08 | finite_domain_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
-| 4 | -2 | 0.0040000000 | 0.0156916295 | 0.0164352354 | -1 | 1.029e-02 | 3 | 0 | 0 | 2 | 2 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 51 | 1.654e-08 | 0.000e+00 | 51 | 153 | 51 | 255 | 51 | 255 | 153 | 1.047e+01 | 153 | 1.125e+01 | 1.228e-08 | 2767 | 2741 | 1.557e+03 | 1.042e+02 | 2741 | 1.042e+02 | 1.228e-08 | 153 | 7.265e+02 | 0.000e+00 | 4.612e-08 | 2894 | 153 | 51 | 1.699e-12 | 51 | 1.699e-12 | 2716 | 2563 | 0.000e+00 | 2767 | 153 | 0 | 1.228e-08 | 4.612e-08 | finite_domain_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
-| 5 | 2 | 0.0040000000 | 0.0257926754 | 0.0267142371 | -1 | 1.029e-02 | 18 | 34 | 3 | 9 | 12 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 51 | 1.654e-08 | 0.000e+00 | 51 | 153 | 51 | 255 | 51 | 255 | 153 | 1.047e+01 | 153 | 1.125e+01 | 1.228e-08 | 2767 | 2741 | 1.557e+03 | 1.042e+02 | 2741 | 1.042e+02 | 1.228e-08 | 153 | 7.265e+02 | 0.000e+00 | 4.612e-08 | 2894 | 153 | 51 | 1.699e-12 | 51 | 1.699e-12 | 2716 | 2563 | 0.000e+00 | 2767 | 153 | 0 | 1.228e-08 | 4.612e-08 | finite_domain_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
-| 6 | -3 | 0.0060000000 | 0.0224305577 | 0.0233853773 | -1 | 8.293e-03 | 19 | 17 | 3 | 7 | 10 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 51 | 1.654e-08 | 0.000e+00 | 51 | 153 | 51 | 255 | 51 | 255 | 153 | 1.047e+01 | 153 | 1.125e+01 | 1.228e-08 | 2767 | 2741 | 1.557e+03 | 1.042e+02 | 2741 | 1.042e+02 | 1.228e-08 | 153 | 7.265e+02 | 0.000e+00 | 4.612e-08 | 2894 | 153 | 51 | 1.699e-12 | 51 | 1.699e-12 | 2716 | 2563 | 0.000e+00 | 2767 | 153 | 0 | 1.228e-08 | 4.612e-08 | finite_domain_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 1 | 0 | 0.0000000000 | 0.0146324564 | 0.0146665259 | 0 | 1.467e-02 | 3 | 6 | 1 | 2 | 3 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 4.022e-10 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 2.546e-02 | 3 | 2.546e-02 | 1.314e-10 | 58 | 58 | 1.380e+01 | 1.396e-01 | 58 | 1.396e-01 | 1.314e-10 | 3 | 1.146e+01 | 0.000e+00 | 4.514e-11 | 61 | 3 | 1 | 1.735e-18 | 1 | 5.204e-18 | 57 | 54 | 0.000e+00 | 58 | 3 | 0 | 1.314e-10 | 4.514e-11 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 2 | 1 | 0.0020000000 | 0.0200843312 | 0.0201404605 | 0 | 1.267e-02 | 3 | 6 | 2 | 2 | 4 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 2.976e-09 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 2.576e-02 | 3 | 2.576e-02 | 9.586e-10 | 59 | 59 | 1.406e+01 | 1.407e-01 | 59 | 1.407e-01 | 9.586e-10 | 3 | 1.148e+01 | 0.000e+00 | 3.124e-10 | 62 | 3 | 1 | 3.469e-18 | 1 | 3.469e-18 | 58 | 55 | 0.000e+00 | 59 | 3 | 0 | 9.586e-10 | 3.124e-10 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 3 | -1 | 0.0020000000 | 0.0142765398 | 0.0142931211 | -1 | 1.229e-02 | 3 | 6 | 1 | 2 | 3 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 1.102e-09 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 2.518e-02 | 3 | 2.518e-02 | 3.599e-10 | 58 | 58 | 1.382e+01 | 1.381e-01 | 58 | 1.381e-01 | 3.599e-10 | 3 | 1.136e+01 | 0.000e+00 | 1.481e-10 | 61 | 3 | 1 | 0.000e+00 | 1 | 1.735e-18 | 57 | 54 | 0.000e+00 | 58 | 3 | 0 | 3.599e-10 | 1.481e-10 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 4 | 2 | 0.0040000000 | 0.0266371561 | 0.0267142371 | -1 | 1.029e-02 | 3 | 6 | 2 | 2 | 4 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 1.170e-09 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 2.607e-02 | 3 | 2.607e-02 | 3.768e-10 | 59 | 59 | 1.432e+01 | 1.405e-01 | 59 | 1.405e-01 | 3.768e-10 | 3 | 1.149e+01 | 0.000e+00 | 1.243e-10 | 62 | 3 | 1 | 0.000e+00 | 1 | 6.939e-18 | 58 | 55 | 0.000e+00 | 59 | 3 | 0 | 3.768e-10 | 1.243e-10 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 5 | -2 | 0.0040000000 | 0.0164276128 | 0.0164352354 | -1 | 1.029e-02 | 3 | 6 | 2 | 2 | 4 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 6.552e-10 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 2.038e-02 | 3 | 2.038e-02 | 1.974e-10 | 59 | 59 | 1.357e+01 | 1.283e-01 | 59 | 1.283e-01 | 1.974e-10 | 3 | 1.118e+01 | 0.000e+00 | 7.567e-11 | 62 | 3 | 1 | 1.735e-18 | 1 | 1.388e-17 | 58 | 55 | 0.000e+00 | 59 | 3 | 0 | 1.974e-10 | 7.567e-11 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 6 | 3 | 0.0060000000 | 0.0342851614 | 0.0343851076 | -1 | 8.293e-03 | 4 | 7 | 2 | 3 | 5 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 5.209e-10 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 2.639e-02 | 3 | 2.639e-02 | 1.297e-10 | 61 | 61 | 1.459e+01 | 1.412e-01 | 61 | 1.412e-01 | 1.297e-10 | 3 | 1.149e+01 | 0.000e+00 | 5.426e-11 | 64 | 3 | 1 | 0.000e+00 | 1 | 2.429e-17 | 60 | 57 | 0.000e+00 | 61 | 3 | 0 | 1.297e-10 | 5.426e-11 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 7 | -3 | 0.0078919594 | 0.0233587176 | 0.0233853773 | -1 | 6.401e-03 | 3 | 6 | 2 | 2 | 4 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 6.468e-09 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 1.219e-02 | 3 | 1.219e-02 | 2.167e-09 | 59 | 59 | 1.381e+01 | 1.078e-01 | 59 | 1.078e-01 | 2.167e-09 | 3 | 1.116e+01 | 0.000e+00 | 8.033e-10 | 62 | 3 | 1 | 0.000e+00 | 1 | 6.939e-18 | 58 | 55 | 0.000e+00 | 59 | 3 | 0 | 2.167e-09 | 8.033e-10 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 8 | 4 | 0.0131678200 | 0.0430298569 | 0.0431482701 | -1 | 1.125e-03 | 3 | 7 | 2 | 2 | 4 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | 6.838e-09 | inf | 1 | 3 | 1 | 5 | 1 | 5 | 3 | 2.674e-02 | 3 | 2.674e-02 | 1.777e-09 | 60 | 60 | 1.486e+01 | 1.413e-01 | 60 | 1.413e-01 | 1.777e-09 | 3 | 1.151e+01 | 0.000e+00 | 4.688e-10 | 63 | 3 | 1 | 0.000e+00 | 1 | 1.388e-17 | 59 | 56 | 0.000e+00 | 60 | 3 | 0 | 1.777e-09 | 4.688e-10 | selected_tap_raw_symbolic_multiplier_node_rows | luo_mehrotra_worst_case_aggregated_scenario_cuts |
 
 ## Interpretation
 
@@ -58,12 +60,18 @@ When `scenarios` is greater than one, the same physical ring PST
 recourse is copied over finite-support scenario labels and aggregated
 through Luo-Mehrotra worst-case probabilities; this exercises the
 paper's aggregation row without adding another physical patch.
-The CGLP rows now use audited SOCP dual objective rows from solved
-spatial leaves; in finite-domain parametric mode each tap gets its
+The CGLP rows now use audited SOCP dual rows from solved spatial
+leaves. In `selected_tap_raw_symbolic_multiplier_node_rows` mode,
+the selected second-stage Kocuk leaf exports its raw symbolic
+multiplier node row directly into the Luo-Mehrotra scenario-node
+CGLP; this is the BNU-style leaf-union connection used by this
+validation run and it does not call an auxiliary oracle for every
+tap. In finite-domain parametric mode each tap instead gets its
 own local one-hot leaf region before the CGLP projection.
-Each dual objective row is recorded as a perspective leaf-epigraph
-symbolic row of the form eta >= theta_leaf * y_t; this is still not
-a raw AC/SOCP constraint multiplier row.
+In the older selected-tap dual-objective mode, each dual objective
+row is recorded as a perspective leaf-epigraph row of the form
+eta >= theta_leaf * y_t; that mode is still not a raw AC/SOCP
+constraint multiplier row.
 The trace also counts raw PST-dependent balance and loss epigraph dual rows extracted
 from the solved SOCP nodes as a prerequisite for raw multiplier cuts.
 `raw_pst_mult_rows` and `raw_pst_mult_l1` audit the contribution of those
@@ -88,10 +96,12 @@ symbolic pieces into leaf-level raw symbolic multiplier candidates.
 The PST parametric symbolic rows replace their fixed-y affine source
 rows in this raw symbolic multiplier objective reconstruction audit;
 `raw_symbolic_gap` is the audited gap to the solver dual objective.
-In finite-domain local-region mode, raw symbolic multiplier node cuts feed the CGLP
-after fixed-tap local-region normalization; `raw_symbolic_node_cuts` counts
-those rows and `raw_symbolic_node_gap` audits the raw symbolic value at the
-fixed-tap leaf before normalization.
+In selected-tap BNU mode, raw symbolic multiplier node cuts feed
+the CGLP directly from the selected Kocuk leaf. In finite-domain
+local-region mode, they feed the CGLP after fixed-tap local-region
+normalization. `raw_symbolic_node_cuts` counts those rows and
+`raw_symbolic_node_gap` audits the raw symbolic value at the
+source leaf before normalization or direct projection.
 all solver constraints audited at each leaf are also counted in
 `raw_inventory_rows`; `raw_unexported_rows` is the explicit backlog
 not yet converted into Luo-Mehrotra symbolic multiplier cuts.
