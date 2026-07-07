@@ -289,3 +289,6 @@ large run for a valid decomposition.
 - Added a BIM/SOCP finite master loop domain-scaling audit. The same
   lower-bound-ordered loop closes on 54-node site limits 2, 3, and 6, matching
   the existing benchmark scale while still recording weak pruning.
+- Added a BIM/SOCP loss-weighted finite master loop. A scaled real-loss term
+  strengthens the lifted surrogate lower bound enough to prune candidates on
+  the 54-node finite site/size/tap domain, while remaining a surrogate result.

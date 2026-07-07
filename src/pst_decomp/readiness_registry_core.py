@@ -110,6 +110,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Lower-bound finite master loop closes for 54-node site limits 2, 3, and 6 while pruning remains weak.",
     ),
     EvidenceSpec(
+        "BIM/SOCP loss-weighted finite master loop",
+        "partial",
+        True,
+        "results/validation/bim_socp_loss_weighted_master_loop.md",
+        "Scaled real-loss terms strengthen the BIM/SOCP lower bound enough to prune candidates on the 54-node finite domain.",
+    ),
+    EvidenceSpec(
         "PST siting/sizing load stress sweep",
         "partial",
         True,
