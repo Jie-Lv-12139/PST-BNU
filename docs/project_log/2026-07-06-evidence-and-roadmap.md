@@ -275,3 +275,6 @@ large run for a valid decomposition.
 - Added a BIM/SOCP siting-sizing lower-bound audit. The voltage-square
   lower-bound relation now covers the small 54-node site/size/tap candidate
   domain, while full siting/sizing MISOCP proof remains open.
+- Added a BIM/SOCP siting-sizing lower-bound load stress sweep. The same
+  small-domain lower-bound relation now holds across 54-node load-scale
+  scenarios, while broader external-case proof remains open.

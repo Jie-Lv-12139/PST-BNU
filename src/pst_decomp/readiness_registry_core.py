@@ -82,6 +82,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Small-domain site/size/tap BIM/SOCP voltage-square optima lower-bound near-AC lifted candidate objectives.",
     ),
     EvidenceSpec(
+        "BIM/SOCP siting-sizing lower-bound load stress sweep",
+        "partial",
+        True,
+        "results/validation/bim_socp_siting_sizing_lower_bound_stress.md",
+        "Small-domain BIM/SOCP lower-bound relation survives 54-node load-scale stress scenarios.",
+    ),
+    EvidenceSpec(
         "PST siting/sizing load stress sweep",
         "partial",
         True,
