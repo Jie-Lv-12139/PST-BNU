@@ -32,6 +32,10 @@ class RingTapOracleRow:
     cycle_sdp_cut_loop_node_count: int
     cycle_sdp_separated_cut_count: int
     max_final_cycle_sdp_violation: float
+    cycle_ms_cut_loop_status: str
+    cycle_ms_cut_loop_node_count: int
+    cycle_ms_separated_cut_count: int
+    max_final_cycle_ms_violation: float
 
 
 @dataclass(frozen=True)
@@ -100,6 +104,10 @@ def _row(
         cycle_sdp_cut_loop_node_count=oracle.cycle_sdp_cut_loop_node_count,
         cycle_sdp_separated_cut_count=oracle.cycle_sdp_separated_cut_count,
         max_final_cycle_sdp_violation=oracle.max_final_cycle_sdp_violation,
+        cycle_ms_cut_loop_status=oracle.cycle_ms_cut_loop_status,
+        cycle_ms_cut_loop_node_count=oracle.cycle_ms_cut_loop_node_count,
+        cycle_ms_separated_cut_count=oracle.cycle_ms_separated_cut_count,
+        max_final_cycle_ms_violation=oracle.max_final_cycle_ms_violation,
     )
 
 
@@ -179,6 +187,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
     cycle_sdp_cut_loop_statuses = ", ".join(
         sorted({row.cycle_sdp_cut_loop_status for row in result.rows})
     )
+    cycle_ms_cut_loop_statuses = ", ".join(
+        sorted({row.cycle_ms_cut_loop_status for row in result.rows})
+    )
     lines = [
         "# Ring Solver-Backed Spatial BNB PST Validation",
         "",
@@ -197,6 +208,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "- kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`",
         f"- cycle_mccormick_sep_loop: `{cycle_cut_loop_statuses}`",
         f"- cycle_sdp_sep_loop: `{cycle_sdp_cut_loop_statuses}`",
+        f"- cycle_ms_sep_loop: `{cycle_ms_cut_loop_statuses}`",
         f"- dynamic_at_envelope_cut_loop: `{cut_loop_statuses}`",
         f"- dual_extraction_status: `{result.dual_extraction_status}`",
         f"- master_selection_status: `{result.status}`",
@@ -208,8 +220,8 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "",
         "## Per-Tap Lower And Upper Bound Trace",
         "",
-        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation |",
-        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | cycle_ms_sep_nodes | cycle_ms_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation | max_final_cycle_ms_sep_violation |",
+        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in result.rows:
         lines.append(
@@ -222,9 +234,12 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
             f"{row.cycle_mccormick_separated_cut_count} | "
             f"{row.cycle_sdp_cut_loop_node_count} | "
             f"{row.cycle_sdp_separated_cut_count} | "
+            f"{row.cycle_ms_cut_loop_node_count} | "
+            f"{row.cycle_ms_separated_cut_count} | "
             f"{row.max_final_cut_violation:.3e} | "
             f"{row.max_final_cycle_mccormick_violation:.3e} | "
-            f"{row.max_final_cycle_sdp_violation:.3e} |"
+            f"{row.max_final_cycle_sdp_violation:.3e} | "
+            f"{row.max_final_cycle_ms_violation:.3e} |"
         )
     lines.extend([
         "",
@@ -237,7 +252,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "edge-minor EC rows from Proposition 3.5 for the current spatial box,",
         "the Kocuk SEP(M) cycle-McCormick separation problem, and the",
         "Kocuk SEP(S) cycle-SDP separation problem for the three-bus ring",
-        "cycle.",
+        "cycle. When both cycle separators are active, the node cut callback",
+        "is recorded as Kocuk SEP(M,S) because it separates the same point",
+        "from both `M_C^D` and `S_C` before re-solving.",
         "The oracle can use a solver-backed",
         "dynamic cut loop before branching: solve the relaxed node, separate",
         "violated arctangent-envelope rows, cycle-McCormick SEP(M) rows,",

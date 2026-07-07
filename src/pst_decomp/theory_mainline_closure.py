@@ -140,7 +140,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
             "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
             "results/validation/ring_solver_backed_spatial_bnb.md",
-            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, 3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts, a dynamic AT envelope cut loop, and residual branching are integrated, but not yet SEP(M,S), OBBT/full callbacks, plus Luo cut export.",
+            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, 3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, a dynamic AT envelope cut loop, and residual branching are integrated, but not yet OBBT/full callbacks, plus Luo cut export.",
         ),
         _pass_item(
             "Spatial leaf boxes cover the branch domain",
@@ -153,7 +153,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="results/validation/ring_benders_decomposition.md",
-            note="The PST Benders loop selects tap -1 through finite-domain CGLP cuts from raw symbolic multiplier node cuts on fixed-tap local regions, and it tracks the numerical Benders gap separately from theory closure; finite-support scenario cuts are aggregated through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks SEP(M,S), OBBT/full Kocuk callbacks, and complete symbolic multiplier-row coverage.",
+            note="The PST Benders loop selects tap -1 through finite-domain CGLP cuts from raw symbolic multiplier node cuts on fixed-tap local regions, and it tracks the numerical Benders gap separately from theory closure; finite-support scenario cuts are aggregated through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks OBBT/full Kocuk callbacks and complete symbolic multiplier-row coverage.",
         ),
         _pass_item(
             "Finite-convergence and partial-tree claims stay scoped",
@@ -244,8 +244,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  for every raw AC/SOCP constraint multiplier.",
         "- not_full_kocuk_branch_and_cut: the ring oracle now has solver-backed",
         "  Type-1 edge-minor EC rows, a 3-cycle SEP(M) McCormick cut loop,",
-        "  a 3-cycle SEP(S) SDP cut loop, and a dynamic AT envelope cut loop",
-        "  before spatial branching, but it still does not implement SEP(M,S), OBBT tightening, or",
+        "  a 3-cycle SEP(S) SDP cut loop, a combined 3-cycle SEP(M,S) cut loop,",
+        "  and a dynamic AT envelope cut loop before spatial branching, but it still does not implement OBBT tightening or",
         "  a full callback loop over all Kocuk strong cuts.",
     ])
     lines.extend([

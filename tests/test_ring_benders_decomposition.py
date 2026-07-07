@@ -52,6 +52,13 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 for oracle in result.oracles
             )
         )
+        self.assertTrue(
+            all(
+                oracle.cycle_ms_cut_loop_status
+                == "KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP"
+                for oracle in result.oracles
+            )
+        )
         self.assertGreater(
             sum(oracle.separated_cut_count for oracle in result.oracles),
             0,
@@ -314,6 +321,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_conic_resid", text)
         self.assertIn("cycle_mccormick_sep_loop", text)
         self.assertIn("cycle_sdp_sep_loop", text)
+        self.assertIn("cycle_ms_sep_loop", text)
+        self.assertIn("cycle_ms_sep_cuts", text)
         self.assertIn("cycle_sdp_sep_cuts", text)
         self.assertIn("cycle_sep_cuts", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)

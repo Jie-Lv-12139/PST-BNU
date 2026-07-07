@@ -10,6 +10,7 @@ from .ring_cycle_mccormick import (
     RingCycleMcCormickCut,
     separate_ring_cycle_mccormick_cuts,
 )
+from .ring_cycle_ms import separate_ring_cycle_ms_cuts
 from .ring_cycle_sdp import RingCycleSDPCut, separate_ring_cycle_sdp_cuts
 from .ring_socp_node import (
     SOLVED_STATUSES,
@@ -71,6 +72,11 @@ class RingFixedTapSpatialBNBResult:
     cycle_sdp_separated_cut_count: int
     max_cycle_sdp_separated_violation: float
     max_final_cycle_sdp_violation: float
+    cycle_ms_cut_loop_status: str
+    cycle_ms_cut_loop_node_count: int
+    cycle_ms_separated_cut_count: int
+    max_cycle_ms_separated_violation: float
+    max_final_cycle_ms_violation: float
 
 
 @dataclass(frozen=True)
@@ -86,6 +92,9 @@ class RingATCutLoopResult:
     cycle_sdp_separated_cut_count: int = 0
     max_cycle_sdp_separated_violation: float = 0.0
     final_cycle_sdp_violation: float = 0.0
+    cycle_ms_separated_cut_count: int = 0
+    max_cycle_ms_separated_violation: float = 0.0
+    final_cycle_ms_violation: float = 0.0
 
 
 def _interior_margin(value: float, interval: tuple[float, float]) -> float:
@@ -182,6 +191,7 @@ def _solve_node_with_dynamic_at_cuts(
     use_cycle_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
 ) -> RingATCutLoopResult:
+    use_cycle_ms_cut_loop = use_cycle_mccormick_cut_loop and use_cycle_sdp_cut_loop
     active_cut_ids: frozenset[str] = frozenset()
     active_cycle_cuts: tuple[RingCycleMcCormickCut, ...] = ()
     active_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
@@ -189,12 +199,15 @@ def _solve_node_with_dynamic_at_cuts(
     separated_cut_count = 0
     cycle_mccormick_separated_cut_count = 0
     cycle_sdp_separated_cut_count = 0
+    cycle_ms_separated_cut_count = 0
     max_separated_violation = 0.0
     max_cycle_mccormick_separated_violation = 0.0
     max_cycle_sdp_separated_violation = 0.0
+    max_cycle_ms_separated_violation = 0.0
     final_cut_violation = float("inf")
     final_cycle_mccormick_violation = float("inf")
     final_cycle_sdp_violation = float("inf")
+    final_cycle_ms_violation = float("inf")
     node = solve_ring_socp_node(
         case,
         tap,
@@ -218,6 +231,9 @@ def _solve_node_with_dynamic_at_cuts(
                 cycle_sdp_separated_cut_count,
                 max_cycle_sdp_separated_violation,
                 0.0,
+                cycle_ms_separated_cut_count,
+                max_cycle_ms_separated_violation,
+                0.0,
             )
         new_cut_ids: tuple[str, ...] = ()
         final_cut_violation = 0.0
@@ -230,8 +246,32 @@ def _solve_node_with_dynamic_at_cuts(
                 tolerance=cut_tolerance,
             )
         new_cycle_cuts: tuple[RingCycleMcCormickCut, ...] = ()
+        new_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
         final_cycle_mccormick_violation = 0.0
-        if use_cycle_mccormick_cut_loop:
+        final_cycle_sdp_violation = 0.0
+        final_cycle_ms_violation = 0.0
+        if use_cycle_ms_cut_loop:
+            ms_separation = separate_ring_cycle_ms_cuts(
+                case,
+                bounds,
+                node.c_values,
+                node.s_values,
+                node.v_sq,
+                tolerance=cut_tolerance,
+                cut_id_prefix=f"cycle_ms_sep_ring_0_{len(active_cycle_cuts) + len(active_cycle_sdp_cuts)}",
+            )
+            new_cycle_cuts = ms_separation.mccormick_cuts
+            new_cycle_sdp_cuts = ms_separation.sdp_cuts
+            final_cycle_mccormick_violation = max(
+                (cut.violation for cut in new_cycle_cuts),
+                default=0.0,
+            )
+            final_cycle_sdp_violation = max(
+                (cut.violation for cut in new_cycle_sdp_cuts),
+                default=0.0,
+            )
+            final_cycle_ms_violation = ms_separation.max_violation
+        elif use_cycle_mccormick_cut_loop:
             new_cycle_cuts = separate_ring_cycle_mccormick_cuts(
                 case,
                 bounds,
@@ -244,9 +284,7 @@ def _solve_node_with_dynamic_at_cuts(
                 (cut.violation for cut in new_cycle_cuts),
                 default=0.0,
             )
-        new_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
-        final_cycle_sdp_violation = 0.0
-        if use_cycle_sdp_cut_loop:
+        elif use_cycle_sdp_cut_loop:
             new_cycle_sdp_cuts = separate_ring_cycle_sdp_cuts(
                 case,
                 node.c_values,
@@ -272,10 +310,17 @@ def _solve_node_with_dynamic_at_cuts(
                 cycle_sdp_separated_cut_count,
                 max_cycle_sdp_separated_violation,
                 final_cycle_sdp_violation,
+                cycle_ms_separated_cut_count,
+                max_cycle_ms_separated_violation,
+                final_cycle_ms_violation,
             )
         separated_cut_count += len(new_cut_ids)
         cycle_mccormick_separated_cut_count += len(new_cycle_cuts)
         cycle_sdp_separated_cut_count += len(new_cycle_sdp_cuts)
+        if use_cycle_ms_cut_loop:
+            cycle_ms_separated_cut_count += (
+                len(new_cycle_cuts) + len(new_cycle_sdp_cuts)
+            )
         max_separated_violation = max(max_separated_violation, final_cut_violation)
         max_cycle_mccormick_separated_violation = max(
             max_cycle_mccormick_separated_violation,
@@ -285,6 +330,11 @@ def _solve_node_with_dynamic_at_cuts(
             max_cycle_sdp_separated_violation,
             final_cycle_sdp_violation,
         )
+        if use_cycle_ms_cut_loop:
+            max_cycle_ms_separated_violation = max(
+                max_cycle_ms_separated_violation,
+                final_cycle_ms_violation,
+            )
         active_cut_ids = frozenset(set(active_cut_ids) | set(new_cut_ids))
         active_cycle_cuts = active_cycle_cuts + new_cycle_cuts
         active_cycle_sdp_cuts = active_cycle_sdp_cuts + new_cycle_sdp_cuts
@@ -307,7 +357,28 @@ def _solve_node_with_dynamic_at_cuts(
             tolerance=cut_tolerance,
         )
     final_cycle_mccormick_violation = 0.0
-    if use_cycle_mccormick_cut_loop:
+    final_cycle_sdp_violation = 0.0
+    final_cycle_ms_violation = 0.0
+    if use_cycle_ms_cut_loop:
+        ms_separation = separate_ring_cycle_ms_cuts(
+            case,
+            bounds,
+            node.c_values,
+            node.s_values,
+            node.v_sq,
+            tolerance=cut_tolerance,
+            cut_id_prefix=f"cycle_ms_sep_ring_0_{len(active_cycle_cuts) + len(active_cycle_sdp_cuts)}",
+        )
+        final_cycle_mccormick_violation = max(
+            (cut.violation for cut in ms_separation.mccormick_cuts),
+            default=0.0,
+        )
+        final_cycle_sdp_violation = max(
+            (cut.violation for cut in ms_separation.sdp_cuts),
+            default=0.0,
+        )
+        final_cycle_ms_violation = ms_separation.max_violation
+    elif use_cycle_mccormick_cut_loop:
         final_cycle_mccormick_violation = max(
             (
                 cut.violation
@@ -322,8 +393,7 @@ def _solve_node_with_dynamic_at_cuts(
             ),
             default=0.0,
         )
-    final_cycle_sdp_violation = 0.0
-    if use_cycle_sdp_cut_loop:
+    elif use_cycle_sdp_cut_loop:
         final_cycle_sdp_violation = max(
             (
                 cut.violation
@@ -350,6 +420,9 @@ def _solve_node_with_dynamic_at_cuts(
         cycle_sdp_separated_cut_count,
         max_cycle_sdp_separated_violation,
         final_cycle_sdp_violation,
+        cycle_ms_separated_cut_count,
+        max_cycle_ms_separated_violation,
+        final_cycle_ms_violation,
     )
 
 
@@ -444,6 +517,11 @@ def solve_ring_fixed_tap_spatial_bnb(
     cycle_sdp_separated_cut_count = root_loop.cycle_sdp_separated_cut_count
     max_cycle_sdp_separated_violation = root_loop.max_cycle_sdp_separated_violation
     max_final_cycle_sdp_violation = root_loop.final_cycle_sdp_violation
+    use_cycle_ms_cut_loop = use_cycle_mccormick_cut_loop and use_cycle_sdp_cut_loop
+    cycle_ms_cut_loop_node_count = 1 if use_cycle_ms_cut_loop else 0
+    cycle_ms_separated_cut_count = root_loop.cycle_ms_separated_cut_count
+    max_cycle_ms_separated_violation = root_loop.max_cycle_ms_separated_violation
+    max_final_cycle_ms_violation = root_loop.final_cycle_ms_violation
     traces: tuple[RingSpatialNodeTrace, ...] = ()
     terminal: tuple[RingSpatialLeaf, ...] = ()
     heap: list[tuple[float, int, RingSpatialLeaf]] = []
@@ -495,6 +573,10 @@ def solve_ring_fixed_tap_spatial_bnb(
                     max_cycle_sdp_separated_violation
                 ),
                 max_final_cycle_sdp_violation=max_final_cycle_sdp_violation,
+                cycle_ms_cut_loop_node_count=cycle_ms_cut_loop_node_count,
+                cycle_ms_separated_cut_count=cycle_ms_separated_cut_count,
+                max_cycle_ms_separated_violation=max_cycle_ms_separated_violation,
+                max_final_cycle_ms_violation=max_final_cycle_ms_violation,
             )
         _lb, _ord, leaf = heappop(heap)
         if leaf.node.solver_status not in SOLVED_STATUSES:
@@ -539,12 +621,15 @@ def solve_ring_fixed_tap_spatial_bnb(
                 cycle_mccormick_cut_loop_node_count += 1
             if use_cycle_sdp_cut_loop:
                 cycle_sdp_cut_loop_node_count += 1
+            if use_cycle_ms_cut_loop:
+                cycle_ms_cut_loop_node_count += 1
             cut_loop_solve_count += child_loop.solve_count
             separated_cut_count += child_loop.separated_cut_count
             cycle_mccormick_separated_cut_count += (
                 child_loop.cycle_mccormick_separated_cut_count
             )
             cycle_sdp_separated_cut_count += child_loop.cycle_sdp_separated_cut_count
+            cycle_ms_separated_cut_count += child_loop.cycle_ms_separated_cut_count
             max_separated_cut_violation = max(
                 max_separated_cut_violation,
                 child_loop.max_separated_cut_violation,
@@ -557,6 +642,10 @@ def solve_ring_fixed_tap_spatial_bnb(
                 max_cycle_sdp_separated_violation,
                 child_loop.max_cycle_sdp_separated_violation,
             )
+            max_cycle_ms_separated_violation = max(
+                max_cycle_ms_separated_violation,
+                child_loop.max_cycle_ms_separated_violation,
+            )
             max_final_cut_violation = max(
                 max_final_cut_violation,
                 child_loop.final_cut_violation,
@@ -568,6 +657,10 @@ def solve_ring_fixed_tap_spatial_bnb(
             max_final_cycle_sdp_violation = max(
                 max_final_cycle_sdp_violation,
                 child_loop.final_cycle_sdp_violation,
+            )
+            max_final_cycle_ms_violation = max(
+                max_final_cycle_ms_violation,
+                child_loop.final_cycle_ms_violation,
             )
             child = RingSpatialLeaf(counter, leaf.depth + 1, child_bounds, child_node, "open")
             heappush(heap, (child_node.objective_value, counter, child))
@@ -600,6 +693,10 @@ def solve_ring_fixed_tap_spatial_bnb(
         cycle_sdp_separated_cut_count=cycle_sdp_separated_cut_count,
         max_cycle_sdp_separated_violation=max_cycle_sdp_separated_violation,
         max_final_cycle_sdp_violation=max_final_cycle_sdp_violation,
+        cycle_ms_cut_loop_node_count=cycle_ms_cut_loop_node_count,
+        cycle_ms_separated_cut_count=cycle_ms_separated_cut_count,
+        max_cycle_ms_separated_violation=max_cycle_ms_separated_violation,
+        max_final_cycle_ms_violation=max_final_cycle_ms_violation,
     )
 
 
@@ -628,6 +725,10 @@ def _result(
     cycle_sdp_separated_cut_count: int,
     max_cycle_sdp_separated_violation: float,
     max_final_cycle_sdp_violation: float,
+    cycle_ms_cut_loop_node_count: int,
+    cycle_ms_separated_cut_count: int,
+    max_cycle_ms_separated_violation: float,
+    max_final_cycle_ms_violation: float,
 ) -> RingFixedTapSpatialBNBResult:
     lower_bound = _global_lower_bound(leaves)
     coverage = _coverage(root_bounds, leaves)
@@ -674,4 +775,13 @@ def _result(
         cycle_sdp_separated_cut_count=cycle_sdp_separated_cut_count,
         max_cycle_sdp_separated_violation=max_cycle_sdp_separated_violation,
         max_final_cycle_sdp_violation=max_final_cycle_sdp_violation,
+        cycle_ms_cut_loop_status=(
+            "KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP"
+            if use_cycle_mccormick_cut_loop and use_cycle_sdp_cut_loop
+            else "DISABLED"
+        ),
+        cycle_ms_cut_loop_node_count=cycle_ms_cut_loop_node_count,
+        cycle_ms_separated_cut_count=cycle_ms_separated_cut_count,
+        max_cycle_ms_separated_violation=max_cycle_ms_separated_violation,
+        max_final_cycle_ms_violation=max_final_cycle_ms_violation,
     )

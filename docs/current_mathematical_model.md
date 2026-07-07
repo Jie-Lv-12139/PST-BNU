@@ -112,12 +112,18 @@ the same three-bus ring cycle by separating the current lifted
 are injected back into the same SOCP node model, and the reports record
 `cycle_sdp_sep_cuts` and `max_final_cycle_sdp_sep_violation`.
 
+When both cycle separators are enabled, the node callback records Kocuk
+SEP(M,S): the same relaxed node point is separated from both `M_C^D` and `S_C`,
+the two resulting affine row families are injected into the same SOCP node, and
+the reports record `cycle_ms_sep_cuts` and
+`max_final_cycle_ms_sep_violation`.
+
 This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows,
-a 3-cycle SEP(M) slice, a 3-cycle SEP(S) slice, and an AT-envelope cut slice.
-It is not yet the
-complete Kocuk branch-and-cut closure over every strong cut family, because
-SEP(M,S), discretized cycle relaxations, OBBT/dual-bound tightening, and the
-full callback policy are still not closed.
+a 3-cycle SEP(M) slice, a 3-cycle SEP(S) slice, a combined 3-cycle SEP(M,S)
+slice, and an AT-envelope cut slice. It is not yet the complete Kocuk
+branch-and-cut closure over every strong cut family, because discretized cycle
+relaxations, OBBT/dual-bound tightening, and the full callback policy are still
+not closed.
 
 ## Luo-Mehrotra Cut Connection
 
@@ -203,9 +209,9 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
 
 1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
    3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts for the demo ring,
-   and dynamic AT envelope cuts, but not SEP(M,S), discretized cycle
-   relaxations, OBBT/dual-bound tightening, or the complete branch-and-cut
-   callback loop over all Kocuk strong cuts.
+   combined 3-cycle SEP(M,S) cuts, and dynamic AT envelope cuts, but not
+   discretized cycle relaxations, OBBT/dual-bound tightening, or the complete
+   branch-and-cut callback loop over all Kocuk strong cuts.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row
    candidates, raw affine multiplier contribution, and raw affine symbolic

@@ -31,12 +31,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- dual_row_status: `{result.dual_row_status}`",
         "- cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`",
         "- cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`",
+        "- cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`",
         "- dynamic_at_envelope_cut_loop: `DYNAMIC_AT_ENVELOPE_CUT_LOOP`",
         "",
         "## Iteration Trace",
         "",
-        "| iter | tap | master_LB | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | cycle_sep_cuts | cycle_sdp_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
-        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+        "| iter | tap | master_LB | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for row, cut, oracle in zip(result.iterations, result.cuts, result.oracles):
         lines.append(
@@ -46,9 +47,11 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"{oracle.cut_loop_solve_count} | {oracle.separated_cut_count} | "
             f"{oracle.cycle_mccormick_separated_cut_count} | "
             f"{oracle.cycle_sdp_separated_cut_count} | "
+            f"{oracle.cycle_ms_separated_cut_count} | "
             f"{oracle.max_final_cut_violation:.3e} | "
             f"{oracle.max_final_cycle_mccormick_violation:.3e} | "
             f"{oracle.max_final_cycle_sdp_violation:.3e} | "
+            f"{oracle.max_final_cycle_ms_violation:.3e} | "
             f"{cut.scenario_count} | {cut.scenario_aggregation_source} | "
             f"{row.dual_backed_leaf_count} | {row.max_dual_row_gap:.3e} | "
             f"{cut.max_cglp_certificate_residual:.3e} | {cut.symbolic_row_count} | "
@@ -96,7 +99,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "calls the solver-backed Kocuk-style spatial BNB oracle with a dynamic",
         "AT envelope cut loop (`separated_cuts`), Kocuk SEP(M)",
         "cycle-McCormick cuts (`cycle_sep_cuts`), and Kocuk SEP(S)",
-        "cycle-SDP cuts (`cycle_sdp_sep_cuts`) before branching, and an",
+        "cycle-SDP cuts (`cycle_sdp_sep_cuts`) before branching. When both",
+        "cycle separators are active, the same node solution is separated",
+        "against both `M_C^D` and `S_C` and recorded as SEP(M,S)",
+        "(`cycle_ms_sep_cuts`) before re-solving. An",
         "Luo-Mehrotra-style single-scenario CGLP cut is added before the next",
         "master solve.",
         "When `scenarios` is greater than one, the same physical ring PST",

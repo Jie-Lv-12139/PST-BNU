@@ -522,3 +522,12 @@ large run for a valid decomposition.
   report. This is still `PARTIAL / NOT COMPLETE`: SEP(M,S), discretized cycle
   relaxations, OBBT/dual-bound tightening, full callback policy, and complete
   Luo symbolic multiplier-row closure remain open.
+- Added the combined Kocuk SEP(M,S) cycle separation slice to the same ring
+  oracle. The callback separates the same relaxed node point from both
+  `M_C^D` through the SEP(M) McCormick separation problem and `S_C` through
+  the SEP(S) cycle-SDP support problem, injects both affine row families back
+  into the same SOCP node, and propagates `cycle_ms_sep` counts through
+  fixed-tap spatial BNB, the two-stage PST report, and the Benders report.
+  This is still `PARTIAL / NOT COMPLETE`: discretized cycle relaxations,
+  OBBT/dual-bound tightening, full callback policy over all Kocuk strong cuts,
+  and complete Luo symbolic multiplier-row closure remain open.
