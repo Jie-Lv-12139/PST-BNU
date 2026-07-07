@@ -18,6 +18,7 @@
 | Master-tap/subproblem bridge | proved | True | PASS | `results/validation/pst_bridge_validation.md` |
 | Two-bus near-AC tap optimization | proved | True | PASS | `results/validation/ac_pf_tap_validation.md` |
 | Small ring AC PST nonzero tap | proved | True | PASS | `results/validation/ring_ac_pst_validation.md` |
+| Ring PST Benders master-cut loop | partial | True | PARTIAL | `results/validation/ring_benders_decomposition.md` |
 | 54-node data provenance and parser | proved | True | PASS | `results/validation/case54_inventory.md` |
 | 54-node near-AC tap smoke | partial | True | PASS | `results/validation/case54_ac_smoke.md` |
 | 54-node BIM/SOCP master tap sweep | partial | True | PASS | `results/validation/bim_socp_tap_sweep.md` |
@@ -71,6 +72,7 @@
 
 ## Blocking Gaps
 
+- **Ring PST Benders master-cut loop:** One-hot tap master and eta are connected to the solver-backed spatial BNB oracle with a dynamic AT envelope cut loop by finite-domain local-region CGLP cuts; a stronger demo trace closes the numerical Benders gap for nonzero tap -1, raw PST balance/loss dual rows, raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts feed the fixed-tap local-region CGLP with objective reconstruction audits, but the full Kocuk cut family and every AC/SOCP multiplier row are not yet represented in a complete symbolic multiplier-row master-cut system.
 - **54-node near-AC tap smoke:** Large-case AC residual closes, but this is smoke-scale validation.
 - **54-node BIM/SOCP master tap sweep:** Finite tap master calls solver-backed BIM/SOCP subproblems and matches the near-AC best tap.
 - **54-node near-AC load stress sweep:** Tap optimization converges across load scales; external cases remain open.

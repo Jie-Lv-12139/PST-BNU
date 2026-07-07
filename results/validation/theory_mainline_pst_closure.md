@@ -1,6 +1,6 @@
 # Theory Mainline PST Closure
 
-Status: PASS
+Status: PARTIAL
 
 ## Material Passport
 
@@ -22,10 +22,30 @@ Status: PASS
 | Kocuk lifted minor/SOCP local relaxation evidence passes | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md` | `results/validation/leaf_relaxation_bundle.md` |
 | Kocuk spatial BNB closes the ring PST demo with solver-backed nodes | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md` | `results/validation/ring_solver_backed_spatial_bnb.md` |
 | Spatial leaf boxes cover the branch domain | PASS | `literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/validation/spatial_tree_coverage.md` |
-| Strict two-stage AC decomposition selects the nonzero PST tap | PASS | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_solver_backed_spatial_bnb.md` |
+| Strict two-stage AC decomposition selects the nonzero PST tap | PARTIAL | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
 | Finite-convergence and partial-tree claims stay scoped | PASS | `literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/validation/claim_integrity_audit.md` |
 | PST one-stage discrete decision and second-stage AC inclusion | PASS | `literature/phase_shifter_DistFlow.md` | `literature/phase_shifter_DistFlow.md` |
 | Demo ring network with PST on ring and nonzero best tap | PASS | `literature/phase_shifter_DistFlow.md` | `results/validation/ring_ac_pst_validation.md` |
+| PST Benders master and second-stage oracle are connected by cuts | PARTIAL | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
+| Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP | PARTIAL | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `not_full_luo_mehrotra_closure` |
+
+## Blocking Gaps
+
+- not_full_luo_mehrotra_closure: raw PST-dependent balance and loss epigraph dual rows
+  are extracted from solved SOCP nodes, a raw constraint inventory audits
+  the full solver row backlog with dual objective reconstruction,
+  raw PST symbolic master-row candidates, raw affine symbolic constant-row
+  candidates, raw conic symbolic support-row candidates, leaf-level raw
+  symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are
+  propagated to the Benders trace and finite-domain local-region CGLP,
+  non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
+  and finite-domain CGLP rows use
+  raw symbolic multiplier node cuts assembled from audited SOCP dual objective rows.
+  They are still not a complete symbolic parametric multiplier-row system
+  for every raw AC/SOCP constraint multiplier.
+- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed
+  dynamic AT envelope cut loop before spatial branching, but it still
+  does not implement a full callback loop over all Kocuk strong cuts.
 
 ## Demo Summary
 

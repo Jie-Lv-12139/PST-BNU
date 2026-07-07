@@ -20,6 +20,10 @@ class RingTapOracleRow:
     gap: float
     solved_node_count: int
     leaf_count: int
+    cut_loop_status: str
+    cut_loop_solve_count: int
+    separated_cut_count: int
+    max_final_cut_violation: float
 
 
 @dataclass(frozen=True)
@@ -70,6 +74,10 @@ def _row(
         gap=oracle.gap,
         solved_node_count=oracle.solved_node_count,
         leaf_count=oracle.leaf_count,
+        cut_loop_status=oracle.cut_loop_status,
+        cut_loop_solve_count=oracle.cut_loop_solve_count,
+        separated_cut_count=oracle.separated_cut_count,
+        max_final_cut_violation=oracle.max_final_cut_violation,
     )
 
 
@@ -78,6 +86,7 @@ def solve_ring_two_stage_pst(
     case: RingACCase,
     max_nodes_per_tap: int = 12,
     gap_tolerance: float = 1e-3,
+    use_cut_loop: bool = True,
 ) -> RingTwoStagePSTResult:
     oracles: tuple[RingFixedTapSpatialBNBResult, ...] = ()
     rows: tuple[RingTapOracleRow, ...] = ()
@@ -87,6 +96,7 @@ def solve_ring_two_stage_pst(
             tap,
             max_nodes=max_nodes_per_tap,
             gap_tolerance=gap_tolerance,
+            use_cut_loop=use_cut_loop,
         )
         row = _row(case, tap, oracle)
         oracles = oracles + (oracle,)
@@ -136,6 +146,7 @@ def _master_certified(result: RingTwoStagePSTResult, row: RingTapOracleRow) -> b
 
 def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
     solver_names = ", ".join(sorted({row.solver_name for row in result.rows}))
+    cut_loop_statuses = ", ".join(sorted({row.cut_loop_status for row in result.rows}))
     lines = [
         "# Ring Solver-Backed Spatial BNB PST Validation",
         "",
@@ -151,6 +162,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "",
         f"- solver_backed_spatial_bnb: `{result.solver_backed_spatial_bnb}`",
         f"- solver_backend: `{solver_names}`",
+        f"- dynamic_at_envelope_cut_loop: `{cut_loop_statuses}`",
         f"- dual_extraction_status: `{result.dual_extraction_status}`",
         f"- master_selection_status: `{result.status}`",
         f"- best_tap: `{result.best_tap}`",
@@ -161,15 +173,17 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "",
         "## Per-Tap Lower And Upper Bound Trace",
         "",
-        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves |",
-        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | cut_solves | separated_cuts | max_final_cut_violation |",
+        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in result.rows:
         lines.append(
             f"| {row.tap} | {row.status} | {row.solver_name} | "
             f"{_master_certified(result, row)} | "
             f"{row.master_lower_bound:.10f} | {row.master_upper_bound:.10f} | "
-            f"{row.gap:.3e} | {row.solved_node_count} | {row.leaf_count} |"
+            f"{row.gap:.3e} | {row.solved_node_count} | {row.leaf_count} | "
+            f"{row.cut_loop_solve_count} | {row.separated_cut_count} | "
+            f"{row.max_final_cut_violation:.3e} |"
         )
     lines.extend([
         "",
@@ -178,7 +192,10 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "The first-stage PST tap is finite and discrete. Each fixed tap calls a",
         "second-stage AC feasible solve for the incumbent upper bound and a",
         "solver-backed lifted SOCP spatial branch-and-bound oracle for lower",
-        "bounds over `c_ij/s_ij` boxes. Non-incumbent taps are accepted when",
+        "bounds over `c_ij/s_ij` boxes. The oracle can use a solver-backed",
+        "dynamic AT envelope cut loop before branching: solve the relaxed node,",
+        "separate violated arctangent-envelope cuts, and re-solve until no",
+        "callback cut is violated at the node solution. Non-incumbent taps are accepted when",
         "their fixed-tap oracle closes or their master lower bound is already",
         "dominated by the incumbent nonzero tap.",
     ])

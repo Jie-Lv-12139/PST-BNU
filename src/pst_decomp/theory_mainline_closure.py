@@ -35,7 +35,8 @@ def _status_from_report(relative_path: str) -> str:
     path = ROOT / relative_path
     if not path.exists():
         return "FAIL"
-    return "PASS" if read_report_status(path) == "PASS" else "FAIL"
+    status = read_report_status(path)
+    return status if status in {"PASS", "PARTIAL", "FAIL"} else "FAIL"
 
 
 def _status_from_file(relative_path: str) -> str:
@@ -139,7 +140,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
             "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
             "results/validation/ring_solver_backed_spatial_bnb.md",
-            "Fixed-tap lifted SOCP nodes, residual branching, leaf coverage, and master LB/UB closure are integrated.",
+            "Fixed-tap lifted SOCP nodes, a dynamic AT envelope cut loop, and residual branching are integrated, but not yet all Kocuk strong cuts plus Luo cut export.",
         ),
         _pass_item(
             "Spatial leaf boxes cover the branch domain",
@@ -147,11 +148,12 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "results/validation/spatial_tree_coverage.md",
             "Constant leaf boxes are certified as a non-overlapping cover of the parent branch domain.",
         ),
-        _pass_item(
-            "Strict two-stage AC decomposition selects the nonzero PST tap",
-            "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
-            "results/validation/ring_solver_backed_spatial_bnb.md",
-            "The finite tap master calls fixed-tap AC recourse and solver-backed SOCP lower-bound oracles.",
+        TheoryClosureItem(
+            requirement="Strict two-stage AC decomposition selects the nonzero PST tap",
+            status="PARTIAL",
+            theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+            evidence="results/validation/ring_benders_decomposition.md",
+            note="The PST Benders loop selects tap -1 through finite-domain CGLP cuts from raw symbolic multiplier node cuts on fixed-tap local regions, and a stronger demo trace closes the numerical Benders gap; it remains partial because theory closure still lacks the full Kocuk cut family and complete symbolic multiplier-row coverage.",
         ),
         _pass_item(
             "Finite-convergence and partial-tree claims stay scoped",
@@ -173,8 +175,21 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             evidence="results/validation/ring_ac_pst_validation.md",
             note="small_ring_ac_pst_nonzero_tap validates a feasible zero tap that is worse than tap -1.",
         ),
+        _pass_item(
+            "PST Benders master and second-stage oracle are connected by cuts",
+            "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+            "results/validation/ring_benders_decomposition.md",
+            "A one-hot master over tap variables and eta now calls the solver-backed oracle with a dynamic AT envelope cut loop and adds finite-domain local-region CGLP cuts.",
+        ),
+        TheoryClosureItem(
+            requirement="Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP",
+            status="PARTIAL",
+            theory_source="literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+            evidence="not_full_luo_mehrotra_closure",
+            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with a closed fixed-leaf objective reconstruction audit, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, then uses finite-domain local-region CGLP over those raw symbolic node cuts; full Kocuk/Luo symbolic multiplier-row closure is still pending.",
+        ),
     )
-    status = "PASS" if all(item.status == "PASS" for item in items) else "FAIL"
+    status = "PASS" if all(item.status == "PASS" for item in items) else "PARTIAL"
     return TheoryMainlineClosure(
         status=status,
         items=items,
@@ -208,6 +223,26 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         lines.append(
             f"| {item.requirement} | {item.status} | `{item.theory_source}` | `{item.evidence}` |"
         )
+    lines.extend([
+        "",
+        "## Blocking Gaps",
+        "",
+        "- not_full_luo_mehrotra_closure: raw PST-dependent balance and loss epigraph dual rows",
+        "  are extracted from solved SOCP nodes, a raw constraint inventory audits",
+        "  the full solver row backlog with dual objective reconstruction,",
+        "  raw PST symbolic master-row candidates, raw affine symbolic constant-row",
+        "  candidates, raw conic symbolic support-row candidates, leaf-level raw",
+        "  symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are",
+        "  propagated to the Benders trace and finite-domain local-region CGLP,",
+        "  non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,",
+        "  and finite-domain CGLP rows use",
+        "  raw symbolic multiplier node cuts assembled from audited SOCP dual objective rows.",
+        "  They are still not a complete symbolic parametric multiplier-row system",
+        "  for every raw AC/SOCP constraint multiplier.",
+        "- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed",
+        "  dynamic AT envelope cut loop before spatial branching, but it still",
+        "  does not implement a full callback loop over all Kocuk strong cuts.",
+    ])
     lines.extend([
         "",
         "## Demo Summary",

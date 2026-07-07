@@ -4,15 +4,88 @@ import math
 import warnings
 from dataclasses import dataclass
 from importlib import import_module
+from math import isfinite
+from typing import Any
 
 import cvxpy as cp
 
 from .at_envelopes import compute_at_planes
 from .ring_ac_pst import RingACCase, RingACPFTapResult, _ybus
+from .ring_socp_duals import audit_problem_duals, dual_constant_contribution
 from .ring_socp_residuals import ring_lifted_residuals
 from .spatial_branching import Bounds
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
+
+
+@dataclass(frozen=True)
+class RawPSTBalanceDualRow:
+    row_id: str
+    node: int
+    quantity: str
+    dual_value: float
+
+
+@dataclass(frozen=True)
+class RawPSTLossDualRow:
+    row_id: str
+    quantity: str
+    dual_value: float
+
+
+@dataclass(frozen=True)
+class RawPSTParametricRow:
+    row_id: str
+    source_dual_row_id: str
+    node: int
+    quantity: str
+    sign: int
+    form: str
+    x_coefficients: tuple[float, ...]
+    technology_coefficients: tuple[float, ...]
+    rhs_constant: float
+    active_residual: float
+
+
+@dataclass(frozen=True)
+class RawConstraintInventoryRow:
+    row_id: str
+    category: str
+    cone_type: str
+    pst_dependent: bool
+    exported_parametric: bool
+    dual_entry_count: int
+    max_dual_abs: float
+    dual_objective_contribution: float
+
+
+@dataclass(frozen=True)
+class RawAffineRecourseRow:
+    row_id: str
+    source_constraint_id: str
+    category: str
+    cone_type: str
+    form: str
+    recourse_coefficients: tuple[float, ...]
+    constant: float
+    dual_value: float
+    active_residual: float
+
+
+@dataclass(frozen=True)
+class RawConicRecourseRow:
+    row_id: str
+    source_constraint_id: str
+    category: str
+    cone_type: str
+    form: str
+    t_coefficients: tuple[float, ...]
+    t_constant: float
+    x_coefficients: tuple[tuple[float, ...], ...]
+    x_constants: tuple[float, ...]
+    dual_head: float
+    dual_tail: tuple[float, ...]
+    active_residual: float
 
 
 @dataclass(frozen=True)
@@ -21,6 +94,49 @@ class RingSOCPNodeResult:
     solver_name: str
     solver_status: str
     dual_available: bool
+    dual_constraint_count: int
+    dual_soc_constraint_count: int
+    dual_objective_value: float
+    dual_objective_gap: float
+    dual_objective_source: str
+    raw_pst_balance_dual_rows: tuple[RawPSTBalanceDualRow, ...]
+    raw_pst_balance_dual_row_count: int
+    raw_pst_balance_dual_status: str
+    max_raw_pst_balance_dual_abs: float
+    raw_pst_loss_dual_rows: tuple[RawPSTLossDualRow, ...]
+    raw_pst_loss_dual_row_count: int
+    raw_pst_loss_dual_status: str
+    max_raw_pst_loss_dual_abs: float
+    raw_pst_constraint_dual_row_count: int
+    max_raw_pst_constraint_dual_abs: float
+    raw_pst_parametric_rows: tuple[RawPSTParametricRow, ...]
+    raw_pst_parametric_row_count: int
+    raw_pst_parametric_row_status: str
+    max_raw_pst_parametric_row_residual: float
+    raw_constraint_inventory_rows: tuple[RawConstraintInventoryRow, ...]
+    raw_constraint_inventory_status: str
+    raw_constraint_inventory_row_count: int
+    raw_constraint_inventory_dual_constraint_count: int
+    raw_constraint_inventory_soc_constraint_count: int
+    raw_constraint_inventory_pst_dependent_count: int
+    raw_constraint_inventory_exported_parametric_count: int
+    raw_constraint_inventory_unexported_count: int
+    raw_constraint_inventory_category_counts: tuple[tuple[str, int], ...]
+    raw_constraint_inventory_dual_objective_sum: float
+    raw_constraint_inventory_dual_objective_gap: float
+    raw_constraint_inventory_category_dual_objective_contributions: tuple[tuple[str, float], ...]
+    raw_affine_recourse_rows: tuple[RawAffineRecourseRow, ...]
+    raw_affine_recourse_status: str
+    raw_affine_recourse_row_count: int
+    raw_affine_recourse_unexported_conic_count: int
+    max_raw_affine_recourse_residual: float
+    raw_affine_recourse_category_counts: tuple[tuple[str, int], ...]
+    raw_conic_recourse_rows: tuple[RawConicRecourseRow, ...]
+    raw_conic_recourse_status: str
+    raw_conic_recourse_row_count: int
+    max_raw_conic_recourse_residual: float
+    raw_conic_recourse_category_counts: tuple[tuple[str, int], ...]
+    raw_recourse_unexported_count: int
     objective_value: float
     bus_count: int
     branch_count: int
@@ -65,6 +181,8 @@ def ring_ac_lifted_objective(
 
 
 def preferred_conic_solver() -> str:
+    if "CLARABEL" in cp.installed_solvers():
+        return "CLARABEL"
     try:
         import_module("gurobipy")
     except ImportError:
@@ -108,22 +226,571 @@ def _balance_exprs(
         q_expr += y_value.real * s_expr - y_value.imag * c_expr
     return p_expr, q_expr
 
+def _node_incident_to_pst(case: RingACCase, node: int) -> bool:
+    return any(
+        branch.has_pst and node in {branch.from_bus, branch.to_bus}
+        for branch in case.branches
+    )
+
+def _flatten_dual(value: Any) -> tuple[float, ...]:
+    if value is None:
+        return ()
+    if isinstance(value, (list, tuple)):
+        values: tuple[float, ...] = ()
+        for item in value:
+            values = values + _flatten_dual(item)
+        return values
+    if hasattr(value, "tolist"):
+        return _flatten_dual(value.tolist())
+    try:
+        return (float(value),)
+    except (TypeError, ValueError):
+        return ()
+
+
+def _finite_dual_values(value: Any) -> tuple[float, ...]:
+    return tuple(item for item in _flatten_dual(value) if isfinite(item))
+
+
+def _scalar_dual(value: Any) -> float:
+    values = _finite_dual_values(value)
+    return values[0] if values else float("nan")
+
+
+def _constraint_cone_type(constraint: Any) -> str:
+    class_name = constraint.__class__.__name__
+    if class_name == "SOC":
+        return "soc"
+    if class_name == "Equality":
+        return "equality"
+    if class_name == "Inequality":
+        return "linear_inequality"
+    return class_name
+
+
+def _raw_constraint_inventory(
+    specs: tuple[tuple[str, str, bool, bool, Any], ...],
+) -> tuple[RawConstraintInventoryRow, ...]:
+    rows: tuple[RawConstraintInventoryRow, ...] = ()
+    for row_id, category, pst_dependent, exported_parametric, constraint in specs:
+        dual_values = _finite_dual_values(getattr(constraint, "dual_value", None))
+        rows = rows + (
+            RawConstraintInventoryRow(
+                row_id=row_id,
+                category=category,
+                cone_type=_constraint_cone_type(constraint),
+                pst_dependent=pst_dependent,
+                exported_parametric=exported_parametric,
+                dual_entry_count=len(dual_values),
+                max_dual_abs=max((abs(value) for value in dual_values), default=0.0),
+                dual_objective_contribution=dual_constant_contribution(constraint),
+            ),
+        )
+    return rows
+
+
+def _category_counts(rows: tuple[RawConstraintInventoryRow, ...]) -> tuple[tuple[str, int], ...]:
+    categories = sorted({row.category for row in rows})
+    return tuple(
+        (category, sum(1 for row in rows if row.category == category))
+        for category in categories
+    )
+
+
+def _category_dual_objective_contributions(
+    rows: tuple[RawConstraintInventoryRow, ...],
+) -> tuple[tuple[str, float], ...]:
+    categories = sorted({row.category for row in rows})
+    return tuple(
+        (
+            category,
+            float(
+                sum(
+                    row.dual_objective_contribution
+                    for row in rows
+                    if row.category == category
+                )
+            ),
+        )
+        for category in categories
+    )
+
+
+def _scalar_value(value: Any) -> float:
+    values = _flatten_dual(value)
+    return float(values[0]) if values else float("nan")
+
+
+def _recourse_specs(
+    v_sq,
+    c_var,
+    s_var,
+    theta_var,
+    abs_theta_1,
+    abs_theta_2,
+    vdev,
+    loss,
+) -> tuple[tuple[str, Any, int], ...]:
+    return (
+        ("v_sq", v_sq, int(v_sq.size)),
+        ("c", c_var, int(c_var.size)),
+        ("s", s_var, int(s_var.size)),
+        ("theta", theta_var, int(theta_var.size)),
+        ("abs_theta_1", abs_theta_1, 1),
+        ("abs_theta_2", abs_theta_2, 1),
+        ("vdev", vdev, 1),
+        ("loss", loss, 1),
+    )
+
+
+def _recourse_values(
+    v_sq_values: tuple[float, ...],
+    c_values: tuple[float, ...],
+    s_values: tuple[float, ...],
+    theta_values: tuple[float, ...],
+    abs_theta_1_value: float,
+    abs_theta_2_value: float,
+    vdev_value: float,
+    loss_value: float,
+) -> tuple[float, ...]:
+    return (
+        v_sq_values
+        + c_values
+        + s_values
+        + theta_values
+        + (abs_theta_1_value, abs_theta_2_value, vdev_value, loss_value)
+    )
+
+
+def _set_variable_flat_value(variable: Any, width: int, values: tuple[float, ...]) -> None:
+    if width == 1 and getattr(variable, "shape", ()) == ():
+        variable.value = float(values[0])
+        return
+    variable.value = [float(value) for value in values]
+
+
+def _assign_recourse_values(
+    recourse_specs: tuple[tuple[str, Any, int], ...],
+    values: tuple[float, ...],
+) -> None:
+    cursor = 0
+    for _name, variable, width in recourse_specs:
+        _set_variable_flat_value(variable, width, values[cursor:cursor + width])
+        cursor += width
+
+
+def _assign_recourse_unit(
+    recourse_specs: tuple[tuple[str, Any, int], ...],
+    active_index: int | None,
+) -> None:
+    total_width = sum(width for _name, _variable, width in recourse_specs)
+    values = tuple(1.0 if idx == active_index else 0.0 for idx in range(total_width))
+    _assign_recourse_values(recourse_specs, values)
+
+
+def _expression_values(expr: Any) -> tuple[float, ...]:
+    return tuple(float(value) for value in _flatten_dual(expr.value))
+
+
+def _raw_affine_recourse_rows(
+    specs: tuple[tuple[str, str, bool, bool, Any], ...],
+    recourse_specs: tuple[tuple[str, Any, int], ...],
+    recourse_values: tuple[float, ...],
+) -> tuple[RawAffineRecourseRow, ...]:
+    rows: tuple[RawAffineRecourseRow, ...] = ()
+    total_width = len(recourse_values)
+    saved_values = tuple(variable.value for _name, variable, _width in recourse_specs)
+    try:
+        for row_id, category, _pst_dependent, _exported_parametric, constraint in specs:
+            cone_type = _constraint_cone_type(constraint)
+            if cone_type == "soc":
+                continue
+            dual_values = _finite_dual_values(getattr(constraint, "dual_value", None))
+            if not dual_values:
+                continue
+            _assign_recourse_unit(recourse_specs, None)
+            constants = _expression_values(constraint.expr)
+            coefficients_by_component = [
+                [0.0 for _ in range(total_width)]
+                for _component in constants
+            ]
+            for col in range(total_width):
+                _assign_recourse_unit(recourse_specs, col)
+                unit_values = _expression_values(constraint.expr)
+                for row_idx, (unit_value, constant) in enumerate(zip(unit_values, constants)):
+                    coefficients_by_component[row_idx][col] = unit_value - constant
+            form = "affine_expr_eq_0" if cone_type == "equality" else "affine_expr_le_0"
+            for component_idx, dual_value in enumerate(dual_values):
+                if component_idx >= len(coefficients_by_component):
+                    break
+                coefficients = tuple(float(value) for value in coefficients_by_component[component_idx])
+                constant = float(constants[component_idx])
+                lhs = _dot(coefficients, recourse_values) + constant
+                residual = abs(lhs) if form == "affine_expr_eq_0" else max(0.0, lhs)
+                scalar_row_id = (
+                    f"{row_id}[{component_idx}]"
+                    if len(dual_values) > 1 else row_id
+                )
+                rows = rows + (
+                    RawAffineRecourseRow(
+                        row_id=scalar_row_id,
+                        source_constraint_id=row_id,
+                        category=category,
+                        cone_type=cone_type,
+                        form=form,
+                        recourse_coefficients=coefficients,
+                        constant=constant,
+                        dual_value=dual_value,
+                        active_residual=float(abs(residual)),
+                    ),
+                )
+    finally:
+        for (_name, variable, _width), saved in zip(recourse_specs, saved_values):
+            variable.value = saved
+    return rows
+
+
+def _affine_recourse_category_counts(
+    inventory_rows: tuple[RawConstraintInventoryRow, ...],
+    affine_rows: tuple[RawAffineRecourseRow, ...],
+) -> tuple[tuple[str, int], ...]:
+    categories = sorted({row.category for row in inventory_rows})
+    return tuple(
+        (
+            category,
+            sum(1 for row in affine_rows if row.category == category),
+        )
+        for category in categories
+    )
+
+
+def _soc_dual_parts(value: Any) -> tuple[float, tuple[float, ...]]:
+    if isinstance(value, (list, tuple)) and len(value) >= 2:
+        return _scalar_dual(value[0]), _finite_dual_values(value[1])
+    values = _finite_dual_values(value)
+    if not values:
+        return float("nan"), ()
+    return values[0], values[1:]
+
+
+def _linear_components(
+    expr: Any,
+    recourse_specs: tuple[tuple[str, Any, int], ...],
+    total_width: int,
+) -> tuple[tuple[tuple[float, ...], float], ...]:
+    _assign_recourse_unit(recourse_specs, None)
+    constants = _expression_values(expr)
+    coefficients_by_component = [
+        [0.0 for _ in range(total_width)]
+        for _component in constants
+    ]
+    for col in range(total_width):
+        _assign_recourse_unit(recourse_specs, col)
+        unit_values = _expression_values(expr)
+        for row_idx, (unit_value, constant) in enumerate(zip(unit_values, constants)):
+            coefficients_by_component[row_idx][col] = unit_value - constant
+    return tuple(
+        (
+            tuple(float(value) for value in coefficients),
+            float(constant),
+        )
+        for coefficients, constant in zip(coefficients_by_component, constants)
+    )
+
+
+def _raw_conic_recourse_rows(
+    specs: tuple[tuple[str, str, bool, bool, Any], ...],
+    recourse_specs: tuple[tuple[str, Any, int], ...],
+    recourse_values: tuple[float, ...],
+) -> tuple[RawConicRecourseRow, ...]:
+    rows: tuple[RawConicRecourseRow, ...] = ()
+    total_width = len(recourse_values)
+    saved_values = tuple(variable.value for _name, variable, _width in recourse_specs)
+    try:
+        for row_id, category, _pst_dependent, _exported_parametric, constraint in specs:
+            cone_type = _constraint_cone_type(constraint)
+            if cone_type != "soc":
+                continue
+            dual_head, dual_tail = _soc_dual_parts(getattr(constraint, "dual_value", None))
+            if not isfinite(dual_head) or not dual_tail:
+                continue
+            if len(getattr(constraint, "args", ())) < 2:
+                continue
+            t_components = _linear_components(constraint.args[0], recourse_specs, total_width)
+            x_components = _linear_components(constraint.args[1], recourse_specs, total_width)
+            if not t_components:
+                continue
+            t_coefficients, t_constant = t_components[0]
+            x_coefficients = tuple(coefficients for coefficients, _constant in x_components)
+            x_constants = tuple(constant for _coefficients, constant in x_components)
+            t_value = _dot(t_coefficients, recourse_values) + t_constant
+            x_values = tuple(
+                _dot(coefficients, recourse_values) + constant
+                for coefficients, constant in zip(x_coefficients, x_constants)
+            )
+            residual = max(
+                0.0,
+                math.sqrt(sum(value * value for value in x_values)) - t_value,
+            )
+            rows = rows + (
+                RawConicRecourseRow(
+                    row_id=row_id,
+                    source_constraint_id=row_id,
+                    category=category,
+                    cone_type=cone_type,
+                    form="soc_t_ge_norm_x",
+                    t_coefficients=t_coefficients,
+                    t_constant=float(t_constant),
+                    x_coefficients=x_coefficients,
+                    x_constants=x_constants,
+                    dual_head=float(dual_head),
+                    dual_tail=tuple(float(value) for value in dual_tail),
+                    active_residual=float(residual),
+                ),
+            )
+    finally:
+        for (_name, variable, _width), saved in zip(recourse_specs, saved_values):
+            variable.value = saved
+    return rows
+
+
+def _conic_recourse_category_counts(
+    inventory_rows: tuple[RawConstraintInventoryRow, ...],
+    conic_rows: tuple[RawConicRecourseRow, ...],
+) -> tuple[tuple[str, int], ...]:
+    categories = sorted({row.category for row in inventory_rows})
+    return tuple(
+        (
+            category,
+            sum(1 for row in conic_rows if row.category == category),
+        )
+        for category in categories
+    )
+
+
+def _raw_recourse_unexported_count(
+    inventory_rows: tuple[RawConstraintInventoryRow, ...],
+    affine_rows: tuple[RawAffineRecourseRow, ...],
+    conic_rows: tuple[RawConicRecourseRow, ...],
+) -> int:
+    exported_ids = (
+        {row.source_constraint_id for row in affine_rows}
+        | {row.source_constraint_id for row in conic_rows}
+    )
+    return sum(
+        1
+        for row in inventory_rows
+        if row.dual_entry_count > 0 and row.row_id not in exported_ids
+    )
+
+
+def _raw_pst_balance_rows(
+    balance_constraints: tuple[tuple[str, int, str, Any], ...],
+) -> tuple[RawPSTBalanceDualRow, ...]:
+    rows: tuple[RawPSTBalanceDualRow, ...] = ()
+    for row_id, node, quantity, constraint in balance_constraints:
+        dual_value = _scalar_dual(getattr(constraint, "dual_value", None))
+        if not isfinite(dual_value):
+            continue
+        rows = rows + (
+            RawPSTBalanceDualRow(
+                row_id=row_id,
+                node=node,
+                quantity=quantity,
+                dual_value=dual_value,
+            ),
+        )
+    return rows
+
+
+def _raw_pst_loss_rows(
+    loss_constraints: tuple[tuple[str, str, Any], ...],
+) -> tuple[RawPSTLossDualRow, ...]:
+    rows: tuple[RawPSTLossDualRow, ...] = ()
+    for row_id, quantity, constraint in loss_constraints:
+        dual_value = _scalar_dual(getattr(constraint, "dual_value", None))
+        if not isfinite(dual_value):
+            continue
+        rows = rows + (
+            RawPSTLossDualRow(
+                row_id=row_id,
+                quantity=quantity,
+                dual_value=dual_value,
+            ),
+        )
+    return rows
+
+
+def _x_vector(
+    v_sq_values: tuple[float, ...],
+    c_values: tuple[float, ...],
+    s_values: tuple[float, ...],
+    loss_value: float,
+) -> tuple[float, ...]:
+    return v_sq_values + c_values + s_values + (loss_value,)
+
+def _dot(first: tuple[float, ...], second: tuple[float, ...]) -> float:
+    return float(sum(left * right for left, right in zip(first, second)))
+
+def _w_linear_coefficients(
+    case: RingACCase,
+    from_bus: int,
+    to_bus: int,
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    c_expr_coeff = [0.0 for _ in range(case.bus_count + 2 * case.branch_count)]
+    s_expr_coeff = [0.0 for _ in range(case.bus_count + 2 * case.branch_count)]
+    if from_bus == to_bus:
+        c_expr_coeff[from_bus] = 1.0
+        return tuple(c_expr_coeff), tuple(s_expr_coeff)
+    for idx, branch in enumerate(case.branches):
+        if branch.from_bus == from_bus and branch.to_bus == to_bus:
+            c_expr_coeff[case.bus_count + idx] = 1.0
+            s_expr_coeff[case.bus_count + case.branch_count + idx] = 1.0
+            return tuple(c_expr_coeff), tuple(s_expr_coeff)
+        if branch.from_bus == to_bus and branch.to_bus == from_bus:
+            c_expr_coeff[case.bus_count + idx] = 1.0
+            s_expr_coeff[case.bus_count + case.branch_count + idx] = -1.0
+            return tuple(c_expr_coeff), tuple(s_expr_coeff)
+    raise ValueError(f"missing branch {from_bus}->{to_bus}")
+
+def _balance_linear_coefficients(
+    case: RingACCase,
+    tap: int,
+    node: int,
+    quantity: str,
+) -> tuple[float, ...]:
+    coeff = [0.0 for _ in range(case.bus_count + 2 * case.branch_count)]
+    ybus = _ybus(case, tap)
+    for other in range(case.bus_count):
+        y_value = ybus[node][other]
+        if abs(y_value) == 0.0:
+            continue
+        if node == other:
+            c_coeff = [0.0 for _ in coeff]
+            s_coeff = [0.0 for _ in coeff]
+            c_coeff[node] = 1.0
+        else:
+            c_coeff, s_coeff = _w_linear_coefficients(case, node, other)
+        if quantity == "p":
+            for idx, value in enumerate(c_coeff):
+                coeff[idx] += y_value.real * value
+            for idx, value in enumerate(s_coeff):
+                coeff[idx] += y_value.imag * value
+        elif quantity == "q":
+            for idx, value in enumerate(c_coeff):
+                coeff[idx] += -y_value.imag * value
+            for idx, value in enumerate(s_coeff):
+                coeff[idx] += y_value.real * value
+        else:
+            raise ValueError(f"unknown balance quantity {quantity}")
+    return tuple(float(value) for value in coeff)
+
+
+def _append_loss_zero(coefficients: tuple[float, ...]) -> tuple[float, ...]:
+    return coefficients + (0.0,)
+
+
+def _loss_epigraph_linear_coefficients(
+    case: RingACCase,
+    tap: int,
+) -> tuple[float, ...]:
+    coeff = [0.0 for _ in range(case.bus_count + 2 * case.branch_count + 1)]
+    for node in range(case.bus_count):
+        injection_coefficients = _balance_linear_coefficients(case, tap, node, "p")
+        for idx, value in enumerate(injection_coefficients):
+            coeff[idx] -= value
+    coeff[-1] = 1.0
+    return tuple(float(value) for value in coeff)
+
+
+def _raw_pst_balance_parametric_rows(
+    *,
+    case: RingACCase,
+    tap: int,
+    balance_rows: tuple[RawPSTBalanceDualRow, ...],
+    x_values: tuple[float, ...],
+) -> tuple[RawPSTParametricRow, ...]:
+    rows: tuple[RawPSTParametricRow, ...] = ()
+    tap_idx = case.tap_values.index(tap)
+    for balance_row in balance_rows:
+        load = case.pq_loads[balance_row.node][0 if balance_row.quantity == "p" else 1]
+        base_coefficients = _balance_linear_coefficients(
+            case,
+            tap,
+            balance_row.node,
+            balance_row.quantity,
+        )
+        for sign, suffix in ((1, "positive"), (-1, "negative")):
+            x_coefficients = tuple(sign * value for value in _append_loss_zero(base_coefficients))
+            technology = [0.0 for _ in case.tap_values]
+            technology[tap_idx] = sign * load
+            rhs_constant = 0.0
+            y_value = tuple(1.0 if idx == tap_idx else 0.0 for idx in range(len(case.tap_values)))
+            rhs = rhs_constant - _dot(tuple(technology), y_value)
+            lhs = _dot(x_coefficients, x_values)
+            rows = rows + (
+                RawPSTParametricRow(
+                    row_id=f"{balance_row.row_id}_{suffix}",
+                    source_dual_row_id=balance_row.row_id,
+                    node=balance_row.node,
+                    quantity=balance_row.quantity,
+                    sign=sign,
+                    form="W_x_ge_r_minus_T_y",
+                    x_coefficients=x_coefficients,
+                    technology_coefficients=tuple(float(value) for value in technology),
+                    rhs_constant=rhs_constant,
+                    active_residual=abs(lhs - rhs),
+                ),
+            )
+    return rows
+
+
+def _raw_pst_loss_parametric_rows(
+    *,
+    case: RingACCase,
+    tap: int,
+    loss_rows: tuple[RawPSTLossDualRow, ...],
+    x_values: tuple[float, ...],
+) -> tuple[RawPSTParametricRow, ...]:
+    rows: tuple[RawPSTParametricRow, ...] = ()
+    for loss_row in loss_rows:
+        x_coefficients = _loss_epigraph_linear_coefficients(case, tap)
+        technology = tuple(0.0 for _ in case.tap_values)
+        rhs_constant = 0.0
+        lhs = _dot(x_coefficients, x_values)
+        rows = rows + (
+            RawPSTParametricRow(
+                row_id=f"{loss_row.row_id}_positive",
+                source_dual_row_id=loss_row.row_id,
+                node=-1,
+                quantity=loss_row.quantity,
+                sign=1,
+                form="W_x_ge_r_minus_T_y",
+                x_coefficients=x_coefficients,
+                technology_coefficients=technology,
+                rhs_constant=rhs_constant,
+                active_residual=abs(lhs - rhs_constant),
+            ),
+        )
+    return rows
+
 def _total_real_injection(case: RingACCase, tap: int, v_sq, c_var, s_var):
     return sum(
         _balance_exprs(case, tap, node, v_sq, c_var, s_var)[0]
         for node in range(case.bus_count)
     )
 
-def _add_angle_envelopes(case: RingACCase, bounds: Bounds, c_var, s_var, theta_var):
+def _angle_envelope_constraints(case: RingACCase, bounds: Bounds, c_var, s_var, theta_var):
     constraints = []
     for idx, branch in enumerate(case.branches):
         c_bounds = bounds[f"cij_{idx}"]
         s_bounds = bounds[f"sij_{idx}"]
         theta_diff = theta_var[branch.from_bus] - theta_var[branch.to_bus]
-        for plane in compute_at_planes(c_bounds, s_bounds):
+        for plane_idx, plane in enumerate(compute_at_planes(c_bounds, s_bounds)):
             plane_expr = plane.gamma + plane.alpha * c_var[idx] + plane.beta * s_var[idx]
-            constraints.append(theta_diff <= plane_expr if plane.is_upper else theta_diff >= plane_expr)
-    return constraints
+            constraint = theta_diff <= plane_expr if plane.is_upper else theta_diff >= plane_expr
+            constraints.append((f"angle_envelope_branch_{idx}_{plane_idx}", constraint))
+    return tuple(constraints)
 
 def _solve_problem(problem: cp.Problem, solver_name: str) -> tuple[str, float]:
     kwargs = {"solver": solver_name}
@@ -135,15 +802,24 @@ def _solve_problem(problem: cp.Problem, solver_name: str) -> tuple[str, float]:
     return problem.status, float(value) if value is not None else float("inf")
 
 def _solve_with_fallback(problem: cp.Problem, requested_solver: str) -> tuple[str, str, float]:
-    for solver_name in (requested_solver, "CLARABEL"):
+    solver_candidates = tuple(
+        dict.fromkeys(
+            solver
+            for solver in (requested_solver, "CLARABEL", "GUROBI")
+            if solver in cp.installed_solvers()
+        )
+    )
+    last_error: Exception | None = None
+    for solver_name in solver_candidates:
         try:
             status, value = _solve_problem(problem, solver_name)
-        except Exception:
-            if solver_name == "CLARABEL":
-                raise
+        except Exception as exc:
+            last_error = exc
             continue
         return solver_name, status, value
-    raise RuntimeError("unreachable solver fallback")
+    if last_error is not None:
+        raise last_error
+    raise RuntimeError("no conic solver is installed")
 
 def _angle_residuals(
     case: RingACCase,
@@ -165,6 +841,7 @@ def solve_ring_socp_node(
     bounds: Bounds,
     *,
     solver_name: str | None = None,
+    angle_constraint_ids: frozenset[str] | None = None,
 ) -> RingSOCPNodeResult:
     bus_count = case.bus_count
     branch_count = case.branch_count
@@ -177,26 +854,45 @@ def solve_ring_socp_node(
     vdev = cp.Variable(name="vdev")
     loss = cp.Variable(name="loss")
 
-    constraints = [
-        v_sq >= 0.81,
-        v_sq <= 1.21,
-        v_sq[0] == 1.0,
-        theta_var[0] == 0.0,
-        abs_theta_1 >= theta_var[1],
-        abs_theta_1 >= -theta_var[1],
-        abs_theta_2 >= theta_var[2],
-        abs_theta_2 >= -theta_var[2],
-        abs_theta_1 >= 0.0,
-        abs_theta_2 >= 0.0,
-        vdev >= 0.0,
-        loss >= 0.0,
-    ]
+    constraints = []
+    constraint_specs: list[tuple[str, str, bool, bool, Any]] = []
+
+    def add_constraint(
+        row_id: str,
+        category: str,
+        constraint: Any,
+        *,
+        pst_dependent: bool = False,
+        exported_parametric: bool = False,
+    ) -> Any:
+        constraints.append(constraint)
+        constraint_specs.append(
+            (row_id, category, pst_dependent, exported_parametric, constraint)
+        )
+        return constraint
+
+    add_constraint("v_sq_lower", "box_bound", v_sq >= 0.81)
+    add_constraint("v_sq_upper", "box_bound", v_sq <= 1.21)
+    add_constraint("slack_voltage_square", "reference", v_sq[0] == 1.0)
+    add_constraint("slack_angle", "reference", theta_var[0] == 0.0)
+    add_constraint("abs_theta_1_positive", "absolute_value", abs_theta_1 >= theta_var[1])
+    add_constraint("abs_theta_1_negative", "absolute_value", abs_theta_1 >= -theta_var[1])
+    add_constraint("abs_theta_2_positive", "absolute_value", abs_theta_2 >= theta_var[2])
+    add_constraint("abs_theta_2_negative", "absolute_value", abs_theta_2 >= -theta_var[2])
+    add_constraint("abs_theta_1_nonnegative", "nonnegative", abs_theta_1 >= 0.0)
+    add_constraint("abs_theta_2_nonnegative", "nonnegative", abs_theta_2 >= 0.0)
+    add_constraint("vdev_nonnegative", "nonnegative", vdev >= 0.0)
+    add_constraint("loss_nonnegative", "nonnegative", loss >= 0.0)
     for idx, branch in enumerate(case.branches):
         c_lo, c_hi = bounds[f"cij_{idx}"]
         s_lo, s_hi = bounds[f"sij_{idx}"]
-        constraints.extend([c_var[idx] >= c_lo, c_var[idx] <= c_hi])
-        constraints.extend([s_var[idx] >= s_lo, s_var[idx] <= s_hi])
-        constraints.append(
+        add_constraint(f"c_branch_{idx}_lower", "box_bound", c_var[idx] >= c_lo)
+        add_constraint(f"c_branch_{idx}_upper", "box_bound", c_var[idx] <= c_hi)
+        add_constraint(f"s_branch_{idx}_lower", "box_bound", s_var[idx] >= s_lo)
+        add_constraint(f"s_branch_{idx}_upper", "box_bound", s_var[idx] <= s_hi)
+        add_constraint(
+            f"edge_soc_branch_{idx}",
+            "edge_soc",
             cp.SOC(
                 0.5 * (v_sq[branch.from_bus] + v_sq[branch.to_bus]),
                 cp.hstack([
@@ -204,20 +900,59 @@ def solve_ring_socp_node(
                     c_var[idx],
                     s_var[idx],
                 ]),
-            )
+            ),
         )
-    constraints.extend(_add_angle_envelopes(case, bounds, c_var, s_var, theta_var))
-    constraints.extend([
-        vdev >= 0.5 * (v_sq[1] - 1.0),
-        vdev >= -0.5 * (v_sq[1] - 1.0),
-        vdev >= 0.5 * (v_sq[2] - 1.0),
-        vdev >= -0.5 * (v_sq[2] - 1.0),
-        loss >= _total_real_injection(case, tap, v_sq, c_var, s_var),
-    ])
+    for row_id, angle_constraint in _angle_envelope_constraints(
+        case,
+        bounds,
+        c_var,
+        s_var,
+        theta_var,
+    ):
+        if angle_constraint_ids is not None and row_id not in angle_constraint_ids:
+            continue
+        add_constraint(row_id, "angle_envelope", angle_constraint)
+    loss_epigraph_constraint = loss >= _total_real_injection(case, tap, v_sq, c_var, s_var)
+    add_constraint("vdev_node_1_positive", "voltage_deviation", vdev >= 0.5 * (v_sq[1] - 1.0))
+    add_constraint("vdev_node_1_negative", "voltage_deviation", vdev >= -0.5 * (v_sq[1] - 1.0))
+    add_constraint("vdev_node_2_positive", "voltage_deviation", vdev >= 0.5 * (v_sq[2] - 1.0))
+    add_constraint("vdev_node_2_negative", "voltage_deviation", vdev >= -0.5 * (v_sq[2] - 1.0))
+    add_constraint(
+        "loss_epigraph_total_real_injection",
+        "loss_epigraph",
+        loss_epigraph_constraint,
+        pst_dependent=True,
+        exported_parametric=True,
+    )
+    raw_pst_loss_constraints: tuple[tuple[str, str, Any], ...] = (
+        ("loss_epigraph_total_real_injection", "loss_epigraph", loss_epigraph_constraint),
+    )
+    raw_pst_balance_constraints: tuple[tuple[str, int, str, Any], ...] = ()
     for node in range(1, bus_count):
         p_expr, q_expr = _balance_exprs(case, tap, node, v_sq, c_var, s_var)
         p_load, q_load = case.pq_loads[node]
-        constraints.extend([p_expr + p_load == 0.0, q_expr + q_load == 0.0])
+        p_constraint = p_expr + p_load == 0.0
+        q_constraint = q_expr + q_load == 0.0
+        pst_dependent = _node_incident_to_pst(case, node)
+        add_constraint(
+            f"balance_p_node_{node}",
+            "power_balance",
+            p_constraint,
+            pst_dependent=pst_dependent,
+            exported_parametric=pst_dependent,
+        )
+        add_constraint(
+            f"balance_q_node_{node}",
+            "power_balance",
+            q_constraint,
+            pst_dependent=pst_dependent,
+            exported_parametric=pst_dependent,
+        )
+        if pst_dependent:
+            raw_pst_balance_constraints = raw_pst_balance_constraints + (
+                (f"balance_p_node_{node}", node, "p", p_constraint),
+                (f"balance_q_node_{node}", node, "q", q_constraint),
+            )
 
     objective = cp.Minimize(
         loss
@@ -227,7 +962,17 @@ def solve_ring_socp_node(
     problem = cp.Problem(objective, constraints)
     requested = solver_name if solver_name is not None else preferred_conic_solver()
     actual_solver, status, value = _solve_with_fallback(problem, requested)
-    if v_sq.value is None or c_var.value is None or s_var.value is None or theta_var.value is None:
+    dual_audit = audit_problem_duals(constraints, value)
+    if (
+        v_sq.value is None
+        or c_var.value is None
+        or s_var.value is None
+        or theta_var.value is None
+        or abs_theta_1.value is None
+        or abs_theta_2.value is None
+        or vdev.value is None
+        or loss.value is None
+    ):
         nan_v = tuple(float("nan") for _ in range(bus_count))
         nan_e = tuple(float("nan") for _ in range(branch_count))
         return RingSOCPNodeResult(
@@ -235,6 +980,49 @@ def solve_ring_socp_node(
             solver_name=actual_solver,
             solver_status=status,
             dual_available=False,
+            dual_constraint_count=0,
+            dual_soc_constraint_count=0,
+            dual_objective_value=float("nan"),
+            dual_objective_gap=float("inf"),
+            dual_objective_source="unavailable",
+            raw_pst_balance_dual_rows=(),
+            raw_pst_balance_dual_row_count=0,
+            raw_pst_balance_dual_status="UNAVAILABLE",
+            max_raw_pst_balance_dual_abs=0.0,
+            raw_pst_loss_dual_rows=(),
+            raw_pst_loss_dual_row_count=0,
+            raw_pst_loss_dual_status="UNAVAILABLE",
+            max_raw_pst_loss_dual_abs=0.0,
+            raw_pst_constraint_dual_row_count=0,
+            max_raw_pst_constraint_dual_abs=0.0,
+            raw_pst_parametric_rows=(),
+            raw_pst_parametric_row_count=0,
+            raw_pst_parametric_row_status="UNAVAILABLE",
+            max_raw_pst_parametric_row_residual=float("inf"),
+            raw_constraint_inventory_rows=(),
+            raw_constraint_inventory_status="UNAVAILABLE",
+            raw_constraint_inventory_row_count=0,
+            raw_constraint_inventory_dual_constraint_count=0,
+            raw_constraint_inventory_soc_constraint_count=0,
+            raw_constraint_inventory_pst_dependent_count=0,
+            raw_constraint_inventory_exported_parametric_count=0,
+            raw_constraint_inventory_unexported_count=0,
+            raw_constraint_inventory_category_counts=(),
+            raw_constraint_inventory_dual_objective_sum=float("nan"),
+            raw_constraint_inventory_dual_objective_gap=float("inf"),
+            raw_constraint_inventory_category_dual_objective_contributions=(),
+            raw_affine_recourse_rows=(),
+            raw_affine_recourse_status="UNAVAILABLE",
+            raw_affine_recourse_row_count=0,
+            raw_affine_recourse_unexported_conic_count=0,
+            max_raw_affine_recourse_residual=float("inf"),
+            raw_affine_recourse_category_counts=(),
+            raw_conic_recourse_rows=(),
+            raw_conic_recourse_status="UNAVAILABLE",
+            raw_conic_recourse_row_count=0,
+            max_raw_conic_recourse_residual=float("inf"),
+            raw_conic_recourse_category_counts=(),
+            raw_recourse_unexported_count=0,
             objective_value=value,
             bus_count=bus_count,
             branch_count=branch_count,
@@ -253,14 +1041,166 @@ def solve_ring_socp_node(
         tuple(float(item) for item in c_var.value.tolist()),
         tuple(float(item) for item in s_var.value.tolist()),
         tuple(float(item) for item in theta_var.value.tolist()),
+        _scalar_value(abs_theta_1.value),
+        _scalar_value(abs_theta_2.value),
+        _scalar_value(vdev.value),
+        _scalar_value(loss.value),
     )
     angle_residuals = _angle_residuals(case, values[1], values[2], values[3])
     max_p, max_q, max_soc = ring_lifted_residuals(case, tap, values[0], values[1], values[2])
+    raw_pst_rows = _raw_pst_balance_rows(raw_pst_balance_constraints)
+    raw_pst_loss_rows = _raw_pst_loss_rows(raw_pst_loss_constraints)
+    x_values = _x_vector(values[0], values[1], values[2], values[7])
+    raw_pst_parametric_rows = (
+        _raw_pst_balance_parametric_rows(
+            case=case,
+            tap=tap,
+            balance_rows=raw_pst_rows,
+            x_values=x_values,
+        )
+        + _raw_pst_loss_parametric_rows(
+            case=case,
+            tap=tap,
+            loss_rows=raw_pst_loss_rows,
+            x_values=x_values,
+        )
+    )
+    max_balance_dual = max((abs(row.dual_value) for row in raw_pst_rows), default=0.0)
+    max_loss_dual = max((abs(row.dual_value) for row in raw_pst_loss_rows), default=0.0)
+    inventory_rows = _raw_constraint_inventory(tuple(constraint_specs))
+    dual_inventory_rows = tuple(row for row in inventory_rows if row.dual_entry_count > 0)
+    recourse_specs = _recourse_specs(
+        v_sq,
+        c_var,
+        s_var,
+        theta_var,
+        abs_theta_1,
+        abs_theta_2,
+        vdev,
+        loss,
+    )
+    raw_affine_recourse_values = _recourse_values(
+        values[0],
+        values[1],
+        values[2],
+        values[3],
+        values[4],
+        values[5],
+        values[6],
+        values[7],
+    )
+    raw_affine_rows = _raw_affine_recourse_rows(
+        tuple(constraint_specs),
+        recourse_specs,
+        raw_affine_recourse_values,
+    )
+    raw_conic_rows = _raw_conic_recourse_rows(
+        tuple(constraint_specs),
+        recourse_specs,
+        raw_affine_recourse_values,
+    )
+    raw_dual_objective_sum = float(
+        sum(row.dual_objective_contribution for row in inventory_rows)
+    )
+    raw_dual_objective_gap = abs(raw_dual_objective_sum - dual_audit.dual_objective_value)
     return RingSOCPNodeResult(
         tap=tap,
         solver_name=actual_solver,
         solver_status=status,
-        dual_available=actual_solver == "GUROBI" and status in SOLVED_STATUSES,
+        dual_available=status in SOLVED_STATUSES and dual_audit.dual_constraint_count > 0,
+        dual_constraint_count=dual_audit.dual_constraint_count,
+        dual_soc_constraint_count=dual_audit.dual_soc_constraint_count,
+        dual_objective_value=dual_audit.dual_objective_value,
+        dual_objective_gap=dual_audit.dual_objective_gap,
+        dual_objective_source=dual_audit.dual_objective_source,
+        raw_pst_balance_dual_rows=raw_pst_rows,
+        raw_pst_balance_dual_row_count=len(raw_pst_rows),
+        raw_pst_balance_dual_status=(
+            "PST_DEPENDENT_BALANCE_DUAL_ROWS_EXTRACTED_NOT_PARAMETRIC_CUT"
+            if raw_pst_rows else "NO_PST_DEPENDENT_BALANCE_DUAL_ROWS"
+        ),
+        max_raw_pst_balance_dual_abs=max_balance_dual,
+        raw_pst_loss_dual_rows=raw_pst_loss_rows,
+        raw_pst_loss_dual_row_count=len(raw_pst_loss_rows),
+        raw_pst_loss_dual_status=(
+            "PST_DEPENDENT_LOSS_EPIGRAPH_DUAL_ROWS_EXTRACTED_NOT_PARAMETRIC_CUT"
+            if raw_pst_loss_rows else "NO_PST_DEPENDENT_LOSS_EPIGRAPH_DUAL_ROWS"
+        ),
+        max_raw_pst_loss_dual_abs=max_loss_dual,
+        raw_pst_constraint_dual_row_count=len(raw_pst_rows) + len(raw_pst_loss_rows),
+        max_raw_pst_constraint_dual_abs=max(max_balance_dual, max_loss_dual),
+        raw_pst_parametric_rows=raw_pst_parametric_rows,
+        raw_pst_parametric_row_count=len(raw_pst_parametric_rows),
+        raw_pst_parametric_row_status=(
+            "PST_BALANCE_AND_LOSS_EPIGRAPH_EXPORTED_AS_FINITE_DOMAIN_ROWS"
+            if raw_pst_parametric_rows else "NO_PST_PARAMETRIC_ROWS"
+        ),
+        max_raw_pst_parametric_row_residual=max(
+            (row.active_residual for row in raw_pst_parametric_rows),
+            default=float("inf"),
+        ),
+        raw_constraint_inventory_rows=inventory_rows,
+        raw_constraint_inventory_status=(
+            "ALL_SOLVER_CONSTRAINTS_AUDITED_NOT_ALL_EXPORTED_AS_CUTS"
+            if len(dual_inventory_rows) == dual_audit.dual_constraint_count
+            else "RAW_CONSTRAINT_INVENTORY_MISMATCH"
+        ),
+        raw_constraint_inventory_row_count=len(inventory_rows),
+        raw_constraint_inventory_dual_constraint_count=len(dual_inventory_rows),
+        raw_constraint_inventory_soc_constraint_count=sum(
+            1 for row in dual_inventory_rows if row.cone_type == "soc"
+        ),
+        raw_constraint_inventory_pst_dependent_count=sum(
+            1 for row in dual_inventory_rows if row.pst_dependent
+        ),
+        raw_constraint_inventory_exported_parametric_count=sum(
+            1 for row in dual_inventory_rows if row.exported_parametric
+        ),
+        raw_constraint_inventory_unexported_count=sum(
+            1 for row in dual_inventory_rows if not row.exported_parametric
+        ),
+        raw_constraint_inventory_category_counts=_category_counts(inventory_rows),
+        raw_constraint_inventory_dual_objective_sum=raw_dual_objective_sum,
+        raw_constraint_inventory_dual_objective_gap=float(raw_dual_objective_gap),
+        raw_constraint_inventory_category_dual_objective_contributions=(
+            _category_dual_objective_contributions(inventory_rows)
+        ),
+        raw_affine_recourse_rows=raw_affine_rows,
+        raw_affine_recourse_status=(
+            "NON_SOC_AFFINE_ROWS_EXPORTED_SOC_CONIC_ROWS_PENDING"
+            if raw_affine_rows else "NO_AFFINE_RECOURSE_ROWS_EXPORTED"
+        ),
+        raw_affine_recourse_row_count=len(raw_affine_rows),
+        raw_affine_recourse_unexported_conic_count=sum(
+            1 for row in dual_inventory_rows if row.cone_type == "soc"
+        ),
+        max_raw_affine_recourse_residual=max(
+            (row.active_residual for row in raw_affine_rows),
+            default=float("inf"),
+        ),
+        raw_affine_recourse_category_counts=_affine_recourse_category_counts(
+            inventory_rows,
+            raw_affine_rows,
+        ),
+        raw_conic_recourse_rows=raw_conic_rows,
+        raw_conic_recourse_status=(
+            "SOC_CONIC_ROWS_EXPORTED_NOT_MASTER_CUTS"
+            if raw_conic_rows else "NO_SOC_CONIC_RECOURSE_ROWS_EXPORTED"
+        ),
+        raw_conic_recourse_row_count=len(raw_conic_rows),
+        max_raw_conic_recourse_residual=max(
+            (row.active_residual for row in raw_conic_rows),
+            default=float("inf"),
+        ),
+        raw_conic_recourse_category_counts=_conic_recourse_category_counts(
+            inventory_rows,
+            raw_conic_rows,
+        ),
+        raw_recourse_unexported_count=_raw_recourse_unexported_count(
+            inventory_rows,
+            raw_affine_rows,
+            raw_conic_rows,
+        ),
         objective_value=value,
         bus_count=bus_count,
         branch_count=branch_count,

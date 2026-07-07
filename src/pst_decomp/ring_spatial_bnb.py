@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from heapq import heappop, heappush
 
+from .at_envelopes import compute_at_planes
 from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
 from .ring_socp_node import (
     SOLVED_STATUSES,
@@ -48,6 +50,21 @@ class RingFixedTapSpatialBNBResult:
     coverage: SpatialTreeCertificate
     traces: tuple[RingSpatialNodeTrace, ...]
     leaves: tuple[RingSpatialLeaf, ...]
+    cut_loop_status: str
+    cut_loop_node_count: int
+    cut_loop_solve_count: int
+    separated_cut_count: int
+    max_separated_cut_violation: float
+    max_final_cut_violation: float
+
+
+@dataclass(frozen=True)
+class RingATCutLoopResult:
+    node: RingSOCPNodeResult
+    solve_count: int
+    separated_cut_count: int
+    max_separated_cut_violation: float
+    final_cut_violation: float
 
 
 def _interior_margin(value: float, interval: tuple[float, float]) -> float:
@@ -95,6 +112,116 @@ def _coverage(root_bounds: Bounds, leaves: tuple[RingSpatialLeaf, ...]) -> Spati
     return certify_box_partition(root_bounds, tree_leaves)
 
 
+def _violated_angle_cut_ids(
+    case: RingACCase,
+    bounds: Bounds,
+    node: RingSOCPNodeResult,
+    active_cut_ids: frozenset[str],
+    *,
+    tolerance: float,
+) -> tuple[tuple[str, ...], float]:
+    if node.solver_status not in SOLVED_STATUSES:
+        return (), 0.0
+    violated: tuple[str, ...] = ()
+    max_violation = 0.0
+    for branch_idx, branch in enumerate(case.branches):
+        if branch_idx >= len(node.c_values) or branch_idx >= len(node.s_values):
+            continue
+        if branch.from_bus >= len(node.theta_values) or branch.to_bus >= len(node.theta_values):
+            continue
+        theta_diff = node.theta_values[branch.from_bus] - node.theta_values[branch.to_bus]
+        c_value = node.c_values[branch_idx]
+        s_value = node.s_values[branch_idx]
+        if not all(math.isfinite(value) for value in (theta_diff, c_value, s_value)):
+            continue
+        c_bounds = bounds[f"cij_{branch_idx}"]
+        s_bounds = bounds[f"sij_{branch_idx}"]
+        for plane_idx, plane in enumerate(compute_at_planes(c_bounds, s_bounds)):
+            row_id = f"angle_envelope_branch_{branch_idx}_{plane_idx}"
+            plane_value = plane.value(c_value, s_value)
+            violation = (
+                theta_diff - plane_value
+                if plane.is_upper
+                else plane_value - theta_diff
+            )
+            max_violation = max(max_violation, float(violation))
+            if violation > tolerance and row_id not in active_cut_ids:
+                violated = violated + (row_id,)
+    return violated, max(0.0, max_violation)
+
+
+def _solve_node_with_dynamic_at_cuts(
+    case: RingACCase,
+    tap: int,
+    bounds: Bounds,
+    *,
+    cut_tolerance: float,
+    max_cut_rounds: int,
+) -> RingATCutLoopResult:
+    active_cut_ids: frozenset[str] = frozenset()
+    solve_count = 0
+    separated_cut_count = 0
+    max_separated_violation = 0.0
+    final_cut_violation = float("inf")
+    node = solve_ring_socp_node(case, tap, bounds, angle_constraint_ids=active_cut_ids)
+    solve_count += 1
+    for _round in range(max_cut_rounds):
+        new_cut_ids, final_cut_violation = _violated_angle_cut_ids(
+            case,
+            bounds,
+            node,
+            active_cut_ids,
+            tolerance=cut_tolerance,
+        )
+        if not new_cut_ids:
+            return RingATCutLoopResult(
+                node,
+                solve_count,
+                separated_cut_count,
+                max_separated_violation,
+                final_cut_violation,
+            )
+        separated_cut_count += len(new_cut_ids)
+        max_separated_violation = max(max_separated_violation, final_cut_violation)
+        active_cut_ids = frozenset(set(active_cut_ids) | set(new_cut_ids))
+        node = solve_ring_socp_node(case, tap, bounds, angle_constraint_ids=active_cut_ids)
+        solve_count += 1
+    _new_cut_ids, final_cut_violation = _violated_angle_cut_ids(
+        case,
+        bounds,
+        node,
+        active_cut_ids,
+        tolerance=cut_tolerance,
+    )
+    return RingATCutLoopResult(
+        node,
+        solve_count,
+        separated_cut_count,
+        max_separated_violation,
+        final_cut_violation,
+    )
+
+
+def _solve_node(
+    case: RingACCase,
+    tap: int,
+    bounds: Bounds,
+    *,
+    use_cut_loop: bool,
+    cut_tolerance: float,
+    max_cut_rounds: int,
+) -> RingATCutLoopResult:
+    if use_cut_loop:
+        return _solve_node_with_dynamic_at_cuts(
+            case,
+            tap,
+            bounds,
+            cut_tolerance=cut_tolerance,
+            max_cut_rounds=max_cut_rounds,
+        )
+    return RingATCutLoopResult(solve_ring_socp_node(case, tap, bounds), 1, 0, 0.0, 0.0)
+
+
 def _global_lower_bound(leaves: tuple[RingSpatialLeaf, ...]) -> float:
     return min((leaf.node.objective_value for leaf in leaves), default=float("inf"))
 
@@ -124,13 +251,29 @@ def solve_ring_fixed_tap_spatial_bnb(
     gap_tolerance: float = 1e-3,
     angle_tolerance: float = 1e-4,
     max_nodes: int = 16,
+    use_cut_loop: bool = False,
+    cut_tolerance: float = 1e-7,
+    max_cut_rounds: int = 8,
 ) -> RingFixedTapSpatialBNBResult:
     root = build_ring_root_bounds(case) if root_bounds is None else dict(root_bounds)
     ac_result = solve_ring_fixed_tap(case, tap)
     upper_bound = ring_ac_lifted_objective(case, ac_result)
-    root_node = solve_ring_socp_node(case, tap, root)
+    root_loop = _solve_node(
+        case,
+        tap,
+        root,
+        use_cut_loop=use_cut_loop,
+        cut_tolerance=cut_tolerance,
+        max_cut_rounds=max_cut_rounds,
+    )
+    root_node = root_loop.node
     counter = 0
     solved_nodes = 1
+    cut_loop_node_count = 1 if use_cut_loop else 0
+    cut_loop_solve_count = root_loop.solve_count
+    separated_cut_count = root_loop.separated_cut_count
+    max_separated_cut_violation = root_loop.max_separated_cut_violation
+    max_final_cut_violation = root_loop.final_cut_violation
     traces: tuple[RingSpatialNodeTrace, ...] = ()
     terminal: tuple[RingSpatialLeaf, ...] = ()
     heap: list[tuple[float, int, RingSpatialLeaf]] = []
@@ -148,7 +291,21 @@ def solve_ring_fixed_tap_spatial_bnb(
                 RingSpatialLeaf(leaf.leaf_id, leaf.depth, leaf.bounds, leaf.node, "gap")
                 for leaf in frontier
             )
-            return _result("PASS", tap, upper_bound, solved_nodes, root, traces, leaves)
+            return _result(
+                "PASS",
+                tap,
+                upper_bound,
+                solved_nodes,
+                root,
+                traces,
+                leaves,
+                use_cut_loop=use_cut_loop,
+                cut_loop_node_count=cut_loop_node_count,
+                cut_loop_solve_count=cut_loop_solve_count,
+                separated_cut_count=separated_cut_count,
+                max_separated_cut_violation=max_separated_cut_violation,
+                max_final_cut_violation=max_final_cut_violation,
+            )
         _lb, _ord, leaf = heappop(heap)
         if leaf.node.solver_status not in SOLVED_STATUSES:
             terminal = terminal + (
@@ -174,14 +331,48 @@ def solve_ring_fixed_tap_spatial_bnb(
         left_bounds, right_bounds = _split_bounds(leaf.bounds, branch[0], branch[1])
         for child_bounds in (left_bounds, right_bounds):
             counter += 1
-            child_node = solve_ring_socp_node(case, tap, child_bounds)
+            child_loop = _solve_node(
+                case,
+                tap,
+                child_bounds,
+                use_cut_loop=use_cut_loop,
+                cut_tolerance=cut_tolerance,
+                max_cut_rounds=max_cut_rounds,
+            )
+            child_node = child_loop.node
             solved_nodes += 1
+            if use_cut_loop:
+                cut_loop_node_count += 1
+            cut_loop_solve_count += child_loop.solve_count
+            separated_cut_count += child_loop.separated_cut_count
+            max_separated_cut_violation = max(
+                max_separated_cut_violation,
+                child_loop.max_separated_cut_violation,
+            )
+            max_final_cut_violation = max(
+                max_final_cut_violation,
+                child_loop.final_cut_violation,
+            )
             child = RingSpatialLeaf(counter, leaf.depth + 1, child_bounds, child_node, "open")
             heappush(heap, (child_node.objective_value, counter, child))
 
     leaves = terminal
     status = "PASS" if upper_bound - _global_lower_bound(leaves) <= gap_tolerance else "NODE_LIMIT"
-    return _result(status, tap, upper_bound, solved_nodes, root, traces, leaves)
+    return _result(
+        status,
+        tap,
+        upper_bound,
+        solved_nodes,
+        root,
+        traces,
+        leaves,
+        use_cut_loop=use_cut_loop,
+        cut_loop_node_count=cut_loop_node_count,
+        cut_loop_solve_count=cut_loop_solve_count,
+        separated_cut_count=separated_cut_count,
+        max_separated_cut_violation=max_separated_cut_violation,
+        max_final_cut_violation=max_final_cut_violation,
+    )
 
 
 def _result(
@@ -192,6 +383,13 @@ def _result(
     root_bounds: Bounds,
     traces: tuple[RingSpatialNodeTrace, ...],
     leaves: tuple[RingSpatialLeaf, ...],
+    *,
+    use_cut_loop: bool,
+    cut_loop_node_count: int,
+    cut_loop_solve_count: int,
+    separated_cut_count: int,
+    max_separated_cut_violation: float,
+    max_final_cut_violation: float,
 ) -> RingFixedTapSpatialBNBResult:
     lower_bound = _global_lower_bound(leaves)
     coverage = _coverage(root_bounds, leaves)
@@ -208,4 +406,14 @@ def _result(
         coverage=coverage,
         traces=traces,
         leaves=leaves,
+        cut_loop_status=(
+            "DYNAMIC_AT_ENVELOPE_CUT_LOOP"
+            if use_cut_loop
+            else "STATIC_ALL_ANGLE_ENVELOPE_CUTS"
+        ),
+        cut_loop_node_count=cut_loop_node_count,
+        cut_loop_solve_count=cut_loop_solve_count,
+        separated_cut_count=separated_cut_count,
+        max_separated_cut_violation=max_separated_cut_violation,
+        max_final_cut_violation=max_final_cut_violation,
     )

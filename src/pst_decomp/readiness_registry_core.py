@@ -54,6 +54,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Three-bus ring AC power-flow enumeration selects a nonzero PST tap.",
     ),
     EvidenceSpec(
+        "Ring PST Benders master-cut loop",
+        "partial",
+        True,
+        "results/validation/ring_benders_decomposition.md",
+        "One-hot tap master and eta are connected to the solver-backed spatial BNB oracle with a dynamic AT envelope cut loop by finite-domain local-region CGLP cuts; a stronger demo trace closes the numerical Benders gap for nonzero tap -1, raw PST balance/loss dual rows, raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts feed the fixed-tap local-region CGLP with objective reconstruction audits, but the full Kocuk cut family and every AC/SOCP multiplier row are not yet represented in a complete symbolic multiplier-row master-cut system.",
+    ),
+    EvidenceSpec(
         "54-node data provenance and parser",
         "proved",
         True,

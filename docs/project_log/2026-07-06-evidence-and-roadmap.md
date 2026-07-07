@@ -335,3 +335,158 @@ large run for a valid decomposition.
   verification pass ran the full unittest suite with 169 passing tests, reran
   both ring-BNB and theory-mainline report writers, and left the git worktree
   clean after the closure commits.
+- Corrected the previous overclaim: the user-goal theory report is now
+  `PARTIAL`, not complete. A new ring PST Benders loop solves a one-hot
+  `(y, eta)` master, calls the fixed-tap solver-backed spatial BNB oracle only
+  for the current master tap, and adds valid single-scenario CGLP cuts.
+  Remaining blockers are explicit: Kocuk leaf SOCP dual rows are not yet
+  exported through Luo-Mehrotra scenario CGLP into global PST master cuts, and
+  the ring oracle is not yet a full Kocuk branch-and-cut callback loop.
+- Advanced the Benders loop evidence one step closer to Luo-Mehrotra/Kocuk:
+  fixed-tap SOCP nodes now record solver-returned dual metadata, and the ring
+  Benders report records how many spatial leaves behind each CGLP cut are
+  dual-backed. This still remains `PARTIAL` because the implementation has not
+  exported affine master rows directly from raw SOCP multipliers for every leaf.
+- Tightened the ring PST Benders/CGLP connection. SOCP node dual objectives are
+  now reconstructed and audited against primal objectives, the default node
+  solver prefers CLARABEL when available for stronger duality closure, and the
+  Benders cut generator can build finite-domain local-region CGLP rows: each
+  discrete tap receives its own local one-hot region and solver-backed spatial
+  leaf dual objective rows before projection into a master cut. The report still
+  remains `PARTIAL`: these are audited dual-objective rows, not yet symbolic
+  parametric multiplier rows for every PST-dependent AC/SOCP constraint, and the
+  Kocuk oracle is still spatial BNB rather than a complete branch-and-cut
+  callback loop.
+- Added CGLP multiplier-certificate auditing for the ring PST finite-domain
+  local-region cuts. The Benders report now records `cglp_cert_gap` for each
+  iteration, proving the local-region CGLP projection constraints reconstruct
+  the reported master cut. This strengthens the Luo-Mehrotra cut evidence while
+  keeping the remaining blocker visible: raw PST-dependent AC/SOCP constraint
+  multipliers are still not exported as symbolic parametric rows.
+- Added an explicit perspective leaf-epigraph symbolic row layer for the ring
+  PST CGLP path. Each audited leaf dual objective row is now counted as a row of
+  the form `eta >= theta_leaf * y_t` before entering the finite-domain CGLP,
+  and the report lists `symbolic_rows` for every Benders iteration. This is a
+  stricter provenance chain for the master cuts, but it is deliberately not
+  labeled as the final raw AC/SOCP multiplier-row export.
+- Added raw PST-dependent balance dual-row extraction at the solver-backed SOCP
+  node layer. Ring nodes now identify balance equations incident to the PST
+  branch, record their equality multipliers, and propagate `raw_pst_rows` into
+  the Benders report. This is the next prerequisite for full parametric
+  multiplier cuts, but not yet the final `W x >= r - T y` conversion for all
+  PST-dependent AC/SOCP constraints.
+- Converted those raw PST balance equations into finite-domain plus/minus
+  `W x >= r - T y` row certificates at the ring SOCP node layer. The Benders
+  report now carries `raw_param_rows` alongside `raw_pst_rows`, while still
+  leaving the broader blocker open: the implementation has not yet converted
+  every raw AC/SOCP multiplier, including conic and envelope rows, into full
+  Luo-Mehrotra parametric multiplier cuts.
+- Added the PST-dependent loss epigraph row to the same raw-row provenance
+  chain. Solver-backed SOCP nodes now extract the dual for
+  `loss >= total_real_injection(tap, x)`, export it as a finite-domain
+  `W x >= r - T y` row with the loss variable included in `x`, and propagate
+  `raw_loss_rows` / `raw_loss_param_rows` into the ring Benders report. The
+  closure status remains `PARTIAL` because SOC, arctangent-envelope, box-bound,
+  and remaining raw AC/SOCP multiplier rows are still not fully converted into
+  Luo-Mehrotra master cuts.
+- Added a full raw constraint inventory at the ring SOCP node layer. Every
+  solver constraint is now tagged by category (`edge_soc`, `angle_envelope`,
+  `box_bound`, `power_balance`, `loss_epigraph`, and related epigraph/reference
+  rows), audited against the solver dual count, and propagated to the Benders
+  report as `raw_inventory_rows` plus `raw_unexported_rows`. This makes the
+  remaining multiplier-cut backlog explicit rather than hidden behind a few
+  local row checks.
+- Added per-row raw multiplier dual-objective reconstruction to that inventory.
+  Each audited solver constraint now records its contribution to the reconstructed
+  SOCP dual objective; the node checks that these contributions sum back to the
+  solver-backed leaf dual objective, and the Benders trace reports
+  `raw_dual_obj_gap`. This tightens provenance for the Luo-Mehrotra leaf rows
+  without claiming that all raw multipliers have already been exported as
+  symbolic master cuts.
+- Exported non-SOC affine solver constraints as raw recourse rows at each ring
+  SOCP leaf. The exporter builds scalar rows over the full recourse vector
+  `(v_sq, c, s, theta, abs_theta_1, abs_theta_2, vdev, loss)`, audits active
+  residuals, propagates `raw_affine_rows` and `raw_affine_resid` into the
+  Benders report, and keeps SOC rows visible as `raw_conic_pending` rather than
+  incorrectly flattening conic constraints into affine cuts.
+- Exported SOC solver constraints as raw conic recourse rows at each ring SOCP
+  leaf. The exporter preserves the `SOC(t, x)` structure as
+  `soc_t_ge_norm_x`, records linear coefficients over the same recourse vector,
+  solver dual head/tail values, active cone residuals, and propagates
+  `raw_conic_rows`, `raw_conic_resid`, and `raw_recourse_unexported` into the
+  Benders report. This closes the raw fixed-leaf recourse-row export inventory,
+  but still does not convert those rows into Luo-Mehrotra symbolic master cuts.
+- Added a solver-backed dynamic AT envelope cut loop to the ring PST spatial
+  oracle and routed the Benders subproblem calls through it. Each SOCP node can
+  start from the relaxed node, separate violated arctangent-envelope cuts,
+  re-solve, and report `cut_solves`, `separated_cuts`, and
+  `max_final_cut_violation` before spatial branching. This is real callback
+  integration for the AT-envelope slice, while the full Kocuk branch-and-cut
+  closure over all strong cuts remains open.
+- Propagated raw PST finite-domain multiplier contribution audits into the ring
+  Benders cut data and report. The CGLP layer now records
+  `raw_pst_mult_rows`, `raw_pst_mult_active`, and `raw_pst_mult_l1` by applying
+  solver multipliers to exported `W x >= r - T y` rows. This moves the
+  PST-dependent raw rows closer to Luo-Mehrotra master-cut provenance, but it
+  is still a contribution audit rather than the final symbolic multiplier cut.
+- Propagated raw affine recourse-row multiplier contribution audits into the
+  ring Benders cut data and report. The CGLP layer now records
+  `raw_affine_mult_rows`, `raw_affine_mult_active`, `raw_affine_mult_l1`, and
+  `raw_affine_mult_const_l1` by applying solver multipliers to every exported
+  non-SOC affine recourse row. This tightens the raw AC/SOCP multiplier
+  provenance chain while still remaining `PARTIAL`: it is recourse-row
+  multiplier evidence, not the final symbolic parametric master-cut system.
+- Added `docs/current_mathematical_model.md` as the maintained description of
+  the current mathematical model: one-hot PST tap master, fixed-tap AC/SOCP
+  recourse, Kocuk-style solver-backed spatial BNB, Luo-Mehrotra CGLP cut
+  connection, raw multiplier provenance, the nonzero-tap ring demo, and the
+  remaining `PARTIAL / NOT COMPLETE` mathematical gaps.
+- Promoted the raw PST finite-domain multiplier evidence from a scalar L1 audit
+  into explicit raw PST symbolic master-row candidates of the form
+  `lambda * (r - T y)`. The Benders trace now records `raw_pst_sym_rows`,
+  `raw_pst_sym_l1`, and `raw_pst_sym_resid`. This is a direct step toward the
+  Luo-Mehrotra symbolic multiplier-row cut system, but it is still not the full
+  symbolic parametric master-cut closure for every raw AC/SOCP multiplier.
+- Promoted the raw non-SOC affine multiplier evidence into explicit raw affine
+  symbolic constant-row candidates of the form `lambda * b`. The Benders trace
+  now records `raw_affine_sym_rows`, `raw_affine_sym_const_l1`, and
+  `raw_affine_sym_resid`. These rows cover fixed-leaf affine constants without
+  first-stage technology coefficients, so they remain a partial ingredient, not
+  the final Luo-Mehrotra symbolic master-cut system.
+- Promoted the raw SOC conic recourse-row evidence into explicit raw conic
+  symbolic support-row candidates by applying solver SOC dual vectors to the
+  exported `SOC(t, x)` representation. The Benders trace now records
+  `raw_conic_sym_rows`, `raw_conic_sym_l1`, `raw_conic_sym_const_l1`, and
+  `raw_conic_sym_resid`. This covers the conic support-piece provenance while
+  still remaining `PARTIAL`: the final symbolic parametric master-cut closure
+  over every raw AC/SOCP multiplier is not yet complete.
+- Assembled the raw PST, affine, and conic symbolic pieces into leaf-level raw
+  symbolic multiplier candidates and propagated `raw_symbolic_piece_rows`,
+  `raw_symbolic_candidates`, and `raw_symbolic_gap` into the Benders trace.
+  The nonzero `raw_symbolic_gap` keeps the remaining objective-reconstruction
+  gap explicit rather than pretending these pieces already form a complete
+  Luo-Mehrotra master cut.
+- Corrected the leaf-level raw symbolic multiplier assembly so PST parametric
+  symbolic rows use the solver dual objective convention `lambda * (T y - r)`
+  and replace their same-source fixed-y affine constants instead of double
+  counting them. The Benders trace now carries
+  `raw_symbolic_replaced_affine`, and the fixed-leaf
+  `raw_symbolic_gap` closes to numerical tolerance. This closes the raw
+  fixed-leaf objective reconstruction audit, while the full Luo-Mehrotra
+  symbolic parametric master-cut system remains `PARTIAL / NOT COMPLETE`.
+- Split numerical Benders gap closure from theory closure in the ring PST
+  decomposition result. A stronger finite-domain local-region CGLP trace can
+  close the demo master-oracle gap with best tap `-1`, but the report now keeps
+  `Status: PARTIAL` and records
+  `theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE` so this numerical
+  evidence cannot be mistaken for full Kocuk/Luo closure.
+- Promoted the leaf-level raw symbolic multiplier candidates from report-side
+  audit rows into the finite-domain CGLP node-cut list. In fixed-tap local
+  regions, the CGLP now receives raw symbolic multiplier node cuts assembled
+  from PST parametric pieces, non-PST affine constants, and SOC support
+  constants after fixed-tap local-region normalization, with
+  `raw_symbolic_node_cuts` and `raw_symbolic_node_gap` auditing the handoff.
+  This is a real step beyond report-only raw symbolic candidates, but it
+  remains `PARTIAL / NOT COMPLETE` because the full Kocuk cut family and every
+  AC/SOCP multiplier row are not yet represented in a complete symbolic
+  parametric cut system.

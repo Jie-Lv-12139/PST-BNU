@@ -28,6 +28,155 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(node.branch_count, 3)
         self.assertGreaterEqual(node.max_angle_residual, 0.0)
 
+    def test_fixed_tap_socp_node_records_solver_dual_metadata(self):
+        node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
+
+        self.assertTrue(node.dual_available)
+        self.assertGreater(node.dual_constraint_count, 0)
+        self.assertEqual(node.dual_soc_constraint_count, node.branch_count)
+        self.assertEqual(node.dual_objective_source, "constraint_constant_reconstruction")
+        self.assertLessEqual(node.dual_objective_gap, 1e-6)
+        self.assertEqual(node.raw_pst_balance_dual_row_count, 2)
+        self.assertEqual(
+            node.raw_pst_balance_dual_status,
+            "PST_DEPENDENT_BALANCE_DUAL_ROWS_EXTRACTED_NOT_PARAMETRIC_CUT",
+        )
+        self.assertGreater(node.max_raw_pst_balance_dual_abs, 0.0)
+        self.assertEqual(
+            {row.row_id for row in node.raw_pst_balance_dual_rows},
+            {"balance_p_node_1", "balance_q_node_1"},
+        )
+        self.assertEqual(node.raw_pst_parametric_row_count, 5)
+        self.assertEqual(
+            node.raw_pst_parametric_row_status,
+            "PST_BALANCE_AND_LOSS_EPIGRAPH_EXPORTED_AS_FINITE_DOMAIN_ROWS",
+        )
+        self.assertEqual(node.raw_pst_loss_dual_row_count, 1)
+        self.assertEqual(node.raw_pst_constraint_dual_row_count, 3)
+        self.assertGreater(node.max_raw_pst_loss_dual_abs, 0.0)
+        self.assertLessEqual(node.max_raw_pst_parametric_row_residual, 1e-7)
+        self.assertEqual(
+            {row.source_dual_row_id for row in node.raw_pst_parametric_rows},
+            {
+                "balance_p_node_1",
+                "balance_q_node_1",
+                "loss_epigraph_total_real_injection",
+            },
+        )
+        self.assertTrue(
+            all(row.form == "W_x_ge_r_minus_T_y" for row in node.raw_pst_parametric_rows)
+        )
+        loss_rows = tuple(
+            row
+            for row in node.raw_pst_parametric_rows
+            if row.source_dual_row_id == "loss_epigraph_total_real_injection"
+        )
+        self.assertEqual(len(loss_rows), 1)
+        self.assertEqual(loss_rows[0].quantity, "loss_epigraph")
+        self.assertEqual(loss_rows[0].x_coefficients[-1], 1.0)
+
+    def test_fixed_tap_socp_node_records_full_raw_constraint_inventory(self):
+        node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
+
+        category_counts = dict(node.raw_constraint_inventory_category_counts)
+        category_contributions = dict(node.raw_constraint_inventory_category_dual_objective_contributions)
+
+        self.assertEqual(
+            node.raw_constraint_inventory_status,
+            "ALL_SOLVER_CONSTRAINTS_AUDITED_NOT_ALL_EXPORTED_AS_CUTS",
+        )
+        self.assertEqual(
+            node.raw_constraint_inventory_dual_constraint_count,
+            node.dual_constraint_count,
+        )
+        self.assertEqual(
+            node.raw_constraint_inventory_soc_constraint_count,
+            node.dual_soc_constraint_count,
+        )
+        self.assertEqual(category_counts["edge_soc"], node.branch_count)
+        self.assertGreater(category_counts["angle_envelope"], 0)
+        self.assertGreater(category_counts["box_bound"], 0)
+        self.assertEqual(category_counts["loss_epigraph"], 1)
+        self.assertGreaterEqual(category_counts["power_balance"], 4)
+        self.assertEqual(
+            node.raw_constraint_inventory_pst_dependent_count,
+            node.raw_pst_constraint_dual_row_count,
+        )
+        self.assertEqual(
+            node.raw_constraint_inventory_exported_parametric_count,
+            node.raw_pst_constraint_dual_row_count,
+        )
+        self.assertGreater(
+            node.raw_constraint_inventory_unexported_count,
+            node.raw_pst_constraint_dual_row_count,
+        )
+        self.assertLessEqual(
+            node.raw_constraint_inventory_dual_objective_gap,
+            1e-6,
+        )
+        self.assertAlmostEqual(
+            node.raw_constraint_inventory_dual_objective_sum,
+            node.dual_objective_value,
+            places=6,
+        )
+        self.assertAlmostEqual(
+            sum(row.dual_objective_contribution for row in node.raw_constraint_inventory_rows),
+            node.dual_objective_value,
+            places=6,
+        )
+        self.assertIn("edge_soc", category_contributions)
+        self.assertIn("loss_epigraph", category_contributions)
+
+    def test_fixed_tap_socp_node_exports_non_soc_affine_raw_rows(self):
+        node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
+
+        category_counts = dict(node.raw_affine_recourse_category_counts)
+        expected_non_soc_dual_rows = sum(
+            row.dual_entry_count
+            for row in node.raw_constraint_inventory_rows
+            if row.cone_type != "soc"
+        )
+
+        self.assertEqual(
+            node.raw_affine_recourse_status,
+            "NON_SOC_AFFINE_ROWS_EXPORTED_SOC_CONIC_ROWS_PENDING",
+        )
+        self.assertEqual(node.raw_affine_recourse_row_count, expected_non_soc_dual_rows)
+        self.assertEqual(
+            node.raw_affine_recourse_unexported_conic_count,
+            node.dual_soc_constraint_count,
+        )
+        self.assertLessEqual(node.max_raw_affine_recourse_residual, 1e-7)
+        self.assertGreater(node.raw_affine_recourse_row_count, node.raw_pst_parametric_row_count)
+        self.assertEqual(category_counts["edge_soc"], 0)
+        self.assertGreater(category_counts["angle_envelope"], 0)
+        self.assertGreater(category_counts["box_bound"], 0)
+        self.assertGreaterEqual(category_counts["power_balance"], 4)
+        self.assertEqual(category_counts["loss_epigraph"], 1)
+        self.assertTrue(
+            all(row.form in {"affine_expr_le_0", "affine_expr_eq_0"} for row in node.raw_affine_recourse_rows)
+        )
+
+    def test_fixed_tap_socp_node_exports_soc_conic_raw_rows(self):
+        node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
+
+        category_counts = dict(node.raw_conic_recourse_category_counts)
+
+        self.assertEqual(
+            node.raw_conic_recourse_status,
+            "SOC_CONIC_ROWS_EXPORTED_NOT_MASTER_CUTS",
+        )
+        self.assertEqual(node.raw_conic_recourse_row_count, node.dual_soc_constraint_count)
+        self.assertEqual(node.raw_recourse_unexported_count, 0)
+        self.assertEqual(category_counts["edge_soc"], node.branch_count)
+        self.assertTrue(
+            all(row.form == "soc_t_ge_norm_x" for row in node.raw_conic_recourse_rows)
+        )
+        self.assertTrue(
+            all(len(row.x_coefficients) == len(row.x_constants) for row in node.raw_conic_recourse_rows)
+        )
+        self.assertLessEqual(node.max_raw_conic_recourse_residual, 1e-7)
+
     def test_spatial_branching_splits_when_angle_residual_is_open(self):
         case = RingACCase.sample()
         result = solve_ring_fixed_tap_spatial_bnb(
@@ -40,6 +189,23 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertGreater(result.solved_node_count, 1)
         self.assertEqual(result.coverage.status, "PASS")
         self.assertLessEqual(result.upper_bound - result.lower_bound, 1e-3)
+
+    def test_spatial_bnb_runs_solver_backed_dynamic_at_cut_loop(self):
+        case = RingACCase.sample()
+        result = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            max_nodes=8,
+            gap_tolerance=1e-3,
+            use_cut_loop=True,
+        )
+
+        self.assertEqual(result.cut_loop_status, "DYNAMIC_AT_ENVELOPE_CUT_LOOP")
+        self.assertGreater(result.cut_loop_node_count, 0)
+        self.assertGreater(result.cut_loop_solve_count, result.solved_node_count)
+        self.assertGreater(result.separated_cut_count, 0)
+        self.assertLessEqual(result.max_final_cut_violation, 1e-7)
+        self.assertEqual(result.coverage.status, "PASS")
 
     def test_two_stage_master_selects_nonzero_pst_on_ring(self):
         result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
@@ -56,6 +222,8 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
 
         self.assertIn("Status: PASS", text)
         self.assertIn("solver_backed_spatial_bnb", text)
+        self.assertIn("dynamic_at_envelope_cut_loop", text)
+        self.assertIn("separated_cuts", text)
         self.assertIn("best_tap: `-1`", text)
         self.assertIn("zero_tap_feasible: `True`", text)
         self.assertIn("dual_extraction_status", text)

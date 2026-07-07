@@ -1,0 +1,543 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import inf
+from typing import Sequence
+
+from scipy.optimize import Bounds as ScipyBounds
+from scipy.optimize import LinearConstraint, milp
+
+from .ring_benders_cglp import solve_leaf_cglp_cut
+from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
+from .ring_socp_node import ring_ac_lifted_objective
+from .ring_spatial_bnb import RingFixedTapSpatialBNBResult, solve_ring_fixed_tap_spatial_bnb
+
+
+@dataclass(frozen=True)
+class RingBendersCut:
+    selected_tap: int
+    coefficients: tuple[float, ...]
+    constant: float
+    source: str
+    row_mode: str
+    dual_backed_leaf_count: int
+    dual_row_count: int
+    max_dual_row_gap: float
+    cglp_certificate_count: int
+    max_cglp_certificate_residual: float
+    symbolic_row_count: int
+    symbolic_row_status: str
+    raw_pst_constraint_dual_row_count: int
+    max_raw_pst_constraint_dual_abs: float
+    raw_pst_loss_dual_row_count: int
+    max_raw_pst_loss_dual_abs: float
+    raw_pst_loss_parametric_row_count: int
+    max_raw_pst_loss_parametric_row_residual: float
+    raw_pst_parametric_row_count: int
+    max_raw_pst_parametric_row_residual: float
+    raw_pst_multiplier_row_count: int
+    raw_pst_multiplier_active_row_count: int
+    raw_pst_multiplier_coefficient_l1: float
+    raw_pst_symbolic_master_row_count: int
+    raw_pst_symbolic_master_coefficient_l1: float
+    max_raw_pst_symbolic_master_row_residual: float
+    raw_affine_multiplier_row_count: int
+    raw_affine_multiplier_active_row_count: int
+    raw_affine_multiplier_coefficient_l1: float
+    raw_affine_multiplier_constant_l1: float
+    raw_affine_symbolic_constant_row_count: int
+    raw_affine_symbolic_constant_l1: float
+    max_raw_affine_symbolic_constant_residual: float
+    raw_constraint_inventory_row_count: int
+    raw_constraint_inventory_unexported_count: int
+    max_raw_constraint_inventory_dual_objective_gap: float
+    raw_affine_recourse_row_count: int
+    raw_affine_recourse_unexported_conic_count: int
+    max_raw_affine_recourse_residual: float
+    raw_conic_recourse_row_count: int
+    raw_recourse_unexported_count: int
+    max_raw_conic_recourse_residual: float
+    raw_conic_symbolic_support_row_count: int
+    raw_conic_symbolic_support_coefficient_l1: float
+    raw_conic_symbolic_support_constant_l1: float
+    max_raw_conic_symbolic_support_residual: float
+    raw_symbolic_multiplier_piece_row_count: int
+    raw_symbolic_multiplier_replaced_affine_row_count: int
+    raw_symbolic_multiplier_candidate_count: int
+    max_raw_symbolic_multiplier_objective_gap: float
+    raw_symbolic_node_cut_count: int
+    max_raw_symbolic_node_cut_value_gap: float
+    validated_all_taps: bool
+
+    def value(self, y: Sequence[int | float]) -> float:
+        if len(y) != len(self.coefficients):
+            raise ValueError("cut y width mismatch")
+        return float(self.constant + sum(a * float(v) for a, v in zip(self.coefficients, y)))
+
+
+@dataclass(frozen=True)
+class RingMasterSolution:
+    status: str
+    selected_tap: int
+    eta_value: float
+    lower_bound: float
+    y: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class RingBendersIteration:
+    iteration: int
+    selected_tap: int
+    master_lower_bound: float
+    oracle_status: str
+    oracle_lower_bound: float
+    oracle_upper_bound: float
+    incumbent_tap: int
+    incumbent_upper_bound: float
+    global_gap: float
+    cut_source: str
+    dual_backed_leaf_count: int
+    dual_row_count: int
+    max_dual_row_gap: float
+
+
+@dataclass(frozen=True)
+class RingBendersPSTResult:
+    status: str
+    architecture_status: str
+    best_tap: int | None
+    objective_value: float
+    lower_bound: float
+    upper_bound: float
+    gap: float
+    benders_gap_closed: bool
+    theory_closure_status: str
+    first_selected_tap: int | None
+    evaluated_taps: tuple[int, ...]
+    pst_on_ring: bool
+    has_ring_network: bool
+    zero_tap_feasible: bool
+    zero_tap_objective: float
+    aggregation_status: str
+    dual_row_status: str
+    iterations: tuple[RingBendersIteration, ...]
+    cuts: tuple[RingBendersCut, ...]
+    oracles: tuple[RingFixedTapSpatialBNBResult, ...]
+
+
+def _one_hot(tap_values: Sequence[int], selected_tap: int) -> tuple[int, ...]:
+    if selected_tap not in tap_values:
+        raise ValueError("selected tap is outside the tap domain")
+    return tuple(1 if tap == selected_tap else 0 for tap in tap_values)
+
+
+def build_one_hot_optimality_cut(
+    *,
+    tap_values: Sequence[int],
+    selected_tap: int,
+    recourse_lower_bound: float,
+    global_floor: float,
+    validated_all_taps: bool = True,
+) -> RingBendersCut:
+    if recourse_lower_bound + 1e-12 < global_floor:
+        raise ValueError("recourse lower bound cannot be below the global floor")
+    coefficients = tuple(
+        recourse_lower_bound - global_floor if tap == selected_tap else 0.0
+        for tap in tap_values
+    )
+    return RingBendersCut(
+        selected_tap=selected_tap,
+        coefficients=coefficients,
+        constant=float(global_floor),
+        source="integer_l_shaped_one_hot_optimality_cut",
+        row_mode="selected_tap_integer_l_shaped",
+        dual_backed_leaf_count=0,
+        dual_row_count=0,
+        max_dual_row_gap=float("inf"),
+        cglp_certificate_count=0,
+        max_cglp_certificate_residual=float("inf"),
+        symbolic_row_count=0,
+        symbolic_row_status="INTEGER_L_SHAPED_NO_SYMBOLIC_LEAF_ROWS",
+        raw_pst_constraint_dual_row_count=0,
+        max_raw_pst_constraint_dual_abs=0.0,
+        raw_pst_loss_dual_row_count=0,
+        max_raw_pst_loss_dual_abs=0.0,
+        raw_pst_loss_parametric_row_count=0,
+        max_raw_pst_loss_parametric_row_residual=float("inf"),
+        raw_pst_parametric_row_count=0,
+        max_raw_pst_parametric_row_residual=float("inf"),
+        raw_pst_multiplier_row_count=0,
+        raw_pst_multiplier_active_row_count=0,
+        raw_pst_multiplier_coefficient_l1=0.0,
+        raw_pst_symbolic_master_row_count=0,
+        raw_pst_symbolic_master_coefficient_l1=0.0,
+        max_raw_pst_symbolic_master_row_residual=float("inf"),
+        raw_affine_multiplier_row_count=0,
+        raw_affine_multiplier_active_row_count=0,
+        raw_affine_multiplier_coefficient_l1=0.0,
+        raw_affine_multiplier_constant_l1=0.0,
+        raw_affine_symbolic_constant_row_count=0,
+        raw_affine_symbolic_constant_l1=0.0,
+        max_raw_affine_symbolic_constant_residual=float("inf"),
+        raw_constraint_inventory_row_count=0,
+        raw_constraint_inventory_unexported_count=0,
+        max_raw_constraint_inventory_dual_objective_gap=float("inf"),
+        raw_affine_recourse_row_count=0,
+        raw_affine_recourse_unexported_conic_count=0,
+        max_raw_affine_recourse_residual=float("inf"),
+        raw_conic_recourse_row_count=0,
+        raw_recourse_unexported_count=0,
+        max_raw_conic_recourse_residual=float("inf"),
+        raw_conic_symbolic_support_row_count=0,
+        raw_conic_symbolic_support_coefficient_l1=0.0,
+        raw_conic_symbolic_support_constant_l1=0.0,
+        max_raw_conic_symbolic_support_residual=float("inf"),
+        raw_symbolic_multiplier_piece_row_count=0,
+        raw_symbolic_multiplier_replaced_affine_row_count=0,
+        raw_symbolic_multiplier_candidate_count=0,
+        max_raw_symbolic_multiplier_objective_gap=float("inf"),
+        raw_symbolic_node_cut_count=0,
+        max_raw_symbolic_node_cut_value_gap=float("inf"),
+        validated_all_taps=validated_all_taps,
+    )
+
+
+def _validate_cut(case: RingACCase, cut: RingBendersCut, tolerance: float) -> bool:
+    for tap in case.tap_values:
+        y = _one_hot(case.tap_values, tap)
+        ac_value = ring_ac_lifted_objective(case, solve_ring_fixed_tap(case, tap))
+        if cut.value(y) > ac_value + tolerance:
+            return False
+    return True
+
+
+def _tap_penalty(case: RingACCase, tap: int) -> float:
+    return case.tap_weight * abs(tap)
+
+
+def _has_ring_network(case: RingACCase) -> bool:
+    return case.bus_count >= 3 and case.branch_count >= case.bus_count
+
+
+def _pst_on_ring(case: RingACCase) -> bool:
+    return _has_ring_network(case) and any(branch.has_pst for branch in case.branches)
+
+
+def _solve_master(
+    case: RingACCase,
+    cuts: Sequence[RingBendersCut],
+    *,
+    global_floor: float,
+) -> RingMasterSolution:
+    tap_values = case.tap_values
+    width = len(tap_values) + 1
+    eta_idx = width - 1
+    objective = [_tap_penalty(case, tap) + 1e-8 * idx for idx, tap in enumerate(tap_values)]
+    objective.append(1.0)
+    rows = []
+    lower = []
+    upper = []
+
+    row = [0.0] * width
+    for idx in range(len(tap_values)):
+        row[idx] = 1.0
+    rows.append(row)
+    lower.append(1.0)
+    upper.append(1.0)
+
+    for cut in cuts:
+        row = [-coef for coef in cut.coefficients] + [1.0]
+        rows.append(row)
+        lower.append(cut.constant)
+        upper.append(inf)
+
+    result = milp(
+        c=objective,
+        integrality=[1] * len(tap_values) + [0],
+        bounds=ScipyBounds([0.0] * len(tap_values) + [global_floor], [1.0] * len(tap_values) + [inf]),
+        constraints=LinearConstraint(rows, lower, upper),
+        options={"disp": False},
+    )
+    if not result.success or result.x is None:
+        return RingMasterSolution("infeasible", tap_values[0], inf, inf, tuple(0 for _ in tap_values))
+    y_values = tuple(1 if value >= 0.5 else 0 for value in result.x[: len(tap_values)])
+    selected_idx = y_values.index(1)
+    selected_tap = tap_values[selected_idx]
+    eta_value = float(result.x[eta_idx])
+    lower_bound = _tap_penalty(case, selected_tap) + eta_value
+    return RingMasterSolution("optimal", selected_tap, eta_value, lower_bound, y_values)
+
+
+def solve_ring_benders_pst(
+    *,
+    case: RingACCase,
+    max_iterations: int = 16,
+    max_nodes_per_tap: int = 12,
+    gap_tolerance: float = 1e-3,
+    global_floor: float = 0.0,
+    parametric_all_tap_rows: bool = False,
+    use_cut_loop: bool = True,
+) -> RingBendersPSTResult:
+    cuts: tuple[RingBendersCut, ...] = ()
+    iterations: tuple[RingBendersIteration, ...] = ()
+    oracles: tuple[RingFixedTapSpatialBNBResult, ...] = ()
+    evaluated_taps: tuple[int, ...] = ()
+    incumbent_tap: int | None = None
+    incumbent_upper = inf
+    lower_bound = global_floor
+    first_selected: int | None = None
+
+    for iteration in range(1, max_iterations + 1):
+        master = _solve_master(case, cuts, global_floor=global_floor)
+        lower_bound = master.lower_bound
+        if first_selected is None:
+            first_selected = master.selected_tap
+        if incumbent_tap is not None and incumbent_upper - lower_bound <= gap_tolerance:
+            break
+        oracle = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            master.selected_tap,
+            max_nodes=max_nodes_per_tap,
+            gap_tolerance=gap_tolerance,
+            use_cut_loop=use_cut_loop,
+        )
+        oracle_upper = oracle.upper_bound + _tap_penalty(case, master.selected_tap)
+        if oracle_upper < incumbent_upper:
+            incumbent_upper = oracle_upper
+            incumbent_tap = master.selected_tap
+        cglp_cut = solve_leaf_cglp_cut(
+            case=case,
+            tap_values=case.tap_values,
+            selected_tap=master.selected_tap,
+            oracle=oracle,
+            global_floor=global_floor,
+            parametric_all_tap_rows=parametric_all_tap_rows,
+            parametric_max_nodes=max_nodes_per_tap,
+            use_cut_loop=use_cut_loop,
+        )
+        cut = RingBendersCut(
+            selected_tap=master.selected_tap,
+            coefficients=cglp_cut.coefficients,
+            constant=cglp_cut.constant,
+            source="luo_mehrotra_leaf_cglp_single_scenario",
+            row_mode=cglp_cut.row_mode,
+            dual_backed_leaf_count=cglp_cut.dual_backed_leaf_count,
+            dual_row_count=cglp_cut.dual_row_count,
+            max_dual_row_gap=cglp_cut.max_dual_row_gap,
+            cglp_certificate_count=cglp_cut.cglp_certificate_count,
+            max_cglp_certificate_residual=cglp_cut.max_cglp_certificate_residual,
+            symbolic_row_count=cglp_cut.symbolic_row_count,
+            symbolic_row_status=cglp_cut.symbolic_row_status,
+            raw_pst_constraint_dual_row_count=cglp_cut.raw_pst_constraint_dual_row_count,
+            max_raw_pst_constraint_dual_abs=cglp_cut.max_raw_pst_constraint_dual_abs,
+            raw_pst_loss_dual_row_count=cglp_cut.raw_pst_loss_dual_row_count,
+            max_raw_pst_loss_dual_abs=cglp_cut.max_raw_pst_loss_dual_abs,
+            raw_pst_loss_parametric_row_count=cglp_cut.raw_pst_loss_parametric_row_count,
+            max_raw_pst_loss_parametric_row_residual=(
+                cglp_cut.max_raw_pst_loss_parametric_row_residual
+            ),
+            raw_pst_parametric_row_count=cglp_cut.raw_pst_parametric_row_count,
+            max_raw_pst_parametric_row_residual=cglp_cut.max_raw_pst_parametric_row_residual,
+            raw_pst_multiplier_row_count=cglp_cut.raw_pst_multiplier_row_count,
+            raw_pst_multiplier_active_row_count=cglp_cut.raw_pst_multiplier_active_row_count,
+            raw_pst_multiplier_coefficient_l1=cglp_cut.raw_pst_multiplier_coefficient_l1,
+            raw_pst_symbolic_master_row_count=cglp_cut.raw_pst_symbolic_master_row_count,
+            raw_pst_symbolic_master_coefficient_l1=(
+                cglp_cut.raw_pst_symbolic_master_coefficient_l1
+            ),
+            max_raw_pst_symbolic_master_row_residual=(
+                cglp_cut.max_raw_pst_symbolic_master_row_residual
+            ),
+            raw_affine_multiplier_row_count=cglp_cut.raw_affine_multiplier_row_count,
+            raw_affine_multiplier_active_row_count=(
+                cglp_cut.raw_affine_multiplier_active_row_count
+            ),
+            raw_affine_multiplier_coefficient_l1=(
+                cglp_cut.raw_affine_multiplier_coefficient_l1
+            ),
+            raw_affine_multiplier_constant_l1=cglp_cut.raw_affine_multiplier_constant_l1,
+            raw_affine_symbolic_constant_row_count=(
+                cglp_cut.raw_affine_symbolic_constant_row_count
+            ),
+            raw_affine_symbolic_constant_l1=cglp_cut.raw_affine_symbolic_constant_l1,
+            max_raw_affine_symbolic_constant_residual=(
+                cglp_cut.max_raw_affine_symbolic_constant_residual
+            ),
+            raw_constraint_inventory_row_count=cglp_cut.raw_constraint_inventory_row_count,
+            raw_constraint_inventory_unexported_count=(
+                cglp_cut.raw_constraint_inventory_unexported_count
+            ),
+            max_raw_constraint_inventory_dual_objective_gap=(
+                cglp_cut.max_raw_constraint_inventory_dual_objective_gap
+            ),
+            raw_affine_recourse_row_count=cglp_cut.raw_affine_recourse_row_count,
+            raw_affine_recourse_unexported_conic_count=(
+                cglp_cut.raw_affine_recourse_unexported_conic_count
+            ),
+            max_raw_affine_recourse_residual=cglp_cut.max_raw_affine_recourse_residual,
+            raw_conic_recourse_row_count=cglp_cut.raw_conic_recourse_row_count,
+            raw_recourse_unexported_count=cglp_cut.raw_recourse_unexported_count,
+            max_raw_conic_recourse_residual=cglp_cut.max_raw_conic_recourse_residual,
+            raw_conic_symbolic_support_row_count=(
+                cglp_cut.raw_conic_symbolic_support_row_count
+            ),
+            raw_conic_symbolic_support_coefficient_l1=(
+                cglp_cut.raw_conic_symbolic_support_coefficient_l1
+            ),
+            raw_conic_symbolic_support_constant_l1=(
+                cglp_cut.raw_conic_symbolic_support_constant_l1
+            ),
+            max_raw_conic_symbolic_support_residual=(
+                cglp_cut.max_raw_conic_symbolic_support_residual
+            ),
+            raw_symbolic_multiplier_piece_row_count=(
+                cglp_cut.raw_symbolic_multiplier_piece_row_count
+            ),
+            raw_symbolic_multiplier_replaced_affine_row_count=(
+                cglp_cut.raw_symbolic_multiplier_replaced_affine_row_count
+            ),
+            raw_symbolic_multiplier_candidate_count=(
+                cglp_cut.raw_symbolic_multiplier_candidate_count
+            ),
+            max_raw_symbolic_multiplier_objective_gap=(
+                cglp_cut.max_raw_symbolic_multiplier_objective_gap
+            ),
+            raw_symbolic_node_cut_count=cglp_cut.raw_symbolic_node_cut_count,
+            max_raw_symbolic_node_cut_value_gap=(
+                cglp_cut.max_raw_symbolic_node_cut_value_gap
+            ),
+            validated_all_taps=False,
+        )
+        cut = RingBendersCut(
+            selected_tap=cut.selected_tap,
+            coefficients=cut.coefficients,
+            constant=cut.constant,
+            source=cut.source,
+            row_mode=cut.row_mode,
+            dual_backed_leaf_count=cut.dual_backed_leaf_count,
+            dual_row_count=cut.dual_row_count,
+            max_dual_row_gap=cut.max_dual_row_gap,
+            cglp_certificate_count=cut.cglp_certificate_count,
+            max_cglp_certificate_residual=cut.max_cglp_certificate_residual,
+            symbolic_row_count=cut.symbolic_row_count,
+            symbolic_row_status=cut.symbolic_row_status,
+            raw_pst_constraint_dual_row_count=cut.raw_pst_constraint_dual_row_count,
+            max_raw_pst_constraint_dual_abs=cut.max_raw_pst_constraint_dual_abs,
+            raw_pst_loss_dual_row_count=cut.raw_pst_loss_dual_row_count,
+            max_raw_pst_loss_dual_abs=cut.max_raw_pst_loss_dual_abs,
+            raw_pst_loss_parametric_row_count=cut.raw_pst_loss_parametric_row_count,
+            max_raw_pst_loss_parametric_row_residual=cut.max_raw_pst_loss_parametric_row_residual,
+            raw_pst_parametric_row_count=cut.raw_pst_parametric_row_count,
+            max_raw_pst_parametric_row_residual=cut.max_raw_pst_parametric_row_residual,
+            raw_pst_multiplier_row_count=cut.raw_pst_multiplier_row_count,
+            raw_pst_multiplier_active_row_count=cut.raw_pst_multiplier_active_row_count,
+            raw_pst_multiplier_coefficient_l1=cut.raw_pst_multiplier_coefficient_l1,
+            raw_pst_symbolic_master_row_count=cut.raw_pst_symbolic_master_row_count,
+            raw_pst_symbolic_master_coefficient_l1=(
+                cut.raw_pst_symbolic_master_coefficient_l1
+            ),
+            max_raw_pst_symbolic_master_row_residual=(
+                cut.max_raw_pst_symbolic_master_row_residual
+            ),
+            raw_affine_multiplier_row_count=cut.raw_affine_multiplier_row_count,
+            raw_affine_multiplier_active_row_count=cut.raw_affine_multiplier_active_row_count,
+            raw_affine_multiplier_coefficient_l1=cut.raw_affine_multiplier_coefficient_l1,
+            raw_affine_multiplier_constant_l1=cut.raw_affine_multiplier_constant_l1,
+            raw_affine_symbolic_constant_row_count=cut.raw_affine_symbolic_constant_row_count,
+            raw_affine_symbolic_constant_l1=cut.raw_affine_symbolic_constant_l1,
+            max_raw_affine_symbolic_constant_residual=(
+                cut.max_raw_affine_symbolic_constant_residual
+            ),
+            raw_constraint_inventory_row_count=cut.raw_constraint_inventory_row_count,
+            raw_constraint_inventory_unexported_count=cut.raw_constraint_inventory_unexported_count,
+            max_raw_constraint_inventory_dual_objective_gap=(
+                cut.max_raw_constraint_inventory_dual_objective_gap
+            ),
+            raw_affine_recourse_row_count=cut.raw_affine_recourse_row_count,
+            raw_affine_recourse_unexported_conic_count=(
+                cut.raw_affine_recourse_unexported_conic_count
+            ),
+            max_raw_affine_recourse_residual=cut.max_raw_affine_recourse_residual,
+            raw_conic_recourse_row_count=cut.raw_conic_recourse_row_count,
+            raw_recourse_unexported_count=cut.raw_recourse_unexported_count,
+            max_raw_conic_recourse_residual=cut.max_raw_conic_recourse_residual,
+            raw_conic_symbolic_support_row_count=cut.raw_conic_symbolic_support_row_count,
+            raw_conic_symbolic_support_coefficient_l1=(
+                cut.raw_conic_symbolic_support_coefficient_l1
+            ),
+            raw_conic_symbolic_support_constant_l1=cut.raw_conic_symbolic_support_constant_l1,
+            max_raw_conic_symbolic_support_residual=(
+                cut.max_raw_conic_symbolic_support_residual
+            ),
+            raw_symbolic_multiplier_piece_row_count=cut.raw_symbolic_multiplier_piece_row_count,
+            raw_symbolic_multiplier_replaced_affine_row_count=(
+                cut.raw_symbolic_multiplier_replaced_affine_row_count
+            ),
+            raw_symbolic_multiplier_candidate_count=cut.raw_symbolic_multiplier_candidate_count,
+            max_raw_symbolic_multiplier_objective_gap=(
+                cut.max_raw_symbolic_multiplier_objective_gap
+            ),
+            raw_symbolic_node_cut_count=cut.raw_symbolic_node_cut_count,
+            max_raw_symbolic_node_cut_value_gap=cut.max_raw_symbolic_node_cut_value_gap,
+            validated_all_taps=_validate_cut(case, cut, gap_tolerance),
+        )
+        cuts = cuts + (cut,)
+        oracles = oracles + (oracle,)
+        evaluated_taps = evaluated_taps + (master.selected_tap,)
+        iterations = iterations + (
+            RingBendersIteration(
+                iteration=iteration,
+                selected_tap=master.selected_tap,
+                master_lower_bound=master.lower_bound,
+                oracle_status=oracle.status,
+                oracle_lower_bound=oracle.lower_bound + _tap_penalty(case, master.selected_tap),
+                oracle_upper_bound=oracle_upper,
+                incumbent_tap=incumbent_tap,
+                incumbent_upper_bound=incumbent_upper,
+                global_gap=incumbent_upper - master.lower_bound,
+                cut_source=cut.source,
+                dual_backed_leaf_count=cut.dual_backed_leaf_count,
+                dual_row_count=cut.dual_row_count,
+                max_dual_row_gap=cut.max_dual_row_gap,
+            ),
+        )
+
+    final_master = _solve_master(case, cuts, global_floor=global_floor)
+    lower_bound = final_master.lower_bound
+    gap = incumbent_upper - lower_bound
+    zero = solve_ring_fixed_tap(case, 0)
+    zero_objective = ring_ac_lifted_objective(case, zero)
+    benders_gap_closed = (
+        incumbent_tap is not None
+        and gap <= gap_tolerance
+        and incumbent_tap != 0
+        and _pst_on_ring(case)
+        and all(cut.validated_all_taps for cut in cuts)
+    )
+    theory_closure_status = "NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE"
+    return RingBendersPSTResult(
+        status="PARTIAL",
+        architecture_status="BENDERS_LOOP",
+        best_tap=incumbent_tap,
+        objective_value=incumbent_upper,
+        lower_bound=lower_bound,
+        upper_bound=incumbent_upper,
+        gap=gap,
+        benders_gap_closed=benders_gap_closed,
+        theory_closure_status=theory_closure_status,
+        first_selected_tap=first_selected,
+        evaluated_taps=evaluated_taps,
+        pst_on_ring=_pst_on_ring(case),
+        has_ring_network=_has_ring_network(case),
+        zero_tap_feasible=zero.status == "converged",
+        zero_tap_objective=zero_objective,
+        aggregation_status="single_scenario_cglp_aggregation",
+        dual_row_status=(
+            "FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
+            if parametric_all_tap_rows
+            else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+        ),
+        iterations=iterations,
+        cuts=cuts,
+        oracles=oracles,
+    )

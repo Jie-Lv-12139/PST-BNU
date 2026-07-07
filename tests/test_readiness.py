@@ -39,6 +39,7 @@ class TransReadinessTests(unittest.TestCase):
         }
 
         self.assertIn("Full near-AC decomposition benchmark", blocking)
+        self.assertIn("Ring PST Benders master-cut loop", blocking)
         self.assertIn("Baseline, scalability, and ablation benchmark", blocking)
         self.assertIn("Manuscript claim/reference integrity gate", blocking)
 
@@ -50,6 +51,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Luo-Mehrotra leaf CGLP aggregation", requirements)
         self.assertIn("Luo-Mehrotra node dual status audit", requirements)
         self.assertIn("Small ring AC PST nonzero tap", requirements)
+        self.assertIn("Ring PST Benders master-cut loop", requirements)
         self.assertIn("54-node BIM/SOCP master tap sweep", requirements)
         self.assertIn("54-node BIM/SOCP siting-sizing bridge", requirements)
         self.assertIn("BIM/SOCP siting-sizing load stress sweep", requirements)

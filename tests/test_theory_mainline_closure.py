@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from pst_decomp.theory_mainline_closure import (
     build_theory_mainline_closure,
@@ -7,15 +8,43 @@ from pst_decomp.theory_mainline_closure import (
 
 
 class TheoryMainlineClosureTests(unittest.TestCase):
-    def test_closure_passes_user_terminal_conditions(self):
+    def test_current_mathematical_model_document_matches_partial_closure_scope(self):
+        text = Path("docs/current_mathematical_model.md").read_text(encoding="utf-8")
+
+        self.assertIn("Status: PARTIAL / NOT COMPLETE", text)
+        self.assertIn("one-hot", text)
+        self.assertIn("eta", text)
+        self.assertIn("PST tap", text)
+        self.assertIn("benders_gap_closed", text)
+        self.assertIn("theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE", text)
+        self.assertIn("second-stage AC/SOCP recourse", text)
+        self.assertIn("DistFlow", text)
+        self.assertIn("Kocuk-style solver-backed spatial BNB", text)
+        self.assertIn("dynamic AT envelope cut loop", text)
+        self.assertIn("Luo-Mehrotra", text)
+        self.assertIn("raw PST finite-domain multiplier contribution", text)
+        self.assertIn("raw PST symbolic master-row candidates", text)
+        self.assertIn("raw affine multiplier contribution", text)
+        self.assertIn("raw affine symbolic constant-row candidates", text)
+        self.assertIn("raw conic symbolic support-row candidates", text)
+        self.assertIn("leaf-level raw symbolic multiplier candidates", text)
+        self.assertIn("raw symbolic multiplier node cuts feed the finite-domain CGLP", text)
+        self.assertIn("raw symbolic multiplier objective reconstruction audit", text)
+        self.assertIn("raw symbolic multiplier objective gap", text)
+        self.assertNotIn("leaf-level raw symbolic multiplier candidates with a nonzero objective gap", text)
+        self.assertIn("not yet a complete symbolic parametric master-cut system", text)
+        self.assertIn("best tap is `-1`", text)
+        self.assertIn("zero tap is feasible but worse", text)
+
+    def test_closure_is_partial_until_pst_benders_and_kocuk_are_fully_connected(self):
         closure = build_theory_mainline_closure()
 
-        self.assertEqual(closure.status, "PASS")
+        self.assertEqual(closure.status, "PARTIAL")
         self.assertEqual(closure.best_tap, -1)
         self.assertNotEqual(closure.best_tap, 0)
         self.assertTrue(closure.has_ring_network)
         self.assertTrue(closure.pst_on_ring)
-        self.assertTrue(all(item.status == "PASS" for item in closure.items))
+        self.assertTrue(any(item.status == "PARTIAL" for item in closure.items))
 
     def test_closure_lists_full_theory_mainline_without_omissions(self):
         closure = build_theory_mainline_closure()
@@ -38,17 +67,29 @@ class TheoryMainlineClosureTests(unittest.TestCase):
                 "Finite-convergence and partial-tree claims stay scoped",
                 "PST one-stage discrete decision and second-stage AC inclusion",
                 "Demo ring network with PST on ring and nonzero best tap",
+                "PST Benders master and second-stage oracle are connected by cuts",
+                "Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP",
             },
         )
 
     def test_report_records_sources_patch_and_nonzero_ring_demo(self):
         text = render_theory_mainline_closure_report(build_theory_mainline_closure())
 
-        self.assertIn("Status: PASS", text)
+        self.assertIn("Status: PARTIAL", text)
         self.assertIn("Luo-Mehrotra", text)
         self.assertIn("Kocuk", text)
         self.assertIn("phase_shifter_DistFlow.md", text)
         self.assertIn("solver_backed_spatial_bnb", text)
+        self.assertIn("not_full_luo_mehrotra_closure", text)
+        self.assertIn("loss epigraph", text)
+        self.assertIn("raw constraint inventory", text)
+        self.assertIn("dual objective reconstruction", text)
+        self.assertIn("non-SOC affine recourse rows", text)
+        self.assertIn("SOC/conic rows", text)
+        self.assertIn("dynamic AT envelope cut loop", text)
+        self.assertIn("audited SOCP dual objective rows", text)
+        self.assertIn("not a complete symbolic parametric multiplier-row system", text)
+        self.assertNotIn("not yet\n  exported through Luo-Mehrotra", text)
         self.assertIn("PST one-stage discrete decision", text)
         self.assertIn("small_ring_ac_pst_nonzero_tap", text)
         self.assertIn("best_tap: `-1`", text)

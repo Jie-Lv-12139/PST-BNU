@@ -1,0 +1,297 @@
+import unittest
+from dataclasses import replace
+
+from pst_decomp.ring_ac_pst import RingACCase, solve_ring_fixed_tap
+from pst_decomp.ring_benders_decomposition import (
+    build_one_hot_optimality_cut,
+    solve_ring_benders_pst,
+)
+from pst_decomp.ring_benders_cglp import solve_leaf_cglp_cut
+from pst_decomp.ring_benders_report import render_ring_benders_report
+from pst_decomp.ring_socp_node import ring_ac_lifted_objective
+from pst_decomp.ring_spatial_bnb import solve_ring_fixed_tap_spatial_bnb
+
+
+class RingBendersDecompositionTests(unittest.TestCase):
+    def test_one_hot_cut_is_valid_for_every_ring_tap(self):
+        case = RingACCase.sample()
+        cut = build_one_hot_optimality_cut(
+            tap_values=case.tap_values,
+            selected_tap=0,
+            recourse_lower_bound=0.013,
+            global_floor=0.0,
+        )
+
+        for tap in case.tap_values:
+            y = tuple(1 if candidate == tap else 0 for candidate in case.tap_values)
+            ac_value = ring_ac_lifted_objective(case, solve_ring_fixed_tap(case, tap))
+            self.assertLessEqual(cut.value(y), ac_value + 1e-6)
+
+    def test_benders_loop_uses_master_cuts_not_upfront_tap_enumeration(self):
+        result = solve_ring_benders_pst(
+            case=RingACCase.sample(),
+            max_iterations=4,
+            max_nodes_per_tap=12,
+            gap_tolerance=1e-3,
+        )
+
+        self.assertEqual(result.architecture_status, "BENDERS_LOOP")
+        self.assertEqual(result.first_selected_tap, 0)
+        self.assertEqual(result.best_tap, -1)
+        self.assertIn(-1, result.evaluated_taps)
+        self.assertLess(len(result.evaluated_taps), len(RingACCase.sample().tap_values))
+        self.assertTrue(
+            all(
+                oracle.cut_loop_status == "DYNAMIC_AT_ENVELOPE_CUT_LOOP"
+                for oracle in result.oracles
+            )
+        )
+        self.assertGreater(
+            sum(oracle.separated_cut_count for oracle in result.oracles),
+            0,
+        )
+        self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
+        self.assertTrue(
+            all(cut.source == "luo_mehrotra_leaf_cglp_single_scenario" for cut in result.cuts)
+        )
+        self.assertTrue(all(cut.dual_backed_leaf_count > 0 for cut in result.cuts))
+        self.assertTrue(all(cut.dual_row_count == cut.dual_backed_leaf_count for cut in result.cuts))
+        self.assertTrue(all(cut.max_dual_row_gap <= 1e-7 for cut in result.cuts))
+        self.assertEqual(result.aggregation_status, "single_scenario_cglp_aggregation")
+        self.assertEqual(
+            result.dual_row_status,
+            "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC",
+        )
+        self.assertEqual(result.status, "PARTIAL")
+
+    def test_leaf_cglp_cut_exports_dual_objective_rows(self):
+        case = RingACCase.sample()
+        oracle = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            max_nodes=12,
+            gap_tolerance=1e-3,
+        )
+
+        cut = solve_leaf_cglp_cut(
+            tap_values=case.tap_values,
+            selected_tap=-1,
+            oracle=oracle,
+            global_floor=0.0,
+        )
+
+        self.assertGreater(cut.dual_row_count, 0)
+        self.assertEqual(cut.dual_row_count, cut.dual_backed_leaf_count)
+        self.assertLessEqual(cut.max_dual_row_gap, 1e-7)
+
+    def test_benders_loop_can_use_finite_domain_parametric_leaf_rows(self):
+        case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=2,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            parametric_all_tap_rows=True,
+        )
+
+        selected_idx = case.tap_values.index(result.first_selected_tap)
+        nonselected_cut_values = tuple(
+            coefficient
+            for cut in result.cuts
+            for idx, coefficient in enumerate(cut.coefficients)
+            if idx != selected_idx
+        )
+        self.assertEqual(
+            result.dual_row_status,
+            "FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO",
+        )
+        self.assertTrue(
+            all(cut.row_mode == "finite_domain_raw_symbolic_multiplier_node_rows" for cut in result.cuts)
+        )
+        self.assertTrue(all(cut.cglp_certificate_count == cut.dual_row_count for cut in result.cuts))
+        self.assertTrue(all(cut.max_cglp_certificate_residual <= 1e-7 for cut in result.cuts))
+        self.assertTrue(all(cut.symbolic_row_count == cut.dual_row_count for cut in result.cuts))
+        self.assertTrue(all(cut.raw_symbolic_node_cut_count == cut.dual_row_count for cut in result.cuts))
+        self.assertTrue(all(cut.max_raw_symbolic_node_cut_value_gap <= 1e-7 for cut in result.cuts))
+        self.assertTrue(
+            all(
+                cut.symbolic_row_status
+                == "RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_ON_FIXED_TAP_REGIONS_NOT_FULL_KOCUK_LUO"
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(any(abs(value) > 1e-9 for value in nonselected_cut_values))
+
+    def test_closed_numerical_gap_does_not_claim_theory_closure(self):
+        result = solve_ring_benders_pst(
+            case=RingACCase.sample(),
+            max_iterations=4,
+            max_nodes_per_tap=12,
+            gap_tolerance=1e-3,
+            parametric_all_tap_rows=True,
+        )
+
+        self.assertTrue(result.benders_gap_closed)
+        self.assertLessEqual(result.gap, 1e-3)
+        self.assertEqual(result.best_tap, -1)
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(
+            result.theory_closure_status,
+            "NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE",
+        )
+
+    def test_leaf_cglp_cut_can_export_finite_domain_parametric_rows(self):
+        case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
+        oracle = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            0,
+            max_nodes=4,
+            gap_tolerance=1e-3,
+        )
+
+        cut = solve_leaf_cglp_cut(
+            case=case,
+            tap_values=case.tap_values,
+            selected_tap=0,
+            oracle=oracle,
+            global_floor=0.0,
+            parametric_all_tap_rows=True,
+        )
+
+        selected_idx = case.tap_values.index(0)
+        nonselected_coefficients = tuple(
+            value for idx, value in enumerate(cut.coefficients)
+            if idx != selected_idx
+        )
+        self.assertEqual(cut.row_mode, "finite_domain_raw_symbolic_multiplier_node_rows")
+        self.assertGreater(cut.cglp_certificate_count, 0)
+        self.assertEqual(cut.cglp_certificate_count, cut.dual_row_count)
+        self.assertLessEqual(cut.max_cglp_certificate_residual, 1e-7)
+        self.assertEqual(cut.symbolic_row_count, cut.dual_row_count)
+        self.assertEqual(cut.raw_symbolic_node_cut_count, cut.dual_row_count)
+        self.assertLessEqual(cut.max_raw_symbolic_node_cut_value_gap, 1e-7)
+        self.assertEqual(cut.raw_pst_constraint_dual_row_count, 3 * cut.dual_row_count)
+        self.assertEqual(cut.raw_pst_parametric_row_count, 5 * cut.dual_row_count)
+        self.assertEqual(cut.raw_pst_multiplier_row_count, cut.raw_pst_parametric_row_count)
+        self.assertGreater(cut.raw_pst_multiplier_active_row_count, 0)
+        self.assertGreater(cut.raw_pst_multiplier_coefficient_l1, 0.0)
+        self.assertEqual(
+            cut.raw_pst_symbolic_master_row_count,
+            cut.raw_pst_multiplier_active_row_count,
+        )
+        self.assertGreater(cut.raw_pst_symbolic_master_coefficient_l1, 0.0)
+        self.assertLessEqual(cut.max_raw_pst_symbolic_master_row_residual, 1e-7)
+        self.assertEqual(cut.raw_affine_multiplier_row_count, cut.raw_affine_recourse_row_count)
+        self.assertGreater(cut.raw_affine_multiplier_active_row_count, 0)
+        self.assertGreater(cut.raw_affine_multiplier_coefficient_l1, 0.0)
+        self.assertGreater(cut.raw_affine_multiplier_constant_l1, 0.0)
+        self.assertEqual(
+            cut.raw_affine_symbolic_constant_row_count,
+            cut.raw_affine_multiplier_active_row_count,
+        )
+        self.assertGreater(cut.raw_affine_symbolic_constant_l1, 0.0)
+        self.assertLessEqual(cut.max_raw_affine_symbolic_constant_residual, 1e-7)
+        self.assertEqual(
+            cut.raw_conic_symbolic_support_row_count,
+            cut.raw_conic_recourse_row_count,
+        )
+        self.assertGreater(cut.raw_conic_symbolic_support_coefficient_l1, 0.0)
+        self.assertLessEqual(cut.max_raw_conic_symbolic_support_residual, 1e-7)
+        self.assertEqual(
+            cut.raw_symbolic_multiplier_replaced_affine_row_count,
+            cut.raw_pst_symbolic_master_row_count,
+        )
+        self.assertEqual(
+            cut.raw_symbolic_multiplier_piece_row_count,
+            cut.raw_pst_symbolic_master_row_count
+            + cut.raw_affine_symbolic_constant_row_count
+            - cut.raw_symbolic_multiplier_replaced_affine_row_count
+            + cut.raw_conic_symbolic_support_row_count,
+        )
+        self.assertEqual(cut.raw_symbolic_multiplier_candidate_count, cut.dual_row_count)
+        self.assertLessEqual(cut.max_raw_symbolic_multiplier_objective_gap, 1e-7)
+        self.assertLessEqual(cut.max_raw_pst_parametric_row_residual, 1e-7)
+        self.assertGreater(cut.max_raw_pst_constraint_dual_abs, 0.0)
+        self.assertEqual(
+            cut.symbolic_row_status,
+            "RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_ON_FIXED_TAP_REGIONS_NOT_FULL_KOCUK_LUO",
+        )
+        self.assertTrue(any(abs(value) > 1e-9 for value in nonselected_coefficients))
+        self.assertGreater(cut.dual_row_count, 0)
+        self.assertEqual(cut.dual_row_count, cut.dual_backed_leaf_count)
+        self.assertLessEqual(cut.max_dual_row_gap, 1e-7)
+
+    def test_report_marks_decomposition_progress_as_partial_not_closure(self):
+        result = solve_ring_benders_pst(
+            case=RingACCase.sample(),
+            max_iterations=4,
+            max_nodes_per_tap=12,
+            gap_tolerance=1e-3,
+        )
+        text = render_ring_benders_report(result)
+
+        self.assertIn("Status: PARTIAL", text)
+        self.assertIn("architecture_status: `BENDERS_LOOP`", text)
+        self.assertIn("benders_gap_closed:", text)
+        self.assertIn("theory_closure_status: `NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE`", text)
+        self.assertIn("not_full_luo_mehrotra_closure", text)
+        self.assertIn("single_scenario_cglp_aggregation", text)
+        self.assertIn("audited SOCP dual objective rows", text)
+        self.assertIn("not yet symbolic parametric multiplier rows", text)
+        self.assertIn("dual_leaves", text)
+        self.assertIn("dual_row_gap", text)
+        self.assertIn("cglp_cert_gap", text)
+        self.assertIn("symbolic_rows", text)
+        self.assertIn("raw_pst_rows", text)
+        self.assertIn("raw_loss_rows", text)
+        self.assertIn("raw_param_rows", text)
+        self.assertIn("raw_loss_param_rows", text)
+        self.assertIn("raw_pst_mult_rows", text)
+        self.assertIn("raw_pst_mult_l1", text)
+        self.assertIn("raw_pst_sym_rows", text)
+        self.assertIn("raw_pst_sym_l1", text)
+        self.assertIn("raw_pst_sym_resid", text)
+        self.assertIn("raw_affine_mult_rows", text)
+        self.assertIn("raw_affine_mult_l1", text)
+        self.assertIn("raw_affine_mult_const_l1", text)
+        self.assertIn("raw_affine_sym_rows", text)
+        self.assertIn("raw_affine_sym_const_l1", text)
+        self.assertIn("raw_affine_sym_resid", text)
+        self.assertIn("raw_inventory_rows", text)
+        self.assertIn("raw_unexported_rows", text)
+        self.assertIn("raw_dual_obj_gap", text)
+        self.assertIn("raw_affine_rows", text)
+        self.assertIn("raw_conic_rows", text)
+        self.assertIn("raw_conic_sym_rows", text)
+        self.assertIn("raw_conic_sym_l1", text)
+        self.assertIn("raw_conic_sym_resid", text)
+        self.assertIn("raw_symbolic_piece_rows", text)
+        self.assertIn("raw_symbolic_replaced_affine", text)
+        self.assertIn("raw_symbolic_node_cuts", text)
+        self.assertIn("raw symbolic multiplier node cuts feed the CGLP", text)
+        self.assertIn("raw_symbolic_candidates", text)
+        self.assertIn("raw_symbolic_gap", text)
+        self.assertIn("raw_recourse_unexported", text)
+        self.assertIn("raw_affine_resid", text)
+        self.assertIn("raw_conic_resid", text)
+        self.assertIn("dynamic_at_envelope_cut_loop", text)
+        self.assertIn("separated_cuts", text)
+        self.assertIn("loss epigraph", text)
+        self.assertIn("all solver constraints audited", text)
+        self.assertIn("raw multiplier dual objective reconstruction", text)
+        self.assertIn("raw symbolic multiplier objective reconstruction audit", text)
+        self.assertIn("raw PST symbolic master-row candidates", text)
+        self.assertIn("non-SOC affine recourse rows", text)
+        self.assertIn("raw affine multiplier contribution audit", text)
+        self.assertIn("raw affine symbolic constant-row candidates", text)
+        self.assertIn("SOC conic recourse rows", text)
+        self.assertIn("raw conic symbolic support-row candidates", text)
+        self.assertIn("leaf-level raw symbolic multiplier candidates", text)
+        self.assertIn("numerical Benders gap is closed", text)
+        self.assertIn("perspective leaf-epigraph", text)
+        self.assertIn("best_tap: `-1`", text)
+        self.assertNotIn("closure complete", text.lower())
+
+
+if __name__ == "__main__":
+    unittest.main()
