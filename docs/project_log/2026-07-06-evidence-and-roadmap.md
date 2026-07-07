@@ -320,3 +320,10 @@ large run for a valid decomposition.
   parametric OBBT sign gates, and the `phase_shifter_DistFlow.md` PST patch to
   existing validation evidence, then independently checks that the demo case is
   a ring network with the PST branch on the ring and a nonzero optimal tap.
+- Added the first integrated ring solver-backed spatial BNB closure for the
+  demo PST case. The finite first-stage tap master calls fixed-tap second-stage
+  AC incumbents and lifted SOCP spatial BNB lower-bound oracles; the generated
+  validation report selects nonzero tap `-1`, keeps tap `0` feasible and worse,
+  and certifies every tap either by fixed-tap gap closure or incumbent
+  lower-bound dominance. This completes the small ring Route A milestone while
+  keeping 54-node full closure as a separate later milestone.

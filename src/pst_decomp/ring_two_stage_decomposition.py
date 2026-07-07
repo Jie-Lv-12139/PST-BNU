@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
-from .ring_socp_node import ring_ac_lifted_objective
+from .ring_socp_node import SOLVED_STATUSES, ring_ac_lifted_objective
 from .ring_spatial_bnb import RingFixedTapSpatialBNBResult, solve_ring_fixed_tap_spatial_bnb
 
 
@@ -102,7 +102,13 @@ def solve_ring_two_stage_pst(
         )
         for row in rows
     )
-    dual_status = "PASS" if all(any(leaf.node.dual_available for leaf in oracle.leaves) for oracle in oracles) else "PARTIAL"
+    solved_leaves = tuple(
+        leaf
+        for oracle in oracles
+        for leaf in oracle.leaves
+        if leaf.node.solver_status in SOLVED_STATUSES
+    )
+    dual_status = "PASS" if solved_leaves and all(leaf.node.dual_available for leaf in solved_leaves) else "PARTIAL"
     status = "PASS" if (
         best.tap != 0
         and zero.ac_status == "converged"
@@ -122,3 +128,58 @@ def solve_ring_two_stage_pst(
         rows=rows,
         oracles=oracles,
     )
+
+
+def _master_certified(result: RingTwoStagePSTResult, row: RingTapOracleRow) -> bool:
+    return row.status == "PASS" or row.master_lower_bound + 1e-9 >= result.objective_value
+
+
+def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
+    solver_names = ", ".join(sorted({row.solver_name for row in result.rows}))
+    lines = [
+        "# Ring Solver-Backed Spatial BNB PST Validation",
+        "",
+        f"Status: {result.status}",
+        "",
+        "## Material Passport",
+        "",
+        "- artifact_type: `validation_report`",
+        "- scope: `solver_backed_spatial_bnb_ring_pst_two_stage_ac`",
+        "- limitation: `three-bus ring demo; 54-node full closure remains separate`",
+        "",
+        "## Summary",
+        "",
+        f"- solver_backed_spatial_bnb: `{result.solver_backed_spatial_bnb}`",
+        f"- solver_backend: `{solver_names}`",
+        f"- dual_extraction_status: `{result.dual_extraction_status}`",
+        f"- master_selection_status: `{result.status}`",
+        f"- best_tap: `{result.best_tap}`",
+        f"- objective_value: `{result.objective_value:.10f}`",
+        f"- zero_tap_objective: `{result.zero_tap_objective:.10f}`",
+        f"- zero_tap_feasible: `{result.zero_tap_feasible}`",
+        f"- pst_on_ring: `{result.pst_on_ring}`",
+        "",
+        "## Per-Tap Lower And Upper Bound Trace",
+        "",
+        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves |",
+        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for row in result.rows:
+        lines.append(
+            f"| {row.tap} | {row.status} | {row.solver_name} | "
+            f"{_master_certified(result, row)} | "
+            f"{row.master_lower_bound:.10f} | {row.master_upper_bound:.10f} | "
+            f"{row.gap:.3e} | {row.solved_node_count} | {row.leaf_count} |"
+        )
+    lines.extend([
+        "",
+        "## Interpretation",
+        "",
+        "The first-stage PST tap is finite and discrete. Each fixed tap calls a",
+        "second-stage AC feasible solve for the incumbent upper bound and a",
+        "solver-backed lifted SOCP spatial branch-and-bound oracle for lower",
+        "bounds over `c_ij/s_ij` boxes. Non-incumbent taps are accepted when",
+        "their fixed-tap oracle closes or their master lower bound is already",
+        "dominated by the incumbent nonzero tap.",
+    ])
+    return "\n".join(lines) + "\n"
