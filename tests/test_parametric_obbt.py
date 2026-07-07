@@ -9,6 +9,7 @@ from pst_decomp.parametric_obbt import (
     generate_soc_parametric_obbt_cut,
     is_soc_constraint_satisfied,
     render_parametric_obbt_report,
+    solve_soc_parametric_obbt_primal,
     solve_parametric_obbt_cut,
     validate_parametric_cut_on_points,
 )
@@ -234,6 +235,42 @@ class ParametricOBBTTests(unittest.TestCase):
         self.assertTrue(validate_parametric_cut_on_points(lower, points))
         self.assertTrue(validate_parametric_cut_on_points(upper, points))
 
+    def test_soc_primal_obbt_optima_match_dual_cuts_for_all_binary_y(self):
+        lower_constraint = self._soc_lower_constraint()
+        upper_constraint = self._soc_upper_constraint()
+        lower = generate_soc_parametric_obbt_cut(
+            lower_constraint,
+            variable_name="z",
+            sense="lower",
+            dual=(1.0, 0.0, 0.0),
+        )
+        upper = generate_soc_parametric_obbt_cut(
+            upper_constraint,
+            variable_name="z",
+            sense="upper",
+            dual=(1.0, 0.0, 0.0),
+        )
+
+        for y in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            with self.subTest(y=y):
+                lower_primal = solve_soc_parametric_obbt_primal(
+                    constraints=(lower_constraint, upper_constraint),
+                    variable_names=("z", "u", "v"),
+                    y=y,
+                    variable_name="z",
+                    sense="lower",
+                )
+                upper_primal = solve_soc_parametric_obbt_primal(
+                    constraints=(lower_constraint, upper_constraint),
+                    variable_names=("z", "u", "v"),
+                    y=y,
+                    variable_name="z",
+                    sense="upper",
+                )
+
+                self.assertAlmostEqual(lower_primal, lower.bound_value(y), places=7)
+                self.assertAlmostEqual(upper_primal, upper.bound_value(y), places=7)
+
     def test_invalid_soc_dual_certificate_is_rejected(self):
         with self.assertRaises(ValueError):
             generate_soc_parametric_obbt_cut(
@@ -254,6 +291,8 @@ class ParametricOBBTTests(unittest.TestCase):
         self.assertIn("upper_cut_valid_all_y", report)
         self.assertIn("soc_lower_cut_valid_all_y", report)
         self.assertIn("soc_upper_cut_valid_all_y", report)
+        self.assertIn("soc_primal_lower_matches_cut_all_y", report)
+        self.assertIn("soc_primal_upper_matches_cut_all_y", report)
         self.assertIn("recourse_dual_uses_parametric_cut", report)
 
 

@@ -73,6 +73,8 @@ Status: PASS
 - soc_points_feasible: `True`
 - soc_lower_cut_valid_all_y: `True`
 - soc_upper_cut_valid_all_y: `True`
+- soc_primal_lower_matches_cut_all_y: `True`
+- soc_primal_upper_matches_cut_all_y: `True`
 
 ## Luo-Mehrotra Recourse Link
 

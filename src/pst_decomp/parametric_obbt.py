@@ -158,6 +158,8 @@ class ParametricOBBTValidation:
     soc_lower_cut_valid_all_y: bool
     soc_upper_cut_valid_all_y: bool
     soc_points_feasible: bool
+    soc_primal_lower_matches_cut_all_y: bool
+    soc_primal_upper_matches_cut_all_y: bool
     recourse_dual_uses_parametric_cut: bool
     y_count: int
     feasible_point_count: int
@@ -344,6 +346,57 @@ def is_soc_constraint_satisfied(
     return _is_soc_member(constraint.cone_value(y, x), tolerance)
 
 
+def solve_soc_parametric_obbt_primal(
+    *,
+    constraints: Sequence[SecondOrderConeParametricConstraint],
+    variable_names: Sequence[str],
+    y: Sequence[int | float],
+    variable_name: str,
+    sense: Literal["lower", "upper"],
+) -> float:
+    if not constraints:
+        raise ValueError("at least one SOC constraint is required")
+    variable_names_tuple = tuple(variable_names)
+    y_dim = constraints[0].y_dim
+    _check_width("y", y, y_dim)
+    if any(constraint.variable_names != variable_names_tuple for constraint in constraints):
+        raise ValueError("all SOC constraints must share variable names")
+    if any(constraint.y_dim != y_dim for constraint in constraints):
+        raise ValueError("all SOC constraints must share y dimension")
+    try:
+        import cvxpy as cp
+    except ImportError as exc:
+        raise RuntimeError("cvxpy is required for solver-backed SOC OBBT checks") from exc
+
+    variable_index = variable_names_tuple.index(variable_name)
+    x_var = cp.Variable(len(variable_names_tuple))
+    conic_constraints = []
+    for constraint in constraints:
+        cone_entries = []
+        for row in range(constraint.cone_dim):
+            x_part = sum(
+                constraint.x_matrix[row][col] * x_var[col]
+                for col in range(constraint.x_dim)
+            )
+            y_part = sum(
+                constraint.y_matrix[row][col] * float(y[col])
+                for col in range(constraint.y_dim)
+            )
+            cone_entries.append(x_part + y_part - constraint.offset_vector[row])
+        conic_constraints.append(cp.SOC(cone_entries[0], cp.hstack(cone_entries[1:])))
+
+    objective = (
+        cp.Minimize(x_var[variable_index])
+        if sense == "lower"
+        else cp.Maximize(x_var[variable_index])
+    )
+    problem = cp.Problem(objective, conic_constraints)
+    problem.solve(solver="CLARABEL")
+    if problem.status not in ("optimal", "optimal_inaccurate"):
+        raise ValueError(f"SOC OBBT primal solve failed: {problem.status}")
+    return float(problem.value)
+
+
 def build_recourse_lower_bound_from_duals(
     *,
     objective: Sequence[float],
@@ -458,6 +511,36 @@ def build_sample_parametric_obbt_validation() -> ParametricOBBTValidation:
         and is_soc_constraint_satisfied(soc_upper_constraint, y, x)
         for y, x in soc_points
     )
+    soc_constraints = (soc_lower_constraint, soc_upper_constraint)
+    binary_y = _binary_y_vectors(2)
+    soc_primal_lower_matches = all(
+        abs(
+            solve_soc_parametric_obbt_primal(
+                constraints=soc_constraints,
+                variable_names=("z", "u", "v"),
+                y=y,
+                variable_name="z",
+                sense="lower",
+            )
+            - soc_lower.bound_value(y)
+        )
+        <= 1e-7
+        for y in binary_y
+    )
+    soc_primal_upper_matches = all(
+        abs(
+            solve_soc_parametric_obbt_primal(
+                constraints=soc_constraints,
+                variable_names=("z", "u", "v"),
+                y=y,
+                variable_name="z",
+                sense="upper",
+            )
+            - soc_upper.bound_value(y)
+        )
+        <= 1e-7
+        for y in binary_y
+    )
     recourse_uses_parametric = (
         recourse_cut.coefficients == lower.bound_coefficients
         and abs(recourse_cut.constant - lower.bound_constant) <= TOLERANCE
@@ -470,6 +553,8 @@ def build_sample_parametric_obbt_validation() -> ParametricOBBTValidation:
             and soc_lower_valid
             and soc_upper_valid
             and soc_points_feasible
+            and soc_primal_lower_matches
+            and soc_primal_upper_matches
             and recourse_uses_parametric
         )
         else "FAIL"
@@ -486,6 +571,8 @@ def build_sample_parametric_obbt_validation() -> ParametricOBBTValidation:
         soc_lower_cut_valid_all_y=soc_lower_valid,
         soc_upper_cut_valid_all_y=soc_upper_valid,
         soc_points_feasible=soc_points_feasible,
+        soc_primal_lower_matches_cut_all_y=soc_primal_lower_matches,
+        soc_primal_upper_matches_cut_all_y=soc_primal_upper_matches,
         recourse_dual_uses_parametric_cut=recourse_uses_parametric,
         y_count=4,
         feasible_point_count=len(points),
@@ -530,6 +617,8 @@ def render_parametric_obbt_report(result: ParametricOBBTValidation) -> str:
         f"- soc_points_feasible: `{result.soc_points_feasible}`",
         f"- soc_lower_cut_valid_all_y: `{result.soc_lower_cut_valid_all_y}`",
         f"- soc_upper_cut_valid_all_y: `{result.soc_upper_cut_valid_all_y}`",
+        f"- soc_primal_lower_matches_cut_all_y: `{result.soc_primal_lower_matches_cut_all_y}`",
+        f"- soc_primal_upper_matches_cut_all_y: `{result.soc_primal_upper_matches_cut_all_y}`",
         "",
         "## Luo-Mehrotra Recourse Link",
         "",
@@ -636,6 +725,16 @@ def _sample_feasible_points() -> tuple[tuple[tuple[int, int], tuple[float]], ...
                 )
             )
     return tuple(points)
+
+
+def _binary_y_vectors(width: int) -> tuple[tuple[int, ...], ...]:
+    if width <= 0:
+        return ((),)
+    return tuple(
+        (bit,) + rest
+        for bit in (0, 1)
+        for rest in _binary_y_vectors(width - 1)
+    )
 
 
 def _sample_soc_lower_constraint() -> SecondOrderConeParametricConstraint:
