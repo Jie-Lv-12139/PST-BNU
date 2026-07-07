@@ -36,6 +36,11 @@ class RingTapOracleRow:
     cycle_ms_cut_loop_node_count: int
     cycle_ms_separated_cut_count: int
     max_final_cycle_ms_violation: float
+    obbt_status: str
+    obbt_node_count: int
+    obbt_problem_count: int
+    obbt_improved_bound_count: int
+    max_obbt_bound_improvement: float
 
 
 @dataclass(frozen=True)
@@ -108,6 +113,11 @@ def _row(
         cycle_ms_cut_loop_node_count=oracle.cycle_ms_cut_loop_node_count,
         cycle_ms_separated_cut_count=oracle.cycle_ms_separated_cut_count,
         max_final_cycle_ms_violation=oracle.max_final_cycle_ms_violation,
+        obbt_status=oracle.obbt_status,
+        obbt_node_count=oracle.obbt_node_count,
+        obbt_problem_count=oracle.obbt_problem_count,
+        obbt_improved_bound_count=oracle.obbt_improved_bound_count,
+        max_obbt_bound_improvement=oracle.max_obbt_bound_improvement,
     )
 
 
@@ -116,6 +126,7 @@ def solve_ring_two_stage_pst(
     case: RingACCase,
     max_nodes_per_tap: int = 12,
     gap_tolerance: float = 1e-3,
+    use_obbt_bound_tightening: bool = False,
     use_cut_loop: bool = True,
     use_cycle_mccormick_cut_loop: bool = True,
     use_cycle_sdp_cut_loop: bool = True,
@@ -128,6 +139,7 @@ def solve_ring_two_stage_pst(
             tap,
             max_nodes=max_nodes_per_tap,
             gap_tolerance=gap_tolerance,
+            use_obbt_bound_tightening=use_obbt_bound_tightening,
             use_cut_loop=use_cut_loop,
             use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
@@ -190,6 +202,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
     cycle_ms_cut_loop_statuses = ", ".join(
         sorted({row.cycle_ms_cut_loop_status for row in result.rows})
     )
+    obbt_statuses = ", ".join(sorted({row.obbt_status for row in result.rows}))
     lines = [
         "# Ring Solver-Backed Spatial BNB PST Validation",
         "",
@@ -209,6 +222,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         f"- cycle_mccormick_sep_loop: `{cycle_cut_loop_statuses}`",
         f"- cycle_sdp_sep_loop: `{cycle_sdp_cut_loop_statuses}`",
         f"- cycle_ms_sep_loop: `{cycle_ms_cut_loop_statuses}`",
+        f"- obbt_bound_tightening: `{obbt_statuses}`",
         f"- dynamic_at_envelope_cut_loop: `{cut_loop_statuses}`",
         f"- dual_extraction_status: `{result.dual_extraction_status}`",
         f"- master_selection_status: `{result.status}`",
@@ -220,8 +234,8 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "",
         "## Per-Tap Lower And Upper Bound Trace",
         "",
-        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | cycle_ms_sep_nodes | cycle_ms_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation | max_final_cycle_ms_sep_violation |",
-        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | obbt_nodes | obbt_problems | obbt_improved_bounds | max_obbt_improvement | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | cycle_ms_sep_nodes | cycle_ms_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation | max_final_cycle_ms_sep_violation |",
+        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in result.rows:
         lines.append(
@@ -229,6 +243,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
             f"{_master_certified(result, row)} | "
             f"{row.master_lower_bound:.10f} | {row.master_upper_bound:.10f} | "
             f"{row.gap:.3e} | {row.solved_node_count} | {row.leaf_count} | "
+            f"{row.obbt_node_count} | {row.obbt_problem_count} | "
+            f"{row.obbt_improved_bound_count} | "
+            f"{row.max_obbt_bound_improvement:.3e} | "
             f"{row.cut_loop_solve_count} | {row.separated_cut_count} | "
             f"{row.cycle_mccormick_cut_loop_node_count} | "
             f"{row.cycle_mccormick_separated_cut_count} | "
@@ -255,6 +272,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "cycle. When both cycle separators are active, the node cut callback",
         "is recorded as Kocuk SEP(M,S) because it separates the same point",
         "from both `M_C^D` and `S_C` before re-solving.",
+        "When enabled, optimization-based bound tightening solves the Kocuk",
+        "3.8 bound subproblems for `c_ij` and `s_ij` before the node SOCP",
+        "is solved on the tightened local box.",
         "The oracle can use a solver-backed",
         "dynamic cut loop before branching: solve the relaxed node, separate",
         "violated arctangent-envelope rows, cycle-McCormick SEP(M) rows,",

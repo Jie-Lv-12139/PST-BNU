@@ -531,3 +531,13 @@ large run for a valid decomposition.
   This is still `PARTIAL / NOT COMPLETE`: discretized cycle relaxations,
   OBBT/dual-bound tightening, full callback policy over all Kocuk strong cuts,
   and complete Luo symbolic multiplier-row closure remain open.
+- Added an optional solver-backed Kocuk Sect. 3.8.1 optimization-based OBBT
+  slice for the ring fixed-tap oracle. For every branch, the code solves the
+  four bound-tightening SOCPs for `c_ij` and `s_ij` using the same lifted SOCP
+  node constraints, tightens the local node box when the improvement clears the
+  tolerance, and reports `obbt_bound_tightening`, `obbt_problems`,
+  `obbt_improved_bounds`, and `max_obbt_improvement` through the spatial BNB
+  and Benders report layers. This is still `PARTIAL / NOT COMPLETE`:
+  Kocuk dual-based OBBT improvement, discretized cycle relaxations, full
+  callback policy over all strong cuts, and complete Luo symbolic
+  multiplier-row closure remain open.

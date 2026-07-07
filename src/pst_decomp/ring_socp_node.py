@@ -942,6 +942,8 @@ def solve_ring_socp_node(
     angle_constraint_ids: frozenset[str] | None = None,
     cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = (),
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
+    objective_variable: tuple[str, int] | None = None,
+    objective_sense: str = "min",
 ) -> RingSOCPNodeResult:
     bus_count = case.bus_count
     branch_count = case.branch_count
@@ -1075,11 +1077,25 @@ def solve_ring_socp_node(
                 (f"balance_q_node_{node}", node, "q", q_constraint),
             )
 
-    objective = cp.Minimize(
-        loss
-        + case.angle_weight * 0.5 * (abs_theta_1 + abs_theta_2)
-        + case.voltage_weight * vdev
-    )
+    if objective_variable is None:
+        objective_expr = (
+            loss
+            + case.angle_weight * 0.5 * (abs_theta_1 + abs_theta_2)
+            + case.voltage_weight * vdev
+        )
+    else:
+        variable_name, variable_index = objective_variable
+        if variable_name == "cij":
+            objective_expr = c_var[variable_index]
+        elif variable_name == "sij":
+            objective_expr = s_var[variable_index]
+        else:
+            raise ValueError("objective_variable must target 'cij' or 'sij'")
+        if objective_sense == "max":
+            objective_expr = -objective_expr
+        elif objective_sense != "min":
+            raise ValueError("objective_sense must be 'min' or 'max'")
+    objective = cp.Minimize(objective_expr)
     problem = cp.Problem(objective, constraints)
     requested = solver_name if solver_name is not None else preferred_conic_solver()
     actual_solver, status, value = _solve_with_fallback(problem, requested)

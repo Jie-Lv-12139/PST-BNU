@@ -49,7 +49,8 @@ Status: PARTIAL
 - not_full_kocuk_branch_and_cut: the ring oracle now has solver-backed
   Type-1 edge-minor EC rows, a 3-cycle SEP(M) McCormick cut loop,
   a 3-cycle SEP(S) SDP cut loop, a combined 3-cycle SEP(M,S) cut loop,
-  and a dynamic AT envelope cut loop before spatial branching, but it still does not implement OBBT tightening or
+  optimization-based bound tightening, and a dynamic AT envelope cut loop
+  before spatial branching, but it still does not implement dual-based OBBT improvement or
   a full callback loop over all Kocuk strong cuts.
 
 ## Demo Summary
