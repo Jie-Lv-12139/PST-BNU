@@ -25,6 +25,7 @@
 | BIM/SOCP siting-sizing lower-bound load stress sweep | partial | True | PASS | `results/validation/bim_socp_siting_sizing_lower_bound_stress.md` |
 | BIM/SOCP lower-bound finite master loop | partial | True | PASS | `results/validation/bim_socp_finite_master_loop.md` |
 | BIM/SOCP finite master loop load stress sweep | partial | True | PASS | `results/validation/bim_socp_finite_master_loop_stress.md` |
+| BIM/SOCP finite master loop domain scaling | partial | True | PASS | `results/validation/bim_socp_finite_master_loop_domain_scaling.md` |
 | PST siting/sizing load stress sweep | partial | True | PASS | `results/validation/pst_siting_stress.md` |
 | Full near-AC decomposition benchmark | partial | True | PASS | `results/validation/decomposition_benchmark.md` |
 | Decomposition load stress sweep | partial | True | PASS | `results/validation/decomposition_stress.md` |
@@ -74,6 +75,7 @@
 - **BIM/SOCP siting-sizing lower-bound load stress sweep:** Small-domain BIM/SOCP lower-bound relation survives 54-node load-scale stress scenarios.
 - **BIM/SOCP lower-bound finite master loop:** Finite master loop ordered by BIM/SOCP lower bounds matches the near-AC surrogate optimum while exposing weak pruning.
 - **BIM/SOCP finite master loop load stress sweep:** Lower-bound finite master loop closes across 54-node load-scale scenarios while pruning remains weak.
+- **BIM/SOCP finite master loop domain scaling:** Lower-bound finite master loop closes for 54-node site limits 2, 3, and 6 while pruning remains weak.
 - **PST siting/sizing load stress sweep:** Joint site/size/tap optimization is rerun across load scales.
 - **Full near-AC decomposition benchmark:** Finite master/subproblem trace matches exhaustive enumeration; still needs strong branch-and-cut cuts.
 - **Decomposition load stress sweep:** Finite decomposition trace matches exhaustive enumeration across load scales.

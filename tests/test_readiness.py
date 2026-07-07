@@ -59,6 +59,10 @@ class TransReadinessTests(unittest.TestCase):
             "BIM/SOCP finite master loop load stress sweep",
             requirements,
         )
+        self.assertIn(
+            "BIM/SOCP finite master loop domain scaling",
+            requirements,
+        )
         self.assertIn("Edge-SOC solver-backed node smoke", requirements)
         self.assertIn("Network lifted Edge-SOC solver smoke", requirements)
         self.assertIn("Fixed-tap BIM/SOCP feasibility smoke", requirements)

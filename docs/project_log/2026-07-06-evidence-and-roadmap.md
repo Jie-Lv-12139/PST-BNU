@@ -286,3 +286,6 @@ large run for a valid decomposition.
   lower-bound-ordered finite master/subproblem loop closes across 54-node
   load scales while recording that current SOCP bounds still provide weak
   pruning.
+- Added a BIM/SOCP finite master loop domain-scaling audit. The same
+  lower-bound-ordered loop closes on 54-node site limits 2, 3, and 6, matching
+  the existing benchmark scale while still recording weak pruning.
