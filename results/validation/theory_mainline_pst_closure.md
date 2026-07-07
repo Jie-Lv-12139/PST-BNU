@@ -47,9 +47,10 @@ Status: PARTIAL
   They are still not a complete symbolic parametric multiplier-row system
   for every raw AC/SOCP constraint multiplier.
 - not_full_kocuk_branch_and_cut: the ring oracle now has solver-backed
-  Type-1 edge-minor EC rows and a dynamic AT envelope cut loop before
-  spatial branching, but it still does not implement a full callback
-  loop over all Kocuk strong cuts.
+  Type-1 edge-minor EC rows, a 3-cycle SEP(M) McCormick cut loop,
+  and a dynamic AT envelope cut loop before spatial branching, but
+  it still does not implement SEP(S), SEP(M,S), OBBT tightening, or
+  a full callback loop over all Kocuk strong cuts.
 
 ## Demo Summary
 

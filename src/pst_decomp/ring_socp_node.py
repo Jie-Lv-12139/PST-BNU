@@ -11,6 +11,7 @@ import cvxpy as cp
 
 from .at_envelopes import compute_at_planes
 from .ring_ac_pst import RingACCase, RingACPFTapResult, _ybus
+from .ring_cycle_mccormick import RingCycleMcCormickCut
 from .ring_socp_duals import audit_problem_duals, dual_constant_contribution
 from .ring_socp_residuals import ring_lifted_residuals
 from .spatial_branching import Bounds
@@ -856,6 +857,22 @@ def _edge_minor_ec_constraints(case: RingACCase, bounds: Bounds, v_sq, c_var, s_
             ))
     return tuple(constraints)
 
+
+def _cycle_mccormick_constraints(
+    cuts: tuple[RingCycleMcCormickCut, ...],
+    c_var,
+    s_var,
+):
+    constraints = []
+    for cut in cuts:
+        lhs = sum(
+            cut.alpha[2 * idx] * c_var[idx] + cut.alpha[2 * idx + 1] * s_var[idx]
+            for idx in range(3)
+        )
+        constraints.append((cut.cut_id, lhs >= cut.beta))
+    return tuple(constraints)
+
+
 def _solve_problem(problem: cp.Problem, solver_name: str) -> tuple[str, float]:
     kwargs = {"solver": solver_name}
     if solver_name == "GUROBI":
@@ -906,6 +923,7 @@ def solve_ring_socp_node(
     *,
     solver_name: str | None = None,
     angle_constraint_ids: frozenset[str] | None = None,
+    cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = (),
 ) -> RingSOCPNodeResult:
     bus_count = case.bus_count
     branch_count = case.branch_count
@@ -974,6 +992,12 @@ def solve_ring_socp_node(
         s_var,
     ):
         add_constraint(row_id, "edge_minor_ec", edge_minor_constraint)
+    for row_id, cycle_mccormick_constraint in _cycle_mccormick_constraints(
+        cycle_mccormick_cuts,
+        c_var,
+        s_var,
+    ):
+        add_constraint(row_id, "cycle_mccormick_sep", cycle_mccormick_constraint)
     for row_id, angle_constraint in _angle_envelope_constraints(
         case,
         bounds,

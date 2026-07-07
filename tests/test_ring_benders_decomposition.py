@@ -301,6 +301,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_recourse_unexported", text)
         self.assertIn("raw_affine_resid", text)
         self.assertIn("raw_conic_resid", text)
+        self.assertIn("cycle_mccormick_sep_loop", text)
+        self.assertIn("cycle_sep_cuts", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)
         self.assertIn("separated_cuts", text)
         self.assertIn("loss epigraph", text)

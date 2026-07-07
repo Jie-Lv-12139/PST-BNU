@@ -506,3 +506,11 @@ large run for a valid decomposition.
   but it remains `PARTIAL / NOT COMPLETE` because the cycle-based SEP(M)/SEP(S)
   cut families, OBBT/callback policy, and full Luo symbolic multiplier-row
   closure are still not complete.
+- Added the first solver-backed Kocuk SEP(M) cycle-McCormick separation slice
+  to the ring oracle. For the three-bus ring cycle, the code solves the paper's
+  separation problem (36) against the Type-2 minor McCormick relaxation, injects
+  violated affine rows back into the same SOCP node, and propagates the active
+  cut counts through the ring spatial BNB and Benders reports. This is still
+  `PARTIAL / NOT COMPLETE`: SEP(S), SEP(M,S), discretized cycle relaxations,
+  OBBT/dual-bound tightening, full callback policy, and complete Luo symbolic
+  multiplier-row closure remain open.

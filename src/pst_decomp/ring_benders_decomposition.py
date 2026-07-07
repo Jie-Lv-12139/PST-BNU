@@ -345,6 +345,7 @@ def solve_ring_benders_pst(
     global_floor: float = 0.0,
     parametric_all_tap_rows: bool = False,
     use_cut_loop: bool = True,
+    use_cycle_mccormick_cut_loop: bool = True,
     scenario_count: int = 1,
     total_variation_radius: float = 0.0,
 ) -> RingBendersPSTResult:
@@ -370,6 +371,7 @@ def solve_ring_benders_pst(
             max_nodes=max_nodes_per_tap,
             gap_tolerance=gap_tolerance,
             use_cut_loop=use_cut_loop,
+            use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         )
         oracle_upper = oracle.upper_bound + _tap_penalty(case, master.selected_tap)
         if oracle_upper < incumbent_upper:
@@ -384,6 +386,7 @@ def solve_ring_benders_pst(
             parametric_all_tap_rows=parametric_all_tap_rows,
             parametric_max_nodes=max_nodes_per_tap,
             use_cut_loop=use_cut_loop,
+            use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         )
         (
             aggregated_coefficients,

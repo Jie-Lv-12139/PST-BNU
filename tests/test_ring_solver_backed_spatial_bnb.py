@@ -1,6 +1,7 @@
 import unittest
 
 from pst_decomp.ring_ac_pst import RingACCase, solve_ring_fixed_tap
+from pst_decomp.ring_cycle_mccormick import separate_ring_cycle_mccormick_cuts
 from pst_decomp.ring_socp_node import (
     SOLVED_STATUSES,
     build_ring_root_bounds,
@@ -143,6 +144,41 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             )
         )
 
+    def test_ring_cycle_mccormick_separator_adds_kocuk_sep_m_rows(self):
+        case = RingACCase.sample()
+        bounds = build_ring_root_bounds(case)
+        node = solve_ring_socp_node(case, 6, bounds, angle_constraint_ids=frozenset())
+
+        cuts = separate_ring_cycle_mccormick_cuts(
+            case,
+            bounds,
+            node.c_values,
+            node.s_values,
+            tolerance=1e-6,
+        )
+        tightened = solve_ring_socp_node(
+            case,
+            6,
+            bounds,
+            angle_constraint_ids=frozenset(),
+            cycle_mccormick_cuts=cuts,
+        )
+        category_counts = dict(tightened.raw_constraint_inventory_category_counts)
+        affine_counts = dict(tightened.raw_affine_recourse_category_counts)
+
+        self.assertGreater(len(cuts), 0)
+        self.assertTrue(
+            all(cut.source == "kocuk_sep_m_cycle_mccormick" for cut in cuts)
+        )
+        self.assertGreater(max(cut.violation for cut in cuts), 1e-3)
+        self.assertEqual(category_counts["cycle_mccormick_sep"], len(cuts))
+        self.assertEqual(affine_counts["cycle_mccormick_sep"], len(cuts))
+        for cut in cuts:
+            self.assertGreaterEqual(
+                cut.evaluate(tightened.c_values, tightened.s_values),
+                cut.beta - 1e-7,
+            )
+
     def test_fixed_tap_socp_node_exports_non_soc_affine_raw_rows(self):
         node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
 
@@ -223,6 +259,36 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertLessEqual(result.max_final_cut_violation, 1e-7)
         self.assertEqual(result.coverage.status, "PASS")
 
+    def test_spatial_bnb_runs_kocuk_cycle_mccormick_sep_loop(self):
+        result = solve_ring_fixed_tap_spatial_bnb(
+            RingACCase.sample(),
+            6,
+            max_nodes=4,
+            gap_tolerance=1e-3,
+            use_cut_loop=True,
+            use_cycle_mccormick_cut_loop=True,
+            cut_tolerance=1e-6,
+            max_cut_rounds=4,
+        )
+
+        self.assertEqual(
+            result.cycle_mccormick_cut_loop_status,
+            "KOCUK_SEP_M_CYCLE_CUT_LOOP",
+        )
+        self.assertGreater(result.cycle_mccormick_cut_loop_node_count, 0)
+        self.assertGreater(result.cycle_mccormick_separated_cut_count, 0)
+        self.assertLessEqual(result.max_final_cycle_mccormick_violation, 1e-6)
+        self.assertTrue(
+            any(
+                dict(leaf.node.raw_constraint_inventory_category_counts).get(
+                    "cycle_mccormick_sep",
+                    0,
+                )
+                > 0
+                for leaf in result.leaves
+            )
+        )
+
     def test_two_stage_master_selects_nonzero_pst_on_ring(self):
         result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
 
@@ -239,6 +305,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("Status: PASS", text)
         self.assertIn("solver_backed_spatial_bnb", text)
         self.assertIn("kocuk_edge_minor_ec_rows", text)
+        self.assertIn("cycle_mccormick_sep_loop", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)
         self.assertIn("separated_cuts", text)
         self.assertIn("best_tap: `-1`", text)
