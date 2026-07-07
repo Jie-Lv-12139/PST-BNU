@@ -152,7 +152,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
-            max_iterations=4,
+            max_iterations=6,
             max_nodes_per_tap=12,
             gap_tolerance=1e-3,
             parametric_all_tap_rows=True,
@@ -251,7 +251,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
     def test_report_marks_decomposition_progress_as_partial_not_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
-            max_iterations=4,
+            max_iterations=6,
             max_nodes_per_tap=12,
             gap_tolerance=1e-3,
         )

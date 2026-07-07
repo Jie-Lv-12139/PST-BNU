@@ -127,6 +127,22 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("edge_soc", category_contributions)
         self.assertIn("loss_epigraph", category_contributions)
 
+    def test_fixed_tap_socp_node_includes_kocuk_edge_minor_ec_rows(self):
+        node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
+
+        category_counts = dict(node.raw_constraint_inventory_category_counts)
+        affine_counts = dict(node.raw_affine_recourse_category_counts)
+
+        self.assertEqual(category_counts["edge_minor_ec"], 4 * node.branch_count)
+        self.assertEqual(affine_counts["edge_minor_ec"], 4 * node.branch_count)
+        self.assertTrue(
+            all(
+                row.category == "edge_minor_ec"
+                for row in node.raw_affine_recourse_rows
+                if row.source_constraint_id.startswith("edge_minor_ec_branch_")
+            )
+        )
+
     def test_fixed_tap_socp_node_exports_non_soc_affine_raw_rows(self):
         node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
 
@@ -222,6 +238,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
 
         self.assertIn("Status: PASS", text)
         self.assertIn("solver_backed_spatial_bnb", text)
+        self.assertIn("kocuk_edge_minor_ec_rows", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)
         self.assertIn("separated_cuts", text)
         self.assertIn("best_tap: `-1`", text)

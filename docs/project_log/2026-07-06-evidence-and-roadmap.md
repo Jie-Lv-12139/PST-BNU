@@ -499,3 +499,10 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE` because the scenario rows are still copies of the
   same physical recourse and the complete symbolic multiplier-row system plus
   full Kocuk branch-and-cut callback family remain open.
+- Added Kocuk Type-1 edge-minor EC rows to the solver-backed ring SOCP node.
+  Each branch now receives the four Proposition 3.5 EC inequalities computed
+  from the active local `c_ij/s_ij` spatial bounds and voltage-square bounds.
+  This moves the ring oracle beyond a base Edge-SOC plus AT-only relaxation,
+  but it remains `PARTIAL / NOT COMPLETE` because the cycle-based SEP(M)/SEP(S)
+  cut families, OBBT/callback policy, and full Luo symbolic multiplier-row
+  closure are still not complete.

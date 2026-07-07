@@ -792,6 +792,70 @@ def _angle_envelope_constraints(case: RingACCase, bounds: Bounds, c_var, s_var, 
             constraints.append((f"angle_envelope_branch_{idx}_{plane_idx}", constraint))
     return tuple(constraints)
 
+
+def _edge_minor_ec_planes(
+    cii_bounds: tuple[float, float],
+    cjj_bounds: tuple[float, float],
+    cij_bounds: tuple[float, float],
+    sij_bounds: tuple[float, float],
+) -> tuple[tuple[int, int, float, float, float, float, float, float], ...]:
+    cii_lo, cii_hi = cii_bounds
+    cjj_lo, cjj_hi = cjj_bounds
+    cij_lo, cij_hi = cij_bounds
+    sij_lo, sij_hi = sij_bounds
+    if min(cii_lo, cjj_lo) <= 0.0:
+        raise ValueError("Kocuk EC rows require positive voltage-square lower bounds")
+    if cii_lo > cii_hi or cjj_lo > cjj_hi or cij_lo >= cij_hi or sij_lo >= sij_hi:
+        raise ValueError("Kocuk EC rows require ordered nondegenerate c/s bounds")
+
+    eta_1 = math.sqrt(cjj_lo) / (math.sqrt(cii_lo) + math.sqrt(cii_hi))
+    delta_1 = math.sqrt(cii_lo) / (math.sqrt(cjj_lo) + math.sqrt(cjj_hi))
+    v_1 = math.sqrt(cii_lo * cjj_lo) - eta_1 * cii_lo - delta_1 * cjj_lo
+    eta_2 = math.sqrt(cjj_hi) / (math.sqrt(cii_lo) + math.sqrt(cii_hi))
+    delta_2 = math.sqrt(cii_hi) / (math.sqrt(cjj_lo) + math.sqrt(cjj_hi))
+    v_2 = math.sqrt(cii_hi * cjj_hi) - eta_2 * cii_hi - delta_2 * cjj_hi
+
+    corner_ll = math.sqrt(cij_lo * cij_lo + sij_lo * sij_lo)
+    corner_lh = math.sqrt(cij_lo * cij_lo + sij_hi * sij_hi)
+    corner_hl = math.sqrt(cij_hi * cij_hi + sij_lo * sij_lo)
+    corner_hh = math.sqrt(cij_hi * cij_hi + sij_hi * sij_hi)
+    omega_total = corner_hh + corner_ll - corner_hl - corner_lh
+    omega = (corner_hl - corner_ll) / (cij_hi - cij_lo)
+    omega_prime = (corner_hh - corner_lh) / (cij_hi - cij_lo)
+    eta_3 = omega if omega_total < 0.0 else omega_prime
+    delta_3 = (corner_lh - corner_ll) / (sij_hi - sij_lo)
+    v_3 = corner_ll - eta_3 * cij_lo - delta_3 * sij_lo
+    eta_4 = omega_prime if omega_total < 0.0 else omega
+    delta_4 = (corner_hh - corner_hl) / (sij_hi - sij_lo)
+    v_4 = corner_hh - eta_4 * cij_hi - delta_4 * sij_hi
+
+    g_planes = ((1, v_1, eta_1, delta_1), (2, v_2, eta_2, delta_2))
+    f_planes = ((3, v_3, eta_3, delta_3), (4, v_4, eta_4, delta_4))
+    return tuple(
+        (m_idx, n_idx, f_v, f_eta, f_delta, g_v, g_eta, g_delta)
+        for m_idx, g_v, g_eta, g_delta in g_planes
+        for n_idx, f_v, f_eta, f_delta in f_planes
+    )
+
+
+def _edge_minor_ec_constraints(case: RingACCase, bounds: Bounds, v_sq, c_var, s_var):
+    constraints = []
+    voltage_bounds = (0.81, 1.21)
+    for idx, branch in enumerate(case.branches):
+        for m_idx, n_idx, f_v, f_eta, f_delta, g_v, g_eta, g_delta in _edge_minor_ec_planes(
+            voltage_bounds,
+            voltage_bounds,
+            bounds[f"cij_{idx}"],
+            bounds[f"sij_{idx}"],
+        ):
+            f_expr = f_v + f_eta * c_var[idx] + f_delta * s_var[idx]
+            g_expr = g_v + g_eta * v_sq[branch.from_bus] + g_delta * v_sq[branch.to_bus]
+            constraints.append((
+                f"edge_minor_ec_branch_{idx}_m{m_idx}_n{n_idx}",
+                f_expr >= g_expr,
+            ))
+    return tuple(constraints)
+
 def _solve_problem(problem: cp.Problem, solver_name: str) -> tuple[str, float]:
     kwargs = {"solver": solver_name}
     if solver_name == "GUROBI":
@@ -902,6 +966,14 @@ def solve_ring_socp_node(
                 ]),
             ),
         )
+    for row_id, edge_minor_constraint in _edge_minor_ec_constraints(
+        case,
+        bounds,
+        v_sq,
+        c_var,
+        s_var,
+    ):
+        add_constraint(row_id, "edge_minor_ec", edge_minor_constraint)
     for row_id, angle_constraint in _angle_envelope_constraints(
         case,
         bounds,

@@ -140,7 +140,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
             "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
             "results/validation/ring_solver_backed_spatial_bnb.md",
-            "Fixed-tap lifted SOCP nodes, a dynamic AT envelope cut loop, and residual branching are integrated, but not yet all Kocuk strong cuts plus Luo cut export.",
+            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, a dynamic AT envelope cut loop, and residual branching are integrated, but not yet all Kocuk strong cuts plus Luo cut export.",
         ),
         _pass_item(
             "Spatial leaf boxes cover the branch domain",
@@ -242,9 +242,10 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  PST recourse.",
         "  They are still not a complete symbolic parametric multiplier-row system",
         "  for every raw AC/SOCP constraint multiplier.",
-        "- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed",
-        "  dynamic AT envelope cut loop before spatial branching, but it still",
-        "  does not implement a full callback loop over all Kocuk strong cuts.",
+        "- not_full_kocuk_branch_and_cut: the ring oracle now has solver-backed",
+        "  Type-1 edge-minor EC rows and a dynamic AT envelope cut loop before",
+        "  spatial branching, but it still does not implement a full callback",
+        "  loop over all Kocuk strong cuts.",
     ])
     lines.extend([
         "",

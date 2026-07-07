@@ -86,15 +86,23 @@ the `c_ij / s_ij` variables. The implemented loop contains:
 - local lower bounds and feasible AC upper bounds;
 - spatial branching over lifted trigonometric boxes;
 - leaf tracking and box coverage evidence;
+- Kocuk edge-minor EC rows from the Type-1 minor equality outer approximation;
 - a dynamic AT envelope cut loop before branching.
+
+Each fixed-tap lifted SOCP node now includes four Kocuk edge-minor EC rows per
+branch, using Proposition 3.5 of the Kocuk paper with the current local
+`c_ij / s_ij` spatial bounds and the implemented voltage-square bounds. These
+rows strengthen the Type-1 minor equality relaxation beyond the base edge SOC
+cone.
 
 The dynamic AT envelope cut loop solves the relaxed node, separates violated
 arctangent-envelope cuts, re-solves the node, and records `cut_solves`,
 `separated_cuts`, and `max_final_cut_violation`.
 
-This is Kocuk-style solver-backed spatial BNB with an integrated AT-envelope
-cut slice. It is not yet the complete Kocuk branch-and-cut closure over every
-strong cut family.
+This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows
+and an AT-envelope cut slice. It is not yet the complete Kocuk branch-and-cut
+closure over every strong cut family, because the cycle-based SEP(M)/SEP(S)
+families and full callback policy are still not closed.
 
 ## Luo-Mehrotra Cut Connection
 
@@ -178,8 +186,9 @@ Authoritative evidence:
 
 The current model remains PARTIAL / NOT COMPLETE for two reasons:
 
-1. The Kocuk oracle has solver-backed spatial BNB and dynamic AT envelope cuts,
-   but not the complete branch-and-cut callback loop over all Kocuk strong cuts.
+1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
+   and dynamic AT envelope cuts, but not the complete branch-and-cut callback
+   loop over all Kocuk strong cuts.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row
    candidates, raw affine multiplier contribution, and raw affine symbolic
