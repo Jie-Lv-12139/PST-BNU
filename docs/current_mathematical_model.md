@@ -90,6 +90,7 @@ the `c_ij / s_ij` variables. The implemented loop contains:
 - Kocuk 3-cycle SEP(M) McCormick separation cuts for the demo ring cycle;
 - Kocuk 3-cycle SEP(S) SDP separation cuts for the demo ring cycle;
 - Kocuk optimization-based OBBT bound tightening for local `c_ij/s_ij` boxes;
+- Kocuk dual-based OBBT improvement from solver-backed box-bound dual rows;
 - a dynamic AT envelope cut loop before branching.
 
 Each fixed-tap lifted SOCP node now includes four Kocuk edge-minor EC rows per
@@ -111,6 +112,16 @@ continues to track the original branch boxes. Reports record
 `obbt_bound_tightening`, `obbt_problems`, `obbt_improved_bounds`, and
 `max_obbt_improvement`.
 
+The Kocuk dual-based OBBT slice implements the Sect. 3.8.2 improvement step on
+the same OBBT subproblem solves. For each solved lower/upper `c_ij/s_ij`
+subproblem, the code separates the c/s box-bound dual-objective contribution
+from the remaining dual objective constant, then re-evaluates the target bound
+with the tightened box. Reports expose `obbt_dual_improvement`,
+`obbt_dual_rows`, `obbt_dual_improved_bounds`,
+`max_obbt_dual_improvement`, and `max_obbt_bound_dual_abs`. If the recomputed
+dual update is below the numerical threshold, it is reported as
+`KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT`, not as closure evidence.
+
 The Kocuk SEP(M) cycle-McCormick loop solves the paper's separation problem
 (36) for the three-bus ring Type-2 minor relaxation, adds violated affine rows
 back into the same SOCP node model, and records `cycle_sep_cuts` and
@@ -130,10 +141,10 @@ the reports record `cycle_ms_sep_cuts` and
 
 This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows,
 a 3-cycle SEP(M) slice, a 3-cycle SEP(S) slice, a combined 3-cycle SEP(M,S)
-slice, an optimization-based OBBT slice, and an AT-envelope cut slice. It is
+slice, optimization-based and dual-based OBBT slices, and an AT-envelope cut slice. It is
 not yet the complete Kocuk branch-and-cut closure over every strong cut family,
-because discretized cycle relaxations, dual-based OBBT improvement, and the
-full callback policy are still not closed.
+because discretized cycle relaxations and the full callback policy over all
+Kocuk strong cuts are still not closed.
 
 ## Luo-Mehrotra Cut Connection
 
@@ -219,9 +230,9 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
 
 1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
    3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts for the demo ring,
-   combined 3-cycle SEP(M,S) cuts, optimization-based OBBT, and dynamic AT
-   envelope cuts, but not discretized cycle relaxations, dual-based OBBT
-   improvement, or the complete branch-and-cut callback loop over all Kocuk
+   combined 3-cycle SEP(M,S) cuts, optimization-based OBBT, dual-based OBBT
+   row reuse, and dynamic AT envelope cuts, but not discretized cycle
+   relaxations or the complete branch-and-cut callback loop over all Kocuk
    strong cuts.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row

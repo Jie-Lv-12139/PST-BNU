@@ -7,6 +7,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     obbt_statuses = ", ".join(
         sorted({oracle.obbt_status for oracle in result.oracles})
     )
+    obbt_dual_statuses = ", ".join(
+        sorted({oracle.obbt_dual_improvement_status for oracle in result.oracles})
+    )
     lines = [
         "# Ring PST Benders Decomposition Progress",
         "",
@@ -36,6 +39,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "- cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`",
         "- cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`",
         f"- obbt_bound_tightening: `{obbt_statuses}`",
+        f"- obbt_dual_improvement: `{obbt_dual_statuses}`",
         "- dynamic_at_envelope_cut_loop: `DYNAMIC_AT_ENVELOPE_CUT_LOOP`",
         "",
         "## Iteration Trace",

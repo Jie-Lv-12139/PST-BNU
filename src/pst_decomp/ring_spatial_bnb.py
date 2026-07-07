@@ -83,6 +83,11 @@ class RingFixedTapSpatialBNBResult:
     obbt_problem_count: int
     obbt_improved_bound_count: int
     max_obbt_bound_improvement: float
+    obbt_dual_improvement_status: str
+    obbt_dual_improved_bound_count: int
+    max_obbt_dual_bound_improvement: float
+    obbt_dual_bound_row_count: int
+    max_obbt_bound_dual_abs: float
 
 
 @dataclass(frozen=True)
@@ -104,6 +109,10 @@ class RingATCutLoopResult:
     obbt_problem_count: int = 0
     obbt_improved_bound_count: int = 0
     max_obbt_bound_improvement: float = 0.0
+    obbt_dual_improved_bound_count: int = 0
+    max_obbt_dual_bound_improvement: float = 0.0
+    obbt_dual_bound_row_count: int = 0
+    max_obbt_bound_dual_abs: float = 0.0
 
 
 def _interior_margin(value: float, interval: tuple[float, float]) -> float:
@@ -441,6 +450,7 @@ def _solve_node(
     bounds: Bounds,
     *,
     use_obbt_bound_tightening: bool,
+    use_obbt_dual_improvement: bool,
     use_cut_loop: bool,
     use_cycle_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
@@ -455,6 +465,7 @@ def _solve_node(
             tap,
             bounds,
             improvement_tolerance=max(cut_tolerance, 1e-6),
+            use_dual_improvement=use_obbt_dual_improvement,
         )
         solve_bounds = obbt_result.bounds
     if use_cut_loop or use_cycle_mccormick_cut_loop or use_cycle_sdp_cut_loop:
@@ -483,6 +494,10 @@ def _solve_node(
         obbt_problem_count=obbt_result.problem_count,
         obbt_improved_bound_count=obbt_result.improved_bound_count,
         max_obbt_bound_improvement=obbt_result.max_bound_improvement,
+        obbt_dual_improved_bound_count=obbt_result.dual_improved_bound_count,
+        max_obbt_dual_bound_improvement=obbt_result.max_dual_bound_improvement,
+        obbt_dual_bound_row_count=obbt_result.dual_bound_row_count,
+        max_obbt_bound_dual_abs=obbt_result.max_bound_dual_abs,
     )
 
 
@@ -516,6 +531,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     angle_tolerance: float = 1e-4,
     max_nodes: int = 16,
     use_obbt_bound_tightening: bool = False,
+    use_obbt_dual_improvement: bool = False,
     use_cut_loop: bool = False,
     use_cycle_mccormick_cut_loop: bool = False,
     use_cycle_sdp_cut_loop: bool = False,
@@ -530,6 +546,7 @@ def solve_ring_fixed_tap_spatial_bnb(
         tap,
         root,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
+        use_obbt_dual_improvement=use_obbt_dual_improvement,
         use_cut_loop=use_cut_loop,
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
@@ -563,6 +580,10 @@ def solve_ring_fixed_tap_spatial_bnb(
     obbt_problem_count = root_loop.obbt_problem_count
     obbt_improved_bound_count = root_loop.obbt_improved_bound_count
     max_obbt_bound_improvement = root_loop.max_obbt_bound_improvement
+    obbt_dual_improved_bound_count = root_loop.obbt_dual_improved_bound_count
+    max_obbt_dual_bound_improvement = root_loop.max_obbt_dual_bound_improvement
+    obbt_dual_bound_row_count = root_loop.obbt_dual_bound_row_count
+    max_obbt_bound_dual_abs = root_loop.max_obbt_bound_dual_abs
     traces: tuple[RingSpatialNodeTrace, ...] = ()
     terminal: tuple[RingSpatialLeaf, ...] = ()
     heap: list[tuple[float, int, RingSpatialLeaf]] = []
@@ -592,6 +613,7 @@ def solve_ring_fixed_tap_spatial_bnb(
                 use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
+                use_obbt_dual_improvement=use_obbt_dual_improvement,
                 cut_loop_node_count=cut_loop_node_count,
                 cut_loop_solve_count=cut_loop_solve_count,
                 separated_cut_count=separated_cut_count,
@@ -623,6 +645,10 @@ def solve_ring_fixed_tap_spatial_bnb(
                 obbt_problem_count=obbt_problem_count,
                 obbt_improved_bound_count=obbt_improved_bound_count,
                 max_obbt_bound_improvement=max_obbt_bound_improvement,
+                obbt_dual_improved_bound_count=obbt_dual_improved_bound_count,
+                max_obbt_dual_bound_improvement=max_obbt_dual_bound_improvement,
+                obbt_dual_bound_row_count=obbt_dual_bound_row_count,
+                max_obbt_bound_dual_abs=max_obbt_bound_dual_abs,
             )
         _lb, _ord, leaf = heappop(heap)
         if leaf.node.solver_status not in SOLVED_STATUSES:
@@ -654,6 +680,7 @@ def solve_ring_fixed_tap_spatial_bnb(
                 tap,
                 child_bounds,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
+                use_obbt_dual_improvement=use_obbt_dual_improvement,
                 use_cut_loop=use_cut_loop,
                 use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
@@ -681,6 +708,10 @@ def solve_ring_fixed_tap_spatial_bnb(
             cycle_ms_separated_cut_count += child_loop.cycle_ms_separated_cut_count
             obbt_problem_count += child_loop.obbt_problem_count
             obbt_improved_bound_count += child_loop.obbt_improved_bound_count
+            obbt_dual_improved_bound_count += (
+                child_loop.obbt_dual_improved_bound_count
+            )
+            obbt_dual_bound_row_count += child_loop.obbt_dual_bound_row_count
             max_separated_cut_violation = max(
                 max_separated_cut_violation,
                 child_loop.max_separated_cut_violation,
@@ -717,6 +748,14 @@ def solve_ring_fixed_tap_spatial_bnb(
                 max_obbt_bound_improvement,
                 child_loop.max_obbt_bound_improvement,
             )
+            max_obbt_dual_bound_improvement = max(
+                max_obbt_dual_bound_improvement,
+                child_loop.max_obbt_dual_bound_improvement,
+            )
+            max_obbt_bound_dual_abs = max(
+                max_obbt_bound_dual_abs,
+                child_loop.max_obbt_bound_dual_abs,
+            )
             child = RingSpatialLeaf(counter, leaf.depth + 1, child_bounds, child_node, "open")
             heappush(heap, (child_node.objective_value, counter, child))
 
@@ -734,6 +773,7 @@ def solve_ring_fixed_tap_spatial_bnb(
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
+        use_obbt_dual_improvement=use_obbt_dual_improvement,
         cut_loop_node_count=cut_loop_node_count,
         cut_loop_solve_count=cut_loop_solve_count,
         separated_cut_count=separated_cut_count,
@@ -757,6 +797,10 @@ def solve_ring_fixed_tap_spatial_bnb(
         obbt_problem_count=obbt_problem_count,
         obbt_improved_bound_count=obbt_improved_bound_count,
         max_obbt_bound_improvement=max_obbt_bound_improvement,
+        obbt_dual_improved_bound_count=obbt_dual_improved_bound_count,
+        max_obbt_dual_bound_improvement=max_obbt_dual_bound_improvement,
+        obbt_dual_bound_row_count=obbt_dual_bound_row_count,
+        max_obbt_bound_dual_abs=max_obbt_bound_dual_abs,
     )
 
 
@@ -773,6 +817,7 @@ def _result(
     use_cycle_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
     use_obbt_bound_tightening: bool,
+    use_obbt_dual_improvement: bool,
     cut_loop_node_count: int,
     cut_loop_solve_count: int,
     separated_cut_count: int,
@@ -794,6 +839,10 @@ def _result(
     obbt_problem_count: int,
     obbt_improved_bound_count: int,
     max_obbt_bound_improvement: float,
+    obbt_dual_improved_bound_count: int,
+    max_obbt_dual_bound_improvement: float,
+    obbt_dual_bound_row_count: int,
+    max_obbt_bound_dual_abs: float,
 ) -> RingFixedTapSpatialBNBResult:
     lower_bound = _global_lower_bound(leaves)
     coverage = _coverage(root_bounds, leaves)
@@ -850,6 +899,9 @@ def _result(
         max_cycle_ms_separated_violation=max_cycle_ms_separated_violation,
         max_final_cycle_ms_violation=max_final_cycle_ms_violation,
         obbt_status=(
+            "KOCUK_OPTIMIZATION_AND_DUAL_BASED_BOUND_TIGHTENING"
+            if use_obbt_bound_tightening and use_obbt_dual_improvement
+            else
             "KOCUK_OPTIMIZATION_BASED_BOUND_TIGHTENING"
             if use_obbt_bound_tightening
             else "DISABLED"
@@ -858,4 +910,17 @@ def _result(
         obbt_problem_count=obbt_problem_count,
         obbt_improved_bound_count=obbt_improved_bound_count,
         max_obbt_bound_improvement=max_obbt_bound_improvement,
+        obbt_dual_improvement_status=(
+            "KOCUK_DUAL_BASED_OBBT_IMPROVEMENT"
+            if use_obbt_bound_tightening
+            and use_obbt_dual_improvement
+            and obbt_dual_improved_bound_count > 0
+            else "KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT"
+            if use_obbt_bound_tightening and use_obbt_dual_improvement
+            else "DISABLED"
+        ),
+        obbt_dual_improved_bound_count=obbt_dual_improved_bound_count,
+        max_obbt_dual_bound_improvement=max_obbt_dual_bound_improvement,
+        obbt_dual_bound_row_count=obbt_dual_bound_row_count,
+        max_obbt_bound_dual_abs=max_obbt_bound_dual_abs,
     )

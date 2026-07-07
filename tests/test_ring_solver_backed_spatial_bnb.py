@@ -273,6 +273,53 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             self.assertGreaterEqual(tightened_node.s_values[idx], s_lo - 1e-6)
             self.assertLessEqual(tightened_node.s_values[idx], s_hi + 1e-6)
 
+    def test_ring_obbt_applies_kocuk_dual_based_improvement(self):
+        case = RingACCase.sample()
+        root_bounds = build_ring_root_bounds(
+            case,
+            c_bounds=(0.7, 1.2),
+            s_bounds=(-0.6, 0.6),
+        )
+
+        result = solve_ring_obbt_bounds(
+            case,
+            -1,
+            root_bounds,
+            improvement_tolerance=0.0,
+            use_dual_improvement=True,
+        )
+        tightened_node = solve_ring_socp_node(case, -1, result.bounds)
+
+        self.assertEqual(
+            result.source,
+            "kocuk_3_8_optimization_and_dual_based_bound_tightening",
+        )
+        self.assertEqual(
+            result.dual_improvement_status,
+            "KOCUK_DUAL_BASED_OBBT_IMPROVEMENT",
+        )
+        self.assertEqual(len(result.dual_improvements), result.problem_count)
+        self.assertEqual(
+            result.dual_bound_row_count,
+            result.problem_count * 4 * case.branch_count,
+        )
+        self.assertGreater(result.dual_bound_row_count, 0)
+        self.assertGreater(result.max_bound_dual_abs, 0.0)
+        self.assertGreater(result.dual_improved_bound_count, 0)
+        self.assertGreater(result.max_dual_bound_improvement, 0.0)
+        for name, (lo, hi) in result.bounds.items():
+            root_lo, root_hi = root_bounds[name]
+            self.assertGreaterEqual(lo, root_lo - 1e-8)
+            self.assertLessEqual(hi, root_hi + 1e-8)
+            self.assertLessEqual(lo, hi + 1e-8)
+        for idx in range(case.branch_count):
+            c_lo, c_hi = result.bounds[f"cij_{idx}"]
+            s_lo, s_hi = result.bounds[f"sij_{idx}"]
+            self.assertGreaterEqual(tightened_node.c_values[idx], c_lo - 1e-6)
+            self.assertLessEqual(tightened_node.c_values[idx], c_hi + 1e-6)
+            self.assertGreaterEqual(tightened_node.s_values[idx], s_lo - 1e-6)
+            self.assertLessEqual(tightened_node.s_values[idx], s_hi + 1e-6)
+
     def test_fixed_tap_socp_node_exports_non_soc_affine_raw_rows(self):
         node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
 
@@ -482,6 +529,40 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertGreater(result.max_obbt_bound_improvement, 1e-3)
         self.assertEqual(result.coverage.status, "PASS")
 
+    def test_spatial_bnb_runs_kocuk_dual_obbt_improvement(self):
+        case = RingACCase.sample()
+        root_bounds = build_ring_root_bounds(
+            case,
+            c_bounds=(0.7, 1.2),
+            s_bounds=(-0.6, 0.6),
+        )
+        result = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            root_bounds=root_bounds,
+            max_nodes=6,
+            gap_tolerance=1e-3,
+            use_obbt_bound_tightening=True,
+            use_obbt_dual_improvement=True,
+            use_cut_loop=True,
+            cut_tolerance=1e-6,
+            max_cut_rounds=4,
+        )
+
+        self.assertEqual(
+            result.obbt_status,
+            "KOCUK_OPTIMIZATION_AND_DUAL_BASED_BOUND_TIGHTENING",
+        )
+        self.assertGreater(result.obbt_dual_bound_row_count, 0)
+        self.assertGreater(result.max_obbt_bound_dual_abs, 0.0)
+        self.assertEqual(
+            result.obbt_dual_improvement_status,
+            "KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT",
+        )
+        self.assertEqual(result.obbt_dual_improved_bound_count, 0)
+        self.assertEqual(result.max_obbt_dual_bound_improvement, 0.0)
+        self.assertEqual(result.coverage.status, "PASS")
+
     def test_two_stage_master_selects_nonzero_pst_on_ring(self):
         result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
 
@@ -502,6 +583,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("cycle_sdp_sep_loop", text)
         self.assertIn("cycle_ms_sep_loop", text)
         self.assertIn("obbt_bound_tightening", text)
+        self.assertIn("obbt_dual_improvement", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)
         self.assertIn("separated_cuts", text)
         self.assertIn("best_tap: `-1`", text)

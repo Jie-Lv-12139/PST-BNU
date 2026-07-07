@@ -286,6 +286,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("dual_leaves", text)
         self.assertIn("dual_row_gap", text)
         self.assertIn("cglp_cert_gap", text)
+        self.assertIn("obbt_dual_improvement", text)
         self.assertIn("symbolic_rows", text)
         self.assertIn("raw_pst_rows", text)
         self.assertIn("raw_loss_rows", text)

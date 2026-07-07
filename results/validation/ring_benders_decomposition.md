@@ -26,6 +26,7 @@ Status: PARTIAL
 - cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`
 - cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`
 - obbt_bound_tightening: `DISABLED`
+- obbt_dual_improvement: `DISABLED`
 - dynamic_at_envelope_cut_loop: `DYNAMIC_AT_ENVELOPE_CUT_LOOP`
 
 ## Iteration Trace
