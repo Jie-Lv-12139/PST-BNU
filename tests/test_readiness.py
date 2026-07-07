@@ -84,6 +84,12 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Decomposition load stress sweep", requirements)
         self.assertIn("Manuscript claim/reference integrity gate", requirements)
         self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
+        ring_spec = next(
+            spec for spec in READINESS_SPECS
+            if spec.requirement == "Ring PST Benders master-cut loop"
+        )
+        self.assertIn("raw_symbolic_coverage", ring_spec.note)
+        self.assertIn("fixed-leaf raw AC/SOCP", ring_spec.note)
 
     def test_registry_is_split_into_named_groups(self):
         group_names = tuple(name for name, _specs in READINESS_SPEC_GROUPS)

@@ -39,6 +39,8 @@ Status: PARTIAL
   symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are
   propagated to the Benders trace and selected-tap BNU scenario-node CGLP,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
+  `raw_symbolic_coverage` records that every fixed-leaf solver dual row
+  has a raw affine or SOC recourse-row export before node-row assembly,
   and the active Benders validation uses
   raw symbolic multiplier node cuts assembled from audited SOCP dual rows.
   Finite-support scenario cuts are also aggregated through the

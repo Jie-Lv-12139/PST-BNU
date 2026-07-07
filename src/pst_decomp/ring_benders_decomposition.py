@@ -72,6 +72,9 @@ class RingBendersCut:
     max_raw_symbolic_multiplier_objective_gap: float
     raw_symbolic_node_cut_count: int
     max_raw_symbolic_node_cut_value_gap: float
+    raw_symbolic_multiplier_coverage_status: str
+    raw_symbolic_multiplier_covered_solver_row_count: int
+    raw_symbolic_multiplier_uncovered_solver_row_count: int
     validated_all_taps: bool
     scenario_count: int = 1
     scenario_probabilities: tuple[float, ...] = (1.0,)
@@ -207,6 +210,9 @@ def build_one_hot_optimality_cut(
         max_raw_symbolic_multiplier_objective_gap=float("inf"),
         raw_symbolic_node_cut_count=0,
         max_raw_symbolic_node_cut_value_gap=float("inf"),
+        raw_symbolic_multiplier_coverage_status="NO_SOLVER_DUAL_ROWS_FOR_SYMBOLIC_MULTIPLIER_COVERAGE",
+        raw_symbolic_multiplier_covered_solver_row_count=0,
+        raw_symbolic_multiplier_uncovered_solver_row_count=0,
         validated_all_taps=validated_all_taps,
     )
 
@@ -509,6 +515,15 @@ def solve_ring_benders_pst(
             max_raw_symbolic_node_cut_value_gap=(
                 cglp_cut.max_raw_symbolic_node_cut_value_gap
             ),
+            raw_symbolic_multiplier_coverage_status=(
+                cglp_cut.raw_symbolic_multiplier_coverage_status
+            ),
+            raw_symbolic_multiplier_covered_solver_row_count=(
+                cglp_cut.raw_symbolic_multiplier_covered_solver_row_count
+            ),
+            raw_symbolic_multiplier_uncovered_solver_row_count=(
+                cglp_cut.raw_symbolic_multiplier_uncovered_solver_row_count
+            ),
             validated_all_taps=False,
             scenario_count=scenario_count,
             scenario_probabilities=scenario_probabilities,
@@ -586,6 +601,13 @@ def solve_ring_benders_pst(
             ),
             raw_symbolic_node_cut_count=cut.raw_symbolic_node_cut_count,
             max_raw_symbolic_node_cut_value_gap=cut.max_raw_symbolic_node_cut_value_gap,
+            raw_symbolic_multiplier_coverage_status=cut.raw_symbolic_multiplier_coverage_status,
+            raw_symbolic_multiplier_covered_solver_row_count=(
+                cut.raw_symbolic_multiplier_covered_solver_row_count
+            ),
+            raw_symbolic_multiplier_uncovered_solver_row_count=(
+                cut.raw_symbolic_multiplier_uncovered_solver_row_count
+            ),
             validated_all_taps=_validate_cut(case, cut, gap_tolerance),
             scenario_count=cut.scenario_count,
             scenario_probabilities=cut.scenario_probabilities,

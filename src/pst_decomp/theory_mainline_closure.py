@@ -153,7 +153,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="results/validation/ring_benders_decomposition.md",
-            note="The PST Benders loop selects tap -1 and closes the demo numerical Benders gap through selected-tap BNU raw symbolic multiplier node rows projected by the Luo-Mehrotra scenario-node CGLP; the validation trace evaluates fewer taps than the full finite domain, enables KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY in the recourse oracle, and aggregates finite-support scenario cuts through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks generic Kocuk callbacks and complete symbolic multiplier-row coverage.",
+            note="The PST Benders loop selects tap -1 and closes the demo numerical Benders gap through selected-tap BNU raw symbolic multiplier node rows projected by the Luo-Mehrotra scenario-node CGLP; the validation trace evaluates fewer taps than the full finite domain, enables KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY in the recourse oracle, records fixed-leaf raw AC/SOCP row coverage before node-row assembly, and aggregates finite-support scenario cuts through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks generic Kocuk callbacks and complete symbolic multiplier-row coverage.",
         ),
         _pass_item(
             "Finite-convergence and partial-tree claims stay scoped",
@@ -186,7 +186,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="not_full_luo_mehrotra_closure",
-            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with a closed fixed-leaf objective reconstruction audit, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, then uses selected-tap BNU scenario-node CGLP over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts; full Kocuk/Luo symbolic multiplier-row closure is still pending.",
+            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, then uses selected-tap BNU scenario-node CGLP over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts; full Kocuk/Luo symbolic multiplier-row closure is still pending.",
         ),
     )
     status = "PASS" if all(item.status == "PASS" for item in items) else "PARTIAL"
@@ -235,6 +235,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are",
         "  propagated to the Benders trace and selected-tap BNU scenario-node CGLP,",
         "  non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,",
+        "  `raw_symbolic_coverage` records that every fixed-leaf solver dual row",
+        "  has a raw affine or SOC recourse-row export before node-row assembly,",
         "  and the active Benders validation uses",
         "  raw symbolic multiplier node cuts assembled from audited SOCP dual rows.",
         "  Finite-support scenario cuts are also aggregated through the",

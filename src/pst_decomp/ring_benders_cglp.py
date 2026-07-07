@@ -150,6 +150,9 @@ class RingCGLPCutData:
     max_raw_symbolic_multiplier_objective_gap: float
     raw_symbolic_node_cut_count: int
     max_raw_symbolic_node_cut_value_gap: float
+    raw_symbolic_multiplier_coverage_status: str
+    raw_symbolic_multiplier_covered_solver_row_count: int
+    raw_symbolic_multiplier_uncovered_solver_row_count: int
     node_ids: tuple[str, ...]
     row_mode: str
 
@@ -167,6 +170,19 @@ class LocalCGLPResult:
     scenario_cut: ScenarioCut
     certificates: tuple[LocalCGLPMultiplierCertificate, ...]
     max_certificate_residual: float
+
+
+def _raw_symbolic_multiplier_coverage_status(
+    *,
+    covered_solver_row_count: int,
+    uncovered_solver_row_count: int,
+    dual_row_count: int,
+) -> str:
+    if dual_row_count <= 0:
+        return "NO_SOLVER_DUAL_ROWS_FOR_SYMBOLIC_MULTIPLIER_COVERAGE"
+    if covered_solver_row_count > 0 and uncovered_solver_row_count == 0:
+        return "FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC"
+    return "FIXED_LEAF_RAW_AC_SOC_DUAL_ROW_EXPORT_INCOMPLETE"
 
 
 def one_hot_region(tap_values: Sequence[int]) -> FirstStageRegion:
@@ -907,6 +923,11 @@ def solve_leaf_cglp_cut(
         probabilities=(1.0,),
         scenario_cuts=(scenario_cut,),
     )
+    covered_solver_row_count = sum(
+        row.raw_affine_recourse_row_count + row.raw_conic_recourse_row_count
+        for row in dual_rows
+    )
+    uncovered_solver_row_count = sum(row.raw_recourse_unexported_count for row in dual_rows)
     return RingCGLPCutData(
         coefficients=aggregated.coefficients,
         constant=aggregated.constant,
@@ -1071,6 +1092,13 @@ def solve_leaf_cglp_cut(
             (row.max_raw_symbolic_node_cut_value_gap for row in dual_rows),
             default=float("inf"),
         ),
+        raw_symbolic_multiplier_coverage_status=_raw_symbolic_multiplier_coverage_status(
+            covered_solver_row_count=covered_solver_row_count,
+            uncovered_solver_row_count=uncovered_solver_row_count,
+            dual_row_count=len(dual_rows),
+        ),
+        raw_symbolic_multiplier_covered_solver_row_count=covered_solver_row_count,
+        raw_symbolic_multiplier_uncovered_solver_row_count=uncovered_solver_row_count,
         node_ids=scenario_cut.node_ids,
         row_mode=(
             "finite_domain_raw_symbolic_multiplier_node_rows"

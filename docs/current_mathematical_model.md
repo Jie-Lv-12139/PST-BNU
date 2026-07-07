@@ -209,6 +209,9 @@ Benders cut/report trace:
   dual objective;
 - raw symbolic multiplier objective gap after same-source PST/affine
   replacement;
+- fixed-leaf raw AC/SOCP multiplier coverage status, counting whether every
+  solver constraint with a dual has been exported as a raw affine or SOC
+  recourse row before symbolic multiplier node-row assembly;
 - full raw constraint inventory and dual objective reconstruction gap.
 - worst-case probability aggregation metadata for finite-support scenario cuts.
 
@@ -233,8 +236,17 @@ candidates expose the support pieces obtained by applying SOC dual vectors to
 the exported `SOC(t, x)` row representation. The leaf-level raw symbolic
 multiplier candidates assemble the PST, affine, and conic symbolic pieces at a
 fixed spatial leaf; the raw symbolic multiplier objective reconstruction audit
-records the resulting gap to the solver dual objective. These rows and audits move the
-implementation closer to Luo-Mehrotra multiplier-row cuts, but they are not yet a complete symbolic parametric master-cut system.
+records the resulting gap to the solver dual objective. The Benders trace now
+also records `raw_symbolic_coverage`; the current fixed-leaf gate reports
+`FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC` when every
+solver dual row at the selected leaf has a raw affine or SOC recourse-row
+export. This is different from `raw_unexported_rows`: that inventory column
+counts solver rows that have not been exported as PST-parametric
+`W x >= r - T y` rows, whereas `raw_recourse_unexported` and
+`raw_symbolic_coverage` audit the fixed-leaf raw AC/SOCP recourse-row export
+needed before multiplier assembly. These rows and audits move the
+implementation closer to Luo-Mehrotra multiplier-row cuts, but they are
+not yet a complete symbolic parametric master-cut system.
 
 ## Demo Case Requirement
 
@@ -265,11 +277,13 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row
    candidates, raw affine multiplier contribution, raw affine symbolic
    constant-row candidates, raw conic symbolic support-row candidates, and
-   leaf-level raw symbolic multiplier candidates with a closed fixed-leaf
-   objective reconstruction audit. Selected-tap raw symbolic multiplier node
-   cuts now feed the BNU scenario-node CGLP, the numerical Benders gap closes
-   on the nonzero-tap ring demo before all taps are evaluated, and the Benders
-   driver also has Luo-Mehrotra worst-case probability aggregation over
+   leaf-level raw symbolic multiplier candidates with fixed-leaf objective
+   reconstruction audits. Selected-tap raw symbolic multiplier node cuts now
+   feed the BNU scenario-node CGLP, `raw_symbolic_coverage` records that the
+   fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
+   before node-row assembly, the numerical Benders gap closes on the
+   nonzero-tap ring demo before all taps are evaluated, and the Benders driver
+   also has Luo-Mehrotra worst-case probability aggregation over
    finite-support copies of the same physical recourse. The code still lacks a
    complete symbolic parametric multiplier-row system generated from every raw
    AC/SOCP constraint multiplier together with the full Kocuk branch-and-cut

@@ -581,3 +581,12 @@ large run for a valid decomposition.
   is still `PARTIAL / NOT COMPLETE`: generic Kocuk callbacks and complete
   symbolic multiplier-row coverage for every raw AC/SOCP constraint remain
   open.
+- Added an explicit fixed-leaf raw AC/SOCP multiplier coverage gate to the
+  selected-tap BNU CGLP path. Each Benders cut now reports
+  `raw_symbolic_coverage`, covered solver-row count, and uncovered solver-row
+  count, separating the fixed-leaf raw affine/SOC recourse-row export
+  invariant from the older `raw_unexported_rows` PST-parametric inventory
+  backlog. The report status remains `PARTIAL / NOT COMPLETE`: this proves the
+  selected leaf has all solver dual rows exported before raw symbolic node-row
+  assembly, but it is still not the full parametric Kocuk/Luo multiplier-row
+  closure over arbitrary network callbacks.

@@ -48,8 +48,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "",
         "## Iteration Trace",
         "",
-        "| iter | tap | master_LB | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
-        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+        "| iter | tap | master_LB | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for row, cut, oracle in zip(result.iterations, result.cuts, result.oracles):
         lines.append(
@@ -92,6 +92,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"{cut.max_raw_symbolic_multiplier_objective_gap:.3e} | "
             f"{cut.raw_symbolic_node_cut_count} | "
             f"{cut.max_raw_symbolic_node_cut_value_gap:.3e} | "
+            f"{cut.raw_symbolic_multiplier_coverage_status} | "
+            f"{cut.raw_symbolic_multiplier_covered_solver_row_count} | "
+            f"{cut.raw_symbolic_multiplier_uncovered_solver_row_count} | "
             f"{cut.raw_constraint_inventory_row_count} | "
             f"{cut.raw_constraint_inventory_unexported_count} | "
             f"{cut.max_raw_constraint_inventory_dual_objective_gap:.3e} | "
@@ -163,9 +166,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "normalization. `raw_symbolic_node_cuts` counts those rows and",
         "`raw_symbolic_node_gap` audits the raw symbolic value at the",
         "source leaf before normalization or direct projection.",
-        "all solver constraints audited at each leaf are also counted in",
-        "`raw_inventory_rows`; `raw_unexported_rows` is the explicit backlog",
-        "not yet converted into Luo-Mehrotra symbolic multiplier cuts.",
+        "`raw_symbolic_coverage` records whether all fixed-leaf raw AC/SOCP",
+        "solver dual constraints have been exported as raw affine or SOC",
+        "recourse rows before assembling the symbolic multiplier node row.",
+        "All solver constraints audited at each leaf are also counted in",
+        "`raw_inventory_rows`; `raw_unexported_rows` is the PST-parametric",
+        "`W x >= r - T y` export backlog inside that inventory, not the same",
+        "as fixed-leaf raw affine/SOC recourse-row coverage.",
         "The `raw_dual_obj_gap` column audits raw multiplier dual objective reconstruction",
         "against the solver-backed leaf dual objective before any master cut claim.",
         "The trace also exports non-SOC affine recourse rows and SOC conic recourse rows",

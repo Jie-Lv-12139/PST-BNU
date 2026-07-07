@@ -128,6 +128,12 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertLessEqual(cut.max_raw_symbolic_node_cut_value_gap, 1e-7)
         self.assertGreater(cut.raw_symbolic_multiplier_piece_row_count, 0)
         self.assertGreater(cut.raw_pst_symbolic_master_row_count, 0)
+        self.assertEqual(
+            cut.raw_symbolic_multiplier_coverage_status,
+            "FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC",
+        )
+        self.assertGreater(cut.raw_symbolic_multiplier_covered_solver_row_count, 0)
+        self.assertEqual(cut.raw_symbolic_multiplier_uncovered_solver_row_count, 0)
 
     def test_benders_loop_can_use_finite_domain_parametric_leaf_rows(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
@@ -194,6 +200,16 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(all(cut.raw_symbolic_node_cut_count == cut.dual_row_count for cut in result.cuts))
         self.assertTrue(all(cut.max_raw_symbolic_node_cut_value_gap <= 1e-7 for cut in result.cuts))
         self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
+        self.assertTrue(
+            all(
+                cut.raw_symbolic_multiplier_coverage_status
+                == "FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC"
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(
+            all(cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0 for cut in result.cuts)
+        )
 
     def test_benders_loop_aggregates_luo_mehrotra_scenario_cuts(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
@@ -388,6 +404,9 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw symbolic multiplier node cuts feed", text)
         self.assertIn("raw_symbolic_candidates", text)
         self.assertIn("raw_symbolic_gap", text)
+        self.assertIn("raw_symbolic_coverage", text)
+        self.assertIn("FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC", text)
+        self.assertIn("PST-parametric", text)
         self.assertIn("raw_recourse_unexported", text)
         self.assertIn("raw_affine_resid", text)
         self.assertIn("raw_conic_resid", text)
@@ -400,7 +419,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("dynamic_at_envelope_cut_loop", text)
         self.assertIn("separated_cuts", text)
         self.assertIn("loss epigraph", text)
-        self.assertIn("all solver constraints audited", text)
+        self.assertIn("All solver constraints audited", text)
         self.assertIn("raw multiplier dual objective reconstruction", text)
         self.assertIn("raw symbolic multiplier objective reconstruction audit", text)
         self.assertIn("raw PST symbolic master-row candidates", text)
