@@ -19,6 +19,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Linear and SOC OBBT dual certificates generate global lower/upper Ry+Qx>=s cuts checked over all toy binary y.",
     ),
     EvidenceSpec(
+        "Luo-Mehrotra leaf CGLP aggregation",
+        "proved",
+        True,
+        "results/validation/luo_mehrotra_decomposition.md",
+        "Leaf-node affine recourse rows are projected by CGLP into scenario cuts and aggregated with worst-case probabilities.",
+    ),
+    EvidenceSpec(
         "Master-tap/subproblem bridge",
         "proved",
         True,

@@ -179,7 +179,9 @@ def render_decomposition_report(result: DecompositionBenchmarkResult) -> str:
         "This finite-domain benchmark keeps PST site, size, and tap in the",
         "master layer while each fixed candidate calls the near-AC power-flow",
         "subproblem. The finite no-good/incumbent trace matches exhaustive",
-        "enumeration on the same candidate domain, but it is not yet a strong",
-        "SOCP/Benders branch-and-cut proof.",
+        "enumeration on the same candidate domain. Treat it as a finite-domain numerical oracle,",
+        "not a Luo-Mehrotra/Kocuk cut-generation proof.",
+        "The cut-generation evidence is tracked separately in",
+        "`results/validation/luo_mehrotra_decomposition.md`.",
     ])
     return "\n".join(lines) + "\n"

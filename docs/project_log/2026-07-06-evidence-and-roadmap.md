@@ -303,3 +303,9 @@ large run for a valid decomposition.
   and showed the parametric cut row entering a Luo-Mehrotra-style recourse dual
   lower bound. The 54-node and ring studies remain supporting smoke evidence,
   not the core mathematical contribution.
+- Added the missing Luo-Mehrotra cut-generation mechanism as a toy validation:
+  leaf-node affine recourse rows define scenario epigraphs, a CGLP projects the
+  leaf epigraph union into scenario cuts, and a total-variation worst-case
+  probability LP aggregates those scenario cuts into a master `(y, eta)`
+  optimality cut. This is now the core decomposition-cut evidence; the older
+  finite-master benchmark remains only a finite-domain numerical oracle check.

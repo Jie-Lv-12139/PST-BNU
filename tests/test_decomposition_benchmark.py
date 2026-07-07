@@ -4,6 +4,7 @@ from pathlib import Path
 from pst_decomp.case54 import load_case54
 from pst_decomp.decomposition_benchmark import (
     DecompositionBenchmarkResult,
+    render_decomposition_report,
     run_finite_decomposition_benchmark,
 )
 from pst_decomp.pst_siting import PSTSizeOption, optimize_siting_sizing
@@ -43,6 +44,18 @@ class FiniteDecompositionBenchmarkTests(unittest.TestCase):
         self.assertTrue(
             all(row.cut_type in {"no_good", "incumbent"} for row in result.trace)
         )
+
+    def test_report_keeps_finite_oracle_separate_from_luo_mehrotra_cuts(self):
+        case = load_case54(DATA_DIR)
+        sites = ((51, 1), (52, 11))
+        sizes = (PSTSizeOption("small", (-1, 0, 1), 1.25, 0.0),)
+
+        result = run_finite_decomposition_benchmark(case, sites, sizes)
+        report = render_decomposition_report(result)
+
+        self.assertIn("finite-domain numerical oracle", report)
+        self.assertIn("luo_mehrotra_decomposition.md", report)
+        self.assertIn("not a Luo-Mehrotra/Kocuk cut-generation proof", report)
 
 
 if __name__ == "__main__":
