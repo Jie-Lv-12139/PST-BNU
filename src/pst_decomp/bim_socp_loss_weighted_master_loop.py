@@ -72,6 +72,8 @@ def _row(
     load_scale: float,
     loss_scale: float,
     tap_penalty: float,
+    balance_tolerance: float,
+    soc_tolerance: float,
 ) -> BIMSOCPLossWeightedRow:
     config = _candidate_config(site, size, load_scale=load_scale)
     ac_result = solve_case54_fixed_tap(case, config, tap)
@@ -84,6 +86,8 @@ def _row(
         config,
         tap,
         loss_scale=loss_scale,
+        balance_tolerance=balance_tolerance,
+        soc_tolerance=soc_tolerance,
     )
     ac_master = ac_surrogate + size.install_cost + tap_penalty * abs(tap)
     socp_master = socp_objective + size.install_cost + tap_penalty * abs(tap)
@@ -109,6 +113,8 @@ def run_case54_bim_socp_loss_weighted_master_loop(
     loss_scale: float = 0.1,
     tap_penalty: float = 0.002,
     tolerance: float = 1e-7,
+    balance_tolerance: float = 1e-8,
+    soc_tolerance: float = 1e-8,
 ) -> BIMSOCPLossWeightedMasterLoopResult:
     case = load_case54(data_dir)
     rows = tuple(
@@ -121,6 +127,8 @@ def run_case54_bim_socp_loss_weighted_master_loop(
             load_scale=load_scale,
             loss_scale=loss_scale,
             tap_penalty=tap_penalty,
+            balance_tolerance=balance_tolerance,
+            soc_tolerance=soc_tolerance,
         )
         for site in default_case54_candidate_sites(case, limit=site_limit)
         for size in default_case54_size_options()
@@ -187,8 +195,8 @@ def run_case54_bim_socp_loss_weighted_master_loop(
         and lower_bound_violations == 0
         and gap <= tolerance
         and pruned_count > 0
-        and max_balance <= 1e-8
-        and max_soc <= 1e-8
+        and max_balance <= balance_tolerance
+        and max_soc <= soc_tolerance
         else "FAIL"
     )
     return BIMSOCPLossWeightedMasterLoopResult(

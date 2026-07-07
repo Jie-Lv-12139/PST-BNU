@@ -117,6 +117,13 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
         "Scaled real-loss terms strengthen the BIM/SOCP lower bound enough to prune candidates on the 54-node finite domain.",
     ),
     EvidenceSpec(
+        "BIM/SOCP loss-weighted load stress sweep",
+        "partial",
+        True,
+        "results/validation/bim_socp_loss_weighted_load_stress.md",
+        "Loss-weighted lower-bound pruning survives 54-node load stress under explicit numerical tolerance.",
+    ),
+    EvidenceSpec(
         "PST siting/sizing load stress sweep",
         "partial",
         True,

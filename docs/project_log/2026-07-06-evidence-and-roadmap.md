@@ -292,3 +292,6 @@ large run for a valid decomposition.
 - Added a BIM/SOCP loss-weighted finite master loop. A scaled real-loss term
   strengthens the lifted surrogate lower bound enough to prune candidates on
   the 54-node finite site/size/tap domain, while remaining a surrogate result.
+- Added a BIM/SOCP loss-weighted load stress sweep. The stronger lower bound
+  keeps pruning across 54-node load scales under an explicit numerical stress
+  tolerance, while still not claiming full AC/MISOCP proof.

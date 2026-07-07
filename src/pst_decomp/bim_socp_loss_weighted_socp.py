@@ -45,6 +45,8 @@ def solve_loss_weighted_socp(
     *,
     loss_scale: float,
     solver_name: str = "CLARABEL",
+    balance_tolerance: float = 1e-8,
+    soc_tolerance: float = 1e-8,
 ) -> tuple[str, float, float, float]:
     case = load_case54(data_dir)
     order = _node_order(case)
@@ -79,8 +81,8 @@ def solve_loss_weighted_socp(
     status = (
         "PASS"
         if problem.status in SOLVED_STATUSES
-        and max_balance <= 1e-8
-        and max_soc <= 1e-8
+        and max_balance <= balance_tolerance
+        and max_soc <= soc_tolerance
         else "FAIL"
     )
     return status, float(value), max_balance, max_soc
