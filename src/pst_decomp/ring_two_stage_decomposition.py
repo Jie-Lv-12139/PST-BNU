@@ -140,6 +140,7 @@ def solve_ring_two_stage_pst(
     use_obbt_dual_improvement: bool = False,
     use_cut_loop: bool = True,
     use_cycle_mccormick_cut_loop: bool = True,
+    use_cycle_discretized_mccormick_cut_loop: bool = False,
     use_cycle_sdp_cut_loop: bool = True,
 ) -> RingTwoStagePSTResult:
     oracles: tuple[RingFixedTapSpatialBNBResult, ...] = ()
@@ -154,6 +155,7 @@ def solve_ring_two_stage_pst(
             use_obbt_dual_improvement=use_obbt_dual_improvement,
             use_cut_loop=use_cut_loop,
             use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+            use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         )
         row = _row(case, tap, oracle)
@@ -293,6 +295,10 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "cycle. When both cycle separators are active, the node cut callback",
         "is recorded as Kocuk SEP(M,S) because it separates the same point",
         "from both `M_C^D` and `S_C` before re-solving.",
+        "When the discretized McCormick cycle option is enabled, the Kocuk",
+        "3.4.2 construction bisects selected c/s box dimensions and separates",
+        "the current point from `M_C^D = conv(union_d M_C(box_d))` with the",
+        "same solver-backed separation problem (36).",
         "When enabled, optimization-based bound tightening solves the Kocuk",
         "3.8 bound subproblems for `c_ij` and `s_ij` before the node SOCP",
         "is solved on the tightened local box.",

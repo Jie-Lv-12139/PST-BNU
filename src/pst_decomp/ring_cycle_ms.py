@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from .ring_ac_pst import RingACCase
 from .ring_cycle_mccormick import (
     RingCycleMcCormickCut,
+    separate_ring_cycle_discretized_mccormick_cuts,
     separate_ring_cycle_mccormick_cuts,
 )
 from .ring_cycle_sdp import RingCycleSDPCut, separate_ring_cycle_sdp_cuts
@@ -41,8 +42,14 @@ def separate_ring_cycle_ms_cuts(
     *,
     tolerance: float = 1e-7,
     cut_id_prefix: str = "cycle_ms_sep_ring_0",
+    use_discretized_mccormick: bool = False,
 ) -> RingCycleMSSeparation:
-    mccormick_cuts = separate_ring_cycle_mccormick_cuts(
+    mccormick_separator = (
+        separate_ring_cycle_discretized_mccormick_cuts
+        if use_discretized_mccormick
+        else separate_ring_cycle_mccormick_cuts
+    )
+    mccormick_cuts = mccormick_separator(
         case,
         bounds,
         c_values,

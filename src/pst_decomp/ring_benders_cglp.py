@@ -569,6 +569,7 @@ def solve_leaf_cglp_cut(
     use_obbt_dual_improvement: bool = False,
     use_cut_loop: bool = False,
     use_cycle_mccormick_cut_loop: bool = True,
+    use_cycle_discretized_mccormick_cut_loop: bool = False,
     use_cycle_sdp_cut_loop: bool = True,
 ) -> RingCGLPCutData:
     if selected_tap not in tap_values:
@@ -599,6 +600,7 @@ def solve_leaf_cglp_cut(
                     use_obbt_dual_improvement=use_obbt_dual_improvement,
                     use_cut_loop=use_cut_loop,
                     use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                    use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
                     use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 )
             )

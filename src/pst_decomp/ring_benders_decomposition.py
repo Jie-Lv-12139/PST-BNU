@@ -348,6 +348,7 @@ def solve_ring_benders_pst(
     use_obbt_dual_improvement: bool = False,
     use_cut_loop: bool = True,
     use_cycle_mccormick_cut_loop: bool = True,
+    use_cycle_discretized_mccormick_cut_loop: bool = False,
     use_cycle_sdp_cut_loop: bool = True,
     scenario_count: int = 1,
     total_variation_radius: float = 0.0,
@@ -377,6 +378,7 @@ def solve_ring_benders_pst(
             use_obbt_dual_improvement=use_obbt_dual_improvement,
             use_cut_loop=use_cut_loop,
             use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+            use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         )
         oracle_upper = oracle.upper_bound + _tap_penalty(case, master.selected_tap)
@@ -395,6 +397,7 @@ def solve_ring_benders_pst(
             use_obbt_dual_improvement=use_obbt_dual_improvement,
             use_cut_loop=use_cut_loop,
             use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+            use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         )
         (

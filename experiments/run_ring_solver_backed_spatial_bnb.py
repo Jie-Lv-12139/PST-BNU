@@ -13,7 +13,11 @@ OUTPUT = Path("results/validation/ring_solver_backed_spatial_bnb.md")
 
 
 def main() -> None:
-    result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
+    result = solve_ring_two_stage_pst(
+        case=RingACCase.sample(),
+        max_nodes_per_tap=12,
+        use_cycle_discretized_mccormick_cut_loop=True,
+    )
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(render_ring_two_stage_pst_report(result), encoding="utf-8")
     print(f"wrote {OUTPUT}")

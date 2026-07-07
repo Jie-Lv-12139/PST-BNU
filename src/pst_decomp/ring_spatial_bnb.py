@@ -8,6 +8,7 @@ from .at_envelopes import compute_at_planes
 from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
 from .ring_cycle_mccormick import (
     RingCycleMcCormickCut,
+    separate_ring_cycle_discretized_mccormick_cuts,
     separate_ring_cycle_mccormick_cuts,
 )
 from .ring_cycle_ms import separate_ring_cycle_ms_cuts
@@ -207,6 +208,7 @@ def _solve_node_with_dynamic_at_cuts(
     max_cut_rounds: int,
     use_angle_cut_loop: bool,
     use_cycle_mccormick_cut_loop: bool,
+    use_cycle_discretized_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
 ) -> RingATCutLoopResult:
     use_cycle_ms_cut_loop = use_cycle_mccormick_cut_loop and use_cycle_sdp_cut_loop
@@ -277,6 +279,7 @@ def _solve_node_with_dynamic_at_cuts(
                 node.v_sq,
                 tolerance=cut_tolerance,
                 cut_id_prefix=f"cycle_ms_sep_ring_0_{len(active_cycle_cuts) + len(active_cycle_sdp_cuts)}",
+                use_discretized_mccormick=use_cycle_discretized_mccormick_cut_loop,
             )
             new_cycle_cuts = ms_separation.mccormick_cuts
             new_cycle_sdp_cuts = ms_separation.sdp_cuts
@@ -290,13 +293,22 @@ def _solve_node_with_dynamic_at_cuts(
             )
             final_cycle_ms_violation = ms_separation.max_violation
         elif use_cycle_mccormick_cut_loop:
-            new_cycle_cuts = separate_ring_cycle_mccormick_cuts(
+            mccormick_separator = (
+                separate_ring_cycle_discretized_mccormick_cuts
+                if use_cycle_discretized_mccormick_cut_loop
+                else separate_ring_cycle_mccormick_cuts
+            )
+            new_cycle_cuts = mccormick_separator(
                 case,
                 bounds,
                 node.c_values,
                 node.s_values,
                 tolerance=cut_tolerance,
-                cut_id_prefix=f"cycle_mccormick_sep_ring_0_{len(active_cycle_cuts)}",
+                cut_id_prefix=(
+                    f"cycle_mccormick_d_sep_ring_0_{len(active_cycle_cuts)}"
+                    if use_cycle_discretized_mccormick_cut_loop
+                    else f"cycle_mccormick_sep_ring_0_{len(active_cycle_cuts)}"
+                ),
             )
             final_cycle_mccormick_violation = max(
                 (cut.violation for cut in new_cycle_cuts),
@@ -386,6 +398,7 @@ def _solve_node_with_dynamic_at_cuts(
             node.v_sq,
             tolerance=cut_tolerance,
             cut_id_prefix=f"cycle_ms_sep_ring_0_{len(active_cycle_cuts) + len(active_cycle_sdp_cuts)}",
+            use_discretized_mccormick=use_cycle_discretized_mccormick_cut_loop,
         )
         final_cycle_mccormick_violation = max(
             (cut.violation for cut in ms_separation.mccormick_cuts),
@@ -397,16 +410,25 @@ def _solve_node_with_dynamic_at_cuts(
         )
         final_cycle_ms_violation = ms_separation.max_violation
     elif use_cycle_mccormick_cut_loop:
+        mccormick_separator = (
+            separate_ring_cycle_discretized_mccormick_cuts
+            if use_cycle_discretized_mccormick_cut_loop
+            else separate_ring_cycle_mccormick_cuts
+        )
         final_cycle_mccormick_violation = max(
             (
                 cut.violation
-                for cut in separate_ring_cycle_mccormick_cuts(
+                for cut in mccormick_separator(
                     case,
                     bounds,
                     node.c_values,
                     node.s_values,
                     tolerance=cut_tolerance,
-                    cut_id_prefix=f"cycle_mccormick_sep_ring_0_{len(active_cycle_cuts)}",
+                    cut_id_prefix=(
+                        f"cycle_mccormick_d_sep_ring_0_{len(active_cycle_cuts)}"
+                        if use_cycle_discretized_mccormick_cut_loop
+                        else f"cycle_mccormick_sep_ring_0_{len(active_cycle_cuts)}"
+                    ),
                 )
             ),
             default=0.0,
@@ -453,6 +475,7 @@ def _solve_node(
     use_obbt_dual_improvement: bool,
     use_cut_loop: bool,
     use_cycle_mccormick_cut_loop: bool,
+    use_cycle_discretized_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
     cut_tolerance: float,
     max_cut_rounds: int,
@@ -477,6 +500,7 @@ def _solve_node(
             max_cut_rounds=max_cut_rounds,
             use_angle_cut_loop=use_cut_loop,
             use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+            use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         )
     else:
@@ -534,6 +558,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     use_obbt_dual_improvement: bool = False,
     use_cut_loop: bool = False,
     use_cycle_mccormick_cut_loop: bool = False,
+    use_cycle_discretized_mccormick_cut_loop: bool = False,
     use_cycle_sdp_cut_loop: bool = False,
     cut_tolerance: float = 1e-7,
     max_cut_rounds: int = 8,
@@ -549,6 +574,7 @@ def solve_ring_fixed_tap_spatial_bnb(
         use_obbt_dual_improvement=use_obbt_dual_improvement,
         use_cut_loop=use_cut_loop,
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+        use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         cut_tolerance=cut_tolerance,
         max_cut_rounds=max_cut_rounds,
@@ -611,6 +637,7 @@ def solve_ring_fixed_tap_spatial_bnb(
                 leaves,
                 use_cut_loop=use_cut_loop,
                 use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
                 use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -683,6 +710,7 @@ def solve_ring_fixed_tap_spatial_bnb(
                 use_obbt_dual_improvement=use_obbt_dual_improvement,
                 use_cut_loop=use_cut_loop,
                 use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 cut_tolerance=cut_tolerance,
                 max_cut_rounds=max_cut_rounds,
@@ -771,6 +799,7 @@ def solve_ring_fixed_tap_spatial_bnb(
         leaves,
         use_cut_loop=use_cut_loop,
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+        use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
         use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -815,6 +844,7 @@ def _result(
     *,
     use_cut_loop: bool,
     use_cycle_mccormick_cut_loop: bool,
+    use_cycle_discretized_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
     use_obbt_bound_tightening: bool,
     use_obbt_dual_improvement: bool,
@@ -870,6 +900,10 @@ def _result(
         max_separated_cut_violation=max_separated_cut_violation,
         max_final_cut_violation=max_final_cut_violation,
         cycle_mccormick_cut_loop_status=(
+            "KOCUK_SEP_M_D_CYCLE_DISCRETIZED_CUT_LOOP"
+            if use_cycle_mccormick_cut_loop
+            and use_cycle_discretized_mccormick_cut_loop
+            else
             "KOCUK_SEP_M_CYCLE_CUT_LOOP"
             if use_cycle_mccormick_cut_loop
             else "DISABLED"
@@ -890,6 +924,11 @@ def _result(
         max_cycle_sdp_separated_violation=max_cycle_sdp_separated_violation,
         max_final_cycle_sdp_violation=max_final_cycle_sdp_violation,
         cycle_ms_cut_loop_status=(
+            "KOCUK_SEP_M_D_S_CYCLE_DISCRETIZED_MCCORMICK_SDP_CUT_LOOP"
+            if use_cycle_mccormick_cut_loop
+            and use_cycle_discretized_mccormick_cut_loop
+            and use_cycle_sdp_cut_loop
+            else
             "KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP"
             if use_cycle_mccormick_cut_loop and use_cycle_sdp_cut_loop
             else "DISABLED"

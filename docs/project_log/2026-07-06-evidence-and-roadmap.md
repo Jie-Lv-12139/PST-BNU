@@ -541,3 +541,22 @@ large run for a valid decomposition.
   Kocuk dual-based OBBT improvement, discretized cycle relaxations, full
   callback policy over all strong cuts, and complete Luo symbolic
   multiplier-row closure remain open.
+- Added Kocuk Sect. 3.8.2 dual-based OBBT row reuse for the ring fixed-tap
+  oracle. Each OBBT subproblem now exports the solver-backed `c_ij/s_ij`
+  box-bound dual rows, separates their contribution from the remaining dual
+  objective constant, and re-evaluates the target bound on the tightened box.
+  The report path exposes `obbt_dual_improvement`, dual row counts, and the
+  maximum bound-dual magnitude without promoting below-threshold numerical
+  movement to a closure claim. This is still `PARTIAL / NOT COMPLETE`:
+  discretized cycle relaxations, full callback policy over all Kocuk strong
+  cuts, and complete Luo symbolic multiplier-row closure remain open.
+- Added the solver-backed Kocuk discretized cycle McCormick slice
+  `SEP(M_C^D)` for the three-bus ring oracle. The separator bisects selected
+  `c_ij/s_ij` box dimensions, constructs the finite collection
+  `M_C(box_d)`, and solves one common separation LP so the returned affine cut
+  is valid for `conv(union_d M_C(box_d))` as in Kocuk (24) and (36). The ring
+  validation report now runs this discretized callback path and records
+  `KOCUK_SEP_M_D_CYCLE_DISCRETIZED_CUT_LOOP` while preserving nonzero best tap
+  `-1` and `pst_on_ring=True`. This is still `PARTIAL / NOT COMPLETE`:
+  the complete callback policy over all Kocuk strong cuts and the complete
+  Luo-Mehrotra symbolic multiplier-row master-cut system remain open.

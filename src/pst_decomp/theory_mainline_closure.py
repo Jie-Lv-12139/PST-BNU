@@ -140,7 +140,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
             "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
             "results/validation/ring_solver_backed_spatial_bnb.md",
-            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, 3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated, but not yet discretized cycle relaxations/full callbacks, plus Luo cut export.",
+            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, 3-cycle SEP(M) McCormick cuts, discretized 3-cycle SEP(M_C^D) cuts, 3-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated, but not yet full callbacks, plus Luo cut export.",
         ),
         _pass_item(
             "Spatial leaf boxes cover the branch domain",
@@ -244,11 +244,11 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  for every raw AC/SOCP constraint multiplier.",
         "- not_full_kocuk_branch_and_cut: the ring oracle now has solver-backed",
         "  Type-1 edge-minor EC rows, a 3-cycle SEP(M) McCormick cut loop,",
-        "  a 3-cycle SEP(S) SDP cut loop, a combined 3-cycle SEP(M,S) cut loop,",
-        "  optimization-based bound tightening, dual-based OBBT row reuse, and",
-        "  a dynamic AT envelope cut loop before spatial branching, but it still",
-        "  does not implement discretized cycle relaxations or a full callback",
-        "  loop over all Kocuk strong cuts.",
+        "  a discretized 3-cycle SEP(M_C^D) cut loop, a 3-cycle SEP(S) SDP",
+        "  cut loop, a combined 3-cycle SEP(M,S) cut loop,",
+        "  optimization-based bound tightening, dual-based OBBT row reuse, and a",
+        "  dynamic AT envelope cut loop before spatial branching, but it still does not implement a",
+        "  full callback loop over all Kocuk strong cuts.",
     ])
     lines.extend([
         "",
