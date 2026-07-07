@@ -88,6 +88,7 @@ the `c_ij / s_ij` variables. The implemented loop contains:
 - leaf tracking and box coverage evidence;
 - Kocuk edge-minor EC rows from the Type-1 minor equality outer approximation;
 - Kocuk 3-cycle SEP(M) McCormick separation cuts for the demo ring cycle;
+- Kocuk 3-cycle SEP(S) SDP separation cuts for the demo ring cycle;
 - a dynamic AT envelope cut loop before branching.
 
 Each fixed-tap lifted SOCP node now includes four Kocuk edge-minor EC rows per
@@ -105,11 +106,18 @@ The Kocuk SEP(M) cycle-McCormick loop solves the paper's separation problem
 back into the same SOCP node model, and records `cycle_sep_cuts` and
 `max_final_cycle_sep_violation` in the reports.
 
+The Kocuk SEP(S) cycle-SDP loop solves the paper's SDP separation problem for
+the same three-bus ring cycle by separating the current lifted
+`(c_ij, s_ij, v_i)` point from the cycle SDP cone. Violated affine support rows
+are injected back into the same SOCP node model, and the reports record
+`cycle_sdp_sep_cuts` and `max_final_cycle_sdp_sep_violation`.
+
 This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows,
-a 3-cycle SEP(M) slice, and an AT-envelope cut slice. It is not yet the
+a 3-cycle SEP(M) slice, a 3-cycle SEP(S) slice, and an AT-envelope cut slice.
+It is not yet the
 complete Kocuk branch-and-cut closure over every strong cut family, because
-SEP(S), SEP(M,S), discretized cycle relaxations, OBBT/dual-bound tightening,
-and the full callback policy are still not closed.
+SEP(M,S), discretized cycle relaxations, OBBT/dual-bound tightening, and the
+full callback policy are still not closed.
 
 ## Luo-Mehrotra Cut Connection
 
@@ -194,17 +202,18 @@ Authoritative evidence:
 The current model remains PARTIAL / NOT COMPLETE for two reasons:
 
 1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
-   3-cycle SEP(M) McCormick cuts for the demo ring, and dynamic AT envelope
-   cuts, but not the complete branch-and-cut callback loop over all Kocuk
-   strong cuts.
+   3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts for the demo ring,
+   and dynamic AT envelope cuts, but not SEP(M,S), discretized cycle
+   relaxations, OBBT/dual-bound tightening, or the complete branch-and-cut
+   callback loop over all Kocuk strong cuts.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row
    candidates, raw affine multiplier contribution, and raw affine symbolic
    constant-row candidates, raw conic symbolic support-row candidates, and
    leaf-level raw symbolic multiplier candidates with a closed fixed-leaf
-   objective reconstruction audit. A stronger finite-domain demo trace closes
-   the numerical Benders gap, and raw symbolic multiplier node cuts now feed
-   the finite-domain CGLP. The Benders driver also has Luo-Mehrotra worst-case
+   objective reconstruction audit. Raw symbolic multiplier node cuts now feed
+   the finite-domain CGLP, and the numerical Benders gap is tracked separately
+   from theory closure. The Benders driver also has Luo-Mehrotra worst-case
    probability aggregation over finite-support copies of the same physical
    recourse. The code still lacks a complete symbolic parametric multiplier-row
    system generated from every raw AC/SOCP constraint multiplier together with

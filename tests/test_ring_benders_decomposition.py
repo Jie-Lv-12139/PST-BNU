@@ -46,8 +46,18 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 for oracle in result.oracles
             )
         )
+        self.assertTrue(
+            all(
+                oracle.cycle_sdp_cut_loop_status == "KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP"
+                for oracle in result.oracles
+            )
+        )
         self.assertGreater(
             sum(oracle.separated_cut_count for oracle in result.oracles),
+            0,
+        )
+        self.assertGreater(
+            sum(oracle.cycle_sdp_separated_cut_count for oracle in result.oracles),
             0,
         )
         self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
@@ -156,6 +166,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             max_nodes_per_tap=12,
             gap_tolerance=1e-3,
             parametric_all_tap_rows=True,
+            use_cycle_sdp_cut_loop=False,
         )
 
         self.assertTrue(result.benders_gap_closed)
@@ -302,6 +313,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_affine_resid", text)
         self.assertIn("raw_conic_resid", text)
         self.assertIn("cycle_mccormick_sep_loop", text)
+        self.assertIn("cycle_sdp_sep_loop", text)
+        self.assertIn("cycle_sdp_sep_cuts", text)
         self.assertIn("cycle_sep_cuts", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)
         self.assertIn("separated_cuts", text)
@@ -316,7 +329,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("SOC conic recourse rows", text)
         self.assertIn("raw conic symbolic support-row candidates", text)
         self.assertIn("leaf-level raw symbolic multiplier candidates", text)
-        self.assertIn("numerical Benders gap is closed", text)
+        self.assertIn("numerical Benders gap is tracked separately", text)
         self.assertIn("perspective leaf-epigraph", text)
         self.assertIn("best_tap: `-1`", text)
         self.assertNotIn("closure complete", text.lower())

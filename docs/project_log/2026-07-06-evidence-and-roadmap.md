@@ -514,3 +514,11 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: SEP(S), SEP(M,S), discretized cycle relaxations,
   OBBT/dual-bound tightening, full callback policy, and complete Luo symbolic
   multiplier-row closure remain open.
+- Added the solver-backed Kocuk SEP(S) cycle-SDP separation slice to the ring
+  oracle. For the same three-bus ring cycle, the separator solves the SDP
+  support problem over the cycle cone in `(c_ij, s_ij, v_i)`, injects violated
+  affine rows back into the SOCP node, and propagates `cycle_sdp_sep` counts
+  through fixed-tap spatial BNB, the two-stage PST report, and the Benders
+  report. This is still `PARTIAL / NOT COMPLETE`: SEP(M,S), discretized cycle
+  relaxations, OBBT/dual-bound tightening, full callback policy, and complete
+  Luo symbolic multiplier-row closure remain open.

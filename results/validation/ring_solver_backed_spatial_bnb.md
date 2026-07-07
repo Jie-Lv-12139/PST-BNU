@@ -14,6 +14,7 @@ Status: PASS
 - solver_backend: `CLARABEL`
 - kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`
 - cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`
+- cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`
 - dynamic_at_envelope_cut_loop: `DYNAMIC_AT_ENVELOPE_CUT_LOOP`
 - dual_extraction_status: `PASS`
 - master_selection_status: `PASS`
@@ -25,21 +26,21 @@ Status: PASS
 
 ## Per-Tap Lower And Upper Bound Trace
 
-| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation |
-| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| -6 | PASS | CLARABEL | True | 0.0500688893 | 0.0509302870 | 8.614e-04 | 11 | 6 | 27 | 52 | 11 | 14 | 0.000e+00 | 0.000e+00 |
-| -5 | PASS | CLARABEL | True | 0.0398620836 | 0.0406764291 | 8.143e-04 | 11 | 6 | 27 | 38 | 11 | 14 | 0.000e+00 | 0.000e+00 |
-| -4 | PASS | CLARABEL | True | 0.0307746793 | 0.0314917509 | 7.171e-04 | 9 | 5 | 23 | 29 | 9 | 10 | 9.962e-11 | 0.000e+00 |
-| -3 | PASS | CLARABEL | True | 0.0224974239 | 0.0233853773 | 8.880e-04 | 9 | 5 | 19 | 22 | 9 | 8 | 0.000e+00 | 0.000e+00 |
-| -2 | PASS | CLARABEL | True | 0.0159627549 | 0.0164352354 | 4.725e-04 | 7 | 4 | 14 | 11 | 7 | 3 | 0.000e+00 | 0.000e+00 |
-| -1 | PASS | CLARABEL | True | 0.0134620826 | 0.0142931211 | 8.310e-04 | 7 | 4 | 14 | 12 | 7 | 0 | 0.000e+00 | 0.000e+00 |
-| 0 | PASS | CLARABEL | True | 0.0141308167 | 0.0146665259 | 5.357e-04 | 7 | 4 | 14 | 18 | 7 | 4 | 0.000e+00 | 0.000e+00 |
-| 1 | PASS | CLARABEL | True | 0.0193287823 | 0.0201404605 | 8.117e-04 | 11 | 6 | 30 | 44 | 11 | 8 | 0.000e+00 | 0.000e+00 |
-| 2 | NODE_LIMIT | CLARABEL | True | 0.0253827786 | 0.0267142371 | 1.331e-03 | 11 | 6 | 33 | 61 | 11 | 6 | 7.458e-10 | 0.000e+00 |
-| 3 | PASS | CLARABEL | True | 0.0336848318 | 0.0343851076 | 7.003e-04 | 11 | 6 | 28 | 61 | 11 | 12 | 0.000e+00 | 0.000e+00 |
-| 4 | NODE_LIMIT | CLARABEL | True | 0.0417831695 | 0.0431482701 | 1.365e-03 | 11 | 6 | 31 | 80 | 11 | 14 | 0.000e+00 | 0.000e+00 |
-| 5 | NODE_LIMIT | CLARABEL | True | 0.0516431250 | 0.0529968787 | 1.354e-03 | 11 | 6 | 31 | 79 | 11 | 14 | 0.000e+00 | 0.000e+00 |
-| 6 | NODE_LIMIT | CLARABEL | True | 0.0625949335 | 0.0639220585 | 1.327e-03 | 11 | 6 | 32 | 78 | 11 | 15 | 0.000e+00 | 0.000e+00 |
+| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation |
+| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| -6 | PASS | CLARABEL | True | 0.0500163066 | 0.0509302870 | 9.140e-04 | 7 | 4 | 19 | 32 | 7 | 3 | 7 | 7 | 6.612e-12 | 0.000e+00 | 0.000e+00 |
+| -5 | PASS | CLARABEL | True | 0.0397365248 | 0.0406764291 | 9.399e-04 | 7 | 4 | 19 | 32 | 7 | 3 | 7 | 8 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| -4 | PASS | CLARABEL | True | 0.0305384156 | 0.0314917509 | 9.533e-04 | 7 | 4 | 19 | 26 | 7 | 3 | 7 | 7 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| -3 | PASS | CLARABEL | True | 0.0224305577 | 0.0233853773 | 9.548e-04 | 7 | 4 | 19 | 17 | 7 | 3 | 7 | 7 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| -2 | PASS | CLARABEL | True | 0.0156916295 | 0.0164352354 | 7.436e-04 | 1 | 1 | 3 | 0 | 1 | 0 | 1 | 2 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| -1 | PASS | CLARABEL | True | 0.0135561639 | 0.0142931211 | 7.370e-04 | 3 | 2 | 8 | 2 | 3 | 0 | 3 | 4 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| 0 | PASS | CLARABEL | True | 0.0137148104 | 0.0146665259 | 9.517e-04 | 7 | 4 | 18 | 18 | 7 | 1 | 7 | 7 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| 1 | PASS | CLARABEL | True | 0.0191975121 | 0.0201404605 | 9.429e-04 | 7 | 4 | 16 | 18 | 7 | 2 | 7 | 5 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| 2 | PASS | CLARABEL | True | 0.0257926754 | 0.0267142371 | 9.216e-04 | 7 | 4 | 18 | 34 | 7 | 3 | 7 | 9 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| 3 | PASS | CLARABEL | True | 0.0334972828 | 0.0343851076 | 8.878e-04 | 7 | 4 | 19 | 38 | 7 | 3 | 7 | 7 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| 4 | PASS | CLARABEL | True | 0.0423058741 | 0.0431482701 | 8.424e-04 | 7 | 4 | 19 | 40 | 7 | 4 | 7 | 8 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| 5 | PASS | CLARABEL | True | 0.0521577583 | 0.0529968787 | 8.391e-04 | 11 | 6 | 30 | 66 | 11 | 6 | 11 | 12 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
+| 6 | PASS | CLARABEL | True | 0.0630994679 | 0.0639220585 | 8.226e-04 | 11 | 6 | 29 | 66 | 11 | 6 | 11 | 13 | 0.000e+00 | 0.000e+00 | 0.000e+00 |
 
 ## Interpretation
 
@@ -48,12 +49,14 @@ second-stage AC feasible solve for the incumbent upper bound and a
 solver-backed lifted SOCP spatial branch-and-bound oracle for lower
 bounds over `c_ij/s_ij` boxes. Each node includes the Kocuk Type-1
 edge-minor EC rows from Proposition 3.5 for the current spatial box,
-and the Kocuk SEP(M) cycle-McCormick separation problem for the
-three-bus ring cycle.
+the Kocuk SEP(M) cycle-McCormick separation problem, and the
+Kocuk SEP(S) cycle-SDP separation problem for the three-bus ring
+cycle.
 The oracle can use a solver-backed
 dynamic cut loop before branching: solve the relaxed node, separate
-violated arctangent-envelope rows and cycle-McCormick SEP(M) rows, and
-re-solve until no callback cut is violated at the node solution.
+violated arctangent-envelope rows, cycle-McCormick SEP(M) rows,
+and cycle-SDP SEP(S) rows, and re-solve until no callback cut is
+violated at the node solution.
 Non-incumbent taps are accepted when
 their fixed-tap oracle closes or their master lower bound is already
 dominated by the incumbent nonzero tap.

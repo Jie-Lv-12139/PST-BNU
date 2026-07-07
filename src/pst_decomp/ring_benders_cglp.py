@@ -567,6 +567,7 @@ def solve_leaf_cglp_cut(
     parametric_max_nodes: int = 4,
     use_cut_loop: bool = False,
     use_cycle_mccormick_cut_loop: bool = True,
+    use_cycle_sdp_cut_loop: bool = True,
 ) -> RingCGLPCutData:
     if selected_tap not in tap_values:
         raise ValueError("selected tap is outside the tap domain")
@@ -594,6 +595,7 @@ def solve_leaf_cglp_cut(
                     gap_tolerance=max(1e-3, oracle.gap),
                     use_cut_loop=use_cut_loop,
                     use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                    use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 )
             )
             tap_leaves = tuple(
