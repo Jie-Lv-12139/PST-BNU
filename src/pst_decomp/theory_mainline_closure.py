@@ -136,10 +136,22 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Edge-SOC, arctangent-envelope, and leaf-coverage gates pass together.",
         ),
         _pass_item(
+            "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
+            "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
+            "results/validation/ring_solver_backed_spatial_bnb.md",
+            "Fixed-tap lifted SOCP nodes, residual branching, leaf coverage, and master LB/UB closure are integrated.",
+        ),
+        _pass_item(
             "Spatial leaf boxes cover the branch domain",
             "literature/codex_implementation_plan_parametric_obbt_acopf.md",
             "results/validation/spatial_tree_coverage.md",
             "Constant leaf boxes are certified as a non-overlapping cover of the parent branch domain.",
+        ),
+        _pass_item(
+            "Strict two-stage AC decomposition selects the nonzero PST tap",
+            "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+            "results/validation/ring_solver_backed_spatial_bnb.md",
+            "The finite tap master calls fixed-tap AC recourse and solver-backed SOCP lower-bound oracles.",
         ),
         _pass_item(
             "Finite-convergence and partial-tree claims stay scoped",
@@ -210,8 +222,9 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "## Interpretation",
         "",
         "The user-goal terminal condition is narrower than Transactions readiness:",
-        "the literature mainline is represented by validated research-prototype",
-        "artifacts, and the only physical patch is the PST tap entering the AC",
-        "recourse as a first-stage discrete decision.",
+        "the ring demo now includes an integrated solver-backed spatial BNB",
+        "oracle plus strict finite-tap/two-stage AC split, and the only",
+        "physical patch is the PST tap entering AC recourse as a first-stage",
+        "discrete decision.",
     ])
     return "\n".join(lines) + "\n"

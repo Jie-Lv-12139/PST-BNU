@@ -32,7 +32,9 @@ class TheoryMainlineClosureTests(unittest.TestCase):
                 "Parametric OBBT signs are validated",
                 "Fixed-incumbent OBBT constants are rejected globally",
                 "Kocuk lifted minor/SOCP local relaxation evidence passes",
+                "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
                 "Spatial leaf boxes cover the branch domain",
+                "Strict two-stage AC decomposition selects the nonzero PST tap",
                 "Finite-convergence and partial-tree claims stay scoped",
                 "PST one-stage discrete decision and second-stage AC inclusion",
                 "Demo ring network with PST on ring and nonzero best tap",
@@ -46,6 +48,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("Luo-Mehrotra", text)
         self.assertIn("Kocuk", text)
         self.assertIn("phase_shifter_DistFlow.md", text)
+        self.assertIn("solver_backed_spatial_bnb", text)
         self.assertIn("PST one-stage discrete decision", text)
         self.assertIn("small_ring_ac_pst_nonzero_tap", text)
         self.assertIn("best_tap: `-1`", text)
