@@ -590,3 +590,11 @@ large run for a valid decomposition.
   selected leaf has all solver dual rows exported before raw symbolic node-row
   assembly, but it is still not the full parametric Kocuk/Luo multiplier-row
   closure over arbitrary network callbacks.
+- Added scenario-node CGLP multiplier-certificate residuals to the
+  selected-tap BNU raw symbolic node-row path. The active Benders report now
+  records `cglp_cert_gap = 0.000e+00` for selected-tap BNU cuts, showing that
+  the reported master cut is reconstructed from the active Luo-Mehrotra
+  scenario-node rows rather than only emitted as an oracle value. This remains
+  `PARTIAL / NOT COMPLETE`: it certifies the current selected-node projection,
+  not generic multi-cycle Kocuk callbacks or the complete parametric
+  AC/SOCP multiplier-row closure.

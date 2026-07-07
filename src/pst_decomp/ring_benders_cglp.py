@@ -912,6 +912,17 @@ def solve_leaf_cglp_cut(
         scenario_cut = local_cglp.scenario_cut
         cglp_certificate_count = len(local_cglp.certificates)
         max_cglp_certificate_residual = local_cglp.max_certificate_residual
+    elif use_selected_tap_raw_symbolic_node_rows and dual_rows:
+        global_region = one_hot_region(tap_values)
+        local_cglp = _solve_scenario_cut_by_local_cglp(
+            scenario="ring_pst",
+            y_current=y_current,
+            node_cuts=node_cuts,
+            node_regions=tuple(global_region for _node in node_cuts),
+        )
+        scenario_cut = local_cglp.scenario_cut
+        cglp_certificate_count = len(local_cglp.certificates)
+        max_cglp_certificate_residual = local_cglp.max_certificate_residual
     else:
         scenario_cut = solve_scenario_cut_by_cglp(
             scenario="ring_pst",

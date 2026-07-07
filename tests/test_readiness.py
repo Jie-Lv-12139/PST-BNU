@@ -90,6 +90,7 @@ class TransReadinessTests(unittest.TestCase):
         )
         self.assertIn("raw_symbolic_coverage", ring_spec.note)
         self.assertIn("fixed-leaf raw AC/SOCP", ring_spec.note)
+        self.assertIn("scenario-node CGLP multiplier-certificate", ring_spec.note)
 
     def test_registry_is_split_into_named_groups(self):
         group_names = tuple(name for name, _specs in READINESS_SPEC_GROUPS)

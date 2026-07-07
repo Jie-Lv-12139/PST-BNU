@@ -205,6 +205,8 @@ Benders cut/report trace:
   affine, and conic symbolic pieces;
 - raw symbolic multiplier node cuts that feed either the selected-tap BNU
   scenario-node CGLP or the finite-domain CGLP over fixed-tap local regions;
+- scenario-node CGLP multiplier-certificate residuals for selected-tap BNU and
+  finite-domain local-region projections;
 - raw symbolic multiplier objective reconstruction audit against the solver
   dual objective;
 - raw symbolic multiplier objective gap after same-source PST/affine
@@ -223,11 +225,13 @@ multiplier candidate, these PST parametric pieces replace their same-source
 fixed-y affine constants instead of being added a second time.
 In selected-tap BNU mode, the resulting raw symbolic multiplier node cut from
 the selected Kocuk leaf feeds the Luo-Mehrotra scenario-node CGLP directly
-without calling auxiliary fixed-tap oracles for every tap. In finite-domain
-local-region mode, the same raw symbolic multiplier node-cut construction feeds
-the finite-domain CGLP after fixed-tap local-region normalization instead of
-remaining only as report-side candidate rows. Their raw values are audited at
-the source spatial leaves before projection.
+without calling auxiliary fixed-tap oracles for every tap, and the same
+scenario-node CGLP solve now exports a multiplier-certificate residual
+reconstructing the reported master cut from those BNU node rows. In
+finite-domain local-region mode, the same raw symbolic multiplier node-cut
+construction feeds the finite-domain CGLP after fixed-tap local-region
+normalization instead of remaining only as report-side candidate rows. Their
+raw values are audited at the source spatial leaves before projection.
 The raw affine multiplier contribution applies solver multipliers to every
 exported non-SOC affine recourse row. The raw affine symbolic constant-row
 candidates expose the `lambda * b` pieces for affine rows that do not carry a
@@ -279,7 +283,8 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    constant-row candidates, raw conic symbolic support-row candidates, and
    leaf-level raw symbolic multiplier candidates with fixed-leaf objective
    reconstruction audits. Selected-tap raw symbolic multiplier node cuts now
-   feed the BNU scenario-node CGLP, `raw_symbolic_coverage` records that the
+   feed the BNU scenario-node CGLP with a scenario-node CGLP
+   multiplier-certificate residual, `raw_symbolic_coverage` records that the
    fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
    before node-row assembly, the numerical Benders gap closes on the
    nonzero-tap ring demo before all taps are evaluated, and the Benders driver

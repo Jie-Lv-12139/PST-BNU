@@ -126,6 +126,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertLess(cut.dual_row_count, len(case.tap_values))
         self.assertEqual(cut.raw_symbolic_node_cut_count, cut.dual_row_count)
         self.assertLessEqual(cut.max_raw_symbolic_node_cut_value_gap, 1e-7)
+        self.assertEqual(cut.cglp_certificate_count, cut.dual_row_count)
+        self.assertLessEqual(cut.max_cglp_certificate_residual, 1e-7)
         self.assertGreater(cut.raw_symbolic_multiplier_piece_row_count, 0)
         self.assertGreater(cut.raw_pst_symbolic_master_row_count, 0)
         self.assertEqual(
@@ -199,6 +201,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertTrue(all(cut.raw_symbolic_node_cut_count == cut.dual_row_count for cut in result.cuts))
         self.assertTrue(all(cut.max_raw_symbolic_node_cut_value_gap <= 1e-7 for cut in result.cuts))
+        self.assertTrue(all(cut.cglp_certificate_count == cut.dual_row_count for cut in result.cuts))
+        self.assertTrue(all(cut.max_cglp_certificate_residual <= 1e-7 for cut in result.cuts))
         self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
         self.assertTrue(
             all(
@@ -402,6 +406,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_symbolic_replaced_affine", text)
         self.assertIn("raw_symbolic_node_cuts", text)
         self.assertIn("raw symbolic multiplier node cuts feed", text)
+        self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("raw_symbolic_candidates", text)
         self.assertIn("raw_symbolic_gap", text)
         self.assertIn("raw_symbolic_coverage", text)
