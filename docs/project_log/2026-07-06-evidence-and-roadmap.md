@@ -315,3 +315,8 @@ large run for a valid decomposition.
   enumerated binary `y`. The Luo-Mehrotra report now records primal feasible,
   dual feasible, closed duality gap, node lower-bound equality, and all-y cut
   validity before node rows enter scenario/master cuts.
+- Added a user-goal theory-mainline PST closure audit. It maps the
+  Luo-Mehrotra decomposition line, the Kocuk lifted AC/SOCP line, the
+  parametric OBBT sign gates, and the `phase_shifter_DistFlow.md` PST patch to
+  existing validation evidence, then independently checks that the demo case is
+  a ring network with the PST branch on the ring and a nonzero optimal tap.
