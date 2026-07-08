@@ -86,6 +86,10 @@ toward PST siting and sizing.
   injection: `_active_ring_kocuk_luo_solver_backed_closure_status` now rejects
   any active cut whose `row_mode` or `source` is a post-hoc fallback, even if
   caller-supplied status strings are `PASS`.
+- Hardened `strict_luo_decomposition_status` and
+  `integrated_benders_kocuk_luo_status` against the same fallback identity
+  injection: zero fallback count is no longer enough if any cut still carries a
+  fallback `row_mode` or `source`.
 - Removed the active no-selector path's AC-sweep precheck before complement
   repair: an insufficient selected-tap raw CGLP certificate now goes straight to
   the complement-floor CGLP row, and strict solver-backed cut validation raises

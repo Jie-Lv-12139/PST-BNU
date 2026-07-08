@@ -669,6 +669,13 @@ def _second_stage_branching_certificate_status(
     return "PASS"
 
 
+def _contains_post_hoc_fallback_cut(cuts: Sequence[RingBendersCut]) -> bool:
+    return any(
+        "fallback" in cut.row_mode.lower() or "fallback" in cut.source.lower()
+        for cut in cuts
+    )
+
+
 def _strict_luo_decomposition_status(
     *,
     benders_gap_closed: bool,
@@ -697,6 +704,8 @@ def _strict_luo_decomposition_status(
     if second_stage_scenario_kocuk_status != "PASS":
         return "SECOND_STAGE_SCENARIO_ORACLE_FAIL"
     if validated_fallback_cut_count != 0:
+        return "POST_HOC_FALLBACK_CUT_USED"
+    if _contains_post_hoc_fallback_cut(cuts):
         return "POST_HOC_FALLBACK_CUT_USED"
     if final_master.status != "optimal":
         return "FINAL_MASTER_NOT_OPTIMAL"
@@ -767,6 +776,8 @@ def _integrated_benders_kocuk_luo_status(
     if second_stage_scenario_kocuk_status != "PASS":
         return "SECOND_STAGE_KOCUK_ORACLE_FAIL"
     if validated_fallback_cut_count != 0:
+        return "POST_HOC_FALLBACK_CUT_USED"
+    if _contains_post_hoc_fallback_cut(cuts):
         return "POST_HOC_FALLBACK_CUT_USED"
     if final_master.status != "optimal":
         return "FINAL_MASTER_NOT_OPTIMAL"
@@ -887,10 +898,7 @@ def _active_ring_kocuk_luo_solver_backed_closure_status(
         return "NO_MASTER_CUTS"
     if any(cut.domain_bundle_target_taps for cut in cuts):
         return "FINITE_DOMAIN_SELECTOR_BUNDLE_USED"
-    if any(
-        "fallback" in cut.row_mode.lower() or "fallback" in cut.source.lower()
-        for cut in cuts
-    ):
+    if _contains_post_hoc_fallback_cut(cuts):
         return "POST_HOC_FALLBACK_CUT_USED"
     if any(
         not _solver_backed_symbolic_cut_certificate_valid(cut, tolerance)

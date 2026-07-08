@@ -388,6 +388,69 @@ class RingBendersDecompositionTests(unittest.TestCase):
 
         self.assertEqual(status, "POST_HOC_FALLBACK_CUT_USED")
 
+    def test_strict_and_integrated_gates_reject_fallback_source_identity(self):
+        result = solve_ring_benders_pst(
+            case=replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2)),
+            max_iterations=1,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+        )
+        fallback_source_cut = replace(
+            result.cuts[0],
+            source="validated_integer_l_shaped_fallback_from_invalid_raw_symbolic",
+        )
+        final_master = ring_benders_module.RingMasterSolution(
+            status="optimal",
+            selected_tap=-1,
+            eta_value=0.0,
+            lower_bound=0.0,
+            y=(0, 1, 0, 0, 0),
+            master_cut_row_count=1,
+            master_active_cut_count=1,
+            max_master_cut_violation=0.0,
+            min_master_cut_slack=0.0,
+        )
+
+        strict_status = ring_benders_module._strict_luo_decomposition_status(
+            benders_gap_closed=True,
+            oracle_call_policy="MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
+            bnu_cuts_drive_master=True,
+            cglp_cuts_drive_master=True,
+            master_solver_backed_cut_status="PASS",
+            fixed_leaf_symbolic_multiplier_closure_status="PASS",
+            second_stage_scenario_kocuk_status="PASS",
+            validated_fallback_cut_count=0,
+            final_master=final_master,
+            cuts=(fallback_source_cut,),
+            tolerance=1e-3,
+        )
+        integrated_status = (
+            ring_benders_module._integrated_benders_kocuk_luo_status(
+                strict_luo_decomposition_status="PASS",
+                oracle_call_policy="MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
+                bnu_cuts_drive_master=True,
+                cglp_cuts_drive_master=True,
+                master_solver_backed_cut_status="PASS",
+                fixed_leaf_symbolic_multiplier_closure_status="PASS",
+                second_stage_branching_certificate_status="PASS",
+                second_stage_scenario_kocuk_status="PASS",
+                validated_fallback_cut_count=0,
+                final_master=final_master,
+                incumbent_tap=-1,
+                evaluated_taps=(0,),
+                tap_values=(-2, -1, 0, 1, 2),
+                pst_on_ring=True,
+                has_ring_network=True,
+                cuts=(fallback_source_cut,),
+                tolerance=1e-3,
+            )
+        )
+
+        self.assertEqual(strict_status, "POST_HOC_FALLBACK_CUT_USED")
+        self.assertEqual(integrated_status, "POST_HOC_FALLBACK_CUT_USED")
+
     def test_one_hot_cut_is_valid_for_every_ring_tap(self):
         case = RingACCase.sample()
         cut = build_one_hot_optimality_cut(

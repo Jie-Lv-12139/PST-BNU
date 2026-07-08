@@ -165,12 +165,13 @@ worst-case aggregation, and final master cut enforcement.
 connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
 master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
 solution on the ring, no all-tap master visit, and solver-backed scenario
-Kocuk oracle status must all hold together. The Benders report now also
-records `active_ring_kocuk_luo_solver_backed_closure_status: PASS` as the
-active-ring executable Kocuk-Luo solver-backed closure gate. That gate now
-inspects the active cut pool directly and rejects any cut whose `row_mode` or
-`source` is a post-hoc fallback, so a supplied PASS status string cannot
-reintroduce enumeration-backed rows into the active closure claim. It also records
+Kocuk oracle status must all hold together. The strict and integrated gates now
+also inspect the cut pool directly and reject any cut whose `row_mode` or
+`source` is a post-hoc fallback, so a supplied PASS status string or zero
+fallback count cannot reintroduce enumeration-backed rows into the strict
+two-stage claim. The Benders report now also records
+`active_ring_kocuk_luo_solver_backed_closure_status: PASS` as the active-ring
+executable Kocuk-Luo solver-backed closure gate. It also records
 `second_stage_branching_certificate_status`,
 `second_stage_branching_certificate_solved_nodes`, and
 `second_stage_branching_certificate_gap`, so the multi-node Kocuk spatial BNB
