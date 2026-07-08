@@ -13,6 +13,7 @@ from .ring_cycle_mccormick import (
 )
 from .ring_cycle_ms import separate_ring_cycle_ms_cuts
 from .ring_cycle_sdp import RingCycleSDPCut, separate_ring_cycle_sdp_cuts
+from .ring_cycle_topology import find_ring_three_cycles
 from .ring_obbt import RingOBBTResult, solve_ring_obbt_bounds
 from .ring_socp_node import (
     SOLVED_STATUSES,
@@ -51,6 +52,9 @@ class RingFixedTapSpatialBNBResult:
     tap: int
     solver_name: str
     kocuk_callback_policy_status: str
+    cycle_callback_scheduler_status: str
+    detected_three_cycle_count: int
+    scheduled_three_cycle_count: int
     lower_bound: float
     upper_bound: float
     gap: float
@@ -638,6 +642,7 @@ def solve_ring_fixed_tap_spatial_bnb(
             )
             return _result(
                 "PASS",
+                case,
                 tap,
                 upper_bound,
                 solved_nodes,
@@ -801,6 +806,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     status = "PASS" if upper_bound - _global_lower_bound(leaves) <= gap_tolerance else "NODE_LIMIT"
     return _result(
         status,
+        case,
         tap,
         upper_bound,
         solved_nodes,
@@ -846,6 +852,7 @@ def solve_ring_fixed_tap_spatial_bnb(
 
 def _result(
     status: str,
+    case: RingACCase,
     tap: int,
     upper_bound: float,
     solved_nodes: int,
@@ -889,6 +896,13 @@ def _result(
     lower_bound = _global_lower_bound(leaves)
     coverage = _coverage(root_bounds, leaves)
     solver_name = leaves[0].node.solver_name if leaves else "missing"
+    detected_three_cycle_count = len(find_ring_three_cycles(case))
+    cycle_callbacks_enabled = use_cycle_mccormick_cut_loop or use_cycle_sdp_cut_loop
+    scheduled_three_cycle_count = (
+        detected_three_cycle_count
+        if cycle_callbacks_enabled
+        else 0
+    )
     return RingFixedTapSpatialBNBResult(
         status=status if coverage.status == "PASS" else "COVERAGE_FAIL",
         tap=tap,
@@ -898,6 +912,13 @@ def _result(
             if use_kocuk_callback_policy
             else "DISABLED"
         ),
+        cycle_callback_scheduler_status=(
+            "KOCUK_DETECTED_THREE_CYCLE_CALLBACK_SCHEDULER"
+            if cycle_callbacks_enabled
+            else "DISABLED"
+        ),
+        detected_three_cycle_count=detected_three_cycle_count,
+        scheduled_three_cycle_count=scheduled_three_cycle_count,
         lower_bound=lower_bound,
         upper_bound=upper_bound,
         gap=upper_bound - lower_bound,

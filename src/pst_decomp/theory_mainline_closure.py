@@ -140,7 +140,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
             "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
             "results/validation/ring_solver_backed_spatial_bnb.md",
-            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, 3-cycle SEP(M) McCormick cuts, discretized 3-cycle SEP(M_C^D) cuts, 3-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated through KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY for the demo ring, but not yet generic multi-cycle/network callbacks, plus Luo cut export.",
+            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, detected oriented three-cycle callback scheduling, 3-cycle SEP(M) McCormick cuts, discretized 3-cycle SEP(M_C^D) cuts, 3-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated through KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY for the demo ring, but not yet arbitrary cycle-family/network callbacks, plus Luo cut export.",
         ),
         _pass_item(
             "Spatial leaf boxes cover the branch domain",
@@ -153,7 +153,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="results/validation/ring_benders_decomposition.md",
-            note="The PST Benders loop selects tap -1 and closes the demo numerical Benders gap through selected-tap BNU raw symbolic multiplier node rows projected by the Luo-Mehrotra scenario-node CGLP with multiplier-certificate residuals; the validation trace evaluates fewer taps than the full finite domain, enables KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY in the recourse oracle, records fixed-leaf raw AC/SOCP row coverage before node-row assembly, and aggregates finite-support scenario cuts through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks generic Kocuk callbacks and complete symbolic multiplier-row coverage.",
+            note="The PST Benders loop selects tap -1 and closes the demo numerical Benders gap through selected-tap BNU raw symbolic multiplier node rows projected by the Luo-Mehrotra scenario-node CGLP with multiplier-certificate residuals; the validation trace evaluates fewer taps than the full finite domain, enables KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with detected oriented three-cycle scheduling in the recourse oracle, records fixed-leaf raw AC/SOCP row coverage before node-row assembly, and aggregates finite-support scenario cuts through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks arbitrary Kocuk cycle-family callbacks and complete symbolic multiplier-row coverage.",
         ),
         _pass_item(
             "Finite-convergence and partial-tree claims stay scoped",
@@ -248,12 +248,12 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  for every raw AC/SOCP constraint multiplier.",
         "- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed",
         "  KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with",
-        "  Type-1 edge-minor EC rows, a 3-cycle SEP(M) McCormick cut loop,",
-        "  a discretized 3-cycle SEP(M_C^D) cut loop, a 3-cycle SEP(S) SDP",
-        "  cut loop, a combined 3-cycle SEP(M,S) cut loop,",
+        "  Type-1 edge-minor EC rows, detected oriented three-cycle scheduling,",
+        "  a 3-cycle SEP(M) McCormick cut loop, a discretized 3-cycle SEP(M_C^D)",
+        "  cut loop, a 3-cycle SEP(S) SDP cut loop, a combined 3-cycle SEP(M,S) cut loop,",
         "  optimization-based bound tightening, dual-based OBBT row reuse, and a",
         "  dynamic AT envelope cut loop before spatial branching, but it still does not implement",
-        "  generic multi-cycle/network callback scheduling for every Kocuk strong cut family.",
+        "  arbitrary cycle-family/network callback scheduling for every Kocuk strong cut family.",
     ])
     lines.extend([
         "",

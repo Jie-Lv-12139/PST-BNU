@@ -1,6 +1,7 @@
 import unittest
+from dataclasses import replace
 
-from pst_decomp.ring_ac_pst import RingACCase, solve_ring_fixed_tap
+from pst_decomp.ring_ac_pst import RingACCase, RingBranch, solve_ring_fixed_tap
 from pst_decomp.ring_cycle_mccormick import (
     separate_ring_cycle_discretized_mccormick_cuts,
     separate_ring_cycle_mccormick_cuts,
@@ -184,6 +185,42 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
                 cut.evaluate(tightened.c_values, tightened.s_values),
                 cut.beta - 1e-7,
             )
+
+    def test_ring_cycle_separators_use_detected_cycle_orientation_not_fixed_branch_order(self):
+        base = RingACCase.sample()
+        case = replace(
+            base,
+            branches=(
+                RingBranch(1, 0, base.branches[0].r, base.branches[0].x, True),
+                RingBranch(2, 1, base.branches[1].r, base.branches[1].x, False),
+                RingBranch(0, 2, base.branches[2].r, base.branches[2].x, False),
+            ),
+        )
+        bounds = build_ring_root_bounds(case)
+        node = solve_ring_socp_node(case, 6, bounds, angle_constraint_ids=frozenset())
+
+        mccormick_cuts = separate_ring_cycle_mccormick_cuts(
+            case,
+            bounds,
+            node.c_values,
+            node.s_values,
+            tolerance=1e-6,
+        )
+        sdp_cuts = separate_ring_cycle_sdp_cuts(
+            case,
+            node.c_values,
+            node.s_values,
+            node.v_sq,
+            tolerance=1e-6,
+        )
+
+        self.assertGreater(len(mccormick_cuts), 0)
+        self.assertGreater(len(sdp_cuts), 0)
+        self.assertEqual(mccormick_cuts[0].cycle, (0, 1, 2))
+        self.assertEqual(mccormick_cuts[0].branch_indices, (0, 1, 2))
+        self.assertEqual(mccormick_cuts[0].s_signs, (-1, -1, -1))
+        self.assertEqual(sdp_cuts[0].branch_indices, (0, 1, 2))
+        self.assertEqual(sdp_cuts[0].s_signs, (-1, -1, -1))
 
     def test_ring_cycle_discretized_mccormick_separator_adds_kocuk_sep_md_rows(self):
         case = RingACCase.sample()
@@ -658,6 +695,12 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             result.kocuk_callback_policy_status,
             "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY",
         )
+        self.assertEqual(
+            result.cycle_callback_scheduler_status,
+            "KOCUK_DETECTED_THREE_CYCLE_CALLBACK_SCHEDULER",
+        )
+        self.assertEqual(result.detected_three_cycle_count, 1)
+        self.assertEqual(result.scheduled_three_cycle_count, result.detected_three_cycle_count)
         self.assertEqual(result.cut_loop_status, "DYNAMIC_AT_ENVELOPE_CUT_LOOP")
         self.assertEqual(
             result.cycle_mccormick_cut_loop_status,
@@ -697,6 +740,9 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("cycle_mccormick_sep_loop", text)
         self.assertIn("cycle_sdp_sep_loop", text)
         self.assertIn("cycle_ms_sep_loop", text)
+        self.assertIn("three_cycle_callback_scheduler", text)
+        self.assertIn("detected_three_cycles", text)
+        self.assertIn("scheduled_three_cycles", text)
         self.assertIn("obbt_bound_tightening", text)
         self.assertIn("obbt_dual_improvement", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)

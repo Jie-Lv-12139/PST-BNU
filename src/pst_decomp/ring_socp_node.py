@@ -867,8 +867,9 @@ def _cycle_mccormick_constraints(
     constraints = []
     for cut in cuts:
         lhs = sum(
-            cut.alpha[2 * idx] * c_var[idx] + cut.alpha[2 * idx + 1] * s_var[idx]
-            for idx in range(3)
+            cut.alpha[2 * local_idx] * c_var[branch_idx]
+            + cut.alpha[2 * local_idx + 1] * cut.s_signs[local_idx] * s_var[branch_idx]
+            for local_idx, branch_idx in enumerate(cut.branch_indices)
         )
         constraints.append((cut.cut_id, lhs >= cut.beta))
     return tuple(constraints)
@@ -883,9 +884,13 @@ def _cycle_sdp_constraints(
     constraints = []
     for cut in cuts:
         lhs = sum(
-            cut.alpha[2 * idx] * c_var[idx] + cut.alpha[2 * idx + 1] * s_var[idx]
-            for idx in range(3)
-        ) + sum(cut.alpha[6 + idx] * v_sq[idx] for idx in range(3))
+            cut.alpha[2 * local_idx] * c_var[branch_idx]
+            + cut.alpha[2 * local_idx + 1] * cut.s_signs[local_idx] * s_var[branch_idx]
+            for local_idx, branch_idx in enumerate(cut.branch_indices)
+        ) + sum(
+            cut.alpha[6 + local_idx] * v_sq[bus_idx]
+            for local_idx, bus_idx in enumerate(cut.cycle)
+        )
         constraints.append((cut.cut_id, lhs >= cut.beta))
     return tuple(constraints)
 

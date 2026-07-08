@@ -134,7 +134,12 @@ single solver-backed callback profile that enables the implemented Kocuk
 components together: optimization-based OBBT, dual-based OBBT row reuse,
 dynamic AT-envelope callbacks, discretized SEP(M_C^D), SEP(S), and the
 combined SEP(M_D,S) cycle callback before spatial branching. The current ring
-validation report runs this policy directly on the nonzero-tap ring demo.
+validation report runs this policy directly on the nonzero-tap ring demo. The
+cycle callback scheduler now detects the supported oriented three-bus cycle,
+records the branch-index/sign map for each edge, and routes SEP(M), SEP(S), and
+SEP(M,S) rows back into the same SOCP node coordinates. Reports expose
+`three_cycle_callback_scheduler`, `detected_three_cycles`, and
+`scheduled_three_cycles`.
 
 The Kocuk SEP(M) cycle-McCormick loop solves the paper's separation problem
 (36) for the three-bus ring Type-2 minor relaxation, adds violated affine rows
@@ -164,10 +169,11 @@ This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows,
 a 3-cycle SEP(M) slice, a 3-cycle SEP(S) slice, a combined 3-cycle SEP(M,S)
 slice, a discretized 3-cycle SEP(M_C^D) slice, optimization-based and
 dual-based OBBT slices, and an AT-envelope cut slice. These implemented pieces
-are now wired through a single ring callback policy. It is still not a complete
-Kocuk-paper branch-and-cut closure beyond the demo ring because generic
-multi-cycle selection, callback scheduling for arbitrary networks, and the Luo
-symbolic closure remain open.
+are now wired through a single ring callback policy with detected oriented
+three-cycle scheduling for the demo topology. It is still not a complete
+Kocuk-paper branch-and-cut closure beyond the demo ring because arbitrary
+cycle-family separation and callback scheduling for general networks, plus the
+Luo symbolic closure, remain open.
 
 ## Luo-Mehrotra Cut Connection
 
@@ -274,7 +280,9 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts for the demo ring,
    combined 3-cycle SEP(M,S) cuts, discretized 3-cycle SEP(M_C^D) cuts,
    optimization-based OBBT, dual-based OBBT row reuse, and dynamic AT envelope
-   cuts wired through `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`, but not a
+   cuts wired through `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`. The cycle
+   scheduler detects the demo's oriented three-cycle and records
+   `detected_three_cycles == scheduled_three_cycles == 1`, but this is not a
    generic complete branch-and-cut callback loop over arbitrary Kocuk cycle
    families and networks.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw

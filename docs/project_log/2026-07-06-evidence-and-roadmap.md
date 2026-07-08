@@ -598,3 +598,12 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: it certifies the current selected-node projection,
   not generic multi-cycle Kocuk callbacks or the complete parametric
   AC/SOCP multiplier-row closure.
+- Replaced the hard-coded ring-cycle separator assumption with a detected
+  oriented three-cycle scheduler. Kocuk SEP(M), discretized SEP(M_C^D),
+  SEP(S), and SEP(M,S) now carry the detected branch indices and `s_ij` signs
+  into the SOCP node constraints, and the spatial BNB, two-stage, and Benders
+  reports expose `three_cycle_callback_scheduler`, `detected_three_cycles`,
+  and `scheduled_three_cycles`. This remains `PARTIAL / NOT COMPLETE`: the
+  demo scheduler covers the supported three-bus ring embedding, not arbitrary
+  cycle-family/network callback scheduling or the complete Luo-Mehrotra
+  symbolic multiplier-row closure.

@@ -97,6 +97,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("SEP(M) McCormick cut loop", text)
         self.assertIn("discretized 3-cycle SEP(M_C^D)", text)
         self.assertIn("KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY", text)
+        self.assertIn("detected oriented three-cycle scheduling", text)
         self.assertIn("dual-based OBBT", text)
         self.assertIn("not_full_luo_mehrotra_closure", text)
         self.assertIn("worst-case probability LP", text)

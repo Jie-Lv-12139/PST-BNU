@@ -7,6 +7,7 @@ import cvxpy as cp
 import numpy as np
 
 from .ring_ac_pst import RingACCase
+from .ring_cycle_topology import RingThreeCycle, find_ring_three_cycles
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
 
@@ -16,6 +17,8 @@ class RingCycleSDPCut:
     cut_id: str
     source: str
     cycle: tuple[int, int, int]
+    branch_indices: tuple[int, int, int]
+    s_signs: tuple[int, int, int]
     alpha: tuple[float, float, float, float, float, float, float, float, float]
     beta: float
     violation: float
@@ -27,49 +30,30 @@ class RingCycleSDPCut:
         s_values: tuple[float, ...],
         v_sq_values: tuple[float, ...],
     ) -> float:
-        z = (
-            c_values[0],
-            s_values[0],
-            c_values[1],
-            s_values[1],
-            c_values[2],
-            s_values[2],
-            v_sq_values[0],
-            v_sq_values[1],
-            v_sq_values[2],
+        z = tuple(
+            value
+            for branch_idx, s_sign in zip(self.branch_indices, self.s_signs)
+            for value in (c_values[branch_idx], s_sign * s_values[branch_idx])
+        ) + tuple(
+            v_sq_values[bus_idx]
+            for bus_idx in self.cycle
         )
         return float(sum(coeff * value for coeff, value in zip(self.alpha, z)))
-
-
-def _root_ring_cycle(case: RingACCase) -> tuple[int, int, int] | None:
-    if case.bus_count != 3 or case.branch_count != 3:
-        return None
-    if tuple((branch.from_bus, branch.to_bus) for branch in case.branches) != (
-        (0, 1),
-        (1, 2),
-        (2, 0),
-    ):
-        return None
-    return (0, 1, 2)
 
 
 def _z_values(
     c_values: tuple[float, ...],
     s_values: tuple[float, ...],
     v_sq_values: tuple[float, ...],
+    cycle: RingThreeCycle,
 ) -> np.ndarray:
     return np.array(
-        [
-            c_values[0],
-            s_values[0],
-            c_values[1],
-            s_values[1],
-            c_values[2],
-            s_values[2],
-            v_sq_values[0],
-            v_sq_values[1],
-            v_sq_values[2],
-        ],
+        tuple(
+            value
+            for branch_idx, s_sign in zip(cycle.branch_indices, cycle.s_signs)
+            for value in (c_values[branch_idx], s_sign * s_values[branch_idx])
+        )
+        + tuple(v_sq_values[bus_idx] for bus_idx in cycle.cycle),
         dtype=float,
     )
 
@@ -78,13 +62,20 @@ def _add(matrix, row: int, col: int, value) -> None:
     matrix[row][col] = matrix[row][col] + value
 
 
-def _cycle_sdp_dual_matrix(alpha) -> list[list]:
-    bus_count = 3
+def _cycle_sdp_dual_matrix(
+    cycle: RingThreeCycle,
+    bus_count: int,
+    alpha,
+) -> list[list]:
     matrix = [[0.0 for _col in range(2 * bus_count)] for _row in range(2 * bus_count)]
-    branches = ((0, 1), (1, 2), (2, 0))
-    for branch_idx, (from_bus, to_bus) in enumerate(branches):
-        c_alpha = alpha[2 * branch_idx]
-        s_alpha = alpha[2 * branch_idx + 1]
+    edge_buses = (
+        (cycle.cycle[0], cycle.cycle[1]),
+        (cycle.cycle[1], cycle.cycle[2]),
+        (cycle.cycle[2], cycle.cycle[0]),
+    )
+    for edge_idx, (from_bus, to_bus) in enumerate(edge_buses):
+        c_alpha = alpha[2 * edge_idx]
+        s_alpha = alpha[2 * edge_idx + 1]
         _add(matrix, from_bus, to_bus, 0.5 * c_alpha)
         _add(matrix, to_bus, from_bus, 0.5 * c_alpha)
         _add(matrix, from_bus + bus_count, to_bus + bus_count, 0.5 * c_alpha)
@@ -93,8 +84,8 @@ def _cycle_sdp_dual_matrix(alpha) -> list[list]:
         _add(matrix, to_bus + bus_count, from_bus, 0.5 * s_alpha)
         _add(matrix, to_bus, from_bus + bus_count, -0.5 * s_alpha)
         _add(matrix, from_bus + bus_count, to_bus, -0.5 * s_alpha)
-    for bus_idx in range(bus_count):
-        v_alpha = alpha[6 + bus_idx]
+    for local_idx, bus_idx in enumerate(cycle.cycle):
+        v_alpha = alpha[6 + local_idx]
         _add(matrix, bus_idx, bus_idx, v_alpha)
         _add(matrix, bus_idx + bus_count, bus_idx + bus_count, v_alpha)
     return matrix
@@ -109,40 +100,42 @@ def separate_ring_cycle_sdp_cuts(
     tolerance: float = 1e-7,
     cut_id_prefix: str = "cycle_sdp_sep_ring_0",
 ) -> tuple[RingCycleSDPCut, ...]:
-    cycle = _root_ring_cycle(case)
-    if cycle is None:
-        return ()
-    z_star = _z_values(c_values, s_values, v_sq_values)
-    if not bool(np.all(np.isfinite(z_star))):
-        return ()
+    cuts: tuple[RingCycleSDPCut, ...] = ()
+    for cycle_idx, cycle in enumerate(find_ring_three_cycles(case)):
+        z_star = _z_values(c_values, s_values, v_sq_values, cycle)
+        if not bool(np.all(np.isfinite(z_star))):
+            continue
 
-    alpha = cp.Variable(9)
-    dual_matrix = cp.bmat(_cycle_sdp_dual_matrix(alpha))
-    problem = cp.Problem(
-        cp.Maximize(-alpha @ z_star),
-        [
-            dual_matrix >> 0,
-            alpha <= 1.0,
-            alpha >= -1.0,
-        ],
-    )
-    solver = "CLARABEL" if "CLARABEL" in cp.installed_solvers() else None
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UserWarning)
-        problem.solve(solver=solver)
-    if problem.status not in SOLVED_STATUSES or problem.value is None:
-        return ()
-    violation = float(problem.value)
-    if violation <= tolerance or alpha.value is None:
-        return ()
-    return (
-        RingCycleSDPCut(
-            cut_id=f"{cut_id_prefix}_0",
-            source="kocuk_sep_s_cycle_sdp",
-            cycle=cycle,
-            alpha=tuple(float(value) for value in alpha.value),  # type: ignore[arg-type]
-            beta=0.0,
-            violation=violation,
-            solver_status=problem.status,
-        ),
-    )
+        alpha = cp.Variable(9)
+        dual_matrix = cp.bmat(_cycle_sdp_dual_matrix(cycle, case.bus_count, alpha))
+        problem = cp.Problem(
+            cp.Maximize(-alpha @ z_star),
+            [
+                dual_matrix >> 0,
+                alpha <= 1.0,
+                alpha >= -1.0,
+            ],
+        )
+        solver = "CLARABEL" if "CLARABEL" in cp.installed_solvers() else None
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            problem.solve(solver=solver)
+        if problem.status not in SOLVED_STATUSES or problem.value is None:
+            continue
+        violation = float(problem.value)
+        if violation <= tolerance or alpha.value is None:
+            continue
+        cuts = cuts + (
+            RingCycleSDPCut(
+                cut_id=f"{cut_id_prefix}_{cycle_idx}",
+                source="kocuk_sep_s_cycle_sdp",
+                cycle=cycle.cycle,
+                branch_indices=cycle.branch_indices,
+                s_signs=cycle.s_signs,
+                alpha=tuple(float(value) for value in alpha.value),  # type: ignore[arg-type]
+                beta=0.0,
+                violation=violation,
+                solver_status=problem.status,
+            ),
+        )
+    return cuts
