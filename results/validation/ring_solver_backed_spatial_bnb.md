@@ -19,6 +19,7 @@ Status: PASS
 - kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`
 - cycle_mccormick_sep_loop: `KOCUK_SEP_M_D_CYCLE_DISCRETIZED_CUT_LOOP`
 - cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`
+- cycle_sdp_supported_cycle_lengths: `3,4`
 - cycle_ms_sep_loop: `KOCUK_SEP_M_D_S_CYCLE_DISCRETIZED_MCCORMICK_SDP_CUT_LOOP`
 - obbt_bound_tightening: `KOCUK_OPTIMIZATION_AND_DUAL_BASED_BOUND_TIGHTENING`
 - obbt_dual_improvement: `KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT`
@@ -57,8 +58,8 @@ solver-backed lifted SOCP spatial branch-and-bound oracle for lower
 bounds over `c_ij/s_ij` boxes. Each node includes the Kocuk Type-1
 edge-minor EC rows from Proposition 3.5 for the current spatial box,
 the Kocuk SEP(M) cycle-McCormick separation problem, and the
-Kocuk SEP(S) cycle-SDP separation problem for the three-bus ring
-cycle. The callback scheduler first detects the supported oriented
+Kocuk SEP(S) cycle-SDP separation problem for supported 3- and
+Type-3 4-cycle minors. The callback scheduler first detects the supported oriented
 three-cycle embedding and records the branch-index/sign map used to
 return each separated row to the current SOCP node. When both cycle
 separators are active, the node cut callback

@@ -607,3 +607,11 @@ large run for a valid decomposition.
   demo scheduler covers the supported three-bus ring embedding, not arbitrary
   cycle-family/network callback scheduling or the complete Luo-Mehrotra
   symbolic multiplier-row closure.
+- Added solver-backed Kocuk Type-3 4-cycle support to SEP(S). The cycle-SDP
+  separator now detects supported 3- and 4-cycles, builds the corresponding
+  PSD support-cut separation problem over the cycle submatrix, and maps the
+  resulting affine row back through the detected branch-index/sign embedding.
+  Reports expose `cycle_sdp_supported_cycle_lengths: 3,4`. This remains
+  `PARTIAL / NOT COMPLETE`: it adds the Type-3 SDP slice, not the full
+  arbitrary cycle-family McCormick triangulation or complete Luo-Mehrotra
+  symbolic multiplier-row closure.

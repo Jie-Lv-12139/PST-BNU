@@ -7,19 +7,20 @@ import cvxpy as cp
 import numpy as np
 
 from .ring_ac_pst import RingACCase
-from .ring_cycle_topology import RingThreeCycle, find_ring_three_cycles
+from .ring_cycle_topology import RingSimpleCycle, find_ring_sdp_cycles
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
+SUPPORTED_SDP_CYCLE_LENGTHS = (3, 4)
 
 
 @dataclass(frozen=True)
 class RingCycleSDPCut:
     cut_id: str
     source: str
-    cycle: tuple[int, int, int]
-    branch_indices: tuple[int, int, int]
-    s_signs: tuple[int, int, int]
-    alpha: tuple[float, float, float, float, float, float, float, float, float]
+    cycle: tuple[int, ...]
+    branch_indices: tuple[int, ...]
+    s_signs: tuple[int, ...]
+    alpha: tuple[float, ...]
     beta: float
     violation: float
     solver_status: str
@@ -45,7 +46,7 @@ def _z_values(
     c_values: tuple[float, ...],
     s_values: tuple[float, ...],
     v_sq_values: tuple[float, ...],
-    cycle: RingThreeCycle,
+    cycle: RingSimpleCycle,
 ) -> np.ndarray:
     return np.array(
         tuple(
@@ -63,15 +64,14 @@ def _add(matrix, row: int, col: int, value) -> None:
 
 
 def _cycle_sdp_dual_matrix(
-    cycle: RingThreeCycle,
+    cycle: RingSimpleCycle,
     bus_count: int,
     alpha,
 ) -> list[list]:
     matrix = [[0.0 for _col in range(2 * bus_count)] for _row in range(2 * bus_count)]
-    edge_buses = (
-        (cycle.cycle[0], cycle.cycle[1]),
-        (cycle.cycle[1], cycle.cycle[2]),
-        (cycle.cycle[2], cycle.cycle[0]),
+    edge_buses = tuple(
+        (cycle.cycle[idx], cycle.cycle[(idx + 1) % len(cycle.cycle)])
+        for idx in range(len(cycle.cycle))
     )
     for edge_idx, (from_bus, to_bus) in enumerate(edge_buses):
         c_alpha = alpha[2 * edge_idx]
@@ -85,7 +85,7 @@ def _cycle_sdp_dual_matrix(
         _add(matrix, to_bus, from_bus + bus_count, -0.5 * s_alpha)
         _add(matrix, from_bus + bus_count, to_bus, -0.5 * s_alpha)
     for local_idx, bus_idx in enumerate(cycle.cycle):
-        v_alpha = alpha[6 + local_idx]
+        v_alpha = alpha[2 * len(cycle.branch_indices) + local_idx]
         _add(matrix, bus_idx, bus_idx, v_alpha)
         _add(matrix, bus_idx + bus_count, bus_idx + bus_count, v_alpha)
     return matrix
@@ -101,12 +101,12 @@ def separate_ring_cycle_sdp_cuts(
     cut_id_prefix: str = "cycle_sdp_sep_ring_0",
 ) -> tuple[RingCycleSDPCut, ...]:
     cuts: tuple[RingCycleSDPCut, ...] = ()
-    for cycle_idx, cycle in enumerate(find_ring_three_cycles(case)):
+    for cycle_idx, cycle in enumerate(find_ring_sdp_cycles(case)):
         z_star = _z_values(c_values, s_values, v_sq_values, cycle)
         if not bool(np.all(np.isfinite(z_star))):
             continue
 
-        alpha = cp.Variable(9)
+        alpha = cp.Variable(3 * len(cycle.cycle))
         dual_matrix = cp.bmat(_cycle_sdp_dual_matrix(cycle, case.bus_count, alpha))
         problem = cp.Problem(
             cp.Maximize(-alpha @ z_star),

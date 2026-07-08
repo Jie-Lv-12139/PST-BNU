@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
+from .ring_cycle_sdp import SUPPORTED_SDP_CYCLE_LENGTHS
 from .ring_socp_node import SOLVED_STATUSES, ring_ac_lifted_objective
 from .ring_spatial_bnb import RingFixedTapSpatialBNBResult, solve_ring_fixed_tap_spatial_bnb
 
@@ -223,6 +224,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
     cycle_sdp_cut_loop_statuses = ", ".join(
         sorted({row.cycle_sdp_cut_loop_status for row in result.rows})
     )
+    cycle_sdp_supported_lengths = ",".join(
+        str(length) for length in SUPPORTED_SDP_CYCLE_LENGTHS
+    )
     cycle_ms_cut_loop_statuses = ", ".join(
         sorted({row.cycle_ms_cut_loop_status for row in result.rows})
     )
@@ -266,6 +270,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "- kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`",
         f"- cycle_mccormick_sep_loop: `{cycle_cut_loop_statuses}`",
         f"- cycle_sdp_sep_loop: `{cycle_sdp_cut_loop_statuses}`",
+        f"- cycle_sdp_supported_cycle_lengths: `{cycle_sdp_supported_lengths}`",
         f"- cycle_ms_sep_loop: `{cycle_ms_cut_loop_statuses}`",
         f"- obbt_bound_tightening: `{obbt_statuses}`",
         f"- obbt_dual_improvement: `{obbt_dual_statuses}`",
@@ -321,8 +326,8 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "bounds over `c_ij/s_ij` boxes. Each node includes the Kocuk Type-1",
         "edge-minor EC rows from Proposition 3.5 for the current spatial box,",
         "the Kocuk SEP(M) cycle-McCormick separation problem, and the",
-        "Kocuk SEP(S) cycle-SDP separation problem for the three-bus ring",
-        "cycle. The callback scheduler first detects the supported oriented",
+        "Kocuk SEP(S) cycle-SDP separation problem for supported 3- and",
+        "Type-3 4-cycle minors. The callback scheduler first detects the supported oriented",
         "three-cycle embedding and records the branch-index/sign map used to",
         "return each separated row to the current SOCP node. When both cycle",
         "separators are active, the node cut callback",

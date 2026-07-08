@@ -417,6 +417,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_conic_resid", text)
         self.assertIn("cycle_mccormick_sep_loop", text)
         self.assertIn("cycle_sdp_sep_loop", text)
+        self.assertIn("cycle_sdp_supported_cycle_lengths", text)
+        self.assertIn("`3,4`", text)
         self.assertIn("cycle_ms_sep_loop", text)
         self.assertIn("three_cycle_callback_scheduler", text)
         self.assertIn("detected_three_cycles", text)

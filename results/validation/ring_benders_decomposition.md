@@ -28,6 +28,7 @@ Status: PARTIAL
 - scheduled_three_cycles: `1`
 - cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`
 - cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`
+- cycle_sdp_supported_cycle_lengths: `3,4`
 - cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`
 - obbt_bound_tightening: `KOCUK_OPTIMIZATION_AND_DUAL_BASED_BOUND_TIGHTENING`
 - obbt_dual_improvement: `KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT`
@@ -56,7 +57,8 @@ detects the supported oriented three-cycle embedding and stores the
 branch-index/sign map used by SEP(M), SEP(S), and SEP(M,S) rows,
 then separates Kocuk SEP(M)
 cycle-McCormick cuts (`cycle_sep_cuts`), and Kocuk SEP(S)
-cycle-SDP cuts (`cycle_sdp_sep_cuts`) before branching. When both
+cycle-SDP cuts (`cycle_sdp_sep_cuts`) for supported 3- and Type-3 4-cycle
+minors before branching. When both
 cycle separators are active, the same node solution is separated
 against both `M_C^D` and `S_C` and recorded as SEP(M,S)
 (`cycle_ms_sep_cuts`) before re-solving. An

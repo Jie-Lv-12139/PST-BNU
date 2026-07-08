@@ -54,7 +54,8 @@ Status: PARTIAL
   KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with
   Type-1 edge-minor EC rows, detected oriented three-cycle scheduling,
   a 3-cycle SEP(M) McCormick cut loop, a discretized 3-cycle SEP(M_C^D)
-  cut loop, a 3-cycle SEP(S) SDP cut loop, a combined 3-cycle SEP(M,S) cut loop,
+  cut loop, a 3-cycle SEP(S) SDP cut loop, Type-3 4-cycle SEP(S) support,
+  a combined 3-cycle SEP(M,S) cut loop,
   optimization-based bound tightening, dual-based OBBT row reuse, and a
   dynamic AT envelope cut loop before spatial branching, but it still does not implement
   arbitrary cycle-family/network callback scheduling for every Kocuk strong cut family.

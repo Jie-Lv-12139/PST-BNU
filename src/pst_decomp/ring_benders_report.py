@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .ring_cycle_sdp import SUPPORTED_SDP_CYCLE_LENGTHS
 from .ring_benders_decomposition import RingBendersPSTResult
 
 
@@ -12,6 +13,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     )
     obbt_dual_statuses = ", ".join(
         sorted({oracle.obbt_dual_improvement_status for oracle in result.oracles})
+    )
+    cycle_sdp_supported_lengths = ",".join(
+        str(length) for length in SUPPORTED_SDP_CYCLE_LENGTHS
     )
     cycle_callback_scheduler_statuses = ", ".join(
         sorted({oracle.cycle_callback_scheduler_status for oracle in result.oracles})
@@ -55,6 +59,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- scheduled_three_cycles: `{scheduled_three_cycle_counts}`",
         "- cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`",
         "- cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`",
+        f"- cycle_sdp_supported_cycle_lengths: `{cycle_sdp_supported_lengths}`",
         "- cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`",
         f"- obbt_bound_tightening: `{obbt_statuses}`",
         f"- obbt_dual_improvement: `{obbt_dual_statuses}`",
@@ -133,7 +138,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "branch-index/sign map used by SEP(M), SEP(S), and SEP(M,S) rows,",
         "then separates Kocuk SEP(M)",
         "cycle-McCormick cuts (`cycle_sep_cuts`), and Kocuk SEP(S)",
-        "cycle-SDP cuts (`cycle_sdp_sep_cuts`) before branching. When both",
+        "cycle-SDP cuts (`cycle_sdp_sep_cuts`) for supported 3- and Type-3 4-cycle",
+        "minors before branching. When both",
         "cycle separators are active, the same node solution is separated",
         "against both `M_C^D` and `S_C` and recorded as SEP(M,S)",
         "(`cycle_ms_sep_cuts`) before re-solving. An",
