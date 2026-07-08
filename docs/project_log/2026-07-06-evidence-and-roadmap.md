@@ -31,6 +31,10 @@ toward PST siting and sizing.
   node rows now pass the full raw symbolic multiplier affine expression and raw
   constant from each fixed-tap spatial leaf into the CGLP. The previous
   value-only selector collapse is no longer the finite-domain CGLP handoff.
+- Added a master-selected tap-set BNU/CGLP mode: it accumulates only tap
+  oracles already selected by the master, combines their fixed-tap leaf regions
+  in one CGLP, and covers unvisited taps by a complement floor instead of
+  solving every tap upfront.
 - Status is still PARTIAL / NOT COMPLETE: this advances the Luo-Mehrotra BNU
   connection, but does not yet complete arbitrary-network Kocuk callbacks or
   every raw AC/SOCP symbolic multiplier row.

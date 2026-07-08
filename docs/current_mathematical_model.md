@@ -293,6 +293,10 @@ Benders cut/report trace:
 - BNU tap-domain audit fields `bnu_tap_status`, `bnu_taps`,
   `bnu_covered_taps`, and `bnu_missing_taps`, distinguishing selected-tap
   BNU cuts from finite-domain all-tap local-region CGLP cuts;
+- an optional master-selected tap-set BNU/CGLP mode that accumulates only the
+  tap oracles already chosen by the master, projects their full raw symbolic
+  multiplier-node rows through one CGLP union, and covers unvisited taps by a
+  complement floor region instead of solving the full tap domain upfront;
 - finite-domain BNU sidecar and selector-bundle fields remain implemented as
   optional acceleration/audit paths, but the active report records
   `finite_domain_selector_bundle_status: NOT_USED`;
@@ -355,6 +359,12 @@ CGLP after fixed-tap local-region normalization as full raw affine
 multiplier-node rows; it no longer collapses each leaf to a scalar selector
 value before CGLP projection. Their raw constants and raw values are audited at
 the source spatial leaves before projection.
+The code also has a non-upfront-enumeration master-selected tap-set BNU mode:
+each iteration can reuse only previously selected tap oracles, combine their
+fixed-tap leaf regions in a single CGLP, and add one complement floor region
+for taps not yet selected by the master. This is still partial because the
+active demo remains the previously validated selected-tap path, while full
+finite-domain all-tap closure is not used as the active proof.
 The row-level raw symbolic projection audit now records how many raw PST,
 affine, and conic symbolic source rows exist at the leaf, how many are
 projected into the node cut, how many same-source affine rows are replaced by

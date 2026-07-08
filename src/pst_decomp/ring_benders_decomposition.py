@@ -1070,12 +1070,17 @@ def solve_ring_benders_pst(
     total_variation_radius: float = 0.0,
     use_finite_domain_selector_cut_bundle: bool = False,
     include_finite_domain_bnu_audit: bool = False,
+    use_accumulated_selected_tap_bnu_regions: bool = False,
 ) -> RingBendersPSTResult:
     cuts: tuple[RingBendersCut, ...] = ()
     iterations: tuple[RingBendersIteration, ...] = ()
     oracles: tuple[RingFixedTapSpatialBNBResult, ...] = ()
     scenario_oracles_by_iteration: tuple[
         tuple[RingFixedTapSpatialBNBResult, ...],
+        ...,
+    ] = ()
+    accumulated_selected_tap_oracles: tuple[
+        tuple[int, RingFixedTapSpatialBNBResult],
         ...,
     ] = ()
     evaluated_taps: tuple[int, ...] = ()
@@ -1141,6 +1146,12 @@ def solve_ring_benders_pst(
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
             )
             scenario_oracles = tuple(oracle for _ in range(scenario_count))
+            if use_accumulated_selected_tap_bnu_regions:
+                accumulated_selected_tap_oracles = tuple(
+                    (tap, tap_oracle)
+                    for tap, tap_oracle in accumulated_selected_tap_oracles
+                    if tap != master.selected_tap
+                ) + ((master.selected_tap, oracle),)
 
         scenario_upper_values = tuple(
             scenario_oracle.upper_bound for scenario_oracle in scenario_oracles
@@ -1213,8 +1224,16 @@ def solve_ring_benders_pst(
                 global_floor=global_floor,
                 parametric_all_tap_rows=parametric_all_tap_rows,
                 parametric_max_nodes=max_nodes_per_tap,
+                covered_tap_oracles=(
+                    accumulated_selected_tap_oracles
+                    if use_accumulated_selected_tap_bnu_regions
+                    else None
+                ),
                 use_selected_tap_raw_symbolic_node_rows=(
                     use_selected_tap_raw_symbolic_node_rows
+                ),
+                use_selected_tap_complement_floor=(
+                    use_accumulated_selected_tap_bnu_regions
                 ),
                 use_kocuk_callback_policy=use_kocuk_callback_policy,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
@@ -1365,6 +1384,8 @@ def solve_ring_benders_pst(
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
         "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
+        "selected_tap_set_full_raw_symbolic_multiplier_node_rows",
+        "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor",
         "finite_domain_full_raw_symbolic_multiplier_node_rows",
         "finite_domain_bnu_selector_cut_from_cglp_bundle",
     }
@@ -1374,11 +1395,17 @@ def solve_ring_benders_pst(
     complement_floor_row_mode = (
         "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor"
     )
+    accumulated_tap_set_complement_row_mode = (
+        "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor"
+    )
     validated_fallback_cut_count = sum(
         1 for cut in cuts if cut.row_mode == fallback_row_mode
     )
     complement_floor_cut_count = sum(
         1 for cut in cuts if cut.row_mode == complement_floor_row_mode
+    )
+    accumulated_tap_set_complement_cut_count = sum(
+        1 for cut in cuts if cut.row_mode == accumulated_tap_set_complement_row_mode
     )
     bnu_cuts_drive_master = (
         len(cuts) > 0
@@ -1394,9 +1421,13 @@ def solve_ring_benders_pst(
     if use_selected_tap_raw_symbolic_node_rows:
         if bnu_cuts_drive_master:
             bnu_connection_status = (
-                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC"
-                if complement_floor_cut_count > 0
-                else "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC"
+                "MASTER_SELECTED_TAP_SET_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC"
+                if accumulated_tap_set_complement_cut_count > 0
+                else (
+                    "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC"
+                    if complement_floor_cut_count > 0
+                    else "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC"
+                )
             )
         elif cglp_cuts_drive_master and validated_fallback_cut_count > 0:
             bnu_connection_status = (
@@ -1441,6 +1472,36 @@ def solve_ring_benders_pst(
         else None
     )
     theory_closure_status = "NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE"
+    if parametric_all_tap_rows:
+        dual_row_status = (
+            "FINITE_DOMAIN_FULL_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
+        )
+    elif use_selected_tap_raw_symbolic_node_rows and validated_fallback_cut_count > 0:
+        dual_row_status = (
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_"
+            "VALIDATED_INTEGER_FALLBACKS_NOT_FULL_KOCUK_LUO"
+        )
+    elif (
+        use_selected_tap_raw_symbolic_node_rows
+        and accumulated_tap_set_complement_cut_count > 0
+    ):
+        dual_row_status = (
+            "MASTER_SELECTED_TAP_SET_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_"
+            "COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO"
+        )
+    elif use_selected_tap_raw_symbolic_node_rows and complement_floor_cut_count > 0:
+        dual_row_status = (
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_"
+            "COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO"
+        )
+    elif use_selected_tap_raw_symbolic_node_rows:
+        dual_row_status = (
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
+        )
+    else:
+        dual_row_status = (
+            "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+        )
     return RingBendersPSTResult(
         status="PARTIAL",
         architecture_status="BENDERS_LOOP",
@@ -1474,31 +1535,7 @@ def solve_ring_benders_pst(
             if scenario_count > 1
             else "single_scenario_cglp_aggregation"
         ),
-        dual_row_status=(
-            "FINITE_DOMAIN_FULL_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
-            if parametric_all_tap_rows
-            else (
-                (
-                    "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_"
-                    "VALIDATED_INTEGER_FALLBACKS_NOT_FULL_KOCUK_LUO"
-                )
-                if use_selected_tap_raw_symbolic_node_rows
-                and validated_fallback_cut_count > 0
-                else (
-                    (
-                        "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_"
-                        "COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO"
-                    )
-                    if use_selected_tap_raw_symbolic_node_rows
-                    and complement_floor_cut_count > 0
-                    else (
-                        "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
-                        if use_selected_tap_raw_symbolic_node_rows
-                        else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
-                    )
-                )
-            )
-        ),
+        dual_row_status=dual_row_status,
         iterations=iterations,
         cuts=cuts,
         oracles=oracles,

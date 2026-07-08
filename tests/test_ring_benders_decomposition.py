@@ -299,6 +299,37 @@ class RingBendersDecompositionTests(unittest.TestCase):
             all(cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0 for cut in result.cuts)
         )
 
+    def test_benders_loop_accumulates_master_selected_bnu_regions_without_all_tap_oracles(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=3,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            use_accumulated_selected_tap_bnu_regions=True,
+        )
+
+        self.assertEqual(
+            result.oracle_call_policy,
+            "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
+        )
+        self.assertLess(len(result.oracles), len(case.tap_values))
+        self.assertTrue(
+            any(cut.bnu_covered_tap_count > 1 for cut in result.cuts[1:])
+        )
+        self.assertTrue(
+            any(
+                cut.row_mode
+                == "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor"
+                for cut in result.cuts[1:]
+            )
+        )
+        self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
+        self.assertTrue(result.bnu_cuts_drive_master)
+        self.assertEqual(result.validated_fallback_cut_count, 0)
+
     def test_selected_raw_symbolic_cut_uses_complement_region_not_fallback(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),

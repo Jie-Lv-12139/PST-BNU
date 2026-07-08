@@ -649,6 +649,7 @@ def solve_leaf_cglp_cut(
     global_floor: float,
     parametric_all_tap_rows: bool = False,
     parametric_max_nodes: int | None = 4,
+    covered_tap_oracles: Sequence[tuple[int, RingFixedTapSpatialBNBResult]] | None = None,
     use_selected_tap_raw_symbolic_node_rows: bool = False,
     use_selected_tap_complement_floor: bool = False,
     use_kocuk_callback_policy: bool = False,
@@ -665,6 +666,17 @@ def solve_leaf_cglp_cut(
         raise ValueError("case is required for finite-domain parametric leaf rows")
     selected_idx = tuple(tap_values).index(selected_tap)
     y_current = tuple(1 if idx == selected_idx else 0 for idx in range(len(tap_values)))
+    covered_tap_oracles_tuple = tuple(covered_tap_oracles or ())
+    covered_taps = tuple(
+        tap
+        for tap, _tap_oracle in covered_tap_oracles_tuple
+        if tap in tap_values
+    )
+    use_accumulated_tap_rows = (
+        bool(covered_tap_oracles_tuple)
+        and use_selected_tap_raw_symbolic_node_rows
+        and not parametric_all_tap_rows
+    )
     dual_rows: tuple[RingLeafDualRow, ...] = ()
     solved_leaves = tuple(
         leaf for leaf in oracle.leaves
@@ -686,7 +698,7 @@ def solve_leaf_cglp_cut(
     bnu_covered_tap_count = 1
     node_regions: tuple[FirstStageRegion, ...] = ()
     domain_bundle_oracle_lower_bounds: tuple[float, ...] = ()
-    if parametric_all_tap_rows:
+    if parametric_all_tap_rows or use_accumulated_tap_rows:
         bnu_leaf_count = 0
         bnu_dual_backed_leaf_count = 0
         bnu_missing_dual_leaf_count = 0
@@ -696,22 +708,33 @@ def solve_leaf_cglp_cut(
         bnu_partition_max_depth = 0
         bnu_covered_tap_count = 0
         for tap_idx, tap in enumerate(tap_values):
+            accumulated_tap_oracles = tuple(
+                tap_oracle
+                for covered_tap, tap_oracle in covered_tap_oracles_tuple
+                if covered_tap == tap
+            )
+            if use_accumulated_tap_rows and not accumulated_tap_oracles:
+                continue
             bnu_covered_tap_count += 1
             tap_oracle = (
-                oracle
-                if tap == selected_tap
-                else solve_ring_fixed_tap_spatial_bnb(
-                    case,
-                    tap,
-                    max_nodes=parametric_max_nodes,
-                    gap_tolerance=max(1e-3, oracle.gap),
-                    use_kocuk_callback_policy=use_kocuk_callback_policy,
-                    use_obbt_bound_tightening=use_obbt_bound_tightening,
-                    use_obbt_dual_improvement=use_obbt_dual_improvement,
-                    use_cut_loop=use_cut_loop,
-                    use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
-                    use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
-                    use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                accumulated_tap_oracles[-1]
+                if accumulated_tap_oracles
+                else (
+                    oracle
+                    if tap == selected_tap
+                    else solve_ring_fixed_tap_spatial_bnb(
+                        case,
+                        tap,
+                        max_nodes=parametric_max_nodes,
+                        gap_tolerance=max(1e-3, oracle.gap),
+                        use_kocuk_callback_policy=use_kocuk_callback_policy,
+                        use_obbt_bound_tightening=use_obbt_bound_tightening,
+                        use_obbt_dual_improvement=use_obbt_dual_improvement,
+                        use_cut_loop=use_cut_loop,
+                        use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                        use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
+                        use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                    )
                 )
             )
             domain_bundle_oracle_lower_bounds = domain_bundle_oracle_lower_bounds + (
@@ -1067,8 +1090,26 @@ def solve_leaf_cglp_cut(
     )
     selected_tap_complement_floor_added = False
     if (
+        use_accumulated_tap_rows
+        and dual_rows
+        and len(tap_values) > len(set(covered_taps))
+        and use_selected_tap_complement_floor
+    ):
+        node_cuts = node_cuts + (
+            ScenarioNodeCut(
+                leaf_id="master_selected_tap_set:complement_floor",
+                coefficients=tuple(0.0 for _ in tap_values),
+                constant=global_floor,
+            ),
+        )
+        node_regions = node_regions + (
+            _tap_complement_region(tap_values, covered_taps),
+        )
+        selected_tap_complement_floor_added = True
+    if (
         use_selected_tap_raw_symbolic_node_rows
         and dual_rows
+        and not use_accumulated_tap_rows
         and len(tap_values) > 1
         and use_selected_tap_complement_floor
     ):
@@ -1099,7 +1140,7 @@ def solve_leaf_cglp_cut(
     max_cglp_certificate_residual = float("inf")
     domain_bundle_cuts: tuple[ScenarioCut, ...] = ()
     domain_bundle_cglp_results: tuple[LocalCGLPResult, ...] = ()
-    if parametric_all_tap_rows and dual_rows:
+    if (parametric_all_tap_rows or use_accumulated_tap_rows) and dual_rows:
         local_cglp = _solve_scenario_cut_by_local_cglp(
             scenario="ring_pst",
             y_current=y_current,
@@ -1109,21 +1150,22 @@ def solve_leaf_cglp_cut(
         scenario_cut = local_cglp.scenario_cut
         cglp_certificate_count = len(local_cglp.certificates)
         max_cglp_certificate_residual = local_cglp.max_certificate_residual
-        domain_bundle_cglp_results = tuple(
-            _solve_scenario_cut_by_local_cglp(
-                scenario="ring_pst",
-                y_current=tuple(
-                    1.0 if idx == target_idx else 0.0
-                    for idx in range(len(tap_values))
-                ),
-                node_cuts=node_cuts,
-                node_regions=node_regions,
+        if parametric_all_tap_rows:
+            domain_bundle_cglp_results = tuple(
+                _solve_scenario_cut_by_local_cglp(
+                    scenario="ring_pst",
+                    y_current=tuple(
+                        1.0 if idx == target_idx else 0.0
+                        for idx in range(len(tap_values))
+                    ),
+                    node_cuts=node_cuts,
+                    node_regions=node_regions,
+                )
+                for target_idx in range(len(tap_values))
             )
-            for target_idx in range(len(tap_values))
-        )
-        domain_bundle_cuts = tuple(
-            result.scenario_cut for result in domain_bundle_cglp_results
-        )
+            domain_bundle_cuts = tuple(
+                result.scenario_cut for result in domain_bundle_cglp_results
+            )
     elif use_selected_tap_raw_symbolic_node_rows and dual_rows:
         if not use_selected_tap_complement_floor:
             global_region = one_hot_region(tap_values)
@@ -1163,6 +1205,17 @@ def solve_leaf_cglp_cut(
             "FINITE_DOMAIN_ALL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO"
             if bnu_covered_tap_count == bnu_tap_count
             else "FINITE_DOMAIN_PARTIAL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO"
+        )
+    elif use_accumulated_tap_rows and dual_rows:
+        bnu_leaf_union_status = (
+            "MASTER_SELECTED_TAP_SET_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC"
+            if bnu_missing_dual_leaf_count == 0
+            else "MASTER_SELECTED_TAP_SET_PARTIAL_SOLVED_LEAF_BNU_CGLP_NOT_FULL_PARAMETRIC"
+        )
+        bnu_tap_domain_status = (
+            "MASTER_SELECTED_TAP_SET_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC"
+            if selected_tap_complement_floor_added
+            else "MASTER_SELECTED_TAP_SET_ONLY_BNU_CGLP_NOT_FULL_PARAMETRIC"
         )
     elif use_selected_tap_raw_symbolic_node_rows and dual_rows:
         bnu_leaf_union_status = (
@@ -1223,7 +1276,7 @@ def solve_leaf_cglp_cut(
         symbolic_row_count=len(dual_rows),
         symbolic_row_status=(
             "RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_ON_FIXED_TAP_REGIONS_NOT_FULL_KOCUK_LUO"
-            if parametric_all_tap_rows and dual_rows
+            if (parametric_all_tap_rows or use_accumulated_tap_rows) and dual_rows
             else (
                 "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
                 if use_selected_tap_raw_symbolic_node_rows and dual_rows
@@ -1411,6 +1464,12 @@ def solve_leaf_cglp_cut(
             if parametric_all_tap_rows
             else (
                 (
+                    "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor"
+                    if selected_tap_complement_floor_added
+                    else "selected_tap_set_full_raw_symbolic_multiplier_node_rows"
+                )
+                if use_accumulated_tap_rows and dual_rows
+                else (
                     "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor"
                     if selected_tap_complement_floor_added
                     else "selected_tap_raw_symbolic_multiplier_node_rows"
