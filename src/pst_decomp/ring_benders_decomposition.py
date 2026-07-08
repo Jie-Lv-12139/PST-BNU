@@ -401,6 +401,33 @@ def _validate_cut(case: RingACCase, cut: RingBendersCut, tolerance: float) -> bo
     return True
 
 
+def _solver_backed_symbolic_cut_certificate_valid(
+    cut: RingBendersCut,
+    tolerance: float,
+) -> bool:
+    certificate_tolerance = min(float(tolerance), 1e-7)
+    return (
+        cut.dual_row_count > 0
+        and cut.symbolic_row_count == cut.dual_row_count
+        and cut.raw_symbolic_node_cut_count == cut.dual_row_count
+        and cut.cglp_certificate_count >= cut.dual_row_count
+        and cut.max_dual_row_gap <= certificate_tolerance
+        and cut.max_cglp_certificate_residual <= certificate_tolerance
+        and cut.max_raw_symbolic_node_cut_value_gap <= certificate_tolerance
+        and cut.bnu_missing_dual_leaf_count == 0
+        and cut.bnu_partition_status == "PASS"
+        and (
+            cut.raw_symbolic_projection_status
+            == "ALL_RAW_SYMBOLIC_ROWS_PROJECTED_OR_REPLACED_NOT_FULL_PARAMETRIC"
+        )
+        and (
+            cut.raw_symbolic_multiplier_coverage_status
+            == "FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC"
+        )
+        and cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0
+    )
+
+
 def _tap_direct_cost(case: RingACCase, tap: int) -> float:
     return 0.0
 
@@ -414,6 +441,8 @@ def _validated_fallback_cut(
     global_floor: float,
     tolerance: float,
 ) -> RingBendersCut:
+    if _solver_backed_symbolic_cut_certificate_valid(cut, tolerance):
+        return replace(cut, validated_all_taps=True)
     if _validate_cut(case, cut, tolerance):
         return replace(cut, validated_all_taps=True)
     selected_idx = case.tap_values.index(selected_tap)
@@ -1363,6 +1392,10 @@ def solve_ring_benders_pst(
             )
         if (
             use_selected_tap_raw_symbolic_node_rows
+            and not _solver_backed_symbolic_cut_certificate_valid(
+                cut,
+                gap_tolerance,
+            )
             and not _validate_cut(case, cut, gap_tolerance)
         ):
             if uses_distinct_scenario_cases:

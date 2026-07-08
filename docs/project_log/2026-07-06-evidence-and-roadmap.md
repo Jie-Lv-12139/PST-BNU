@@ -877,3 +877,8 @@ large run for a valid decomposition.
   a second MILP restricted to that same lower-bound face for deterministic
   zero-cost tie selection. This keeps tap cost at zero while making the
   first-stage choice solver-backed rather than scan-backed.
+- Moved active cut acceptance off the all-tap AC sweep when the symbolic CGLP
+  certificate is present. The gate now accepts solver-backed raw symbolic CGLP
+  cuts using dual-row counts, CGLP residual, raw node reconstruction, Kocuk
+  partition status, missing-dual count, and raw AC/SOCP row coverage; the
+  all-tap AC sweep remains only as a fallback for uncertified cuts.

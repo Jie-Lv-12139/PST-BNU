@@ -409,6 +409,12 @@ CGLP/Benders rows drive those master rows (`cglp_cuts_drive_master`), how many
 post-hoc fallback rows were needed (`validated_fallback_cut_count`), and
 whether the oracle calls follow master-selected taps rather than an upfront
 full-domain enumeration (`oracle_call_policy`).
+Cut acceptance in the active path now first uses the solver-backed symbolic
+CGLP certificate: dual-row count, CGLP multiplier residual, raw symbolic node
+reconstruction gap, Kocuk leaf partition status, missing-dual count, and raw
+AC/SOCP row coverage must pass. The all-tap AC sweep remains only as a legacy
+fallback for cuts without that symbolic certificate, not as the active proof
+path that connects BNU rows to the master.
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,
 activity, violation, minimum-slack audit, selected tap, eta, and one-hot

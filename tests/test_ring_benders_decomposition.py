@@ -34,6 +34,31 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(master.y, (0, 0, 1, 0, 0))
         self.assertAlmostEqual(master.lower_bound, 0.0, places=8)
 
+    def test_symbolic_cglp_cuts_do_not_require_ac_sweep_validation(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        original = ring_benders_module._validate_cut
+
+        def fail_if_ac_sweep_validation_is_used(*_args, **_kwargs):
+            raise AssertionError("symbolic CGLP cut should not need AC tap sweep")
+
+        try:
+            ring_benders_module._validate_cut = fail_if_ac_sweep_validation_is_used
+            result = solve_ring_benders_pst(
+                case=case,
+                max_iterations=2,
+                max_nodes_per_tap=4,
+                gap_tolerance=1e-3,
+                use_kocuk_callback_policy=True,
+                use_selected_tap_raw_symbolic_node_rows=True,
+                use_accumulated_selected_tap_bnu_regions=True,
+            )
+        finally:
+            ring_benders_module._validate_cut = original
+
+        self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
+        self.assertEqual(result.validated_fallback_cut_count, 0)
+        self.assertTrue(result.bnu_cuts_drive_master)
+
     def test_active_demo_uses_master_selected_bnu_not_selector_bundle(self):
         result = build_active_ring_benders_demo()
 
