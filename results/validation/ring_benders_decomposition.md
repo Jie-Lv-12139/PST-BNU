@@ -16,6 +16,7 @@ Status: PARTIAL
 - bnu_cuts_drive_master: `True`
 - cglp_cuts_drive_master: `True`
 - master_solver_backed_cut_status: `PASS`
+- strict_luo_decomposition_status: `PASS`
 - validated_fallback_cut_count: `0`
 - best_tap: `-1`
 - reported_solution_tap: `-1`

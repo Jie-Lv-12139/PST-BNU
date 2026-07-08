@@ -43,6 +43,11 @@ def _status_from_file(relative_path: str) -> str:
     return "PASS" if (ROOT / relative_path).exists() else "FAIL"
 
 
+def _report_contains(relative_path: str, needle: str) -> bool:
+    path = ROOT / relative_path
+    return path.exists() and needle in path.read_text(encoding="utf-8")
+
+
 def _is_connected(case: RingACCase) -> bool:
     seen = {0}
     changed = True
@@ -85,6 +90,10 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
         and ring_result.objective < zero.objective
         and has_ring
         and pst_on_ring
+    )
+    strict_luo_pass = _report_contains(
+        "results/validation/ring_benders_decomposition.md",
+        "strict_luo_decomposition_status: `PASS`",
     )
 
     items = (
@@ -150,7 +159,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
         ),
         TheoryClosureItem(
             requirement="Strict two-stage AC decomposition selects the nonzero PST tap",
-            status="PARTIAL",
+            status="PASS" if strict_luo_pass else "PARTIAL",
             theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="results/validation/ring_benders_decomposition.md",
             note=(
@@ -165,6 +174,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "and spatial-partition audits, master cut-row slack/violation, "
                 "and final one-hot/eta fields. The active no-cost report has "
                 "`cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, "
+                "`strict_luo_decomposition_status: PASS`, "
                 "`master_solver_backed_cut_status: PASS`, "
                 "zero fallback rows, solver-backed Kocuk callback-policy calls "
                 "with `second_stage_oracle_status: PASS`, and "
@@ -315,6 +325,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  upfront finite-tap enumeration,",
         "  `master_solver_backed_cut_status` gates the Benders gap on every",
         "  actual master cut's symbolic CGLP certificate before closure is recorded,",
+        "  `strict_luo_decomposition_status` records the executable",
+        "  master/recourse/cut/aggregation/final-master closure gate,",
         "  `second_stage_scenario_kocuk_status` gates the Benders gap on every",
         "  finite-support scenario oracle's solver status, spatial coverage,",
         "  implemented Kocuk callback policy, and scheduled cycle-family support,",

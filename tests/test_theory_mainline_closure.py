@@ -43,6 +43,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("master_cut_viol", text)
         self.assertIn("second_stage_oracle_status", text)
         self.assertIn("second_stage_scenario_oracle_count", text)
+        self.assertIn("strict_luo_decomposition_status", text)
         self.assertIn("master_solver_backed_cut_status", text)
         self.assertIn("second_stage_scenario_kocuk_status", text)
         self.assertIn("scenario_oracles", text)
@@ -74,6 +75,12 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertTrue(closure.has_ring_network)
         self.assertTrue(closure.pst_on_ring)
         self.assertTrue(any(item.status == "PARTIAL" for item in closure.items))
+        strict_item = next(
+            item for item in closure.items
+            if item.requirement
+            == "Strict two-stage AC decomposition selects the nonzero PST tap"
+        )
+        self.assertEqual(strict_item.status, "PASS")
 
     def test_closure_lists_full_theory_mainline_without_omissions(self):
         closure = build_theory_mainline_closure()
@@ -120,6 +127,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("dual-based OBBT", text)
         self.assertIn("not_full_luo_mehrotra_closure", text)
         self.assertIn("worst-case probability LP", text)
+        self.assertIn("strict_luo_decomposition_status", text)
         self.assertIn("master_solver_backed_cut_status", text)
         self.assertIn("second_stage_scenario_kocuk_status", text)
         self.assertIn("loss epigraph", text)

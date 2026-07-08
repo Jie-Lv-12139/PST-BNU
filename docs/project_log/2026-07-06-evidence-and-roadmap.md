@@ -50,6 +50,12 @@ toward PST siting and sizing.
   enforced by the Benders master to pass the solver-backed symbolic CGLP
   certificate. A numerically closed gap can no longer be reported through
   fallback/all-tap-sweep validity alone.
+- Added `strict_luo_decomposition_status: PASS` for the active ring demo:
+  the executable gate now joins master-selected oracle calls, second-stage
+  Kocuk recourse, solver-backed symbolic CGLP master cuts, finite-support
+  Luo-Mehrotra aggregation, no fallback rows, and final master cut enforcement.
+  This closes the strict two-stage decomposition chain for the demo while the
+  full symbolic Kocuk/Luo theory status remains PARTIAL.
 - Moved the active Benders path from selected-tap-only BNU rows to a two-row
   cut pool per master-selected oracle: the selected-tap raw-symbolic BNU row
   keeps the current master point tight, while the master-selected tap-set BNU

@@ -22,7 +22,7 @@ Status: PARTIAL
 | Kocuk lifted minor/SOCP local relaxation evidence passes | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md` | `results/validation/leaf_relaxation_bundle.md` |
 | Kocuk spatial BNB closes the ring PST demo with solver-backed nodes | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md` | `results/validation/ring_solver_backed_spatial_bnb.md` |
 | Spatial leaf boxes cover the branch domain | PASS | `literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/validation/spatial_tree_coverage.md` |
-| Strict two-stage AC decomposition selects the nonzero PST tap | PARTIAL | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
+| Strict two-stage AC decomposition selects the nonzero PST tap | PASS | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
 | Finite-convergence and partial-tree claims stay scoped | PASS | `literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/validation/claim_integrity_audit.md` |
 | PST one-stage discrete decision and second-stage AC inclusion | PASS | `literature/phase_shifter_DistFlow.md` | `literature/phase_shifter_DistFlow.md` |
 | Demo ring network with PST on ring and nonzero best tap | PASS | `literature/phase_shifter_DistFlow.md` | `results/validation/ring_ac_pst_validation.md` |
@@ -70,6 +70,8 @@ Status: PARTIAL
   upfront finite-tap enumeration,
   `master_solver_backed_cut_status` gates the Benders gap on every
   actual master cut's symbolic CGLP certificate before closure is recorded,
+  `strict_luo_decomposition_status` records the executable
+  master/recourse/cut/aggregation/final-master closure gate,
   `second_stage_scenario_kocuk_status` gates the Benders gap on every
   finite-support scenario oracle's solver status, spatial coverage,
   implemented Kocuk callback policy, and scheduled cycle-family support,

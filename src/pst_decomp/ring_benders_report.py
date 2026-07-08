@@ -276,6 +276,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- bnu_cuts_drive_master: `{result.bnu_cuts_drive_master}`",
         f"- cglp_cuts_drive_master: `{result.cglp_cuts_drive_master}`",
         f"- master_solver_backed_cut_status: `{result.master_solver_backed_cut_status}`",
+        f"- strict_luo_decomposition_status: `{result.strict_luo_decomposition_status}`",
         f"- validated_fallback_cut_count: `{result.validated_fallback_cut_count}`",
         f"- best_tap: `{result.best_tap}`",
         f"- reported_solution_tap: `{result.reported_solution_tap}`",
