@@ -27,6 +27,10 @@ class RingBendersCut:
     row_mode: str
     dual_backed_leaf_count: int
     dual_row_count: int
+    bnu_leaf_union_status: str
+    bnu_leaf_count: int
+    bnu_dual_backed_leaf_count: int
+    bnu_missing_dual_leaf_count: int
     max_dual_row_gap: float
     cglp_certificate_count: int
     max_cglp_certificate_residual: float
@@ -180,6 +184,10 @@ def build_one_hot_optimality_cut(
         row_mode="selected_tap_integer_l_shaped",
         dual_backed_leaf_count=0,
         dual_row_count=0,
+        bnu_leaf_union_status="NO_BNU_LEAF_UNION_INTEGER_L_SHAPED_CUT",
+        bnu_leaf_count=0,
+        bnu_dual_backed_leaf_count=0,
+        bnu_missing_dual_leaf_count=0,
         max_dual_row_gap=float("inf"),
         cglp_certificate_count=0,
         max_cglp_certificate_residual=float("inf"),
@@ -469,6 +477,10 @@ def solve_ring_benders_pst(
             row_mode=cglp_cut.row_mode,
             dual_backed_leaf_count=cglp_cut.dual_backed_leaf_count,
             dual_row_count=cglp_cut.dual_row_count,
+            bnu_leaf_union_status=cglp_cut.bnu_leaf_union_status,
+            bnu_leaf_count=cglp_cut.bnu_leaf_count,
+            bnu_dual_backed_leaf_count=cglp_cut.bnu_dual_backed_leaf_count,
+            bnu_missing_dual_leaf_count=cglp_cut.bnu_missing_dual_leaf_count,
             max_dual_row_gap=cglp_cut.max_dual_row_gap,
             cglp_certificate_count=cglp_cut.cglp_certificate_count,
             max_cglp_certificate_residual=cglp_cut.max_cglp_certificate_residual,
@@ -575,6 +587,10 @@ def solve_ring_benders_pst(
             row_mode=cut.row_mode,
             dual_backed_leaf_count=cut.dual_backed_leaf_count,
             dual_row_count=cut.dual_row_count,
+            bnu_leaf_union_status=cut.bnu_leaf_union_status,
+            bnu_leaf_count=cut.bnu_leaf_count,
+            bnu_dual_backed_leaf_count=cut.bnu_dual_backed_leaf_count,
+            bnu_missing_dual_leaf_count=cut.bnu_missing_dual_leaf_count,
             max_dual_row_gap=cut.max_dual_row_gap,
             cglp_certificate_count=cut.cglp_certificate_count,
             max_cglp_certificate_residual=cut.max_cglp_certificate_residual,

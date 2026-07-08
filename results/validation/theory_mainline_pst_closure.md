@@ -40,6 +40,9 @@ Status: PARTIAL
   propagated to the Benders trace and selected-tap BNU scenario-node CGLP,
   a scenario-node CGLP multiplier-certificate residual reconstructs
   selected-tap BNU cuts from the active node rows,
+  `bnu_leaf_status`, `bnu_leaves`, `bnu_dual_leaves`, and
+  `bnu_missing_leaves` audit whether all solved selected-tap Kocuk
+  leaves have solver-dual rows before CGLP projection,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   and final-master one-hot/eta fields identify the actual lower-bound

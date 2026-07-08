@@ -646,3 +646,11 @@ large run for a valid decomposition.
   This remains `PARTIAL / NOT COMPLETE`: it records the supported SDP cycle
   family inside the current solver-backed callback loop, not arbitrary Kocuk
   cycle-family/network closure.
+- Added a selected-tap BNU leaf-union audit before the Luo-Mehrotra
+  scenario-node CGLP projection. Each CGLP/Benders cut now carries
+  `bnu_leaf_status`, `bnu_leaves`, `bnu_dual_leaves`, and
+  `bnu_missing_leaves`, so the report distinguishes all solved selected-tap
+  Kocuk leaves from the subset with solver-dual rows and records any missing
+  dual-backed leaf before node-row projection. This remains
+  `PARTIAL / NOT COMPLETE`: it certifies the selected-tap BNU handoff count,
+  not the full finite-domain parametric symbolic multiplier-row closure.

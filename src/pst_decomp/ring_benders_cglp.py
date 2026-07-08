@@ -105,6 +105,10 @@ class RingCGLPCutData:
     leaf_count: int
     dual_backed_leaf_count: int
     dual_row_count: int
+    bnu_leaf_union_status: str
+    bnu_leaf_count: int
+    bnu_dual_backed_leaf_count: int
+    bnu_missing_dual_leaf_count: int
     max_dual_row_gap: float
     cglp_certificate_count: int
     max_cglp_certificate_residual: float
@@ -597,14 +601,23 @@ def solve_leaf_cglp_cut(
     selected_idx = tuple(tap_values).index(selected_tap)
     y_current = tuple(1 if idx == selected_idx else 0 for idx in range(len(tap_values)))
     dual_rows: tuple[RingLeafDualRow, ...] = ()
-    leaves = tuple(
+    solved_leaves = tuple(
         leaf for leaf in oracle.leaves
         if leaf.node.solver_status in SOLVED_STATUSES
         and isfinite(leaf.node.objective_value)
-        and leaf.node.dual_available
     )
+    leaves = tuple(
+        leaf for leaf in solved_leaves
+        if leaf.node.dual_available
+    )
+    bnu_leaf_count = len(solved_leaves)
+    bnu_dual_backed_leaf_count = len(leaves)
+    bnu_missing_dual_leaf_count = max(0, bnu_leaf_count - bnu_dual_backed_leaf_count)
     node_regions: tuple[FirstStageRegion, ...] = ()
     if parametric_all_tap_rows:
+        bnu_leaf_count = 0
+        bnu_dual_backed_leaf_count = 0
+        bnu_missing_dual_leaf_count = 0
         for tap_idx, tap in enumerate(tap_values):
             tap_oracle = (
                 oracle
@@ -623,12 +636,18 @@ def solve_leaf_cglp_cut(
                     use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 )
             )
-            tap_leaves = tuple(
+            tap_solved_leaves = tuple(
                 leaf for leaf in tap_oracle.leaves
                 if leaf.node.solver_status in SOLVED_STATUSES
                 and isfinite(leaf.node.objective_value)
-                and leaf.node.dual_available
             )
+            tap_leaves = tuple(
+                leaf for leaf in tap_solved_leaves
+                if leaf.node.dual_available
+            )
+            bnu_leaf_count += len(tap_solved_leaves)
+            bnu_dual_backed_leaf_count += len(tap_leaves)
+            bnu_missing_dual_leaf_count += max(0, len(tap_solved_leaves) - len(tap_leaves))
             for leaf in tap_leaves:
                 multiplier_rows, multiplier_active_rows, multiplier_l1 = (
                     _raw_pst_multiplier_summary(leaf.node)
@@ -939,12 +958,32 @@ def solve_leaf_cglp_cut(
         for row in dual_rows
     )
     uncovered_solver_row_count = sum(row.raw_recourse_unexported_count for row in dual_rows)
+    if parametric_all_tap_rows and dual_rows:
+        bnu_leaf_union_status = (
+            "FINITE_DOMAIN_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO"
+            if bnu_missing_dual_leaf_count == 0
+            else "FINITE_DOMAIN_PARTIAL_SOLVED_LEAF_BNU_CGLP_NOT_FULL_KOCUK_LUO"
+        )
+    elif use_selected_tap_raw_symbolic_node_rows and dual_rows:
+        bnu_leaf_union_status = (
+            "SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC"
+            if bnu_missing_dual_leaf_count == 0
+            else "SELECTED_TAP_PARTIAL_SOLVED_LEAF_BNU_CGLP_NOT_FULL_PARAMETRIC"
+        )
+    elif dual_rows:
+        bnu_leaf_union_status = "PERSPECTIVE_LEAF_EPIGRAPH_ROWS_NOT_RAW_BNU"
+    else:
+        bnu_leaf_union_status = "NO_DUAL_LEAF_ROWS_FALLBACK_ROOT_CUT"
     return RingCGLPCutData(
         coefficients=aggregated.coefficients,
         constant=aggregated.constant,
         leaf_count=scenario_cut.leaf_count,
         dual_backed_leaf_count=len(dual_rows),
         dual_row_count=len(dual_rows),
+        bnu_leaf_union_status=bnu_leaf_union_status,
+        bnu_leaf_count=bnu_leaf_count,
+        bnu_dual_backed_leaf_count=bnu_dual_backed_leaf_count,
+        bnu_missing_dual_leaf_count=bnu_missing_dual_leaf_count,
         max_dual_row_gap=max((row.duality_gap for row in dual_rows), default=float("inf")),
         cglp_certificate_count=cglp_certificate_count,
         max_cglp_certificate_residual=max_cglp_certificate_residual,

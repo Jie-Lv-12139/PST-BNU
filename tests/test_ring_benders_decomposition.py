@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from math import isfinite
 
 from pst_decomp.ring_ac_pst import RingACCase, solve_ring_fixed_tap
 from pst_decomp.ring_benders_decomposition import (
@@ -120,9 +121,25 @@ class RingBendersDecompositionTests(unittest.TestCase):
             use_selected_tap_raw_symbolic_node_rows=True,
         )
 
-        solved_leaf_count = sum(1 for leaf in oracle.leaves if leaf.node.dual_available)
+        solved_leaf_count = sum(
+            1
+            for leaf in oracle.leaves
+            if leaf.node.solver_status in {"optimal", "optimal_inaccurate"}
+            and isfinite(leaf.node.objective_value)
+        )
+        dual_leaf_count = sum(
+            1
+            for leaf in oracle.leaves
+            if leaf.node.solver_status in {"optimal", "optimal_inaccurate"}
+            and isfinite(leaf.node.objective_value)
+            and leaf.node.dual_available
+        )
         self.assertEqual(cut.row_mode, "selected_tap_raw_symbolic_multiplier_node_rows")
-        self.assertEqual(cut.dual_row_count, solved_leaf_count)
+        self.assertEqual(cut.bnu_leaf_union_status, "SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC")
+        self.assertEqual(cut.bnu_leaf_count, solved_leaf_count)
+        self.assertEqual(cut.bnu_dual_backed_leaf_count, dual_leaf_count)
+        self.assertEqual(cut.bnu_missing_dual_leaf_count, 0)
+        self.assertEqual(cut.dual_row_count, dual_leaf_count)
         self.assertLess(cut.dual_row_count, len(case.tap_values))
         self.assertEqual(cut.raw_symbolic_node_cut_count, cut.dual_row_count)
         self.assertLessEqual(cut.max_raw_symbolic_node_cut_value_gap, 1e-7)
@@ -203,6 +220,15 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(all(cut.max_raw_symbolic_node_cut_value_gap <= 1e-7 for cut in result.cuts))
         self.assertTrue(all(cut.cglp_certificate_count == cut.dual_row_count for cut in result.cuts))
         self.assertTrue(all(cut.max_cglp_certificate_residual <= 1e-7 for cut in result.cuts))
+        self.assertTrue(
+            all(
+                cut.bnu_leaf_union_status
+                == "SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC"
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(all(cut.bnu_missing_dual_leaf_count == 0 for cut in result.cuts))
+        self.assertTrue(all(cut.bnu_leaf_count == cut.bnu_dual_backed_leaf_count for cut in result.cuts))
         self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
         self.assertTrue(
             all(
@@ -476,6 +502,10 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_symbolic_piece_rows", text)
         self.assertIn("raw_symbolic_replaced_affine", text)
         self.assertIn("raw_symbolic_node_cuts", text)
+        self.assertIn("bnu_leaf_status", text)
+        self.assertIn("bnu_leaves", text)
+        self.assertIn("bnu_missing_leaves", text)
+        self.assertIn("SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC", text)
         self.assertIn("raw symbolic multiplier node cuts feed", text)
         self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("raw_symbolic_candidates", text)

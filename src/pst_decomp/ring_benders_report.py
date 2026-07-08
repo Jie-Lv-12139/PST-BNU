@@ -88,8 +88,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "",
         "## Iteration Trace",
         "",
-        "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
-        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+        "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | bnu_leaf_status | bnu_leaves | bnu_dual_leaves | bnu_missing_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for row, cut, oracle in zip(result.iterations, result.cuts, result.oracles):
         lines.append(
@@ -112,7 +112,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"{oracle.max_final_cycle_sdp_violation:.3e} | "
             f"{oracle.max_final_cycle_ms_violation:.3e} | "
             f"{cut.scenario_count} | {cut.scenario_aggregation_source} | "
-            f"{row.dual_backed_leaf_count} | {row.max_dual_row_gap:.3e} | "
+            f"{row.dual_backed_leaf_count} | {cut.bnu_leaf_union_status} | "
+            f"{cut.bnu_leaf_count} | {cut.bnu_dual_backed_leaf_count} | "
+            f"{cut.bnu_missing_dual_leaf_count} | {row.max_dual_row_gap:.3e} | "
             f"{cut.max_cglp_certificate_residual:.3e} | {cut.symbolic_row_count} | "
             f"{cut.raw_pst_constraint_dual_row_count} | {cut.raw_pst_loss_dual_row_count} | "
             f"{cut.raw_pst_parametric_row_count} | {cut.raw_pst_loss_parametric_row_count} | "
@@ -184,6 +186,15 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "validation run and it does not call an auxiliary oracle for every",
         "tap. In finite-domain parametric mode each tap instead gets its",
         "own local one-hot leaf region before the CGLP projection.",
+        "`bnu_leaf_status`, `bnu_leaves`, `bnu_dual_leaves`, and",
+        "`bnu_missing_leaves` audit the BNU leaf-union handoff into the",
+        "CGLP: selected-tap mode must account for every solved leaf in the",
+        "selected Kocuk oracle and explicitly expose any solved leaf that",
+        "lacks a solver dual row. This is still a selected-tap BNU audit,",
+        "not a full finite-domain parametric Luo-Mehrotra closure; when the",
+        "selected-tap raw-symbolic BNU path covers every solved dual-backed",
+        "leaf, its label is",
+        "`SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC`.",
         "In selected-tap BNU and finite-domain local-region modes,",
         "`cglp_cert_gap` records the scenario-node CGLP multiplier-certificate",
         "residual that reconstructs the reported master cut from the node rows.",
