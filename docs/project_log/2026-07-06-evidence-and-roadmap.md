@@ -714,10 +714,11 @@ large run for a valid decomposition.
   `validated_fallback_cut_count`, proving that the active selected-tap
   CGLP/Benders cuts are installed as master cuts under a master-selected-tap
   oracle policy rather than being merely an upfront finite-tap enumeration.
-  Under the no-direct-tap-cost convention, two raw selected-tap BNU rows are
-  globally invalid and are replaced before master insertion, so the active
-  report correctly has `cglp_cuts_drive_master: True` and
-  `bnu_cuts_drive_master: False`.
+  Under the no-direct-tap-cost convention, raw selected-tap BNU rows that are
+  not all-tap valid are now re-generated through fixed-tap BNU leaf regions
+  plus a complement floor region before master insertion, so the active report
+  has `cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, and
+  `validated_fallback_cut_count: 0`.
   This remains `PARTIAL / NOT COMPLETE`: it answers the current BNU-connection
   audit, but it still does not finish the complete Luo-Mehrotra symbolic
   multiplier-row system or arbitrary-network Kocuk branch-and-cut closure.

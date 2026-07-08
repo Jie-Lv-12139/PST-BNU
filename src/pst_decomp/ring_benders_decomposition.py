@@ -396,6 +396,160 @@ def _aggregate_recourse_scenarios(
     )
 
 
+def _ring_benders_cut_from_cglp(
+    *,
+    cglp_cut,
+    selected_tap: int,
+    master_y: Sequence[int | float],
+    scenario_count: int,
+    total_variation_radius: float,
+) -> RingBendersCut:
+    (
+        aggregated_coefficients,
+        aggregated_constant,
+        cut_source,
+        scenario_probabilities,
+        scenario_names,
+        aggregation_source,
+    ) = _aggregate_recourse_scenarios(
+        cglp_cut=cglp_cut,
+        y_current=master_y,
+        scenario_count=scenario_count,
+        total_variation_radius=total_variation_radius,
+    )
+    return RingBendersCut(
+        selected_tap=selected_tap,
+        coefficients=aggregated_coefficients,
+        constant=aggregated_constant,
+        source=cut_source,
+        row_mode=cglp_cut.row_mode,
+        dual_backed_leaf_count=cglp_cut.dual_backed_leaf_count,
+        dual_row_count=cglp_cut.dual_row_count,
+        bnu_tap_domain_status=cglp_cut.bnu_tap_domain_status,
+        bnu_tap_count=cglp_cut.bnu_tap_count,
+        bnu_covered_tap_count=cglp_cut.bnu_covered_tap_count,
+        bnu_missing_tap_count=cglp_cut.bnu_missing_tap_count,
+        bnu_leaf_union_status=cglp_cut.bnu_leaf_union_status,
+        bnu_leaf_count=cglp_cut.bnu_leaf_count,
+        bnu_dual_backed_leaf_count=cglp_cut.bnu_dual_backed_leaf_count,
+        bnu_missing_dual_leaf_count=cglp_cut.bnu_missing_dual_leaf_count,
+        bnu_partition_status=cglp_cut.bnu_partition_status,
+        bnu_partition_leaf_count=cglp_cut.bnu_partition_leaf_count,
+        bnu_partition_volume_gap=cglp_cut.bnu_partition_volume_gap,
+        bnu_partition_max_depth=cglp_cut.bnu_partition_max_depth,
+        max_dual_row_gap=cglp_cut.max_dual_row_gap,
+        cglp_certificate_count=cglp_cut.cglp_certificate_count,
+        max_cglp_certificate_residual=cglp_cut.max_cglp_certificate_residual,
+        symbolic_row_count=cglp_cut.symbolic_row_count,
+        symbolic_row_status=cglp_cut.symbolic_row_status,
+        raw_pst_constraint_dual_row_count=cglp_cut.raw_pst_constraint_dual_row_count,
+        max_raw_pst_constraint_dual_abs=cglp_cut.max_raw_pst_constraint_dual_abs,
+        raw_pst_loss_dual_row_count=cglp_cut.raw_pst_loss_dual_row_count,
+        max_raw_pst_loss_dual_abs=cglp_cut.max_raw_pst_loss_dual_abs,
+        raw_pst_loss_parametric_row_count=cglp_cut.raw_pst_loss_parametric_row_count,
+        max_raw_pst_loss_parametric_row_residual=(
+            cglp_cut.max_raw_pst_loss_parametric_row_residual
+        ),
+        raw_pst_parametric_row_count=cglp_cut.raw_pst_parametric_row_count,
+        max_raw_pst_parametric_row_residual=cglp_cut.max_raw_pst_parametric_row_residual,
+        raw_pst_multiplier_row_count=cglp_cut.raw_pst_multiplier_row_count,
+        raw_pst_multiplier_active_row_count=cglp_cut.raw_pst_multiplier_active_row_count,
+        raw_pst_multiplier_coefficient_l1=cglp_cut.raw_pst_multiplier_coefficient_l1,
+        raw_pst_symbolic_master_row_count=cglp_cut.raw_pst_symbolic_master_row_count,
+        raw_pst_symbolic_master_coefficient_l1=(
+            cglp_cut.raw_pst_symbolic_master_coefficient_l1
+        ),
+        max_raw_pst_symbolic_master_row_residual=(
+            cglp_cut.max_raw_pst_symbolic_master_row_residual
+        ),
+        raw_affine_multiplier_row_count=cglp_cut.raw_affine_multiplier_row_count,
+        raw_affine_multiplier_active_row_count=(
+            cglp_cut.raw_affine_multiplier_active_row_count
+        ),
+        raw_affine_multiplier_coefficient_l1=(
+            cglp_cut.raw_affine_multiplier_coefficient_l1
+        ),
+        raw_affine_multiplier_constant_l1=cglp_cut.raw_affine_multiplier_constant_l1,
+        raw_affine_symbolic_constant_row_count=(
+            cglp_cut.raw_affine_symbolic_constant_row_count
+        ),
+        raw_affine_symbolic_constant_l1=cglp_cut.raw_affine_symbolic_constant_l1,
+        max_raw_affine_symbolic_constant_residual=(
+            cglp_cut.max_raw_affine_symbolic_constant_residual
+        ),
+        raw_constraint_inventory_row_count=cglp_cut.raw_constraint_inventory_row_count,
+        raw_constraint_inventory_unexported_count=(
+            cglp_cut.raw_constraint_inventory_unexported_count
+        ),
+        max_raw_constraint_inventory_dual_objective_gap=(
+            cglp_cut.max_raw_constraint_inventory_dual_objective_gap
+        ),
+        raw_affine_recourse_row_count=cglp_cut.raw_affine_recourse_row_count,
+        raw_affine_recourse_unexported_conic_count=(
+            cglp_cut.raw_affine_recourse_unexported_conic_count
+        ),
+        max_raw_affine_recourse_residual=cglp_cut.max_raw_affine_recourse_residual,
+        raw_conic_recourse_row_count=cglp_cut.raw_conic_recourse_row_count,
+        raw_recourse_unexported_count=cglp_cut.raw_recourse_unexported_count,
+        max_raw_conic_recourse_residual=cglp_cut.max_raw_conic_recourse_residual,
+        raw_conic_symbolic_support_row_count=(
+            cglp_cut.raw_conic_symbolic_support_row_count
+        ),
+        raw_conic_symbolic_support_coefficient_l1=(
+            cglp_cut.raw_conic_symbolic_support_coefficient_l1
+        ),
+        raw_conic_symbolic_support_constant_l1=(
+            cglp_cut.raw_conic_symbolic_support_constant_l1
+        ),
+        max_raw_conic_symbolic_support_residual=(
+            cglp_cut.max_raw_conic_symbolic_support_residual
+        ),
+        raw_symbolic_multiplier_piece_row_count=(
+            cglp_cut.raw_symbolic_multiplier_piece_row_count
+        ),
+        raw_symbolic_multiplier_replaced_affine_row_count=(
+            cglp_cut.raw_symbolic_multiplier_replaced_affine_row_count
+        ),
+        raw_symbolic_projection_source_row_count=(
+            cglp_cut.raw_symbolic_projection_source_row_count
+        ),
+        raw_symbolic_projection_projected_row_count=(
+            cglp_cut.raw_symbolic_projection_projected_row_count
+        ),
+        raw_symbolic_projection_replaced_row_count=(
+            cglp_cut.raw_symbolic_projection_replaced_row_count
+        ),
+        raw_symbolic_projection_unaccounted_row_count=(
+            cglp_cut.raw_symbolic_projection_unaccounted_row_count
+        ),
+        raw_symbolic_projection_status=cglp_cut.raw_symbolic_projection_status,
+        raw_symbolic_multiplier_candidate_count=(
+            cglp_cut.raw_symbolic_multiplier_candidate_count
+        ),
+        max_raw_symbolic_multiplier_objective_gap=(
+            cglp_cut.max_raw_symbolic_multiplier_objective_gap
+        ),
+        raw_symbolic_node_cut_count=cglp_cut.raw_symbolic_node_cut_count,
+        max_raw_symbolic_node_cut_value_gap=(
+            cglp_cut.max_raw_symbolic_node_cut_value_gap
+        ),
+        raw_symbolic_multiplier_coverage_status=(
+            cglp_cut.raw_symbolic_multiplier_coverage_status
+        ),
+        raw_symbolic_multiplier_covered_solver_row_count=(
+            cglp_cut.raw_symbolic_multiplier_covered_solver_row_count
+        ),
+        raw_symbolic_multiplier_uncovered_solver_row_count=(
+            cglp_cut.raw_symbolic_multiplier_uncovered_solver_row_count
+        ),
+        validated_all_taps=False,
+        scenario_count=scenario_count,
+        scenario_probabilities=scenario_probabilities,
+        scenario_names=scenario_names,
+        scenario_aggregation_source=aggregation_source,
+    )
+
+
 def _has_ring_network(case: RingACCase) -> bool:
     return case.bus_count >= 3 and case.branch_count >= case.bus_count
 
@@ -902,6 +1056,37 @@ def solve_ring_benders_pst(
             scenario_names=cut.scenario_names,
             scenario_aggregation_source=cut.scenario_aggregation_source,
         )
+        if (
+            use_selected_tap_raw_symbolic_node_rows
+            and not _validate_cut(case, cut, gap_tolerance)
+        ):
+            complement_cglp_cut = solve_leaf_cglp_cut(
+                case=case,
+                tap_values=case.tap_values,
+                selected_tap=master.selected_tap,
+                oracle=oracle,
+                global_floor=global_floor,
+                parametric_all_tap_rows=False,
+                parametric_max_nodes=max_nodes_per_tap,
+                use_selected_tap_raw_symbolic_node_rows=True,
+                use_selected_tap_complement_floor=True,
+                use_kocuk_callback_policy=use_kocuk_callback_policy,
+                use_obbt_bound_tightening=use_obbt_bound_tightening,
+                use_obbt_dual_improvement=use_obbt_dual_improvement,
+                use_cut_loop=use_cut_loop,
+                use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                use_cycle_discretized_mccormick_cut_loop=(
+                    use_cycle_discretized_mccormick_cut_loop
+                ),
+                use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+            )
+            cut = _ring_benders_cut_from_cglp(
+                cglp_cut=complement_cglp_cut,
+                selected_tap=master.selected_tap,
+                master_y=master.y,
+                scenario_count=scenario_count,
+                total_variation_radius=total_variation_radius,
+            )
         cut = _validated_fallback_cut(
             case=case,
             cut=cut,
@@ -949,13 +1134,20 @@ def solve_ring_benders_pst(
     )
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
+        "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
         "finite_domain_raw_symbolic_multiplier_node_rows",
     }
     fallback_row_mode = (
         "selected_tap_validated_integer_l_shaped_fallback_from_invalid_raw_symbolic"
     )
+    complement_floor_row_mode = (
+        "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor"
+    )
     validated_fallback_cut_count = sum(
         1 for cut in cuts if cut.row_mode == fallback_row_mode
+    )
+    complement_floor_cut_count = sum(
+        1 for cut in cuts if cut.row_mode == complement_floor_row_mode
     )
     bnu_cuts_drive_master = (
         len(cuts) > 0
@@ -970,7 +1162,11 @@ def solve_ring_benders_pst(
     )
     if use_selected_tap_raw_symbolic_node_rows:
         if bnu_cuts_drive_master:
-            bnu_connection_status = "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC"
+            bnu_connection_status = (
+                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC"
+                if complement_floor_cut_count > 0
+                else "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC"
+            )
         elif cglp_cuts_drive_master and validated_fallback_cut_count > 0:
             bnu_connection_status = (
                 "VALIDATED_SELECTED_TAP_CGLP_CUTS_DRIVE_MASTER_WITH_"
@@ -1058,9 +1254,17 @@ def solve_ring_benders_pst(
                 if use_selected_tap_raw_symbolic_node_rows
                 and validated_fallback_cut_count > 0
                 else (
-                    "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
+                    (
+                        "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_"
+                        "COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO"
+                    )
                     if use_selected_tap_raw_symbolic_node_rows
-                    else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+                    and complement_floor_cut_count > 0
+                    else (
+                        "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
+                        if use_selected_tap_raw_symbolic_node_rows
+                        else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+                    )
                 )
             )
         ),

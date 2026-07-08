@@ -265,7 +265,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             all(cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0 for cut in result.cuts)
         )
 
-    def test_invalid_global_raw_symbolic_cut_falls_back_to_valid_benders_cut(self):
+    def test_selected_raw_symbolic_cut_uses_complement_region_not_fallback(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
             max_iterations=1,
@@ -281,21 +281,21 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(result.cuts[0].validated_all_taps)
         self.assertEqual(
             result.cuts[0].row_mode,
-            "selected_tap_validated_integer_l_shaped_fallback_from_invalid_raw_symbolic",
+            "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
         )
         self.assertTrue(result.cglp_cuts_drive_master)
-        self.assertFalse(result.bnu_cuts_drive_master)
-        self.assertEqual(result.validated_fallback_cut_count, 1)
+        self.assertTrue(result.bnu_cuts_drive_master)
+        self.assertEqual(result.validated_fallback_cut_count, 0)
         self.assertEqual(
             result.bnu_connection_status,
-            "VALIDATED_SELECTED_TAP_CGLP_CUTS_DRIVE_MASTER_WITH_INTEGER_FALLBACKS_NOT_FULL_PARAMETRIC",
+            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
         )
         self.assertLessEqual(result.lower_bound, result.upper_bound + 1e-7)
 
         text = render_ring_benders_report(result)
         self.assertIn("cglp_cuts_drive_master: `True`", text)
-        self.assertIn("validated_fallback_cut_count: `1`", text)
-        self.assertIn("globally invalid raw selected-tap row is not inserted", text)
+        self.assertIn("validated_fallback_cut_count: `0`", text)
+        self.assertIn("complement floor region", text)
 
     def test_benders_result_can_audit_finite_domain_bnu_without_driving_master(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
@@ -486,15 +486,15 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.best_tap, -1)
         self.assertLess(len(result.evaluated_taps), len(RingACCase.sample().tap_values))
         self.assertTrue(result.cglp_cuts_drive_master)
-        self.assertFalse(result.bnu_cuts_drive_master)
-        self.assertEqual(result.validated_fallback_cut_count, 2)
+        self.assertTrue(result.bnu_cuts_drive_master)
+        self.assertEqual(result.validated_fallback_cut_count, 0)
         self.assertEqual(
             result.bnu_connection_status,
-            "VALIDATED_SELECTED_TAP_CGLP_CUTS_DRIVE_MASTER_WITH_INTEGER_FALLBACKS_NOT_FULL_PARAMETRIC",
+            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
         )
         self.assertEqual(
             result.dual_row_status,
-            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_VALIDATED_INTEGER_FALLBACKS_NOT_FULL_KOCUK_LUO",
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO",
         )
         self.assertTrue(
             all(

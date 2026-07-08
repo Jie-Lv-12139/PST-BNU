@@ -57,13 +57,16 @@ records `bnu_connection_status`, `oracle_call_policy`, and
 `bnu_cuts_drive_master`, plus `cglp_cuts_drive_master` and
 `validated_fallback_cut_count`, making the active connection explicit:
 globally valid selected-tap BNU cuts are inserted as master rows, but a raw
-selected-tap row that fails all-tap validity is replaced by a validated integer
-L-shaped recourse lower-bound row before the master sees it. Thus the active
+selected-tap row that fails all-tap validity is re-generated through a CGLP
+with fixed-tap BNU leaf regions plus a complement floor region before the
+master sees it. Thus the active
 no-direct-tap-cost report has `cglp_cuts_drive_master: True`,
-`bnu_cuts_drive_master: False`, and `validated_fallback_cut_count: 2`; it is a
+`bnu_cuts_drive_master: True`, and `validated_fallback_cut_count: 0`; it is a
 master-selected-tap CGLP/Benders loop, not upfront finite-domain enumeration
-and not a pure raw-BNU closure. The finite-domain all-tap BNU run is only a
-non-driving audit sidecar unless finite-domain mode is explicitly used.
+and no longer relies on post-hoc integer fallback rows for the active demo. It
+is still not full finite-domain raw-BNU closure because only master-visited
+tap regions enter the driving CGLP; the finite-domain all-tap BNU run is only
+a non-driving audit sidecar unless finite-domain mode is explicitly used.
 The trace also
 audits tap-domain coverage with `bnu_tap_status`, `bnu_taps`,
 `bnu_covered_taps`, and `bnu_missing_taps`, so the report distinguishes the
@@ -343,13 +346,12 @@ the master is solved, how many are active at the current one-hot solution, the
 maximum row violation, and the minimum slack. This closes the previous evidence
 gap between "cut generated" and "cut enforced by the master MILP", but it is
 still not the complete symbolic parametric multiplier-row system.
-The Benders report additionally records whether the selected-tap BNU rows
+The Benders report additionally records whether the selected-tap BNU/CGLP rows
 drive those master rows (`bnu_cuts_drive_master`), whether the generated
-CGLP/Benders rows drive those master rows after any validity fallback
-(`cglp_cuts_drive_master`), how many fallback rows were needed
-(`validated_fallback_cut_count`), and whether the oracle calls follow
-master-selected taps rather than an upfront full-domain enumeration
-(`oracle_call_policy`).
+CGLP/Benders rows drive those master rows (`cglp_cuts_drive_master`), how many
+post-hoc fallback rows were needed (`validated_fallback_cut_count`), and
+whether the oracle calls follow master-selected taps rather than an upfront
+full-domain enumeration (`oracle_call_policy`).
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,
 activity, violation, minimum-slack audit, selected tap, eta, and one-hot

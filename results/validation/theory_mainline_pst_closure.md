@@ -55,9 +55,9 @@ Status: PARTIAL
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   `bnu_connection_status`, `oracle_call_policy`,
   `bnu_cuts_drive_master`, `cglp_cuts_drive_master`, and
-  `validated_fallback_cut_count` distinguish pure selected-tap BNU
-  master cuts from validated fallback cuts and upfront finite-tap
-  enumeration,
+  `validated_fallback_cut_count` distinguish selected-tap BNU/CGLP
+  master cuts, complement-floor repairs, post-hoc fallback cuts, and
+  upfront finite-tap enumeration,
   and final-master one-hot/eta fields identify the actual lower-bound
   master solution,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
