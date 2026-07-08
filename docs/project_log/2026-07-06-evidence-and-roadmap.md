@@ -834,11 +834,18 @@ large run for a valid decomposition.
   fixed-tap second-stage oracles, exports selected-tap BNU raw symbolic
   multiplier rows into scenario-node CGLP cuts, and records
   `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`.
-  The regenerated report records `finite_domain_selector_bundle_status:
+  That checkpoint recorded `finite_domain_selector_bundle_status:
   NOT_USED`, `master_visited_taps: 11/13`, `master_visited_all_taps: False`,
   `best_tap: -1`, and `gap: 9.515e-04`. The selector-bundle implementation is
   retained as an optional acceleration/audit module, but it is no longer the
   active theory-mainline demo path. Status remains `PARTIAL / NOT COMPLETE`.
+- Added a zero-cost tie rule to the no-direct-tap-cost one-hot master: when
+  multiple tap vertices have the same cut-only lower bound, the master chooses
+  a center-first representative instead of inheriting the MILP solver endpoint
+  ordering. This does not add tap cost or solve extra second-stage oracles; it
+  reduces the active trace from the old endpoint scan `6,5,...,-4` to
+  `0,-1,1,-2,2,-3,3,-4`, with `master_visited_taps: 8/13`, `best_tap: -1`,
+  and `master_visited_all_taps: False`.
 - Generalized Kocuk SEP(M) cycle-McCormick separation from the hard-coded
   three-cycle slice to detected all-simple cycles in the RingACCase topology.
   The separator now uses a dynamic `2|C|` cycle-product McCormick lift and the

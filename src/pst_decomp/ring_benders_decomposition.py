@@ -873,6 +873,35 @@ def _pst_on_ring(case: RingACCase) -> bool:
     return _has_ring_network(case) and any(branch.has_pst for branch in case.branches)
 
 
+def _master_solution_for_tap(
+    case: RingACCase,
+    cuts: Sequence[RingBendersCut],
+    *,
+    tap: int,
+    global_floor: float,
+) -> RingMasterSolution:
+    y_values = _one_hot(case.tap_values, tap)
+    eta_value = max(
+        (cut.value(y_values) for cut in cuts),
+        default=global_floor,
+    )
+    eta_value = max(global_floor, float(eta_value))
+    lower_bound = _tap_direct_cost(case, tap) + eta_value
+    cut_slacks = tuple(eta_value - cut.value(y_values) for cut in cuts)
+    max_cut_violation = max((max(0.0, -slack) for slack in cut_slacks), default=0.0)
+    return RingMasterSolution(
+        "optimal",
+        tap,
+        eta_value,
+        lower_bound,
+        y_values,
+        len(cuts),
+        sum(1 for slack in cut_slacks if abs(slack) <= 1e-7),
+        float(max_cut_violation),
+        min(cut_slacks, default=0.0),
+    )
+
+
 def _solve_master(
     case: RingACCase,
     cuts: Sequence[RingBendersCut],
@@ -920,23 +949,30 @@ def _solve_master(
             inf,
             -inf,
         )
-    y_values = tuple(1 if value >= 0.5 else 0 for value in result.x[: len(tap_values)])
-    selected_idx = y_values.index(1)
-    selected_tap = tap_values[selected_idx]
-    eta_value = float(result.x[eta_idx])
-    lower_bound = _tap_direct_cost(case, selected_tap) + eta_value
-    cut_slacks = tuple(eta_value - cut.value(y_values) for cut in cuts)
-    max_cut_violation = max((max(0.0, -slack) for slack in cut_slacks), default=0.0)
-    return RingMasterSolution(
-        "optimal",
-        selected_tap,
-        eta_value,
-        lower_bound,
-        y_values,
-        len(cuts),
-        sum(1 for slack in cut_slacks if abs(slack) <= 1e-7),
-        float(max_cut_violation),
-        min(cut_slacks, default=0.0),
+
+    # Deterministic tie-breaking over cut-only master vertices; no recourse call
+    # is made here and no direct tap cost is introduced.
+    candidates = tuple(
+        _master_solution_for_tap(
+            case,
+            cuts,
+            tap=tap,
+            global_floor=global_floor,
+        )
+        for tap in tap_values
+    )
+    best_lower = min(candidate.lower_bound for candidate in candidates)
+    optimal_candidates = tuple(
+        candidate
+        for candidate in candidates
+        if candidate.lower_bound <= best_lower + 1e-9
+    )
+    return min(
+        optimal_candidates,
+        key=lambda candidate: (
+            abs(candidate.selected_tap),
+            candidate.selected_tap,
+        ),
     )
 
 

@@ -508,6 +508,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             ["This run includes load-scaled ring PST recourse scenarios."]
             if has_load_scaled_scenarios else []
         ),
+        "The no-direct-tap-cost master keeps the same objective; when several",
+        "one-hot tap vertices have the same cut-only lower bound, the reported",
+        "trace resolves only that zero-cost tie by a center-first rule instead",
+        "of inheriting the MILP solver's endpoint ordering.",
         "In finite-domain selector-bundle mode, the same BNU/CGLP row union",
         "also generates a binary one-hot master cut",
         "`eta >= sum_t theta_t y_t`, where each theta is the Luo worst-case",

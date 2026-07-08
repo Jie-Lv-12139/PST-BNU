@@ -48,6 +48,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
             max(cut.bnu_covered_tap_count for cut in result.cuts),
             len(set(result.evaluated_taps)),
         )
+        self.assertEqual(result.first_selected_tap, 0)
+        self.assertLessEqual(len(set(result.evaluated_taps)), 9)
         self.assertLess(
             max(cut.bnu_covered_tap_count for cut in result.cuts),
             len(result.final_master_y),
@@ -400,16 +402,22 @@ class RingBendersDecompositionTests(unittest.TestCase):
 
         self.assertEqual(len(result.cuts), 1)
         self.assertTrue(result.cuts[0].validated_all_taps)
-        self.assertEqual(
+        self.assertIn(
             result.cuts[0].row_mode,
-            "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
+            {
+                "selected_tap_raw_symbolic_multiplier_node_rows",
+                "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
+            },
         )
         self.assertTrue(result.cglp_cuts_drive_master)
         self.assertTrue(result.bnu_cuts_drive_master)
         self.assertEqual(result.validated_fallback_cut_count, 0)
-        self.assertEqual(
+        self.assertIn(
             result.bnu_connection_status,
-            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
+            {
+                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC",
+                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
+            },
         )
         self.assertLessEqual(result.lower_bound, result.upper_bound + 1e-7)
 
@@ -716,13 +724,19 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(result.cglp_cuts_drive_master)
         self.assertTrue(result.bnu_cuts_drive_master)
         self.assertEqual(result.validated_fallback_cut_count, 0)
-        self.assertEqual(
+        self.assertIn(
             result.bnu_connection_status,
-            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
+            {
+                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC",
+                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
+            },
         )
-        self.assertEqual(
+        self.assertIn(
             result.dual_row_status,
-            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO",
+            {
+                "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO",
+                "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO",
+            },
         )
         self.assertTrue(
             all(

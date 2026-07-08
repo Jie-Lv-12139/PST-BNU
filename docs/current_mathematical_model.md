@@ -62,7 +62,8 @@ active connection explicit. The active no-direct-tap-cost report has
 `cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, and
 `validated_fallback_cut_count: 0`, with
 `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`; it
-closes the demo gap without visiting the whole tap domain.
+uses a zero-cost center-first tie rule only among equal cut-only master
+vertices, and closes the demo gap without visiting the whole tap domain.
 The trace also
 audits tap-domain coverage with `bnu_tap_status`, `bnu_taps`,
 `bnu_covered_taps`, and `bnu_missing_taps`, so the report distinguishes the
@@ -78,8 +79,9 @@ into the BNU trace with `bnu_partition_status`, `bnu_partition_leaves`,
 requirement that the branch-and-cut leaf nodes form the union used by the
 scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders trace closes
 the numerical gap with best tap `-1`. The active two-scenario run records
-`finite_domain_selector_bundle_status: NOT_USED`, `master_visited_taps: 11/13`,
-and `master_visited_all_taps: False`, so the active report no longer uses the
+`finite_domain_selector_bundle_status: NOT_USED`, `first_selected_tap: 0`,
+`master_visited_taps: 8/13`, and `master_visited_all_taps: False`, so the
+active report no longer uses the
 finite-domain selector bundle as the main closure path. The selector bundle is
 kept as an optional acceleration module, not as the current theory-closure
 claim.
