@@ -182,6 +182,9 @@ class RingCGLPCutData:
     raw_symbolic_multiplier_coverage_status: str
     raw_symbolic_multiplier_covered_solver_row_count: int
     raw_symbolic_multiplier_uncovered_solver_row_count: int
+    raw_multiplier_row_ledger_status: str
+    raw_multiplier_row_ledger_covered_count: int
+    raw_multiplier_row_ledger_uncovered_count: int
     node_ids: tuple[str, ...]
     row_mode: str
     domain_bundle_target_taps: tuple[int, ...] = ()
@@ -234,6 +237,50 @@ def _raw_symbolic_projection_status(
     if unaccounted_row_count == 0:
         return "ALL_RAW_SYMBOLIC_ROWS_PROJECTED_OR_REPLACED_NOT_FULL_PARAMETRIC"
     return "PARTIAL_RAW_SYMBOLIC_ROWS_PROJECTED_NOT_FULL_PARAMETRIC"
+
+
+def _raw_multiplier_row_ledger_status(
+    *,
+    raw_pst_parametric_row_count: int,
+    raw_pst_multiplier_row_count: int,
+    raw_affine_recourse_row_count: int,
+    raw_affine_multiplier_row_count: int,
+    raw_conic_recourse_row_count: int,
+    raw_conic_symbolic_support_row_count: int,
+    raw_recourse_unexported_count: int,
+    raw_symbolic_multiplier_uncovered_solver_row_count: int,
+    raw_symbolic_projection_unaccounted_row_count: int,
+    max_raw_constraint_inventory_dual_objective_gap: float,
+    tolerance: float = 1e-7,
+) -> tuple[str, int, int]:
+    covered_count = (
+        raw_pst_parametric_row_count
+        + raw_affine_recourse_row_count
+        + raw_conic_recourse_row_count
+    )
+    uncovered_count = (
+        max(0, raw_pst_parametric_row_count - raw_pst_multiplier_row_count)
+        + max(0, raw_affine_recourse_row_count - raw_affine_multiplier_row_count)
+        + max(0, raw_conic_recourse_row_count - raw_conic_symbolic_support_row_count)
+        + raw_recourse_unexported_count
+        + raw_symbolic_multiplier_uncovered_solver_row_count
+        + raw_symbolic_projection_unaccounted_row_count
+    )
+    if covered_count <= 0:
+        return ("NO_RAW_MULTIPLIER_LEDGER_ROWS", covered_count, uncovered_count)
+    if uncovered_count != 0:
+        return (
+            "RAW_MULTIPLIER_ROW_LEDGER_INCOMPLETE",
+            covered_count,
+            uncovered_count,
+        )
+    if max_raw_constraint_inventory_dual_objective_gap > tolerance:
+        return (
+            "RAW_MULTIPLIER_ROW_LEDGER_DUAL_OBJECTIVE_FAIL",
+            covered_count,
+            uncovered_count,
+        )
+    return ("PASS", covered_count, uncovered_count)
 
 
 def one_hot_region(tap_values: Sequence[int]) -> FirstStageRegion:
@@ -1260,6 +1307,53 @@ def solve_leaf_cglp_cut(
     raw_symbolic_projection_unaccounted_row_count = sum(
         row.raw_symbolic_projection_unaccounted_row_count for row in dual_rows
     )
+    raw_pst_parametric_row_count = sum(
+        row.raw_pst_parametric_row_count for row in dual_rows
+    )
+    raw_pst_multiplier_row_count = sum(
+        row.raw_pst_multiplier_row_count for row in dual_rows
+    )
+    raw_affine_recourse_row_count = sum(
+        row.raw_affine_recourse_row_count for row in dual_rows
+    )
+    raw_affine_multiplier_row_count = sum(
+        row.raw_affine_multiplier_row_count for row in dual_rows
+    )
+    raw_conic_recourse_row_count = sum(
+        row.raw_conic_recourse_row_count for row in dual_rows
+    )
+    raw_conic_symbolic_support_row_count = sum(
+        row.raw_conic_symbolic_support_row_count for row in dual_rows
+    )
+    raw_recourse_unexported_count = sum(
+        row.raw_recourse_unexported_count for row in dual_rows
+    )
+    max_raw_constraint_inventory_dual_objective_gap = max(
+        (row.raw_constraint_inventory_dual_objective_gap for row in dual_rows),
+        default=float("inf"),
+    )
+    (
+        raw_multiplier_row_ledger_status,
+        raw_multiplier_row_ledger_covered_count,
+        raw_multiplier_row_ledger_uncovered_count,
+    ) = _raw_multiplier_row_ledger_status(
+        raw_pst_parametric_row_count=raw_pst_parametric_row_count,
+        raw_pst_multiplier_row_count=raw_pst_multiplier_row_count,
+        raw_affine_recourse_row_count=raw_affine_recourse_row_count,
+        raw_affine_multiplier_row_count=raw_affine_multiplier_row_count,
+        raw_conic_recourse_row_count=raw_conic_recourse_row_count,
+        raw_conic_symbolic_support_row_count=raw_conic_symbolic_support_row_count,
+        raw_recourse_unexported_count=raw_recourse_unexported_count,
+        raw_symbolic_multiplier_uncovered_solver_row_count=(
+            uncovered_solver_row_count
+        ),
+        raw_symbolic_projection_unaccounted_row_count=(
+            raw_symbolic_projection_unaccounted_row_count
+        ),
+        max_raw_constraint_inventory_dual_objective_gap=(
+            max_raw_constraint_inventory_dual_objective_gap
+        ),
+    )
     return RingCGLPCutData(
         coefficients=aggregated.coefficients,
         constant=aggregated.constant,
@@ -1315,16 +1409,12 @@ def solve_leaf_cglp_cut(
             (row.max_raw_pst_loss_parametric_row_residual for row in dual_rows),
             default=float("inf"),
         ),
-        raw_pst_parametric_row_count=sum(
-            row.raw_pst_parametric_row_count for row in dual_rows
-        ),
+        raw_pst_parametric_row_count=raw_pst_parametric_row_count,
         max_raw_pst_parametric_row_residual=max(
             (row.max_raw_pst_parametric_row_residual for row in dual_rows),
             default=float("inf"),
         ),
-        raw_pst_multiplier_row_count=sum(
-            row.raw_pst_multiplier_row_count for row in dual_rows
-        ),
+        raw_pst_multiplier_row_count=raw_pst_multiplier_row_count,
         raw_pst_multiplier_active_row_count=sum(
             row.raw_pst_multiplier_active_row_count for row in dual_rows
         ),
@@ -1375,13 +1465,10 @@ def solve_leaf_cglp_cut(
         raw_constraint_inventory_unexported_count=sum(
             row.raw_constraint_inventory_unexported_count for row in dual_rows
         ),
-        max_raw_constraint_inventory_dual_objective_gap=max(
-            (row.raw_constraint_inventory_dual_objective_gap for row in dual_rows),
-            default=float("inf"),
+        max_raw_constraint_inventory_dual_objective_gap=(
+            max_raw_constraint_inventory_dual_objective_gap
         ),
-        raw_affine_recourse_row_count=sum(
-            row.raw_affine_recourse_row_count for row in dual_rows
-        ),
+        raw_affine_recourse_row_count=raw_affine_recourse_row_count,
         raw_affine_recourse_unexported_conic_count=sum(
             row.raw_affine_recourse_unexported_conic_count for row in dual_rows
         ),
@@ -1389,19 +1476,13 @@ def solve_leaf_cglp_cut(
             (row.max_raw_affine_recourse_residual for row in dual_rows),
             default=float("inf"),
         ),
-        raw_conic_recourse_row_count=sum(
-            row.raw_conic_recourse_row_count for row in dual_rows
-        ),
-        raw_recourse_unexported_count=sum(
-            row.raw_recourse_unexported_count for row in dual_rows
-        ),
+        raw_conic_recourse_row_count=raw_conic_recourse_row_count,
+        raw_recourse_unexported_count=raw_recourse_unexported_count,
         max_raw_conic_recourse_residual=max(
             (row.max_raw_conic_recourse_residual for row in dual_rows),
             default=float("inf"),
         ),
-        raw_conic_symbolic_support_row_count=sum(
-            row.raw_conic_symbolic_support_row_count for row in dual_rows
-        ),
+        raw_conic_symbolic_support_row_count=raw_conic_symbolic_support_row_count,
         raw_conic_symbolic_support_coefficient_l1=sum(
             row.raw_conic_symbolic_support_coefficient_l1 for row in dual_rows
         ),
@@ -1466,6 +1547,11 @@ def solve_leaf_cglp_cut(
         ),
         raw_symbolic_multiplier_covered_solver_row_count=covered_solver_row_count,
         raw_symbolic_multiplier_uncovered_solver_row_count=uncovered_solver_row_count,
+        raw_multiplier_row_ledger_status=raw_multiplier_row_ledger_status,
+        raw_multiplier_row_ledger_covered_count=raw_multiplier_row_ledger_covered_count,
+        raw_multiplier_row_ledger_uncovered_count=(
+            raw_multiplier_row_ledger_uncovered_count
+        ),
         node_ids=scenario_cut.node_ids,
         row_mode=(
             "finite_domain_full_raw_symbolic_multiplier_node_rows"

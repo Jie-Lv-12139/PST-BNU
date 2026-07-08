@@ -73,6 +73,9 @@ Status: PARTIAL
   `fixed_leaf_symbolic_multiplier_closure_status` gates the same
   Benders closure on the raw affine/SOC row ledger and symbolic
   multiplier-row count/residual checks for every active master cut,
+  `raw_multiplier_row_ledger_closure_status` gates the active cuts on
+  the raw multiplier-row ledger linking PST-parametric, non-SOC
+  affine, and SOC/conic source rows to their exported multiplier rows,
   `strict_luo_decomposition_status` records the executable
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable

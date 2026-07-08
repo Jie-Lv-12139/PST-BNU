@@ -96,6 +96,9 @@ class RingBendersCut:
     raw_symbolic_multiplier_coverage_status: str
     raw_symbolic_multiplier_covered_solver_row_count: int
     raw_symbolic_multiplier_uncovered_solver_row_count: int
+    raw_multiplier_row_ledger_status: str
+    raw_multiplier_row_ledger_covered_count: int
+    raw_multiplier_row_ledger_uncovered_count: int
     validated_all_taps: bool
     scenario_count: int = 1
     scenario_probabilities: tuple[float, ...] = (1.0,)
@@ -196,6 +199,7 @@ class RingBendersPSTResult:
     cglp_cuts_drive_master: bool
     master_solver_backed_cut_status: str
     fixed_leaf_symbolic_multiplier_closure_status: str
+    raw_multiplier_row_ledger_closure_status: str
     strict_luo_decomposition_status: str
     integrated_benders_kocuk_luo_status: str
     active_ring_kocuk_luo_solver_backed_closure_status: str
@@ -345,6 +349,9 @@ def build_one_hot_optimality_cut(
         raw_symbolic_multiplier_coverage_status="NO_SOLVER_DUAL_ROWS_FOR_SYMBOLIC_MULTIPLIER_COVERAGE",
         raw_symbolic_multiplier_covered_solver_row_count=0,
         raw_symbolic_multiplier_uncovered_solver_row_count=0,
+        raw_multiplier_row_ledger_status="NO_RAW_MULTIPLIER_LEDGER_FOR_INTEGER_CUT",
+        raw_multiplier_row_ledger_covered_count=0,
+        raw_multiplier_row_ledger_uncovered_count=0,
         validated_all_taps=validated_all_taps,
     )
 
@@ -449,6 +456,14 @@ def _solver_backed_symbolic_cut_certificate_valid(
             == "FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC"
         )
         and cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0
+        and cut.raw_multiplier_row_ledger_status == "PASS"
+        and cut.raw_multiplier_row_ledger_covered_count
+        == (
+            cut.raw_pst_parametric_row_count
+            + cut.raw_affine_recourse_row_count
+            + cut.raw_conic_recourse_row_count
+        )
+        and cut.raw_multiplier_row_ledger_uncovered_count == 0
     )
 
 
@@ -467,6 +482,33 @@ def _master_solver_backed_cut_status(
     return "PASS"
 
 
+def _raw_multiplier_row_ledger_closure_status(
+    cuts: Sequence[RingBendersCut],
+    *,
+    tolerance: float,
+) -> str:
+    certificate_tolerance = min(float(tolerance), 1e-7)
+    if not cuts:
+        return "NO_MASTER_CUTS"
+    for cut in cuts:
+        if cut.raw_multiplier_row_ledger_status != "PASS":
+            return "RAW_MULTIPLIER_ROW_LEDGER_FAIL"
+        if cut.raw_multiplier_row_ledger_covered_count <= 0:
+            return "NO_RAW_MULTIPLIER_LEDGER_ROWS"
+        if cut.raw_multiplier_row_ledger_uncovered_count != 0:
+            return "RAW_MULTIPLIER_ROW_LEDGER_INCOMPLETE"
+        expected_count = (
+            cut.raw_pst_parametric_row_count
+            + cut.raw_affine_recourse_row_count
+            + cut.raw_conic_recourse_row_count
+        )
+        if cut.raw_multiplier_row_ledger_covered_count != expected_count:
+            return "RAW_MULTIPLIER_ROW_LEDGER_COUNT_MISMATCH"
+        if cut.max_raw_constraint_inventory_dual_objective_gap > certificate_tolerance:
+            return "RAW_MULTIPLIER_ROW_LEDGER_DUAL_OBJECTIVE_FAIL"
+    return "PASS"
+
+
 def _fixed_leaf_symbolic_multiplier_closure_status(
     cuts: Sequence[RingBendersCut],
     *,
@@ -478,6 +520,10 @@ def _fixed_leaf_symbolic_multiplier_closure_status(
     for cut in cuts:
         if not _solver_backed_symbolic_cut_certificate_valid(cut, tolerance):
             return "MASTER_CUT_CERTIFICATE_FAIL"
+        if cut.raw_multiplier_row_ledger_status != "PASS":
+            return "RAW_MULTIPLIER_ROW_LEDGER_FAIL"
+        if cut.raw_multiplier_row_ledger_uncovered_count != 0:
+            return "RAW_MULTIPLIER_ROW_LEDGER_INCOMPLETE"
         if cut.raw_affine_recourse_row_count <= 0:
             return "NO_RAW_AFFINE_RECOURSE_ROWS"
         if cut.raw_conic_recourse_row_count <= 0:
@@ -1175,6 +1221,13 @@ def _ring_benders_cut_from_cglp(
         ),
         raw_symbolic_multiplier_uncovered_solver_row_count=(
             cglp_cut.raw_symbolic_multiplier_uncovered_solver_row_count
+        ),
+        raw_multiplier_row_ledger_status=cglp_cut.raw_multiplier_row_ledger_status,
+        raw_multiplier_row_ledger_covered_count=(
+            cglp_cut.raw_multiplier_row_ledger_covered_count
+        ),
+        raw_multiplier_row_ledger_uncovered_count=(
+            cglp_cut.raw_multiplier_row_ledger_uncovered_count
         ),
         validated_all_taps=False,
         scenario_count=scenario_count,
@@ -2126,6 +2179,12 @@ def solve_ring_benders_pst(
             tolerance=gap_tolerance,
         )
     )
+    raw_multiplier_row_ledger_closure_status = (
+        _raw_multiplier_row_ledger_closure_status(
+            cuts,
+            tolerance=gap_tolerance,
+        )
+    )
     benders_gap_closed = (
         incumbent_tap is not None
         and gap <= gap_tolerance
@@ -2135,6 +2194,7 @@ def solve_ring_benders_pst(
         and second_stage_scenario_kocuk_status == "PASS"
         and master_solver_backed_cut_status == "PASS"
         and fixed_leaf_symbolic_multiplier_closure_status == "PASS"
+        and raw_multiplier_row_ledger_closure_status == "PASS"
     )
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
@@ -2357,6 +2417,9 @@ def solve_ring_benders_pst(
         master_solver_backed_cut_status=master_solver_backed_cut_status,
         fixed_leaf_symbolic_multiplier_closure_status=(
             fixed_leaf_symbolic_multiplier_closure_status
+        ),
+        raw_multiplier_row_ledger_closure_status=(
+            raw_multiplier_row_ledger_closure_status
         ),
         strict_luo_decomposition_status=strict_luo_decomposition_status,
         integrated_benders_kocuk_luo_status=integrated_benders_kocuk_luo_status,

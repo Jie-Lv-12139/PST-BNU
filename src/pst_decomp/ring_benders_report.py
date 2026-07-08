@@ -283,6 +283,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             "- fixed_leaf_symbolic_multiplier_closure_status: "
             f"`{result.fixed_leaf_symbolic_multiplier_closure_status}`"
         ),
+        (
+            "- raw_multiplier_row_ledger_closure_status: "
+            f"`{result.raw_multiplier_row_ledger_closure_status}`"
+        ),
         f"- strict_luo_decomposition_status: `{result.strict_luo_decomposition_status}`",
         (
             "- integrated_benders_kocuk_luo_status: "

@@ -64,6 +64,7 @@ active connection explicit. The active no-direct-tap-cost report has
 `validated_fallback_cut_count: 0`, plus
 `master_solver_backed_cut_status: PASS` and
 `fixed_leaf_symbolic_multiplier_closure_status: PASS`, plus
+`raw_multiplier_row_ledger_closure_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
 `integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
 no-upfront-enumeration master-cut to Kocuk-oracle link, and
@@ -124,7 +125,7 @@ Kocuk/Luo closure proof.
 The cuts are still not the complete Luo-Mehrotra symbolic multiplier-row cut
 system.
 
-The ring report now separates two statuses. `benders_gap_closed` records whether
+The ring report now separates three gate statuses. `benders_gap_closed` records whether
 the numerical master-oracle gap is closed on the demo trace, whether all
 scenario second-stage Kocuk/coverage oracle gates pass, and whether every
 master cut has the solver-backed symbolic CGLP certificate recorded by
@@ -134,7 +135,16 @@ fixed-leaf symbolic multiplier-row gate: every active master cut must close the
 raw affine/SOC recourse-row export, raw solver-row coverage,
 source/projected/replaced/unaccounted row ledger, candidate/node-cut counts,
 CGLP certificate, and raw residual checks before the numerical Benders gap can
-be recorded as closed. `strict_luo_decomposition_status`
+be recorded as closed.
+The companion `raw_multiplier_row_ledger_closure_status: PASS` gate checks the
+raw multiplier-row ledger for every active cut: PST-parametric source rows have
+PST multiplier rows, non-SOC affine recourse rows have affine multiplier rows,
+SOC/conic recourse rows have symbolic support rows, no raw recourse solver row
+is uncovered, no symbolic projection row is unaccounted, and the raw constraint
+inventory reconstructs the dual objective within tolerance. This is the main
+Luo multiplier-row closure now added for the active ring demo; it is not a
+claim of arbitrary-network global symbolic multiplier-row closure.
+`strict_luo_decomposition_status`
 records whether the strict two-stage Luo-Mehrotra chain is closed on the
 active ring demo: master-only first-stage variables, master-selected recourse
 calls, solver-backed second-stage oracles, CGLP/BNU cuts, finite-support
@@ -485,7 +495,11 @@ candidates expose the support pieces obtained by applying SOC dual vectors to
 the exported `SOC(t, x)` row representation. The leaf-level raw symbolic
 multiplier candidates assemble the PST, affine, and conic symbolic pieces at a
 fixed spatial leaf; the raw symbolic multiplier objective reconstruction audit
-records the resulting gap to the solver dual objective. The Benders trace now
+records the resulting gap to the solver dual objective. The raw multiplier-row
+ledger records the count of raw PST-parametric, non-SOC affine, and SOC/conic
+source rows covered by multiplier rows, plus any uncovered count; the active
+demo requires this count to close with zero uncovered rows before the Benders
+gap can be accepted. The Benders trace now
 also records `raw_symbolic_coverage`; the current fixed-leaf gate reports
 `FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC` when every
 solver dual row at the selected leaf has a raw affine or SOC recourse-row
@@ -550,7 +564,10 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
   before node-row assembly, `fixed_leaf_symbolic_multiplier_closure_status: PASS`
   gates the active master cuts on that row ledger plus symbolic multiplier
-  count/residual checks,
+  count/residual checks, and
+  `raw_multiplier_row_ledger_closure_status: PASS` gates the same active cuts
+  on the raw multiplier-row ledger for PST-parametric, non-SOC affine, and
+  SOC/conic source rows,
   `active_ring_kocuk_luo_solver_backed_closure_status: PASS` gates the
   active-ring Kocuk-Luo solver-backed trace without claiming arbitrary-network
   Kocuk/Luo closure, `second_stage_branching_certificate_status: PASS`

@@ -67,6 +67,13 @@ toward PST siting and sizing.
   affine/SOC row export, solver-row coverage, source/projected/replaced row
   ledger, CGLP certificate, and raw residual checks before the numerical gap is
   accepted through the Luo path.
+- Added `raw_multiplier_row_ledger_closure_status: PASS` for the active ring
+  demo: every active cut now has a raw multiplier-row ledger that covers PST
+  parametric source rows, non-SOC affine recourse rows, and SOC/conic recourse
+  rows, with zero uncovered raw recourse rows, zero uncovered solver rows, zero
+  unaccounted symbolic projection rows, and a closed raw dual-objective
+  reconstruction gap. This is an active-cut Luo gate, not a claim of complete
+  arbitrary-network symbolic multiplier-row closure.
 - Added a `min_solved_nodes` certificate mode to the Kocuk spatial BNB oracle
   and attached `second_stage_branching_certificate_status: PASS` to the active
   Benders report, so the reported nonzero tap carries a multi-node

@@ -128,6 +128,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             result.active_ring_kocuk_luo_solver_backed_closure_status,
             "PASS",
         )
+        self.assertEqual(result.raw_multiplier_row_ledger_closure_status, "PASS")
         self.assertEqual(result.fixed_leaf_symbolic_multiplier_closure_status, "PASS")
         self.assertEqual(result.second_stage_branching_certificate_status, "PASS")
         self.assertGreaterEqual(result.second_stage_branching_certificate_solved_nodes, 3)
@@ -205,6 +206,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             "active_ring_kocuk_luo_solver_backed_closure_status: `PASS`",
             text,
         )
+        self.assertIn("raw_multiplier_row_ledger_closure_status: `PASS`", text)
         self.assertIn("fixed_leaf_symbolic_multiplier_closure_status: `PASS`", text)
         self.assertIn("second_stage_branching_certificate_status: `PASS`", text)
         self.assertIn("second_stage_scenario_kocuk_status: `PASS`", text)
@@ -1062,6 +1064,14 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertLessEqual(cut.max_raw_symbolic_multiplier_objective_gap, 1e-7)
         self.assertLessEqual(cut.max_raw_pst_parametric_row_residual, 1e-7)
         self.assertGreater(cut.max_raw_pst_constraint_dual_abs, 0.0)
+        self.assertEqual(cut.raw_multiplier_row_ledger_status, "PASS")
+        self.assertEqual(
+            cut.raw_multiplier_row_ledger_covered_count,
+            cut.raw_pst_parametric_row_count
+            + cut.raw_affine_recourse_row_count
+            + cut.raw_conic_recourse_row_count,
+        )
+        self.assertEqual(cut.raw_multiplier_row_ledger_uncovered_count, 0)
         self.assertEqual(
             cut.symbolic_row_status,
             "RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_ON_FIXED_TAP_REGIONS_NOT_FULL_KOCUK_LUO",
