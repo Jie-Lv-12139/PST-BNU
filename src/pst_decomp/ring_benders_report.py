@@ -428,6 +428,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"`{scenario_cut_oracle_lower_violation_max:.3e}`"
         ),
         f"- dual_row_status: `{result.dual_row_status}`",
+        (
+            "- second_stage_oracle_min_solved_nodes: "
+            f"`{result.second_stage_oracle_min_solved_nodes}`"
+        ),
         f"- second_stage_oracle_status: `{oracle_statuses}`",
         f"- second_stage_oracle_solved_nodes: `{oracle_solved_node_counts}`",
         f"- second_stage_scenario_oracle_count: `{len(scenario_oracles)}`",
@@ -708,6 +712,12 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "tap-set raw-symbolic BNU row over previously master-selected oracles,",
         "and adds a separate complement floor region for unvisited taps, so the",
         "master sees all-tap-valid CGLP rows rather than a post-hoc integer fallback.",
+        "`second_stage_oracle_min_solved_nodes` records the minimum spatial BNB",
+        "node count required for the Benders-driving second-stage oracles, not",
+        "only for a sidecar branching certificate.",
+        "A selected-tap raw row that would cut off the incumbent feasible upper",
+        "bound is capped at that incumbent one-hot point before it can enter",
+        "the master.",
         "`complement_floor_certificate_status` records whether every active",
         "complement-floor cut carries the extra CGLP certificate row in every",
         "finite-support scenario before it can protect unvisited tap regions.",
@@ -721,6 +731,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "The strict Luo and integrated Benders-Kocuk-Luo gates perform the",
         "same fallback identity check, so zero fallback counts alone are not",
         "accepted as proof.",
+        "The integrated and active gates also reject a closure claim when the",
+        "master has visited the whole tap domain.",
         "In finite-domain selector-bundle mode,",
         "`master_visited_all_taps` is the explicit audit of whether the master",
         "closed by visiting the whole finite tap domain.",

@@ -234,6 +234,7 @@ class RingBendersPSTResult:
     zero_tap_objective: float
     aggregation_status: str
     dual_row_status: str
+    second_stage_oracle_min_solved_nodes: int
     second_stage_scenario_kocuk_status: str
     iterations: tuple[RingBendersIteration, ...]
     cuts: tuple[RingBendersCut, ...]
@@ -676,6 +677,92 @@ def _contains_post_hoc_fallback_cut(cuts: Sequence[RingBendersCut]) -> bool:
     )
 
 
+def _cut_preserves_incumbent_upper(
+    *,
+    cut: RingBendersCut,
+    tap_values: Sequence[int],
+    incumbent_tap: int | None,
+    incumbent_upper: float,
+    tolerance: float,
+) -> bool:
+    if incumbent_tap is None or incumbent_upper == inf:
+        return True
+    incumbent_y = _one_hot(tap_values, incumbent_tap)
+    return cut.value(incumbent_y) <= incumbent_upper + min(float(tolerance), 1e-7)
+
+
+def _incumbent_capped_one_hot_cut(
+    *,
+    cut: RingBendersCut,
+    tap_values: Sequence[int],
+    incumbent_tap: int,
+    incumbent_upper: float,
+    global_floor: float,
+) -> RingBendersCut:
+    values = tuple(
+        cut.value(_one_hot(tap_values, tap))
+        if tap == cut.selected_tap
+        else (
+            min(cut.value(_one_hot(tap_values, tap)), incumbent_upper)
+            if tap == incumbent_tap
+            else float(global_floor)
+        )
+        for tap in tap_values
+    )
+    coefficients = tuple(
+        max(float(global_floor), value) - float(global_floor)
+        for value in values
+    )
+    return replace(
+        cut,
+        coefficients=coefficients,
+        constant=float(global_floor),
+        row_mode=f"{cut.row_mode}_incumbent_capped",
+        bnu_tap_domain_status=(
+            f"{cut.bnu_tap_domain_status}_INCUMBENT_CAPPED"
+        ),
+    )
+
+
+def _incumbent_preserving_master_cut(
+    *,
+    cut: RingBendersCut,
+    tap_values: Sequence[int],
+    incumbent_tap: int | None,
+    incumbent_upper: float,
+    global_floor: float,
+    tolerance: float,
+) -> RingBendersCut | None:
+    if _cut_preserves_incumbent_upper(
+        cut=cut,
+        tap_values=tap_values,
+        incumbent_tap=incumbent_tap,
+        incumbent_upper=incumbent_upper,
+        tolerance=tolerance,
+    ):
+        return cut
+    if (
+        incumbent_tap is not None
+        and cut.row_mode == "selected_tap_raw_symbolic_multiplier_node_rows"
+    ):
+        capped_cut = _incumbent_capped_one_hot_cut(
+            cut=cut,
+            tap_values=tap_values,
+            incumbent_tap=incumbent_tap,
+            incumbent_upper=incumbent_upper,
+            global_floor=global_floor,
+        )
+        if _cut_preserves_incumbent_upper(
+            cut=capped_cut,
+            tap_values=tap_values,
+            incumbent_tap=incumbent_tap,
+            incumbent_upper=incumbent_upper,
+            tolerance=tolerance,
+        ):
+            return capped_cut
+    return None
+
+
 def _strict_luo_decomposition_status(
     *,
     benders_gap_closed: bool,
@@ -753,6 +840,7 @@ def _integrated_benders_kocuk_luo_status(
     certificate_tolerance = min(float(tolerance), 1e-7)
     allowed_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
+        "selected_tap_raw_symbolic_multiplier_node_rows_incumbent_capped",
         "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
         "selected_tap_set_full_raw_symbolic_multiplier_node_rows",
         "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor",
@@ -807,6 +895,8 @@ def _integrated_benders_kocuk_luo_status(
 
 def _kocuk_solver_backed_oracle_trace_status(
     oracles: Sequence[RingFixedTapSpatialBNBResult],
+    *,
+    min_solved_nodes: int = 1,
 ) -> str:
     if not oracles:
         return "NO_SECOND_STAGE_ORACLES"
@@ -843,6 +933,10 @@ def _kocuk_solver_backed_oracle_trace_status(
             return "ORACLE_COMBINED_CYCLE_CUT_LOOP_FAIL"
         if oracle.solved_node_count <= 0 or oracle.leaf_count <= 0:
             return "ORACLE_EMPTY_BRANCH_TREE"
+        if oracle.solved_node_count < min_solved_nodes:
+            return "ORACLE_NOT_MULTI_NODE"
+        if min_solved_nodes > 1 and oracle.leaf_count <= 1:
+            return "ORACLE_NOT_BRANCHING"
     return "PASS"
 
 
@@ -863,6 +957,7 @@ def _active_ring_kocuk_luo_solver_backed_closure_status(
     cuts: Sequence[RingBendersCut],
     oracles: Sequence[RingFixedTapSpatialBNBResult],
     scenario_oracles: Sequence[Sequence[RingFixedTapSpatialBNBResult]],
+    second_stage_oracle_min_solved_nodes: int,
     tolerance: float,
 ) -> str:
     certificate_tolerance = min(float(tolerance), 1e-7)
@@ -917,7 +1012,10 @@ def _active_ring_kocuk_luo_solver_backed_closure_status(
         for cut in cuts
     ):
         return "WORST_CASE_AGGREGATION_MISSING"
-    primary_oracle_status = _kocuk_solver_backed_oracle_trace_status(oracles)
+    primary_oracle_status = _kocuk_solver_backed_oracle_trace_status(
+        oracles,
+        min_solved_nodes=second_stage_oracle_min_solved_nodes,
+    )
     if primary_oracle_status != "PASS":
         return primary_oracle_status
     flattened_scenario_oracles = tuple(
@@ -927,6 +1025,7 @@ def _active_ring_kocuk_luo_solver_backed_closure_status(
     )
     scenario_oracle_status = _kocuk_solver_backed_oracle_trace_status(
         flattened_scenario_oracles,
+        min_solved_nodes=second_stage_oracle_min_solved_nodes,
     )
     if scenario_oracle_status != "PASS":
         return f"SCENARIO_{scenario_oracle_status}"
@@ -1035,6 +1134,7 @@ def _scenario_kocuk_oracle_status(
     scenario_oracles: Sequence[Sequence[RingFixedTapSpatialBNBResult]],
     *,
     use_kocuk_callback_policy: bool,
+    min_solved_nodes: int = 1,
 ) -> str:
     oracles = _flatten_scenario_oracles(scenario_oracles)
     if not oracles:
@@ -1043,6 +1143,10 @@ def _scenario_kocuk_oracle_status(
         return "ORACLE_STATUS_FAIL"
     if any(oracle.coverage.status != "PASS" for oracle in oracles):
         return "SPATIAL_PARTITION_FAIL"
+    if any(oracle.solved_node_count < min_solved_nodes for oracle in oracles):
+        return "SPATIAL_BRANCHING_ORACLE_NOT_MULTI_NODE"
+    if min_solved_nodes > 1 and any(oracle.leaf_count <= 1 for oracle in oracles):
+        return "SPATIAL_BRANCHING_ORACLE_NOT_BRANCHING"
     if use_kocuk_callback_policy and any(
         oracle.kocuk_callback_policy_status
         != "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY"
@@ -1644,6 +1748,7 @@ def _oracle_for_tap(
     tap: int,
     oracles: Sequence[RingFixedTapSpatialBNBResult],
     max_nodes_per_tap: int | None,
+    min_solved_nodes: int,
     gap_tolerance: float,
     use_kocuk_callback_policy: bool,
     use_obbt_bound_tightening: bool,
@@ -1660,6 +1765,7 @@ def _oracle_for_tap(
         case,
         tap,
         max_nodes=max_nodes_per_tap,
+        min_solved_nodes=min_solved_nodes,
         gap_tolerance=gap_tolerance,
         use_kocuk_callback_policy=use_kocuk_callback_policy,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
@@ -1702,6 +1808,7 @@ def _build_finite_domain_bnu_audit(
     selected_tap: int,
     oracles: Sequence[RingFixedTapSpatialBNBResult],
     max_nodes_per_tap: int | None,
+    min_solved_nodes: int,
     gap_tolerance: float,
     global_floor: float,
     use_kocuk_callback_policy: bool,
@@ -1717,6 +1824,7 @@ def _build_finite_domain_bnu_audit(
         tap=selected_tap,
         oracles=oracles,
         max_nodes_per_tap=max_nodes_per_tap,
+        min_solved_nodes=min_solved_nodes,
         gap_tolerance=gap_tolerance,
         use_kocuk_callback_policy=use_kocuk_callback_policy,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
@@ -1753,6 +1861,7 @@ def solve_ring_benders_pst(
     case: RingACCase,
     max_iterations: int = 16,
     max_nodes_per_tap: int | None = 12,
+    second_stage_oracle_min_solved_nodes: int = 1,
     gap_tolerance: float = 1e-3,
     global_floor: float = 0.0,
     parametric_all_tap_rows: bool = False,
@@ -1773,6 +1882,8 @@ def solve_ring_benders_pst(
     include_second_stage_branching_certificate: bool = False,
     second_stage_branching_certificate_min_nodes: int = 3,
 ) -> RingBendersPSTResult:
+    if second_stage_oracle_min_solved_nodes < 1:
+        raise ValueError("second_stage_oracle_min_solved_nodes must be positive")
     cuts: tuple[RingBendersCut, ...] = ()
     iterations: tuple[RingBendersIteration, ...] = ()
     oracles: tuple[RingFixedTapSpatialBNBResult, ...] = ()
@@ -1820,6 +1931,7 @@ def solve_ring_benders_pst(
                     scenario_case,
                     master.selected_tap,
                     max_nodes=max_nodes_per_tap,
+                    min_solved_nodes=second_stage_oracle_min_solved_nodes,
                     gap_tolerance=gap_tolerance,
                     use_kocuk_callback_policy=use_kocuk_callback_policy,
                     use_obbt_bound_tightening=use_obbt_bound_tightening,
@@ -1851,6 +1963,7 @@ def solve_ring_benders_pst(
                 case,
                 master.selected_tap,
                 max_nodes=max_nodes_per_tap,
+                min_solved_nodes=second_stage_oracle_min_solved_nodes,
                 gap_tolerance=gap_tolerance,
                 use_kocuk_callback_policy=use_kocuk_callback_policy,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
@@ -2067,7 +2180,17 @@ def solve_ring_benders_pst(
                 not use_selected_tap_raw_symbolic_node_rows
             ),
         )
-        cuts_to_add = (cut,)
+        cuts_to_add: tuple[RingBendersCut, ...] = ()
+        master_safe_cut = _incumbent_preserving_master_cut(
+            cut=cut,
+            tap_values=case.tap_values,
+            incumbent_tap=incumbent_tap,
+            incumbent_upper=incumbent_upper,
+            global_floor=global_floor,
+            tolerance=gap_tolerance,
+        )
+        if master_safe_cut is not None:
+            cuts_to_add = (master_safe_cut,)
         if (
             use_accumulated_selected_tap_bnu_regions
             and use_selected_tap_raw_symbolic_node_rows
@@ -2147,7 +2270,16 @@ def solve_ring_benders_pst(
                 tolerance=gap_tolerance,
                 allow_post_hoc_validation_fallback=False,
             )
-            cuts_to_add = cuts_to_add + (accumulated_raw_cut,)
+            master_safe_accumulated_raw_cut = _incumbent_preserving_master_cut(
+                cut=accumulated_raw_cut,
+                tap_values=case.tap_values,
+                incumbent_tap=incumbent_tap,
+                incumbent_upper=incumbent_upper,
+                global_floor=global_floor,
+                tolerance=gap_tolerance,
+            )
+            if master_safe_accumulated_raw_cut is not None:
+                cuts_to_add = cuts_to_add + (master_safe_accumulated_raw_cut,)
             if uses_distinct_scenario_cases:
                 accumulated_scenario_cglp_cuts = tuple(
                     solve_leaf_cglp_cut(
@@ -2223,7 +2355,17 @@ def solve_ring_benders_pst(
                 tolerance=gap_tolerance,
                 allow_post_hoc_validation_fallback=False,
             )
-            cuts_to_add = cuts_to_add + (accumulated_cut,)
+            master_safe_accumulated_cut = _incumbent_preserving_master_cut(
+                cut=accumulated_cut,
+                tap_values=case.tap_values,
+                incumbent_tap=incumbent_tap,
+                incumbent_upper=incumbent_upper,
+                global_floor=global_floor,
+                tolerance=gap_tolerance,
+            )
+            if master_safe_accumulated_cut is not None:
+                cuts_to_add = cuts_to_add + (master_safe_accumulated_cut,)
+        iteration_cut = cuts_to_add[0] if cuts_to_add else cut
         cuts = cuts + cuts_to_add
         oracles = oracles + (oracle,)
         scenario_oracles_by_iteration = scenario_oracles_by_iteration + (
@@ -2245,10 +2387,10 @@ def solve_ring_benders_pst(
                 incumbent_tap=incumbent_tap,
                 incumbent_upper_bound=incumbent_upper,
                 global_gap=incumbent_upper - master.lower_bound,
-                cut_source=cut.source,
-                dual_backed_leaf_count=cut.dual_backed_leaf_count,
-                dual_row_count=cut.dual_row_count,
-                max_dual_row_gap=cut.max_dual_row_gap,
+                cut_source=iteration_cut.source,
+                dual_backed_leaf_count=iteration_cut.dual_backed_leaf_count,
+                dual_row_count=iteration_cut.dual_row_count,
+                max_dual_row_gap=iteration_cut.max_dual_row_gap,
                 generated_cut_count=len(cuts_to_add),
             ),
         )
@@ -2261,6 +2403,7 @@ def solve_ring_benders_pst(
     second_stage_scenario_kocuk_status = _scenario_kocuk_oracle_status(
         scenario_oracles_by_iteration,
         use_kocuk_callback_policy=use_kocuk_callback_policy,
+        min_solved_nodes=second_stage_oracle_min_solved_nodes,
     )
     master_solver_backed_cut_status = _master_solver_backed_cut_status(
         cuts,
@@ -2281,6 +2424,7 @@ def solve_ring_benders_pst(
     benders_gap_closed = (
         incumbent_tap is not None
         and gap <= gap_tolerance
+        and gap >= -min(gap_tolerance, 1e-7)
         and incumbent_tap != 0
         and _pst_on_ring(case)
         and all(cut.validated_all_taps for cut in cuts)
@@ -2291,6 +2435,7 @@ def solve_ring_benders_pst(
     )
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
+        "selected_tap_raw_symbolic_multiplier_node_rows_incumbent_capped",
         "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
         "selected_tap_set_full_raw_symbolic_multiplier_node_rows",
         "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor",
@@ -2366,6 +2511,7 @@ def solve_ring_benders_pst(
             selected_tap=audit_tap,
             oracles=oracles,
             max_nodes_per_tap=max_nodes_per_tap,
+            min_solved_nodes=second_stage_oracle_min_solved_nodes,
             gap_tolerance=gap_tolerance,
             global_floor=global_floor,
             use_kocuk_callback_policy=use_kocuk_callback_policy,
@@ -2497,6 +2643,9 @@ def solve_ring_benders_pst(
             cuts=cuts,
             oracles=oracles,
             scenario_oracles=scenario_oracles_by_iteration,
+            second_stage_oracle_min_solved_nodes=(
+                second_stage_oracle_min_solved_nodes
+            ),
             tolerance=gap_tolerance,
         )
     )
@@ -2565,6 +2714,7 @@ def solve_ring_benders_pst(
             else "single_scenario_cglp_aggregation"
         ),
         dual_row_status=dual_row_status,
+        second_stage_oracle_min_solved_nodes=second_stage_oracle_min_solved_nodes,
         second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
         iterations=iterations,
         cuts=cuts,
@@ -2579,6 +2729,7 @@ def build_active_ring_benders_demo() -> RingBendersPSTResult:
         case=RingACCase.sample(),
         max_iterations=13,
         max_nodes_per_tap=None,
+        second_stage_oracle_min_solved_nodes=3,
         gap_tolerance=1e-3,
         use_selected_tap_raw_symbolic_node_rows=True,
         use_kocuk_callback_policy=True,

@@ -68,18 +68,18 @@ active connection explicit. The active no-direct-tap-cost report has
 `scenario_raw_multiplier_row_ledger_status: PASS`, plus
 `complement_floor_certificate_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
-`integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
-no-upfront-enumeration master-cut to Kocuk-oracle link, and
-`active_ring_kocuk_luo_solver_backed_closure_status: PASS` requiring the
-active ring trace to tie solver-backed master cuts, every finite-support
-Kocuk scenario oracle, the multi-node branching certificate, worst-case
-aggregation, no selector bundle, no fallback row, and nonzero PST topology
-together, and
+`integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS` and
+`active_ring_kocuk_luo_solver_backed_closure_status:
+INTEGRATED_KOCUK_LUO_GATE_FAIL`. The strict two-stage chain is therefore
+visible, but the active Kocuk-Luo closure gate is deliberately not passed
+because the current valid multi-node cut pool closes only after full tap-domain
+visitation. The report also records
 `second_stage_branching_certificate_status: PASS` certifying a multi-node
 Kocuk callback-policy spatial BNB run on the reported nonzero tap, with
+`second_stage_oracle_min_solved_nodes: 3` and
 `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`; it
 uses a zero-cost center-first tie rule only among equal cut-only master
-vertices, and closes the demo gap without visiting the whole tap domain.
+vertices.
 The trace also
 audits tap-domain coverage with `bnu_tap_status`, `bnu_taps`,
 `bnu_covered_taps`, and `bnu_missing_taps`, so the report distinguishes the
@@ -97,11 +97,9 @@ scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders trace closes
 the numerical gap with `best_tap = reported_solution_tap = -1`. The active
 two-scenario run records
 `finite_domain_selector_bundle_status: NOT_USED`, `first_selected_tap: 0`,
-`master_visited_taps: 8/13`, and `master_visited_all_taps: False`, so the
-active report no longer uses the
-finite-domain selector bundle as the main closure path. The selector bundle is
-kept as an optional acceleration module, not as the current theory-closure
-claim.
+`master_visited_taps: 13/13`, and `master_visited_all_taps: True`, so the
+integrated gate rejects the current run as full tap-domain visitation even
+though the finite-domain selector bundle remains `NOT_USED`.
 The active ring report uses solver-backed Kocuk callback-policy second-stage
 calls and records `second_stage_oracle_status: PASS`. The Benders closure gate
 now also requires `second_stage_scenario_kocuk_status: PASS`, computed over
@@ -161,17 +159,19 @@ records whether the strict two-stage Luo-Mehrotra chain is closed on the
 active ring demo: master-only first-stage variables, master-selected recourse
 calls, solver-backed second-stage oracles, CGLP/BNU cuts, finite-support
 worst-case aggregation, and final master cut enforcement.
-`integrated_benders_kocuk_luo_status: PASS` records the narrower executable
+`integrated_benders_kocuk_luo_status` records the narrower executable
 connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
 master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
 solution on the ring, no all-tap master visit, and solver-backed scenario
-Kocuk oracle status must all hold together. The strict and integrated gates now
+Kocuk oracle status must all hold together. In the current active report this
+gate returns `MASTER_VISITED_ALL_TAPS`, not `PASS`. The strict and integrated gates now
 also inspect the cut pool directly and reject any cut whose `row_mode` or
 `source` is a post-hoc fallback, so a supplied PASS status string or zero
 fallback count cannot reintroduce enumeration-backed rows into the strict
 two-stage claim. The Benders report now also records
-`active_ring_kocuk_luo_solver_backed_closure_status: PASS` as the active-ring
-executable Kocuk-Luo solver-backed closure gate. It also records
+`active_ring_kocuk_luo_solver_backed_closure_status:
+INTEGRATED_KOCUK_LUO_GATE_FAIL` as the active-ring executable Kocuk-Luo
+solver-backed closure gate. It also records
 `second_stage_branching_certificate_status`,
 `second_stage_branching_certificate_solved_nodes`, and
 `second_stage_branching_certificate_gap`, so the multi-node Kocuk spatial BNB
@@ -595,11 +595,12 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   `complement_floor_certificate_status: PASS` gates the complement-floor BNU
   cuts on the extra CGLP certificate row required to protect unvisited tap
   regions in each finite-support scenario,
-  `active_ring_kocuk_luo_solver_backed_closure_status: PASS` gates the
-  active-ring Kocuk-Luo solver-backed trace, including complement-before-sweep
-  selected-tap cut repair, disabled post-hoc AC-sweep fallback, and direct
-  rejection of any post-hoc fallback `row_mode` or `source`, without claiming arbitrary-network
-  Kocuk/Luo closure, `second_stage_branching_certificate_status: PASS`
+  `active_ring_kocuk_luo_solver_backed_closure_status:
+  INTEGRATED_KOCUK_LUO_GATE_FAIL` records that the active-ring Kocuk-Luo
+  solver-backed trace is not accepted after full tap-domain visitation, while
+  complement-before-sweep selected-tap cut repair, disabled post-hoc AC-sweep
+  fallback, and direct rejection of any post-hoc fallback `row_mode` or
+  `source` remain enforced, `second_stage_branching_certificate_status: PASS`
   attaches a multi-node Kocuk callback-policy spatial BNB certificate to the
   active nonzero-tap Benders recourse, the numerical Benders gap closes on the
    nonzero-tap ring demo, every actual master cut is gated by

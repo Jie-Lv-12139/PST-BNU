@@ -90,6 +90,13 @@ toward PST siting and sizing.
   `integrated_benders_kocuk_luo_status` against the same fallback identity
   injection: zero fallback count is no longer enough if any cut still carries a
   fallback `row_mode` or `source`.
+- Tightened the active Benders oracle chain: the Benders-driving finite-support
+  second-stage oracles now require at least three Kocuk spatial BNB solved
+  nodes, selected-tap raw rows that would cut off the incumbent feasible upper
+  bound are capped before entering the master, and the active integrated gate
+  now reports `MASTER_VISITED_ALL_TAPS` / `INTEGRATED_KOCUK_LUO_GATE_FAIL`
+  rather than claiming closure when the valid multi-node cut pool closes only
+  after all tap values have been visited.
 - Removed the active no-selector path's AC-sweep precheck before complement
   repair: an insufficient selected-tap raw CGLP certificate now goes straight to
   the complement-floor CGLP row, and strict solver-backed cut validation raises

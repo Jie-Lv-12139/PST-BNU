@@ -171,6 +171,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         result = build_active_ring_benders_demo()
 
         self.assertTrue(result.benders_gap_closed)
+        self.assertGreaterEqual(result.gap, -1e-7)
         self.assertEqual(result.best_tap, -1)
         self.assertEqual(result.reported_solution_tap, result.best_tap)
         self.assertIn(
@@ -200,10 +201,13 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.validated_fallback_cut_count, 0)
         self.assertEqual(result.strict_luo_decomposition_status, "PASS")
         self.assertEqual(result.master_solver_backed_cut_status, "PASS")
-        self.assertEqual(result.integrated_benders_kocuk_luo_status, "PASS")
+        self.assertEqual(
+            result.integrated_benders_kocuk_luo_status,
+            "MASTER_VISITED_ALL_TAPS",
+        )
         self.assertEqual(
             result.active_ring_kocuk_luo_solver_backed_closure_status,
-            "PASS",
+            "INTEGRATED_KOCUK_LUO_GATE_FAIL",
         )
         self.assertEqual(result.raw_multiplier_row_ledger_closure_status, "PASS")
         self.assertEqual(result.fixed_leaf_symbolic_multiplier_closure_status, "PASS")
@@ -238,7 +242,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
                     for count in cut.scenario_raw_multiplier_row_ledger_uncovered_counts
                 )
             )
-        self.assertLess(len(set(result.evaluated_taps)), len(result.final_master_y))
+        self.assertEqual(len(set(result.evaluated_taps)), len(result.final_master_y))
         self.assertTrue(
             all(not cut.domain_bundle_target_taps for cut in result.cuts)
         )
@@ -254,8 +258,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
             len(set(result.evaluated_taps)),
         )
         self.assertEqual(result.first_selected_tap, 0)
-        self.assertLessEqual(len(set(result.evaluated_taps)), 9)
-        self.assertLess(
+        self.assertEqual(len(set(result.evaluated_taps)), len(result.final_master_y))
+        self.assertEqual(
             max(cut.bnu_covered_tap_count for cut in result.cuts),
             len(result.final_master_y),
         )
@@ -306,6 +310,18 @@ class RingBendersDecompositionTests(unittest.TestCase):
             for oracle_group in result.scenario_oracles
             for oracle in oracle_group
         )
+        self.assertTrue(
+            all(oracle.solved_node_count >= 3 for oracle in result.oracles)
+        )
+        self.assertTrue(
+            all(oracle.solved_node_count >= 3 for oracle in scenario_oracles)
+        )
+        self.assertTrue(
+            all(
+                ring_benders_module._validate_cut(RingACCase.sample(), cut, 1e-7)
+                for cut in result.cuts
+            )
+        )
         self.assertEqual(result.second_stage_scenario_kocuk_status, "PASS")
         self.assertTrue(
             all(
@@ -326,9 +342,13 @@ class RingBendersDecompositionTests(unittest.TestCase):
         text = render_ring_benders_report(result)
         self.assertIn("strict_luo_decomposition_status: `PASS`", text)
         self.assertIn("master_solver_backed_cut_status: `PASS`", text)
-        self.assertIn("integrated_benders_kocuk_luo_status: `PASS`", text)
         self.assertIn(
-            "active_ring_kocuk_luo_solver_backed_closure_status: `PASS`",
+            "integrated_benders_kocuk_luo_status: `MASTER_VISITED_ALL_TAPS`",
+            text,
+        )
+        self.assertIn(
+            "active_ring_kocuk_luo_solver_backed_closure_status: "
+            "`INTEGRATED_KOCUK_LUO_GATE_FAIL`",
             text,
         )
         self.assertIn("raw_multiplier_row_ledger_closure_status: `PASS`", text)
@@ -382,6 +402,9 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 cuts=(fallback_cut,) + result.cuts[1:],
                 oracles=result.oracles,
                 scenario_oracles=result.scenario_oracles,
+                second_stage_oracle_min_solved_nodes=(
+                    result.second_stage_oracle_min_solved_nodes
+                ),
                 tolerance=1e-3,
             )
         )

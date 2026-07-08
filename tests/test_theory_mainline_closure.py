@@ -60,7 +60,9 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("finite_domain_selector_bundle_status: NOT_USED", text)
         self.assertIn("BNU/CGLP cut pool", text)
         self.assertIn("master-selected tap-set BNU", text)
-        self.assertIn("master_visited_all_taps: False", text)
+        self.assertIn("master_visited_all_taps: True", text)
+        self.assertIn("MASTER_VISITED_ALL_TAPS", text)
+        self.assertIn("INTEGRATED_KOCUK_LUO_GATE_FAIL", text)
         self.assertIn("final_master_cut_rows", text)
         self.assertIn("final_master_cut_viol", text)
         self.assertIn("raw_symbolic_coverage", text)
@@ -97,7 +99,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
             if item.requirement
             == "PST Benders master and second-stage oracle are connected by cuts"
         )
-        self.assertEqual(benders_cut_item.status, "PASS")
+        self.assertEqual(benders_cut_item.status, "PARTIAL")
 
     def test_closure_lists_full_theory_mainline_without_omissions(self):
         closure = build_theory_mainline_closure()
