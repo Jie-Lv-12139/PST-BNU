@@ -41,6 +41,8 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("master_cut_rows", text)
         self.assertIn("master_cut_viol", text)
         self.assertIn("second_stage_oracle_status", text)
+        self.assertIn("second_stage_scenario_oracle_count", text)
+        self.assertIn("scenario_oracles", text)
         self.assertIn("max_nodes_per_tap=None", text)
         self.assertIn("final_master_cut_rows", text)
         self.assertIn("final_master_cut_viol", text)

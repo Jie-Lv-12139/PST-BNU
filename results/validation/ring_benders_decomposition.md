@@ -38,6 +38,10 @@ Status: PARTIAL
 - dual_row_status: `SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO`
 - second_stage_oracle_status: `PASS`
 - second_stage_oracle_solved_nodes: `1`
+- second_stage_scenario_oracle_count: `26`
+- second_stage_scenario_oracle_widths: `2`
+- second_stage_scenario_oracle_status: `PASS`
+- second_stage_scenario_oracle_solved_nodes: `1`
 - bnu_tap_domain_status: `SELECTED_TAP_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC, SELECTED_TAP_ONLY_BNU_CGLP_NOT_FULL_PARAMETRIC`
 - bnu_tap_count: `13`
 - bnu_covered_taps: `1`

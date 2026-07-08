@@ -194,6 +194,7 @@ class RingBendersPSTResult:
     iterations: tuple[RingBendersIteration, ...]
     cuts: tuple[RingBendersCut, ...]
     oracles: tuple[RingFixedTapSpatialBNBResult, ...]
+    scenario_oracles: tuple[tuple[RingFixedTapSpatialBNBResult, ...], ...] = ()
     finite_domain_bnu_audit: RingFiniteDomainBNUAudit | None = None
 
 
@@ -837,6 +838,10 @@ def solve_ring_benders_pst(
     cuts: tuple[RingBendersCut, ...] = ()
     iterations: tuple[RingBendersIteration, ...] = ()
     oracles: tuple[RingFixedTapSpatialBNBResult, ...] = ()
+    scenario_oracles_by_iteration: tuple[
+        tuple[RingFixedTapSpatialBNBResult, ...],
+        ...,
+    ] = ()
     evaluated_taps: tuple[int, ...] = ()
     incumbent_tap: int | None = None
     incumbent_upper = inf
@@ -1069,6 +1074,9 @@ def solve_ring_benders_pst(
         )
         cuts = cuts + (cut,)
         oracles = oracles + (oracle,)
+        scenario_oracles_by_iteration = scenario_oracles_by_iteration + (
+            scenario_oracles,
+        )
         evaluated_taps = evaluated_taps + (master.selected_tap,)
         iterations = iterations + (
             RingBendersIteration(
@@ -1243,5 +1251,6 @@ def solve_ring_benders_pst(
         iterations=iterations,
         cuts=cuts,
         oracles=oracles,
+        scenario_oracles=scenario_oracles_by_iteration,
         finite_domain_bnu_audit=finite_domain_bnu_audit,
     )

@@ -738,3 +738,16 @@ large run for a valid decomposition.
   budgeted smoke loop toward solver-backed closure, while the overall theory
   status remains `PARTIAL / NOT COMPLETE` pending arbitrary-network Kocuk
   callbacks and complete Luo symbolic multiplier-row closure.
+- Added explicit per-scenario second-stage oracle retention to the
+  load-scaled Luo-Mehrotra Benders trace. `RingBendersPSTResult` now keeps
+  `scenario_oracles` as one solver-backed fixed-tap oracle group per master
+  iteration, and the active report records
+  `second_stage_scenario_oracle_count`,
+  `second_stage_scenario_oracle_widths`,
+  `second_stage_scenario_oracle_status`, and
+  `second_stage_scenario_oracle_solved_nodes`. This closes a trace gap where
+  the aggregated scenario cut values were present but only the first scenario's
+  oracle was retained in the public result. It remains
+  `PARTIAL / NOT COMPLETE`: the scenario recourse calls are now visible as
+  solver-backed objects, but full arbitrary-network Kocuk branch-and-cut and
+  complete Luo symbolic multiplier-row closure remain open.

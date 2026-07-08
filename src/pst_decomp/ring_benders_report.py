@@ -102,6 +102,25 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         str(count)
         for count in sorted({oracle.solved_node_count for oracle in result.oracles})
     )
+    scenario_oracle_groups = result.scenario_oracles or tuple(
+        (oracle,) for oracle in result.oracles
+    )
+    scenario_oracles = tuple(
+        oracle
+        for oracle_group in scenario_oracle_groups
+        for oracle in oracle_group
+    )
+    scenario_oracle_statuses = ", ".join(
+        sorted({oracle.status for oracle in scenario_oracles})
+    )
+    scenario_oracle_solved_node_counts = ", ".join(
+        str(count)
+        for count in sorted({oracle.solved_node_count for oracle in scenario_oracles})
+    )
+    scenario_oracle_widths = ", ".join(
+        str(count)
+        for count in sorted({len(oracle_group) for oracle_group in scenario_oracle_groups})
+    )
     scenario_load_multipliers = ", ".join(
         sorted({str(cut.scenario_load_multipliers) for cut in result.cuts})
     )
@@ -155,6 +174,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- dual_row_status: `{result.dual_row_status}`",
         f"- second_stage_oracle_status: `{oracle_statuses}`",
         f"- second_stage_oracle_solved_nodes: `{oracle_solved_node_counts}`",
+        f"- second_stage_scenario_oracle_count: `{len(scenario_oracles)}`",
+        f"- second_stage_scenario_oracle_widths: `{scenario_oracle_widths}`",
+        f"- second_stage_scenario_oracle_status: `{scenario_oracle_statuses}`",
+        (
+            "- second_stage_scenario_oracle_solved_nodes: "
+            f"`{scenario_oracle_solved_node_counts}`"
+        ),
         f"- bnu_tap_domain_status: `{bnu_tap_domain_statuses}`",
         f"- bnu_tap_count: `{bnu_tap_counts}`",
         f"- bnu_covered_taps: `{bnu_covered_tap_counts}`",

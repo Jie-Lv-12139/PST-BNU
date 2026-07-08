@@ -478,9 +478,14 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(
             all(cut.scenario_aggregation_source == "worst_case_probability_aggregation" for cut in result.cuts)
         )
+        self.assertEqual(len(result.scenario_oracles), len(result.iterations))
+        self.assertTrue(
+            all(len(oracles) == 2 for oracles in result.scenario_oracles)
+        )
         text = render_ring_benders_report(result)
         self.assertIn("scenario_load_multipliers: `(0.95, 1.05)`", text)
         self.assertIn("scenario_cut_values:", text)
+        self.assertIn("second_stage_scenario_oracle_count: `4`", text)
         self.assertIn("load-scaled ring PST recourse", text)
         self.assertNotIn("same physical ring PST recourse is copied", text)
 

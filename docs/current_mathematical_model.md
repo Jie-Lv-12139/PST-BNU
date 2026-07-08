@@ -87,7 +87,12 @@ master-cut gap closes at the configured tolerance.
 The active ring report now uses `max_nodes_per_tap=None` for the driving
 second-stage oracle path and records `second_stage_oracle_status: PASS`, so the
 fixed-tap Kocuk oracle calls are gap-closed rather than stopped by a node
-budget in the reported Benders loop.
+budget in the reported Benders loop. In finite-support load-scaled scenario
+mode, the result object also retains every per-scenario second-stage oracle in
+`scenario_oracles`, and the report records `second_stage_scenario_oracle_count`
+plus scenario-oracle status and solved-node summaries, so the Luo aggregation
+row is backed by the actual scenario recourse solves rather than by only the
+first scenario's oracle trace.
 The active report now additionally runs a non-driving finite-domain BNU audit:
 `finite_domain_bnu_audit_status` and
 `finite_domain_bnu_audit_tap_coverage` check the same CGLP row machinery over

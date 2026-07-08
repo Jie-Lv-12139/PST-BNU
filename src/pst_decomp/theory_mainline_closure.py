@@ -171,7 +171,9 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "finite-support scenario cuts through a Luo-Mehrotra worst-case "
                 "probability LP over load-scaled ring PST recourse scenarios and "
                 "records `scenario_load_multipliers` plus per-scenario cut "
-                "values. It remains partial because theory closure still lacks "
+                "values; `scenario_oracles` keeps the solver-backed oracle group "
+                "for every master-selected tap and finite-support scenario. It "
+                "remains partial because theory closure still lacks "
                 "arbitrary-network Kocuk callback closure and complete symbolic "
                 "multiplier-row coverage."
             ),
