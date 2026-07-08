@@ -886,3 +886,7 @@ large run for a valid decomposition.
   aggregate cuts. The active symbolic gate now requires certificate evidence
   for every scenario before accepting a worst-case aggregated cut without the
   legacy all-tap AC sweep fallback.
+- Added the Luo aggregate lower-bound slack under the same worst-case
+  probability row used by the master cut. The symbolic gate now rejects a cut
+  if that aggregated second-stage lower-bound audit fails, instead of relying
+  only on per-scenario local slacks.

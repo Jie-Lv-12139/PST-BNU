@@ -59,6 +59,37 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.validated_fallback_cut_count, 0)
         self.assertTrue(result.bnu_cuts_drive_master)
 
+    def test_symbolic_gate_rejects_failed_luo_aggregate_lower_audit(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=1,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            scenario_count=2,
+            scenario_load_multipliers=(1.0, 1.01),
+        )
+        cut = result.cuts[0]
+        self.assertTrue(
+            ring_benders_module._solver_backed_symbolic_cut_certificate_valid(
+                cut,
+                1e-3,
+            )
+        )
+        failed_cut = replace(
+            cut,
+            scenario_cut_oracle_lower_status="FAIL",
+            scenario_aggregated_cut_oracle_lower_slack=-1.0,
+        )
+        self.assertFalse(
+            ring_benders_module._solver_backed_symbolic_cut_certificate_valid(
+                failed_cut,
+                1e-3,
+            )
+        )
+
     def test_active_demo_uses_master_selected_bnu_not_selector_bundle(self):
         result = build_active_ring_benders_demo()
 
@@ -698,12 +729,30 @@ class RingBendersDecompositionTests(unittest.TestCase):
             self.assertTrue(
                 all(slack >= -1e-7 for slack in cut.scenario_cut_oracle_lower_slacks)
             )
+            weighted_slack = sum(
+                probability * (lower_bound - cut_value)
+                for probability, lower_bound, cut_value in zip(
+                    cut.scenario_probabilities,
+                    cut.scenario_oracle_lower_bounds,
+                    cut.scenario_cut_values,
+                )
+            )
+            self.assertAlmostEqual(
+                cut.scenario_aggregated_cut_oracle_lower_slack,
+                weighted_slack,
+                places=8,
+            )
+            self.assertGreaterEqual(
+                cut.scenario_aggregated_cut_oracle_lower_slack,
+                -1e-7,
+            )
         text = render_ring_benders_report(result)
         self.assertIn("scenario_load_multipliers: `(0.95, 1.05)`", text)
         self.assertIn("scenario_cut_values:", text)
         self.assertIn("scenario_cglp_certificate_counts:", text)
         self.assertIn("scenario_cglp_certificate_residual_max:", text)
         self.assertIn("scenario_cut_oracle_lower_status: `PASS`", text)
+        self.assertIn("scenario_aggregated_cut_oracle_lower_slack_min:", text)
         self.assertIn("scenario_cut_oracle_lower_violation_max:", text)
         self.assertIn("second_stage_scenario_oracle_count: `4`", text)
         self.assertIn("load-scaled ring PST recourse", text)

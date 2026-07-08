@@ -164,6 +164,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         scenario_cut_oracle_lower_slacks,
         default=0.0,
     )
+    scenario_aggregated_cut_oracle_lower_slack_min = min(
+        (
+            cut.scenario_aggregated_cut_oracle_lower_slack
+            for cut in result.cuts
+        ),
+        default=0.0,
+    )
     scenario_cut_oracle_lower_violation_max = max(
         (-slack for slack in scenario_cut_oracle_lower_slacks),
         default=0.0,
@@ -332,6 +339,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             "- scenario_cut_oracle_lower_slack_range: "
             f"`[{scenario_cut_oracle_lower_slack_min:.3e}, "
             f"{scenario_cut_oracle_lower_slack_max:.3e}]`"
+        ),
+        (
+            "- scenario_aggregated_cut_oracle_lower_slack_min: "
+            f"`{scenario_aggregated_cut_oracle_lower_slack_min:.3e}`"
         ),
         (
             "- scenario_cut_oracle_lower_violation_max: "

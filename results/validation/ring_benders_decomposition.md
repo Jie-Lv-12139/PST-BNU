@@ -51,6 +51,7 @@ Status: PARTIAL
 - scenario_cglp_certificate_residual_max: `6.939e-18`
 - scenario_cut_oracle_lower_status: `PASS`
 - scenario_cut_oracle_lower_slack_range: `[3.954e-10, 4.128e-02]`
+- scenario_aggregated_cut_oracle_lower_slack_min: `3.984e-10`
 - scenario_cut_oracle_lower_violation_max: `0.000e+00`
 - dual_row_status: `MASTER_SELECTED_TAP_SET_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO`
 - second_stage_oracle_status: `PASS`
