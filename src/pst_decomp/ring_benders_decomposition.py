@@ -107,6 +107,8 @@ class RingBendersCut:
     scenario_oracle_lower_bounds: tuple[float, ...] = (0.0,)
     scenario_cut_oracle_lower_slacks: tuple[float, ...] = (0.0,)
     scenario_cut_oracle_lower_status: str = "NOT_AUDITED"
+    scenario_cglp_certificate_counts: tuple[int, ...] = ()
+    scenario_cglp_certificate_residuals: tuple[float, ...] = ()
     domain_bundle_target_taps: tuple[int, ...] = ()
     domain_bundle_cut_values: tuple[float, ...] = ()
     domain_bundle_probability_rows: tuple[tuple[float, ...], ...] = ()
@@ -406,11 +408,20 @@ def _solver_backed_symbolic_cut_certificate_valid(
     tolerance: float,
 ) -> bool:
     certificate_tolerance = min(float(tolerance), 1e-7)
+    scenario_certificate_counts = cut.scenario_cglp_certificate_counts
+    scenario_certificate_residuals = cut.scenario_cglp_certificate_residuals
     return (
         cut.dual_row_count > 0
         and cut.symbolic_row_count == cut.dual_row_count
         and cut.raw_symbolic_node_cut_count == cut.dual_row_count
         and cut.cglp_certificate_count >= cut.dual_row_count
+        and len(scenario_certificate_counts) == cut.scenario_count
+        and len(scenario_certificate_residuals) == cut.scenario_count
+        and all(count > 0 for count in scenario_certificate_counts)
+        and all(
+            residual <= certificate_tolerance
+            for residual in scenario_certificate_residuals
+        )
         and cut.max_dual_row_gap <= certificate_tolerance
         and cut.max_cglp_certificate_residual <= certificate_tolerance
         and cut.max_raw_symbolic_node_cut_value_gap <= certificate_tolerance
@@ -593,12 +604,17 @@ def _ring_benders_cut_from_cglp(
     scenario_cglp_cuts: Sequence[RingCGLPCutData] | None = None,
     scenario_load_multipliers: Sequence[float] | None = None,
 ) -> RingBendersCut:
+    scenario_cglp_cut_tuple = (
+        tuple(scenario_cglp_cuts)
+        if scenario_cglp_cuts is not None
+        else tuple(cglp_cut for _ in range(scenario_count))
+    )
     aggregation = _aggregate_recourse_scenarios(
         cglp_cut=cglp_cut,
         y_current=master_y,
         scenario_count=scenario_count,
         total_variation_radius=total_variation_radius,
-        scenario_cglp_cuts=scenario_cglp_cuts,
+        scenario_cglp_cuts=scenario_cglp_cut_tuple,
         scenario_load_multipliers=scenario_load_multipliers,
     )
     return RingBendersCut(
@@ -746,6 +762,14 @@ def _ring_benders_cut_from_cglp(
         scenario_load_multipliers=aggregation.load_multipliers,
         scenario_aggregation_source=aggregation.aggregation_source,
         scenario_total_variation_radius=aggregation.total_variation_radius,
+        scenario_cglp_certificate_counts=tuple(
+            scenario_cut.cglp_certificate_count
+            for scenario_cut in scenario_cglp_cut_tuple
+        ),
+        scenario_cglp_certificate_residuals=tuple(
+            scenario_cut.max_cglp_certificate_residual
+            for scenario_cut in scenario_cglp_cut_tuple
+        ),
     )
 
 

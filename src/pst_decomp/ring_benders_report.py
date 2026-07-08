@@ -137,6 +137,17 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             }
         )
     )
+    scenario_cglp_certificate_counts = "; ".join(
+        sorted({str(cut.scenario_cglp_certificate_counts) for cut in result.cuts})
+    )
+    scenario_cglp_certificate_residual_max = max(
+        (
+            residual
+            for cut in result.cuts
+            for residual in cut.scenario_cglp_certificate_residuals
+        ),
+        default=0.0,
+    )
     scenario_cut_oracle_lower_statuses = ", ".join(
         sorted({cut.scenario_cut_oracle_lower_status for cut in result.cuts})
     )
@@ -308,6 +319,14 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- aggregation_status: `{result.aggregation_status}`",
         f"- scenario_load_multipliers: `{scenario_load_multipliers}`",
         f"- scenario_cut_values: `{scenario_cut_values}`",
+        (
+            "- scenario_cglp_certificate_counts: "
+            f"`{scenario_cglp_certificate_counts}`"
+        ),
+        (
+            "- scenario_cglp_certificate_residual_max: "
+            f"`{scenario_cglp_certificate_residual_max:.3e}`"
+        ),
         f"- scenario_cut_oracle_lower_status: `{scenario_cut_oracle_lower_statuses}`",
         (
             "- scenario_cut_oracle_lower_slack_range: "

@@ -882,3 +882,7 @@ large run for a valid decomposition.
   cuts using dual-row counts, CGLP residual, raw node reconstruction, Kocuk
   partition status, missing-dual count, and raw AC/SOCP row coverage; the
   all-tap AC sweep remains only as a fallback for uncertified cuts.
+- Added per-scenario CGLP certificate counts and residuals to Luo finite-support
+  aggregate cuts. The active symbolic gate now requires certificate evidence
+  for every scenario before accepting a worst-case aggregated cut without the
+  legacy all-tap AC sweep fallback.

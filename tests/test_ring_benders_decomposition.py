@@ -679,6 +679,17 @@ class RingBendersDecompositionTests(unittest.TestCase):
             all(len(oracles) == 2 for oracles in result.scenario_oracles)
         )
         for cut, scenario_oracles in zip(result.cuts, result.scenario_oracles):
+            self.assertEqual(len(cut.scenario_cglp_certificate_counts), 2)
+            self.assertEqual(len(cut.scenario_cglp_certificate_residuals), 2)
+            self.assertTrue(
+                all(count > 0 for count in cut.scenario_cglp_certificate_counts)
+            )
+            self.assertTrue(
+                all(
+                    residual <= 1e-7
+                    for residual in cut.scenario_cglp_certificate_residuals
+                )
+            )
             self.assertEqual(cut.scenario_cut_oracle_lower_status, "PASS")
             self.assertEqual(
                 cut.scenario_oracle_lower_bounds,
@@ -690,6 +701,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         text = render_ring_benders_report(result)
         self.assertIn("scenario_load_multipliers: `(0.95, 1.05)`", text)
         self.assertIn("scenario_cut_values:", text)
+        self.assertIn("scenario_cglp_certificate_counts:", text)
+        self.assertIn("scenario_cglp_certificate_residual_max:", text)
         self.assertIn("scenario_cut_oracle_lower_status: `PASS`", text)
         self.assertIn("scenario_cut_oracle_lower_violation_max:", text)
         self.assertIn("second_stage_scenario_oracle_count: `4`", text)
