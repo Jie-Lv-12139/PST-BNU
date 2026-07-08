@@ -31,6 +31,10 @@ class RingBendersCut:
     bnu_leaf_count: int
     bnu_dual_backed_leaf_count: int
     bnu_missing_dual_leaf_count: int
+    bnu_partition_status: str
+    bnu_partition_leaf_count: int
+    bnu_partition_volume_gap: float
+    bnu_partition_max_depth: int
     max_dual_row_gap: float
     cglp_certificate_count: int
     max_cglp_certificate_residual: float
@@ -188,6 +192,10 @@ def build_one_hot_optimality_cut(
         bnu_leaf_count=0,
         bnu_dual_backed_leaf_count=0,
         bnu_missing_dual_leaf_count=0,
+        bnu_partition_status="NO_BNU_PARTITION_INTEGER_L_SHAPED_CUT",
+        bnu_partition_leaf_count=0,
+        bnu_partition_volume_gap=float("inf"),
+        bnu_partition_max_depth=0,
         max_dual_row_gap=float("inf"),
         cglp_certificate_count=0,
         max_cglp_certificate_residual=float("inf"),
@@ -481,6 +489,10 @@ def solve_ring_benders_pst(
             bnu_leaf_count=cglp_cut.bnu_leaf_count,
             bnu_dual_backed_leaf_count=cglp_cut.bnu_dual_backed_leaf_count,
             bnu_missing_dual_leaf_count=cglp_cut.bnu_missing_dual_leaf_count,
+            bnu_partition_status=cglp_cut.bnu_partition_status,
+            bnu_partition_leaf_count=cglp_cut.bnu_partition_leaf_count,
+            bnu_partition_volume_gap=cglp_cut.bnu_partition_volume_gap,
+            bnu_partition_max_depth=cglp_cut.bnu_partition_max_depth,
             max_dual_row_gap=cglp_cut.max_dual_row_gap,
             cglp_certificate_count=cglp_cut.cglp_certificate_count,
             max_cglp_certificate_residual=cglp_cut.max_cglp_certificate_residual,
@@ -591,6 +603,10 @@ def solve_ring_benders_pst(
             bnu_leaf_count=cut.bnu_leaf_count,
             bnu_dual_backed_leaf_count=cut.bnu_dual_backed_leaf_count,
             bnu_missing_dual_leaf_count=cut.bnu_missing_dual_leaf_count,
+            bnu_partition_status=cut.bnu_partition_status,
+            bnu_partition_leaf_count=cut.bnu_partition_leaf_count,
+            bnu_partition_volume_gap=cut.bnu_partition_volume_gap,
+            bnu_partition_max_depth=cut.bnu_partition_max_depth,
             max_dual_row_gap=cut.max_dual_row_gap,
             cglp_certificate_count=cut.cglp_certificate_count,
             max_cglp_certificate_residual=cut.max_cglp_certificate_residual,

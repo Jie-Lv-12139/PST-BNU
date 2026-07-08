@@ -109,6 +109,10 @@ class RingCGLPCutData:
     bnu_leaf_count: int
     bnu_dual_backed_leaf_count: int
     bnu_missing_dual_leaf_count: int
+    bnu_partition_status: str
+    bnu_partition_leaf_count: int
+    bnu_partition_volume_gap: float
+    bnu_partition_max_depth: int
     max_dual_row_gap: float
     cglp_certificate_count: int
     max_cglp_certificate_residual: float
@@ -613,11 +617,19 @@ def solve_leaf_cglp_cut(
     bnu_leaf_count = len(solved_leaves)
     bnu_dual_backed_leaf_count = len(leaves)
     bnu_missing_dual_leaf_count = max(0, bnu_leaf_count - bnu_dual_backed_leaf_count)
+    bnu_partition_statuses = (oracle.coverage.status,)
+    bnu_partition_leaf_count = oracle.coverage.leaf_count
+    bnu_partition_volume_gap = oracle.coverage.volume_gap
+    bnu_partition_max_depth = oracle.coverage.max_depth
     node_regions: tuple[FirstStageRegion, ...] = ()
     if parametric_all_tap_rows:
         bnu_leaf_count = 0
         bnu_dual_backed_leaf_count = 0
         bnu_missing_dual_leaf_count = 0
+        bnu_partition_statuses = ()
+        bnu_partition_leaf_count = 0
+        bnu_partition_volume_gap = 0.0
+        bnu_partition_max_depth = 0
         for tap_idx, tap in enumerate(tap_values):
             tap_oracle = (
                 oracle
@@ -635,6 +647,16 @@ def solve_leaf_cglp_cut(
                     use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
                     use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 )
+            )
+            bnu_partition_statuses = bnu_partition_statuses + (tap_oracle.coverage.status,)
+            bnu_partition_leaf_count += tap_oracle.coverage.leaf_count
+            bnu_partition_volume_gap = max(
+                bnu_partition_volume_gap,
+                tap_oracle.coverage.volume_gap,
+            )
+            bnu_partition_max_depth = max(
+                bnu_partition_max_depth,
+                tap_oracle.coverage.max_depth,
             )
             tap_solved_leaves = tuple(
                 leaf for leaf in tap_oracle.leaves
@@ -974,6 +996,12 @@ def solve_leaf_cglp_cut(
         bnu_leaf_union_status = "PERSPECTIVE_LEAF_EPIGRAPH_ROWS_NOT_RAW_BNU"
     else:
         bnu_leaf_union_status = "NO_DUAL_LEAF_ROWS_FALLBACK_ROOT_CUT"
+    bnu_partition_status = (
+        "PASS"
+        if bnu_partition_statuses
+        and all(status == "PASS" for status in bnu_partition_statuses)
+        else "FAIL"
+    )
     return RingCGLPCutData(
         coefficients=aggregated.coefficients,
         constant=aggregated.constant,
@@ -984,6 +1012,10 @@ def solve_leaf_cglp_cut(
         bnu_leaf_count=bnu_leaf_count,
         bnu_dual_backed_leaf_count=bnu_dual_backed_leaf_count,
         bnu_missing_dual_leaf_count=bnu_missing_dual_leaf_count,
+        bnu_partition_status=bnu_partition_status,
+        bnu_partition_leaf_count=bnu_partition_leaf_count,
+        bnu_partition_volume_gap=bnu_partition_volume_gap,
+        bnu_partition_max_depth=bnu_partition_max_depth,
         max_dual_row_gap=max((row.duality_gap for row in dual_rows), default=float("inf")),
         cglp_certificate_count=cglp_certificate_count,
         max_cglp_certificate_residual=max_cglp_certificate_residual,

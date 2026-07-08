@@ -654,3 +654,11 @@ large run for a valid decomposition.
   dual-backed leaf before node-row projection. This remains
   `PARTIAL / NOT COMPLETE`: it certifies the selected-tap BNU handoff count,
   not the full finite-domain parametric symbolic multiplier-row closure.
+- Added a selected-tap BNU spatial partition audit to the same CGLP path.
+  Each CGLP/Benders cut now also carries `bnu_partition_status`,
+  `bnu_partition_leaves`, `bnu_partition_gap`, and `bnu_partition_depth`,
+  bringing the Kocuk spatial leaf-box cover certificate into the
+  Luo-Mehrotra scenario-node union evidence. This remains
+  `PARTIAL / NOT COMPLETE`: it proves partition provenance for the current
+  selected-tap spatial tree, not arbitrary-network Kocuk callbacks or the
+  complete symbolic multiplier-row closure.

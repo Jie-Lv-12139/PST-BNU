@@ -43,6 +43,9 @@ Status: PARTIAL
   `bnu_leaf_status`, `bnu_leaves`, `bnu_dual_leaves`, and
   `bnu_missing_leaves` audit whether all solved selected-tap Kocuk
   leaves have solver-dual rows before CGLP projection,
+  `bnu_partition_status`, `bnu_partition_leaves`,
+  `bnu_partition_gap`, and `bnu_partition_depth` carry the Kocuk
+  spatial leaf partition certificate into the same BNU union,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   and final-master one-hot/eta fields identify the actual lower-bound
