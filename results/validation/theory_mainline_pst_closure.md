@@ -42,6 +42,8 @@ Status: PARTIAL
   selected-tap BNU cuts from the active node rows,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
+  and final-master one-hot/eta fields identify the actual lower-bound
+  master solution,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
   `raw_symbolic_coverage` records that every fixed-leaf solver dual row
   has a raw affine or SOC recourse-row export before node-row assembly,

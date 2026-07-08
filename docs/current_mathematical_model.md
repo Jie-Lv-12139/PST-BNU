@@ -225,6 +225,10 @@ Benders cut/report trace:
   `final_master_active_cuts`, `final_master_cut_viol`, and
   `final_master_min_cut_slack`, which apply the same row-enforcement audit to
   the final master solve that provides the reported Benders lower bound;
+- final master solution-identity fields `final_master_selected_tap`,
+  `final_master_eta`, and `final_master_y`, which expose the actual one-hot
+  lower-bound master solution and verify that the reported lower bound equals
+  `tap_weight * |final_master_selected_tap| + final_master_eta`;
 - fixed-leaf raw AC/SOCP multiplier coverage status, counting whether every
   solver constraint with a dual has been exported as a raw affine or SOC
   recourse row before symbolic multiplier node-row assembly;
@@ -254,7 +258,8 @@ gap between "cut generated" and "cut enforced by the master MILP", but it is
 still not the complete symbolic parametric multiplier-row system.
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,
-activity, violation, and minimum-slack audit under the `final_master_*` fields.
+activity, violation, minimum-slack audit, selected tap, eta, and one-hot
+`y` vector under the `final_master_*` fields.
 The raw affine multiplier contribution applies solver multipliers to every
 exported non-SOC affine recourse row. The raw affine symbolic constant-row
 candidates expose the `lambda * b` pieces for affine rows that do not carry a

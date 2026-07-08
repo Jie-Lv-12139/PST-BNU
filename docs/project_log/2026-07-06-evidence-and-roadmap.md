@@ -630,3 +630,11 @@ large run for a valid decomposition.
   computed with all generated CGLP/Benders cuts installed as master rows. This
   remains `PARTIAL / NOT COMPLETE`: the audit proves enforcement of the current
   cut set, not the missing complete symbolic multiplier-row family.
+- Added final-master solution identity audit to the ring PST Benders trace. The
+  result/report now expose `final_master_selected_tap`, `final_master_eta`, and
+  `final_master_y`, proving the reported lower bound comes from a concrete
+  one-hot master solution with objective
+  `tap_weight * |final_master_selected_tap| + final_master_eta`. This remains
+  `PARTIAL / NOT COMPLETE`: it strengthens the Luo-Mehrotra master evidence
+  chain, but does not supply the missing complete symbolic multiplier-row
+  family or arbitrary Kocuk callback family.

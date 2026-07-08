@@ -132,6 +132,9 @@ class RingBendersPSTResult:
     gap: float
     benders_gap_closed: bool
     theory_closure_status: str
+    final_master_selected_tap: int
+    final_master_eta_value: float
+    final_master_y: tuple[int, ...]
     final_master_cut_row_count: int
     final_master_active_cut_count: int
     final_master_max_cut_violation: float
@@ -696,6 +699,9 @@ def solve_ring_benders_pst(
         gap=gap,
         benders_gap_closed=benders_gap_closed,
         theory_closure_status=theory_closure_status,
+        final_master_selected_tap=final_master.selected_tap,
+        final_master_eta_value=final_master.eta_value,
+        final_master_y=final_master.y,
         final_master_cut_row_count=final_master.master_cut_row_count,
         final_master_active_cut_count=final_master.master_active_cut_count,
         final_master_max_cut_violation=final_master.max_master_cut_violation,

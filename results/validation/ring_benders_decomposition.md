@@ -17,6 +17,9 @@ Status: PARTIAL
 - gap: `1.658e-05`
 - benders_gap_closed: `True`
 - theory_closure_status: `NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE`
+- final_master_selected_tap: `-1`
+- final_master_eta: `0.0122765387`
+- final_master_y: `(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0)`
 - final_master_cut_rows: `8`
 - final_master_active_cuts: `1`
 - final_master_cut_viol: `1.041e-17`
@@ -88,8 +91,8 @@ residual that reconstructs the reported master cut from the node rows.
 the previously generated `eta >= cut(y)` rows, so generated CGLP/Benders
 cuts are visibly enforced rather than only reported. The final master
 solve repeats the same audit in the summary fields prefixed by
-`final_master_`, which is the lower-bound solve used for the reported
-Benders gap.
+`final_master_`; those fields also expose the final one-hot tap vector
+and eta value whose objective value is the reported Benders lower bound.
 In the older selected-tap dual-objective mode, each dual objective
 row is recorded as a perspective leaf-epigraph row of the form
 eta >= theta_leaf * y_t; that mode is still not a raw AC/SOCP
