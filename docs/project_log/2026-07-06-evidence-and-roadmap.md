@@ -796,3 +796,14 @@ large run for a valid decomposition.
   `finite_domain_selector_bundle_cglp_cert_gap: 0.000e+00`, showing that each
   selector-bundle `theta_t` is projected from the BNU node rows through a
   certificate-backed CGLP solve rather than only checked after the fact.
+- Re-centered the active ring Benders demo on the main BNU/Luo connection
+  instead of the finite-domain selector acceleration path. The experiment now
+  uses `build_active_ring_benders_demo()`, which calls only master-selected
+  fixed-tap second-stage oracles, exports selected-tap BNU raw symbolic
+  multiplier rows into scenario-node CGLP cuts, and records
+  `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`.
+  The regenerated report records `finite_domain_selector_bundle_status:
+  NOT_USED`, `master_visited_taps: 11/13`, `master_visited_all_taps: False`,
+  `best_tap: -1`, and `gap: 9.515e-04`. The selector-bundle implementation is
+  retained as an optional acceleration/audit module, but it is no longer the
+  active theory-mainline demo path. Status remains `PARTIAL / NOT COMPLETE`.

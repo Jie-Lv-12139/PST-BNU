@@ -44,13 +44,9 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("second_stage_oracle_status", text)
         self.assertIn("second_stage_scenario_oracle_count", text)
         self.assertIn("scenario_oracles", text)
-        self.assertIn("finite-domain BNU selector bundle", text)
-        self.assertIn("finite_domain_selector_bundle_status: PASS", text)
-        self.assertIn("finite_domain_selector_bundle_oracle_status: PASS", text)
-        self.assertIn(
-            "finite_domain_selector_bundle_cglp_certificate_status: PASS",
-            text,
-        )
+        self.assertIn("oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION", text)
+        self.assertIn("finite_domain_selector_bundle_status: NOT_USED", text)
+        self.assertIn("selected-tap BNU/CGLP path", text)
         self.assertIn("master_visited_all_taps: False", text)
         self.assertIn("final_master_cut_rows", text)
         self.assertIn("final_master_cut_viol", text)
@@ -131,13 +127,9 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("dynamic AT envelope cut loop", text)
         self.assertIn("optimization-based bound tightening", text)
         self.assertIn("audited SOCP dual rows", text)
-        self.assertIn("finite-domain BNU", text)
-        self.assertIn("selector-bundle", text)
-        self.assertIn("finite_domain_selector_bundle_oracle_status: PASS", text)
-        self.assertIn(
-            "finite_domain_selector_bundle_cglp_certificate_status: PASS",
-            text,
-        )
+        self.assertIn("selected-tap BNU scenario-node CGLP", text)
+        self.assertIn("MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION", text)
+        self.assertIn("finite_domain_selector_bundle_status: NOT_USED", text)
         self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("master cut-row slack", text)
         self.assertIn("not a complete symbolic parametric multiplier-row system", text)

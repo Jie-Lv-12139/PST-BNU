@@ -37,7 +37,7 @@ Status: PARTIAL
   raw PST symbolic master-row candidates, raw affine symbolic constant-row
   candidates, raw conic symbolic support-row candidates, leaf-level raw
   symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are
-  propagated to the Benders trace and finite-domain BNU scenario-node CGLP,
+  propagated to the Benders trace and selected-tap BNU scenario-node CGLP,
   a scenario-node CGLP multiplier-certificate residual reconstructs
   BNU cuts from the active node rows,
   `bnu_tap_status`, `bnu_taps`, `bnu_covered_taps`, and
@@ -49,23 +49,17 @@ Status: PARTIAL
   `bnu_partition_status`, `bnu_partition_leaves`,
   `bnu_partition_gap`, and `bnu_partition_depth` carry the Kocuk
   spatial leaf partition certificate into the same BNU union,
-  finite-domain BNU audit sidecar fields record all-tap local-region
-  CGLP coverage and certificate residuals without driving the master,
-  finite-domain selector-bundle fields record a driving binary
-  one-hot master cut from those BNU/CGLP rows and show that the
-  active master closes without visiting the whole tap domain,
-  `finite_domain_selector_bundle_oracle_status: PASS` and the
-  selector-bundle oracle slack fields audit each tap/scenario bundle
-  value against the matching solver-backed recourse lower bound,
-  `finite_domain_selector_bundle_cglp_certificate_status: PASS`
-  audits the CGLP multiplier certificates for every tap-vertex
-  selector-bundle solve,
+  finite-domain BNU selector-bundle support remains available as an
+  optional acceleration path, but the active report records
+  `finite_domain_selector_bundle_status: NOT_USED`,
+  `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION` records that
+  the active recourse calls follow the master-selected tap sequence,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   `bnu_connection_status`, `oracle_call_policy`,
   `bnu_cuts_drive_master`, `cglp_cuts_drive_master`, and
   `validated_fallback_cut_count` distinguish BNU/CGLP master cuts,
-  selector-bundle rows, complement-floor repairs, post-hoc fallback cuts, and
+  optional selector-bundle rows, complement-floor repairs, post-hoc fallback cuts, and
   upfront finite-tap enumeration,
   and final-master one-hot/eta fields identify the actual lower-bound
   master solution,

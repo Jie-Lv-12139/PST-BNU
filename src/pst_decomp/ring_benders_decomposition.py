@@ -1485,3 +1485,16 @@ def solve_ring_benders_pst(
         scenario_oracles=scenario_oracles_by_iteration,
         finite_domain_bnu_audit=finite_domain_bnu_audit,
     )
+
+
+def build_active_ring_benders_demo() -> RingBendersPSTResult:
+    return solve_ring_benders_pst(
+        case=RingACCase.sample(),
+        max_iterations=13,
+        max_nodes_per_tap=4,
+        gap_tolerance=1e-3,
+        use_selected_tap_raw_symbolic_node_rows=True,
+        use_kocuk_callback_policy=True,
+        scenario_count=2,
+        total_variation_radius=0.4,
+    )

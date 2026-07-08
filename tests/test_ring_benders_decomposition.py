@@ -4,6 +4,7 @@ from math import isfinite
 
 from pst_decomp.ring_ac_pst import RingACCase, solve_ring_fixed_tap
 from pst_decomp.ring_benders_decomposition import (
+    build_active_ring_benders_demo,
     build_one_hot_optimality_cut,
     solve_ring_benders_pst,
 )
@@ -14,6 +15,36 @@ from pst_decomp.ring_spatial_bnb import solve_ring_fixed_tap_spatial_bnb
 
 
 class RingBendersDecompositionTests(unittest.TestCase):
+    def test_active_demo_uses_master_selected_bnu_not_selector_bundle(self):
+        result = build_active_ring_benders_demo()
+
+        self.assertTrue(result.benders_gap_closed)
+        self.assertEqual(result.best_tap, -1)
+        self.assertEqual(
+            result.oracle_call_policy,
+            "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
+        )
+        self.assertIn(
+            result.bnu_connection_status,
+            {
+                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC",
+                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
+            },
+        )
+        self.assertTrue(result.bnu_cuts_drive_master)
+        self.assertTrue(result.cglp_cuts_drive_master)
+        self.assertEqual(result.validated_fallback_cut_count, 0)
+        self.assertLess(len(set(result.evaluated_taps)), len(result.final_master_y))
+        self.assertTrue(
+            all(not cut.domain_bundle_target_taps for cut in result.cuts)
+        )
+        self.assertTrue(
+            all(
+                cut.row_mode.startswith("selected_tap_raw_symbolic_multiplier_node_rows")
+                for cut in result.cuts
+            )
+        )
+
     def test_one_hot_cut_is_valid_for_every_ring_tap(self):
         case = RingACCase.sample()
         cut = build_one_hot_optimality_cut(

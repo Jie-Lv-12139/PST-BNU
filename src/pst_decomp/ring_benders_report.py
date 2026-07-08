@@ -124,6 +124,11 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     scenario_load_multipliers = ", ".join(
         sorted({str(cut.scenario_load_multipliers) for cut in result.cuts})
     )
+    has_load_scaled_scenarios = any(
+        abs(multiplier - 1.0) > 1e-12
+        for cut in result.cuts
+        for multiplier in cut.scenario_load_multipliers
+    )
     scenario_cut_values = "; ".join(
         sorted(
             {
@@ -483,9 +488,14 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "Luo-Mehrotra-style scenario CGLP cut is added before the next",
         "master solve.",
         "When `scenarios` is greater than one, each finite-support scenario",
-        "uses its own load-scaled ring PST recourse in the second-stage",
-        "AC/SOCP oracle and CGLP row, then the scenario rows are aggregated",
+        "uses its configured ring PST recourse in the second-stage AC/SOCP",
+        "oracle and CGLP row; load scaling is applied only when the scenario",
+        "multipliers differ from 1.0. The scenario rows are then aggregated",
         "through Luo-Mehrotra worst-case probabilities.",
+        *(
+            ["This run includes load-scaled ring PST recourse scenarios."]
+            if has_load_scaled_scenarios else []
+        ),
         "In finite-domain selector-bundle mode, the same BNU/CGLP row union",
         "also generates a binary one-hot master cut",
         "`eta >= sum_t theta_t y_t`, where each theta is the Luo worst-case",
@@ -496,6 +506,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "region before the selector row is used by the master.",
         "`finite_domain_selector_bundle_cglp_certificate_status` audits the",
         "multiplier certificate for every tap-vertex CGLP solve in the bundle.",
+        "The active selected-tap demo reports these selector-bundle fields as",
+        "`NOT_USED` because it does not rely on all-tap auxiliary bundle rows.",
         "`master_visited_all_taps` records whether the master had to visit the",
         "whole tap domain before closing the numerical Benders gap.",
         "`scenario_cut_oracle_lower_status` checks the main recourse-to-cut",
