@@ -286,6 +286,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"`{result.integrated_benders_kocuk_luo_status}`"
         ),
         (
+            "- active_ring_kocuk_luo_solver_backed_closure_status: "
+            f"`{result.active_ring_kocuk_luo_solver_backed_closure_status}`"
+        ),
+        (
             "- second_stage_branching_certificate_status: "
             f"`{result.second_stage_branching_certificate_status}`"
         ),

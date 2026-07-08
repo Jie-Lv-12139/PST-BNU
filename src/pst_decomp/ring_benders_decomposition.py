@@ -198,6 +198,7 @@ class RingBendersPSTResult:
     fixed_leaf_symbolic_multiplier_closure_status: str
     strict_luo_decomposition_status: str
     integrated_benders_kocuk_luo_status: str
+    active_ring_kocuk_luo_solver_backed_closure_status: str
     second_stage_branching_certificate_status: str
     second_stage_branching_certificate_solved_nodes: int
     second_stage_branching_certificate_leaf_count: int
@@ -685,6 +686,132 @@ def _integrated_benders_kocuk_luo_status(
         for cut in cuts
     ):
         return "SCENARIO_AGGREGATION_FAIL"
+    return "PASS"
+
+
+def _kocuk_solver_backed_oracle_trace_status(
+    oracles: Sequence[RingFixedTapSpatialBNBResult],
+) -> str:
+    if not oracles:
+        return "NO_SECOND_STAGE_ORACLES"
+    for oracle in oracles:
+        if oracle.status != "PASS":
+            return "ORACLE_NOT_PASS"
+        if oracle.coverage.status != "PASS":
+            return "ORACLE_COVERAGE_FAIL"
+        if (
+            oracle.kocuk_callback_policy_status
+            != "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY"
+        ):
+            return "ORACLE_KOCUK_POLICY_FAIL"
+        if oracle.unsupported_kocuk_cycle_family_count != 0:
+            return "ORACLE_UNSUPPORTED_KOCUK_FAMILIES"
+        if (
+            oracle.kocuk_cycle_family_scheduler_status
+            != "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER"
+        ):
+            return "ORACLE_KOCUK_FAMILY_SCHEDULER_FAIL"
+        if oracle.cut_loop_status != "DYNAMIC_AT_ENVELOPE_CUT_LOOP":
+            return "ORACLE_AT_CUT_LOOP_FAIL"
+        if oracle.cycle_mccormick_cut_loop_status not in {
+            "KOCUK_SEP_M_CYCLE_CUT_LOOP",
+            "KOCUK_SEP_M_D_CYCLE_DISCRETIZED_CUT_LOOP",
+        }:
+            return "ORACLE_MCCORMICK_CYCLE_CUT_LOOP_FAIL"
+        if oracle.cycle_sdp_cut_loop_status != "KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP":
+            return "ORACLE_SDP_CYCLE_CUT_LOOP_FAIL"
+        if oracle.cycle_ms_cut_loop_status not in {
+            "KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP",
+            "KOCUK_SEP_M_D_S_CYCLE_DISCRETIZED_MCCORMICK_SDP_CUT_LOOP",
+        }:
+            return "ORACLE_COMBINED_CYCLE_CUT_LOOP_FAIL"
+        if oracle.solved_node_count <= 0 or oracle.leaf_count <= 0:
+            return "ORACLE_EMPTY_BRANCH_TREE"
+    return "PASS"
+
+
+def _active_ring_kocuk_luo_solver_backed_closure_status(
+    *,
+    integrated_benders_kocuk_luo_status: str,
+    strict_luo_decomposition_status: str,
+    master_solver_backed_cut_status: str,
+    fixed_leaf_symbolic_multiplier_closure_status: str,
+    second_stage_branching_certificate_status: str,
+    second_stage_scenario_kocuk_status: str,
+    oracle_call_policy: str,
+    benders_gap_closed: bool,
+    final_master: RingMasterSolution,
+    incumbent_tap: int | None,
+    pst_on_ring: bool,
+    has_ring_network: bool,
+    cuts: Sequence[RingBendersCut],
+    oracles: Sequence[RingFixedTapSpatialBNBResult],
+    scenario_oracles: Sequence[Sequence[RingFixedTapSpatialBNBResult]],
+    tolerance: float,
+) -> str:
+    certificate_tolerance = min(float(tolerance), 1e-7)
+    if integrated_benders_kocuk_luo_status != "PASS":
+        return "INTEGRATED_KOCUK_LUO_GATE_FAIL"
+    if strict_luo_decomposition_status != "PASS":
+        return "STRICT_LUO_GATE_FAIL"
+    if master_solver_backed_cut_status != "PASS":
+        return "MASTER_CUT_CERTIFICATE_FAIL"
+    if fixed_leaf_symbolic_multiplier_closure_status != "PASS":
+        return "FIXED_LEAF_SYMBOLIC_MULTIPLIER_CLOSURE_FAIL"
+    if second_stage_branching_certificate_status != "PASS":
+        return "SECOND_STAGE_BRANCHING_CERTIFICATE_REQUIRED"
+    if second_stage_scenario_kocuk_status != "PASS":
+        return "SECOND_STAGE_SCENARIO_KOCUK_FAIL"
+    if oracle_call_policy != "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION":
+        return "ORACLE_CALL_POLICY_FAIL"
+    if not benders_gap_closed:
+        return "BENDERS_GAP_OPEN"
+    if final_master.status != "optimal":
+        return "FINAL_MASTER_NOT_OPTIMAL"
+    if final_master.master_cut_row_count != len(cuts):
+        return "FINAL_MASTER_CUT_ROW_MISMATCH"
+    if final_master.max_master_cut_violation > certificate_tolerance:
+        return "FINAL_MASTER_CUT_VIOLATION"
+    if sum(final_master.y) != 1:
+        return "FINAL_MASTER_NOT_ONE_HOT"
+    if incumbent_tap is None or incumbent_tap == 0:
+        return "NONZERO_PST_SOLUTION_FAIL"
+    if not pst_on_ring or not has_ring_network:
+        return "PST_RING_TOPOLOGY_FAIL"
+    if not cuts:
+        return "NO_MASTER_CUTS"
+    if any(cut.domain_bundle_target_taps for cut in cuts):
+        return "FINITE_DOMAIN_SELECTOR_BUNDLE_USED"
+    if any(
+        not _solver_backed_symbolic_cut_certificate_valid(cut, tolerance)
+        for cut in cuts
+    ):
+        return "MASTER_CUT_CERTIFICATE_FAIL"
+    if any(
+        cut.scenario_aggregation_source
+        not in {"single_scenario_cglp_aggregation", "worst_case_probability_aggregation"}
+        for cut in cuts
+    ):
+        return "SCENARIO_AGGREGATION_FAIL"
+    if any(
+        cut.scenario_count > 1
+        and cut.scenario_aggregation_source != "worst_case_probability_aggregation"
+        for cut in cuts
+    ):
+        return "WORST_CASE_AGGREGATION_MISSING"
+    primary_oracle_status = _kocuk_solver_backed_oracle_trace_status(oracles)
+    if primary_oracle_status != "PASS":
+        return primary_oracle_status
+    flattened_scenario_oracles = tuple(
+        scenario_oracle
+        for oracle_group in scenario_oracles
+        for scenario_oracle in oracle_group
+    )
+    scenario_oracle_status = _kocuk_solver_backed_oracle_trace_status(
+        flattened_scenario_oracles,
+    )
+    if scenario_oracle_status != "PASS":
+        return f"SCENARIO_{scenario_oracle_status}"
     return "PASS"
 
 
@@ -2196,6 +2323,30 @@ def solve_ring_benders_pst(
         cuts=cuts,
         tolerance=gap_tolerance,
     )
+    active_ring_kocuk_luo_solver_backed_closure_status = (
+        _active_ring_kocuk_luo_solver_backed_closure_status(
+            integrated_benders_kocuk_luo_status=integrated_benders_kocuk_luo_status,
+            strict_luo_decomposition_status=strict_luo_decomposition_status,
+            master_solver_backed_cut_status=master_solver_backed_cut_status,
+            fixed_leaf_symbolic_multiplier_closure_status=(
+                fixed_leaf_symbolic_multiplier_closure_status
+            ),
+            second_stage_branching_certificate_status=(
+                second_stage_branching_certificate_status
+            ),
+            second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
+            oracle_call_policy=oracle_call_policy,
+            benders_gap_closed=benders_gap_closed,
+            final_master=final_master,
+            incumbent_tap=incumbent_tap,
+            pst_on_ring=_pst_on_ring(case),
+            has_ring_network=_has_ring_network(case),
+            cuts=cuts,
+            oracles=oracles,
+            scenario_oracles=scenario_oracles_by_iteration,
+            tolerance=gap_tolerance,
+        )
+    )
     return RingBendersPSTResult(
         status="PARTIAL",
         architecture_status="BENDERS_LOOP",
@@ -2209,6 +2360,9 @@ def solve_ring_benders_pst(
         ),
         strict_luo_decomposition_status=strict_luo_decomposition_status,
         integrated_benders_kocuk_luo_status=integrated_benders_kocuk_luo_status,
+        active_ring_kocuk_luo_solver_backed_closure_status=(
+            active_ring_kocuk_luo_solver_backed_closure_status
+        ),
         second_stage_branching_certificate_status=(
             second_stage_branching_certificate_status
         ),

@@ -77,6 +77,10 @@ Status: PARTIAL
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable
   no-selector, no-upfront-enumeration master-cut to Kocuk-oracle gate,
+  `active_ring_kocuk_luo_solver_backed_closure_status` records the
+  active-ring solver-backed gate tying master cuts, Kocuk scenario
+  oracles, the multi-node branching certificate, worst-case
+  aggregation, and nonzero PST topology together,
   `second_stage_scenario_kocuk_status` gates the Benders gap on every
   finite-support scenario oracle's solver status, spatial coverage,
   implemented Kocuk callback policy, and scheduled cycle-family support,

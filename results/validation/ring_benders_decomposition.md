@@ -19,6 +19,7 @@ Status: PARTIAL
 - fixed_leaf_symbolic_multiplier_closure_status: `PASS`
 - strict_luo_decomposition_status: `PASS`
 - integrated_benders_kocuk_luo_status: `PASS`
+- active_ring_kocuk_luo_solver_backed_closure_status: `PASS`
 - second_stage_branching_certificate_status: `PASS`
 - second_stage_branching_certificate_solved_nodes: `3`
 - second_stage_branching_certificate_leaves: `2`

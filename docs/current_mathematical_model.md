@@ -67,6 +67,11 @@ active connection explicit. The active no-direct-tap-cost report has
 `strict_luo_decomposition_status: PASS`, plus
 `integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
 no-upfront-enumeration master-cut to Kocuk-oracle link, and
+`active_ring_kocuk_luo_solver_backed_closure_status: PASS` requiring the
+active ring trace to tie solver-backed master cuts, every finite-support
+Kocuk scenario oracle, the multi-node branching certificate, worst-case
+aggregation, no selector bundle, no fallback row, and nonzero PST topology
+together, and
 `second_stage_branching_certificate_status: PASS` certifying a multi-node
 Kocuk callback-policy spatial BNB run on the reported nonzero tap, with
 `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`; it
@@ -139,7 +144,9 @@ connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
 master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
 solution on the ring, no all-tap master visit, and solver-backed scenario
 Kocuk oracle status must all hold together. The Benders report now also
-records `second_stage_branching_certificate_status`,
+records `active_ring_kocuk_luo_solver_backed_closure_status: PASS` as the
+active-ring executable Kocuk-Luo solver-backed closure gate, and records
+`second_stage_branching_certificate_status`,
 `second_stage_branching_certificate_solved_nodes`, and
 `second_stage_branching_certificate_gap`, so the multi-node Kocuk spatial BNB
 certificate is attached to the actual two-stage recourse trace rather than
@@ -535,7 +542,10 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
   before node-row assembly, `fixed_leaf_symbolic_multiplier_closure_status: PASS`
   gates the active master cuts on that row ledger plus symbolic multiplier
-  count/residual checks, `second_stage_branching_certificate_status: PASS`
+  count/residual checks,
+  `active_ring_kocuk_luo_solver_backed_closure_status: PASS` gates the
+  active-ring Kocuk-Luo solver-backed trace without claiming arbitrary-network
+  Kocuk/Luo closure, `second_stage_branching_certificate_status: PASS`
   attaches a multi-node Kocuk callback-policy spatial BNB certificate to the
   active nonzero-tap Benders recourse, the numerical Benders gap closes on the
    nonzero-tap ring demo, every actual master cut is gated by

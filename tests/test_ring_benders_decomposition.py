@@ -124,6 +124,10 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.strict_luo_decomposition_status, "PASS")
         self.assertEqual(result.master_solver_backed_cut_status, "PASS")
         self.assertEqual(result.integrated_benders_kocuk_luo_status, "PASS")
+        self.assertEqual(
+            result.active_ring_kocuk_luo_solver_backed_closure_status,
+            "PASS",
+        )
         self.assertEqual(result.fixed_leaf_symbolic_multiplier_closure_status, "PASS")
         self.assertEqual(result.second_stage_branching_certificate_status, "PASS")
         self.assertGreaterEqual(result.second_stage_branching_certificate_solved_nodes, 3)
@@ -197,6 +201,10 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("strict_luo_decomposition_status: `PASS`", text)
         self.assertIn("master_solver_backed_cut_status: `PASS`", text)
         self.assertIn("integrated_benders_kocuk_luo_status: `PASS`", text)
+        self.assertIn(
+            "active_ring_kocuk_luo_solver_backed_closure_status: `PASS`",
+            text,
+        )
         self.assertIn("fixed_leaf_symbolic_multiplier_closure_status: `PASS`", text)
         self.assertIn("second_stage_branching_certificate_status: `PASS`", text)
         self.assertIn("second_stage_scenario_kocuk_status: `PASS`", text)
