@@ -67,6 +67,8 @@ active connection explicit. The active no-direct-tap-cost report has
 `strict_luo_decomposition_status: PASS`, plus
 `integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
 no-upfront-enumeration master-cut to Kocuk-oracle link, and
+`second_stage_branching_certificate_status: PASS` certifying a multi-node
+Kocuk callback-policy spatial BNB run on the reported nonzero tap, with
 `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`; it
 uses a zero-cost center-first tie rule only among equal cut-only master
 vertices, and closes the demo gap without visiting the whole tap domain.
@@ -136,7 +138,12 @@ worst-case aggregation, and final master cut enforcement.
 connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
 master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
 solution on the ring, no all-tap master visit, and solver-backed scenario
-Kocuk oracle status must all hold together. `Status: PARTIAL` and
+Kocuk oracle status must all hold together. The Benders report now also
+records `second_stage_branching_certificate_status`,
+`second_stage_branching_certificate_solved_nodes`, and
+`second_stage_branching_certificate_gap`, so the multi-node Kocuk spatial BNB
+certificate is attached to the actual two-stage recourse trace rather than
+only to a standalone Kocuk report. `Status: PARTIAL` and
 `theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE` remain the
 theory-level status until the complete Kocuk branch-and-cut family and
 Luo-Mehrotra symbolic multiplier-row master cuts are implemented.
@@ -274,6 +281,9 @@ scheduling plus the unified all-simple-cycle scheduler for the demo topology.
 The fixed-tap solver now supports an unbudgeted `max_nodes=None` mode that
 continues spatial branching until the requested lower/upper gap closes; the
 active Benders report uses this mode and records `second_stage_oracle_status`.
+It also supports a certificate mode with `min_solved_nodes`, used by the active
+Benders report to keep branching under the same Kocuk callback policy even
+when the root node already closes the numerical gap tolerance.
 The solver-backed spatial BNB report also includes a fixed-tap branching
 certificate on the same nonzero ring tap, with
 `branching_certificate_status`, `branching_certificate_solved_nodes`,
@@ -525,7 +535,9 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
   before node-row assembly, `fixed_leaf_symbolic_multiplier_closure_status: PASS`
   gates the active master cuts on that row ledger plus symbolic multiplier
-  count/residual checks, the numerical Benders gap closes on the
+  count/residual checks, `second_stage_branching_certificate_status: PASS`
+  attaches a multi-node Kocuk callback-policy spatial BNB certificate to the
+  active nonzero-tap Benders recourse, the numerical Benders gap closes on the
    nonzero-tap ring demo, every actual master cut is gated by
    `master_solver_backed_cut_status: PASS`, the strict two-stage chain is
    gated by `strict_luo_decomposition_status: PASS`, and the Benders driver also has Luo-Mehrotra

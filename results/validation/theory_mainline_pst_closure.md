@@ -80,6 +80,8 @@ Status: PARTIAL
   `second_stage_scenario_kocuk_status` gates the Benders gap on every
   finite-support scenario oracle's solver status, spatial coverage,
   implemented Kocuk callback policy, and scheduled cycle-family support,
+  `second_stage_branching_certificate_status` records a multi-node
+  Kocuk callback-policy spatial BNB certificate on the reported tap,
   and final-master one-hot/eta fields identify the actual lower-bound
   master solution,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
@@ -110,7 +112,8 @@ Status: PARTIAL
   a combined SEP(M,S) cut loop,
   optimization-based bound tightening, dual-based OBBT row reuse, and a
   dynamic AT envelope cut loop before spatial branching, plus a multi-node
-  solver-backed branching certificate on the nonzero ring tap, but it still does not implement
+  solver-backed branching certificate on the nonzero ring tap that is
+  now also attached to the active Benders recourse report, but it still does not implement
   arbitrary-network callback scheduling for every Kocuk strong cut family.
 
 ## Demo Summary

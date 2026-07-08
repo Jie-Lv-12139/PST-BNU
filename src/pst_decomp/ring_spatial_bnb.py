@@ -602,6 +602,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     gap_tolerance: float = 1e-3,
     angle_tolerance: float = 1e-4,
     max_nodes: int | None = 16,
+    min_solved_nodes: int = 1,
     use_kocuk_callback_policy: bool = False,
     use_obbt_bound_tightening: bool = False,
     use_obbt_dual_improvement: bool = False,
@@ -612,6 +613,8 @@ def solve_ring_fixed_tap_spatial_bnb(
     cut_tolerance: float = 1e-7,
     max_cut_rounds: int = 8,
 ) -> RingFixedTapSpatialBNBResult:
+    if min_solved_nodes < 1:
+        raise ValueError("min_solved_nodes must be positive")
     root = build_ring_root_bounds(case) if root_bounds is None else dict(root_bounds)
     if use_kocuk_callback_policy:
         use_obbt_bound_tightening = True
@@ -678,7 +681,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     while heap:
         frontier = terminal + tuple(item[2] for item in heap)
         lower_bound = _global_lower_bound(frontier)
-        if upper_bound - lower_bound <= gap_tolerance:
+        if upper_bound - lower_bound <= gap_tolerance and solved_nodes >= min_solved_nodes:
             leaves = tuple(
                 RingSpatialLeaf(leaf.leaf_id, leaf.depth, leaf.bounds, leaf.node, "gap")
                 for leaf in frontier
@@ -853,7 +856,12 @@ def solve_ring_fixed_tap_spatial_bnb(
             heappush(heap, (child_node.objective_value, counter, child))
 
     leaves = terminal
-    status = "PASS" if upper_bound - _global_lower_bound(leaves) <= gap_tolerance else "NODE_LIMIT"
+    status = (
+        "PASS"
+        if upper_bound - _global_lower_bound(leaves) <= gap_tolerance
+        and solved_nodes >= min_solved_nodes
+        else "NODE_LIMIT"
+    )
     return _result(
         status,
         case,

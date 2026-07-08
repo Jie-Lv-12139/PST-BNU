@@ -285,6 +285,22 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             "- integrated_benders_kocuk_luo_status: "
             f"`{result.integrated_benders_kocuk_luo_status}`"
         ),
+        (
+            "- second_stage_branching_certificate_status: "
+            f"`{result.second_stage_branching_certificate_status}`"
+        ),
+        (
+            "- second_stage_branching_certificate_solved_nodes: "
+            f"`{result.second_stage_branching_certificate_solved_nodes}`"
+        ),
+        (
+            "- second_stage_branching_certificate_leaves: "
+            f"`{result.second_stage_branching_certificate_leaf_count}`"
+        ),
+        (
+            "- second_stage_branching_certificate_gap: "
+            f"`{result.second_stage_branching_certificate_gap:.3e}`"
+        ),
         f"- validated_fallback_cut_count: `{result.validated_fallback_cut_count}`",
         f"- best_tap: `{result.best_tap}`",
         f"- reported_solution_tap: `{result.reported_solution_tap}`",

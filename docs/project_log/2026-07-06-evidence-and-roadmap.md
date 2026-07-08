@@ -67,6 +67,11 @@ toward PST siting and sizing.
   affine/SOC row export, solver-row coverage, source/projected/replaced row
   ledger, CGLP certificate, and raw residual checks before the numerical gap is
   accepted through the Luo path.
+- Added a `min_solved_nodes` certificate mode to the Kocuk spatial BNB oracle
+  and attached `second_stage_branching_certificate_status: PASS` to the active
+  Benders report, so the reported nonzero tap carries a multi-node
+  solver-backed Kocuk callback-policy BNB certificate inside the two-stage
+  recourse evidence chain.
 - Moved the active Benders path from selected-tap-only BNU rows to a two-row
   cut pool per master-selected oracle: the selected-tap raw-symbolic BNU row
   keeps the current master point tight, while the master-selected tap-set BNU

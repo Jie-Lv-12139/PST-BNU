@@ -949,6 +949,26 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertGreater(result.cycle_ms_separated_cut_count, 0)
         self.assertEqual(result.coverage.status, "PASS")
 
+    def test_kocuk_callback_policy_can_certify_multi_node_branching(self):
+        result = solve_ring_fixed_tap_spatial_bnb(
+            RingACCase.sample(),
+            -1,
+            max_nodes=8,
+            min_solved_nodes=3,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+        )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertGreaterEqual(result.solved_node_count, 3)
+        self.assertGreater(result.leaf_count, 1)
+        self.assertEqual(
+            result.kocuk_callback_policy_status,
+            "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY",
+        )
+        self.assertEqual(result.coverage.status, "PASS")
+        self.assertEqual(result.unsupported_kocuk_cycle_family_count, 0)
+
     def test_two_stage_master_selects_nonzero_pst_on_ring(self):
         result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
 

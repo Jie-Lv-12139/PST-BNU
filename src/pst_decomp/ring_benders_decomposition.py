@@ -198,6 +198,10 @@ class RingBendersPSTResult:
     fixed_leaf_symbolic_multiplier_closure_status: str
     strict_luo_decomposition_status: str
     integrated_benders_kocuk_luo_status: str
+    second_stage_branching_certificate_status: str
+    second_stage_branching_certificate_solved_nodes: int
+    second_stage_branching_certificate_leaf_count: int
+    second_stage_branching_certificate_gap: float
     validated_fallback_cut_count: int
     best_tap: int | None
     reported_solution_tap: int | None
@@ -532,6 +536,33 @@ def _fixed_leaf_symbolic_multiplier_closure_status(
     return "PASS"
 
 
+def _second_stage_branching_certificate_status(
+    certificate: RingFixedTapSpatialBNBResult | None,
+    *,
+    min_solved_nodes: int,
+    use_kocuk_callback_policy: bool,
+) -> str:
+    if certificate is None:
+        return "NOT_REQUESTED"
+    if certificate.status != "PASS":
+        return "CERTIFICATE_ORACLE_NOT_PASS"
+    if certificate.coverage.status != "PASS":
+        return "CERTIFICATE_COVERAGE_FAIL"
+    if certificate.solved_node_count < min_solved_nodes:
+        return "CERTIFICATE_NOT_MULTI_NODE"
+    if certificate.leaf_count <= 1:
+        return "CERTIFICATE_NOT_BRANCHING"
+    if (
+        use_kocuk_callback_policy
+        and certificate.kocuk_callback_policy_status
+        != "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY"
+    ):
+        return "CERTIFICATE_KOCUK_POLICY_FAIL"
+    if certificate.unsupported_kocuk_cycle_family_count != 0:
+        return "CERTIFICATE_UNSUPPORTED_KOCUK_FAMILIES"
+    return "PASS"
+
+
 def _strict_luo_decomposition_status(
     *,
     benders_gap_closed: bool,
@@ -592,6 +623,7 @@ def _integrated_benders_kocuk_luo_status(
     cglp_cuts_drive_master: bool,
     master_solver_backed_cut_status: str,
     fixed_leaf_symbolic_multiplier_closure_status: str,
+    second_stage_branching_certificate_status: str,
     second_stage_scenario_kocuk_status: str,
     validated_fallback_cut_count: int,
     final_master: RingMasterSolution,
@@ -624,6 +656,8 @@ def _integrated_benders_kocuk_luo_status(
         return "MASTER_CUT_CERTIFICATE_FAIL"
     if fixed_leaf_symbolic_multiplier_closure_status != "PASS":
         return "FIXED_LEAF_SYMBOLIC_MULTIPLIER_CLOSURE_FAIL"
+    if second_stage_branching_certificate_status not in {"PASS", "NOT_REQUESTED"}:
+        return "SECOND_STAGE_BRANCHING_CERTIFICATE_FAIL"
     if second_stage_scenario_kocuk_status != "PASS":
         return "SECOND_STAGE_KOCUK_ORACLE_FAIL"
     if validated_fallback_cut_count != 0:
@@ -1467,6 +1501,8 @@ def solve_ring_benders_pst(
     use_finite_domain_selector_cut_bundle: bool = False,
     include_finite_domain_bnu_audit: bool = False,
     use_accumulated_selected_tap_bnu_regions: bool = False,
+    include_second_stage_branching_certificate: bool = False,
+    second_stage_branching_certificate_min_nodes: int = 3,
 ) -> RingBendersPSTResult:
     cuts: tuple[RingBendersCut, ...] = ()
     iterations: tuple[RingBendersIteration, ...] = ()
@@ -2063,6 +2099,34 @@ def solve_ring_benders_pst(
         if include_finite_domain_bnu_audit
         else None
     )
+    second_stage_branching_certificate = (
+        solve_ring_fixed_tap_spatial_bnb(
+            case,
+            incumbent_tap,
+            max_nodes=max(second_stage_branching_certificate_min_nodes, 8),
+            min_solved_nodes=second_stage_branching_certificate_min_nodes,
+            gap_tolerance=gap_tolerance,
+            use_kocuk_callback_policy=use_kocuk_callback_policy,
+            use_obbt_bound_tightening=use_obbt_bound_tightening,
+            use_obbt_dual_improvement=use_obbt_dual_improvement,
+            use_cut_loop=use_cut_loop,
+            use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+            use_cycle_discretized_mccormick_cut_loop=(
+                use_cycle_discretized_mccormick_cut_loop
+            ),
+            use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+        )
+        if include_second_stage_branching_certificate
+        and incumbent_tap is not None
+        else None
+    )
+    second_stage_branching_certificate_status = (
+        _second_stage_branching_certificate_status(
+            second_stage_branching_certificate,
+            min_solved_nodes=second_stage_branching_certificate_min_nodes,
+            use_kocuk_callback_policy=use_kocuk_callback_policy,
+        )
+    )
     theory_closure_status = "NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE"
     if parametric_all_tap_rows:
         dual_row_status = (
@@ -2118,6 +2182,9 @@ def solve_ring_benders_pst(
         fixed_leaf_symbolic_multiplier_closure_status=(
             fixed_leaf_symbolic_multiplier_closure_status
         ),
+        second_stage_branching_certificate_status=(
+            second_stage_branching_certificate_status
+        ),
         second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
         validated_fallback_cut_count=validated_fallback_cut_count,
         final_master=final_master,
@@ -2142,6 +2209,24 @@ def solve_ring_benders_pst(
         ),
         strict_luo_decomposition_status=strict_luo_decomposition_status,
         integrated_benders_kocuk_luo_status=integrated_benders_kocuk_luo_status,
+        second_stage_branching_certificate_status=(
+            second_stage_branching_certificate_status
+        ),
+        second_stage_branching_certificate_solved_nodes=(
+            second_stage_branching_certificate.solved_node_count
+            if second_stage_branching_certificate is not None
+            else 0
+        ),
+        second_stage_branching_certificate_leaf_count=(
+            second_stage_branching_certificate.leaf_count
+            if second_stage_branching_certificate is not None
+            else 0
+        ),
+        second_stage_branching_certificate_gap=(
+            second_stage_branching_certificate.gap
+            if second_stage_branching_certificate is not None
+            else inf
+        ),
         validated_fallback_cut_count=validated_fallback_cut_count,
         best_tap=incumbent_tap,
         reported_solution_tap=incumbent_tap,
@@ -2191,4 +2276,6 @@ def build_active_ring_benders_demo() -> RingBendersPSTResult:
         scenario_load_multipliers=(0.998, 1.002),
         total_variation_radius=0.4,
         use_accumulated_selected_tap_bnu_regions=True,
+        include_second_stage_branching_certificate=True,
+        second_stage_branching_certificate_min_nodes=3,
     )
