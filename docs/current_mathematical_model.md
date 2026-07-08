@@ -88,9 +88,10 @@ finite-domain selector bundle as the main closure path. The selector bundle is
 kept as an optional acceleration module, not as the current theory-closure
 claim.
 The active ring report uses solver-backed Kocuk callback-policy second-stage
-calls and records `second_stage_oracle_status: PASS`. In finite-support
-load-scaled scenario mode, the result object also retains every per-scenario
-second-stage oracle in
+calls and records `second_stage_oracle_status: PASS`. The active Luo
+finite-support recourse is non-degenerate, with
+`scenario_load_multipliers: (0.998, 1.002)` and distinct scenario cut values.
+The result object also retains every per-scenario second-stage oracle in
 `scenario_oracles`, and the report records `second_stage_scenario_oracle_count`
 plus scenario-oracle status and solved-node summaries, so the Luo aggregation
 row is backed by the actual scenario recourse solves rather than by only the

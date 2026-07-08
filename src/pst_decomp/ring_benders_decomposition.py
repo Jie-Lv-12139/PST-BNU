@@ -1763,6 +1763,7 @@ def build_active_ring_benders_demo() -> RingBendersPSTResult:
         use_selected_tap_raw_symbolic_node_rows=True,
         use_kocuk_callback_policy=True,
         scenario_count=2,
+        scenario_load_multipliers=(0.998, 1.002),
         total_variation_radius=0.4,
         use_accumulated_selected_tap_bnu_regions=True,
     )

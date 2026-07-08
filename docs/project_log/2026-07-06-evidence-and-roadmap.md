@@ -867,3 +867,8 @@ large run for a valid decomposition.
   complement-floor safety row for unvisited tap regions. This moves the active
   Luo path away from relying solely on floor support outside the visited tap set
   without adding any upfront tap-domain oracle enumeration.
+- Made the active Luo finite-support recourse non-degenerate by using
+  `scenario_load_multipliers: (0.998, 1.002)` instead of two identical
+  scenarios. The active run still closes with reported PST tap `-1` and visits
+  only `8/13` tap values, so the stricter scenario aggregation does not turn
+  into upfront tap-domain enumeration.

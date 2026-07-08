@@ -29,6 +29,14 @@ class RingBendersDecompositionTests(unittest.TestCase):
             result.oracle_call_policy,
             "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
         )
+        self.assertEqual(
+            result.cuts[0].scenario_load_multipliers,
+            (0.998, 1.002),
+        )
+        self.assertNotAlmostEqual(
+            result.cuts[0].scenario_cut_values[0],
+            result.cuts[0].scenario_cut_values[1],
+        )
         self.assertIn(
             result.bnu_connection_status,
             {
