@@ -162,6 +162,9 @@ class RingFiniteDomainBNUAudit:
 class RingBendersPSTResult:
     status: str
     architecture_status: str
+    bnu_connection_status: str
+    oracle_call_policy: str
+    bnu_cuts_drive_master: bool
     best_tap: int | None
     objective_value: float
     lower_bound: float
@@ -296,8 +299,8 @@ def _validate_cut(case: RingACCase, cut: RingBendersCut, tolerance: float) -> bo
     return True
 
 
-def _tap_penalty(case: RingACCase, tap: int) -> float:
-    return case.tap_weight * abs(tap)
+def _tap_direct_cost(case: RingACCase, tap: int) -> float:
+    return 0.0
 
 
 def _aggregate_recourse_scenarios(
@@ -376,7 +379,7 @@ def _solve_master(
     tap_values = case.tap_values
     width = len(tap_values) + 1
     eta_idx = width - 1
-    objective = [_tap_penalty(case, tap) + 1e-8 * idx for idx, tap in enumerate(tap_values)]
+    objective = [_tap_direct_cost(case, tap) + 1e-8 * idx for idx, tap in enumerate(tap_values)]
     objective.append(1.0)
     rows = []
     lower = []
@@ -418,7 +421,7 @@ def _solve_master(
     selected_idx = y_values.index(1)
     selected_tap = tap_values[selected_idx]
     eta_value = float(result.x[eta_idx])
-    lower_bound = _tap_penalty(case, selected_tap) + eta_value
+    lower_bound = _tap_direct_cost(case, selected_tap) + eta_value
     cut_slacks = tuple(eta_value - cut.value(y_values) for cut in cuts)
     max_cut_violation = max((max(0.0, -slack) for slack in cut_slacks), default=0.0)
     return RingMasterSolution(
@@ -593,7 +596,7 @@ def solve_ring_benders_pst(
             use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         )
-        oracle_upper = oracle.upper_bound + _tap_penalty(case, master.selected_tap)
+        oracle_upper = oracle.upper_bound + _tap_direct_cost(case, master.selected_tap)
         if oracle_upper < incumbent_upper:
             incumbent_upper = oracle_upper
             incumbent_tap = master.selected_tap
@@ -878,7 +881,7 @@ def solve_ring_benders_pst(
                 max_master_cut_violation=master.max_master_cut_violation,
                 min_master_cut_slack=master.min_master_cut_slack,
                 oracle_status=oracle.status,
-                oracle_lower_bound=oracle.lower_bound + _tap_penalty(case, master.selected_tap),
+                oracle_lower_bound=oracle.lower_bound + _tap_direct_cost(case, master.selected_tap),
                 oracle_upper_bound=oracle_upper,
                 incumbent_tap=incumbent_tap,
                 incumbent_upper_bound=incumbent_upper,
@@ -902,6 +905,42 @@ def solve_ring_benders_pst(
         and _pst_on_ring(case)
         and all(cut.validated_all_taps for cut in cuts)
     )
+    bnu_row_modes = {
+        "selected_tap_raw_symbolic_multiplier_node_rows",
+        "finite_domain_raw_symbolic_multiplier_node_rows",
+    }
+    bnu_cuts_drive_master = (
+        len(cuts) > 0
+        and final_master.master_cut_row_count == len(cuts)
+        and final_master.max_master_cut_violation <= 1e-7
+        and all(cut.row_mode in bnu_row_modes for cut in cuts)
+    )
+    cglp_cuts_drive_master = (
+        len(cuts) > 0
+        and final_master.master_cut_row_count == len(cuts)
+        and final_master.max_master_cut_violation <= 1e-7
+    )
+    if use_selected_tap_raw_symbolic_node_rows:
+        bnu_connection_status = (
+            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC"
+            if bnu_cuts_drive_master
+            else "SELECTED_TAP_BNU_CUTS_NOT_MASTER_ENFORCED"
+        )
+        oracle_call_policy = "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION"
+    elif parametric_all_tap_rows:
+        bnu_connection_status = (
+            "FINITE_DOMAIN_BNU_CUTS_DRIVE_MASTER_NOT_FULL_KOCUK_LUO"
+            if bnu_cuts_drive_master
+            else "FINITE_DOMAIN_BNU_CUTS_NOT_MASTER_ENFORCED"
+        )
+        oracle_call_policy = "MASTER_SELECTED_TAP_WITH_FINITE_DOMAIN_BNU_AUX_ORACLES"
+    else:
+        bnu_connection_status = (
+            "DUAL_OBJECTIVE_CGLP_CUTS_DRIVE_MASTER_NOT_RAW_BNU"
+            if cglp_cuts_drive_master
+            else "DUAL_OBJECTIVE_CGLP_CUTS_NOT_MASTER_ENFORCED"
+        )
+        oracle_call_policy = "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION"
     audit_tap = incumbent_tap if incumbent_tap is not None else final_master.selected_tap
     finite_domain_bnu_audit = (
         _build_finite_domain_bnu_audit(
@@ -926,6 +965,9 @@ def solve_ring_benders_pst(
     return RingBendersPSTResult(
         status="PARTIAL",
         architecture_status="BENDERS_LOOP",
+        bnu_connection_status=bnu_connection_status,
+        oracle_call_policy=oracle_call_policy,
+        bnu_cuts_drive_master=bnu_cuts_drive_master,
         best_tap=incumbent_tap,
         objective_value=incumbent_upper,
         lower_bound=lower_bound,

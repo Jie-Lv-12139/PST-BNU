@@ -264,7 +264,7 @@ large run for a valid decomposition.
   open.
 - Added a BIM/SOCP master tap sweep. The finite tap master now calls a
   solver-backed lifted subproblem for every 54-node smoke tap and selects the
-  same tap as the existing near-AC optimizer under a small tap penalty.
+  same tap as the existing near-AC optimizer on the same smoke domain.
 - Added a BIM/SOCP siting-sizing bridge. A small 54-node site/size/tap master
   now calls solver-backed lifted subproblems and agrees with the existing
   near-AC finite optimizer on the same candidate domain.
@@ -577,7 +577,8 @@ large run for a valid decomposition.
   symbolic multiplier node row through the Luo-Mehrotra scenario-node CGLP, and
   aggregates two finite-support scenario copies through the worst-case
   probability LP. The validation report closes the demo numerical Benders gap
-  with best tap `-1`, `pst_on_ring=True`, and only 8 of 13 taps evaluated. This
+  with best tap `-1`, `pst_on_ring=True`, and fewer than all finite taps
+  evaluated. This
   is still `PARTIAL / NOT COMPLETE`: generic Kocuk callbacks and complete
   symbolic multiplier-row coverage for every raw AC/SOCP constraint remain
   open.
@@ -633,8 +634,8 @@ large run for a valid decomposition.
 - Added final-master solution identity audit to the ring PST Benders trace. The
   result/report now expose `final_master_selected_tap`, `final_master_eta`, and
   `final_master_y`, proving the reported lower bound comes from a concrete
-  one-hot master solution with objective
-  `tap_weight * |final_master_selected_tap| + final_master_eta`. This remains
+  one-hot master solution with objective `final_master_eta` under the active
+  no-direct-tap-cost convention. This remains
   `PARTIAL / NOT COMPLETE`: it strengthens the Luo-Mehrotra master evidence
   chain, but does not supply the missing complete symbolic multiplier-row
   family or arbitrary Kocuk callback family.
@@ -707,3 +708,18 @@ large run for a valid decomposition.
   strengthens multiplier-row provenance, but does not finish arbitrary-network
   Kocuk callback closure or the complete Luo-Mehrotra symbolic multiplier-row
   master-cut system.
+- Added explicit BNU master-connection evidence to the ring PST Benders loop.
+  The result/report now expose `bnu_connection_status`, `oracle_call_policy`,
+  and `bnu_cuts_drive_master`, proving that the active selected-tap raw
+  symbolic BNU rows are installed as master cuts under a master-selected-tap
+  oracle policy rather than being merely an upfront finite-tap enumeration.
+  This remains `PARTIAL / NOT COMPLETE`: it answers the current BNU-connection
+  audit, but it still does not finish the complete Luo-Mehrotra symbolic
+  multiplier-row system or arbitrary-network Kocuk branch-and-cut closure.
+- Unified the active ring PST optimization convention to no direct tap cost. The sample
+  ring case now has `tap_weight = 0`, fixed-tap AC objectives ignore tap
+  magnitude, and the Benders master objective is `min eta`; the tap affects the
+  objective only through second-stage AC/SOCP recourse. With a 10-iteration
+  Benders cap, the demo still selects nonzero tap `-1` and closes the numerical
+  master-oracle gap after evaluating 9 of 13 finite taps. This is a model
+  correction, not a closure claim.

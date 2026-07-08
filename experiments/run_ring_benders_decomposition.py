@@ -8,7 +8,7 @@ from pst_decomp.ring_benders_report import render_ring_benders_report
 def main() -> None:
     result = solve_ring_benders_pst(
         case=RingACCase.sample(),
-        max_iterations=8,
+        max_iterations=10,
         max_nodes_per_tap=4,
         gap_tolerance=1e-3,
         use_selected_tap_raw_symbolic_node_rows=True,

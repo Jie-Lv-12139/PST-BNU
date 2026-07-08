@@ -76,8 +76,8 @@ class RingTwoStagePSTResult:
     oracles: tuple[RingFixedTapSpatialBNBResult, ...]
 
 
-def _tap_penalty(case: RingACCase, tap: int) -> float:
-    return case.tap_weight * abs(tap)
+def _tap_direct_cost(case: RingACCase, tap: int) -> float:
+    return 0.0
 
 
 def _pst_on_ring(case: RingACCase) -> bool:
@@ -97,7 +97,7 @@ def _row(
 ) -> RingTapOracleRow:
     ac_result = solve_ring_fixed_tap(case, tap)
     ac_objective = ring_ac_lifted_objective(case, ac_result)
-    penalty = _tap_penalty(case, tap)
+    direct_cost = _tap_direct_cost(case, tap)
     return RingTapOracleRow(
         tap=tap,
         status=oracle.status,
@@ -129,8 +129,8 @@ def _row(
         ),
         lower_bound=oracle.lower_bound,
         upper_bound=ac_objective,
-        master_lower_bound=oracle.lower_bound + penalty,
-        master_upper_bound=ac_objective + penalty,
+        master_lower_bound=oracle.lower_bound + direct_cost,
+        master_upper_bound=ac_objective + direct_cost,
         gap=oracle.gap,
         solved_node_count=oracle.solved_node_count,
         leaf_count=oracle.leaf_count,

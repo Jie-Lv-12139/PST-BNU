@@ -360,12 +360,55 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(sum(result.final_master_y), 1)
         selected_idx = case.tap_values.index(result.final_master_selected_tap)
         self.assertEqual(result.final_master_y[selected_idx], 1)
+        self.assertEqual(case.tap_weight, 0.0)
         self.assertAlmostEqual(
             result.lower_bound,
-            case.tap_weight * abs(result.final_master_selected_tap)
-            + result.final_master_eta_value,
+            result.final_master_eta_value,
             places=8,
         )
+
+    def test_selected_tap_bnu_cuts_are_marked_as_driving_master_not_enumeration(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=4,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            scenario_count=2,
+            total_variation_radius=0.4,
+        )
+
+        self.assertEqual(
+            result.bnu_connection_status,
+            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC",
+        )
+        self.assertEqual(
+            result.oracle_call_policy,
+            "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
+        )
+        self.assertTrue(result.bnu_cuts_drive_master)
+        self.assertLess(len(set(result.evaluated_taps)), len(case.tap_values))
+        self.assertEqual(result.final_master_cut_row_count, len(result.cuts))
+        self.assertTrue(
+            all(
+                cut.row_mode == "selected_tap_raw_symbolic_multiplier_node_rows"
+                for cut in result.cuts
+            )
+        )
+
+        text = render_ring_benders_report(result)
+        self.assertIn(
+            "bnu_connection_status: `SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC`",
+            text,
+        )
+        self.assertIn(
+            "oracle_call_policy: `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`",
+            text,
+        )
+        self.assertIn("bnu_cuts_drive_master: `True`", text)
+        self.assertIn("selected-tap BNU cuts are driving master rows", text)
 
     def test_benders_loop_aggregates_luo_mehrotra_scenario_cuts(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
@@ -397,7 +440,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
-            max_iterations=8,
+            max_iterations=10,
             max_nodes_per_tap=4,
             gap_tolerance=1e-3,
             use_selected_tap_raw_symbolic_node_rows=True,

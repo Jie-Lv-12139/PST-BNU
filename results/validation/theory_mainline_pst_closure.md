@@ -53,6 +53,9 @@ Status: PARTIAL
   CGLP coverage and certificate residuals without driving the master,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
+  `bnu_connection_status`, `oracle_call_policy`, and
+  `bnu_cuts_drive_master` distinguish selected-tap BNU master-driving
+  cuts from upfront finite-tap enumeration,
   and final-master one-hot/eta fields identify the actual lower-bound
   master solution,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
@@ -85,7 +88,7 @@ Status: PARTIAL
 ## Demo Summary
 
 - best_tap: `-1`
-- best_objective: `0.0143323229`
+- best_objective: `0.0123323229`
 - zero_tap_objective: `0.0147059503`
 - max_residual: `1.591e-12`
 - has_ring_network: `True`

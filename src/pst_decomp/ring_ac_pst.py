@@ -45,7 +45,7 @@ class RingACCase:
             pq_loads=((0.0, 0.0), (1.0, 0.25), (-0.2, -0.02)),
             tap_values=tuple(range(-6, 7)),
             step_deg=2.5,
-            tap_weight=0.002,
+            tap_weight=0.0,
             loss_weight=1.0,
             angle_weight=0.1,
             voltage_weight=0.1,
@@ -180,7 +180,6 @@ def _objective(
         case.loss_weight * max(0.0, real_loss)
         + case.angle_weight * mean_angle
         + case.voltage_weight * max_vdev
-        + case.tap_weight * abs(tap)
         + 1000.0 * residual
     )
 

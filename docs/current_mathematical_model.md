@@ -35,8 +35,12 @@ eta >= global_floor
 The current master objective is:
 
 ```text
-min sum_{t in T} tap_weight * |t| * y_t + eta
+min eta
 ```
+
+PST tap position has no direct first-stage cost in the active physical model;
+the tap only changes the second-stage AC/SOCP recourse through the fixed-tap
+physics.
 
 The master receives recourse lower-bound cuts of the form:
 
@@ -49,6 +53,12 @@ ring Benders validation uses selected-tap BNU raw symbolic multiplier node rows:
 the master selects one tap, the second-stage Kocuk oracle solves that tap, and
 the selected leaf's raw symbolic multiplier node row is projected through the
 Luo-Mehrotra scenario-node CGLP before the next master solve. The trace now
+records `bnu_connection_status`, `oracle_call_policy`, and
+`bnu_cuts_drive_master`, making the active connection explicit:
+selected-tap BNU cuts are inserted as master rows under a
+master-selected-tap oracle policy, while the finite-domain all-tap BNU run is
+only a non-driving audit sidecar unless finite-domain mode is explicitly used.
+The trace also
 audits tap-domain coverage with `bnu_tap_status`, `bnu_taps`,
 `bnu_covered_taps`, and `bnu_missing_taps`, so the report distinguishes the
 active selected-tap BNU path from finite-domain all-tap local-region CGLP mode.
@@ -60,8 +70,8 @@ would be visible. It also carries the Kocuk spatial leaf partition certificate
 into the BNU trace with `bnu_partition_status`, `bnu_partition_leaves`,
 `bnu_partition_gap`, and `bnu_partition_depth`, matching Luo-Mehrotra's
 requirement that the branch-and-cut leaf nodes form the union used by the
-scenario-node epigraph CGLP. The demo Benders
-trace closes the numerical gap after evaluating 8 of the 13 finite taps, with
+scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders
+trace closes the numerical gap after evaluating 9 of the 13 finite taps, with
 best tap `-1`; this is not the earlier finite-domain all-tap oracle rehearsal.
 The active report now additionally runs a non-driving finite-domain BNU audit:
 `finite_domain_bnu_audit_status` and
@@ -280,7 +290,7 @@ Benders cut/report trace:
 - final master solution-identity fields `final_master_selected_tap`,
   `final_master_eta`, and `final_master_y`, which expose the actual one-hot
   lower-bound master solution and verify that the reported lower bound equals
-  `tap_weight * |final_master_selected_tap| + final_master_eta`;
+  `final_master_eta` because PST tap position has no direct cost;
 - fixed-leaf raw AC/SOCP multiplier coverage status, counting whether every
   solver constraint with a dual has been exported as a raw affine or SOC
   recourse row before symbolic multiplier node-row assembly;
@@ -327,6 +337,10 @@ the master is solved, how many are active at the current one-hot solution, the
 maximum row violation, and the minimum slack. This closes the previous evidence
 gap between "cut generated" and "cut enforced by the master MILP", but it is
 still not the complete symbolic parametric multiplier-row system.
+The Benders report additionally records whether the selected-tap BNU rows
+drive those master rows (`bnu_cuts_drive_master`) and whether the oracle calls
+follow master-selected taps rather than an upfront full-domain enumeration
+(`oracle_call_policy`).
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,
 activity, violation, minimum-slack audit, selected tap, eta, and one-hot
