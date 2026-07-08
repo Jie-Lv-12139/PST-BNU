@@ -23,6 +23,7 @@ class RingTapOracleRow:
     detected_sdp_cycle_count: int
     scheduled_sdp_cycle_count: int
     kocuk_cycle_family_scheduler_status: str
+    kocuk_cycle_topology_scope_status: str
     supported_kocuk_cycle_family_lengths: tuple[int, ...]
     detected_kocuk_cycle_family_count: int
     scheduled_kocuk_cycle_family_count: int
@@ -116,6 +117,7 @@ def _row(
         kocuk_cycle_family_scheduler_status=(
             oracle.kocuk_cycle_family_scheduler_status
         ),
+        kocuk_cycle_topology_scope_status=oracle.kocuk_cycle_topology_scope_status,
         supported_kocuk_cycle_family_lengths=(
             oracle.supported_kocuk_cycle_family_lengths
         ),
@@ -311,6 +313,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
     kocuk_cycle_family_scheduler_statuses = ", ".join(
         sorted({row.kocuk_cycle_family_scheduler_status for row in result.rows})
     )
+    kocuk_cycle_topology_scope_statuses = ", ".join(
+        sorted({row.kocuk_cycle_topology_scope_status for row in result.rows})
+    )
     supported_kocuk_cycle_family_lengths = ", ".join(
         sorted(
             {
@@ -367,6 +372,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         f"- detected_sdp_cycles: `{detected_sdp_cycle_counts}`",
         f"- scheduled_sdp_cycles: `{scheduled_sdp_cycle_counts}`",
         f"- kocuk_cycle_family_scheduler: `{kocuk_cycle_family_scheduler_statuses}`",
+        f"- kocuk_cycle_topology_scope: `{kocuk_cycle_topology_scope_statuses}`",
         f"- supported_kocuk_cycle_family_lengths: `{supported_kocuk_cycle_family_lengths}`",
         f"- detected_kocuk_cycle_families: `{detected_kocuk_cycle_family_counts}`",
         f"- scheduled_kocuk_cycle_families: `{scheduled_kocuk_cycle_family_counts}`",

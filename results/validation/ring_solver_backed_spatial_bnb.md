@@ -20,6 +20,7 @@ Status: PASS
 - detected_sdp_cycles: `1`
 - scheduled_sdp_cycles: `1`
 - kocuk_cycle_family_scheduler: `KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER`
+- kocuk_cycle_topology_scope: `KOCUK_SINGLE_RING_SIMPLE_CYCLE_CALLBACK_SCHEDULER`
 - supported_kocuk_cycle_family_lengths: `3`
 - detected_kocuk_cycle_families: `1`
 - scheduled_kocuk_cycle_families: `1`

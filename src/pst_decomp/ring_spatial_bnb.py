@@ -70,6 +70,7 @@ class RingFixedTapSpatialBNBResult:
     detected_sdp_cycle_count: int
     scheduled_sdp_cycle_count: int
     kocuk_cycle_family_scheduler_status: str
+    kocuk_cycle_topology_scope_status: str
     supported_kocuk_cycle_family_lengths: tuple[int, ...]
     detected_kocuk_cycle_family_count: int
     scheduled_kocuk_cycle_family_count: int
@@ -207,6 +208,24 @@ def _supported_cycle_family_lengths(
     if use_cycle_sdp_cut_loop:
         supported = supported + supported_ring_sdp_cycle_lengths(case)
     return tuple(sorted(set(supported)))
+
+
+def _kocuk_cycle_topology_scope_status(
+    case: RingACCase,
+    *,
+    detected_cycle_count: int,
+    unsupported_cycle_count: int,
+    cycle_callbacks_enabled: bool,
+) -> str:
+    if not cycle_callbacks_enabled:
+        return "DISABLED"
+    if unsupported_cycle_count != 0:
+        return "KOCUK_PARTIAL_SIMPLE_CYCLE_CALLBACK_SCHEDULER_UNSUPPORTED_CYCLES"
+    if detected_cycle_count <= 0:
+        return "KOCUK_ACYCLIC_CALLBACK_SCHEDULER_NO_CYCLES"
+    if detected_cycle_count == 1 and case.branch_count == case.bus_count:
+        return "KOCUK_SINGLE_RING_SIMPLE_CYCLE_CALLBACK_SCHEDULER"
+    return "KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER"
 
 
 def _violated_angle_cut_ids(
@@ -975,6 +994,12 @@ def _result(
     unsupported_kocuk_cycle_family_count = (
         len(detected_cycle_lengths) - scheduled_kocuk_cycle_family_count
     )
+    kocuk_cycle_topology_scope_status = _kocuk_cycle_topology_scope_status(
+        case,
+        detected_cycle_count=len(detected_cycle_lengths),
+        unsupported_cycle_count=unsupported_kocuk_cycle_family_count,
+        cycle_callbacks_enabled=cycle_callbacks_enabled,
+    )
     scheduled_three_cycle_count = (
         detected_three_cycle_count
         if cycle_callbacks_enabled
@@ -1022,6 +1047,7 @@ def _result(
             if cycle_callbacks_enabled
             else "DISABLED"
         ),
+        kocuk_cycle_topology_scope_status=kocuk_cycle_topology_scope_status,
         supported_kocuk_cycle_family_lengths=supported_cycle_lengths,
         detected_kocuk_cycle_family_count=len(detected_cycle_lengths),
         scheduled_kocuk_cycle_family_count=scheduled_kocuk_cycle_family_count,

@@ -83,6 +83,12 @@ toward PST siting and sizing.
   callback-policy test for a 4-bus ring: the length-4 simple-cycle family is
   detected, scheduled, and separated through SEP(M) and SEP(S) inside the
   spatial BNB oracle.
+- Added a solver-backed Kocuk callback-policy regression for a chorded 4-bus
+  meshed topology. The oracle now reports
+  `kocuk_cycle_topology_scope: KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER`
+  when the detected simple-cycle set contains the two triangular cycles and
+  the four-cycle induced by the chord, and schedules all three cycle families
+  through the same SEP(M)/SEP(S) callback path.
 - Status is still PARTIAL / NOT COMPLETE: this advances the Luo-Mehrotra BNU
   connection, but does not yet complete arbitrary-network Kocuk callbacks or
   every raw AC/SOCP symbolic multiplier row.

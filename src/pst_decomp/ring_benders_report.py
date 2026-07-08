@@ -51,6 +51,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     kocuk_cycle_family_scheduler_statuses = ", ".join(
         sorted({oracle.kocuk_cycle_family_scheduler_status for oracle in result.oracles})
     )
+    kocuk_cycle_topology_scope_statuses = ", ".join(
+        sorted({oracle.kocuk_cycle_topology_scope_status for oracle in result.oracles})
+    )
     supported_kocuk_cycle_family_lengths = ", ".join(
         sorted(
             {
@@ -412,6 +415,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- detected_sdp_cycles: `{detected_sdp_cycle_counts}`",
         f"- scheduled_sdp_cycles: `{scheduled_sdp_cycle_counts}`",
         f"- kocuk_cycle_family_scheduler: `{kocuk_cycle_family_scheduler_statuses}`",
+        f"- kocuk_cycle_topology_scope: `{kocuk_cycle_topology_scope_statuses}`",
         f"- supported_kocuk_cycle_family_lengths: `{supported_kocuk_cycle_family_lengths}`",
         f"- detected_kocuk_cycle_families: `{detected_kocuk_cycle_family_counts}`",
         f"- scheduled_kocuk_cycle_families: `{scheduled_kocuk_cycle_family_counts}`",

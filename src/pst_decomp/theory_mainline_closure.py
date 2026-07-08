@@ -381,6 +381,9 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  `scheduled_kocuk_cycle_families`, and",
         "  `unsupported_kocuk_cycle_families`,",
         "  a solver-backed length-4 cycle-family callback-policy test,",
+        "  a solver-backed chorded 4-bus meshed simple-cycle callback-policy test",
+        "  with `kocuk_cycle_topology_scope` reporting",
+        "  `KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER`,",
         "  an all-simple-cycle SEP(M) McCormick cut loop, an all-simple-cycle SEP(M_C^D)",
         "  discretized cut loop and an all-simple-cycle SEP(S) SDP cut loop,",
         "  a combined SEP(M,S) cut loop,",
@@ -388,7 +391,7 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  dynamic AT envelope cut loop before spatial branching, plus a multi-node",
         "  solver-backed branching certificate on the nonzero ring tap that is",
         "  now also attached to the active Benders recourse report, but it still does not implement",
-        "  arbitrary-network callback scheduling for every Kocuk strong cut family.",
+        "  arbitrary non-RingACCase AC network callback scheduling for every Kocuk strong cut family.",
     ])
     lines.extend([
         "",

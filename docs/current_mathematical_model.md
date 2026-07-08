@@ -246,8 +246,13 @@ implemented simple-cycle SDP and simple-cycle McCormick callback families, and t
 remaining unsupported cycles. The solver-backed tests now include a 4-bus
 ring whose only simple cycle has length 4; the all-simple-cycle scheduler
 detects it, schedules it, and separates both SEP(M) McCormick and SEP(S) SDP
-cuts inside the spatial BNB oracle;
+cuts inside the spatial BNB oracle. The tests also include a 4-bus chorded
+meshed case with two triangular cycles and one four-cycle; the same
+solver-backed callback policy schedules all detected simple cycles and reports
+`KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER` under
+`kocuk_cycle_topology_scope`;
 reports expose `kocuk_cycle_family_scheduler`,
+`kocuk_cycle_topology_scope`,
 `supported_kocuk_cycle_family_lengths`, `detected_kocuk_cycle_families`,
 `scheduled_kocuk_cycle_families`, and
 `unsupported_kocuk_cycle_families`.
@@ -520,9 +525,12 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    and `detected_sdp_cycles == scheduled_sdp_cycles == 1`; the unified
    `kocuk_cycle_family_scheduler` records
    `detected_kocuk_cycle_families == scheduled_kocuk_cycle_families == 1` and
-   `unsupported_kocuk_cycle_families == 0` for this demo topology. This is not
-   a generic complete branch-and-cut callback loop over arbitrary Kocuk cycle
-   families outside RingACCase network topology.
+   `unsupported_kocuk_cycle_families == 0` for this demo topology. A separate
+   solver-backed callback-policy regression covers a chorded 4-bus meshed
+   topology and reports `KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER`.
+   This is still not a generic complete branch-and-cut callback loop over
+   arbitrary non-RingACCase AC network models and every Kocuk strong cut
+   family.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row
    candidates, raw affine multiplier contribution, raw affine symbolic
