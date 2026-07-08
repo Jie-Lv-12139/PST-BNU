@@ -21,6 +21,11 @@ class RingTapOracleRow:
     sdp_cycle_callback_scheduler_status: str
     detected_sdp_cycle_count: int
     scheduled_sdp_cycle_count: int
+    kocuk_cycle_family_scheduler_status: str
+    supported_kocuk_cycle_family_lengths: tuple[int, ...]
+    detected_kocuk_cycle_family_count: int
+    scheduled_kocuk_cycle_family_count: int
+    unsupported_kocuk_cycle_family_count: int
     lower_bound: float
     upper_bound: float
     master_lower_bound: float
@@ -104,6 +109,21 @@ def _row(
         sdp_cycle_callback_scheduler_status=oracle.sdp_cycle_callback_scheduler_status,
         detected_sdp_cycle_count=oracle.detected_sdp_cycle_count,
         scheduled_sdp_cycle_count=oracle.scheduled_sdp_cycle_count,
+        kocuk_cycle_family_scheduler_status=(
+            oracle.kocuk_cycle_family_scheduler_status
+        ),
+        supported_kocuk_cycle_family_lengths=(
+            oracle.supported_kocuk_cycle_family_lengths
+        ),
+        detected_kocuk_cycle_family_count=(
+            oracle.detected_kocuk_cycle_family_count
+        ),
+        scheduled_kocuk_cycle_family_count=(
+            oracle.scheduled_kocuk_cycle_family_count
+        ),
+        unsupported_kocuk_cycle_family_count=(
+            oracle.unsupported_kocuk_cycle_family_count
+        ),
         lower_bound=oracle.lower_bound,
         upper_bound=ac_objective,
         master_lower_bound=oracle.lower_bound + penalty,
@@ -262,6 +282,38 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         str(count)
         for count in sorted({row.scheduled_sdp_cycle_count for row in result.rows})
     )
+    kocuk_cycle_family_scheduler_statuses = ", ".join(
+        sorted({row.kocuk_cycle_family_scheduler_status for row in result.rows})
+    )
+    supported_kocuk_cycle_family_lengths = ", ".join(
+        sorted(
+            {
+                ",".join(
+                    str(length)
+                    for length in row.supported_kocuk_cycle_family_lengths
+                )
+                for row in result.rows
+            }
+        )
+    )
+    detected_kocuk_cycle_family_counts = ", ".join(
+        str(count)
+        for count in sorted(
+            {row.detected_kocuk_cycle_family_count for row in result.rows}
+        )
+    )
+    scheduled_kocuk_cycle_family_counts = ", ".join(
+        str(count)
+        for count in sorted(
+            {row.scheduled_kocuk_cycle_family_count for row in result.rows}
+        )
+    )
+    unsupported_kocuk_cycle_family_counts = ", ".join(
+        str(count)
+        for count in sorted(
+            {row.unsupported_kocuk_cycle_family_count for row in result.rows}
+        )
+    )
     obbt_dual_statuses = ", ".join(
         sorted({row.obbt_dual_improvement_status for row in result.rows})
     )
@@ -287,6 +339,11 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         f"- sdp_cycle_callback_scheduler: `{sdp_cycle_callback_scheduler_statuses}`",
         f"- detected_sdp_cycles: `{detected_sdp_cycle_counts}`",
         f"- scheduled_sdp_cycles: `{scheduled_sdp_cycle_counts}`",
+        f"- kocuk_cycle_family_scheduler: `{kocuk_cycle_family_scheduler_statuses}`",
+        f"- supported_kocuk_cycle_family_lengths: `{supported_kocuk_cycle_family_lengths}`",
+        f"- detected_kocuk_cycle_families: `{detected_kocuk_cycle_family_counts}`",
+        f"- scheduled_kocuk_cycle_families: `{scheduled_kocuk_cycle_family_counts}`",
+        f"- unsupported_kocuk_cycle_families: `{unsupported_kocuk_cycle_family_counts}`",
         "- kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`",
         f"- cycle_mccormick_sep_loop: `{cycle_cut_loop_statuses}`",
         f"- cycle_sdp_sep_loop: `{cycle_sdp_cut_loop_statuses}`",
@@ -305,8 +362,8 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "",
         "## Per-Tap Lower And Upper Bound Trace",
         "",
-        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | obbt_nodes | obbt_problems | obbt_improved_bounds | max_obbt_improvement | obbt_dual_status | obbt_dual_rows | obbt_dual_improved_bounds | max_obbt_dual_improvement | max_obbt_bound_dual_abs | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | cycle_ms_sep_nodes | cycle_ms_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation | max_final_cycle_ms_sep_violation |",
-        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | detected_kocuk_cycle_families | scheduled_kocuk_cycle_families | unsupported_kocuk_cycle_families | obbt_nodes | obbt_problems | obbt_improved_bounds | max_obbt_improvement | obbt_dual_status | obbt_dual_rows | obbt_dual_improved_bounds | max_obbt_dual_improvement | max_obbt_bound_dual_abs | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | cycle_ms_sep_nodes | cycle_ms_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation | max_final_cycle_ms_sep_violation |",
+        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in result.rows:
         lines.append(
@@ -318,6 +375,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
             f"{row.scheduled_three_cycle_count} | "
             f"{row.detected_sdp_cycle_count} | "
             f"{row.scheduled_sdp_cycle_count} | "
+            f"{row.detected_kocuk_cycle_family_count} | "
+            f"{row.scheduled_kocuk_cycle_family_count} | "
+            f"{row.unsupported_kocuk_cycle_family_count} | "
             f"{row.obbt_node_count} | {row.obbt_problem_count} | "
             f"{row.obbt_improved_bound_count} | "
             f"{row.max_obbt_bound_improvement:.3e} | "

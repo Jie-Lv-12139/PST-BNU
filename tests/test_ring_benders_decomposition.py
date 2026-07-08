@@ -373,6 +373,16 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 for oracle in result.oracles
             )
         )
+        self.assertTrue(
+            all(
+                oracle.kocuk_cycle_family_scheduler_status
+                == "KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK"
+                for oracle in result.oracles
+            )
+        )
+        self.assertTrue(
+            all(oracle.unsupported_kocuk_cycle_family_count == 0 for oracle in result.oracles)
+        )
         self.assertEqual(result.status, "PARTIAL")
         self.assertEqual(
             result.theory_closure_status,
@@ -545,6 +555,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("sdp_cycle_callback_scheduler", text)
         self.assertIn("detected_sdp_cycles", text)
         self.assertIn("scheduled_sdp_cycles", text)
+        self.assertIn("kocuk_cycle_family_scheduler", text)
+        self.assertIn("detected_kocuk_cycle_families", text)
+        self.assertIn("scheduled_kocuk_cycle_families", text)
+        self.assertIn("unsupported_kocuk_cycle_families", text)
+        self.assertIn("supported_kocuk_cycle_family_lengths", text)
         self.assertIn("cycle_ms_sep_cuts", text)
         self.assertIn("cycle_sdp_sep_cuts", text)
         self.assertIn("cycle_sep_cuts", text)

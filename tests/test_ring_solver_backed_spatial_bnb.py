@@ -740,6 +740,17 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         )
         self.assertEqual(result.detected_sdp_cycle_count, 1)
         self.assertEqual(result.scheduled_sdp_cycle_count, result.detected_sdp_cycle_count)
+        self.assertEqual(
+            result.kocuk_cycle_family_scheduler_status,
+            "KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK",
+        )
+        self.assertEqual(result.supported_kocuk_cycle_family_lengths, (3, 4))
+        self.assertEqual(result.detected_kocuk_cycle_family_count, 1)
+        self.assertEqual(
+            result.scheduled_kocuk_cycle_family_count,
+            result.detected_kocuk_cycle_family_count,
+        )
+        self.assertEqual(result.unsupported_kocuk_cycle_family_count, 0)
         self.assertEqual(result.cut_loop_status, "DYNAMIC_AT_ENVELOPE_CUT_LOOP")
         self.assertEqual(
             result.cycle_mccormick_cut_loop_status,
@@ -787,6 +798,11 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("sdp_cycle_callback_scheduler", text)
         self.assertIn("detected_sdp_cycles", text)
         self.assertIn("scheduled_sdp_cycles", text)
+        self.assertIn("kocuk_cycle_family_scheduler", text)
+        self.assertIn("detected_kocuk_cycle_families", text)
+        self.assertIn("scheduled_kocuk_cycle_families", text)
+        self.assertIn("unsupported_kocuk_cycle_families", text)
+        self.assertIn("supported_kocuk_cycle_family_lengths", text)
         self.assertIn("obbt_bound_tightening", text)
         self.assertIn("obbt_dual_improvement", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)

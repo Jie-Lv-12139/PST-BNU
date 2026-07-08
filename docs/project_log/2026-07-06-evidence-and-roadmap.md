@@ -662,3 +662,13 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: it proves partition provenance for the current
   selected-tap spatial tree, not arbitrary-network Kocuk callbacks or the
   complete symbolic multiplier-row closure.
+- Added a unified Kocuk cycle-family scheduler audit to the solver-backed ring
+  oracle and Benders reports. The result/report now expose
+  `kocuk_cycle_family_scheduler`, `supported_kocuk_cycle_family_lengths`,
+  `detected_kocuk_cycle_families`, `scheduled_kocuk_cycle_families`, and
+  `unsupported_kocuk_cycle_families`, so the callback trace distinguishes all
+  detected simple cycle families in the demo topology from the subset covered
+  by the implemented 3/4-cycle callbacks. This remains
+  `PARTIAL / NOT COMPLETE`: the demo has zero unsupported detected families,
+  but arbitrary-network Kocuk callback closure and complete Luo symbolic
+  multiplier-row closure remain open.

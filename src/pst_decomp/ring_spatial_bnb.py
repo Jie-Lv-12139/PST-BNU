@@ -12,8 +12,16 @@ from .ring_cycle_mccormick import (
     separate_ring_cycle_mccormick_cuts,
 )
 from .ring_cycle_ms import separate_ring_cycle_ms_cuts
-from .ring_cycle_sdp import RingCycleSDPCut, separate_ring_cycle_sdp_cuts
-from .ring_cycle_topology import find_ring_sdp_cycles, find_ring_three_cycles
+from .ring_cycle_sdp import (
+    SUPPORTED_SDP_CYCLE_LENGTHS,
+    RingCycleSDPCut,
+    separate_ring_cycle_sdp_cuts,
+)
+from .ring_cycle_topology import (
+    find_ring_sdp_cycles,
+    find_ring_simple_cycles,
+    find_ring_three_cycles,
+)
 from .ring_obbt import RingOBBTResult, solve_ring_obbt_bounds
 from .ring_socp_node import (
     SOLVED_STATUSES,
@@ -58,6 +66,11 @@ class RingFixedTapSpatialBNBResult:
     sdp_cycle_callback_scheduler_status: str
     detected_sdp_cycle_count: int
     scheduled_sdp_cycle_count: int
+    kocuk_cycle_family_scheduler_status: str
+    supported_kocuk_cycle_family_lengths: tuple[int, ...]
+    detected_kocuk_cycle_family_count: int
+    scheduled_kocuk_cycle_family_count: int
+    unsupported_kocuk_cycle_family_count: int
     lower_bound: float
     upper_bound: float
     gap: float
@@ -167,6 +180,29 @@ def _coverage(root_bounds: Bounds, leaves: tuple[RingSpatialLeaf, ...]) -> Spati
         for leaf in leaves
     )
     return certify_box_partition(root_bounds, tree_leaves)
+
+
+def _all_simple_cycle_lengths(case: RingACCase) -> tuple[int, ...]:
+    cycle_lengths: tuple[int, ...] = ()
+    for cycle_size in range(3, case.bus_count + 1):
+        cycle_lengths = cycle_lengths + tuple(
+            len(cycle.cycle)
+            for cycle in find_ring_simple_cycles(case, cycle_size=cycle_size)
+        )
+    return cycle_lengths
+
+
+def _supported_cycle_family_lengths(
+    *,
+    use_cycle_mccormick_cut_loop: bool,
+    use_cycle_sdp_cut_loop: bool,
+) -> tuple[int, ...]:
+    supported: tuple[int, ...] = ()
+    if use_cycle_mccormick_cut_loop:
+        supported = supported + (3,)
+    if use_cycle_sdp_cut_loop:
+        supported = supported + SUPPORTED_SDP_CYCLE_LENGTHS
+    return tuple(sorted(set(supported)))
 
 
 def _violated_angle_cut_ids(
@@ -902,6 +938,18 @@ def _result(
     detected_three_cycle_count = len(find_ring_three_cycles(case))
     detected_sdp_cycle_count = len(find_ring_sdp_cycles(case))
     cycle_callbacks_enabled = use_cycle_mccormick_cut_loop or use_cycle_sdp_cut_loop
+    detected_cycle_lengths = _all_simple_cycle_lengths(case)
+    supported_cycle_lengths = _supported_cycle_family_lengths(
+        use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+        use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+    )
+    scheduled_kocuk_cycle_family_count = sum(
+        1 for cycle_length in detected_cycle_lengths
+        if cycle_length in supported_cycle_lengths
+    )
+    unsupported_kocuk_cycle_family_count = (
+        len(detected_cycle_lengths) - scheduled_kocuk_cycle_family_count
+    )
     scheduled_three_cycle_count = (
         detected_three_cycle_count
         if cycle_callbacks_enabled
@@ -935,6 +983,18 @@ def _result(
         ),
         detected_sdp_cycle_count=detected_sdp_cycle_count,
         scheduled_sdp_cycle_count=scheduled_sdp_cycle_count,
+        kocuk_cycle_family_scheduler_status=(
+            "KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK"
+            if cycle_callbacks_enabled and unsupported_kocuk_cycle_family_count == 0
+            else
+            "KOCUK_DETECTED_PARTIAL_CYCLE_FAMILY_SCHEDULER_UNSUPPORTED_CYCLES"
+            if cycle_callbacks_enabled
+            else "DISABLED"
+        ),
+        supported_kocuk_cycle_family_lengths=supported_cycle_lengths,
+        detected_kocuk_cycle_family_count=len(detected_cycle_lengths),
+        scheduled_kocuk_cycle_family_count=scheduled_kocuk_cycle_family_count,
+        unsupported_kocuk_cycle_family_count=unsupported_kocuk_cycle_family_count,
         lower_bound=lower_bound,
         upper_bound=upper_bound,
         gap=upper_bound - lower_bound,

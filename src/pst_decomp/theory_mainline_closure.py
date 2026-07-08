@@ -140,7 +140,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
             "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
             "results/validation/ring_solver_backed_spatial_bnb.md",
-            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, detected oriented three-cycle callback scheduling, supported SDP-cycle family scheduling, 3-cycle SEP(M) McCormick cuts, discretized 3-cycle SEP(M_C^D) cuts, 3-cycle SEP(S) and Type-3 4-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated through KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY for the demo ring, but not yet arbitrary cycle-family/network callbacks, plus Luo cut export.",
+            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, detected oriented three-cycle callback scheduling, supported SDP-cycle family scheduling, the Kocuk cycle-family scheduler, 3-cycle SEP(M) McCormick cuts, discretized 3-cycle SEP(M_C^D) cuts, 3-cycle SEP(S) and Type-3 4-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated through KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY for the demo ring, but not yet arbitrary cycle-family/network callbacks, plus Luo cut export.",
         ),
         _pass_item(
             "Spatial leaf boxes cover the branch domain",
@@ -153,7 +153,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="results/validation/ring_benders_decomposition.md",
-            note="The PST Benders loop selects tap -1 and closes the demo numerical Benders gap through selected-tap BNU raw symbolic multiplier node rows projected by the Luo-Mehrotra scenario-node CGLP with multiplier-certificate residuals, a BNU leaf-union audit that counts solved selected-tap leaves, dual-backed leaves, and missing-dual leaves before projection, and a BNU spatial partition audit carrying the Kocuk leaf-box cover status, volume gap, and depth into the CGLP trace; the validation trace evaluates fewer taps than the full finite domain, enables KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with detected oriented three-cycle scheduling, supported SDP-cycle family scheduling, and Type-3 4-cycle SEP(S) support in the recourse oracle, records fixed-leaf raw AC/SOCP row coverage before node-row assembly, audits the generated `eta >= cut(y)` rows in the master MILP, records the final one-hot master tap vector and eta value behind the reported lower bound, and aggregates finite-support scenario cuts through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks arbitrary Kocuk cycle-family callbacks and complete symbolic multiplier-row coverage.",
+            note="The PST Benders loop selects tap -1 and closes the demo numerical Benders gap through selected-tap BNU raw symbolic multiplier node rows projected by the Luo-Mehrotra scenario-node CGLP with multiplier-certificate residuals, a BNU leaf-union audit that counts solved selected-tap leaves, dual-backed leaves, and missing-dual leaves before projection, and a BNU spatial partition audit carrying the Kocuk leaf-box cover status, volume gap, and depth into the CGLP trace; the validation trace evaluates fewer taps than the full finite domain, enables KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with detected oriented three-cycle scheduling, supported SDP-cycle family scheduling, the Kocuk cycle-family scheduler, and Type-3 4-cycle SEP(S) support in the recourse oracle, records fixed-leaf raw AC/SOCP row coverage before node-row assembly, audits the generated `eta >= cut(y)` rows in the master MILP, records the final one-hot master tap vector and eta value behind the reported lower bound, and aggregates finite-support scenario cuts through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks arbitrary Kocuk cycle-family callbacks and complete symbolic multiplier-row coverage.",
         ),
         _pass_item(
             "Finite-convergence and partial-tree claims stay scoped",
@@ -260,6 +260,10 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with",
         "  Type-1 edge-minor EC rows, detected oriented three-cycle scheduling,",
         "  supported SDP-cycle family scheduling,",
+        "  the Kocuk cycle-family scheduler fields",
+        "  `kocuk_cycle_family_scheduler`, `detected_kocuk_cycle_families`,",
+        "  `scheduled_kocuk_cycle_families`, and",
+        "  `unsupported_kocuk_cycle_families`,",
         "  a 3-cycle SEP(M) McCormick cut loop, a discretized 3-cycle SEP(M_C^D)",
         "  cut loop, a 3-cycle SEP(S) SDP cut loop, Type-3 4-cycle SEP(S) support,",
         "  a combined 3-cycle SEP(M,S) cut loop,",
