@@ -60,6 +60,7 @@ Status: PARTIAL
 - scenario_cglp_certificate_counts: `(1, 1); (2, 2); (3, 3); (4, 4); (5, 5); (6, 6); (7, 7); (8, 8); (9, 9)`
 - scenario_cglp_certificate_residual_max: `6.939e-18`
 - scenario_raw_multiplier_row_ledger_status: `PASS`
+- complement_floor_certificate_status: `PASS`
 - scenario_cut_oracle_lower_status: `PASS`
 - scenario_cut_oracle_lower_slack_range: `[3.954e-10, 4.128e-02]`
 - scenario_aggregated_cut_oracle_lower_slack_min: `3.984e-10`
@@ -218,6 +219,9 @@ symbolic row tight at the current master point, adds an all-domain
 tap-set raw-symbolic BNU row over previously master-selected oracles,
 and adds a separate complement floor region for unvisited taps, so the
 master sees all-tap-valid CGLP rows rather than a post-hoc integer fallback.
+`complement_floor_certificate_status` records whether every active
+complement-floor cut carries the extra CGLP certificate row in every
+finite-support scenario before it can protect unvisited tap regions.
 In finite-domain selector-bundle mode,
 `master_visited_all_taps` is the explicit audit of whether the master
 closed by visiting the whole finite tap domain.

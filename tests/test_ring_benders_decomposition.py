@@ -189,6 +189,34 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 for cut in result.cuts[1:]
             )
         )
+        complement_cuts = tuple(
+            cut for cut in result.cuts
+            if cut.row_mode.endswith("_with_complement_floor")
+        )
+        self.assertTrue(complement_cuts)
+        for cut in complement_cuts:
+            self.assertIn("WITH_COMPLEMENT_FLOOR", cut.bnu_tap_domain_status)
+            self.assertGreater(cut.bnu_missing_tap_count, 0)
+            self.assertEqual(cut.cglp_certificate_count, cut.dual_row_count + 1)
+            self.assertTrue(
+                all(
+                    count == cut.dual_row_count + 1
+                    for count in cut.scenario_cglp_certificate_counts
+                )
+            )
+            missing_complement_certificate = replace(
+                cut,
+                cglp_certificate_count=cut.dual_row_count,
+                scenario_cglp_certificate_counts=tuple(
+                    cut.dual_row_count for _ in cut.scenario_cglp_certificate_counts
+                ),
+            )
+            self.assertFalse(
+                ring_benders_module._solver_backed_symbolic_cut_certificate_valid(
+                    missing_complement_certificate,
+                    1e-3,
+                )
+            )
         self.assertTrue(
             any(
                 cut.row_mode == "selected_tap_set_full_raw_symbolic_multiplier_node_rows"
@@ -228,6 +256,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertIn("raw_multiplier_row_ledger_closure_status: `PASS`", text)
         self.assertIn("scenario_raw_multiplier_row_ledger_status: `PASS`", text)
+        self.assertIn("complement_floor_certificate_status: `PASS`", text)
         self.assertIn("fixed_leaf_symbolic_multiplier_closure_status: `PASS`", text)
         self.assertIn("second_stage_branching_certificate_status: `PASS`", text)
         self.assertIn("second_stage_scenario_kocuk_status: `PASS`", text)

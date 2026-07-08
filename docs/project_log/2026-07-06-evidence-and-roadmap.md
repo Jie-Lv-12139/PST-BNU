@@ -78,6 +78,10 @@ toward PST siting and sizing.
   `scenario_raw_multiplier_row_ledger_status: PASS` is now recorded for every
   scenario CGLP cut used by a worst-case Luo-Mehrotra aggregated master row, so
   the active certificate cannot pass by checking only the first scenario.
+- Added `complement_floor_certificate_status: PASS`: every complement-floor BNU
+  cut must now include the extra complement-floor CGLP certificate row in every
+  finite-support scenario; tampering certificate counts back to the raw dual-row
+  count is rejected by `_solver_backed_symbolic_cut_certificate_valid`.
 - Added a `min_solved_nodes` certificate mode to the Kocuk spatial BNB oracle
   and attached `second_stage_branching_certificate_status: PASS` to the active
   Benders report, so the reported nonzero tap carries a multi-node

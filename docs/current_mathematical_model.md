@@ -66,6 +66,7 @@ active connection explicit. The active no-direct-tap-cost report has
 `fixed_leaf_symbolic_multiplier_closure_status: PASS`, plus
 `raw_multiplier_row_ledger_closure_status: PASS`, plus
 `scenario_raw_multiplier_row_ledger_status: PASS`, plus
+`complement_floor_certificate_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
 `integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
 no-upfront-enumeration master-cut to Kocuk-oracle link, and
@@ -121,7 +122,10 @@ records
 probability aggregation. It now also records
 `scenario_raw_multiplier_row_ledger_status`, so every finite-support scenario
 CGLP cut must carry its own raw multiplier-row ledger before the aggregated
-master cut can pass the solver-backed certificate.
+master cut can pass the solver-backed certificate. The active report also
+records `complement_floor_certificate_status`, so every complement-floor
+certificate must include the extra complement-floor CGLP row in each
+finite-support scenario before it can protect still-unvisited tap regions.
 The active report does not run the finite-domain BNU audit sidecar. This keeps
 the current main evidence focused on the master-selected BNU/CGLP connection
 rather than an all-tap auxiliary certificate. This is still not a full
@@ -379,6 +383,9 @@ Benders cut/report trace:
   row with the selected-tap raw-symbolic CGLP cut for strength at the current
   master point, and also adds a separate complement floor region instead of
   solving the full tap domain upfront;
+- complement-floor certificate status, requiring every active complement-floor
+  cut to carry the extra CGLP certificate row (`dual_row_count + 1`) in every
+  finite-support scenario before it can cover unvisited tap regions;
 - for finite-support Luo-Mehrotra scenario recourse, that tap-set BNU
   accumulation is scenario-local: each scenario stores only its own
   master-selected fixed-tap oracles and projects its own accumulated leaf
@@ -579,6 +586,9 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   on the raw multiplier-row ledger for PST-parametric, non-SOC affine, and
   SOC/conic source rows and checks the scenario raw multiplier-row ledger for
   every finite-support scenario CGLP cut,
+  `complement_floor_certificate_status: PASS` gates the complement-floor BNU
+  cuts on the extra CGLP certificate row required to protect unvisited tap
+  regions in each finite-support scenario,
   `active_ring_kocuk_luo_solver_backed_closure_status: PASS` gates the
   active-ring Kocuk-Luo solver-backed trace without claiming arbitrary-network
   Kocuk/Luo closure, `second_stage_branching_certificate_status: PASS`

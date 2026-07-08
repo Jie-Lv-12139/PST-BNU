@@ -424,6 +424,21 @@ def _validate_cut(case: RingACCase, cut: RingBendersCut, tolerance: float) -> bo
     return True
 
 
+def _complement_floor_certificate_valid(cut: RingBendersCut) -> bool:
+    if not cut.row_mode.endswith("_with_complement_floor"):
+        return True
+    expected_certificate_count = cut.dual_row_count + 1
+    return (
+        cut.bnu_missing_tap_count > 0
+        and "WITH_COMPLEMENT_FLOOR" in cut.bnu_tap_domain_status
+        and cut.cglp_certificate_count == expected_certificate_count
+        and all(
+            count == expected_certificate_count
+            for count in cut.scenario_cglp_certificate_counts
+        )
+    )
+
+
 def _solver_backed_symbolic_cut_certificate_valid(
     cut: RingBendersCut,
     tolerance: float,
@@ -443,6 +458,7 @@ def _solver_backed_symbolic_cut_certificate_valid(
         and cut.symbolic_row_count == cut.dual_row_count
         and cut.raw_symbolic_node_cut_count == cut.dual_row_count
         and cut.cglp_certificate_count >= cut.dual_row_count
+        and _complement_floor_certificate_valid(cut)
         and len(scenario_certificate_counts) == cut.scenario_count
         and len(scenario_certificate_residuals) == cut.scenario_count
         and len(scenario_raw_ledger_statuses) == cut.scenario_count

@@ -163,6 +163,28 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             }
         )
     )
+    complement_floor_cuts = tuple(
+        cut for cut in result.cuts
+        if cut.row_mode.endswith("_with_complement_floor")
+    )
+    complement_floor_certificate_status = (
+        "NOT_USED"
+        if not complement_floor_cuts
+        else (
+            "PASS"
+            if all(
+                cut.bnu_missing_tap_count > 0
+                and "WITH_COMPLEMENT_FLOOR" in cut.bnu_tap_domain_status
+                and cut.cglp_certificate_count == cut.dual_row_count + 1
+                and all(
+                    count == cut.dual_row_count + 1
+                    for count in cut.scenario_cglp_certificate_counts
+                )
+                for cut in complement_floor_cuts
+            )
+            else "FAIL"
+        )
+    )
     scenario_cut_oracle_lower_statuses = ", ".join(
         sorted({cut.scenario_cut_oracle_lower_status for cut in result.cuts})
     )
@@ -386,6 +408,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         (
             "- scenario_raw_multiplier_row_ledger_status: "
             f"`{scenario_raw_multiplier_row_ledger_statuses}`"
+        ),
+        (
+            "- complement_floor_certificate_status: "
+            f"`{complement_floor_certificate_status}`"
         ),
         f"- scenario_cut_oracle_lower_status: `{scenario_cut_oracle_lower_statuses}`",
         (
@@ -682,6 +708,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "tap-set raw-symbolic BNU row over previously master-selected oracles,",
         "and adds a separate complement floor region for unvisited taps, so the",
         "master sees all-tap-valid CGLP rows rather than a post-hoc integer fallback.",
+        "`complement_floor_certificate_status` records whether every active",
+        "complement-floor cut carries the extra CGLP certificate row in every",
+        "finite-support scenario before it can protect unvisited tap regions.",
         "In finite-domain selector-bundle mode,",
         "`master_visited_all_taps` is the explicit audit of whether the master",
         "closed by visiting the whole finite tap domain.",

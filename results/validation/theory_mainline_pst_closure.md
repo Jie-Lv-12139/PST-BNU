@@ -79,6 +79,9 @@ Status: PARTIAL
   `scenario_raw_multiplier_row_ledger_status` records that every
   finite-support scenario CGLP cut carries the scenario raw multiplier-row ledger
   before Luo-Mehrotra worst-case aggregation,
+  `complement_floor_certificate_status` records that every active
+  complement-floor certificate for an active BNU cut carries its extra CGLP row
+  in each finite-support scenario before it can protect unvisited tap regions,
   `strict_luo_decomposition_status` records the executable
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable
