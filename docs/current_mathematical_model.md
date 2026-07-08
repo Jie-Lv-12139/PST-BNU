@@ -49,6 +49,10 @@ ring Benders validation uses selected-tap BNU raw symbolic multiplier node rows:
 the master selects one tap, the second-stage Kocuk oracle solves that tap, and
 the selected leaf's raw symbolic multiplier node row is projected through the
 Luo-Mehrotra scenario-node CGLP before the next master solve. The trace now
+audits tap-domain coverage with `bnu_tap_status`, `bnu_taps`,
+`bnu_covered_taps`, and `bnu_missing_taps`, so the report distinguishes the
+active selected-tap BNU path from finite-domain all-tap local-region CGLP mode.
+It also
 audits the selected-tap BNU leaf union with `bnu_leaf_status`, `bnu_leaves`,
 `bnu_dual_leaves`, and `bnu_missing_leaves`, so every solved selected-tap
 Kocuk leaf is counted before the CGLP handoff and any missing solver-dual row
@@ -233,6 +237,9 @@ Benders cut/report trace:
   affine, and conic symbolic pieces;
 - raw symbolic multiplier node cuts that feed either the selected-tap BNU
   scenario-node CGLP or the finite-domain CGLP over fixed-tap local regions;
+- BNU tap-domain audit fields `bnu_tap_status`, `bnu_taps`,
+  `bnu_covered_taps`, and `bnu_missing_taps`, distinguishing selected-tap
+  BNU cuts from finite-domain all-tap local-region CGLP cuts;
 - selected-tap BNU leaf-union audit fields `bnu_leaf_status`, `bnu_leaves`,
   `bnu_dual_leaves`, and `bnu_missing_leaves`, proving whether all solved
   selected-tap Kocuk leaves have solver-dual rows before the CGLP projection;
@@ -273,7 +280,8 @@ the selected Kocuk leaf feeds the Luo-Mehrotra scenario-node CGLP directly
 without calling auxiliary fixed-tap oracles for every tap, and the same
 scenario-node CGLP solve now exports a multiplier-certificate residual
 reconstructing the reported master cut from those BNU node rows. The BNU audit
-also records the number of solved selected-tap leaves, the number with solver
+also records the tap-domain status, the number of taps covered by the CGLP
+node union, the number of solved selected-tap leaves, the number with solver
 dual rows, and the missing-dual count; the all-covered selected-tap state is
 reported as
 `SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC`, which is
@@ -355,8 +363,10 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    leaf-level raw symbolic multiplier candidates with fixed-leaf objective
    reconstruction audits. Selected-tap raw symbolic multiplier node cuts now
    feed the BNU scenario-node CGLP with a scenario-node CGLP
-   multiplier-certificate residual, the BNU leaf-union audit records all solved
-   selected-tap leaves and any missing solver-dual rows before CGLP projection,
+   multiplier-certificate residual, the BNU tap-domain audit records whether
+   the CGLP union covers only the selected tap or the full finite tap domain,
+   the BNU leaf-union audit records all solved selected-tap leaves and any
+   missing solver-dual rows before CGLP projection,
    the BNU partition audit records the Kocuk spatial leaf-box cover status,
    volume gap, and depth for that scenario-node union,
    `raw_symbolic_coverage` records that the

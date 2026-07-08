@@ -680,3 +680,10 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: it strengthens the supported SDP cycle family, but
   does not complete arbitrary-network Kocuk callback closure or the complete
   Luo symbolic multiplier-row master-cut system.
+- Added a BNU tap-domain coverage audit to the ring Benders/CGLP trace. Each
+  CGLP/Benders cut now reports `bnu_tap_status`, `bnu_taps`,
+  `bnu_covered_taps`, and `bnu_missing_taps`, separating the active
+  selected-tap BNU path from finite-domain all-tap local-region CGLP coverage.
+  This remains `PARTIAL / NOT COMPLETE`: it makes the BNU tap-domain handoff
+  explicit, but does not complete arbitrary-network Kocuk callback closure or
+  every AC/SOCP symbolic multiplier-row master cut.

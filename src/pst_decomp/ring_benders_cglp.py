@@ -105,6 +105,10 @@ class RingCGLPCutData:
     leaf_count: int
     dual_backed_leaf_count: int
     dual_row_count: int
+    bnu_tap_domain_status: str
+    bnu_tap_count: int
+    bnu_covered_tap_count: int
+    bnu_missing_tap_count: int
     bnu_leaf_union_status: str
     bnu_leaf_count: int
     bnu_dual_backed_leaf_count: int
@@ -621,6 +625,8 @@ def solve_leaf_cglp_cut(
     bnu_partition_leaf_count = oracle.coverage.leaf_count
     bnu_partition_volume_gap = oracle.coverage.volume_gap
     bnu_partition_max_depth = oracle.coverage.max_depth
+    bnu_tap_count = len(tap_values)
+    bnu_covered_tap_count = 1
     node_regions: tuple[FirstStageRegion, ...] = ()
     if parametric_all_tap_rows:
         bnu_leaf_count = 0
@@ -630,7 +636,9 @@ def solve_leaf_cglp_cut(
         bnu_partition_leaf_count = 0
         bnu_partition_volume_gap = 0.0
         bnu_partition_max_depth = 0
+        bnu_covered_tap_count = 0
         for tap_idx, tap in enumerate(tap_values):
+            bnu_covered_tap_count += 1
             tap_oracle = (
                 oracle
                 if tap == selected_tap
@@ -986,16 +994,24 @@ def solve_leaf_cglp_cut(
             if bnu_missing_dual_leaf_count == 0
             else "FINITE_DOMAIN_PARTIAL_SOLVED_LEAF_BNU_CGLP_NOT_FULL_KOCUK_LUO"
         )
+        bnu_tap_domain_status = (
+            "FINITE_DOMAIN_ALL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO"
+            if bnu_covered_tap_count == bnu_tap_count
+            else "FINITE_DOMAIN_PARTIAL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO"
+        )
     elif use_selected_tap_raw_symbolic_node_rows and dual_rows:
         bnu_leaf_union_status = (
             "SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC"
             if bnu_missing_dual_leaf_count == 0
             else "SELECTED_TAP_PARTIAL_SOLVED_LEAF_BNU_CGLP_NOT_FULL_PARAMETRIC"
         )
+        bnu_tap_domain_status = "SELECTED_TAP_ONLY_BNU_CGLP_NOT_FULL_PARAMETRIC"
     elif dual_rows:
         bnu_leaf_union_status = "PERSPECTIVE_LEAF_EPIGRAPH_ROWS_NOT_RAW_BNU"
+        bnu_tap_domain_status = "SELECTED_TAP_PERSPECTIVE_ROWS_NOT_RAW_BNU"
     else:
         bnu_leaf_union_status = "NO_DUAL_LEAF_ROWS_FALLBACK_ROOT_CUT"
+        bnu_tap_domain_status = "NO_DUAL_TAP_ROWS_FALLBACK_ROOT_CUT"
     bnu_partition_status = (
         "PASS"
         if bnu_partition_statuses
@@ -1008,6 +1024,10 @@ def solve_leaf_cglp_cut(
         leaf_count=scenario_cut.leaf_count,
         dual_backed_leaf_count=len(dual_rows),
         dual_row_count=len(dual_rows),
+        bnu_tap_domain_status=bnu_tap_domain_status,
+        bnu_tap_count=bnu_tap_count,
+        bnu_covered_tap_count=bnu_covered_tap_count,
+        bnu_missing_tap_count=max(0, bnu_tap_count - bnu_covered_tap_count),
         bnu_leaf_union_status=bnu_leaf_union_status,
         bnu_leaf_count=bnu_leaf_count,
         bnu_dual_backed_leaf_count=bnu_dual_backed_leaf_count,

@@ -27,6 +27,10 @@ class RingBendersCut:
     row_mode: str
     dual_backed_leaf_count: int
     dual_row_count: int
+    bnu_tap_domain_status: str
+    bnu_tap_count: int
+    bnu_covered_tap_count: int
+    bnu_missing_tap_count: int
     bnu_leaf_union_status: str
     bnu_leaf_count: int
     bnu_dual_backed_leaf_count: int
@@ -188,6 +192,10 @@ def build_one_hot_optimality_cut(
         row_mode="selected_tap_integer_l_shaped",
         dual_backed_leaf_count=0,
         dual_row_count=0,
+        bnu_tap_domain_status="NO_BNU_TAP_DOMAIN_INTEGER_L_SHAPED_CUT",
+        bnu_tap_count=len(tap_values),
+        bnu_covered_tap_count=0,
+        bnu_missing_tap_count=len(tap_values),
         bnu_leaf_union_status="NO_BNU_LEAF_UNION_INTEGER_L_SHAPED_CUT",
         bnu_leaf_count=0,
         bnu_dual_backed_leaf_count=0,
@@ -485,6 +493,10 @@ def solve_ring_benders_pst(
             row_mode=cglp_cut.row_mode,
             dual_backed_leaf_count=cglp_cut.dual_backed_leaf_count,
             dual_row_count=cglp_cut.dual_row_count,
+            bnu_tap_domain_status=cglp_cut.bnu_tap_domain_status,
+            bnu_tap_count=cglp_cut.bnu_tap_count,
+            bnu_covered_tap_count=cglp_cut.bnu_covered_tap_count,
+            bnu_missing_tap_count=cglp_cut.bnu_missing_tap_count,
             bnu_leaf_union_status=cglp_cut.bnu_leaf_union_status,
             bnu_leaf_count=cglp_cut.bnu_leaf_count,
             bnu_dual_backed_leaf_count=cglp_cut.bnu_dual_backed_leaf_count,
@@ -599,6 +611,10 @@ def solve_ring_benders_pst(
             row_mode=cut.row_mode,
             dual_backed_leaf_count=cut.dual_backed_leaf_count,
             dual_row_count=cut.dual_row_count,
+            bnu_tap_domain_status=cut.bnu_tap_domain_status,
+            bnu_tap_count=cut.bnu_tap_count,
+            bnu_covered_tap_count=cut.bnu_covered_tap_count,
+            bnu_missing_tap_count=cut.bnu_missing_tap_count,
             bnu_leaf_union_status=cut.bnu_leaf_union_status,
             bnu_leaf_count=cut.bnu_leaf_count,
             bnu_dual_backed_leaf_count=cut.bnu_dual_backed_leaf_count,
