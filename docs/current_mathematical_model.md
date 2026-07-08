@@ -218,6 +218,9 @@ Benders cut/report trace:
   dual objective;
 - raw symbolic multiplier objective gap after same-source PST/affine
   replacement;
+- master cut-row audit fields `master_cut_rows`, `master_active_cuts`,
+  `master_cut_viol`, and `master_min_cut_slack`, which evaluate the current
+  master solution against all previously generated CGLP/Benders rows;
 - fixed-leaf raw AC/SOCP multiplier coverage status, counting whether every
   solver constraint with a dual has been exported as a raw affine or SOC
   recourse row before symbolic multiplier node-row assembly;
@@ -239,6 +242,12 @@ finite-domain local-region mode, the same raw symbolic multiplier node-cut
 construction feeds the finite-domain CGLP after fixed-tap local-region
 normalization instead of remaining only as report-side candidate rows. Their
 raw values are audited at the source spatial leaves before projection.
+At the master layer, every generated cut is inserted as an explicit
+`eta >= cut(y)` row. The trace now records how many such rows are present when
+the master is solved, how many are active at the current one-hot solution, the
+maximum row violation, and the minimum slack. This closes the previous evidence
+gap between "cut generated" and "cut enforced by the master MILP", but it is
+still not the complete symbolic parametric multiplier-row system.
 The raw affine multiplier contribution applies solver multipliers to every
 exported non-SOC affine recourse row. The raw affine symbolic constant-row
 candidates expose the `lambda * b` pieces for affine rows that do not carry a

@@ -94,6 +94,10 @@ class RingMasterSolution:
     eta_value: float
     lower_bound: float
     y: tuple[int, ...]
+    master_cut_row_count: int
+    master_active_cut_count: int
+    max_master_cut_violation: float
+    min_master_cut_slack: float
 
 
 @dataclass(frozen=True)
@@ -101,6 +105,10 @@ class RingBendersIteration:
     iteration: int
     selected_tap: int
     master_lower_bound: float
+    master_cut_row_count: int
+    master_active_cut_count: int
+    max_master_cut_violation: float
+    min_master_cut_slack: float
     oracle_status: str
     oracle_lower_bound: float
     oracle_upper_bound: float
@@ -333,13 +341,35 @@ def _solve_master(
         options={"disp": False},
     )
     if not result.success or result.x is None:
-        return RingMasterSolution("infeasible", tap_values[0], inf, inf, tuple(0 for _ in tap_values))
+        return RingMasterSolution(
+            "infeasible",
+            tap_values[0],
+            inf,
+            inf,
+            tuple(0 for _ in tap_values),
+            len(cuts),
+            0,
+            inf,
+            -inf,
+        )
     y_values = tuple(1 if value >= 0.5 else 0 for value in result.x[: len(tap_values)])
     selected_idx = y_values.index(1)
     selected_tap = tap_values[selected_idx]
     eta_value = float(result.x[eta_idx])
     lower_bound = _tap_penalty(case, selected_tap) + eta_value
-    return RingMasterSolution("optimal", selected_tap, eta_value, lower_bound, y_values)
+    cut_slacks = tuple(eta_value - cut.value(y_values) for cut in cuts)
+    max_cut_violation = max((max(0.0, -slack) for slack in cut_slacks), default=0.0)
+    return RingMasterSolution(
+        "optimal",
+        selected_tap,
+        eta_value,
+        lower_bound,
+        y_values,
+        len(cuts),
+        sum(1 for slack in cut_slacks if abs(slack) <= 1e-7),
+        float(max_cut_violation),
+        min(cut_slacks, default=0.0),
+    )
 
 
 def solve_ring_benders_pst(
@@ -622,6 +652,10 @@ def solve_ring_benders_pst(
                 iteration=iteration,
                 selected_tap=master.selected_tap,
                 master_lower_bound=master.lower_bound,
+                master_cut_row_count=master.master_cut_row_count,
+                master_active_cut_count=master.master_active_cut_count,
+                max_master_cut_violation=master.max_master_cut_violation,
+                min_master_cut_slack=master.min_master_cut_slack,
                 oracle_status=oracle.status,
                 oracle_lower_bound=oracle.lower_bound + _tap_penalty(case, master.selected_tap),
                 oracle_upper_bound=oracle_upper,

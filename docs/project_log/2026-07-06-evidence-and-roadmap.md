@@ -615,3 +615,11 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: it adds the Type-3 SDP slice, not the full
   arbitrary cycle-family McCormick triangulation or complete Luo-Mehrotra
   symbolic multiplier-row closure.
+- Added a master-row enforcement audit to the ring PST Benders trace. Each
+  master solve now records `master_cut_rows`, `master_active_cuts`,
+  `master_cut_viol`, and `master_min_cut_slack` for the previously generated
+  `eta >= cut(y)` rows, so selected-tap BNU / scenario-node CGLP cuts are shown
+  as enforced MILP rows rather than only generated report artifacts. This
+  remains `PARTIAL / NOT COMPLETE`: it tightens the Luo-Mehrotra master-cut
+  evidence chain, but does not complete the symbolic multiplier-row closure for
+  every raw AC/SOCP constraint or the arbitrary Kocuk callback family.

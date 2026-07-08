@@ -40,6 +40,8 @@ Status: PARTIAL
   propagated to the Benders trace and selected-tap BNU scenario-node CGLP,
   a scenario-node CGLP multiplier-certificate residual reconstructs
   selected-tap BNU cuts from the active node rows,
+  master cut-row slack and violation audits confirm the generated
+  CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
   `raw_symbolic_coverage` records that every fixed-leaf solver dual row
   has a raw affine or SOC recourse-row export before node-row assembly,
