@@ -17,6 +17,7 @@ def main() -> None:
         case=RingACCase.sample(),
         max_nodes_per_tap=4,
         use_kocuk_callback_policy=True,
+        include_branching_certificate=True,
     )
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(render_ring_two_stage_pst_report(result), encoding="utf-8")

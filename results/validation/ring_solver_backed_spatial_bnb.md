@@ -35,6 +35,10 @@ Status: PASS
 - dynamic_at_envelope_cut_loop: `DYNAMIC_AT_ENVELOPE_CUT_LOOP`
 - dual_extraction_status: `PASS`
 - master_selection_status: `PASS`
+- branching_certificate_status: `PASS`
+- branching_certificate_solved_nodes: `7`
+- branching_certificate_leaves: `4`
+- branching_certificate_gap: `8.310e-04`
 - best_tap: `-1`
 - objective_value: `0.0122931211`
 - zero_tap_objective: `0.0146665259`

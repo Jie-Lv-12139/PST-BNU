@@ -140,7 +140,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "Kocuk spatial BNB closes the ring PST demo with solver-backed nodes",
             "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
             "results/validation/ring_solver_backed_spatial_bnb.md",
-            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, detected oriented three-cycle callback scheduling, supported SDP-cycle family scheduling, the Kocuk cycle-family scheduler, 3-cycle SEP(M) McCormick cuts, discretized 3-cycle SEP(M_C^D) cuts, all-simple-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated through KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY for the demo ring, but not yet arbitrary network callbacks plus Luo cut export.",
+            "Fixed-tap lifted SOCP nodes, Kocuk Type-1 edge-minor EC rows, detected oriented three-cycle callback scheduling, supported SDP-cycle family scheduling, the Kocuk cycle-family scheduler, 3-cycle SEP(M) McCormick cuts, discretized 3-cycle SEP(M_C^D) cuts, all-simple-cycle SEP(S) SDP cuts, combined 3-cycle SEP(M,S) cuts, optimization-based bound tightening, dual-based OBBT row reuse, a dynamic AT envelope cut loop, and residual branching are integrated through KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY for the demo ring. The solver-backed validation report now also carries a multi-node fixed-tap branching certificate for the nonzero ring tap, but arbitrary network callbacks plus Luo cut export remain open.",
         ),
         _pass_item(
             "Spatial leaf boxes cover the branch domain",
@@ -303,7 +303,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  cut loop and an all-simple-cycle SEP(S) SDP cut loop,",
         "  a combined 3-cycle SEP(M,S) cut loop,",
         "  optimization-based bound tightening, dual-based OBBT row reuse, and a",
-        "  dynamic AT envelope cut loop before spatial branching, but it still does not implement",
+        "  dynamic AT envelope cut loop before spatial branching, plus a multi-node",
+        "  solver-backed branching certificate on the nonzero ring tap, but it still does not implement",
         "  arbitrary-network callback scheduling for every Kocuk strong cut family.",
     ])
     lines.extend([

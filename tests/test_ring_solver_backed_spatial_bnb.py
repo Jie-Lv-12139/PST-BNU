@@ -853,7 +853,11 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertTrue(result.pst_on_ring)
 
     def test_report_names_solver_backed_status_and_dual_limit(self):
-        result = solve_ring_two_stage_pst(case=RingACCase.sample(), max_nodes_per_tap=12)
+        result = solve_ring_two_stage_pst(
+            case=RingACCase.sample(),
+            max_nodes_per_tap=12,
+            include_branching_certificate=True,
+        )
         text = render_ring_two_stage_pst_report(result)
 
         self.assertIn("Status: PASS", text)
@@ -885,6 +889,10 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("best_tap: `-1`", text)
         self.assertIn("zero_tap_feasible: `True`", text)
         self.assertIn("dual_extraction_status", text)
+        self.assertIsNotNone(result.branching_certificate_oracle)
+        self.assertGreater(result.branching_certificate_oracle.solved_node_count, 1)
+        self.assertIn("branching_certificate_status: `PASS`", text)
+        self.assertIn("branching_certificate_solved_nodes:", text)
 
 
 if __name__ == "__main__":

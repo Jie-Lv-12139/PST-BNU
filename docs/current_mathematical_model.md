@@ -236,6 +236,12 @@ scheduling plus the unified Kocuk cycle-family scheduler for the demo topology.
 The fixed-tap solver now supports an unbudgeted `max_nodes=None` mode that
 continues spatial branching until the requested lower/upper gap closes; the
 active Benders report uses this mode and records `second_stage_oracle_status`.
+The solver-backed spatial BNB report also includes a fixed-tap branching
+certificate on the same nonzero ring tap, with
+`branching_certificate_status`, `branching_certificate_solved_nodes`,
+`branching_certificate_leaves`, and `branching_certificate_gap` showing that
+the implementation can close a genuine multi-node spatial tree rather than
+only a root relaxation.
 It is still not a complete
 Kocuk-paper branch-and-cut closure beyond the demo ring because arbitrary
 cycle-family separation and callback scheduling for general networks, plus the

@@ -74,6 +74,7 @@ class RingTwoStagePSTResult:
     dual_extraction_status: str
     rows: tuple[RingTapOracleRow, ...]
     oracles: tuple[RingFixedTapSpatialBNBResult, ...]
+    branching_certificate_oracle: RingFixedTapSpatialBNBResult | None = None
 
 
 def _tap_direct_cost(case: RingACCase, tap: int) -> float:
@@ -181,6 +182,7 @@ def solve_ring_two_stage_pst(
     use_cycle_mccormick_cut_loop: bool = True,
     use_cycle_discretized_mccormick_cut_loop: bool = False,
     use_cycle_sdp_cut_loop: bool = True,
+    include_branching_certificate: bool = False,
 ) -> RingTwoStagePSTResult:
     oracles: tuple[RingFixedTapSpatialBNBResult, ...] = ()
     rows: tuple[RingTapOracleRow, ...] = ()
@@ -226,6 +228,16 @@ def solve_ring_two_stage_pst(
         and _pst_on_ring(case)
         and solver_backed
     ) else "FAIL"
+    branching_certificate_oracle = (
+        solve_ring_fixed_tap_spatial_bnb(
+            case,
+            best.tap,
+            max_nodes=8,
+            gap_tolerance=gap_tolerance,
+        )
+        if include_branching_certificate
+        else None
+    )
     return RingTwoStagePSTResult(
         status=status,
         best_tap=best.tap,
@@ -237,6 +249,7 @@ def solve_ring_two_stage_pst(
         dual_extraction_status=dual_status,
         rows=rows,
         oracles=oracles,
+        branching_certificate_oracle=branching_certificate_oracle,
     )
 
 
@@ -330,6 +343,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
     obbt_dual_statuses = ", ".join(
         sorted({row.obbt_dual_improvement_status for row in result.rows})
     )
+    branching_oracle = result.branching_certificate_oracle
     lines = [
         "# Ring Solver-Backed Spatial BNB PST Validation",
         "",
@@ -368,6 +382,10 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         f"- dynamic_at_envelope_cut_loop: `{cut_loop_statuses}`",
         f"- dual_extraction_status: `{result.dual_extraction_status}`",
         f"- master_selection_status: `{result.status}`",
+        f"- branching_certificate_status: `{branching_oracle.status if branching_oracle else 'NOT_REQUESTED'}`",
+        f"- branching_certificate_solved_nodes: `{branching_oracle.solved_node_count if branching_oracle else 0}`",
+        f"- branching_certificate_leaves: `{branching_oracle.leaf_count if branching_oracle else 0}`",
+        f"- branching_certificate_gap: `{branching_oracle.gap if branching_oracle else 0.0:.3e}`",
         f"- best_tap: `{result.best_tap}`",
         f"- objective_value: `{result.objective_value:.10f}`",
         f"- zero_tap_objective: `{result.zero_tap_objective:.10f}`",

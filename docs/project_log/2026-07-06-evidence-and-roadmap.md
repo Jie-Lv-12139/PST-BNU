@@ -751,3 +751,14 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: the scenario recourse calls are now visible as
   solver-backed objects, but full arbitrary-network Kocuk branch-and-cut and
   complete Luo symbolic multiplier-row closure remain open.
+- Added a solver-backed multi-node branching certificate to the ring Kocuk
+  spatial BNB validation report. The active two-stage fixed-tap report can now
+  request `include_branching_certificate=True`; it solves the nonzero ring tap
+  through a genuine spatial tree and records `branching_certificate_status`,
+  `branching_certificate_solved_nodes`, `branching_certificate_leaves`, and
+  `branching_certificate_gap`. This closes the evidence gap where the active
+  Benders recourse calls were gap-closed at the root and therefore did not show
+  that the spatial branch-and-bound machinery itself closes a multi-node tree.
+  This remains `PARTIAL / NOT COMPLETE`: the certificate is still the demo ring,
+  not arbitrary-network Kocuk branch-and-cut plus complete Luo symbolic cut
+  export.
