@@ -156,6 +156,35 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 for cut in result.cuts
             )
         )
+        scenario_oracles = tuple(
+            oracle
+            for oracle_group in result.scenario_oracles
+            for oracle in oracle_group
+        )
+        self.assertEqual(result.second_stage_scenario_kocuk_status, "PASS")
+        self.assertTrue(
+            all(
+                oracle.kocuk_callback_policy_status
+                == "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY"
+                for oracle in scenario_oracles
+            )
+        )
+        self.assertTrue(
+            all(oracle.coverage.status == "PASS" for oracle in scenario_oracles)
+        )
+        self.assertTrue(
+            all(
+                oracle.unsupported_kocuk_cycle_family_count == 0
+                for oracle in scenario_oracles
+            )
+        )
+        text = render_ring_benders_report(result)
+        self.assertIn("second_stage_scenario_kocuk_status: `PASS`", text)
+        self.assertIn(
+            "second_stage_scenario_kocuk_policy: "
+            "`KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`",
+            text,
+        )
 
     def test_one_hot_cut_is_valid_for_every_ring_tap(self):
         case = RingACCase.sample()
@@ -763,16 +792,18 @@ class RingBendersDecompositionTests(unittest.TestCase):
         result = solve_ring_benders_pst(
             case=case,
             max_iterations=2,
-            max_nodes_per_tap=4,
+            max_nodes_per_tap=None,
             gap_tolerance=1e-3,
             parametric_all_tap_rows=True,
             use_finite_domain_selector_cut_bundle=True,
+            use_kocuk_callback_policy=True,
             scenario_count=2,
             scenario_load_multipliers=(0.95, 1.05),
             total_variation_radius=0.4,
         )
 
         self.assertTrue(result.benders_gap_closed)
+        self.assertEqual(result.second_stage_scenario_kocuk_status, "PASS")
         self.assertEqual(result.best_tap, -1)
         self.assertLess(len(set(result.evaluated_taps)), len(case.tap_values))
         self.assertTrue(result.bnu_cuts_drive_master)

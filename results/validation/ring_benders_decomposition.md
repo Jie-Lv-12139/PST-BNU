@@ -59,6 +59,8 @@ Status: PARTIAL
 - second_stage_scenario_oracle_count: `16`
 - second_stage_scenario_oracle_widths: `2`
 - second_stage_scenario_oracle_status: `PASS`
+- second_stage_scenario_kocuk_status: `PASS`
+- second_stage_scenario_kocuk_policy: `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`
 - second_stage_scenario_oracle_solved_nodes: `1`
 - bnu_tap_domain_status: `MASTER_SELECTED_TAP_SET_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC, MASTER_SELECTED_TAP_SET_ONLY_BNU_CGLP_NOT_FULL_PARAMETRIC, SELECTED_TAP_ONLY_BNU_CGLP_NOT_FULL_PARAMETRIC`
 - bnu_tap_count: `13`

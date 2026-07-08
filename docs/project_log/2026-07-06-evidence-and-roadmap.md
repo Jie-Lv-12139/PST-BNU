@@ -39,6 +39,12 @@ toward PST siting and sizing.
 - Extended that accumulation to finite-support scenario recourse: each
   scenario now keeps its own selected-tap oracle history before
   Luo-Mehrotra worst-case probability aggregation.
+- Tightened the active Benders closure gate so
+  `second_stage_scenario_kocuk_status: PASS` is computed over every
+  finite-support scenario oracle, including solver status, spatial coverage,
+  implemented Kocuk callback policy, and scheduled cycle-family support. The
+  report now exposes both the scenario Kocuk gate and the scenario Kocuk
+  callback-policy statuses.
 - Moved the active Benders path from selected-tap-only BNU rows to a two-row
   cut pool per master-selected oracle: the selected-tap raw-symbolic BNU row
   keeps the current master point tight, while the master-selected tap-set BNU

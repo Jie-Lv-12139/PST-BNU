@@ -88,14 +88,18 @@ finite-domain selector bundle as the main closure path. The selector bundle is
 kept as an optional acceleration module, not as the current theory-closure
 claim.
 The active ring report uses solver-backed Kocuk callback-policy second-stage
-calls and records `second_stage_oracle_status: PASS`. The active Luo
+calls and records `second_stage_oracle_status: PASS`. The Benders closure gate
+now also requires `second_stage_scenario_kocuk_status: PASS`, computed over
+every finite-support scenario oracle rather than only the first oracle kept in
+the iteration summary. The active Luo
 finite-support recourse is non-degenerate, with
 `scenario_load_multipliers: (0.998, 1.002)` and distinct scenario cut values.
 The result object also retains every per-scenario second-stage oracle in
 `scenario_oracles`, and the report records `second_stage_scenario_oracle_count`
-plus scenario-oracle status and solved-node summaries, so the Luo aggregation
-row is backed by the actual scenario recourse solves rather than by only the
-first scenario's oracle trace. The report also records
+plus scenario-oracle status, Kocuk callback-policy status, and solved-node
+summaries, so the Luo aggregation row is backed by the actual scenario recourse
+solves rather than by only the first scenario's oracle trace. The report also
+records
 `scenario_cut_oracle_lower_status`,
 `scenario_cut_oracle_lower_slack_range`, and
 `scenario_cut_oracle_lower_violation_max`, checking the direct Luo link
@@ -109,8 +113,9 @@ The cuts are still not the complete Luo-Mehrotra symbolic multiplier-row cut
 system.
 
 The ring report now separates two statuses. `benders_gap_closed` records whether
-the numerical master-oracle gap is closed on the demo trace. `Status: PARTIAL`
-and `theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE` remain the
+the numerical master-oracle gap is closed on the demo trace and whether all
+scenario second-stage Kocuk/coverage oracle gates pass. `Status: PARTIAL` and
+`theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE` remain the
 theory-level status until the complete Kocuk branch-and-cut family and
 Luo-Mehrotra symbolic multiplier-row master cuts are implemented.
 

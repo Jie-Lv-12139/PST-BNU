@@ -68,6 +68,9 @@ Status: PARTIAL
   `validated_fallback_cut_count` distinguish BNU/CGLP master cuts,
   optional selector-bundle rows, complement-floor repairs, post-hoc fallback cuts, and
   upfront finite-tap enumeration,
+  `second_stage_scenario_kocuk_status` gates the Benders gap on every
+  finite-support scenario oracle's solver status, spatial coverage,
+  implemented Kocuk callback policy, and scheduled cycle-family support,
   and final-master one-hot/eta fields identify the actual lower-bound
   master solution,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,

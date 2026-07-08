@@ -113,6 +113,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     scenario_oracle_statuses = ", ".join(
         sorted({oracle.status for oracle in scenario_oracles})
     )
+    scenario_kocuk_callback_policy_statuses = ", ".join(
+        sorted({oracle.kocuk_callback_policy_status for oracle in scenario_oracles})
+    )
     scenario_oracle_solved_node_counts = ", ".join(
         str(count)
         for count in sorted({oracle.solved_node_count for oracle in scenario_oracles})
@@ -354,6 +357,14 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- second_stage_scenario_oracle_count: `{len(scenario_oracles)}`",
         f"- second_stage_scenario_oracle_widths: `{scenario_oracle_widths}`",
         f"- second_stage_scenario_oracle_status: `{scenario_oracle_statuses}`",
+        (
+            "- second_stage_scenario_kocuk_status: "
+            f"`{result.second_stage_scenario_kocuk_status}`"
+        ),
+        (
+            "- second_stage_scenario_kocuk_policy: "
+            f"`{scenario_kocuk_callback_policy_statuses}`"
+        ),
         (
             "- second_stage_scenario_oracle_solved_nodes: "
             f"`{scenario_oracle_solved_node_counts}`"

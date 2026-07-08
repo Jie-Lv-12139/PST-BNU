@@ -218,6 +218,7 @@ class RingBendersPSTResult:
     zero_tap_objective: float
     aggregation_status: str
     dual_row_status: str
+    second_stage_scenario_kocuk_status: str
     iterations: tuple[RingBendersIteration, ...]
     cuts: tuple[RingBendersCut, ...]
     oracles: tuple[RingFixedTapSpatialBNBResult, ...]
@@ -523,6 +524,45 @@ def _audit_scenario_cut_oracle_lower_bounds(
         scenario_cut_oracle_lower_status=status,
         scenario_aggregated_cut_oracle_lower_slack=float(aggregated_slack),
     )
+
+
+def _flatten_scenario_oracles(
+    scenario_oracles: Sequence[Sequence[RingFixedTapSpatialBNBResult]],
+) -> tuple[RingFixedTapSpatialBNBResult, ...]:
+    return tuple(
+        oracle
+        for oracle_group in scenario_oracles
+        for oracle in oracle_group
+    )
+
+
+def _scenario_kocuk_oracle_status(
+    scenario_oracles: Sequence[Sequence[RingFixedTapSpatialBNBResult]],
+    *,
+    use_kocuk_callback_policy: bool,
+) -> str:
+    oracles = _flatten_scenario_oracles(scenario_oracles)
+    if not oracles:
+        return "NOT_AUDITED"
+    if any(oracle.status != "PASS" for oracle in oracles):
+        return "ORACLE_STATUS_FAIL"
+    if any(oracle.coverage.status != "PASS" for oracle in oracles):
+        return "SPATIAL_PARTITION_FAIL"
+    if use_kocuk_callback_policy and any(
+        oracle.kocuk_callback_policy_status
+        != "KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY"
+        for oracle in oracles
+    ):
+        return "KOCUK_CALLBACK_POLICY_FAIL"
+    if any(oracle.unsupported_kocuk_cycle_family_count != 0 for oracle in oracles):
+        return "UNSUPPORTED_KOCUK_CYCLE_FAMILY"
+    if any(
+        oracle.detected_kocuk_cycle_family_count
+        != oracle.scheduled_kocuk_cycle_family_count
+        for oracle in oracles
+    ):
+        return "KOCUK_CYCLE_FAMILY_NOT_SCHEDULED"
+    return "PASS"
 
 
 def _aggregate_recourse_scenarios(
@@ -1698,12 +1738,17 @@ def solve_ring_benders_pst(
     gap = incumbent_upper - lower_bound
     zero = solve_ring_fixed_tap(case, 0)
     zero_objective = ring_ac_lifted_objective(case, zero)
+    second_stage_scenario_kocuk_status = _scenario_kocuk_oracle_status(
+        scenario_oracles_by_iteration,
+        use_kocuk_callback_policy=use_kocuk_callback_policy,
+    )
     benders_gap_closed = (
         incumbent_tap is not None
         and gap <= gap_tolerance
         and incumbent_tap != 0
         and _pst_on_ring(case)
         and all(cut.validated_all_taps for cut in cuts)
+        and second_stage_scenario_kocuk_status == "PASS"
     )
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
@@ -1861,6 +1906,7 @@ def solve_ring_benders_pst(
             else "single_scenario_cglp_aggregation"
         ),
         dual_row_status=dual_row_status,
+        second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
         iterations=iterations,
         cuts=cuts,
         oracles=oracles,
