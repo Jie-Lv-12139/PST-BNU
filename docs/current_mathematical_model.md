@@ -139,9 +139,9 @@ the `c_ij / s_ij` variables. The implemented loop contains:
 - spatial branching over lifted trigonometric boxes;
 - leaf tracking and box coverage evidence;
 - Kocuk edge-minor EC rows from the Type-1 minor equality outer approximation;
-- Kocuk 3-cycle SEP(M) McCormick separation cuts for the demo ring cycle;
-- Kocuk discretized 3-cycle SEP(M_C^D) McCormick separation cuts;
-- Kocuk 3-cycle SEP(S) SDP separation cuts for the demo ring cycle;
+- Kocuk all-simple-cycle SEP(M) McCormick separation cuts for RingACCase cycles;
+- Kocuk all-simple-cycle SEP(M_C^D) discretized McCormick separation cuts;
+- Kocuk all-simple-cycle SEP(S) SDP separation cuts for RingACCase cycles;
 - Kocuk cycle-family scheduler audit over detected simple cycle families;
 - Kocuk optimization-based OBBT bound tightening for local `c_ij/s_ij` boxes;
 - Kocuk dual-based OBBT improvement from solver-backed box-bound dual rows;
@@ -182,7 +182,7 @@ components together: optimization-based OBBT, dual-based OBBT row reuse,
 dynamic AT-envelope callbacks, discretized SEP(M_C^D), SEP(S), and the
 combined SEP(M_D,S) cycle callback before spatial branching. The current ring
 validation report runs this policy directly on the nonzero-tap ring demo. The
-cycle callback scheduler now detects the supported oriented three-bus cycle,
+cycle callback scheduler now detects supported oriented simple cycles,
 records the branch-index/sign map for each edge, and routes SEP(M), SEP(S), and
 SEP(M,S) rows back into the same SOCP node coordinates. Reports expose
 `three_cycle_callback_scheduler`, `detected_three_cycles`, and
@@ -191,7 +191,7 @@ all-simple-cycle family used by SEP(S); reports expose
 `sdp_cycle_callback_scheduler`, `detected_sdp_cycles`, and
 `scheduled_sdp_cycles`. A unified Kocuk cycle-family scheduler then counts all
 detected simple cycle families in the demo topology, the subset covered by the
-implemented simple-cycle SDP and 3-cycle McCormick callback families, and the
+implemented simple-cycle SDP and simple-cycle McCormick callback families, and the
 remaining unsupported cycles;
 reports expose `kocuk_cycle_family_scheduler`,
 `supported_kocuk_cycle_family_lengths`, `detected_kocuk_cycle_families`,
@@ -199,12 +199,13 @@ reports expose `kocuk_cycle_family_scheduler`,
 `unsupported_kocuk_cycle_families`.
 
 The Kocuk SEP(M) cycle-McCormick loop solves the paper's separation problem
-(36) for the three-bus ring Type-2 minor relaxation, adds violated affine rows
-back into the same SOCP node model, and records `cycle_sep_cuts` and
-`max_final_cycle_sep_violation` in the reports.
+(36) for every detected simple cycle in the RingACCase topology. The separator
+uses a chain-product McCormick lift of the oriented cycle product, adds
+violated affine rows back into the same SOCP node model, and records
+`cycle_sep_cuts` and `max_final_cycle_sep_violation` in the reports.
 
 The Kocuk discretized SEP(M_C^D) slice implements the paper's box partition
-construction (24) for the same three-bus ring cycle. Selected `c_ij/s_ij`
+construction (24) for the same all-simple-cycle SEP(M) family. Selected `c_ij/s_ij`
 dimensions are bisected into a finite collection of local boxes; the separator
 then enforces one common `(alpha, beta)` cut to be valid for every local
 McCormick polyhedron `M_C(box_d)`, which is equivalent to separating from
@@ -224,11 +225,11 @@ the reports record `cycle_ms_sep_cuts` and
 `max_final_cycle_ms_sep_violation`.
 
 This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows,
-a 3-cycle SEP(M) slice, all-simple-cycle SEP(S) slices, a combined
-3-cycle SEP(M,S) slice, a discretized 3-cycle SEP(M_C^D) slice,
+all-simple-cycle SEP(M) slices, all-simple-cycle SEP(S) slices, a combined
+SEP(M,S) slice, all-simple-cycle SEP(M_C^D) discretized slices,
 optimization-based and dual-based OBBT slices, and an AT-envelope cut slice.
 These implemented pieces are now wired through a single ring callback policy
-with detected oriented three-cycle scheduling and supported SDP-cycle family
+with detected oriented simple-cycle scheduling and supported SDP-cycle family
 scheduling plus the unified Kocuk cycle-family scheduler for the demo topology.
 The fixed-tap solver now supports an unbudgeted `max_nodes=None` mode that
 continues spatial branching until the requested lower/upper gap closes; the
@@ -240,8 +241,8 @@ certificate on the same nonzero ring tap, with
 the implementation can close a genuine multi-node spatial tree rather than
 only a root relaxation.
 It is still not a complete
-Kocuk-paper branch-and-cut closure beyond the demo ring because arbitrary
-cycle-family separation and callback scheduling for general networks, plus the
+Kocuk-paper branch-and-cut closure beyond RingACCase topology because
+arbitrary-network callback integration for general networks, plus the
 Luo symbolic closure, remain open.
 
 ## Luo-Mehrotra Cut Connection
@@ -410,18 +411,18 @@ Authoritative evidence:
 The current model remains PARTIAL / NOT COMPLETE for two reasons:
 
 1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
-   3-cycle SEP(M) McCormick cuts, all-simple-cycle SEP(S) SDP cuts,
-   combined 3-cycle SEP(M,S) cuts, discretized 3-cycle SEP(M_C^D) cuts,
+   all-simple-cycle SEP(M) McCormick cuts, all-simple-cycle SEP(S) SDP cuts,
+   combined SEP(M,S) cuts, all-simple-cycle SEP(M_C^D) discretized cuts,
    optimization-based OBBT, dual-based OBBT row reuse, and dynamic AT envelope
    cuts wired through `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`. The cycle
-   scheduler detects the demo's oriented three-cycle and the supported SDP
+   scheduler detects the demo's oriented simple cycle and the supported SDP
    cycle family, recording `detected_three_cycles == scheduled_three_cycles == 1`
    and `detected_sdp_cycles == scheduled_sdp_cycles == 1`; the unified
    `kocuk_cycle_family_scheduler` records
    `detected_kocuk_cycle_families == scheduled_kocuk_cycle_families == 1` and
    `unsupported_kocuk_cycle_families == 0` for this demo topology. This is not
    a generic complete branch-and-cut callback loop over arbitrary Kocuk cycle
-   families and networks.
+   families outside RingACCase network topology.
 2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
    dual rows, raw PST multiplier contribution, raw PST symbolic master-row
    candidates, raw affine multiplier contribution, raw affine symbolic

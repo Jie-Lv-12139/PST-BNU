@@ -807,3 +807,12 @@ large run for a valid decomposition.
   `best_tap: -1`, and `gap: 9.515e-04`. The selector-bundle implementation is
   retained as an optional acceleration/audit module, but it is no longer the
   active theory-mainline demo path. Status remains `PARTIAL / NOT COMPLETE`.
+- Generalized Kocuk SEP(M) cycle-McCormick separation from the hard-coded
+  three-cycle slice to detected all-simple cycles in the RingACCase topology.
+  The separator now uses a dynamic `2|C|` cycle-product McCormick lift and the
+  Kocuk cycle-family scheduler marks a four-cycle as supported by SEP(M)
+  without relying on SEP(S). Focused tests now cover both a separated four-cycle
+  McCormick cut and scheduler support for cycle length 4. This advances the
+  Kocuk branch-and-cut closure, while the project remains
+  `PARTIAL / NOT COMPLETE` because arbitrary non-RingACCase network callback
+  integration and full Luo symbolic multiplier-row closure remain open.

@@ -203,7 +203,7 @@ def _supported_cycle_family_lengths(
 ) -> tuple[int, ...]:
     supported: tuple[int, ...] = ()
     if use_cycle_mccormick_cut_loop:
-        supported = supported + (3,)
+        supported = supported + _all_simple_cycle_lengths(case)
     if use_cycle_sdp_cut_loop:
         supported = supported + supported_ring_sdp_cycle_lengths(case)
     return tuple(sorted(set(supported)))

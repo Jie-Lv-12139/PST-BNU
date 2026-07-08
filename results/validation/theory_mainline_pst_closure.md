@@ -79,15 +79,15 @@ Status: PARTIAL
   for every raw AC/SOCP constraint multiplier.
 - not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed
   KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with
-  Type-1 edge-minor EC rows, detected oriented three-cycle scheduling,
+  Type-1 edge-minor EC rows, detected oriented cycle scheduling,
   supported SDP-cycle family scheduling,
   the Kocuk cycle-family scheduler fields
   `kocuk_cycle_family_scheduler`, `detected_kocuk_cycle_families`,
   `scheduled_kocuk_cycle_families`, and
   `unsupported_kocuk_cycle_families`,
-  a 3-cycle SEP(M) McCormick cut loop, a discretized 3-cycle SEP(M_C^D)
-  cut loop and an all-simple-cycle SEP(S) SDP cut loop,
-  a combined 3-cycle SEP(M,S) cut loop,
+  an all-simple-cycle SEP(M) McCormick cut loop, an all-simple-cycle SEP(M_C^D)
+  discretized cut loop and an all-simple-cycle SEP(S) SDP cut loop,
+  a combined SEP(M,S) cut loop,
   optimization-based bound tightening, dual-based OBBT row reuse, and a
   dynamic AT envelope cut loop before spatial branching, plus a multi-node
   solver-backed branching certificate on the nonzero ring tap, but it still does not implement

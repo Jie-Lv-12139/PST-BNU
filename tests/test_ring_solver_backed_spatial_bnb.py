@@ -18,7 +18,10 @@ from pst_decomp.ring_socp_node import (
     ring_ac_lifted_objective,
     solve_ring_socp_node,
 )
-from pst_decomp.ring_spatial_bnb import solve_ring_fixed_tap_spatial_bnb
+from pst_decomp.ring_spatial_bnb import (
+    _supported_cycle_family_lengths,
+    solve_ring_fixed_tap_spatial_bnb,
+)
 from pst_decomp.ring_two_stage_decomposition import (
     render_ring_two_stage_pst_report,
     solve_ring_two_stage_pst,
@@ -343,6 +346,66 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(cuts[0].s_signs, (1, 1, 1, 1))
         self.assertEqual(len(cuts[0].alpha), 12)
         self.assertGreater(cuts[0].violation, 1e-3)
+
+    def test_ring_cycle_mccormick_separator_supports_detected_four_cycle(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12, False),
+                RingBranch(2, 3, 0.02, 0.18, False),
+                RingBranch(3, 0, 0.012, 0.11, False),
+            ),
+            pq_loads=((0.0, 0.0), (0.4, 0.1), (0.3, 0.1), (0.2, 0.05)),
+            tap_values=(-1, 0, 1),
+            step_deg=2.5,
+            tap_weight=0.0,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.05, -0.03, 0.98, 0.99),
+        )
+        bounds = build_ring_root_bounds(case)
+
+        cuts = separate_ring_cycle_mccormick_cuts(
+            case,
+            bounds,
+            c_values=(1.0, 1.0, 1.0, -1.0),
+            s_values=(0.0, 0.0, 0.0, 0.0),
+            tolerance=1e-6,
+        )
+
+        self.assertGreater(len(cuts), 0)
+        self.assertEqual(cuts[0].cycle, (0, 1, 2, 3))
+        self.assertEqual(cuts[0].branch_indices, (0, 1, 2, 3))
+        self.assertEqual(cuts[0].s_signs, (1, 1, 1, 1))
+        self.assertEqual(len(cuts[0].alpha), 8)
+        self.assertGreater(cuts[0].violation, 1e-3)
+
+    def test_cycle_family_scheduler_marks_four_cycle_mccormick_supported(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12, False),
+                RingBranch(2, 3, 0.02, 0.18, False),
+                RingBranch(3, 0, 0.012, 0.11, False),
+            ),
+            pq_loads=((0.0, 0.0), (0.4, 0.1), (0.3, 0.1), (0.2, 0.05)),
+            tap_values=(-1, 0, 1),
+            step_deg=2.5,
+            tap_weight=0.0,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.05, -0.03, 0.98, 0.99),
+        )
+
+        supported = _supported_cycle_family_lengths(
+            case,
+            use_cycle_mccormick_cut_loop=True,
+            use_cycle_sdp_cut_loop=False,
+        )
+
+        self.assertEqual(supported, (4,))
 
     def test_ring_cycle_sdp_separator_supports_detected_five_cycle(self):
         case = RingACCase(
