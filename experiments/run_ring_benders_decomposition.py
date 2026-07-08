@@ -14,6 +14,7 @@ def main() -> None:
         use_selected_tap_raw_symbolic_node_rows=True,
         use_kocuk_callback_policy=True,
         scenario_count=2,
+        scenario_load_multipliers=(0.95, 1.05),
         total_variation_radius=0.4,
         include_finite_domain_bnu_audit=True,
     )

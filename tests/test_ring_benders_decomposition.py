@@ -451,6 +451,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             gap_tolerance=1e-3,
             parametric_all_tap_rows=True,
             scenario_count=2,
+            scenario_load_multipliers=(0.95, 1.05),
             total_variation_radius=0.4,
         )
 
@@ -463,11 +464,25 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertTrue(all(cut.scenario_count == 2 for cut in result.cuts))
         self.assertTrue(
+            all(cut.scenario_load_multipliers == (0.95, 1.05) for cut in result.cuts)
+        )
+        self.assertTrue(
+            all(
+                abs(cut.scenario_cut_values[0] - cut.scenario_cut_values[1]) > 1e-7
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(
             all(abs(sum(cut.scenario_probabilities) - 1.0) <= 1e-8 for cut in result.cuts)
         )
         self.assertTrue(
             all(cut.scenario_aggregation_source == "worst_case_probability_aggregation" for cut in result.cuts)
         )
+        text = render_ring_benders_report(result)
+        self.assertIn("scenario_load_multipliers: `(0.95, 1.05)`", text)
+        self.assertIn("scenario_cut_values:", text)
+        self.assertIn("load-scaled ring PST recourse", text)
+        self.assertNotIn("same physical ring PST recourse is copied", text)
 
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
         result = solve_ring_benders_pst(

@@ -153,7 +153,28 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="results/validation/ring_benders_decomposition.md",
-            note="The no-direct-tap-cost PST Benders loop selects tap -1 and closes the demo numerical Benders gap through selected-tap raw symbolic multiplier node rows projected by the Luo-Mehrotra scenario-node CGLP when globally valid. When a raw selected-tap row is not all-tap valid, it is re-generated through fixed-tap BNU leaf regions plus a complement floor region rather than inserted as a post-hoc integer fallback. The trace records multiplier-certificate residuals, a BNU tap-domain audit that separates selected-tap/complement-floor coverage from finite-domain all-tap coverage, a BNU leaf-union audit that counts solved selected-tap leaves, dual-backed leaves, and missing-dual leaves before projection, and a BNU spatial partition audit carrying the Kocuk leaf-box cover status, volume gap, and depth into the CGLP trace. The active report now records `bnu_connection_status`, `oracle_call_policy`, `bnu_cuts_drive_master`, `cglp_cuts_drive_master`, and `validated_fallback_cut_count`; the active no-cost report has `cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, and zero fallback rows. The active driving oracle path uses `max_nodes_per_tap=None` and records `second_stage_oracle_status: PASS`, so fixed-tap Kocuk calls in the reported Benders loop close by gap rather than by node budget. The active report also attaches a non-driving finite-domain BNU sidecar audit over all taps with CGLP certificate residuals; those sidecar rows audit tap-domain coverage but do not drive the selected-tap master loop. The validation trace evaluates fewer taps than the full finite domain, enables KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with detected oriented three-cycle scheduling, supported SDP-cycle family scheduling, the Kocuk cycle-family scheduler, and all-simple-cycle SEP(S) support in the recourse oracle, records fixed-leaf raw AC/SOCP row coverage before node-row assembly, audits the raw symbolic source/projected/replaced/unaccounted row ledger before CGLP projection, audits the generated `eta >= cut(y)` rows in the master MILP, records the final one-hot master tap vector and eta value behind the reported lower bound, and aggregates finite-support scenario cuts through a Luo-Mehrotra worst-case probability LP over the same physical recourse. It remains partial because theory closure still lacks arbitrary-network Kocuk callback closure and complete symbolic multiplier-row coverage.",
+            note=(
+                "The no-direct-tap-cost PST Benders loop selects tap -1 and "
+                "closes the demo numerical Benders gap through selected-tap raw "
+                "symbolic multiplier node rows projected by the Luo-Mehrotra "
+                "scenario-node CGLP when globally valid. When a raw selected-tap "
+                "row is not all-tap valid, it is re-generated through fixed-tap "
+                "BNU leaf regions plus a complement floor region rather than "
+                "inserted as a post-hoc integer fallback. The trace records "
+                "multiplier-certificate residuals, BNU tap-domain, leaf-union, "
+                "and spatial-partition audits, master cut-row slack/violation, "
+                "and final one-hot/eta fields. The active no-cost report has "
+                "`cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, "
+                "zero fallback rows, unbudgeted fixed-tap Kocuk calls with "
+                "`second_stage_oracle_status: PASS`, and a non-driving "
+                "finite-domain BNU sidecar audit. It also aggregates "
+                "finite-support scenario cuts through a Luo-Mehrotra worst-case "
+                "probability LP over load-scaled ring PST recourse scenarios and "
+                "records `scenario_load_multipliers` plus per-scenario cut "
+                "values. It remains partial because theory closure still lacks "
+                "arbitrary-network Kocuk callback closure and complete symbolic "
+                "multiplier-row coverage."
+            ),
         ),
         _pass_item(
             "Finite-convergence and partial-tree claims stay scoped",
@@ -179,7 +200,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "PST Benders master and second-stage oracle are connected by cuts",
             "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             "results/validation/ring_benders_decomposition.md",
-            "A one-hot master over tap variables and eta now calls the solver-backed oracle with the implemented Kocuk callback policy in unbudgeted gap-closure mode, adds selected-tap CGLP/Benders cuts from raw symbolic multiplier node rows when globally valid and from complement-floor CGLP repair when not, records that those cuts drive the master rather than serving as a sidecar enumeration audit, audits the selected-tap BNU leaf union and spatial leaf partition before projection, audits the inserted master cut rows through slack and violation fields, records a non-driving finite-domain BNU sidecar audit over all taps, and records the final master one-hot/eta identity behind the reported lower bound; the demo numerical Benders gap closes before all taps are evaluated.",
+            "A one-hot master over tap variables and eta now calls the solver-backed oracle with the implemented Kocuk callback policy in unbudgeted gap-closure mode, adds selected-tap CGLP/Benders cuts from raw symbolic multiplier node rows when globally valid and from complement-floor CGLP repair when not, records that those cuts drive the master rather than serving as a sidecar enumeration audit, audits the selected-tap BNU leaf union and spatial leaf partition before projection, audits the inserted master cut rows through slack and violation fields, records a non-driving finite-domain BNU sidecar audit over all taps, and records the final master one-hot/eta identity behind the reported lower bound; the demo numerical Benders gap closes with nonzero tap -1 while the active load-scaled scenario trace remains explicitly scoped as PARTIAL.",
         ),
         TheoryClosureItem(
             requirement="Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP",

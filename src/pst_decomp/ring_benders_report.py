@@ -102,6 +102,17 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         str(count)
         for count in sorted({oracle.solved_node_count for oracle in result.oracles})
     )
+    scenario_load_multipliers = ", ".join(
+        sorted({str(cut.scenario_load_multipliers) for cut in result.cuts})
+    )
+    scenario_cut_values = "; ".join(
+        sorted(
+            {
+                str(tuple(round(value, 10) for value in cut.scenario_cut_values))
+                for cut in result.cuts
+            }
+        )
+    )
     audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
@@ -139,6 +150,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- evaluated_taps: `{result.evaluated_taps}`",
         f"- pst_on_ring: `{result.pst_on_ring}`",
         f"- aggregation_status: `{result.aggregation_status}`",
+        f"- scenario_load_multipliers: `{scenario_load_multipliers}`",
+        f"- scenario_cut_values: `{scenario_cut_values}`",
         f"- dual_row_status: `{result.dual_row_status}`",
         f"- second_stage_oracle_status: `{oracle_statuses}`",
         f"- second_stage_oracle_solved_nodes: `{oracle_solved_node_counts}`",
@@ -299,13 +312,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "minors before branching. When both",
         "cycle separators are active, the same node solution is separated",
         "against both `M_C^D` and `S_C` and recorded as SEP(M,S)",
-        "(`cycle_ms_sep_cuts`) before re-solving. An",
-        "Luo-Mehrotra-style single-scenario CGLP cut is added before the next",
+        "(`cycle_ms_sep_cuts`) before re-solving. A",
+        "Luo-Mehrotra-style scenario CGLP cut is added before the next",
         "master solve.",
-        "When `scenarios` is greater than one, the same physical ring PST",
-        "recourse is copied over finite-support scenario labels and aggregated",
-        "through Luo-Mehrotra worst-case probabilities; this exercises the",
-        "paper's aggregation row without adding another physical patch.",
+        "When `scenarios` is greater than one, each finite-support scenario",
+        "uses its own load-scaled ring PST recourse in the second-stage",
+        "AC/SOCP oracle and CGLP row, then the scenario rows are aggregated",
+        "through Luo-Mehrotra worst-case probabilities.",
         "The CGLP rows now use audited SOCP dual rows from solved spatial",
         "leaves. In `selected_tap_raw_symbolic_multiplier_node_rows` mode,",
         "the selected second-stage Kocuk leaf exports its raw symbolic",

@@ -80,8 +80,10 @@ into the BNU trace with `bnu_partition_status`, `bnu_partition_leaves`,
 `bnu_partition_gap`, and `bnu_partition_depth`, matching Luo-Mehrotra's
 requirement that the branch-and-cut leaf nodes form the union used by the
 scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders
-trace closes the numerical gap after evaluating 11 of the 13 finite taps, with
-best tap `-1`; this is not the earlier finite-domain all-tap oracle rehearsal.
+trace closes the numerical gap with best tap `-1`; this is not the earlier
+upfront finite-domain all-tap oracle rehearsal, even though the active
+load-scaled two-scenario run may visit the full finite tap set before its
+master-cut gap closes at the configured tolerance.
 The active ring report now uses `max_nodes_per_tap=None` for the driving
 second-stage oracle path and records `second_stage_oracle_status: PASS`, so the
 fixed-tap Kocuk oracle calls are gap-closed rather than stopped by a node
@@ -432,9 +434,9 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    `raw_symbolic_coverage` records that the
    fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
    before node-row assembly, the numerical Benders gap closes on the
-   nonzero-tap ring demo before all taps are evaluated, and the Benders driver
-   also has Luo-Mehrotra worst-case probability aggregation over
-   finite-support copies of the same physical recourse. The code still lacks a
+   nonzero-tap ring demo, and the Benders driver also has Luo-Mehrotra
+   worst-case probability aggregation over finite-support load-scaled ring PST
+   recourse scenarios. The code still lacks a
    complete symbolic parametric multiplier-row system generated from every raw
    AC/SOCP constraint multiplier together with the full Kocuk branch-and-cut
    family.
