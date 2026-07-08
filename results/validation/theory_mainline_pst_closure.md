@@ -70,6 +70,9 @@ Status: PARTIAL
   upfront finite-tap enumeration,
   `master_solver_backed_cut_status` gates the Benders gap on every
   actual master cut's symbolic CGLP certificate before closure is recorded,
+  `fixed_leaf_symbolic_multiplier_closure_status` gates the same
+  Benders closure on the raw affine/SOC row ledger and symbolic
+  multiplier-row count/residual checks for every active master cut,
   `strict_luo_decomposition_status` records the executable
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable

@@ -62,6 +62,11 @@ toward PST siting and sizing.
   ring PST solution, no all-tap master visit, and solver-backed scenario Kocuk
   oracle status must hold together before the Benders-Kocuk-Luo link is marked
   PASS.
+- Added `fixed_leaf_symbolic_multiplier_closure_status: PASS` and wired it
+  into `benders_gap_closed`: every active master cut must now close the raw
+  affine/SOC row export, solver-row coverage, source/projected/replaced row
+  ledger, CGLP certificate, and raw residual checks before the numerical gap is
+  accepted through the Luo path.
 - Moved the active Benders path from selected-tap-only BNU rows to a two-row
   cut pool per master-selected oracle: the selected-tap raw-symbolic BNU row
   keeps the current master point tight, while the master-selected tap-set BNU

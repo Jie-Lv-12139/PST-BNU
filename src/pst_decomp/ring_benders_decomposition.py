@@ -195,6 +195,7 @@ class RingBendersPSTResult:
     bnu_cuts_drive_master: bool
     cglp_cuts_drive_master: bool
     master_solver_backed_cut_status: str
+    fixed_leaf_symbolic_multiplier_closure_status: str
     strict_luo_decomposition_status: str
     integrated_benders_kocuk_luo_status: str
     validated_fallback_cut_count: int
@@ -461,6 +462,76 @@ def _master_solver_backed_cut_status(
     return "PASS"
 
 
+def _fixed_leaf_symbolic_multiplier_closure_status(
+    cuts: Sequence[RingBendersCut],
+    *,
+    tolerance: float,
+) -> str:
+    certificate_tolerance = min(float(tolerance), 1e-7)
+    if not cuts:
+        return "NO_MASTER_CUTS"
+    for cut in cuts:
+        if not _solver_backed_symbolic_cut_certificate_valid(cut, tolerance):
+            return "MASTER_CUT_CERTIFICATE_FAIL"
+        if cut.raw_affine_recourse_row_count <= 0:
+            return "NO_RAW_AFFINE_RECOURSE_ROWS"
+        if cut.raw_conic_recourse_row_count <= 0:
+            return "NO_RAW_CONIC_RECOURSE_ROWS"
+        if cut.raw_recourse_unexported_count != 0:
+            return "RAW_RECOURSE_ROWS_UNEXPORTED"
+        if (
+            cut.raw_symbolic_multiplier_covered_solver_row_count
+            != cut.raw_affine_recourse_row_count + cut.raw_conic_recourse_row_count
+        ):
+            return "RAW_SOLVER_ROW_COVERAGE_MISMATCH"
+        if cut.raw_symbolic_projection_source_row_count <= 0:
+            return "NO_RAW_SYMBOLIC_SOURCE_ROWS"
+        expected_source_rows = (
+            cut.raw_pst_symbolic_master_row_count
+            + cut.raw_affine_symbolic_constant_row_count
+            + cut.raw_conic_symbolic_support_row_count
+        )
+        if cut.raw_symbolic_projection_source_row_count != expected_source_rows:
+            return "RAW_SYMBOLIC_SOURCE_ROW_MISMATCH"
+        if (
+            cut.raw_symbolic_projection_source_row_count
+            != cut.raw_symbolic_projection_projected_row_count
+            + cut.raw_symbolic_projection_replaced_row_count
+        ):
+            return "RAW_SYMBOLIC_PROJECTION_ROW_MISMATCH"
+        if (
+            cut.raw_symbolic_projection_projected_row_count
+            != cut.raw_symbolic_multiplier_piece_row_count
+        ):
+            return "RAW_SYMBOLIC_PROJECTED_PIECE_ROW_MISMATCH"
+        if (
+            cut.raw_symbolic_projection_replaced_row_count
+            != cut.raw_symbolic_multiplier_replaced_affine_row_count
+        ):
+            return "RAW_SYMBOLIC_REPLACED_ROW_MISMATCH"
+        if cut.raw_symbolic_projection_unaccounted_row_count != 0:
+            return "RAW_SYMBOLIC_PROJECTION_UNACCOUNTED"
+        if cut.raw_symbolic_multiplier_candidate_count != cut.dual_row_count:
+            return "RAW_SYMBOLIC_CANDIDATE_COUNT_MISMATCH"
+        if cut.raw_symbolic_node_cut_count != cut.dual_row_count:
+            return "RAW_SYMBOLIC_NODE_CUT_COUNT_MISMATCH"
+        residuals = (
+            cut.max_raw_pst_loss_parametric_row_residual,
+            cut.max_raw_pst_parametric_row_residual,
+            cut.max_raw_pst_symbolic_master_row_residual,
+            cut.max_raw_affine_symbolic_constant_residual,
+            cut.max_raw_conic_symbolic_support_residual,
+            cut.max_raw_symbolic_multiplier_objective_gap,
+            cut.max_raw_symbolic_node_cut_value_gap,
+            cut.max_raw_affine_recourse_residual,
+            cut.max_raw_conic_recourse_residual,
+            cut.max_raw_constraint_inventory_dual_objective_gap,
+        )
+        if any(residual > certificate_tolerance for residual in residuals):
+            return "RAW_SYMBOLIC_RESIDUAL_FAIL"
+    return "PASS"
+
+
 def _strict_luo_decomposition_status(
     *,
     benders_gap_closed: bool,
@@ -468,6 +539,7 @@ def _strict_luo_decomposition_status(
     bnu_cuts_drive_master: bool,
     cglp_cuts_drive_master: bool,
     master_solver_backed_cut_status: str,
+    fixed_leaf_symbolic_multiplier_closure_status: str,
     second_stage_scenario_kocuk_status: str,
     validated_fallback_cut_count: int,
     final_master: RingMasterSolution,
@@ -483,6 +555,8 @@ def _strict_luo_decomposition_status(
         return "MASTER_CUT_ENFORCEMENT_FAIL"
     if master_solver_backed_cut_status != "PASS":
         return "MASTER_CUT_CERTIFICATE_FAIL"
+    if fixed_leaf_symbolic_multiplier_closure_status != "PASS":
+        return "FIXED_LEAF_SYMBOLIC_MULTIPLIER_CLOSURE_FAIL"
     if second_stage_scenario_kocuk_status != "PASS":
         return "SECOND_STAGE_SCENARIO_ORACLE_FAIL"
     if validated_fallback_cut_count != 0:
@@ -517,6 +591,7 @@ def _integrated_benders_kocuk_luo_status(
     bnu_cuts_drive_master: bool,
     cglp_cuts_drive_master: bool,
     master_solver_backed_cut_status: str,
+    fixed_leaf_symbolic_multiplier_closure_status: str,
     second_stage_scenario_kocuk_status: str,
     validated_fallback_cut_count: int,
     final_master: RingMasterSolution,
@@ -547,6 +622,8 @@ def _integrated_benders_kocuk_luo_status(
         return "MASTER_CUT_ENFORCEMENT_FAIL"
     if master_solver_backed_cut_status != "PASS":
         return "MASTER_CUT_CERTIFICATE_FAIL"
+    if fixed_leaf_symbolic_multiplier_closure_status != "PASS":
+        return "FIXED_LEAF_SYMBOLIC_MULTIPLIER_CLOSURE_FAIL"
     if second_stage_scenario_kocuk_status != "PASS":
         return "SECOND_STAGE_KOCUK_ORACLE_FAIL"
     if validated_fallback_cut_count != 0:
@@ -1880,6 +1957,12 @@ def solve_ring_benders_pst(
         cuts,
         tolerance=gap_tolerance,
     )
+    fixed_leaf_symbolic_multiplier_closure_status = (
+        _fixed_leaf_symbolic_multiplier_closure_status(
+            cuts,
+            tolerance=gap_tolerance,
+        )
+    )
     benders_gap_closed = (
         incumbent_tap is not None
         and gap <= gap_tolerance
@@ -1888,6 +1971,7 @@ def solve_ring_benders_pst(
         and all(cut.validated_all_taps for cut in cuts)
         and second_stage_scenario_kocuk_status == "PASS"
         and master_solver_backed_cut_status == "PASS"
+        and fixed_leaf_symbolic_multiplier_closure_status == "PASS"
     )
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
@@ -2016,6 +2100,9 @@ def solve_ring_benders_pst(
         bnu_cuts_drive_master=bnu_cuts_drive_master,
         cglp_cuts_drive_master=cglp_cuts_drive_master,
         master_solver_backed_cut_status=master_solver_backed_cut_status,
+        fixed_leaf_symbolic_multiplier_closure_status=(
+            fixed_leaf_symbolic_multiplier_closure_status
+        ),
         second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
         validated_fallback_cut_count=validated_fallback_cut_count,
         final_master=final_master,
@@ -2028,6 +2115,9 @@ def solve_ring_benders_pst(
         bnu_cuts_drive_master=bnu_cuts_drive_master,
         cglp_cuts_drive_master=cglp_cuts_drive_master,
         master_solver_backed_cut_status=master_solver_backed_cut_status,
+        fixed_leaf_symbolic_multiplier_closure_status=(
+            fixed_leaf_symbolic_multiplier_closure_status
+        ),
         second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
         validated_fallback_cut_count=validated_fallback_cut_count,
         final_master=final_master,
@@ -2047,6 +2137,9 @@ def solve_ring_benders_pst(
         bnu_cuts_drive_master=bnu_cuts_drive_master,
         cglp_cuts_drive_master=cglp_cuts_drive_master,
         master_solver_backed_cut_status=master_solver_backed_cut_status,
+        fixed_leaf_symbolic_multiplier_closure_status=(
+            fixed_leaf_symbolic_multiplier_closure_status
+        ),
         strict_luo_decomposition_status=strict_luo_decomposition_status,
         integrated_benders_kocuk_luo_status=integrated_benders_kocuk_luo_status,
         validated_fallback_cut_count=validated_fallback_cut_count,

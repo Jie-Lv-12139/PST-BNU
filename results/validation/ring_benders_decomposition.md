@@ -16,6 +16,7 @@ Status: PARTIAL
 - bnu_cuts_drive_master: `True`
 - cglp_cuts_drive_master: `True`
 - master_solver_backed_cut_status: `PASS`
+- fixed_leaf_symbolic_multiplier_closure_status: `PASS`
 - strict_luo_decomposition_status: `PASS`
 - integrated_benders_kocuk_luo_status: `PASS`
 - validated_fallback_cut_count: `0`

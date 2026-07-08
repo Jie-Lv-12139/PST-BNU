@@ -63,6 +63,7 @@ active connection explicit. The active no-direct-tap-cost report has
 `cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, and
 `validated_fallback_cut_count: 0`, plus
 `master_solver_backed_cut_status: PASS` and
+`fixed_leaf_symbolic_multiplier_closure_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
 `integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
 no-upfront-enumeration master-cut to Kocuk-oracle link, and
@@ -120,7 +121,13 @@ The ring report now separates two statuses. `benders_gap_closed` records whether
 the numerical master-oracle gap is closed on the demo trace, whether all
 scenario second-stage Kocuk/coverage oracle gates pass, and whether every
 master cut has the solver-backed symbolic CGLP certificate recorded by
-`master_solver_backed_cut_status: PASS`. `strict_luo_decomposition_status`
+`master_solver_backed_cut_status: PASS`.
+`fixed_leaf_symbolic_multiplier_closure_status: PASS` is the current
+fixed-leaf symbolic multiplier-row gate: every active master cut must close the
+raw affine/SOC recourse-row export, raw solver-row coverage,
+source/projected/replaced/unaccounted row ledger, candidate/node-cut counts,
+CGLP certificate, and raw residual checks before the numerical Benders gap can
+be recorded as closed. `strict_luo_decomposition_status`
 records whether the strict two-stage Luo-Mehrotra chain is closed on the
 active ring demo: master-only first-stage variables, master-selected recourse
 calls, solver-backed second-stage oracles, CGLP/BNU cuts, finite-support
@@ -514,9 +521,11 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    volume gap, and depth for that scenario-node union,
    the active report deliberately does not use the finite-domain selector
    bundle or all-tap BNU audit as the main closure path,
-   `raw_symbolic_coverage` records that the
-   fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
-   before node-row assembly, the numerical Benders gap closes on the
+  `raw_symbolic_coverage` records that the
+  fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
+  before node-row assembly, `fixed_leaf_symbolic_multiplier_closure_status: PASS`
+  gates the active master cuts on that row ledger plus symbolic multiplier
+  count/residual checks, the numerical Benders gap closes on the
    nonzero-tap ring demo, every actual master cut is gated by
    `master_solver_backed_cut_status: PASS`, the strict two-stage chain is
    gated by `strict_luo_decomposition_status: PASS`, and the Benders driver also has Luo-Mehrotra
