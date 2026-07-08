@@ -65,6 +65,7 @@ active connection explicit. The active no-direct-tap-cost report has
 `master_solver_backed_cut_status: PASS` and
 `fixed_leaf_symbolic_multiplier_closure_status: PASS`, plus
 `raw_multiplier_row_ledger_closure_status: PASS`, plus
+`scenario_raw_multiplier_row_ledger_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
 `integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
 no-upfront-enumeration master-cut to Kocuk-oracle link, and
@@ -117,7 +118,10 @@ records
 `scenario_cut_oracle_lower_slack_range`, and
 `scenario_cut_oracle_lower_violation_max`, checking the direct Luo link
 `scenario cut value <= scenario oracle lower bound` before worst-case
-probability aggregation.
+probability aggregation. It now also records
+`scenario_raw_multiplier_row_ledger_status`, so every finite-support scenario
+CGLP cut must carry its own raw multiplier-row ledger before the aggregated
+master cut can pass the solver-backed certificate.
 The active report does not run the finite-domain BNU audit sidecar. This keeps
 the current main evidence focused on the master-selected BNU/CGLP connection
 rather than an all-tap auxiliary certificate. This is still not a full
@@ -142,8 +146,12 @@ PST multiplier rows, non-SOC affine recourse rows have affine multiplier rows,
 SOC/conic recourse rows have symbolic support rows, no raw recourse solver row
 is uncovered, no symbolic projection row is unaccounted, and the raw constraint
 inventory reconstructs the dual objective within tolerance. This is the main
-Luo multiplier-row closure now added for the active ring demo; it is not a
-claim of arbitrary-network global symbolic multiplier-row closure.
+Luo multiplier-row closure now added for the active ring demo. Under
+finite-support recourse aggregation, the same gate also checks the scenario raw
+multiplier-row ledger statuses, covered counts, and uncovered counts for every
+scenario CGLP cut, so the aggregated cut is not certified by only the first
+scenario. This is not a claim of arbitrary-network global symbolic
+multiplier-row closure.
 `strict_luo_decomposition_status`
 records whether the strict two-stage Luo-Mehrotra chain is closed on the
 active ring demo: master-only first-stage variables, master-selected recourse
@@ -499,7 +507,9 @@ records the resulting gap to the solver dual objective. The raw multiplier-row
 ledger records the count of raw PST-parametric, non-SOC affine, and SOC/conic
 source rows covered by multiplier rows, plus any uncovered count; the active
 demo requires this count to close with zero uncovered rows before the Benders
-gap can be accepted. The Benders trace now
+gap can be accepted. The scenario raw multiplier-row ledger repeats that gate
+for every finite-support scenario CGLP row before worst-case aggregation. The
+Benders trace now
 also records `raw_symbolic_coverage`; the current fixed-leaf gate reports
 `FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC` when every
 solver dual row at the selected leaf has a raw affine or SOC recourse-row
@@ -567,7 +577,8 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   count/residual checks, and
   `raw_multiplier_row_ledger_closure_status: PASS` gates the same active cuts
   on the raw multiplier-row ledger for PST-parametric, non-SOC affine, and
-  SOC/conic source rows,
+  SOC/conic source rows and checks the scenario raw multiplier-row ledger for
+  every finite-support scenario CGLP cut,
   `active_ring_kocuk_luo_solver_backed_closure_status: PASS` gates the
   active-ring Kocuk-Luo solver-backed trace without claiming arbitrary-network
   Kocuk/Luo closure, `second_stage_branching_certificate_status: PASS`

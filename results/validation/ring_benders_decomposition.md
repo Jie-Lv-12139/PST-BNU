@@ -59,6 +59,7 @@ Status: PARTIAL
 - scenario_cut_values: `(-0.0107873799, -0.0108736507); (-0.0128642816, -0.0129498557); (0.012231221, 0.0123219276); (0.0123879529, 0.0124673422); (0.0145865939, 0.0146783893); (0.0173333492, 0.0173841419); (0.0180378288, 0.0181308997); (0.0225899816, 0.0226844006); (0.0234190289, 0.0234687341); (0.0282372994, 0.0283330956)`
 - scenario_cglp_certificate_counts: `(1, 1); (2, 2); (3, 3); (4, 4); (5, 5); (6, 6); (7, 7); (8, 8); (9, 9)`
 - scenario_cglp_certificate_residual_max: `6.939e-18`
+- scenario_raw_multiplier_row_ledger_status: `PASS`
 - scenario_cut_oracle_lower_status: `PASS`
 - scenario_cut_oracle_lower_slack_range: `[3.954e-10, 4.128e-02]`
 - scenario_aggregated_cut_oracle_lower_slack_min: `3.984e-10`

@@ -76,6 +76,9 @@ Status: PARTIAL
   `raw_multiplier_row_ledger_closure_status` gates the active cuts on
   the raw multiplier-row ledger linking PST-parametric, non-SOC
   affine, and SOC/conic source rows to their exported multiplier rows,
+  `scenario_raw_multiplier_row_ledger_status` records that every
+  finite-support scenario CGLP cut carries the scenario raw multiplier-row ledger
+  before Luo-Mehrotra worst-case aggregation,
   `strict_luo_decomposition_status` records the executable
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable

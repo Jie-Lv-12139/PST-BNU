@@ -154,6 +154,15 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         ),
         default=0.0,
     )
+    scenario_raw_multiplier_row_ledger_statuses = ", ".join(
+        sorted(
+            {
+                status
+                for cut in result.cuts
+                for status in cut.scenario_raw_multiplier_row_ledger_statuses
+            }
+        )
+    )
     scenario_cut_oracle_lower_statuses = ", ".join(
         sorted({cut.scenario_cut_oracle_lower_status for cut in result.cuts})
     )
@@ -373,6 +382,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         (
             "- scenario_cglp_certificate_residual_max: "
             f"`{scenario_cglp_certificate_residual_max:.3e}`"
+        ),
+        (
+            "- scenario_raw_multiplier_row_ledger_status: "
+            f"`{scenario_raw_multiplier_row_ledger_statuses}`"
         ),
         f"- scenario_cut_oracle_lower_status: `{scenario_cut_oracle_lower_statuses}`",
         (

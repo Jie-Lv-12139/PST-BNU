@@ -113,6 +113,9 @@ class RingBendersCut:
     scenario_aggregated_cut_oracle_lower_slack: float = 0.0
     scenario_cglp_certificate_counts: tuple[int, ...] = ()
     scenario_cglp_certificate_residuals: tuple[float, ...] = ()
+    scenario_raw_multiplier_row_ledger_statuses: tuple[str, ...] = ()
+    scenario_raw_multiplier_row_ledger_covered_counts: tuple[int, ...] = ()
+    scenario_raw_multiplier_row_ledger_uncovered_counts: tuple[int, ...] = ()
     domain_bundle_target_taps: tuple[int, ...] = ()
     domain_bundle_cut_values: tuple[float, ...] = ()
     domain_bundle_probability_rows: tuple[tuple[float, ...], ...] = ()
@@ -428,6 +431,13 @@ def _solver_backed_symbolic_cut_certificate_valid(
     certificate_tolerance = min(float(tolerance), 1e-7)
     scenario_certificate_counts = cut.scenario_cglp_certificate_counts
     scenario_certificate_residuals = cut.scenario_cglp_certificate_residuals
+    scenario_raw_ledger_statuses = cut.scenario_raw_multiplier_row_ledger_statuses
+    scenario_raw_ledger_covered_counts = (
+        cut.scenario_raw_multiplier_row_ledger_covered_counts
+    )
+    scenario_raw_ledger_uncovered_counts = (
+        cut.scenario_raw_multiplier_row_ledger_uncovered_counts
+    )
     return (
         cut.dual_row_count > 0
         and cut.symbolic_row_count == cut.dual_row_count
@@ -435,11 +445,17 @@ def _solver_backed_symbolic_cut_certificate_valid(
         and cut.cglp_certificate_count >= cut.dual_row_count
         and len(scenario_certificate_counts) == cut.scenario_count
         and len(scenario_certificate_residuals) == cut.scenario_count
+        and len(scenario_raw_ledger_statuses) == cut.scenario_count
+        and len(scenario_raw_ledger_covered_counts) == cut.scenario_count
+        and len(scenario_raw_ledger_uncovered_counts) == cut.scenario_count
         and all(count > 0 for count in scenario_certificate_counts)
         and all(
             residual <= certificate_tolerance
             for residual in scenario_certificate_residuals
         )
+        and all(status == "PASS" for status in scenario_raw_ledger_statuses)
+        and all(count > 0 for count in scenario_raw_ledger_covered_counts)
+        and all(count == 0 for count in scenario_raw_ledger_uncovered_counts)
         and cut.scenario_cut_oracle_lower_status == "PASS"
         and cut.scenario_aggregated_cut_oracle_lower_slack >= -certificate_tolerance
         and cut.max_dual_row_gap <= certificate_tolerance
@@ -497,6 +513,33 @@ def _raw_multiplier_row_ledger_closure_status(
             return "NO_RAW_MULTIPLIER_LEDGER_ROWS"
         if cut.raw_multiplier_row_ledger_uncovered_count != 0:
             return "RAW_MULTIPLIER_ROW_LEDGER_INCOMPLETE"
+        if len(cut.scenario_raw_multiplier_row_ledger_statuses) != cut.scenario_count:
+            return "SCENARIO_RAW_MULTIPLIER_ROW_LEDGER_WIDTH_MISMATCH"
+        if (
+            len(cut.scenario_raw_multiplier_row_ledger_covered_counts)
+            != cut.scenario_count
+        ):
+            return "SCENARIO_RAW_MULTIPLIER_ROW_LEDGER_WIDTH_MISMATCH"
+        if (
+            len(cut.scenario_raw_multiplier_row_ledger_uncovered_counts)
+            != cut.scenario_count
+        ):
+            return "SCENARIO_RAW_MULTIPLIER_ROW_LEDGER_WIDTH_MISMATCH"
+        if any(
+            status != "PASS"
+            for status in cut.scenario_raw_multiplier_row_ledger_statuses
+        ):
+            return "SCENARIO_RAW_MULTIPLIER_ROW_LEDGER_FAIL"
+        if any(
+            count <= 0
+            for count in cut.scenario_raw_multiplier_row_ledger_covered_counts
+        ):
+            return "SCENARIO_NO_RAW_MULTIPLIER_LEDGER_ROWS"
+        if any(
+            count != 0
+            for count in cut.scenario_raw_multiplier_row_ledger_uncovered_counts
+        ):
+            return "SCENARIO_RAW_MULTIPLIER_ROW_LEDGER_INCOMPLETE"
         expected_count = (
             cut.raw_pst_parametric_row_count
             + cut.raw_affine_recourse_row_count
@@ -1243,6 +1286,18 @@ def _ring_benders_cut_from_cglp(
         ),
         scenario_cglp_certificate_residuals=tuple(
             scenario_cut.max_cglp_certificate_residual
+            for scenario_cut in scenario_cglp_cut_tuple
+        ),
+        scenario_raw_multiplier_row_ledger_statuses=tuple(
+            scenario_cut.raw_multiplier_row_ledger_status
+            for scenario_cut in scenario_cglp_cut_tuple
+        ),
+        scenario_raw_multiplier_row_ledger_covered_counts=tuple(
+            scenario_cut.raw_multiplier_row_ledger_covered_count
+            for scenario_cut in scenario_cglp_cut_tuple
+        ),
+        scenario_raw_multiplier_row_ledger_uncovered_counts=tuple(
+            scenario_cut.raw_multiplier_row_ledger_uncovered_count
             for scenario_cut in scenario_cglp_cut_tuple
         ),
     )

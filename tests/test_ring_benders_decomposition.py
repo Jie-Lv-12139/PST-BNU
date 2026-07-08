@@ -141,6 +141,26 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 for cut in result.cuts
             )
         )
+        for cut in result.cuts:
+            self.assertEqual(len(cut.scenario_raw_multiplier_row_ledger_statuses), 2)
+            self.assertTrue(
+                all(
+                    status == "PASS"
+                    for status in cut.scenario_raw_multiplier_row_ledger_statuses
+                )
+            )
+            self.assertTrue(
+                all(
+                    count > 0
+                    for count in cut.scenario_raw_multiplier_row_ledger_covered_counts
+                )
+            )
+            self.assertTrue(
+                all(
+                    count == 0
+                    for count in cut.scenario_raw_multiplier_row_ledger_uncovered_counts
+                )
+            )
         self.assertLess(len(set(result.evaluated_taps)), len(result.final_master_y))
         self.assertTrue(
             all(not cut.domain_bundle_target_taps for cut in result.cuts)
@@ -207,6 +227,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             text,
         )
         self.assertIn("raw_multiplier_row_ledger_closure_status: `PASS`", text)
+        self.assertIn("scenario_raw_multiplier_row_ledger_status: `PASS`", text)
         self.assertIn("fixed_leaf_symbolic_multiplier_closure_status: `PASS`", text)
         self.assertIn("second_stage_branching_certificate_status: `PASS`", text)
         self.assertIn("second_stage_scenario_kocuk_status: `PASS`", text)
@@ -771,6 +792,25 @@ class RingBendersDecompositionTests(unittest.TestCase):
         for cut, scenario_oracles in zip(result.cuts, result.scenario_oracles):
             self.assertEqual(len(cut.scenario_cglp_certificate_counts), 2)
             self.assertEqual(len(cut.scenario_cglp_certificate_residuals), 2)
+            self.assertEqual(len(cut.scenario_raw_multiplier_row_ledger_statuses), 2)
+            self.assertTrue(
+                all(
+                    status == "PASS"
+                    for status in cut.scenario_raw_multiplier_row_ledger_statuses
+                )
+            )
+            self.assertTrue(
+                all(
+                    count > 0
+                    for count in cut.scenario_raw_multiplier_row_ledger_covered_counts
+                )
+            )
+            self.assertTrue(
+                all(
+                    count == 0
+                    for count in cut.scenario_raw_multiplier_row_ledger_uncovered_counts
+                )
+            )
             self.assertTrue(
                 all(count > 0 for count in cut.scenario_cglp_certificate_counts)
             )
@@ -810,6 +850,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("scenario_cut_values:", text)
         self.assertIn("scenario_cglp_certificate_counts:", text)
         self.assertIn("scenario_cglp_certificate_residual_max:", text)
+        self.assertIn("scenario_raw_multiplier_row_ledger_status: `PASS`", text)
         self.assertIn("scenario_cut_oracle_lower_status: `PASS`", text)
         self.assertIn("scenario_aggregated_cut_oracle_lower_slack_min:", text)
         self.assertIn("scenario_cut_oracle_lower_violation_max:", text)
