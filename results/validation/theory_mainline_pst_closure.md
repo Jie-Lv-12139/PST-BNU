@@ -53,9 +53,11 @@ Status: PARTIAL
   CGLP coverage and certificate residuals without driving the master,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
-  `bnu_connection_status`, `oracle_call_policy`, and
-  `bnu_cuts_drive_master` distinguish selected-tap BNU master-driving
-  cuts from upfront finite-tap enumeration,
+  `bnu_connection_status`, `oracle_call_policy`,
+  `bnu_cuts_drive_master`, `cglp_cuts_drive_master`, and
+  `validated_fallback_cut_count` distinguish pure selected-tap BNU
+  master cuts from validated fallback cuts and upfront finite-tap
+  enumeration,
   and final-master one-hot/eta fields identify the actual lower-bound
   master solution,
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,

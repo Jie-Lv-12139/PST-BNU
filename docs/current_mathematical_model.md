@@ -54,10 +54,16 @@ the master selects one tap, the second-stage Kocuk oracle solves that tap, and
 the selected leaf's raw symbolic multiplier node row is projected through the
 Luo-Mehrotra scenario-node CGLP before the next master solve. The trace now
 records `bnu_connection_status`, `oracle_call_policy`, and
-`bnu_cuts_drive_master`, making the active connection explicit:
-selected-tap BNU cuts are inserted as master rows under a
-master-selected-tap oracle policy, while the finite-domain all-tap BNU run is
-only a non-driving audit sidecar unless finite-domain mode is explicitly used.
+`bnu_cuts_drive_master`, plus `cglp_cuts_drive_master` and
+`validated_fallback_cut_count`, making the active connection explicit:
+globally valid selected-tap BNU cuts are inserted as master rows, but a raw
+selected-tap row that fails all-tap validity is replaced by a validated integer
+L-shaped recourse lower-bound row before the master sees it. Thus the active
+no-direct-tap-cost report has `cglp_cuts_drive_master: True`,
+`bnu_cuts_drive_master: False`, and `validated_fallback_cut_count: 2`; it is a
+master-selected-tap CGLP/Benders loop, not upfront finite-domain enumeration
+and not a pure raw-BNU closure. The finite-domain all-tap BNU run is only a
+non-driving audit sidecar unless finite-domain mode is explicitly used.
 The trace also
 audits tap-domain coverage with `bnu_tap_status`, `bnu_taps`,
 `bnu_covered_taps`, and `bnu_missing_taps`, so the report distinguishes the
@@ -71,7 +77,7 @@ into the BNU trace with `bnu_partition_status`, `bnu_partition_leaves`,
 `bnu_partition_gap`, and `bnu_partition_depth`, matching Luo-Mehrotra's
 requirement that the branch-and-cut leaf nodes form the union used by the
 scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders
-trace closes the numerical gap after evaluating 9 of the 13 finite taps, with
+trace closes the numerical gap after evaluating 11 of the 13 finite taps, with
 best tap `-1`; this is not the earlier finite-domain all-tap oracle rehearsal.
 The active report now additionally runs a non-driving finite-domain BNU audit:
 `finite_domain_bnu_audit_status` and
@@ -338,8 +344,11 @@ maximum row violation, and the minimum slack. This closes the previous evidence
 gap between "cut generated" and "cut enforced by the master MILP", but it is
 still not the complete symbolic parametric multiplier-row system.
 The Benders report additionally records whether the selected-tap BNU rows
-drive those master rows (`bnu_cuts_drive_master`) and whether the oracle calls
-follow master-selected taps rather than an upfront full-domain enumeration
+drive those master rows (`bnu_cuts_drive_master`), whether the generated
+CGLP/Benders rows drive those master rows after any validity fallback
+(`cglp_cuts_drive_master`), how many fallback rows were needed
+(`validated_fallback_cut_count`), and whether the oracle calls follow
+master-selected taps rather than an upfront full-domain enumeration
 (`oracle_call_policy`).
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,

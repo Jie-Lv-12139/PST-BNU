@@ -689,8 +689,8 @@ large run for a valid decomposition.
   explicit, but does not complete arbitrary-network Kocuk callback closure or
   every AC/SOCP symbolic multiplier-row master cut.
 - Added a non-driving finite-domain BNU audit sidecar to the active ring
-  Benders report. The selected-tap BNU raw-symbolic cuts still drive the
-  master, while `finite_domain_bnu_audit_status`,
+  Benders report. The selected-tap BNU raw-symbolic path still supplies the
+  active CGLP rows, while `finite_domain_bnu_audit_status`,
   `finite_domain_bnu_audit_tap_coverage`,
   `finite_domain_bnu_audit_dual_rows`, and
   `finite_domain_bnu_audit_cglp_cert_gap` run the all-tap local-region CGLP
@@ -710,16 +710,22 @@ large run for a valid decomposition.
   master-cut system.
 - Added explicit BNU master-connection evidence to the ring PST Benders loop.
   The result/report now expose `bnu_connection_status`, `oracle_call_policy`,
-  and `bnu_cuts_drive_master`, proving that the active selected-tap raw
-  symbolic BNU rows are installed as master cuts under a master-selected-tap
+  `bnu_cuts_drive_master`, `cglp_cuts_drive_master`, and
+  `validated_fallback_cut_count`, proving that the active selected-tap
+  CGLP/Benders cuts are installed as master cuts under a master-selected-tap
   oracle policy rather than being merely an upfront finite-tap enumeration.
+  Under the no-direct-tap-cost convention, two raw selected-tap BNU rows are
+  globally invalid and are replaced before master insertion, so the active
+  report correctly has `cglp_cuts_drive_master: True` and
+  `bnu_cuts_drive_master: False`.
   This remains `PARTIAL / NOT COMPLETE`: it answers the current BNU-connection
   audit, but it still does not finish the complete Luo-Mehrotra symbolic
   multiplier-row system or arbitrary-network Kocuk branch-and-cut closure.
 - Unified the active ring PST optimization convention to no direct tap cost. The sample
   ring case now has `tap_weight = 0`, fixed-tap AC objectives ignore tap
   magnitude, and the Benders master objective is `min eta`; the tap affects the
-  objective only through second-stage AC/SOCP recourse. With a 10-iteration
-  Benders cap, the demo still selects nonzero tap `-1` and closes the numerical
-  master-oracle gap after evaluating 9 of 13 finite taps. This is a model
-  correction, not a closure claim.
+  objective only through second-stage AC/SOCP recourse. With the active
+  13-iteration selected-tap CGLP/Benders run, the demo selects nonzero tap
+  `-1` and closes the numerical master-oracle gap to `9.515e-04` after
+  evaluating 11 of 13 finite taps. This is a model correction and numerical
+  demo closure, not full Kocuk/Luo symbolic closure.

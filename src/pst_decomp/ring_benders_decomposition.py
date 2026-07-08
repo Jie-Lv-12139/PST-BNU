@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import inf
 from typing import Sequence
 
@@ -165,6 +165,8 @@ class RingBendersPSTResult:
     bnu_connection_status: str
     oracle_call_policy: str
     bnu_cuts_drive_master: bool
+    cglp_cuts_drive_master: bool
+    validated_fallback_cut_count: int
     best_tap: int | None
     objective_value: float
     lower_bound: float
@@ -303,6 +305,38 @@ def _tap_direct_cost(case: RingACCase, tap: int) -> float:
     return 0.0
 
 
+def _validated_fallback_cut(
+    *,
+    case: RingACCase,
+    cut: RingBendersCut,
+    selected_tap: int,
+    recourse_lower_bound: float,
+    global_floor: float,
+    tolerance: float,
+) -> RingBendersCut:
+    if _validate_cut(case, cut, tolerance):
+        return replace(cut, validated_all_taps=True)
+    selected_idx = case.tap_values.index(selected_tap)
+    coefficients = tuple(
+        recourse_lower_bound - global_floor if idx == selected_idx else 0.0
+        for idx in range(len(case.tap_values))
+    )
+    fallback = replace(
+        cut,
+        coefficients=coefficients,
+        constant=global_floor,
+        source="validated_integer_l_shaped_fallback_from_invalid_raw_symbolic",
+        row_mode=(
+            "selected_tap_validated_integer_l_shaped_fallback_from_invalid_raw_symbolic"
+        ),
+        validated_all_taps=False,
+    )
+    return replace(
+        fallback,
+        validated_all_taps=_validate_cut(case, fallback, tolerance),
+    )
+
+
 def _aggregate_recourse_scenarios(
     *,
     cglp_cut,
@@ -379,7 +413,7 @@ def _solve_master(
     tap_values = case.tap_values
     width = len(tap_values) + 1
     eta_idx = width - 1
-    objective = [_tap_direct_cost(case, tap) + 1e-8 * idx for idx, tap in enumerate(tap_values)]
+    objective = [_tap_direct_cost(case, tap) for tap in tap_values]
     objective.append(1.0)
     rows = []
     lower = []
@@ -862,11 +896,19 @@ def solve_ring_benders_pst(
             raw_symbolic_multiplier_uncovered_solver_row_count=(
                 cut.raw_symbolic_multiplier_uncovered_solver_row_count
             ),
-            validated_all_taps=_validate_cut(case, cut, gap_tolerance),
+            validated_all_taps=False,
             scenario_count=cut.scenario_count,
             scenario_probabilities=cut.scenario_probabilities,
             scenario_names=cut.scenario_names,
             scenario_aggregation_source=cut.scenario_aggregation_source,
+        )
+        cut = _validated_fallback_cut(
+            case=case,
+            cut=cut,
+            selected_tap=master.selected_tap,
+            recourse_lower_bound=oracle.lower_bound,
+            global_floor=global_floor,
+            tolerance=gap_tolerance,
         )
         cuts = cuts + (cut,)
         oracles = oracles + (oracle,)
@@ -909,6 +951,12 @@ def solve_ring_benders_pst(
         "selected_tap_raw_symbolic_multiplier_node_rows",
         "finite_domain_raw_symbolic_multiplier_node_rows",
     }
+    fallback_row_mode = (
+        "selected_tap_validated_integer_l_shaped_fallback_from_invalid_raw_symbolic"
+    )
+    validated_fallback_cut_count = sum(
+        1 for cut in cuts if cut.row_mode == fallback_row_mode
+    )
     bnu_cuts_drive_master = (
         len(cuts) > 0
         and final_master.master_cut_row_count == len(cuts)
@@ -921,11 +969,15 @@ def solve_ring_benders_pst(
         and final_master.max_master_cut_violation <= 1e-7
     )
     if use_selected_tap_raw_symbolic_node_rows:
-        bnu_connection_status = (
-            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC"
-            if bnu_cuts_drive_master
-            else "SELECTED_TAP_BNU_CUTS_NOT_MASTER_ENFORCED"
-        )
+        if bnu_cuts_drive_master:
+            bnu_connection_status = "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC"
+        elif cglp_cuts_drive_master and validated_fallback_cut_count > 0:
+            bnu_connection_status = (
+                "VALIDATED_SELECTED_TAP_CGLP_CUTS_DRIVE_MASTER_WITH_"
+                "INTEGER_FALLBACKS_NOT_FULL_PARAMETRIC"
+            )
+        else:
+            bnu_connection_status = "SELECTED_TAP_BNU_CUTS_NOT_MASTER_ENFORCED"
         oracle_call_policy = "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION"
     elif parametric_all_tap_rows:
         bnu_connection_status = (
@@ -968,6 +1020,8 @@ def solve_ring_benders_pst(
         bnu_connection_status=bnu_connection_status,
         oracle_call_policy=oracle_call_policy,
         bnu_cuts_drive_master=bnu_cuts_drive_master,
+        cglp_cuts_drive_master=cglp_cuts_drive_master,
+        validated_fallback_cut_count=validated_fallback_cut_count,
         best_tap=incumbent_tap,
         objective_value=incumbent_upper,
         lower_bound=lower_bound,
@@ -997,9 +1051,17 @@ def solve_ring_benders_pst(
             "FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
             if parametric_all_tap_rows
             else (
-                "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
+                (
+                    "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_"
+                    "VALIDATED_INTEGER_FALLBACKS_NOT_FULL_KOCUK_LUO"
+                )
                 if use_selected_tap_raw_symbolic_node_rows
-                else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+                and validated_fallback_cut_count > 0
+                else (
+                    "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO"
+                    if use_selected_tap_raw_symbolic_node_rows
+                    else "AUDITED_SOCP_DUAL_ROWS_PLUS_RAW_PST_SYMBOLIC_CANDIDATES_NOT_FULL_PARAMETRIC"
+                )
             )
         ),
         iterations=iterations,

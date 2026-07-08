@@ -265,6 +265,38 @@ class RingBendersDecompositionTests(unittest.TestCase):
             all(cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0 for cut in result.cuts)
         )
 
+    def test_invalid_global_raw_symbolic_cut_falls_back_to_valid_benders_cut(self):
+        result = solve_ring_benders_pst(
+            case=RingACCase.sample(),
+            max_iterations=1,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            scenario_count=2,
+            total_variation_radius=0.4,
+        )
+
+        self.assertEqual(len(result.cuts), 1)
+        self.assertTrue(result.cuts[0].validated_all_taps)
+        self.assertEqual(
+            result.cuts[0].row_mode,
+            "selected_tap_validated_integer_l_shaped_fallback_from_invalid_raw_symbolic",
+        )
+        self.assertTrue(result.cglp_cuts_drive_master)
+        self.assertFalse(result.bnu_cuts_drive_master)
+        self.assertEqual(result.validated_fallback_cut_count, 1)
+        self.assertEqual(
+            result.bnu_connection_status,
+            "VALIDATED_SELECTED_TAP_CGLP_CUTS_DRIVE_MASTER_WITH_INTEGER_FALLBACKS_NOT_FULL_PARAMETRIC",
+        )
+        self.assertLessEqual(result.lower_bound, result.upper_bound + 1e-7)
+
+        text = render_ring_benders_report(result)
+        self.assertIn("cglp_cuts_drive_master: `True`", text)
+        self.assertIn("validated_fallback_cut_count: `1`", text)
+        self.assertIn("globally invalid raw selected-tap row is not inserted", text)
+
     def test_benders_result_can_audit_finite_domain_bnu_without_driving_master(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
         result = solve_ring_benders_pst(
@@ -408,7 +440,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             text,
         )
         self.assertIn("bnu_cuts_drive_master: `True`", text)
-        self.assertIn("selected-tap BNU cuts are driving master rows", text)
+        self.assertIn("pure selected-tap BNU cuts drive master rows", text)
 
     def test_benders_loop_aggregates_luo_mehrotra_scenario_cuts(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
@@ -440,7 +472,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
-            max_iterations=10,
+            max_iterations=13,
             max_nodes_per_tap=4,
             gap_tolerance=1e-3,
             use_selected_tap_raw_symbolic_node_rows=True,
@@ -453,9 +485,16 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertLessEqual(result.gap, 1e-3)
         self.assertEqual(result.best_tap, -1)
         self.assertLess(len(result.evaluated_taps), len(RingACCase.sample().tap_values))
+        self.assertTrue(result.cglp_cuts_drive_master)
+        self.assertFalse(result.bnu_cuts_drive_master)
+        self.assertEqual(result.validated_fallback_cut_count, 2)
+        self.assertEqual(
+            result.bnu_connection_status,
+            "VALIDATED_SELECTED_TAP_CGLP_CUTS_DRIVE_MASTER_WITH_INTEGER_FALLBACKS_NOT_FULL_PARAMETRIC",
+        )
         self.assertEqual(
             result.dual_row_status,
-            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO",
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_VALIDATED_INTEGER_FALLBACKS_NOT_FULL_KOCUK_LUO",
         )
         self.assertTrue(
             all(
@@ -595,9 +634,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
     def test_report_marks_decomposition_progress_as_partial_not_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
-            max_iterations=6,
-            max_nodes_per_tap=12,
+            max_iterations=13,
+            max_nodes_per_tap=4,
             gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
         )
         text = render_ring_benders_report(result)
 
