@@ -48,29 +48,22 @@ The master receives recourse lower-bound cuts of the form:
 eta >= alpha + sum_{t in T} beta_t y_t
 ```
 
-This is a Benders-style master, not an upfront full tap enumeration. The current
-ring Benders validation uses selected-tap BNU raw symbolic multiplier node rows:
-the master selects one tap, the second-stage Kocuk oracle solves that tap, and
-the selected leaf's raw symbolic multiplier node row is projected through the
-Luo-Mehrotra scenario-node CGLP before the next master solve. The trace now
-records `bnu_connection_status`, `oracle_call_policy`, and
-`bnu_cuts_drive_master`, plus `cglp_cuts_drive_master` and
-`validated_fallback_cut_count`, making the active connection explicit:
-globally valid selected-tap BNU cuts are inserted as master rows, but a raw
-selected-tap row that fails all-tap validity is re-generated through a CGLP
-with fixed-tap BNU leaf regions plus a complement floor region before the
-master sees it. Thus the active
-no-direct-tap-cost report has `cglp_cuts_drive_master: True`,
-`bnu_cuts_drive_master: True`, and `validated_fallback_cut_count: 0`; it is a
-master-selected-tap CGLP/Benders loop, not upfront finite-domain enumeration
-and no longer relies on post-hoc integer fallback rows for the active demo. It
-is still not full finite-domain raw-BNU closure because only master-visited
-tap regions enter the driving CGLP; the finite-domain all-tap BNU run is only
-a non-driving audit sidecar unless finite-domain mode is explicitly used.
+This is a Benders-style master, not an upfront objective table over all taps.
+The active ring Benders validation uses finite-domain BNU raw symbolic
+multiplier node rows and a selector-bundle master cut. The second-stage Kocuk
+oracle supplies BNU leaf rows for tap-local regions; those rows are projected
+through the Luo-Mehrotra scenario-node CGLP and aggregated into a binary
+one-hot row `eta >= sum_t theta_t y_t`. The trace records
+`bnu_connection_status`, `oracle_call_policy`, and `bnu_cuts_drive_master`,
+plus `cglp_cuts_drive_master` and `validated_fallback_cut_count`, making the
+active connection explicit. The active no-direct-tap-cost report has
+`cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, and
+`validated_fallback_cut_count: 0`; it closes the demo gap without visiting the
+whole tap domain.
 The trace also
 audits tap-domain coverage with `bnu_tap_status`, `bnu_taps`,
 `bnu_covered_taps`, and `bnu_missing_taps`, so the report distinguishes the
-active selected-tap BNU path from finite-domain all-tap local-region CGLP mode.
+selected-tap BNU path from finite-domain all-tap local-region CGLP mode.
 It also
 audits the selected-tap BNU leaf union with `bnu_leaf_status`, `bnu_leaves`,
 `bnu_dual_leaves`, and `bnu_missing_leaves`, so every solved selected-tap
@@ -80,15 +73,18 @@ into the BNU trace with `bnu_partition_status`, `bnu_partition_leaves`,
 `bnu_partition_gap`, and `bnu_partition_depth`, matching Luo-Mehrotra's
 requirement that the branch-and-cut leaf nodes form the union used by the
 scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders
-trace closes the numerical gap with best tap `-1`; this is not the earlier
-upfront finite-domain all-tap oracle rehearsal, even though the active
-load-scaled two-scenario run may visit the full finite tap set before its
-master-cut gap closes at the configured tolerance.
-The active ring report now uses `max_nodes_per_tap=None` for the driving
-second-stage oracle path and records `second_stage_oracle_status: PASS`, so the
-fixed-tap Kocuk oracle calls are gap-closed rather than stopped by a node
-budget in the reported Benders loop. In finite-support load-scaled scenario
-mode, the result object also retains every per-scenario second-stage oracle in
+trace closes the numerical gap with best tap `-1`. The active load-scaled
+two-scenario run now uses a finite-domain BNU selector bundle:
+the same BNU/CGLP row union generates the binary one-hot master cut
+`eta >= sum_t theta_t y_t`, where each `theta_t` is the Luo worst-case
+scenario CGLP lower bound at that tap vertex. The report records
+`finite_domain_selector_bundle_status: PASS`, `master_visited_taps: 2/3`,
+and `master_visited_all_taps: False`, so the active master does not close the
+demo gap by visiting every available tap.
+The active ring report uses solver-backed Kocuk callback-policy second-stage
+calls and records `second_stage_oracle_status: PASS`. In finite-support
+load-scaled scenario mode, the result object also retains every per-scenario
+second-stage oracle in
 `scenario_oracles`, and the report records `second_stage_scenario_oracle_count`
 plus scenario-oracle status and solved-node summaries, so the Luo aggregation
 row is backed by the actual scenario recourse solves rather than by only the
@@ -98,12 +94,11 @@ first scenario's oracle trace. The report also records
 `scenario_cut_oracle_lower_violation_max`, checking the direct Luo link
 `scenario cut value <= scenario oracle lower bound` before worst-case
 probability aggregation.
-The active report now additionally runs a non-driving finite-domain BNU audit:
+The active report still additionally runs a finite-domain BNU audit:
 `finite_domain_bnu_audit_status` and
 `finite_domain_bnu_audit_tap_coverage` check the same CGLP row machinery over
-all taps as a certificate sidecar, while the master cuts used for the numerical
-loop remain the selected-tap BNU rows. This sidecar prevents tap-domain
-coverage from being inferred from enumeration, but it is still not a full
+all taps as a certificate sidecar, while the driving master row is now the
+finite-domain selector cut from those BNU/CGLP rows. This is still not a full
 Kocuk/Luo closure proof.
 The cuts are still not the complete Luo-Mehrotra symbolic multiplier-row cut
 system.
@@ -301,7 +296,7 @@ Benders cut/report trace:
   `finite_domain_bnu_audit_tap_coverage`,
   `finite_domain_bnu_audit_dual_rows`, and
   `finite_domain_bnu_audit_cglp_cert_gap`, which audit all-tap local-region
-  CGLP coverage without driving the active selected-tap master loop;
+  CGLP coverage separately from the active selector-bundle master row;
 - selected-tap BNU leaf-union audit fields `bnu_leaf_status`, `bnu_leaves`,
   `bnu_dual_leaves`, and `bnu_missing_leaves`, proving whether all solved
   selected-tap Kocuk leaves have solver-dual rows before the CGLP projection;
@@ -445,8 +440,8 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    missing solver-dual rows before CGLP projection,
    the BNU partition audit records the Kocuk spatial leaf-box cover status,
    volume gap, and depth for that scenario-node union,
-   the active report also includes a non-driving finite-domain BNU sidecar
-   audit over all taps with CGLP certificate residuals,
+   the active report also includes finite-domain selector-bundle evidence and
+   a separate BNU audit over all taps with CGLP certificate residuals,
    `raw_symbolic_coverage` records that the
    fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
    before node-row assembly, the numerical Benders gap closes on the

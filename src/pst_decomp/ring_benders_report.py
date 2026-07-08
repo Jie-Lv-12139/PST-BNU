@@ -156,6 +156,34 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         scenario_cut_oracle_lower_violation_max,
         0.0,
     )
+    tap_domain_count = len(result.final_master_y)
+    master_visited_tap_count = len(set(result.evaluated_taps))
+    master_visited_all_taps = (
+        tap_domain_count > 0 and master_visited_tap_count == tap_domain_count
+    )
+    selector_bundle_cuts = tuple(
+        cut
+        for cut in result.cuts
+        if cut.row_mode == "finite_domain_bnu_selector_cut_from_cglp_bundle"
+    )
+    finite_domain_selector_bundle_status = (
+        "PASS"
+        if selector_bundle_cuts
+        and all(cut.validated_all_taps for cut in selector_bundle_cuts)
+        and not master_visited_all_taps
+        else ("NOT_USED" if not selector_bundle_cuts else "FAIL")
+    )
+    selector_bundle_targets = "; ".join(
+        sorted({str(cut.domain_bundle_target_taps) for cut in selector_bundle_cuts})
+    )
+    selector_bundle_values = "; ".join(
+        sorted(
+            {
+                str(tuple(round(value, 10) for value in cut.domain_bundle_cut_values))
+                for cut in selector_bundle_cuts
+            }
+        )
+    )
     audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
@@ -191,6 +219,14 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- final_master_min_cut_slack: `{result.final_master_min_cut_slack:.3e}`",
         f"- first_selected_tap: `{result.first_selected_tap}`",
         f"- evaluated_taps: `{result.evaluated_taps}`",
+        f"- master_visited_taps: `{master_visited_tap_count}/{tap_domain_count}`",
+        f"- master_visited_all_taps: `{master_visited_all_taps}`",
+        (
+            "- finite_domain_selector_bundle_status: "
+            f"`{finite_domain_selector_bundle_status}`"
+        ),
+        f"- finite_domain_selector_bundle_targets: `{selector_bundle_targets}`",
+        f"- finite_domain_selector_bundle_values: `{selector_bundle_values}`",
         f"- pst_on_ring: `{result.pst_on_ring}`",
         f"- aggregation_status: `{result.aggregation_status}`",
         f"- scenario_load_multipliers: `{scenario_load_multipliers}`",
@@ -379,6 +415,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "uses its own load-scaled ring PST recourse in the second-stage",
         "AC/SOCP oracle and CGLP row, then the scenario rows are aggregated",
         "through Luo-Mehrotra worst-case probabilities.",
+        "In finite-domain selector-bundle mode, the same BNU/CGLP row union",
+        "also generates a binary one-hot master cut",
+        "`eta >= sum_t theta_t y_t`, where each theta is the Luo worst-case",
+        "scenario CGLP lower bound at that tap vertex. This is a master cut",
+        "from BNU rows, not a tap-cost term and not a sidecar objective table.",
+        "`master_visited_all_taps` records whether the master had to visit the",
+        "whole tap domain before closing the numerical Benders gap.",
         "`scenario_cut_oracle_lower_status` checks the main recourse-to-cut",
         "link directly: each scenario CGLP cut value at the master-selected",
         "tap must be no larger than that scenario's solver-backed second-stage",
@@ -396,7 +439,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "selected first-stage tap or the whole finite tap domain.",
         "When present, the finite-domain BNU audit section is a non-driving",
         "sidecar: it runs all-tap local-region CGLP coverage and certificate",
-        "checks without replacing the selected-tap cuts used by the master.",
+        "checks separately from the cuts used by the master. In selector-bundle",
+        "mode, the driving master row is the finite-domain selector cut",
+        "reported in the summary, not this audit sidecar.",
         "`bnu_leaf_status`, `bnu_leaves`, `bnu_dual_leaves`, and",
         "`bnu_missing_leaves` audit the BNU leaf-union handoff into the",
         "CGLP: selected-tap mode must account for every solved leaf in the",
@@ -423,6 +468,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "`final_master_`; those fields also expose the final one-hot tap vector",
         "and eta value whose objective value is the reported Benders lower bound.",
         "The summary field `bnu_connection_status` records whether",
+        "BNU/CGLP cuts drive master rows, including cases where",
         "pure selected-tap BNU cuts drive master rows. In selected-tap raw",
         "symbolic mode, the CGLP now uses fixed-tap regions for the solved",
         "selected-tap BNU leaves and a complement floor region for all",
@@ -430,10 +476,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "master-selected tap while forcing the cut back to the global recourse",
         "floor outside the visited region, so the master sees an all-tap-valid",
         "CGLP row rather than a post-hoc integer fallback.",
-        "In the active selected-tap BNU mode,",
-        "the oracle policy is master-selected taps only rather than upfront",
-        "enumeration of the whole tap domain; the finite-domain BNU section,",
-        "when present, remains a non-driving audit sidecar.",
+        "In finite-domain selector-bundle mode,",
+        "`master_visited_all_taps` is the explicit audit of whether the master",
+        "closed by visiting the whole finite tap domain.",
         "In the older selected-tap dual-objective mode, each dual objective",
         "row is recorded as a perspective leaf-epigraph row of the form",
         "eta >= theta_leaf * y_t; that mode is still not a raw AC/SOCP",

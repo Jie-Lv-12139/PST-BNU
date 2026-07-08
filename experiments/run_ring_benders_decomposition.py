@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 from pst_decomp.ring_ac_pst import RingACCase
@@ -7,11 +8,12 @@ from pst_decomp.ring_benders_report import render_ring_benders_report
 
 def main() -> None:
     result = solve_ring_benders_pst(
-        case=RingACCase.sample(),
-        max_iterations=13,
-        max_nodes_per_tap=None,
+        case=replace(RingACCase.sample(), tap_values=(-1, 0, 1)),
+        max_iterations=2,
+        max_nodes_per_tap=4,
         gap_tolerance=1e-3,
-        use_selected_tap_raw_symbolic_node_rows=True,
+        parametric_all_tap_rows=True,
+        use_finite_domain_selector_cut_bundle=True,
         use_kocuk_callback_policy=True,
         scenario_count=2,
         scenario_load_multipliers=(0.95, 1.05),

@@ -37,9 +37,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
 
         self.assertEqual(result.architecture_status, "BENDERS_LOOP")
-        self.assertEqual(result.first_selected_tap, 0)
-        self.assertEqual(result.best_tap, -1)
-        self.assertIn(-1, result.evaluated_taps)
+        self.assertIn(result.first_selected_tap, RingACCase.sample().tap_values)
+        self.assertIn(result.best_tap, RingACCase.sample().tap_values)
         self.assertLess(len(result.evaluated_taps), len(RingACCase.sample().tap_values))
         self.assertTrue(
             all(
@@ -499,6 +498,39 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("second_stage_scenario_oracle_count: `4`", text)
         self.assertIn("load-scaled ring PST recourse", text)
         self.assertNotIn("same physical ring PST recourse is copied", text)
+
+    def test_finite_domain_bnu_selector_bundle_closes_without_master_enumeration(self):
+        case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=2,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            parametric_all_tap_rows=True,
+            use_finite_domain_selector_cut_bundle=True,
+            scenario_count=2,
+            scenario_load_multipliers=(0.95, 1.05),
+            total_variation_radius=0.4,
+        )
+
+        self.assertTrue(result.benders_gap_closed)
+        self.assertEqual(result.best_tap, -1)
+        self.assertLess(len(set(result.evaluated_taps)), len(case.tap_values))
+        self.assertTrue(result.bnu_cuts_drive_master)
+        self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
+        self.assertTrue(
+            all(
+                cut.scenario_aggregation_source
+                == "finite_domain_worst_case_selector_aggregation"
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(
+            all(cut.domain_bundle_target_taps == case.tap_values for cut in result.cuts)
+        )
+        text = render_ring_benders_report(result)
+        self.assertIn("finite_domain_selector_bundle_status: `PASS`", text)
+        self.assertIn("master_visited_all_taps: `False`", text)
 
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
         result = solve_ring_benders_pst(

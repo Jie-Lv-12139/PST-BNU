@@ -176,6 +176,10 @@ class RingCGLPCutData:
     raw_symbolic_multiplier_uncovered_solver_row_count: int
     node_ids: tuple[str, ...]
     row_mode: str
+    domain_bundle_target_taps: tuple[int, ...] = ()
+    domain_bundle_coefficients: tuple[tuple[float, ...], ...] = ()
+    domain_bundle_constants: tuple[float, ...] = ()
+    domain_bundle_cut_values: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1053,6 +1057,7 @@ def solve_leaf_cglp_cut(
         )
     cglp_certificate_count = 0
     max_cglp_certificate_residual = float("inf")
+    domain_bundle_cuts: tuple[ScenarioCut, ...] = ()
     if parametric_all_tap_rows and dual_rows:
         local_cglp = _solve_scenario_cut_by_local_cglp(
             scenario="ring_pst",
@@ -1063,6 +1068,18 @@ def solve_leaf_cglp_cut(
         scenario_cut = local_cglp.scenario_cut
         cglp_certificate_count = len(local_cglp.certificates)
         max_cglp_certificate_residual = local_cglp.max_certificate_residual
+        domain_bundle_cuts = tuple(
+            _solve_scenario_cut_by_local_cglp(
+                scenario="ring_pst",
+                y_current=tuple(
+                    1.0 if idx == target_idx else 0.0
+                    for idx in range(len(tap_values))
+                ),
+                node_cuts=node_cuts,
+                node_regions=node_regions,
+            ).scenario_cut
+            for target_idx in range(len(tap_values))
+        )
     elif use_selected_tap_raw_symbolic_node_rows and dual_rows:
         if not use_selected_tap_complement_floor:
             global_region = one_hot_region(tap_values)
@@ -1345,5 +1362,23 @@ def solve_leaf_cglp_cut(
                 if use_selected_tap_raw_symbolic_node_rows and dual_rows
                 else "selected_tap_dual_objective_rows"
             )
+        ),
+        domain_bundle_target_taps=(
+            tuple(int(tap) for tap in tap_values)
+            if domain_bundle_cuts
+            else ()
+        ),
+        domain_bundle_coefficients=tuple(
+            cut.coefficients for cut in domain_bundle_cuts
+        ),
+        domain_bundle_constants=tuple(cut.constant for cut in domain_bundle_cuts),
+        domain_bundle_cut_values=tuple(
+            cut.value(
+                tuple(
+                    1.0 if idx == target_idx else 0.0
+                    for idx in range(len(tap_values))
+                )
+            )
+            for target_idx, cut in enumerate(domain_bundle_cuts)
         ),
     )

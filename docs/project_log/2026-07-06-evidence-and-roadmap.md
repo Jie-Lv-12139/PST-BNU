@@ -771,3 +771,13 @@ large run for a valid decomposition.
   master-recourse linkage instead of adding another sidecar smoke check, and
   remains `PARTIAL / NOT COMPLETE` because complete symbolic multiplier-row
   closure is still open.
+- Added a finite-domain BNU selector-bundle master cut for the active demo.
+  The same BNU/CGLP row union now produces a binary one-hot row
+  `eta >= sum_t theta_t y_t`, where each `theta_t` is the
+  Luo-Mehrotra worst-case scenario CGLP lower bound at that tap vertex. The
+  active load-scaled ring report now closes the numerical gap with best tap
+  `-1` after visiting 2 of 3 master tap vertices, records
+  `finite_domain_selector_bundle_status: PASS`, and records
+  `master_visited_all_taps: False`. This directly addresses the enumeration
+  concern while keeping the theory status `PARTIAL / NOT COMPLETE` until the
+  complete symbolic multiplier-row system is finished.

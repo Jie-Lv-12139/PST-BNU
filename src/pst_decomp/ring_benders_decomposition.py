@@ -99,9 +99,13 @@ class RingBendersCut:
     scenario_cut_values: tuple[float, ...] = (0.0,)
     scenario_load_multipliers: tuple[float, ...] = (1.0,)
     scenario_aggregation_source: str = "single_scenario_cglp_aggregation"
+    scenario_total_variation_radius: float = 0.0
     scenario_oracle_lower_bounds: tuple[float, ...] = (0.0,)
     scenario_cut_oracle_lower_slacks: tuple[float, ...] = (0.0,)
     scenario_cut_oracle_lower_status: str = "NOT_AUDITED"
+    domain_bundle_target_taps: tuple[int, ...] = ()
+    domain_bundle_cut_values: tuple[float, ...] = ()
+    domain_bundle_probability_rows: tuple[tuple[float, ...], ...] = ()
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
@@ -211,6 +215,7 @@ class _ScenarioAggregationResult:
     aggregation_source: str
     cut_values: tuple[float, ...]
     load_multipliers: tuple[float, ...]
+    total_variation_radius: float
 
 
 def _one_hot(tap_values: Sequence[int], selected_tap: int) -> tuple[int, ...]:
@@ -340,17 +345,26 @@ def _cut_validation_case_objective(
     tap: int,
 ) -> float:
     multipliers = cut.scenario_load_multipliers
-    probabilities = cut.scenario_probabilities
-    if len(multipliers) != len(probabilities):
-        raise ValueError("scenario multipliers and probabilities must match")
-    total = 0.0
-    for probability, multiplier in zip(probabilities, multipliers):
+    scenario_values = []
+    for multiplier in multipliers:
         scenario_case = _scale_ring_case_loads(base_case, multiplier)
-        total += probability * ring_ac_lifted_objective(
-            scenario_case,
-            solve_ring_fixed_tap(scenario_case, tap),
+        scenario_values.append(
+            ring_ac_lifted_objective(
+                scenario_case,
+                solve_ring_fixed_tap(scenario_case, tap),
+            )
         )
-    return float(total)
+    probabilities = solve_worst_case_distribution(
+        scenario_values,
+        nominal=tuple(1.0 / len(scenario_values) for _ in scenario_values),
+        total_variation_radius=cut.scenario_total_variation_radius,
+    )
+    return float(
+        sum(
+            probability * value
+            for probability, value in zip(probabilities, scenario_values)
+        )
+    )
 
 
 def _validate_cut(case: RingACCase, cut: RingBendersCut, tolerance: float) -> bool:
@@ -477,6 +491,7 @@ def _aggregate_recourse_scenarios(
             aggregation_source="single_scenario_cglp_aggregation",
             cut_values=(float(single_value),),
             load_multipliers=load_multipliers,
+            total_variation_radius=total_variation_radius,
         )
     scenario_names = tuple(f"ring_pst_omega_{idx + 1}" for idx in range(scenario_count))
     scenario_cuts = tuple(
@@ -514,6 +529,7 @@ def _aggregate_recourse_scenarios(
         aggregation_source=aggregated.source,
         cut_values=values,
         load_multipliers=load_multipliers,
+        total_variation_radius=total_variation_radius,
     )
 
 
@@ -667,6 +683,69 @@ def _ring_benders_cut_from_cglp(
         scenario_cut_values=aggregation.cut_values,
         scenario_load_multipliers=aggregation.load_multipliers,
         scenario_aggregation_source=aggregation.aggregation_source,
+        scenario_total_variation_radius=aggregation.total_variation_radius,
+    )
+
+
+def _finite_domain_selector_cut_from_cglp_bundle(
+    *,
+    base_cut: RingBendersCut,
+    cglp_cut: RingCGLPCutData,
+    tap_values: Sequence[int],
+    scenario_count: int,
+    total_variation_radius: float,
+    global_floor: float,
+    scenario_cglp_cuts: Sequence[RingCGLPCutData] | None = None,
+) -> RingBendersCut:
+    cglp_cuts = (
+        tuple(scenario_cglp_cuts)
+        if scenario_cglp_cuts is not None
+        else tuple(cglp_cut for _ in range(scenario_count))
+    )
+    if len(cglp_cuts) != scenario_count:
+        raise ValueError("scenario CGLP cut count must match scenario_count")
+    taps = tuple(int(tap) for tap in tap_values)
+    if any(cut.domain_bundle_target_taps != taps for cut in cglp_cuts):
+        raise ValueError("finite-domain selector cut requires matching BNU bundles")
+    if any(len(cut.domain_bundle_cut_values) != len(taps) for cut in cglp_cuts):
+        raise ValueError("finite-domain BNU bundle width must match tap domain")
+
+    nominal = tuple(1.0 / scenario_count for _ in range(scenario_count))
+    selector_values: list[float] = []
+    probability_rows: list[tuple[float, ...]] = []
+    for target_idx, _tap in enumerate(taps):
+        scenario_values = tuple(
+            cut.domain_bundle_cut_values[target_idx] for cut in cglp_cuts
+        )
+        probabilities = solve_worst_case_distribution(
+            scenario_values,
+            nominal=nominal,
+            total_variation_radius=total_variation_radius,
+        )
+        probability_rows.append(probabilities)
+        selector_values.append(
+            sum(
+                probability * value
+                for probability, value in zip(probabilities, scenario_values)
+            )
+        )
+
+    selected_idx = taps.index(base_cut.selected_tap)
+    selected_scenario_values = tuple(
+        cut.domain_bundle_cut_values[selected_idx] for cut in cglp_cuts
+    )
+    return replace(
+        base_cut,
+        coefficients=tuple(value - global_floor for value in selector_values),
+        constant=global_floor,
+        source="luo_mehrotra_finite_domain_bnu_selector_cut",
+        row_mode="finite_domain_bnu_selector_cut_from_cglp_bundle",
+        scenario_probabilities=probability_rows[selected_idx],
+        scenario_cut_values=selected_scenario_values,
+        scenario_aggregation_source="finite_domain_worst_case_selector_aggregation",
+        domain_bundle_target_taps=taps,
+        domain_bundle_cut_values=tuple(selector_values),
+        domain_bundle_probability_rows=tuple(probability_rows),
     )
 
 
@@ -874,6 +953,7 @@ def solve_ring_benders_pst(
     scenario_count: int = 1,
     scenario_load_multipliers: Sequence[float] | None = None,
     total_variation_radius: float = 0.0,
+    use_finite_domain_selector_cut_bundle: bool = False,
     include_finite_domain_bnu_audit: bool = False,
 ) -> RingBendersPSTResult:
     cuts: tuple[RingBendersCut, ...] = ()
@@ -1042,6 +1122,16 @@ def solve_ring_benders_pst(
             scenario_cglp_cuts=scenario_cglp_cuts,
             scenario_load_multipliers=scenario_load_multipliers_tuple,
         )
+        if use_finite_domain_selector_cut_bundle:
+            cut = _finite_domain_selector_cut_from_cglp_bundle(
+                base_cut=cut,
+                cglp_cut=cglp_cut,
+                tap_values=case.tap_values,
+                scenario_count=scenario_count,
+                total_variation_radius=total_variation_radius,
+                global_floor=global_floor,
+                scenario_cglp_cuts=scenario_cglp_cuts,
+            )
         if (
             use_selected_tap_raw_symbolic_node_rows
             and not _validate_cut(case, cut, gap_tolerance)
@@ -1161,6 +1251,7 @@ def solve_ring_benders_pst(
         "selected_tap_raw_symbolic_multiplier_node_rows",
         "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
         "finite_domain_raw_symbolic_multiplier_node_rows",
+        "finite_domain_bnu_selector_cut_from_cglp_bundle",
     }
     fallback_row_mode = (
         "selected_tap_validated_integer_l_shaped_fallback_from_invalid_raw_symbolic"
