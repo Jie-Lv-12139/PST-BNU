@@ -13,7 +13,7 @@ from .ring_cycle_mccormick import (
 )
 from .ring_cycle_ms import separate_ring_cycle_ms_cuts
 from .ring_cycle_sdp import RingCycleSDPCut, separate_ring_cycle_sdp_cuts
-from .ring_cycle_topology import find_ring_three_cycles
+from .ring_cycle_topology import find_ring_sdp_cycles, find_ring_three_cycles
 from .ring_obbt import RingOBBTResult, solve_ring_obbt_bounds
 from .ring_socp_node import (
     SOLVED_STATUSES,
@@ -55,6 +55,9 @@ class RingFixedTapSpatialBNBResult:
     cycle_callback_scheduler_status: str
     detected_three_cycle_count: int
     scheduled_three_cycle_count: int
+    sdp_cycle_callback_scheduler_status: str
+    detected_sdp_cycle_count: int
+    scheduled_sdp_cycle_count: int
     lower_bound: float
     upper_bound: float
     gap: float
@@ -897,10 +900,16 @@ def _result(
     coverage = _coverage(root_bounds, leaves)
     solver_name = leaves[0].node.solver_name if leaves else "missing"
     detected_three_cycle_count = len(find_ring_three_cycles(case))
+    detected_sdp_cycle_count = len(find_ring_sdp_cycles(case))
     cycle_callbacks_enabled = use_cycle_mccormick_cut_loop or use_cycle_sdp_cut_loop
     scheduled_three_cycle_count = (
         detected_three_cycle_count
         if cycle_callbacks_enabled
+        else 0
+    )
+    scheduled_sdp_cycle_count = (
+        detected_sdp_cycle_count
+        if use_cycle_sdp_cut_loop
         else 0
     )
     return RingFixedTapSpatialBNBResult(
@@ -919,6 +928,13 @@ def _result(
         ),
         detected_three_cycle_count=detected_three_cycle_count,
         scheduled_three_cycle_count=scheduled_three_cycle_count,
+        sdp_cycle_callback_scheduler_status=(
+            "KOCUK_DETECTED_SUPPORTED_SDP_CYCLE_CALLBACK_SCHEDULER"
+            if use_cycle_sdp_cut_loop
+            else "DISABLED"
+        ),
+        detected_sdp_cycle_count=detected_sdp_cycle_count,
+        scheduled_sdp_cycle_count=scheduled_sdp_cycle_count,
         lower_bound=lower_bound,
         upper_bound=upper_bound,
         gap=upper_bound - lower_bound,

@@ -18,6 +18,9 @@ class RingTapOracleRow:
     cycle_callback_scheduler_status: str
     detected_three_cycle_count: int
     scheduled_three_cycle_count: int
+    sdp_cycle_callback_scheduler_status: str
+    detected_sdp_cycle_count: int
+    scheduled_sdp_cycle_count: int
     lower_bound: float
     upper_bound: float
     master_lower_bound: float
@@ -98,6 +101,9 @@ def _row(
         cycle_callback_scheduler_status=oracle.cycle_callback_scheduler_status,
         detected_three_cycle_count=oracle.detected_three_cycle_count,
         scheduled_three_cycle_count=oracle.scheduled_three_cycle_count,
+        sdp_cycle_callback_scheduler_status=oracle.sdp_cycle_callback_scheduler_status,
+        detected_sdp_cycle_count=oracle.detected_sdp_cycle_count,
+        scheduled_sdp_cycle_count=oracle.scheduled_sdp_cycle_count,
         lower_bound=oracle.lower_bound,
         upper_bound=ac_objective,
         master_lower_bound=oracle.lower_bound + penalty,
@@ -245,6 +251,17 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         str(count)
         for count in sorted({row.scheduled_three_cycle_count for row in result.rows})
     )
+    sdp_cycle_callback_scheduler_statuses = ", ".join(
+        sorted({row.sdp_cycle_callback_scheduler_status for row in result.rows})
+    )
+    detected_sdp_cycle_counts = ", ".join(
+        str(count)
+        for count in sorted({row.detected_sdp_cycle_count for row in result.rows})
+    )
+    scheduled_sdp_cycle_counts = ", ".join(
+        str(count)
+        for count in sorted({row.scheduled_sdp_cycle_count for row in result.rows})
+    )
     obbt_dual_statuses = ", ".join(
         sorted({row.obbt_dual_improvement_status for row in result.rows})
     )
@@ -267,6 +284,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         f"- three_cycle_callback_scheduler: `{cycle_callback_scheduler_statuses}`",
         f"- detected_three_cycles: `{detected_three_cycle_counts}`",
         f"- scheduled_three_cycles: `{scheduled_three_cycle_counts}`",
+        f"- sdp_cycle_callback_scheduler: `{sdp_cycle_callback_scheduler_statuses}`",
+        f"- detected_sdp_cycles: `{detected_sdp_cycle_counts}`",
+        f"- scheduled_sdp_cycles: `{scheduled_sdp_cycle_counts}`",
         "- kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`",
         f"- cycle_mccormick_sep_loop: `{cycle_cut_loop_statuses}`",
         f"- cycle_sdp_sep_loop: `{cycle_sdp_cut_loop_statuses}`",
@@ -285,8 +305,8 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "",
         "## Per-Tap Lower And Upper Bound Trace",
         "",
-        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | detected_cycles | scheduled_cycles | obbt_nodes | obbt_problems | obbt_improved_bounds | max_obbt_improvement | obbt_dual_status | obbt_dual_rows | obbt_dual_improved_bounds | max_obbt_dual_improvement | max_obbt_bound_dual_abs | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | cycle_ms_sep_nodes | cycle_ms_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation | max_final_cycle_ms_sep_violation |",
-        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| tap | node_status | solver | master_certified | LB | UB | gap | nodes | leaves | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | obbt_nodes | obbt_problems | obbt_improved_bounds | max_obbt_improvement | obbt_dual_status | obbt_dual_rows | obbt_dual_improved_bounds | max_obbt_dual_improvement | max_obbt_bound_dual_abs | cut_solves | separated_cuts | cycle_sep_nodes | cycle_sep_cuts | cycle_sdp_sep_nodes | cycle_sdp_sep_cuts | cycle_ms_sep_nodes | cycle_ms_sep_cuts | max_final_cut_violation | max_final_cycle_sep_violation | max_final_cycle_sdp_sep_violation | max_final_cycle_ms_sep_violation |",
+        "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in result.rows:
         lines.append(
@@ -296,6 +316,8 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
             f"{row.gap:.3e} | {row.solved_node_count} | {row.leaf_count} | "
             f"{row.detected_three_cycle_count} | "
             f"{row.scheduled_three_cycle_count} | "
+            f"{row.detected_sdp_cycle_count} | "
+            f"{row.scheduled_sdp_cycle_count} | "
             f"{row.obbt_node_count} | {row.obbt_problem_count} | "
             f"{row.obbt_improved_bound_count} | "
             f"{row.max_obbt_bound_improvement:.3e} | "
@@ -327,8 +349,9 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "edge-minor EC rows from Proposition 3.5 for the current spatial box,",
         "the Kocuk SEP(M) cycle-McCormick separation problem, and the",
         "Kocuk SEP(S) cycle-SDP separation problem for supported 3- and",
-        "Type-3 4-cycle minors. The callback scheduler first detects the supported oriented",
-        "three-cycle embedding and records the branch-index/sign map used to",
+        "Type-3 4-cycle minors. The callback scheduler detects both the oriented",
+        "three-cycle embedding used by SEP(M)/SEP(M,S) and the supported SDP",
+        "cycle family used by SEP(S), then records the branch-index/sign map used to",
         "return each separated row to the current SOCP node. When both cycle",
         "separators are active, the node cut callback",
         "is recorded as Kocuk SEP(M,S) because it separates the same point",

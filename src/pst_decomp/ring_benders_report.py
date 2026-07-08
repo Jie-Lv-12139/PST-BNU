@@ -28,6 +28,17 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         str(count)
         for count in sorted({oracle.scheduled_three_cycle_count for oracle in result.oracles})
     )
+    sdp_cycle_callback_scheduler_statuses = ", ".join(
+        sorted({oracle.sdp_cycle_callback_scheduler_status for oracle in result.oracles})
+    )
+    detected_sdp_cycle_counts = ", ".join(
+        str(count)
+        for count in sorted({oracle.detected_sdp_cycle_count for oracle in result.oracles})
+    )
+    scheduled_sdp_cycle_counts = ", ".join(
+        str(count)
+        for count in sorted({oracle.scheduled_sdp_cycle_count for oracle in result.oracles})
+    )
     lines = [
         "# Ring PST Benders Decomposition Progress",
         "",
@@ -64,6 +75,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- three_cycle_callback_scheduler: `{cycle_callback_scheduler_statuses}`",
         f"- detected_three_cycles: `{detected_three_cycle_counts}`",
         f"- scheduled_three_cycles: `{scheduled_three_cycle_counts}`",
+        f"- sdp_cycle_callback_scheduler: `{sdp_cycle_callback_scheduler_statuses}`",
+        f"- detected_sdp_cycles: `{detected_sdp_cycle_counts}`",
+        f"- scheduled_sdp_cycles: `{scheduled_sdp_cycle_counts}`",
         "- cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`",
         "- cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`",
         f"- cycle_sdp_supported_cycle_lengths: `{cycle_sdp_supported_lengths}`",
@@ -74,8 +88,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "",
         "## Iteration Trace",
         "",
-        "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
-        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
+        "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
+        "| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |",
     ]
     for row, cut, oracle in zip(result.iterations, result.cuts, result.oracles):
         lines.append(
@@ -88,6 +102,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"{oracle.cut_loop_solve_count} | {oracle.separated_cut_count} | "
             f"{oracle.detected_three_cycle_count} | "
             f"{oracle.scheduled_three_cycle_count} | "
+            f"{oracle.detected_sdp_cycle_count} | "
+            f"{oracle.scheduled_sdp_cycle_count} | "
             f"{oracle.cycle_mccormick_separated_cut_count} | "
             f"{oracle.cycle_sdp_separated_cut_count} | "
             f"{oracle.cycle_ms_separated_cut_count} | "
@@ -144,7 +160,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "master solves over one-hot tap variables and eta, each selected tap",
         "calls the solver-backed Kocuk-style spatial BNB oracle with a dynamic",
         "AT envelope cut loop (`separated_cuts`). The Kocuk callback scheduler",
-        "detects the supported oriented three-cycle embedding and stores the",
+        "detects the supported oriented three-cycle embedding and the supported",
+        "SDP cycle family, then stores the",
         "branch-index/sign map used by SEP(M), SEP(S), and SEP(M,S) rows,",
         "then separates Kocuk SEP(M)",
         "cycle-McCormick cuts (`cycle_sep_cuts`), and Kocuk SEP(S)",

@@ -57,6 +57,7 @@ Status: PARTIAL
 - not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed
   KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with
   Type-1 edge-minor EC rows, detected oriented three-cycle scheduling,
+  supported SDP-cycle family scheduling,
   a 3-cycle SEP(M) McCormick cut loop, a discretized 3-cycle SEP(M_C^D)
   cut loop, a 3-cycle SEP(S) SDP cut loop, Type-3 4-cycle SEP(S) support,
   a combined 3-cycle SEP(M,S) cut loop,

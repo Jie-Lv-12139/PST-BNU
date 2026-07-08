@@ -638,3 +638,11 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: it strengthens the Luo-Mehrotra master evidence
   chain, but does not supply the missing complete symbolic multiplier-row
   family or arbitrary Kocuk callback family.
+- Added supported SDP-cycle family scheduler evidence to the solver-backed ring
+  oracle and Benders reports. The result/report now expose
+  `sdp_cycle_callback_scheduler`, `detected_sdp_cycles`, and
+  `scheduled_sdp_cycles`, separating the SEP(M)/SEP(M,S) oriented three-cycle
+  scheduler from the SEP(S) supported 3- and Type-3 4-cycle family scheduler.
+  This remains `PARTIAL / NOT COMPLETE`: it records the supported SDP cycle
+  family inside the current solver-backed callback loop, not arbitrary Kocuk
+  cycle-family/network closure.

@@ -734,6 +734,12 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         )
         self.assertEqual(result.detected_three_cycle_count, 1)
         self.assertEqual(result.scheduled_three_cycle_count, result.detected_three_cycle_count)
+        self.assertEqual(
+            result.sdp_cycle_callback_scheduler_status,
+            "KOCUK_DETECTED_SUPPORTED_SDP_CYCLE_CALLBACK_SCHEDULER",
+        )
+        self.assertEqual(result.detected_sdp_cycle_count, 1)
+        self.assertEqual(result.scheduled_sdp_cycle_count, result.detected_sdp_cycle_count)
         self.assertEqual(result.cut_loop_status, "DYNAMIC_AT_ENVELOPE_CUT_LOOP")
         self.assertEqual(
             result.cycle_mccormick_cut_loop_status,
@@ -778,6 +784,9 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("three_cycle_callback_scheduler", text)
         self.assertIn("detected_three_cycles", text)
         self.assertIn("scheduled_three_cycles", text)
+        self.assertIn("sdp_cycle_callback_scheduler", text)
+        self.assertIn("detected_sdp_cycles", text)
+        self.assertIn("scheduled_sdp_cycles", text)
         self.assertIn("obbt_bound_tightening", text)
         self.assertIn("obbt_dual_improvement", text)
         self.assertIn("dynamic_at_envelope_cut_loop", text)
