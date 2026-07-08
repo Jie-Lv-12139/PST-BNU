@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
-from .ring_cycle_sdp import SUPPORTED_SDP_CYCLE_LENGTHS
 from .ring_socp_node import SOLVED_STATUSES, ring_ac_lifted_objective
 from .ring_spatial_bnb import RingFixedTapSpatialBNBResult, solve_ring_fixed_tap_spatial_bnb
 
@@ -19,6 +18,8 @@ class RingTapOracleRow:
     detected_three_cycle_count: int
     scheduled_three_cycle_count: int
     sdp_cycle_callback_scheduler_status: str
+    cycle_sdp_supported_family_status: str
+    cycle_sdp_supported_cycle_lengths: tuple[int, ...]
     detected_sdp_cycle_count: int
     scheduled_sdp_cycle_count: int
     kocuk_cycle_family_scheduler_status: str
@@ -107,6 +108,8 @@ def _row(
         detected_three_cycle_count=oracle.detected_three_cycle_count,
         scheduled_three_cycle_count=oracle.scheduled_three_cycle_count,
         sdp_cycle_callback_scheduler_status=oracle.sdp_cycle_callback_scheduler_status,
+        cycle_sdp_supported_family_status=oracle.cycle_sdp_supported_family_status,
+        cycle_sdp_supported_cycle_lengths=oracle.cycle_sdp_supported_cycle_lengths,
         detected_sdp_cycle_count=oracle.detected_sdp_cycle_count,
         scheduled_sdp_cycle_count=oracle.scheduled_sdp_cycle_count,
         kocuk_cycle_family_scheduler_status=(
@@ -250,8 +253,18 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
     cycle_sdp_cut_loop_statuses = ", ".join(
         sorted({row.cycle_sdp_cut_loop_status for row in result.rows})
     )
+    cycle_sdp_supported_family_statuses = ", ".join(
+        sorted({row.cycle_sdp_supported_family_status for row in result.rows})
+    )
     cycle_sdp_supported_lengths = ",".join(
-        str(length) for length in SUPPORTED_SDP_CYCLE_LENGTHS
+        str(length)
+        for length in sorted(
+            {
+                length
+                for row in result.rows
+                for length in row.cycle_sdp_supported_cycle_lengths
+            }
+        )
     )
     cycle_ms_cut_loop_statuses = ", ".join(
         sorted({row.cycle_ms_cut_loop_status for row in result.rows})
@@ -347,6 +360,7 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "- kocuk_edge_minor_ec_rows: `TYPE_1_EDGE_MINOR_EC_ROWS_ACTIVE`",
         f"- cycle_mccormick_sep_loop: `{cycle_cut_loop_statuses}`",
         f"- cycle_sdp_sep_loop: `{cycle_sdp_cut_loop_statuses}`",
+        f"- cycle_sdp_supported_cycle_family: `{cycle_sdp_supported_family_statuses}`",
         f"- cycle_sdp_supported_cycle_lengths: `{cycle_sdp_supported_lengths}`",
         f"- cycle_ms_sep_loop: `{cycle_ms_cut_loop_statuses}`",
         f"- obbt_bound_tightening: `{obbt_statuses}`",
@@ -408,8 +422,8 @@ def render_ring_two_stage_pst_report(result: RingTwoStagePSTResult) -> str:
         "bounds over `c_ij/s_ij` boxes. Each node includes the Kocuk Type-1",
         "edge-minor EC rows from Proposition 3.5 for the current spatial box,",
         "the Kocuk SEP(M) cycle-McCormick separation problem, and the",
-        "Kocuk SEP(S) cycle-SDP separation problem for supported 3- and",
-        "Type-3 4-cycle minors. The callback scheduler detects both the oriented",
+        "Kocuk SEP(S) cycle-SDP separation problem for all detected simple",
+        "cycle minors. The callback scheduler detects both the oriented",
         "three-cycle embedding used by SEP(M)/SEP(M,S) and the supported SDP",
         "cycle family used by SEP(S), then records the branch-index/sign map used to",
         "return each separated row to the current SOCP node. When both cycle",

@@ -104,7 +104,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY", text)
         self.assertIn("detected oriented three-cycle scheduling", text)
         self.assertIn("Kocuk cycle-family scheduler", text)
-        self.assertIn("Type-3 4-cycle SEP(S)", text)
+        self.assertIn("all-simple-cycle SEP(S)", text)
         self.assertIn("dual-based OBBT", text)
         self.assertIn("not_full_luo_mehrotra_closure", text)
         self.assertIn("worst-case probability LP", text)

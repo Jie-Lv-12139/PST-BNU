@@ -103,7 +103,7 @@ def find_ring_simple_cycles(
 
 
 def find_ring_sdp_cycles(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
-    return (
-        find_ring_simple_cycles(case, cycle_size=3)
-        + find_ring_simple_cycles(case, cycle_size=4)
-    )
+    cycles: tuple[RingSimpleCycle, ...] = ()
+    for cycle_size in range(3, case.bus_count + 1):
+        cycles = cycles + find_ring_simple_cycles(case, cycle_size=cycle_size)
+    return cycles

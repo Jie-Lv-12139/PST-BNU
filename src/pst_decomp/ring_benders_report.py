@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from .ring_cycle_sdp import SUPPORTED_SDP_CYCLE_LENGTHS
 from .ring_benders_decomposition import RingBendersPSTResult
 
 
@@ -14,8 +13,18 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     obbt_dual_statuses = ", ".join(
         sorted({oracle.obbt_dual_improvement_status for oracle in result.oracles})
     )
+    cycle_sdp_supported_family_statuses = ", ".join(
+        sorted({oracle.cycle_sdp_supported_family_status for oracle in result.oracles})
+    )
     cycle_sdp_supported_lengths = ",".join(
-        str(length) for length in SUPPORTED_SDP_CYCLE_LENGTHS
+        str(length)
+        for length in sorted(
+            {
+                length
+                for oracle in result.oracles
+                for length in oracle.cycle_sdp_supported_cycle_lengths
+            }
+        )
     )
     cycle_callback_scheduler_statuses = ", ".join(
         sorted({oracle.cycle_callback_scheduler_status for oracle in result.oracles})
@@ -117,6 +126,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- unsupported_kocuk_cycle_families: `{unsupported_kocuk_cycle_family_counts}`",
         "- cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`",
         "- cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`",
+        f"- cycle_sdp_supported_cycle_family: `{cycle_sdp_supported_family_statuses}`",
         f"- cycle_sdp_supported_cycle_lengths: `{cycle_sdp_supported_lengths}`",
         "- cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`",
         f"- obbt_bound_tightening: `{obbt_statuses}`",
@@ -209,7 +219,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "branch-index/sign map used by SEP(M), SEP(S), and SEP(M,S) rows,",
         "then separates Kocuk SEP(M)",
         "cycle-McCormick cuts (`cycle_sep_cuts`), and Kocuk SEP(S)",
-        "cycle-SDP cuts (`cycle_sdp_sep_cuts`) for supported 3- and Type-3 4-cycle",
+        "cycle-SDP cuts (`cycle_sdp_sep_cuts`) for all detected simple-cycle",
         "minors before branching. When both",
         "cycle separators are active, the same node solution is separated",
         "against both `M_C^D` and `S_C` and recorded as SEP(M,S)",

@@ -7,7 +7,10 @@ from pst_decomp.ring_cycle_mccormick import (
     separate_ring_cycle_mccormick_cuts,
 )
 from pst_decomp.ring_cycle_ms import separate_ring_cycle_ms_cuts
-from pst_decomp.ring_cycle_sdp import separate_ring_cycle_sdp_cuts
+from pst_decomp.ring_cycle_sdp import (
+    separate_ring_cycle_sdp_cuts,
+    supported_ring_sdp_cycle_lengths,
+)
 from pst_decomp.ring_obbt import solve_ring_obbt_bounds
 from pst_decomp.ring_socp_node import (
     SOLVED_STATUSES,
@@ -325,6 +328,61 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(cuts[0].s_signs, (1, 1, 1, 1))
         self.assertEqual(len(cuts[0].alpha), 12)
         self.assertGreater(cuts[0].violation, 1e-3)
+
+    def test_ring_cycle_sdp_separator_supports_detected_five_cycle(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12, False),
+                RingBranch(2, 3, 0.02, 0.18, False),
+                RingBranch(3, 4, 0.012, 0.11, False),
+                RingBranch(4, 0, 0.018, 0.16, False),
+            ),
+            pq_loads=((0.0, 0.0), (0.4, 0.1), (0.3, 0.1), (0.2, 0.05), (0.1, 0.03)),
+            tap_values=(-1, 0, 1),
+            step_deg=2.5,
+            tap_weight=0.002,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.05, -0.03, 0.98, 0.99),
+        )
+
+        cuts = separate_ring_cycle_sdp_cuts(
+            case,
+            c_values=(1.0, 1.0, 1.0, 1.0, -1.0),
+            s_values=(0.0, 0.0, 0.0, 0.0, 0.0),
+            v_sq_values=(1.0, 1.0, 1.0, 1.0, 1.0),
+            tolerance=1e-6,
+        )
+
+        self.assertGreater(len(cuts), 0)
+        self.assertEqual(cuts[0].cycle, (0, 1, 2, 3, 4))
+        self.assertEqual(cuts[0].branch_indices, (0, 1, 2, 3, 4))
+        self.assertEqual(cuts[0].s_signs, (1, 1, 1, 1, 1))
+        self.assertEqual(len(cuts[0].alpha), 15)
+        self.assertGreater(cuts[0].violation, 1e-3)
+
+    def test_ring_cycle_sdp_scheduler_marks_detected_five_cycle_supported(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12, False),
+                RingBranch(2, 3, 0.02, 0.18, False),
+                RingBranch(3, 4, 0.012, 0.11, False),
+                RingBranch(4, 0, 0.018, 0.16, False),
+            ),
+            pq_loads=((0.0, 0.0), (0.4, 0.1), (0.3, 0.1), (0.2, 0.05), (0.1, 0.03)),
+            tap_values=(-1, 0, 1),
+            step_deg=2.5,
+            tap_weight=0.002,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.05, -0.03, 0.98, 0.99),
+        )
+
+        self.assertEqual(supported_ring_sdp_cycle_lengths(case), (5,))
 
     def test_ring_cycle_ms_separator_combines_kocuk_sep_m_and_sep_s_rows(self):
         case = RingACCase.sample()
@@ -744,7 +802,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             result.kocuk_cycle_family_scheduler_status,
             "KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK",
         )
-        self.assertEqual(result.supported_kocuk_cycle_family_lengths, (3, 4))
+        self.assertEqual(result.supported_kocuk_cycle_family_lengths, (3,))
         self.assertEqual(result.detected_kocuk_cycle_family_count, 1)
         self.assertEqual(
             result.scheduled_kocuk_cycle_family_count,
@@ -789,8 +847,10 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn("kocuk_edge_minor_ec_rows", text)
         self.assertIn("cycle_mccormick_sep_loop", text)
         self.assertIn("cycle_sdp_sep_loop", text)
+        self.assertIn("cycle_sdp_supported_cycle_family", text)
+        self.assertIn("all_simple_cycles", text)
         self.assertIn("cycle_sdp_supported_cycle_lengths", text)
-        self.assertIn("`3,4`", text)
+        self.assertIn("`3`", text)
         self.assertIn("cycle_ms_sep_loop", text)
         self.assertIn("three_cycle_callback_scheduler", text)
         self.assertIn("detected_three_cycles", text)

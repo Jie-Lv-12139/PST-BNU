@@ -37,13 +37,14 @@ Status: PARTIAL
 - detected_sdp_cycles: `1`
 - scheduled_sdp_cycles: `1`
 - kocuk_cycle_family_scheduler: `KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK`
-- supported_kocuk_cycle_family_lengths: `3,4`
+- supported_kocuk_cycle_family_lengths: `3`
 - detected_kocuk_cycle_families: `1`
 - scheduled_kocuk_cycle_families: `1`
 - unsupported_kocuk_cycle_families: `0`
 - cycle_mccormick_sep_loop: `KOCUK_SEP_M_CYCLE_CUT_LOOP`
 - cycle_sdp_sep_loop: `KOCUK_SEP_S_CYCLE_SDP_CUT_LOOP`
-- cycle_sdp_supported_cycle_lengths: `3,4`
+- cycle_sdp_supported_cycle_family: `all_simple_cycles`
+- cycle_sdp_supported_cycle_lengths: `3`
 - cycle_ms_sep_loop: `KOCUK_SEP_MS_CYCLE_MCCORMICK_SDP_CUT_LOOP`
 - obbt_bound_tightening: `KOCUK_OPTIMIZATION_AND_DUAL_BASED_BOUND_TIGHTENING`
 - obbt_dual_improvement: `KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT`
@@ -73,7 +74,7 @@ SDP cycle family, then stores the
 branch-index/sign map used by SEP(M), SEP(S), and SEP(M,S) rows,
 then separates Kocuk SEP(M)
 cycle-McCormick cuts (`cycle_sep_cuts`), and Kocuk SEP(S)
-cycle-SDP cuts (`cycle_sdp_sep_cuts`) for supported 3- and Type-3 4-cycle
+cycle-SDP cuts (`cycle_sdp_sep_cuts`) for all detected simple-cycle
 minors before branching. When both
 cycle separators are active, the same node solution is separated
 against both `M_C^D` and `S_C` and recorded as SEP(M,S)

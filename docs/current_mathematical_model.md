@@ -149,11 +149,12 @@ records the branch-index/sign map for each edge, and routes SEP(M), SEP(S), and
 SEP(M,S) rows back into the same SOCP node coordinates. Reports expose
 `three_cycle_callback_scheduler`, `detected_three_cycles`, and
 `scheduled_three_cycles`. A separate SDP-cycle scheduler counts the supported
-3-cycle and Type-3 4-cycle family used by SEP(S); reports expose
+all-simple-cycle family used by SEP(S); reports expose
 `sdp_cycle_callback_scheduler`, `detected_sdp_cycles`, and
 `scheduled_sdp_cycles`. A unified Kocuk cycle-family scheduler then counts all
 detected simple cycle families in the demo topology, the subset covered by the
-implemented 3/4-cycle callback families, and the remaining unsupported cycles;
+implemented simple-cycle SDP and 3-cycle McCormick callback families, and the
+remaining unsupported cycles;
 reports expose `kocuk_cycle_family_scheduler`,
 `supported_kocuk_cycle_family_lengths`, `detected_kocuk_cycle_families`,
 `scheduled_kocuk_cycle_families`, and
@@ -172,11 +173,11 @@ McCormick polyhedron `M_C(box_d)`, which is equivalent to separating from
 `conv(union_d M_C(box_d))` using the paper's separation model (36).
 
 The Kocuk SEP(S) cycle-SDP loop solves the paper's SDP separation problem for
-supported 3-cycle and Type-3 4-cycle minors by separating the current lifted
+all detected simple-cycle minors by separating the current lifted
 `(c_ij, s_ij, v_i)` point from the cycle SDP cone. Violated affine support rows
 are injected back into the same SOCP node model, and the reports record
-`cycle_sdp_sep_cuts`, `cycle_sdp_supported_cycle_lengths`, and
-`max_final_cycle_sdp_sep_violation`.
+`cycle_sdp_sep_cuts`, `cycle_sdp_supported_cycle_family`,
+`cycle_sdp_supported_cycle_lengths`, and `max_final_cycle_sdp_sep_violation`.
 
 When both cycle separators are enabled, the node callback records Kocuk
 SEP(M,S): the same relaxed node point is separated from both `M_C^D` and `S_C`,
@@ -185,7 +186,7 @@ the reports record `cycle_ms_sep_cuts` and
 `max_final_cycle_ms_sep_violation`.
 
 This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows,
-a 3-cycle SEP(M) slice, 3-cycle and Type-3 4-cycle SEP(S) slices, a combined
+a 3-cycle SEP(M) slice, all-simple-cycle SEP(S) slices, a combined
 3-cycle SEP(M,S) slice, a discretized 3-cycle SEP(M_C^D) slice,
 optimization-based and dual-based OBBT slices, and an AT-envelope cut slice.
 These implemented pieces are now wired through a single ring callback policy
@@ -335,8 +336,7 @@ Authoritative evidence:
 The current model remains PARTIAL / NOT COMPLETE for two reasons:
 
 1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
-   3-cycle SEP(M) McCormick cuts, 3-cycle SEP(S) SDP cuts for the demo ring,
-   Type-3 4-cycle SEP(S) SDP cuts on supported four-bus cycles,
+   3-cycle SEP(M) McCormick cuts, all-simple-cycle SEP(S) SDP cuts,
    combined 3-cycle SEP(M,S) cuts, discretized 3-cycle SEP(M_C^D) cuts,
    optimization-based OBBT, dual-based OBBT row reuse, and dynamic AT envelope
    cuts wired through `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`. The cycle

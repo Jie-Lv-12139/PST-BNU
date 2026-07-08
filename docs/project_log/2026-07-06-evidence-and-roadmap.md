@@ -672,3 +672,11 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`: the demo has zero unsupported detected families,
   but arbitrary-network Kocuk callback closure and complete Luo symbolic
   multiplier-row closure remain open.
+- Extended Kocuk SEP(S) SDP support from the earlier 3/4-cycle-only slice to
+  all detected simple cycles. The cycle-SDP separator now detects a five-cycle
+  test case, builds the solver-backed PSD support-cut row over the full cycle
+  submatrix, and reports `cycle_sdp_supported_cycle_family: all_simple_cycles`
+  plus the active demo's supported cycle lengths. This remains
+  `PARTIAL / NOT COMPLETE`: it strengthens the supported SDP cycle family, but
+  does not complete arbitrary-network Kocuk callback closure or the complete
+  Luo symbolic multiplier-row master-cut system.

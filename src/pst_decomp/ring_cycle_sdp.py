@@ -10,7 +10,11 @@ from .ring_ac_pst import RingACCase
 from .ring_cycle_topology import RingSimpleCycle, find_ring_sdp_cycles
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
-SUPPORTED_SDP_CYCLE_LENGTHS = (3, 4)
+SUPPORTED_SDP_CYCLE_FAMILY = "all_simple_cycles"
+
+
+def supported_ring_sdp_cycle_lengths(case: RingACCase) -> tuple[int, ...]:
+    return tuple(sorted({len(cycle.cycle) for cycle in find_ring_sdp_cycles(case)}))
 
 
 @dataclass(frozen=True)

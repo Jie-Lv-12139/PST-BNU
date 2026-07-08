@@ -13,9 +13,10 @@ from .ring_cycle_mccormick import (
 )
 from .ring_cycle_ms import separate_ring_cycle_ms_cuts
 from .ring_cycle_sdp import (
-    SUPPORTED_SDP_CYCLE_LENGTHS,
+    SUPPORTED_SDP_CYCLE_FAMILY,
     RingCycleSDPCut,
     separate_ring_cycle_sdp_cuts,
+    supported_ring_sdp_cycle_lengths,
 )
 from .ring_cycle_topology import (
     find_ring_sdp_cycles,
@@ -64,6 +65,8 @@ class RingFixedTapSpatialBNBResult:
     detected_three_cycle_count: int
     scheduled_three_cycle_count: int
     sdp_cycle_callback_scheduler_status: str
+    cycle_sdp_supported_family_status: str
+    cycle_sdp_supported_cycle_lengths: tuple[int, ...]
     detected_sdp_cycle_count: int
     scheduled_sdp_cycle_count: int
     kocuk_cycle_family_scheduler_status: str
@@ -193,6 +196,7 @@ def _all_simple_cycle_lengths(case: RingACCase) -> tuple[int, ...]:
 
 
 def _supported_cycle_family_lengths(
+    case: RingACCase,
     *,
     use_cycle_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
@@ -201,7 +205,7 @@ def _supported_cycle_family_lengths(
     if use_cycle_mccormick_cut_loop:
         supported = supported + (3,)
     if use_cycle_sdp_cut_loop:
-        supported = supported + SUPPORTED_SDP_CYCLE_LENGTHS
+        supported = supported + supported_ring_sdp_cycle_lengths(case)
     return tuple(sorted(set(supported)))
 
 
@@ -940,8 +944,14 @@ def _result(
     cycle_callbacks_enabled = use_cycle_mccormick_cut_loop or use_cycle_sdp_cut_loop
     detected_cycle_lengths = _all_simple_cycle_lengths(case)
     supported_cycle_lengths = _supported_cycle_family_lengths(
+        case,
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+    )
+    sdp_supported_cycle_lengths = (
+        supported_ring_sdp_cycle_lengths(case)
+        if use_cycle_sdp_cut_loop
+        else ()
     )
     scheduled_kocuk_cycle_family_count = sum(
         1 for cycle_length in detected_cycle_lengths
@@ -981,6 +991,12 @@ def _result(
             if use_cycle_sdp_cut_loop
             else "DISABLED"
         ),
+        cycle_sdp_supported_family_status=(
+            SUPPORTED_SDP_CYCLE_FAMILY
+            if use_cycle_sdp_cut_loop
+            else "DISABLED"
+        ),
+        cycle_sdp_supported_cycle_lengths=sdp_supported_cycle_lengths,
         detected_sdp_cycle_count=detected_sdp_cycle_count,
         scheduled_sdp_cycle_count=scheduled_sdp_cycle_count,
         kocuk_cycle_family_scheduler_status=(
