@@ -393,7 +393,15 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | detected_kocuk_cycle_families | scheduled_kocuk_cycle_families | unsupported_kocuk_cycle_families | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | bnu_tap_status | bnu_taps | bnu_covered_taps | bnu_missing_taps | bnu_leaf_status | bnu_leaves | bnu_dual_leaves | bnu_missing_leaves | bnu_partition_status | bnu_partition_leaves | bnu_partition_gap | bnu_partition_depth | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_source_rows | raw_symbolic_projected_rows | raw_symbolic_replaced_rows | raw_symbolic_unaccounted_rows | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_node_full_rows | raw_symbolic_node_selector_rows | raw_symbolic_node_nonselected_l1 | raw_symbolic_node_raw_const_l1 | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
         "| " + " | ".join("---" for _ in range(93)) + " |",
     ])
-    for row, cut, oracle in zip(result.iterations, result.cuts, result.oracles):
+    cut_offset = 0
+    for row, oracle in zip(result.iterations, result.oracles):
+        cut_count = max(1, row.generated_cut_count)
+        cut_group = result.cuts[cut_offset:cut_offset + cut_count]
+        cut_offset += cut_count
+        cut = max(
+            cut_group,
+            key=lambda item: (item.bnu_covered_tap_count, item.dual_backed_leaf_count),
+        )
         lines.append(
             f"| {row.iteration} | {row.selected_tap} | {row.master_lower_bound:.10f} | "
             f"{row.master_cut_row_count} | {row.master_active_cut_count} | "
@@ -417,13 +425,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"{oracle.max_final_cycle_sdp_violation:.3e} | "
             f"{oracle.max_final_cycle_ms_violation:.3e} | "
             f"{cut.scenario_count} | {cut.scenario_aggregation_source} | "
-            f"{row.dual_backed_leaf_count} | {cut.bnu_tap_domain_status} | "
+            f"{cut.dual_backed_leaf_count} | {cut.bnu_tap_domain_status} | "
             f"{cut.bnu_tap_count} | {cut.bnu_covered_tap_count} | "
             f"{cut.bnu_missing_tap_count} | {cut.bnu_leaf_union_status} | "
             f"{cut.bnu_leaf_count} | {cut.bnu_dual_backed_leaf_count} | "
             f"{cut.bnu_missing_dual_leaf_count} | {cut.bnu_partition_status} | "
             f"{cut.bnu_partition_leaf_count} | {cut.bnu_partition_volume_gap:.3e} | "
-            f"{cut.bnu_partition_max_depth} | {row.max_dual_row_gap:.3e} | "
+            f"{cut.bnu_partition_max_depth} | {cut.max_dual_row_gap:.3e} | "
             f"{cut.max_cglp_certificate_residual:.3e} | {cut.symbolic_row_count} | "
             f"{cut.raw_pst_constraint_dual_row_count} | {cut.raw_pst_loss_dual_row_count} | "
             f"{cut.raw_pst_parametric_row_count} | {cut.raw_pst_loss_parametric_row_count} | "
@@ -522,13 +530,17 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "leaves. In `selected_tap_raw_symbolic_multiplier_node_rows` mode,",
         "the selected second-stage Kocuk leaf exports its raw symbolic",
         "multiplier node row directly into the Luo-Mehrotra scenario-node",
-        "CGLP; this is the BNU-style leaf-union connection used by this",
-        "validation run and it does not call an auxiliary oracle for every",
-        "tap. In finite-domain parametric mode each tap instead gets its",
-        "own local one-hot leaf region before the CGLP projection.",
+        "CGLP. In the active master-selected tap-set mode, the same",
+        "master-selected oracle also contributes an accumulated BNU row over",
+        "the tap oracles already visited by the master. This is the BNU-style",
+        "leaf-union connection used by this validation run and it does not call",
+        "an auxiliary oracle for every tap. In finite-domain parametric mode",
+        "each tap instead gets its own local one-hot leaf region before the",
+        "CGLP projection.",
         "`bnu_tap_status`, `bnu_taps`, `bnu_covered_taps`, and",
         "`bnu_missing_taps` audit whether the CGLP node union covers only the",
-        "selected first-stage tap or the whole finite tap domain.",
+        "selected first-stage tap, the accumulated master-selected tap set,",
+        "or the whole finite tap domain.",
         "When present, the finite-domain BNU audit section is a non-driving",
         "sidecar: it runs all-tap local-region CGLP coverage and certificate",
         "checks separately from the cuts used by the master. In selector-bundle",
@@ -561,13 +573,13 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "and eta value whose objective value is the reported Benders lower bound.",
         "The summary field `bnu_connection_status` records whether",
         "BNU/CGLP cuts drive master rows, including cases where",
-        "pure selected-tap BNU cuts drive master rows. In selected-tap raw",
-        "symbolic mode, the CGLP now uses fixed-tap regions for the solved",
-        "selected-tap BNU leaves and a complement floor region for all",
-        "unvisited taps. This keeps the raw selected-tap row tight at the",
-        "master-selected tap while forcing the cut back to the global recourse",
-        "floor outside the visited region, so the master sees an all-tap-valid",
-        "CGLP row rather than a post-hoc integer fallback.",
+        "pure selected-tap BNU cuts drive master rows and cases where",
+        "selected-tap and accumulated master-selected tap-set BNU cuts both",
+        "drive the master. The active cut pool keeps the selected-tap raw",
+        "symbolic row tight at the current master point and adds a tap-set BNU",
+        "row over previously master-selected fixed-tap regions with a",
+        "complement floor region for unvisited taps, so the master sees all-tap-valid",
+        "CGLP rows rather than a post-hoc integer fallback.",
         "In finite-domain selector-bundle mode,",
         "`master_visited_all_taps` is the explicit audit of whether the master",
         "closed by visiting the whole finite tap domain.",
@@ -605,10 +617,11 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "pieces into the node cut: every source row must either be projected",
         "into the raw symbolic node row or explicitly replaced by its",
         "PST-parametric counterpart before the CGLP projection.",
-        "In selected-tap BNU mode, raw symbolic multiplier node cuts feed",
-        "the CGLP directly from the selected Kocuk leaf. In finite-domain",
-        "local-region mode, they feed the CGLP after fixed-tap local-region",
-        "normalization. `raw_symbolic_node_cuts` counts those rows,",
+        "In selected-tap and master-selected tap-set BNU modes, raw symbolic",
+        "multiplier node cuts feed the CGLP directly from the selected Kocuk",
+        "leaf and from the accumulated selected-tap fixed regions. In",
+        "finite-domain local-region mode, they feed the CGLP after fixed-tap",
+        "local-region normalization. `raw_symbolic_node_cuts` counts those rows,",
         "`raw_symbolic_node_gap` audits the raw symbolic value at the",
         "source leaf before normalization or direct projection, and",
         "`raw_symbolic_node_full_rows`/`raw_symbolic_node_selector_rows`",

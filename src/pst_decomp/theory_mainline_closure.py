@@ -168,7 +168,8 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "zero fallback rows, solver-backed Kocuk callback-policy calls "
                 "with `second_stage_oracle_status: PASS`, and "
                 "`oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`. "
-                "The active trace uses selected-tap BNU/CGLP master cuts, records "
+                "The active trace uses a selected-tap plus master-selected "
+                "tap-set BNU/CGLP cut pool as master rows, records "
                 "`finite_domain_selector_bundle_status: NOT_USED`, "
                 "`master_visited_taps: 11/13`, and "
                 "`master_visited_all_taps: False`, so the current main demo is no "
@@ -183,9 +184,10 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "aggregation. The finite-domain local-region sidecar now passes "
                 "full raw symbolic multiplier-node affine rows and raw constants "
                 "into the BNU CGLP instead of value-only selector rows; the "
-                "optional master-selected tap-set BNU path now keeps separate "
-                "selected-tap oracle histories for each finite-support scenario "
-                "before worst-case aggregation. It "
+                "master-selected tap-set BNU path now keeps separate "
+                "selected-tap oracle histories for each finite-support scenario, "
+                "adds those accumulated BNU rows to the active master cut pool, "
+                "and performs worst-case aggregation. It "
                 "remains partial because theory closure still lacks "
                 "arbitrary-network Kocuk callback closure and complete symbolic "
                 "multiplier-row coverage."
@@ -215,14 +217,14 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             "PST Benders master and second-stage oracle are connected by cuts",
             "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             "results/validation/ring_benders_decomposition.md",
-            "A one-hot master over tap variables and eta now calls only master-selected solver-backed PST oracles through the implemented Kocuk callback policy, exports selected-tap BNU raw symbolic multiplier rows into Luo-Mehrotra scenario-node CGLP cuts, aggregates finite-support scenario rows through worst-case probabilities, and enforces those cuts as explicit master rows. The active report records `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`, `finite_domain_selector_bundle_status: NOT_USED`, `master_visited_taps: 11/13`, `master_visited_all_taps: False`, BNU tap-domain and leaf-union coverage, spatial partition coverage, scenario cut-to-oracle lower-bound audits, and final master one-hot/eta identity behind the reported lower bound; the demo numerical Benders gap closes with nonzero tap -1 while the trace remains explicitly scoped as PARTIAL.",
+            "A one-hot master over tap variables and eta now calls only master-selected solver-backed PST oracles through the implemented Kocuk callback policy, exports selected-tap and master-selected tap-set BNU raw symbolic multiplier rows into Luo-Mehrotra scenario-node CGLP cuts, aggregates finite-support scenario rows through worst-case probabilities, and enforces those cuts as explicit master rows. The active report records `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`, `finite_domain_selector_bundle_status: NOT_USED`, `master_visited_taps: 11/13`, `master_visited_all_taps: False`, BNU tap-domain and leaf-union coverage including master-selected tap-set coverage, spatial partition coverage, scenario cut-to-oracle lower-bound audits, and final master one-hot/eta identity behind the reported lower bound; the demo numerical Benders gap closes with nonzero tap -1 while the trace remains explicitly scoped as PARTIAL.",
         ),
         TheoryClosureItem(
             requirement="Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP",
             status="PARTIAL",
             theory_source="literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="not_full_luo_mehrotra_closure",
-            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, audits that raw symbolic source rows are projected into the node cut or explicitly replaced by PST-parametric rows, then uses selected-tap BNU scenario-node CGLP with multiplier-certificate residuals, solved/dual-backed/missing leaf counts, and spatial partition coverage over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts. The finite-domain local-region sidecar now passes full raw symbolic multiplier-node affine rows and raw constants into the BNU CGLP rather than collapsed selector-value rows. The active trace no longer uses the finite-domain selector bundle as the main closure path; it records `finite_domain_selector_bundle_status: NOT_USED` and `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`. Each selected scenario cut records the matched second-stage oracle lower bound and nonpositive violation audit before aggregation. All generated cuts are checked for all-tap validity before master insertion; the active demo has zero post-hoc integer fallback rows. Iteration and final-master cut-row slack/violation audits confirm the resulting CGLP/Benders cuts are enforced as master rows and final-master one-hot/eta fields identify the actual lower-bound master solution. Full Kocuk/Luo symbolic multiplier-row closure is still pending.",
+            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, audits that raw symbolic source rows are projected into the node cut or explicitly replaced by PST-parametric rows, then uses selected-tap and master-selected tap-set BNU scenario-node CGLP rows with multiplier-certificate residuals, solved/dual-backed/missing leaf counts, and spatial partition coverage over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts. The finite-domain local-region sidecar now passes full raw symbolic multiplier-node affine rows and raw constants into the BNU CGLP rather than collapsed selector-value rows. The active trace no longer uses the finite-domain selector bundle as the main closure path; it records `finite_domain_selector_bundle_status: NOT_USED` and `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`. Each selected scenario cut records the matched second-stage oracle lower bound and nonpositive violation audit before aggregation. All generated cuts are checked for all-tap validity before master insertion; the active demo has zero post-hoc integer fallback rows. Iteration and final-master cut-row slack/violation audits confirm the resulting CGLP/Benders cuts are enforced as master rows and final-master one-hot/eta fields identify the actual lower-bound master solution. Full Kocuk/Luo symbolic multiplier-row closure is still pending.",
         ),
     )
     status = "PASS" if all(item.status == "PASS" for item in items) else "PARTIAL"
@@ -269,7 +271,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  raw PST symbolic master-row candidates, raw affine symbolic constant-row",
         "  candidates, raw conic symbolic support-row candidates, leaf-level raw",
         "  symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are",
-        "  propagated to the Benders trace and selected-tap BNU scenario-node CGLP,",
+        "  propagated to the Benders trace and selected-tap plus master-selected",
+        "  tap-set BNU scenario-node CGLP cut pool,",
         "  a scenario-node CGLP multiplier-certificate residual reconstructs",
         "  BNU cuts from the active node rows,",
         "  `bnu_tap_status`, `bnu_taps`, `bnu_covered_taps`, and",
@@ -287,8 +290,9 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  the finite-domain local-region BNU/CGLP sidecar now receives full",
         "  raw symbolic multiplier-node affine rows and raw constants rather",
         "  than collapsed selector-value rows,",
-        "  optional master-selected tap-set BNU accumulation is scenario-local",
-        "  before finite-support worst-case probability aggregation,",
+        "  master-selected tap-set BNU accumulation is scenario-local and",
+        "  contributes active master rows before finite-support worst-case",
+        "  probability aggregation,",
         "  `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION` records that",
         "  the active recourse calls follow the master-selected tap sequence,",
         "  iteration and final-master cut-row slack and violation audits confirm",

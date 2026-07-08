@@ -37,7 +37,8 @@ Status: PARTIAL
   raw PST symbolic master-row candidates, raw affine symbolic constant-row
   candidates, raw conic symbolic support-row candidates, leaf-level raw
   symbolic multiplier node cuts with fixed-leaf objective reconstruction, and raw multiplier contributions are
-  propagated to the Benders trace and selected-tap BNU scenario-node CGLP,
+  propagated to the Benders trace and selected-tap plus master-selected
+  tap-set BNU scenario-node CGLP cut pool,
   a scenario-node CGLP multiplier-certificate residual reconstructs
   BNU cuts from the active node rows,
   `bnu_tap_status`, `bnu_taps`, `bnu_covered_taps`, and
@@ -55,8 +56,9 @@ Status: PARTIAL
   the finite-domain local-region BNU/CGLP sidecar now receives full
   raw symbolic multiplier-node affine rows and raw constants rather
   than collapsed selector-value rows,
-  optional master-selected tap-set BNU accumulation is scenario-local
-  before finite-support worst-case probability aggregation,
+  master-selected tap-set BNU accumulation is scenario-local and
+  contributes active master rows before finite-support worst-case
+  probability aggregation,
   `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION` records that
   the active recourse calls follow the master-selected tap sequence,
   iteration and final-master cut-row slack and violation audits confirm

@@ -160,6 +160,7 @@ class RingBendersIteration:
     dual_backed_leaf_count: int
     dual_row_count: int
     max_dual_row_gap: float
+    generated_cut_count: int = 1
 
 
 @dataclass(frozen=True)
@@ -1212,17 +1213,11 @@ def solve_ring_benders_pst(
                     global_floor=global_floor,
                     parametric_all_tap_rows=parametric_all_tap_rows,
                     parametric_max_nodes=max_nodes_per_tap,
-                    covered_tap_oracles=(
-                        scenario_history
-                        if use_accumulated_selected_tap_bnu_regions
-                        else None
-                    ),
+                    covered_tap_oracles=None,
                     use_selected_tap_raw_symbolic_node_rows=(
                         use_selected_tap_raw_symbolic_node_rows
                     ),
-                    use_selected_tap_complement_floor=(
-                        use_accumulated_selected_tap_bnu_regions
-                    ),
+                    use_selected_tap_complement_floor=False,
                     use_kocuk_callback_policy=use_kocuk_callback_policy,
                     use_obbt_bound_tightening=use_obbt_bound_tightening,
                     use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -1249,17 +1244,11 @@ def solve_ring_benders_pst(
                 global_floor=global_floor,
                 parametric_all_tap_rows=parametric_all_tap_rows,
                 parametric_max_nodes=max_nodes_per_tap,
-                covered_tap_oracles=(
-                    accumulated_selected_tap_oracles
-                    if use_accumulated_selected_tap_bnu_regions
-                    else None
-                ),
+                covered_tap_oracles=None,
                 use_selected_tap_raw_symbolic_node_rows=(
                     use_selected_tap_raw_symbolic_node_rows
                 ),
-                use_selected_tap_complement_floor=(
-                    use_accumulated_selected_tap_bnu_regions
-                ),
+                use_selected_tap_complement_floor=False,
                 use_kocuk_callback_policy=use_kocuk_callback_policy,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
                 use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -1305,6 +1294,7 @@ def solve_ring_benders_pst(
                         global_floor=global_floor,
                         parametric_all_tap_rows=False,
                         parametric_max_nodes=max_nodes_per_tap,
+                        covered_tap_oracles=None,
                         use_selected_tap_raw_symbolic_node_rows=True,
                         use_selected_tap_complement_floor=True,
                         use_kocuk_callback_policy=use_kocuk_callback_policy,
@@ -1332,6 +1322,7 @@ def solve_ring_benders_pst(
                     global_floor=global_floor,
                     parametric_all_tap_rows=False,
                     parametric_max_nodes=max_nodes_per_tap,
+                    covered_tap_oracles=None,
                     use_selected_tap_raw_symbolic_node_rows=True,
                     use_selected_tap_complement_floor=True,
                     use_kocuk_callback_policy=use_kocuk_callback_policy,
@@ -1366,7 +1357,87 @@ def solve_ring_benders_pst(
             cut=cut,
             scenario_oracles=scenario_oracles,
         )
-        cuts = cuts + (cut,)
+        cuts_to_add = (cut,)
+        if (
+            use_accumulated_selected_tap_bnu_regions
+            and use_selected_tap_raw_symbolic_node_rows
+        ):
+            if uses_distinct_scenario_cases:
+                accumulated_scenario_cglp_cuts = tuple(
+                    solve_leaf_cglp_cut(
+                        case=scenario_case,
+                        tap_values=scenario_case.tap_values,
+                        selected_tap=master.selected_tap,
+                        oracle=scenario_oracle,
+                        global_floor=global_floor,
+                        parametric_all_tap_rows=False,
+                        parametric_max_nodes=max_nodes_per_tap,
+                        covered_tap_oracles=scenario_history,
+                        use_selected_tap_raw_symbolic_node_rows=True,
+                        use_selected_tap_complement_floor=True,
+                        use_kocuk_callback_policy=use_kocuk_callback_policy,
+                        use_obbt_bound_tightening=use_obbt_bound_tightening,
+                        use_obbt_dual_improvement=use_obbt_dual_improvement,
+                        use_cut_loop=use_cut_loop,
+                        use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                        use_cycle_discretized_mccormick_cut_loop=(
+                            use_cycle_discretized_mccormick_cut_loop
+                        ),
+                        use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                    )
+                    for scenario_case, scenario_oracle, scenario_history in zip(
+                        scenario_cases,
+                        scenario_oracles,
+                        accumulated_scenario_selected_tap_oracles,
+                    )
+                )
+                accumulated_cglp_cut = accumulated_scenario_cglp_cuts[0]
+            else:
+                accumulated_cglp_cut = solve_leaf_cglp_cut(
+                    case=case,
+                    tap_values=case.tap_values,
+                    selected_tap=master.selected_tap,
+                    oracle=oracle,
+                    global_floor=global_floor,
+                    parametric_all_tap_rows=False,
+                    parametric_max_nodes=max_nodes_per_tap,
+                    covered_tap_oracles=accumulated_selected_tap_oracles,
+                    use_selected_tap_raw_symbolic_node_rows=True,
+                    use_selected_tap_complement_floor=True,
+                    use_kocuk_callback_policy=use_kocuk_callback_policy,
+                    use_obbt_bound_tightening=use_obbt_bound_tightening,
+                    use_obbt_dual_improvement=use_obbt_dual_improvement,
+                    use_cut_loop=use_cut_loop,
+                    use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                    use_cycle_discretized_mccormick_cut_loop=(
+                        use_cycle_discretized_mccormick_cut_loop
+                    ),
+                    use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                )
+                accumulated_scenario_cglp_cuts = None
+            accumulated_cut = _ring_benders_cut_from_cglp(
+                cglp_cut=accumulated_cglp_cut,
+                selected_tap=master.selected_tap,
+                master_y=master.y,
+                scenario_count=scenario_count,
+                total_variation_radius=total_variation_radius,
+                scenario_cglp_cuts=accumulated_scenario_cglp_cuts,
+                scenario_load_multipliers=scenario_load_multipliers_tuple,
+            )
+            accumulated_cut = _validated_fallback_cut(
+                case=case,
+                cut=accumulated_cut,
+                selected_tap=master.selected_tap,
+                recourse_lower_bound=oracle_lower,
+                global_floor=global_floor,
+                tolerance=gap_tolerance,
+            )
+            accumulated_cut = _audit_scenario_cut_oracle_lower_bounds(
+                cut=accumulated_cut,
+                scenario_oracles=scenario_oracles,
+            )
+            cuts_to_add = cuts_to_add + (accumulated_cut,)
+        cuts = cuts + cuts_to_add
         oracles = oracles + (oracle,)
         scenario_oracles_by_iteration = scenario_oracles_by_iteration + (
             scenario_oracles,
@@ -1391,6 +1462,7 @@ def solve_ring_benders_pst(
                 dual_backed_leaf_count=cut.dual_backed_leaf_count,
                 dual_row_count=cut.dual_row_count,
                 max_dual_row_gap=cut.max_dual_row_gap,
+                generated_cut_count=len(cuts_to_add),
             ),
         )
 
@@ -1579,4 +1651,5 @@ def build_active_ring_benders_demo() -> RingBendersPSTResult:
         use_kocuk_callback_policy=True,
         scenario_count=2,
         total_variation_radius=0.4,
+        use_accumulated_selected_tap_bnu_regions=True,
     )

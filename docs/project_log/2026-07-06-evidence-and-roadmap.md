@@ -25,8 +25,9 @@ toward PST siting and sizing.
 ## 2026-07-08 BNU/CGLP Closure Push
 
 - Tap has no direct cost; the master objective is eta only.
-- Active Benders demo remains the master-selected selected-tap BNU/CGLP path,
-  not a finite-domain selector-bundle enumeration.
+- Active Benders demo now uses a master-selected cut pool with selected-tap
+  BNU/CGLP rows plus accumulated master-selected tap-set BNU/CGLP rows, not a
+  finite-domain selector-bundle enumeration.
 - Finite-domain local-region BNU/CGLP is kept as a sidecar/audit path, but its
   node rows now pass the full raw symbolic multiplier affine expression and raw
   constant from each fixed-tap spatial leaf into the CGLP. The previous
@@ -38,6 +39,12 @@ toward PST siting and sizing.
 - Extended that accumulation to finite-support scenario recourse: each
   scenario now keeps its own selected-tap oracle history before
   Luo-Mehrotra worst-case probability aggregation.
+- Moved the active Benders path from selected-tap-only BNU rows to a two-row
+  cut pool per master-selected oracle: the selected-tap raw-symbolic BNU row
+  keeps the current master point tight, while the master-selected tap-set BNU
+  row accumulates already visited tap regions. The active no-cost demo still
+  closes at nonzero tap -1 without visiting the full 13-tap domain and without
+  enabling the finite-domain selector bundle.
 - Generalized the fixed-tap AC upper-bound solve from the 3-bus state layout to
   the RingACCase non-slack state dimension, then added a solver-backed Kocuk
   callback-policy test for a 4-bus ring: the length-4 simple-cycle family is

@@ -908,7 +908,15 @@ def solve_leaf_cglp_cut(
                         raw_symbolic_node_raw_constant_l1=abs(constant),
                     ),
                 )
-                node_regions = node_regions + (_fixed_tap_region(tap_values, tap),)
+                node_region = (
+                    one_hot_region(tap_values)
+                    if (
+                        use_accumulated_tap_rows
+                        and not use_selected_tap_complement_floor
+                    )
+                    else _fixed_tap_region(tap_values, tap)
+                )
+                node_regions = node_regions + (node_region,)
     else:
         for leaf in leaves:
             multiplier_rows, multiplier_active_rows, multiplier_l1 = (

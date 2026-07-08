@@ -27,8 +27,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn(
             result.bnu_connection_status,
             {
-                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC",
-                "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
+                "MASTER_SELECTED_TAP_SET_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
             },
         )
         self.assertTrue(result.bnu_cuts_drive_master)
@@ -41,7 +40,23 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(
             all(
                 cut.row_mode.startswith("selected_tap_raw_symbolic_multiplier_node_rows")
+                or cut.row_mode.startswith("selected_tap_set_full_raw_symbolic_multiplier_node_rows")
                 for cut in result.cuts
+            )
+        )
+        self.assertEqual(
+            max(cut.bnu_covered_tap_count for cut in result.cuts),
+            len(set(result.evaluated_taps)),
+        )
+        self.assertLess(
+            max(cut.bnu_covered_tap_count for cut in result.cuts),
+            len(result.final_master_y),
+        )
+        self.assertTrue(
+            any(
+                cut.row_mode
+                == "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor"
+                for cut in result.cuts[1:]
             )
         )
 
@@ -355,10 +370,16 @@ class RingBendersDecompositionTests(unittest.TestCase):
             any(cut.bnu_covered_tap_count > 1 for cut in result.cuts[1:])
         )
         self.assertTrue(
-            all(
+            any(
                 cut.row_mode
                 == "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor"
                 for cut in result.cuts[1:]
+            )
+        )
+        self.assertTrue(
+            any(
+                cut.row_mode.startswith("selected_tap_raw_symbolic_multiplier_node_rows")
+                for cut in result.cuts
             )
         )
         self.assertTrue(all(cut.validated_all_taps for cut in result.cuts))
@@ -918,7 +939,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("bnu_partition_gap", text)
         self.assertIn("SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC", text)
         self.assertIn("spatial leaf partition", text)
-        self.assertIn("raw symbolic multiplier node cuts feed", text)
+        self.assertIn("master-selected tap-set BNU modes", text)
+        self.assertIn("multiplier node cuts feed the CGLP", text)
         self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("raw_symbolic_candidates", text)
         self.assertIn("raw_symbolic_gap", text)
