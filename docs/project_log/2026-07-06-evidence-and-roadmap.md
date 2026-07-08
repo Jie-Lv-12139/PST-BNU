@@ -687,3 +687,13 @@ large run for a valid decomposition.
   This remains `PARTIAL / NOT COMPLETE`: it makes the BNU tap-domain handoff
   explicit, but does not complete arbitrary-network Kocuk callback closure or
   every AC/SOCP symbolic multiplier-row master cut.
+- Added a non-driving finite-domain BNU audit sidecar to the active ring
+  Benders report. The selected-tap BNU raw-symbolic cuts still drive the
+  master, while `finite_domain_bnu_audit_status`,
+  `finite_domain_bnu_audit_tap_coverage`,
+  `finite_domain_bnu_audit_dual_rows`, and
+  `finite_domain_bnu_audit_cglp_cert_gap` run the all-tap local-region CGLP
+  machinery as evidence only. This remains `PARTIAL / NOT COMPLETE`: it
+  answers the tap-domain coverage audit question, but it is not the complete
+  Kocuk solver-backed branch-and-cut plus Luo-Mehrotra symbolic multiplier-row
+  closure.

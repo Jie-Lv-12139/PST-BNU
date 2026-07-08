@@ -49,6 +49,8 @@ Status: PARTIAL
   `bnu_partition_status`, `bnu_partition_leaves`,
   `bnu_partition_gap`, and `bnu_partition_depth` carry the Kocuk
   spatial leaf partition certificate into the same BNU union,
+  finite-domain BNU audit sidecar fields record all-tap local-region
+  CGLP coverage and certificate residuals without driving the master,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   and final-master one-hot/eta fields identify the actual lower-bound

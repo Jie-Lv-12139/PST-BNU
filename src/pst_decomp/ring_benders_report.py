@@ -94,6 +94,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         str(count)
         for count in sorted({cut.bnu_missing_tap_count for cut in result.cuts})
     )
+    audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
         "",
@@ -151,11 +152,46 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- obbt_dual_improvement: `{obbt_dual_statuses}`",
         "- dynamic_at_envelope_cut_loop: `DYNAMIC_AT_ENVELOPE_CUT_LOOP`",
         "",
+    ]
+    if audit is not None:
+        lines.extend([
+            "## Finite-Domain BNU Audit",
+            "",
+            f"- finite_domain_bnu_audit_status: `{audit.status}`",
+            f"- finite_domain_bnu_audit_selected_tap: `{audit.selected_tap}`",
+            (
+                "- finite_domain_bnu_audit_tap_coverage: "
+                f"`{audit.covered_tap_count}/{audit.tap_count}`"
+            ),
+            f"- finite_domain_bnu_audit_missing_taps: `{audit.missing_tap_count}`",
+            f"- finite_domain_bnu_audit_row_mode: `{audit.row_mode}`",
+            f"- finite_domain_bnu_audit_leaves: `{audit.leaf_count}`",
+            f"- finite_domain_bnu_audit_dual_leaves: `{audit.dual_backed_leaf_count}`",
+            (
+                "- finite_domain_bnu_audit_missing_dual_leaves: "
+                f"`{audit.missing_dual_leaf_count}`"
+            ),
+            f"- finite_domain_bnu_audit_partition_status: `{audit.partition_status}`",
+            f"- finite_domain_bnu_audit_partition_leaves: `{audit.partition_leaf_count}`",
+            f"- finite_domain_bnu_audit_partition_gap: `{audit.partition_volume_gap:.3e}`",
+            f"- finite_domain_bnu_audit_partition_depth: `{audit.partition_max_depth}`",
+            f"- finite_domain_bnu_audit_dual_rows: `{audit.dual_row_count}`",
+            (
+                "- finite_domain_bnu_audit_cglp_certificates: "
+                f"`{audit.cglp_certificate_count}`"
+            ),
+            (
+                "- finite_domain_bnu_audit_cglp_cert_gap: "
+                f"`{audit.max_cglp_certificate_residual:.3e}`"
+            ),
+            "",
+        ])
+    lines.extend([
         "## Iteration Trace",
         "",
         "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | detected_kocuk_cycle_families | scheduled_kocuk_cycle_families | unsupported_kocuk_cycle_families | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | bnu_tap_status | bnu_taps | bnu_covered_taps | bnu_missing_taps | bnu_leaf_status | bnu_leaves | bnu_dual_leaves | bnu_missing_leaves | bnu_partition_status | bnu_partition_leaves | bnu_partition_gap | bnu_partition_depth | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
         "| " + " | ".join("---" for _ in range(85)) + " |",
-    ]
+    ])
     for row, cut, oracle in zip(result.iterations, result.cuts, result.oracles):
         lines.append(
             f"| {row.iteration} | {row.selected_tap} | {row.master_lower_bound:.10f} | "
@@ -261,6 +297,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "`bnu_tap_status`, `bnu_taps`, `bnu_covered_taps`, and",
         "`bnu_missing_taps` audit whether the CGLP node union covers only the",
         "selected first-stage tap or the whole finite tap domain.",
+        "When present, the finite-domain BNU audit section is a non-driving",
+        "sidecar: it runs all-tap local-region CGLP coverage and certificate",
+        "checks without replacing the selected-tap cuts used by the master.",
         "`bnu_leaf_status`, `bnu_leaves`, `bnu_dual_leaves`, and",
         "`bnu_missing_leaves` audit the BNU leaf-union handoff into the",
         "CGLP: selected-tap mode must account for every solved leaf in the",

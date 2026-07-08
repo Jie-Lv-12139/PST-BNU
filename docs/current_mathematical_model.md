@@ -63,6 +63,13 @@ requirement that the branch-and-cut leaf nodes form the union used by the
 scenario-node epigraph CGLP. The demo Benders
 trace closes the numerical gap after evaluating 8 of the 13 finite taps, with
 best tap `-1`; this is not the earlier finite-domain all-tap oracle rehearsal.
+The active report now additionally runs a non-driving finite-domain BNU audit:
+`finite_domain_bnu_audit_status` and
+`finite_domain_bnu_audit_tap_coverage` check the same CGLP row machinery over
+all taps as a certificate sidecar, while the master cuts used for the numerical
+loop remain the selected-tap BNU rows. This sidecar prevents tap-domain
+coverage from being inferred from enumeration, but it is still not a full
+Kocuk/Luo closure proof.
 The cuts are still not the complete Luo-Mehrotra symbolic multiplier-row cut
 system.
 
@@ -240,6 +247,11 @@ Benders cut/report trace:
 - BNU tap-domain audit fields `bnu_tap_status`, `bnu_taps`,
   `bnu_covered_taps`, and `bnu_missing_taps`, distinguishing selected-tap
   BNU cuts from finite-domain all-tap local-region CGLP cuts;
+- finite-domain BNU sidecar fields `finite_domain_bnu_audit_status`,
+  `finite_domain_bnu_audit_tap_coverage`,
+  `finite_domain_bnu_audit_dual_rows`, and
+  `finite_domain_bnu_audit_cglp_cert_gap`, which audit all-tap local-region
+  CGLP coverage without driving the active selected-tap master loop;
 - selected-tap BNU leaf-union audit fields `bnu_leaf_status`, `bnu_leaves`,
   `bnu_dual_leaves`, and `bnu_missing_leaves`, proving whether all solved
   selected-tap Kocuk leaves have solver-dual rows before the CGLP projection;
@@ -290,8 +302,11 @@ closure. The same selected-tap BNU row now includes the spatial leaf partition
 status, partition leaf count, volume gap, and maximum depth from the Kocuk
 oracle's box-cover certificate. This proves that the CGLP handoff is backed by
 a spatial leaf partition for the current second-stage tree, but it is still not
-the complete arbitrary-network Kocuk callback family. In
-finite-domain local-region mode, the same raw symbolic multiplier node-cut
+the complete arbitrary-network Kocuk callback family. The active report also
+runs finite-domain local-region CGLP once as a non-driving sidecar audit over
+the whole tap domain, reporting all-tap BNU coverage and certificate residuals
+without using those sidecar rows as master cuts. In finite-domain local-region mode,
+the same raw symbolic multiplier node-cut
 construction feeds the finite-domain CGLP after fixed-tap local-region
 normalization instead of remaining only as report-side candidate rows. Their
 raw values are audited at the source spatial leaves before projection.
@@ -369,6 +384,8 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    missing solver-dual rows before CGLP projection,
    the BNU partition audit records the Kocuk spatial leaf-box cover status,
    volume gap, and depth for that scenario-node union,
+   the active report also includes a non-driving finite-domain BNU sidecar
+   audit over all taps with CGLP certificate residuals,
    `raw_symbolic_coverage` records that the
    fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
    before node-row assembly, the numerical Benders gap closes on the

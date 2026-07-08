@@ -265,6 +265,37 @@ class RingBendersDecompositionTests(unittest.TestCase):
             all(cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0 for cut in result.cuts)
         )
 
+    def test_benders_result_can_audit_finite_domain_bnu_without_driving_master(self):
+        case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=2,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            include_finite_domain_bnu_audit=True,
+        )
+
+        self.assertEqual(result.dual_row_status, "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO")
+        self.assertIsNotNone(result.finite_domain_bnu_audit)
+        audit = result.finite_domain_bnu_audit
+        self.assertEqual(
+            audit.status,
+            "FINITE_DOMAIN_ALL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO",
+        )
+        self.assertEqual(audit.row_mode, "finite_domain_raw_symbolic_multiplier_node_rows")
+        self.assertEqual(audit.tap_count, len(case.tap_values))
+        self.assertEqual(audit.covered_tap_count, len(case.tap_values))
+        self.assertEqual(audit.missing_tap_count, 0)
+        self.assertGreater(audit.dual_row_count, 0)
+        self.assertEqual(audit.cglp_certificate_count, audit.dual_row_count)
+        self.assertLessEqual(audit.max_cglp_certificate_residual, 1e-7)
+        text = render_ring_benders_report(result)
+        self.assertIn("finite_domain_bnu_audit_status", text)
+        self.assertIn("FINITE_DOMAIN_ALL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO", text)
+        self.assertIn("finite_domain_bnu_audit_tap_coverage", text)
+
     def test_benders_master_records_generated_cuts_as_solver_rows(self):
         case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
         result = solve_ring_benders_pst(

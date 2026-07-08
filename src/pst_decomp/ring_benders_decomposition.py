@@ -7,7 +7,7 @@ from typing import Sequence
 from scipy.optimize import Bounds as ScipyBounds
 from scipy.optimize import LinearConstraint, milp
 
-from .ring_benders_cglp import solve_leaf_cglp_cut
+from .ring_benders_cglp import RingCGLPCutData, solve_leaf_cglp_cut
 from .luo_mehrotra_decomposition import (
     ScenarioCut,
     aggregate_scenario_cuts,
@@ -134,6 +134,26 @@ class RingBendersIteration:
 
 
 @dataclass(frozen=True)
+class RingFiniteDomainBNUAudit:
+    status: str
+    selected_tap: int
+    row_mode: str
+    tap_count: int
+    covered_tap_count: int
+    missing_tap_count: int
+    leaf_count: int
+    dual_backed_leaf_count: int
+    missing_dual_leaf_count: int
+    partition_status: str
+    partition_leaf_count: int
+    partition_volume_gap: float
+    partition_max_depth: int
+    dual_row_count: int
+    cglp_certificate_count: int
+    max_cglp_certificate_residual: float
+
+
+@dataclass(frozen=True)
 class RingBendersPSTResult:
     status: str
     architecture_status: str
@@ -162,6 +182,7 @@ class RingBendersPSTResult:
     iterations: tuple[RingBendersIteration, ...]
     cuts: tuple[RingBendersCut, ...]
     oracles: tuple[RingFixedTapSpatialBNBResult, ...]
+    finite_domain_bnu_audit: RingFiniteDomainBNUAudit | None = None
 
 
 def _one_hot(tap_values: Sequence[int], selected_tap: int) -> tuple[int, ...]:
@@ -403,6 +424,116 @@ def _solve_master(
     )
 
 
+def _oracle_for_tap(
+    *,
+    case: RingACCase,
+    tap: int,
+    oracles: Sequence[RingFixedTapSpatialBNBResult],
+    max_nodes_per_tap: int,
+    gap_tolerance: float,
+    use_kocuk_callback_policy: bool,
+    use_obbt_bound_tightening: bool,
+    use_obbt_dual_improvement: bool,
+    use_cut_loop: bool,
+    use_cycle_mccormick_cut_loop: bool,
+    use_cycle_discretized_mccormick_cut_loop: bool,
+    use_cycle_sdp_cut_loop: bool,
+) -> RingFixedTapSpatialBNBResult:
+    for oracle in oracles:
+        if oracle.tap == tap:
+            return oracle
+    return solve_ring_fixed_tap_spatial_bnb(
+        case,
+        tap,
+        max_nodes=max_nodes_per_tap,
+        gap_tolerance=gap_tolerance,
+        use_kocuk_callback_policy=use_kocuk_callback_policy,
+        use_obbt_bound_tightening=use_obbt_bound_tightening,
+        use_obbt_dual_improvement=use_obbt_dual_improvement,
+        use_cut_loop=use_cut_loop,
+        use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+        use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
+        use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+    )
+
+
+def _finite_domain_bnu_audit_from_cut(
+    *,
+    selected_tap: int,
+    cut: RingCGLPCutData,
+) -> RingFiniteDomainBNUAudit:
+    return RingFiniteDomainBNUAudit(
+        status=cut.bnu_tap_domain_status,
+        selected_tap=selected_tap,
+        row_mode=cut.row_mode,
+        tap_count=cut.bnu_tap_count,
+        covered_tap_count=cut.bnu_covered_tap_count,
+        missing_tap_count=cut.bnu_missing_tap_count,
+        leaf_count=cut.bnu_leaf_count,
+        dual_backed_leaf_count=cut.bnu_dual_backed_leaf_count,
+        missing_dual_leaf_count=cut.bnu_missing_dual_leaf_count,
+        partition_status=cut.bnu_partition_status,
+        partition_leaf_count=cut.bnu_partition_leaf_count,
+        partition_volume_gap=cut.bnu_partition_volume_gap,
+        partition_max_depth=cut.bnu_partition_max_depth,
+        dual_row_count=cut.dual_row_count,
+        cglp_certificate_count=cut.cglp_certificate_count,
+        max_cglp_certificate_residual=cut.max_cglp_certificate_residual,
+    )
+
+
+def _build_finite_domain_bnu_audit(
+    *,
+    case: RingACCase,
+    selected_tap: int,
+    oracles: Sequence[RingFixedTapSpatialBNBResult],
+    max_nodes_per_tap: int,
+    gap_tolerance: float,
+    global_floor: float,
+    use_kocuk_callback_policy: bool,
+    use_obbt_bound_tightening: bool,
+    use_obbt_dual_improvement: bool,
+    use_cut_loop: bool,
+    use_cycle_mccormick_cut_loop: bool,
+    use_cycle_discretized_mccormick_cut_loop: bool,
+    use_cycle_sdp_cut_loop: bool,
+) -> RingFiniteDomainBNUAudit:
+    oracle = _oracle_for_tap(
+        case=case,
+        tap=selected_tap,
+        oracles=oracles,
+        max_nodes_per_tap=max_nodes_per_tap,
+        gap_tolerance=gap_tolerance,
+        use_kocuk_callback_policy=use_kocuk_callback_policy,
+        use_obbt_bound_tightening=use_obbt_bound_tightening,
+        use_obbt_dual_improvement=use_obbt_dual_improvement,
+        use_cut_loop=use_cut_loop,
+        use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+        use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
+        use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+    )
+    cut = solve_leaf_cglp_cut(
+        case=case,
+        tap_values=case.tap_values,
+        selected_tap=selected_tap,
+        oracle=oracle,
+        global_floor=global_floor,
+        parametric_all_tap_rows=True,
+        parametric_max_nodes=max_nodes_per_tap,
+        use_kocuk_callback_policy=use_kocuk_callback_policy,
+        use_obbt_bound_tightening=use_obbt_bound_tightening,
+        use_obbt_dual_improvement=use_obbt_dual_improvement,
+        use_cut_loop=use_cut_loop,
+        use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+        use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
+        use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+    )
+    return _finite_domain_bnu_audit_from_cut(
+        selected_tap=selected_tap,
+        cut=cut,
+    )
+
+
 def solve_ring_benders_pst(
     *,
     case: RingACCase,
@@ -421,6 +552,7 @@ def solve_ring_benders_pst(
     use_cycle_sdp_cut_loop: bool = True,
     scenario_count: int = 1,
     total_variation_radius: float = 0.0,
+    include_finite_domain_bnu_audit: bool = False,
 ) -> RingBendersPSTResult:
     cuts: tuple[RingBendersCut, ...] = ()
     iterations: tuple[RingBendersIteration, ...] = ()
@@ -736,6 +868,26 @@ def solve_ring_benders_pst(
         and _pst_on_ring(case)
         and all(cut.validated_all_taps for cut in cuts)
     )
+    audit_tap = incumbent_tap if incumbent_tap is not None else final_master.selected_tap
+    finite_domain_bnu_audit = (
+        _build_finite_domain_bnu_audit(
+            case=case,
+            selected_tap=audit_tap,
+            oracles=oracles,
+            max_nodes_per_tap=max_nodes_per_tap,
+            gap_tolerance=gap_tolerance,
+            global_floor=global_floor,
+            use_kocuk_callback_policy=use_kocuk_callback_policy,
+            use_obbt_bound_tightening=use_obbt_bound_tightening,
+            use_obbt_dual_improvement=use_obbt_dual_improvement,
+            use_cut_loop=use_cut_loop,
+            use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+            use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
+            use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+        )
+        if include_finite_domain_bnu_audit
+        else None
+    )
     theory_closure_status = "NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE"
     return RingBendersPSTResult(
         status="PARTIAL",
@@ -777,4 +929,5 @@ def solve_ring_benders_pst(
         iterations=iterations,
         cuts=cuts,
         oracles=oracles,
+        finite_domain_bnu_audit=finite_domain_bnu_audit,
     )

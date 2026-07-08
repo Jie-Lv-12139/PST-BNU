@@ -15,6 +15,7 @@ def main() -> None:
         use_kocuk_callback_policy=True,
         scenario_count=2,
         total_variation_radius=0.4,
+        include_finite_domain_bnu_audit=True,
     )
     output = Path("results/validation/ring_benders_decomposition.md")
     output.parent.mkdir(parents=True, exist_ok=True)
