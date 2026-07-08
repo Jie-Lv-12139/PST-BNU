@@ -167,7 +167,10 @@ master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
 solution on the ring, no all-tap master visit, and solver-backed scenario
 Kocuk oracle status must all hold together. The Benders report now also
 records `active_ring_kocuk_luo_solver_backed_closure_status: PASS` as the
-active-ring executable Kocuk-Luo solver-backed closure gate, and records
+active-ring executable Kocuk-Luo solver-backed closure gate. That gate now
+inspects the active cut pool directly and rejects any cut whose `row_mode` or
+`source` is a post-hoc fallback, so a supplied PASS status string cannot
+reintroduce enumeration-backed rows into the active closure claim. It also records
 `second_stage_branching_certificate_status`,
 `second_stage_branching_certificate_solved_nodes`, and
 `second_stage_branching_certificate_gap`, so the multi-node Kocuk spatial BNB
@@ -590,7 +593,8 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   cuts on the extra CGLP certificate row required to protect unvisited tap
   regions in each finite-support scenario,
   `active_ring_kocuk_luo_solver_backed_closure_status: PASS` gates the
-  active-ring Kocuk-Luo solver-backed trace without claiming arbitrary-network
+  active-ring Kocuk-Luo solver-backed trace, including direct rejection of
+  any post-hoc fallback `row_mode` or `source`, without claiming arbitrary-network
   Kocuk/Luo closure, `second_stage_branching_certificate_status: PASS`
   attaches a multi-node Kocuk callback-policy spatial BNB certificate to the
   active nonzero-tap Benders recourse, the numerical Benders gap closes on the

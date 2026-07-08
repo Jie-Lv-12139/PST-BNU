@@ -266,6 +266,51 @@ class RingBendersDecompositionTests(unittest.TestCase):
             text,
         )
 
+    def test_active_solver_backed_gate_rejects_post_hoc_fallback_rows(self):
+        result = build_active_ring_benders_demo()
+        fallback_cut = replace(
+            result.cuts[0],
+            source="validated_integer_l_shaped_fallback_from_invalid_raw_symbolic",
+            row_mode=(
+                "selected_tap_validated_integer_l_shaped_fallback_"
+                "from_invalid_raw_symbolic"
+            ),
+        )
+        final_master = ring_benders_module.RingMasterSolution(
+            status="optimal",
+            selected_tap=result.final_master_selected_tap,
+            eta_value=result.final_master_eta_value,
+            lower_bound=result.lower_bound,
+            y=result.final_master_y,
+            master_cut_row_count=len(result.cuts),
+            master_active_cut_count=result.final_master_active_cut_count,
+            max_master_cut_violation=0.0,
+            min_master_cut_slack=result.final_master_min_cut_slack,
+        )
+
+        status = (
+            ring_benders_module._active_ring_kocuk_luo_solver_backed_closure_status(
+                integrated_benders_kocuk_luo_status="PASS",
+                strict_luo_decomposition_status="PASS",
+                master_solver_backed_cut_status="PASS",
+                fixed_leaf_symbolic_multiplier_closure_status="PASS",
+                second_stage_branching_certificate_status="PASS",
+                second_stage_scenario_kocuk_status="PASS",
+                oracle_call_policy="MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
+                benders_gap_closed=True,
+                final_master=final_master,
+                incumbent_tap=result.reported_solution_tap,
+                pst_on_ring=result.pst_on_ring,
+                has_ring_network=result.has_ring_network,
+                cuts=(fallback_cut,) + result.cuts[1:],
+                oracles=result.oracles,
+                scenario_oracles=result.scenario_oracles,
+                tolerance=1e-3,
+            )
+        )
+
+        self.assertEqual(status, "POST_HOC_FALLBACK_CUT_USED")
+
     def test_one_hot_cut_is_valid_for_every_ring_tap(self):
         case = RingACCase.sample()
         cut = build_one_hot_optimality_cut(

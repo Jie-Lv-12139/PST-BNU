@@ -888,6 +888,11 @@ def _active_ring_kocuk_luo_solver_backed_closure_status(
     if any(cut.domain_bundle_target_taps for cut in cuts):
         return "FINITE_DOMAIN_SELECTOR_BUNDLE_USED"
     if any(
+        "fallback" in cut.row_mode.lower() or "fallback" in cut.source.lower()
+        for cut in cuts
+    ):
+        return "POST_HOC_FALLBACK_CUT_USED"
+    if any(
         not _solver_backed_symbolic_cut_certificate_valid(cut, tolerance)
         for cut in cuts
     ):

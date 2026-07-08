@@ -82,6 +82,10 @@ toward PST siting and sizing.
   cut must now include the extra complement-floor CGLP certificate row in every
   finite-support scenario; tampering certificate counts back to the raw dual-row
   count is rejected by `_solver_backed_symbolic_cut_certificate_valid`.
+- Hardened the active solver-backed Kocuk-Luo closure gate against fallback row
+  injection: `_active_ring_kocuk_luo_solver_backed_closure_status` now rejects
+  any active cut whose `row_mode` or `source` is a post-hoc fallback, even if
+  caller-supplied status strings are `PASS`.
 - Added a `min_solved_nodes` certificate mode to the Kocuk spatial BNB oracle
   and attached `second_stage_branching_certificate_status: PASS` to the active
   Benders report, so the reported nonzero tap carries a multi-node
