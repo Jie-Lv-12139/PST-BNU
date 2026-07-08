@@ -297,6 +297,10 @@ Benders cut/report trace:
   tap oracles already chosen by the master, projects their full raw symbolic
   multiplier-node rows through one CGLP union, and covers unvisited taps by a
   complement floor region instead of solving the full tap domain upfront;
+- for finite-support Luo-Mehrotra scenario recourse, that tap-set BNU
+  accumulation is scenario-local: each scenario stores only its own
+  master-selected fixed-tap oracles and projects its own accumulated leaf
+  regions before worst-case probability aggregation;
 - finite-domain BNU sidecar and selector-bundle fields remain implemented as
   optional acceleration/audit paths, but the active report records
   `finite_domain_selector_bundle_status: NOT_USED`;
@@ -365,6 +369,9 @@ fixed-tap leaf regions in a single CGLP, and add one complement floor region
 for taps not yet selected by the master. This is still partial because the
 active demo remains the previously validated selected-tap path, while full
 finite-domain all-tap closure is not used as the active proof.
+For finite-support scenario recourse, the same mode keeps a separate selected
+tap oracle history for each scenario case before scenario cut aggregation, so
+scenario-local BNU rows are not mixed across load scenarios.
 The row-level raw symbolic projection audit now records how many raw PST,
 affine, and conic symbolic source rows exist at the leaf, how many are
 projected into the node cut, how many same-source affine rows are replaced by

@@ -1083,6 +1083,10 @@ def solve_ring_benders_pst(
         tuple[int, RingFixedTapSpatialBNBResult],
         ...,
     ] = ()
+    accumulated_scenario_selected_tap_oracles: tuple[
+        tuple[tuple[int, RingFixedTapSpatialBNBResult], ...],
+        ...,
+    ] = tuple(() for _scenario in range(scenario_count))
     evaluated_taps: tuple[int, ...] = ()
     incumbent_tap: int | None = None
     incumbent_upper = inf
@@ -1128,6 +1132,18 @@ def solve_ring_benders_pst(
                 )
                 for scenario_case in scenario_cases
             )
+            if use_accumulated_selected_tap_bnu_regions:
+                accumulated_scenario_selected_tap_oracles = tuple(
+                    tuple(
+                        (tap, tap_oracle)
+                        for tap, tap_oracle in scenario_history
+                        if tap != master.selected_tap
+                    ) + ((master.selected_tap, scenario_oracle),)
+                    for scenario_history, scenario_oracle in zip(
+                        accumulated_scenario_selected_tap_oracles,
+                        scenario_oracles,
+                    )
+                )
             oracle = scenario_oracles[0]
         else:
             oracle = solve_ring_fixed_tap_spatial_bnb(
@@ -1196,8 +1212,16 @@ def solve_ring_benders_pst(
                     global_floor=global_floor,
                     parametric_all_tap_rows=parametric_all_tap_rows,
                     parametric_max_nodes=max_nodes_per_tap,
+                    covered_tap_oracles=(
+                        scenario_history
+                        if use_accumulated_selected_tap_bnu_regions
+                        else None
+                    ),
                     use_selected_tap_raw_symbolic_node_rows=(
                         use_selected_tap_raw_symbolic_node_rows
+                    ),
+                    use_selected_tap_complement_floor=(
+                        use_accumulated_selected_tap_bnu_regions
                     ),
                     use_kocuk_callback_policy=use_kocuk_callback_policy,
                     use_obbt_bound_tightening=use_obbt_bound_tightening,
@@ -1209,9 +1233,10 @@ def solve_ring_benders_pst(
                     ),
                     use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 )
-                for scenario_case, scenario_oracle in zip(
+                for scenario_case, scenario_oracle, scenario_history in zip(
                     scenario_cases,
                     scenario_oracles,
+                    accumulated_scenario_selected_tap_oracles,
                 )
             )
             cglp_cut = scenario_cglp_cuts[0]

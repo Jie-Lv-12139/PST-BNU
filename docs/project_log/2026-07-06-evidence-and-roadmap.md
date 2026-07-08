@@ -35,6 +35,9 @@ toward PST siting and sizing.
   oracles already selected by the master, combines their fixed-tap leaf regions
   in one CGLP, and covers unvisited taps by a complement floor instead of
   solving every tap upfront.
+- Extended that accumulation to finite-support scenario recourse: each
+  scenario now keeps its own selected-tap oracle history before
+  Luo-Mehrotra worst-case probability aggregation.
 - Status is still PARTIAL / NOT COMPLETE: this advances the Luo-Mehrotra BNU
   connection, but does not yet complete arbitrary-network Kocuk callbacks or
   every raw AC/SOCP symbolic multiplier row.

@@ -182,7 +182,10 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "value against that scenario oracle lower bound before "
                 "aggregation. The finite-domain local-region sidecar now passes "
                 "full raw symbolic multiplier-node affine rows and raw constants "
-                "into the BNU CGLP instead of value-only selector rows. It "
+                "into the BNU CGLP instead of value-only selector rows; the "
+                "optional master-selected tap-set BNU path now keeps separate "
+                "selected-tap oracle histories for each finite-support scenario "
+                "before worst-case aggregation. It "
                 "remains partial because theory closure still lacks "
                 "arbitrary-network Kocuk callback closure and complete symbolic "
                 "multiplier-row coverage."
@@ -284,6 +287,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  the finite-domain local-region BNU/CGLP sidecar now receives full",
         "  raw symbolic multiplier-node affine rows and raw constants rather",
         "  than collapsed selector-value rows,",
+        "  optional master-selected tap-set BNU accumulation is scenario-local",
+        "  before finite-support worst-case probability aggregation,",
         "  `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION` records that",
         "  the active recourse calls follow the master-selected tap sequence,",
         "  iteration and final-master cut-row slack and violation audits confirm",

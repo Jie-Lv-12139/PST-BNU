@@ -55,6 +55,8 @@ Status: PARTIAL
   the finite-domain local-region BNU/CGLP sidecar now receives full
   raw symbolic multiplier-node affine rows and raw constants rather
   than collapsed selector-value rows,
+  optional master-selected tap-set BNU accumulation is scenario-local
+  before finite-support worst-case probability aggregation,
   `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION` records that
   the active recourse calls follow the master-selected tap sequence,
   iteration and final-master cut-row slack and violation audits confirm
