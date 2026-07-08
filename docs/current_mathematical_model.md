@@ -244,6 +244,12 @@ Benders cut/report trace:
   affine, and conic symbolic pieces;
 - raw symbolic multiplier node cuts that feed either the selected-tap BNU
   scenario-node CGLP or the finite-domain CGLP over fixed-tap local regions;
+- row-level raw symbolic projection audit fields `raw_symbolic_source_rows`,
+  `raw_symbolic_projected_rows`, `raw_symbolic_replaced_rows`,
+  `raw_symbolic_unaccounted_rows`, and `raw_symbolic_projection_status`,
+  proving that every raw PST, affine, and conic symbolic source row is either
+  projected into the node cut or explicitly replaced by the PST-parametric row
+  before the CGLP projection;
 - BNU tap-domain audit fields `bnu_tap_status`, `bnu_taps`,
   `bnu_covered_taps`, and `bnu_missing_taps`, distinguishing selected-tap
   BNU cuts from finite-domain all-tap local-region CGLP cuts;
@@ -310,6 +316,11 @@ the same raw symbolic multiplier node-cut
 construction feeds the finite-domain CGLP after fixed-tap local-region
 normalization instead of remaining only as report-side candidate rows. Their
 raw values are audited at the source spatial leaves before projection.
+The row-level raw symbolic projection audit now records how many raw PST,
+affine, and conic symbolic source rows exist at the leaf, how many are
+projected into the node cut, how many same-source affine rows are replaced by
+PST-parametric rows, and whether any source row remains unaccounted before the
+CGLP handoff.
 At the master layer, every generated cut is inserted as an explicit
 `eta >= cut(y)` row. The trace now records how many such rows are present when
 the master is solved, how many are active at the current one-hot solution, the

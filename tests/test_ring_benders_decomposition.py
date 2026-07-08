@@ -512,6 +512,30 @@ class RingBendersDecompositionTests(unittest.TestCase):
             - cut.raw_symbolic_multiplier_replaced_affine_row_count
             + cut.raw_conic_symbolic_support_row_count,
         )
+        self.assertEqual(
+            cut.raw_symbolic_projection_status,
+            "ALL_RAW_SYMBOLIC_ROWS_PROJECTED_OR_REPLACED_NOT_FULL_PARAMETRIC",
+        )
+        self.assertEqual(
+            cut.raw_symbolic_projection_source_row_count,
+            cut.raw_pst_symbolic_master_row_count
+            + cut.raw_affine_symbolic_constant_row_count
+            + cut.raw_conic_symbolic_support_row_count,
+        )
+        self.assertEqual(
+            cut.raw_symbolic_projection_projected_row_count,
+            cut.raw_symbolic_multiplier_piece_row_count,
+        )
+        self.assertEqual(
+            cut.raw_symbolic_projection_replaced_row_count,
+            cut.raw_symbolic_multiplier_replaced_affine_row_count,
+        )
+        self.assertEqual(cut.raw_symbolic_projection_unaccounted_row_count, 0)
+        self.assertEqual(
+            cut.raw_symbolic_projection_source_row_count,
+            cut.raw_symbolic_projection_projected_row_count
+            + cut.raw_symbolic_projection_replaced_row_count,
+        )
         self.assertEqual(cut.raw_symbolic_multiplier_candidate_count, cut.dual_row_count)
         self.assertLessEqual(cut.max_raw_symbolic_multiplier_objective_gap, 1e-7)
         self.assertLessEqual(cut.max_raw_pst_parametric_row_residual, 1e-7)
@@ -573,6 +597,10 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("raw_conic_sym_resid", text)
         self.assertIn("raw_symbolic_piece_rows", text)
         self.assertIn("raw_symbolic_replaced_affine", text)
+        self.assertIn("raw_symbolic_source_rows", text)
+        self.assertIn("raw_symbolic_projected_rows", text)
+        self.assertIn("raw_symbolic_unaccounted_rows", text)
+        self.assertIn("raw_symbolic_projection_status", text)
         self.assertIn("raw_symbolic_node_cuts", text)
         self.assertIn("bnu_leaf_status", text)
         self.assertIn("bnu_tap_status", text)

@@ -58,6 +58,8 @@ Status: PARTIAL
   non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,
   `raw_symbolic_coverage` records that every fixed-leaf solver dual row
   has a raw affine or SOC recourse-row export before node-row assembly,
+  row-level raw symbolic projection fields audit source, projected,
+  replaced, and unaccounted symbolic rows before CGLP projection,
   and the active Benders validation uses
   raw symbolic multiplier node cuts assembled from audited SOCP dual rows.
   Finite-support scenario cuts are also aggregated through the

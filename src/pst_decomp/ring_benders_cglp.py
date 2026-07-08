@@ -92,6 +92,10 @@ class RingLeafDualRow:
     max_raw_conic_symbolic_support_residual: float
     raw_symbolic_multiplier_piece_row_count: int
     raw_symbolic_multiplier_replaced_affine_row_count: int
+    raw_symbolic_projection_source_row_count: int
+    raw_symbolic_projection_projected_row_count: int
+    raw_symbolic_projection_replaced_row_count: int
+    raw_symbolic_projection_unaccounted_row_count: int
     raw_symbolic_multiplier_candidate_count: int
     max_raw_symbolic_multiplier_objective_gap: float
     raw_symbolic_node_cut_count: int
@@ -158,6 +162,11 @@ class RingCGLPCutData:
     max_raw_conic_symbolic_support_residual: float
     raw_symbolic_multiplier_piece_row_count: int
     raw_symbolic_multiplier_replaced_affine_row_count: int
+    raw_symbolic_projection_source_row_count: int
+    raw_symbolic_projection_projected_row_count: int
+    raw_symbolic_projection_replaced_row_count: int
+    raw_symbolic_projection_unaccounted_row_count: int
+    raw_symbolic_projection_status: str
     raw_symbolic_multiplier_candidate_count: int
     max_raw_symbolic_multiplier_objective_gap: float
     raw_symbolic_node_cut_count: int
@@ -195,6 +204,21 @@ def _raw_symbolic_multiplier_coverage_status(
     if covered_solver_row_count > 0 and uncovered_solver_row_count == 0:
         return "FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC"
     return "FIXED_LEAF_RAW_AC_SOC_DUAL_ROW_EXPORT_INCOMPLETE"
+
+
+def _raw_symbolic_projection_status(
+    *,
+    source_row_count: int,
+    unaccounted_row_count: int,
+    dual_row_count: int,
+) -> str:
+    if dual_row_count <= 0:
+        return "NO_DUAL_LEAF_ROWS_FOR_RAW_SYMBOLIC_PROJECTION"
+    if source_row_count <= 0:
+        return "NO_RAW_SYMBOLIC_ROWS_FOR_PROJECTION"
+    if unaccounted_row_count == 0:
+        return "ALL_RAW_SYMBOLIC_ROWS_PROJECTED_OR_REPLACED_NOT_FULL_PARAMETRIC"
+    return "PARTIAL_RAW_SYMBOLIC_ROWS_PROJECTED_NOT_FULL_PARAMETRIC"
 
 
 def one_hot_region(tap_values: Sequence[int]) -> FirstStageRegion:
@@ -713,6 +737,17 @@ def solve_leaf_cglp_cut(
                     leaf.node,
                     tap_values,
                 )
+                raw_symbolic_source_rows = (
+                    pst_symbolic_rows
+                    + affine_symbolic_rows
+                    + conic_symbolic_rows
+                )
+                raw_symbolic_unaccounted_rows = max(
+                    0,
+                    raw_symbolic_source_rows
+                    - raw_symbolic_piece_rows
+                    - raw_symbolic_replaced_affine_rows,
+                )
                 (
                     raw_symbolic_coefficients,
                     raw_symbolic_constant,
@@ -798,6 +833,14 @@ def solve_leaf_cglp_cut(
                         raw_symbolic_multiplier_replaced_affine_row_count=(
                             raw_symbolic_replaced_affine_rows
                         ),
+                        raw_symbolic_projection_source_row_count=raw_symbolic_source_rows,
+                        raw_symbolic_projection_projected_row_count=raw_symbolic_piece_rows,
+                        raw_symbolic_projection_replaced_row_count=(
+                            raw_symbolic_replaced_affine_rows
+                        ),
+                        raw_symbolic_projection_unaccounted_row_count=(
+                            raw_symbolic_unaccounted_rows
+                        ),
                         raw_symbolic_multiplier_candidate_count=raw_symbolic_candidate_count,
                         max_raw_symbolic_multiplier_objective_gap=raw_symbolic_objective_gap,
                         raw_symbolic_node_cut_count=1,
@@ -840,6 +883,17 @@ def solve_leaf_cglp_cut(
             ) = _raw_symbolic_multiplier_candidate_summary(
                 leaf.node,
                 tap_values,
+            )
+            raw_symbolic_source_rows = (
+                pst_symbolic_rows
+                + affine_symbolic_rows
+                + conic_symbolic_rows
+            )
+            raw_symbolic_unaccounted_rows = max(
+                0,
+                raw_symbolic_source_rows
+                - raw_symbolic_piece_rows
+                - raw_symbolic_replaced_affine_rows,
             )
             if use_selected_tap_raw_symbolic_node_rows:
                 (
@@ -926,6 +980,14 @@ def solve_leaf_cglp_cut(
                     raw_symbolic_multiplier_piece_row_count=raw_symbolic_piece_rows,
                     raw_symbolic_multiplier_replaced_affine_row_count=(
                         raw_symbolic_replaced_affine_rows
+                    ),
+                    raw_symbolic_projection_source_row_count=raw_symbolic_source_rows,
+                    raw_symbolic_projection_projected_row_count=raw_symbolic_piece_rows,
+                    raw_symbolic_projection_replaced_row_count=(
+                        raw_symbolic_replaced_affine_rows
+                    ),
+                    raw_symbolic_projection_unaccounted_row_count=(
+                        raw_symbolic_unaccounted_rows
                     ),
                     raw_symbolic_multiplier_candidate_count=raw_symbolic_candidate_count,
                     max_raw_symbolic_multiplier_objective_gap=raw_symbolic_objective_gap,
@@ -1017,6 +1079,18 @@ def solve_leaf_cglp_cut(
         if bnu_partition_statuses
         and all(status == "PASS" for status in bnu_partition_statuses)
         else "FAIL"
+    )
+    raw_symbolic_projection_source_row_count = sum(
+        row.raw_symbolic_projection_source_row_count for row in dual_rows
+    )
+    raw_symbolic_projection_projected_row_count = sum(
+        row.raw_symbolic_projection_projected_row_count for row in dual_rows
+    )
+    raw_symbolic_projection_replaced_row_count = sum(
+        row.raw_symbolic_projection_replaced_row_count for row in dual_rows
+    )
+    raw_symbolic_projection_unaccounted_row_count = sum(
+        row.raw_symbolic_projection_unaccounted_row_count for row in dual_rows
     )
     return RingCGLPCutData(
         coefficients=aggregated.coefficients,
@@ -1179,6 +1253,17 @@ def solve_leaf_cglp_cut(
         raw_symbolic_multiplier_replaced_affine_row_count=sum(
             row.raw_symbolic_multiplier_replaced_affine_row_count
             for row in dual_rows
+        ),
+        raw_symbolic_projection_source_row_count=raw_symbolic_projection_source_row_count,
+        raw_symbolic_projection_projected_row_count=raw_symbolic_projection_projected_row_count,
+        raw_symbolic_projection_replaced_row_count=raw_symbolic_projection_replaced_row_count,
+        raw_symbolic_projection_unaccounted_row_count=(
+            raw_symbolic_projection_unaccounted_row_count
+        ),
+        raw_symbolic_projection_status=_raw_symbolic_projection_status(
+            source_row_count=raw_symbolic_projection_source_row_count,
+            unaccounted_row_count=raw_symbolic_projection_unaccounted_row_count,
+            dual_row_count=len(dual_rows),
         ),
         raw_symbolic_multiplier_candidate_count=sum(
             row.raw_symbolic_multiplier_candidate_count for row in dual_rows

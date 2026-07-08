@@ -94,6 +94,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         str(count)
         for count in sorted({cut.bnu_missing_tap_count for cut in result.cuts})
     )
+    raw_symbolic_projection_statuses = ", ".join(
+        sorted({cut.raw_symbolic_projection_status for cut in result.cuts})
+    )
     audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
@@ -131,6 +134,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- bnu_tap_count: `{bnu_tap_counts}`",
         f"- bnu_covered_taps: `{bnu_covered_tap_counts}`",
         f"- bnu_missing_taps: `{bnu_missing_tap_counts}`",
+        f"- raw_symbolic_projection_status: `{raw_symbolic_projection_statuses}`",
         f"- kocuk_callback_policy: `{kocuk_callback_policy_statuses}`",
         f"- three_cycle_callback_scheduler: `{cycle_callback_scheduler_statuses}`",
         f"- detected_three_cycles: `{detected_three_cycle_counts}`",
@@ -189,8 +193,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     lines.extend([
         "## Iteration Trace",
         "",
-        "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | detected_kocuk_cycle_families | scheduled_kocuk_cycle_families | unsupported_kocuk_cycle_families | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | bnu_tap_status | bnu_taps | bnu_covered_taps | bnu_missing_taps | bnu_leaf_status | bnu_leaves | bnu_dual_leaves | bnu_missing_leaves | bnu_partition_status | bnu_partition_leaves | bnu_partition_gap | bnu_partition_depth | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
-        "| " + " | ".join("---" for _ in range(85)) + " |",
+        "| iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | detected_kocuk_cycle_families | scheduled_kocuk_cycle_families | unsupported_kocuk_cycle_families | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | bnu_tap_status | bnu_taps | bnu_covered_taps | bnu_missing_taps | bnu_leaf_status | bnu_leaves | bnu_dual_leaves | bnu_missing_leaves | bnu_partition_status | bnu_partition_leaves | bnu_partition_gap | bnu_partition_depth | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_source_rows | raw_symbolic_projected_rows | raw_symbolic_replaced_rows | raw_symbolic_unaccounted_rows | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |",
+        "| " + " | ".join("---" for _ in range(89)) + " |",
     ])
     for row, cut, oracle in zip(result.iterations, result.cuts, result.oracles):
         lines.append(
@@ -245,6 +249,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             f"{cut.max_raw_conic_symbolic_support_residual:.3e} | "
             f"{cut.raw_symbolic_multiplier_piece_row_count} | "
             f"{cut.raw_symbolic_multiplier_replaced_affine_row_count} | "
+            f"{cut.raw_symbolic_projection_source_row_count} | "
+            f"{cut.raw_symbolic_projection_projected_row_count} | "
+            f"{cut.raw_symbolic_projection_replaced_row_count} | "
+            f"{cut.raw_symbolic_projection_unaccounted_row_count} | "
             f"{cut.raw_symbolic_multiplier_candidate_count} | "
             f"{cut.max_raw_symbolic_multiplier_objective_gap:.3e} | "
             f"{cut.raw_symbolic_node_cut_count} | "
@@ -353,6 +361,12 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "The PST parametric symbolic rows replace their fixed-y affine source",
         "rows in this raw symbolic multiplier objective reconstruction audit;",
         "`raw_symbolic_gap` is the audited gap to the solver dual objective.",
+        "`raw_symbolic_source_rows`, `raw_symbolic_projected_rows`,",
+        "`raw_symbolic_replaced_rows`, and `raw_symbolic_unaccounted_rows`",
+        "audit the row-level handoff from raw PST, affine, and conic symbolic",
+        "pieces into the node cut: every source row must either be projected",
+        "into the raw symbolic node row or explicitly replaced by its",
+        "PST-parametric counterpart before the CGLP projection.",
         "In selected-tap BNU mode, raw symbolic multiplier node cuts feed",
         "the CGLP directly from the selected Kocuk leaf. In finite-domain",
         "local-region mode, they feed the CGLP after fixed-tap local-region",

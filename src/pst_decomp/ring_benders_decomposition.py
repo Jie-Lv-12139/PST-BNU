@@ -80,6 +80,11 @@ class RingBendersCut:
     max_raw_conic_symbolic_support_residual: float
     raw_symbolic_multiplier_piece_row_count: int
     raw_symbolic_multiplier_replaced_affine_row_count: int
+    raw_symbolic_projection_source_row_count: int
+    raw_symbolic_projection_projected_row_count: int
+    raw_symbolic_projection_replaced_row_count: int
+    raw_symbolic_projection_unaccounted_row_count: int
+    raw_symbolic_projection_status: str
     raw_symbolic_multiplier_candidate_count: int
     max_raw_symbolic_multiplier_objective_gap: float
     raw_symbolic_node_cut_count: int
@@ -266,6 +271,11 @@ def build_one_hot_optimality_cut(
         max_raw_conic_symbolic_support_residual=float("inf"),
         raw_symbolic_multiplier_piece_row_count=0,
         raw_symbolic_multiplier_replaced_affine_row_count=0,
+        raw_symbolic_projection_source_row_count=0,
+        raw_symbolic_projection_projected_row_count=0,
+        raw_symbolic_projection_replaced_row_count=0,
+        raw_symbolic_projection_unaccounted_row_count=0,
+        raw_symbolic_projection_status="NO_RAW_SYMBOLIC_ROWS_FOR_INTEGER_L_SHAPED_CUT",
         raw_symbolic_multiplier_candidate_count=0,
         max_raw_symbolic_multiplier_objective_gap=float("inf"),
         raw_symbolic_node_cut_count=0,
@@ -710,6 +720,19 @@ def solve_ring_benders_pst(
             raw_symbolic_multiplier_replaced_affine_row_count=(
                 cglp_cut.raw_symbolic_multiplier_replaced_affine_row_count
             ),
+            raw_symbolic_projection_source_row_count=(
+                cglp_cut.raw_symbolic_projection_source_row_count
+            ),
+            raw_symbolic_projection_projected_row_count=(
+                cglp_cut.raw_symbolic_projection_projected_row_count
+            ),
+            raw_symbolic_projection_replaced_row_count=(
+                cglp_cut.raw_symbolic_projection_replaced_row_count
+            ),
+            raw_symbolic_projection_unaccounted_row_count=(
+                cglp_cut.raw_symbolic_projection_unaccounted_row_count
+            ),
+            raw_symbolic_projection_status=cglp_cut.raw_symbolic_projection_status,
             raw_symbolic_multiplier_candidate_count=(
                 cglp_cut.raw_symbolic_multiplier_candidate_count
             ),
@@ -812,6 +835,17 @@ def solve_ring_benders_pst(
             raw_symbolic_multiplier_replaced_affine_row_count=(
                 cut.raw_symbolic_multiplier_replaced_affine_row_count
             ),
+            raw_symbolic_projection_source_row_count=cut.raw_symbolic_projection_source_row_count,
+            raw_symbolic_projection_projected_row_count=(
+                cut.raw_symbolic_projection_projected_row_count
+            ),
+            raw_symbolic_projection_replaced_row_count=(
+                cut.raw_symbolic_projection_replaced_row_count
+            ),
+            raw_symbolic_projection_unaccounted_row_count=(
+                cut.raw_symbolic_projection_unaccounted_row_count
+            ),
+            raw_symbolic_projection_status=cut.raw_symbolic_projection_status,
             raw_symbolic_multiplier_candidate_count=cut.raw_symbolic_multiplier_candidate_count,
             max_raw_symbolic_multiplier_objective_gap=(
                 cut.max_raw_symbolic_multiplier_objective_gap

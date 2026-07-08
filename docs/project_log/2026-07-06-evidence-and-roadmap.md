@@ -697,3 +697,13 @@ large run for a valid decomposition.
   answers the tap-domain coverage audit question, but it is not the complete
   Kocuk solver-backed branch-and-cut plus Luo-Mehrotra symbolic multiplier-row
   closure.
+- Added a row-level raw symbolic projection audit before the CGLP handoff.
+  The Benders/CGLP trace now records `raw_symbolic_source_rows`,
+  `raw_symbolic_projected_rows`, `raw_symbolic_replaced_rows`,
+  `raw_symbolic_unaccounted_rows`, and `raw_symbolic_projection_status`, so
+  every raw PST, affine, and conic symbolic source row is accounted as either
+  projected into the raw symbolic node cut or explicitly replaced by its
+  PST-parametric counterpart. This remains `PARTIAL / NOT COMPLETE`: it
+  strengthens multiplier-row provenance, but does not finish arbitrary-network
+  Kocuk callback closure or the complete Luo-Mehrotra symbolic multiplier-row
+  master-cut system.
