@@ -39,6 +39,21 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(node.branch_count, 3)
         self.assertGreaterEqual(node.max_angle_residual, 0.0)
 
+    def test_fixed_tap_spatial_bnb_can_run_without_node_budget_to_gap_closure(self):
+        result = solve_ring_fixed_tap_spatial_bnb(
+            RingACCase.sample(),
+            6,
+            max_nodes=None,
+            gap_tolerance=1e-4,
+            use_kocuk_callback_policy=True,
+        )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertLessEqual(result.gap, 1e-4)
+        self.assertEqual(result.coverage.status, "PASS")
+        self.assertGreater(result.solved_node_count, 0)
+        self.assertTrue(all(leaf.reason != "node_limit" for leaf in result.leaves))
+
     def test_fixed_tap_socp_node_records_solver_dual_metadata(self):
         node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
 

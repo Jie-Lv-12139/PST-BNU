@@ -40,6 +40,8 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("master_cut_rows", text)
         self.assertIn("master_cut_viol", text)
+        self.assertIn("second_stage_oracle_status", text)
+        self.assertIn("max_nodes_per_tap=None", text)
         self.assertIn("final_master_cut_rows", text)
         self.assertIn("final_master_cut_viol", text)
         self.assertIn("raw_symbolic_coverage", text)

@@ -633,7 +633,7 @@ def solve_leaf_cglp_cut(
     oracle: RingFixedTapSpatialBNBResult,
     global_floor: float,
     parametric_all_tap_rows: bool = False,
-    parametric_max_nodes: int = 4,
+    parametric_max_nodes: int | None = 4,
     use_selected_tap_raw_symbolic_node_rows: bool = False,
     use_selected_tap_complement_floor: bool = False,
     use_kocuk_callback_policy: bool = False,

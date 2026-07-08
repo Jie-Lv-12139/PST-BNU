@@ -601,7 +601,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     root_bounds: Bounds | None = None,
     gap_tolerance: float = 1e-3,
     angle_tolerance: float = 1e-4,
-    max_nodes: int = 16,
+    max_nodes: int | None = 16,
     use_kocuk_callback_policy: bool = False,
     use_obbt_bound_tightening: bool = False,
     use_obbt_dual_improvement: bool = False,
@@ -748,13 +748,20 @@ def solve_ring_fixed_tap_spatial_bnb(
             leaf.node,
             branch[0] if branch is not None else None,
         ),)
+        node_budget_hit = max_nodes is not None and solved_nodes + 2 > max_nodes
         if (
             branch is None
             or leaf.node.max_angle_residual <= angle_tolerance
-            or solved_nodes + 2 > max_nodes
+            or node_budget_hit
         ):
             terminal = terminal + (
-                RingSpatialLeaf(leaf.leaf_id, leaf.depth, leaf.bounds, leaf.node, "terminal"),
+                RingSpatialLeaf(
+                    leaf.leaf_id,
+                    leaf.depth,
+                    leaf.bounds,
+                    leaf.node,
+                    "node_limit" if node_budget_hit else "terminal",
+                ),
             )
             continue
         left_bounds, right_bounds = _split_bounds(leaf.bounds, branch[0], branch[1])

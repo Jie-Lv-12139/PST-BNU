@@ -730,3 +730,11 @@ large run for a valid decomposition.
   `-1` and closes the numerical master-oracle gap to `9.515e-04` after
   evaluating 11 of 13 finite taps. This is a model correction and numerical
   demo closure, not full Kocuk/Luo symbolic closure.
+- Added an unbudgeted fixed-tap Kocuk spatial BNB mode. Passing
+  `max_nodes=None` now continues branch-and-bound until the requested
+  lower/upper gap closes instead of stopping on a node budget; the active ring
+  Benders report uses this path and records `second_stage_oracle_status: PASS`
+  for all driving recourse calls. This moves the demo recourse oracle from a
+  budgeted smoke loop toward solver-backed closure, while the overall theory
+  status remains `PARTIAL / NOT COMPLETE` pending arbitrary-network Kocuk
+  callbacks and complete Luo symbolic multiplier-row closure.

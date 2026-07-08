@@ -82,6 +82,10 @@ requirement that the branch-and-cut leaf nodes form the union used by the
 scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders
 trace closes the numerical gap after evaluating 11 of the 13 finite taps, with
 best tap `-1`; this is not the earlier finite-domain all-tap oracle rehearsal.
+The active ring report now uses `max_nodes_per_tap=None` for the driving
+second-stage oracle path and records `second_stage_oracle_status: PASS`, so the
+fixed-tap Kocuk oracle calls are gap-closed rather than stopped by a node
+budget in the reported Benders loop.
 The active report now additionally runs a non-driving finite-domain BNU audit:
 `finite_domain_bnu_audit_status` and
 `finite_domain_bnu_audit_tap_coverage` check the same CGLP row machinery over
@@ -222,6 +226,9 @@ optimization-based and dual-based OBBT slices, and an AT-envelope cut slice.
 These implemented pieces are now wired through a single ring callback policy
 with detected oriented three-cycle scheduling and supported SDP-cycle family
 scheduling plus the unified Kocuk cycle-family scheduler for the demo topology.
+The fixed-tap solver now supports an unbudgeted `max_nodes=None` mode that
+continues spatial branching until the requested lower/upper gap closes; the
+active Benders report uses this mode and records `second_stage_oracle_status`.
 It is still not a complete
 Kocuk-paper branch-and-cut closure beyond the demo ring because arbitrary
 cycle-family separation and callback scheduling for general networks, plus the

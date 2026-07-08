@@ -97,6 +97,11 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     raw_symbolic_projection_statuses = ", ".join(
         sorted({cut.raw_symbolic_projection_status for cut in result.cuts})
     )
+    oracle_statuses = ", ".join(sorted({oracle.status for oracle in result.oracles}))
+    oracle_solved_node_counts = ", ".join(
+        str(count)
+        for count in sorted({oracle.solved_node_count for oracle in result.oracles})
+    )
     audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
@@ -135,6 +140,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- pst_on_ring: `{result.pst_on_ring}`",
         f"- aggregation_status: `{result.aggregation_status}`",
         f"- dual_row_status: `{result.dual_row_status}`",
+        f"- second_stage_oracle_status: `{oracle_statuses}`",
+        f"- second_stage_oracle_solved_nodes: `{oracle_solved_node_counts}`",
         f"- bnu_tap_domain_status: `{bnu_tap_domain_statuses}`",
         f"- bnu_tap_count: `{bnu_tap_counts}`",
         f"- bnu_covered_taps: `{bnu_covered_tap_counts}`",
