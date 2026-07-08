@@ -92,7 +92,12 @@ mode, the result object also retains every per-scenario second-stage oracle in
 `scenario_oracles`, and the report records `second_stage_scenario_oracle_count`
 plus scenario-oracle status and solved-node summaries, so the Luo aggregation
 row is backed by the actual scenario recourse solves rather than by only the
-first scenario's oracle trace.
+first scenario's oracle trace. The report also records
+`scenario_cut_oracle_lower_status`,
+`scenario_cut_oracle_lower_slack_range`, and
+`scenario_cut_oracle_lower_violation_max`, checking the direct Luo link
+`scenario cut value <= scenario oracle lower bound` before worst-case
+probability aggregation.
 The active report now additionally runs a non-driving finite-domain BNU audit:
 `finite_domain_bnu_audit_status` and
 `finite_domain_bnu_audit_tap_coverage` check the same CGLP row machinery over

@@ -99,6 +99,9 @@ class RingBendersCut:
     scenario_cut_values: tuple[float, ...] = (0.0,)
     scenario_load_multipliers: tuple[float, ...] = (1.0,)
     scenario_aggregation_source: str = "single_scenario_cglp_aggregation"
+    scenario_oracle_lower_bounds: tuple[float, ...] = (0.0,)
+    scenario_cut_oracle_lower_slacks: tuple[float, ...] = (0.0,)
+    scenario_cut_oracle_lower_status: str = "NOT_AUDITED"
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
@@ -396,6 +399,44 @@ def _validated_fallback_cut(
     return replace(
         fallback,
         validated_all_taps=_validate_cut(case, fallback, tolerance),
+    )
+
+
+def _audit_scenario_cut_oracle_lower_bounds(
+    *,
+    cut: RingBendersCut,
+    scenario_oracles: Sequence[RingFixedTapSpatialBNBResult],
+    tolerance: float = 1e-7,
+) -> RingBendersCut:
+    if len(scenario_oracles) != cut.scenario_count:
+        return replace(
+            cut,
+            scenario_oracle_lower_bounds=tuple(
+                float(oracle.lower_bound) for oracle in scenario_oracles
+            ),
+            scenario_cut_oracle_lower_slacks=(),
+            scenario_cut_oracle_lower_status="SCENARIO_ORACLE_WIDTH_MISMATCH",
+        )
+    if len(cut.scenario_cut_values) != cut.scenario_count:
+        return replace(
+            cut,
+            scenario_oracle_lower_bounds=tuple(
+                float(oracle.lower_bound) for oracle in scenario_oracles
+            ),
+            scenario_cut_oracle_lower_slacks=(),
+            scenario_cut_oracle_lower_status="SCENARIO_CUT_VALUE_WIDTH_MISMATCH",
+        )
+    lower_bounds = tuple(float(oracle.lower_bound) for oracle in scenario_oracles)
+    slacks = tuple(
+        lower_bound - float(cut_value)
+        for lower_bound, cut_value in zip(lower_bounds, cut.scenario_cut_values)
+    )
+    status = "PASS" if min(slacks, default=0.0) >= -tolerance else "FAIL"
+    return replace(
+        cut,
+        scenario_oracle_lower_bounds=lower_bounds,
+        scenario_cut_oracle_lower_slacks=slacks,
+        scenario_cut_oracle_lower_status=status,
     )
 
 
@@ -1071,6 +1112,10 @@ def solve_ring_benders_pst(
             recourse_lower_bound=oracle_lower,
             global_floor=global_floor,
             tolerance=gap_tolerance,
+        )
+        cut = _audit_scenario_cut_oracle_lower_bounds(
+            cut=cut,
+            scenario_oracles=scenario_oracles,
         )
         cuts = cuts + (cut,)
         oracles = oracles + (oracle,)

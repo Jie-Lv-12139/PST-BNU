@@ -35,6 +35,9 @@ Status: PARTIAL
 - aggregation_status: `worst_case_probability_aggregation`
 - scenario_load_multipliers: `(0.95, 1.05)`
 - scenario_cut_values: `(0.0111649524, 0.0134328593); (0.0117187745, 0.0134422881); (0.0135073511, 0.0158024245); (0.0167452384, 0.018015229); (0.0169433486, 0.0192703103); (0.0214794098, 0.0238400748); (0.0228439776, 0.0240867746); (0.0271103061, 0.0295053958); (0.0300190706, 0.0312330171); (0.0338364853, 0.0362688426); (0.0382603152, 0.0394447095); (0.0416541373, 0.0441251118); (0.0505542932, 0.0530653001)`
+- scenario_cut_oracle_lower_status: `PASS`
+- scenario_cut_oracle_lower_slack_range: `[1.392e-10, 9.475e-09]`
+- scenario_cut_oracle_lower_violation_max: `0.000e+00`
 - dual_row_status: `SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO`
 - second_stage_oracle_status: `PASS`
 - second_stage_oracle_solved_nodes: `1`
@@ -126,6 +129,10 @@ When `scenarios` is greater than one, each finite-support scenario
 uses its own load-scaled ring PST recourse in the second-stage
 AC/SOCP oracle and CGLP row, then the scenario rows are aggregated
 through Luo-Mehrotra worst-case probabilities.
+`scenario_cut_oracle_lower_status` checks the main recourse-to-cut
+link directly: each scenario CGLP cut value at the master-selected
+tap must be no larger than that scenario's solver-backed second-stage
+lower bound before worst-case probability aggregation.
 The CGLP rows now use audited SOCP dual rows from solved spatial
 leaves. In `selected_tap_raw_symbolic_multiplier_node_rows` mode,
 the selected second-stage Kocuk leaf exports its raw symbolic

@@ -172,7 +172,10 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "probability LP over load-scaled ring PST recourse scenarios and "
                 "records `scenario_load_multipliers` plus per-scenario cut "
                 "values; `scenario_oracles` keeps the solver-backed oracle group "
-                "for every master-selected tap and finite-support scenario. It "
+                "for every master-selected tap and finite-support scenario, and "
+                "`scenario_cut_oracle_lower_status` checks each scenario cut "
+                "value against that scenario oracle lower bound before "
+                "aggregation. It "
                 "remains partial because theory closure still lacks "
                 "arbitrary-network Kocuk callback closure and complete symbolic "
                 "multiplier-row coverage."
@@ -209,7 +212,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="not_full_luo_mehrotra_closure",
-            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, audits that raw symbolic source rows are projected into the node cut or explicitly replaced by PST-parametric rows, then uses selected-tap BNU scenario-node CGLP with multiplier-certificate residuals, solved/dual-backed/missing leaf counts, and spatial partition coverage over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts. All generated cuts are checked for all-tap validity before master insertion; invalid selected-tap raw rows are re-generated through fixed-tap BNU leaf regions plus a complement floor region, so the active demo has zero post-hoc integer fallback rows. Iteration and final-master cut-row slack/violation audits confirm the resulting CGLP/Benders cuts are enforced as `eta >= cut(y)` rows and final-master one-hot/eta fields identify the actual lower-bound master solution. The Benders report now explicitly labels this as selected-tap BNU/CGLP cuts driving the master under a master-selected-tap oracle policy, not upfront enumeration. A non-driving finite-domain BNU audit sidecar checks all-tap local-region CGLP coverage, but full Kocuk/Luo symbolic multiplier-row closure is still pending.",
+            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, audits that raw symbolic source rows are projected into the node cut or explicitly replaced by PST-parametric rows, then uses selected-tap BNU scenario-node CGLP with multiplier-certificate residuals, solved/dual-backed/missing leaf counts, and spatial partition coverage over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts. Each scenario cut also records the matched second-stage oracle lower bound and nonpositive violation audit before aggregation. All generated cuts are checked for all-tap validity before master insertion; invalid selected-tap raw rows are re-generated through fixed-tap BNU leaf regions plus a complement floor region, so the active demo has zero post-hoc integer fallback rows. Iteration and final-master cut-row slack/violation audits confirm the resulting CGLP/Benders cuts are enforced as `eta >= cut(y)` rows and final-master one-hot/eta fields identify the actual lower-bound master solution. The Benders report now explicitly labels this as selected-tap BNU/CGLP cuts driving the master under a master-selected-tap oracle policy, not upfront enumeration. A non-driving finite-domain BNU audit sidecar checks all-tap local-region CGLP coverage, but full Kocuk/Luo symbolic multiplier-row closure is still pending.",
         ),
     )
     status = "PASS" if all(item.status == "PASS" for item in items) else "PARTIAL"
@@ -288,7 +291,9 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  raw symbolic multiplier node cuts assembled from audited SOCP dual rows.",
         "  Finite-support scenario cuts are also aggregated through the",
         "  Luo-Mehrotra worst-case probability LP without changing the physical",
-        "  PST recourse.",
+        "  PST recourse, and `scenario_cut_oracle_lower_status` audits each",
+        "  scenario CGLP cut against the corresponding solver-backed recourse",
+        "  lower bound before aggregation.",
         "  They are still not a complete symbolic parametric multiplier-row system",
         "  for every raw AC/SOCP constraint multiplier.",
         "- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed",

@@ -482,9 +482,20 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(
             all(len(oracles) == 2 for oracles in result.scenario_oracles)
         )
+        for cut, scenario_oracles in zip(result.cuts, result.scenario_oracles):
+            self.assertEqual(cut.scenario_cut_oracle_lower_status, "PASS")
+            self.assertEqual(
+                cut.scenario_oracle_lower_bounds,
+                tuple(oracle.lower_bound for oracle in scenario_oracles),
+            )
+            self.assertTrue(
+                all(slack >= -1e-7 for slack in cut.scenario_cut_oracle_lower_slacks)
+            )
         text = render_ring_benders_report(result)
         self.assertIn("scenario_load_multipliers: `(0.95, 1.05)`", text)
         self.assertIn("scenario_cut_values:", text)
+        self.assertIn("scenario_cut_oracle_lower_status: `PASS`", text)
+        self.assertIn("scenario_cut_oracle_lower_violation_max:", text)
         self.assertIn("second_stage_scenario_oracle_count: `4`", text)
         self.assertIn("load-scaled ring PST recourse", text)
         self.assertNotIn("same physical ring PST recourse is copied", text)

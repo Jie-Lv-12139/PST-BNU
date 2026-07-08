@@ -762,3 +762,12 @@ large run for a valid decomposition.
   This remains `PARTIAL / NOT COMPLETE`: the certificate is still the demo ring,
   not arbitrary-network Kocuk branch-and-cut plus complete Luo symbolic cut
   export.
+- Added the direct Luo scenario cut-to-oracle audit. Each generated scenario
+  CGLP cut now stores the matching solver-backed second-stage oracle lower
+  bound and the slack `oracle_lower_bound - scenario_cut_value`; the report
+  exposes `scenario_cut_oracle_lower_status`,
+  `scenario_cut_oracle_lower_slack_range`, and
+  `scenario_cut_oracle_lower_violation_max`. This targets the main
+  master-recourse linkage instead of adding another sidecar smoke check, and
+  remains `PARTIAL / NOT COMPLETE` because complete symbolic multiplier-row
+  closure is still open.

@@ -132,6 +132,30 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             }
         )
     )
+    scenario_cut_oracle_lower_statuses = ", ".join(
+        sorted({cut.scenario_cut_oracle_lower_status for cut in result.cuts})
+    )
+    scenario_cut_oracle_lower_slacks = tuple(
+        slack
+        for cut in result.cuts
+        for slack in cut.scenario_cut_oracle_lower_slacks
+    )
+    scenario_cut_oracle_lower_slack_min = min(
+        scenario_cut_oracle_lower_slacks,
+        default=0.0,
+    )
+    scenario_cut_oracle_lower_slack_max = max(
+        scenario_cut_oracle_lower_slacks,
+        default=0.0,
+    )
+    scenario_cut_oracle_lower_violation_max = max(
+        (-slack for slack in scenario_cut_oracle_lower_slacks),
+        default=0.0,
+    )
+    scenario_cut_oracle_lower_violation_max = max(
+        scenario_cut_oracle_lower_violation_max,
+        0.0,
+    )
     audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
@@ -171,6 +195,16 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- aggregation_status: `{result.aggregation_status}`",
         f"- scenario_load_multipliers: `{scenario_load_multipliers}`",
         f"- scenario_cut_values: `{scenario_cut_values}`",
+        f"- scenario_cut_oracle_lower_status: `{scenario_cut_oracle_lower_statuses}`",
+        (
+            "- scenario_cut_oracle_lower_slack_range: "
+            f"`[{scenario_cut_oracle_lower_slack_min:.3e}, "
+            f"{scenario_cut_oracle_lower_slack_max:.3e}]`"
+        ),
+        (
+            "- scenario_cut_oracle_lower_violation_max: "
+            f"`{scenario_cut_oracle_lower_violation_max:.3e}`"
+        ),
         f"- dual_row_status: `{result.dual_row_status}`",
         f"- second_stage_oracle_status: `{oracle_statuses}`",
         f"- second_stage_oracle_solved_nodes: `{oracle_solved_node_counts}`",
@@ -345,6 +379,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "uses its own load-scaled ring PST recourse in the second-stage",
         "AC/SOCP oracle and CGLP row, then the scenario rows are aggregated",
         "through Luo-Mehrotra worst-case probabilities.",
+        "`scenario_cut_oracle_lower_status` checks the main recourse-to-cut",
+        "link directly: each scenario CGLP cut value at the master-selected",
+        "tap must be no larger than that scenario's solver-backed second-stage",
+        "lower bound before worst-case probability aggregation.",
         "The CGLP rows now use audited SOCP dual rows from solved spatial",
         "leaves. In `selected_tap_raw_symbolic_multiplier_node_rows` mode,",
         "the selected second-stage Kocuk leaf exports its raw symbolic",

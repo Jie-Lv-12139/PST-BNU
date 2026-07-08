@@ -69,7 +69,9 @@ Status: PARTIAL
   raw symbolic multiplier node cuts assembled from audited SOCP dual rows.
   Finite-support scenario cuts are also aggregated through the
   Luo-Mehrotra worst-case probability LP without changing the physical
-  PST recourse.
+  PST recourse, and `scenario_cut_oracle_lower_status` audits each
+  scenario CGLP cut against the corresponding solver-backed recourse
+  lower bound before aggregation.
   They are still not a complete symbolic parametric multiplier-row system
   for every raw AC/SOCP constraint multiplier.
 - not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed
