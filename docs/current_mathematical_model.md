@@ -63,7 +63,9 @@ active connection explicit. The active no-direct-tap-cost report has
 `cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, and
 `validated_fallback_cut_count: 0`, plus
 `master_solver_backed_cut_status: PASS` and
-`strict_luo_decomposition_status: PASS`, with
+`strict_luo_decomposition_status: PASS`, plus
+`integrated_benders_kocuk_luo_status: PASS` certifying the no-selector,
+no-upfront-enumeration master-cut to Kocuk-oracle link, and
 `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`; it
 uses a zero-cost center-first tie rule only among equal cut-only master
 vertices, and closes the demo gap without visiting the whole tap domain.
@@ -122,7 +124,12 @@ master cut has the solver-backed symbolic CGLP certificate recorded by
 records whether the strict two-stage Luo-Mehrotra chain is closed on the
 active ring demo: master-only first-stage variables, master-selected recourse
 calls, solver-backed second-stage oracles, CGLP/BNU cuts, finite-support
-worst-case aggregation, and final master cut enforcement. `Status: PARTIAL` and
+worst-case aggregation, and final master cut enforcement.
+`integrated_benders_kocuk_luo_status: PASS` records the narrower executable
+connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
+master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
+solution on the ring, no all-tap master visit, and solver-backed scenario
+Kocuk oracle status must all hold together. `Status: PARTIAL` and
 `theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE` remain the
 theory-level status until the complete Kocuk branch-and-cut family and
 Luo-Mehrotra symbolic multiplier-row master cuts are implemented.

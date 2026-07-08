@@ -123,6 +123,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.validated_fallback_cut_count, 0)
         self.assertEqual(result.strict_luo_decomposition_status, "PASS")
         self.assertEqual(result.master_solver_backed_cut_status, "PASS")
+        self.assertEqual(result.integrated_benders_kocuk_luo_status, "PASS")
         self.assertTrue(
             all(
                 ring_benders_module._solver_backed_symbolic_cut_certificate_valid(
@@ -192,6 +193,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         text = render_ring_benders_report(result)
         self.assertIn("strict_luo_decomposition_status: `PASS`", text)
         self.assertIn("master_solver_backed_cut_status: `PASS`", text)
+        self.assertIn("integrated_benders_kocuk_luo_status: `PASS`", text)
         self.assertIn("second_stage_scenario_kocuk_status: `PASS`", text)
         self.assertIn(
             "second_stage_scenario_kocuk_policy: "

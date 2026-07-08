@@ -56,6 +56,12 @@ toward PST siting and sizing.
   Luo-Mehrotra aggregation, no fallback rows, and final master cut enforcement.
   This closes the strict two-stage decomposition chain for the demo while the
   full symbolic Kocuk/Luo theory status remains PARTIAL.
+- Added `integrated_benders_kocuk_luo_status: PASS` as the narrower mainline
+  connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
+  master rows, zero fallback cuts, no finite-domain selector bundle, nonzero
+  ring PST solution, no all-tap master visit, and solver-backed scenario Kocuk
+  oracle status must hold together before the Benders-Kocuk-Luo link is marked
+  PASS.
 - Moved the active Benders path from selected-tap-only BNU rows to a two-row
   cut pool per master-selected oracle: the selected-tap raw-symbolic BNU row
   keeps the current master point tight, while the master-selected tap-set BNU

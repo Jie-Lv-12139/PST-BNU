@@ -196,6 +196,7 @@ class RingBendersPSTResult:
     cglp_cuts_drive_master: bool
     master_solver_backed_cut_status: str
     strict_luo_decomposition_status: str
+    integrated_benders_kocuk_luo_status: str
     validated_fallback_cut_count: int
     best_tap: int | None
     reported_solution_tap: int | None
@@ -503,6 +504,73 @@ def _strict_luo_decomposition_status(
             "worst_case_probability_aggregation",
             "finite_domain_worst_case_selector_aggregation",
         }
+        for cut in cuts
+    ):
+        return "SCENARIO_AGGREGATION_FAIL"
+    return "PASS"
+
+
+def _integrated_benders_kocuk_luo_status(
+    *,
+    strict_luo_decomposition_status: str,
+    oracle_call_policy: str,
+    bnu_cuts_drive_master: bool,
+    cglp_cuts_drive_master: bool,
+    master_solver_backed_cut_status: str,
+    second_stage_scenario_kocuk_status: str,
+    validated_fallback_cut_count: int,
+    final_master: RingMasterSolution,
+    incumbent_tap: int | None,
+    evaluated_taps: Sequence[int],
+    tap_values: Sequence[int],
+    pst_on_ring: bool,
+    has_ring_network: bool,
+    cuts: Sequence[RingBendersCut],
+    tolerance: float,
+) -> str:
+    certificate_tolerance = min(float(tolerance), 1e-7)
+    allowed_row_modes = {
+        "selected_tap_raw_symbolic_multiplier_node_rows",
+        "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
+        "selected_tap_set_full_raw_symbolic_multiplier_node_rows",
+        "selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor",
+    }
+    allowed_aggregation_sources = {
+        "single_scenario_cglp_aggregation",
+        "worst_case_probability_aggregation",
+    }
+    if strict_luo_decomposition_status != "PASS":
+        return "STRICT_LUO_GATE_FAIL"
+    if oracle_call_policy != "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION":
+        return "ORACLE_CALL_POLICY_FAIL"
+    if not bnu_cuts_drive_master or not cglp_cuts_drive_master:
+        return "MASTER_CUT_ENFORCEMENT_FAIL"
+    if master_solver_backed_cut_status != "PASS":
+        return "MASTER_CUT_CERTIFICATE_FAIL"
+    if second_stage_scenario_kocuk_status != "PASS":
+        return "SECOND_STAGE_KOCUK_ORACLE_FAIL"
+    if validated_fallback_cut_count != 0:
+        return "POST_HOC_FALLBACK_CUT_USED"
+    if final_master.status != "optimal":
+        return "FINAL_MASTER_NOT_OPTIMAL"
+    if final_master.master_cut_row_count != len(cuts):
+        return "FINAL_MASTER_CUT_ROW_MISMATCH"
+    if final_master.max_master_cut_violation > certificate_tolerance:
+        return "FINAL_MASTER_CUT_VIOLATION"
+    if sum(final_master.y) != 1:
+        return "FINAL_MASTER_NOT_ONE_HOT"
+    if incumbent_tap is None or incumbent_tap == 0:
+        return "NONZERO_PST_SOLUTION_FAIL"
+    if not pst_on_ring or not has_ring_network:
+        return "PST_RING_TOPOLOGY_FAIL"
+    if len(set(evaluated_taps)) >= len(tuple(tap_values)):
+        return "MASTER_VISITED_ALL_TAPS"
+    if any(cut.domain_bundle_target_taps for cut in cuts):
+        return "FINITE_DOMAIN_SELECTOR_BUNDLE_USED"
+    if any(cut.row_mode not in allowed_row_modes for cut in cuts):
+        return "NON_MASTER_SELECTED_BNU_ROW_MODE"
+    if any(
+        cut.scenario_aggregation_source not in allowed_aggregation_sources
         for cut in cuts
     ):
         return "SCENARIO_AGGREGATION_FAIL"
@@ -1954,6 +2022,23 @@ def solve_ring_benders_pst(
         cuts=cuts,
         tolerance=gap_tolerance,
     )
+    integrated_benders_kocuk_luo_status = _integrated_benders_kocuk_luo_status(
+        strict_luo_decomposition_status=strict_luo_decomposition_status,
+        oracle_call_policy=oracle_call_policy,
+        bnu_cuts_drive_master=bnu_cuts_drive_master,
+        cglp_cuts_drive_master=cglp_cuts_drive_master,
+        master_solver_backed_cut_status=master_solver_backed_cut_status,
+        second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
+        validated_fallback_cut_count=validated_fallback_cut_count,
+        final_master=final_master,
+        incumbent_tap=incumbent_tap,
+        evaluated_taps=evaluated_taps,
+        tap_values=case.tap_values,
+        pst_on_ring=_pst_on_ring(case),
+        has_ring_network=_has_ring_network(case),
+        cuts=cuts,
+        tolerance=gap_tolerance,
+    )
     return RingBendersPSTResult(
         status="PARTIAL",
         architecture_status="BENDERS_LOOP",
@@ -1963,6 +2048,7 @@ def solve_ring_benders_pst(
         cglp_cuts_drive_master=cglp_cuts_drive_master,
         master_solver_backed_cut_status=master_solver_backed_cut_status,
         strict_luo_decomposition_status=strict_luo_decomposition_status,
+        integrated_benders_kocuk_luo_status=integrated_benders_kocuk_luo_status,
         validated_fallback_cut_count=validated_fallback_cut_count,
         best_tap=incumbent_tap,
         reported_solution_tap=incumbent_tap,

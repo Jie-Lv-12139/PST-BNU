@@ -95,6 +95,10 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
         "results/validation/ring_benders_decomposition.md",
         "strict_luo_decomposition_status: `PASS`",
     )
+    integrated_benders_pass = _report_contains(
+        "results/validation/ring_benders_decomposition.md",
+        "integrated_benders_kocuk_luo_status: `PASS`",
+    )
 
     items = (
         _pass_item(
@@ -234,11 +238,12 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             evidence="results/validation/ring_ac_pst_validation.md",
             note="small_ring_ac_pst_nonzero_tap validates a feasible zero tap that is worse than tap -1.",
         ),
-        _pass_item(
-            "PST Benders master and second-stage oracle are connected by cuts",
-            "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
-            "results/validation/ring_benders_decomposition.md",
-            "A one-hot master over tap variables and eta now calls only master-selected solver-backed PST oracles through the implemented Kocuk callback policy, exports selected-tap and master-selected tap-set BNU raw symbolic multiplier rows into Luo-Mehrotra scenario-node CGLP cuts, aggregates finite-support scenario rows through worst-case probabilities, and enforces those cuts as explicit master rows. The active report records both all-domain accumulated tap-set raw-symbolic rows and separate complement-floor safety rows, `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`, `finite_domain_selector_bundle_status: NOT_USED`, `reported_solution_tap: -1`, `first_selected_tap: 0`, `master_visited_taps: 8/13`, `master_visited_all_taps: False`, BNU tap-domain and leaf-union coverage including master-selected tap-set coverage, spatial partition coverage, scenario cut-to-oracle lower-bound audits, `second_stage_scenario_kocuk_status: PASS` over all finite-support scenario oracles, `master_solver_backed_cut_status: PASS` over every cut enforced by the master, and final master one-hot/eta identity behind the reported lower bound; the zero-cost deterministic master tie rule is solved as a second MILP constrained to the lower-bound face rather than by scanning tap candidates. The demo numerical Benders gap closes with nonzero tap -1 while the trace remains explicitly scoped as PARTIAL.",
+        TheoryClosureItem(
+            requirement="PST Benders master and second-stage oracle are connected by cuts",
+            status="PASS" if integrated_benders_pass else "PARTIAL",
+            theory_source="literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+            evidence="results/validation/ring_benders_decomposition.md",
+            note="A one-hot master over tap variables and eta now calls only master-selected solver-backed PST oracles through the implemented Kocuk callback policy, exports selected-tap and master-selected tap-set BNU raw symbolic multiplier rows into Luo-Mehrotra scenario-node CGLP cuts, aggregates finite-support scenario rows through worst-case probabilities, and enforces those cuts as explicit master rows. The active report records both all-domain accumulated tap-set raw-symbolic rows and separate complement-floor safety rows, `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`, `finite_domain_selector_bundle_status: NOT_USED`, `reported_solution_tap: -1`, `first_selected_tap: 0`, `master_visited_taps: 8/13`, `master_visited_all_taps: False`, BNU tap-domain and leaf-union coverage including master-selected tap-set coverage, spatial partition coverage, scenario cut-to-oracle lower-bound audits, `second_stage_scenario_kocuk_status: PASS` over all finite-support scenario oracles, `master_solver_backed_cut_status: PASS` over every cut enforced by the master, and final master one-hot/eta identity behind the reported lower bound. The new `integrated_benders_kocuk_luo_status: PASS` gate requires the strict Luo gate, master-selected oracle policy, BNU/CGLP master rows, zero fallback cuts, no finite-domain selector bundle, nonzero PST solution on the ring, no all-tap master visit, and solver-backed scenario Kocuk oracle status together; the zero-cost deterministic master tie rule is solved as a second MILP constrained to the lower-bound face rather than by scanning tap candidates. The demo numerical Benders gap closes with nonzero tap -1 while the overall trace remains explicitly scoped as PARTIAL.",
         ),
         TheoryClosureItem(
             requirement="Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP",
@@ -327,6 +332,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  actual master cut's symbolic CGLP certificate before closure is recorded,",
         "  `strict_luo_decomposition_status` records the executable",
         "  master/recourse/cut/aggregation/final-master closure gate,",
+        "  `integrated_benders_kocuk_luo_status` records the executable",
+        "  no-selector, no-upfront-enumeration master-cut to Kocuk-oracle gate,",
         "  `second_stage_scenario_kocuk_status` gates the Benders gap on every",
         "  finite-support scenario oracle's solver status, spatial coverage,",
         "  implemented Kocuk callback policy, and scheduled cycle-family support,",

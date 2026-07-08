@@ -45,6 +45,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("second_stage_scenario_oracle_count", text)
         self.assertIn("strict_luo_decomposition_status", text)
         self.assertIn("master_solver_backed_cut_status", text)
+        self.assertIn("integrated_benders_kocuk_luo_status", text)
         self.assertIn("second_stage_scenario_kocuk_status", text)
         self.assertIn("scenario_oracles", text)
         self.assertIn("oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION", text)
@@ -81,6 +82,12 @@ class TheoryMainlineClosureTests(unittest.TestCase):
             == "Strict two-stage AC decomposition selects the nonzero PST tap"
         )
         self.assertEqual(strict_item.status, "PASS")
+        benders_cut_item = next(
+            item for item in closure.items
+            if item.requirement
+            == "PST Benders master and second-stage oracle are connected by cuts"
+        )
+        self.assertEqual(benders_cut_item.status, "PASS")
 
     def test_closure_lists_full_theory_mainline_without_omissions(self):
         closure = build_theory_mainline_closure()
@@ -129,6 +136,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("worst-case probability LP", text)
         self.assertIn("strict_luo_decomposition_status", text)
         self.assertIn("master_solver_backed_cut_status", text)
+        self.assertIn("integrated_benders_kocuk_luo_status", text)
         self.assertIn("second_stage_scenario_kocuk_status", text)
         self.assertIn("loss epigraph", text)
         self.assertIn("raw constraint inventory", text)
