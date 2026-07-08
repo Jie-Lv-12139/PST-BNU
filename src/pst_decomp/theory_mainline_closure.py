@@ -186,7 +186,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="not_full_luo_mehrotra_closure",
-            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, then uses selected-tap BNU scenario-node CGLP with multiplier-certificate residuals over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts, with master cut-row slack/violation audits confirming those cuts are enforced as `eta >= cut(y)` rows; full Kocuk/Luo symbolic multiplier-row closure is still pending.",
+            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, then uses selected-tap BNU scenario-node CGLP with multiplier-certificate residuals over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts, with iteration and final-master cut-row slack/violation audits confirming those cuts are enforced as `eta >= cut(y)` rows; full Kocuk/Luo symbolic multiplier-row closure is still pending.",
         ),
     )
     status = "PASS" if all(item.status == "PASS" for item in items) else "PARTIAL"
@@ -236,8 +236,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  propagated to the Benders trace and selected-tap BNU scenario-node CGLP,",
         "  a scenario-node CGLP multiplier-certificate residual reconstructs",
         "  selected-tap BNU cuts from the active node rows,",
-        "  master cut-row slack and violation audits confirm the generated",
-        "  CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,",
+        "  iteration and final-master cut-row slack and violation audits confirm",
+        "  the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,",
         "  non-SOC affine recourse rows and SOC/conic rows are exported as conic recourse rows,",
         "  `raw_symbolic_coverage` records that every fixed-leaf solver dual row",
         "  has a raw affine or SOC recourse-row export before node-row assembly,",

@@ -623,3 +623,10 @@ large run for a valid decomposition.
   remains `PARTIAL / NOT COMPLETE`: it tightens the Luo-Mehrotra master-cut
   evidence chain, but does not complete the symbolic multiplier-row closure for
   every raw AC/SOCP constraint or the arbitrary Kocuk callback family.
+- Extended the master-row audit to the final Benders lower-bound solve. The
+  result/report now expose `final_master_cut_rows`,
+  `final_master_active_cuts`, `final_master_cut_viol`, and
+  `final_master_min_cut_slack`, proving the final reported lower bound is
+  computed with all generated CGLP/Benders cuts installed as master rows. This
+  remains `PARTIAL / NOT COMPLETE`: the audit proves enforcement of the current
+  cut set, not the missing complete symbolic multiplier-row family.

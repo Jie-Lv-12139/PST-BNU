@@ -17,6 +17,10 @@ Status: PARTIAL
 - gap: `1.658e-05`
 - benders_gap_closed: `True`
 - theory_closure_status: `NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE`
+- final_master_cut_rows: `8`
+- final_master_active_cuts: `1`
+- final_master_cut_viol: `1.041e-17`
+- final_master_min_cut_slack: `-1.041e-17`
 - first_selected_tap: `0`
 - evaluated_taps: `(0, 1, -1, 2, -2, 3, -3, 4)`
 - pst_on_ring: `True`
@@ -82,7 +86,10 @@ residual that reconstructs the reported master cut from the node rows.
 `master_cut_rows`, `master_active_cuts`, `master_cut_viol`, and
 `master_min_cut_slack` audit the current master MILP solution against
 the previously generated `eta >= cut(y)` rows, so generated CGLP/Benders
-cuts are visibly enforced rather than only reported.
+cuts are visibly enforced rather than only reported. The final master
+solve repeats the same audit in the summary fields prefixed by
+`final_master_`, which is the lower-bound solve used for the reported
+Benders gap.
 In the older selected-tap dual-objective mode, each dual objective
 row is recorded as a perspective leaf-epigraph row of the form
 eta >= theta_leaf * y_t; that mode is still not a raw AC/SOCP

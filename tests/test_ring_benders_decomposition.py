@@ -243,6 +243,24 @@ class RingBendersDecompositionTests(unittest.TestCase):
             all(iteration.max_master_cut_violation <= 1e-7 for iteration in result.iterations)
         )
 
+    def test_benders_result_records_final_master_cut_rows(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=4,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            scenario_count=2,
+            total_variation_radius=0.4,
+        )
+
+        self.assertEqual(result.final_master_cut_row_count, len(result.cuts))
+        self.assertGreater(result.final_master_cut_row_count, 0)
+        self.assertLessEqual(result.final_master_max_cut_violation, 1e-7)
+        self.assertGreaterEqual(result.final_master_min_cut_slack, -1e-7)
+
     def test_benders_loop_aggregates_luo_mehrotra_scenario_cuts(self):
         case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
         result = solve_ring_benders_pst(
@@ -446,6 +464,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("master_cut_rows", text)
         self.assertIn("master_active_cuts", text)
         self.assertIn("master_cut_viol", text)
+        self.assertIn("final_master_cut_rows", text)
+        self.assertIn("final_master_cut_viol", text)
         self.assertIn("cycle_mccormick_sep_loop", text)
         self.assertIn("cycle_sdp_sep_loop", text)
         self.assertIn("cycle_sdp_supported_cycle_lengths", text)

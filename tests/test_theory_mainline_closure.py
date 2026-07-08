@@ -39,6 +39,8 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("master_cut_rows", text)
         self.assertIn("master_cut_viol", text)
+        self.assertIn("final_master_cut_rows", text)
+        self.assertIn("final_master_cut_viol", text)
         self.assertIn("raw_symbolic_coverage", text)
         self.assertIn("FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC", text)
         self.assertIn("raw_recourse_unexported", text)
