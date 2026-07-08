@@ -872,3 +872,8 @@ large run for a valid decomposition.
   scenarios. The active run still closes with reported PST tap `-1` and visits
   only `8/13` tap values, so the stricter scenario aggregation does not turn
   into upfront tap-domain enumeration.
+- Removed the remaining all-tap Python candidate scan from the first-stage
+  master tie rule. The master now solves the true lower-bound MILP, then solves
+  a second MILP restricted to that same lower-bound face for deterministic
+  zero-cost tie selection. This keeps tap cost at zero while making the
+  first-stage choice solver-backed rather than scan-backed.

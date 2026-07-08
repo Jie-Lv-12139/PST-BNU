@@ -903,6 +903,40 @@ def _master_solution_for_tap(
     )
 
 
+def _master_solution_from_solver_vector(
+    case: RingACCase,
+    cuts: Sequence[RingBendersCut],
+    *,
+    x_values: Sequence[float],
+    global_floor: float,
+) -> RingMasterSolution:
+    tap_values = case.tap_values
+    if len(x_values) != len(tap_values) + 1:
+        raise ValueError("master solution vector width mismatch")
+    selected_idx = max(range(len(tap_values)), key=lambda idx: float(x_values[idx]))
+    selected_tap = tap_values[selected_idx]
+    y_values = tuple(1 if idx == selected_idx else 0 for idx in range(len(tap_values)))
+    eta_value = max(
+        (cut.value(y_values) for cut in cuts),
+        default=global_floor,
+    )
+    eta_value = max(global_floor, float(eta_value))
+    lower_bound = _tap_direct_cost(case, selected_tap) + eta_value
+    cut_slacks = tuple(eta_value - cut.value(y_values) for cut in cuts)
+    max_cut_violation = max((max(0.0, -slack) for slack in cut_slacks), default=0.0)
+    return RingMasterSolution(
+        "optimal",
+        selected_tap,
+        eta_value,
+        lower_bound,
+        y_values,
+        len(cuts),
+        sum(1 for slack in cut_slacks if abs(slack) <= 1e-7),
+        float(max_cut_violation),
+        min(cut_slacks, default=0.0),
+    )
+
+
 def _solve_master(
     case: RingACCase,
     cuts: Sequence[RingBendersCut],
@@ -951,29 +985,39 @@ def _solve_master(
             -inf,
         )
 
-    # Deterministic tie-breaking over cut-only master vertices; no recourse call
-    # is made here and no direct tap cost is introduced.
-    candidates = tuple(
-        _master_solution_for_tap(
-            case,
-            cuts,
-            tap=tap,
-            global_floor=global_floor,
-        )
+    primary_lower_bound = float(
+        result.fun
+        if result.fun is not None
+        else sum(coef * value for coef, value in zip(objective, result.x))
+    )
+    max_abs_tap = max((abs(tap) for tap in tap_values), default=1)
+    tie_epsilon = 1e-6 / max(1.0, float(max_abs_tap))
+    tie_objective = [
+        abs(tap) + tie_epsilon * tap
         for tap in tap_values
-    )
-    best_lower = min(candidate.lower_bound for candidate in candidates)
-    optimal_candidates = tuple(
-        candidate
-        for candidate in candidates
-        if candidate.lower_bound <= best_lower + 1e-9
-    )
-    return min(
-        optimal_candidates,
-        key=lambda candidate: (
-            abs(candidate.selected_tap),
-            candidate.selected_tap,
+    ] + [0.0]
+    tie_rows = rows + [objective]
+    tie_lower = lower + [-inf]
+    tie_upper = upper + [primary_lower_bound + 1e-9]
+    tie_result = milp(
+        c=tie_objective,
+        integrality=[1] * len(tap_values) + [0],
+        bounds=ScipyBounds(
+            [0.0] * len(tap_values) + [global_floor],
+            [1.0] * len(tap_values) + [inf],
         ),
+        constraints=LinearConstraint(tie_rows, tie_lower, tie_upper),
+        options={"disp": False},
+    )
+    return _master_solution_from_solver_vector(
+        case,
+        cuts,
+        x_values=(
+            tie_result.x
+            if tie_result.success and tie_result.x is not None
+            else result.x
+        ),
+        global_floor=global_floor,
     )
 
 

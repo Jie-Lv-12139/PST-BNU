@@ -398,6 +398,11 @@ the master is solved, how many are active at the current one-hot solution, the
 maximum row violation, and the minimum slack. This closes the previous evidence
 gap between "cut generated" and "cut enforced by the master MILP", but it is
 still not the complete symbolic parametric multiplier-row system.
+The zero-cost tap tie rule is now also solver-backed: the master first solves
+the true lower-bound MILP and then solves a second MILP constrained to the same
+lower-bound face to choose the deterministic center-first representative. This
+does not add a physical tap cost and no longer scans every tap candidate in
+Python to choose the master solution.
 The Benders report additionally records whether the selected-tap BNU/CGLP rows
 drive those master rows (`bnu_cuts_drive_master`), whether the generated
 CGLP/Benders rows drive those master rows (`cglp_cuts_drive_master`), how many

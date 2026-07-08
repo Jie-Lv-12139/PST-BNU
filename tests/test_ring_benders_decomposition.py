@@ -2,6 +2,7 @@ import unittest
 from dataclasses import replace
 from math import isfinite
 
+import pst_decomp.ring_benders_decomposition as ring_benders_module
 from pst_decomp.ring_ac_pst import RingACCase, solve_ring_fixed_tap
 from pst_decomp.ring_benders_decomposition import (
     build_active_ring_benders_demo,
@@ -15,6 +16,24 @@ from pst_decomp.ring_spatial_bnb import solve_ring_fixed_tap_spatial_bnb
 
 
 class RingBendersDecompositionTests(unittest.TestCase):
+    def test_master_tie_break_is_milp_backed_not_all_tap_candidate_scan(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        original = ring_benders_module._master_solution_for_tap
+
+        def fail_if_candidate_scan_is_used(*_args, **_kwargs):
+            raise AssertionError("master must not scan all tap candidates")
+
+        try:
+            ring_benders_module._master_solution_for_tap = fail_if_candidate_scan_is_used
+            master = ring_benders_module._solve_master(case, (), global_floor=0.0)
+        finally:
+            ring_benders_module._master_solution_for_tap = original
+
+        self.assertEqual(master.status, "optimal")
+        self.assertEqual(master.selected_tap, 0)
+        self.assertEqual(master.y, (0, 0, 1, 0, 0))
+        self.assertAlmostEqual(master.lower_bound, 0.0, places=8)
+
     def test_active_demo_uses_master_selected_bnu_not_selector_bundle(self):
         result = build_active_ring_benders_demo()
 
