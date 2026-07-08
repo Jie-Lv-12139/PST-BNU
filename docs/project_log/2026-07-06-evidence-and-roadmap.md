@@ -846,6 +846,11 @@ large run for a valid decomposition.
   reduces the active trace from the old endpoint scan `6,5,...,-4` to
   `0,-1,1,-2,2,-3,3,-4`, with `master_visited_taps: 8/13`, `best_tap: -1`,
   and `master_visited_all_taps: False`.
+- Made the active Benders output tap explicit: `reported_solution_tap` records
+  the incumbent feasible PST tap returned by the decomposition loop, while the
+  `final_master_*` fields remain the lower-bound master certificate. This keeps
+  the nonzero PST decision output at tap `-1` even when the final lower-bound
+  master vertex is a different tap within the closed optimality gap.
 - Generalized Kocuk SEP(M) cycle-McCormick separation from the hard-coded
   three-cycle slice to detected all-simple cycles in the RingACCase topology.
   The separator now uses a dynamic `2|C|` cycle-product McCormick lift and the

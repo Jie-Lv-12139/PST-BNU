@@ -78,7 +78,8 @@ into the BNU trace with `bnu_partition_status`, `bnu_partition_leaves`,
 `bnu_partition_gap`, and `bnu_partition_depth`, matching Luo-Mehrotra's
 requirement that the branch-and-cut leaf nodes form the union used by the
 scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders trace closes
-the numerical gap with best tap `-1`. The active two-scenario run records
+the numerical gap with `best_tap = reported_solution_tap = -1`. The active
+two-scenario run records
 `finite_domain_selector_bundle_status: NOT_USED`, `first_selected_tap: 0`,
 `master_visited_taps: 8/13`, and `master_visited_all_taps: False`, so the
 active report no longer uses the
@@ -403,7 +404,9 @@ full-domain enumeration (`oracle_call_policy`).
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,
 activity, violation, minimum-slack audit, selected tap, eta, and one-hot
-`y` vector under the `final_master_*` fields.
+`y` vector under the `final_master_*` fields. The feasible PST output remains
+the incumbent field `reported_solution_tap`, not necessarily the lower-bound
+master's selected tap after the gap has already closed.
 The raw affine multiplier contribution applies solver multipliers to every
 exported non-SOC affine recourse row. The raw affine symbolic constant-row
 candidates expose the `lambda * b` pieces for affine rows that do not carry a

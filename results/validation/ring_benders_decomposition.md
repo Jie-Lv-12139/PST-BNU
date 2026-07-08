@@ -17,6 +17,7 @@ Status: PARTIAL
 - cglp_cuts_drive_master: `True`
 - validated_fallback_cut_count: `0`
 - best_tap: `-1`
+- reported_solution_tap: `-1`
 - objective_value: `0.0122931211`
 - lower_bound: `0.0113416297`
 - gap: `9.515e-04`
@@ -134,6 +135,11 @@ region before the selector row is used by the master.
 multiplier certificate for every tap-vertex CGLP solve in the bundle.
 The active selected-tap demo reports these selector-bundle fields as
 `NOT_USED` because it does not rely on all-tap auxiliary bundle rows.
+`reported_solution_tap` is the incumbent feasible PST tap returned by
+the Benders loop. The `final_master_*` fields are the lower-bound
+master certificate after all generated cuts are inserted; that master
+tap can differ from the incumbent when the optimality gap is already
+closed within tolerance.
 `master_visited_all_taps` records whether the master had to visit the
 whole tap domain before closing the numerical Benders gap.
 `scenario_cut_oracle_lower_status` checks the main recourse-to-cut

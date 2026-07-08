@@ -104,6 +104,7 @@ Status: PARTIAL
 ## Demo Summary
 
 - best_tap: `-1`
+- reported_solution_tap: `-1`
 - best_objective: `0.0123323229`
 - zero_tap_objective: `0.0147059503`
 - max_residual: `1.591e-12`

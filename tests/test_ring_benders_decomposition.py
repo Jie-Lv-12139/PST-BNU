@@ -20,6 +20,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
 
         self.assertTrue(result.benders_gap_closed)
         self.assertEqual(result.best_tap, -1)
+        self.assertEqual(result.reported_solution_tap, result.best_tap)
+        self.assertIn(
+            "reported_solution_tap: `-1`",
+            render_ring_benders_report(result),
+        )
         self.assertEqual(
             result.oracle_call_policy,
             "MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",

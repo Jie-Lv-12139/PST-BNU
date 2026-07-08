@@ -193,6 +193,7 @@ class RingBendersPSTResult:
     cglp_cuts_drive_master: bool
     validated_fallback_cut_count: int
     best_tap: int | None
+    reported_solution_tap: int | None
     objective_value: float
     lower_bound: float
     upper_bound: float
@@ -1644,6 +1645,7 @@ def solve_ring_benders_pst(
         cglp_cuts_drive_master=cglp_cuts_drive_master,
         validated_fallback_cut_count=validated_fallback_cut_count,
         best_tap=incumbent_tap,
+        reported_solution_tap=incumbent_tap,
         objective_value=incumbent_upper,
         lower_bound=lower_bound,
         upper_bound=incumbent_upper,
