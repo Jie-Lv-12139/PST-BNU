@@ -1400,6 +1400,81 @@ def solve_ring_benders_pst(
             and use_selected_tap_raw_symbolic_node_rows
         ):
             if uses_distinct_scenario_cases:
+                accumulated_raw_scenario_cglp_cuts = tuple(
+                    solve_leaf_cglp_cut(
+                        case=scenario_case,
+                        tap_values=scenario_case.tap_values,
+                        selected_tap=master.selected_tap,
+                        oracle=scenario_oracle,
+                        global_floor=global_floor,
+                        parametric_all_tap_rows=False,
+                        parametric_max_nodes=max_nodes_per_tap,
+                        covered_tap_oracles=scenario_history,
+                        use_selected_tap_raw_symbolic_node_rows=True,
+                        use_selected_tap_complement_floor=False,
+                        use_kocuk_callback_policy=use_kocuk_callback_policy,
+                        use_obbt_bound_tightening=use_obbt_bound_tightening,
+                        use_obbt_dual_improvement=use_obbt_dual_improvement,
+                        use_cut_loop=use_cut_loop,
+                        use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                        use_cycle_discretized_mccormick_cut_loop=(
+                            use_cycle_discretized_mccormick_cut_loop
+                        ),
+                        use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                    )
+                    for scenario_case, scenario_oracle, scenario_history in zip(
+                        scenario_cases,
+                        scenario_oracles,
+                        accumulated_scenario_selected_tap_oracles,
+                    )
+                )
+                accumulated_raw_cglp_cut = accumulated_raw_scenario_cglp_cuts[0]
+            else:
+                accumulated_raw_cglp_cut = solve_leaf_cglp_cut(
+                    case=case,
+                    tap_values=case.tap_values,
+                    selected_tap=master.selected_tap,
+                    oracle=oracle,
+                    global_floor=global_floor,
+                    parametric_all_tap_rows=False,
+                    parametric_max_nodes=max_nodes_per_tap,
+                    covered_tap_oracles=accumulated_selected_tap_oracles,
+                    use_selected_tap_raw_symbolic_node_rows=True,
+                    use_selected_tap_complement_floor=False,
+                    use_kocuk_callback_policy=use_kocuk_callback_policy,
+                    use_obbt_bound_tightening=use_obbt_bound_tightening,
+                    use_obbt_dual_improvement=use_obbt_dual_improvement,
+                    use_cut_loop=use_cut_loop,
+                    use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
+                    use_cycle_discretized_mccormick_cut_loop=(
+                        use_cycle_discretized_mccormick_cut_loop
+                    ),
+                    use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                )
+                accumulated_raw_scenario_cglp_cuts = None
+            accumulated_raw_cut = _ring_benders_cut_from_cglp(
+                cglp_cut=accumulated_raw_cglp_cut,
+                selected_tap=master.selected_tap,
+                master_y=master.y,
+                scenario_count=scenario_count,
+                total_variation_radius=total_variation_radius,
+                scenario_cglp_cuts=accumulated_raw_scenario_cglp_cuts,
+                scenario_load_multipliers=scenario_load_multipliers_tuple,
+            )
+            accumulated_raw_cut = _validated_fallback_cut(
+                case=case,
+                cut=accumulated_raw_cut,
+                selected_tap=master.selected_tap,
+                recourse_lower_bound=oracle_lower,
+                global_floor=global_floor,
+                tolerance=gap_tolerance,
+            )
+            accumulated_raw_cut = _audit_scenario_cut_oracle_lower_bounds(
+                cut=accumulated_raw_cut,
+                scenario_oracles=scenario_oracles,
+            )
+            cuts_to_add = cuts_to_add + (accumulated_raw_cut,)
+            if uses_distinct_scenario_cases:
                 accumulated_scenario_cglp_cuts = tuple(
                     solve_leaf_cglp_cut(
                         case=scenario_case,

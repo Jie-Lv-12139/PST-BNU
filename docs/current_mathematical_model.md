@@ -53,9 +53,10 @@ The active ring Benders validation now uses a BNU/CGLP cut pool generated only
 from master-selected second-stage oracles: each selected tap sends the PST
 recourse to the solver-backed Kocuk oracle, the solved Kocuk leaf exports raw
 symbolic multiplier node rows into the Luo-Mehrotra scenario-node CGLP, and the
-same iteration also inserts a master-selected tap-set BNU cut assembled from
-the tap oracles already chosen by the master. The resulting rows are enforced
-as `eta >= alpha + beta^T y`. The trace records
+same iteration also inserts two master-selected tap-set BNU cuts assembled from
+the tap oracles already chosen by the master: an all-domain raw-symbolic
+tap-set row and a complement-floor safety row for still-unvisited tap regions.
+The resulting rows are enforced as `eta >= alpha + beta^T y`. The trace records
 `bnu_connection_status`, `oracle_call_policy`, and `bnu_cuts_drive_master`,
 plus `cglp_cuts_drive_master` and `validated_fallback_cut_count`, making the
 active connection explicit. The active no-direct-tap-cost report has
@@ -306,10 +307,10 @@ Benders cut/report trace:
   BNU cuts from finite-domain all-tap local-region CGLP cuts;
 - a driving master-selected tap-set BNU/CGLP cut-pool mode that accumulates
   only the tap oracles already chosen by the master, projects their full raw
-  symbolic multiplier-node rows through one CGLP union, pairs that row with the
-  selected-tap raw-symbolic CGLP cut for strength at the current master point,
-  and covers unvisited taps by a complement floor region instead of solving the
-  full tap domain upfront;
+  symbolic multiplier-node rows through one all-domain CGLP union, pairs that
+  row with the selected-tap raw-symbolic CGLP cut for strength at the current
+  master point, and also adds a separate complement floor region instead of
+  solving the full tap domain upfront;
 - for finite-support Luo-Mehrotra scenario recourse, that tap-set BNU
   accumulation is scenario-local: each scenario stores only its own
   master-selected fixed-tap oracles and projects its own accumulated leaf
@@ -377,10 +378,11 @@ multiplier-node rows; it no longer collapses each leaf to a scalar selector
 value before CGLP projection. Their raw constants and raw values are audited at
 the source spatial leaves before projection.
 The active code now uses a non-upfront-enumeration master-selected tap-set BNU
-cut pool: each iteration reuses only previously selected tap oracles, combines
-their fixed-tap leaf regions in a single CGLP, and adds one complement floor
-region for taps not yet selected by the master. This is still partial because
-full finite-domain all-tap closure is not used as the active proof.
+cut pool: each iteration reuses only previously selected tap oracles, projects
+their raw symbolic leaf rows as an all-domain tap-set CGLP row, and also adds
+one complement floor region for taps not yet selected by the master. This is
+still partial because full finite-domain all-tap closure is not used as the
+active proof.
 For finite-support scenario recourse, the same mode keeps a separate selected
 tap oracle history for each scenario case before scenario cut aggregation, so
 scenario-local BNU rows are not mixed across load scenarios.

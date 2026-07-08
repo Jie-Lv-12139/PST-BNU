@@ -66,6 +66,13 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 for cut in result.cuts[1:]
             )
         )
+        self.assertTrue(
+            any(
+                cut.row_mode == "selected_tap_set_full_raw_symbolic_multiplier_node_rows"
+                and cut.validated_all_taps
+                for cut in result.cuts
+            )
+        )
 
     def test_one_hot_cut_is_valid_for_every_ring_tap(self):
         case = RingACCase.sample()

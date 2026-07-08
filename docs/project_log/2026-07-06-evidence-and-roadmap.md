@@ -860,3 +860,10 @@ large run for a valid decomposition.
   Kocuk branch-and-cut closure, while the project remains
   `PARTIAL / NOT COMPLETE` because arbitrary non-RingACCase network callback
   integration and full Luo symbolic multiplier-row closure remain open.
+- Added an all-domain accumulated tap-set raw-symbolic BNU/CGLP row to the
+  active Benders cut pool. Each master-selected oracle now contributes three
+  rows: the selected-tap raw-symbolic row, an all-domain tap-set raw-symbolic
+  row assembled only from already selected tap oracles, and the separate
+  complement-floor safety row for unvisited tap regions. This moves the active
+  Luo path away from relying solely on floor support outside the visited tap set
+  without adding any upfront tap-domain oracle enumeration.
