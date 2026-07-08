@@ -713,7 +713,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(
             all(
                 oracle.kocuk_cycle_family_scheduler_status
-                == "KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK"
+                == "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER"
                 for oracle in result.oracles
             )
         )

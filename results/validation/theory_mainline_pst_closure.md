@@ -86,10 +86,11 @@ Status: PARTIAL
   KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with
   Type-1 edge-minor EC rows, detected oriented cycle scheduling,
   supported SDP-cycle family scheduling,
-  the Kocuk cycle-family scheduler fields
+  the all-simple-cycle Kocuk cycle-family scheduler fields
   `kocuk_cycle_family_scheduler`, `detected_kocuk_cycle_families`,
   `scheduled_kocuk_cycle_families`, and
   `unsupported_kocuk_cycle_families`,
+  a solver-backed length-4 cycle-family callback-policy test,
   an all-simple-cycle SEP(M) McCormick cut loop, an all-simple-cycle SEP(M_C^D)
   discretized cut loop and an all-simple-cycle SEP(S) SDP cut loop,
   a combined SEP(M,S) cut loop,

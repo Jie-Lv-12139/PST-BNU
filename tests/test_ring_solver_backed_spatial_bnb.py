@@ -329,7 +329,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             loss_weight=1.0,
             angle_weight=0.1,
             voltage_weight=0.1,
-            initial_values=(-0.05, -0.03, 0.98, 0.99),
+            initial_values=(-0.05, -0.03, -0.02, 0.98, 0.99, 0.985),
         )
 
         cuts = separate_ring_cycle_sdp_cuts(
@@ -362,7 +362,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             loss_weight=1.0,
             angle_weight=0.1,
             voltage_weight=0.1,
-            initial_values=(-0.05, -0.03, 0.98, 0.99),
+            initial_values=(-0.05, -0.03, -0.02, 0.98, 0.99, 0.985),
         )
         bounds = build_ring_root_bounds(case)
 
@@ -396,7 +396,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             loss_weight=1.0,
             angle_weight=0.1,
             voltage_weight=0.1,
-            initial_values=(-0.05, -0.03, 0.98, 0.99),
+            initial_values=(-0.05, -0.03, -0.02, 0.98, 0.99, 0.985),
         )
 
         supported = _supported_cycle_family_lengths(
@@ -406,6 +406,49 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         )
 
         self.assertEqual(supported, (4,))
+
+    def test_spatial_bnb_solver_backed_callback_policy_schedules_four_cycle_family(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12, False),
+                RingBranch(2, 3, 0.02, 0.18, False),
+                RingBranch(3, 0, 0.012, 0.11, False),
+            ),
+            pq_loads=((0.0, 0.0), (0.4, 0.1), (0.3, 0.1), (0.2, 0.05)),
+            tap_values=(-1, 0, 1),
+            step_deg=2.5,
+            tap_weight=0.0,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.05, -0.03, -0.02, 0.98, 0.99, 0.985),
+        )
+
+        result = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            root_bounds=build_ring_root_bounds(case),
+            max_nodes=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_cycle_mccormick_cut_loop=True,
+            use_cycle_sdp_cut_loop=True,
+            cut_tolerance=1e-6,
+            max_cut_rounds=3,
+        )
+
+        self.assertEqual(
+            result.kocuk_cycle_family_scheduler_status,
+            "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER",
+        )
+        self.assertEqual(result.supported_kocuk_cycle_family_lengths, (4,))
+        self.assertEqual(result.detected_kocuk_cycle_family_count, 1)
+        self.assertEqual(result.scheduled_kocuk_cycle_family_count, 1)
+        self.assertEqual(result.unsupported_kocuk_cycle_family_count, 0)
+        self.assertGreater(result.cycle_mccormick_separated_cut_count, 0)
+        self.assertGreater(result.cycle_sdp_separated_cut_count, 0)
+        self.assertEqual(result.coverage.status, "PASS")
 
     def test_ring_cycle_sdp_separator_supports_detected_five_cycle(self):
         case = RingACCase(
@@ -878,7 +921,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(result.scheduled_sdp_cycle_count, result.detected_sdp_cycle_count)
         self.assertEqual(
             result.kocuk_cycle_family_scheduler_status,
-            "KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK",
+            "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER",
         )
         self.assertEqual(result.supported_kocuk_cycle_family_lengths, (3,))
         self.assertEqual(result.detected_kocuk_cycle_family_count, 1)

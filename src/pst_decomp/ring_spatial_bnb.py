@@ -1007,7 +1007,7 @@ def _result(
         detected_sdp_cycle_count=detected_sdp_cycle_count,
         scheduled_sdp_cycle_count=scheduled_sdp_cycle_count,
         kocuk_cycle_family_scheduler_status=(
-            "KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK"
+            "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER"
             if cycle_callbacks_enabled and unsupported_kocuk_cycle_family_count == 0
             else
             "KOCUK_DETECTED_PARTIAL_CYCLE_FAMILY_SCHEDULER_UNSUPPORTED_CYCLES"

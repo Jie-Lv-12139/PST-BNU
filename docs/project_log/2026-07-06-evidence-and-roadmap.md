@@ -38,6 +38,11 @@ toward PST siting and sizing.
 - Extended that accumulation to finite-support scenario recourse: each
   scenario now keeps its own selected-tap oracle history before
   Luo-Mehrotra worst-case probability aggregation.
+- Generalized the fixed-tap AC upper-bound solve from the 3-bus state layout to
+  the RingACCase non-slack state dimension, then added a solver-backed Kocuk
+  callback-policy test for a 4-bus ring: the length-4 simple-cycle family is
+  detected, scheduled, and separated through SEP(M) and SEP(S) inside the
+  spatial BNB oracle.
 - Status is still PARTIAL / NOT COMPLETE: this advances the Luo-Mehrotra BNU
   connection, but does not yet complete arbitrary-network Kocuk callbacks or
   every raw AC/SOCP symbolic multiplier row.

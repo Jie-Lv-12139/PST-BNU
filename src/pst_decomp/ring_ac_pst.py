@@ -24,7 +24,7 @@ class RingACCase:
     loss_weight: float
     angle_weight: float
     voltage_weight: float
-    initial_values: tuple[float, float, float, float]
+    initial_values: tuple[float, ...]
 
     @property
     def bus_count(self) -> int:
@@ -108,21 +108,34 @@ def _ybus(case: RingACCase, tap: int) -> tuple[tuple[complex, ...], ...]:
     return tuple(tuple(row) for row in ybus)
 
 
-def _voltages(values: tuple[float, float, float, float]) -> tuple[complex, ...]:
-    theta_1, theta_2, vm_1, vm_2 = values
-    return (
-        complex(1.0, 0.0),
-        vm_1 * cmath.exp(1j * theta_1),
-        vm_2 * cmath.exp(1j * theta_2),
+def _state_width(case: RingACCase) -> int:
+    return 2 * (case.bus_count - 1)
+
+
+def _split_state(
+    case: RingACCase,
+    values: tuple[float, ...],
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
+    width = case.bus_count - 1
+    if len(values) != 2 * width:
+        raise ValueError("AC state width must be twice the non-slack bus count")
+    return tuple(values[:width]), tuple(values[width:])
+
+
+def _voltages(case: RingACCase, values: tuple[float, ...]) -> tuple[complex, ...]:
+    angles, magnitudes = _split_state(case, values)
+    return (complex(1.0, 0.0),) + tuple(
+        magnitude * cmath.exp(1j * angle)
+        for angle, magnitude in zip(angles, magnitudes)
     )
 
 
 def _injections(
     case: RingACCase,
     tap: int,
-    values: tuple[float, float, float, float],
+    values: tuple[float, ...],
 ) -> tuple[complex, ...]:
-    volts = _voltages(values)
+    volts = _voltages(case, values)
     ybus = _ybus(case, tap)
     return tuple(
         volts[idx] * sum(yij * vj for yij, vj in zip(row, volts)).conjugate()
@@ -133,17 +146,17 @@ def _injections(
 def _mismatch(
     case: RingACCase,
     tap: int,
-    values: tuple[float, float, float, float],
+    values: tuple[float, ...],
 ) -> tuple[float, ...]:
     injections = _injections(case, tap, values)
-    p_1, q_1 = case.pq_loads[1]
-    p_2, q_2 = case.pq_loads[2]
-    return (
-        injections[1].real + p_1,
-        injections[1].imag + q_1,
-        injections[2].real + p_2,
-        injections[2].imag + q_2,
-    )
+    rows: tuple[float, ...] = ()
+    for bus_idx in range(1, case.bus_count):
+        p_load, q_load = case.pq_loads[bus_idx]
+        rows = rows + (
+            injections[bus_idx].real + p_load,
+            injections[bus_idx].imag + q_load,
+        )
+    return rows
 
 
 def _solve_dense(matrix: list[list[float]], rhs: list[float]) -> list[float] | None:
@@ -169,13 +182,16 @@ def _solve_dense(matrix: list[list[float]], rhs: list[float]) -> list[float] | N
 def _objective(
     case: RingACCase,
     tap: int,
-    values: tuple[float, float, float, float],
+    values: tuple[float, ...],
     real_loss: float,
     residual: float,
 ) -> float:
-    theta_1, theta_2, vm_1, vm_2 = values
-    mean_angle = 0.5 * (abs(theta_1) + abs(theta_2))
-    max_vdev = max(abs(vm_1 - 1.0), abs(vm_2 - 1.0))
+    angles, magnitudes = _split_state(case, values)
+    mean_angle = (
+        sum(abs(angle) for angle in angles) / len(angles)
+        if angles else 0.0
+    )
+    max_vdev = max((abs(magnitude - 1.0) for magnitude in magnitudes), default=0.0)
     return float(
         case.loss_weight * max(0.0, real_loss)
         + case.angle_weight * mean_angle
@@ -191,6 +207,10 @@ def solve_ring_fixed_tap(
     max_iterations: int = 40,
     tolerance: float = 1e-9,
 ) -> RingACPFTapResult:
+    if len(case.pq_loads) != case.bus_count:
+        raise ValueError("pq_loads width must match bus_count")
+    if len(case.initial_values) != _state_width(case):
+        raise ValueError("initial_values width must match AC state width")
     values = list(case.initial_values)
     residual = float("inf")
     status = "non_converged"
@@ -211,17 +231,22 @@ def solve_ring_fixed_tap(
         step = _solve_dense(jacobian, [-item for item in mismatch])
         if step is None:
             break
+        angle_width = case.bus_count - 1
         for idx, delta in enumerate(step):
-            limit = 0.2 if idx < 2 else 0.08
+            limit = 0.2 if idx < angle_width else 0.08
             values[idx] += max(-limit, min(limit, delta))
-        if values[2] <= 0.2 or values[3] <= 0.2:
+        if any(value <= 0.2 for value in values[angle_width:]):
             break
 
     final_values = tuple(values)
     injections = _injections(case, tap, final_values)
     real_loss = sum(item.real for item in injections)
     residual = max(abs(item) for item in _mismatch(case, tap, final_values))
-    theta_1, theta_2, vm_1, vm_2 = final_values
+    angles, magnitudes = _split_state(case, final_values)
+    theta_1 = angles[0] if len(angles) >= 1 else 0.0
+    theta_2 = angles[1] if len(angles) >= 2 else 0.0
+    vm_1 = magnitudes[0] if len(magnitudes) >= 1 else 1.0
+    vm_2 = magnitudes[1] if len(magnitudes) >= 2 else 1.0
     return RingACPFTapResult(
         tap=tap,
         status=status,

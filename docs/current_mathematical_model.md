@@ -125,9 +125,11 @@ vector audited in the raw row export is:
 (v_sq, c, s, theta, abs_theta_1, abs_theta_2, vdev, loss)
 ```
 
-The fixed-tap AC solve supplies incumbent feasible upper bounds. The lifted
-SOCP relaxation supplies solver-backed lower bounds and dual information for
-cut provenance.
+The fixed-tap AC solve supplies incumbent feasible upper bounds. It now uses
+one slack bus plus `bus_count - 1` voltage-angle and voltage-magnitude pairs,
+so the same physical AC recourse can supply upper bounds for 3-bus and
+larger RingACCase cycle demos. The lifted SOCP relaxation supplies
+solver-backed lower bounds and dual information for cut provenance.
 
 ## Kocuk-Style Solver-Backed Spatial BNB
 
@@ -192,7 +194,10 @@ all-simple-cycle family used by SEP(S); reports expose
 `scheduled_sdp_cycles`. A unified Kocuk cycle-family scheduler then counts all
 detected simple cycle families in the demo topology, the subset covered by the
 implemented simple-cycle SDP and simple-cycle McCormick callback families, and the
-remaining unsupported cycles;
+remaining unsupported cycles. The solver-backed tests now include a 4-bus
+ring whose only simple cycle has length 4; the all-simple-cycle scheduler
+detects it, schedules it, and separates both SEP(M) McCormick and SEP(S) SDP
+cuts inside the spatial BNB oracle;
 reports expose `kocuk_cycle_family_scheduler`,
 `supported_kocuk_cycle_family_lengths`, `detected_kocuk_cycle_families`,
 `scheduled_kocuk_cycle_families`, and
@@ -230,7 +235,7 @@ SEP(M,S) slice, all-simple-cycle SEP(M_C^D) discretized slices,
 optimization-based and dual-based OBBT slices, and an AT-envelope cut slice.
 These implemented pieces are now wired through a single ring callback policy
 with detected oriented simple-cycle scheduling and supported SDP-cycle family
-scheduling plus the unified Kocuk cycle-family scheduler for the demo topology.
+scheduling plus the unified all-simple-cycle scheduler for the demo topology.
 The fixed-tap solver now supports an unbudgeted `max_nodes=None` mode that
 continues spatial branching until the requested lower/upper gap closes; the
 active Benders report uses this mode and records `second_stage_oracle_status`.

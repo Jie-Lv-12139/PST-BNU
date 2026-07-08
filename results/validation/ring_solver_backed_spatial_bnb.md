@@ -19,7 +19,7 @@ Status: PASS
 - sdp_cycle_callback_scheduler: `KOCUK_DETECTED_SUPPORTED_SDP_CYCLE_CALLBACK_SCHEDULER`
 - detected_sdp_cycles: `1`
 - scheduled_sdp_cycles: `1`
-- kocuk_cycle_family_scheduler: `KOCUK_DETECTED_SUPPORTED_CYCLE_FAMILY_SCHEDULER_PARTIAL_NETWORK`
+- kocuk_cycle_family_scheduler: `KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER`
 - supported_kocuk_cycle_family_lengths: `3`
 - detected_kocuk_cycle_families: `1`
 - scheduled_kocuk_cycle_families: `1`
