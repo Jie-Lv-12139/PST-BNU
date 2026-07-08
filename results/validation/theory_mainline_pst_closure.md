@@ -68,6 +68,8 @@ Status: PARTIAL
   `validated_fallback_cut_count` distinguish BNU/CGLP master cuts,
   optional selector-bundle rows, complement-floor repairs, post-hoc fallback cuts, and
   upfront finite-tap enumeration,
+  `master_solver_backed_cut_status` gates the Benders gap on every
+  actual master cut's symbolic CGLP certificate before closure is recorded,
   `second_stage_scenario_kocuk_status` gates the Benders gap on every
   finite-support scenario oracle's solver status, spatial coverage,
   implemented Kocuk callback policy, and scheduled cycle-family support,

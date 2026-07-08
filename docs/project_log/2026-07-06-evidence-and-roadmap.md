@@ -45,6 +45,11 @@ toward PST siting and sizing.
   implemented Kocuk callback policy, and scheduled cycle-family support. The
   report now exposes both the scenario Kocuk gate and the scenario Kocuk
   callback-policy statuses.
+- Tightened the same closure gate on the master side:
+  `master_solver_backed_cut_status: PASS` now requires every cut actually
+  enforced by the Benders master to pass the solver-backed symbolic CGLP
+  certificate. A numerically closed gap can no longer be reported through
+  fallback/all-tap-sweep validity alone.
 - Moved the active Benders path from selected-tap-only BNU rows to a two-row
   cut pool per master-selected oracle: the selected-tap raw-symbolic BNU row
   keeps the current master point tight, while the master-selected tap-set BNU

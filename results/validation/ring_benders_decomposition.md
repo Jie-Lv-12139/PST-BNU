@@ -15,6 +15,7 @@ Status: PARTIAL
 - oracle_call_policy: `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`
 - bnu_cuts_drive_master: `True`
 - cglp_cuts_drive_master: `True`
+- master_solver_backed_cut_status: `PASS`
 - validated_fallback_cut_count: `0`
 - best_tap: `-1`
 - reported_solution_tap: `-1`

@@ -194,6 +194,7 @@ class RingBendersPSTResult:
     oracle_call_policy: str
     bnu_cuts_drive_master: bool
     cglp_cuts_drive_master: bool
+    master_solver_backed_cut_status: str
     validated_fallback_cut_count: int
     best_tap: int | None
     reported_solution_tap: int | None
@@ -441,6 +442,21 @@ def _solver_backed_symbolic_cut_certificate_valid(
         )
         and cut.raw_symbolic_multiplier_uncovered_solver_row_count == 0
     )
+
+
+def _master_solver_backed_cut_status(
+    cuts: Sequence[RingBendersCut],
+    *,
+    tolerance: float,
+) -> str:
+    if not cuts:
+        return "NO_MASTER_CUTS"
+    if any(
+        not _solver_backed_symbolic_cut_certificate_valid(cut, tolerance)
+        for cut in cuts
+    ):
+        return "MASTER_CUT_CERTIFICATE_FAIL"
+    return "PASS"
 
 
 def _tap_direct_cost(case: RingACCase, tap: int) -> float:
@@ -1742,6 +1758,10 @@ def solve_ring_benders_pst(
         scenario_oracles_by_iteration,
         use_kocuk_callback_policy=use_kocuk_callback_policy,
     )
+    master_solver_backed_cut_status = _master_solver_backed_cut_status(
+        cuts,
+        tolerance=gap_tolerance,
+    )
     benders_gap_closed = (
         incumbent_tap is not None
         and gap <= gap_tolerance
@@ -1749,6 +1769,7 @@ def solve_ring_benders_pst(
         and _pst_on_ring(case)
         and all(cut.validated_all_taps for cut in cuts)
         and second_stage_scenario_kocuk_status == "PASS"
+        and master_solver_backed_cut_status == "PASS"
     )
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
@@ -1878,6 +1899,7 @@ def solve_ring_benders_pst(
         oracle_call_policy=oracle_call_policy,
         bnu_cuts_drive_master=bnu_cuts_drive_master,
         cglp_cuts_drive_master=cglp_cuts_drive_master,
+        master_solver_backed_cut_status=master_solver_backed_cut_status,
         validated_fallback_cut_count=validated_fallback_cut_count,
         best_tap=incumbent_tap,
         reported_solution_tap=incumbent_tap,

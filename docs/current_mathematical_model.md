@@ -61,7 +61,8 @@ The resulting rows are enforced as `eta >= alpha + beta^T y`. The trace records
 plus `cglp_cuts_drive_master` and `validated_fallback_cut_count`, making the
 active connection explicit. The active no-direct-tap-cost report has
 `cglp_cuts_drive_master: True`, `bnu_cuts_drive_master: True`, and
-`validated_fallback_cut_count: 0`, with
+`validated_fallback_cut_count: 0`, plus
+`master_solver_backed_cut_status: PASS`, with
 `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`; it
 uses a zero-cost center-first tie rule only among equal cut-only master
 vertices, and closes the demo gap without visiting the whole tap domain.
@@ -113,8 +114,10 @@ The cuts are still not the complete Luo-Mehrotra symbolic multiplier-row cut
 system.
 
 The ring report now separates two statuses. `benders_gap_closed` records whether
-the numerical master-oracle gap is closed on the demo trace and whether all
-scenario second-stage Kocuk/coverage oracle gates pass. `Status: PARTIAL` and
+the numerical master-oracle gap is closed on the demo trace, whether all
+scenario second-stage Kocuk/coverage oracle gates pass, and whether every
+master cut has the solver-backed symbolic CGLP certificate recorded by
+`master_solver_backed_cut_status: PASS`. `Status: PARTIAL` and
 `theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE` remain the
 theory-level status until the complete Kocuk branch-and-cut family and
 Luo-Mehrotra symbolic multiplier-row master cuts are implemented.
@@ -412,6 +415,8 @@ The Benders report additionally records whether the selected-tap BNU/CGLP rows
 drive those master rows (`bnu_cuts_drive_master`), whether the generated
 CGLP/Benders rows drive those master rows (`cglp_cuts_drive_master`), how many
 post-hoc fallback rows were needed (`validated_fallback_cut_count`), and
+whether every actual master cut passes the solver-backed symbolic CGLP
+certificate (`master_solver_backed_cut_status`), and
 whether the oracle calls follow master-selected taps rather than an upfront
 full-domain enumeration (`oracle_call_policy`).
 Cut acceptance in the active path now first uses the solver-backed symbolic
@@ -498,7 +503,8 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    `raw_symbolic_coverage` records that the
    fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
    before node-row assembly, the numerical Benders gap closes on the
-   nonzero-tap ring demo, and the Benders driver also has Luo-Mehrotra
+   nonzero-tap ring demo, every actual master cut is gated by
+   `master_solver_backed_cut_status: PASS`, and the Benders driver also has Luo-Mehrotra
    worst-case probability aggregation over finite-support ring PST
    recourse scenarios. The code still lacks a
    complete symbolic parametric multiplier-row system generated from every raw
