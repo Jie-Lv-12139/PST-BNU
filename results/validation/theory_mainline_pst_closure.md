@@ -90,6 +90,8 @@ Status: PARTIAL
   active-ring solver-backed gate tying master cuts, Kocuk scenario
   oracles, the multi-node branching certificate, worst-case
   aggregation, and nonzero PST topology together,
+  selected-tap raw cuts use complement-floor repair before any
+  tap-domain AC sweep and strict validation disables that fallback,
   and it directly rejects any post-hoc fallback `row_mode` or `source`,
   `second_stage_scenario_kocuk_status` gates the Benders gap on every
   finite-support scenario oracle's solver status, spatial coverage,

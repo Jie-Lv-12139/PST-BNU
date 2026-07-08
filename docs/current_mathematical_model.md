@@ -496,9 +496,11 @@ reconstruction gap, Kocuk leaf partition status, missing-dual count, raw
 AC/SOCP row coverage, and per-scenario CGLP certificate count/residual rows
 must pass. For finite-support Luo aggregation, the gate also checks the
 aggregated lower-bound slack formed with the same worst-case probability row as
-the master cut. The all-tap AC sweep remains only as a legacy fallback for
-cuts without that symbolic certificate, not as the active proof path that
-connects BNU rows to the master.
+the master cut. If a selected-tap raw CGLP certificate is insufficient, the
+active no-selector path generates the complement-floor CGLP row before any
+tap-domain AC sweep, and strict solver-backed validation disables the
+post-hoc AC-sweep fallback. The all-tap AC sweep remains only as a legacy
+fallback outside the active proof path that connects BNU rows to the master.
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,
 activity, violation, minimum-slack audit, selected tap, eta, and one-hot
@@ -593,8 +595,9 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   cuts on the extra CGLP certificate row required to protect unvisited tap
   regions in each finite-support scenario,
   `active_ring_kocuk_luo_solver_backed_closure_status: PASS` gates the
-  active-ring Kocuk-Luo solver-backed trace, including direct rejection of
-  any post-hoc fallback `row_mode` or `source`, without claiming arbitrary-network
+  active-ring Kocuk-Luo solver-backed trace, including complement-before-sweep
+  selected-tap cut repair, disabled post-hoc AC-sweep fallback, and direct
+  rejection of any post-hoc fallback `row_mode` or `source`, without claiming arbitrary-network
   Kocuk/Luo closure, `second_stage_branching_certificate_status: PASS`
   attaches a multi-node Kocuk callback-policy spatial BNB certificate to the
   active nonzero-tap Benders recourse, the numerical Benders gap closes on the

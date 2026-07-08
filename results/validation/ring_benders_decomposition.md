@@ -222,6 +222,10 @@ master sees all-tap-valid CGLP rows rather than a post-hoc integer fallback.
 `complement_floor_certificate_status` records whether every active
 complement-floor cut carries the extra CGLP certificate row in every
 finite-support scenario before it can protect unvisited tap regions.
+When a selected-tap raw CGLP certificate is insufficient, the active
+no-selector path generates the complement-floor CGLP row before any
+tap-domain AC sweep, and strict solver-backed validation disables the
+post-hoc AC-sweep fallback.
 The active solver-backed closure gate also rejects any cut whose
 row mode or source is a post-hoc fallback, even if other certificate
 status strings have been supplied as passing.

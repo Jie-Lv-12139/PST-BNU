@@ -937,9 +937,14 @@ def _validated_fallback_cut(
     recourse_lower_bound: float,
     global_floor: float,
     tolerance: float,
+    allow_post_hoc_validation_fallback: bool = True,
 ) -> RingBendersCut:
     if _solver_backed_symbolic_cut_certificate_valid(cut, tolerance):
         return replace(cut, validated_all_taps=True)
+    if not allow_post_hoc_validation_fallback:
+        raise RuntimeError(
+            "solver-backed cut certificate failed and post-hoc fallback is disabled"
+        )
     if _validate_cut(case, cut, tolerance):
         return replace(cut, validated_all_taps=True)
     selected_idx = case.tap_values.index(selected_tap)
@@ -1977,7 +1982,6 @@ def solve_ring_benders_pst(
                 cut,
                 gap_tolerance,
             )
-            and not _validate_cut(case, cut, gap_tolerance)
         ):
             if uses_distinct_scenario_cases:
                 complement_scenario_cglp_cuts = tuple(
@@ -2051,6 +2055,9 @@ def solve_ring_benders_pst(
             recourse_lower_bound=oracle_lower,
             global_floor=global_floor,
             tolerance=gap_tolerance,
+            allow_post_hoc_validation_fallback=(
+                not use_selected_tap_raw_symbolic_node_rows
+            ),
         )
         cuts_to_add = (cut,)
         if (
@@ -2130,6 +2137,7 @@ def solve_ring_benders_pst(
                 recourse_lower_bound=oracle_lower,
                 global_floor=global_floor,
                 tolerance=gap_tolerance,
+                allow_post_hoc_validation_fallback=False,
             )
             cuts_to_add = cuts_to_add + (accumulated_raw_cut,)
             if uses_distinct_scenario_cases:
@@ -2205,6 +2213,7 @@ def solve_ring_benders_pst(
                 recourse_lower_bound=oracle_lower,
                 global_floor=global_floor,
                 tolerance=gap_tolerance,
+                allow_post_hoc_validation_fallback=False,
             )
             cuts_to_add = cuts_to_add + (accumulated_cut,)
         cuts = cuts + cuts_to_add

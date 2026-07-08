@@ -59,6 +59,83 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.validated_fallback_cut_count, 0)
         self.assertTrue(result.bnu_cuts_drive_master)
 
+    def test_active_selected_tap_path_uses_complement_before_ac_sweep_fallback(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        original_validate = ring_benders_module._validate_cut
+        original_certificate = (
+            ring_benders_module._solver_backed_symbolic_cut_certificate_valid
+        )
+
+        def fail_if_ac_sweep_validation_is_used(*_args, **_kwargs):
+            raise AssertionError("active raw CGLP path must not use AC tap sweep")
+
+        def reject_raw_selected_tap_cut_without_complement(cut, tolerance):
+            if cut.row_mode == "selected_tap_raw_symbolic_multiplier_node_rows":
+                return False
+            return original_certificate(cut, tolerance)
+
+        try:
+            ring_benders_module._validate_cut = fail_if_ac_sweep_validation_is_used
+            ring_benders_module._solver_backed_symbolic_cut_certificate_valid = (
+                reject_raw_selected_tap_cut_without_complement
+            )
+            result = solve_ring_benders_pst(
+                case=case,
+                max_iterations=1,
+                max_nodes_per_tap=4,
+                gap_tolerance=1e-3,
+                use_kocuk_callback_policy=True,
+                use_selected_tap_raw_symbolic_node_rows=True,
+            )
+        finally:
+            ring_benders_module._validate_cut = original_validate
+            ring_benders_module._solver_backed_symbolic_cut_certificate_valid = (
+                original_certificate
+            )
+
+        self.assertEqual(result.validated_fallback_cut_count, 0)
+        self.assertEqual(
+            result.cuts[0].row_mode,
+            "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
+        )
+
+    def test_strict_solver_backed_cut_validation_disables_ac_sweep_fallback(self):
+        case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=1,
+            max_nodes_per_tap=4,
+            gap_tolerance=1e-3,
+            use_kocuk_callback_policy=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+        )
+        invalid_certificate_cut = replace(
+            result.cuts[0],
+            cglp_certificate_count=0,
+            scenario_cglp_certificate_counts=tuple(
+                0 for _ in result.cuts[0].scenario_cglp_certificate_counts
+            ),
+        )
+        original_validate = ring_benders_module._validate_cut
+
+        def fail_if_ac_sweep_validation_is_used(*_args, **_kwargs):
+            raise AssertionError("strict solver-backed path must not use AC tap sweep")
+
+        try:
+            ring_benders_module._validate_cut = fail_if_ac_sweep_validation_is_used
+            with self.assertRaisesRegex(RuntimeError, "post-hoc fallback is disabled"):
+                ring_benders_module._validated_fallback_cut(
+                    case=case,
+                    cut=invalid_certificate_cut,
+                    selected_tap=result.cuts[0].selected_tap,
+                    recourse_lower_bound=0.0,
+                    global_floor=0.0,
+                    tolerance=1e-3,
+                    allow_post_hoc_validation_fallback=False,
+                )
+        finally:
+            ring_benders_module._validate_cut = original_validate
+
     def test_symbolic_gate_rejects_failed_luo_aggregate_lower_audit(self):
         case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
         result = solve_ring_benders_pst(

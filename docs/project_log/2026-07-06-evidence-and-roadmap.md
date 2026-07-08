@@ -86,6 +86,10 @@ toward PST siting and sizing.
   injection: `_active_ring_kocuk_luo_solver_backed_closure_status` now rejects
   any active cut whose `row_mode` or `source` is a post-hoc fallback, even if
   caller-supplied status strings are `PASS`.
+- Removed the active no-selector path's AC-sweep precheck before complement
+  repair: an insufficient selected-tap raw CGLP certificate now goes straight to
+  the complement-floor CGLP row, and strict solver-backed cut validation raises
+  instead of using the post-hoc AC-sweep fallback.
 - Added a `min_solved_nodes` certificate mode to the Kocuk spatial BNB oracle
   and attached `second_stage_branching_certificate_status: PASS` to the active
   Benders report, so the reported nonzero tap carries a multi-node
@@ -938,8 +942,10 @@ large run for a valid decomposition.
 - Moved active cut acceptance off the all-tap AC sweep when the symbolic CGLP
   certificate is present. The gate now accepts solver-backed raw symbolic CGLP
   cuts using dual-row counts, CGLP residual, raw node reconstruction, Kocuk
-  partition status, missing-dual count, and raw AC/SOCP row coverage; the
-  all-tap AC sweep remains only as a fallback for uncertified cuts.
+  partition status, missing-dual count, and raw AC/SOCP row coverage. In the
+  current active no-selector path, uncertified selected-tap raw cuts are repaired
+  by complement-floor CGLP rows before any tap-domain AC sweep, and strict
+  validation disables the post-hoc AC-sweep fallback.
 - Added per-scenario CGLP certificate counts and residuals to Luo finite-support
   aggregate cuts. The active symbolic gate now requires certificate evidence
   for every scenario before accepting a worst-case aggregated cut without the
