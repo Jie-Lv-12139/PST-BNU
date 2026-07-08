@@ -180,6 +180,7 @@ class RingCGLPCutData:
     domain_bundle_coefficients: tuple[tuple[float, ...], ...] = ()
     domain_bundle_constants: tuple[float, ...] = ()
     domain_bundle_cut_values: tuple[float, ...] = ()
+    domain_bundle_oracle_lower_bounds: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -674,6 +675,7 @@ def solve_leaf_cglp_cut(
     bnu_tap_count = len(tap_values)
     bnu_covered_tap_count = 1
     node_regions: tuple[FirstStageRegion, ...] = ()
+    domain_bundle_oracle_lower_bounds: tuple[float, ...] = ()
     if parametric_all_tap_rows:
         bnu_leaf_count = 0
         bnu_dual_backed_leaf_count = 0
@@ -701,6 +703,9 @@ def solve_leaf_cglp_cut(
                     use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
                     use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 )
+            )
+            domain_bundle_oracle_lower_bounds = domain_bundle_oracle_lower_bounds + (
+                float(tap_oracle.lower_bound),
             )
             bnu_partition_statuses = bnu_partition_statuses + (tap_oracle.coverage.status,)
             bnu_partition_leaf_count += tap_oracle.coverage.leaf_count
@@ -1381,4 +1386,5 @@ def solve_leaf_cglp_cut(
             )
             for target_idx, cut in enumerate(domain_bundle_cuts)
         ),
+        domain_bundle_oracle_lower_bounds=domain_bundle_oracle_lower_bounds,
     )

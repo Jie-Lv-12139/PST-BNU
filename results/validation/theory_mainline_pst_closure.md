@@ -54,6 +54,9 @@ Status: PARTIAL
   finite-domain selector-bundle fields record a driving binary
   one-hot master cut from those BNU/CGLP rows and show that the
   active master closes without visiting the whole tap domain,
+  `finite_domain_selector_bundle_oracle_status: PASS` and the
+  selector-bundle oracle slack fields audit each tap/scenario bundle
+  value against the matching solver-backed recourse lower bound,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   `bnu_connection_status`, `oracle_call_policy`,

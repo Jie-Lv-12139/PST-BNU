@@ -34,6 +34,9 @@ Status: PARTIAL
 - master_visited_taps: `2/3`
 - master_visited_all_taps: `False`
 - finite_domain_selector_bundle_status: `PASS`
+- finite_domain_selector_bundle_oracle_status: `PASS`
+- finite_domain_selector_bundle_oracle_slack_range: `[1.392e-10, 3.516e-09]`
+- finite_domain_selector_bundle_oracle_violation_max: `0.000e+00`
 - finite_domain_selector_bundle_targets: `(-1, 0, 1)`
 - finite_domain_selector_bundle_values: `(0.0127524873, 0.0151139025, 0.0185722218)`
 - pst_on_ring: `True`
@@ -128,6 +131,9 @@ also generates a binary one-hot master cut
 `eta >= sum_t theta_t y_t`, where each theta is the Luo worst-case
 scenario CGLP lower bound at that tap vertex. This is a master cut
 from BNU rows, not a tap-cost term and not a sidecar objective table.
+`finite_domain_selector_bundle_oracle_status` audits the same bundle
+against the solver-backed lower bound of every finite-domain tap
+region before the selector row is used by the master.
 `master_visited_all_taps` records whether the master had to visit the
 whole tap domain before closing the numerical Benders gap.
 `scenario_cut_oracle_lower_status` checks the main recourse-to-cut

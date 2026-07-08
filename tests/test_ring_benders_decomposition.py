@@ -528,8 +528,29 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(
             all(cut.domain_bundle_target_taps == case.tap_values for cut in result.cuts)
         )
+        for cut in result.cuts:
+            self.assertEqual(cut.domain_bundle_cut_oracle_lower_status, "PASS")
+            self.assertEqual(len(cut.domain_bundle_oracle_lower_values), len(case.tap_values))
+            self.assertEqual(len(cut.domain_bundle_scenario_cut_values), 2)
+            self.assertEqual(len(cut.domain_bundle_scenario_oracle_lower_bounds), 2)
+            for scenario_cut_values, scenario_lower_bounds in zip(
+                cut.domain_bundle_scenario_cut_values,
+                cut.domain_bundle_scenario_oracle_lower_bounds,
+            ):
+                self.assertEqual(len(scenario_cut_values), len(case.tap_values))
+                self.assertEqual(len(scenario_lower_bounds), len(case.tap_values))
+                self.assertTrue(
+                    all(
+                        lower_bound - cut_value >= -1e-7
+                        for cut_value, lower_bound in zip(
+                            scenario_cut_values,
+                            scenario_lower_bounds,
+                        )
+                    )
+                )
         text = render_ring_benders_report(result)
         self.assertIn("finite_domain_selector_bundle_status: `PASS`", text)
+        self.assertIn("finite_domain_selector_bundle_oracle_status: `PASS`", text)
         self.assertIn("master_visited_all_taps: `False`", text)
 
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):

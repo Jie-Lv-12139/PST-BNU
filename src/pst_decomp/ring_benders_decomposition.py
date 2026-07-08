@@ -106,6 +106,12 @@ class RingBendersCut:
     domain_bundle_target_taps: tuple[int, ...] = ()
     domain_bundle_cut_values: tuple[float, ...] = ()
     domain_bundle_probability_rows: tuple[tuple[float, ...], ...] = ()
+    domain_bundle_scenario_cut_values: tuple[tuple[float, ...], ...] = ()
+    domain_bundle_scenario_oracle_lower_bounds: tuple[tuple[float, ...], ...] = ()
+    domain_bundle_scenario_cut_oracle_lower_slacks: tuple[tuple[float, ...], ...] = ()
+    domain_bundle_oracle_lower_values: tuple[float, ...] = ()
+    domain_bundle_cut_oracle_lower_slacks: tuple[float, ...] = ()
+    domain_bundle_cut_oracle_lower_status: str = "NOT_AUDITED"
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
@@ -709,16 +715,27 @@ def _finite_domain_selector_cut_from_cglp_bundle(
         raise ValueError("finite-domain selector cut requires matching BNU bundles")
     if any(len(cut.domain_bundle_cut_values) != len(taps) for cut in cglp_cuts):
         raise ValueError("finite-domain BNU bundle width must match tap domain")
+    if any(len(cut.domain_bundle_oracle_lower_bounds) != len(taps) for cut in cglp_cuts):
+        raise ValueError("finite-domain BNU oracle bundle width must match tap domain")
 
     nominal = tuple(1.0 / scenario_count for _ in range(scenario_count))
     selector_values: list[float] = []
+    selector_oracle_lower_values: list[float] = []
     probability_rows: list[tuple[float, ...]] = []
     for target_idx, _tap in enumerate(taps):
         scenario_values = tuple(
             cut.domain_bundle_cut_values[target_idx] for cut in cglp_cuts
         )
+        scenario_oracle_lower_values = tuple(
+            cut.domain_bundle_oracle_lower_bounds[target_idx] for cut in cglp_cuts
+        )
         probabilities = solve_worst_case_distribution(
             scenario_values,
+            nominal=nominal,
+            total_variation_radius=total_variation_radius,
+        )
+        oracle_probabilities = solve_worst_case_distribution(
+            scenario_oracle_lower_values,
             nominal=nominal,
             total_variation_radius=total_variation_radius,
         )
@@ -729,10 +746,50 @@ def _finite_domain_selector_cut_from_cglp_bundle(
                 for probability, value in zip(probabilities, scenario_values)
             )
         )
+        selector_oracle_lower_values.append(
+            sum(
+                probability * value
+                for probability, value in zip(
+                    oracle_probabilities,
+                    scenario_oracle_lower_values,
+                )
+            )
+        )
 
     selected_idx = taps.index(base_cut.selected_tap)
     selected_scenario_values = tuple(
         cut.domain_bundle_cut_values[selected_idx] for cut in cglp_cuts
+    )
+    scenario_cut_values = tuple(cut.domain_bundle_cut_values for cut in cglp_cuts)
+    scenario_oracle_lower_bounds = tuple(
+        cut.domain_bundle_oracle_lower_bounds for cut in cglp_cuts
+    )
+    scenario_slacks = tuple(
+        tuple(
+            lower_bound - cut_value
+            for cut_value, lower_bound in zip(cut_values, lower_bounds)
+        )
+        for cut_values, lower_bounds in zip(
+            scenario_cut_values,
+            scenario_oracle_lower_bounds,
+        )
+    )
+    selector_slacks = tuple(
+        lower_bound - cut_value
+        for cut_value, lower_bound in zip(
+            selector_values,
+            selector_oracle_lower_values,
+        )
+    )
+    min_scenario_slack = min(
+        (slack for row in scenario_slacks for slack in row),
+        default=0.0,
+    )
+    min_selector_slack = min(selector_slacks, default=0.0)
+    bundle_status = (
+        "PASS"
+        if min(min_scenario_slack, min_selector_slack) >= -1e-7
+        else "FAIL"
     )
     return replace(
         base_cut,
@@ -746,6 +803,12 @@ def _finite_domain_selector_cut_from_cglp_bundle(
         domain_bundle_target_taps=taps,
         domain_bundle_cut_values=tuple(selector_values),
         domain_bundle_probability_rows=tuple(probability_rows),
+        domain_bundle_scenario_cut_values=scenario_cut_values,
+        domain_bundle_scenario_oracle_lower_bounds=scenario_oracle_lower_bounds,
+        domain_bundle_scenario_cut_oracle_lower_slacks=scenario_slacks,
+        domain_bundle_oracle_lower_values=tuple(selector_oracle_lower_values),
+        domain_bundle_cut_oracle_lower_slacks=selector_slacks,
+        domain_bundle_cut_oracle_lower_status=bundle_status,
     )
 
 

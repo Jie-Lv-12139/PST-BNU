@@ -781,3 +781,11 @@ large run for a valid decomposition.
   `master_visited_all_taps: False`. This directly addresses the enumeration
   concern while keeping the theory status `PARTIAL / NOT COMPLETE` until the
   complete symbolic multiplier-row system is finished.
+- Added a solver-backed oracle-lower audit for the finite-domain selector
+  bundle. The selector row now retains per-scenario, per-tap CGLP bundle
+  values, the matching fixed-tap oracle lower bounds, aggregated worst-case
+  oracle lower values, and slacks. The active report records
+  `finite_domain_selector_bundle_oracle_status: PASS` and
+  `finite_domain_selector_bundle_oracle_violation_max: 0.000e+00`, showing
+  that the bundle row is not merely a compact selector table but is backed by
+  the second-stage lower-bound solves.

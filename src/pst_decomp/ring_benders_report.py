@@ -184,6 +184,39 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             }
         )
     )
+    selector_bundle_oracle_statuses = ", ".join(
+        sorted({cut.domain_bundle_cut_oracle_lower_status for cut in selector_bundle_cuts})
+    )
+    selector_bundle_oracle_slacks = tuple(
+        slack
+        for cut in selector_bundle_cuts
+        for slack in cut.domain_bundle_cut_oracle_lower_slacks
+    )
+    selector_bundle_scenario_oracle_slacks = tuple(
+        slack
+        for cut in selector_bundle_cuts
+        for row in cut.domain_bundle_scenario_cut_oracle_lower_slacks
+        for slack in row
+    )
+    selector_bundle_all_oracle_slacks = (
+        selector_bundle_oracle_slacks + selector_bundle_scenario_oracle_slacks
+    )
+    selector_bundle_oracle_slack_min = min(
+        selector_bundle_all_oracle_slacks,
+        default=0.0,
+    )
+    selector_bundle_oracle_slack_max = max(
+        selector_bundle_all_oracle_slacks,
+        default=0.0,
+    )
+    selector_bundle_oracle_violation_max = max(
+        (-slack for slack in selector_bundle_all_oracle_slacks),
+        default=0.0,
+    )
+    selector_bundle_oracle_violation_max = max(
+        selector_bundle_oracle_violation_max,
+        0.0,
+    )
     audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
@@ -224,6 +257,19 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         (
             "- finite_domain_selector_bundle_status: "
             f"`{finite_domain_selector_bundle_status}`"
+        ),
+        (
+            "- finite_domain_selector_bundle_oracle_status: "
+            f"`{selector_bundle_oracle_statuses or 'NOT_USED'}`"
+        ),
+        (
+            "- finite_domain_selector_bundle_oracle_slack_range: "
+            f"`[{selector_bundle_oracle_slack_min:.3e}, "
+            f"{selector_bundle_oracle_slack_max:.3e}]`"
+        ),
+        (
+            "- finite_domain_selector_bundle_oracle_violation_max: "
+            f"`{selector_bundle_oracle_violation_max:.3e}`"
         ),
         f"- finite_domain_selector_bundle_targets: `{selector_bundle_targets}`",
         f"- finite_domain_selector_bundle_values: `{selector_bundle_values}`",
@@ -420,6 +466,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "`eta >= sum_t theta_t y_t`, where each theta is the Luo worst-case",
         "scenario CGLP lower bound at that tap vertex. This is a master cut",
         "from BNU rows, not a tap-cost term and not a sidecar objective table.",
+        "`finite_domain_selector_bundle_oracle_status` audits the same bundle",
+        "against the solver-backed lower bound of every finite-domain tap",
+        "region before the selector row is used by the master.",
         "`master_visited_all_taps` records whether the master had to visit the",
         "whole tap domain before closing the numerical Benders gap.",
         "`scenario_cut_oracle_lower_status` checks the main recourse-to-cut",
