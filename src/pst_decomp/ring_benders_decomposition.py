@@ -89,6 +89,10 @@ class RingBendersCut:
     max_raw_symbolic_multiplier_objective_gap: float
     raw_symbolic_node_cut_count: int
     max_raw_symbolic_node_cut_value_gap: float
+    raw_symbolic_node_full_coefficient_row_count: int
+    raw_symbolic_node_selector_value_row_count: int
+    raw_symbolic_node_nonselected_coefficient_l1: float
+    raw_symbolic_node_raw_constant_l1: float
     raw_symbolic_multiplier_coverage_status: str
     raw_symbolic_multiplier_covered_solver_row_count: int
     raw_symbolic_multiplier_uncovered_solver_row_count: int
@@ -319,6 +323,10 @@ def build_one_hot_optimality_cut(
         max_raw_symbolic_multiplier_objective_gap=float("inf"),
         raw_symbolic_node_cut_count=0,
         max_raw_symbolic_node_cut_value_gap=float("inf"),
+        raw_symbolic_node_full_coefficient_row_count=0,
+        raw_symbolic_node_selector_value_row_count=0,
+        raw_symbolic_node_nonselected_coefficient_l1=0.0,
+        raw_symbolic_node_raw_constant_l1=0.0,
         raw_symbolic_multiplier_coverage_status="NO_SOLVER_DUAL_ROWS_FOR_SYMBOLIC_MULTIPLIER_COVERAGE",
         raw_symbolic_multiplier_covered_solver_row_count=0,
         raw_symbolic_multiplier_uncovered_solver_row_count=0,
@@ -677,6 +685,18 @@ def _ring_benders_cut_from_cglp(
         raw_symbolic_node_cut_count=cglp_cut.raw_symbolic_node_cut_count,
         max_raw_symbolic_node_cut_value_gap=(
             cglp_cut.max_raw_symbolic_node_cut_value_gap
+        ),
+        raw_symbolic_node_full_coefficient_row_count=(
+            cglp_cut.raw_symbolic_node_full_coefficient_row_count
+        ),
+        raw_symbolic_node_selector_value_row_count=(
+            cglp_cut.raw_symbolic_node_selector_value_row_count
+        ),
+        raw_symbolic_node_nonselected_coefficient_l1=(
+            cglp_cut.raw_symbolic_node_nonselected_coefficient_l1
+        ),
+        raw_symbolic_node_raw_constant_l1=(
+            cglp_cut.raw_symbolic_node_raw_constant_l1
         ),
         raw_symbolic_multiplier_coverage_status=(
             cglp_cut.raw_symbolic_multiplier_coverage_status
@@ -1345,7 +1365,7 @@ def solve_ring_benders_pst(
     bnu_row_modes = {
         "selected_tap_raw_symbolic_multiplier_node_rows",
         "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
-        "finite_domain_raw_symbolic_multiplier_node_rows",
+        "finite_domain_full_raw_symbolic_multiplier_node_rows",
         "finite_domain_bnu_selector_cut_from_cglp_bundle",
     }
     fallback_row_mode = (
@@ -1455,7 +1475,7 @@ def solve_ring_benders_pst(
             else "single_scenario_cglp_aggregation"
         ),
         dual_row_status=(
-            "FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
+            "FINITE_DOMAIN_FULL_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO"
             if parametric_all_tap_rows
             else (
                 (

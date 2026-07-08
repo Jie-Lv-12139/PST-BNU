@@ -214,7 +214,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertEqual(
             result.dual_row_status,
-            "FINITE_DOMAIN_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO",
+            "FINITE_DOMAIN_FULL_RAW_SYMBOLIC_MULTIPLIER_NODE_CUTS_NOT_FULL_KOCUK_LUO",
         )
         self.assertTrue(
             all(
@@ -227,7 +227,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(all(cut.bnu_covered_tap_count == len(case.tap_values) for cut in result.cuts))
         self.assertTrue(all(cut.bnu_missing_tap_count == 0 for cut in result.cuts))
         self.assertTrue(
-            all(cut.row_mode == "finite_domain_raw_symbolic_multiplier_node_rows" for cut in result.cuts)
+            all(
+                cut.row_mode
+                == "finite_domain_full_raw_symbolic_multiplier_node_rows"
+                for cut in result.cuts
+            )
         )
         self.assertTrue(all(cut.cglp_certificate_count == cut.dual_row_count for cut in result.cuts))
         self.assertTrue(all(cut.max_cglp_certificate_residual <= 1e-7 for cut in result.cuts))
@@ -346,7 +350,10 @@ class RingBendersDecompositionTests(unittest.TestCase):
             audit.status,
             "FINITE_DOMAIN_ALL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO",
         )
-        self.assertEqual(audit.row_mode, "finite_domain_raw_symbolic_multiplier_node_rows")
+        self.assertEqual(
+            audit.row_mode,
+            "finite_domain_full_raw_symbolic_multiplier_node_rows",
+        )
         self.assertEqual(audit.tap_count, len(case.tap_values))
         self.assertEqual(audit.covered_tap_count, len(case.tap_values))
         self.assertEqual(audit.missing_tap_count, 0)
@@ -676,7 +683,20 @@ class RingBendersDecompositionTests(unittest.TestCase):
             value for idx, value in enumerate(cut.coefficients)
             if idx != selected_idx
         )
-        self.assertEqual(cut.row_mode, "finite_domain_raw_symbolic_multiplier_node_rows")
+        self.assertEqual(
+            cut.row_mode,
+            "finite_domain_full_raw_symbolic_multiplier_node_rows",
+        )
+        self.assertEqual(
+            cut.raw_symbolic_node_full_coefficient_row_count,
+            cut.dual_row_count,
+        )
+        self.assertEqual(cut.raw_symbolic_node_selector_value_row_count, 0)
+        self.assertGreaterEqual(
+            cut.raw_symbolic_node_nonselected_coefficient_l1,
+            0.0,
+        )
+        self.assertGreater(cut.raw_symbolic_node_raw_constant_l1, 0.0)
         self.assertEqual(
             cut.bnu_tap_domain_status,
             "FINITE_DOMAIN_ALL_TAPS_IN_BNU_CGLP_NOT_FULL_KOCUK_LUO",

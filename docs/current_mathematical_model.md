@@ -281,6 +281,9 @@ Benders cut/report trace:
   affine, and conic symbolic pieces;
 - raw symbolic multiplier node cuts that feed either the selected-tap BNU
   scenario-node CGLP or the finite-domain CGLP over fixed-tap local regions;
+- finite-domain local-region CGLP now receives the full raw symbolic
+  multiplier-node affine expression and raw constant from each fixed-tap BNU
+  leaf, not a collapsed value-only selector row;
 - row-level raw symbolic projection audit fields `raw_symbolic_source_rows`,
   `raw_symbolic_projected_rows`, `raw_symbolic_replaced_rows`,
   `raw_symbolic_unaccounted_rows`, and `raw_symbolic_projection_status`,
@@ -347,10 +350,11 @@ the complete arbitrary-network Kocuk callback family. The active report also
 runs finite-domain local-region CGLP once as a non-driving sidecar audit over
 the whole tap domain, reporting all-tap BNU coverage and certificate residuals
 without using those sidecar rows as master cuts. In finite-domain local-region mode,
-the same raw symbolic multiplier node-cut
-construction feeds the finite-domain CGLP after fixed-tap local-region
-normalization instead of remaining only as report-side candidate rows. Their
-raw values are audited at the source spatial leaves before projection.
+the same raw symbolic multiplier node-cut construction feeds the finite-domain
+CGLP after fixed-tap local-region normalization as full raw affine
+multiplier-node rows; it no longer collapses each leaf to a scalar selector
+value before CGLP projection. Their raw constants and raw values are audited at
+the source spatial leaves before projection.
 The row-level raw symbolic projection audit now records how many raw PST,
 affine, and conic symbolic source rows exist at the leaf, how many are
 projected into the node cut, how many same-source affine rows are replaced by

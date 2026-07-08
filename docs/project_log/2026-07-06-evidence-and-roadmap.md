@@ -22,6 +22,19 @@ toward PST siting and sizing.
 - Reference code found in `../17 分支定界+移相变压器`.
 - 54-node data found in `../10_reabiliy_副本/data/54_nodes`.
 
+## 2026-07-08 BNU/CGLP Closure Push
+
+- Tap has no direct cost; the master objective is eta only.
+- Active Benders demo remains the master-selected selected-tap BNU/CGLP path,
+  not a finite-domain selector-bundle enumeration.
+- Finite-domain local-region BNU/CGLP is kept as a sidecar/audit path, but its
+  node rows now pass the full raw symbolic multiplier affine expression and raw
+  constant from each fixed-tap spatial leaf into the CGLP. The previous
+  value-only selector collapse is no longer the finite-domain CGLP handoff.
+- Status is still PARTIAL / NOT COMPLETE: this advances the Luo-Mehrotra BNU
+  connection, but does not yet complete arbitrary-network Kocuk callbacks or
+  every raw AC/SOCP symbolic multiplier row.
+
 ## Theory Audit Targets
 
 The implementation plan identifies several conditions that must hold before a

@@ -52,6 +52,9 @@ Status: PARTIAL
   finite-domain BNU selector-bundle support remains available as an
   optional acceleration path, but the active report records
   `finite_domain_selector_bundle_status: NOT_USED`,
+  the finite-domain local-region BNU/CGLP sidecar now receives full
+  raw symbolic multiplier-node affine rows and raw constants rather
+  than collapsed selector-value rows,
   `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION` records that
   the active recourse calls follow the master-selected tap sequence,
   iteration and final-master cut-row slack and violation audits confirm

@@ -180,7 +180,9 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "for every master-selected tap and finite-support scenario, and "
                 "`scenario_cut_oracle_lower_status` checks each scenario cut "
                 "value against that scenario oracle lower bound before "
-                "aggregation. It "
+                "aggregation. The finite-domain local-region sidecar now passes "
+                "full raw symbolic multiplier-node affine rows and raw constants "
+                "into the BNU CGLP instead of value-only selector rows. It "
                 "remains partial because theory closure still lacks "
                 "arbitrary-network Kocuk callback closure and complete symbolic "
                 "multiplier-row coverage."
@@ -217,7 +219,7 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
             status="PARTIAL",
             theory_source="literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
             evidence="not_full_luo_mehrotra_closure",
-            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, audits that raw symbolic source rows are projected into the node cut or explicitly replaced by PST-parametric rows, then uses selected-tap BNU scenario-node CGLP with multiplier-certificate residuals, solved/dual-backed/missing leaf counts, and spatial partition coverage over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts. The active trace no longer uses the finite-domain selector bundle as the main closure path; it records `finite_domain_selector_bundle_status: NOT_USED` and `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`. Each selected scenario cut records the matched second-stage oracle lower bound and nonpositive violation audit before aggregation. All generated cuts are checked for all-tap validity before master insertion; the active demo has zero post-hoc integer fallback rows. Iteration and final-master cut-row slack/violation audits confirm the resulting CGLP/Benders cuts are enforced as master rows and final-master one-hot/eta fields identify the actual lower-bound master solution. Full Kocuk/Luo symbolic multiplier-row closure is still pending.",
+            note="Current PST loop extracts raw PST-dependent balance and loss epigraph dual rows, exposes raw PST symbolic master-row candidates, raw affine symbolic constant-row candidates, raw conic symbolic support-row candidates, and leaf-level raw symbolic multiplier node cuts with fixed-leaf objective reconstruction audits, audits raw PST and raw affine multiplier contributions plus a raw constraint inventory and dual objective reconstruction for every solver constraint, exports non-SOC affine rows and SOC conic recourse rows, records fixed-leaf raw AC/SOCP coverage before symbolic node-row assembly, audits that raw symbolic source rows are projected into the node cut or explicitly replaced by PST-parametric rows, then uses selected-tap BNU scenario-node CGLP with multiplier-certificate residuals, solved/dual-backed/missing leaf counts, and spatial partition coverage over those raw symbolic node cuts plus Luo-Mehrotra worst-case probability aggregation over finite-support scenario cuts. The finite-domain local-region sidecar now passes full raw symbolic multiplier-node affine rows and raw constants into the BNU CGLP rather than collapsed selector-value rows. The active trace no longer uses the finite-domain selector bundle as the main closure path; it records `finite_domain_selector_bundle_status: NOT_USED` and `oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`. Each selected scenario cut records the matched second-stage oracle lower bound and nonpositive violation audit before aggregation. All generated cuts are checked for all-tap validity before master insertion; the active demo has zero post-hoc integer fallback rows. Iteration and final-master cut-row slack/violation audits confirm the resulting CGLP/Benders cuts are enforced as master rows and final-master one-hot/eta fields identify the actual lower-bound master solution. Full Kocuk/Luo symbolic multiplier-row closure is still pending.",
         ),
     )
     status = "PASS" if all(item.status == "PASS" for item in items) else "PARTIAL"
@@ -279,6 +281,9 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  finite-domain BNU selector-bundle support remains available as an",
         "  optional acceleration path, but the active report records",
         "  `finite_domain_selector_bundle_status: NOT_USED`,",
+        "  the finite-domain local-region BNU/CGLP sidecar now receives full",
+        "  raw symbolic multiplier-node affine rows and raw constants rather",
+        "  than collapsed selector-value rows,",
         "  `MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION` records that",
         "  the active recourse calls follow the master-selected tap sequence,",
         "  iteration and final-master cut-row slack and violation audits confirm",
