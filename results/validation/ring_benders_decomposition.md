@@ -37,6 +37,9 @@ Status: PARTIAL
 - finite_domain_selector_bundle_oracle_status: `PASS`
 - finite_domain_selector_bundle_oracle_slack_range: `[1.392e-10, 3.516e-09]`
 - finite_domain_selector_bundle_oracle_violation_max: `0.000e+00`
+- finite_domain_selector_bundle_cglp_certificate_status: `PASS`
+- finite_domain_selector_bundle_cglp_certificates: `36`
+- finite_domain_selector_bundle_cglp_cert_gap: `0.000e+00`
 - finite_domain_selector_bundle_targets: `(-1, 0, 1)`
 - finite_domain_selector_bundle_values: `(0.0127524873, 0.0151139025, 0.0185722218)`
 - pst_on_ring: `True`
@@ -134,6 +137,8 @@ from BNU rows, not a tap-cost term and not a sidecar objective table.
 `finite_domain_selector_bundle_oracle_status` audits the same bundle
 against the solver-backed lower bound of every finite-domain tap
 region before the selector row is used by the master.
+`finite_domain_selector_bundle_cglp_certificate_status` audits the
+multiplier certificate for every tap-vertex CGLP solve in the bundle.
 `master_visited_all_taps` records whether the master had to visit the
 whole tap domain before closing the numerical Benders gap.
 `scenario_cut_oracle_lower_status` checks the main recourse-to-cut

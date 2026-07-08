@@ -217,6 +217,19 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         selector_bundle_oracle_violation_max,
         0.0,
     )
+    selector_bundle_cglp_certificate_statuses = ", ".join(
+        sorted({cut.domain_bundle_cglp_certificate_status for cut in selector_bundle_cuts})
+    )
+    selector_bundle_cglp_certificate_count = sum(
+        cut.domain_bundle_cglp_certificate_count for cut in selector_bundle_cuts
+    )
+    selector_bundle_cglp_certificate_residual_max = max(
+        (
+            cut.max_domain_bundle_cglp_certificate_residual
+            for cut in selector_bundle_cuts
+        ),
+        default=0.0,
+    )
     audit = result.finite_domain_bnu_audit
     lines = [
         "# Ring PST Benders Decomposition Progress",
@@ -270,6 +283,18 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         (
             "- finite_domain_selector_bundle_oracle_violation_max: "
             f"`{selector_bundle_oracle_violation_max:.3e}`"
+        ),
+        (
+            "- finite_domain_selector_bundle_cglp_certificate_status: "
+            f"`{selector_bundle_cglp_certificate_statuses or 'NOT_USED'}`"
+        ),
+        (
+            "- finite_domain_selector_bundle_cglp_certificates: "
+            f"`{selector_bundle_cglp_certificate_count}`"
+        ),
+        (
+            "- finite_domain_selector_bundle_cglp_cert_gap: "
+            f"`{selector_bundle_cglp_certificate_residual_max:.3e}`"
         ),
         f"- finite_domain_selector_bundle_targets: `{selector_bundle_targets}`",
         f"- finite_domain_selector_bundle_values: `{selector_bundle_values}`",
@@ -469,6 +494,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "`finite_domain_selector_bundle_oracle_status` audits the same bundle",
         "against the solver-backed lower bound of every finite-domain tap",
         "region before the selector row is used by the master.",
+        "`finite_domain_selector_bundle_cglp_certificate_status` audits the",
+        "multiplier certificate for every tap-vertex CGLP solve in the bundle.",
         "`master_visited_all_taps` records whether the master had to visit the",
         "whole tap domain before closing the numerical Benders gap.",
         "`scenario_cut_oracle_lower_status` checks the main recourse-to-cut",

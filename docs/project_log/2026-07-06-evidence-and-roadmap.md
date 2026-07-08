@@ -789,3 +789,10 @@ large run for a valid decomposition.
   `finite_domain_selector_bundle_oracle_violation_max: 0.000e+00`, showing
   that the bundle row is not merely a compact selector table but is backed by
   the second-stage lower-bound solves.
+- Added CGLP multiplier-certificate retention for every finite-domain
+  selector-bundle tap vertex. The active report now records
+  `finite_domain_selector_bundle_cglp_certificate_status: PASS`,
+  `finite_domain_selector_bundle_cglp_certificates: 36`, and
+  `finite_domain_selector_bundle_cglp_cert_gap: 0.000e+00`, showing that each
+  selector-bundle `theta_t` is projected from the BNU node rows through a
+  certificate-backed CGLP solve rather than only checked after the fact.

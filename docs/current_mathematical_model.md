@@ -86,6 +86,11 @@ demo gap by visiting every available tap. It also records
 `finite_domain_selector_bundle_oracle_violation_max: 0.000e+00`, checking that
 each selector-bundle tap value is supported by the corresponding
 solver-backed second-stage lower bound before the row is used by the master.
+It also records `finite_domain_selector_bundle_cglp_certificate_status: PASS`,
+`finite_domain_selector_bundle_cglp_certificates`, and
+`finite_domain_selector_bundle_cglp_cert_gap: 0.000e+00`, checking that every
+tap-vertex CGLP solve in the selector bundle has a multiplier certificate from
+the BNU node rows.
 The active ring report uses solver-backed Kocuk callback-policy second-stage
 calls and records `second_stage_oracle_status: PASS`. In finite-support
 load-scaled scenario mode, the result object also retains every per-scenario
@@ -308,6 +313,12 @@ Benders cut/report trace:
   `finite_domain_selector_bundle_oracle_violation_max`, which audit the
   selector row against the solver-backed lower bound of every finite-domain
   tap region;
+- finite-domain selector-bundle CGLP certificate fields
+  `finite_domain_selector_bundle_cglp_certificate_status`,
+  `finite_domain_selector_bundle_cglp_certificates`, and
+  `finite_domain_selector_bundle_cglp_cert_gap`, which audit the multiplier
+  certificate residuals for every tap-vertex CGLP solve in the selector
+  bundle;
 - selected-tap BNU leaf-union audit fields `bnu_leaf_status`, `bnu_leaves`,
   `bnu_dual_leaves`, and `bnu_missing_leaves`, proving whether all solved
   selected-tap Kocuk leaves have solver-dual rows before the CGLP projection;

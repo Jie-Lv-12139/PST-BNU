@@ -181,6 +181,8 @@ class RingCGLPCutData:
     domain_bundle_constants: tuple[float, ...] = ()
     domain_bundle_cut_values: tuple[float, ...] = ()
     domain_bundle_oracle_lower_bounds: tuple[float, ...] = ()
+    domain_bundle_cglp_certificate_counts: tuple[int, ...] = ()
+    domain_bundle_max_certificate_residuals: tuple[float, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1063,6 +1065,7 @@ def solve_leaf_cglp_cut(
     cglp_certificate_count = 0
     max_cglp_certificate_residual = float("inf")
     domain_bundle_cuts: tuple[ScenarioCut, ...] = ()
+    domain_bundle_cglp_results: tuple[LocalCGLPResult, ...] = ()
     if parametric_all_tap_rows and dual_rows:
         local_cglp = _solve_scenario_cut_by_local_cglp(
             scenario="ring_pst",
@@ -1073,7 +1076,7 @@ def solve_leaf_cglp_cut(
         scenario_cut = local_cglp.scenario_cut
         cglp_certificate_count = len(local_cglp.certificates)
         max_cglp_certificate_residual = local_cglp.max_certificate_residual
-        domain_bundle_cuts = tuple(
+        domain_bundle_cglp_results = tuple(
             _solve_scenario_cut_by_local_cglp(
                 scenario="ring_pst",
                 y_current=tuple(
@@ -1082,8 +1085,11 @@ def solve_leaf_cglp_cut(
                 ),
                 node_cuts=node_cuts,
                 node_regions=node_regions,
-            ).scenario_cut
+            )
             for target_idx in range(len(tap_values))
+        )
+        domain_bundle_cuts = tuple(
+            result.scenario_cut for result in domain_bundle_cglp_results
         )
     elif use_selected_tap_raw_symbolic_node_rows and dual_rows:
         if not use_selected_tap_complement_floor:
@@ -1387,4 +1393,10 @@ def solve_leaf_cglp_cut(
             for target_idx, cut in enumerate(domain_bundle_cuts)
         ),
         domain_bundle_oracle_lower_bounds=domain_bundle_oracle_lower_bounds,
+        domain_bundle_cglp_certificate_counts=tuple(
+            len(result.certificates) for result in domain_bundle_cglp_results
+        ),
+        domain_bundle_max_certificate_residuals=tuple(
+            result.max_certificate_residual for result in domain_bundle_cglp_results
+        ),
     )

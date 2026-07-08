@@ -112,6 +112,11 @@ class RingBendersCut:
     domain_bundle_oracle_lower_values: tuple[float, ...] = ()
     domain_bundle_cut_oracle_lower_slacks: tuple[float, ...] = ()
     domain_bundle_cut_oracle_lower_status: str = "NOT_AUDITED"
+    domain_bundle_scenario_cglp_certificate_counts: tuple[tuple[int, ...], ...] = ()
+    domain_bundle_scenario_cglp_certificate_residuals: tuple[tuple[float, ...], ...] = ()
+    domain_bundle_cglp_certificate_count: int = 0
+    max_domain_bundle_cglp_certificate_residual: float = 0.0
+    domain_bundle_cglp_certificate_status: str = "NOT_AUDITED"
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
@@ -717,6 +722,10 @@ def _finite_domain_selector_cut_from_cglp_bundle(
         raise ValueError("finite-domain BNU bundle width must match tap domain")
     if any(len(cut.domain_bundle_oracle_lower_bounds) != len(taps) for cut in cglp_cuts):
         raise ValueError("finite-domain BNU oracle bundle width must match tap domain")
+    if any(len(cut.domain_bundle_cglp_certificate_counts) != len(taps) for cut in cglp_cuts):
+        raise ValueError("finite-domain BNU certificate bundle width must match tap domain")
+    if any(len(cut.domain_bundle_max_certificate_residuals) != len(taps) for cut in cglp_cuts):
+        raise ValueError("finite-domain BNU certificate residual width must match tap domain")
 
     nominal = tuple(1.0 / scenario_count for _ in range(scenario_count))
     selector_values: list[float] = []
@@ -764,6 +773,12 @@ def _finite_domain_selector_cut_from_cglp_bundle(
     scenario_oracle_lower_bounds = tuple(
         cut.domain_bundle_oracle_lower_bounds for cut in cglp_cuts
     )
+    scenario_certificate_counts = tuple(
+        cut.domain_bundle_cglp_certificate_counts for cut in cglp_cuts
+    )
+    scenario_certificate_residuals = tuple(
+        cut.domain_bundle_max_certificate_residuals for cut in cglp_cuts
+    )
     scenario_slacks = tuple(
         tuple(
             lower_bound - cut_value
@@ -791,6 +806,18 @@ def _finite_domain_selector_cut_from_cglp_bundle(
         if min(min_scenario_slack, min_selector_slack) >= -1e-7
         else "FAIL"
     )
+    certificate_count = sum(
+        count for row in scenario_certificate_counts for count in row
+    )
+    max_certificate_residual = max(
+        (residual for row in scenario_certificate_residuals for residual in row),
+        default=0.0,
+    )
+    certificate_status = (
+        "PASS"
+        if certificate_count > 0 and max_certificate_residual <= 1e-7
+        else "FAIL"
+    )
     return replace(
         base_cut,
         coefficients=tuple(value - global_floor for value in selector_values),
@@ -809,6 +836,11 @@ def _finite_domain_selector_cut_from_cglp_bundle(
         domain_bundle_oracle_lower_values=tuple(selector_oracle_lower_values),
         domain_bundle_cut_oracle_lower_slacks=selector_slacks,
         domain_bundle_cut_oracle_lower_status=bundle_status,
+        domain_bundle_scenario_cglp_certificate_counts=scenario_certificate_counts,
+        domain_bundle_scenario_cglp_certificate_residuals=scenario_certificate_residuals,
+        domain_bundle_cglp_certificate_count=certificate_count,
+        max_domain_bundle_cglp_certificate_residual=max_certificate_residual,
+        domain_bundle_cglp_certificate_status=certificate_status,
     )
 
 

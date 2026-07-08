@@ -57,6 +57,9 @@ Status: PARTIAL
   `finite_domain_selector_bundle_oracle_status: PASS` and the
   selector-bundle oracle slack fields audit each tap/scenario bundle
   value against the matching solver-backed recourse lower bound,
+  `finite_domain_selector_bundle_cglp_certificate_status: PASS`
+  audits the CGLP multiplier certificates for every tap-vertex
+  selector-bundle solve,
   iteration and final-master cut-row slack and violation audits confirm
   the generated CGLP/Benders cuts are enforced as `eta >= cut(y)` rows,
   `bnu_connection_status`, `oracle_call_policy`,

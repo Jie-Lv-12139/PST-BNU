@@ -47,6 +47,10 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("finite-domain BNU selector bundle", text)
         self.assertIn("finite_domain_selector_bundle_status: PASS", text)
         self.assertIn("finite_domain_selector_bundle_oracle_status: PASS", text)
+        self.assertIn(
+            "finite_domain_selector_bundle_cglp_certificate_status: PASS",
+            text,
+        )
         self.assertIn("master_visited_all_taps: False", text)
         self.assertIn("final_master_cut_rows", text)
         self.assertIn("final_master_cut_viol", text)
@@ -130,6 +134,10 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("finite-domain BNU", text)
         self.assertIn("selector-bundle", text)
         self.assertIn("finite_domain_selector_bundle_oracle_status: PASS", text)
+        self.assertIn(
+            "finite_domain_selector_bundle_cglp_certificate_status: PASS",
+            text,
+        )
         self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("master cut-row slack", text)
         self.assertIn("not a complete symbolic parametric multiplier-row system", text)

@@ -530,9 +530,19 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         for cut in result.cuts:
             self.assertEqual(cut.domain_bundle_cut_oracle_lower_status, "PASS")
+            self.assertEqual(cut.domain_bundle_cglp_certificate_status, "PASS")
+            self.assertLessEqual(cut.max_domain_bundle_cglp_certificate_residual, 1e-7)
             self.assertEqual(len(cut.domain_bundle_oracle_lower_values), len(case.tap_values))
             self.assertEqual(len(cut.domain_bundle_scenario_cut_values), 2)
             self.assertEqual(len(cut.domain_bundle_scenario_oracle_lower_bounds), 2)
+            self.assertEqual(
+                len(cut.domain_bundle_scenario_cglp_certificate_counts),
+                2,
+            )
+            self.assertEqual(
+                len(cut.domain_bundle_scenario_cglp_certificate_residuals),
+                2,
+            )
             for scenario_cut_values, scenario_lower_bounds in zip(
                 cut.domain_bundle_scenario_cut_values,
                 cut.domain_bundle_scenario_oracle_lower_bounds,
@@ -548,9 +558,18 @@ class RingBendersDecompositionTests(unittest.TestCase):
                         )
                     )
                 )
+            for counts, residuals in zip(
+                cut.domain_bundle_scenario_cglp_certificate_counts,
+                cut.domain_bundle_scenario_cglp_certificate_residuals,
+            ):
+                self.assertEqual(len(counts), len(case.tap_values))
+                self.assertEqual(len(residuals), len(case.tap_values))
+                self.assertTrue(all(count > 0 for count in counts))
+                self.assertTrue(all(residual <= 1e-7 for residual in residuals))
         text = render_ring_benders_report(result)
         self.assertIn("finite_domain_selector_bundle_status: `PASS`", text)
         self.assertIn("finite_domain_selector_bundle_oracle_status: `PASS`", text)
+        self.assertIn("finite_domain_selector_bundle_cglp_certificate_status: `PASS`", text)
         self.assertIn("master_visited_all_taps: `False`", text)
 
     def test_closed_numerical_gap_does_not_claim_theory_closure(self):
