@@ -44,6 +44,7 @@ class RawPSTParametricRow:
     sign: int
     form: str
     x_coefficients: tuple[float, ...]
+    x_coefficients_by_tap: tuple[tuple[float, ...], ...]
     technology_coefficients: tuple[float, ...]
     rhs_constant: float
     active_residual: float
@@ -716,14 +717,22 @@ def _raw_pst_balance_parametric_rows(
     tap_idx = case.tap_values.index(tap)
     for balance_row in balance_rows:
         load = case.pq_loads[balance_row.node][0 if balance_row.quantity == "p" else 1]
-        base_coefficients = _balance_linear_coefficients(
-            case,
-            tap,
-            balance_row.node,
-            balance_row.quantity,
-        )
         for sign, suffix in ((1, "positive"), (-1, "negative")):
-            x_coefficients = tuple(sign * value for value in _append_loss_zero(base_coefficients))
+            x_coefficients_by_tap = tuple(
+                tuple(
+                    sign * value
+                    for value in _append_loss_zero(
+                        _balance_linear_coefficients(
+                            case,
+                            domain_tap,
+                            balance_row.node,
+                            balance_row.quantity,
+                        )
+                    )
+                )
+                for domain_tap in case.tap_values
+            )
+            x_coefficients = x_coefficients_by_tap[tap_idx]
             technology = [0.0 for _ in case.tap_values]
             technology[tap_idx] = sign * load
             rhs_constant = 0.0
@@ -739,6 +748,7 @@ def _raw_pst_balance_parametric_rows(
                     sign=sign,
                     form="W_x_ge_r_minus_T_y",
                     x_coefficients=x_coefficients,
+                    x_coefficients_by_tap=x_coefficients_by_tap,
                     technology_coefficients=tuple(float(value) for value in technology),
                     rhs_constant=rhs_constant,
                     active_residual=abs(lhs - rhs),
@@ -755,8 +765,13 @@ def _raw_pst_loss_parametric_rows(
     x_values: tuple[float, ...],
 ) -> tuple[RawPSTParametricRow, ...]:
     rows: tuple[RawPSTParametricRow, ...] = ()
+    tap_idx = case.tap_values.index(tap)
     for loss_row in loss_rows:
-        x_coefficients = _loss_epigraph_linear_coefficients(case, tap)
+        x_coefficients_by_tap = tuple(
+            _loss_epigraph_linear_coefficients(case, domain_tap)
+            for domain_tap in case.tap_values
+        )
+        x_coefficients = x_coefficients_by_tap[tap_idx]
         technology = tuple(0.0 for _ in case.tap_values)
         rhs_constant = 0.0
         lhs = _dot(x_coefficients, x_values)
@@ -769,6 +784,7 @@ def _raw_pst_loss_parametric_rows(
                 sign=1,
                 form="W_x_ge_r_minus_T_y",
                 x_coefficients=x_coefficients,
+                x_coefficients_by_tap=x_coefficients_by_tap,
                 technology_coefficients=technology,
                 rhs_constant=rhs_constant,
                 active_residual=abs(lhs - rhs_constant),

@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from types import SimpleNamespace
 from math import isfinite
 
 import pst_decomp.ring_benders_decomposition as ring_benders_module
@@ -203,7 +204,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.master_solver_backed_cut_status, "PASS")
         self.assertEqual(
             result.pst_recourse_matrix_parametric_status,
-            "PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC",
+            "PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED",
         )
         self.assertEqual(
             result.integrated_benders_kocuk_luo_status,
@@ -227,6 +228,16 @@ class RingBendersDecompositionTests(unittest.TestCase):
             )
         )
         for cut in result.cuts:
+            if cut.raw_pst_parametric_row_count > 0:
+                self.assertEqual(
+                    cut.raw_pst_recourse_matrix_parametric_row_count,
+                    cut.raw_pst_parametric_row_count,
+                )
+                self.assertGreater(cut.raw_pst_recourse_matrix_coefficient_l1, 0.0)
+                self.assertLessEqual(
+                    cut.max_raw_pst_recourse_matrix_selected_residual,
+                    1e-9,
+                )
             self.assertEqual(len(cut.scenario_raw_multiplier_row_ledger_statuses), 2)
             self.assertTrue(
                 all(
@@ -348,7 +359,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("master_solver_backed_cut_status: `PASS`", text)
         self.assertIn(
             "pst_recourse_matrix_parametric_status: "
-            "`PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC`",
+            "`PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED`",
             text,
         )
         self.assertIn(
@@ -485,6 +496,28 @@ class RingBendersDecompositionTests(unittest.TestCase):
 
         self.assertEqual(strict_status, "POST_HOC_FALLBACK_CUT_USED")
         self.assertEqual(integrated_status, "POST_HOC_FALLBACK_CUT_USED")
+
+    def test_pst_recourse_matrix_status_distinguishes_exported_rows_before_cglp(self):
+        cut = SimpleNamespace(
+            raw_pst_parametric_row_count=2,
+            raw_pst_recourse_matrix_parametric_row_count=2,
+            raw_pst_recourse_matrix_coefficient_l1=1.0,
+            max_raw_pst_recourse_matrix_selected_residual=0.0,
+            bnu_tap_domain_status=(
+                "SELECTED_TAP_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC"
+            ),
+        )
+
+        status = ring_benders_module._pst_recourse_matrix_parametric_status(
+            case=RingACCase.sample(),
+            cuts=(cut,),
+            use_selected_tap_raw_symbolic_node_rows=True,
+        )
+
+        self.assertEqual(
+            status,
+            "PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED",
+        )
 
     def test_one_hot_cut_is_valid_for_every_ring_tap(self):
         case = RingACCase.sample()
@@ -1290,6 +1323,15 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertLessEqual(cut.max_raw_symbolic_node_cut_value_gap, 1e-7)
         self.assertEqual(cut.raw_pst_constraint_dual_row_count, 3 * cut.dual_row_count)
         self.assertEqual(cut.raw_pst_parametric_row_count, 5 * cut.dual_row_count)
+        self.assertEqual(
+            cut.raw_pst_recourse_matrix_parametric_row_count,
+            cut.raw_pst_parametric_row_count,
+        )
+        self.assertGreater(cut.raw_pst_recourse_matrix_coefficient_l1, 0.0)
+        self.assertLessEqual(
+            cut.max_raw_pst_recourse_matrix_selected_residual,
+            1e-12,
+        )
         self.assertEqual(cut.raw_pst_multiplier_row_count, cut.raw_pst_parametric_row_count)
         self.assertGreater(cut.raw_pst_multiplier_active_row_count, 0)
         self.assertGreater(cut.raw_pst_multiplier_coefficient_l1, 0.0)

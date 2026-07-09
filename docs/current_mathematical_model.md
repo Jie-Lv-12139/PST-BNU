@@ -69,14 +69,15 @@ active connection explicit. The active no-direct-tap-cost report has
 `complement_floor_certificate_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
 `pst_recourse_matrix_parametric_status:
-PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC`, plus
+PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED`, plus
 `integrated_benders_kocuk_luo_status: PST_RECOURSE_MATRIX_PARAMETRIC_FAIL` and
 `active_ring_kocuk_luo_solver_backed_closure_status:
 INTEGRATED_KOCUK_LUO_GATE_FAIL`. The strict two-stage chain is therefore
 visible, but the active Kocuk-Luo closure gate is deliberately not passed:
-the current selected-tap raw PST rows do not yet provide a full parametric
-representation of the PST-dependent recourse matrix `W(y)`, and strong target
-cuts from those rows can overcut unvisited taps. The report also records
+raw PST rows now export tap-domain coefficient snapshots for the
+PST-dependent recourse matrix `W(y)`, but selected-tap CGLP node cuts do not
+yet use those rows as valid global recourse-matrix parametric cuts. The report
+also records
 `second_stage_branching_certificate_status: PASS` certifying a multi-node
 Kocuk callback-policy spatial BNB run on the reported nonzero tap, with
 `second_stage_oracle_min_solved_nodes: 3` and
@@ -101,8 +102,9 @@ the numerical gap with `best_tap = reported_solution_tap = -1`. The active
 two-scenario run records
 `finite_domain_selector_bundle_status: NOT_USED`, `first_selected_tap: 0`,
 `master_visited_taps: 13/13`, and `master_visited_all_taps: True`, so the
-integrated gate rejects the current run as full tap-domain visitation even
-though the finite-domain selector bundle remains `NOT_USED`.
+integrated gate rejects the current run first on PST recourse-matrix
+parameterization, before any full-domain visitation claim could be used as
+closure evidence.
 The active ring report uses solver-backed Kocuk callback-policy second-stage
 calls and records `second_stage_oracle_status: PASS`. The Benders closure gate
 now also requires `second_stage_scenario_kocuk_status: PASS`, computed over
@@ -430,11 +432,17 @@ Benders cut/report trace:
 - worst-case probability aggregation metadata for finite-support scenario cuts.
 
 The raw PST finite-domain multiplier contribution applies solver multipliers to
-the exported `W x >= r - T y` rows. The raw PST symbolic master-row candidates
-then expose the corresponding master-side affine pieces using the solver dual
-objective convention `lambda * (T y - r)`. In the leaf-level raw symbolic
-multiplier candidate, these PST parametric pieces replace their same-source
-fixed-y affine constants instead of being added a second time.
+the exported `W x >= r - T y` rows. Each raw PST row now also carries the
+tap-domain coefficient snapshots for the PST-dependent recourse matrix `W(y)`;
+the selected-tap coefficient snapshot is checked against the fixed-tap row, and
+the report aggregates `raw_pst_recourse_matrix_parametric_rows`,
+`raw_pst_recourse_matrix_coefficient_l1`, and
+`max_raw_pst_recourse_matrix_selected_residual`. The raw PST symbolic
+master-row candidates then expose the corresponding master-side affine pieces
+using the solver dual objective convention `lambda * (T y - r)`. In the
+leaf-level raw symbolic multiplier candidate, these PST parametric pieces
+replace their same-source fixed-y affine constants instead of being added a
+second time.
 In selected-tap BNU mode, the resulting raw symbolic multiplier node cut from
 the selected Kocuk leaf feeds the Luo-Mehrotra scenario-node CGLP directly
 without calling auxiliary fixed-tap oracles for every tap, and the same
@@ -599,9 +607,10 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   cuts on the extra CGLP certificate row required to protect unvisited tap
   regions in each finite-support scenario,
   `pst_recourse_matrix_parametric_status:
-  PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC` records the current main
-  blocker: selected-tap raw PST rows still lack a full parametric `W(y)`
-  representation and cannot certify non-enumerative cuts for unvisited taps,
+  PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED` records the current
+  main blocker: selected-tap raw PST rows now carry full tap-domain `W(y)`
+  coefficient snapshots, but those coefficients are not yet integrated into a
+  valid global BNU/CGLP cut for unvisited taps,
   `active_ring_kocuk_luo_solver_backed_closure_status:
   INTEGRATED_KOCUK_LUO_GATE_FAIL` records that the active-ring Kocuk-Luo
   solver-backed trace is not accepted under that blocker, while

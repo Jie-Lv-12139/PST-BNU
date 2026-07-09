@@ -83,8 +83,10 @@ Status: PARTIAL
   complement-floor certificate for an active BNU cut carries its extra CGLP row
   in each finite-support scenario before it can protect unvisited tap regions,
   `pst_recourse_matrix_parametric_status` records whether selected-tap
-  raw PST rows provide a full parametric representation of the
-  PST-dependent recourse matrix `W(y)` rather than only tap-local rows,
+  raw PST rows provide tap-domain coefficient snapshots for the
+  PST-dependent recourse matrix `W(y)`, and the current active report
+  records `pst_recourse_matrix_parametric_status:
+  PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED`,
   `strict_luo_decomposition_status` records the executable
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable

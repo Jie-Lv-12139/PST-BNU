@@ -277,10 +277,10 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "The `strict_luo_decomposition_status: PASS` gate records the "
                 "strict two-stage chain, but the integrated active gate now "
                 "fails first at `PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`: "
-                "selected-tap raw PST rows do not yet provide a full "
-                "parametric representation of the PST-dependent recourse "
-                "matrix `W(y)`, so strong cuts from those rows can overcut "
-                "unvisited taps. The numerical Benders gap closes with "
+                "raw PST rows now export tap-domain `W(y)` coefficient "
+                "snapshots, but the selected-tap CGLP node cuts do not yet "
+                "use those matrix rows as valid global recourse-matrix "
+                "parametric cuts. The numerical Benders gap closes with "
                 "nonzero tap -1, but this remains PARTIAL and not an "
                 "active Kocuk-Luo closure."
             ),
@@ -305,12 +305,13 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "main path and directly rejects post-hoc fallback `row_mode` "
                 "or `source`. The remaining mathematical blocker is sharper "
                 "than a missing audit: `pst_recourse_matrix_parametric_status: "
-                "PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC` shows that "
-                "the raw selected-tap rows do not yet encode the full "
-                "PST-dependent recourse matrix `W(y)`. Until those matrix "
-                "coefficients are symbolically parameterized through the BNU/"
-                "CGLP rows, the numerical gap closure cannot be called a "
-                "non-enumerative active Kocuk/Luo closure."
+                "PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED` "
+                "shows that the raw selected-tap rows now carry full "
+                "tap-domain `W(y)` coefficient snapshots, but those matrix "
+                "coefficients are not yet integrated into the valid global "
+                "BNU/CGLP row. Until that integration is done, the numerical "
+                "gap closure cannot be called a non-enumerative active "
+                "Kocuk/Luo closure."
             ),
         ),
     )
@@ -404,8 +405,10 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  complement-floor certificate for an active BNU cut carries its extra CGLP row",
         "  in each finite-support scenario before it can protect unvisited tap regions,",
         "  `pst_recourse_matrix_parametric_status` records whether selected-tap",
-        "  raw PST rows provide a full parametric representation of the",
-        "  PST-dependent recourse matrix `W(y)` rather than only tap-local rows,",
+        "  raw PST rows provide tap-domain coefficient snapshots for the",
+        "  PST-dependent recourse matrix `W(y)`, and the current active report",
+        "  records `pst_recourse_matrix_parametric_status:",
+        "  PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED`,",
         "  `strict_luo_decomposition_status` records the executable",
         "  master/recourse/cut/aggregation/final-master closure gate,",
         "  `integrated_benders_kocuk_luo_status` records the executable",

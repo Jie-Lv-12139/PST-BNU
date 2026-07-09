@@ -58,7 +58,8 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertTrue(all(leaf.reason != "node_limit" for leaf in result.leaves))
 
     def test_fixed_tap_socp_node_records_solver_dual_metadata(self):
-        node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))
+        case = RingACCase.sample()
+        node = solve_ring_socp_node(case, -1, build_ring_root_bounds(case))
 
         self.assertTrue(node.dual_available)
         self.assertGreater(node.dual_constraint_count, 0)
@@ -103,6 +104,27 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(len(loss_rows), 1)
         self.assertEqual(loss_rows[0].quantity, "loss_epigraph")
         self.assertEqual(loss_rows[0].x_coefficients[-1], 1.0)
+        selected_idx = case.tap_values.index(-1)
+        self.assertTrue(
+            all(
+                len(row.x_coefficients_by_tap) == len(case.tap_values)
+                for row in node.raw_pst_parametric_rows
+            )
+        )
+        self.assertTrue(
+            all(
+                row.x_coefficients_by_tap[selected_idx] == row.x_coefficients
+                for row in node.raw_pst_parametric_rows
+            )
+        )
+        tap_domain_matrix_delta_l1 = sum(
+            abs(selected - other)
+            for row in node.raw_pst_parametric_rows
+            for other_idx, other_coefficients in enumerate(row.x_coefficients_by_tap)
+            if other_idx != selected_idx
+            for selected, other in zip(row.x_coefficients, other_coefficients)
+        )
+        self.assertGreater(tap_domain_matrix_delta_l1, 0.0)
 
     def test_fixed_tap_socp_node_records_full_raw_constraint_inventory(self):
         node = solve_ring_socp_node(RingACCase.sample(), -1, build_ring_root_bounds(RingACCase.sample()))

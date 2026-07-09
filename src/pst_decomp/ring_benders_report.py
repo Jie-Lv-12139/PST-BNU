@@ -163,6 +163,25 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             }
         )
     )
+    raw_pst_recourse_matrix_parametric_row_count = sum(
+        cut.raw_pst_recourse_matrix_parametric_row_count
+        for cut in result.cuts
+    )
+    raw_pst_parametric_row_count = sum(
+        cut.raw_pst_parametric_row_count for cut in result.cuts
+    )
+    raw_pst_recourse_matrix_coefficient_l1 = sum(
+        cut.raw_pst_recourse_matrix_coefficient_l1
+        for cut in result.cuts
+    )
+    max_raw_pst_recourse_matrix_selected_residual = max(
+        (
+            cut.max_raw_pst_recourse_matrix_selected_residual
+            for cut in result.cuts
+            if cut.raw_pst_parametric_row_count > 0
+        ),
+        default=float("inf"),
+    )
     complement_floor_cuts = tuple(
         cut for cut in result.cuts
         if cut.row_mode.endswith("_with_complement_floor")
@@ -317,6 +336,19 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         (
             "- raw_multiplier_row_ledger_closure_status: "
             f"`{result.raw_multiplier_row_ledger_closure_status}`"
+        ),
+        (
+            "- raw_pst_recourse_matrix_parametric_rows: "
+            f"`{raw_pst_recourse_matrix_parametric_row_count}/"
+            f"{raw_pst_parametric_row_count}`"
+        ),
+        (
+            "- raw_pst_recourse_matrix_coefficient_l1: "
+            f"`{raw_pst_recourse_matrix_coefficient_l1:.6g}`"
+        ),
+        (
+            "- max_raw_pst_recourse_matrix_selected_residual: "
+            f"`{max_raw_pst_recourse_matrix_selected_residual:.3e}`"
         ),
         (
             "- pst_recourse_matrix_parametric_status: "
@@ -738,10 +770,12 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "The integrated and active gates also reject a closure claim when the",
         "master has visited the whole tap domain.",
         "`pst_recourse_matrix_parametric_status` records the sharper current",
-        "blocker: the selected-tap raw PST rows still do not provide a full",
-        "parametric representation of the PST-dependent recourse matrix `W(y)`.",
-        "Strong target cuts from those rows can overcut unvisited taps, so the",
-        "integrated gate fails before treating the numerical trace as closure.",
+        "blocker: raw PST rows now export tap-domain `W(y)` coefficient",
+        "snapshots, but the selected-tap CGLP node cuts still do not use those",
+        "matrix rows as valid global recourse-matrix parametric cuts.",
+        "Strong target cuts are therefore not accepted for unvisited taps, so",
+        "the integrated gate fails before treating the numerical trace as",
+        "closure.",
         "In finite-domain selector-bundle mode,",
         "`master_visited_all_taps` is the explicit audit of whether the master",
         "closed by visiting the whole finite tap domain.",

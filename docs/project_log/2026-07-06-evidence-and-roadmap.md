@@ -96,9 +96,15 @@ toward PST siting and sizing.
   bound are capped before entering the master, and the active integrated gate
   now reports `PST_RECOURSE_MATRIX_PARAMETRIC_FAIL` /
   `INTEGRATED_KOCUK_LUO_GATE_FAIL`. This makes the main blocker explicit:
-  selected-tap raw PST rows still do not provide a full parametric
-  representation of the PST-dependent recourse matrix `W(y)`, so strong cuts
-  from those rows can overcut unvisited taps.
+  raw PST rows now export tap-domain coefficient snapshots for the
+  PST-dependent recourse matrix `W(y)`, but selected-tap CGLP node cuts still
+  do not use those rows as valid global recourse-matrix parametric cuts.
+- Propagated those `W(y)` snapshots from the SOCP node rows into the
+  leaf-CGLP and active Benders ledger as
+  `raw_pst_recourse_matrix_parametric_rows`,
+  `raw_pst_recourse_matrix_coefficient_l1`, and
+  `max_raw_pst_recourse_matrix_selected_residual`; this is a mathematical
+  interface for the next CGLP step, not a closure claim.
 - Removed the active no-selector path's AC-sweep precheck before complement
   repair: an insufficient selected-tap raw CGLP certificate now goes straight to
   the complement-floor CGLP row, and strict solver-backed cut validation raises

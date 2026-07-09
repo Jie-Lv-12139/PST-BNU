@@ -52,6 +52,9 @@ class RingBendersCut:
     max_raw_pst_loss_parametric_row_residual: float
     raw_pst_parametric_row_count: int
     max_raw_pst_parametric_row_residual: float
+    raw_pst_recourse_matrix_parametric_row_count: int
+    raw_pst_recourse_matrix_coefficient_l1: float
+    max_raw_pst_recourse_matrix_selected_residual: float
     raw_pst_multiplier_row_count: int
     raw_pst_multiplier_active_row_count: int
     raw_pst_multiplier_coefficient_l1: float
@@ -310,6 +313,9 @@ def build_one_hot_optimality_cut(
         max_raw_pst_loss_parametric_row_residual=float("inf"),
         raw_pst_parametric_row_count=0,
         max_raw_pst_parametric_row_residual=float("inf"),
+        raw_pst_recourse_matrix_parametric_row_count=0,
+        raw_pst_recourse_matrix_coefficient_l1=0.0,
+        max_raw_pst_recourse_matrix_selected_residual=float("inf"),
         raw_pst_multiplier_row_count=0,
         raw_pst_multiplier_active_row_count=0,
         raw_pst_multiplier_coefficient_l1=0.0,
@@ -1305,6 +1311,15 @@ def _ring_benders_cut_from_cglp(
         ),
         raw_pst_parametric_row_count=cglp_cut.raw_pst_parametric_row_count,
         max_raw_pst_parametric_row_residual=cglp_cut.max_raw_pst_parametric_row_residual,
+        raw_pst_recourse_matrix_parametric_row_count=(
+            cglp_cut.raw_pst_recourse_matrix_parametric_row_count
+        ),
+        raw_pst_recourse_matrix_coefficient_l1=(
+            cglp_cut.raw_pst_recourse_matrix_coefficient_l1
+        ),
+        max_raw_pst_recourse_matrix_selected_residual=(
+            cglp_cut.max_raw_pst_recourse_matrix_selected_residual
+        ),
         raw_pst_multiplier_row_count=cglp_cut.raw_pst_multiplier_row_count,
         raw_pst_multiplier_active_row_count=cglp_cut.raw_pst_multiplier_active_row_count,
         raw_pst_multiplier_coefficient_l1=cglp_cut.raw_pst_multiplier_coefficient_l1,
@@ -1611,11 +1626,25 @@ def _pst_recourse_matrix_parametric_status(
         return "NO_MASTER_CUTS"
     if not use_selected_tap_raw_symbolic_node_rows:
         return "PST_RECOURSE_MATRIX_PARAMETRIC_NOT_REQUESTED"
-    if any(
-        cut.raw_pst_parametric_row_count > 0
-        and "NOT_FULL_PARAMETRIC" in cut.bnu_tap_domain_status
-        for cut in cuts
-    ):
+    pst_cuts = tuple(
+        cut for cut in cuts
+        if getattr(cut, "raw_pst_parametric_row_count", 0) > 0
+    )
+    if any("NOT_FULL_PARAMETRIC" in cut.bnu_tap_domain_status for cut in pst_cuts):
+        matrix_rows_exported = all(
+            getattr(cut, "raw_pst_recourse_matrix_parametric_row_count", 0)
+            == cut.raw_pst_parametric_row_count
+            and getattr(cut, "raw_pst_recourse_matrix_coefficient_l1", 0.0) > 0.0
+            and getattr(
+                cut,
+                "max_raw_pst_recourse_matrix_selected_residual",
+                float("inf"),
+            )
+            <= 1e-9
+            for cut in pst_cuts
+        )
+        if matrix_rows_exported:
+            return "PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED"
         return "PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC"
     return "PASS"
 

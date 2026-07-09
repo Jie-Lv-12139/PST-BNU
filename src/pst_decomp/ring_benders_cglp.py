@@ -64,6 +64,9 @@ class RingLeafDualRow:
     max_raw_pst_loss_parametric_row_residual: float
     raw_pst_parametric_row_count: int
     max_raw_pst_parametric_row_residual: float
+    raw_pst_recourse_matrix_parametric_row_count: int
+    raw_pst_recourse_matrix_coefficient_l1: float
+    max_raw_pst_recourse_matrix_selected_residual: float
     raw_pst_multiplier_row_count: int
     raw_pst_multiplier_active_row_count: int
     raw_pst_multiplier_coefficient_l1: float
@@ -138,6 +141,9 @@ class RingCGLPCutData:
     max_raw_pst_loss_parametric_row_residual: float
     raw_pst_parametric_row_count: int
     max_raw_pst_parametric_row_residual: float
+    raw_pst_recourse_matrix_parametric_row_count: int
+    raw_pst_recourse_matrix_coefficient_l1: float
+    max_raw_pst_recourse_matrix_selected_residual: float
     raw_pst_multiplier_row_count: int
     raw_pst_multiplier_active_row_count: int
     raw_pst_multiplier_coefficient_l1: float
@@ -401,6 +407,38 @@ def _raw_pst_symbolic_master_summary(node) -> tuple[int, float, float]:
         float(sum(sum(abs(value) for value in row.coefficients) for row in rows)),
         max((row.active_residual for row in rows), default=float("inf")),
     )
+
+
+def _raw_pst_recourse_matrix_summary(
+    node,
+    tap_values: Sequence[int],
+) -> tuple[int, float, float]:
+    if node.tap not in tap_values:
+        return (0, 0.0, float("inf"))
+    selected_idx = tuple(tap_values).index(node.tap)
+    row_count = 0
+    coefficient_l1 = 0.0
+    selected_residual = 0.0
+    for row in node.raw_pst_parametric_rows:
+        if len(row.x_coefficients_by_tap) != len(tap_values):
+            continue
+        row_count += 1
+        coefficient_l1 += sum(
+            abs(value)
+            for tap_coefficients in row.x_coefficients_by_tap
+            for value in tap_coefficients
+        )
+        selected_residual = max(
+            selected_residual,
+            sum(
+                abs(left - right)
+                for left, right in zip(
+                    row.x_coefficients_by_tap[selected_idx],
+                    row.x_coefficients,
+                )
+            ),
+        )
+    return (row_count, float(coefficient_l1), float(selected_residual))
 
 
 def _raw_affine_multiplier_summary(node) -> tuple[int, int, float, float]:
@@ -819,6 +857,11 @@ def solve_leaf_cglp_cut(
                     max_pst_symbolic_residual,
                 ) = _raw_pst_symbolic_master_summary(leaf.node)
                 (
+                    raw_pst_matrix_rows,
+                    raw_pst_matrix_l1,
+                    max_raw_pst_matrix_selected_residual,
+                ) = _raw_pst_recourse_matrix_summary(leaf.node, tap_values)
+                (
                     affine_multiplier_rows,
                     affine_multiplier_active_rows,
                     affine_multiplier_coeff_l1,
@@ -897,6 +940,11 @@ def solve_leaf_cglp_cut(
                         ),
                         raw_pst_parametric_row_count=leaf.node.raw_pst_parametric_row_count,
                         max_raw_pst_parametric_row_residual=leaf.node.max_raw_pst_parametric_row_residual,
+                        raw_pst_recourse_matrix_parametric_row_count=raw_pst_matrix_rows,
+                        raw_pst_recourse_matrix_coefficient_l1=raw_pst_matrix_l1,
+                        max_raw_pst_recourse_matrix_selected_residual=(
+                            max_raw_pst_matrix_selected_residual
+                        ),
                         raw_pst_multiplier_row_count=multiplier_rows,
                         raw_pst_multiplier_active_row_count=multiplier_active_rows,
                         raw_pst_multiplier_coefficient_l1=multiplier_l1,
@@ -974,6 +1022,11 @@ def solve_leaf_cglp_cut(
                 pst_symbolic_coeff_l1,
                 max_pst_symbolic_residual,
             ) = _raw_pst_symbolic_master_summary(leaf.node)
+            (
+                raw_pst_matrix_rows,
+                raw_pst_matrix_l1,
+                max_raw_pst_matrix_selected_residual,
+            ) = _raw_pst_recourse_matrix_summary(leaf.node, tap_values)
             (
                 affine_multiplier_rows,
                 affine_multiplier_active_rows,
@@ -1077,6 +1130,11 @@ def solve_leaf_cglp_cut(
                     ),
                     raw_pst_parametric_row_count=leaf.node.raw_pst_parametric_row_count,
                     max_raw_pst_parametric_row_residual=leaf.node.max_raw_pst_parametric_row_residual,
+                    raw_pst_recourse_matrix_parametric_row_count=raw_pst_matrix_rows,
+                    raw_pst_recourse_matrix_coefficient_l1=raw_pst_matrix_l1,
+                    max_raw_pst_recourse_matrix_selected_residual=(
+                        max_raw_pst_matrix_selected_residual
+                    ),
                     raw_pst_multiplier_row_count=multiplier_rows,
                     raw_pst_multiplier_active_row_count=multiplier_active_rows,
                     raw_pst_multiplier_coefficient_l1=multiplier_l1,
@@ -1310,6 +1368,19 @@ def solve_leaf_cglp_cut(
     raw_pst_parametric_row_count = sum(
         row.raw_pst_parametric_row_count for row in dual_rows
     )
+    raw_pst_recourse_matrix_parametric_row_count = sum(
+        row.raw_pst_recourse_matrix_parametric_row_count for row in dual_rows
+    )
+    raw_pst_recourse_matrix_coefficient_l1 = sum(
+        row.raw_pst_recourse_matrix_coefficient_l1 for row in dual_rows
+    )
+    max_raw_pst_recourse_matrix_selected_residual = max(
+        (
+            row.max_raw_pst_recourse_matrix_selected_residual
+            for row in dual_rows
+        ),
+        default=float("inf"),
+    )
     raw_pst_multiplier_row_count = sum(
         row.raw_pst_multiplier_row_count for row in dual_rows
     )
@@ -1413,6 +1484,15 @@ def solve_leaf_cglp_cut(
         max_raw_pst_parametric_row_residual=max(
             (row.max_raw_pst_parametric_row_residual for row in dual_rows),
             default=float("inf"),
+        ),
+        raw_pst_recourse_matrix_parametric_row_count=(
+            raw_pst_recourse_matrix_parametric_row_count
+        ),
+        raw_pst_recourse_matrix_coefficient_l1=(
+            raw_pst_recourse_matrix_coefficient_l1
+        ),
+        max_raw_pst_recourse_matrix_selected_residual=(
+            max_raw_pst_recourse_matrix_selected_residual
         ),
         raw_pst_multiplier_row_count=raw_pst_multiplier_row_count,
         raw_pst_multiplier_active_row_count=sum(
