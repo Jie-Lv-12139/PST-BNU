@@ -53,6 +53,8 @@ class RingBendersCut:
     raw_pst_parametric_row_count: int
     max_raw_pst_parametric_row_residual: float
     raw_pst_recourse_matrix_parametric_row_count: int
+    raw_pst_recourse_matrix_cglp_row_count: int
+    raw_pst_recourse_matrix_cglp_status: str
     raw_pst_recourse_matrix_coefficient_l1: float
     max_raw_pst_recourse_matrix_selected_residual: float
     raw_pst_multiplier_row_count: int
@@ -314,6 +316,8 @@ def build_one_hot_optimality_cut(
         raw_pst_parametric_row_count=0,
         max_raw_pst_parametric_row_residual=float("inf"),
         raw_pst_recourse_matrix_parametric_row_count=0,
+        raw_pst_recourse_matrix_cglp_row_count=0,
+        raw_pst_recourse_matrix_cglp_status="NO_PST_RECOURSE_MATRIX_ROWS",
         raw_pst_recourse_matrix_coefficient_l1=0.0,
         max_raw_pst_recourse_matrix_selected_residual=float("inf"),
         raw_pst_multiplier_row_count=0,
@@ -1314,6 +1318,12 @@ def _ring_benders_cut_from_cglp(
         raw_pst_recourse_matrix_parametric_row_count=(
             cglp_cut.raw_pst_recourse_matrix_parametric_row_count
         ),
+        raw_pst_recourse_matrix_cglp_row_count=(
+            cglp_cut.raw_pst_recourse_matrix_cglp_row_count
+        ),
+        raw_pst_recourse_matrix_cglp_status=(
+            cglp_cut.raw_pst_recourse_matrix_cglp_status
+        ),
         raw_pst_recourse_matrix_coefficient_l1=(
             cglp_cut.raw_pst_recourse_matrix_coefficient_l1
         ),
@@ -1644,9 +1654,32 @@ def _pst_recourse_matrix_parametric_status(
             for cut in pst_cuts
         )
         if matrix_rows_exported:
+            matrix_rows_cglp_integrated = all(
+                getattr(cut, "raw_pst_recourse_matrix_cglp_row_count", 0)
+                == cut.raw_pst_parametric_row_count
+                and getattr(
+                    cut,
+                    "raw_pst_recourse_matrix_cglp_status",
+                    "NOT_CGLP_INTEGRATED",
+                )
+                == "PASS"
+                for cut in pst_cuts
+            )
+            if matrix_rows_cglp_integrated:
+                return "PASS"
             return "PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED"
         return "PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC"
     return "PASS"
+
+
+def _pst_recourse_matrix_cut_cglp_integrated(cut: RingBendersCut) -> bool:
+    if cut.raw_pst_parametric_row_count <= 0:
+        return True
+    return (
+        cut.raw_pst_recourse_matrix_cglp_status == "PASS"
+        and cut.raw_pst_recourse_matrix_cglp_row_count
+        == cut.raw_pst_parametric_row_count
+    )
 
 
 def _master_solution_for_tap(
@@ -2153,9 +2186,12 @@ def solve_ring_benders_pst(
         )
         if (
             use_selected_tap_raw_symbolic_node_rows
-            and not _solver_backed_symbolic_cut_certificate_valid(
-                cut,
-                gap_tolerance,
+            and (
+                not _solver_backed_symbolic_cut_certificate_valid(
+                    cut,
+                    gap_tolerance,
+                )
+                or not _pst_recourse_matrix_cut_cglp_integrated(cut)
             )
         ):
             if uses_distinct_scenario_cases:
@@ -2243,7 +2279,10 @@ def solve_ring_benders_pst(
             global_floor=global_floor,
             tolerance=gap_tolerance,
         )
-        if master_safe_cut is not None:
+        if (
+            master_safe_cut is not None
+            and _pst_recourse_matrix_cut_cglp_integrated(master_safe_cut)
+        ):
             cuts_to_add = (master_safe_cut,)
         if (
             use_accumulated_selected_tap_bnu_regions
@@ -2332,7 +2371,12 @@ def solve_ring_benders_pst(
                 global_floor=global_floor,
                 tolerance=gap_tolerance,
             )
-            if master_safe_accumulated_raw_cut is not None:
+            if (
+                master_safe_accumulated_raw_cut is not None
+                and _pst_recourse_matrix_cut_cglp_integrated(
+                    master_safe_accumulated_raw_cut
+                )
+            ):
                 cuts_to_add = cuts_to_add + (master_safe_accumulated_raw_cut,)
             if uses_distinct_scenario_cases:
                 accumulated_scenario_cglp_cuts = tuple(

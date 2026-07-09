@@ -84,15 +84,15 @@ Status: PARTIAL
   in each finite-support scenario before it can protect unvisited tap regions,
   `pst_recourse_matrix_parametric_status` records whether selected-tap
   raw PST rows provide tap-domain coefficient snapshots for the
-  PST-dependent recourse matrix `W(y)`, and the current active report
-  records `pst_recourse_matrix_parametric_status:
-  PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED`,
+  PST-dependent recourse matrix `W(y)` and whether active master cuts
+  use those rows through fixed-region CGLP integration; the current
+  active report records `pst_recourse_matrix_parametric_status: PASS`,
   `strict_luo_decomposition_status` records the executable
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable
   no-selector, no-upfront-enumeration master-cut to Kocuk-oracle gate,
   and the current active report records
-  `integrated_benders_kocuk_luo_status: PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`,
+  `integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`,
   strict/integrated gates also reject fallback `row_mode` or `source`
   identities, so zero fallback count alone is not accepted,
   `active_ring_kocuk_luo_solver_backed_closure_status` records the

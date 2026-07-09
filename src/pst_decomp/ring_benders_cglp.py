@@ -65,6 +65,8 @@ class RingLeafDualRow:
     raw_pst_parametric_row_count: int
     max_raw_pst_parametric_row_residual: float
     raw_pst_recourse_matrix_parametric_row_count: int
+    raw_pst_recourse_matrix_cglp_row_count: int
+    raw_pst_recourse_matrix_cglp_status: str
     raw_pst_recourse_matrix_coefficient_l1: float
     max_raw_pst_recourse_matrix_selected_residual: float
     raw_pst_multiplier_row_count: int
@@ -142,6 +144,8 @@ class RingCGLPCutData:
     raw_pst_parametric_row_count: int
     max_raw_pst_parametric_row_residual: float
     raw_pst_recourse_matrix_parametric_row_count: int
+    raw_pst_recourse_matrix_cglp_row_count: int
+    raw_pst_recourse_matrix_cglp_status: str
     raw_pst_recourse_matrix_coefficient_l1: float
     max_raw_pst_recourse_matrix_selected_residual: float
     raw_pst_multiplier_row_count: int
@@ -439,6 +443,19 @@ def _raw_pst_recourse_matrix_summary(
             ),
         )
     return (row_count, float(coefficient_l1), float(selected_residual))
+
+
+def _raw_pst_recourse_matrix_cglp_summary(
+    *,
+    raw_pst_matrix_rows: int,
+    raw_pst_parametric_rows: int,
+    fixed_tap_region_used: bool,
+) -> tuple[int, str]:
+    if raw_pst_parametric_rows <= 0:
+        return (0, "NO_PST_RECOURSE_MATRIX_ROWS")
+    if fixed_tap_region_used and raw_pst_matrix_rows == raw_pst_parametric_rows:
+        return (raw_pst_matrix_rows, "PASS")
+    return (0, "NOT_CGLP_INTEGRATED")
 
 
 def _raw_affine_multiplier_summary(node) -> tuple[int, int, float, float]:
@@ -862,6 +879,17 @@ def solve_leaf_cglp_cut(
                     max_raw_pst_matrix_selected_residual,
                 ) = _raw_pst_recourse_matrix_summary(leaf.node, tap_values)
                 (
+                    raw_pst_matrix_cglp_rows,
+                    raw_pst_matrix_cglp_status,
+                ) = _raw_pst_recourse_matrix_cglp_summary(
+                    raw_pst_matrix_rows=raw_pst_matrix_rows,
+                    raw_pst_parametric_rows=leaf.node.raw_pst_parametric_row_count,
+                    fixed_tap_region_used=(
+                        bool(parametric_all_tap_rows)
+                        or bool(use_selected_tap_complement_floor)
+                    ),
+                )
+                (
                     affine_multiplier_rows,
                     affine_multiplier_active_rows,
                     affine_multiplier_coeff_l1,
@@ -941,6 +969,12 @@ def solve_leaf_cglp_cut(
                         raw_pst_parametric_row_count=leaf.node.raw_pst_parametric_row_count,
                         max_raw_pst_parametric_row_residual=leaf.node.max_raw_pst_parametric_row_residual,
                         raw_pst_recourse_matrix_parametric_row_count=raw_pst_matrix_rows,
+                        raw_pst_recourse_matrix_cglp_row_count=(
+                            raw_pst_matrix_cglp_rows
+                        ),
+                        raw_pst_recourse_matrix_cglp_status=(
+                            raw_pst_matrix_cglp_status
+                        ),
                         raw_pst_recourse_matrix_coefficient_l1=raw_pst_matrix_l1,
                         max_raw_pst_recourse_matrix_selected_residual=(
                             max_raw_pst_matrix_selected_residual
@@ -1027,6 +1061,17 @@ def solve_leaf_cglp_cut(
                 raw_pst_matrix_l1,
                 max_raw_pst_matrix_selected_residual,
             ) = _raw_pst_recourse_matrix_summary(leaf.node, tap_values)
+            (
+                raw_pst_matrix_cglp_rows,
+                raw_pst_matrix_cglp_status,
+            ) = _raw_pst_recourse_matrix_cglp_summary(
+                raw_pst_matrix_rows=raw_pst_matrix_rows,
+                raw_pst_parametric_rows=leaf.node.raw_pst_parametric_row_count,
+                fixed_tap_region_used=(
+                    bool(use_selected_tap_raw_symbolic_node_rows)
+                    and bool(use_selected_tap_complement_floor)
+                ),
+            )
             (
                 affine_multiplier_rows,
                 affine_multiplier_active_rows,
@@ -1131,6 +1176,12 @@ def solve_leaf_cglp_cut(
                     raw_pst_parametric_row_count=leaf.node.raw_pst_parametric_row_count,
                     max_raw_pst_parametric_row_residual=leaf.node.max_raw_pst_parametric_row_residual,
                     raw_pst_recourse_matrix_parametric_row_count=raw_pst_matrix_rows,
+                    raw_pst_recourse_matrix_cglp_row_count=(
+                        raw_pst_matrix_cglp_rows
+                    ),
+                    raw_pst_recourse_matrix_cglp_status=(
+                        raw_pst_matrix_cglp_status
+                    ),
                     raw_pst_recourse_matrix_coefficient_l1=raw_pst_matrix_l1,
                     max_raw_pst_recourse_matrix_selected_residual=(
                         max_raw_pst_matrix_selected_residual
@@ -1371,6 +1422,19 @@ def solve_leaf_cglp_cut(
     raw_pst_recourse_matrix_parametric_row_count = sum(
         row.raw_pst_recourse_matrix_parametric_row_count for row in dual_rows
     )
+    raw_pst_recourse_matrix_cglp_row_count = sum(
+        row.raw_pst_recourse_matrix_cglp_row_count for row in dual_rows
+    )
+    raw_pst_recourse_matrix_cglp_status = (
+        "PASS"
+        if raw_pst_parametric_row_count > 0
+        and raw_pst_recourse_matrix_cglp_row_count == raw_pst_parametric_row_count
+        else (
+            "NO_PST_RECOURSE_MATRIX_ROWS"
+            if raw_pst_parametric_row_count == 0
+            else "NOT_CGLP_INTEGRATED"
+        )
+    )
     raw_pst_recourse_matrix_coefficient_l1 = sum(
         row.raw_pst_recourse_matrix_coefficient_l1 for row in dual_rows
     )
@@ -1487,6 +1551,12 @@ def solve_leaf_cglp_cut(
         ),
         raw_pst_recourse_matrix_parametric_row_count=(
             raw_pst_recourse_matrix_parametric_row_count
+        ),
+        raw_pst_recourse_matrix_cglp_row_count=(
+            raw_pst_recourse_matrix_cglp_row_count
+        ),
+        raw_pst_recourse_matrix_cglp_status=(
+            raw_pst_recourse_matrix_cglp_status
         ),
         raw_pst_recourse_matrix_coefficient_l1=(
             raw_pst_recourse_matrix_coefficient_l1

@@ -275,14 +275,14 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "`master_visited_all_taps: True`, solver-backed cut and "
                 "scenario-oracle gates, and final master one-hot/eta identity. "
                 "The `strict_luo_decomposition_status: PASS` gate records the "
-                "strict two-stage chain, but the integrated active gate now "
-                "fails first at `PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`: "
-                "raw PST rows now export tap-domain `W(y)` coefficient "
-                "snapshots, but the selected-tap CGLP node cuts do not yet "
-                "use those matrix rows as valid global recourse-matrix "
-                "parametric cuts. The numerical Benders gap closes with "
-                "nonzero tap -1, but this remains PARTIAL and not an "
-                "active Kocuk-Luo closure."
+                "strict two-stage chain, and "
+                "`pst_recourse_matrix_parametric_status: PASS` records that "
+                "raw PST `W(y)` rows are exported and CGLP-integrated on the "
+                "active master cuts. The integrated active gate now fails at "
+                "`MASTER_VISITED_ALL_TAPS`: the numerical Benders gap closes "
+                "with nonzero tap -1, but only after the master has visited "
+                "the full finite tap domain, so this remains PARTIAL and not "
+                "a non-enumerative active Kocuk-Luo closure."
             ),
         ),
         TheoryClosureItem(
@@ -303,15 +303,16 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "explicit master cut-row slack/violation audits. The active "
                 "trace does not use the finite-domain selector bundle as the "
                 "main path and directly rejects post-hoc fallback `row_mode` "
-                "or `source`. The remaining mathematical blocker is sharper "
-                "than a missing audit: `pst_recourse_matrix_parametric_status: "
-                "PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED` "
-                "shows that the raw selected-tap rows now carry full "
-                "tap-domain `W(y)` coefficient snapshots, but those matrix "
-                "coefficients are not yet integrated into the valid global "
-                "BNU/CGLP row. Until that integration is done, the numerical "
-                "gap closure cannot be called a non-enumerative active "
-                "Kocuk/Luo closure."
+                "or `source`. The active cuts now pass "
+                "`pst_recourse_matrix_parametric_status: PASS`, meaning the "
+                "raw selected-tap rows carry tap-domain `W(y)` coefficient "
+                "snapshots and the active master cuts use fixed-region CGLP "
+                "rows. The remaining mathematical blocker is "
+                "`integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`: "
+                "the gap closure still comes only after the master has visited "
+                "the whole finite tap domain. Until stronger non-enumerative "
+                "cuts avoid that full-domain visit, this cannot be called an "
+                "active Kocuk/Luo closure."
             ),
         ),
     )
@@ -406,15 +407,15 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  in each finite-support scenario before it can protect unvisited tap regions,",
         "  `pst_recourse_matrix_parametric_status` records whether selected-tap",
         "  raw PST rows provide tap-domain coefficient snapshots for the",
-        "  PST-dependent recourse matrix `W(y)`, and the current active report",
-        "  records `pst_recourse_matrix_parametric_status:",
-        "  PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED`,",
+        "  PST-dependent recourse matrix `W(y)` and whether active master cuts",
+        "  use those rows through fixed-region CGLP integration; the current",
+        "  active report records `pst_recourse_matrix_parametric_status: PASS`,",
         "  `strict_luo_decomposition_status` records the executable",
         "  master/recourse/cut/aggregation/final-master closure gate,",
         "  `integrated_benders_kocuk_luo_status` records the executable",
         "  no-selector, no-upfront-enumeration master-cut to Kocuk-oracle gate,",
         "  and the current active report records",
-        "  `integrated_benders_kocuk_luo_status: PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`,",
+        "  `integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`,",
         "  strict/integrated gates also reject fallback `row_mode` or `source`",
         "  identities, so zero fallback count alone is not accepted,",
         "  `active_ring_kocuk_luo_solver_backed_closure_status` records the",

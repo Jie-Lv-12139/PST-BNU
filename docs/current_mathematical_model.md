@@ -68,16 +68,15 @@ active connection explicit. The active no-direct-tap-cost report has
 `scenario_raw_multiplier_row_ledger_status: PASS`, plus
 `complement_floor_certificate_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
-`pst_recourse_matrix_parametric_status:
-PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED`, plus
-`integrated_benders_kocuk_luo_status: PST_RECOURSE_MATRIX_PARAMETRIC_FAIL` and
+`pst_recourse_matrix_parametric_status: PASS`, plus
+`integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS` and
 `active_ring_kocuk_luo_solver_backed_closure_status:
 INTEGRATED_KOCUK_LUO_GATE_FAIL`. The strict two-stage chain is therefore
 visible, but the active Kocuk-Luo closure gate is deliberately not passed:
 raw PST rows now export tap-domain coefficient snapshots for the
-PST-dependent recourse matrix `W(y)`, but selected-tap CGLP node cuts do not
-yet use those rows as valid global recourse-matrix parametric cuts. The report
-also records
+PST-dependent recourse matrix `W(y)` and active master cuts use them through
+fixed-region CGLP rows, but the gap closure still occurs only after the master
+has visited the full finite tap domain. The report also records
 `second_stage_branching_certificate_status: PASS` certifying a multi-node
 Kocuk callback-policy spatial BNB run on the reported nonzero tap, with
 `second_stage_oracle_min_solved_nodes: 3` and
@@ -169,7 +168,7 @@ connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
 master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
 solution on the ring, no all-tap master visit, and solver-backed scenario
 Kocuk oracle status must all hold together. In the current active report this
-gate returns `PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`, not `PASS`. The strict and integrated gates now
+gate returns `MASTER_VISITED_ALL_TAPS`, not `PASS`. The strict and integrated gates now
 also inspect the cut pool directly and reject any cut whose `row_mode` or
 `source` is a post-hoc fallback, so a supplied PASS status string or zero
 fallback count cannot reintroduce enumeration-backed rows into the strict
@@ -606,14 +605,13 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   `complement_floor_certificate_status: PASS` gates the complement-floor BNU
   cuts on the extra CGLP certificate row required to protect unvisited tap
   regions in each finite-support scenario,
-  `pst_recourse_matrix_parametric_status:
-  PST_RECOURSE_MATRIX_ROWS_EXPORTED_NOT_CGLP_INTEGRATED` records the current
-  main blocker: selected-tap raw PST rows now carry full tap-domain `W(y)`
-  coefficient snapshots, but those coefficients are not yet integrated into a
-  valid global BNU/CGLP cut for unvisited taps,
+  `pst_recourse_matrix_parametric_status: PASS` records that selected-tap raw
+  PST rows carry full tap-domain `W(y)` coefficient snapshots and active
+  master cuts use those coefficients through fixed-region CGLP rows,
   `active_ring_kocuk_luo_solver_backed_closure_status:
   INTEGRATED_KOCUK_LUO_GATE_FAIL` records that the active-ring Kocuk-Luo
-  solver-backed trace is not accepted under that blocker, while
+  solver-backed trace is not accepted because
+  `integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`, while
   complement-before-sweep selected-tap cut repair, disabled post-hoc AC-sweep
   fallback, and direct rejection of any post-hoc fallback `row_mode` or
   `source` remain enforced, `second_stage_branching_certificate_status: PASS`

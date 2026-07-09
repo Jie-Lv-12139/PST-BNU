@@ -94,11 +94,12 @@ toward PST siting and sizing.
   second-stage oracles now require at least three Kocuk spatial BNB solved
   nodes, selected-tap raw rows that would cut off the incumbent feasible upper
   bound are capped before entering the master, and the active integrated gate
-  now reports `PST_RECOURSE_MATRIX_PARAMETRIC_FAIL` /
-  `INTEGRATED_KOCUK_LUO_GATE_FAIL`. This makes the main blocker explicit:
-  raw PST rows now export tap-domain coefficient snapshots for the
-  PST-dependent recourse matrix `W(y)`, but selected-tap CGLP node cuts still
-  do not use those rows as valid global recourse-matrix parametric cuts.
+  now reports `MASTER_VISITED_ALL_TAPS` /
+  `INTEGRATED_KOCUK_LUO_GATE_FAIL`. This moves the main blocker: raw PST rows
+  now export tap-domain coefficient snapshots for the PST-dependent recourse
+  matrix `W(y)` and active master cuts use those coefficients through
+  fixed-region CGLP rows, but the numerical gap still closes only after the
+  master has visited the whole finite tap domain.
 - Propagated those `W(y)` snapshots from the SOCP node rows into the
   leaf-CGLP and active Benders ledger as
   `raw_pst_recourse_matrix_parametric_rows`,
