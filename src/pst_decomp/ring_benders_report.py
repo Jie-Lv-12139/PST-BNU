@@ -318,6 +318,10 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             "- raw_multiplier_row_ledger_closure_status: "
             f"`{result.raw_multiplier_row_ledger_closure_status}`"
         ),
+        (
+            "- pst_recourse_matrix_parametric_status: "
+            f"`{result.pst_recourse_matrix_parametric_status}`"
+        ),
         f"- strict_luo_decomposition_status: `{result.strict_luo_decomposition_status}`",
         (
             "- integrated_benders_kocuk_luo_status: "
@@ -733,6 +737,11 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "accepted as proof.",
         "The integrated and active gates also reject a closure claim when the",
         "master has visited the whole tap domain.",
+        "`pst_recourse_matrix_parametric_status` records the sharper current",
+        "blocker: the selected-tap raw PST rows still do not provide a full",
+        "parametric representation of the PST-dependent recourse matrix `W(y)`.",
+        "Strong target cuts from those rows can overcut unvisited taps, so the",
+        "integrated gate fails before treating the numerical trace as closure.",
         "In finite-domain selector-bundle mode,",
         "`master_visited_all_taps` is the explicit audit of whether the master",
         "closed by visiting the whole finite tap domain.",

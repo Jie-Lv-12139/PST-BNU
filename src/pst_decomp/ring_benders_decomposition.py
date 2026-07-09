@@ -203,6 +203,7 @@ class RingBendersPSTResult:
     master_solver_backed_cut_status: str
     fixed_leaf_symbolic_multiplier_closure_status: str
     raw_multiplier_row_ledger_closure_status: str
+    pst_recourse_matrix_parametric_status: str
     strict_luo_decomposition_status: str
     integrated_benders_kocuk_luo_status: str
     active_ring_kocuk_luo_solver_backed_closure_status: str
@@ -825,6 +826,7 @@ def _integrated_benders_kocuk_luo_status(
     cglp_cuts_drive_master: bool,
     master_solver_backed_cut_status: str,
     fixed_leaf_symbolic_multiplier_closure_status: str,
+    pst_recourse_matrix_parametric_status: str,
     second_stage_branching_certificate_status: str,
     second_stage_scenario_kocuk_status: str,
     validated_fallback_cut_count: int,
@@ -859,6 +861,8 @@ def _integrated_benders_kocuk_luo_status(
         return "MASTER_CUT_CERTIFICATE_FAIL"
     if fixed_leaf_symbolic_multiplier_closure_status != "PASS":
         return "FIXED_LEAF_SYMBOLIC_MULTIPLIER_CLOSURE_FAIL"
+    if pst_recourse_matrix_parametric_status != "PASS":
+        return "PST_RECOURSE_MATRIX_PARAMETRIC_FAIL"
     if second_stage_branching_certificate_status not in {"PASS", "NOT_REQUESTED"}:
         return "SECOND_STAGE_BRANCHING_CERTIFICATE_FAIL"
     if second_stage_scenario_kocuk_status != "PASS":
@@ -1593,6 +1597,27 @@ def _has_ring_network(case: RingACCase) -> bool:
 
 def _pst_on_ring(case: RingACCase) -> bool:
     return _has_ring_network(case) and any(branch.has_pst for branch in case.branches)
+
+
+def _pst_recourse_matrix_parametric_status(
+    *,
+    case: RingACCase,
+    cuts: Sequence[RingBendersCut],
+    use_selected_tap_raw_symbolic_node_rows: bool,
+) -> str:
+    if not _pst_on_ring(case):
+        return "NOT_APPLICABLE_NO_PST_ON_RING"
+    if not cuts:
+        return "NO_MASTER_CUTS"
+    if not use_selected_tap_raw_symbolic_node_rows:
+        return "PST_RECOURSE_MATRIX_PARAMETRIC_NOT_REQUESTED"
+    if any(
+        cut.raw_pst_parametric_row_count > 0
+        and "NOT_FULL_PARAMETRIC" in cut.bnu_tap_domain_status
+        for cut in cuts
+    ):
+        return "PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC"
+    return "PASS"
 
 
 def _master_solution_for_tap(
@@ -2599,6 +2624,15 @@ def solve_ring_benders_pst(
         cuts=cuts,
         tolerance=gap_tolerance,
     )
+    pst_recourse_matrix_parametric_status = (
+        _pst_recourse_matrix_parametric_status(
+            case=case,
+            cuts=cuts,
+            use_selected_tap_raw_symbolic_node_rows=(
+                use_selected_tap_raw_symbolic_node_rows
+            ),
+        )
+    )
     integrated_benders_kocuk_luo_status = _integrated_benders_kocuk_luo_status(
         strict_luo_decomposition_status=strict_luo_decomposition_status,
         oracle_call_policy=oracle_call_policy,
@@ -2608,6 +2642,7 @@ def solve_ring_benders_pst(
         fixed_leaf_symbolic_multiplier_closure_status=(
             fixed_leaf_symbolic_multiplier_closure_status
         ),
+        pst_recourse_matrix_parametric_status=pst_recourse_matrix_parametric_status,
         second_stage_branching_certificate_status=(
             second_stage_branching_certificate_status
         ),
@@ -2662,6 +2697,9 @@ def solve_ring_benders_pst(
         ),
         raw_multiplier_row_ledger_closure_status=(
             raw_multiplier_row_ledger_closure_status
+        ),
+        pst_recourse_matrix_parametric_status=(
+            pst_recourse_matrix_parametric_status
         ),
         strict_luo_decomposition_status=strict_luo_decomposition_status,
         integrated_benders_kocuk_luo_status=integrated_benders_kocuk_luo_status,

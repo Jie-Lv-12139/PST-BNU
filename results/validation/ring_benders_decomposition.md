@@ -18,8 +18,9 @@ Status: PARTIAL
 - master_solver_backed_cut_status: `PASS`
 - fixed_leaf_symbolic_multiplier_closure_status: `PASS`
 - raw_multiplier_row_ledger_closure_status: `PASS`
+- pst_recourse_matrix_parametric_status: `PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC`
 - strict_luo_decomposition_status: `PASS`
-- integrated_benders_kocuk_luo_status: `MASTER_VISITED_ALL_TAPS`
+- integrated_benders_kocuk_luo_status: `PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`
 - active_ring_kocuk_luo_solver_backed_closure_status: `INTEGRATED_KOCUK_LUO_GATE_FAIL`
 - second_stage_branching_certificate_status: `PASS`
 - second_stage_branching_certificate_solved_nodes: `3`
@@ -246,6 +247,11 @@ same fallback identity check, so zero fallback counts alone are not
 accepted as proof.
 The integrated and active gates also reject a closure claim when the
 master has visited the whole tap domain.
+`pst_recourse_matrix_parametric_status` records the sharper current
+blocker: the selected-tap raw PST rows still do not provide a full
+parametric representation of the PST-dependent recourse matrix `W(y)`.
+Strong target cuts from those rows can overcut unvisited taps, so the
+integrated gate fails before treating the numerical trace as closure.
 In finite-domain selector-bundle mode,
 `master_visited_all_taps` is the explicit audit of whether the master
 closed by visiting the whole finite tap domain.

@@ -202,8 +202,12 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.strict_luo_decomposition_status, "PASS")
         self.assertEqual(result.master_solver_backed_cut_status, "PASS")
         self.assertEqual(
+            result.pst_recourse_matrix_parametric_status,
+            "PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC",
+        )
+        self.assertEqual(
             result.integrated_benders_kocuk_luo_status,
-            "MASTER_VISITED_ALL_TAPS",
+            "PST_RECOURSE_MATRIX_PARAMETRIC_FAIL",
         )
         self.assertEqual(
             result.active_ring_kocuk_luo_solver_backed_closure_status,
@@ -343,7 +347,13 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("strict_luo_decomposition_status: `PASS`", text)
         self.assertIn("master_solver_backed_cut_status: `PASS`", text)
         self.assertIn(
-            "integrated_benders_kocuk_luo_status: `MASTER_VISITED_ALL_TAPS`",
+            "pst_recourse_matrix_parametric_status: "
+            "`PST_RECOURSE_MATRIX_DEPENDENCE_NOT_PARAMETRIC`",
+            text,
+        )
+        self.assertIn(
+            "integrated_benders_kocuk_luo_status: "
+            "`PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`",
             text,
         )
         self.assertIn(
@@ -391,6 +401,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 strict_luo_decomposition_status="PASS",
                 master_solver_backed_cut_status="PASS",
                 fixed_leaf_symbolic_multiplier_closure_status="PASS",
+                pst_recourse_matrix_parametric_status="PASS",
                 second_stage_branching_certificate_status="PASS",
                 second_stage_scenario_kocuk_status="PASS",
                 oracle_call_policy="MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
@@ -457,6 +468,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 cglp_cuts_drive_master=True,
                 master_solver_backed_cut_status="PASS",
                 fixed_leaf_symbolic_multiplier_closure_status="PASS",
+                pst_recourse_matrix_parametric_status="PASS",
                 second_stage_branching_certificate_status="PASS",
                 second_stage_scenario_kocuk_status="PASS",
                 validated_fallback_cut_count=0,

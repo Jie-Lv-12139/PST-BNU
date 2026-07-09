@@ -82,10 +82,15 @@ Status: PARTIAL
   `complement_floor_certificate_status` records that every active
   complement-floor certificate for an active BNU cut carries its extra CGLP row
   in each finite-support scenario before it can protect unvisited tap regions,
+  `pst_recourse_matrix_parametric_status` records whether selected-tap
+  raw PST rows provide a full parametric representation of the
+  PST-dependent recourse matrix `W(y)` rather than only tap-local rows,
   `strict_luo_decomposition_status` records the executable
   master/recourse/cut/aggregation/final-master closure gate,
   `integrated_benders_kocuk_luo_status` records the executable
   no-selector, no-upfront-enumeration master-cut to Kocuk-oracle gate,
+  and the current active report records
+  `integrated_benders_kocuk_luo_status: PST_RECOURSE_MATRIX_PARAMETRIC_FAIL`,
   strict/integrated gates also reject fallback `row_mode` or `source`
   identities, so zero fallback count alone is not accepted,
   `active_ring_kocuk_luo_solver_backed_closure_status` records the

@@ -56,12 +56,12 @@ toward PST siting and sizing.
   Luo-Mehrotra aggregation, no fallback rows, and final master cut enforcement.
   This closes the strict two-stage decomposition chain for the demo while the
   full symbolic Kocuk/Luo theory status remains PARTIAL.
-- Added `integrated_benders_kocuk_luo_status: PASS` as the narrower mainline
+- Added `integrated_benders_kocuk_luo_status` as the narrower mainline
   connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
   master rows, zero fallback cuts, no finite-domain selector bundle, nonzero
-  ring PST solution, no all-tap master visit, and solver-backed scenario Kocuk
-  oracle status must hold together before the Benders-Kocuk-Luo link is marked
-  PASS.
+  ring PST solution, non-enumerative master progress, full PST recourse-matrix
+  parameterization, and solver-backed scenario Kocuk oracle status must hold
+  together before the Benders-Kocuk-Luo link can ever be marked PASS.
 - Added `fixed_leaf_symbolic_multiplier_closure_status: PASS` and wired it
   into `benders_gap_closed`: every active master cut must now close the raw
   affine/SOC row export, solver-row coverage, source/projected/replaced row
@@ -94,9 +94,11 @@ toward PST siting and sizing.
   second-stage oracles now require at least three Kocuk spatial BNB solved
   nodes, selected-tap raw rows that would cut off the incumbent feasible upper
   bound are capped before entering the master, and the active integrated gate
-  now reports `MASTER_VISITED_ALL_TAPS` / `INTEGRATED_KOCUK_LUO_GATE_FAIL`
-  rather than claiming closure when the valid multi-node cut pool closes only
-  after all tap values have been visited.
+  now reports `PST_RECOURSE_MATRIX_PARAMETRIC_FAIL` /
+  `INTEGRATED_KOCUK_LUO_GATE_FAIL`. This makes the main blocker explicit:
+  selected-tap raw PST rows still do not provide a full parametric
+  representation of the PST-dependent recourse matrix `W(y)`, so strong cuts
+  from those rows can overcut unvisited taps.
 - Removed the active no-selector path's AC-sweep precheck before complement
   repair: an insufficient selected-tap raw CGLP certificate now goes straight to
   the complement-floor CGLP row, and strict solver-backed cut validation raises
