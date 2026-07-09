@@ -39,7 +39,7 @@ class TransReadinessTests(unittest.TestCase):
         }
 
         self.assertIn("Full near-AC decomposition benchmark", blocking)
-        self.assertIn("Ring PST Benders master-cut loop", blocking)
+        self.assertNotIn("Ring PST Benders master-cut loop", blocking)
         self.assertIn("Baseline, scalability, and ablation benchmark", blocking)
         self.assertIn("Manuscript claim/reference integrity gate", blocking)
 

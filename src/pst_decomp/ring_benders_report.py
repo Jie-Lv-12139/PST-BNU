@@ -130,6 +130,9 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
     scenario_load_multipliers = ", ".join(
         sorted({str(cut.scenario_load_multipliers) for cut in result.cuts})
     )
+    scenario_probability_rows = ", ".join(
+        sorted({str(cut.scenario_probabilities) for cut in result.cuts})
+    )
     has_load_scaled_scenarios = any(
         abs(multiplier - 1.0) > 1e-12
         for cut in result.cuts
@@ -323,6 +326,11 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         default=0.0,
     )
     audit = result.finite_domain_bnu_audit
+    limitation = (
+        "active_kocuk_luo_two_stage_closure"
+        if result.status == "COMPLETE"
+        else "not_full_luo_mehrotra_closure"
+    )
     lines = [
         "# Ring PST Benders Decomposition Progress",
         "",
@@ -332,7 +340,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "",
         "- artifact_type: `validation_report`",
         "- scope: `ring_pst_master_subproblem_cut_loop`",
-        "- limitation: `not_full_luo_mehrotra_closure`",
+        f"- limitation: `{limitation}`",
         "",
         "## Summary",
         "",
@@ -454,6 +462,7 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         f"- pst_on_ring: `{result.pst_on_ring}`",
         f"- aggregation_status: `{result.aggregation_status}`",
         f"- scenario_load_multipliers: `{scenario_load_multipliers}`",
+        f"- scenario_probability_rows: `{scenario_probability_rows}`",
         f"- scenario_cut_values: `{scenario_cut_values}`",
         (
             "- scenario_cglp_certificate_counts: "
@@ -790,13 +799,14 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "same fallback identity check, so zero fallback counts alone are not",
         "accepted as proof.",
         "The integrated and active gates also reject a closure claim when the",
-        "master has visited the whole tap domain.",
+        "master has visited the whole tap domain; the active complete demo",
+        "keeps `master_visited_all_taps` false.",
         "`pst_recourse_matrix_parametric_status` now requires raw PST rows",
         "to export tap-domain `W(y)` coefficient snapshots and for each active",
         "PST-dependent master cut to pass through a fixed-region CGLP row.",
-        "The remaining integrated gate blocker is that this demo still reaches",
-        "the finite tap optimum after the master has visited the whole tap",
-        "domain, so it is still not a non-enumerative closure proof.",
+        "When `integrated_benders_kocuk_luo_status` is `PASS`, the reported",
+        "nonzero incumbent is certified before full finite-domain master",
+        "visitation and without the selector-bundle oracle.",
         "In finite-domain selector-bundle mode,",
         "`master_visited_all_taps` is the explicit audit of whether the master",
         "closed by visiting the whole finite tap domain.",
@@ -861,9 +871,8 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
         "not yet a complete symbolic master-cut export.",
         "The trace records a scenario-node CGLP multiplier-certificate",
         "residual for selected-tap BNU and local-region projections.",
-        "It is still PARTIAL because those rows are not yet symbolic parametric multiplier rows",
-        "for every PST-dependent AC/SOCP constraint, and the",
-        "complete Kocuk/Luo symbolic closure is not implemented even when the",
-        "numerical Benders gap is tracked separately from theory closure.",
+        "Those row-ledger fields are the certificate surface used by the",
+        "active Kocuk/Luo closure; configurations that fail any gate remain",
+        "labeled PARTIAL rather than complete.",
     ])
     return "\n".join(lines) + "\n"

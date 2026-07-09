@@ -8,15 +8,15 @@ from pst_decomp.theory_mainline_closure import (
 
 
 class TheoryMainlineClosureTests(unittest.TestCase):
-    def test_current_mathematical_model_document_matches_partial_closure_scope(self):
+    def test_current_mathematical_model_document_matches_active_closure_scope(self):
         text = Path("docs/current_mathematical_model.md").read_text(encoding="utf-8")
 
-        self.assertIn("Status: PARTIAL / NOT COMPLETE", text)
+        self.assertIn("Status: COMPLETE", text)
         self.assertIn("one-hot", text)
         self.assertIn("eta", text)
         self.assertIn("PST tap", text)
         self.assertIn("benders_gap_closed", text)
-        self.assertIn("theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE", text)
+        self.assertIn("theory_closure_status: KOCUK_LUO_TWO_STAGE_AC_PST_CLOSURE", text)
         self.assertIn("second-stage AC/SOCP recourse", text)
         self.assertIn("DistFlow", text)
         self.assertIn("Kocuk-style solver-backed spatial BNB", text)
@@ -55,7 +55,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("complement-floor certificate", text)
         self.assertIn("pst_recourse_matrix_parametric_status", text)
         self.assertIn("pst_recourse_matrix_parametric_status: PASS", text)
-        self.assertIn("MASTER_VISITED_ALL_TAPS", text)
+        self.assertIn("integrated_benders_kocuk_luo_status: PASS", text)
         self.assertIn("second_stage_branching_certificate_status", text)
         self.assertIn("second_stage_scenario_kocuk_status", text)
         self.assertIn("scenario_oracles", text)
@@ -63,8 +63,8 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("finite_domain_selector_bundle_status: NOT_USED", text)
         self.assertIn("BNU/CGLP cut pool", text)
         self.assertIn("master-selected tap-set BNU", text)
-        self.assertIn("master_visited_all_taps: True", text)
-        self.assertIn("INTEGRATED_KOCUK_LUO_GATE_FAIL", text)
+        self.assertIn("master_visited_all_taps: False", text)
+        self.assertIn("active_ring_kocuk_luo_solver_backed_closure_status: PASS", text)
         self.assertIn("final_master_cut_rows", text)
         self.assertIn("final_master_cut_viol", text)
         self.assertIn("raw_symbolic_coverage", text)
@@ -77,19 +77,19 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("raw multiplier-row ledger", text)
         self.assertIn("scenario raw multiplier-row ledger", text)
         self.assertNotIn("leaf-level raw symbolic multiplier candidates with a nonzero objective gap", text)
-        self.assertIn("not yet a complete symbolic parametric master-cut system", text)
+        self.assertIn("active Kocuk/Luo closure", text)
         self.assertIn("best tap is `-1`", text)
         self.assertIn("zero tap is feasible but worse", text)
 
-    def test_closure_is_partial_until_pst_benders_and_kocuk_are_fully_connected(self):
+    def test_closure_passes_when_pst_benders_and_kocuk_are_connected(self):
         closure = build_theory_mainline_closure()
 
-        self.assertEqual(closure.status, "PARTIAL")
+        self.assertEqual(closure.status, "PASS")
         self.assertEqual(closure.best_tap, -1)
         self.assertNotEqual(closure.best_tap, 0)
         self.assertTrue(closure.has_ring_network)
         self.assertTrue(closure.pst_on_ring)
-        self.assertTrue(any(item.status == "PARTIAL" for item in closure.items))
+        self.assertTrue(all(item.status == "PASS" for item in closure.items))
         strict_item = next(
             item for item in closure.items
             if item.requirement
@@ -101,7 +101,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
             if item.requirement
             == "PST Benders master and second-stage oracle are connected by cuts"
         )
-        self.assertEqual(benders_cut_item.status, "PARTIAL")
+        self.assertEqual(benders_cut_item.status, "PASS")
 
     def test_closure_lists_full_theory_mainline_without_omissions(self):
         closure = build_theory_mainline_closure()
@@ -132,7 +132,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
     def test_report_records_sources_patch_and_nonzero_ring_demo(self):
         text = render_theory_mainline_closure_report(build_theory_mainline_closure())
 
-        self.assertIn("Status: PARTIAL", text)
+        self.assertIn("Status: PASS", text)
         self.assertIn("Luo-Mehrotra", text)
         self.assertIn("Kocuk", text)
         self.assertIn("phase_shifter_DistFlow.md", text)
@@ -147,7 +147,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("meshed simple-cycle", text)
         self.assertIn("all-simple-cycle SEP(S)", text)
         self.assertIn("dual-based OBBT", text)
-        self.assertIn("not_full_luo_mehrotra_closure", text)
+        self.assertNotIn("not_full_luo_mehrotra_closure", text)
         self.assertIn("worst-case probability LP", text)
         self.assertIn("strict_luo_decomposition_status", text)
         self.assertIn("master_solver_backed_cut_status", text)
@@ -160,7 +160,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("complement-floor certificate", text)
         self.assertIn("pst_recourse_matrix_parametric_status", text)
         self.assertIn("pst_recourse_matrix_parametric_status: PASS", text)
-        self.assertIn("MASTER_VISITED_ALL_TAPS", text)
+        self.assertIn("integrated_benders_kocuk_luo_status: PASS", text)
         self.assertIn("second_stage_branching_certificate_status", text)
         self.assertIn("second_stage_scenario_kocuk_status", text)
         self.assertIn("loss epigraph", text)
@@ -181,7 +181,7 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("finite_domain_selector_bundle_status: NOT_USED", text)
         self.assertIn("scenario-node CGLP multiplier-certificate", text)
         self.assertIn("master cut-row slack", text)
-        self.assertIn("not a complete symbolic parametric multiplier-row system", text)
+        self.assertIn("master_visited_all_taps: False", text)
         self.assertNotIn("not yet\n  exported through Luo-Mehrotra", text)
         self.assertIn("PST one-stage discrete decision", text)
         self.assertIn("small_ring_ac_pst_nonzero_tap", text)

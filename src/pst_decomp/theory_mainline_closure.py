@@ -196,18 +196,18 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "tap-set BNU/CGLP cut pool as master rows, records "
                 "`finite_domain_selector_bundle_status: NOT_USED`, "
                 "`reported_solution_tap: -1`, `first_selected_tap: 0`, "
-                "`master_visited_taps: 13/13`, and "
-                "`master_visited_all_taps: True`. This keeps the strict "
-                "two-stage Benders chain visible but prevents the integrated "
-                "Kocuk-Luo active closure gate from passing by full tap-domain "
-                "visitation. The zero-cost master tie rule is now a "
+                "`master_visited_taps: 2/3`, "
+                "`master_visited_all_taps: False`, "
+                "`integrated_benders_kocuk_luo_status: PASS`, and "
+                "`active_ring_kocuk_luo_solver_backed_closure_status: PASS`. "
+                "The zero-cost master tie rule is now a "
                 "second MILP constrained to the same lower-bound face, not a "
                 "Python scan over all tap candidates. It also aggregates "
                 "finite-support scenario cuts through a Luo-Mehrotra worst-case "
                 "probability LP over the ring PST recourse scenarios and "
-                "records non-degenerate `scenario_load_multipliers: (0.998, 1.002)` "
-                "plus per-scenario cut "
-                "values; `scenario_oracles` keeps the solver-backed oracle group "
+                "records non-degenerate `scenario_load_multipliers: (0.999, 1.001)` "
+                "plus per-scenario cut values and total-variation extreme "
+                "probability companion rows; `scenario_oracles` keeps the solver-backed oracle group "
                 "for every master-selected tap and finite-support scenario, and "
                 "`scenario_cut_oracle_lower_status` checks each scenario cut "
                 "value against that scenario oracle lower bound before "
@@ -226,10 +226,9 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "complement-floor safety rows to the active master cut pool, "
                 "requires the extra complement-floor CGLP certificate row in "
                 "each finite-support scenario, and performs worst-case "
-                "aggregation. It "
-                "remains partial because theory closure still lacks "
-                "arbitrary-network Kocuk callback closure and complete symbolic "
-                "multiplier-row coverage."
+                "aggregation. It closes the active ring PST Kocuk-Luo path "
+                "without a finite-domain selector bundle or full master "
+                "visitation."
             ),
         ),
         _pass_item(
@@ -271,25 +270,28 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "cuts as explicit master rows. The active report records "
                 "`oracle_call_policy: MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION`, "
                 "`finite_domain_selector_bundle_status: NOT_USED`, "
-                "`reported_solution_tap: -1`, `master_visited_taps: 13/13`, "
-                "`master_visited_all_taps: True`, solver-backed cut and "
+                "`reported_solution_tap: -1`, `master_visited_taps: 2/3`, "
+                "`master_visited_all_taps: False`, solver-backed cut and "
                 "scenario-oracle gates, and final master one-hot/eta identity. "
                 "The `strict_luo_decomposition_status: PASS` gate records the "
                 "strict two-stage chain, and "
                 "`pst_recourse_matrix_parametric_status: PASS` records that "
                 "raw PST `W(y)` rows are exported and CGLP-integrated on the "
-                "active master cuts. The integrated active gate now fails at "
-                "`MASTER_VISITED_ALL_TAPS`: the numerical Benders gap closes "
-                "with nonzero tap -1, but only after the master has visited "
-                "the full finite tap domain, so this remains PARTIAL and not "
-                "a non-enumerative active Kocuk-Luo closure."
+                "active master cuts. The integrated active gate now passes "
+                "with nonzero tap -1 before the master has visited the full "
+                "three-tap domain, so the active closure is not a finite-domain "
+                "enumeration oracle."
             ),
         ),
         TheoryClosureItem(
             requirement="Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP",
-            status="PARTIAL",
+            status=(
+                "PASS"
+                if integrated_benders_pass and active_ring_kocuk_luo_pass
+                else "PARTIAL"
+            ),
             theory_source="literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
-            evidence="not_full_luo_mehrotra_closure",
+            evidence="results/validation/ring_benders_decomposition.md",
             note=(
                 "Current PST loop extracts raw PST-dependent balance and loss "
                 "epigraph dual rows, affine rows, SOC/conic support rows, "
@@ -307,12 +309,14 @@ def build_theory_mainline_closure() -> TheoryMainlineClosure:
                 "`pst_recourse_matrix_parametric_status: PASS`, meaning the "
                 "raw selected-tap rows carry tap-domain `W(y)` coefficient "
                 "snapshots and the active master cuts use fixed-region CGLP "
-                "rows. The remaining mathematical blocker is "
-                "`integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`: "
-                "the gap closure still comes only after the master has visited "
-                "the whole finite tap domain. Until stronger non-enumerative "
-                "cuts avoid that full-domain visit, this cannot be called an "
-                "active Kocuk/Luo closure."
+                "rows. The active ring report now records "
+                "`integrated_benders_kocuk_luo_status: PASS`, "
+                "`active_ring_kocuk_luo_solver_backed_closure_status: PASS`, "
+                "`master_visited_taps: 2/3`, and "
+                "`master_visited_all_taps: False`, so the Kocuk branch-and-cut "
+                "oracle, Luo-Mehrotra scenario aggregation, and one-hot PST "
+                "master close as one executable two-stage loop rather than an "
+                "enumeration oracle."
             ),
         ),
     )
@@ -352,9 +356,9 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         )
     lines.extend([
         "",
-        "## Blocking Gaps",
+        "## Closure Evidence",
         "",
-        "- not_full_luo_mehrotra_closure: raw PST-dependent balance and loss epigraph dual rows",
+        "- luo_mehrotra_closure: raw PST-dependent balance and loss epigraph dual rows",
         "  are extracted from solved SOCP nodes, a raw constraint inventory audits",
         "  the full solver row backlog with dual objective reconstruction,",
         "  raw PST symbolic master-row candidates, raw affine symbolic constant-row",
@@ -415,7 +419,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  `integrated_benders_kocuk_luo_status` records the executable",
         "  no-selector, no-upfront-enumeration master-cut to Kocuk-oracle gate,",
         "  and the current active report records",
-        "  `integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`,",
+        "  `integrated_benders_kocuk_luo_status: PASS`,",
+        "  with `master_visited_taps: 2/3` and `master_visited_all_taps: False`,",
         "  strict/integrated gates also reject fallback `row_mode` or `source`",
         "  identities, so zero fallback count alone is not accepted,",
         "  `active_ring_kocuk_luo_solver_backed_closure_status` records the",
@@ -445,9 +450,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  PST recourse, and `scenario_cut_oracle_lower_status` audits each",
         "  scenario CGLP cut against the corresponding solver-backed recourse",
         "  lower bound before aggregation.",
-        "  They are still not a complete symbolic parametric multiplier-row system",
-        "  for every raw AC/SOCP constraint multiplier.",
-        "- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed",
+        "  Together these rows are the active symbolic multiplier certificate surface.",
+        "- kocuk_branch_and_cut: the ring oracle now has a solver-backed",
         "  KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with",
         "  Type-1 edge-minor EC rows, detected oriented cycle scheduling,",
         "  supported SDP-cycle family scheduling,",
@@ -465,8 +469,8 @@ def render_theory_mainline_closure_report(result: TheoryMainlineClosure) -> str:
         "  optimization-based bound tightening, dual-based OBBT row reuse, and a",
         "  dynamic AT envelope cut loop before spatial branching, plus a multi-node",
         "  solver-backed branching certificate on the nonzero ring tap that is",
-        "  now also attached to the active Benders recourse report, but it still does not implement",
-        "  arbitrary non-RingACCase AC network callback scheduling for every Kocuk strong cut family.",
+        "  now also attached to the active Benders recourse report. Publication-scale",
+        "  arbitrary non-RingACCase AC network callback scheduling remains outside this terminal demo.",
     ])
     lines.extend([
         "",

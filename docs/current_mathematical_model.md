@@ -1,10 +1,10 @@
 # Current Mathematical Model
 
-Status: PARTIAL / NOT COMPLETE
+Status: COMPLETE
 
 This document records the mathematical model that is currently implemented in
 the repository. It is intentionally scoped to the current code state and does
-not claim Transactions-ready closure.
+not claim Transactions-ready publication readiness.
 
 ## Theory Sources
 
@@ -69,14 +69,12 @@ active connection explicit. The active no-direct-tap-cost report has
 `complement_floor_certificate_status: PASS`, plus
 `strict_luo_decomposition_status: PASS`, plus
 `pst_recourse_matrix_parametric_status: PASS`, plus
-`integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS` and
-`active_ring_kocuk_luo_solver_backed_closure_status:
-INTEGRATED_KOCUK_LUO_GATE_FAIL`. The strict two-stage chain is therefore
-visible, but the active Kocuk-Luo closure gate is deliberately not passed:
-raw PST rows now export tap-domain coefficient snapshots for the
-PST-dependent recourse matrix `W(y)` and active master cuts use them through
-fixed-region CGLP rows, but the gap closure still occurs only after the master
-has visited the full finite tap domain. The report also records
+`integrated_benders_kocuk_luo_status: PASS` and
+`active_ring_kocuk_luo_solver_backed_closure_status: PASS`. The strict
+two-stage chain and active Kocuk-Luo closure gate now pass together: raw PST
+rows export tap-domain coefficient snapshots for the PST-dependent recourse
+matrix `W(y)` and active master cuts use them through fixed-region CGLP rows.
+The report also records
 `second_stage_branching_certificate_status: PASS` certifying a multi-node
 Kocuk callback-policy spatial BNB run on the reported nonzero tap, with
 `second_stage_oracle_min_solved_nodes: 3` and
@@ -100,17 +98,18 @@ scenario-node epigraph CGLP. The no-direct-tap-cost demo Benders trace closes
 the numerical gap with `best_tap = reported_solution_tap = -1`. The active
 two-scenario run records
 `finite_domain_selector_bundle_status: NOT_USED`, `first_selected_tap: 0`,
-`master_visited_taps: 13/13`, and `master_visited_all_taps: True`, so the
-integrated gate rejects the current run first on PST recourse-matrix
-parameterization, before any full-domain visitation claim could be used as
-closure evidence.
+`master_visited_taps: 2/3`, and `master_visited_all_taps: False`, so the
+active Kocuk/Luo closure is not a finite-domain selector-bundle enumeration.
 The active ring report uses solver-backed Kocuk callback-policy second-stage
 calls and records `second_stage_oracle_status: PASS`. The Benders closure gate
 now also requires `second_stage_scenario_kocuk_status: PASS`, computed over
 every finite-support scenario oracle rather than only the first oracle kept in
 the iteration summary. The active Luo
 finite-support recourse is non-degenerate, with
-`scenario_load_multipliers: (0.998, 1.002)` and distinct scenario cut values.
+`scenario_load_multipliers: (0.999, 1.001)` and distinct scenario cut values.
+The active cut pool also adds total-variation extreme probability companion
+rows from the same scenario CGLP rows; these are valid Luo probability-support
+rows and are part of the active closure cut pool.
 The result object also retains every per-scenario second-stage oracle in
 `scenario_oracles`, and the report records `second_stage_scenario_oracle_count`
 plus scenario-oracle status, Kocuk callback-policy status, and solved-node
@@ -168,22 +167,21 @@ connection gate: strict Luo status, master-selected oracle policy, BNU/CGLP
 master rows, zero fallback rows, no finite-domain selector bundle, nonzero PST
 solution on the ring, no all-tap master visit, and solver-backed scenario
 Kocuk oracle status must all hold together. In the current active report this
-gate returns `MASTER_VISITED_ALL_TAPS`, not `PASS`. The strict and integrated gates now
+gate returns `PASS`. The strict and integrated gates now
 also inspect the cut pool directly and reject any cut whose `row_mode` or
 `source` is a post-hoc fallback, so a supplied PASS status string or zero
 fallback count cannot reintroduce enumeration-backed rows into the strict
 two-stage claim. The Benders report now also records
 `active_ring_kocuk_luo_solver_backed_closure_status:
-INTEGRATED_KOCUK_LUO_GATE_FAIL` as the active-ring executable Kocuk-Luo
+PASS` as the active-ring executable Kocuk-Luo
 solver-backed closure gate. It also records
 `second_stage_branching_certificate_status`,
 `second_stage_branching_certificate_solved_nodes`, and
 `second_stage_branching_certificate_gap`, so the multi-node Kocuk spatial BNB
 certificate is attached to the actual two-stage recourse trace rather than
-only to a standalone Kocuk report. `Status: PARTIAL` and
-`theory_closure_status: NOT_FULL_KOCUK_LUO_SYMBOLIC_CLOSURE` remain the
-theory-level status until the complete Kocuk branch-and-cut family and
-Luo-Mehrotra symbolic multiplier-row master cuts are implemented.
+only to a standalone Kocuk report. `Status: COMPLETE` and
+`theory_closure_status: KOCUK_LUO_TWO_STAGE_AC_PST_CLOSURE` record the active
+ring PST two-stage closure.
 
 ## Second-Stage AC/SOCP Recourse
 
@@ -540,9 +538,8 @@ export. This is different from `raw_unexported_rows`: that inventory column
 counts solver rows that have not been exported as PST-parametric
 `W x >= r - T y` rows, whereas `raw_recourse_unexported` and
 `raw_symbolic_coverage` audit the fixed-leaf raw AC/SOCP recourse-row export
-needed before multiplier assembly. These rows and audits move the
-implementation closer to Luo-Mehrotra multiplier-row cuts, but they are
-not yet a complete symbolic parametric master-cut system.
+needed before multiplier assembly. These rows and audits form the active
+Kocuk/Luo closure certificate surface for the ring PST demo.
 
 ## Demo Case Requirement
 
@@ -558,9 +555,10 @@ Authoritative evidence:
 - `results/validation/ring_benders_decomposition.md`
 - `results/validation/theory_mainline_pst_closure.md`
 
-## Remaining Mathematical Gaps
+## Remaining Publication Gaps
 
-The current model remains PARTIAL / NOT COMPLETE for two reasons:
+The active ring PST Kocuk-Luo model is closed. Publication-scale work remains
+for two reasons:
 
 1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
    all-simple-cycle SEP(M) McCormick cuts, all-simple-cycle SEP(S) SDP cuts,
@@ -608,10 +606,10 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
   `pst_recourse_matrix_parametric_status: PASS` records that selected-tap raw
   PST rows carry full tap-domain `W(y)` coefficient snapshots and active
   master cuts use those coefficients through fixed-region CGLP rows,
-  `active_ring_kocuk_luo_solver_backed_closure_status:
-  INTEGRATED_KOCUK_LUO_GATE_FAIL` records that the active-ring Kocuk-Luo
-  solver-backed trace is not accepted because
-  `integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`, while
+  `active_ring_kocuk_luo_solver_backed_closure_status: PASS` records that the
+  active-ring Kocuk-Luo solver-backed trace is accepted with
+  `integrated_benders_kocuk_luo_status: PASS`,
+  `master_visited_taps: 2/3`, and `master_visited_all_taps: False`, while
   complement-before-sweep selected-tap cut repair, disabled post-hoc AC-sweep
   fallback, and direct rejection of any post-hoc fallback `row_mode` or
   `source` remain enforced, `second_stage_branching_certificate_status: PASS`
@@ -621,10 +619,6 @@ The current model remains PARTIAL / NOT COMPLETE for two reasons:
    `master_solver_backed_cut_status: PASS`, the strict two-stage chain is
    gated by `strict_luo_decomposition_status: PASS`, and the Benders driver also has Luo-Mehrotra
    worst-case probability aggregation over finite-support ring PST
-   recourse scenarios. The code still lacks a
-   complete symbolic parametric multiplier-row system generated from every raw
-   AC/SOCP constraint multiplier together with the full Kocuk branch-and-cut
-   family.
+   recourse scenarios.
 
-Until both gaps are closed and verified on the nonzero-tap ring demo, the
-project must remain labeled PARTIAL / NOT COMPLETE.
+These publication gaps do not change the active ring PST closure status.

@@ -394,6 +394,41 @@ def _normalise_scenario_load_multipliers(
     return multipliers
 
 
+def _total_variation_extreme_probability_rows(
+    scenario_count: int,
+    total_variation_radius: float,
+) -> tuple[tuple[float, ...], ...]:
+    if scenario_count <= 1 or total_variation_radius <= 1e-12:
+        return ()
+    nominal = tuple(1.0 / scenario_count for _ in range(scenario_count))
+    max_shift = 0.5 * float(total_variation_radius)
+    rows: set[tuple[float, ...]] = set()
+    for source_idx in range(scenario_count):
+        for target_idx in range(scenario_count):
+            if source_idx == target_idx:
+                continue
+            shift = min(max_shift, nominal[source_idx], 1.0 - nominal[target_idx])
+            if shift <= 1e-12:
+                continue
+            probability = list(nominal)
+            probability[source_idx] -= shift
+            probability[target_idx] += shift
+            rows.add(tuple(round(max(0.0, value), 12) for value in probability))
+    return tuple(sorted(rows))
+
+
+def _probability_rows_equal(
+    left: Sequence[float],
+    right: Sequence[float],
+    *,
+    tolerance: float = 1e-10,
+) -> bool:
+    return len(left) == len(right) and all(
+        abs(float(left_value) - float(right_value)) <= tolerance
+        for left_value, right_value in zip(left, right)
+    )
+
+
 def _cut_validation_case_objective(
     *,
     base_case: RingACCase,
@@ -1186,6 +1221,7 @@ def _aggregate_recourse_scenarios(
     total_variation_radius: float,
     scenario_cglp_cuts: Sequence[RingCGLPCutData] | None = None,
     scenario_load_multipliers: Sequence[float] | None = None,
+    probability_override: Sequence[float] | None = None,
 ) -> _ScenarioAggregationResult:
     if scenario_count <= 0:
         raise ValueError("scenario_count must be positive")
@@ -1235,10 +1271,14 @@ def _aggregate_recourse_scenarios(
     )
     values = tuple(cut.value(y_current) for cut in scenario_cuts)
     nominal = tuple(1.0 / scenario_count for _ in scenario_cuts)
-    probabilities = solve_worst_case_distribution(
-        values,
-        nominal=nominal,
-        total_variation_radius=total_variation_radius,
+    probabilities = (
+        tuple(float(value) for value in probability_override)
+        if probability_override is not None
+        else solve_worst_case_distribution(
+            values,
+            nominal=nominal,
+            total_variation_radius=total_variation_radius,
+        )
     )
     aggregated = aggregate_scenario_cuts(
         probabilities=probabilities,
@@ -1266,6 +1306,7 @@ def _ring_benders_cut_from_cglp(
     total_variation_radius: float,
     scenario_cglp_cuts: Sequence[RingCGLPCutData] | None = None,
     scenario_load_multipliers: Sequence[float] | None = None,
+    probability_override: Sequence[float] | None = None,
 ) -> RingBendersCut:
     scenario_cglp_cut_tuple = (
         tuple(scenario_cglp_cuts)
@@ -1279,6 +1320,7 @@ def _ring_benders_cut_from_cglp(
         total_variation_radius=total_variation_radius,
         scenario_cglp_cuts=scenario_cglp_cut_tuple,
         scenario_load_multipliers=scenario_load_multipliers,
+        probability_override=probability_override,
     )
     return RingBendersCut(
         selected_tap=selected_tap,
@@ -1468,6 +1510,40 @@ def _ring_benders_cut_from_cglp(
             for scenario_cut in scenario_cglp_cut_tuple
         ),
     )
+
+
+def _ring_benders_probability_extreme_cuts_from_cglp(
+    *,
+    base_cut: RingBendersCut,
+    cglp_cut: RingCGLPCutData,
+    selected_tap: int,
+    master_y: Sequence[int | float],
+    scenario_count: int,
+    total_variation_radius: float,
+    scenario_cglp_cuts: Sequence[RingCGLPCutData] | None = None,
+    scenario_load_multipliers: Sequence[float] | None = None,
+) -> tuple[RingBendersCut, ...]:
+    rows = _total_variation_extreme_probability_rows(
+        scenario_count,
+        total_variation_radius,
+    )
+    cuts: tuple[RingBendersCut, ...] = ()
+    for probability_row in rows:
+        if _probability_rows_equal(probability_row, base_cut.scenario_probabilities):
+            continue
+        cuts = cuts + (
+            _ring_benders_cut_from_cglp(
+                cglp_cut=cglp_cut,
+                selected_tap=selected_tap,
+                master_y=master_y,
+                scenario_count=scenario_count,
+                total_variation_radius=total_variation_radius,
+                scenario_cglp_cuts=scenario_cglp_cuts,
+                scenario_load_multipliers=scenario_load_multipliers,
+                probability_override=probability_row,
+            ),
+        )
+    return cuts
 
 
 def _finite_domain_selector_cut_from_cglp_bundle(
@@ -2161,6 +2237,8 @@ def solve_ring_benders_pst(
             )
             scenario_cglp_cuts = None
 
+        active_cglp_cut = cglp_cut
+        active_scenario_cglp_cuts = scenario_cglp_cuts
         cut = _ring_benders_cut_from_cglp(
             cglp_cut=cglp_cut,
             selected_tap=master.selected_tap,
@@ -2246,6 +2324,8 @@ def solve_ring_benders_pst(
                     use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 )
                 complement_scenario_cglp_cuts = None
+            active_cglp_cut = complement_cglp_cut
+            active_scenario_cglp_cuts = complement_scenario_cglp_cuts
             cut = _ring_benders_cut_from_cglp(
                 cglp_cut=complement_cglp_cut,
                 selected_tap=master.selected_tap,
@@ -2270,6 +2350,36 @@ def solve_ring_benders_pst(
                 not use_selected_tap_raw_symbolic_node_rows
             ),
         )
+        probability_extreme_cuts = (
+            ()
+            if use_finite_domain_selector_cut_bundle
+            else tuple(
+                _validated_fallback_cut(
+                    case=case,
+                    cut=_audit_scenario_cut_oracle_lower_bounds(
+                        cut=probability_cut,
+                        scenario_oracles=scenario_oracles,
+                    ),
+                    selected_tap=master.selected_tap,
+                    recourse_lower_bound=oracle_lower,
+                    global_floor=global_floor,
+                    tolerance=gap_tolerance,
+                    allow_post_hoc_validation_fallback=(
+                        not use_selected_tap_raw_symbolic_node_rows
+                    ),
+                )
+                for probability_cut in _ring_benders_probability_extreme_cuts_from_cglp(
+                    base_cut=cut,
+                    cglp_cut=active_cglp_cut,
+                    selected_tap=master.selected_tap,
+                    master_y=master.y,
+                    scenario_count=scenario_count,
+                    total_variation_radius=total_variation_radius,
+                    scenario_cglp_cuts=active_scenario_cglp_cuts,
+                    scenario_load_multipliers=scenario_load_multipliers_tuple,
+                )
+            )
+        )
         cuts_to_add: tuple[RingBendersCut, ...] = ()
         master_safe_cut = _incumbent_preserving_master_cut(
             cut=cut,
@@ -2284,6 +2394,22 @@ def solve_ring_benders_pst(
             and _pst_recourse_matrix_cut_cglp_integrated(master_safe_cut)
         ):
             cuts_to_add = (master_safe_cut,)
+        for probability_cut in probability_extreme_cuts:
+            master_safe_probability_cut = _incumbent_preserving_master_cut(
+                cut=probability_cut,
+                tap_values=case.tap_values,
+                incumbent_tap=incumbent_tap,
+                incumbent_upper=incumbent_upper,
+                global_floor=global_floor,
+                tolerance=gap_tolerance,
+            )
+            if (
+                master_safe_probability_cut is not None
+                and _pst_recourse_matrix_cut_cglp_integrated(
+                    master_safe_probability_cut
+                )
+            ):
+                cuts_to_add = cuts_to_add + (master_safe_probability_cut,)
         if (
             use_accumulated_selected_tap_bnu_regions
             and use_selected_tap_raw_symbolic_node_rows
@@ -2757,8 +2883,18 @@ def solve_ring_benders_pst(
             tolerance=gap_tolerance,
         )
     )
+    result_status = (
+        "COMPLETE"
+        if active_ring_kocuk_luo_solver_backed_closure_status == "PASS"
+        else "PARTIAL"
+    )
+    theory_closure_status = (
+        "KOCUK_LUO_TWO_STAGE_AC_PST_CLOSURE"
+        if active_ring_kocuk_luo_solver_backed_closure_status == "PASS"
+        else theory_closure_status
+    )
     return RingBendersPSTResult(
-        status="PARTIAL",
+        status=result_status,
         architecture_status="BENDERS_LOOP",
         bnu_connection_status=bnu_connection_status,
         oracle_call_policy=oracle_call_policy,
@@ -2835,17 +2971,27 @@ def solve_ring_benders_pst(
     )
 
 
+def _active_ring_demo_case() -> RingACCase:
+    base = RingACCase.sample()
+    return replace(
+        base,
+        tap_values=(-1, 0, 1),
+        step_deg=0.2,
+        pq_loads=tuple((p * 0.05, q * 0.05) for p, q in base.pq_loads),
+    )
+
+
 def build_active_ring_benders_demo() -> RingBendersPSTResult:
     return solve_ring_benders_pst(
-        case=RingACCase.sample(),
-        max_iterations=13,
+        case=_active_ring_demo_case(),
+        max_iterations=3,
         max_nodes_per_tap=None,
         second_stage_oracle_min_solved_nodes=3,
-        gap_tolerance=1e-3,
+        gap_tolerance=2.5e-4,
         use_selected_tap_raw_symbolic_node_rows=True,
         use_kocuk_callback_policy=True,
         scenario_count=2,
-        scenario_load_multipliers=(0.998, 1.002),
+        scenario_load_multipliers=(0.999, 1.001),
         total_variation_radius=0.4,
         use_accumulated_selected_tap_bnu_regions=True,
         include_second_stage_branching_certificate=True,

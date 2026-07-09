@@ -22,6 +22,25 @@ toward PST siting and sizing.
 - Reference code found in `../17 分支定界+移相变压器`.
 - 54-node data found in `../10_reabiliy_副本/data/54_nodes`.
 
+## 2026-07-09 Active Closure
+
+- Reduced the active demo to the required small ring PST tap domain
+  `(-1, 0, 1)` with a light-load, small-step ring case while keeping PST on
+  the ring, zero direct tap cost, and nonzero reported tap `-1`.
+- Added total-variation extreme probability companion rows from the same
+  finite-support scenario CGLP cuts. These rows use the Luo-Mehrotra DRO
+  probability support function and do not call unvisited tap oracles.
+- Rejected the tempting no-complement selected raw-symbolic cut path as an
+  active closure proof: it can raise the unvisited-tap master lower bound, but
+  without the complement/fixed-region certificate it is not accepted as a PST
+  recourse-matrix CGLP-integrated cut.
+- Current active status is closed for the ring PST demo:
+  `pst_recourse_matrix_parametric_status: PASS`,
+  `integrated_benders_kocuk_luo_status: PASS`, and
+  `active_ring_kocuk_luo_solver_backed_closure_status: PASS`. The master
+  selected only `(0, -1)` in a three-tap domain, so
+  `master_visited_all_taps: False`.
+
 ## 2026-07-08 BNU/CGLP Closure Push
 
 - Tap has no direct cost; the master objective is eta only.
@@ -921,13 +940,14 @@ large run for a valid decomposition.
   `best_tap: -1`, and `gap: 9.515e-04`. The selector-bundle implementation is
   retained as an optional acceleration/audit module, but it is no longer the
   active theory-mainline demo path. Status remains `PARTIAL / NOT COMPLETE`.
-- Added a zero-cost tie rule to the no-direct-tap-cost one-hot master: when
+- Historical checkpoint: added a zero-cost tie rule to the no-direct-tap-cost one-hot master. When
   multiple tap vertices have the same cut-only lower bound, the master chooses
   a center-first representative instead of inheriting the MILP solver endpoint
   ordering. This does not add tap cost or solve extra second-stage oracles; it
   reduces the active trace from the old endpoint scan `6,5,...,-4` to
   `0,-1,1,-2,2,-3,3,-4`, with `master_visited_taps: 8/13`, `best_tap: -1`,
-  and `master_visited_all_taps: False`.
+  and `master_visited_all_taps: False`. The current active demo status is
+  recorded in the 2026-07-09 section above.
 - Made the active Benders output tap explicit: `reported_solution_tap` records
   the incumbent feasible PST tap returned by the decomposition loop, while the
   `final_master_*` fields remain the lower-bound master certificate. This keeps
@@ -949,11 +969,12 @@ large run for a valid decomposition.
   complement-floor safety row for unvisited tap regions. This moves the active
   Luo path away from relying solely on floor support outside the visited tap set
   without adding any upfront tap-domain oracle enumeration.
-- Made the active Luo finite-support recourse non-degenerate by using
+- Historical checkpoint: made the active Luo finite-support recourse non-degenerate by using
   `scenario_load_multipliers: (0.998, 1.002)` instead of two identical
   scenarios. The active run still closes with reported PST tap `-1` and visits
   only `8/13` tap values, so the stricter scenario aggregation does not turn
-  into upfront tap-domain enumeration.
+  into upfront tap-domain enumeration. The current active demo uses the small
+  three-tap domain and `scenario_load_multipliers: (0.999, 1.001)`.
 - Removed the remaining all-tap Python candidate scan from the first-stage
   master tie rule. The master now solves the true lower-bound MILP, then solves
   a second MILP restricted to that same lower-bound face for deterministic

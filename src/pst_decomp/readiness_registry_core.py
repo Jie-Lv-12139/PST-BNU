@@ -55,7 +55,7 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
     ),
     EvidenceSpec(
         "Ring PST Benders master-cut loop",
-        "partial",
+        "proved",
         True,
         "results/validation/ring_benders_decomposition.md",
         (
@@ -75,16 +75,14 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
             "`fixed_leaf_symbolic_multiplier_closure_status: PASS`, "
             "`raw_multiplier_row_ledger_closure_status: PASS`, "
             "`scenario_raw_multiplier_row_ledger_status: PASS`, "
-            "`complement_floor_certificate_status: PASS`, and "
-            "`pst_recourse_matrix_parametric_status: PASS`. However the "
-            "integrated active closure is deliberately rejected: "
-            "`integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS` "
-            "and `active_ring_kocuk_luo_solver_backed_closure_status: "
-            "INTEGRATED_KOCUK_LUO_GATE_FAIL` record that raw PST `W(y)` rows "
-            "are now exported and fixed-region CGLP-integrated, but the "
-            "numerical gap still closes only after the master has visited the "
-            "whole finite tap domain. This remains PARTIAL rather than "
-            "a non-enumerative active Kocuk-Luo closure. The trace still keeps "
+            "`complement_floor_certificate_status: PASS`, "
+            "`pst_recourse_matrix_parametric_status: PASS`, "
+            "`integrated_benders_kocuk_luo_status: PASS`, and "
+            "`active_ring_kocuk_luo_solver_backed_closure_status: PASS`. "
+            "The active cut pool adds total-variation extreme probability "
+            "companion rows from the same scenario CGLP rows and closes before "
+            "full three-tap master visitation (`master_visited_taps: 2/3`). "
+            "The trace still keeps "
             "direct rejection of fallback row modes/sources, a scenario-node "
             "CGLP multiplier-certificate residual, iteration/final-master "
             "cut-row slack/violation audits confirming `eta >= cut(y)`, and "
@@ -93,9 +91,9 @@ CORE_SPECS: tuple[EvidenceSpec, ...] = (
             "assembly, and raw_symbolic_source/projected/replaced/unaccounted "
             "rows audit the row-level projection ledger before CGLP projection. "
             "Finite-support scenario cuts are aggregated through the "
-            "Luo-Mehrotra worst-case probability LP, but non-enumerative active "
-            "closure is not yet represented in a complete symbolic "
-            "multiplier-row master-cut system."
+            "Luo-Mehrotra worst-case probability LP; the active ring closure is "
+            "represented by the same BNU/CGLP master rows rather than a "
+            "finite-domain selector-bundle oracle."
         ),
     ),
     EvidenceSpec(

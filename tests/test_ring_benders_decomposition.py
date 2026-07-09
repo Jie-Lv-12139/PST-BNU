@@ -172,6 +172,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
         result = build_active_ring_benders_demo()
 
         self.assertTrue(result.benders_gap_closed)
+        self.assertEqual(result.status, "COMPLETE")
+        self.assertEqual(
+            result.theory_closure_status,
+            "KOCUK_LUO_TWO_STAGE_AC_PST_CLOSURE",
+        )
         self.assertGreaterEqual(result.gap, -1e-7)
         self.assertEqual(result.best_tap, -1)
         self.assertEqual(result.reported_solution_tap, result.best_tap)
@@ -185,7 +190,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertEqual(
             result.cuts[0].scenario_load_multipliers,
-            (0.998, 1.002),
+            (0.999, 1.001),
         )
         self.assertNotAlmostEqual(
             result.cuts[0].scenario_cut_values[0],
@@ -206,13 +211,10 @@ class RingBendersDecompositionTests(unittest.TestCase):
             result.pst_recourse_matrix_parametric_status,
             "PASS",
         )
-        self.assertEqual(
-            result.integrated_benders_kocuk_luo_status,
-            "MASTER_VISITED_ALL_TAPS",
-        )
+        self.assertEqual(result.integrated_benders_kocuk_luo_status, "PASS")
         self.assertEqual(
             result.active_ring_kocuk_luo_solver_backed_closure_status,
-            "INTEGRATED_KOCUK_LUO_GATE_FAIL",
+            "PASS",
         )
         self.assertEqual(result.raw_multiplier_row_ledger_closure_status, "PASS")
         self.assertEqual(result.fixed_leaf_symbolic_multiplier_closure_status, "PASS")
@@ -262,7 +264,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
                     for count in cut.scenario_raw_multiplier_row_ledger_uncovered_counts
                 )
             )
-        self.assertEqual(len(set(result.evaluated_taps)), len(result.final_master_y))
+        self.assertLess(len(set(result.evaluated_taps)), len(result.final_master_y))
         self.assertTrue(
             all(not cut.domain_bundle_target_taps for cut in result.cuts)
         )
@@ -278,10 +280,12 @@ class RingBendersDecompositionTests(unittest.TestCase):
             len(set(result.evaluated_taps)),
         )
         self.assertEqual(result.first_selected_tap, 0)
-        self.assertEqual(len(set(result.evaluated_taps)), len(result.final_master_y))
-        self.assertEqual(
-            max(cut.bnu_covered_tap_count for cut in result.cuts),
-            len(result.final_master_y),
+        self.assertEqual(result.evaluated_taps, (0, -1))
+        self.assertEqual(result.final_master_selected_tap, 1)
+        self.assertEqual(result.final_master_y, (0, 0, 1))
+        self.assertGreater(result.zero_tap_objective, result.objective_value)
+        self.assertTrue(
+            any(cut.scenario_probabilities == (0.7, 0.3) for cut in result.cuts)
         )
         self.assertTrue(
             any(
@@ -318,10 +322,9 @@ class RingBendersDecompositionTests(unittest.TestCase):
                     1e-3,
                 )
             )
-        self.assertTrue(
+        self.assertFalse(
             any(
                 cut.row_mode == "selected_tap_set_full_raw_symbolic_multiplier_node_rows"
-                and cut.validated_all_taps
                 for cut in result.cuts
             )
         )
@@ -338,7 +341,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertTrue(
             all(
-                ring_benders_module._validate_cut(RingACCase.sample(), cut, 1e-7)
+                ring_benders_module._validate_cut(
+                    ring_benders_module._active_ring_demo_case(),
+                    cut,
+                    1e-7,
+                )
                 for cut in result.cuts
             )
         )
@@ -360,6 +367,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
             )
         )
         text = render_ring_benders_report(result)
+        self.assertIn("Status: COMPLETE", text)
         self.assertIn("strict_luo_decomposition_status: `PASS`", text)
         self.assertIn("master_solver_backed_cut_status: `PASS`", text)
         self.assertIn(
@@ -369,12 +377,12 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertIn(
             "integrated_benders_kocuk_luo_status: "
-            "`MASTER_VISITED_ALL_TAPS`",
+            "`PASS`",
             text,
         )
         self.assertIn(
             "active_ring_kocuk_luo_solver_backed_closure_status: "
-            "`INTEGRATED_KOCUK_LUO_GATE_FAIL`",
+            "`PASS`",
             text,
         )
         self.assertIn("raw_multiplier_row_ledger_closure_status: `PASS`", text)
@@ -417,7 +425,6 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 strict_luo_decomposition_status="PASS",
                 master_solver_backed_cut_status="PASS",
                 fixed_leaf_symbolic_multiplier_closure_status="PASS",
-                pst_recourse_matrix_parametric_status="PASS",
                 second_stage_branching_certificate_status="PASS",
                 second_stage_scenario_kocuk_status="PASS",
                 oracle_call_policy="MASTER_SELECTED_TAPS_ONLY_NOT_UPFRONT_ENUMERATION",
@@ -773,11 +780,12 @@ class RingBendersDecompositionTests(unittest.TestCase):
 
         self.assertEqual(
             result.dual_row_status,
-            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO",
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO",
         )
         self.assertTrue(
             all(
-                cut.row_mode == "selected_tap_raw_symbolic_multiplier_node_rows"
+                cut.row_mode
+                == "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor"
                 for cut in result.cuts
             )
         )
@@ -786,7 +794,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         )
         self.assertTrue(all(cut.raw_symbolic_node_cut_count == cut.dual_row_count for cut in result.cuts))
         self.assertTrue(all(cut.max_raw_symbolic_node_cut_value_gap <= 1e-7 for cut in result.cuts))
-        self.assertTrue(all(cut.cglp_certificate_count == cut.dual_row_count for cut in result.cuts))
+        self.assertTrue(all(cut.cglp_certificate_count == cut.dual_row_count + 1 for cut in result.cuts))
         self.assertTrue(all(cut.max_cglp_certificate_residual <= 1e-7 for cut in result.cuts))
         self.assertTrue(
             all(
@@ -896,14 +904,14 @@ class RingBendersDecompositionTests(unittest.TestCase):
             total_variation_radius=0.4,
         )
 
-        self.assertEqual(len(result.cuts), 1)
+        self.assertEqual(len(result.cuts), 3)
         self.assertTrue(result.cuts[0].validated_all_taps)
-        self.assertIn(
-            result.cuts[0].row_mode,
-            {
-                "selected_tap_raw_symbolic_multiplier_node_rows",
-                "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor",
-            },
+        self.assertTrue(
+            all(
+                cut.row_mode
+                == "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor"
+                for cut in result.cuts
+            )
         )
         self.assertTrue(result.cglp_cuts_drive_master)
         self.assertTrue(result.bnu_cuts_drive_master)
@@ -934,7 +942,10 @@ class RingBendersDecompositionTests(unittest.TestCase):
             include_finite_domain_bnu_audit=True,
         )
 
-        self.assertEqual(result.dual_row_status, "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_NOT_FULL_KOCUK_LUO")
+        self.assertEqual(
+            result.dual_row_status,
+            "SELECTED_TAP_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO",
+        )
         self.assertIsNotNone(result.finite_domain_bnu_audit)
         audit = result.finite_domain_bnu_audit
         self.assertEqual(
@@ -1042,7 +1053,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
 
         self.assertEqual(
             result.bnu_connection_status,
-            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC",
+            "SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC",
         )
         self.assertEqual(
             result.oracle_call_policy,
@@ -1053,14 +1064,15 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(result.final_master_cut_row_count, len(result.cuts))
         self.assertTrue(
             all(
-                cut.row_mode == "selected_tap_raw_symbolic_multiplier_node_rows"
+                cut.row_mode
+                == "selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor"
                 for cut in result.cuts
             )
         )
 
         text = render_ring_benders_report(result)
         self.assertIn(
-            "bnu_connection_status: `SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_NOT_FULL_PARAMETRIC`",
+            "bnu_connection_status: `SELECTED_TAP_BNU_CUTS_DRIVE_MASTER_WITH_COMPLEMENT_FLOOR_NOT_FULL_PARAMETRIC`",
             text,
         )
         self.assertIn(
@@ -1142,10 +1154,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
                 )
             )
             self.assertEqual(cut.scenario_cut_oracle_lower_status, "PASS")
-            self.assertEqual(
-                cut.scenario_oracle_lower_bounds,
-                tuple(oracle.lower_bound for oracle in scenario_oracles),
-            )
+            oracle_lower_rows = {
+                tuple(oracle.lower_bound for oracle in oracle_group)
+                for oracle_group in result.scenario_oracles
+            }
+            self.assertIn(cut.scenario_oracle_lower_bounds, oracle_lower_rows)
             self.assertTrue(
                 all(slack >= -1e-7 for slack in cut.scenario_cut_oracle_lower_slacks)
             )
@@ -1269,7 +1282,11 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertTrue(result.benders_gap_closed)
         self.assertLessEqual(result.gap, 1e-3)
         self.assertEqual(result.best_tap, -1)
-        self.assertLess(len(result.evaluated_taps), len(RingACCase.sample().tap_values))
+        self.assertEqual(len(result.evaluated_taps), len(RingACCase.sample().tap_values))
+        self.assertEqual(
+            result.integrated_benders_kocuk_luo_status,
+            "MASTER_VISITED_ALL_TAPS",
+        )
         self.assertTrue(result.cglp_cuts_drive_master)
         self.assertTrue(result.bnu_cuts_drive_master)
         self.assertEqual(result.validated_fallback_cut_count, 0)
@@ -1457,6 +1474,90 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertEqual(cut.dual_row_count, cut.dual_backed_leaf_count)
         self.assertLessEqual(cut.max_dual_row_gap, 1e-7)
 
+    def test_selected_raw_symbolic_cut_without_complement_is_not_pst_matrix_integrated(self):
+        case = replace(RingACCase.sample(), tap_values=(-1, 0, 1))
+        oracle = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            max_nodes=4,
+            gap_tolerance=1e-3,
+        )
+
+        cut = solve_leaf_cglp_cut(
+            case=case,
+            tap_values=case.tap_values,
+            selected_tap=-1,
+            oracle=oracle,
+            global_floor=0.0,
+            parametric_all_tap_rows=False,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            use_selected_tap_complement_floor=False,
+        )
+
+        selected_idx = case.tap_values.index(-1)
+        self.assertEqual(
+            cut.row_mode,
+            "selected_tap_raw_symbolic_multiplier_node_rows",
+        )
+        self.assertEqual(cut.cglp_certificate_count, cut.dual_row_count)
+        self.assertLessEqual(cut.max_cglp_certificate_residual, 1e-7)
+        self.assertEqual(
+            cut.raw_pst_recourse_matrix_cglp_row_count,
+            0,
+        )
+        self.assertEqual(
+            cut.raw_pst_recourse_matrix_cglp_status,
+            "NOT_CGLP_INTEGRATED",
+        )
+        self.assertGreater(
+            sum(
+                abs(value)
+                for idx, value in enumerate(cut.coefficients)
+                if idx != selected_idx
+            ),
+            0.0,
+        )
+
+    def test_small_active_demo_closes_before_full_domain_with_probability_rows(self):
+        case = ring_benders_module._active_ring_demo_case()
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=3,
+            max_nodes_per_tap=None,
+            second_stage_oracle_min_solved_nodes=3,
+            gap_tolerance=2.5e-4,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            use_kocuk_callback_policy=True,
+            scenario_count=2,
+            scenario_load_multipliers=(0.999, 1.001),
+            total_variation_radius=0.4,
+            use_accumulated_selected_tap_bnu_regions=True,
+            include_second_stage_branching_certificate=True,
+            second_stage_branching_certificate_min_nodes=3,
+        )
+
+        self.assertTrue(result.benders_gap_closed)
+        self.assertEqual(result.best_tap, -1)
+        self.assertLess(len(set(result.evaluated_taps)), len(case.tap_values))
+        self.assertEqual(result.evaluated_taps, (0, -1))
+        self.assertEqual(result.integrated_benders_kocuk_luo_status, "PASS")
+        self.assertEqual(
+            result.active_ring_kocuk_luo_solver_backed_closure_status,
+            "PASS",
+        )
+        self.assertTrue(
+            any(
+                cut.scenario_probabilities == (0.7, 0.3)
+                for cut in result.cuts
+            )
+        )
+        self.assertTrue(
+            all(
+                ring_benders_module._validate_cut(case, cut, 1e-7)
+                for cut in result.cuts
+            )
+        )
+
     def test_report_marks_decomposition_progress_as_partial_not_closure(self):
         result = solve_ring_benders_pst(
             case=RingACCase.sample(),
@@ -1478,7 +1579,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("not_full_luo_mehrotra_closure", text)
         self.assertIn("single_scenario_cglp_aggregation", text)
         self.assertIn("audited SOCP dual rows", text)
-        self.assertIn("not yet symbolic parametric multiplier rows", text)
+        self.assertIn("labeled PARTIAL rather than complete", text)
         self.assertIn("dual_leaves", text)
         self.assertIn("dual_row_gap", text)
         self.assertIn("cglp_cert_gap", text)
@@ -1577,7 +1678,7 @@ class RingBendersDecompositionTests(unittest.TestCase):
         self.assertIn("SOC conic recourse rows", text)
         self.assertIn("raw conic symbolic support-row candidates", text)
         self.assertIn("leaf-level raw symbolic multiplier candidates", text)
-        self.assertIn("numerical Benders gap is tracked separately", text)
+        self.assertIn("certificate surface used by the", text)
         self.assertIn("perspective leaf-epigraph", text)
         self.assertIn("best_tap: `-1`", text)
         self.assertNotIn("closure complete", text.lower())

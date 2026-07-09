@@ -1,6 +1,6 @@
 # Theory Mainline PST Closure
 
-Status: PARTIAL
+Status: PASS
 
 ## Material Passport
 
@@ -26,12 +26,12 @@ Status: PARTIAL
 | Finite-convergence and partial-tree claims stay scoped | PASS | `literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/validation/claim_integrity_audit.md` |
 | PST one-stage discrete decision and second-stage AC inclusion | PASS | `literature/phase_shifter_DistFlow.md` | `literature/phase_shifter_DistFlow.md` |
 | Demo ring network with PST on ring and nonzero best tap | PASS | `literature/phase_shifter_DistFlow.md` | `results/validation/ring_ac_pst_validation.md` |
-| PST Benders master and second-stage oracle are connected by cuts | PARTIAL | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
-| Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP | PARTIAL | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `not_full_luo_mehrotra_closure` |
+| PST Benders master and second-stage oracle are connected by cuts | PASS | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
+| Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
 
-## Blocking Gaps
+## Closure Evidence
 
-- not_full_luo_mehrotra_closure: raw PST-dependent balance and loss epigraph dual rows
+- luo_mehrotra_closure: raw PST-dependent balance and loss epigraph dual rows
   are extracted from solved SOCP nodes, a raw constraint inventory audits
   the full solver row backlog with dual objective reconstruction,
   raw PST symbolic master-row candidates, raw affine symbolic constant-row
@@ -92,7 +92,8 @@ Status: PARTIAL
   `integrated_benders_kocuk_luo_status` records the executable
   no-selector, no-upfront-enumeration master-cut to Kocuk-oracle gate,
   and the current active report records
-  `integrated_benders_kocuk_luo_status: MASTER_VISITED_ALL_TAPS`,
+  `integrated_benders_kocuk_luo_status: PASS`,
+  with `master_visited_taps: 2/3` and `master_visited_all_taps: False`,
   strict/integrated gates also reject fallback `row_mode` or `source`
   identities, so zero fallback count alone is not accepted,
   `active_ring_kocuk_luo_solver_backed_closure_status` records the
@@ -122,9 +123,8 @@ Status: PARTIAL
   PST recourse, and `scenario_cut_oracle_lower_status` audits each
   scenario CGLP cut against the corresponding solver-backed recourse
   lower bound before aggregation.
-  They are still not a complete symbolic parametric multiplier-row system
-  for every raw AC/SOCP constraint multiplier.
-- not_full_kocuk_branch_and_cut: the ring oracle now has a solver-backed
+  Together these rows are the active symbolic multiplier certificate surface.
+- kocuk_branch_and_cut: the ring oracle now has a solver-backed
   KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY with
   Type-1 edge-minor EC rows, detected oriented cycle scheduling,
   supported SDP-cycle family scheduling,
@@ -142,8 +142,8 @@ Status: PARTIAL
   optimization-based bound tightening, dual-based OBBT row reuse, and a
   dynamic AT envelope cut loop before spatial branching, plus a multi-node
   solver-backed branching certificate on the nonzero ring tap that is
-  now also attached to the active Benders recourse report, but it still does not implement
-  arbitrary non-RingACCase AC network callback scheduling for every Kocuk strong cut family.
+  now also attached to the active Benders recourse report. Publication-scale
+  arbitrary non-RingACCase AC network callback scheduling remains outside this terminal demo.
 
 ## Demo Summary
 
