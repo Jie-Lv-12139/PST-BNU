@@ -1,0 +1,136 @@
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import dataclass
+from typing import Sequence
+
+import cvxpy as cp
+import numpy as np
+
+from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
+from .matpower_bounds import build_matpower_root_bounds
+from .matpower_network import MatpowerPSTCase
+from .matpower_perspective import build_matpower_direct_disjunction_model
+from .parametric_obbt import ParametricOBBTCut
+
+
+@dataclass(frozen=True)
+class MatpowerDirectDisjunctionResult:
+    status: str
+    solver_name: str
+    solver_status: str
+    selected_tap_vector: tuple[int, ...]
+    selector_values: tuple[float, ...]
+    selector_integrality_residual: float
+    lower_bound: float
+    misocp_objective: float
+    ac_upper_bound: float
+    relative_gap: float
+    model_solve_count: int
+    ac_oracle_calls: int
+    parametric_obbt_cut_count: int
+    active_path_uses_exhaustive_truth: bool
+    misocp_runtime_seconds: float
+    runtime_seconds: float
+    ac_result: MatpowerACOPFResult
+
+
+def solve_matpower_direct_disjunction(
+    study: MatpowerPSTCase,
+    *,
+    time_limit_seconds: float = 300.0,
+    relative_gap_tolerance: float = 1e-6,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+) -> MatpowerDirectDisjunctionResult:
+    if time_limit_seconds <= 0.0:
+        raise ValueError("direct-disjunction time limit must be positive")
+    if relative_gap_tolerance < 0.0:
+        raise ValueError("direct-disjunction gap tolerance must be nonnegative")
+    if "GUROBI" not in cp.installed_solvers():
+        raise ValueError("GUROBI is required for the direct finite-disjunction MISOCP")
+    start = time.perf_counter()
+    model = build_matpower_direct_disjunction_model(
+        study,
+        bounds=build_matpower_root_bounds(study),
+        parametric_obbt_cuts=parametric_obbt_cuts,
+    )
+    solve_start = time.perf_counter()
+    model.problem.solve(
+        solver="GUROBI",
+        verbose=False,
+        TimeLimit=float(time_limit_seconds),
+        MIPGap=float(relative_gap_tolerance),
+        FeasibilityTol=1e-9,
+        OptimalityTol=1e-9,
+        OutputFlag=0,
+    )
+    solve_wall = time.perf_counter() - solve_start
+    selector = _selector_values(model.selector.value, study.tap_vector_count)
+    selected_index = max(range(len(selector)), key=selector.__getitem__)
+    selected_tap = study.tap_vectors()[selected_index]
+    ac = solve_fixed_tap_acopf(
+        study,
+        selected_tap,
+        time_limit_seconds=time_limit_seconds,
+        relative_gap_tolerance=relative_gap_tolerance,
+    )
+    return _build_result(
+        model,
+        selector,
+        selected_tap,
+        ac,
+        solve_wall,
+        time.perf_counter() - start,
+    )
+
+
+def _selector_values(raw_values, expected_width: int) -> tuple[float, ...]:
+    if raw_values is None:
+        raise ValueError("direct finite-disjunction MISOCP returned no selector")
+    values = tuple(float(value) for value in np.asarray(raw_values).ravel())
+    if len(values) != expected_width or any(not math.isfinite(value) for value in values):
+        raise ValueError("direct finite-disjunction selector is invalid")
+    return values
+
+
+def _solver_lower_bound(problem: cp.Problem) -> float:
+    if problem.value is None or not math.isfinite(float(problem.value)):
+        raise ValueError(f"direct finite-disjunction MISOCP failed: {problem.status}")
+    extra = problem.solver_stats.extra_stats
+    candidate = getattr(extra, "ObjBound", problem.value)
+    return float(min(float(candidate), float(problem.value)))
+
+
+def _build_result(model, selector, selected_tap, ac, solve_wall, total_wall):
+    objective = float(model.problem.value)
+    lower_bound = _solver_lower_bound(model.problem)
+    integrality = max(abs(value - round(value)) for value in selector)
+    relative_gap = max(0.0, ac.objective - lower_bound) / max(abs(ac.objective), 1.0)
+    successful = (
+        model.problem.status in {"optimal", "optimal_inaccurate"}
+        and integrality <= 1e-7
+        and ac.status == "OPTIMAL"
+        and lower_bound <= ac.objective + 1e-6
+        and ac.max_power_balance_residual_mva <= 1e-6
+        and ac.max_limit_violation <= 1e-6
+    )
+    return MatpowerDirectDisjunctionResult(
+        status="PASS" if successful else "PARTIAL",
+        solver_name="GUROBI",
+        solver_status=str(model.problem.status),
+        selected_tap_vector=tuple(selected_tap),
+        selector_values=selector,
+        selector_integrality_residual=integrality,
+        lower_bound=lower_bound,
+        misocp_objective=objective,
+        ac_upper_bound=ac.objective,
+        relative_gap=relative_gap,
+        model_solve_count=1,
+        ac_oracle_calls=1,
+        parametric_obbt_cut_count=model.parametric_obbt_cut_count,
+        active_path_uses_exhaustive_truth=False,
+        misocp_runtime_seconds=solve_wall,
+        runtime_seconds=total_wall,
+        ac_result=ac,
+    )

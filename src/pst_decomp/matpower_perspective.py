@@ -68,6 +68,16 @@ class MatpowerPerspectiveOBBTPool:
 
 
 @dataclass(frozen=True)
+class MatpowerDirectDisjunctionModel:
+    problem: Any
+    selector: Any
+    variables: Any
+    x_names: tuple[str, ...]
+    constraints: tuple[Any, ...]
+    parametric_obbt_cut_count: int
+
+
+@dataclass(frozen=True)
 class _PerspectiveVariables:
     v_sq: Any
     c_var: Any
@@ -78,6 +88,57 @@ class _PerspectiveVariables:
     p_quadratic_cost: Any
     q_quadratic_cost: Any
     z: Any
+
+
+def build_matpower_direct_disjunction_model(
+    study: MatpowerPSTCase,
+    *,
+    bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+) -> MatpowerDirectDisjunctionModel:
+    spatial_bounds = bounds or build_matpower_root_bounds(study)
+    case = study.network
+    tap_count = study.tap_vector_count
+    names = _x_names(study)
+    lower, upper = _x_bounds(study, spatial_bounds)
+    selector = cp.Variable(tap_count, boolean=True, name="matpower_direct_selector")
+    variables = _make_variables(
+        len(case.buses),
+        len(case.branches),
+        len(case.generators),
+        tap_count,
+        len(names),
+    )
+    x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
+    constraints: list[Any] = [
+        cp.sum(selector) == 1.0,
+        *(variables.z[idx, :] >= lower * selector[idx] for idx in range(tap_count)),
+        *(variables.z[idx, :] <= upper * selector[idx] for idx in range(tap_count)),
+        x == cp.sum(variables.z, axis=0),
+    ]
+    _add_aggregate_constraints(study, spatial_bounds, variables, constraints)
+    _add_global_parametric_obbt_constraints(
+        names,
+        selector,
+        x,
+        tuple(parametric_obbt_cuts),
+        constraints,
+    )
+    objective, _constant, _sign = _perspective_objective(
+        study,
+        variables,
+        names,
+        None,
+        "lower",
+    )
+    return MatpowerDirectDisjunctionModel(
+        problem=cp.Problem(cp.Minimize(objective), constraints),
+        selector=selector,
+        variables=variables,
+        x_names=names,
+        constraints=tuple(constraints),
+        parametric_obbt_cut_count=len(parametric_obbt_cuts),
+    )
 
 
 @dataclass(frozen=True)
@@ -378,6 +439,32 @@ def _make_variables(bus_count, branch_count, generator_count, tap_count, x_dim):
         q_quadratic_cost=cp.Variable(generator_count, name="matpower_perspective_q_cost"),
         z=cp.Variable((tap_count, x_dim), name="matpower_perspective_z"),
     )
+
+
+def _add_global_parametric_obbt_constraints(
+    names,
+    selector,
+    x,
+    cuts,
+    constraints,
+) -> None:
+    for cut in cuts:
+        if len(cut.bound_coefficients) != int(selector.shape[0]):
+            raise ValueError("parametric OBBT selector width mismatch")
+        try:
+            variable_index = names.index(cut.variable_name)
+        except ValueError as exc:
+            raise ValueError(
+                f"unknown parametric OBBT variable: {cut.variable_name}"
+            ) from exc
+        bound = cut.bound_constant + cp.sum(
+            cp.multiply(np.asarray(cut.bound_coefficients), selector)
+        )
+        constraints.append(
+            x[variable_index] >= bound
+            if cut.sense == "lower"
+            else x[variable_index] <= bound
+        )
 
 
 def _add_aggregate_constraints(study, bounds, variables, constraints) -> None:
