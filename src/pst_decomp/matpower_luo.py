@@ -29,11 +29,13 @@ from .matpower_kocuk import (
 )
 from .matpower_network import MatpowerPSTCase
 from .matpower_luo_support import (
+    integrated_kocuk_luo_status as _integrated_status,
     network_independent_cost_floor as _network_independent_cost_floor,
     normalise_load_multipliers as _normalise_multipliers,
     normalise_probabilities as _normalise_probabilities,
     relative_optimality_gap as _relative_gap,
     scale_matpower_loads as _scale_loads,
+    strict_luo_status as _strict_luo_status,
 )
 from .matpower_perspective import (
     MatpowerPerspectiveOBBTPool,
@@ -45,7 +47,7 @@ from .matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
 from .parametric_obbt import ParametricOBBTCut
 
 
-Method = Literal["B3", "B4", "M"]
+Method = Literal["B3", "B4", "B5", "M"]
 
 @dataclass(frozen=True)
 class MatpowerMasterCut:
@@ -143,6 +145,13 @@ class MatpowerLuoResult:
     obbt_problem_count: int
     branching_certificate_status: str
     branching_certificate_solved_nodes: int
+    main_loop_cglp_cut_count: int
+    certificate_cglp_cut_count: int
+    main_loop_spatial_nodes: int
+    certificate_spatial_nodes: int
+    root_only_oracle_count: int
+    branching_oracle_count: int
+    certificate_runtime_seconds: float
     scenario_count: int
     final_worst_case_probabilities: tuple[float, ...]
     evaluated_tap_vectors: tuple[tuple[int, ...], ...]
@@ -175,10 +184,11 @@ def solve_matpower_luo_decomposition(
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
+    require_branching_certificate: bool = True,
 ) -> MatpowerLuoResult:
     start = time.perf_counter()
-    if method not in {"B3", "B4", "M"}:
-        raise ValueError("method must be B3, B4, or M")
+    if method not in {"B3", "B4", "B5", "M"}:
+        raise ValueError("method must be B3, B4, B5, or M")
     if study.tap_cost(study.tap_vectors()[0]) != 0.0:
         raise ValueError("PST tap cost must be exactly zero")
     multipliers = _normalise_multipliers(scenario_load_multipliers)
@@ -213,11 +223,7 @@ def solve_matpower_luo_decomposition(
                 context,
                 master.selected_tap_vector,
                 method,
-                (
-                    max_spatial_nodes
-                    if master.selected_tap_vector in evaluated
-                    else 1
-                ),
+                1 if method == "B5" else max_spatial_nodes,
             )
             for context in contexts
         )
@@ -295,9 +301,19 @@ def solve_matpower_luo_decomposition(
         if gap <= relative_gap_tolerance:
             break
 
+    main_loop_oracles = oracles
+    main_loop_cglp_cut_count = sum(
+        cut.source.startswith("luo_bnu_cglp") for cut in cuts
+    )
     branching_certificate_status = "NOT_APPLICABLE"
     branching_certificate_solved_nodes = 0
-    if method in {"B4", "M"} and incumbent_tap is not None:
+    certificate_runtime_seconds = 0.0
+    if (
+        require_branching_certificate
+        and method in {"B4", "M"}
+        and incumbent_tap is not None
+    ):
+        certificate_start = time.perf_counter()
         certificate_oracles = tuple(
             _solve_branching_certificate_oracle(
                 context,
@@ -367,6 +383,7 @@ def solve_matpower_luo_decomposition(
             )
             else "PARTIAL"
         )
+        certificate_runtime_seconds = time.perf_counter() - certificate_start
 
     final_master = _solve_master(study, cuts, global_floor)
     lower_bound = final_master.lower_bound
@@ -378,6 +395,7 @@ def solve_matpower_luo_decomposition(
         strict_luo,
         oracles,
         branching_certificate_status,
+        require_branching_certificate,
     )
     success = (
         incumbent_tap is not None
@@ -386,6 +404,7 @@ def solve_matpower_luo_decomposition(
         and (method == "B3" or integrated == "PASS")
     )
     cglp_cuts = tuple(cut for cut in cuts if cut.source.startswith("luo_bnu_cglp"))
+    certificate_oracles = oracles[len(main_loop_oracles):]
     return MatpowerLuoResult(
         status="PASS" if success else "PARTIAL",
         method=method,
@@ -415,6 +434,23 @@ def solve_matpower_luo_decomposition(
         obbt_problem_count=sum(oracle.obbt_problem_count for oracle in oracles),
         branching_certificate_status=branching_certificate_status,
         branching_certificate_solved_nodes=branching_certificate_solved_nodes,
+        main_loop_cglp_cut_count=main_loop_cglp_cut_count,
+        certificate_cglp_cut_count=len(cglp_cuts) - main_loop_cglp_cut_count,
+        main_loop_spatial_nodes=sum(
+            oracle.spatial_nodes for oracle in main_loop_oracles
+        ),
+        certificate_spatial_nodes=sum(
+            oracle.spatial_nodes for oracle in certificate_oracles
+        ),
+        root_only_oracle_count=sum(
+            oracle.spatial_nodes == 1 and oracle.spatial_branch_count == 0
+            for oracle in oracles
+        ),
+        branching_oracle_count=sum(
+            oracle.spatial_nodes > 1 or oracle.spatial_branch_count > 0
+            for oracle in oracles
+        ),
+        certificate_runtime_seconds=certificate_runtime_seconds,
         scenario_count=len(contexts),
         final_worst_case_probabilities=incumbent_probabilities,
         evaluated_tap_vectors=evaluated,
@@ -439,7 +475,7 @@ def _build_scenario_contexts(study, method, multipliers, core_weight, variable_n
                 bounds=root_bounds,
                 core_weight=core_weight,
             )
-            if method == "M" else None
+            if method in {"B5", "M"} else None
         )
         pobbt = (
             build_matpower_perspective_obbt_pool(
@@ -448,7 +484,7 @@ def _build_scenario_contexts(study, method, multipliers, core_weight, variable_n
                 core_weight=core_weight,
                 variable_names=variable_names,
             )
-            if method == "M" else None
+            if method in {"B5", "M"} else None
         )
         contexts += (
             _ScenarioContext(
@@ -760,40 +796,3 @@ def _solve_master(study, cuts, global_floor):
         active_cut_count=sum(abs(slack) <= 1e-7 for slack in slacks),
         max_cut_violation=max((max(0.0, -slack) for slack in slacks), default=0.0),
     )
-
-
-def _strict_luo_status(cuts, oracles, final_master):
-    cglp = tuple(cut for cut in cuts if cut.source.startswith("luo_bnu_cglp"))
-    if not cglp or final_master.status != "optimal" or final_master.max_cut_violation > 1e-7:
-        return "PARTIAL"
-    if any(cut.cglp_certificate_count <= 0 for cut in cglp):
-        return "PARTIAL"
-    if max(cut.max_cglp_certificate_residual for cut in cglp) > 1e-7:
-        return "PARTIAL"
-    if any(cut.missing_dual_row_count != 0 for cut in cglp):
-        return "PARTIAL"
-    if any(oracle.coverage_status != "PASS" for oracle in oracles):
-        return "PARTIAL"
-    if any(oracle.raw_dual_row_count <= 0 or oracle.missing_dual_row_count != 0 for oracle in oracles):
-        return "PARTIAL"
-    return "PASS"
-
-
-def _integrated_status(method, strict_luo, oracles, branching_certificate_status):
-    if method == "B3":
-        return "NOT_APPLICABLE"
-    if strict_luo != "PASS" or not oracles:
-        return "PARTIAL"
-    if branching_certificate_status != "PASS":
-        return "PARTIAL"
-    if sum(oracle.cycle_cut_count for oracle in oracles) <= 0:
-        return "PARTIAL"
-    if sum(oracle.obbt_problem_count for oracle in oracles) <= 0:
-        return "PARTIAL"
-    if sum(oracle.edge_minor_cut_count for oracle in oracles) <= 0:
-        return "PARTIAL"
-    if sum(oracle.angle_envelope_count for oracle in oracles) <= 0:
-        return "PARTIAL"
-    if method == "M" and any(oracle.parametric_obbt_cut_count <= 0 for oracle in oracles):
-        return "PARTIAL"
-    return "PASS"

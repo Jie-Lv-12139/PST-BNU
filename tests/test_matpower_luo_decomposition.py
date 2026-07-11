@@ -131,6 +131,50 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertGreaterEqual(result.branching_certificate_solved_nodes, 3)
         self.assertLessEqual(result.relative_gap, 1e-6)
 
+    def test_b5_keeps_pobbt_but_forbids_spatial_children(self):
+        result = solve_matpower_luo_decomposition(
+            build_case5_study(),
+            method="B5",
+            relative_gap_tolerance=1e-6,
+            max_iterations=5,
+            max_spatial_nodes=7,
+            parametric_obbt_variable_names=("cij_5", "sij_5"),
+        )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(result.integrated_kocuk_luo_status, "PASS")
+        self.assertGreater(result.perspective_master_cut_count, 0)
+        self.assertGreater(result.parametric_obbt_cut_count, 0)
+        self.assertEqual(result.branching_certificate_status, "NOT_APPLICABLE")
+        self.assertEqual(result.branching_oracle_count, 0)
+        self.assertGreater(result.root_only_oracle_count, 0)
+        self.assertTrue(all(oracle.spatial_nodes == 1 for oracle in result.oracles))
+        self.assertTrue(all(oracle.spatial_branch_count == 0 for oracle in result.oracles))
+
+    def test_m_main_loop_is_not_overridden_to_root_only_on_first_visit(self):
+        result = solve_matpower_luo_decomposition(
+            build_case5_study(),
+            method="M",
+            relative_gap_tolerance=1e-6,
+            max_iterations=5,
+            max_spatial_nodes=7,
+            parametric_obbt_variable_names=("cij_5", "sij_5"),
+            require_branching_certificate=False,
+        )
+
+        self.assertEqual(result.branching_certificate_status, "NOT_APPLICABLE")
+        self.assertEqual(result.certificate_spatial_nodes, 0)
+        self.assertEqual(result.certificate_cglp_cut_count, 0)
+        self.assertGreaterEqual(
+            result.main_loop_spatial_nodes,
+            result.master_iteration_count,
+        )
+        self.assertEqual(
+            result.root_only_oracle_count + result.branching_oracle_count,
+            len(result.oracles),
+        )
+        self.assertGreater(result.branching_oracle_count, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

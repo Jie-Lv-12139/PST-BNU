@@ -85,3 +85,60 @@ def relative_optimality_gap(upper_bound, lower_bound):
     if not math.isfinite(upper_bound) or not math.isfinite(lower_bound):
         return inf
     return max(0.0, upper_bound - lower_bound) / max(abs(upper_bound), 1.0)
+
+
+def strict_luo_status(cuts, oracles, final_master):
+    cglp = tuple(cut for cut in cuts if cut.source.startswith("luo_bnu_cglp"))
+    if not cglp or final_master.status != "optimal" or final_master.max_cut_violation > 1e-7:
+        return "PARTIAL"
+    if any(cut.cglp_certificate_count <= 0 for cut in cglp):
+        return "PARTIAL"
+    if max(cut.max_cglp_certificate_residual for cut in cglp) > 1e-7:
+        return "PARTIAL"
+    if any(cut.missing_dual_row_count != 0 for cut in cglp):
+        return "PARTIAL"
+    if any(oracle.coverage_status != "PASS" for oracle in oracles):
+        return "PARTIAL"
+    if any(
+        oracle.raw_dual_row_count <= 0 or oracle.missing_dual_row_count != 0
+        for oracle in oracles
+    ):
+        return "PARTIAL"
+    return "PASS"
+
+
+def integrated_kocuk_luo_status(
+    method,
+    strict_luo,
+    oracles,
+    branching_certificate_status,
+    require_branching_certificate,
+):
+    if method == "B3":
+        return "NOT_APPLICABLE"
+    if strict_luo != "PASS" or not oracles:
+        return "PARTIAL"
+    if (
+        require_branching_certificate
+        and method in {"B4", "M"}
+        and branching_certificate_status != "PASS"
+    ):
+        return "PARTIAL"
+    if sum(oracle.cycle_cut_count for oracle in oracles) <= 0:
+        return "PARTIAL"
+    if sum(oracle.obbt_problem_count for oracle in oracles) <= 0:
+        return "PARTIAL"
+    if sum(oracle.edge_minor_cut_count for oracle in oracles) <= 0:
+        return "PARTIAL"
+    if sum(oracle.angle_envelope_count for oracle in oracles) <= 0:
+        return "PARTIAL"
+    if method in {"B5", "M"} and any(
+        oracle.parametric_obbt_cut_count <= 0 for oracle in oracles
+    ):
+        return "PARTIAL"
+    if method == "B5" and any(
+        oracle.spatial_nodes != 1 or oracle.spatial_branch_count != 0
+        for oracle in oracles
+    ):
+        return "PARTIAL"
+    return "PASS"
