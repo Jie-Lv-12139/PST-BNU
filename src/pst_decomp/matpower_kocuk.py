@@ -284,8 +284,6 @@ def _validate_bounds(study: MatpowerPSTCase, bounds: Bounds) -> None:
             lo, hi = bounds[key]
             if not isfinite(lo) or not isfinite(hi) or lo > hi:
                 raise ValueError(f"invalid spatial bound: {key}")
-            if branch.status > 0 and lo == hi:
-                raise ValueError(f"active branch bound must be nondegenerate: {key}")
 
 
 def _build_node_model(

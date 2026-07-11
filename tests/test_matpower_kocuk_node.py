@@ -22,6 +22,7 @@ from pst_decomp.ring_cycle_topology import select_ring_cycles
 
 
 CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
+CASE14_PATH = Path("data/pglib/v23.07/pglib_opf_case14_ieee.m")
 
 
 def build_case5_study() -> MatpowerPSTCase:
@@ -81,6 +82,28 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertLessEqual(strengthened.max_constraint_violation, 1e-5)
         self.assertEqual(len(strengthened.angle_residuals), 6)
         self.assertGreater(strengthened.max_angle_residual, 0.0)
+
+    def test_strengthened_node_accepts_obbt_fixed_branch_component(self):
+        study = MatpowerPSTCase(
+            network=load_pglib_case(CASE14_PATH),
+            pst_devices=(PSTDevice(1, (-1, 0, 1), 1.0),),
+        )
+        bounds = {
+            **build_matpower_root_bounds(study),
+            "sij_13": (0.0, 0.0),
+        }
+
+        node = solve_matpower_kocuk_node(
+            study,
+            (-1,),
+            bounds,
+            use_edge_minor_cuts=True,
+            use_angle_envelopes=True,
+        )
+
+        self.assertIn(node.solver_status, {"optimal", "optimal_inaccurate"})
+        self.assertGreater(node.edge_minor_cut_count, 0)
+        self.assertGreater(node.angle_envelope_count, 0)
 
     def test_cycle_basis_sep_m_sep_md_and_sep_s_share_the_solver_node(self):
         study = build_case5_study()

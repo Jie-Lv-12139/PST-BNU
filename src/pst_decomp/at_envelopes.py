@@ -110,6 +110,16 @@ def compute_at_planes(
     s_lo, s_hi = s_bounds
     if c_lo <= 0.0 or c_lo > c_hi or s_lo > s_hi:
         raise ValueError("AT envelopes require positive c lower bound and ordered bounds")
+    if c_hi - c_lo <= 1e-12 or s_hi - s_lo <= 1e-12:
+        angles = tuple(
+            math.atan2(s_value, c_value)
+            for c_value in (c_lo, c_hi)
+            for s_value in (s_lo, s_hi)
+        )
+        return (
+            ATPlane(0.0, 0.0, max(angles) + 1e-8, True),
+            ATPlane(0.0, 0.0, min(angles) - 1e-8, False),
+        )
     z1 = (c_lo, s_hi, math.atan2(s_hi, c_lo))
     z2 = (c_hi, s_hi, math.atan2(s_hi, c_hi))
     z3 = (c_hi, s_lo, math.atan2(s_lo, c_hi))
