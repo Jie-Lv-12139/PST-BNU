@@ -5,6 +5,15 @@ from .readiness_registry_types import EvidenceSpec
 
 PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
     EvidenceSpec(
+        "Meshed active Kocuk-Luo topology gate",
+        "partial",
+        True,
+        "results/experiments/meshed_topology_gate.md",
+        "The four-bus chorded mesh runs the active path and matches the nonzero "
+        "AC tap, but its 100% relative gap keeps the gate partial; a standard "
+        "benchmark and performance evidence remain open.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

@@ -25,6 +25,7 @@ class RingACCase:
     angle_weight: float
     voltage_weight: float
     initial_values: tuple[float, ...]
+    cycle_family_mode: str = "all_simple"
 
     @property
     def bus_count(self) -> int:
@@ -70,6 +71,8 @@ class RingACPFTapResult:
     max_residual: float
     objective: float
     iterations: int
+    theta_values: tuple[float, ...]
+    vm_values: tuple[float, ...]
 
 
 @dataclass(frozen=True)
@@ -191,7 +194,10 @@ def _objective(
         sum(abs(angle) for angle in angles) / len(angles)
         if angles else 0.0
     )
-    max_vdev = max((abs(magnitude - 1.0) for magnitude in magnitudes), default=0.0)
+    max_vdev = 0.5 * max(
+        (abs(magnitude * magnitude - 1.0) for magnitude in magnitudes),
+        default=0.0,
+    )
     return float(
         case.loss_weight * max(0.0, real_loss)
         + case.angle_weight * mean_angle
@@ -258,6 +264,8 @@ def solve_ring_fixed_tap(
         max_residual=float(residual),
         objective=_objective(case, tap, final_values, real_loss, residual),
         iterations=iterations,
+        theta_values=(0.0,) + tuple(float(value) for value in angles),
+        vm_values=(1.0,) + tuple(float(value) for value in magnitudes),
     )
 
 

@@ -54,6 +54,7 @@ def separate_ring_cycle_ms_cuts(
         bounds,
         c_values,
         s_values,
+        v_sq_values,
         tolerance=tolerance,
         cut_id_prefix=f"{cut_id_prefix}_m",
     )

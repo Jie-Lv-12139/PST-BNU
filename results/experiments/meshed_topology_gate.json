@@ -1,0 +1,56 @@
+{
+  "case": {
+    "all_simple_cycle_count": 3,
+    "branch_count": 5,
+    "bus_count": 4,
+    "cycle_basis_count": 2,
+    "cycle_family_mode": "cycle_basis",
+    "step_deg": 0.2,
+    "tap_values": [
+      -1,
+      0,
+      1
+    ],
+    "tap_weight": 0.0
+  },
+  "experiment": "meshed_kocuk_luo_topology_gate",
+  "method": {
+    "gap_tolerance": 0.00025,
+    "max_nodes_per_tap": 3,
+    "outer_framework": "Luo-Mehrotra master-scenario CGLP aggregation",
+    "scenario_count": 2,
+    "scenario_load_multipliers": [
+      0.999,
+      1.001
+    ],
+    "scenario_oracle": "Kocuk solver-backed spatial branch-and-cut",
+    "total_variation_radius": 0.4
+  },
+  "result": {
+    "absolute_gap": 0.0001668326491453486,
+    "absolute_tolerance_benders_gap_closed": true,
+    "ac_max_residual": 5.351101506345657e-14,
+    "ac_truth_best_tap": -1,
+    "ac_truth_status": "optimal",
+    "active_path_status": "PASS",
+    "active_solver_backed_status_at_absolute_tolerance": "PASS",
+    "best_tap": -1,
+    "elapsed_seconds": 90.42806500000006,
+    "evaluated_taps": [
+      0,
+      -1
+    ],
+    "integrated_kocuk_luo_chain_status_at_absolute_tolerance": "PASS",
+    "lower_bound": 0.0,
+    "objective": 0.0001668326491453486,
+    "relative_gap_percent": 100.00000000000001,
+    "relative_gap_status": "FAIL",
+    "second_stage_scenario_kocuk_status": "PASS",
+    "strict_luo_chain_status_at_absolute_tolerance": "PASS",
+    "topology_gate_status": "PARTIAL",
+    "trans_readiness_status": "PARTIAL",
+    "upper_bound": 0.0001668326491453486,
+    "zero_tap_objective": 0.000262097702945074
+  },
+  "schema_version": 1
+}

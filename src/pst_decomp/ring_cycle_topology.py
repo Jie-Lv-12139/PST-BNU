@@ -107,3 +107,123 @@ def find_ring_sdp_cycles(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
     for cycle_size in range(3, case.bus_count + 1):
         cycles = cycles + find_ring_simple_cycles(case, cycle_size=cycle_size)
     return cycles
+
+
+def _branch_sign(
+    case: RingACCase,
+    branch_idx: int,
+    from_bus: int,
+    to_bus: int,
+) -> int:
+    branch = case.branches[branch_idx]
+    if branch.from_bus == from_bus and branch.to_bus == to_bus:
+        return 1
+    if branch.from_bus == to_bus and branch.to_bus == from_bus:
+        return -1
+    raise ValueError(f"branch {branch_idx} does not connect {from_bus} and {to_bus}")
+
+
+def _tree_path(
+    case: RingACCase,
+    adjacency: tuple[tuple[tuple[int, int], ...], ...],
+    start: int,
+    target: int,
+) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    parent: dict[int, tuple[int, int] | None] = {start: None}
+    frontier = [start]
+    while frontier and target not in parent:
+        node = frontier.pop()
+        for neighbour, branch_idx in adjacency[node]:
+            if neighbour in parent:
+                continue
+            parent[neighbour] = (node, branch_idx)
+            frontier.append(neighbour)
+    if target not in parent:
+        raise ValueError(f"spanning forest has no path from {start} to {target}")
+
+    reversed_nodes = [target]
+    reversed_edges: list[int] = []
+    node = target
+    while node != start:
+        predecessor = parent[node]
+        if predecessor is None:
+            raise ValueError("invalid spanning-tree predecessor chain")
+        previous, branch_idx = predecessor
+        reversed_edges.append(branch_idx)
+        reversed_nodes.append(previous)
+        node = previous
+    return tuple(reversed(reversed_nodes)), tuple(reversed(reversed_edges))
+
+
+def find_ring_cycle_basis(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
+    """Return a deterministic fundamental cycle basis in branch input order."""
+
+    component_parent = list(range(case.bus_count))
+
+    def find_component(node: int) -> int:
+        while component_parent[node] != node:
+            node = component_parent[node]
+        return node
+
+    tree_edges: list[int] = []
+    non_tree_edges: list[int] = []
+    for branch_idx, branch in enumerate(case.branches):
+        from_root = find_component(branch.from_bus)
+        to_root = find_component(branch.to_bus)
+        if from_root == to_root:
+            non_tree_edges.append(branch_idx)
+            continue
+        component_parent[to_root] = from_root
+        tree_edges.append(branch_idx)
+
+    adjacency_lists: list[list[tuple[int, int]]] = [
+        [] for _ in range(case.bus_count)
+    ]
+    for branch_idx in tree_edges:
+        branch = case.branches[branch_idx]
+        adjacency_lists[branch.from_bus].append((branch.to_bus, branch_idx))
+        adjacency_lists[branch.to_bus].append((branch.from_bus, branch_idx))
+    adjacency = tuple(
+        tuple(sorted(neighbours, key=lambda item: (item[0], item[1])))
+        for neighbours in adjacency_lists
+    )
+
+    cycles: tuple[RingSimpleCycle, ...] = ()
+    for branch_idx in non_tree_edges:
+        branch = case.branches[branch_idx]
+        path_nodes, path_edges = _tree_path(
+            case,
+            adjacency,
+            branch.from_bus,
+            branch.to_bus,
+        )
+        if len(path_nodes) < 3:
+            continue
+        path_signs = tuple(
+            _branch_sign(case, edge_idx, path_nodes[idx], path_nodes[idx + 1])
+            for idx, edge_idx in enumerate(path_edges)
+        )
+        closing_sign = _branch_sign(
+            case,
+            branch_idx,
+            path_nodes[-1],
+            path_nodes[0],
+        )
+        cycles = cycles + (
+            RingSimpleCycle(
+                cycle=path_nodes,
+                branch_indices=path_edges + (branch_idx,),
+                s_signs=path_signs + (closing_sign,),
+            ),
+        )
+    return cycles
+
+
+def select_ring_cycles(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
+    if case.cycle_family_mode == "all_simple":
+        return find_ring_sdp_cycles(case)
+    if case.cycle_family_mode == "cycle_basis":
+        return find_ring_cycle_basis(case)
+    raise ValueError(
+        "cycle_family_mode must be either 'all_simple' or 'cycle_basis'"
+    )

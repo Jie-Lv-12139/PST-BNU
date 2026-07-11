@@ -963,7 +963,10 @@ def _kocuk_solver_backed_oracle_trace_status(
             return "ORACLE_UNSUPPORTED_KOCUK_FAMILIES"
         if (
             oracle.kocuk_cycle_family_scheduler_status
-            != "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER"
+            not in {
+                "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER",
+                "KOCUK_CONFIGURED_CYCLE_BASIS_FAMILY_SCHEDULER",
+            }
         ):
             return "ORACLE_KOCUK_FAMILY_SCHEDULER_FAIL"
         if oracle.cut_loop_status != "DYNAMIC_AT_ENVELOPE_CUT_LOOP":

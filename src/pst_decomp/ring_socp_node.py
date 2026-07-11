@@ -152,6 +152,9 @@ class RingSOCPNodeResult:
     max_soc_violation: float
     max_p_balance_residual: float
     max_q_balance_residual: float
+    abs_theta_values: tuple[float, ...]
+    voltage_deviation_value: float
+    loss_value: float
 
 
 def build_ring_root_bounds(
@@ -171,13 +174,26 @@ def ring_ac_lifted_objective(
     case: RingACCase,
     result: RingACPFTapResult,
 ) -> float:
-    mean_angle = 0.5 * (abs(result.theta_1) + abs(result.theta_2))
+    theta_values = (
+        result.theta_values[1:]
+        if result.theta_values
+        else (result.theta_1, result.theta_2)
+    )
+    vm_values = (
+        result.vm_values[1:]
+        if result.vm_values
+        else (result.vm_1, result.vm_2)
+    )
+    mean_angle = (
+        sum(abs(value) for value in theta_values) / len(theta_values)
+        if theta_values else 0.0
+    )
     voltage_penalty = 0.5 * max(
-        abs(result.vm_1 * result.vm_1 - 1.0),
-        abs(result.vm_2 * result.vm_2 - 1.0),
+        (abs(value * value - 1.0) for value in vm_values),
+        default=0.0,
     )
     return float(
-        max(0.0, result.real_loss)
+        case.loss_weight * max(0.0, result.real_loss)
         + case.angle_weight * mean_angle
         + case.voltage_weight * voltage_penalty
     )
@@ -329,8 +345,7 @@ def _recourse_specs(
     c_var,
     s_var,
     theta_var,
-    abs_theta_1,
-    abs_theta_2,
+    abs_theta,
     vdev,
     loss,
 ) -> tuple[tuple[str, Any, int], ...]:
@@ -339,8 +354,7 @@ def _recourse_specs(
         ("c", c_var, int(c_var.size)),
         ("s", s_var, int(s_var.size)),
         ("theta", theta_var, int(theta_var.size)),
-        ("abs_theta_1", abs_theta_1, 1),
-        ("abs_theta_2", abs_theta_2, 1),
+        ("abs_theta", abs_theta, int(abs_theta.size)),
         ("vdev", vdev, 1),
         ("loss", loss, 1),
     )
@@ -351,8 +365,7 @@ def _recourse_values(
     c_values: tuple[float, ...],
     s_values: tuple[float, ...],
     theta_values: tuple[float, ...],
-    abs_theta_1_value: float,
-    abs_theta_2_value: float,
+    abs_theta_values: tuple[float, ...],
     vdev_value: float,
     loss_value: float,
 ) -> tuple[float, ...]:
@@ -361,7 +374,8 @@ def _recourse_values(
         + c_values
         + s_values
         + theta_values
-        + (abs_theta_1_value, abs_theta_2_value, vdev_value, loss_value)
+        + abs_theta_values
+        + (vdev_value, loss_value)
     )
 
 
@@ -879,6 +893,7 @@ def _cycle_mccormick_constraints(
     cuts: tuple[RingCycleMcCormickCut, ...],
     c_var,
     s_var,
+    v_sq,
 ):
     constraints = []
     for cut in cuts:
@@ -886,6 +901,9 @@ def _cycle_mccormick_constraints(
             cut.alpha[2 * local_idx] * c_var[branch_idx]
             + cut.alpha[2 * local_idx + 1] * cut.s_signs[local_idx] * s_var[branch_idx]
             for local_idx, branch_idx in enumerate(cut.branch_indices)
+        ) + sum(
+            cut.voltage_alpha[local_idx] * v_sq[bus_idx]
+            for local_idx, bus_idx in enumerate(cut.cycle)
         )
         constraints.append((cut.cut_id, lhs >= cut.beta))
     return tuple(constraints)
@@ -972,8 +990,7 @@ def solve_ring_socp_node(
     c_var = cp.Variable(branch_count, name="c")
     s_var = cp.Variable(branch_count, name="s")
     theta_var = cp.Variable(bus_count, name="theta")
-    abs_theta_1 = cp.Variable(name="abs_theta_1")
-    abs_theta_2 = cp.Variable(name="abs_theta_2")
+    abs_theta = cp.Variable(bus_count - 1, name="abs_theta")
     vdev = cp.Variable(name="vdev")
     loss = cp.Variable(name="loss")
 
@@ -998,12 +1015,23 @@ def solve_ring_socp_node(
     add_constraint("v_sq_upper", "box_bound", v_sq <= 1.21)
     add_constraint("slack_voltage_square", "reference", v_sq[0] == 1.0)
     add_constraint("slack_angle", "reference", theta_var[0] == 0.0)
-    add_constraint("abs_theta_1_positive", "absolute_value", abs_theta_1 >= theta_var[1])
-    add_constraint("abs_theta_1_negative", "absolute_value", abs_theta_1 >= -theta_var[1])
-    add_constraint("abs_theta_2_positive", "absolute_value", abs_theta_2 >= theta_var[2])
-    add_constraint("abs_theta_2_negative", "absolute_value", abs_theta_2 >= -theta_var[2])
-    add_constraint("abs_theta_1_nonnegative", "nonnegative", abs_theta_1 >= 0.0)
-    add_constraint("abs_theta_2_nonnegative", "nonnegative", abs_theta_2 >= 0.0)
+    for node in range(1, bus_count):
+        abs_idx = node - 1
+        add_constraint(
+            f"abs_theta_{node}_positive",
+            "absolute_value",
+            abs_theta[abs_idx] >= theta_var[node],
+        )
+        add_constraint(
+            f"abs_theta_{node}_negative",
+            "absolute_value",
+            abs_theta[abs_idx] >= -theta_var[node],
+        )
+        add_constraint(
+            f"abs_theta_{node}_nonnegative",
+            "nonnegative",
+            abs_theta[abs_idx] >= 0.0,
+        )
     add_constraint("vdev_nonnegative", "nonnegative", vdev >= 0.0)
     add_constraint("loss_nonnegative", "nonnegative", loss >= 0.0)
     for idx, branch in enumerate(case.branches):
@@ -1037,6 +1065,7 @@ def solve_ring_socp_node(
         cycle_mccormick_cuts,
         c_var,
         s_var,
+        v_sq,
     ):
         add_constraint(row_id, "cycle_mccormick_sep", cycle_mccormick_constraint)
     for row_id, cycle_sdp_constraint in _cycle_sdp_constraints(
@@ -1057,10 +1086,17 @@ def solve_ring_socp_node(
             continue
         add_constraint(row_id, "angle_envelope", angle_constraint)
     loss_epigraph_constraint = loss >= _total_real_injection(case, tap, v_sq, c_var, s_var)
-    add_constraint("vdev_node_1_positive", "voltage_deviation", vdev >= 0.5 * (v_sq[1] - 1.0))
-    add_constraint("vdev_node_1_negative", "voltage_deviation", vdev >= -0.5 * (v_sq[1] - 1.0))
-    add_constraint("vdev_node_2_positive", "voltage_deviation", vdev >= 0.5 * (v_sq[2] - 1.0))
-    add_constraint("vdev_node_2_negative", "voltage_deviation", vdev >= -0.5 * (v_sq[2] - 1.0))
+    for node in range(1, bus_count):
+        add_constraint(
+            f"vdev_node_{node}_positive",
+            "voltage_deviation",
+            vdev >= 0.5 * (v_sq[node] - 1.0),
+        )
+        add_constraint(
+            f"vdev_node_{node}_negative",
+            "voltage_deviation",
+            vdev >= -0.5 * (v_sq[node] - 1.0),
+        )
     add_constraint(
         "loss_epigraph_total_real_injection",
         "loss_epigraph",
@@ -1100,8 +1136,8 @@ def solve_ring_socp_node(
 
     if objective_variable is None:
         objective_expr = (
-            loss
-            + case.angle_weight * 0.5 * (abs_theta_1 + abs_theta_2)
+            case.loss_weight * loss
+            + case.angle_weight * cp.sum(abs_theta) / (bus_count - 1)
             + case.voltage_weight * vdev
         )
     else:
@@ -1126,8 +1162,7 @@ def solve_ring_socp_node(
         or c_var.value is None
         or s_var.value is None
         or theta_var.value is None
-        or abs_theta_1.value is None
-        or abs_theta_2.value is None
+        or abs_theta.value is None
         or vdev.value is None
         or loss.value is None
     ):
@@ -1193,14 +1228,16 @@ def solve_ring_socp_node(
             max_soc_violation=float("inf"),
             max_p_balance_residual=float("inf"),
             max_q_balance_residual=float("inf"),
+            abs_theta_values=tuple(float("nan") for _ in range(bus_count - 1)),
+            voltage_deviation_value=float("nan"),
+            loss_value=float("nan"),
         )
     values = (
         tuple(float(item) for item in v_sq.value.tolist()),
         tuple(float(item) for item in c_var.value.tolist()),
         tuple(float(item) for item in s_var.value.tolist()),
         tuple(float(item) for item in theta_var.value.tolist()),
-        _scalar_value(abs_theta_1.value),
-        _scalar_value(abs_theta_2.value),
+        tuple(float(item) for item in abs_theta.value.tolist()),
         _scalar_value(vdev.value),
         _scalar_value(loss.value),
     )
@@ -1208,7 +1245,7 @@ def solve_ring_socp_node(
     max_p, max_q, max_soc = ring_lifted_residuals(case, tap, values[0], values[1], values[2])
     raw_pst_rows = _raw_pst_balance_rows(raw_pst_balance_constraints)
     raw_pst_loss_rows = _raw_pst_loss_rows(raw_pst_loss_constraints)
-    x_values = _x_vector(values[0], values[1], values[2], values[7])
+    x_values = _x_vector(values[0], values[1], values[2], values[6])
     raw_pst_parametric_rows = (
         _raw_pst_balance_parametric_rows(
             case=case,
@@ -1232,8 +1269,7 @@ def solve_ring_socp_node(
         c_var,
         s_var,
         theta_var,
-        abs_theta_1,
-        abs_theta_2,
+        abs_theta,
         vdev,
         loss,
     )
@@ -1245,7 +1281,6 @@ def solve_ring_socp_node(
         values[4],
         values[5],
         values[6],
-        values[7],
     )
     raw_affine_rows = _raw_affine_recourse_rows(
         tuple(constraint_specs),
@@ -1371,4 +1406,7 @@ def solve_ring_socp_node(
         max_soc_violation=max_soc,
         max_p_balance_residual=max_p,
         max_q_balance_residual=max_q,
+        abs_theta_values=values[4],
+        voltage_deviation_value=values[5],
+        loss_value=values[6],
     )

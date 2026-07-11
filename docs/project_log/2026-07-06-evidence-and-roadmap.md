@@ -22,6 +22,48 @@ toward PST siting and sizing.
 - Reference code found in `../17 分支定界+移相变压器`.
 - 54-node data found in `../10_reabiliy_副本/data/54_nodes`.
 
+## 2026-07-11 Publication Experiment Phase
+
+- Created branch `codex/trans-experiments` and a predeclared TPWRS experiment
+  design. The design separates correctness, bound strength, decomposition
+  value, DRO value, and scalability instead of treating larger bus count as
+  sufficient evidence.
+- Generalized the fixed-tap AC and lifted SOCP objectives to every non-slack
+  bus and every branch. The exported recourse vector now carries the complete
+  `abs_theta` block rather than two hard-coded angle-deviation variables.
+- Added a deterministic fundamental cycle basis for meshed runs while retaining
+  all-simple-cycle discovery only as a small-case regression mode. The 4-bus
+  chorded mesh has two basis cycles versus three simple cycles.
+- Found and fixed a correctness defect in the previous SEP(M) prototype. Its
+  chain-product lift omitted the Kocuk Type-2 diagonal voltage-square terms;
+  after OBBT it could declare a feasible nonzero-tap branch infeasible. SEP(M)
+  now triangulates selected cycles into voltage-aware Kocuk Type-2/Type-3
+  minors, and a rank-one non-unit-voltage validity regression protects the fix.
+- Hardened spatial gap closure: non-finite or reversed bounds can no longer
+  pass the BNB termination gate.
+- Ran the first active chorded-mesh Kocuk-Luo checkpoint with zero direct tap
+  cost. AC exhaustive truth and the active decomposition both selected
+  `tap=-1`; AC residual was about `5.35e-14`; the master visited taps `(0,-1)`.
+  The active execution path is `PASS`, but the combined topology/exactness gate
+  and publication readiness remain `PARTIAL`.
+- The checkpoint exposed the next main blocker. Its accepted absolute gap is
+  `1.668e-4`, equal to a `100%` relative gap because the lower bound is zero.
+  Under a tighter tolerance, the current selected-tap/complement-floor master
+  rows visit the entire three-tap domain. Therefore non-enumerative progress at
+  a loose absolute tolerance is not yet publishable decomposition evidence.
+- Immediate next work is globally effective parameterized OBBT/BNU/CGLP rows
+  across unvisited tap regions, followed by a versioned MATPOWER/PGLib parser
+  and standard small-case B0/B1/B3/B4/full-method comparisons. Larger cases
+  should not consume substantial compute before these gates pass.
+- Tightened the checkpoint semantics after independent review: cycle-basis
+  statuses now mean every configured basis cycle is supported, not that every
+  simple cycle is scheduled; legacy three-cycle and SDP scheduler labels also
+  identify the configured basis subfamilies. The experiment artifact labels
+  its absolute-tolerance chain separately from publication exactness.
+- Final core regression for this milestone: `90 passed` in `488.75 s`, covering
+  AC truth, cycle topology, solver-backed Kocuk spatial BNB, Luo Benders/CGLP,
+  the full meshed checkpoint, theory-mainline documentation, and readiness.
+
 ## 2026-07-09 Active Closure
 
 - Reduced the active demo to the required small ring PST tap domain

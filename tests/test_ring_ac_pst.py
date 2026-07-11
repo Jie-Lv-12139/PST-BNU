@@ -3,6 +3,7 @@ from dataclasses import replace
 
 from pst_decomp.ring_ac_pst import (
     RingACCase,
+    RingBranch,
     optimize_ring_pst_tap,
     render_ring_ac_pst_report,
     solve_ring_fixed_tap,
@@ -34,6 +35,42 @@ class RingACPSTTests(unittest.TestCase):
         weighted = solve_ring_fixed_tap(weighted_case, -1)
 
         self.assertAlmostEqual(no_cost.objective, weighted.objective, places=10)
+
+    def test_meshed_fixed_tap_result_keeps_every_bus_state_and_objective_term(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12),
+                RingBranch(2, 3, 0.02, 0.18),
+                RingBranch(3, 0, 0.012, 0.11),
+                RingBranch(0, 2, 0.018, 0.16),
+            ),
+            pq_loads=((0.0, 0.0), (0.02, 0.005), (0.015, 0.005), (0.01, 0.0025)),
+            tap_values=(-1, 0, 1),
+            step_deg=0.2,
+            tap_weight=0.0,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.01, -0.01, -0.01, 0.999, 0.999, 0.999),
+        )
+
+        result = solve_ring_fixed_tap(case, -1)
+
+        self.assertEqual(result.status, "converged")
+        self.assertEqual(len(result.theta_values), case.bus_count)
+        self.assertEqual(len(result.vm_values), case.bus_count)
+        expected = (
+            case.loss_weight * max(0.0, result.real_loss)
+            + case.angle_weight
+            * sum(abs(value) for value in result.theta_values[1:])
+            / (case.bus_count - 1)
+            + case.voltage_weight
+            * 0.5
+            * max(abs(value * value - 1.0) for value in result.vm_values[1:])
+            + 1000.0 * result.max_residual
+        )
+        self.assertAlmostEqual(result.objective, expected, places=10)
 
     def test_report_names_ring_and_nonzero_scope(self):
         result = optimize_ring_pst_tap(RingACCase.sample())

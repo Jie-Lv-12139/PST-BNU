@@ -82,6 +82,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Fixed-tap BIM/SOCP feasibility smoke", requirements)
         self.assertIn("BIM/SOCP voltage objective lower-bound audit", requirements)
         self.assertIn("Decomposition load stress sweep", requirements)
+        self.assertIn("Meshed active Kocuk-Luo topology gate", requirements)
         self.assertIn("Manuscript claim/reference integrity gate", requirements)
         self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
         ring_spec = next(
@@ -105,6 +106,19 @@ class TransReadinessTests(unittest.TestCase):
             READINESS_SPECS[-1].requirement,
             "Manuscript claim/reference integrity gate",
         )
+
+    def test_meshed_topology_gate_is_passing_evidence_but_still_blocking(self):
+        matrix = build_trans_readiness_matrix(ROOT)
+
+        item = next(
+            row
+            for row in matrix
+            if row.requirement == "Meshed active Kocuk-Luo topology gate"
+        )
+
+        self.assertEqual(item.state, "partial")
+        self.assertTrue(item.blocking)
+        self.assertEqual(item.evidence_status, "PARTIAL")
 
     def test_overall_verdict_is_not_ready_until_blocking_gaps_close(self):
         matrix = build_trans_readiness_matrix(ROOT)

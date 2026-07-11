@@ -7,14 +7,14 @@ import cvxpy as cp
 import numpy as np
 
 from .ring_ac_pst import RingACCase
-from .ring_cycle_topology import RingSimpleCycle, find_ring_sdp_cycles
+from .ring_cycle_topology import RingSimpleCycle, select_ring_cycles
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
 SUPPORTED_SDP_CYCLE_FAMILY = "all_simple_cycles"
 
 
 def supported_ring_sdp_cycle_lengths(case: RingACCase) -> tuple[int, ...]:
-    return tuple(sorted({len(cycle.cycle) for cycle in find_ring_sdp_cycles(case)}))
+    return tuple(sorted({len(cycle.cycle) for cycle in select_ring_cycles(case)}))
 
 
 @dataclass(frozen=True)
@@ -105,7 +105,7 @@ def separate_ring_cycle_sdp_cuts(
     cut_id_prefix: str = "cycle_sdp_sep_ring_0",
 ) -> tuple[RingCycleSDPCut, ...]:
     cuts: tuple[RingCycleSDPCut, ...] = ()
-    for cycle_idx, cycle in enumerate(find_ring_sdp_cycles(case)):
+    for cycle_idx, cycle in enumerate(select_ring_cycles(case)):
         z_star = _z_values(c_values, s_values, v_sq_values, cycle)
         if not bool(np.all(np.isfinite(z_star))):
             continue

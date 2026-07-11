@@ -66,6 +66,7 @@
 | Leaf cut pool descriptor audit | partial | True | PASS | `results/validation/leaf_cut_pool_audit.md` |
 | Leaf cut pool LP attachment audit | partial | True | PASS | `results/validation/leaf_cut_pool_lp_attachment.md` |
 | Descriptor separation callback step | partial | True | IMPROVED | `results/validation/descriptor_separation_step.md` |
+| Meshed active Kocuk-Luo topology gate | partial | True | PARTIAL | `results/experiments/meshed_topology_gate.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Repeated case54 benchmark timing | partial | True | PASS | `results/validation/case54_repeat_timing.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
@@ -118,6 +119,7 @@
 - **Leaf cut pool descriptor audit:** Exported cut descriptors pass sign and feasible-point checks.
 - **Leaf cut pool LP attachment audit:** Descriptor-attached LP closes a diagnostic support bound; full residual closure remains open.
 - **Descriptor separation callback step:** One solver-neutral separation step lowers the maximum LP residual; full closure remains open.
+- **Meshed active Kocuk-Luo topology gate:** The four-bus chorded mesh runs the active path and matches the nonzero AC tap, but its 100% relative gap keeps the gate partial; a standard benchmark and performance evidence remain open.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Repeated case54 benchmark timing:** Repeated runs show objective stability; broader external cases remain open.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.

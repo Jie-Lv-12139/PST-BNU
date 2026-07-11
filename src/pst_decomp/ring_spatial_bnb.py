@@ -19,9 +19,7 @@ from .ring_cycle_sdp import (
     supported_ring_sdp_cycle_lengths,
 )
 from .ring_cycle_topology import (
-    find_ring_sdp_cycles,
-    find_ring_simple_cycles,
-    find_ring_three_cycles,
+    select_ring_cycles,
 )
 from .ring_obbt import RingOBBTResult, solve_ring_obbt_bounds
 from .ring_socp_node import (
@@ -186,14 +184,8 @@ def _coverage(root_bounds: Bounds, leaves: tuple[RingSpatialLeaf, ...]) -> Spati
     return certify_box_partition(root_bounds, tree_leaves)
 
 
-def _all_simple_cycle_lengths(case: RingACCase) -> tuple[int, ...]:
-    cycle_lengths: tuple[int, ...] = ()
-    for cycle_size in range(3, case.bus_count + 1):
-        cycle_lengths = cycle_lengths + tuple(
-            len(cycle.cycle)
-            for cycle in find_ring_simple_cycles(case, cycle_size=cycle_size)
-        )
-    return cycle_lengths
+def _configured_cycle_lengths(case: RingACCase) -> tuple[int, ...]:
+    return tuple(len(cycle.cycle) for cycle in select_ring_cycles(case))
 
 
 def _supported_cycle_family_lengths(
@@ -204,7 +196,7 @@ def _supported_cycle_family_lengths(
 ) -> tuple[int, ...]:
     supported: tuple[int, ...] = ()
     if use_cycle_mccormick_cut_loop:
-        supported = supported + _all_simple_cycle_lengths(case)
+        supported = supported + _configured_cycle_lengths(case)
     if use_cycle_sdp_cut_loop:
         supported = supported + supported_ring_sdp_cycle_lengths(case)
     return tuple(sorted(set(supported)))
@@ -220,11 +212,13 @@ def _kocuk_cycle_topology_scope_status(
     if not cycle_callbacks_enabled:
         return "DISABLED"
     if unsupported_cycle_count != 0:
-        return "KOCUK_PARTIAL_SIMPLE_CYCLE_CALLBACK_SCHEDULER_UNSUPPORTED_CYCLES"
+        return "KOCUK_PARTIAL_CYCLE_CALLBACK_SCHEDULER_UNSUPPORTED_CYCLES"
     if detected_cycle_count <= 0:
         return "KOCUK_ACYCLIC_CALLBACK_SCHEDULER_NO_CYCLES"
     if detected_cycle_count == 1 and case.branch_count == case.bus_count:
         return "KOCUK_SINGLE_RING_SIMPLE_CYCLE_CALLBACK_SCHEDULER"
+    if case.cycle_family_mode == "cycle_basis":
+        return "KOCUK_GENERAL_MESHED_CYCLE_BASIS_CALLBACK_SCHEDULER"
     return "KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER"
 
 
@@ -370,6 +364,7 @@ def _solve_node_with_dynamic_at_cuts(
                 bounds,
                 node.c_values,
                 node.s_values,
+                node.v_sq,
                 tolerance=cut_tolerance,
                 cut_id_prefix=(
                     f"cycle_mccormick_d_sep_ring_0_{len(active_cycle_cuts)}"
@@ -490,6 +485,7 @@ def _solve_node_with_dynamic_at_cuts(
                     bounds,
                     node.c_values,
                     node.s_values,
+                    node.v_sq,
                     tolerance=cut_tolerance,
                     cut_id_prefix=(
                         f"cycle_mccormick_d_sep_ring_0_{len(active_cycle_cuts)}"
@@ -596,6 +592,13 @@ def _global_lower_bound(leaves: tuple[RingSpatialLeaf, ...]) -> float:
     return min((leaf.node.objective_value for leaf in leaves), default=float("inf"))
 
 
+def _gap_closed(upper_bound: float, lower_bound: float, tolerance: float) -> bool:
+    if not math.isfinite(upper_bound) or not math.isfinite(lower_bound):
+        return False
+    gap = upper_bound - lower_bound
+    return gap >= -tolerance and gap <= tolerance
+
+
 def _make_trace(
     leaf_id: int,
     depth: int,
@@ -700,7 +703,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     while heap:
         frontier = terminal + tuple(item[2] for item in heap)
         lower_bound = _global_lower_bound(frontier)
-        if upper_bound - lower_bound <= gap_tolerance and solved_nodes >= min_solved_nodes:
+        if _gap_closed(upper_bound, lower_bound, gap_tolerance) and solved_nodes >= min_solved_nodes:
             leaves = tuple(
                 RingSpatialLeaf(leaf.leaf_id, leaf.depth, leaf.bounds, leaf.node, "gap")
                 for leaf in frontier
@@ -875,12 +878,16 @@ def solve_ring_fixed_tap_spatial_bnb(
             heappush(heap, (child_node.objective_value, counter, child))
 
     leaves = terminal
-    status = (
-        "PASS"
-        if upper_bound - _global_lower_bound(leaves) <= gap_tolerance
-        and solved_nodes >= min_solved_nodes
-        else "NODE_LIMIT"
-    )
+    final_lower_bound = _global_lower_bound(leaves)
+    if _gap_closed(upper_bound, final_lower_bound, gap_tolerance) and solved_nodes >= min_solved_nodes:
+        status = "PASS"
+    elif (
+        not math.isfinite(final_lower_bound)
+        or final_lower_bound > upper_bound + gap_tolerance
+    ):
+        status = "ORACLE_INCONSISTENT"
+    else:
+        status = "NODE_LIMIT"
     return _result(
         status,
         case,
@@ -973,10 +980,13 @@ def _result(
     lower_bound = _global_lower_bound(leaves)
     coverage = _coverage(root_bounds, leaves)
     solver_name = leaves[0].node.solver_name if leaves else "missing"
-    detected_three_cycle_count = len(find_ring_three_cycles(case))
-    detected_sdp_cycle_count = len(find_ring_sdp_cycles(case))
+    selected_cycles = select_ring_cycles(case)
+    detected_three_cycle_count = sum(
+        1 for cycle in selected_cycles if len(cycle.cycle) == 3
+    )
+    detected_sdp_cycle_count = len(selected_cycles)
     cycle_callbacks_enabled = use_cycle_mccormick_cut_loop or use_cycle_sdp_cut_loop
-    detected_cycle_lengths = _all_simple_cycle_lengths(case)
+    detected_cycle_lengths = _configured_cycle_lengths(case)
     supported_cycle_lengths = _supported_cycle_family_lengths(
         case,
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
@@ -1020,19 +1030,31 @@ def _result(
             else "DISABLED"
         ),
         cycle_callback_scheduler_status=(
-            "KOCUK_DETECTED_THREE_CYCLE_CALLBACK_SCHEDULER"
+            (
+                "KOCUK_CONFIGURED_CYCLE_BASIS_THREE_CYCLE_SUBFAMILY_SCHEDULER"
+                if case.cycle_family_mode == "cycle_basis"
+                else "KOCUK_DETECTED_THREE_CYCLE_CALLBACK_SCHEDULER"
+            )
             if cycle_callbacks_enabled
             else "DISABLED"
         ),
         detected_three_cycle_count=detected_three_cycle_count,
         scheduled_three_cycle_count=scheduled_three_cycle_count,
         sdp_cycle_callback_scheduler_status=(
-            "KOCUK_DETECTED_SUPPORTED_SDP_CYCLE_CALLBACK_SCHEDULER"
+            (
+                "KOCUK_CONFIGURED_CYCLE_BASIS_SDP_CALLBACK_SCHEDULER"
+                if case.cycle_family_mode == "cycle_basis"
+                else "KOCUK_DETECTED_SUPPORTED_SDP_CYCLE_CALLBACK_SCHEDULER"
+            )
             if use_cycle_sdp_cut_loop
             else "DISABLED"
         ),
         cycle_sdp_supported_family_status=(
-            SUPPORTED_SDP_CYCLE_FAMILY
+            (
+                "cycle_basis"
+                if case.cycle_family_mode == "cycle_basis"
+                else SUPPORTED_SDP_CYCLE_FAMILY
+            )
             if use_cycle_sdp_cut_loop
             else "DISABLED"
         ),
@@ -1040,7 +1062,11 @@ def _result(
         detected_sdp_cycle_count=detected_sdp_cycle_count,
         scheduled_sdp_cycle_count=scheduled_sdp_cycle_count,
         kocuk_cycle_family_scheduler_status=(
-            "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER"
+            (
+                "KOCUK_CONFIGURED_CYCLE_BASIS_FAMILY_SCHEDULER"
+                if case.cycle_family_mode == "cycle_basis"
+                else "KOCUK_DETECTED_ALL_SIMPLE_CYCLE_FAMILY_SCHEDULER"
+            )
             if cycle_callbacks_enabled and unsupported_kocuk_cycle_family_count == 0
             else
             "KOCUK_DETECTED_PARTIAL_CYCLE_FAMILY_SCHEDULER_UNSUPPORTED_CYCLES"

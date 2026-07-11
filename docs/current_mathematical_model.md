@@ -2,6 +2,10 @@
 
 Status: COMPLETE
 
+Scope: minimal active `RingACCase` Kocuk-Luo closure
+
+Publication Readiness: PARTIAL
+
 This document records the mathematical model that is currently implemented in
 the repository. It is intentionally scoped to the current code state and does
 not claim Transactions-ready publication readiness.
@@ -199,14 +203,16 @@ variables, voltage deviation terms, and loss variables. The active recourse
 vector audited in the raw row export is:
 
 ```text
-(v_sq, c, s, theta, abs_theta_1, abs_theta_2, vdev, loss)
+(v_sq, c, s, theta, abs_theta[1:n], vdev, loss)
 ```
 
 The fixed-tap AC solve supplies incumbent feasible upper bounds. It now uses
 one slack bus plus `bus_count - 1` voltage-angle and voltage-magnitude pairs,
 so the same physical AC recourse can supply upper bounds for 3-bus and
-larger RingACCase cycle demos. The lifted SOCP relaxation supplies
-solver-backed lower bounds and dual information for cut provenance.
+larger RingACCase cycle demos. The AC and SOCP objectives both include angle
+deviation for every non-slack bus, voltage deviation over every non-slack bus,
+and loss over every branch. The lifted SOCP relaxation supplies solver-backed
+lower bounds and dual information for cut provenance.
 
 ## Kocuk-Style Solver-Backed Spatial BNB
 
@@ -218,10 +224,11 @@ the `c_ij / s_ij` variables. The implemented loop contains:
 - spatial branching over lifted trigonometric boxes;
 - leaf tracking and box coverage evidence;
 - Kocuk edge-minor EC rows from the Type-1 minor equality outer approximation;
-- Kocuk all-simple-cycle SEP(M) McCormick separation cuts for RingACCase cycles;
-- Kocuk all-simple-cycle SEP(M_C^D) discretized McCormick separation cuts;
-- Kocuk all-simple-cycle SEP(S) SDP separation cuts for RingACCase cycles;
-- Kocuk cycle-family scheduler audit over detected simple cycle families;
+- Kocuk SEP(M) McCormick separation cuts over the selected cycle family;
+- Kocuk SEP(M_C^D) discretized McCormick separation cuts over that family;
+- Kocuk SEP(S) SDP separation cuts over that family;
+- deterministic fundamental-cycle-basis scheduling for scalable meshed runs,
+  with all-simple-cycle scheduling retained only for small regression cases;
 - Kocuk optimization-based OBBT bound tightening for local `c_ij/s_ij` boxes;
 - Kocuk dual-based OBBT improvement from solver-backed box-bound dual rows;
 - a dynamic AT envelope cut loop before branching.
@@ -255,51 +262,51 @@ with the tightened box. Reports expose `obbt_dual_improvement`,
 dual update is below the numerical threshold, it is reported as
 `KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT`, not as closure evidence.
 
-The ring oracle also exposes `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`, a
+The oracle exposes `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`, a
 single solver-backed callback profile that enables the implemented Kocuk
 components together: optimization-based OBBT, dual-based OBBT row reuse,
 dynamic AT-envelope callbacks, discretized SEP(M_C^D), SEP(S), and the
 combined SEP(M_D,S) cycle callback before spatial branching. The current ring
 validation report runs this policy directly on the nonzero-tap ring demo. The
-cycle callback scheduler now detects supported oriented simple cycles,
-records the branch-index/sign map for each edge, and routes SEP(M), SEP(S), and
-SEP(M,S) rows back into the same SOCP node coordinates. Reports expose
-`three_cycle_callback_scheduler`, `detected_three_cycles`, and
-`scheduled_three_cycles`. A separate SDP-cycle scheduler counts the supported
-all-simple-cycle family used by SEP(S); reports expose
-`sdp_cycle_callback_scheduler`, `detected_sdp_cycles`, and
-`scheduled_sdp_cycles`. A unified Kocuk cycle-family scheduler then counts all
-detected simple cycle families in the demo topology, the subset covered by the
-implemented simple-cycle SDP and simple-cycle McCormick callback families, and the
-remaining unsupported cycles. The solver-backed tests now include a 4-bus
-ring whose only simple cycle has length 4; the all-simple-cycle scheduler
-detects it, schedules it, and separates both SEP(M) McCormick and SEP(S) SDP
-cuts inside the spatial BNB oracle. The tests also include a 4-bus chorded
-meshed case with two triangular cycles and one four-cycle; the same
-solver-backed callback policy schedules all detected simple cycles and reports
-`KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER` under
-`kocuk_cycle_topology_scope`;
-reports expose `kocuk_cycle_family_scheduler`,
+cycle callback scheduler records the branch-index/sign map for every selected
+cycle and routes SEP(M), SEP(S), and SEP(M,S) rows back into the same SOCP node
+coordinates. Small regression cases may select every simple cycle. Meshed
+experiment cases use a deterministic spanning-tree fundamental cycle basis,
+whose cardinality is `|E|-|V|+components` on the current simple graph, avoiding
+factorial all-simple-cycle enumeration. A unified Kocuk cycle-family audit counts detected, scheduled,
+and unsupported cycles. The 4-bus chorded case has three simple cycles but a
+two-cycle fundamental basis; the active experiment schedules that basis and
+reports `KOCUK_CONFIGURED_CYCLE_BASIS_FAMILY_SCHEDULER`. This means every
+cycle in the configured basis is supported; it does not mean every simple
+cycle was scheduled. The Kocuk paper explicitly uses a limited cycle set and
+a fixed cycle basis for most instances. The all-simple mode
+remains covered by the original three-cycle regression. Reports expose
+`kocuk_cycle_family_scheduler`,
 `kocuk_cycle_topology_scope`,
 `supported_kocuk_cycle_family_lengths`, `detected_kocuk_cycle_families`,
 `scheduled_kocuk_cycle_families`, and
 `unsupported_kocuk_cycle_families`.
 
 The Kocuk SEP(M) cycle-McCormick loop solves the paper's separation problem
-(36) for every detected simple cycle in the RingACCase topology. The separator
-uses a chain-product McCormick lift of the oriented cycle product, adds
-violated affine rows back into the same SOCP node model, and records
-`cycle_sep_cuts` and `max_final_cycle_sep_violation` in the reports.
+(36) for every selected cycle. The cycle is triangulated into Kocuk Type-2
+triangle minors and Type-3 quadrilateral minors, introducing bounded artificial
+chords when required. Every bilinear minor term receives a McCormick envelope;
+the Type-2 equations retain their diagonal voltage-square products. The
+separator projects a valid affine row in edge `c/s` and bus `v_sq` coordinates
+back into the SOCP node and records `cycle_sep_cuts` and
+`max_final_cycle_sep_violation`. This voltage-aware construction replaces an
+earlier chain-product prototype that became invalid after OBBT tightened the
+edge boxes.
 
 The Kocuk discretized SEP(M_C^D) slice implements the paper's box partition
-construction (24) for the same all-simple-cycle SEP(M) family. Selected `c_ij/s_ij`
+construction (24) for the same selected SEP(M) family. Selected `c_ij/s_ij`
 dimensions are bisected into a finite collection of local boxes; the separator
 then enforces one common `(alpha, beta)` cut to be valid for every local
 McCormick polyhedron `M_C(box_d)`, which is equivalent to separating from
 `conv(union_d M_C(box_d))` using the paper's separation model (36).
 
 The Kocuk SEP(S) cycle-SDP loop solves the paper's SDP separation problem for
-all detected simple-cycle minors by separating the current lifted
+the selected cycle minors by separating the current lifted
 `(c_ij, s_ij, v_i)` point from the cycle SDP cone. Violated affine support rows
 are injected back into the same SOCP node model, and the reports record
 `cycle_sdp_sep_cuts`, `cycle_sdp_supported_cycle_family`,
@@ -312,12 +319,11 @@ the reports record `cycle_ms_sep_cuts` and
 `max_final_cycle_ms_sep_violation`.
 
 This is Kocuk-style solver-backed spatial BNB with integrated Type-1 EC rows,
-all-simple-cycle SEP(M) slices, all-simple-cycle SEP(S) slices, a combined
-SEP(M,S) slice, all-simple-cycle SEP(M_C^D) discretized slices,
+selected-cycle SEP(M) slices, selected-cycle SEP(S) slices, a combined
+SEP(M,S) slice, selected-cycle SEP(M_C^D) discretized slices,
 optimization-based and dual-based OBBT slices, and an AT-envelope cut slice.
-These implemented pieces are now wired through a single ring callback policy
-with detected oriented simple-cycle scheduling and supported SDP-cycle family
-scheduling plus the unified all-simple-cycle scheduler for the demo topology.
+These pieces are wired through one callback policy with all-simple regression
+and fundamental-cycle-basis scheduling modes.
 The fixed-tap solver now supports an unbudgeted `max_nodes=None` mode that
 continues spatial branching until the requested lower/upper gap closes; the
 active Benders report uses this mode and records `second_stage_oracle_status`.
@@ -330,10 +336,11 @@ certificate on the same nonzero ring tap, with
 `branching_certificate_leaves`, and `branching_certificate_gap` showing that
 the implementation can close a genuine multi-node spatial tree rather than
 only a root relaxation.
-It is still not a complete
-Kocuk-paper branch-and-cut closure beyond RingACCase topology because
-arbitrary-network callback integration for general networks, plus the
-Luo symbolic closure, remain open.
+The gap-closure gate now rejects non-finite bounds and reversed lower/upper
+bounds instead of accepting them through floating-point comparisons. The
+implementation remains scoped to the `RingACCase` fixed-injection physical
+model; a standard ACOPF network model and large-case callback integration are
+publication-stage work.
 
 ## Luo-Mehrotra Cut Connection
 
@@ -557,68 +564,34 @@ Authoritative evidence:
 
 ## Remaining Publication Gaps
 
-The active ring PST Kocuk-Luo model is closed. Publication-scale work remains
-for two reasons:
+The minimal active ring closure remains `PASS`. On the 4-bus chorded mesh, the
+active path executes and matches the nonzero AC tap, but the topology/exactness
+checkpoint remains `PARTIAL` because its relative gap is `100%`. Neither result
+is a publication-scale algorithmic claim. The open gates are:
 
-1. The Kocuk oracle has solver-backed spatial BNB, Type-1 edge-minor EC rows,
-   all-simple-cycle SEP(M) McCormick cuts, all-simple-cycle SEP(S) SDP cuts,
-   combined SEP(M,S) cuts, all-simple-cycle SEP(M_C^D) discretized cuts,
-   optimization-based OBBT, dual-based OBBT row reuse, and dynamic AT envelope
-   cuts wired through `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`. The cycle
-   scheduler detects the demo's oriented simple cycle and the supported SDP
-   cycle family, recording `detected_three_cycles == scheduled_three_cycles == 1`
-   and `detected_sdp_cycles == scheduled_sdp_cycles == 1`; the unified
-   `kocuk_cycle_family_scheduler` records
-   `detected_kocuk_cycle_families == scheduled_kocuk_cycle_families == 1` and
-   `unsupported_kocuk_cycle_families == 0` for this demo topology. A separate
-   solver-backed callback-policy regression covers a chorded 4-bus meshed
-   topology and reports `KOCUK_GENERAL_MESHED_SIMPLE_CYCLE_CALLBACK_SCHEDULER`.
-   This is still not a generic complete branch-and-cut callback loop over
-   arbitrary non-RingACCase AC network models and every Kocuk strong cut
-   family.
-2. The Luo-Mehrotra loop has a real master, second-stage oracle, CGLP cuts, raw
-   dual rows, raw PST multiplier contribution, raw PST symbolic master-row
-   candidates, raw affine multiplier contribution, raw affine symbolic
-   constant-row candidates, raw conic symbolic support-row candidates, and
-   leaf-level raw symbolic multiplier candidates with fixed-leaf objective
-   reconstruction audits. Selected-tap raw symbolic multiplier node cuts now
-   feed the BNU scenario-node CGLP with a scenario-node CGLP
-   multiplier-certificate residual, the BNU tap-domain audit records whether
-   the CGLP union covers only the selected tap or the full finite tap domain,
-   the BNU leaf-union audit records all solved selected-tap leaves and any
-   missing solver-dual rows before CGLP projection,
-   the BNU partition audit records the Kocuk spatial leaf-box cover status,
-   volume gap, and depth for that scenario-node union,
-   the active report deliberately does not use the finite-domain selector
-   bundle or all-tap BNU audit as the main closure path,
-  `raw_symbolic_coverage` records that the
-  fixed-leaf raw affine/SOC recourse-row export covers every solver dual row
-  before node-row assembly, `fixed_leaf_symbolic_multiplier_closure_status: PASS`
-  gates the active master cuts on that row ledger plus symbolic multiplier
-  count/residual checks, and
-  `raw_multiplier_row_ledger_closure_status: PASS` gates the same active cuts
-  on the raw multiplier-row ledger for PST-parametric, non-SOC affine, and
-  SOC/conic source rows and checks the scenario raw multiplier-row ledger for
-  every finite-support scenario CGLP cut,
-  `complement_floor_certificate_status: PASS` gates the complement-floor BNU
-  cuts on the extra CGLP certificate row required to protect unvisited tap
-  regions in each finite-support scenario,
-  `pst_recourse_matrix_parametric_status: PASS` records that selected-tap raw
-  PST rows carry full tap-domain `W(y)` coefficient snapshots and active
-  master cuts use those coefficients through fixed-region CGLP rows,
-  `active_ring_kocuk_luo_solver_backed_closure_status: PASS` records that the
-  active-ring Kocuk-Luo solver-backed trace is accepted with
-  `integrated_benders_kocuk_luo_status: PASS`,
-  `master_visited_taps: 2/3`, and `master_visited_all_taps: False`, while
-  complement-before-sweep selected-tap cut repair, disabled post-hoc AC-sweep
-  fallback, and direct rejection of any post-hoc fallback `row_mode` or
-  `source` remain enforced, `second_stage_branching_certificate_status: PASS`
-  attaches a multi-node Kocuk callback-policy spatial BNB certificate to the
-  active nonzero-tap Benders recourse, the numerical Benders gap closes on the
-   nonzero-tap ring demo, every actual master cut is gated by
-   `master_solver_backed_cut_status: PASS`, the strict two-stage chain is
-   gated by `strict_luo_decomposition_status: PASS`, and the Benders driver also has Luo-Mehrotra
-   worst-case probability aggregation over finite-support ring PST
-   recourse scenarios.
+1. **Physical-network scope.** The current model is fixed-injection
+   `RingACCase`, not a standard MATPOWER/PGLib ACOPF model with generator costs,
+   limits, thermal constraints, and a versioned case parser. The full active
+   Kocuk-Luo path must run unchanged on standard meshed cases.
+2. **Meaningful master convergence.** On the chorded mesh, an absolute gap
+   tolerance of `2.5e-4` accepts lower bound `0` against upper bound
+   `1.668326e-4`, a `100%` relative gap. With a tighter tolerance, the current
+   selected-tap/complement-floor rows visit the full three-tap domain before
+   closure. Globally effective parameterized OBBT/BNU/CGLP rows across
+   unvisited tap regions are therefore the next main algorithmic requirement;
+   not visiting every tap under a loose absolute tolerance is not decomposition
+   performance evidence.
+3. **Uncertainty evidence.** The two multipliers `(0.999, 1.001)` and total
+   variation radius `0.4` are an integration test only. A publication claim
+   needs documented uncertainty construction, calibrated ambiguity radii, and
+   out-of-sample risk comparisons.
+4. **Scale and baselines.** One three-position PST cannot establish a
+   decomposition advantage. Standard cases must include multiple PSTs and
+   larger tap domains, exhaustive truth where feasible, a direct
+   finite-disjunction comparator, weaker Kocuk/Luo variants, ablations,
+   repeated timing, and anytime LB/UB records.
 
-These publication gaps do not change the active ring PST closure status.
+The experiment design and current checkpoint are recorded in
+`docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md`
+and `results/experiments/meshed_topology_gate.md`. Until these four gates close,
+the correct publication status is `PARTIAL / NOT READY FOR TRANS SUBMISSION`.

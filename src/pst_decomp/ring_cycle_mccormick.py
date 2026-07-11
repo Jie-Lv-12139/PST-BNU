@@ -7,7 +7,7 @@ import cvxpy as cp
 import numpy as np
 
 from .ring_ac_pst import RingACCase
-from .ring_cycle_topology import RingSimpleCycle, find_ring_sdp_cycles
+from .ring_cycle_topology import RingSimpleCycle, select_ring_cycles
 from .spatial_branching import Bounds
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
@@ -24,6 +24,7 @@ class RingCycleMcCormickCut:
     beta: float
     violation: float
     solver_status: str
+    voltage_alpha: tuple[float, ...] = ()
     partition_count: int = 1
     discretized: bool = False
 
@@ -31,9 +32,23 @@ class RingCycleMcCormickCut:
         self,
         c_values: tuple[float, ...],
         s_values: tuple[float, ...],
+        v_sq_values: tuple[float, ...] | None = None,
     ) -> float:
         z = _z_values_for_cycle(c_values, s_values, self.branch_indices, self.s_signs)
-        return float(sum(coeff * value for coeff, value in zip(self.alpha, z)))
+        if self.voltage_alpha and v_sq_values is None:
+            raise ValueError("v_sq_values are required for voltage-aware cycle cuts")
+        voltage_values = (
+            tuple(v_sq_values[bus_idx] for bus_idx in self.cycle)
+            if v_sq_values is not None
+            else ()
+        )
+        return float(
+            sum(coeff * value for coeff, value in zip(self.alpha, z))
+            + sum(
+                coeff * value
+                for coeff, value in zip(self.voltage_alpha, voltage_values)
+            )
+        )
 
 
 def _z_values_for_cycle(
@@ -52,10 +67,17 @@ def _z_values_for_cycle(
 def _z_values(
     c_values: tuple[float, ...],
     s_values: tuple[float, ...],
+    v_sq_values: tuple[float, ...],
     cycle: RingSimpleCycle,
 ) -> np.ndarray:
     return np.array(
-        _z_values_for_cycle(c_values, s_values, cycle.branch_indices, cycle.s_signs),
+        _z_values_for_cycle(
+            c_values,
+            s_values,
+            cycle.branch_indices,
+            cycle.s_signs,
+        )
+        + tuple(v_sq_values[bus_idx] for bus_idx in cycle.cycle),
         dtype=float,
     )
 
@@ -164,24 +186,93 @@ def _cycle_mccormick_polyhedron(
     bounds: Bounds,
     cycle: RingSimpleCycle,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    if len(cycle.cycle) == 3:
-        return _three_cycle_mccormick_polyhedron(bounds, cycle)
-
-    rows: list[np.ndarray] = []
-    rhs: list[float] = []
-    z_bounds = _z_bounds(bounds, cycle)
-    z_dim = len(z_bounds)
     cycle_len = len(cycle.cycle)
     if cycle_len < 3:
         raise ValueError("cycle must contain at least three buses")
-    multiply_count = cycle_len - 2
-    aux_dim = 6 * multiply_count
-    total_vars = z_dim + aux_dim
-    prefix_bounds = z_bounds[0], z_bounds[1]
-    equality_rows: list[np.ndarray] = []
+    projected_dim = 3 * cycle_len
+    variable_bounds = list(_z_bounds(bounds, cycle)) + [
+        (0.81, 1.21) for _ in cycle.cycle
+    ]
+    artificial_edges: dict[int, tuple[int, int]] = {}
 
-    def add_bound(var_idx: int, interval: tuple[float, float]) -> None:
-        lo, hi = interval
+    def artificial_edge(endpoint: int) -> tuple[int, int]:
+        existing = artificial_edges.get(endpoint)
+        if existing is not None:
+            return existing
+        pair = (len(variable_bounds), len(variable_bounds) + 1)
+        variable_bounds.extend(((-1.21, 1.21), (-1.21, 1.21)))
+        artificial_edges[endpoint] = pair
+        return pair
+
+    def anchor_edge(endpoint: int, *, forward: bool) -> tuple[tuple[int, int], tuple[int, int]]:
+        if endpoint == 1:
+            c_idx, s_idx = 0, 1
+            stored_forward = True
+        elif endpoint == cycle_len - 1:
+            c_idx, s_idx = 2 * (cycle_len - 1), 2 * (cycle_len - 1) + 1
+            stored_forward = False
+        else:
+            c_idx, s_idx = artificial_edge(endpoint)
+            stored_forward = True
+        s_sign = 1 if forward == stored_forward else -1
+        return (c_idx, 1), (s_idx, s_sign)
+
+    def boundary_edge(position: int) -> tuple[tuple[int, int], tuple[int, int]]:
+        return (2 * position, 1), (2 * position + 1, 1)
+
+    ProductRef = tuple[float, tuple[int, int], tuple[int, int]]
+    equations: list[list[ProductRef]] = []
+
+    def add_triangle(position: int) -> None:
+        ab_c, ab_s = anchor_edge(position, forward=True)
+        bc_c, bc_s = boundary_edge(position)
+        ca_c, ca_s = anchor_edge(position + 1, forward=False)
+        voltage = (2 * cycle_len + position, 1)
+        equations.append([
+            (1.0, ab_c, bc_c),
+            (-1.0, ab_s, bc_s),
+            (-1.0, voltage, ca_c),
+        ])
+        equations.append([
+            (1.0, ab_s, bc_c),
+            (1.0, ab_c, bc_s),
+            (1.0, voltage, ca_s),
+        ])
+
+    def add_quadrilateral(position: int) -> None:
+        ab_c, ab_s = anchor_edge(position, forward=True)
+        bc_c, bc_s = boundary_edge(position)
+        cd_c, cd_s = boundary_edge(position + 1)
+        da_c, da_s = anchor_edge(position + 2, forward=False)
+        equations.append([
+            (1.0, ab_c, cd_c),
+            (-1.0, ab_s, cd_s),
+            (-1.0, da_c, bc_c),
+            (1.0, da_s, bc_s),
+        ])
+        equations.append([
+            (1.0, ab_s, cd_c),
+            (1.0, ab_c, cd_s),
+            (1.0, da_s, bc_c),
+            (1.0, da_c, bc_s),
+        ])
+
+    position = 1
+    while position < cycle_len - 1:
+        remaining = cycle_len - position
+        if remaining == 2:
+            add_triangle(position)
+            break
+        add_quadrilateral(position)
+        position += 2
+
+    product_count = sum(len(equation) for equation in equations)
+    base_variable_count = len(variable_bounds)
+    total_vars = base_variable_count + product_count
+    rows: list[np.ndarray] = []
+    rhs: list[float] = []
+
+    for var_idx, (lo, hi) in enumerate(variable_bounds):
         row = np.zeros(total_vars)
         row[var_idx] = 1.0
         rows.append(row)
@@ -192,148 +283,28 @@ def _cycle_mccormick_polyhedron(
         rows.append(row)
         rhs.append(-lo)
 
-    for idx, (lo, hi) in enumerate(z_bounds):
-        add_bound(idx, (lo, hi))
-
-    for step in range(multiply_count):
-        edge_idx = step + 1
-        base_idx = z_dim + 6 * step
-        real_out_idx = base_idx
-        imag_out_idx = base_idx + 1
-        rr_idx = base_idx + 2
-        ii_idx = base_idx + 3
-        ir_idx = base_idx + 4
-        ri_idx = base_idx + 5
-        real_in_idx = 2 * step if step == 0 else z_dim + 6 * (step - 1)
-        imag_in_idx = real_in_idx + 1
-        edge_real_idx = 2 * edge_idx
-        edge_imag_idx = edge_real_idx + 1
-        real_in_bounds, imag_in_bounds = prefix_bounds
-        edge_real_bounds = z_bounds[edge_real_idx]
-        edge_imag_bounds = z_bounds[edge_imag_idx]
-        real_out_bounds = _add_intervals(
-            _multiply_intervals(real_in_bounds, edge_real_bounds),
-            _negate_interval(_multiply_intervals(imag_in_bounds, edge_imag_bounds)),
-        )
-        imag_out_bounds = _add_intervals(
-            _multiply_intervals(imag_in_bounds, edge_real_bounds),
-            _multiply_intervals(real_in_bounds, edge_imag_bounds),
-        )
-        add_bound(real_out_idx, real_out_bounds)
-        add_bound(imag_out_idx, imag_out_bounds)
-        for x_idx, y_idx, w_idx, x_bounds, y_bounds in (
-            (real_in_idx, edge_real_idx, rr_idx, real_in_bounds, edge_real_bounds),
-            (imag_in_idx, edge_imag_idx, ii_idx, imag_in_bounds, edge_imag_bounds),
-            (imag_in_idx, edge_real_idx, ir_idx, imag_in_bounds, edge_real_bounds),
-            (real_in_idx, edge_imag_idx, ri_idx, real_in_bounds, edge_imag_bounds),
-        ):
+    equality_rows: list[np.ndarray] = []
+    product_cursor = base_variable_count
+    for equation in equations:
+        equality = np.zeros(total_vars)
+        for coefficient, (x_idx, x_sign), (y_idx, y_sign) in equation:
             _append_mccormick_rows(
                 rows,
                 rhs,
                 total_vars=total_vars,
                 x_idx=x_idx,
                 y_idx=y_idx,
-                w_idx=w_idx,
-                x_bounds=x_bounds,
-                y_bounds=y_bounds,
+                w_idx=product_cursor,
+                x_bounds=variable_bounds[x_idx],
+                y_bounds=variable_bounds[y_idx],
             )
-        row = np.zeros(total_vars)
-        row[real_out_idx] = 1.0
-        row[rr_idx] = -1.0
-        row[ii_idx] = 1.0
-        equality_rows.append(row)
+            equality[product_cursor] = coefficient * x_sign * y_sign
+            product_cursor += 1
+        equality_rows.append(equality)
 
-        row = np.zeros(total_vars)
-        row[imag_out_idx] = 1.0
-        row[ir_idx] = -1.0
-        row[ri_idx] = -1.0
-        equality_rows.append(row)
-        prefix_bounds = real_out_bounds, imag_out_bounds
-
-    last_real_idx = z_dim - 2
-    last_imag_idx = z_dim - 1
-    final_real_idx = z_dim + 6 * (multiply_count - 1)
-    final_imag_idx = final_real_idx + 1
-    row = np.zeros(total_vars)
-    row[final_real_idx] = 1.0
-    row[last_real_idx] = -1.0
-    equality_rows.append(row)
-
-    row = np.zeros(total_vars)
-    row[final_imag_idx] = 1.0
-    row[last_imag_idx] = 1.0
-    equality_rows.append(row)
-    return (
-        np.vstack(rows),
-        np.array(rhs, dtype=float),
-        np.vstack(equality_rows),
-    )
-
-
-def _three_cycle_mccormick_polyhedron(
-    bounds: Bounds,
-    cycle: RingSimpleCycle,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    rows: list[np.ndarray] = []
-    rhs: list[float] = []
-    z_bounds = _z_bounds(bounds, cycle)
-    total_vars = 10
-    for idx, (lo, hi) in enumerate(z_bounds):
-        row = np.zeros(total_vars)
-        row[idx] = 1.0
-        rows.append(row)
-        rhs.append(hi)
-
-        row = np.zeros(total_vars)
-        row[idx] = -1.0
-        rows.append(row)
-        rhs.append(-lo)
-
-    product_terms = (
-        (0, 4, 6),
-        (1, 5, 7),
-        (1, 4, 8),
-        (0, 5, 9),
-    )
-    for x_idx, y_idx, w_idx in product_terms:
-        _append_mccormick_rows(
-            rows,
-            rhs,
-            total_vars=total_vars,
-            x_idx=x_idx,
-            y_idx=y_idx,
-            w_idx=w_idx,
-            x_bounds=z_bounds[x_idx],
-            y_bounds=z_bounds[y_idx],
-        )
-
-    equalities = np.zeros((2, total_vars))
-    equalities[0, 2] = 1.0
-    equalities[0, 6] = -1.0
-    equalities[0, 7] = 1.0
-    equalities[1, 3] = -1.0
-    equalities[1, 8] = -1.0
-    equalities[1, 9] = -1.0
-    return np.vstack(rows), np.array(rhs, dtype=float), equalities
-
-
-def _multiply_intervals(
-    left: tuple[float, float],
-    right: tuple[float, float],
-) -> tuple[float, float]:
-    products = tuple(a * b for a in left for b in right)
-    return min(products), max(products)
-
-
-def _add_intervals(
-    left: tuple[float, float],
-    right: tuple[float, float],
-) -> tuple[float, float]:
-    return left[0] + right[0], left[1] + right[1]
-
-
-def _negate_interval(interval: tuple[float, float]) -> tuple[float, float]:
-    return -interval[1], -interval[0]
+    if product_cursor != total_vars or projected_dim > base_variable_count:
+        raise RuntimeError("cycle minor McCormick layout mismatch")
+    return np.vstack(rows), np.array(rhs, dtype=float), np.vstack(equality_rows)
 
 
 def _separate_ring_cycle_discretized_polyhedra(
@@ -348,7 +319,7 @@ def _separate_ring_cycle_discretized_polyhedra(
     if not partition_bounds:
         return ()
 
-    z_dim = 2 * len(cycle.cycle)
+    z_dim = 3 * len(cycle.cycle)
     alpha = cp.Variable(z_dim)
     beta = cp.Variable()
     constraints = [
@@ -382,7 +353,14 @@ def _separate_ring_cycle_discretized_polyhedra(
             cycle=cycle.cycle,
             branch_indices=cycle.branch_indices,
             s_signs=cycle.s_signs,
-            alpha=tuple(float(value) for value in alpha.value),  # type: ignore[arg-type]
+            alpha=tuple(
+                float(value)
+                for value in alpha.value[:2 * len(cycle.cycle)]  # type: ignore[index]
+            ),
+            voltage_alpha=tuple(
+                float(value)
+                for value in alpha.value[2 * len(cycle.cycle):]  # type: ignore[index]
+            ),
             beta=float(beta.value),
             violation=violation,
             solver_status=problem.status,
@@ -397,13 +375,14 @@ def separate_ring_cycle_mccormick_cuts(
     bounds: Bounds,
     c_values: tuple[float, ...],
     s_values: tuple[float, ...],
+    v_sq_values: tuple[float, ...],
     *,
     tolerance: float = 1e-7,
     cut_id_prefix: str = "cycle_mccormick_sep_ring_0",
 ) -> tuple[RingCycleMcCormickCut, ...]:
     cuts: tuple[RingCycleMcCormickCut, ...] = ()
-    for cycle_idx, cycle in enumerate(find_ring_sdp_cycles(case)):
-        z_star = _z_values(c_values, s_values, cycle)
+    for cycle_idx, cycle in enumerate(select_ring_cycles(case)):
+        z_star = _z_values(c_values, s_values, v_sq_values, cycle)
         if not bool(np.all(np.isfinite(z_star))):
             continue
         if not all(
@@ -413,7 +392,7 @@ def separate_ring_cycle_mccormick_cuts(
             continue
         g_matrix, h_vector, equality_matrix = _cycle_mccormick_polyhedron(bounds, cycle)
 
-        z_dim = 2 * len(cycle.cycle)
+        z_dim = 3 * len(cycle.cycle)
         alpha = cp.Variable(z_dim)
         multipliers = cp.Variable(len(h_vector), nonneg=True)
         equality_multipliers = cp.Variable(equality_matrix.shape[0])
@@ -438,7 +417,9 @@ def separate_ring_cycle_mccormick_cuts(
         violation = float(problem.value)
         if violation <= tolerance or alpha.value is None or multipliers.value is None:
             continue
-        coefficients = tuple(float(value) for value in alpha.value)
+        edge_dim = 2 * len(cycle.cycle)
+        coefficients = tuple(float(value) for value in alpha.value[:edge_dim])
+        voltage_coefficients = tuple(float(value) for value in alpha.value[edge_dim:])
         beta = float(-h_vector @ multipliers.value)
         cuts = cuts + (
             RingCycleMcCormickCut(
@@ -448,6 +429,7 @@ def separate_ring_cycle_mccormick_cuts(
                 branch_indices=cycle.branch_indices,
                 s_signs=cycle.s_signs,
                 alpha=coefficients,
+                voltage_alpha=voltage_coefficients,
                 beta=beta,
                 violation=violation,
                 solver_status=problem.status,
@@ -461,14 +443,15 @@ def separate_ring_cycle_discretized_mccormick_cuts(
     bounds: Bounds,
     c_values: tuple[float, ...],
     s_values: tuple[float, ...],
+    v_sq_values: tuple[float, ...],
     *,
     split_variable_indices: tuple[int, ...] = (0, 1, 4, 5),
     tolerance: float = 1e-7,
     cut_id_prefix: str = "cycle_mccormick_d_sep_ring_0",
 ) -> tuple[RingCycleMcCormickCut, ...]:
     cuts: tuple[RingCycleMcCormickCut, ...] = ()
-    for cycle_idx, cycle in enumerate(find_ring_sdp_cycles(case)):
-        z_star = _z_values(c_values, s_values, cycle)
+    for cycle_idx, cycle in enumerate(select_ring_cycles(case)):
+        z_star = _z_values(c_values, s_values, v_sq_values, cycle)
         if not bool(np.all(np.isfinite(z_star))):
             continue
         if not all(

@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from math import cos, isfinite, sin
 
 from pst_decomp.ring_ac_pst import RingACCase, RingBranch, solve_ring_fixed_tap
 from pst_decomp.ring_cycle_mccormick import (
@@ -19,6 +20,7 @@ from pst_decomp.ring_socp_node import (
     solve_ring_socp_node,
 )
 from pst_decomp.ring_spatial_bnb import (
+    _gap_closed,
     _supported_cycle_family_lengths,
     solve_ring_fixed_tap_spatial_bnb,
 )
@@ -29,6 +31,12 @@ from pst_decomp.ring_two_stage_decomposition import (
 
 
 class RingSolverBackedSpatialBNBTests(unittest.TestCase):
+    def test_gap_gate_rejects_nonfinite_or_reversed_bounds(self):
+        self.assertFalse(_gap_closed(1.0, float("inf"), 1e-3))
+        self.assertFalse(_gap_closed(1.0, float("nan"), 1e-3))
+        self.assertFalse(_gap_closed(1.0, 1.1, 1e-3))
+        self.assertTrue(_gap_closed(1.0, 0.9995, 1e-3))
+
     def test_fixed_tap_socp_node_solves_below_ac_upper_bound(self):
         case = RingACCase.sample()
         bounds = build_ring_root_bounds(case)
@@ -41,6 +49,81 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertIn(node.solver_name, {"GUROBI", "CLARABEL"})
         self.assertEqual(node.branch_count, 3)
         self.assertGreaterEqual(node.max_angle_residual, 0.0)
+
+    def test_meshed_socp_objective_covers_every_non_slack_bus(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12),
+                RingBranch(2, 3, 0.02, 0.18),
+                RingBranch(3, 0, 0.012, 0.11),
+                RingBranch(0, 2, 0.018, 0.16),
+            ),
+            pq_loads=((0.0, 0.0), (0.02, 0.005), (0.015, 0.005), (0.01, 0.0025)),
+            tap_values=(-1, 0, 1),
+            step_deg=0.2,
+            tap_weight=0.0,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.01, -0.01, -0.01, 0.999, 0.999, 0.999),
+        )
+
+        node = solve_ring_socp_node(case, -1, build_ring_root_bounds(case))
+
+        self.assertIn(node.solver_status, SOLVED_STATUSES)
+        self.assertEqual(len(node.abs_theta_values), case.bus_count - 1)
+        self.assertTrue(
+            all(
+                bound + 1e-7 >= abs(theta)
+                for bound, theta in zip(node.abs_theta_values, node.theta_values[1:])
+            )
+        )
+        self.assertGreaterEqual(
+            node.voltage_deviation_value + 1e-7,
+            max(0.5 * abs(value - 1.0) for value in node.v_sq[1:]),
+        )
+        expected = (
+            node.loss_value
+            + case.angle_weight * sum(node.abs_theta_values) / (case.bus_count - 1)
+            + case.voltage_weight * node.voltage_deviation_value
+        )
+        self.assertAlmostEqual(node.objective_value, expected, places=7)
+
+    def test_meshed_nonzero_tap_cannot_pass_with_only_infeasible_leaves(self):
+        case = RingACCase(
+            branches=(
+                RingBranch(0, 1, 0.01, 0.10, True),
+                RingBranch(1, 2, 0.015, 0.12),
+                RingBranch(2, 3, 0.02, 0.18),
+                RingBranch(3, 0, 0.012, 0.11),
+                RingBranch(0, 2, 0.018, 0.16),
+            ),
+            pq_loads=((0.0, 0.0), (0.02, 0.005), (0.015, 0.005), (0.01, 0.0025)),
+            tap_values=(-1, 0, 1),
+            step_deg=0.2,
+            tap_weight=0.0,
+            loss_weight=1.0,
+            angle_weight=0.1,
+            voltage_weight=0.1,
+            initial_values=(-0.01, -0.01, -0.01, 0.999, 0.999, 0.999),
+        )
+
+        result = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            max_nodes=3,
+            min_solved_nodes=3,
+            gap_tolerance=2.5e-4,
+            use_kocuk_callback_policy=True,
+        )
+
+        self.assertTrue(isfinite(result.lower_bound))
+        self.assertTrue(isfinite(result.upper_bound))
+        self.assertTrue(isfinite(result.gap))
+        self.assertTrue(
+            any(leaf.node.solver_status in SOLVED_STATUSES for leaf in result.leaves)
+        )
 
     def test_fixed_tap_spatial_bnb_can_run_without_node_budget_to_gap_closure(self):
         result = solve_ring_fixed_tap_spatial_bnb(
@@ -204,6 +287,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             bounds,
             node.c_values,
             node.s_values,
+            node.v_sq,
             tolerance=1e-6,
         )
         tightened = solve_ring_socp_node(
@@ -225,9 +309,56 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(affine_counts["cycle_mccormick_sep"], len(cuts))
         for cut in cuts:
             self.assertGreaterEqual(
-                cut.evaluate(tightened.c_values, tightened.s_values),
+                cut.evaluate(tightened.c_values, tightened.s_values, tightened.v_sq),
                 cut.beta - 1e-7,
             )
+
+    def test_kocuk_sep_m_minor_cut_is_valid_for_nonunit_rank_one_ac_point(self):
+        case = RingACCase.sample()
+        bounds = build_ring_root_bounds(case)
+        relaxed = solve_ring_socp_node(
+            case,
+            6,
+            bounds,
+            angle_constraint_ids=frozenset(),
+        )
+        cuts = separate_ring_cycle_mccormick_cuts(
+            case,
+            bounds,
+            relaxed.c_values,
+            relaxed.s_values,
+            relaxed.v_sq,
+            tolerance=1e-6,
+        )
+        ac = solve_ring_fixed_tap(case, -1)
+        rank_one_c = tuple(
+            ac.vm_values[branch.from_bus]
+            * ac.vm_values[branch.to_bus]
+            * cos(ac.theta_values[branch.from_bus] - ac.theta_values[branch.to_bus])
+            for branch in case.branches
+        )
+        rank_one_s = tuple(
+            ac.vm_values[branch.from_bus]
+            * ac.vm_values[branch.to_bus]
+            * sin(ac.theta_values[branch.from_bus] - ac.theta_values[branch.to_bus])
+            for branch in case.branches
+        )
+        rank_one_v = tuple(value * value for value in ac.vm_values)
+
+        self.assertTrue(cuts)
+        self.assertTrue(
+            any(
+                abs(coefficient) > 1e-8
+                for cut in cuts
+                for coefficient in cut.voltage_alpha
+            )
+        )
+        self.assertTrue(
+            all(
+                cut.evaluate(rank_one_c, rank_one_s, rank_one_v) >= cut.beta - 1e-6
+                for cut in cuts
+            )
+        )
 
     def test_ring_cycle_separators_use_detected_cycle_orientation_not_fixed_branch_order(self):
         base = RingACCase.sample()
@@ -247,6 +378,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             bounds,
             node.c_values,
             node.s_values,
+            node.v_sq,
             tolerance=1e-6,
         )
         sdp_cuts = separate_ring_cycle_sdp_cuts(
@@ -275,6 +407,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             bounds,
             node.c_values,
             node.s_values,
+            node.v_sq,
             split_variable_indices=(0, 1, 4, 5),
             tolerance=1e-6,
         )
@@ -299,9 +432,25 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
         self.assertEqual(affine_counts["cycle_mccormick_sep"], len(cuts))
         for cut in cuts:
             self.assertGreaterEqual(
-                cut.evaluate(tightened.c_values, tightened.s_values),
+                cut.evaluate(tightened.c_values, tightened.s_values, tightened.v_sq),
                 cut.beta - 1e-7,
             )
+
+    def test_voltage_aware_cycle_cut_requires_voltage_values_for_audit(self):
+        case = RingACCase.sample()
+        bounds = build_ring_root_bounds(case)
+        node = solve_ring_socp_node(case, 6, bounds, angle_constraint_ids=frozenset())
+        cut = separate_ring_cycle_mccormick_cuts(
+            case,
+            bounds,
+            node.c_values,
+            node.s_values,
+            node.v_sq,
+            tolerance=1e-6,
+        )[0]
+
+        with self.assertRaisesRegex(ValueError, "v_sq_values"):
+            cut.evaluate(node.c_values, node.s_values)
 
     def test_ring_cycle_sdp_separator_adds_kocuk_sep_s_rows(self):
         case = RingACCase.sample()
@@ -393,6 +542,7 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             bounds,
             c_values=(1.0, 1.0, 1.0, -1.0),
             s_values=(0.0, 0.0, 0.0, 0.0),
+            v_sq_values=(1.0, 1.0, 1.0, 1.0),
             tolerance=1e-6,
         )
 
