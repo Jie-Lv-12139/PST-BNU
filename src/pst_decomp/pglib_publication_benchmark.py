@@ -1,0 +1,448 @@
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict, dataclass
+from typing import Sequence
+
+from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
+from .matpower_direct_disjunction import (
+    MatpowerDirectDisjunctionResult,
+    solve_matpower_direct_disjunction,
+)
+from .matpower_luo import MatpowerLuoResult, solve_matpower_luo_decomposition
+from .matpower_network import MatpowerPSTCase, cycle_branch_indices
+from .matpower_perspective import build_matpower_perspective_obbt_pool
+
+
+COMPARATOR_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "M")
+
+
+@dataclass(frozen=True)
+class PGLibPublicationComparatorRow:
+    method: str
+    status: str
+    tap_vector: tuple[int, ...]
+    tap_cost: float
+    objective: float
+    lower_bound: float
+    upper_bound: float
+    gap_percent: float
+    ac_balance_residual: float
+    max_limit_violation: float
+    master_iterations: int
+    scenario_oracle_calls: int
+    unique_tap_vectors_evaluated: int
+    model_solve_count: int
+    spatial_nodes: int
+    main_loop_spatial_nodes: int
+    certificate_spatial_nodes: int
+    root_only_oracles: int
+    branching_oracles: int
+    leaves: int
+    obbt_problems: int
+    cuts_by_family: tuple[tuple[str, int], ...]
+    wall_seconds: float
+    strict_luo_status: str
+    integrated_kocuk_luo_status: str
+    active_path_uses_exhaustive_truth: bool
+
+    @property
+    def cuts_by_family_dict(self) -> dict[str, int]:
+        return dict(self.cuts_by_family)
+
+    def to_record(self) -> dict[str, object]:
+        record = asdict(self)
+        record["tap_vector"] = list(self.tap_vector)
+        record["cuts_by_family"] = self.cuts_by_family_dict
+        return record
+
+
+@dataclass(frozen=True)
+class PGLibPublicationBenchmarkResult:
+    status: str
+    case: str
+    dataset_version: str
+    source_sha256: str
+    source_repository: str
+    source_license: str
+    pst_count: int
+    pst_branch_indices: tuple[int, ...]
+    pst_endpoints: tuple[tuple[int, int], ...]
+    pst_on_cycle: bool
+    tap_domains: tuple[tuple[int, ...], ...]
+    tap_steps_deg: tuple[float, ...]
+    direct_tap_cost: float
+    placement_rule: str
+    placement_information_scope: str
+    placement_scores: tuple[tuple[int, float], ...]
+    truth_tap_vector: tuple[int, ...]
+    truth_objective: float
+    rows: tuple[PGLibPublicationComparatorRow, ...]
+
+    @property
+    def pst_branch_index(self) -> int:
+        return self.pst_branch_indices[0]
+
+    @property
+    def pst_from_bus(self) -> int:
+        return self.pst_endpoints[0][0]
+
+    @property
+    def pst_to_bus(self) -> int:
+        return self.pst_endpoints[0][1]
+
+    @property
+    def tap_values(self) -> tuple[int, ...]:
+        return self.tap_domains[0]
+
+    @property
+    def tap_step_deg(self) -> float:
+        return self.tap_steps_deg[0]
+
+    def to_record(self) -> dict[str, object]:
+        record = {
+            "status": self.status,
+            "case": self.case,
+            "dataset_version": self.dataset_version,
+            "source_sha256": self.source_sha256,
+            "source_repository": self.source_repository,
+            "source_license": self.source_license,
+            "pst_count": self.pst_count,
+            "pst_branch_indices": list(self.pst_branch_indices),
+            "pst_endpoints": [list(value) for value in self.pst_endpoints],
+            "pst_on_cycle": self.pst_on_cycle,
+            "tap_domains": [list(value) for value in self.tap_domains],
+            "tap_steps_deg": list(self.tap_steps_deg),
+            "direct_tap_cost": self.direct_tap_cost,
+            "placement_rule": self.placement_rule,
+            "placement_information_scope": self.placement_information_scope,
+            "placement_scores": [
+                {"branch_index": index, "loading_ratio": score}
+                for index, score in self.placement_scores
+            ],
+            "truth_tap_vector": list(self.truth_tap_vector),
+            "truth_objective": self.truth_objective,
+            "rows": [row.to_record() for row in self.rows],
+        }
+        if self.pst_count == 1:
+            record.update({
+                "pst_branch_index": self.pst_branch_index,
+                "pst_from_bus": self.pst_from_bus,
+                "pst_to_bus": self.pst_to_bus,
+                "tap_values": list(self.tap_values),
+                "tap_step_deg": self.tap_step_deg,
+            })
+        return record
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_record(), indent=2, sort_keys=True) + "\n"
+
+
+def run_pglib_publication_benchmark(
+    study: MatpowerPSTCase,
+    *,
+    methods: Sequence[str] = COMPARATOR_METHODS,
+    require_branching_certificate: bool = False,
+    max_spatial_nodes: int | None = 31,
+    perspective_core_weight: float = 0.9,
+    parametric_obbt_variable_names: Sequence[str] | None = None,
+    direct_use_pobbt: bool = True,
+    placement_evidence=None,
+    require_nonzero_truth: bool = True,
+) -> PGLibPublicationBenchmarkResult:
+    selected_methods = _normalise_methods(methods)
+    if study.tap_cost(study.tap_vectors()[0]) != 0.0:
+        raise ValueError("publication benchmark requires exactly zero PST tap cost")
+    zero, zero_wall = _timed_ac(study, tuple(0 for _ in study.pst_devices))
+    truth_results, truth_wall = _exhaustive_ac_truth(study)
+    truth = min(truth_results, key=lambda result: result.objective)
+    direct_pool = (
+        build_matpower_perspective_obbt_pool(
+            study,
+            core_weight=perspective_core_weight,
+            variable_names=parametric_obbt_variable_names,
+        )
+        if "B2" in selected_methods and direct_use_pobbt
+        else None
+    )
+    rows = tuple(
+        _run_method(
+            method,
+            study,
+            zero,
+            zero_wall,
+            truth,
+            truth_results,
+            truth_wall,
+            direct_pool,
+            require_branching_certificate,
+            max_spatial_nodes,
+            perspective_core_weight,
+            parametric_obbt_variable_names,
+        )
+        for method in selected_methods
+    )
+    placement_rule, information_scope, placement_scores = _placement_fields(
+        placement_evidence
+    )
+    cycle_indices = frozenset(cycle_branch_indices(study.network))
+    return PGLibPublicationBenchmarkResult(
+        status=_benchmark_status(rows, truth, require_nonzero_truth),
+        case=study.network.name,
+        dataset_version=study.network.dataset_version,
+        source_sha256=study.network.source_sha256,
+        source_repository=study.network.source_repository,
+        source_license=study.network.source_license,
+        pst_count=len(study.pst_devices),
+        pst_branch_indices=tuple(device.branch_index for device in study.pst_devices),
+        pst_endpoints=tuple(
+            (
+                study.network.branches[device.branch_index].from_bus,
+                study.network.branches[device.branch_index].to_bus,
+            )
+            for device in study.pst_devices
+        ),
+        pst_on_cycle=all(device.branch_index in cycle_indices for device in study.pst_devices),
+        tap_domains=tuple(device.tap_values for device in study.pst_devices),
+        tap_steps_deg=tuple(device.step_deg for device in study.pst_devices),
+        direct_tap_cost=0.0,
+        placement_rule=placement_rule,
+        placement_information_scope=information_scope,
+        placement_scores=placement_scores,
+        truth_tap_vector=truth.tap_vector,
+        truth_objective=truth.objective,
+        rows=rows,
+    )
+
+
+def _normalise_methods(methods: Sequence[str]) -> tuple[str, ...]:
+    selected = tuple(str(method) for method in methods)
+    if not selected or len(frozenset(selected)) != len(selected):
+        raise ValueError("benchmark methods must be nonempty and unique")
+    unknown = tuple(method for method in selected if method not in COMPARATOR_METHODS)
+    if unknown:
+        raise ValueError(f"unknown publication comparator: {unknown}")
+    return selected
+
+
+def _timed_ac(study, tap_vector):
+    start = time.perf_counter()
+    result = solve_fixed_tap_acopf(study, tap_vector)
+    return result, time.perf_counter() - start
+
+
+def _exhaustive_ac_truth(study):
+    start = time.perf_counter()
+    results = tuple(
+        solve_fixed_tap_acopf(study, tap_vector)
+        for tap_vector in study.tap_vectors()
+    )
+    return results, time.perf_counter() - start
+
+
+def _run_method(
+    method,
+    study,
+    zero,
+    zero_wall,
+    truth,
+    truth_results,
+    truth_wall,
+    direct_pool,
+    require_certificate,
+    max_spatial_nodes,
+    core_weight,
+    variable_names,
+):
+    if method == "B0":
+        return _ac_row("B0", zero, zero_wall, exhaustive=False, oracle_calls=1)
+    if method == "B1":
+        return _ac_row(
+            "B1",
+            truth,
+            truth_wall,
+            exhaustive=True,
+            oracle_calls=len(truth_results),
+        )
+    if method == "B2":
+        direct = solve_matpower_direct_disjunction(
+            study,
+            parametric_obbt_cuts=(direct_pool.cuts if direct_pool is not None else ()),
+        )
+        return _direct_row(direct)
+    luo = solve_matpower_luo_decomposition(
+        study,
+        method=method,
+        relative_gap_tolerance=1e-3 if method == "B3" else 1e-6,
+        max_iterations=study.tap_vector_count + 2,
+        max_spatial_nodes=max_spatial_nodes,
+        perspective_core_weight=core_weight,
+        parametric_obbt_variable_names=variable_names,
+        require_branching_certificate=(
+            require_certificate if method in {"B4", "M"} else False
+        ),
+    )
+    return _luo_row(luo)
+
+
+def _ac_row(method, result: MatpowerACOPFResult, wall, *, exhaustive, oracle_calls):
+    gap = max(0.0, result.objective - result.lower_bound) / max(abs(result.objective), 1.0)
+    status = "PASS" if (
+        result.status in {"OPTIMAL", "TIME_LIMIT_WITH_SOLUTION"}
+        and result.max_power_balance_residual_mva <= 1e-6
+        and result.max_limit_violation <= 1e-6
+    ) else "PARTIAL"
+    return PGLibPublicationComparatorRow(
+        method, status, result.tap_vector, 0.0, result.objective,
+        result.lower_bound, result.objective, 100.0 * gap,
+        result.max_power_balance_residual_mva, result.max_limit_violation,
+        0, oracle_calls, oracle_calls, oracle_calls, 0, 0, 0, 0, 0, 0, 0,
+        (), wall, "NOT_APPLICABLE", "NOT_APPLICABLE", exhaustive,
+    )
+
+
+def _direct_row(result: MatpowerDirectDisjunctionResult):
+    return PGLibPublicationComparatorRow(
+        method="B2",
+        status=result.status,
+        tap_vector=result.selected_tap_vector,
+        tap_cost=0.0,
+        objective=result.ac_upper_bound,
+        lower_bound=result.lower_bound,
+        upper_bound=result.ac_upper_bound,
+        gap_percent=100.0 * result.relative_gap,
+        ac_balance_residual=result.ac_result.max_power_balance_residual_mva,
+        max_limit_violation=result.ac_result.max_limit_violation,
+        master_iterations=0,
+        scenario_oracle_calls=result.ac_oracle_calls,
+        unique_tap_vectors_evaluated=1,
+        model_solve_count=result.model_solve_count,
+        spatial_nodes=0,
+        main_loop_spatial_nodes=0,
+        certificate_spatial_nodes=0,
+        root_only_oracles=0,
+        branching_oracles=0,
+        leaves=0,
+        obbt_problems=0,
+        cuts_by_family=(("parametric_obbt", result.parametric_obbt_cut_count),),
+        wall_seconds=result.runtime_seconds,
+        strict_luo_status="NOT_APPLICABLE",
+        integrated_kocuk_luo_status="NOT_APPLICABLE",
+        active_path_uses_exhaustive_truth=result.active_path_uses_exhaustive_truth,
+    )
+
+
+def _luo_row(result: MatpowerLuoResult):
+    best = tuple(
+        oracle for oracle in result.oracles
+        if oracle.tap_vector == result.best_tap_vector
+    )
+    return PGLibPublicationComparatorRow(
+        method=result.method,
+        status=result.status,
+        tap_vector=result.best_tap_vector or (),
+        tap_cost=result.tap_cost_total,
+        objective=result.upper_bound,
+        lower_bound=result.lower_bound,
+        upper_bound=result.upper_bound,
+        gap_percent=100.0 * result.relative_gap,
+        ac_balance_residual=max((row.ac_balance_residual for row in best), default=float("inf")),
+        max_limit_violation=max((row.ac_limit_violation for row in best), default=float("inf")),
+        master_iterations=result.master_iteration_count,
+        scenario_oracle_calls=len(result.oracles),
+        unique_tap_vectors_evaluated=len(set(result.evaluated_tap_vectors)),
+        model_solve_count=result.master_iteration_count + len(result.oracles),
+        spatial_nodes=result.spatial_node_count,
+        main_loop_spatial_nodes=result.main_loop_spatial_nodes,
+        certificate_spatial_nodes=result.certificate_spatial_nodes,
+        root_only_oracles=result.root_only_oracle_count,
+        branching_oracles=result.branching_oracle_count,
+        leaves=sum(oracle.leaf_count for oracle in result.oracles),
+        obbt_problems=result.obbt_problem_count,
+        cuts_by_family=(
+            ("cglp", result.cglp_cut_count),
+            ("main_loop_cglp", result.main_loop_cglp_cut_count),
+            ("certificate_cglp", result.certificate_cglp_cut_count),
+            ("perspective_master", result.perspective_master_cut_count),
+            ("parametric_obbt", result.parametric_obbt_cut_count),
+            ("cycle", result.cycle_cut_count),
+        ),
+        wall_seconds=result.wall_seconds,
+        strict_luo_status=result.strict_luo_status,
+        integrated_kocuk_luo_status=result.integrated_kocuk_luo_status,
+        active_path_uses_exhaustive_truth=result.active_path_uses_exhaustive_truth,
+    )
+
+
+def _benchmark_status(rows, truth, require_nonzero_truth):
+    algorithms = tuple(
+        row for row in rows if row.method in {"B3", "B4", "B5", "M"}
+    )
+    correct = all(
+        row.tap_vector == truth.tap_vector
+        and abs(row.objective - truth.objective) / max(abs(truth.objective), 1.0) <= 1e-6
+        for row in algorithms
+    )
+    return "PASS" if (
+        rows
+        and all(row.status == "PASS" for row in rows)
+        and correct
+        and (not require_nonzero_truth or any(tap != 0 for tap in truth.tap_vector))
+    ) else "PARTIAL"
+
+
+def _placement_fields(evidence):
+    if evidence is None:
+        return "predeclared_external", "no_discrete_optimum_used", ()
+    return (
+        evidence.rule,
+        evidence.information_scope,
+        tuple((score.branch_index, score.loading_ratio) for score in evidence.scores),
+    )
+
+
+def render_pglib_publication_benchmark_report(
+    result: PGLibPublicationBenchmarkResult,
+) -> str:
+    lines = [
+        f"# {result.case} PST Comparator Gate",
+        "",
+        f"Status: {result.status}",
+        "Trans readiness: PARTIAL",
+        "",
+        "## Immutable Input",
+        "",
+        f"- dataset: `PGLib-OPF {result.dataset_version}`",
+        f"- SHA-256: `{result.source_sha256}`",
+        f"- PST branches: `{result.pst_branch_indices}`",
+        f"- PST on cycle: `{result.pst_on_cycle}`",
+        f"- tap domains: `{result.tap_domains}`",
+        "- direct tap cost: `0.0`",
+        f"- placement rule: `{result.placement_rule}`",
+        f"- placement information: `{result.placement_information_scope}`",
+        "",
+        "## Comparator Results",
+        "",
+        "| Method | Status | Tap | UB | LB | Gap (%) | Unique taps | Root-only oracles | Branching oracles | Main nodes | Certificate nodes | Time (s) |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    lines.extend(
+        f"| {row.method} | {row.status} | {row.tap_vector} | {row.upper_bound:.6f} | "
+        f"{row.lower_bound:.6f} | {row.gap_percent:.6f} | "
+        f"{row.unique_tap_vectors_evaluated} | {row.root_only_oracles} | "
+        f"{row.branching_oracles} | {row.main_loop_spatial_nodes} | "
+        f"{row.certificate_spatial_nodes} | {row.wall_seconds:.3f} |"
+        for row in result.rows
+    )
+    lines.extend((
+        "",
+        "## Interpretation",
+        "",
+        f"The external B1 audit selects tap `{result.truth_tap_vector}` with objective `{result.truth_objective:.9f}`.",
+        "B1 is the only exhaustive-truth row. B2 is one monolithic binary-selector MISOCP and recovers AC only for its selected tap.",
+        "B5 retains M's perspective and pOBBT strengthening but prohibits child spatial nodes; M permits the solver-backed Kocuk spatial tree in the active Luo loop.",
+        "Certificate work is reported separately and is disabled in performance comparisons.",
+        "This gate does not by itself establish multi-PST scalability, DRO risk benefit, repeated-runtime superiority, or Transactions-level readiness.",
+    ))
+    return "\n".join(lines) + "\n"

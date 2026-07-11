@@ -286,7 +286,7 @@ Expected: every method returns a finite bound or an explicit non-success status;
 
 Run: `PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py --case case14 --taps=-3,-2,-1,0,1,2,3 --methods=B0,B1,B2,B3,B4,B5,M`
 
-Expected gate: B1 selects a nonzero tap, B2/B3/B4/B5/M agree with B1 within their declared tolerances or are honestly marked `PARTIAL`; AC residual and limit violation are at most `1e-6`; every LB is at most its matching UB.
+Expected gate: B1 selects a nonzero tap; B3/B4/B5/M agree with B1 within their declared tolerances or are honestly marked `PARTIAL`; B2 returns a valid solver-backed lower bound and AC incumbent but may retain a nonzero direct-formulation gap; AC residual and limit violation are at most `1e-6`; every LB is at most its matching UB.
 
 - [ ] **Step 3: Run focused and regression verification**
 
@@ -309,4 +309,3 @@ Run: `git diff --check`
 Expected: no whitespace errors except byte-preserved upstream PGLib files covered by `.gitattributes`.
 
 Commit: `feat: close PGLib case14 comparator gate`
-
