@@ -22,6 +22,7 @@ from .ring_cycle_topology import (
     select_ring_cycles,
 )
 from .ring_obbt import RingOBBTResult, solve_ring_obbt_bounds
+from .parametric_obbt import ParametricOBBTCut
 from .ring_socp_node import (
     SOLVED_STATUSES,
     RingSOCPNodeResult,
@@ -144,11 +145,9 @@ def _interior_margin(value: float, interval: tuple[float, float]) -> float:
     return min(value - lo, hi - value)
 
 
-def _safe_split(value: float, interval: tuple[float, float]) -> float:
+def _bisection_split(interval: tuple[float, float]) -> float:
     lo, hi = interval
-    if value <= lo + 1e-7 or value >= hi - 1e-7:
-        return 0.5 * (lo + hi)
-    return value
+    return 0.5 * (lo + hi)
 
 
 def _branch_variable(
@@ -163,8 +162,8 @@ def _branch_variable(
     c_margin = _interior_margin(node.c_values[branch_idx], bounds[c_name])
     s_margin = _interior_margin(node.s_values[branch_idx], bounds[s_name])
     if c_margin >= s_margin:
-        return c_name, _safe_split(node.c_values[branch_idx], bounds[c_name])
-    return s_name, _safe_split(node.s_values[branch_idx], bounds[s_name])
+        return c_name, _bisection_split(bounds[c_name])
+    return s_name, _bisection_split(bounds[s_name])
 
 
 def _split_bounds(bounds: Bounds, variable: str, split_value: float) -> tuple[Bounds, Bounds]:
@@ -271,6 +270,7 @@ def _solve_node_with_dynamic_at_cuts(
     use_cycle_mccormick_cut_loop: bool,
     use_cycle_discretized_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...],
 ) -> RingATCutLoopResult:
     use_cycle_ms_cut_loop = use_cycle_mccormick_cut_loop and use_cycle_sdp_cut_loop
     active_cut_ids: frozenset[str] = frozenset()
@@ -296,6 +296,7 @@ def _solve_node_with_dynamic_at_cuts(
         angle_constraint_ids=active_cut_ids if use_angle_cut_loop else None,
         cycle_mccormick_cuts=active_cycle_cuts,
         cycle_sdp_cuts=active_cycle_sdp_cuts,
+        parametric_obbt_cuts=parametric_obbt_cuts,
     )
     solve_count += 1
     for _round in range(max_cut_rounds):
@@ -437,6 +438,7 @@ def _solve_node_with_dynamic_at_cuts(
             angle_constraint_ids=active_cut_ids if use_angle_cut_loop else None,
             cycle_mccormick_cuts=active_cycle_cuts,
             cycle_sdp_cuts=active_cycle_sdp_cuts,
+            parametric_obbt_cuts=parametric_obbt_cuts,
         )
         solve_count += 1
     final_cut_violation = 0.0
@@ -542,6 +544,7 @@ def _solve_node(
     use_cycle_sdp_cut_loop: bool,
     cut_tolerance: float,
     max_cut_rounds: int,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...],
 ) -> RingATCutLoopResult:
     obbt_result: RingOBBTResult | None = None
     solve_bounds = bounds
@@ -552,6 +555,7 @@ def _solve_node(
             bounds,
             improvement_tolerance=max(cut_tolerance, 1e-6),
             use_dual_improvement=use_obbt_dual_improvement,
+            parametric_obbt_cuts=parametric_obbt_cuts,
         )
         solve_bounds = obbt_result.bounds
     if use_cut_loop or use_cycle_mccormick_cut_loop or use_cycle_sdp_cut_loop:
@@ -565,10 +569,16 @@ def _solve_node(
             use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
             use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+            parametric_obbt_cuts=parametric_obbt_cuts,
         )
     else:
         loop = RingATCutLoopResult(
-            solve_ring_socp_node(case, tap, solve_bounds),
+            solve_ring_socp_node(
+                case,
+                tap,
+                solve_bounds,
+                parametric_obbt_cuts=parametric_obbt_cuts,
+            ),
             1,
             0,
             0.0,
@@ -634,6 +644,7 @@ def solve_ring_fixed_tap_spatial_bnb(
     use_cycle_sdp_cut_loop: bool = False,
     cut_tolerance: float = 1e-7,
     max_cut_rounds: int = 8,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
 ) -> RingFixedTapSpatialBNBResult:
     if min_solved_nodes < 1:
         raise ValueError("min_solved_nodes must be positive")
@@ -659,6 +670,7 @@ def solve_ring_fixed_tap_spatial_bnb(
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
         cut_tolerance=cut_tolerance,
         max_cut_rounds=max_cut_rounds,
+        parametric_obbt_cuts=parametric_obbt_cuts,
     )
     root_node = root_loop.node
     counter = 0
@@ -804,6 +816,7 @@ def solve_ring_fixed_tap_spatial_bnb(
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
                 cut_tolerance=cut_tolerance,
                 max_cut_rounds=max_cut_rounds,
+                parametric_obbt_cuts=parametric_obbt_cuts,
             )
             child_node = child_loop.node
             solved_nodes += 1

@@ -18,34 +18,44 @@ Status: COMPLETE
 - master_solver_backed_cut_status: `PASS`
 - fixed_leaf_symbolic_multiplier_closure_status: `PASS`
 - raw_multiplier_row_ledger_closure_status: `PASS`
-- raw_pst_recourse_matrix_parametric_rows: `70/70`
-- raw_pst_recourse_matrix_coefficient_l1: `5553.98`
-- raw_pst_recourse_matrix_cglp_rows: `70/70`
+- raw_pst_recourse_matrix_parametric_rows: `147/147`
+- raw_pst_recourse_matrix_coefficient_l1: `3112.99`
+- raw_pst_recourse_matrix_cglp_rows: `147/147`
 - raw_pst_recourse_matrix_cglp_status: `PASS`
 - max_raw_pst_recourse_matrix_selected_residual: `0.000e+00`
 - pst_recourse_matrix_parametric_status: `PASS`
+- parametric_perspective_floor_status: `PASS`
+- parametric_perspective_core_weight: `0.800000`
+- parametric_perspective_floor_value: `0.0001217971`
+- parametric_perspective_floor_cuts: `8`
+- parametric_perspective_floor_dual_gap: `7.231e-09`
+- parametric_perspective_floor_solver_warnings: `0`
+- parametric_perspective_obbt_status: `PASS_WITH_SOLVER_WARNING`
+- parametric_perspective_obbt_cuts: `32`
+- parametric_perspective_obbt_dual_gap: `9.090e-09`
+- parametric_perspective_obbt_solver_warnings: `2`
 - strict_luo_decomposition_status: `PASS`
 - integrated_benders_kocuk_luo_status: `PASS`
 - active_ring_kocuk_luo_solver_backed_closure_status: `PASS`
 - second_stage_branching_certificate_status: `PASS`
 - second_stage_branching_certificate_solved_nodes: `3`
 - second_stage_branching_certificate_leaves: `2`
-- second_stage_branching_certificate_gap: `5.469e-06`
+- second_stage_branching_certificate_gap: `5.021e-06`
 - validated_fallback_cut_count: `0`
 - best_tap: `-1`
 - reported_solution_tap: `-1`
 - objective_value: `0.0001905657`
-- lower_bound: `0.0000000000`
-- gap: `1.906e-04`
+- lower_bound: `0.0001217971`
+- gap: `6.877e-05`
 - benders_gap_closed: `True`
 - theory_closure_status: `KOCUK_LUO_TWO_STAGE_AC_PST_CLOSURE`
 - final_master_selected_tap: `1`
-- final_master_eta: `0.0000000000`
+- final_master_eta: `0.0001217971`
 - final_master_y: `(0, 0, 1)`
 - final_master_cut_rows: `6`
 - final_master_active_cuts: `0`
 - final_master_cut_viol: `0.000e+00`
-- final_master_min_cut_slack: `5.805e-04`
+- final_master_min_cut_slack: `1.796e-04`
 - first_selected_tap: `0`
 - evaluated_taps: `(0, -1)`
 - master_visited_taps: `2/3`
@@ -63,14 +73,14 @@ Status: COMPLETE
 - aggregation_status: `worst_case_probability_aggregation`
 - scenario_load_multipliers: `(0.999, 1.001)`
 - scenario_probability_rows: `(0.3, 0.7), (0.7, 0.3)`
-- scenario_cut_values: `(0.0001846637, 0.0001852292); (0.0003503699, 0.0003511087)`
-- scenario_cglp_certificate_counts: `(3, 3); (5, 5)`
-- scenario_cglp_certificate_residual_max: `8.132e-19`
+- scenario_cut_values: `(0.0001851809, 0.0001856976); (0.0003527095, 0.0003534736)`
+- scenario_cglp_certificate_counts: `(2, 2); (3, 3)`
+- scenario_cglp_certificate_residual_max: `1.090e-10`
 - scenario_raw_multiplier_row_ledger_status: `PASS`
 - complement_floor_certificate_status: `PASS`
 - scenario_cut_oracle_lower_status: `PASS`
-- scenario_cut_oracle_lower_slack_range: `[2.457e-12, 4.895e-08]`
-- scenario_aggregated_cut_oracle_lower_slack_min: `5.697e-09`
+- scenario_cut_oracle_lower_slack_range: `[1.679e-12, 1.749e-09]`
+- scenario_aggregated_cut_oracle_lower_slack_min: `3.484e-10`
 - scenario_cut_oracle_lower_violation_max: `0.000e+00`
 - dual_row_status: `MASTER_SELECTED_TAP_SET_RAW_SYMBOLIC_MULTIPLIER_NODE_ROWS_WITH_COMPLEMENT_FLOOR_NOT_FULL_KOCUK_LUO`
 - second_stage_oracle_min_solved_nodes: `3`
@@ -113,8 +123,8 @@ Status: COMPLETE
 
 | iter | tap | master_LB | master_cut_rows | master_active_cuts | master_cut_viol | master_min_cut_slack | oracle_LB | oracle_UB | incumbent | gap | cut_solves | separated_cuts | detected_cycles | scheduled_cycles | detected_sdp_cycles | scheduled_sdp_cycles | detected_kocuk_cycle_families | scheduled_kocuk_cycle_families | unsupported_kocuk_cycle_families | cycle_sep_cuts | cycle_sdp_sep_cuts | cycle_ms_sep_cuts | final_cut_viol | final_cycle_sep_viol | final_cycle_sdp_sep_viol | final_cycle_ms_sep_viol | scenarios | scenario_agg | dual_leaves | bnu_tap_status | bnu_taps | bnu_covered_taps | bnu_missing_taps | bnu_leaf_status | bnu_leaves | bnu_dual_leaves | bnu_missing_leaves | bnu_partition_status | bnu_partition_leaves | bnu_partition_gap | bnu_partition_depth | dual_row_gap | cglp_cert_gap | symbolic_rows | raw_pst_rows | raw_loss_rows | raw_param_rows | raw_loss_param_rows | raw_pst_mult_rows | raw_pst_mult_active | raw_pst_mult_l1 | raw_pst_sym_rows | raw_pst_sym_l1 | raw_pst_sym_resid | raw_affine_mult_rows | raw_affine_mult_active | raw_affine_mult_l1 | raw_affine_mult_const_l1 | raw_affine_sym_rows | raw_affine_sym_const_l1 | raw_affine_sym_resid | raw_conic_sym_rows | raw_conic_sym_l1 | raw_conic_sym_const_l1 | raw_conic_sym_resid | raw_symbolic_piece_rows | raw_symbolic_replaced_affine | raw_symbolic_source_rows | raw_symbolic_projected_rows | raw_symbolic_replaced_rows | raw_symbolic_unaccounted_rows | raw_symbolic_candidates | raw_symbolic_gap | raw_symbolic_node_cuts | raw_symbolic_node_gap | raw_symbolic_node_full_rows | raw_symbolic_node_selector_rows | raw_symbolic_node_nonselected_l1 | raw_symbolic_node_raw_const_l1 | raw_symbolic_coverage | raw_symbolic_covered_rows | raw_symbolic_uncovered_rows | raw_inventory_rows | raw_unexported_rows | raw_dual_obj_gap | raw_affine_rows | raw_conic_rows | raw_recourse_unexported | raw_affine_resid | raw_conic_resid | row_mode | cut |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0 | 0.0000000000 | 0 | 0 | 0.000e+00 | 0.000e+00 | 0.0003509003 | 0.0003634544 | 0 | 3.635e-04 | 8 | 12 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 3 | 5 | 8 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 2 | SELECTED_TAP_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC | 3 | 1 | 2 | SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC | 2 | 2 | 0 | PASS | 2 | 0.000e+00 | 1 | 2.090e-09 | 0.000e+00 | 2 | 6 | 2 | 10 | 2 | 10 | 6 | 5.596e-03 | 6 | 5.596e-03 | 1.387e-09 | 112 | 103 | 4.455e+01 | 1.991e+00 | 103 | 1.991e+00 | 2.013e-09 | 6 | 1.136e+01 | 0.000e+00 | 4.728e-09 | 109 | 6 | 115 | 109 | 6 | 0 | 2 | 1.321e-12 | 2 | 1.321e-12 | 2 | 0 | 0.000e+00 | 5.598e-03 | FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC | 118 | 0 | 110 | 104 | 0.000e+00 | 112 | 6 | 0 | 2.013e-09 | 4.728e-09 | selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor | luo_mehrotra_worst_case_aggregated_scenario_cuts |
-| 2 | -1 | 0.0000000000 | 3 | 0 | 0.000e+00 | 7.417e-04 | 0.0001850742 | 0.0001905657 | -1 | 1.906e-04 | 10 | 12 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 4 | 6 | 10 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 4 | MASTER_SELECTED_TAP_SET_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC | 3 | 2 | 1 | MASTER_SELECTED_TAP_SET_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC | 4 | 4 | 0 | PASS | 4 | 0.000e+00 | 1 | 4.895e-08 | 0.000e+00 | 4 | 12 | 4 | 20 | 4 | 20 | 12 | 9.451e-03 | 12 | 9.981e-03 | 9.264e-09 | 223 | 214 | 8.771e+01 | 5.103e+00 | 214 | 5.103e+00 | 9.264e-09 | 12 | 2.019e+01 | 0.000e+00 | 4.728e-09 | 226 | 12 | 238 | 226 | 12 | 0 | 4 | 1.321e-12 | 4 | 1.321e-12 | 4 | 0 | 0.000e+00 | 9.453e-03 | FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC | 235 | 0 | 219 | 207 | 0.000e+00 | 223 | 12 | 0 | 9.264e-09 | 4.728e-09 | selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 1 | 0 | 0.0001217971 | 0 | 0 | 0.000e+00 | 0.000e+00 | 0.0003532449 | 0.0003634544 | 0 | 2.417e-04 | 10 | 12 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 7 | 8 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 1 | SELECTED_TAP_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC | 3 | 1 | 2 | SELECTED_TAP_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC | 1 | 1 | 0 | PASS | 2 | 0.000e+00 | 1 | 1.749e-09 | 0.000e+00 | 1 | 19 | 1 | 21 | 1 | 21 | 19 | 4.610e-04 | 19 | 4.610e-04 | 3.604e-10 | 72 | 72 | 1.306e+01 | 1.006e-01 | 72 | 1.006e-01 | 3.604e-10 | 3 | 1.087e+01 | 0.000e+00 | 1.311e-09 | 75 | 19 | 94 | 75 | 19 | 0 | 1 | 5.421e-20 | 1 | 1.588e-17 | 1 | 0 | 1.770e-08 | 1.082e-04 | FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC | 75 | 0 | 71 | 52 | 0.000e+00 | 72 | 3 | 0 | 3.604e-10 | 1.311e-09 | selected_tap_raw_symbolic_multiplier_node_rows_with_complement_floor | luo_mehrotra_worst_case_aggregated_scenario_cuts |
+| 2 | -1 | 0.0001217971 | 3 | 0 | 0.000e+00 | 2.301e-04 | 0.0001855434 | 0.0001905657 | -1 | 6.877e-05 | 11 | 13 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 2 | 8 | 10 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 0.000e+00 | 2 | worst_case_probability_aggregation | 2 | MASTER_SELECTED_TAP_SET_BNU_WITH_COMPLEMENT_FLOOR_CGLP_NOT_FULL_PARAMETRIC | 3 | 2 | 1 | MASTER_SELECTED_TAP_SET_ALL_SOLVED_LEAVES_IN_BNU_CGLP_NOT_FULL_PARAMETRIC | 2 | 2 | 0 | PASS | 4 | 0.000e+00 | 1 | 1.749e-09 | 2.095e-12 | 2 | 38 | 2 | 42 | 2 | 42 | 26 | 7.040e-04 | 26 | 7.040e-04 | 3.604e-10 | 148 | 125 | 2.575e+01 | 2.009e-01 | 125 | 2.009e-01 | 3.604e-10 | 6 | 2.173e+01 | 0.000e+00 | 1.311e-09 | 131 | 26 | 157 | 131 | 26 | 0 | 2 | 6.832e-13 | 2 | 6.832e-13 | 2 | 0 | 1.771e-08 | 1.661e-04 | FIXED_LEAF_ALL_RAW_AC_SOC_DUAL_ROWS_EXPORTED_NOT_FULL_PARAMETRIC | 154 | 0 | 146 | 108 | 0.000e+00 | 148 | 6 | 0 | 3.604e-10 | 1.311e-09 | selected_tap_set_full_raw_symbolic_multiplier_node_rows_with_complement_floor | luo_mehrotra_worst_case_aggregated_scenario_cuts |
 
 ## Interpretation
 

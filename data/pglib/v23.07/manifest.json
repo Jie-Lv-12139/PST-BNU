@@ -1,0 +1,11 @@
+{
+  "dataset": "PGLib-OPF",
+  "license": "CC-BY-4.0",
+  "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+  "source_tag": "v23.07",
+  "files": {
+    "pglib_opf_case5_pjm.m": {
+      "sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    }
+  }
+}

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from math import isfinite
 
 from .ring_ac_pst import RingACCase
+from .parametric_obbt import ParametricOBBTCut
 from .ring_socp_node import RawConstraintInventoryRow, RingSOCPNodeResult
 from .ring_socp_node import SOLVED_STATUSES, solve_ring_socp_node
 from .spatial_branching import Bounds
@@ -286,6 +287,7 @@ def solve_ring_obbt_bounds(
     *,
     improvement_tolerance: float = 1e-3,
     use_dual_improvement: bool = False,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
 ) -> RingOBBTResult:
     updated: Bounds = dict(bounds)
     problem_results: tuple[RingOBBTBoundResult, ...] = ()
@@ -299,6 +301,7 @@ def solve_ring_obbt_bounds(
                     case,
                     tap,
                     bounds,
+                    parametric_obbt_cuts=parametric_obbt_cuts,
                     objective_variable=(variable_name, variable_index),
                     objective_sense=objective_sense,
                 )

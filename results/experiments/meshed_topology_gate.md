@@ -1,9 +1,9 @@
 # Meshed Kocuk-Luo Topology Gate
 
-Status: PARTIAL
+Status: PASS
 Active Path: PASS
-Relative Gap Gate: FAIL
-Topology Gate: PARTIAL
+Relative Gap Gate: PASS
+Topology Gate: PASS
 Trans Readiness: PARTIAL
 
 ## Material Passport
@@ -26,33 +26,37 @@ Trans Readiness: PARTIAL
 
 - AC_truth_best_tap: `-1`
 - Benders_best_tap: `-1`
-- objective: `0.0001668326`
-- zero_tap_objective: `0.0002620977`
-- AC_max_residual: `5.351e-14`
-- lower_bound: `0.0000000000`
-- upper_bound: `0.0001668326`
-- absolute_gap: `1.668e-04`
-- relative_gap_percent: `100.000`
+- objective: `0.0005685943`
+- zero_tap_objective: `0.0005696460`
+- AC_max_residual: `1.072e-14`
+- lower_bound: `0.0005685686`
+- upper_bound: `0.0005685943`
+- absolute_gap: `2.575e-08`
+- relative_gap_percent: `0.005`
+- parametric_perspective_floor: `0.0005685621`
+- parametric_perspective_floor_status: `PASS`
+- parametric_perspective_obbt_status: `PASS_WITH_SOLVER_WARNING`
+- parametric_perspective_obbt_cuts: `32`
 - evaluated_taps: `(0, -1)`
 - strict_luo_chain_at_absolute_tolerance: `PASS`
 - integrated_kocuk_luo_chain_at_absolute_tolerance: `PASS`
-- publication_exactness_status: `FAIL`
+- publication_exactness_status: `PASS`
 - cycle_scheduler: `KOCUK_CONFIGURED_CYCLE_BASIS_FAMILY_SCHEDULER`
 - cycle_coverage_scope: `configured Kocuk cycle basis; not all-simple-cycle coverage`
-- elapsed_seconds: `90.428065`
+- elapsed_seconds: `46.516488`
 
 ## Iterations
 
 | iter | tap | master LB | oracle LB | oracle UB | incumbent UB | gap |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 0.0000000000 | 0.0002499311 | 0.0002622065 | 0.0002622065 | 2.622e-04 |
-| 2 | -1 | 0.0000000000 | 0.0001591623 | 0.0001668326 | 0.0001668326 | 1.668e-04 |
+| 1 | 0 | 0.0005685621 | 0.0005699428 | 0.0005699078 | 0.0005699078 | 1.346e-06 |
+| 2 | -1 | 0.0005685621 | 0.0005685805 | 0.0005685943 | 0.0005685943 | 3.221e-08 |
 
 ## Interpretation
 
 This checkpoint demonstrates that the same active master/CGLP/spatial-BNB
 path runs on a chorded meshed topology with a configured fundamental cycle
 basis, keeps the PST tap cost at zero, and matches the nonzero AC tap truth.
-Because the lower bound is zero and the relative gap is 100%, it does not
-prove solver closure or exactness. It remains PARTIAL for Transactions, and
-the case is not a standard benchmark.
+The solver-backed exactness gate passes with a relative gap of 0.005%.
+This synthetic topology gate does not establish publication-scale performance;
+Transactions readiness remains PARTIAL until standard benchmarks and baselines pass.

@@ -63,6 +63,76 @@ toward PST siting and sizing.
 - Final core regression for this milestone: `90 passed` in `488.75 s`, covering
   AC truth, cycle topology, solver-backed Kocuk spatial BNB, Luo Benders/CGLP,
   the full meshed checkpoint, theory-mainline documentation, and readiness.
+- Began the main cross-tap-bound fix with a perspective-safe parametric SOCP.
+  It disaggregates the PST-dependent lifted state as `z_t = y_t x`, keeps the
+  recourse matrix fixed, and exports affine dual cuts from fractional simplex
+  anchors without solving any unvisited AC/Kocuk oracle.
+- Added solver-backed perspective pOBBT lower/upper cuts for selected lifted
+  variables and verified them against every one-hot tap on the chorded mesh.
+  The four-core recourse cut pool gives a positive all-tap master floor near
+  `7.89e-5`, replacing the previous zero complement floor. One CLARABEL core
+  solve is currently `optimal_inaccurate`; its dual reconstruction gap is below
+  `1e-8`, a conservative gap margin is subtracted from the cut, and the status
+  remains explicitly `PASS_WITH_SOLVER_WARNING` rather than plain `PASS`.
+- The perspective floor is now active in both the ring demo and chorded-mesh
+  Benders master. Sixteen selective pOBBT rows per scenario (four core anchors,
+  lower/upper, PST-branch `c/s`), `32` in the two-scenario run, now pass through
+  fixed-tap OBBT and every Kocuk spatial node, enter the raw PST parametric row
+  inventory, and reconstruct inside the Luo symbolic multiplier node cut with
+  nonzero cross-tap coefficients. Distinct load scenarios build distinct pools;
+  no scenario reuses another scenario's pOBBT rows. The full parameterized
+  publication gate remains open because the master bound is still too weak, not
+  because the pOBBT rows are detached.
+- Re-ran the chorded-mesh experiment with a tighter `1.5e-4` absolute stopping
+  tolerance. The lower bound increased from `0` to `7.893540e-5`, the relative
+  gap fell from `100%` to `52.686%`, taps remained `(0,-1)`, and AC truth and
+  Benders still selected the zero-cost nonzero tap `-1`. This is material
+  progress on the main blocker, but the publication exactness gate remains
+  `FAIL`.
+- Corrected the Kocuk spatial split rule from incumbent-value splitting to the
+  interval midpoint required by the paper and the theory mainline. The child
+  boxes now implement a literal bisection and retain exact parent-box coverage.
+- Replaced the earlier angle-penalty-driven synthetic mesh with an asymmetric
+  four-bus loss/voltage case. The PST is the sole device on cycle edge `1-2`,
+  tap cost and angle penalty are both zero, and the physical AC objective selects
+  tap `-1` because it improves network loss/voltage performance.
+- Closed the strict two-scenario topology gate with perspective core weight
+  `0.99`, absolute tolerance `5e-7`, and angle tolerance `1e-8`. The master
+  evaluated taps `(0,-1)` rather than all three taps; AC truth and Benders select
+  `-1`, `LB=5.685686e-4`, `UB=5.685943e-4`, and the relative gap is `0.00453%`.
+  A separate solver-backed certificate processes at least three spatial nodes.
+  The topology/exactness gate is now `PASS`, while Transactions readiness remains
+  `PARTIAL` until standard cases, comparators, and scaling evidence are complete.
+- Added a structured, non-evaluating MATPOWER parser and immutable PGLib-OPF
+  v23.07 manifest for `pglib_opf_case5_pjm` (SHA-256
+  `cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f`).
+  The standard physical kernel includes generator P/Q costs and limits, PQ
+  capability curves, dispatchable-load power factor, bus shunts, branch
+  charging, transformer ratio/shift, thermal limits, and MATPOWER angle/rating
+  sentinel semantics.
+- Ported the Kocuk node, EC/AT rows, cycle-basis SEP(M), discretized SEP(M),
+  SEP(S), optimization/dual OBBT, midpoint spatial BNB, perspective floor, and
+  pOBBT pool onto that standard physical model. A constant-head SOC dual-sign
+  defect exposed by thermal limits was corrected in the shared dual objective
+  reconstruction.
+- Added the standard Luo master/BNU/CGLP loop. Its active B3/B4/M path solves
+  only the master-selected tap, exports every fixed-leaf solver dual row, uses
+  the certified spatial leaf cover, and aggregates scenario rows with the TV
+  support LP. External exhaustive AC values remain isolated in B1.
+- Ran the seven-position zero-cost comparator gate. B1, B3, B4, and M all
+  select nonzero tap `-2`; B1 objective is `15004.650508222`. B3 closes at
+  `0.032886%`, B4 at `9.29e-8%`, and M at `6.06e-8%`. B4 uses `128` cycle
+  cuts and `240` OBBT subproblems; M additionally uses eight perspective master
+  cuts and `192` pOBBT rows. After root bounds close the global master, both B4
+  and M process a three-node incumbent spatial tree and return its leaf CGLP
+  cut to the same master. Raw and rendered results are
+  `results/experiments/pglib_case5_comparators.json/.md`.
+- Interpretation remains deliberately narrow: M visited all seven taps and
+  took about `74.3 s` versus B4's `37.1 s` in the current raw run; the spatial refinement certifies
+  the branch path but does not improve this small-case performance. The result
+  closes the first standard
+  correctness/transfer milestone, not the pruning, branching-benefit,
+  scalability, or Transactions-readiness gates.
 
 ## 2026-07-09 Active Closure
 

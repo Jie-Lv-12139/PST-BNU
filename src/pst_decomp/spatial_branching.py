@@ -77,7 +77,7 @@ def select_spatial_branch(
         return SpatialBranchDecision(
             point.branch_id,
             c_name,
-            float(point.c_value),
+            0.5 * (c_bounds[0] + c_bounds[1]),
             float(residual),
             float(c_margin),
             float(s_margin),
@@ -85,7 +85,7 @@ def select_spatial_branch(
     return SpatialBranchDecision(
         point.branch_id,
         s_name,
-        float(point.s_value),
+        0.5 * (s_bounds[0] + s_bounds[1]),
         float(residual),
         float(c_margin),
         float(s_margin),

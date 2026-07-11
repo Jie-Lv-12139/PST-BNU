@@ -2,8 +2,22 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from itertools import combinations, permutations
+from typing import Protocol
 
-from .ring_ac_pst import RingACCase
+
+class CycleBranch(Protocol):
+    from_bus: int
+    to_bus: int
+
+
+class CycleNetwork(Protocol):
+    bus_count: int
+    branches: tuple[CycleBranch, ...]
+    cycle_family_mode: str
+
+
+def _is_active(branch: CycleBranch) -> bool:
+    return int(getattr(branch, "status", 1)) > 0
 
 
 @dataclass(frozen=True)
@@ -17,11 +31,13 @@ RingThreeCycle = RingSimpleCycle
 
 
 def _oriented_branch(
-    case: RingACCase,
+    case: CycleNetwork,
     from_bus: int,
     to_bus: int,
 ) -> tuple[int, int] | None:
     for idx, branch in enumerate(case.branches):
+        if not _is_active(branch):
+            continue
         if branch.from_bus == from_bus and branch.to_bus == to_bus:
             return idx, 1
         if branch.from_bus == to_bus and branch.to_bus == from_bus:
@@ -29,7 +45,7 @@ def _oriented_branch(
     return None
 
 
-def find_ring_three_cycles(case: RingACCase) -> tuple[RingThreeCycle, ...]:
+def find_ring_three_cycles(case: CycleNetwork) -> tuple[RingThreeCycle, ...]:
     cycles: tuple[RingThreeCycle, ...] = ()
     for a_bus, b_bus, c_bus in combinations(range(case.bus_count), 3):
         edges = (
@@ -64,7 +80,7 @@ def _canonical_cycle(cycle: tuple[int, ...]) -> tuple[int, ...]:
 
 
 def find_ring_simple_cycles(
-    case: RingACCase,
+    case: CycleNetwork,
     *,
     cycle_size: int,
 ) -> tuple[RingSimpleCycle, ...]:
@@ -102,7 +118,7 @@ def find_ring_simple_cycles(
     return cycles
 
 
-def find_ring_sdp_cycles(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
+def find_ring_sdp_cycles(case: CycleNetwork) -> tuple[RingSimpleCycle, ...]:
     cycles: tuple[RingSimpleCycle, ...] = ()
     for cycle_size in range(3, case.bus_count + 1):
         cycles = cycles + find_ring_simple_cycles(case, cycle_size=cycle_size)
@@ -110,7 +126,7 @@ def find_ring_sdp_cycles(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
 
 
 def _branch_sign(
-    case: RingACCase,
+    case: CycleNetwork,
     branch_idx: int,
     from_bus: int,
     to_bus: int,
@@ -124,7 +140,7 @@ def _branch_sign(
 
 
 def _tree_path(
-    case: RingACCase,
+    case: CycleNetwork,
     adjacency: tuple[tuple[tuple[int, int], ...], ...],
     start: int,
     target: int,
@@ -155,7 +171,7 @@ def _tree_path(
     return tuple(reversed(reversed_nodes)), tuple(reversed(reversed_edges))
 
 
-def find_ring_cycle_basis(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
+def find_ring_cycle_basis(case: CycleNetwork) -> tuple[RingSimpleCycle, ...]:
     """Return a deterministic fundamental cycle basis in branch input order."""
 
     component_parent = list(range(case.bus_count))
@@ -168,6 +184,8 @@ def find_ring_cycle_basis(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
     tree_edges: list[int] = []
     non_tree_edges: list[int] = []
     for branch_idx, branch in enumerate(case.branches):
+        if not _is_active(branch):
+            continue
         from_root = find_component(branch.from_bus)
         to_root = find_component(branch.to_bus)
         if from_root == to_root:
@@ -219,7 +237,7 @@ def find_ring_cycle_basis(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
     return cycles
 
 
-def select_ring_cycles(case: RingACCase) -> tuple[RingSimpleCycle, ...]:
+def select_ring_cycles(case: CycleNetwork) -> tuple[RingSimpleCycle, ...]:
     if case.cycle_family_mode == "all_simple":
         return find_ring_sdp_cycles(case)
     if case.cycle_family_mode == "cycle_basis":

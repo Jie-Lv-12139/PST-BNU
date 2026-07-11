@@ -9,6 +9,7 @@ from typing import Any
 
 import cvxpy as cp
 
+from .parametric_obbt import ParametricOBBTCut
 from .at_envelopes import compute_at_planes
 from .ring_ac_pst import RingACCase, RingACPFTapResult, _ybus
 from .ring_cycle_mccormick import RingCycleMcCormickCut
@@ -806,6 +807,89 @@ def _raw_pst_loss_parametric_rows(
         )
     return rows
 
+
+def _parametric_obbt_variable(
+    case: RingACCase,
+    variable_name: str,
+    v_sq,
+    c_var,
+    s_var,
+) -> tuple[Any, int]:
+    if variable_name.startswith("v_sq_"):
+        idx = int(variable_name.removeprefix("v_sq_"))
+        if idx < 0 or idx >= case.bus_count:
+            raise ValueError(f"invalid pOBBT variable {variable_name}")
+        return v_sq[idx], idx
+    if variable_name.startswith("cij_"):
+        idx = int(variable_name.removeprefix("cij_"))
+        if idx < 0 or idx >= case.branch_count:
+            raise ValueError(f"invalid pOBBT variable {variable_name}")
+        return c_var[idx], case.bus_count + idx
+    if variable_name.startswith("sij_"):
+        idx = int(variable_name.removeprefix("sij_"))
+        if idx < 0 or idx >= case.branch_count:
+            raise ValueError(f"invalid pOBBT variable {variable_name}")
+        return s_var[idx], case.bus_count + case.branch_count + idx
+    raise ValueError(f"unsupported pOBBT variable {variable_name}")
+
+
+def _raw_parametric_obbt_rows(
+    *,
+    case: RingACCase,
+    tap: int,
+    constraints: tuple[tuple[str, ParametricOBBTCut, int, Any], ...],
+    x_values: tuple[float, ...],
+) -> tuple[RawPSTParametricRow, ...]:
+    y = tuple(1.0 if domain_tap == tap else 0.0 for domain_tap in case.tap_values)
+    rows: tuple[RawPSTParametricRow, ...] = ()
+    for row_id, cut, x_index, _constraint in constraints:
+        x_coefficients = tuple(
+            float(value) for value in cut.q_coefficients
+        ) + (0.0,)
+        lhs = _dot(tuple(float(value) for value in cut.r_coefficients), y) + _dot(
+            x_coefficients,
+            x_values,
+        )
+        rows = rows + (
+            RawPSTParametricRow(
+                row_id=row_id,
+                source_dual_row_id=row_id,
+                node=-1,
+                quantity=f"parametric_obbt_{cut.sense}",
+                sign=1,
+                form="R_y_plus_Q_x_ge_rhs_parametric_obbt",
+                x_coefficients=x_coefficients,
+                x_coefficients_by_tap=tuple(
+                    x_coefficients for _domain_tap in case.tap_values
+                ),
+                technology_coefficients=tuple(
+                    float(value) for value in cut.r_coefficients
+                ),
+                rhs_constant=float(cut.rhs),
+                active_residual=max(0.0, float(cut.rhs) - lhs),
+            ),
+        )
+    return rows
+
+
+def _raw_parametric_obbt_dual_rows(
+    constraints: tuple[tuple[str, ParametricOBBTCut, int, Any], ...],
+) -> tuple[RawPSTBalanceDualRow, ...]:
+    rows: tuple[RawPSTBalanceDualRow, ...] = ()
+    for row_id, cut, _x_index, constraint in constraints:
+        dual_value = _scalar_dual(getattr(constraint, "dual_value", None))
+        if not isfinite(dual_value):
+            continue
+        rows = rows + (
+            RawPSTBalanceDualRow(
+                row_id=row_id,
+                node=-1,
+                quantity=f"parametric_obbt_{cut.sense}",
+                dual_value=dual_value,
+            ),
+        )
+    return rows
+
 def _total_real_injection(case: RingACCase, tap: int, v_sq, c_var, s_var):
     return sum(
         _balance_exprs(case, tap, node, v_sq, c_var, s_var)[0]
@@ -981,6 +1065,7 @@ def solve_ring_socp_node(
     angle_constraint_ids: frozenset[str] | None = None,
     cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = (),
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     objective_variable: tuple[str, int] | None = None,
     objective_sense: str = "min",
 ) -> RingSOCPNodeResult:
@@ -1085,6 +1170,31 @@ def solve_ring_socp_node(
         if angle_constraint_ids is not None and row_id not in angle_constraint_ids:
             continue
         add_constraint(row_id, "angle_envelope", angle_constraint)
+    y = tuple(1.0 if domain_tap == tap else 0.0 for domain_tap in case.tap_values)
+    raw_parametric_obbt_constraints: tuple[
+        tuple[str, ParametricOBBTCut, int, Any], ...
+    ] = ()
+    for cut_idx, cut in enumerate(parametric_obbt_cuts):
+        variable, x_index = _parametric_obbt_variable(
+            case,
+            cut.variable_name,
+            v_sq,
+            c_var,
+            s_var,
+        )
+        bound = cut.bound_value(y)
+        constraint = variable >= bound if cut.sense == "lower" else variable <= bound
+        row_id = f"parametric_obbt_{cut_idx}_{cut.sense}_{cut.variable_name}"
+        add_constraint(
+            row_id,
+            "parametric_obbt",
+            constraint,
+            pst_dependent=True,
+            exported_parametric=True,
+        )
+        raw_parametric_obbt_constraints = raw_parametric_obbt_constraints + (
+            (row_id, cut, x_index, constraint),
+        )
     loss_epigraph_constraint = loss >= _total_real_injection(case, tap, v_sq, c_var, s_var)
     for node in range(1, bus_count):
         add_constraint(
@@ -1243,20 +1353,30 @@ def solve_ring_socp_node(
     )
     angle_residuals = _angle_residuals(case, values[1], values[2], values[3])
     max_p, max_q, max_soc = ring_lifted_residuals(case, tap, values[0], values[1], values[2])
-    raw_pst_rows = _raw_pst_balance_rows(raw_pst_balance_constraints)
+    raw_balance_rows = _raw_pst_balance_rows(raw_pst_balance_constraints)
+    raw_parametric_obbt_dual_rows = _raw_parametric_obbt_dual_rows(
+        raw_parametric_obbt_constraints
+    )
+    raw_pst_rows = raw_balance_rows + raw_parametric_obbt_dual_rows
     raw_pst_loss_rows = _raw_pst_loss_rows(raw_pst_loss_constraints)
     x_values = _x_vector(values[0], values[1], values[2], values[6])
     raw_pst_parametric_rows = (
         _raw_pst_balance_parametric_rows(
             case=case,
             tap=tap,
-            balance_rows=raw_pst_rows,
+            balance_rows=raw_balance_rows,
             x_values=x_values,
         )
         + _raw_pst_loss_parametric_rows(
             case=case,
             tap=tap,
             loss_rows=raw_pst_loss_rows,
+            x_values=x_values,
+        )
+        + _raw_parametric_obbt_rows(
+            case=case,
+            tap=tap,
+            constraints=raw_parametric_obbt_constraints,
             x_values=x_values,
         )
     )

@@ -107,7 +107,7 @@ class TransReadinessTests(unittest.TestCase):
             "Manuscript claim/reference integrity gate",
         )
 
-    def test_meshed_topology_gate_is_passing_evidence_but_still_blocking(self):
+    def test_meshed_topology_gate_is_complete_evidence_but_suite_still_blocking(self):
         matrix = build_trans_readiness_matrix(ROOT)
 
         item = next(
@@ -116,9 +116,9 @@ class TransReadinessTests(unittest.TestCase):
             if row.requirement == "Meshed active Kocuk-Luo topology gate"
         )
 
-        self.assertEqual(item.state, "partial")
+        self.assertEqual(item.state, "complete")
         self.assertTrue(item.blocking)
-        self.assertEqual(item.evidence_status, "PARTIAL")
+        self.assertEqual(item.evidence_status, "PASS")
 
     def test_overall_verdict_is_not_ready_until_blocking_gaps_close(self):
         matrix = build_trans_readiness_matrix(ROOT)

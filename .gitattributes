@@ -1,0 +1,2 @@
+# Preserve official PGLib MATPOWER snapshots byte-for-byte, including upstream line endings.
+data/pglib/**/*.m whitespace=-blank-at-eol

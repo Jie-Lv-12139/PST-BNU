@@ -14,6 +14,9 @@ from .luo_mehrotra_decomposition import (
     solve_worst_case_distribution,
 )
 from .ring_ac_pst import RingACCase, solve_ring_fixed_tap
+from .ring_parametric_perspective import build_ring_perspective_root_floor
+from .ring_parametric_perspective import build_ring_perspective_obbt_pool
+from .parametric_obbt import ParametricOBBTCut
 from .ring_socp_node import ring_ac_lifted_objective
 from .ring_spatial_bnb import RingFixedTapSpatialBNBResult, solve_ring_fixed_tap_spatial_bnb
 
@@ -242,6 +245,16 @@ class RingBendersPSTResult:
     dual_row_status: str
     second_stage_oracle_min_solved_nodes: int
     second_stage_scenario_kocuk_status: str
+    parametric_perspective_floor_status: str
+    parametric_perspective_core_weight: float
+    parametric_perspective_floor_value: float
+    parametric_perspective_floor_cut_count: int
+    parametric_perspective_floor_dual_gap: float
+    parametric_perspective_floor_solver_warning_count: int
+    parametric_perspective_obbt_status: str
+    parametric_perspective_obbt_cut_count: int
+    parametric_perspective_obbt_dual_gap: float
+    parametric_perspective_obbt_solver_warning_count: int
     iterations: tuple[RingBendersIteration, ...]
     cuts: tuple[RingBendersCut, ...]
     oracles: tuple[RingFixedTapSpatialBNBResult, ...]
@@ -1916,6 +1929,7 @@ def _oracle_for_tap(
     max_nodes_per_tap: int | None,
     min_solved_nodes: int,
     gap_tolerance: float,
+    angle_tolerance: float,
     use_kocuk_callback_policy: bool,
     use_obbt_bound_tightening: bool,
     use_obbt_dual_improvement: bool,
@@ -1923,6 +1937,7 @@ def _oracle_for_tap(
     use_cycle_mccormick_cut_loop: bool,
     use_cycle_discretized_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...],
 ) -> RingFixedTapSpatialBNBResult:
     for oracle in oracles:
         if oracle.tap == tap:
@@ -1933,6 +1948,7 @@ def _oracle_for_tap(
         max_nodes=max_nodes_per_tap,
         min_solved_nodes=min_solved_nodes,
         gap_tolerance=gap_tolerance,
+        angle_tolerance=angle_tolerance,
         use_kocuk_callback_policy=use_kocuk_callback_policy,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
         use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -1940,6 +1956,7 @@ def _oracle_for_tap(
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+        parametric_obbt_cuts=parametric_obbt_cuts,
     )
 
 
@@ -1976,6 +1993,7 @@ def _build_finite_domain_bnu_audit(
     max_nodes_per_tap: int | None,
     min_solved_nodes: int,
     gap_tolerance: float,
+    angle_tolerance: float,
     global_floor: float,
     use_kocuk_callback_policy: bool,
     use_obbt_bound_tightening: bool,
@@ -1984,6 +2002,7 @@ def _build_finite_domain_bnu_audit(
     use_cycle_mccormick_cut_loop: bool,
     use_cycle_discretized_mccormick_cut_loop: bool,
     use_cycle_sdp_cut_loop: bool,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...],
 ) -> RingFiniteDomainBNUAudit:
     oracle = _oracle_for_tap(
         case=case,
@@ -1992,6 +2011,7 @@ def _build_finite_domain_bnu_audit(
         max_nodes_per_tap=max_nodes_per_tap,
         min_solved_nodes=min_solved_nodes,
         gap_tolerance=gap_tolerance,
+        angle_tolerance=angle_tolerance,
         use_kocuk_callback_policy=use_kocuk_callback_policy,
         use_obbt_bound_tightening=use_obbt_bound_tightening,
         use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -1999,6 +2019,7 @@ def _build_finite_domain_bnu_audit(
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+        parametric_obbt_cuts=parametric_obbt_cuts,
     )
     cut = solve_leaf_cglp_cut(
         case=case,
@@ -2015,6 +2036,7 @@ def _build_finite_domain_bnu_audit(
         use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
         use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
         use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+        spatial_angle_tolerance=angle_tolerance,
     )
     return _finite_domain_bnu_audit_from_cut(
         selected_tap=selected_tap,
@@ -2029,7 +2051,11 @@ def solve_ring_benders_pst(
     max_nodes_per_tap: int | None = 12,
     second_stage_oracle_min_solved_nodes: int = 1,
     gap_tolerance: float = 1e-3,
+    second_stage_angle_tolerance: float = 1e-4,
     global_floor: float = 0.0,
+    use_parametric_perspective_floor: bool = False,
+    use_parametric_perspective_obbt: bool = False,
+    parametric_perspective_core_weight: float = 0.8,
     parametric_all_tap_rows: bool = False,
     use_selected_tap_raw_symbolic_node_rows: bool = False,
     use_kocuk_callback_policy: bool = False,
@@ -2083,6 +2109,106 @@ def solve_ring_benders_pst(
         for multiplier in scenario_load_multipliers_tuple
     )
     nominal_probabilities = tuple(1.0 / scenario_count for _ in range(scenario_count))
+    perspective_floors = (
+        tuple(
+            build_ring_perspective_root_floor(
+                scenario_case,
+                core_weight=parametric_perspective_core_weight,
+            )
+            for scenario_case in scenario_cases
+        )
+        if use_parametric_perspective_floor
+        else ()
+    )
+    perspective_floor_status = "DISABLED"
+    perspective_floor_value = 0.0
+    perspective_floor_cut_count = 0
+    perspective_floor_dual_gap = inf
+    perspective_floor_warning_count = 0
+    if perspective_floors:
+        floor_statuses = {floor.status for floor in perspective_floors}
+        perspective_floor_status = (
+            "FAIL"
+            if "FAIL" in floor_statuses
+            else "PASS_WITH_SOLVER_WARNING"
+            if "PASS_WITH_SOLVER_WARNING" in floor_statuses
+            else "PASS"
+        )
+        perspective_floor_cut_count = sum(floor.cut_count for floor in perspective_floors)
+        perspective_floor_dual_gap = max(
+            floor.max_dual_objective_gap for floor in perspective_floors
+        )
+        perspective_floor_warning_count = sum(
+            floor.solver_warning_count for floor in perspective_floors
+        )
+        if perspective_floor_status in {"PASS", "PASS_WITH_SOLVER_WARNING"}:
+            aggregated_tap_floors = tuple(
+                sum(
+                    probability * scenario_floor.tap_values[tap_idx]
+                    for probability, scenario_floor in zip(
+                        solve_worst_case_distribution(
+                            tuple(
+                                floor.tap_values[tap_idx]
+                                for floor in perspective_floors
+                            ),
+                            nominal=nominal_probabilities,
+                            total_variation_radius=total_variation_radius,
+                        ),
+                        perspective_floors,
+                    )
+                )
+                for tap_idx in range(len(case.tap_values))
+            )
+            perspective_floor_value = min(aggregated_tap_floors)
+            global_floor = max(global_floor, perspective_floor_value)
+    perspective_obbt_pools = (
+        tuple(
+            build_ring_perspective_obbt_pool(
+                scenario_case,
+                core_weight=parametric_perspective_core_weight,
+            )
+            for scenario_case in scenario_cases
+        )
+        if use_parametric_perspective_obbt
+        else ()
+    )
+    perspective_obbt_status = "DISABLED"
+    perspective_obbt_cut_count = 0
+    perspective_obbt_dual_gap = inf
+    perspective_obbt_warning_count = 0
+    if perspective_obbt_pools:
+        obbt_statuses = {pool.status for pool in perspective_obbt_pools}
+        perspective_obbt_status = (
+            "FAIL"
+            if "FAIL" in obbt_statuses
+            else "PASS_WITH_SOLVER_WARNING"
+            if "PASS_WITH_SOLVER_WARNING" in obbt_statuses
+            else "PASS"
+        )
+        perspective_obbt_cut_count = sum(
+            len(pool.cuts) for pool in perspective_obbt_pools
+        )
+        perspective_obbt_dual_gap = max(
+            pool.max_dual_objective_gap for pool in perspective_obbt_pools
+        )
+        perspective_obbt_warning_count = sum(
+            pool.solver_warning_count for pool in perspective_obbt_pools
+        )
+    scenario_parametric_obbt_cuts = (
+        tuple(
+            pool.cuts
+            if pool.status in {"PASS", "PASS_WITH_SOLVER_WARNING"}
+            else ()
+            for pool in perspective_obbt_pools
+        )
+        if perspective_obbt_pools
+        else tuple(() for _scenario_case in scenario_cases)
+    )
+    parametric_obbt_cuts = (
+        scenario_parametric_obbt_cuts[0]
+        if scenario_parametric_obbt_cuts and not uses_distinct_scenario_cases
+        else ()
+    )
 
     for iteration in range(1, max_iterations + 1):
         master = _solve_master(case, cuts, global_floor=global_floor)
@@ -2099,6 +2225,7 @@ def solve_ring_benders_pst(
                     max_nodes=max_nodes_per_tap,
                     min_solved_nodes=second_stage_oracle_min_solved_nodes,
                     gap_tolerance=gap_tolerance,
+                    angle_tolerance=second_stage_angle_tolerance,
                     use_kocuk_callback_policy=use_kocuk_callback_policy,
                     use_obbt_bound_tightening=use_obbt_bound_tightening,
                     use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -2108,8 +2235,12 @@ def solve_ring_benders_pst(
                         use_cycle_discretized_mccormick_cut_loop
                     ),
                     use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                    parametric_obbt_cuts=scenario_cuts,
                 )
-                for scenario_case in scenario_cases
+                for scenario_case, scenario_cuts in zip(
+                    scenario_cases,
+                    scenario_parametric_obbt_cuts,
+                )
             )
             if use_accumulated_selected_tap_bnu_regions:
                 accumulated_scenario_selected_tap_oracles = tuple(
@@ -2131,6 +2262,7 @@ def solve_ring_benders_pst(
                 max_nodes=max_nodes_per_tap,
                 min_solved_nodes=second_stage_oracle_min_solved_nodes,
                 gap_tolerance=gap_tolerance,
+                angle_tolerance=second_stage_angle_tolerance,
                 use_kocuk_callback_policy=use_kocuk_callback_policy,
                 use_obbt_bound_tightening=use_obbt_bound_tightening,
                 use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -2140,6 +2272,7 @@ def solve_ring_benders_pst(
                     use_cycle_discretized_mccormick_cut_loop
                 ),
                 use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+                parametric_obbt_cuts=parametric_obbt_cuts,
             )
             scenario_oracles = tuple(oracle for _ in range(scenario_count))
             if use_accumulated_selected_tap_bnu_regions:
@@ -2740,6 +2873,7 @@ def solve_ring_benders_pst(
             max_nodes_per_tap=max_nodes_per_tap,
             min_solved_nodes=second_stage_oracle_min_solved_nodes,
             gap_tolerance=gap_tolerance,
+            angle_tolerance=second_stage_angle_tolerance,
             global_floor=global_floor,
             use_kocuk_callback_policy=use_kocuk_callback_policy,
             use_obbt_bound_tightening=use_obbt_bound_tightening,
@@ -2748,6 +2882,7 @@ def solve_ring_benders_pst(
             use_cycle_mccormick_cut_loop=use_cycle_mccormick_cut_loop,
             use_cycle_discretized_mccormick_cut_loop=use_cycle_discretized_mccormick_cut_loop,
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+            parametric_obbt_cuts=parametric_obbt_cuts,
         )
         if include_finite_domain_bnu_audit
         else None
@@ -2759,6 +2894,7 @@ def solve_ring_benders_pst(
             max_nodes=max(second_stage_branching_certificate_min_nodes, 8),
             min_solved_nodes=second_stage_branching_certificate_min_nodes,
             gap_tolerance=gap_tolerance,
+            angle_tolerance=second_stage_angle_tolerance,
             use_kocuk_callback_policy=use_kocuk_callback_policy,
             use_obbt_bound_tightening=use_obbt_bound_tightening,
             use_obbt_dual_improvement=use_obbt_dual_improvement,
@@ -2768,6 +2904,7 @@ def solve_ring_benders_pst(
                 use_cycle_discretized_mccormick_cut_loop
             ),
             use_cycle_sdp_cut_loop=use_cycle_sdp_cut_loop,
+            parametric_obbt_cuts=parametric_obbt_cuts,
         )
         if include_second_stage_branching_certificate
         and incumbent_tap is not None
@@ -2966,6 +3103,20 @@ def solve_ring_benders_pst(
         dual_row_status=dual_row_status,
         second_stage_oracle_min_solved_nodes=second_stage_oracle_min_solved_nodes,
         second_stage_scenario_kocuk_status=second_stage_scenario_kocuk_status,
+        parametric_perspective_floor_status=perspective_floor_status,
+        parametric_perspective_core_weight=parametric_perspective_core_weight,
+        parametric_perspective_floor_value=perspective_floor_value,
+        parametric_perspective_floor_cut_count=perspective_floor_cut_count,
+        parametric_perspective_floor_dual_gap=perspective_floor_dual_gap,
+        parametric_perspective_floor_solver_warning_count=(
+            perspective_floor_warning_count
+        ),
+        parametric_perspective_obbt_status=perspective_obbt_status,
+        parametric_perspective_obbt_cut_count=perspective_obbt_cut_count,
+        parametric_perspective_obbt_dual_gap=perspective_obbt_dual_gap,
+        parametric_perspective_obbt_solver_warning_count=(
+            perspective_obbt_warning_count
+        ),
         iterations=iterations,
         cuts=cuts,
         oracles=oracles,
@@ -2990,7 +3141,9 @@ def build_active_ring_benders_demo() -> RingBendersPSTResult:
         max_iterations=3,
         max_nodes_per_tap=None,
         second_stage_oracle_min_solved_nodes=3,
-        gap_tolerance=2.5e-4,
+        gap_tolerance=1e-4,
+        use_parametric_perspective_floor=True,
+        use_parametric_perspective_obbt=True,
         use_selected_tap_raw_symbolic_node_rows=True,
         use_kocuk_callback_policy=True,
         scenario_count=2,

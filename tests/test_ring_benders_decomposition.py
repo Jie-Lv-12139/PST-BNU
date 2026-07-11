@@ -12,11 +12,113 @@ from pst_decomp.ring_benders_decomposition import (
 )
 from pst_decomp.ring_benders_cglp import solve_leaf_cglp_cut
 from pst_decomp.ring_benders_report import render_ring_benders_report
+from pst_decomp.meshed_topology_gate import build_chorded_mesh_case
 from pst_decomp.ring_socp_node import ring_ac_lifted_objective
 from pst_decomp.ring_spatial_bnb import solve_ring_fixed_tap_spatial_bnb
 
 
 class RingBendersDecompositionTests(unittest.TestCase):
+    def test_parametric_perspective_floor_lifts_unvisited_master_taps(self):
+        result = solve_ring_benders_pst(
+            case=build_chorded_mesh_case(),
+            max_iterations=1,
+            max_nodes_per_tap=1,
+            gap_tolerance=1e-3,
+            use_parametric_perspective_floor=True,
+            use_parametric_perspective_obbt=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+        )
+
+        self.assertIn(
+            result.parametric_perspective_floor_status,
+            {"PASS", "PASS_WITH_SOLVER_WARNING"},
+        )
+        self.assertGreater(result.parametric_perspective_floor_value, 0.0)
+        self.assertGreaterEqual(
+            result.lower_bound + 1e-9,
+            result.parametric_perspective_floor_value,
+        )
+        self.assertEqual(result.parametric_perspective_floor_cut_count, 4)
+        self.assertIn(
+            result.parametric_perspective_obbt_status,
+            {"PASS", "PASS_WITH_SOLVER_WARNING"},
+        )
+        self.assertEqual(result.parametric_perspective_obbt_cut_count, 16)
+        self.assertTrue(
+            any(
+                cut.raw_pst_parametric_row_count > 0
+                for cut in result.cuts
+            )
+        )
+        report = render_ring_benders_report(result)
+        self.assertIn("parametric_perspective_floor_status", report)
+        self.assertIn("parametric_perspective_obbt_status", report)
+
+    def test_parametric_perspective_rows_are_scenario_specific_and_dro_aggregated(self):
+        case = build_chorded_mesh_case()
+        multipliers = (0.999, 1.001)
+        total_variation_radius = 0.4
+
+        scenario_cases = tuple(
+            ring_benders_module._scale_ring_case_loads(case, multiplier)
+            for multiplier in multipliers
+        )
+        scenario_floors = tuple(
+            ring_benders_module.build_ring_perspective_root_floor(scenario_case)
+            for scenario_case in scenario_cases
+        )
+        nominal = (0.5, 0.5)
+        expected_floor = min(
+            sum(
+                probability * floor.tap_values[tap_idx]
+                for probability, floor in zip(
+                    ring_benders_module.solve_worst_case_distribution(
+                        tuple(floor.tap_values[tap_idx] for floor in scenario_floors),
+                        nominal=nominal,
+                        total_variation_radius=total_variation_radius,
+                    ),
+                    scenario_floors,
+                )
+            )
+            for tap_idx in range(len(case.tap_values))
+        )
+
+        result = solve_ring_benders_pst(
+            case=case,
+            max_iterations=1,
+            max_nodes_per_tap=1,
+            gap_tolerance=1e-3,
+            use_parametric_perspective_floor=True,
+            use_parametric_perspective_obbt=True,
+            use_selected_tap_raw_symbolic_node_rows=True,
+            scenario_count=2,
+            scenario_load_multipliers=multipliers,
+            total_variation_radius=total_variation_radius,
+        )
+
+        self.assertIn(
+            result.parametric_perspective_floor_status,
+            {"PASS", "PASS_WITH_SOLVER_WARNING"},
+        )
+        self.assertAlmostEqual(
+            result.parametric_perspective_floor_value,
+            expected_floor,
+            places=9,
+        )
+        self.assertEqual(result.parametric_perspective_floor_cut_count, 8)
+        self.assertIn(
+            result.parametric_perspective_obbt_status,
+            {"PASS", "PASS_WITH_SOLVER_WARNING"},
+        )
+        self.assertEqual(result.parametric_perspective_obbt_cut_count, 32)
+        self.assertEqual(len(result.scenario_oracles[0]), 2)
+        self.assertTrue(
+            all(
+                all(leaf.node.raw_pst_parametric_row_count >= 16 for leaf in oracle.leaves)
+                for oracle in result.scenario_oracles[0]
+            )
+        )
+
     def test_master_tie_break_is_milp_backed_not_all_tap_candidate_scan(self):
         case = replace(RingACCase.sample(), tap_values=(-2, -1, 0, 1, 2))
         original = ring_benders_module._master_solution_for_tap
@@ -1509,7 +1611,8 @@ class RingBendersDecompositionTests(unittest.TestCase):
             cut.raw_pst_recourse_matrix_cglp_status,
             "NOT_CGLP_INTEGRATED",
         )
-        self.assertGreater(
+        self.assertGreater(cut.raw_pst_symbolic_master_coefficient_l1, 0.0)
+        self.assertEqual(
             sum(
                 abs(value)
                 for idx, value in enumerate(cut.coefficients)

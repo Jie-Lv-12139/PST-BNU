@@ -384,6 +384,46 @@ def render_ring_benders_report(result: RingBendersPSTResult) -> str:
             "- pst_recourse_matrix_parametric_status: "
             f"`{result.pst_recourse_matrix_parametric_status}`"
         ),
+        (
+            "- parametric_perspective_floor_status: "
+            f"`{result.parametric_perspective_floor_status}`"
+        ),
+        (
+            "- parametric_perspective_core_weight: "
+            f"`{result.parametric_perspective_core_weight:.6f}`"
+        ),
+        (
+            "- parametric_perspective_floor_value: "
+            f"`{result.parametric_perspective_floor_value:.10f}`"
+        ),
+        (
+            "- parametric_perspective_floor_cuts: "
+            f"`{result.parametric_perspective_floor_cut_count}`"
+        ),
+        (
+            "- parametric_perspective_floor_dual_gap: "
+            f"`{result.parametric_perspective_floor_dual_gap:.3e}`"
+        ),
+        (
+            "- parametric_perspective_floor_solver_warnings: "
+            f"`{result.parametric_perspective_floor_solver_warning_count}`"
+        ),
+        (
+            "- parametric_perspective_obbt_status: "
+            f"`{result.parametric_perspective_obbt_status}`"
+        ),
+        (
+            "- parametric_perspective_obbt_cuts: "
+            f"`{result.parametric_perspective_obbt_cut_count}`"
+        ),
+        (
+            "- parametric_perspective_obbt_dual_gap: "
+            f"`{result.parametric_perspective_obbt_dual_gap:.3e}`"
+        ),
+        (
+            "- parametric_perspective_obbt_solver_warnings: "
+            f"`{result.parametric_perspective_obbt_solver_warning_count}`"
+        ),
         f"- strict_luo_decomposition_status: `{result.strict_luo_decomposition_status}`",
         (
             "- integrated_benders_kocuk_luo_status: "

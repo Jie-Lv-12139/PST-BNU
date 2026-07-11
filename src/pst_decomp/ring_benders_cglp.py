@@ -387,16 +387,26 @@ def _raw_pst_symbolic_master_rows(node) -> tuple[RawPSTSymbolicMasterRow, ...]:
             multiplier = max(dual_value, 0.0)
         if multiplier <= 1e-12:
             continue
+        coefficient_scale = (
+            -multiplier
+            if row.quantity.startswith("parametric_obbt_")
+            else multiplier
+        )
+        constant = (
+            multiplier * row.rhs_constant
+            if row.quantity.startswith("parametric_obbt_")
+            else -multiplier * row.rhs_constant
+        )
         rows = rows + (
             RawPSTSymbolicMasterRow(
                 row_id=f"symbolic_master_{row.row_id}",
                 source_parametric_row_id=row.row_id,
                 source_dual_row_id=row.source_dual_row_id,
                 coefficients=tuple(
-                    multiplier * value
+                    coefficient_scale * value
                     for value in row.technology_coefficients
                 ),
-                constant=-multiplier * row.rhs_constant,
+                constant=constant,
                 multiplier=float(multiplier),
                 active_residual=row.active_residual,
             ),
@@ -761,6 +771,7 @@ def solve_leaf_cglp_cut(
     use_cycle_mccormick_cut_loop: bool = True,
     use_cycle_discretized_mccormick_cut_loop: bool = False,
     use_cycle_sdp_cut_loop: bool = True,
+    spatial_angle_tolerance: float = 1e-4,
 ) -> RingCGLPCutData:
     if selected_tap not in tap_values:
         raise ValueError("selected tap is outside the tap domain")
@@ -829,6 +840,7 @@ def solve_leaf_cglp_cut(
                         tap,
                         max_nodes=parametric_max_nodes,
                         gap_tolerance=max(1e-3, oracle.gap),
+                        angle_tolerance=spatial_angle_tolerance,
                         use_kocuk_callback_policy=use_kocuk_callback_policy,
                         use_obbt_bound_tightening=use_obbt_bound_tightening,
                         use_obbt_dual_improvement=use_obbt_dual_improvement,

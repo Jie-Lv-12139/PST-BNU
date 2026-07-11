@@ -183,13 +183,24 @@ substantial compute time.
 Current execution state:
 
 - items 1 and 2 are implemented and regression-tested;
-- item 3 executes on the chorded mesh and matches the nonzero AC tap, but is
-  `PARTIAL` because the master lower bound remains zero (`100%` relative gap);
-- items 4 and 5 remain open;
-- the next algorithmic gate is a globally useful, solver-backed parameterized
-  OBBT/BNU/CGLP row for unvisited tap regions at a meaningful relative
-  tolerance. Increasing case size before that gate would only scale the current
-  weakness.
+- item 3 is complete on the chorded mesh: the strict two-scenario active path
+  matches the nonzero AC tap, avoids visiting the third tap, and closes at a
+  `0.00453%` relative gap;
+- items 4 and 5 are complete on immutable PGLib-OPF v23.07 `case5_pjm` data.
+  The seven-position, zero-cost PST is placed on cycle branch `4-5`; B1, B3,
+  B4, and M select tap `-2`. B3 closes at `0.032886%`, B4 at `9.29e-8%`, and
+  M at `6.06e-8%`. The raw and rendered comparator artifacts are
+  `results/experiments/pglib_case5_comparators.json/.md`;
+- the variable-level pOBBT rows now pass through each Kocuk node and the Luo raw
+  multiplier ledger. Distinct load scenarios now receive their own perspective
+  floor and pOBBT pool, and the floor is aggregated over the Luo ambiguity set.
+  The Kocuk split rule now uses the paper's midpoint bisection. On the first
+  standard case M still visits all seven taps and is slower than B4. A
+  three-node incumbent spatial tree returns a leaf CGLP row to the master, so
+  the branch path is closed, but this remains a transfer/exactness milestone
+  rather than an algorithmic-benefit result.
+  The next gate is `case9/case14/case30`, B2/B5, and multiple-PST tests before
+  substantial `case57+` campaigns.
 
 ## Publication Readiness Interpretation
 

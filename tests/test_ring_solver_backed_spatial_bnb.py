@@ -1,18 +1,22 @@
 import unittest
 from dataclasses import replace
 from math import cos, isfinite, sin
+from types import SimpleNamespace
 
 from pst_decomp.ring_ac_pst import RingACCase, RingBranch, solve_ring_fixed_tap
 from pst_decomp.ring_cycle_mccormick import (
     separate_ring_cycle_discretized_mccormick_cuts,
     separate_ring_cycle_mccormick_cuts,
 )
+from pst_decomp.ring_benders_cglp import _raw_symbolic_multiplier_node_cut
 from pst_decomp.ring_cycle_ms import separate_ring_cycle_ms_cuts
 from pst_decomp.ring_cycle_sdp import (
     separate_ring_cycle_sdp_cuts,
     supported_ring_sdp_cycle_lengths,
 )
 from pst_decomp.ring_obbt import solve_ring_obbt_bounds
+from pst_decomp.meshed_topology_gate import build_chorded_mesh_case
+from pst_decomp.ring_parametric_perspective import build_ring_perspective_obbt_pool
 from pst_decomp.ring_socp_node import (
     SOLVED_STATUSES,
     build_ring_root_bounds,
@@ -20,6 +24,7 @@ from pst_decomp.ring_socp_node import (
     solve_ring_socp_node,
 )
 from pst_decomp.ring_spatial_bnb import (
+    _branch_variable,
     _gap_closed,
     _supported_cycle_family_lengths,
     solve_ring_fixed_tap_spatial_bnb,
@@ -31,6 +36,89 @@ from pst_decomp.ring_two_stage_decomposition import (
 
 
 class RingSolverBackedSpatialBNBTests(unittest.TestCase):
+    def test_kocuk_branching_bisects_selected_variable_interval(self):
+        node = SimpleNamespace(
+            angle_residuals=(0.2,),
+            c_values=(0.9,),
+            s_values=(0.1,),
+        )
+        bounds = {
+            "cij_0": (0.5, 1.1),
+            "sij_0": (-0.5, 0.5),
+        }
+
+        decision = _branch_variable(node, bounds)
+
+        self.assertEqual(decision, ("sij_0", 0.0))
+
+    def test_parametric_pobbt_rows_enter_node_and_raw_multiplier_surface(self):
+        case = build_chorded_mesh_case()
+        pool = build_ring_perspective_obbt_pool(case)
+        base = solve_ring_socp_node(case, -1, build_ring_root_bounds(case))
+
+        node = solve_ring_socp_node(
+            case,
+            -1,
+            build_ring_root_bounds(case),
+            parametric_obbt_cuts=pool.cuts,
+        )
+
+        categories = dict(node.raw_constraint_inventory_category_counts)
+        pobbt_rows = tuple(
+            row
+            for row in node.raw_pst_parametric_rows
+            if row.quantity.startswith("parametric_obbt_")
+        )
+        self.assertIn(node.solver_status, SOLVED_STATUSES)
+        self.assertEqual(categories["parametric_obbt"], len(pool.cuts))
+        self.assertEqual(len(pobbt_rows), len(pool.cuts))
+        self.assertEqual(
+            node.raw_pst_parametric_row_count,
+            base.raw_pst_parametric_row_count + len(pool.cuts),
+        )
+        self.assertTrue(
+            all(len(row.technology_coefficients) == len(case.tap_values) for row in pobbt_rows)
+        )
+        self.assertTrue(
+            any(
+                abs(value) > 1e-9
+                for row in pobbt_rows
+                for value in row.technology_coefficients
+            )
+        )
+        self.assertLessEqual(
+            max(row.active_residual for row in pobbt_rows),
+            1e-7,
+        )
+        coefficients, _constant, reconstruction_gap = (
+            _raw_symbolic_multiplier_node_cut(node, case.tap_values)
+        )
+        selected_idx = case.tap_values.index(node.tap)
+        self.assertLessEqual(reconstruction_gap, 1e-6)
+        self.assertTrue(
+            any(
+                abs(value) > 1e-10
+                for idx, value in enumerate(coefficients)
+                if idx != selected_idx
+            )
+        )
+        oracle = solve_ring_fixed_tap_spatial_bnb(
+            case,
+            -1,
+            max_nodes=1,
+            gap_tolerance=1.0,
+            parametric_obbt_cuts=pool.cuts,
+        )
+        self.assertTrue(
+            all(
+                dict(leaf.node.raw_constraint_inventory_category_counts)[
+                    "parametric_obbt"
+                ]
+                == len(pool.cuts)
+                for leaf in oracle.leaves
+            )
+        )
+
     def test_gap_gate_rejects_nonfinite_or_reversed_bounds(self):
         self.assertFalse(_gap_closed(1.0, float("inf"), 1e-3))
         self.assertFalse(_gap_closed(1.0, float("nan"), 1e-3))

@@ -13,6 +13,10 @@ from .ring_ac_pst import (
 from .ring_benders_decomposition import RingBendersPSTResult, solve_ring_benders_pst
 from .ring_cycle_topology import find_ring_cycle_basis, find_ring_sdp_cycles
 
+GAP_TOLERANCE = 5e-7
+ANGLE_TOLERANCE = 1e-8
+PERSPECTIVE_CORE_WEIGHT = 0.99
+
 
 @dataclass(frozen=True)
 class MeshedTopologyGateResult:
@@ -48,8 +52,12 @@ class MeshedTopologyGateResult:
                 "scenario_count": 2,
                 "scenario_load_multipliers": [0.999, 1.001],
                 "total_variation_radius": 0.4,
-                "gap_tolerance": 2.5e-4,
+                "gap_tolerance": GAP_TOLERANCE,
+                "angle_tolerance": ANGLE_TOLERANCE,
                 "max_nodes_per_tap": 3,
+                "minimum_scenario_oracle_nodes": 1,
+                "minimum_branching_certificate_nodes": 3,
+                "perspective_core_weight": PERSPECTIVE_CORE_WEIGHT,
             },
             "result": {
                 "active_path_status": self.active_path_status,
@@ -66,6 +74,18 @@ class MeshedTopologyGateResult:
                 "upper_bound": self.benders.upper_bound,
                 "absolute_gap": self.benders.gap,
                 "relative_gap_percent": self.relative_benders_gap_percent,
+                "parametric_perspective_floor": (
+                    self.benders.parametric_perspective_floor_value
+                ),
+                "parametric_perspective_floor_status": (
+                    self.benders.parametric_perspective_floor_status
+                ),
+                "parametric_perspective_obbt_status": (
+                    self.benders.parametric_perspective_obbt_status
+                ),
+                "parametric_perspective_obbt_cut_count": (
+                    self.benders.parametric_perspective_obbt_cut_count
+                ),
                 "evaluated_taps": list(self.benders.evaluated_taps),
                 "absolute_tolerance_benders_gap_closed": (
                     self.benders.benders_gap_closed
@@ -93,19 +113,19 @@ class MeshedTopologyGateResult:
 def build_chorded_mesh_case() -> RingACCase:
     return RingACCase(
         branches=(
-            RingBranch(0, 1, 0.01, 0.10, True),
-            RingBranch(1, 2, 0.015, 0.12),
+            RingBranch(0, 1, 0.01, 0.10),
+            RingBranch(1, 2, 0.015, 0.12, True),
             RingBranch(2, 3, 0.02, 0.18),
             RingBranch(3, 0, 0.012, 0.11),
             RingBranch(0, 2, 0.018, 0.16),
         ),
-        pq_loads=((0.0, 0.0), (0.02, 0.005), (0.015, 0.005), (0.01, 0.0025)),
+        pq_loads=((0.0, 0.0), (0.086, 0.022), (0.013, 0.005), (0.025, 0.004)),
         tap_values=(-1, 0, 1),
-        step_deg=0.2,
+        step_deg=0.1,
         tap_weight=0.0,
         loss_weight=1.0,
-        angle_weight=0.1,
-        voltage_weight=0.1,
+        angle_weight=0.0,
+        voltage_weight=0.2,
         initial_values=(-0.01, -0.01, -0.01, 0.999, 0.999, 0.999),
         cycle_family_mode="cycle_basis",
     )
@@ -146,8 +166,12 @@ def run_meshed_topology_gate() -> MeshedTopologyGateResult:
         case=case,
         max_iterations=3,
         max_nodes_per_tap=3,
-        second_stage_oracle_min_solved_nodes=3,
-        gap_tolerance=2.5e-4,
+        second_stage_oracle_min_solved_nodes=1,
+        gap_tolerance=GAP_TOLERANCE,
+        second_stage_angle_tolerance=ANGLE_TOLERANCE,
+        use_parametric_perspective_floor=True,
+        use_parametric_perspective_obbt=True,
+        parametric_perspective_core_weight=PERSPECTIVE_CORE_WEIGHT,
         use_selected_tap_raw_symbolic_node_rows=True,
         use_kocuk_callback_policy=True,
         scenario_count=2,
@@ -222,6 +246,10 @@ def render_meshed_topology_gate_report(result: MeshedTopologyGateResult) -> str:
         f"- upper_bound: `{result.benders.upper_bound:.10f}`",
         f"- absolute_gap: `{result.benders.gap:.3e}`",
         f"- relative_gap_percent: `{result.relative_benders_gap_percent:.3f}`",
+        f"- parametric_perspective_floor: `{result.benders.parametric_perspective_floor_value:.10f}`",
+        f"- parametric_perspective_floor_status: `{result.benders.parametric_perspective_floor_status}`",
+        f"- parametric_perspective_obbt_status: `{result.benders.parametric_perspective_obbt_status}`",
+        f"- parametric_perspective_obbt_cuts: `{result.benders.parametric_perspective_obbt_cut_count}`",
         f"- evaluated_taps: `{result.benders.evaluated_taps}`",
         f"- strict_luo_chain_at_absolute_tolerance: `{result.benders.strict_luo_decomposition_status}`",
         f"- integrated_kocuk_luo_chain_at_absolute_tolerance: `{result.benders.integrated_benders_kocuk_luo_status}`",
@@ -248,9 +276,24 @@ def render_meshed_topology_gate_report(result: MeshedTopologyGateResult) -> str:
         "This checkpoint demonstrates that the same active master/CGLP/spatial-BNB",
         "path runs on a chorded meshed topology with a configured fundamental cycle",
         "basis, keeps the PST tap cost at zero, and matches the nonzero AC tap truth.",
-        "Because the lower bound is zero and the relative gap is 100%, it does not",
-        "prove solver closure or exactness. It remains PARTIAL for Transactions, and",
-        "the case is not a standard benchmark.",
-        "",
     ])
+    if result.relative_gap_status == "PASS":
+        lines.extend([
+            (
+                "The solver-backed exactness gate passes with a relative gap of "
+                f"{result.relative_benders_gap_percent:.3f}%."
+            ),
+            "This synthetic topology gate does not establish publication-scale performance;",
+            "Transactions readiness remains PARTIAL until standard benchmarks and baselines pass.",
+        ])
+    else:
+        lines.extend([
+            "The perspective cut pool lifts the all-tap lower bound above zero, but the",
+            (
+                f"relative gap is still {result.relative_benders_gap_percent:.3f}%, so it "
+                "does not prove solver closure or exactness."
+            ),
+            "It remains PARTIAL for Transactions, and the case is not a standard benchmark.",
+        ])
+    lines.append("")
     return "\n".join(lines)

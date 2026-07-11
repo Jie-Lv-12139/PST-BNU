@@ -24,7 +24,7 @@ class SpatialBranchingTests(unittest.TestCase):
         self.assertIsNotNone(decision)
         self.assertEqual(decision.branch_id, 1)
         self.assertEqual(decision.variable, "sij_1")
-        self.assertAlmostEqual(decision.split_value, 0.10)
+        self.assertAlmostEqual(decision.split_value, 0.0)
 
     def test_split_spatial_bounds_is_immutable(self):
         bounds = {"sij_1": (-0.5, 0.5)}

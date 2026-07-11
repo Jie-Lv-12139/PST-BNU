@@ -79,7 +79,10 @@ def _dual_constant_contribution(constraint: Any) -> float:
                 dual * constant
                 for dual, constant in zip(_flatten(dual_part), _flatten(_constant_value(arg)))
             )
-        return total
+        # CVXPY represents SOC(t, x) as (t, x) in the cone and returns the
+        # corresponding nonnegative dual-cone vector. Its Lagrangian constant
+        # contribution therefore has the opposite sign.
+        return -total
     return 0.0
 
 

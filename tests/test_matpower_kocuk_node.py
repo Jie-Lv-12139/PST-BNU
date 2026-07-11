@@ -1,0 +1,274 @@
+import math
+import unittest
+from pathlib import Path
+
+from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
+from pst_decomp.matpower_case import load_pglib_case
+from pst_decomp.matpower_kocuk import (
+    build_matpower_root_bounds,
+    solve_matpower_kocuk_node,
+    solve_matpower_kocuk_root_cut_loop,
+)
+from pst_decomp.matpower_cycle import build_matpower_cycle_topology
+from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_obbt import solve_matpower_obbt_bounds
+from pst_decomp.matpower_perspective import (
+    build_matpower_perspective_root_floor,
+    solve_matpower_perspective_obbt_cut,
+)
+from pst_decomp.matpower_socp import solve_fixed_tap_socp_relaxation
+from pst_decomp.matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
+from pst_decomp.ring_cycle_topology import select_ring_cycles
+
+
+CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
+
+
+def build_case5_study() -> MatpowerPSTCase:
+    return MatpowerPSTCase(
+        network=load_pglib_case(CASE_PATH),
+        pst_devices=(PSTDevice(5, (-3, -2, -1, 0, 1, 2, 3), 1.0),),
+    )
+
+
+class MatpowerKocukNodeTests(unittest.TestCase):
+    def test_plain_node_matches_independent_socp_and_exports_complete_duals(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+
+        independent = solve_fixed_tap_socp_relaxation(study, (0,))
+        node = solve_matpower_kocuk_node(
+            study,
+            (0,),
+            bounds,
+            use_edge_minor_cuts=False,
+            use_angle_envelopes=False,
+        )
+
+        self.assertIn(node.solver_status, {"optimal", "optimal_inaccurate"})
+        self.assertAlmostEqual(node.lower_bound, independent.lower_bound, delta=1e-3)
+        self.assertTrue(node.dual_available)
+        self.assertGreater(node.dual_constraint_count, 0)
+        self.assertGreater(node.dual_soc_constraint_count, 0)
+        self.assertLessEqual(node.dual_objective_gap, 1e-4)
+        self.assertEqual(node.constraint_inventory_count, node.dual_constraint_count)
+        self.assertEqual(node.missing_dual_constraint_count, 0)
+        self.assertLessEqual(node.max_constraint_violation, 1e-5)
+
+    def test_kocuk_edge_and_angle_rows_strengthen_valid_lower_bound(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        plain = solve_matpower_kocuk_node(
+            study,
+            (-2,),
+            bounds,
+            use_edge_minor_cuts=False,
+            use_angle_envelopes=False,
+        )
+        strengthened = solve_matpower_kocuk_node(
+            study,
+            (-2,),
+            bounds,
+            use_edge_minor_cuts=True,
+            use_angle_envelopes=True,
+        )
+        ac = solve_fixed_tap_acopf(study, (-2,), time_limit_seconds=60.0)
+
+        self.assertGreater(strengthened.edge_minor_cut_count, 0)
+        self.assertGreater(strengthened.angle_envelope_count, 0)
+        self.assertGreaterEqual(strengthened.lower_bound, plain.lower_bound - 1e-4)
+        self.assertLessEqual(strengthened.lower_bound, ac.objective + 1e-4)
+        self.assertLessEqual(strengthened.max_constraint_violation, 1e-5)
+        self.assertEqual(len(strengthened.angle_residuals), 6)
+        self.assertGreater(strengthened.max_angle_residual, 0.0)
+
+    def test_cycle_basis_sep_m_sep_md_and_sep_s_share_the_solver_node(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        topology = build_matpower_cycle_topology(study.network)
+
+        loop = solve_matpower_kocuk_root_cut_loop(
+            study,
+            (-2,),
+            bounds,
+            max_cut_rounds=3,
+            use_cycle_mccormick=True,
+            use_cycle_discretized_mccormick=True,
+            use_cycle_sdp=True,
+        )
+
+        self.assertEqual(len(select_ring_cycles(topology)), study.network.cycle_rank)
+        self.assertGreater(loop.solve_count, 1)
+        self.assertGreater(loop.cycle_mccormick_cut_count, 0)
+        self.assertGreater(loop.cycle_discretized_mccormick_cut_count, 0)
+        self.assertGreater(loop.cycle_sdp_cut_count, 0)
+        self.assertGreater(loop.node.edge_minor_cut_count, 0)
+        self.assertGreater(loop.node.angle_envelope_count, 0)
+        self.assertLessEqual(loop.node.max_constraint_violation, 1e-5)
+
+    def test_optimization_and_dual_obbt_tighten_the_same_spatial_box(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+
+        result = solve_matpower_obbt_bounds(
+            study,
+            (-2,),
+            bounds,
+            use_dual_improvement=True,
+            improvement_tolerance=1e-6,
+        )
+
+        self.assertEqual(result.problem_count, 24)
+        self.assertGreater(result.improved_bound_count, 0)
+        self.assertGreater(result.max_bound_improvement, 0.0)
+        self.assertGreater(result.dual_bound_row_count, 0)
+        for key, (old_lower, old_upper) in bounds.items():
+            new_lower, new_upper = result.bounds[key]
+            self.assertGreaterEqual(new_lower, old_lower - 1e-9)
+            self.assertLessEqual(new_upper, old_upper + 1e-9)
+            self.assertLessEqual(new_lower, new_upper + 1e-9)
+
+    def test_solver_backed_spatial_branch_and_cut_closes_fixed_tap_gap(self):
+        study = build_case5_study()
+
+        result = solve_matpower_fixed_tap_spatial_bnb(
+            study,
+            (-2,),
+            relative_gap_tolerance=1e-6,
+            max_nodes=31,
+            use_kocuk_callback_policy=True,
+        )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertLessEqual(result.lower_bound, result.upper_bound + 1e-5)
+        self.assertLessEqual(result.relative_gap, 1e-6)
+        self.assertEqual(result.coverage.status, "PASS")
+        self.assertGreaterEqual(result.solved_nodes, 1)
+        self.assertGreater(result.obbt_problem_count, 0)
+        self.assertGreater(result.cycle_cut_count, 0)
+        self.assertEqual(result.missing_dual_leaf_count, 0)
+
+    def test_spatial_branching_uses_midpoint_and_preserves_leaf_cover(self):
+        study = build_case5_study()
+        root = build_matpower_root_bounds(study)
+
+        result = solve_matpower_fixed_tap_spatial_bnb(
+            study,
+            (-2,),
+            root_bounds=root,
+            relative_gap_tolerance=1e-12,
+            angle_tolerance=1e-12,
+            min_solved_nodes=3,
+            max_nodes=3,
+            use_kocuk_callback_policy=False,
+            use_edge_minor_cuts=True,
+            use_angle_envelopes=True,
+        )
+
+        self.assertEqual(result.solved_nodes, 3)
+        self.assertTrue(result.traces)
+        first = result.traces[0]
+        lower, upper = root[first.branch_variable]
+        self.assertAlmostEqual(first.split_value, 0.5 * (lower + upper))
+        self.assertEqual(result.coverage.status, "PASS")
+
+    def test_perspective_floor_and_parametric_obbt_are_valid_at_every_tap(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+
+        floor = build_matpower_perspective_root_floor(
+            study,
+            bounds=bounds,
+            core_weight=0.9,
+        )
+        uniform = tuple(1.0 / study.tap_vector_count for _ in study.tap_vectors())
+        lower_cut = solve_matpower_perspective_obbt_cut(
+            study,
+            uniform,
+            bounds=bounds,
+            variable_name="cij_5",
+            sense="lower",
+        )
+        upper_cut = solve_matpower_perspective_obbt_cut(
+            study,
+            uniform,
+            bounds=bounds,
+            variable_name="cij_5",
+            sense="upper",
+        )
+
+        self.assertEqual(floor.status, "PASS")
+        self.assertEqual(floor.cut_count, study.tap_vector_count + 1)
+        self.assertTrue(math.isfinite(floor.floor_value))
+        for tap_index, tap_vector in enumerate(study.tap_vectors()):
+            value_node = solve_matpower_kocuk_node(study, tap_vector, bounds)
+            bound_node = solve_matpower_kocuk_node(
+                study,
+                tap_vector,
+                bounds,
+                objective_variable=("cij", 5),
+                objective_sense="min",
+            )
+            y = tuple(
+                1 if index == tap_index else 0
+                for index in range(study.tap_vector_count)
+            )
+            self.assertLessEqual(
+                max(cut.value(y) for cut in floor.cuts),
+                value_node.lower_bound + 1e-4,
+            )
+            self.assertLessEqual(
+                lower_cut.bound_value(y),
+                bound_node.c_values[5] + 1e-5,
+            )
+            upper_node = solve_matpower_kocuk_node(
+                study,
+                tap_vector,
+                bounds,
+                objective_variable=("cij", 5),
+                objective_sense="max",
+            )
+            self.assertGreaterEqual(
+                upper_cut.bound_value(y),
+                upper_node.c_values[5] - 1e-5,
+            )
+
+    def test_parametric_obbt_rows_are_solver_active_inside_kocuk_node(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        uniform = tuple(1.0 / study.tap_vector_count for _ in study.tap_vectors())
+        cuts = tuple(
+            solve_matpower_perspective_obbt_cut(
+                study,
+                uniform,
+                bounds=bounds,
+                variable_name="cij_5",
+                sense=sense,
+            )
+            for sense in ("lower", "upper")
+        )
+
+        base = solve_matpower_kocuk_node(study, (-2,), bounds)
+        strengthened = solve_matpower_kocuk_node(
+            study,
+            (-2,),
+            bounds,
+            parametric_obbt_cuts=cuts,
+        )
+        tap_index = study.tap_vectors().index((-2,))
+        y = tuple(1 if idx == tap_index else 0 for idx in range(study.tap_vector_count))
+
+        self.assertGreaterEqual(strengthened.lower_bound, base.lower_bound - 1e-5)
+        self.assertGreaterEqual(strengthened.c_values[5], cuts[0].bound_value(y) - 1e-6)
+        self.assertLessEqual(strengthened.c_values[5], cuts[1].bound_value(y) + 1e-6)
+        self.assertEqual(
+            sum(
+                row.category == "parametric_obbt"
+                for row in strengthened.constraint_inventory
+            ),
+            2,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

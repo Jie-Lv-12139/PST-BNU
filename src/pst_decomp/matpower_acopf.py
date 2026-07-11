@@ -1,0 +1,499 @@
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Sequence
+
+import gurobipy as gp
+from gurobipy import GRB
+
+from .matpower_network import MatpowerPSTCase, branch_admittance
+from .matpower_semantics import (
+    dispatchable_load_power_factor_ratio,
+    evaluate_generator_costs,
+    generator_capability_lines,
+    supported_angle_interval,
+)
+
+
+@dataclass(frozen=True)
+class MatpowerACOPFResult:
+    status: str
+    tap_vector: tuple[int, ...]
+    objective: float
+    lower_bound: float
+    relative_gap: float
+    runtime_seconds: float
+    pg_mw: tuple[float, ...]
+    qg_mvar: tuple[float, ...]
+    vm: tuple[float, ...]
+    va_deg: tuple[float, ...]
+    branch_from_mva: tuple[float, ...]
+    branch_to_mva: tuple[float, ...]
+    max_power_balance_residual_mva: float
+    max_limit_violation: float
+    solver_status_code: int
+
+
+def _cost_expression(
+    pg_vars: Sequence[gp.Var],
+    qg_vars: Sequence[gp.Var],
+    case,
+) -> gp.QuadExpr:
+    expression = gp.QuadExpr()
+    generator_count = len(case.generators)
+    active_costs = case.generator_costs[:generator_count]
+    reactive_costs = case.generator_costs[generator_count:]
+    for generator, pg_var, cost in zip(case.generators, pg_vars, active_costs):
+        if generator.status <= 0:
+            continue
+        expression += _polynomial_cost_expression(pg_var, cost)
+    for generator, qg_var, cost in zip(case.generators, qg_vars, reactive_costs):
+        if generator.status <= 0:
+            continue
+        expression += _polynomial_cost_expression(qg_var, cost)
+    return expression
+
+
+def _polynomial_cost_expression(variable: gp.Var, cost) -> gp.QuadExpr:
+    expression = gp.QuadExpr()
+    if cost.model != 2 or len(cost.coefficients) > 3:
+        raise ValueError("ACOPF currently requires quadratic polynomial generator costs")
+    padded = (0.0,) * (3 - len(cost.coefficients)) + cost.coefficients
+    quadratic, linear, constant = padded
+    if quadratic < -1e-12:
+        raise ValueError("generator cost must be convex")
+    expression += quadratic * variable * variable + linear * variable + constant
+    return expression
+
+
+def _status_name(status_code: int, solution_count: int) -> str:
+    if status_code == GRB.OPTIMAL:
+        return "OPTIMAL"
+    if status_code == GRB.TIME_LIMIT and solution_count > 0:
+        return "TIME_LIMIT_WITH_SOLUTION"
+    if status_code == GRB.SUBOPTIMAL and solution_count > 0:
+        return "SUBOPTIMAL_WITH_SOLUTION"
+    if status_code == GRB.INFEASIBLE:
+        return "INFEASIBLE"
+    return f"GUROBI_STATUS_{status_code}"
+
+
+def solve_fixed_tap_acopf(
+    study: MatpowerPSTCase,
+    tap_vector: Sequence[int],
+    *,
+    time_limit_seconds: float = 300.0,
+    relative_gap_tolerance: float = 1e-8,
+) -> MatpowerACOPFResult:
+    taps = study.validate_tap_vector(tap_vector)
+    if time_limit_seconds <= 0.0:
+        raise ValueError("ACOPF time limit must be positive")
+    case = study.network
+    bus_ids = tuple(bus.bus_id for bus in case.buses)
+    bus_position = {bus_id: idx for idx, bus_id in enumerate(bus_ids)}
+    model = gp.Model(f"acopf_{case.name}")
+    model.Params.OutputFlag = 0
+    model.Params.NonConvex = 2
+    model.Params.TimeLimit = float(time_limit_seconds)
+    model.Params.MIPGap = float(relative_gap_tolerance)
+    model.Params.FeasibilityTol = 1e-9
+    model.Params.OptimalityTol = 1e-9
+
+    e_vars = tuple(
+        model.addVar(
+            lb=bus.vmin if bus.bus_id == case.reference_bus_id else -bus.vmax,
+            ub=bus.vmax,
+            name=f"e_{bus.bus_id}",
+        )
+        for bus in case.buses
+    )
+    f_vars = tuple(
+        model.addVar(
+            lb=0.0 if bus.bus_id == case.reference_bus_id else -bus.vmax,
+            ub=0.0 if bus.bus_id == case.reference_bus_id else bus.vmax,
+            name=f"f_{bus.bus_id}",
+        )
+        for bus in case.buses
+    )
+    pg_vars = tuple(
+        model.addVar(
+            lb=gen.pmin_mw if gen.status > 0 else 0.0,
+            ub=gen.pmax_mw if gen.status > 0 else 0.0,
+            name=f"pg_{idx}",
+        )
+        for idx, gen in enumerate(case.generators)
+    )
+    qg_vars = tuple(
+        model.addVar(
+            lb=gen.qmin_mvar if gen.status > 0 else 0.0,
+            ub=gen.qmax_mvar if gen.status > 0 else 0.0,
+            name=f"qg_{idx}",
+        )
+        for idx, gen in enumerate(case.generators)
+    )
+    pf_vars = tuple(
+        model.addVar(lb=-GRB.INFINITY, ub=GRB.INFINITY, name=f"pf_{idx}")
+        for idx in range(len(case.branches))
+    )
+    qf_vars = tuple(
+        model.addVar(lb=-GRB.INFINITY, ub=GRB.INFINITY, name=f"qf_{idx}")
+        for idx in range(len(case.branches))
+    )
+    pt_vars = tuple(
+        model.addVar(lb=-GRB.INFINITY, ub=GRB.INFINITY, name=f"pt_{idx}")
+        for idx in range(len(case.branches))
+    )
+    qt_vars = tuple(
+        model.addVar(lb=-GRB.INFINITY, ub=GRB.INFINITY, name=f"qt_{idx}")
+        for idx in range(len(case.branches))
+    )
+    model.update()
+
+    for idx, bus in enumerate(case.buses):
+        e_vars[idx].Start = bus.vm * math.cos(math.radians(bus.va_deg))
+        f_vars[idx].Start = bus.vm * math.sin(math.radians(bus.va_deg))
+        voltage_square = e_vars[idx] * e_vars[idx] + f_vars[idx] * f_vars[idx]
+        model.addQConstr(voltage_square >= bus.vmin * bus.vmin, name=f"vmin_{bus.bus_id}")
+        model.addQConstr(voltage_square <= bus.vmax * bus.vmax, name=f"vmax_{bus.bus_id}")
+    for idx, gen in enumerate(case.generators):
+        pg_vars[idx].Start = gen.pg_mw
+        qg_vars[idx].Start = gen.qg_mvar
+        _add_generator_semantics(model, idx, gen, pg_vars[idx], qg_vars[idx])
+
+    for branch_idx, branch in enumerate(case.branches):
+        if branch.status <= 0:
+            for variable in (
+                pf_vars[branch_idx],
+                qf_vars[branch_idx],
+                pt_vars[branch_idx],
+                qt_vars[branch_idx],
+            ):
+                model.addConstr(variable == 0.0)
+            continue
+        from_idx = bus_position[branch.from_bus]
+        to_idx = bus_position[branch.to_bus]
+        e_from, f_from = e_vars[from_idx], f_vars[from_idx]
+        e_to, f_to = e_vars[to_idx], f_vars[to_idx]
+        v_from = e_from * e_from + f_from * f_from
+        v_to = e_to * e_to + f_to * f_to
+        c_value = e_from * e_to + f_from * f_to
+        s_value = f_from * e_to - e_from * f_to
+        admittance = branch_admittance(
+            branch,
+            shift_deg=study.branch_shift_deg(branch_idx, taps),
+        )
+        pf_pu = (
+            admittance.yff.real * v_from
+            + admittance.yft.real * c_value
+            + admittance.yft.imag * s_value
+        )
+        qf_pu = (
+            -admittance.yff.imag * v_from
+            - admittance.yft.imag * c_value
+            + admittance.yft.real * s_value
+        )
+        pt_pu = (
+            admittance.ytt.real * v_to
+            + admittance.ytf.real * c_value
+            - admittance.ytf.imag * s_value
+        )
+        qt_pu = (
+            -admittance.ytt.imag * v_to
+            - admittance.ytf.imag * c_value
+            - admittance.ytf.real * s_value
+        )
+        model.addQConstr(pf_vars[branch_idx] == case.base_mva * pf_pu)
+        model.addQConstr(qf_vars[branch_idx] == case.base_mva * qf_pu)
+        model.addQConstr(pt_vars[branch_idx] == case.base_mva * pt_pu)
+        model.addQConstr(qt_vars[branch_idx] == case.base_mva * qt_pu)
+        _add_angle_constraints(
+            model,
+            branch_idx,
+            branch,
+            c_value,
+            s_value,
+        )
+        if branch.rate_a_mva > 0.0:
+            rate_square = branch.rate_a_mva * branch.rate_a_mva
+            model.addQConstr(
+                pf_vars[branch_idx] * pf_vars[branch_idx]
+                + qf_vars[branch_idx] * qf_vars[branch_idx]
+                <= rate_square,
+                name=f"thermal_from_{branch_idx}",
+            )
+            model.addQConstr(
+                pt_vars[branch_idx] * pt_vars[branch_idx]
+                + qt_vars[branch_idx] * qt_vars[branch_idx]
+                <= rate_square,
+                name=f"thermal_to_{branch_idx}",
+            )
+
+    for bus_idx, bus in enumerate(case.buses):
+        generator_indices = tuple(
+            idx for idx, gen in enumerate(case.generators) if gen.bus_id == bus.bus_id
+        )
+        from_indices = tuple(
+            idx for idx, branch in enumerate(case.branches) if branch.from_bus == bus.bus_id
+        )
+        to_indices = tuple(
+            idx for idx, branch in enumerate(case.branches) if branch.to_bus == bus.bus_id
+        )
+        voltage_square = e_vars[bus_idx] * e_vars[bus_idx] + f_vars[bus_idx] * f_vars[bus_idx]
+        model.addQConstr(
+            gp.quicksum(pg_vars[idx] for idx in generator_indices) - bus.pd_mw
+            == gp.quicksum(pf_vars[idx] for idx in from_indices)
+            + gp.quicksum(pt_vars[idx] for idx in to_indices)
+            + bus.gs_mw_at_1pu * voltage_square,
+            name=f"p_balance_{bus.bus_id}",
+        )
+        model.addQConstr(
+            gp.quicksum(qg_vars[idx] for idx in generator_indices) - bus.qd_mvar
+            == gp.quicksum(qf_vars[idx] for idx in from_indices)
+            + gp.quicksum(qt_vars[idx] for idx in to_indices)
+            - bus.bs_mvar_at_1pu * voltage_square,
+            name=f"q_balance_{bus.bus_id}",
+        )
+
+    model.setObjective(
+        _cost_expression(pg_vars, qg_vars, case),
+        GRB.MINIMIZE,
+    )
+    model.optimize()
+    status = _status_name(model.Status, model.SolCount)
+    if model.SolCount <= 0:
+        return _empty_result(status, taps, model)
+
+    pg = tuple(float(variable.X) for variable in pg_vars)
+    qg = tuple(float(variable.X) for variable in qg_vars)
+    e_values = tuple(float(variable.X) for variable in e_vars)
+    f_values = tuple(float(variable.X) for variable in f_vars)
+    vm = tuple(math.hypot(e_value, f_value) for e_value, f_value in zip(e_values, f_values))
+    va = tuple(
+        math.degrees(math.atan2(f_value, e_value))
+        for e_value, f_value in zip(e_values, f_values)
+    )
+    audit = _audit_solution(study, taps, pg, qg, e_values, f_values)
+    objective = evaluate_generator_costs(case, pg, qg)
+    lower_bound = float(model.ObjBound)
+    relative_gap = max(0.0, objective - lower_bound) / max(abs(objective), 1e-12)
+    return MatpowerACOPFResult(
+        status=status,
+        tap_vector=taps,
+        objective=float(objective),
+        lower_bound=lower_bound,
+        relative_gap=float(relative_gap),
+        runtime_seconds=float(model.Runtime),
+        pg_mw=pg,
+        qg_mvar=qg,
+        vm=vm,
+        va_deg=va,
+        branch_from_mva=audit.branch_from_mva,
+        branch_to_mva=audit.branch_to_mva,
+        max_power_balance_residual_mva=audit.max_balance_residual,
+        max_limit_violation=audit.max_limit_violation,
+        solver_status_code=int(model.Status),
+    )
+
+
+def _add_angle_constraints(
+    model: gp.Model,
+    branch_index: int,
+    branch,
+    c_value: gp.QuadExpr,
+    s_value: gp.QuadExpr,
+) -> None:
+    interval = supported_angle_interval(branch)
+    if interval is None:
+        return
+    angle_min_deg, angle_max_deg = interval
+    model.addQConstr(c_value >= 0.0, name=f"angle_c_positive_{branch_index}")
+    model.addQConstr(
+        s_value >= math.tan(math.radians(angle_min_deg)) * c_value,
+        name=f"angle_min_{branch_index}",
+    )
+    model.addQConstr(
+        s_value <= math.tan(math.radians(angle_max_deg)) * c_value,
+        name=f"angle_max_{branch_index}",
+    )
+
+
+def _add_generator_semantics(model, index, generator, pg_var, qg_var) -> None:
+    capability = generator_capability_lines(generator)
+    if capability:
+        upper, lower = capability
+        model.addConstr(
+            qg_var <= upper.slope * pg_var + upper.intercept,
+            name=f"generator_capability_upper_{index}",
+        )
+        model.addConstr(
+            qg_var >= lower.slope * pg_var + lower.intercept,
+            name=f"generator_capability_lower_{index}",
+        )
+    power_factor = dispatchable_load_power_factor_ratio(generator)
+    if power_factor is not None:
+        model.addConstr(
+            qg_var == power_factor * pg_var,
+            name=f"dispatchable_load_power_factor_{index}",
+        )
+
+
+@dataclass(frozen=True)
+class _SolutionAudit:
+    branch_from_mva: tuple[float, ...]
+    branch_to_mva: tuple[float, ...]
+    max_balance_residual: float
+    max_limit_violation: float
+
+
+def _audit_solution(
+    study: MatpowerPSTCase,
+    taps: tuple[int, ...],
+    pg: tuple[float, ...],
+    qg: tuple[float, ...],
+    e_values: tuple[float, ...],
+    f_values: tuple[float, ...],
+) -> _SolutionAudit:
+    case = study.network
+    positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
+    voltages = tuple(complex(e_value, f_value) for e_value, f_value in zip(e_values, f_values))
+    from_flows: tuple[complex, ...] = ()
+    to_flows: tuple[complex, ...] = ()
+    for branch_index, branch in enumerate(case.branches):
+        if branch.status <= 0:
+            from_flows += (0.0j,)
+            to_flows += (0.0j,)
+            continue
+        admittance = branch_admittance(
+            branch,
+            shift_deg=study.branch_shift_deg(branch_index, taps),
+        )
+        v_from = voltages[positions[branch.from_bus]]
+        v_to = voltages[positions[branch.to_bus]]
+        from_current = admittance.yff * v_from + admittance.yft * v_to
+        to_current = admittance.ytf * v_from + admittance.ytt * v_to
+        from_flows += (case.base_mva * v_from * from_current.conjugate(),)
+        to_flows += (case.base_mva * v_to * to_current.conjugate(),)
+    balances = _balance_residuals(case, pg, qg, voltages, from_flows, to_flows)
+    violations = _limit_violations(case, pg, qg, voltages, from_flows, to_flows)
+    return _SolutionAudit(
+        branch_from_mva=tuple(abs(value) for value in from_flows),
+        branch_to_mva=tuple(abs(value) for value in to_flows),
+        max_balance_residual=max((abs(value) for value in balances), default=0.0),
+        max_limit_violation=max(violations, default=0.0),
+    )
+
+
+def _balance_residuals(case, pg, qg, voltages, from_flows, to_flows):
+    residuals: tuple[complex, ...] = ()
+    for bus_index, bus in enumerate(case.buses):
+        generated = sum(
+            complex(pg[idx], qg[idx])
+            for idx, gen in enumerate(case.generators)
+            if gen.bus_id == bus.bus_id
+        )
+        branch_flow = sum(
+            from_flows[idx]
+            for idx, branch in enumerate(case.branches)
+            if branch.from_bus == bus.bus_id
+        ) + sum(
+            to_flows[idx]
+            for idx, branch in enumerate(case.branches)
+            if branch.to_bus == bus.bus_id
+        )
+        voltage_square = abs(voltages[bus_index]) ** 2
+        shunt = complex(bus.gs_mw_at_1pu, -bus.bs_mvar_at_1pu) * voltage_square
+        residuals += (generated - complex(bus.pd_mw, bus.qd_mvar) - branch_flow - shunt,)
+    return residuals
+
+
+def _limit_violations(case, pg, qg, voltages, from_flows, to_flows):
+    voltage_violations = tuple(
+        max(0.0, bus.vmin - abs(voltages[idx]), abs(voltages[idx]) - bus.vmax)
+        for idx, bus in enumerate(case.buses)
+    )
+    generator_violations = tuple(
+        max(
+            0.0,
+            gen.pmin_mw - pg[idx],
+            pg[idx] - gen.pmax_mw,
+            gen.qmin_mvar - qg[idx],
+            qg[idx] - gen.qmax_mvar,
+        )
+        for idx, gen in enumerate(case.generators)
+    )
+    thermal_violations = tuple(
+        max(
+            0.0,
+            abs(from_flows[idx]) - branch.rate_a_mva,
+            abs(to_flows[idx]) - branch.rate_a_mva,
+        )
+        for idx, branch in enumerate(case.branches)
+        if branch.status > 0 and branch.rate_a_mva > 0.0
+    )
+    capability_violations = tuple(
+        _generator_semantic_violation(generator, pg[idx], qg[idx])
+        for idx, generator in enumerate(case.generators)
+    )
+    angle_violations = tuple(
+        _branch_angle_violation(case, branch, voltages)
+        for branch in case.branches
+        if branch.status > 0
+    )
+    return (
+        voltage_violations
+        + generator_violations
+        + thermal_violations
+        + capability_violations
+        + angle_violations
+    )
+
+
+def _generator_semantic_violation(generator, pg_value: float, qg_value: float) -> float:
+    violation = 0.0
+    capability = generator_capability_lines(generator)
+    if capability:
+        upper, lower = capability
+        violation = max(
+            violation,
+            qg_value - upper.value(pg_value),
+            lower.value(pg_value) - qg_value,
+        )
+    power_factor = dispatchable_load_power_factor_ratio(generator)
+    if power_factor is not None:
+        violation = max(violation, abs(qg_value - power_factor * pg_value))
+    return max(0.0, float(violation))
+
+
+def _branch_angle_violation(case, branch, voltages) -> float:
+    interval = supported_angle_interval(branch)
+    if interval is None:
+        return 0.0
+    positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
+    angle = math.degrees(
+        math.atan2(
+            (voltages[positions[branch.from_bus]] * voltages[positions[branch.to_bus]].conjugate()).imag,
+            (voltages[positions[branch.from_bus]] * voltages[positions[branch.to_bus]].conjugate()).real,
+        )
+    )
+    return max(0.0, interval[0] - angle, angle - interval[1])
+
+
+def _empty_result(status: str, taps: tuple[int, ...], model: gp.Model) -> MatpowerACOPFResult:
+    return MatpowerACOPFResult(
+        status=status,
+        tap_vector=taps,
+        objective=float("inf"),
+        lower_bound=float(model.ObjBound) if math.isfinite(model.ObjBound) else float("-inf"),
+        relative_gap=float("inf"),
+        runtime_seconds=float(model.Runtime),
+        pg_mw=(),
+        qg_mvar=(),
+        vm=(),
+        va_deg=(),
+        branch_from_mva=(),
+        branch_to_mva=(),
+        max_power_balance_residual_mva=float("inf"),
+        max_limit_violation=float("inf"),
+        solver_status_code=int(model.Status),
+    )

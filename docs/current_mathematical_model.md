@@ -1,8 +1,8 @@
 # Current Mathematical Model
 
-Status: COMPLETE
+Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 
-Scope: minimal active `RingACCase` Kocuk-Luo closure
+Scope: active `RingACCase` closure plus standard PGLib/MATPOWER case5 transfer
 
 Publication Readiness: PARTIAL
 
@@ -51,6 +51,44 @@ The master receives recourse lower-bound cuts of the form:
 ```text
 eta >= alpha + sum_{t in T} beta_t y_t
 ```
+
+The active ring and meshed experiments now also initialize `eta` with a
+solver-backed parametric perspective floor. For the PST-dependent lifted state
+`x = (v_sq, c, s)`, the auxiliary SOCP introduces disaggregated variables
+`z_t = y_t x` and the exact one-hot perspective links
+
+```text
+x = sum_{t in T} z_t
+l_j y_t <= z_tj <= u_j y_t
+sum_{t in T} W_t z_t = fixed-load balance
+```
+
+while all tap-independent edge-SOC, EC, AT, voltage, and objective rows remain
+on `x`. Thus the recourse matrix is fixed and the tap dependence is confined
+to affine right-hand-side link rows. Solving this relaxation at interior simplex
+anchors exports solver-dual affine recourse cuts valid at every one-hot tap.
+Four core-point cuts (uniform plus one biased interior point per tap) are combined
+into a certified all-tap floor before the discrete master starts. The bias is
+configurable; the strict chorded-mesh gate uses `0.99` while remaining inside the
+simplex, so no discrete AC or spatial oracle is called for an unvisited tap. The same model can
+solve lower/upper objectives for selected `c_ij/s_ij` variables and export
+affine `ParametricOBBTCut` rows; one-hot validity is checked against independent
+fixed-y perspective solves.
+
+This is a globally valid perspective-SOCP/pOBBT bridge and does not call an
+unvisited AC or Kocuk spatial oracle. Its all-tap recourse floor is active in
+the Benders master. A selective pool of lower/upper pOBBT rows for the PST
+branch `c_ij/s_ij` coordinates is also active: the rows are passed through
+fixed-tap OBBT, every Kocuk spatial node, and the raw Luo multiplier export.
+For distinct load scenarios, the perspective floor and pOBBT pool are generated
+from that scenario's own recourse model; the scenario floors are then aggregated
+over the Luo total-variation ambiguity set before entering the master.
+Their `R y + Q x >= rhs` signs are reconstructed explicitly in the symbolic
+master row, and the selected-leaf dual objective reconstruction remains closed.
+The current pool covers the PST branch coordinates only, and the resulting
+relative master gap is still far above the publication gate, so this remains
+an improvement milestone rather than full publication-scale parameterized
+Kocuk-Luo closure.
 
 This is a Benders-style master, not an upfront objective table over all taps.
 The active ring Benders validation now uses a BNU/CGLP cut pool generated only
@@ -213,6 +251,32 @@ larger RingACCase cycle demos. The AC and SOCP objectives both include angle
 deviation for every non-slack bus, voltage deviation over every non-slack bus,
 and loss over every branch. The lifted SOCP relaxation supplies solver-backed
 lower bounds and dual information for cut provenance.
+
+For the standard MATPOWER path, recourse additionally contains generator
+variables `(P_g,Q_g)` and minimizes
+
+```text
+sum_g f_g^P(P_g) + sum_g f_g^Q(Q_g),
+```
+
+where the second sum is present when MATPOWER supplies `2*n_g` cost rows.
+Generator rectangular bounds, PQ capability lines, dispatchable-load constant
+power factor, bus shunts, and branch thermal limits are enforced. For branch
+`i-j`, with MATPOWER transformer admittance blocks evaluated at
+`phi_ij = angle_ij + step_ij*t_hat`, the lifted flow equations are
+
+```text
+P_ij = baseMVA*(Re(Yff)*c_ii + Re(Yft)*c_ij + Im(Yft)*s_ij)
+Q_ij = baseMVA*(-Im(Yff)*c_ii - Im(Yft)*c_ij + Re(Yft)*s_ij)
+P_ji = baseMVA*(Re(Ytt)*c_jj + Re(Ytf)*c_ij - Im(Ytf)*s_ij)
+Q_ji = baseMVA*(-Im(Ytt)*c_jj - Im(Ytf)*c_ij - Re(Ytf)*s_ij).
+```
+
+Bus balance equates generated power minus fixed demand to incident branch flow
+and shunt injection. The conic relaxation imposes
+`c_ij^2+s_ij^2 <= c_ii*c_jj`; the independent rectangular ACOPF imposes the
+corresponding voltage products exactly and supplies the feasible UB. PST tap
+cost remains exactly zero in both models.
 
 ## Kocuk-Style Solver-Backed Spatial BNB
 
@@ -564,34 +628,62 @@ Authoritative evidence:
 
 ## Remaining Publication Gaps
 
-The minimal active ring closure remains `PASS`. On the 4-bus chorded mesh, the
-active path executes and matches the nonzero AC tap, but the topology/exactness
-checkpoint remains `PARTIAL` because its relative gap is `100%`. Neither result
-is a publication-scale algorithmic claim. The open gates are:
+The minimal active ring closure remains `PASS`. The 4-bus chorded-mesh gate now
+also passes: the active two-scenario path evaluates taps `(0,-1)`, matches the
+zero-cost nonzero AC tap `-1`, and certifies `LB=5.685686e-4`,
+`UB=5.685943e-4`, and a `0.00453%` relative gap. The synthetic result is not a
+publication-scale algorithmic claim.
 
-1. **Physical-network scope.** The current model is fixed-injection
-   `RingACCase`, not a standard MATPOWER/PGLib ACOPF model with generator costs,
-   limits, thermal constraints, and a versioned case parser. The full active
-   Kocuk-Luo path must run unchanged on standard meshed cases.
-2. **Meaningful master convergence.** On the chorded mesh, an absolute gap
-   tolerance of `2.5e-4` accepts lower bound `0` against upper bound
-   `1.668326e-4`, a `100%` relative gap. With a tighter tolerance, the current
-   selected-tap/complement-floor rows visit the full three-tap domain before
-   closure. Globally effective parameterized OBBT/BNU/CGLP rows across
-   unvisited tap regions are therefore the next main algorithmic requirement;
-   not visiting every tap under a loose absolute tolerance is not decomposition
-   performance evidence.
+The first standard-network transfer gate now also passes on immutable
+`PGLib-OPF v23.07 pglib_opf_case5_pjm` data. The MATPOWER layer preserves bus
+loads and shunts, all generator P/Q bounds and costs, PQ capability curves,
+dispatchable-load power factor, branch charging, transformer ratio/shift,
+thermal limits, angle-limit sentinel semantics, and inactive equipment. A PST
+is placed before optimization on minimum-rated cycle branch `4-5`; its seven
+positions are `(-3,...,3)`, its step is one degree, and its direct cost is zero.
+The external AC audit and B3/B4/M all select tap `-2`:
+
+- B1 AC truth: `15004.650508222`;
+- B3 plain-SOCP Luo: `0.032886%` final gap;
+- B4 Kocuk-Luo without pOBBT: `9.29e-8%` final gap;
+- M Kocuk-Luo with eight perspective master cuts and `192` pOBBT rows:
+  `6.06e-8%` final gap.
+
+B3/B4/M use the integer master and only call its selected tap; B1 is not read
+by their active path. Every fixed-tap conic row has a finite dual, the spatial
+leaf cover feeds the local BNU, and the resulting scenario CGLP row returns to
+the same master. The standard seven-tap run nevertheless visited all seven
+taps. Its global gap closed from strengthened root bounds, after which an
+incumbent refinement processed a three-node spatial tree and returned the leaf
+CGLP cut to the master. It is therefore a correctness/transfer and branch-path
+closure result, not evidence of pruning, branching performance, or runtime
+advantage. Authoritative raw and rendered evidence is in
+`results/experiments/pglib_case5_comparators.json` and
+`results/experiments/pglib_case5_comparators.md`.
+
+The open gates are:
+
+1. **Transfer breadth.** The standard path has passed only `case5_pjm` with one
+   PST. It must next cover `case9`, exactness cases such as `case14/case30`,
+   stressed variants, nontrivial transformers, and multiple PSTs without
+   changing the mathematical path.
+2. **Algorithmic benefit.** With perspective core weight `0.99`,
+   the master floor is `5.685621e-4`; sixteen selective pOBBT rows per scenario,
+   `32` in the two-scenario run, remain active through Kocuk/Luo. The strict
+   absolute tolerance is `5e-7`, the angle branching tolerance is `1e-8`, and a
+   separate certificate processes at least three spatial nodes. This closes the
+   demo without visiting tap `+1`. On `case5_pjm`, M visits all seven taps and
+   is slower than B4, so no decomposition-performance claim is supported yet.
 3. **Uncertainty evidence.** The two multipliers `(0.999, 1.001)` and total
    variation radius `0.4` are an integration test only. A publication claim
    needs documented uncertainty construction, calibrated ambiguity radii, and
    out-of-sample risk comparisons.
-4. **Scale and baselines.** One three-position PST cannot establish a
-   decomposition advantage. Standard cases must include multiple PSTs and
-   larger tap domains, exhaustive truth where feasible, a direct
-   finite-disjunction comparator, weaker Kocuk/Luo variants, ablations,
-   repeated timing, and anytime LB/UB records.
+4. **Scale and remaining comparators.** The first B0/B1/B3/B4/M table is now
+   present, but B2, B5, component ablations, multiple PSTs, repeated timing,
+   larger domains, and anytime LB/UB records remain open.
 
 The experiment design and current checkpoint are recorded in
 `docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md`
-and `results/experiments/meshed_topology_gate.md`. Until these four gates close,
+`results/experiments/meshed_topology_gate.md`, and
+`results/experiments/pglib_case5_comparators.md`. Until these four gates close,
 the correct publication status is `PARTIAL / NOT READY FOR TRANS SUBMISSION`.
