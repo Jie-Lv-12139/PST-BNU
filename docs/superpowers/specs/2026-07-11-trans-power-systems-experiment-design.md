@@ -180,7 +180,7 @@ The first publication milestone is not a larger smoke case. It is:
    cycle-basis mode while preserving the small all-simple regression path;
 3. close the active two-scenario Kocuk-Luo loop on the 4-bus chorded mesh;
 4. add a versioned PGLib parser and run the first standard small case;
-5. generate one raw result file and one report containing B0, B1, B3, B4, and M.
+5. generate raw and rendered reports containing the complete B0-B5-M surface.
 
 Only after this milestone passes should `case57` and larger cases consume
 substantial compute time.
@@ -204,10 +204,26 @@ Current execution state:
   three-node incumbent spatial tree returns a leaf CGLP row to the master, so
   the branch path is closed, but this remains a transfer/exactness milestone
   rather than an algorithmic-benefit result.
-  The next strict PGLib gate is `case14_ieee`, followed by `case30_ieee`.
+- B2 is now a single binary-selector finite-disjunction MISOCP, not fixed-tap
+  enumeration. B5 retains M's perspective and pOBBT rows but permits only the
+  Kocuk root node. B4/M no longer have the old first-visit root-only override,
+  and main-loop versus certificate work is reported separately;
+- the seven-position `case14_ieee` exactness gate is complete. A zero-tap-only
+  loading rule places the PST on nontransformer cycle branch `1-5`; B1 and
+  B3/B4/B5/M select nonzero tap `-2`. B4/B5/M close near `5e-7%`; direct B2
+  returns a valid `0.062720%` LB/AC-UB gap at tap `-3`. Every Luo method visits
+  all seven taps and M builds no child node, so this is transfer/exactness
+  evidence, not algorithmic benefit.
+- the first two-PST standard gate is complete on case5 with branches `(5,2)`
+  and nine tap vectors. B1 and B3/B4/B5/M select `(-1,1)`, but every Luo method
+  visits all nine vectors and M is slower than B5. This is multi-PST
+  correctness and negative performance evidence. The current one-binary-per-
+  Cartesian-vector master must be factorized per PST before 4/6-device scaling
+  can support a publication claim;
+  The next strict PGLib gate is `case30_ieee`.
   Optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
-  either gate. B2/B5 and multiple-PST tests must pass before substantial
-  `case57+` campaigns.
+  that gate. Multiple-PST tests must pass before substantial `case57+`
+  campaigns.
 
 ## Publication Readiness Interpretation
 

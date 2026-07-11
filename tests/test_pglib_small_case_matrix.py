@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from pst_decomp.pglib_small_case_matrix import (
+    build_named_publication_study,
     parse_integer_list,
     publication_case_path,
     publication_result_paths,
@@ -30,9 +31,29 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
 
     def test_result_paths_are_stable_and_case_specific(self):
         raw, report = publication_result_paths("case14")
+        multi_raw, multi_report = publication_result_paths("case5", pst_count=2)
 
         self.assertEqual(raw, Path("results/experiments/pglib_case14_comparators.json"))
         self.assertEqual(report, Path("results/experiments/pglib_case14_comparators.md"))
+        self.assertEqual(
+            multi_raw,
+            Path("results/experiments/pglib_case5_pst2_comparators.json"),
+        )
+        self.assertEqual(
+            multi_report,
+            Path("results/experiments/pglib_case5_pst2_comparators.md"),
+        )
+
+    def test_case5_multi_pst_uses_the_same_zero_tap_placement_rule(self):
+        named = build_named_publication_study(
+            "case5",
+            pst_count=2,
+            tap_values=(-1, 0, 1),
+        )
+
+        self.assertEqual(len(named.study.pst_devices), 2)
+        self.assertEqual(named.placement_evidence.rule, "zero_tap_ac_loading")
+        self.assertEqual(named.placement_evidence.information_scope, "zero_tap_ac_only")
 
 
 if __name__ == "__main__":

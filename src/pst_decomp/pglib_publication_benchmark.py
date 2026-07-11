@@ -405,6 +405,10 @@ def _placement_fields(evidence):
 def render_pglib_publication_benchmark_report(
     result: PGLibPublicationBenchmarkResult,
 ) -> str:
+    m_branching = next(
+        (row.branching_oracles for row in result.rows if row.method == "M"),
+        None,
+    )
     lines = [
         f"# {result.case} PST Comparator Gate",
         "",
@@ -418,21 +422,23 @@ def render_pglib_publication_benchmark_report(
         f"- PST branches: `{result.pst_branch_indices}`",
         f"- PST on cycle: `{result.pst_on_cycle}`",
         f"- tap domains: `{result.tap_domains}`",
-        "- direct tap cost: `0.0`",
+        f"- direct tap cost: `{result.direct_tap_cost}`",
         f"- placement rule: `{result.placement_rule}`",
         f"- placement information: `{result.placement_information_scope}`",
         "",
         "## Comparator Results",
         "",
-        "| Method | Status | Tap | UB | LB | Gap (%) | Unique taps | Root-only oracles | Branching oracles | Main nodes | Certificate nodes | Time (s) |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | Certificate nodes | OBBT | pOBBT | Time (s) |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     lines.extend(
         f"| {row.method} | {row.status} | {row.tap_vector} | {row.upper_bound:.6f} | "
         f"{row.lower_bound:.6f} | {row.gap_percent:.6f} | "
-        f"{row.unique_tap_vectors_evaluated} | {row.root_only_oracles} | "
+        f"{row.ac_balance_residual:.3e} | {row.max_limit_violation:.3e} | "
+        f"{row.master_iterations} | {row.unique_tap_vectors_evaluated} | {row.root_only_oracles} | "
         f"{row.branching_oracles} | {row.main_loop_spatial_nodes} | "
-        f"{row.certificate_spatial_nodes} | {row.wall_seconds:.3f} |"
+        f"{row.certificate_spatial_nodes} | {row.obbt_problems} | "
+        f"{row.cuts_by_family_dict.get('parametric_obbt', 0)} | {row.wall_seconds:.3f} |"
         for row in result.rows
     )
     lines.extend((
@@ -442,6 +448,12 @@ def render_pglib_publication_benchmark_report(
         f"The external B1 audit selects tap `{result.truth_tap_vector}` with objective `{result.truth_objective:.9f}`.",
         "B1 is the only exhaustive-truth row. B2 is one monolithic binary-selector MISOCP and recovers AC only for its selected tap.",
         "B5 retains M's perspective and pOBBT strengthening but prohibits child spatial nodes; M permits the solver-backed Kocuk spatial tree in the active Luo loop.",
+        (
+            f"This run records `{m_branching}` M branching oracles; zero means "
+            "the case supplies no spatial-branching benefit evidence."
+            if m_branching is not None
+            else "M was not requested in this comparator subset."
+        ),
         "Certificate work is reported separately and is disabled in performance comparisons.",
         "This gate does not by itself establish multi-PST scalability, DRO risk benefit, repeated-runtime superiority, or Transactions-level readiness.",
     ))

@@ -46,9 +46,16 @@ def parse_integer_list(value: str) -> tuple[int, ...]:
         raise ValueError("a nonempty comma-separated integer list is required") from exc
 
 
-def publication_result_paths(case_name: str) -> tuple[Path, Path]:
+def publication_result_paths(
+    case_name: str,
+    *,
+    pst_count: int = 1,
+) -> tuple[Path, Path]:
     publication_case_path(case_name)
-    stem = f"pglib_{case_name}_comparators"
+    if pst_count <= 0:
+        raise ValueError("PST count must be positive")
+    suffix = "" if pst_count == 1 else f"_pst{pst_count}"
+    stem = f"pglib_{case_name}{suffix}_comparators"
     output_dir = Path("results/experiments")
     return output_dir / f"{stem}.json", output_dir / f"{stem}.md"
 
@@ -60,9 +67,7 @@ def build_named_publication_study(
     tap_values: Sequence[int],
 ) -> NamedPublicationStudy:
     case_path = publication_case_path(case_name)
-    if case_name == "case5":
-        if pst_count != 1:
-            raise ValueError("legacy case5 publication study supports one PST")
+    if case_name == "case5" and pst_count == 1:
         return NamedPublicationStudy(
             study=build_case5_publication_study(tap_values),
             placement_evidence=None,
@@ -108,7 +113,10 @@ def write_named_publication_matrix(
     case_name: str,
     result: PGLibPublicationBenchmarkResult,
 ) -> tuple[Path, Path]:
-    raw_path, report_path = publication_result_paths(case_name)
+    raw_path, report_path = publication_result_paths(
+        case_name,
+        pst_count=result.pst_count,
+    )
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     raw_path.write_text(result.to_json(), encoding="utf-8")
     report_path.write_text(

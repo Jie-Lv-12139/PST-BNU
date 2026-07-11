@@ -2,7 +2,8 @@
 
 Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 
-Scope: active `RingACCase` closure plus standard PGLib/MATPOWER case5 transfer
+Scope: active `RingACCase` closure plus standard PGLib/MATPOWER case5 and
+case14 transfer/exactness gates
 
 Publication Readiness: PARTIAL
 
@@ -89,6 +90,43 @@ The current pool covers the PST branch coordinates only, and the resulting
 relative master gap is still far above the publication gate, so this remains
 an improvement milestone rather than full publication-scale parameterized
 Kocuk-Luo closure.
+
+### Direct B2 And Root-Only B5 Comparators
+
+The standard comparator path now contains a genuine direct finite-disjunction
+model B2. It solves one Gurobi MISOCP, not one conic model per tap. For every
+tap vector `t`, binary selector `y_t` and disaggregated lifted state `z_t`
+satisfy
+
+```text
+sum_t y_t = 1,                 y_t in {0,1}
+l_j y_t <= z_tj <= u_j y_t
+x = sum_t z_t
+```
+
+and the tap-dependent branch-flow/balance coefficients multiply `z_t` inside
+the same extensive formulation. Voltage, generator, edge-SOC, thermal, EC,
+AT, convex generation-cost epigraph, and optional coupled pOBBT rows remain in
+that one model. B2 then calls the nonconvex ACOPF only for the MISOCP-selected
+tap to obtain a feasible UB. Its root MISOCP LB is valid but need not identify
+the AC-optimal tap; exhaustive B1 values never enter B2.
+
+The implemented Luo ablations are now defined without overlap:
+
+```text
+B3 = plain SOCP root oracle
+B4 = Kocuk spatial oracle without perspective/pOBBT
+B5 = M-strength root oracle with perspective/pOBBT and no child nodes
+M  = Kocuk spatial oracle with perspective/pOBBT
+```
+
+B4 and M no longer receive the old first-visit one-node override: their active
+main-loop oracle may build the spatial tree immediately. B5 always stops at
+the strengthened root. Main-loop nodes/CGLP cuts, optional closure-certificate
+nodes/cuts, root-only oracles, and branching oracles are reported separately.
+The forced three-node certificate remains available for the dedicated theory
+gate, but is disabled in performance comparisons so certificate overhead
+cannot masquerade as algorithmic work.
 
 This is a Benders-style master, not an upfront objective table over all taps.
 The active ring Benders validation now uses a BNU/CGLP cut pool generated only
@@ -297,11 +335,13 @@ the `c_ij / s_ij` variables. The implemented loop contains:
 - Kocuk dual-based OBBT improvement from solver-backed box-bound dual rows;
 - a dynamic AT envelope cut loop before branching.
 
-Each fixed-tap lifted SOCP node now includes four Kocuk edge-minor EC rows per
-branch, using Proposition 3.5 of the Kocuk paper with the current local
-`c_ij / s_ij` spatial bounds and the implemented voltage-square bounds. These
-rows strengthen the Type-1 minor equality relaxation beyond the base edge SOC
-cone.
+Each fixed-tap lifted SOCP node includes four Kocuk edge-minor EC rows on a
+nondegenerate `c_ij/s_ij` box, using Proposition 3.5 of the Kocuk paper. When
+valid OBBT fixes one component exactly, the two voltage-side rows are paired
+with a valid one-dimensional norm secant instead of dividing by a zero box
+width. The matching AT envelope becomes one certified constant upper and one
+constant lower plane. Thus an OBBT-fixed branch remains solver-active rather
+than disabling EC/AT or crashing the node model.
 
 The dynamic AT envelope cut loop solves the relaxed node, separates violated
 arctangent-envelope cuts, re-solves the node, and records `cut_solves`,
@@ -641,49 +681,86 @@ dispatchable-load power factor, branch charging, transformer ratio/shift,
 thermal limits, angle-limit sentinel semantics, and inactive equipment. A PST
 is placed before optimization on minimum-rated cycle branch `4-5`; its seven
 positions are `(-3,...,3)`, its step is one degree, and its direct cost is zero.
-The external AC audit and B3/B4/M all select tap `-2`:
+The external AC audit and B3/B4/B5/M all select tap `-2`:
 
 - B1 AC truth: `15004.650508222`;
+- B2 direct MISOCP selects `-3` with `0.097524%` LB/AC-UB gap;
 - B3 plain-SOCP Luo: `0.032886%` final gap;
-- B4 Kocuk-Luo without pOBBT: `9.29e-8%` final gap;
-- M Kocuk-Luo with eight perspective master cuts and `192` pOBBT rows:
-  `6.06e-8%` final gap.
+- B4 Kocuk-Luo without pOBBT: `9.85e-8%` final gap;
+- B5 and M with perspective/pOBBT: `1.70e-7%` final gap.
 
-B3/B4/M use the integer master and only call its selected tap; B1 is not read
+B3/B4/B5/M use the integer master and only call its selected tap; B1 is not read
 by their active path. Every fixed-tap conic row has a finite dual, the spatial
 leaf cover feeds the local BNU, and the resulting scenario CGLP row returns to
 the same master. The standard seven-tap run nevertheless visited all seven
-taps. Its global gap closed from strengthened root bounds, after which an
-incumbent refinement processed a three-node spatial tree and returned the leaf
-CGLP cut to the master. It is therefore a correctness/transfer and branch-path
-closure result, not evidence of pruning, branching performance, or runtime
-advantage. Authoritative raw and rendered evidence is in
+taps. With certificate work disabled, M naturally branches in five of seven
+oracles and processes `17` main-loop nodes versus B5's seven roots. M and B5
+still end at the same bound, while M takes `68.47 s` versus B5's `31.98 s`.
+It is therefore a correctness/transfer and active branch-path result, but not
+evidence of pruning or runtime advantage. Authoritative raw and rendered evidence is in
 `results/experiments/pglib_case5_comparators.json` and
 `results/experiments/pglib_case5_comparators.md`.
 
+The second standard exactness gate now passes on immutable
+`PGLib-OPF v23.07 pglib_opf_case14_ieee` data (SHA-256
+`bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106`).
+The predeclared placement rule uses only the zero-tap AC solution: among rated
+nontransformer cycle edges it ranks `max(S_ij,S_ji)/RATE_A` and selects branch
+index `1` (`1-5`). With seven one-degree positions and zero direct tap cost:
+
+- B1 AC truth selects tap `-2`, objective `2177.013687795`;
+- B2 solves one direct finite-disjunction MISOCP, selects tap `-3`, and reports
+  valid `LB=2175.704406020`, `UB=2177.069859180`, gap `0.062720%`;
+- B3 selects tap `-2` and closes at `0.060134%`;
+- B4, B5, and M select tap `-2` and close near `5e-7%`.
+
+All seven methods pass their own solver and physical gates. B3/B4/B5/M each
+visit all seven tap vectors. B4 and M are allowed to branch in the active loop,
+but case14 closes every oracle at its root (`branching_oracles=0`), so M and B5
+have the same bound and this case supplies no branching or pruning benefit.
+The authoritative artifacts are
+`results/experiments/pglib_case14_comparators.json` and
+`results/experiments/pglib_case14_comparators.md`.
+
+The first multi-PST correctness gate also passes on case5. The same zero-tap
+loading rule selects cycle branches `(5,2)` before optimization. Two PSTs with
+domains `(-1,0,1)` create nine tap vectors; B1 and B3/B4/B5/M select nonzero
+vector `(-1,1)` at objective `15004.650508222`. M naturally branches in eight
+oracles and closes near `2.35e-7%`, but it visits all nine vectors and takes
+`114.88 s` versus B5's `50.96 s`. B2 retains a `14.540740%` gap. This proves
+that the physical, master, Kocuk, and Luo code paths accept multiple PSTs; it
+does not prove decomposition advantage. Evidence is in
+`results/experiments/pglib_case5_pst2_comparators.json/.md`.
+
 The open gates are:
 
-1. **Transfer breadth.** The standard path has passed only `case5_pjm` with one
-   PST. It must next cover `case9`, exactness cases such as `case14/case30`,
-   stressed variants, nontrivial transformers, and multiple PSTs without
-   changing the mathematical path.
+1. **Transfer breadth.** The standard path has passed `case5_pjm` and
+   `case14_ieee` with one PST. `case9` is not in PGLib v23.07 and cannot count
+   toward this gate. The next strict case is `case30_ieee`, followed by
+   stressed variants, nontrivial transformers, and larger multi-PST domains
+   without changing the mathematical path.
 2. **Algorithmic benefit.** With perspective core weight `0.99`,
    the master floor is `5.685621e-4`; sixteen selective pOBBT rows per scenario,
    `32` in the two-scenario run, remain active through Kocuk/Luo. The strict
    absolute tolerance is `5e-7`, the angle branching tolerance is `1e-8`, and a
    separate certificate processes at least three spatial nodes. This closes the
-   demo without visiting tap `+1`. On `case5_pjm`, M visits all seven taps and
-   is slower than B4, so no decomposition-performance claim is supported yet.
+   demo without visiting tap `+1`. On both standard cases M visits all seven
+   taps; case14 needs no child spatial node and M is not faster than its
+   root-only B5 ablation. The two-PST case5 gate also visits all nine vectors
+   and is slower than B5. No decomposition-performance claim is supported yet.
 3. **Uncertainty evidence.** The two multipliers `(0.999, 1.001)` and total
    variation radius `0.4` are an integration test only. A publication claim
    needs documented uncertainty construction, calibrated ambiguity radii, and
    out-of-sample risk comparisons.
-4. **Scale and remaining comparators.** The first B0/B1/B3/B4/M table is now
-   present, but B2, B5, component ablations, multiple PSTs, repeated timing,
-   larger domains, and anytime LB/UB records remain open.
+4. **Scale and remaining comparators.** The complete B0-B5-M surface is now
+   implemented, including one-model B2 and root-only B5. The current standard
+   master still uses one binary per Cartesian tap vector, so its width grows as
+   the product of device-domain sizes. Replacing that publication blocker with
+   a factorized per-PST encoding, then running component ablations, 4+ PSTs,
+   repeated timing, larger domains, and anytime LB/UB records remains open.
 
 The experiment design and current checkpoint are recorded in
 `docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md`
 `results/experiments/meshed_topology_gate.md`, and
-`results/experiments/pglib_case5_comparators.md`. Until these four gates close,
+`results/experiments/pglib_case14_comparators.md`. Until these four gates close,
 the correct publication status is `PARTIAL / NOT READY FOR TRANS SUBMISSION`.

@@ -20,7 +20,7 @@
 - Create: `tests/test_matpower_publication_study.py`
 - Modify: `docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md`
 
-- [ ] **Step 1: Write failing provenance and placement tests**
+- [x] **Step 1: Write failing provenance and placement tests**
 
 ```python
 def test_case14_and_case30_are_hash_verified_pglib_v2307_inputs():
@@ -50,13 +50,13 @@ def test_zero_tap_loading_rule_returns_rated_nontransformer_cycle_edges():
     assert abs(branch.angle_deg) <= 1e-12
 ```
 
-- [ ] **Step 2: Run the tests and verify RED**
+- [x] **Step 2: Run the tests and verify RED**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_publication_study.py -q`
 
 Expected: collection/import failure because `matpower_publication_study` and the two immutable inputs do not exist.
 
-- [ ] **Step 3: Add exact upstream bytes and manifest records**
+- [x] **Step 3: Add exact upstream bytes and manifest records**
 
 Record these SHA-256 values and source paths without normalizing the upstream files:
 
@@ -75,15 +75,15 @@ Record these SHA-256 values and source paths without normalizing the upstream fi
 }
 ```
 
-- [ ] **Step 4: Implement immutable placement evidence**
+- [x] **Step 4: Implement immutable placement evidence**
 
 Create frozen `PSTPlacementEvidence` and `MatpowerPublicationStudy` records. Build the candidate set from active, rated cycle branches with unity ratio and zero native phase shift. Solve the original network exactly once at the all-zero tap vector, rank candidates by `max(S_from,S_to)/RATE_A`, break ties by branch index, and select the first `pst_count` branches. Reject requests wider than the eligible set. The tap cost remains exactly zero through `MatpowerPSTCase.tap_cost`.
 
-- [ ] **Step 5: Correct the experiment specification**
+- [x] **Step 5: Correct the experiment specification**
 
 Replace the false implication that `case9` is a PGLib v23.07 case with the strict progression `case5_pjm -> case14_ieee -> case30_ieee`. Mention MATPOWER case9 only as an optional non-PGLib topology cross-check.
 
-- [ ] **Step 6: Run GREEN and commit**
+- [x] **Step 6: Run GREEN and commit**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_publication_study.py tests/test_matpower_case.py tests/test_matpower_network.py -q`
 
@@ -98,7 +98,7 @@ Commit: `feat: add reproducible PGLib publication studies`
 - Create: `src/pst_decomp/matpower_direct_disjunction.py`
 - Create: `tests/test_matpower_direct_disjunction.py`
 
-- [ ] **Step 1: Write a failing solver-backed B2 test**
+- [x] **Step 1: Write a failing solver-backed B2 test**
 
 ```python
 def test_direct_disjunction_is_one_misocp_and_matches_fixed_tap_root_truth():
@@ -121,21 +121,21 @@ def test_direct_disjunction_is_one_misocp_and_matches_fixed_tap_root_truth():
     assert direct.ac_upper_bound >= direct.lower_bound - 1e-6
 ```
 
-- [ ] **Step 2: Run the test and verify RED**
+- [x] **Step 2: Run the test and verify RED**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_direct_disjunction.py -q`
 
 Expected: import failure because the direct MISOCP solver does not exist.
 
-- [ ] **Step 3: Expose a shared perspective-disjunction model builder**
+- [x] **Step 3: Expose a shared perspective-disjunction model builder**
 
 The builder must create binary `y_t`, impose `sum_t y_t = 1`, retain `l y_t <= z_t <= u y_t` and `x = sum_t z_t`, and reuse the existing tap-dependent flow/balance, edge-SOC, EC, AT, thermal, generator, and convex quadratic-cost epigraph rows. It must not pre-solve any fixed tap and must expose one CVXPY problem plus selector variables.
 
-- [ ] **Step 4: Implement and independently audit B2**
+- [x] **Step 4: Implement and independently audit B2**
 
 Solve the MISOCP once with Gurobi, recover the selected tap from the binary selector, solve only that tap with `solve_fixed_tap_acopf`, and report valid root LB/AC UB/gap, solver status, selector integrality residual, model solve count, runtime, and AC residuals. Optional pOBBT rows use their coupled form `x_j >= a^T y + b` or `x_j <= a^T y + b`; no spatial leaf, CGLP, or exhaustive truth rows may enter B2.
 
-- [ ] **Step 5: Run GREEN and commit**
+- [x] **Step 5: Run GREEN and commit**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_direct_disjunction.py tests/test_matpower_kocuk_node.py -q`
 
@@ -150,7 +150,7 @@ Commit: `feat: add direct finite-disjunction comparator`
 - Modify: `src/pst_decomp/matpower_luo_support.py`
 - Modify: `tests/test_matpower_luo_decomposition.py`
 
-- [ ] **Step 1: Write failing B5 and M-policy tests**
+- [x] **Step 1: Write failing B5 and M-policy tests**
 
 ```python
 def test_b5_keeps_pobbt_but_forbids_spatial_children():
@@ -182,13 +182,13 @@ def test_m_main_loop_uses_spatial_policy_not_first_visit_root_override():
     assert result.certificate_spatial_nodes == 0
 ```
 
-- [ ] **Step 2: Run the tests and verify RED**
+- [x] **Step 2: Run the tests and verify RED**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_luo_decomposition.py -q`
 
 Expected: `B5` validation failure and missing work-breakdown fields.
 
-- [ ] **Step 3: Implement clean method semantics**
+- [x] **Step 3: Implement clean method semantics**
 
 Use these invariant method definitions:
 
@@ -201,11 +201,11 @@ M  = Kocuk spatial oracle with perspective/pOBBT
 
 Remove the first-visit `max_spatial_nodes=1` override for B4 and M. B5 always passes one node. Keep the forced three-node certificate behind `require_branching_certificate=True` for the dedicated theory gate; performance runs set it false.
 
-- [ ] **Step 4: Separate algorithm work from certificate work**
+- [x] **Step 4: Separate algorithm work from certificate work**
 
 Add immutable result fields for main-loop and certificate CGLP cuts/nodes, root-only and branching oracle counts, and certificate runtime. B5 passes its integrated gate only when strict Luo, perspective, pOBBT, Kocuk root strengthening, dual reconstruction, and zero child branches all hold. M does not need an artificial split to be mathematically valid, but any claimed branching benefit must use rows with `branching_oracle_count > 0`.
 
-- [ ] **Step 5: Run GREEN and commit**
+- [x] **Step 5: Run GREEN and commit**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_luo_decomposition.py tests/test_pglib_case5_benchmark.py -q`
 
@@ -222,7 +222,7 @@ Commit: `feat: isolate root-only and spatial Luo comparators`
 - Create: `tests/test_pglib_publication_benchmark.py`
 - Modify: `tests/test_pglib_case5_benchmark.py`
 
-- [ ] **Step 1: Write failing generic-matrix tests**
+- [x] **Step 1: Write failing generic-matrix tests**
 
 ```python
 def test_generic_case5_matrix_contains_all_required_comparators():
@@ -243,21 +243,21 @@ def test_generic_case5_matrix_contains_all_required_comparators():
     )
 ```
 
-- [ ] **Step 2: Run the tests and verify RED**
+- [x] **Step 2: Run the tests and verify RED**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_pglib_publication_benchmark.py -q`
 
 Expected: import failure because the generic runner does not exist.
 
-- [ ] **Step 3: Extract case-independent result and renderer code**
+- [x] **Step 3: Extract case-independent result and renderer code**
 
 Preserve raw JSON as the authoritative artifact. Record case hash, placement evidence, PST count/tap count, methods, tap vectors, LB/UB/gap, residuals, master iterations, unique taps, root-only/branching oracle counts, main/certificate nodes and cuts, pOBBT/OBBT/cycle cuts, runtime, solver versions, and explicit readiness limitations.
 
-- [ ] **Step 4: Keep the case5 API as a compatibility wrapper**
+- [x] **Step 4: Keep the case5 API as a compatibility wrapper**
 
 `run_pglib_case5_benchmark` delegates to the generic runner and uses closure-certificate mode only when explicitly requested. Existing imports continue to work; report expectations change from five rows to the complete seven-row comparator set.
 
-- [ ] **Step 5: Run GREEN and commit**
+- [x] **Step 5: Run GREEN and commit**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_pglib_publication_benchmark.py tests/test_pglib_case5_benchmark.py -q`
 
@@ -276,19 +276,19 @@ Commit: `feat: generalize PGLib comparator matrix`
 - Modify: `src/pst_decomp/readiness_registry_publication.py`
 - Modify: `tests/test_readiness.py`
 
-- [ ] **Step 1: Run one untimed three-position warm-up**
+- [x] **Step 1: Run one untimed three-position warm-up**
 
 Run: `PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py --case case14 --taps=-1,0,1 --warm-up`
 
 Expected: every method returns a finite bound or an explicit non-success status; no method silently falls back to exhaustive truth.
 
-- [ ] **Step 2: Run the seven-position exactness artifact**
+- [x] **Step 2: Run the seven-position exactness artifact**
 
 Run: `PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py --case case14 --taps=-3,-2,-1,0,1,2,3 --methods=B0,B1,B2,B3,B4,B5,M`
 
 Expected gate: B1 selects a nonzero tap; B3/B4/B5/M agree with B1 within their declared tolerances or are honestly marked `PARTIAL`; B2 returns a valid solver-backed lower bound and AC incumbent but may retain a nonzero direct-formulation gap; AC residual and limit violation are at most `1e-6`; every LB is at most its matching UB.
 
-- [ ] **Step 3: Run focused and regression verification**
+- [x] **Step 3: Run focused and regression verification**
 
 Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_publication_study.py tests/test_matpower_direct_disjunction.py tests/test_matpower_luo_decomposition.py tests/test_pglib_publication_benchmark.py tests/test_pglib_case5_benchmark.py tests/test_readiness.py -q`
 
@@ -298,11 +298,11 @@ Run: `PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_*.py tests/t
 
 Expected: no regression in the ring, mesh, PGLib parser, AC, Kocuk, or Luo gates.
 
-- [ ] **Step 4: Update model, log, and readiness honestly**
+- [x] **Step 4: Update model, log, and readiness honestly**
 
 Document the exact B2/B5 mathematics and work-breakdown fields. Mark case14 complete only if the raw gate passes. Keep Transactions readiness `PARTIAL`: case30, multi-PST, scenario/DRO risk, repeated timing, case57+, and statistical evidence remain open.
 
-- [ ] **Step 5: Review and commit the milestone**
+- [x] **Step 5: Review and commit the milestone**
 
 Run: `git diff --check`
 

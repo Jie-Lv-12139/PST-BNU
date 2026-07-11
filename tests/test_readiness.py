@@ -83,6 +83,8 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("BIM/SOCP voltage objective lower-bound audit", requirements)
         self.assertIn("Decomposition load stress sweep", requirements)
         self.assertIn("Meshed active Kocuk-Luo topology gate", requirements)
+        self.assertIn("PGLib case14 exactness comparator gate", requirements)
+        self.assertIn("PGLib two-PST correctness gate", requirements)
         self.assertIn("Manuscript claim/reference integrity gate", requirements)
         self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
         ring_spec = next(
@@ -126,6 +128,19 @@ class TransReadinessTests(unittest.TestCase):
         verdict = overall_readiness_verdict(matrix)
 
         self.assertEqual(verdict, "not_ready_for_trans_submission")
+
+    def test_case14_exactness_is_complete_without_claiming_publication_ready(self):
+        matrix = build_trans_readiness_matrix(ROOT)
+        item = next(
+            row
+            for row in matrix
+            if row.requirement == "PGLib case14 exactness comparator gate"
+        )
+
+        self.assertEqual(item.state, "complete")
+        self.assertEqual(item.evidence_status, "PASS")
+        self.assertTrue(item.blocking)
+        self.assertEqual(overall_readiness_verdict(matrix), "not_ready_for_trans_submission")
 
 
 if __name__ == "__main__":

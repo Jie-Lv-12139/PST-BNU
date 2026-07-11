@@ -19,9 +19,30 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "complete",
         True,
         "results/experiments/pglib_case5_comparators.md",
-        "PGLib v23.07 case5_pjm runs B0/B1/B3/B4/M on one standard ACOPF "
-        "kernel and all methods recover nonzero tap -2. M visits all seven "
-        "taps, so scalability and algorithmic benefit remain open.",
+        "PGLib v23.07 case5_pjm now exposes the complete B0-B5-M matrix on "
+        "one standard ACOPF kernel. The decomposition methods recover nonzero "
+        "tap -2. M naturally branches in five oracles but matches root-only "
+        "B5's bound at higher runtime, so algorithmic benefit remains open.",
+    ),
+    EvidenceSpec(
+        "PGLib case14 exactness comparator gate",
+        "complete",
+        True,
+        "results/experiments/pglib_case14_comparators.md",
+        "The zero-tap AC loading rule places a zero-cost seven-position PST "
+        "on cycle branch 1-5. B1 and B3/B4/B5/M select nonzero tap -2; B4, "
+        "B5, and M close below 1e-6 percent. M needs no child node here, so "
+        "the row proves transfer and exactness rather than branching benefit.",
+    ),
+    EvidenceSpec(
+        "PGLib two-PST correctness gate",
+        "complete",
+        True,
+        "results/experiments/pglib_case5_pst2_comparators.md",
+        "Two zero-cost three-position PSTs on cycle branches 5 and 2 recover "
+        "the exhaustive nonzero vector (-1,1). Every Luo method visits all "
+        "nine vectors and M is slower than B5, so the performance/scaling "
+        "gate stays open.",
     ),
     EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",

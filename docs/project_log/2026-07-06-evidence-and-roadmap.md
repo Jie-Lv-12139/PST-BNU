@@ -133,6 +133,52 @@ toward PST siting and sizing.
   closes the first standard
   correctness/transfer milestone, not the pruning, branching-benefit,
   scalability, or Transactions-readiness gates.
+- Added immutable PGLib-OPF v23.07 `case14_ieee` and `case30_ieee` inputs with
+  verified SHA-256 and Git blob identifiers. The strict progression is now
+  `case5_pjm -> case14_ieee -> case30_ieee`; `case9` is not present in PGLib
+  v23.07 and cannot be counted as a PGLib gate.
+- Added the predeclared standard-case placement rule. It uses only one zero-tap
+  ACOPF, excludes existing ratio/phase transformers and bridges, ranks rated
+  cycle edges by maximum end loading divided by `RATE_A`, and never reads a
+  solved discrete PST objective. On case14 it selects branch index `1` (`1-5`).
+- Implemented B2 as one direct binary-selector perspective MISOCP. Its
+  disaggregated `z_t`, one-hot `y_t`, edge-SOC/EC/AT/thermal rows, generator
+  model, and coupled pOBBT rows are solved together; only the selected tap is
+  sent to AC recovery. B2 therefore has `model_solve_count=1` and is not an
+  enumeration oracle.
+- Implemented B5 as the exact root-only ablation of M: it retains perspective
+  master rows, pOBBT, Kocuk OBBT/EC/AT/cycle separation, dual reconstruction,
+  BNU/CGLP, and Luo master feedback, while forbidding child spatial nodes. The
+  old first-visit root-only override was removed from B4/M. Main-loop and
+  optional certificate work are now separate metrics.
+- Regenerated the seven-position case5 matrix with certificate work disabled.
+  M now naturally branches in five of seven oracles (`17` main-loop nodes),
+  while B5 solves seven roots. Both close near `1.70e-7%` and select `-2`, but
+  M takes `68.47 s` versus B5's `31.98 s`; branching supplies no bound or time
+  benefit on this instance. Direct B2 is one MISOCP, selects `-3`, and retains
+  a `0.097524%` LB/AC-UB gap.
+- The first case14 run exposed a legitimate OBBT boundary case: branch `7-8`
+  has `s_ij` fixed to zero. The old two-dimensional AT/EC constructors assumed
+  nonzero box area. They now use certified constant AT extrema and a valid
+  one-dimensional norm secant for OBBT-degenerate boxes instead of disabling
+  the cuts. The focused regression is `14 passed`.
+- Completed the seven-position, zero-cost case14 matrix. B1 selects nonzero
+  tap `-2` with objective `2177.013687795`. B2 selects `-3` with
+  `LB=2175.704406020`, `UB=2177.069859180`, gap `0.062720%`; B3 selects `-2`
+  at `0.060134%`; B4/B5/M select `-2` near `5e-7%`. All rows pass their solver
+  and AC audits. Every Luo method still visits all seven taps, and M has zero
+  branching oracles on this case, so the result closes transfer/exactness only.
+  Raw and rendered evidence is in
+  `results/experiments/pglib_case14_comparators.json/.md`.
+- Completed the first multi-PST standard matrix on case5. The zero-tap loading
+  rule selects cycle branches `(5,2)`; two three-position PSTs create nine
+  vectors. B1 and B3/B4/B5/M select `(-1,1)` and close physically, but every
+  Luo method visits all nine vectors. M branches in eight oracles and takes
+  `114.88 s` versus B5's `50.96 s`; B2 retains a `14.540740%` gap. This is a
+  multi-PST correctness result and a negative performance result. It exposes
+  the next architectural blocker: the current standard master has one binary
+  per Cartesian tap vector and must be factorized per PST before 4/6-device
+  claims are credible.
 
 ## 2026-07-09 Active Closure
 
