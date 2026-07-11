@@ -6,6 +6,16 @@
   "files": {
     "pglib_opf_case5_pjm.m": {
       "sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    "pglib_opf_case14_ieee.m": {
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+      "upstream_path": "pglib_opf_case14_ieee.m",
+      "git_blob_sha": "2c8260fff0311c902c3d36dcabcbe861576fc97c"
+    },
+    "pglib_opf_case30_ieee.m": {
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+      "upstream_path": "pglib_opf_case30_ieee.m",
+      "git_blob_sha": "d429394621c797fa3893d4e4b6d8efa220a4015a"
     }
   }
 }

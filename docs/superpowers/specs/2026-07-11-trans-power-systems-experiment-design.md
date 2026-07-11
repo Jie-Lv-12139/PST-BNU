@@ -59,13 +59,18 @@ IEEE PES benchmark task force and provides base, heavily loaded `api`, and
 small-angle `sad` variants. Record the exact upstream version, file hash, and
 every PST modification.
 
+The strict PGLib v23.07 progression is
+`case5_pjm -> case14_ieee -> case30_ieee`. MATPOWER `case9` is not a
+PGLib-OPF v23.07 case; it may remain only as an optional non-PGLib cross-check
+and does not count toward this progression.
+
 Primary progression:
 
 | tier | cases | purpose |
 | --- | --- | --- |
 | regression | current 3-bus ring | preserve the completed theory closure |
-| topology gate | 4-bus chorded mesh, `case5_pjm`, `case9` | remove ring-only assumptions |
-| exactness | `case14`, `case30` and selected `api` variants | compare against full tap truth and direct formulation |
+| topology gate | 4-bus chorded mesh, `case5_pjm` | remove ring-only assumptions |
+| exactness | `case14_ieee`, `case30_ieee` and selected `api` variants | compare against full tap truth and direct formulation |
 | performance | `case57`, `case118`, selected `api`/`sad` variants | main ablation and scalability tables |
 | stress | `case300` and at least one larger PGLib case | fixed-budget anytime-gap evidence |
 
@@ -199,8 +204,10 @@ Current execution state:
   three-node incumbent spatial tree returns a leaf CGLP row to the master, so
   the branch path is closed, but this remains a transfer/exactness milestone
   rather than an algorithmic-benefit result.
-  The next gate is `case9/case14/case30`, B2/B5, and multiple-PST tests before
-  substantial `case57+` campaigns.
+  The next strict PGLib gate is `case14_ieee`, followed by `case30_ieee`.
+  Optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
+  either gate. B2/B5 and multiple-PST tests must pass before substantial
+  `case57+` campaigns.
 
 ## Publication Readiness Interpretation
 
