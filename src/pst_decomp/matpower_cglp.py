@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import operator
 from dataclasses import dataclass
 from typing import Sequence
 
@@ -24,9 +25,13 @@ class MatpowerCGLPResult:
 
 
 def one_hot_region(width: int) -> FirstStageRegion:
-    if width <= 0:
+    normalized_width = _integer_index(
+        width,
+        "one-hot region width must be positive",
+    )
+    if normalized_width <= 0:
         raise ValueError("one-hot region width must be positive")
-    return product_simplex_region((width,))
+    return product_simplex_region((normalized_width,))
 
 
 def product_simplex_region(block_sizes: Sequence[int]) -> FirstStageRegion:
@@ -52,9 +57,23 @@ def product_simplex_region(block_sizes: Sequence[int]) -> FirstStageRegion:
 
 
 def fixed_selector_region(width: int, selected_index: int) -> FirstStageRegion:
-    if selected_index < 0 or selected_index >= width:
+    normalized_width = _integer_index(
+        width,
+        "one-hot region width must be positive",
+    )
+    normalized_selected_index = _integer_index(
+        selected_index,
+        "selected index is outside the one-hot region",
+    )
+    if (
+        normalized_selected_index < 0
+        or normalized_selected_index >= normalized_width
+    ):
         raise ValueError("selected index is outside the one-hot region")
-    return fixed_product_selector_region((width,), (selected_index,))
+    return fixed_product_selector_region(
+        (normalized_width,),
+        (normalized_selected_index,),
+    )
 
 
 def fixed_product_selector_region(
@@ -87,9 +106,23 @@ def fixed_product_selector_region(
 
 
 def selector_complement_region(width: int, selected_index: int) -> FirstStageRegion:
-    if selected_index < 0 or selected_index >= width:
+    normalized_width = _integer_index(
+        width,
+        "one-hot region width must be positive",
+    )
+    normalized_selected_index = _integer_index(
+        selected_index,
+        "selected index is outside the one-hot region",
+    )
+    if (
+        normalized_selected_index < 0
+        or normalized_selected_index >= normalized_width
+    ):
         raise ValueError("selected index is outside the one-hot region")
-    return product_selector_complement_region((width,), (selected_index,))
+    return product_selector_complement_region(
+        (normalized_width,),
+        (normalized_selected_index,),
+    )
 
 
 def product_selector_complement_region(
@@ -111,19 +144,19 @@ def product_selector_complement_region(
 
 
 def _validate_block_sizes(block_sizes: Sequence[int]) -> tuple[int, ...]:
+    message = (
+        "product-simplex block sizes must be a nonempty sequence "
+        "of positive integers"
+    )
     try:
-        sizes = tuple(block_sizes)
+        raw_sizes = tuple(block_sizes)
     except TypeError as exc:
-        raise ValueError(
-            "product-simplex block sizes must be a nonempty sequence of positive integers"
-        ) from exc
-    if not sizes or any(
-        isinstance(size, bool) or not isinstance(size, int) or size <= 0
-        for size in sizes
-    ):
-        raise ValueError(
-            "product-simplex block sizes must be a nonempty sequence of positive integers"
-        )
+        raise ValueError(message) from exc
+    if not raw_sizes:
+        raise ValueError(message)
+    sizes = tuple(_integer_index(size, message) for size in raw_sizes)
+    if any(size <= 0 for size in sizes):
+        raise ValueError(message)
     return sizes
 
 
@@ -141,11 +174,10 @@ def _validate_selected_indices(
         raise ValueError(
             "product selector requires exactly one selected index per block"
         )
-    if any(
-        isinstance(selected_index, bool) or not isinstance(selected_index, int)
+    selected = tuple(
+        _integer_index(selected_index, "product selector indices must be integers")
         for selected_index in selected
-    ):
-        raise ValueError("product selector indices must be integers")
+    )
     if len(frozenset(selected)) != len(selected):
         raise ValueError("product selector indices must be unique")
 
@@ -161,6 +193,15 @@ def _validate_selected_indices(
                 f"selected index is outside selector block {block_index}"
             )
     return selected
+
+
+def _integer_index(value: object, message: str) -> int:
+    if isinstance(value, bool):
+        raise ValueError(message)
+    try:
+        return operator.index(value)
+    except TypeError as exc:
+        raise ValueError(message) from exc
 
 
 def solve_matpower_local_cglp(

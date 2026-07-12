@@ -1,6 +1,7 @@
 import itertools
 import unittest
 
+import numpy as np
 from scipy.optimize import linprog
 
 from pst_decomp.matpower_cglp import (
@@ -10,7 +11,9 @@ from pst_decomp.matpower_cglp import (
     product_selector_complement_region,
     product_simplex_region,
     selector_complement_region,
+    solve_matpower_local_cglp,
 )
+from pst_decomp.luo_mehrotra_decomposition import ScenarioNodeCut
 
 
 def _cartesian_pure_points(block_sizes):
@@ -117,6 +120,39 @@ class FactorizedCGLPRegionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, message):
                         builder((3, 4), selected_indices)
 
+    def test_integer_like_values_work_for_product_and_one_block_builders(self):
+        block_sizes = (np.int64(2), np.int64(3))
+        selected_indices = (np.int64(1), np.int64(4))
+
+        self.assertEqual(
+            product_simplex_region(block_sizes),
+            product_simplex_region((2, 3)),
+        )
+        self.assertEqual(
+            fixed_product_selector_region(block_sizes, selected_indices),
+            fixed_product_selector_region((2, 3), (1, 4)),
+        )
+        self.assertEqual(
+            product_selector_complement_region(block_sizes, selected_indices),
+            product_selector_complement_region((2, 3), (1, 4)),
+        )
+        self.assertEqual(one_hot_region(np.int64(3)), one_hot_region(3))
+        self.assertEqual(
+            fixed_selector_region(np.int64(3), np.int64(1)),
+            fixed_selector_region(3, 1),
+        )
+        self.assertEqual(
+            selector_complement_region(np.int64(3), np.int64(1)),
+            selector_complement_region(3, 1),
+        )
+
+        with self.assertRaises(ValueError):
+            one_hot_region(True)
+        for builder in (fixed_selector_region, selector_complement_region):
+            with self.subTest(builder=builder.__name__):
+                with self.assertRaises(ValueError):
+                    builder(3, True)
+
     def test_one_block_apis_remain_compatible_wrappers(self):
         self.assertEqual(one_hot_region(3), product_simplex_region((3,)))
         self.assertEqual(
@@ -176,6 +212,53 @@ class FactorizedCGLPRegionTests(unittest.TestCase):
                     for point in pure_points
                 )
                 self.assertAlmostEqual(continuous_support, hull_support, places=9)
+
+    def test_two_block_local_cglp_cut_is_valid_at_every_pure_point(self):
+        block_sizes = (2, 2)
+        selected_indices = (1, 2)
+        y_current = (0, 1, 1, 0)
+        node_cuts = (
+            ScenarioNodeCut(
+                "selected",
+                (0.5, -0.25, 1.0, -0.5),
+                6.0,
+            ),
+            ScenarioNodeCut(
+                "complement",
+                (1.5, -0.5, 0.75, -1.25),
+                4.0,
+            ),
+        )
+        node_regions = (
+            fixed_product_selector_region(block_sizes, selected_indices),
+            product_selector_complement_region(block_sizes, selected_indices),
+        )
+
+        result = solve_matpower_local_cglp(
+            scenario="two_block",
+            y_current=y_current,
+            node_cuts=node_cuts,
+            node_regions=node_regions,
+        )
+
+        self.assertLessEqual(result.max_certificate_residual, 1e-7)
+        self.assertAlmostEqual(
+            result.scenario_cut.value(y_current),
+            node_cuts[0].value(y_current),
+            places=7,
+        )
+        for point in _cartesian_pure_points(block_sizes):
+            with self.subTest(point=point):
+                applicable_bounds = tuple(
+                    node_cut.value(point)
+                    for node_cut, region in zip(node_cuts, node_regions)
+                    if region.contains(point)
+                )
+                self.assertEqual(len(applicable_bounds), 1)
+                self.assertLessEqual(
+                    result.scenario_cut.value(point),
+                    applicable_bounds[0] + 1e-7,
+                )
 
     def _continuous_support(self, region, direction):
         result = linprog(
