@@ -10,6 +10,143 @@ from .matpower_case import MatpowerBranch, MatpowerCase
 
 
 @dataclass(frozen=True)
+class PSTSelectorLayout:
+    tap_values_by_device: tuple[tuple[int, ...], ...]
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.tap_values_by_device, tuple)
+            or not self.tap_values_by_device
+        ):
+            raise ValueError("selector layout requires at least one tap block")
+        for block in self.tap_values_by_device:
+            if not isinstance(block, tuple) or not block:
+                raise ValueError("selector tap blocks must be nonempty tuples")
+            if any(isinstance(tap, bool) or not isinstance(tap, int) for tap in block):
+                raise ValueError("selector tap values must be finite integers")
+            if len(frozenset(block)) != len(block):
+                raise ValueError("selector tap values must be unique within each block")
+
+    @property
+    def block_sizes(self) -> tuple[int, ...]:
+        return tuple(len(block) for block in self.tap_values_by_device)
+
+    @property
+    def width(self) -> int:
+        return sum(self.block_sizes)
+
+    @property
+    def cartesian_point_count(self) -> int:
+        return math.prod(self.block_sizes)
+
+    def block_slice(self, device_index: int) -> slice:
+        self._validate_device_index(device_index)
+        start = sum(self.block_sizes[:device_index])
+        return slice(start, start + self.block_sizes[device_index])
+
+    def local_index(self, device_index: int, tap: int) -> int:
+        self._validate_device_index(device_index)
+        if isinstance(tap, bool) or not isinstance(tap, int):
+            raise ValueError("tap must be a finite integer")
+        try:
+            return self.tap_values_by_device[device_index].index(tap)
+        except ValueError as exc:
+            raise ValueError(
+                f"tap {tap} is outside selector block {device_index}"
+            ) from exc
+
+    def selected_indices(self, tap_vector: Sequence[int]) -> tuple[int, ...]:
+        taps = self._validate_tap_vector(tap_vector)
+        return tuple(
+            self.block_slice(device_index).start
+            + self.local_index(device_index, tap)
+            for device_index, tap in enumerate(taps)
+        )
+
+    def encode(self, tap_vector: Sequence[int]) -> tuple[int, ...]:
+        selected = frozenset(self.selected_indices(tap_vector))
+        return tuple(int(index in selected) for index in range(self.width))
+
+    def decode(
+        self,
+        selector: Sequence[float],
+        tolerance: float = 1e-7,
+    ) -> tuple[int, ...]:
+        tolerance_value = self._validate_tolerance(tolerance)
+        try:
+            values = tuple(float(value) for value in selector)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("selector values must be finite numbers") from exc
+        if len(values) != self.width:
+            raise ValueError("selector width does not match the layout")
+        if any(not math.isfinite(value) for value in values):
+            raise ValueError("selector values must be finite")
+        if any(
+            value < -tolerance_value or value > 1.0 + tolerance_value
+            for value in values
+        ):
+            raise ValueError("selector values must lie in [0, 1] within tolerance")
+        binary = tuple(int(round(value)) for value in values)
+        if any(
+            bit not in (0, 1) or abs(value - bit) > tolerance_value
+            for value, bit in zip(values, binary)
+        ):
+            raise ValueError("selector values must be integral within tolerance")
+
+        selected_local_indices = tuple(
+            tuple(
+                local_index
+                for local_index, bit in enumerate(
+                    binary[self.block_slice(device_index)]
+                )
+                if bit == 1
+            )
+            for device_index in range(len(self.tap_values_by_device))
+        )
+        if any(len(indices) != 1 for indices in selected_local_indices):
+            raise ValueError("selector must contain one-hot values in every block")
+        return tuple(
+            block[indices[0]]
+            for block, indices in zip(
+                self.tap_values_by_device,
+                selected_local_indices,
+            )
+        )
+
+    def _validate_device_index(self, device_index: int) -> None:
+        if (
+            isinstance(device_index, bool)
+            or not isinstance(device_index, int)
+            or device_index < 0
+            or device_index >= len(self.tap_values_by_device)
+        ):
+            raise ValueError("device index is outside the selector layout")
+
+    def _validate_tap_vector(self, tap_vector: Sequence[int]) -> tuple[int, ...]:
+        try:
+            taps = tuple(tap_vector)
+        except TypeError as exc:
+            raise ValueError("tap vector must be a finite sequence") from exc
+        if len(taps) != len(self.tap_values_by_device):
+            raise ValueError("tap vector width does not match the selector layout")
+        for device_index, tap in enumerate(taps):
+            self.local_index(device_index, tap)
+        return taps
+
+    @staticmethod
+    def _validate_tolerance(tolerance: float) -> float:
+        try:
+            value = float(tolerance)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(
+                "selector tolerance must be finite and nonnegative"
+            ) from exc
+        if not math.isfinite(value) or value < 0.0 or value >= 0.5:
+            raise ValueError("selector tolerance must be finite and in [0, 0.5)")
+        return value
+
+
+@dataclass(frozen=True)
 class PSTDevice:
     branch_index: int
     tap_values: tuple[int, ...]
@@ -56,8 +193,14 @@ class MatpowerPSTCase:
                 raise ValueError("PST must occupy a cycle branch")
 
     @property
+    def selector_layout(self) -> PSTSelectorLayout:
+        return PSTSelectorLayout(
+            tuple(device.tap_values for device in self.pst_devices)
+        )
+
+    @property
     def tap_vector_count(self) -> int:
-        return math.prod(len(device.tap_values) for device in self.pst_devices)
+        return self.selector_layout.cartesian_point_count
 
     def tap_vectors(self) -> tuple[tuple[int, ...], ...]:
         return tuple(
