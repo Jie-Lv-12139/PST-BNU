@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+import pst_decomp.matpower_perspective as matpower_perspective
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import (
     build_matpower_root_bounds,
@@ -42,6 +43,11 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
         cls.layout = cls.study.selector_layout
         cls.bounds = build_matpower_root_bounds(cls.study)
         cls.audit_taps = tuple(itertools.product((-1, 0, 1), repeat=2))
+        cls.uniform_anchor = tuple(
+            1.0 / size
+            for size in cls.layout.block_sizes
+            for _ in range(size)
+        )
 
         cls.fixed_cost = {}
         cls.fixed_c_bounds = {}
@@ -85,6 +91,11 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
                 bounds=cls.bounds,
                 core_weight=0.9,
                 variable_names=("cij_5",),
+            )
+            cls.uniform_recourse = solve_matpower_perspective_recourse_cut(
+                cls.study,
+                cls.uniform_anchor,
+                bounds=cls.bounds,
             )
 
     def test_root_floor_reports_additive_selector_and_local_copy_dimensions(self):
@@ -145,6 +156,22 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
                             upper_node.c_values[5] - 1e-4,
                         )
 
+    def test_all_recourse_cuts_are_valid_at_fractional_product_uniform_anchor(self):
+        self.assertIn(self.uniform_recourse.solver_status, SOLVED_STATUSES)
+        for device_index in range(len(self.layout.block_sizes)):
+            block = self.layout.block_slice(device_index)
+            self.assertAlmostEqual(
+                sum(self.uniform_anchor[block]),
+                1.0,
+                delta=1e-12,
+            )
+        for cut in self.floor.cuts:
+            certified_tolerance = max(1e-6, cut.dual_objective_gap + 1e-8)
+            self.assertLessEqual(
+                cut.value(self.uniform_anchor),
+                self.uniform_recourse.primal_objective + certified_tolerance,
+            )
+
     def test_anchor_validation_applies_to_each_product_simplex_block(self):
         invalid_anchors = (
             (1.0, 0.0, 0.0),
@@ -187,6 +214,44 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
         )
         model.selector.value = np.asarray((1, 0, 0, 0, 0, 0), dtype=float)
         self.assertTrue(any(constraint.violation() >= 0.9 for constraint in selector_only))
+
+    def test_unsupported_angle_interval_keeps_ec_and_skips_at_rows(self):
+        positions = {
+            bus.bus_id: index
+            for index, bus in enumerate(self.study.network.buses)
+        }
+        variables = matpower_perspective._make_variables(self.study)
+        constraints = []
+        ec_plane = (1, 3, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
+        with (
+            patch.object(
+                matpower_perspective,
+                "supported_angle_interval",
+                return_value=None,
+            ),
+            patch.object(
+                matpower_perspective,
+                "edge_minor_ec_planes",
+                return_value=(ec_plane,),
+            ) as edge_planes,
+            patch.object(
+                matpower_perspective,
+                "compute_at_planes",
+                side_effect=AssertionError("AT rows must be skipped"),
+            ) as at_planes,
+        ):
+            matpower_perspective._add_edge_and_at(
+                self.study,
+                self.bounds,
+                0,
+                variables,
+                constraints,
+                positions,
+            )
+
+        self.assertEqual(len(constraints), 1)
+        edge_planes.assert_called_once()
+        at_planes.assert_not_called()
 
 
 if __name__ == "__main__":

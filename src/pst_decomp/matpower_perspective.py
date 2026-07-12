@@ -689,19 +689,20 @@ def _add_edge_and_at(study, bounds, branch_idx, variables, constraints, position
     branch = case.branches[branch_idx]
     from_idx, to_idx = positions[branch.from_bus], positions[branch.to_bus]
     from_bus, to_bus = case.buses[from_idx], case.buses[to_idx]
-    if supported_angle_interval(branch) is not None:
-        for _m, _n, f_v, f_eta, f_delta, g_v, g_eta, g_delta in edge_minor_ec_planes(
-            (from_bus.vmin**2, from_bus.vmax**2),
-            (to_bus.vmin**2, to_bus.vmax**2),
-            bounds[f"cij_{branch_idx}"],
-            bounds[f"sij_{branch_idx}"],
-        ):
-            constraints.append(
-                f_v + f_eta * variables.c_var[branch_idx]
-                + f_delta * variables.s_var[branch_idx]
-                >= g_v + g_eta * variables.v_sq[from_idx]
-                + g_delta * variables.v_sq[to_idx]
-            )
+    for _m, _n, f_v, f_eta, f_delta, g_v, g_eta, g_delta in edge_minor_ec_planes(
+        (from_bus.vmin**2, from_bus.vmax**2),
+        (to_bus.vmin**2, to_bus.vmax**2),
+        bounds[f"cij_{branch_idx}"],
+        bounds[f"sij_{branch_idx}"],
+    ):
+        constraints.append(
+            f_v + f_eta * variables.c_var[branch_idx]
+            + f_delta * variables.s_var[branch_idx]
+            >= g_v + g_eta * variables.v_sq[from_idx]
+            + g_delta * variables.v_sq[to_idx]
+        )
+    if supported_angle_interval(branch) is None:
+        return
     theta_difference = variables.theta[from_idx] - variables.theta[to_idx]
     for plane in compute_at_planes(bounds[f"cij_{branch_idx}"], bounds[f"sij_{branch_idx}"]):
         affine = (
