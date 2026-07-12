@@ -6,6 +6,9 @@ from pathlib import Path
 from .readiness_registry import READINESS_SPECS
 
 
+_CLOSED_READINESS_STATES = frozenset({"proved", "complete"})
+
+
 @dataclass(frozen=True)
 class EvidenceItem:
     requirement: str
@@ -61,8 +64,12 @@ def build_trans_readiness_matrix(root: Path) -> tuple[EvidenceItem, ...]:
     )
 
 
+def _is_blocking_gap(item: EvidenceItem) -> bool:
+    return item.blocking and item.state not in _CLOSED_READINESS_STATES
+
+
 def overall_readiness_verdict(matrix: tuple[EvidenceItem, ...]) -> str:
-    blocking_open = any(item.blocking and item.state != "proved" for item in matrix)
+    blocking_open = any(_is_blocking_gap(item) for item in matrix)
     return "not_ready_for_trans_submission" if blocking_open else "ready_for_draft_review"
 
 
@@ -96,7 +103,7 @@ def render_trans_readiness_report(root: Path) -> str:
         "",
     ])
     for item in matrix:
-        if item.blocking and item.state != "proved":
+        if _is_blocking_gap(item):
             lines.append(f"- **{item.requirement}:** {item.note}")
     lines.extend([
         "",

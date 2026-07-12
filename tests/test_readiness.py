@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from pst_decomp.readiness import (
+    EvidenceItem,
     build_trans_readiness_matrix,
     overall_readiness_verdict,
     read_report_status,
@@ -51,13 +52,52 @@ class TransReadinessTests(unittest.TestCase):
         blocking = {
             item.requirement
             for item in matrix
-            if item.blocking and item.state != "proved"
+            if item.blocking and item.state not in {"proved", "complete"}
         }
 
         self.assertIn("Full near-AC decomposition benchmark", blocking)
         self.assertNotIn("Ring PST Benders master-cut loop", blocking)
+        self.assertNotIn("PGLib case14 exactness comparator gate", blocking)
+        self.assertNotIn("PGLib two-PST correctness gate", blocking)
+        self.assertIn("PGLib case30 budgeted pilot", blocking)
         self.assertIn("Baseline, scalability, and ablation benchmark", blocking)
         self.assertIn("Manuscript claim/reference integrity gate", blocking)
+
+    def test_proved_and_complete_states_close_blocking_requirements(self):
+        closed_matrix = (
+            EvidenceItem("proved", "proved", True, "", "PASS", ""),
+            EvidenceItem("complete", "complete", True, "", "PASS", ""),
+        )
+        partial_matrix = closed_matrix + (
+            EvidenceItem("partial", "partial", True, "", "PARTIAL", ""),
+        )
+
+        self.assertEqual(
+            overall_readiness_verdict(closed_matrix),
+            "ready_for_draft_review",
+        )
+        self.assertEqual(
+            overall_readiness_verdict(partial_matrix),
+            "not_ready_for_trans_submission",
+        )
+
+    def test_complete_publication_gates_are_not_rendered_as_blocking_gaps(self):
+        report = render_trans_readiness_report(ROOT)
+        blocking_section = report.split("## Blocking Gaps", 1)[1].split(
+            "## Interpretation", 1
+        )[0]
+        complete_requirements = {
+            item.requirement
+            for item in build_trans_readiness_matrix(ROOT)
+            if item.state == "complete"
+        }
+
+        self.assertIn("PGLib case14 exactness comparator gate", complete_requirements)
+        self.assertIn("PGLib two-PST correctness gate", complete_requirements)
+        for requirement in complete_requirements:
+            with self.subTest(requirement=requirement):
+                self.assertNotIn(f"**{requirement}:**", blocking_section)
+        self.assertIn("**PGLib case30 budgeted pilot:**", blocking_section)
 
     def test_registry_contains_current_trans_evidence_without_status_io(self):
         requirements = {spec.requirement for spec in READINESS_SPECS}
