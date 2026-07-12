@@ -717,8 +717,9 @@ The authoritative two-PST case5 artifact uses zero-cost three-position PSTs on
 cycle branches `(5,2)`. Its selector width `6` versus analytical Cartesian domain `9`
 is recorded explicitly, and B2-B5/M report no active Cartesian materialization.
 B1 and B3/B4/B5/M all choose `(-1,1)` with AC truth objective
-`15004.650508221732`; the maximum AC balance residual is
-`7.989e-12`, and every maximum limit violation is zero. B4 takes about
+`15004.650508221732`; the B1/B3/B4/B5/M winning-row maximum AC balance
+residual is `2.274e-12`; the maximum over all comparator rows is `7.989e-12`
+(attained by B0/B2). Every maximum limit violation is zero. B4 takes about
 `800.76 s` and M about `889.81 s`; all Luo variants visited `9/9` tap vectors.
 B2 chooses `(0,0)` with a `14.54074%` valid LB/AC-UB gap. These runs are
 negative runtime evidence: they prove factorized construction and exact
@@ -728,8 +729,9 @@ Raw and rendered evidence is in
 
 The refreshed case14 factorized regression has selector width `7` and an
 analytical seven-point domain. B1 and B3/B4/B5/M choose tap `-2` with truth
-objective `2177.013687794859`; the maximum AC balance residual is
-`8.119e-13`, and every maximum limit violation is zero. B2 chooses `+2` with a
+objective `2177.013687794859`; the B1/B3/B4/B5/M winning-row maximum AC balance
+residual is `5.105e-13`; the maximum over all comparator rows is `8.119e-13`
+(attained by B2). Every maximum limit violation is zero. B2 chooses `+2` with a
 `0.230083%` valid LB/AC-UB gap. Every Luo variant visits `7/7` taps, and M has
 no branching oracle, so case14 proves transfer and exactness but no spatial-
 branching benefit. Evidence is in

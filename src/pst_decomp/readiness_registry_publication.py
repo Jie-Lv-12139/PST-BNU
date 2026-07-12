@@ -30,11 +30,12 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         True,
         "results/experiments/pglib_case14_comparators.md",
         "The zero-tap AC loading rule places a zero-cost seven-position PST "
-        "on cycle branch 1-5. The factorized selector has width 7; B1 and "
-        "B3/B4/B5/M select nonzero tap -2 at objective 2177.013687794859. "
-        "B2 selects +2 with a 0.230083 percent gap. Every Luo method visits "
-        "7/7 taps and M needs no child node, so this proves transfer and "
-        "exactness rather than branching benefit.",
+        "on cycle branch 1-5. The factorized selector width 7 versus analytical "
+        "Cartesian domain 7; B2-B5/M active-path Cartesian materialization is "
+        "false. B1 and B3/B4/B5/M recover truth tap -2 at objective "
+        "2177.013687794859; B2 gap 0.230083 percent. Every Luo method visits "
+        "7/7 taps. B4/M times 302.10/252.37 seconds, and M needs no child node, "
+        "so this proves transfer and exactness rather than branching benefit.",
     ),
     EvidenceSpec(
         "PGLib two-PST correctness gate",
@@ -44,10 +45,10 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "Two zero-cost three-position PSTs on cycle branches 5 and 2 use "
         "factorized selector width 6 versus analytical Cartesian domain 9; "
         "B2-B5/M active-path Cartesian materialization is false. B1 and "
-        "B3/B4/B5/M recover (-1,1), but every Luo method visits 9/9 vectors. "
-        "B4 and M take about 800.76 and 889.81 seconds, respectively, so this "
-        "is negative runtime evidence and the performance/scaling gate stays "
-        "open.",
+        "B3/B4/B5/M recover truth tap (-1,1) at objective 15004.650508221732; "
+        "B2 gap 14.540740 percent. Every Luo method visits 9/9 vectors. "
+        "B4/M times 800.76/889.81 seconds, so this is negative runtime evidence "
+        "and the performance/scaling gate stays open.",
     ),
     EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",

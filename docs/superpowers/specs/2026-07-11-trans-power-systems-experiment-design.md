@@ -201,15 +201,17 @@ Current execution state:
   aggregated by the Luo worst-case probability LP and returned to the master;
 - case5 with two zero-cost PSTs on cycle branches `(5,2)` has selector width
   `6` versus analytical domain `9`. B1 and B3/B4/B5/M select `(-1,1)` at truth
-  `15004.650508221732`, with maximum AC residual `7.989e-12`. B2 selects
-  `(0,0)` with gap `14.54074%`. B4/M take about `800.76/889.81 s`, and every
-  Luo method visits `9/9` vectors. This closes correctness and architecture but
-  is negative runtime evidence;
+  `15004.650508221732`; the B1/B3/B4/B5/M winning-row maximum AC balance
+  residual is `2.274e-12`; the maximum over all comparator rows is `7.989e-12`
+  (attained by B0/B2). B2 selects `(0,0)` with gap `14.54074%`. B4/M take about
+  `800.76/889.81 s`, and every Luo method visits `9/9` vectors. This closes
+  correctness and architecture but is negative runtime evidence;
 - the refreshed case14 factorized gate has width `7`; B1 and B3/B4/B5/M select
-  `-2` at truth `2177.013687794859`, with maximum AC residual `8.119e-13`.
-  B2 selects `+2` at gap `0.230083%`; every Luo method visits `7/7`, and M has
-  no branching oracle. This is transfer/exactness evidence, not algorithmic
-  benefit;
+  `-2` at truth `2177.013687794859`; the B1/B3/B4/B5/M winning-row maximum AC
+  balance residual is `5.105e-13`; the maximum over all comparator rows is
+  `8.119e-13` (attained by B2). B2 selects `+2` at gap `0.230083%`; every Luo
+  method visits `7/7`, and M has no branching oracle. This is transfer/exactness
+  evidence, not algorithmic benefit;
 - the next strict gate, `case30_ieee`, is blocked before PST placement. The
   zero-tap placement ACOPF reached its default `300 s` limit and returned
   `TIME_LIMIT_WITH_SOLUTION`; `build_publication_study` correctly rejected it

@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -11,7 +12,21 @@ class TheoryMainlineClosureTests(unittest.TestCase):
     def test_current_mathematical_model_document_matches_active_closure_scope(self):
         text = Path("docs/current_mathematical_model.md").read_text(encoding="utf-8")
 
-        self.assertIn("Status: COMPLETE", text)
+        top_level_statuses = [
+            line for line in text.splitlines() if line.startswith("Status: ")
+        ]
+        publication_readiness = [
+            line
+            for line in text.splitlines()
+            if line.startswith("Publication Readiness: ")
+        ]
+
+        self.assertEqual(
+            top_level_statuses[0],
+            "Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL",
+        )
+        self.assertEqual(publication_readiness, ["Publication Readiness: PARTIAL"])
+        self.assertIn("`Status: COMPLETE`", text)
         self.assertIn("one-hot", text)
         self.assertIn("eta", text)
         self.assertIn("PST tap", text)
@@ -81,6 +96,49 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("active Kocuk/Luo closure", text)
         self.assertIn("best tap is `-1`", text)
         self.assertIn("zero tap is feasible but worse", text)
+
+    def test_factorized_evidence_docs_distinguish_winner_and_all_row_residuals(self):
+        artifact_paths = (
+            Path("results/experiments/pglib_case5_pst2_comparators.json"),
+            Path("results/experiments/pglib_case14_comparators.json"),
+        )
+        docs = (
+            Path("docs/current_mathematical_model.md"),
+            Path("docs/project_log/2026-07-06-evidence-and-roadmap.md"),
+            Path(
+                "docs/superpowers/specs/"
+                "2026-07-11-trans-power-systems-experiment-design.md"
+            ),
+            Path(
+                "docs/superpowers/specs/"
+                "2026-07-12-factorized-pst-selector-design.md"
+            ),
+        )
+        normalized_docs = {
+            path: " ".join(path.read_text(encoding="utf-8").split()) for path in docs
+        }
+
+        for artifact_path in artifact_paths:
+            raw = json.loads(artifact_path.read_text(encoding="utf-8"))
+            rows = {row["method"]: row for row in raw["rows"]}
+            winner_max = max(
+                rows[method]["ac_balance_residual"]
+                for method in ("B1", "B3", "B4", "B5", "M")
+            )
+            all_row_max = max(row["ac_balance_residual"] for row in raw["rows"])
+            all_row_max_methods = "/".join(
+                row["method"]
+                for row in raw["rows"]
+                if row["ac_balance_residual"] == all_row_max
+            )
+            expected = (
+                "B1/B3/B4/B5/M winning-row maximum AC balance residual is "
+                f"`{winner_max:.3e}`; the maximum over all comparator rows is "
+                f"`{all_row_max:.3e}` (attained by {all_row_max_methods})"
+            )
+            for path, text in normalized_docs.items():
+                with self.subTest(artifact=artifact_path.name, document=path.name):
+                    self.assertIn(expected, text)
 
     def test_current_model_records_factorized_standard_case_system(self):
         text = Path("docs/current_mathematical_model.md").read_text(encoding="utf-8")

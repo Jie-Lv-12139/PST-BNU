@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 
@@ -142,19 +143,64 @@ class TransReadinessTests(unittest.TestCase):
         self.assertTrue(item.blocking)
         self.assertEqual(overall_readiness_verdict(matrix), "not_ready_for_trans_submission")
 
-    def test_two_pst_readiness_note_records_factorized_negative_evidence(self):
-        spec = next(
-            item
-            for item in READINESS_SPECS
-            if item.requirement == "PGLib two-PST correctness gate"
+    def test_publication_readiness_notes_derive_from_authoritative_artifacts(self):
+        cases = (
+            (
+                "results/experiments/pglib_case5_pst2_comparators.json",
+                "PGLib two-PST correctness gate",
+            ),
+            (
+                "results/experiments/pglib_case14_comparators.json",
+                "PGLib case14 exactness comparator gate",
+            ),
         )
 
-        self.assertEqual(spec.state, "complete")
-        self.assertIn("selector width 6", spec.note)
-        self.assertIn("analytical Cartesian domain 9", spec.note)
-        self.assertIn("active-path Cartesian materialization is false", spec.note)
-        self.assertIn("9/9", spec.note)
-        self.assertIn("negative runtime evidence", spec.note)
+        for artifact_relpath, requirement in cases:
+            raw = json.loads((ROOT / artifact_relpath).read_text(encoding="utf-8"))
+            rows = {row["method"]: row for row in raw["rows"]}
+            spec = next(
+                item for item in READINESS_SPECS if item.requirement == requirement
+            )
+            factorized_methods = ("B2", "B3", "B4", "B5", "M")
+            selector_width = rows["B2"]["selector_binary_count"]
+            cartesian_count = rows["B2"]["cartesian_tap_vector_count"]
+            truth_tap = raw["truth_tap_vector"]
+            truth_tap_text = (
+                str(truth_tap[0])
+                if len(truth_tap) == 1
+                else f"({','.join(str(value) for value in truth_tap)})"
+            )
+
+            with self.subTest(requirement=requirement):
+                self.assertEqual(spec.state, "complete")
+                self.assertIn(f"selector width {selector_width}", spec.note)
+                self.assertIn(
+                    f"analytical Cartesian domain {cartesian_count}", spec.note
+                )
+                self.assertIn(f"truth tap {truth_tap_text}", spec.note)
+                self.assertIn(f"objective {raw['truth_objective']}", spec.note)
+                self.assertTrue(
+                    all(
+                        not rows[method]["active_path_materialized_tap_vectors"]
+                        for method in factorized_methods
+                    )
+                )
+                self.assertIn("active-path Cartesian materialization is false", spec.note)
+                visits = {
+                    rows[method]["unique_tap_vectors_evaluated"]
+                    for method in ("B3", "B4", "B5", "M")
+                }
+                self.assertEqual(visits, {cartesian_count})
+                self.assertIn(f"{cartesian_count}/{cartesian_count}", spec.note)
+                self.assertIn(
+                    f"B2 gap {rows['B2']['gap_percent']:.6f} percent", spec.note
+                )
+                self.assertIn(
+                    f"B4/M times {rows['B4']['wall_seconds']:.2f}/"
+                    f"{rows['M']['wall_seconds']:.2f} seconds",
+                    spec.note,
+                )
+
         self.assertEqual(
             overall_readiness_verdict(build_trans_readiness_matrix(ROOT)),
             "not_ready_for_trans_submission",

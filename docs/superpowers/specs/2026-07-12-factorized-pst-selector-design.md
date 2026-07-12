@@ -36,14 +36,17 @@ gates:
 - case5 with two PSTs uses six master binaries for an analytical nine-point
   domain; B2-B5/M report no active Cartesian materialization;
 - B1 and B3/B4/B5/M select `(-1,1)` at truth objective
-  `15004.650508221732`, with maximum AC residual `7.989e-12`;
+  `15004.650508221732`; the B1/B3/B4/B5/M winning-row maximum AC balance
+  residual is `2.274e-12`; the maximum over all comparator rows is `7.989e-12`
+  (attained by B0/B2);
 - B4 and M take about `800.76 s` and `889.81 s`, and every Luo method visits
   `9/9` tap vectors, so the evidence is correctness plus negative performance,
   not a scalability result;
 - the refreshed factorized case14 gate uses width seven, selects `-2` in
-  B1/B3/B4/B5/M at truth objective `2177.013687794859`, and has maximum AC
-  residual `8.119e-13`; B2 selects `+2` with gap `0.230083%`, every Luo method
-  visits `7/7`, and M does not branch;
+  B1/B3/B4/B5/M at truth objective `2177.013687794859`; the B1/B3/B4/B5/M
+  winning-row maximum AC balance residual is `5.105e-13`; the maximum over all
+  comparator rows is `8.119e-13` (attained by B2). B2 selects `+2` with gap
+  `0.230083%`, every Luo method visits `7/7`, and M does not branch;
 - case30 is not closed: its zero-tap placement ACOPF returned
   `TIME_LIMIT_WITH_SOLUTION` at the default `300 s`, and the placement builder
   correctly rejected it because the placement baseline must be `OPTIMAL`.

@@ -204,17 +204,20 @@ toward PST siting and sizing.
 - Regenerated the case5 two-PST gate. The PSTs remain on cycle branches `(5,2)`;
   selector width is `6` for analytical Cartesian domain `9`, while B2-B5/M
   report `active_path_materialized_tap_vectors=false`. B1 and B3/B4/B5/M select
-  `(-1,1)` at truth objective `15004.650508221732`; maximum AC residual is
-  `7.989e-12` and maximum limit violation is zero. B2 selects `(0,0)` with gap
-  `14.54074%`. B4 takes about `800.76 s`, M about `889.81 s`, and every Luo
-  method visits `9/9` tap vectors. This is a correctness and architecture
-  `PASS`, but explicitly negative runtime/scaling evidence.
+  `(-1,1)` at truth objective `15004.650508221732`; the B1/B3/B4/B5/M
+  winning-row maximum AC balance residual is `2.274e-12`; the maximum over all
+  comparator rows is `7.989e-12` (attained by B0/B2). Maximum limit violation
+  is zero. B2 selects `(0,0)` with gap `14.54074%`. B4 takes about `800.76 s`,
+  M about `889.81 s`, and every Luo method visits `9/9` tap vectors. This is a
+  correctness and architecture `PASS`, but explicitly negative runtime/scaling
+  evidence.
 - Refreshed the factorized case14 regression. Selector width is `7`; B1 and
-  B3/B4/B5/M select `-2` at truth objective `2177.013687794859`; maximum AC
-  residual is `8.119e-13` and maximum limit violation is zero. B2 selects `+2`
-  with gap `0.230083%`. Every Luo method visits `7/7` taps and M has no
-  branching oracle, so the row proves transfer/exactness rather than spatial-
-  branching benefit.
+  B3/B4/B5/M select `-2` at truth objective `2177.013687794859`; the
+  B1/B3/B4/B5/M winning-row maximum AC balance residual is `5.105e-13`; the
+  maximum over all comparator rows is `8.119e-13` (attained by B2). Maximum
+  limit violation is zero. B2 selects `+2` with gap `0.230083%`. Every Luo
+  method visits `7/7` taps and M has no branching oracle, so the row proves
+  transfer/exactness rather than spatial-branching benefit.
 - Attempted the next numerical gate but did not create a case30 artifact. The
   zero-tap placement ACOPF reached the default `300 s` limit with a feasible
   incumbent and returned `TIME_LIMIT_WITH_SOLUTION`. The predeclared placement
