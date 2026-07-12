@@ -65,6 +65,9 @@ def build_publication_study(
         raise ValueError("PST count must be a positive integer")
     taps = _normalise_tap_values(tap_values)
     policy = _normalise_placement_baseline_policy(placement_baseline_policy)
+    placement_time_limit = _normalise_placement_time_limit(
+        baseline_time_limit_seconds
+    )
     network = load_pglib_case(case_path)
     eligible = _eligible_branch_indices(network)
     if pst_count > len(eligible):
@@ -74,7 +77,7 @@ def build_publication_study(
         eligible[0],
         taps,
         step_deg,
-        baseline_time_limit_seconds,
+        placement_time_limit,
         policy,
     )
     scores = _rank_loading_scores(network, eligible, baseline)
@@ -83,7 +86,11 @@ def build_publication_study(
         network=network,
         pst_devices=tuple(PSTDevice(index, taps, step_deg) for index in selected),
     )
-    placement_rule, information_scope = _placement_metadata(policy, baseline)
+    placement_rule, information_scope = _placement_metadata(
+        policy,
+        baseline,
+        placement_time_limit,
+    )
     return MatpowerPublicationStudy(
         study=study,
         placement=PSTPlacementEvidence(
@@ -110,6 +117,7 @@ def _normalise_placement_baseline_policy(value: str) -> str:
 def _placement_metadata(
     policy: str,
     baseline: MatpowerACOPFResult,
+    configured_time_limit_seconds: float,
 ) -> tuple[str, str]:
     if policy == STRICT_OPTIMAL_PLACEMENT:
         return "zero_tap_ac_loading", "zero_tap_ac_only"
@@ -121,6 +129,8 @@ def _placement_metadata(
             f"baseline_status={baseline.status}",
             f"baseline_relative_gap={baseline.relative_gap!r}",
             f"baseline_runtime_seconds={baseline.runtime_seconds!r}",
+            "configured_placement_time_limit_seconds="
+            f"{configured_time_limit_seconds!r}",
             "physical_audit=PASS",
             "max_power_balance_residual_mva="
             f"{baseline.max_power_balance_residual_mva!r}",
@@ -128,6 +138,20 @@ def _placement_metadata(
             f"physical_audit_tolerance={_PHYSICAL_AUDIT_TOLERANCE_TEXT}",
         )),
     )
+
+
+def _normalise_placement_time_limit(value: float) -> float:
+    if isinstance(value, bool):
+        raise ValueError("placement time limit must be finite and positive")
+    try:
+        time_limit = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "placement time limit must be finite and positive"
+        ) from exc
+    if not math.isfinite(time_limit) or time_limit <= 0.0:
+        raise ValueError("placement time limit must be finite and positive")
+    return time_limit
 
 
 def _normalise_tap_values(tap_values: Sequence[int]) -> tuple[int, ...]:

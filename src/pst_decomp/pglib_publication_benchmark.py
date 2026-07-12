@@ -279,7 +279,10 @@ def _validated_precomputed_zero_tap_ac(
     target_tap_vector: tuple[int, ...],
 ) -> MatpowerACOPFResult:
     if not isinstance(precomputed, PrecomputedZeroTapAC):
-        raise ValueError("precomputed zero-tap AC requires a provenance wrapper")
+        raise ValueError(
+            "precomputed zero-tap AC requires a PrecomputedZeroTapAC provenance "
+            "wrapper; raw MatpowerACOPFResult reuse is unsupported"
+        )
     network = study.network
     expected_provenance = (
         network.name,

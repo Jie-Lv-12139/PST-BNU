@@ -347,7 +347,10 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                         precomputed_zero_tap_ac=invalid,
                     )
 
-        with self.assertRaisesRegex(ValueError, "provenance wrapper"):
+        with self.assertRaisesRegex(
+            ValueError,
+            "PrecomputedZeroTapAC provenance wrapper.*raw MatpowerACOPFResult",
+        ):
             run_pglib_publication_benchmark(
                 study,
                 methods=("B0",),

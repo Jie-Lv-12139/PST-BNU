@@ -119,20 +119,26 @@ class MatpowerPublicationStudyTests(unittest.TestCase):
                 with patch(
                     "pst_decomp.matpower_publication_study.solve_fixed_tap_acopf",
                     return_value=baseline,
-                ):
+                ) as solve_ac:
                     publication = build_publication_study(
                         PGLIB_DIR / "pglib_opf_case14_ieee.m",
                         pst_count=2,
                         tap_values=(-1, 0, 1),
                         placement_baseline_policy="feasible_incumbent_pilot",
+                        baseline_time_limit_seconds=47.25,
                     )
 
+                self.assertEqual(
+                    solve_ac.call_args.kwargs["time_limit_seconds"],
+                    47.25,
+                )
                 self.assertIn("feasible_incumbent_pilot", publication.placement.rule)
                 scope = publication.placement.information_scope
                 self.assertIn("feasible_incumbent_not_global_truth", scope)
                 self.assertIn(f"baseline_status={status}", scope)
                 self.assertIn("baseline_relative_gap=0.0123", scope)
                 self.assertIn("baseline_runtime_seconds=45.6", scope)
+                self.assertIn("configured_placement_time_limit_seconds=47.25", scope)
                 self.assertIn("physical_audit=PASS", scope)
                 self.assertIn("max_power_balance_residual_mva=2.5e-08", scope)
                 self.assertIn("max_limit_violation=4e-08", scope)
@@ -185,6 +191,26 @@ class MatpowerPublicationStudyTests(unittest.TestCase):
 
         self.assertEqual(publication.placement.rule, "zero_tap_ac_loading")
         self.assertEqual(publication.placement.information_scope, "zero_tap_ac_only")
+
+    def test_placement_time_limit_must_be_finite_and_positive_before_solve(self):
+        for invalid in (0.0, -1.0, float("nan"), float("inf")):
+            with self.subTest(invalid=invalid):
+                with patch(
+                    "pst_decomp.matpower_publication_study.solve_fixed_tap_acopf"
+                ) as solve_ac:
+                    with self.assertRaisesRegex(
+                        ValueError,
+                        "placement time limit must be finite and positive",
+                    ):
+                        build_publication_study(
+                            PGLIB_DIR / "pglib_opf_case14_ieee.m",
+                            pst_count=2,
+                            tap_values=(-1, 0, 1),
+                            baseline_time_limit_seconds=invalid,
+                            placement_baseline_policy="feasible_incumbent_pilot",
+                        )
+
+                solve_ac.assert_not_called()
 
 
 if __name__ == "__main__":
