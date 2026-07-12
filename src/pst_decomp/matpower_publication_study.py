@@ -69,7 +69,7 @@ def build_publication_study(
         baseline_time_limit_seconds
     )
     network = load_pglib_case(case_path)
-    eligible = _eligible_branch_indices(network)
+    eligible = eligible_pst_branch_indices(network)
     if pst_count > len(eligible):
         raise ValueError("PST count exceeds eligible cycle branches")
     baseline = _solve_zero_tap_baseline(
@@ -167,7 +167,7 @@ def _normalise_tap_values(tap_values: Sequence[int]) -> tuple[int, ...]:
     return taps
 
 
-def _eligible_branch_indices(network: MatpowerCase) -> tuple[int, ...]:
+def eligible_pst_branch_indices(network: MatpowerCase) -> tuple[int, ...]:
     cycle_indices = frozenset(cycle_branch_indices(network))
     eligible = tuple(
         index

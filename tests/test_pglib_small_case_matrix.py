@@ -1,11 +1,16 @@
+import copy
+import hashlib
+import json
+import sys
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import call, patch
 
 import pst_decomp.pglib_small_case_matrix as matrix_module
-from experiments.run_pglib_small_case_matrix import _parser
+from experiments.run_pglib_small_case_matrix import _parser, main
 from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
+from pst_decomp.matpower_network import MatpowerPSTCase
 from pst_decomp.pglib_small_case_matrix import (
     NamedPublicationStudy,
     build_named_publication_study,
@@ -17,6 +22,10 @@ from pst_decomp.pglib_small_case_matrix import (
 
 
 class PGLibSmallCaseMatrixTests(unittest.TestCase):
+    PILOT_REFERENCE = Path(
+        "results/experiments/pglib_case30_pst2_comparators_pilot.json"
+    )
+
     def test_case_names_resolve_to_versioned_inputs(self):
         self.assertEqual(
             publication_case_path("case14"),
@@ -41,6 +50,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.placement_baseline_policy, "strict_optimal")
         self.assertEqual(defaults.placement_time_limit_seconds, 300.0)
         self.assertEqual(defaults.direct_time_limit_seconds, 300.0)
+        self.assertIsNone(defaults.placement_reference_artifact)
+        self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
+        self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
         self.assertIsNone(defaults.artifact_suffix)
 
         pilot = _parser().parse_args((
@@ -60,6 +72,23 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(pilot.placement_time_limit_seconds, 47.0)
         self.assertEqual(pilot.direct_time_limit_seconds, 19.0)
         self.assertEqual(pilot.artifact_suffix, "pilot")
+
+        referenced = _parser().parse_args((
+            "--case",
+            "case30",
+            "--taps=-1,0,1",
+            "--placement-reference-artifact",
+            str(self.PILOT_REFERENCE),
+            "--luo-max-wall-seconds",
+            "43",
+            "--oracle-ac-time-limit-seconds",
+            "17",
+        ))
+        self.assertEqual(referenced.placement_baseline_policy, "strict_optimal")
+        self.assertEqual(referenced.placement_time_limit_seconds, 300.0)
+        self.assertEqual(referenced.placement_reference_artifact, self.PILOT_REFERENCE)
+        self.assertEqual(referenced.luo_max_wall_seconds, 43.0)
+        self.assertEqual(referenced.oracle_ac_time_limit_seconds, 17.0)
 
     def test_result_paths_are_stable_and_case_specific(self):
         raw, report = publication_result_paths("case14")
@@ -182,6 +211,141 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(named.baseline_ac.source_sha256, study.network.source_sha256)
         self.assertIs(named.baseline_ac.ac_result, baseline_ac)
 
+    def test_referenced_case30_study_is_audited_and_bypasses_placement_ac(self):
+        expected_sha = hashlib.sha256(self.PILOT_REFERENCE.read_bytes()).hexdigest()
+        with patch.object(
+            matrix_module,
+            "build_publication_study",
+            side_effect=AssertionError("reference path repeated placement AC"),
+        ) as build_publication:
+            named = build_named_publication_study(
+                "case30",
+                pst_count=2,
+                tap_values=(-1, 0, 1),
+                placement_reference_artifact=self.PILOT_REFERENCE,
+            )
+
+        build_publication.assert_not_called()
+        self.assertEqual(
+            tuple(device.branch_index for device in named.study.pst_devices),
+            (0, 17),
+        )
+        self.assertIsNone(named.baseline_ac)
+        self.assertEqual(
+            named.placement_evidence.rule,
+            "predeclared_from_audited_pilot_artifact",
+        )
+        self.assertIn("physical_audit=PASS", named.placement_evidence.information_scope)
+        self.assertIn(
+            "zero_tap_ac_feasible_incumbent_not_global_truth",
+            named.placement_evidence.information_scope,
+        )
+        self.assertIn(expected_sha, named.placement_evidence.information_scope)
+        self.assertEqual(named.placement_reference_path, str(self.PILOT_REFERENCE))
+        self.assertEqual(named.placement_reference_sha256, expected_sha)
+
+    def test_reference_rejects_mismatched_shape_identity_and_physics(self):
+        payload = json.loads(self.PILOT_REFERENCE.read_text(encoding="utf-8"))
+        invalid_payloads = {
+            "shape": [],
+            "case": {**payload, "case": "pglib_opf_case14_ieee"},
+            "dataset": {**payload, "dataset_version": "v0"},
+            "source": {**payload, "source_sha256": "f" * 64},
+            "pst_count": {**payload, "pst_count": 1},
+            "tap_domains": {**payload, "tap_domains": [[-2, 0, 2]] * 2},
+            "direct_cost": {**payload, "direct_tap_cost": 1.0},
+            "cycle_flag": {**payload, "pst_on_cycle": False},
+            "status": {**payload, "status": "PASS"},
+            "tap_steps": {**payload, "tap_steps_deg": [2.0, 2.0]},
+            "endpoints": {**payload, "pst_endpoints": [[1, 3], [12, 15]]},
+            "audit": {
+                **payload,
+                "placement_information_scope": (
+                    "zero_tap_ac_feasible_incumbent_not_global_truth"
+                ),
+            },
+            "global_truth": {
+                **payload,
+                "placement_information_scope": "physical_audit=PASS",
+            },
+        }
+        score_mismatch = copy.deepcopy(payload)
+        score_mismatch["placement_scores"][0]["branch_index"] = 17
+        invalid_payloads["first_scores"] = score_mismatch
+        ineligible = copy.deepcopy(payload)
+        ineligible["pst_branch_indices"][0] = 11
+        ineligible["placement_scores"][0]["branch_index"] = 11
+        invalid_payloads["eligible"] = ineligible
+        with_b1 = copy.deepcopy(payload)
+        with_b1["rows"] = [*with_b1["rows"], {"method": "B1"}]
+        invalid_payloads["b1"] = with_b1
+        for label, update in (
+            ("b0_status", {"status": "PARTIAL"}),
+            ("b0_tap", {"tap_vector": [1, 0]}),
+            ("b0_residual", {"ac_balance_residual": 1e-3}),
+            ("b0_violation", {"max_limit_violation": 1e-3}),
+        ):
+            changed = copy.deepcopy(payload)
+            b0_index = next(
+                index for index, row in enumerate(changed["rows"])
+                if row["method"] == "B0"
+            )
+            changed["rows"][b0_index] = {
+                **changed["rows"][b0_index],
+                **update,
+            }
+            invalid_payloads[label] = changed
+        without_b0 = copy.deepcopy(payload)
+        without_b0["rows"] = [
+            row for row in without_b0["rows"] if row["method"] != "B0"
+        ]
+        invalid_payloads["b0_missing"] = without_b0
+        for field in (
+            "configured_placement_time_limit_seconds",
+            "baseline_status",
+            "physical_audit_tolerance",
+        ):
+            changed = copy.deepcopy(payload)
+            changed["placement_information_scope"] = ";".join(
+                token for token in changed["placement_information_scope"].split(";")
+                if not token.startswith(f"{field}=")
+            )
+            invalid_payloads[f"scope_{field}"] = changed
+
+        for label, invalid in invalid_payloads.items():
+            with self.subTest(label=label):
+                with patch.object(
+                    matrix_module,
+                    "_read_reference_artifact",
+                    return_value=(invalid, "a" * 64),
+                ):
+                    with self.assertRaisesRegex(ValueError, "placement reference"):
+                        build_named_publication_study(
+                            "case30",
+                            pst_count=2,
+                            tap_values=(-1, 0, 1),
+                            placement_reference_artifact=self.PILOT_REFERENCE,
+                        )
+
+    def test_reference_rejects_ignored_nondefault_placement_settings(self):
+        cases = (
+            ({"placement_baseline_policy": "feasible_incumbent_pilot"}, "policy"),
+            ({"placement_time_limit_seconds": 301.0}, "time limit"),
+        )
+        for kwargs, message in cases:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    f"placement reference.*{message}",
+                ):
+                    build_named_publication_study(
+                        "case30",
+                        pst_count=2,
+                        tap_values=(-1, 0, 1),
+                        placement_reference_artifact=self.PILOT_REFERENCE,
+                        **kwargs,
+                    )
+
     def test_named_runner_threads_pilot_and_direct_budgets_with_strict_defaults(self):
         study = build_case5_publication_study(tap_values=(-1, 0, 1))
         named = NamedPublicationStudy(
@@ -191,19 +355,30 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         )
         sentinel = object()
         cases = (
-            ({}, "strict_optimal", 300.0, 300.0),
+            ({}, "strict_optimal", 300.0, 300.0, 1800.0, 300.0),
             (
                 {
                     "placement_baseline_policy": "feasible_incumbent_pilot",
                     "placement_time_limit_seconds": 41.0,
                     "direct_time_limit_seconds": 17.0,
+                    "luo_max_wall_seconds": 43.0,
+                    "oracle_ac_time_limit_seconds": 13.0,
                 },
                 "feasible_incumbent_pilot",
                 41.0,
                 17.0,
+                43.0,
+                13.0,
             ),
         )
-        for kwargs, expected_policy, expected_placement_time, expected_direct_time in cases:
+        for (
+            kwargs,
+            expected_policy,
+            expected_placement_time,
+            expected_direct_time,
+            expected_luo_wall,
+            expected_oracle_time,
+        ) in cases:
             with self.subTest(policy=expected_policy):
                 with (
                     patch.object(
@@ -232,6 +407,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                     tap_values=(-1, 0, 1),
                     placement_baseline_policy=expected_policy,
                     placement_time_limit_seconds=expected_placement_time,
+                    placement_reference_artifact=None,
                 )
                 self.assertIs(
                     run_benchmark.call_args.kwargs["precomputed_zero_tap_ac"],
@@ -241,6 +417,119 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                     run_benchmark.call_args.kwargs["direct_time_limit_seconds"],
                     expected_direct_time,
                 )
+                self.assertEqual(
+                    run_benchmark.call_args.kwargs["luo_max_wall_seconds"],
+                    expected_luo_wall,
+                )
+                self.assertEqual(
+                    run_benchmark.call_args.kwargs["oracle_ac_time_limit_seconds"],
+                    expected_oracle_time,
+                )
+
+    def test_referenced_b5_runner_records_budgets_and_has_no_b1_side_effect(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=object(),
+            baseline_ac=None,
+            placement_reference_path=str(self.PILOT_REFERENCE),
+            placement_reference_sha256="a" * 64,
+        )
+        sentinel = object()
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ) as build_named,
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=sentinel,
+            ) as run_benchmark,
+            patch.object(
+                MatpowerPSTCase,
+                "tap_vectors",
+                side_effect=AssertionError("referenced B5 materialized Cartesian taps"),
+            ) as tap_vectors,
+        ):
+            result = run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B5",),
+                max_spatial_nodes=7,
+                placement_reference_artifact=self.PILOT_REFERENCE,
+                luo_max_wall_seconds=43.0,
+                oracle_ac_time_limit_seconds=17.0,
+            )
+
+        self.assertIs(result, sentinel)
+        tap_vectors.assert_not_called()
+        build_named.assert_called_once_with(
+            "case30",
+            pst_count=2,
+            tap_values=(-1, 0, 1),
+            placement_baseline_policy="strict_optimal",
+            placement_time_limit_seconds=300.0,
+            placement_reference_artifact=self.PILOT_REFERENCE,
+        )
+        self.assertIsNone(
+            run_benchmark.call_args.kwargs["precomputed_zero_tap_ac"]
+        )
+        self.assertEqual(
+            run_benchmark.call_args.kwargs["run_configuration"],
+            {
+                "placement_reference_artifact": str(self.PILOT_REFERENCE),
+                "placement_reference_sha256": "a" * 64,
+                "luo_max_wall_seconds": 43.0,
+                "oracle_ac_time_limit_seconds": 17.0,
+                "max_spatial_nodes": 7,
+            },
+        )
+
+    def test_cli_threads_reference_and_luo_budgets_to_runner(self):
+        sentinel = SimpleNamespace(case="pglib_opf_case30_ieee", status="PARTIAL")
+        argv = (
+            "run_pglib_small_case_matrix.py",
+            "--case",
+            "case30",
+            "--taps=-1,0,1",
+            "--pst-count",
+            "2",
+            "--methods",
+            "B5",
+            "--placement-reference-artifact",
+            str(self.PILOT_REFERENCE),
+            "--luo-max-wall-seconds",
+            "43",
+            "--oracle-ac-time-limit-seconds",
+            "17",
+            "--max-spatial-nodes",
+            "7",
+            "--warm-up",
+        )
+        with (
+            patch.object(sys, "argv", argv),
+            patch(
+                "experiments.run_pglib_small_case_matrix.run_named_publication_matrix",
+                return_value=sentinel,
+            ) as run_matrix,
+            patch("builtins.print"),
+        ):
+            main()
+
+        self.assertEqual(run_matrix.call_args.kwargs["methods"], ("B5",))
+        self.assertEqual(
+            run_matrix.call_args.kwargs["placement_reference_artifact"],
+            self.PILOT_REFERENCE,
+        )
+        self.assertEqual(run_matrix.call_args.kwargs["luo_max_wall_seconds"], 43.0)
+        self.assertEqual(
+            run_matrix.call_args.kwargs["oracle_ac_time_limit_seconds"],
+            17.0,
+        )
+        self.assertEqual(run_matrix.call_args.kwargs["max_spatial_nodes"], 7)
 
 
 if __name__ == "__main__":

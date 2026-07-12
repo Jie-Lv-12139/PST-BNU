@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import time
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, replace
 from typing import Sequence
 
@@ -96,6 +97,7 @@ class PGLibPublicationBenchmarkResult:
     truth_tap_vector: tuple[int, ...] | None
     truth_objective: float | None
     rows: tuple[PGLibPublicationComparatorRow, ...]
+    run_configuration: tuple[tuple[str, object], ...] = ()
 
     @property
     def pst_branch_index(self) -> int:
@@ -116,6 +118,10 @@ class PGLibPublicationBenchmarkResult:
     @property
     def tap_step_deg(self) -> float:
         return self.tap_steps_deg[0]
+
+    @property
+    def run_configuration_dict(self) -> dict[str, object]:
+        return dict(self.run_configuration)
 
     def to_record(self) -> dict[str, object]:
         record = {
@@ -146,6 +152,8 @@ class PGLibPublicationBenchmarkResult:
             "truth_objective": self.truth_objective,
             "rows": [row.to_record() for row in self.rows],
         }
+        if self.run_configuration:
+            record["run_configuration"] = self.run_configuration_dict
         if self.pst_count == 1:
             record.update({
                 "pst_branch_index": self.pst_branch_index,
@@ -170,11 +178,15 @@ def run_pglib_publication_benchmark(
     parametric_obbt_variable_names: Sequence[str] | None = None,
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
+    luo_max_wall_seconds: float | None = 1800.0,
+    oracle_ac_time_limit_seconds: float = 300.0,
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
     require_nonzero_truth: bool = True,
+    run_configuration: Mapping[str, object] | None = None,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
+    normalized_run_configuration = _normalise_run_configuration(run_configuration)
     zero_tap_vector = _validate_zero_tap_cost(study)
     zero: MatpowerACOPFResult | None = None
     zero_wall = 0.0
@@ -218,6 +230,8 @@ def run_pglib_publication_benchmark(
             perspective_core_weight,
             parametric_obbt_variable_names,
             direct_time_limit_seconds,
+            luo_max_wall_seconds,
+            oracle_ac_time_limit_seconds,
         )
         for method in selected_methods
     )
@@ -251,6 +265,7 @@ def run_pglib_publication_benchmark(
         truth_tap_vector=(truth.tap_vector if truth is not None else None),
         truth_objective=(truth.objective if truth is not None else None),
         rows=rows,
+        run_configuration=normalized_run_configuration,
     )
 
 
@@ -262,6 +277,25 @@ def _normalise_methods(methods: Sequence[str]) -> tuple[str, ...]:
     if unknown:
         raise ValueError(f"unknown publication comparator: {unknown}")
     return selected
+
+
+def _normalise_run_configuration(
+    configuration: Mapping[str, object] | None,
+) -> tuple[tuple[str, object], ...]:
+    if configuration is None:
+        return ()
+    if not isinstance(configuration, Mapping):
+        raise ValueError("run configuration must be a mapping")
+    items: tuple[tuple[str, object], ...] = ()
+    for key, value in configuration.items():
+        if not isinstance(key, str) or not key:
+            raise ValueError("run configuration keys must be nonempty strings")
+        if isinstance(value, bool) or not isinstance(value, (str, int, float, type(None))):
+            raise ValueError("run configuration values must be JSON scalar values")
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("run configuration numeric values must be finite")
+        items += ((key, value),)
+    return tuple(sorted(items))
 
 
 def _validate_zero_tap_cost(study: MatpowerPSTCase) -> tuple[int, ...]:
@@ -364,6 +398,8 @@ def _run_method(
     core_weight,
     variable_names,
     direct_time_limit_seconds=300.0,
+    luo_max_wall_seconds=1800.0,
+    oracle_ac_time_limit_seconds=300.0,
 ):
     if method == "B0":
         if zero is None:
@@ -409,6 +445,8 @@ def _run_method(
         require_branching_certificate=(
             require_certificate if method in {"B4", "M"} else False
         ),
+        max_wall_seconds=luo_max_wall_seconds,
+        oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
     )
     return _luo_row(luo)
 
@@ -621,6 +659,22 @@ def render_pglib_publication_benchmark_report(
         "| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | Certificate nodes | OBBT | pOBBT | Time (s) |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
+    if result.run_configuration:
+        comparator_index = lines.index("## Comparator Results")
+        configuration_lines = [
+            "## Run Configuration",
+            "",
+            *(
+                f"- {key}: `{value}`"
+                for key, value in result.run_configuration
+            ),
+            "",
+        ]
+        lines = (
+            lines[:comparator_index]
+            + configuration_lines
+            + lines[comparator_index:]
+        )
     lines.extend(
         f"| {row.method} | {row.status} | {row.tap_vector} | {row.upper_bound:.6f} | "
         f"{row.lower_bound:.6f} | {row.gap_percent:.6f} | "

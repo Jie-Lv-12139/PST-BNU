@@ -6,7 +6,10 @@ from unittest.mock import patch
 from pst_decomp.matpower_acopf import MatpowerACOPFResult
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_network import cycle_branch_indices
-from pst_decomp.matpower_publication_study import build_publication_study
+from pst_decomp.matpower_publication_study import (
+    build_publication_study,
+    eligible_pst_branch_indices,
+)
 
 
 PGLIB_DIR = Path("data/pglib/v23.07")
@@ -49,6 +52,20 @@ class MatpowerPublicationStudyTests(unittest.TestCase):
         self.assertEqual((len(case30.buses), case30.cycle_rank), (30, 12))
         self.assertEqual(case14.dataset_version, "v23.07")
         self.assertEqual(case30.dataset_version, "v23.07")
+
+    def test_public_eligible_branch_validation_matches_physical_rule(self):
+        network = load_pglib_case(PGLIB_DIR / "pglib_opf_case30_ieee.m")
+        eligible = eligible_pst_branch_indices(network)
+        cycle_indices = frozenset(cycle_branch_indices(network))
+
+        self.assertTrue(eligible)
+        for index in eligible:
+            branch = network.branches[index]
+            self.assertIn(index, cycle_indices)
+            self.assertGreater(branch.status, 0)
+            self.assertGreater(branch.rate_a_mva, 0.0)
+            self.assertAlmostEqual(branch.effective_ratio, 1.0)
+            self.assertAlmostEqual(branch.angle_deg, 0.0)
 
     def test_zero_tap_loading_rule_returns_nontransformer_cycle_edges(self):
         publication = build_publication_study(

@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 from pst_decomp.matpower_publication_study import PLACEMENT_BASELINE_POLICIES
 from pst_decomp.pglib_publication_benchmark import COMPARATOR_METHODS
@@ -23,7 +24,10 @@ def _parser() -> argparse.ArgumentParser:
         default="strict_optimal",
     )
     parser.add_argument("--placement-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument("--placement-reference-artifact", type=Path)
     parser.add_argument("--direct-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument("--luo-max-wall-seconds", type=float, default=1800.0)
+    parser.add_argument("--oracle-ac-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--artifact-suffix")
     parser.add_argument("--warm-up", action="store_true")
     return parser
@@ -41,7 +45,10 @@ def main() -> None:
         require_branching_certificate=args.require_branching_certificate,
         placement_baseline_policy=args.placement_baseline_policy,
         placement_time_limit_seconds=args.placement_time_limit_seconds,
+        placement_reference_artifact=args.placement_reference_artifact,
         direct_time_limit_seconds=args.direct_time_limit_seconds,
+        luo_max_wall_seconds=args.luo_max_wall_seconds,
+        oracle_ac_time_limit_seconds=args.oracle_ac_time_limit_seconds,
     )
     if args.warm_up:
         print(f"{result.case}: {result.status}")

@@ -222,6 +222,48 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
 
         self.assertIs(row, sentinel)
         self.assertNotIn("max_iterations", solve_luo.call_args.kwargs)
+        self.assertEqual(solve_luo.call_args.kwargs["max_wall_seconds"], 1800.0)
+        self.assertEqual(
+            solve_luo.call_args.kwargs["oracle_ac_time_limit_seconds"],
+            300.0,
+        )
+
+    def test_luo_wall_and_oracle_budgets_are_threaded_to_b3_and_b5(self):
+        sentinel = object()
+        for method in ("B3", "B5"):
+            with self.subTest(method=method):
+                with (
+                    patch.object(
+                        benchmark_module,
+                        "solve_matpower_luo_decomposition",
+                        return_value=sentinel,
+                    ) as solve_luo,
+                    patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+                ):
+                    row = benchmark_module._run_method(
+                        method,
+                        object(),
+                        None,
+                        0.0,
+                        None,
+                        (),
+                        0.0,
+                        None,
+                        False,
+                        7,
+                        0.9,
+                        None,
+                        luo_max_wall_seconds=43.0,
+                        oracle_ac_time_limit_seconds=17.0,
+                    )
+
+                self.assertIs(row, sentinel)
+                self.assertEqual(solve_luo.call_args.kwargs["max_wall_seconds"], 43.0)
+                self.assertEqual(
+                    solve_luo.call_args.kwargs["oracle_ac_time_limit_seconds"],
+                    17.0,
+                )
+                self.assertEqual(solve_luo.call_args.kwargs["max_spatial_nodes"], 7)
 
     def test_b2_only_never_materializes_truth_and_reports_partial_subset(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
@@ -263,6 +305,36 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertNotIn("B5 retains", report)
         self.assertNotIn("M permits", report)
         self.assertNotIn("M was not requested", report)
+
+    def test_b5_only_never_materializes_cartesian_truth(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        row = benchmark_module._ac_row(
+            "B5",
+            self._ac_result((0,)),
+            0.01,
+            exhaustive=False,
+            oracle_calls=1,
+            cartesian_tap_vector_count=study.tap_vector_count,
+        )
+        with (
+            patch.object(
+                MatpowerPSTCase,
+                "tap_vectors",
+                side_effect=AssertionError("B5-only path materialized tap vectors"),
+            ) as tap_vectors,
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=object(),
+            ),
+            patch.object(benchmark_module, "_luo_row", return_value=row),
+        ):
+            result = run_pglib_publication_benchmark(study, methods=("B5",))
+
+        tap_vectors.assert_not_called()
+        self.assertEqual(tuple(item.method for item in result.rows), ("B5",))
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertIsNone(result.truth_tap_vector)
 
     def test_b1_truth_without_algorithm_row_keeps_overall_status_partial(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
@@ -447,6 +519,51 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     direct_solve.call_args.kwargs["time_limit_seconds"],
                     expected,
                 )
+
+    def test_run_configuration_is_optional_json_and_report_metadata(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        with patch.object(
+            benchmark_module,
+            "solve_matpower_direct_disjunction",
+            return_value=self._direct_result(),
+        ):
+            default_result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                direct_use_pobbt=False,
+            )
+            configured = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                direct_use_pobbt=False,
+                run_configuration={
+                    "placement_reference_artifact": "pilot.json",
+                    "placement_reference_sha256": "a" * 64,
+                    "luo_max_wall_seconds": 1800.0,
+                    "oracle_ac_time_limit_seconds": 300.0,
+                    "max_spatial_nodes": 31,
+                },
+            )
+
+        default_record = json.loads(default_result.to_json())
+        default_report = render_pglib_publication_benchmark_report(default_result)
+        record = json.loads(configured.to_json())
+        report = render_pglib_publication_benchmark_report(configured)
+        roundtrip = replace(
+            configured,
+            run_configuration=tuple(record["run_configuration"].items()),
+        )
+        self.assertNotIn("run_configuration", default_record)
+        self.assertNotIn("## Run Configuration", default_report)
+        self.assertEqual(record["run_configuration"]["max_spatial_nodes"], 31)
+        self.assertEqual(
+            record["run_configuration"]["placement_reference_sha256"],
+            "a" * 64,
+        )
+        self.assertIn("## Run Configuration", report)
+        self.assertIn("placement_reference_artifact: `pilot.json`", report)
+        self.assertIn("oracle_ac_time_limit_seconds: `300.0`", report)
+        self.assertEqual(json.loads(roundtrip.to_json()), record)
 
 
 if __name__ == "__main__":

@@ -1,14 +1,19 @@
 from __future__ import annotations
 
+import hashlib
+import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
-from .matpower_network import MatpowerPSTCase
+from .matpower_case import MatpowerCase, load_pglib_case
+from .matpower_network import MatpowerPSTCase, PSTDevice
 from .matpower_publication_study import (
     STRICT_OPTIMAL_PLACEMENT,
     build_publication_study,
+    eligible_pst_branch_indices,
 )
 from .pglib_case5_benchmark import build_case5_publication_study
 from .pglib_publication_benchmark import (
@@ -27,6 +32,12 @@ _CASE_PATHS = {
     "case30": PGLIB_DIR / "pglib_opf_case30_ieee.m",
 }
 _ARTIFACT_SUFFIX_PATTERN = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
+_REFERENCE_BASELINE_STATUSES = frozenset({
+    "OPTIMAL",
+    "TIME_LIMIT_WITH_SOLUTION",
+    "SUBOPTIMAL_WITH_SOLUTION",
+})
+_REFERENCE_PHYSICAL_TOLERANCE = 1e-6
 
 
 @dataclass(frozen=True)
@@ -34,6 +45,23 @@ class NamedPublicationStudy:
     study: MatpowerPSTCase
     placement_evidence: object | None
     baseline_ac: PrecomputedZeroTapAC | None = None
+    placement_reference_path: str | None = None
+    placement_reference_sha256: str | None = None
+
+
+@dataclass(frozen=True)
+class _ReferencedPlacementScore:
+    branch_index: int
+    loading_ratio: float
+
+
+@dataclass(frozen=True)
+class _ReferencedPlacementEvidence:
+    rule: str
+    information_scope: str
+    eligible_branch_indices: tuple[int, ...]
+    selected_branch_indices: tuple[int, ...]
+    scores: tuple[_ReferencedPlacementScore, ...]
 
 
 def publication_case_path(case_name: str) -> Path:
@@ -86,8 +114,26 @@ def build_named_publication_study(
     tap_values: Sequence[int],
     placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
     placement_time_limit_seconds: float = 300.0,
+    placement_reference_artifact: str | Path | None = None,
 ) -> NamedPublicationStudy:
     case_path = publication_case_path(case_name)
+    if placement_reference_artifact is not None:
+        if placement_baseline_policy != STRICT_OPTIMAL_PLACEMENT:
+            raise ValueError(
+                "placement reference cannot be combined with a nondefault "
+                "placement baseline policy"
+            )
+        if placement_time_limit_seconds != 300.0:
+            raise ValueError(
+                "placement reference cannot be combined with a nondefault "
+                "placement time limit"
+            )
+        return _build_referenced_publication_study(
+            case_path,
+            pst_count=pst_count,
+            tap_values=tap_values,
+            reference_path=placement_reference_artifact,
+        )
     if case_name == "case5" and pst_count == 1:
         return NamedPublicationStudy(
             study=build_case5_publication_study(tap_values),
@@ -113,6 +159,325 @@ def build_named_publication_study(
     )
 
 
+def _read_reference_artifact(path: Path) -> tuple[object, str]:
+    if not path.is_file():
+        raise ValueError(f"placement reference artifact does not exist: {path}")
+    raw = path.read_bytes()
+    try:
+        payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("placement reference artifact must be valid UTF-8 JSON") from exc
+    return payload, hashlib.sha256(raw).hexdigest()
+
+
+def _reference_error(message: str) -> ValueError:
+    return ValueError(f"placement reference {message}")
+
+
+def _build_referenced_publication_study(
+    case_path: Path,
+    *,
+    pst_count: int,
+    tap_values: Sequence[int],
+    reference_path: str | Path,
+) -> NamedPublicationStudy:
+    path = Path(reference_path)
+    network = load_pglib_case(case_path)
+    payload, reference_sha256 = _read_reference_artifact(path)
+    selected, scores, steps, original_rule, original_scope = (
+        _validate_reference_payload(
+            payload,
+            network=network,
+            pst_count=pst_count,
+            tap_values=tap_values,
+        )
+    )
+    taps = tuple(int(value) for value in tap_values)
+    study = MatpowerPSTCase(
+        network=network,
+        pst_devices=tuple(
+            PSTDevice(branch_index, taps, step)
+            for branch_index, step in zip(selected, steps)
+        ),
+    )
+    path_text = str(path)
+    information_scope = ";".join((
+        f"placement_reference_artifact={path_text}",
+        f"placement_reference_sha256={reference_sha256}",
+        f"original_pilot_placement_rule={original_rule}",
+        f"original_pilot_provenance={original_scope}",
+    ))
+    return NamedPublicationStudy(
+        study=study,
+        placement_evidence=_ReferencedPlacementEvidence(
+            rule="predeclared_from_audited_pilot_artifact",
+            information_scope=information_scope,
+            eligible_branch_indices=eligible_pst_branch_indices(network),
+            selected_branch_indices=selected,
+            scores=scores,
+        ),
+        baseline_ac=None,
+        placement_reference_path=path_text,
+        placement_reference_sha256=reference_sha256,
+    )
+
+
+def _validate_reference_payload(
+    payload: object,
+    *,
+    network: MatpowerCase,
+    pst_count: int,
+    tap_values: Sequence[int],
+) -> tuple[
+    tuple[int, ...],
+    tuple[_ReferencedPlacementScore, ...],
+    tuple[float, ...],
+    str,
+    str,
+]:
+    if not isinstance(payload, dict):
+        raise _reference_error("artifact root must be a JSON object")
+    expected_identity = (
+        network.name,
+        network.dataset_version,
+        network.source_sha256,
+    )
+    actual_identity = tuple(
+        payload.get(key) for key in ("case", "dataset_version", "source_sha256")
+    )
+    if actual_identity != expected_identity:
+        raise _reference_error("case, dataset version, or source SHA-256 mismatch")
+    if isinstance(pst_count, bool) or not isinstance(pst_count, int) or pst_count <= 0:
+        raise _reference_error("PST count must be a positive integer")
+    artifact_pst_count = payload.get("pst_count")
+    if (
+        isinstance(artifact_pst_count, bool)
+        or not isinstance(artifact_pst_count, int)
+        or artifact_pst_count != pst_count
+    ):
+        raise _reference_error("PST count mismatch")
+    taps = tuple(int(value) for value in tap_values)
+    tap_domain_value = payload.get("tap_domains")
+    if not isinstance(tap_domain_value, list) or any(
+        not isinstance(domain, list)
+        or any(isinstance(tap, bool) or not isinstance(tap, int) for tap in domain)
+        for domain in tap_domain_value
+    ):
+        raise _reference_error("tap domain shape is invalid")
+    tap_domains = tuple(tuple(domain) for domain in tap_domain_value)
+    if tap_domains != tuple(taps for _ in range(pst_count)):
+        raise _reference_error("tap domains do not match the requested study")
+    direct_cost = payload.get("direct_tap_cost")
+    if (
+        isinstance(direct_cost, bool)
+        or not isinstance(direct_cost, (int, float))
+        or not math.isfinite(float(direct_cost))
+        or float(direct_cost) != 0.0
+    ):
+        raise _reference_error("direct PST tap cost must be exactly zero")
+    if payload.get("pst_on_cycle") is not True:
+        raise _reference_error("cycle status must be true")
+    selected = _reference_integer_tuple(payload.get("pst_branch_indices"), "branches")
+    if len(selected) != pst_count or len(frozenset(selected)) != pst_count:
+        raise _reference_error("selected branch count or uniqueness mismatch")
+    eligible = eligible_pst_branch_indices(network)
+    if any(index not in eligible for index in selected):
+        raise _reference_error(
+            "selected branches must be eligible rated nontransformer cycle edges"
+        )
+    endpoints = tuple(
+        (network.branches[index].from_bus, network.branches[index].to_bus)
+        for index in selected
+    )
+    endpoint_value = payload.get("pst_endpoints")
+    if not isinstance(endpoint_value, list) or any(
+        not isinstance(endpoint, list)
+        or len(endpoint) != 2
+        or any(isinstance(bus, bool) or not isinstance(bus, int) for bus in endpoint)
+        for endpoint in endpoint_value
+    ):
+        raise _reference_error("PST endpoint shape is invalid")
+    artifact_endpoints = tuple(tuple(endpoint) for endpoint in endpoint_value)
+    if artifact_endpoints != endpoints:
+        raise _reference_error("PST endpoints do not match selected branches")
+    scores = _reference_scores(payload.get("placement_scores"), eligible)
+    if selected != tuple(score.branch_index for score in scores[:pst_count]):
+        raise _reference_error("selected branches must equal the first placement scores")
+    steps = _reference_steps(payload.get("tap_steps_deg"), pst_count)
+    rule = payload.get("placement_rule")
+    scope = payload.get("placement_information_scope")
+    if rule != "zero_tap_ac_loading_feasible_incumbent_pilot":
+        raise _reference_error("original pilot placement rule is invalid")
+    fields, flags = _reference_scope_fields(scope)
+    rows = payload.get("rows")
+    if (
+        payload.get("status") != "PARTIAL"
+        or not isinstance(rows, list)
+        or any(not isinstance(row, dict) for row in rows)
+        or any(row.get("method") == "B1" for row in rows)
+    ):
+        raise _reference_error("pilot artifact must remain PARTIAL and contain no B1 row")
+    _validate_reference_scope_and_b0(fields, flags, rows, pst_count)
+    if payload.get("truth_tap_vector") is not None or payload.get("truth_objective") is not None:
+        raise _reference_error("pilot artifact must not claim B1 truth")
+    return selected, scores, steps, rule, scope
+
+
+def _reference_integer_tuple(value: object, label: str) -> tuple[int, ...]:
+    if not isinstance(value, list) or any(
+        isinstance(item, bool) or not isinstance(item, int) for item in value
+    ):
+        raise _reference_error(f"{label} must be a JSON integer array")
+    return tuple(value)
+
+
+def _reference_scope_fields(scope: object) -> tuple[dict[str, str], frozenset[str]]:
+    if not isinstance(scope, str) or not scope:
+        raise _reference_error("pilot placement scope must be nonempty text")
+    tokens = tuple(scope.split(";"))
+    if any(not token for token in tokens):
+        raise _reference_error("pilot placement scope contains an empty token")
+    field_pairs = tuple(
+        tuple(token.split("=", 1)) for token in tokens if "=" in token
+    )
+    if any(len(pair) != 2 or not pair[0] or not pair[1] for pair in field_pairs):
+        raise _reference_error("pilot placement scope fields are malformed")
+    keys = tuple(pair[0] for pair in field_pairs)
+    if len(frozenset(keys)) != len(keys):
+        raise _reference_error("pilot placement scope fields must be unique")
+    fields = {key: value for key, value in field_pairs}
+    flags = frozenset(token for token in tokens if "=" not in token)
+    return fields, flags
+
+
+def _scope_float(fields: dict[str, str], key: str) -> float:
+    try:
+        value = float(fields[key])
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        raise _reference_error(f"pilot placement scope requires finite {key}") from exc
+    if not math.isfinite(value):
+        raise _reference_error(f"pilot placement scope requires finite {key}")
+    return value
+
+
+def _b0_audit_value(row: dict[str, object], key: str) -> float:
+    value = row.get(key)
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(float(value))
+        or float(value) < 0.0
+    ):
+        raise _reference_error(f"B0 {key} must be finite and nonnegative")
+    return float(value)
+
+
+def _validate_reference_scope_and_b0(
+    fields: dict[str, str],
+    flags: frozenset[str],
+    rows: list[dict[str, object]],
+    pst_count: int,
+) -> None:
+    if fields.get("physical_audit") != "PASS":
+        raise _reference_error("pilot metadata must record physical_audit=PASS")
+    if "zero_tap_ac_feasible_incumbent_not_global_truth" not in flags:
+        raise _reference_error("pilot metadata must state non-global-truth scope")
+    if fields.get("baseline_status") not in _REFERENCE_BASELINE_STATUSES:
+        raise _reference_error("pilot placement scope requires an incumbent status")
+    configured_budget = _scope_float(
+        fields,
+        "configured_placement_time_limit_seconds",
+    )
+    audit_tolerance = _scope_float(fields, "physical_audit_tolerance")
+    scope_residual = _scope_float(fields, "max_power_balance_residual_mva")
+    scope_violation = _scope_float(fields, "max_limit_violation")
+    if configured_budget <= 0.0:
+        raise _reference_error("configured placement budget must be positive")
+    if audit_tolerance <= 0.0 or audit_tolerance > _REFERENCE_PHYSICAL_TOLERANCE:
+        raise _reference_error("pilot physical audit tolerance exceeds 1e-6")
+    b0_rows = tuple(row for row in rows if row.get("method") == "B0")
+    if len(b0_rows) != 1:
+        raise _reference_error("pilot artifact must contain exactly one B0 row")
+    b0 = b0_rows[0]
+    taps = _reference_integer_tuple(b0.get("tap_vector"), "B0 tap vector")
+    tap_cost = b0.get("tap_cost")
+    if (
+        b0.get("status") != "PASS"
+        or taps != tuple(0 for _ in range(pst_count))
+        or isinstance(tap_cost, bool)
+        or not isinstance(tap_cost, (int, float))
+        or float(tap_cost) != 0.0
+    ):
+        raise _reference_error("B0 must be PASS with zero taps and zero tap cost")
+    residual = _b0_audit_value(b0, "ac_balance_residual")
+    violation = _b0_audit_value(b0, "max_limit_violation")
+    if (
+        residual > _REFERENCE_PHYSICAL_TOLERANCE
+        or violation > _REFERENCE_PHYSICAL_TOLERANCE
+        or residual > audit_tolerance
+        or violation > audit_tolerance
+        or scope_residual != residual
+        or scope_violation != violation
+    ):
+        raise _reference_error("B0 and placement scope physical audits do not agree")
+
+
+def _reference_scores(
+    value: object,
+    eligible: tuple[int, ...],
+) -> tuple[_ReferencedPlacementScore, ...]:
+    if not isinstance(value, list) or not value:
+        raise _reference_error("placement scores must be a nonempty JSON array")
+    if any(
+        not isinstance(item, dict)
+        or isinstance(item.get("branch_index"), bool)
+        or not isinstance(item.get("branch_index"), int)
+        or isinstance(item.get("loading_ratio"), bool)
+        or not isinstance(item.get("loading_ratio"), (int, float))
+        for item in value
+    ):
+        raise _reference_error("placement score shape is invalid")
+    scores = tuple(
+        _ReferencedPlacementScore(
+            branch_index=item["branch_index"],
+            loading_ratio=float(item["loading_ratio"]),
+        )
+        for item in value
+    )
+    indices = tuple(score.branch_index for score in scores)
+    if (
+        len(scores) != len(value)
+        or any(isinstance(index, bool) or not isinstance(index, int) for index in indices)
+        or any(
+            not math.isfinite(score.loading_ratio) or score.loading_ratio < 0.0
+            for score in scores
+        )
+        or len(frozenset(indices)) != len(indices)
+        or frozenset(indices) != frozenset(eligible)
+        or scores != tuple(
+            sorted(scores, key=lambda score: (-score.loading_ratio, score.branch_index))
+        )
+    ):
+        raise _reference_error("placement scores are incomplete, invalid, or unsorted")
+    return scores
+
+
+def _reference_steps(value: object, pst_count: int) -> tuple[float, ...]:
+    if (
+        not isinstance(value, list)
+        or len(value) != pst_count
+        or any(isinstance(step, bool) or not isinstance(step, (int, float)) for step in value)
+    ):
+        raise _reference_error("tap step shape is invalid")
+    try:
+        steps = tuple(float(step) for step in value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise _reference_error("tap steps must be finite positive numbers") from exc
+    if any(not math.isfinite(step) or step != 1.0 for step in steps):
+        raise _reference_error("tap steps must preserve the one-degree pilot setting")
+    return steps
+
+
 def run_named_publication_matrix(
     case_name: str,
     *,
@@ -124,6 +489,9 @@ def run_named_publication_matrix(
     placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
     placement_time_limit_seconds: float = 300.0,
     direct_time_limit_seconds: float = 300.0,
+    placement_reference_artifact: str | Path | None = None,
+    luo_max_wall_seconds: float | None = 1800.0,
+    oracle_ac_time_limit_seconds: float = 300.0,
 ) -> PGLibPublicationBenchmarkResult:
     named = build_named_publication_study(
         case_name,
@@ -131,6 +499,7 @@ def run_named_publication_matrix(
         tap_values=tap_values,
         placement_baseline_policy=placement_baseline_policy,
         placement_time_limit_seconds=placement_time_limit_seconds,
+        placement_reference_artifact=placement_reference_artifact,
     )
     variable_names = tuple(
         name
@@ -146,6 +515,19 @@ def run_named_publication_matrix(
         placement_evidence=named.placement_evidence,
         precomputed_zero_tap_ac=named.baseline_ac,
         direct_time_limit_seconds=direct_time_limit_seconds,
+        luo_max_wall_seconds=luo_max_wall_seconds,
+        oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        run_configuration=(
+            {
+                "placement_reference_artifact": named.placement_reference_path,
+                "placement_reference_sha256": named.placement_reference_sha256,
+                "luo_max_wall_seconds": luo_max_wall_seconds,
+                "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+                "max_spatial_nodes": max_spatial_nodes,
+            }
+            if named.placement_reference_path is not None
+            else None
+        ),
     )
 
 

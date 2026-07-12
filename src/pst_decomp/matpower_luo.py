@@ -1,11 +1,9 @@
 from __future__ import annotations
-
 import math
 import time
 from dataclasses import dataclass
 from math import inf
 from typing import Literal, Sequence
-
 from .luo_mehrotra_decomposition import (
     ScenarioCut,
     ScenarioNodeCut,
@@ -52,10 +50,7 @@ from .matpower_perspective import (
 )
 from .matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
 from .parametric_obbt import ParametricOBBTCut
-
-
 Method = Literal["B3", "B4", "B5", "M"]
-
 
 @dataclass(frozen=True)
 class MatpowerLuoOracle:
@@ -81,7 +76,6 @@ class MatpowerLuoOracle:
     ac_balance_residual: float
     ac_limit_violation: float
     leaf_nodes: tuple[MatpowerKocukNodeResult, ...]
-
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -94,8 +88,6 @@ class MatpowerLuoIteration:
     lower_cut_probabilities: tuple[float, ...]
     upper_bound_probabilities: tuple[float, ...]
     generated_cut_source: str
-
-
 @dataclass(frozen=True)
 class MatpowerLuoResult:
     status: str
@@ -145,7 +137,6 @@ class MatpowerLuoResult:
     cuts: tuple[MatpowerMasterCut, ...]
     iterations: tuple[MatpowerLuoIteration, ...]
     oracles: tuple[MatpowerLuoOracle, ...]
-
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -154,7 +145,6 @@ class _ScenarioContext:
     floor: float
     perspective: MatpowerPerspectiveRootFloor | None
     pobbt: MatpowerPerspectiveOBBTPool | None
-
 def solve_matpower_luo_decomposition(
     study: MatpowerPSTCase,
     *,
@@ -165,6 +155,7 @@ def solve_matpower_luo_decomposition(
     relative_gap_tolerance: float = 1e-4,
     max_iterations: int | None = None,
     max_wall_seconds: float | None = DEFAULT_MAX_WALL_SECONDS,
+    oracle_ac_time_limit_seconds: float = 300.0,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -175,6 +166,7 @@ def solve_matpower_luo_decomposition(
         raise ValueError("method must be B3, B4, B5, or M")
     iteration_limit = _normalise_iteration_limit(max_iterations)
     wall_limit = _normalise_wall_limit(max_wall_seconds)
+    oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
     layout = study.selector_layout
     zero_tap = tuple(0 for _ in study.pst_devices)
     if study.tap_cost(zero_tap) != 0.0:
@@ -238,6 +230,7 @@ def solve_matpower_luo_decomposition(
                 selected_tap,
                 method,
                 1 if method == "B5" else max_spatial_nodes,
+                oracle_ac_limit,
             )
             for context in contexts
         )
@@ -345,6 +338,7 @@ def solve_matpower_luo_decomposition(
                 incumbent_tap,
                 method,
                 max_spatial_nodes,
+                oracle_ac_limit,
             )
             for context in contexts
         )
@@ -504,7 +498,13 @@ def solve_matpower_luo_decomposition(
         iterations=iterations,
         oracles=oracles,
     )
-
+def _normalise_oracle_ac_limit(value):
+    if value is None:
+        raise ValueError("oracle AC time limit must be finite and positive")
+    try:
+        return _normalise_wall_limit(value)
+    except ValueError as exc:
+        raise ValueError("oracle AC time limit must be finite and positive") from exc
 
 def _build_scenario_contexts(study, method, multipliers, core_weight, variable_names):
     contexts: tuple[_ScenarioContext, ...] = ()
@@ -543,8 +543,6 @@ def _build_scenario_contexts(study, method, multipliers, core_weight, variable_n
             ),
         )
     return contexts
-
-
 def _initial_master_cuts(study, contexts, nominal, radius):
     if not contexts or contexts[0].perspective is None:
         return min(context.floor for context in contexts), ()
@@ -600,9 +598,7 @@ def _initial_master_cuts(study, contexts, nominal, radius):
         )
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
     return min(context.floor for context in contexts), cuts
-
-
-def _solve_oracle(context, tap_vector, method, max_spatial_nodes):
+def _solve_oracle(context, tap_vector, method, max_spatial_nodes, oracle_ac_time_limit_seconds):
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
     )
@@ -615,7 +611,9 @@ def _solve_oracle(context, tap_vector, method, max_spatial_nodes):
             use_edge_minor_cuts=False,
             use_angle_envelopes=False,
         )
-        ac = solve_fixed_tap_acopf(context.study, tap_vector)
+        ac = solve_fixed_tap_acopf(
+            context.study, tap_vector, time_limit_seconds=oracle_ac_time_limit_seconds
+        )
         return _oracle_record(
             context,
             tap_vector,
@@ -642,6 +640,7 @@ def _solve_oracle(context, tap_vector, method, max_spatial_nodes):
         relative_gap_tolerance=1e-7,
         max_nodes=max_spatial_nodes,
         use_kocuk_callback_policy=True,
+        ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         parametric_obbt_cuts=pobbt_cuts,
     )
     dual_leaf_nodes = tuple(
@@ -670,13 +669,8 @@ def _solve_oracle(context, tap_vector, method, max_spatial_nodes):
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
     )
-
-
 def _solve_branching_certificate_oracle(
-    context,
-    tap_vector,
-    method,
-    max_spatial_nodes,
+    context, tap_vector, method, max_spatial_nodes, oracle_ac_time_limit_seconds
 ):
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
@@ -690,6 +684,7 @@ def _solve_branching_certificate_oracle(
         max_nodes=max(3, max_spatial_nodes or 3),
         min_solved_nodes=3,
         use_kocuk_callback_policy=True,
+        ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         parametric_obbt_cuts=pobbt_cuts,
     )
     dual_leaf_nodes = tuple(
@@ -718,8 +713,6 @@ def _solve_branching_certificate_oracle(
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
     )
-
-
 def _oracle_record(
     context,
     tap_vector,
