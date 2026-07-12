@@ -68,6 +68,7 @@ class MatpowerKocukNodeResult:
     max_constraint_violation: float
     edge_minor_cut_count: int
     angle_envelope_count: int
+    parametric_obbt_cut_count: int
     dual_available: bool
     dual_constraint_count: int
     dual_soc_constraint_count: int
@@ -110,6 +111,7 @@ class _NodeModel:
     specs: tuple[tuple[str, str, Any], ...]
     edge_minor_cut_count: int
     angle_envelope_count: int
+    parametric_obbt_cut_count: int
     objective_constant: float
     objective_mode: str
 
@@ -340,6 +342,7 @@ def _build_node_model(
         specs=tuple(specs),
         edge_minor_cut_count=edge_count,
         angle_envelope_count=angle_count,
+        parametric_obbt_cut_count=len(parametric_obbt_cuts),
         objective_constant=objective_constant,
         objective_mode=objective_mode,
     )
@@ -563,9 +566,7 @@ def _add_cycle_sdp_constraints(cuts, variables, add) -> None:
 def _add_parametric_obbt_constraints(study, taps, cuts, variables, add) -> None:
     if not cuts:
         return
-    tap_vectors = study.tap_vectors()
-    tap_index = tap_vectors.index(tuple(taps))
-    y = tuple(1 if idx == tap_index else 0 for idx in range(len(tap_vectors)))
+    y = study.selector_layout.encode(study.validate_tap_vector(taps))
     for cut_index, cut in enumerate(cuts):
         variable = _parametric_variable(cut.variable_name, variables)
         bound = cut.bound_value(y)
@@ -680,6 +681,7 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         max_constraint_violation=_max_violation(model.constraints),
         edge_minor_cut_count=model.edge_minor_cut_count,
         angle_envelope_count=model.angle_envelope_count,
+        parametric_obbt_cut_count=model.parametric_obbt_cut_count,
         dual_available=dual_available,
         dual_constraint_count=raw_audit.dual_constraint_count,
         dual_soc_constraint_count=raw_audit.dual_soc_constraint_count,
@@ -773,6 +775,7 @@ def _empty_result(
         max_constraint_violation=float("inf"),
         edge_minor_cut_count=model.edge_minor_cut_count,
         angle_envelope_count=model.angle_envelope_count,
+        parametric_obbt_cut_count=model.parametric_obbt_cut_count,
         dual_available=False,
         dual_constraint_count=sum(row.dual_entry_count > 0 for row in inventory),
         dual_soc_constraint_count=sum(row.dual_entry_count > 0 and row.cone_type == "SOC" for row in inventory),

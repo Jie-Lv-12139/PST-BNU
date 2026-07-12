@@ -13,6 +13,7 @@ from pst_decomp.matpower_cycle import build_matpower_cycle_topology
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 from pst_decomp.matpower_obbt import solve_matpower_obbt_bounds
 from pst_decomp.matpower_perspective import (
+    build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
     solve_matpower_perspective_obbt_cut,
 )
@@ -29,6 +30,16 @@ def build_case5_study() -> MatpowerPSTCase:
     return MatpowerPSTCase(
         network=load_pglib_case(CASE_PATH),
         pst_devices=(PSTDevice(5, (-3, -2, -1, 0, 1, 2, 3), 1.0),),
+    )
+
+
+def build_two_pst_case5_study() -> MatpowerPSTCase:
+    return MatpowerPSTCase(
+        network=load_pglib_case(CASE_PATH),
+        pst_devices=(
+            PSTDevice(5, (-1, 0, 1), 1.0),
+            PSTDevice(2, (-1, 0, 1), 1.0),
+        ),
     )
 
 
@@ -291,6 +302,46 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             ),
             2,
         )
+
+    def test_factorized_parametric_obbt_pool_is_active_inside_two_pst_node(self):
+        study = build_two_pst_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        pool = build_matpower_perspective_obbt_pool(
+            study,
+            bounds=bounds,
+            core_weight=0.9,
+            variable_names=("cij_5", "sij_5"),
+        )
+
+        node = solve_matpower_kocuk_node(
+            study,
+            (-1, 1),
+            bounds,
+            parametric_obbt_cuts=pool.cuts,
+        )
+        parametric_rows = tuple(
+            row
+            for row in node.constraint_inventory
+            if row.row_id.startswith("parametric_obbt_")
+        )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(study.selector_layout.width, 6)
+        self.assertTrue(pool.cuts)
+        self.assertTrue(
+            all(
+                len(cut.bound_coefficients) == study.selector_layout.width
+                and len(cut.r_coefficients) == study.selector_layout.width
+                for cut in pool.cuts
+            )
+        )
+        self.assertIn(node.solver_status, {"optimal", "optimal_inaccurate"})
+        self.assertEqual(node.parametric_obbt_cut_count, len(pool.cuts))
+        self.assertEqual(len(parametric_rows), len(pool.cuts))
+        self.assertTrue(
+            all(row.category == "parametric_obbt" for row in parametric_rows)
+        )
+        self.assertEqual(node.missing_dual_constraint_count, 0)
 
 
 if __name__ == "__main__":
