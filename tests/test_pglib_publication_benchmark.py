@@ -1,5 +1,6 @@
 import json
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pst_decomp.pglib_publication_benchmark as benchmark_module
@@ -93,6 +94,41 @@ class PGLibPublicationBenchmarkTests(unittest.TestCase):
 
 
 class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
+    @staticmethod
+    def _direct_result():
+        return SimpleNamespace(
+            status="PASS",
+            selected_tap_vector=(0,),
+            ac_upper_bound=101.0,
+            lower_bound=99.0,
+            relative_gap=2.0 / 101.0,
+            ac_result=SimpleNamespace(
+                max_power_balance_residual_mva=0.0,
+                max_limit_violation=0.0,
+            ),
+            ac_oracle_calls=1,
+            model_solve_count=1,
+            parametric_obbt_cut_count=0,
+            runtime_seconds=0.01,
+            active_path_uses_exhaustive_truth=False,
+            selector_encoding="factorized_per_pst_one_hot",
+            selector_binary_count=3,
+            cartesian_tap_vector_count=3,
+            active_path_materialized_tap_vectors=False,
+            solver_status="optimal",
+        )
+
+    @staticmethod
+    def _ac_result(tap_vector=(-2,)):
+        return SimpleNamespace(
+            status="OPTIMAL",
+            tap_vector=tap_vector,
+            objective=100.0,
+            lower_bound=100.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+
     def test_zero_tap_cost_validation_does_not_materialize_cartesian_product(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         with patch.object(
@@ -136,6 +172,76 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
 
         self.assertIs(row, sentinel)
         self.assertNotIn("max_iterations", solve_luo.call_args.kwargs)
+
+    def test_b2_only_never_materializes_truth_and_reports_partial_subset(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        with (
+            patch.object(
+                MatpowerPSTCase,
+                "tap_vectors",
+                side_effect=AssertionError("B2-only path materialized tap vectors"),
+            ) as tap_vectors,
+            patch.object(
+                benchmark_module,
+                "_timed_ac",
+                return_value=(None, 0.0),
+            ) as timed_ac,
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=self._direct_result(),
+            ),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                direct_use_pobbt=False,
+            )
+
+        record = json.loads(result.to_json())
+        report = render_pglib_publication_benchmark_report(result)
+        tap_vectors.assert_not_called()
+        timed_ac.assert_not_called()
+        self.assertEqual(result.rows[0].status, "PASS")
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertIsNone(result.truth_tap_vector)
+        self.assertIsNone(result.truth_objective)
+        self.assertIsNone(record["truth_tap_vector"])
+        self.assertIsNone(record["truth_objective"])
+        self.assertIn("B2 is one factorized", report)
+        self.assertNotIn("external B1 audit", report)
+        self.assertNotIn("B5 retains", report)
+        self.assertNotIn("M permits", report)
+        self.assertNotIn("M was not requested", report)
+
+    def test_b1_truth_without_algorithm_row_keeps_overall_status_partial(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        truth = self._ac_result()
+        with (
+            patch.object(
+                benchmark_module,
+                "_timed_ac",
+                return_value=(None, 0.0),
+            ) as timed_ac,
+            patch.object(
+                benchmark_module,
+                "_exhaustive_ac_truth",
+                return_value=((truth,), 0.01),
+            ) as exhaustive_truth,
+        ):
+            result = run_pglib_publication_benchmark(study, methods=("B1",))
+
+        report = render_pglib_publication_benchmark_report(result)
+        exhaustive_truth.assert_called_once_with(study)
+        self.assertEqual(result.rows[0].status, "PASS")
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(result.truth_tap_vector, (-2,))
+        self.assertIn("external B1 audit", report)
+        self.assertNotIn("B2 is one", report)
+        self.assertNotIn("B5 retains", report)
+        self.assertNotIn("M permits", report)
+        self.assertNotIn("M was not requested", report)
+        timed_ac.assert_not_called()
 
 
 if __name__ == "__main__":

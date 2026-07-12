@@ -84,8 +84,8 @@ class PGLibPublicationBenchmarkResult:
     placement_rule: str
     placement_information_scope: str
     placement_scores: tuple[tuple[int, float], ...]
-    truth_tap_vector: tuple[int, ...]
-    truth_objective: float
+    truth_tap_vector: tuple[int, ...] | None
+    truth_objective: float | None
     rows: tuple[PGLibPublicationComparatorRow, ...]
 
     @property
@@ -129,7 +129,11 @@ class PGLibPublicationBenchmarkResult:
                 {"branch_index": index, "loading_ratio": score}
                 for index, score in self.placement_scores
             ],
-            "truth_tap_vector": list(self.truth_tap_vector),
+            "truth_tap_vector": (
+                list(self.truth_tap_vector)
+                if self.truth_tap_vector is not None
+                else None
+            ),
             "truth_objective": self.truth_objective,
             "rows": [row.to_record() for row in self.rows],
         }
@@ -161,9 +165,16 @@ def run_pglib_publication_benchmark(
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
     zero_tap_vector = _validate_zero_tap_cost(study)
-    zero, zero_wall = _timed_ac(study, zero_tap_vector)
-    truth_results, truth_wall = _exhaustive_ac_truth(study)
-    truth = min(truth_results, key=lambda result: result.objective)
+    zero: MatpowerACOPFResult | None = None
+    zero_wall = 0.0
+    if "B0" in selected_methods:
+        zero, zero_wall = _timed_ac(study, zero_tap_vector)
+    truth_results: tuple[MatpowerACOPFResult, ...] = ()
+    truth_wall = 0.0
+    truth: MatpowerACOPFResult | None = None
+    if "B1" in selected_methods:
+        truth_results, truth_wall = _exhaustive_ac_truth(study)
+        truth = min(truth_results, key=lambda result: result.objective)
     direct_pool = (
         build_matpower_perspective_obbt_pool(
             study,
@@ -217,8 +228,8 @@ def run_pglib_publication_benchmark(
         placement_rule=placement_rule,
         placement_information_scope=information_scope,
         placement_scores=placement_scores,
-        truth_tap_vector=truth.tap_vector,
-        truth_objective=truth.objective,
+        truth_tap_vector=(truth.tap_vector if truth is not None else None),
+        truth_objective=(truth.objective if truth is not None else None),
         rows=rows,
     )
 
@@ -272,6 +283,8 @@ def _run_method(
     variable_names,
 ):
     if method == "B0":
+        if zero is None:
+            raise RuntimeError("B0 requires a zero-tap AC result")
         return _ac_row(
             "B0",
             zero,
@@ -281,6 +294,8 @@ def _run_method(
             cartesian_tap_vector_count=study.tap_vector_count,
         )
     if method == "B1":
+        if truth is None:
+            raise RuntimeError("B1 requires an external exhaustive AC truth result")
         return _ac_row(
             "B1",
             truth,
@@ -470,6 +485,9 @@ def _benchmark_status(rows, truth, require_nonzero_truth):
     algorithms = tuple(
         row for row in rows if row.method in {"B3", "B4", "B5", "M"}
     )
+    has_external_truth_row = any(row.method == "B1" for row in rows)
+    if truth is None or not has_external_truth_row or not algorithms:
+        return "PARTIAL"
     correct = all(
         row.tap_vector == truth.tap_vector
         and abs(row.objective - truth.objective) / max(abs(truth.objective), 1.0) <= 1e-6
@@ -496,10 +514,7 @@ def _placement_fields(evidence):
 def render_pglib_publication_benchmark_report(
     result: PGLibPublicationBenchmarkResult,
 ) -> str:
-    m_branching = next(
-        (row.branching_oracles for row in result.rows if row.method == "M"),
-        None,
-    )
+    rows_by_method = {row.method: row for row in result.rows}
     lines = [
         f"# {result.case} PST Comparator Gate",
         "",
@@ -547,19 +562,53 @@ def render_pglib_publication_benchmark_report(
         f"{row.termination_reason} | {row.repeated_master_point_count} |"
         for row in result.rows
     )
+    lines.extend(("", "## Interpretation", ""))
+    if (
+        "B1" in rows_by_method
+        and result.truth_tap_vector is not None
+        and result.truth_objective is not None
+    ):
+        lines.append(
+            f"The external B1 audit selects tap `{result.truth_tap_vector}` "
+            f"with objective `{result.truth_objective:.9f}`."
+        )
+    if "B1" in rows_by_method and "B2" in rows_by_method:
+        lines.append(
+            "B1 is the only row that materializes the Cartesian tap product. "
+            "B2 is one factorized per-PST one-hot MISOCP and recovers AC only "
+            "for its selected tap."
+        )
+    elif "B1" in rows_by_method:
+        lines.append(
+            "B1 is the only row that materializes the Cartesian tap product."
+        )
+    elif "B2" in rows_by_method:
+        lines.append(
+            "B2 is one factorized per-PST one-hot MISOCP and recovers AC only "
+            "for its selected tap."
+        )
+    if "B5" in rows_by_method and "M" in rows_by_method:
+        lines.append(
+            "B5 retains M's perspective and pOBBT strengthening but prohibits "
+            "child spatial nodes; M permits the solver-backed Kocuk spatial tree "
+            "in the active Luo loop."
+        )
+    elif "B5" in rows_by_method:
+        lines.append(
+            "B5 retains perspective and pOBBT strengthening but prohibits child "
+            "spatial nodes."
+        )
+    elif "M" in rows_by_method:
+        lines.append(
+            "M permits the solver-backed Kocuk spatial tree in the active Luo loop."
+        )
+    if "M" in rows_by_method:
+        lines.append(
+            f"This run records `{rows_by_method['M'].branching_oracles}` M branching "
+            "oracles; zero means the case supplies no spatial-branching benefit "
+            "evidence."
+        )
     lines.extend((
-        "",
-        "## Interpretation",
-        "",
-        f"The external B1 audit selects tap `{result.truth_tap_vector}` with objective `{result.truth_objective:.9f}`.",
-        "B1 is the only row that materializes the Cartesian tap product. B2 is one factorized per-PST one-hot MISOCP and recovers AC only for its selected tap.",
-        "B5 retains M's perspective and pOBBT strengthening but prohibits child spatial nodes; M permits the solver-backed Kocuk spatial tree in the active Luo loop.",
-        (
-            f"This run records `{m_branching}` M branching oracles; zero means "
-            "the case supplies no spatial-branching benefit evidence."
-            if m_branching is not None
-            else "M was not requested in this comparator subset."
-        ),
         "Certificate work is reported separately and is disabled in performance comparisons.",
         "This gate does not by itself establish multi-PST scalability, DRO risk benefit, repeated-runtime superiority, or Transactions-level readiness.",
     ))
