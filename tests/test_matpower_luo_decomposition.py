@@ -6,12 +6,15 @@ from unittest.mock import patch
 
 from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
 from pst_decomp.matpower_case import load_pglib_case
+from pst_decomp.matpower_cglp import MatpowerCGLPCertificate, MatpowerCGLPResult
 from pst_decomp.matpower_luo import (
+    MatpowerLuoOracle,
     MatpowerMasterCut,
     MatpowerMasterSolution,
     solve_factorized_master,
     solve_matpower_luo_decomposition,
 )
+from pst_decomp.luo_mehrotra_decomposition import ScenarioCut
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 
 
@@ -52,6 +55,55 @@ def make_master_cut(
         max_cglp_certificate_residual=0.0,
         raw_dual_row_count=0,
         missing_dual_row_count=0,
+    )
+
+
+def make_mock_zero_gap_oracle(objective: float) -> MatpowerLuoOracle:
+    return MatpowerLuoOracle(
+        scenario_name="load_0_1",
+        load_multiplier=1.0,
+        tap_vector=(0,),
+        method="B3",
+        lower_bound=objective,
+        upper_bound=objective,
+        spatial_status="ROOT_SOCP",
+        spatial_nodes=1,
+        spatial_branch_count=0,
+        leaf_count=1,
+        coverage_status="PASS",
+        raw_dual_row_count=1,
+        missing_dual_row_count=0,
+        max_dual_objective_gap=0.0,
+        obbt_problem_count=0,
+        cycle_cut_count=0,
+        edge_minor_cut_count=0,
+        angle_envelope_count=0,
+        parametric_obbt_cut_count=0,
+        ac_balance_residual=0.0,
+        ac_limit_violation=0.0,
+        leaf_nodes=(),
+    )
+
+
+def make_mock_zero_gap_cglp(width: int, objective: float) -> MatpowerCGLPResult:
+    return MatpowerCGLPResult(
+        scenario_cut=ScenarioCut(
+            scenario="load_0_1",
+            coefficients=(0.0,) * width,
+            constant=objective,
+            leaf_count=1,
+            cglp_objective=objective,
+            node_ids=("mock_leaf",),
+        ),
+        certificates=(
+            MatpowerCGLPCertificate(
+                node_id="mock_leaf",
+                sigma_multipliers=(),
+                gamma_multipliers=(),
+                max_residual=0.0,
+            ),
+        ),
+        max_certificate_residual=0.0,
     )
 
 
@@ -177,6 +229,103 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             all(oracle.parametric_obbt_cut_count > 0 for oracle in result.oracles)
         )
         self.assertTrue(all(len(cut.coefficients) == 6 for cut in result.cuts))
+
+    def test_two_pst_m_routes_factorized_perspective_and_pobbt_without_certificate(self):
+        study = build_two_pst_case5_study()
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("factorized M path materialized tap vectors"),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                max_iterations=1,
+                max_spatial_nodes=1,
+                parametric_obbt_variable_names=("cij_5",),
+                require_branching_certificate=False,
+            )
+
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(result.termination_reason, "iteration_limit")
+        self.assertEqual(result.selector_binary_count, 6)
+        self.assertEqual(result.cartesian_tap_vector_count, 9)
+        self.assertEqual(result.perspective_local_copy_count, 24)
+        self.assertEqual(result.perspective_anchor_count, 7)
+        self.assertGreater(result.parametric_obbt_cut_count, 0)
+        self.assertTrue(result.oracles)
+        self.assertTrue(
+            all(oracle.parametric_obbt_cut_count > 0 for oracle in result.oracles)
+        )
+        self.assertTrue(all(len(cut.coefficients) == 6 for cut in result.cuts))
+        self.assertEqual(result.branching_certificate_status, "NOT_APPLICABLE")
+
+    def test_gap_termination_survives_clock_expiry_during_bookkeeping(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 1_000_000.0
+        oracle = make_mock_zero_gap_oracle(objective)
+        cglp = make_mock_zero_gap_cglp(study.selector_layout.width, objective)
+        with (
+            patch("pst_decomp.matpower_luo.time") as mocked_time,
+            patch("pst_decomp.matpower_luo._solve_oracle", return_value=oracle),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                return_value=cglp,
+            ),
+        ):
+            mocked_time.perf_counter.side_effect = (0.0, 0.5, 1.1, 1.2)
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                relative_gap_tolerance=0.0,
+                max_wall_seconds=1.0,
+            )
+
+        self.assertEqual(result.relative_gap, 0.0)
+        self.assertGreaterEqual(result.wall_seconds, 1.0)
+        self.assertEqual(result.termination_reason, "gap_tolerance")
+        self.assertEqual(result.status, "PASS")
+
+    def test_expired_certificate_budget_preserves_gap_reason_but_is_partial(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 1_000_000.0
+        oracle = make_mock_zero_gap_oracle(objective)
+        cglp = make_mock_zero_gap_cglp(study.selector_layout.width, objective)
+        with (
+            patch("pst_decomp.matpower_luo.time") as mocked_time,
+            patch("pst_decomp.matpower_luo._solve_oracle", return_value=oracle),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                return_value=cglp,
+            ),
+        ):
+            mocked_time.perf_counter.side_effect = (0.0, 0.5, 1.1, 1.2)
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B4",
+                relative_gap_tolerance=0.0,
+                max_wall_seconds=1.0,
+            )
+
+        self.assertEqual(result.relative_gap, 0.0)
+        self.assertEqual(result.termination_reason, "gap_tolerance")
+        self.assertEqual(result.strict_luo_status, "PASS")
+        self.assertEqual(result.branching_certificate_status, "PARTIAL")
+        self.assertEqual(result.integrated_kocuk_luo_status, "PARTIAL")
+        self.assertEqual(result.status, "PARTIAL")
+
+    def test_wall_limit_before_any_gap_is_partial(self):
+        result = solve_matpower_luo_decomposition(
+            build_case5_study(taps=(-1, 0, 1)),
+            method="B3",
+            max_wall_seconds=1e-12,
+        )
+
+        self.assertEqual(result.termination_reason, "wall_time_limit")
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(result.master_iteration_count, 0)
+        self.assertFalse(result.oracles)
+        self.assertTrue(math.isinf(result.relative_gap))
 
     def test_iteration_and_wall_limits_require_positive_finite_values(self):
         study = build_case5_study()

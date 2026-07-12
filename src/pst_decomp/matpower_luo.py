@@ -410,13 +410,6 @@ def solve_matpower_luo_decomposition(
     ):
         branching_certificate_status = "PARTIAL"
 
-    if (
-        wall_limit is not None
-        and time.perf_counter() - start >= wall_limit
-        and termination_reason != "repeated_master_point_no_progress"
-    ):
-        termination_reason = "wall_time_limit"
-
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
     final_master = solve_factorized_master(study, cuts, global_floor)
     lower_bound = final_master.lower_bound
