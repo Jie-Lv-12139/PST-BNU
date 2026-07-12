@@ -1,0 +1,193 @@
+import itertools
+import math
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+
+from pst_decomp.matpower_case import load_pglib_case
+from pst_decomp.matpower_kocuk import (
+    build_matpower_root_bounds,
+    solve_matpower_kocuk_node,
+)
+from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_perspective import (
+    build_matpower_direct_disjunction_model,
+    build_matpower_perspective_obbt_pool,
+    build_matpower_perspective_root_floor,
+    solve_matpower_perspective_recourse_cut,
+)
+
+
+CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
+SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
+
+
+def build_two_pst_case5_study() -> MatpowerPSTCase:
+    network = load_pglib_case(CASE_PATH)
+    return MatpowerPSTCase(
+        network=network,
+        pst_devices=(
+            PSTDevice(5, (-1, 0, 1), 1.0),
+            PSTDevice(2, (-1, 0, 1), 1.0),
+        ),
+    )
+
+
+class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.study = build_two_pst_case5_study()
+        cls.layout = cls.study.selector_layout
+        cls.bounds = build_matpower_root_bounds(cls.study)
+        cls.audit_taps = tuple(itertools.product((-1, 0, 1), repeat=2))
+
+        cls.fixed_cost = {}
+        cls.fixed_c_bounds = {}
+        cls.perspective = {}
+        for taps in cls.audit_taps:
+            fixed = solve_matpower_kocuk_node(cls.study, taps, cls.bounds)
+            c_lower = solve_matpower_kocuk_node(
+                cls.study,
+                taps,
+                cls.bounds,
+                objective_variable=("cij", 5),
+                objective_sense="min",
+            )
+            c_upper = solve_matpower_kocuk_node(
+                cls.study,
+                taps,
+                cls.bounds,
+                objective_variable=("cij", 5),
+                objective_sense="max",
+            )
+            cls.fixed_cost[taps] = fixed
+            cls.fixed_c_bounds[taps] = (c_lower, c_upper)
+            cls.perspective[taps] = solve_matpower_perspective_recourse_cut(
+                cls.study,
+                cls.layout.encode(taps),
+                bounds=cls.bounds,
+            )
+
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("active perspective path materialized taps"),
+        ):
+            cls.floor = build_matpower_perspective_root_floor(
+                cls.study,
+                bounds=cls.bounds,
+                core_weight=0.9,
+            )
+            cls.obbt_pool = build_matpower_perspective_obbt_pool(
+                cls.study,
+                bounds=cls.bounds,
+                core_weight=0.9,
+                variable_names=("cij_5",),
+            )
+
+    def test_root_floor_reports_additive_selector_and_local_copy_dimensions(self):
+        self.assertEqual(self.floor.status, "PASS")
+        self.assertEqual(self.floor.selector_width, 6)
+        self.assertEqual(self.floor.selector_block_sizes, (3, 3))
+        self.assertEqual(self.floor.anchor_count, 7)
+        self.assertEqual(self.floor.local_copy_count, 24)
+        self.assertEqual(self.floor.cut_count, 7)
+        self.assertEqual(self.obbt_pool.status, "PASS")
+        self.assertEqual(self.obbt_pool.anchor_count, 7)
+        self.assertTrue(math.isfinite(self.floor.floor_value))
+
+    def test_factorized_recourse_matches_every_fixed_kocuk_pure_point(self):
+        for taps in self.audit_taps:
+            with self.subTest(taps=taps):
+                perspective = self.perspective[taps]
+                fixed = self.fixed_cost[taps]
+                self.assertIn(perspective.solver_status, SOLVED_STATUSES)
+                self.assertIn(fixed.solver_status, SOLVED_STATUSES)
+                self.assertAlmostEqual(
+                    perspective.primal_objective,
+                    fixed.lower_bound,
+                    delta=5e-4,
+                )
+
+    def test_all_dual_cuts_use_factorized_width_and_are_valid_at_pure_points(self):
+        for cut in self.floor.cuts:
+            self.assertEqual(len(cut.coefficients), self.layout.width)
+            self.assertEqual(len(cut.anchor), self.layout.width)
+            for device_index in range(len(self.layout.block_sizes)):
+                block = self.layout.block_slice(device_index)
+                self.assertAlmostEqual(sum(cut.anchor[block]), 1.0, delta=1e-9)
+
+        for cut in self.obbt_pool.cuts:
+            self.assertEqual(len(cut.bound_coefficients), self.layout.width)
+            self.assertEqual(len(cut.r_coefficients), self.layout.width)
+
+        for taps in self.audit_taps:
+            y = self.layout.encode(taps)
+            pure_objective = self.fixed_cost[taps].lower_bound
+            with self.subTest(taps=taps, cut_family="recourse"):
+                for cut in self.floor.cuts:
+                    self.assertLessEqual(cut.value(y), pure_objective + 5e-4)
+                self.assertLessEqual(self.floor.floor_value, pure_objective + 5e-4)
+
+            lower_node, upper_node = self.fixed_c_bounds[taps]
+            for cut in self.obbt_pool.cuts:
+                with self.subTest(taps=taps, cut_family=f"obbt_{cut.sense}"):
+                    if cut.sense == "lower":
+                        self.assertLessEqual(
+                            cut.bound_value(y),
+                            lower_node.c_values[5] + 1e-4,
+                        )
+                    else:
+                        self.assertGreaterEqual(
+                            cut.bound_value(y),
+                            upper_node.c_values[5] - 1e-4,
+                        )
+
+    def test_anchor_validation_applies_to_each_product_simplex_block(self):
+        invalid_anchors = (
+            (1.0, 0.0, 0.0),
+            (1.0, 0.0, 0.0, 0.5, 0.5, -1e-3),
+            (1.0, 0.0, 0.0, math.inf, 0.0, 0.0),
+            (0.5, 0.5, 0.0, 0.4, 0.25, 0.25),
+        )
+        for anchor in invalid_anchors:
+            with self.subTest(anchor=anchor):
+                with self.assertRaises(ValueError):
+                    solve_matpower_perspective_recourse_cut(
+                        self.study,
+                        anchor,
+                        bounds=self.bounds,
+                    )
+
+    def test_direct_builder_uses_boolean_product_blocks_and_local_copies(self):
+        model = build_matpower_direct_disjunction_model(
+            self.study,
+            bounds=self.bounds,
+        )
+
+        self.assertEqual(model.selector.shape, (self.layout.width,))
+        self.assertTrue(model.selector.attributes["boolean"])
+        self.assertEqual(
+            tuple(copy.shape for copy in model.variables.z),
+            ((3, 4), (3, 4)),
+        )
+
+        selector_only = tuple(
+            constraint
+            for constraint in model.constraints
+            if len(constraint.variables()) == 1
+            and constraint.variables()[0] is model.selector
+        )
+        self.assertEqual(len(selector_only), 2)
+        model.selector.value = np.asarray(self.layout.encode((-1, 1)), dtype=float)
+        self.assertTrue(
+            all(constraint.violation() <= 1e-10 for constraint in selector_only)
+        )
+        model.selector.value = np.asarray((1, 0, 0, 0, 0, 0), dtype=float)
+        self.assertTrue(any(constraint.violation() >= 0.9 for constraint in selector_only))
+
+
+if __name__ == "__main__":
+    unittest.main()

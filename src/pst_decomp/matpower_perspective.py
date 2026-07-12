@@ -8,16 +8,14 @@ from typing import Any, Literal, Sequence
 
 import cvxpy as cp
 import numpy as np
+from scipy.optimize import linprog
 
 from .at_envelopes import compute_at_planes
 from .kocuk_edge import edge_minor_ec_planes
-from .matpower_kocuk import build_matpower_root_bounds
+from .matpower_kocuk import _add_voltage_generator_constraints, build_matpower_root_bounds
+from .matpower_kocuk_cost import add_kocuk_quadratic_cost_constraints, build_kocuk_objective
 from .matpower_network import MatpowerPSTCase, branch_admittance
-from .matpower_semantics import (
-    dispatchable_load_power_factor_ratio,
-    generator_capability_lines,
-    supported_angle_interval,
-)
+from .matpower_semantics import supported_angle_interval
 from .parametric_obbt import ParametricOBBTCut
 from .ring_socp_duals import audit_problem_duals
 from .spatial_branching import Bounds
@@ -49,7 +47,10 @@ class MatpowerPerspectiveRecourseCut:
 class MatpowerPerspectiveRootFloor:
     status: str
     floor_value: float
-    tap_vectors: tuple[tuple[int, ...], ...]
+    selector_block_sizes: tuple[int, ...]
+    selector_width: int
+    anchor_count: int
+    local_copy_count: int
     cuts: tuple[MatpowerPerspectiveRecourseCut, ...]
     max_dual_objective_gap: float
 
@@ -87,7 +88,15 @@ class _PerspectiveVariables:
     qg: Any
     p_quadratic_cost: Any
     q_quadratic_cost: Any
-    z: Any
+    z: tuple[Any, ...]
+
+
+@dataclass(frozen=True)
+class _PerspectiveLink:
+    lower: Any
+    upper: Any
+    lower_bounds: tuple[float, ...]
+    upper_bounds: tuple[float, ...]
 
 
 def build_matpower_direct_disjunction_model(
@@ -97,24 +106,20 @@ def build_matpower_direct_disjunction_model(
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
 ) -> MatpowerDirectDisjunctionModel:
     spatial_bounds = bounds or build_matpower_root_bounds(study)
-    case = study.network
-    tap_count = study.tap_vector_count
+    layout = study.selector_layout
     names = _x_names(study)
-    lower, upper = _x_bounds(study, spatial_bounds)
-    selector = cp.Variable(tap_count, boolean=True, name="matpower_direct_selector")
-    variables = _make_variables(
-        len(case.buses),
-        len(case.branches),
-        len(case.generators),
-        tap_count,
-        len(names),
-    )
+    selector = cp.Variable(layout.width, boolean=True, name="matpower_direct_selector")
+    variables = _make_variables(study)
     x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
+    links, aggregate_links = _local_copy_links(study, spatial_bounds, variables, selector)
     constraints: list[Any] = [
-        cp.sum(selector) == 1.0,
-        *(variables.z[idx, :] >= lower * selector[idx] for idx in range(tap_count)),
-        *(variables.z[idx, :] <= upper * selector[idx] for idx in range(tap_count)),
-        x == cp.sum(variables.z, axis=0),
+        *(
+            cp.sum(selector[layout.block_slice(device_index)]) == 1.0
+            for device_index in range(len(layout.block_sizes))
+        ),
+        *(link.lower for link in links),
+        *(link.upper for link in links),
+        *aggregate_links,
     ]
     _add_aggregate_constraints(study, spatial_bounds, variables, constraints)
     _add_global_parametric_obbt_constraints(
@@ -145,13 +150,10 @@ def build_matpower_direct_disjunction_model(
 class _PerspectiveModel:
     problem: cp.Problem
     constraints: tuple[Any, ...]
-    lower_links: tuple[Any, ...]
-    upper_links: tuple[Any, ...]
+    links: tuple[_PerspectiveLink, ...]
     variables: _PerspectiveVariables
     x_names: tuple[str, ...]
     y_anchor: tuple[float, ...]
-    lower_bounds: np.ndarray
-    upper_bounds: np.ndarray
     objective_constant: float
     objective_sign: float
 
@@ -163,7 +165,8 @@ def build_matpower_perspective_root_floor(
     core_weight: float = 0.9,
 ) -> MatpowerPerspectiveRootFloor:
     spatial_bounds = bounds or build_matpower_root_bounds(study)
-    anchors = _core_anchors(study.tap_vector_count, core_weight)
+    layout = study.selector_layout
+    anchors = _factorized_anchors(layout, core_weight)
     cuts = tuple(
         solve_matpower_perspective_recourse_cut(
             study,
@@ -172,13 +175,7 @@ def build_matpower_perspective_root_floor(
         )
         for anchor in anchors
     )
-    basis_values = tuple(
-        max(
-            cut.value(tuple(1 if idx == tap_idx else 0 for idx in range(study.tap_vector_count)))
-            for cut in cuts
-        )
-        for tap_idx in range(study.tap_vector_count)
-    )
+    floor_value = _solve_perspective_floor(layout, cuts)
     max_gap = max((cut.dual_objective_gap for cut in cuts), default=float("inf"))
     return MatpowerPerspectiveRootFloor(
         status=(
@@ -188,8 +185,11 @@ def build_matpower_perspective_root_floor(
             and max_gap <= 1e-4
             else "SOLVER_WARNING"
         ),
-        floor_value=min(basis_values, default=float("-inf")),
-        tap_vectors=study.tap_vectors(),
+        floor_value=floor_value,
+        selector_block_sizes=layout.block_sizes,
+        selector_width=layout.width,
+        anchor_count=len(anchors),
+        local_copy_count=4 * layout.width,
         cuts=cuts,
         max_dual_objective_gap=max_gap,
     )
@@ -204,7 +204,7 @@ def build_matpower_perspective_obbt_pool(
 ) -> MatpowerPerspectiveOBBTPool:
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     names = tuple(variable_names or _default_obbt_names(study))
-    anchors = _core_anchors(study.tap_vector_count, core_weight)
+    anchors = _factorized_anchors(study.selector_layout, core_weight)
     cuts: tuple[ParametricOBBTCut, ...] = ()
     gaps: tuple[float, ...] = ()
     for anchor in anchors:
@@ -319,7 +319,8 @@ def _solve_obbt_cut_with_gap(
         rhs = value_constant
     dual_values = tuple(
         float(value)
-        for constraint in model.lower_links + model.upper_links
+        for link in model.links
+        for constraint in (link.lower, link.upper)
         for value in np.asarray(constraint.dual_value, dtype=float).ravel()
     )
     return (
@@ -340,27 +341,82 @@ def _solve_obbt_cut_with_gap(
 
 
 def _normalise_anchor(study, y_anchor) -> tuple[float, ...]:
-    y = tuple(float(value) for value in y_anchor)
-    if len(y) != study.tap_vector_count:
-        raise ValueError("perspective anchor width must match the tap-vector domain")
-    if any(not isfinite(value) or value < -1e-10 for value in y):
+    try:
+        y = tuple(float(value) for value in y_anchor)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("perspective anchor must contain finite numbers") from exc
+    layout = study.selector_layout
+    if len(y) != layout.width:
+        raise ValueError("perspective anchor width must match the selector layout")
+    if any(not isfinite(value) or value < 0.0 for value in y):
         raise ValueError("perspective anchor must be finite and nonnegative")
-    if abs(sum(y) - 1.0) > 1e-8:
-        raise ValueError("perspective anchor must lie on the simplex")
+    if any(
+        abs(sum(y[layout.block_slice(device_index)]) - 1.0) > 1e-8
+        for device_index in range(len(layout.block_sizes))
+    ):
+        raise ValueError("each perspective anchor block must sum to one")
     return y
 
 
-def _core_anchors(tap_count: int, core_weight: float) -> tuple[tuple[float, ...], ...]:
-    if tap_count < 2:
-        raise ValueError("perspective anchors require at least two tap vectors")
-    if not 1.0 / tap_count < core_weight < 1.0:
-        raise ValueError("core_weight must lie between uniform and one")
-    uniform = tuple(1.0 / tap_count for _ in range(tap_count))
-    residual = (1.0 - core_weight) / (tap_count - 1)
-    return (uniform,) + tuple(
-        tuple(core_weight if idx == core else residual for idx in range(tap_count))
-        for core in range(tap_count)
+def _factorized_anchors(layout, core_weight: float) -> tuple[tuple[float, ...], ...]:
+    try:
+        weight = float(core_weight)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("core weight must be finite") from exc
+    if not isfinite(weight):
+        raise ValueError("core weight must be finite")
+    nontrivial_sizes = tuple(size for size in layout.block_sizes if size > 1)
+    if any(not 1.0 / size < weight < 1.0 for size in nontrivial_sizes):
+        raise ValueError("core weight must lie between local uniform and one")
+
+    uniform = tuple(
+        1.0 / size
+        for size in layout.block_sizes
+        for _ in range(size)
     )
+    heavy = tuple(
+        tuple(
+            (
+                weight
+                if block_index == device_index and index == local_index
+                else (1.0 - weight) / (size - 1)
+                if block_index == device_index
+                else 1.0 / size
+            )
+            for block_index, size in enumerate(layout.block_sizes)
+            for index in range(size)
+        )
+        for device_index, device_size in enumerate(layout.block_sizes)
+        if device_size > 1
+        for local_index in range(device_size)
+    )
+    return (uniform,) + heavy
+
+
+def _solve_perspective_floor(layout, cuts) -> float:
+    variable_count = layout.width + 1
+    objective = np.zeros(variable_count)
+    objective[-1] = 1.0
+    inequalities = np.asarray(
+        [tuple(cut.coefficients) + (-1.0,) for cut in cuts],
+        dtype=float,
+    )
+    inequality_rhs = np.asarray([-cut.constant for cut in cuts], dtype=float)
+    equalities = np.zeros((len(layout.block_sizes), variable_count))
+    for device_index in range(len(layout.block_sizes)):
+        equalities[device_index, layout.block_slice(device_index)] = 1.0
+    result = linprog(
+        objective,
+        A_ub=inequalities,
+        b_ub=inequality_rhs,
+        A_eq=equalities,
+        b_eq=np.ones(len(layout.block_sizes)),
+        bounds=((0.0, 1.0),) * layout.width + ((None, None),),
+        method="highs",
+    )
+    if not result.success or result.fun is None or not isfinite(float(result.fun)):
+        raise ValueError(f"perspective floor LP failed: {result.message}")
+    return float(result.fun)
 
 
 def _x_names(study) -> tuple[str, ...]:
@@ -379,35 +435,17 @@ def _default_obbt_names(study) -> tuple[str, ...]:
     )
 
 
-def _x_bounds(study, bounds) -> tuple[np.ndarray, np.ndarray]:
-    case = study.network
-    lower = (
-        tuple(bus.vmin**2 for bus in case.buses)
-        + tuple(bounds[f"cij_{idx}"][0] for idx in range(len(case.branches)))
-        + tuple(bounds[f"sij_{idx}"][0] for idx in range(len(case.branches)))
-    )
-    upper = (
-        tuple(bus.vmax**2 for bus in case.buses)
-        + tuple(bounds[f"cij_{idx}"][1] for idx in range(len(case.branches)))
-        + tuple(bounds[f"sij_{idx}"][1] for idx in range(len(case.branches)))
-    )
-    return np.asarray(lower), np.asarray(upper)
-
-
 def _build_problem(study, y_anchor, bounds, *, variable_name, sense) -> _PerspectiveModel:
-    case = study.network
-    bus_count = len(case.buses)
-    branch_count = len(case.branches)
-    generator_count = len(case.generators)
-    tap_count = study.tap_vector_count
+    layout = study.selector_layout
     names = _x_names(study)
-    lower, upper = _x_bounds(study, bounds)
-    y = cp.Parameter(tap_count, nonneg=True, value=np.asarray(y_anchor))
-    variables = _make_variables(bus_count, branch_count, generator_count, tap_count, len(names))
-    x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
-    lower_links = tuple(variables.z[idx, :] >= lower * y[idx] for idx in range(tap_count))
-    upper_links = tuple(variables.z[idx, :] <= upper * y[idx] for idx in range(tap_count))
-    constraints: list[Any] = [*lower_links, *upper_links, x == cp.sum(variables.z, axis=0)]
+    y = cp.Parameter(layout.width, nonneg=True, value=np.asarray(y_anchor))
+    variables = _make_variables(study)
+    links, aggregate_links = _local_copy_links(study, bounds, variables, y)
+    constraints: list[Any] = [
+        *(link.lower for link in links),
+        *(link.upper for link in links),
+        *aggregate_links,
+    ]
     _add_aggregate_constraints(study, bounds, variables, constraints)
     objective, objective_constant, objective_sign = _perspective_objective(
         study, variables, names, variable_name, sense
@@ -415,30 +453,82 @@ def _build_problem(study, y_anchor, bounds, *, variable_name, sense) -> _Perspec
     return _PerspectiveModel(
         problem=cp.Problem(cp.Minimize(objective), constraints),
         constraints=tuple(constraints),
-        lower_links=lower_links,
-        upper_links=upper_links,
+        links=links,
         variables=variables,
         x_names=names,
         y_anchor=tuple(y_anchor),
-        lower_bounds=lower,
-        upper_bounds=upper,
         objective_constant=objective_constant,
         objective_sign=objective_sign,
     )
 
 
-def _make_variables(bus_count, branch_count, generator_count, tap_count, x_dim):
+def _make_variables(study):
+    case = study.network
     return _PerspectiveVariables(
-        v_sq=cp.Variable(bus_count, name="matpower_perspective_v_sq"),
-        c_var=cp.Variable(branch_count, name="matpower_perspective_c"),
-        s_var=cp.Variable(branch_count, name="matpower_perspective_s"),
-        theta=cp.Variable(bus_count, name="matpower_perspective_theta"),
-        pg=cp.Variable(generator_count, name="matpower_perspective_pg"),
-        qg=cp.Variable(generator_count, name="matpower_perspective_qg"),
-        p_quadratic_cost=cp.Variable(generator_count, name="matpower_perspective_p_cost"),
-        q_quadratic_cost=cp.Variable(generator_count, name="matpower_perspective_q_cost"),
-        z=cp.Variable((tap_count, x_dim), name="matpower_perspective_z"),
+        v_sq=cp.Variable(len(case.buses), name="matpower_perspective_v_sq"),
+        c_var=cp.Variable(len(case.branches), name="matpower_perspective_c"),
+        s_var=cp.Variable(len(case.branches), name="matpower_perspective_s"),
+        theta=cp.Variable(len(case.buses), name="matpower_perspective_theta"),
+        pg=cp.Variable(len(case.generators), name="matpower_perspective_pg"),
+        qg=cp.Variable(len(case.generators), name="matpower_perspective_qg"),
+        p_quadratic_cost=cp.Variable(
+            len(case.generators), name="matpower_perspective_p_cost"
+        ),
+        q_quadratic_cost=cp.Variable(
+            len(case.generators), name="matpower_perspective_q_cost"
+        ),
+        z=tuple(
+            cp.Variable(
+                (len(device.tap_values), 4),
+                name=f"matpower_perspective_z_{device_index}",
+            )
+            for device_index, device in enumerate(study.pst_devices)
+        ),
     )
+
+
+def _local_copy_links(study, bounds, variables, selector):
+    case = study.network
+    layout = study.selector_layout
+    positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
+    links: tuple[_PerspectiveLink, ...] = ()
+    aggregate_links: tuple[Any, ...] = ()
+    for device_index, device in enumerate(study.pst_devices):
+        branch = case.branches[device.branch_index]
+        from_idx, to_idx = positions[branch.from_bus], positions[branch.to_bus]
+        lower = (
+            case.buses[from_idx].vmin**2,
+            case.buses[to_idx].vmin**2,
+            bounds[f"cij_{device.branch_index}"][0],
+            bounds[f"sij_{device.branch_index}"][0],
+        )
+        upper = (
+            case.buses[from_idx].vmax**2,
+            case.buses[to_idx].vmax**2,
+            bounds[f"cij_{device.branch_index}"][1],
+            bounds[f"sij_{device.branch_index}"][1],
+        )
+        block_start = layout.block_slice(device_index).start
+        device_links = tuple(
+            _PerspectiveLink(
+                lower=variables.z[device_index][local_index, :]
+                >= cp.multiply(np.asarray(lower), selector[block_start + local_index]),
+                upper=variables.z[device_index][local_index, :]
+                <= cp.multiply(np.asarray(upper), selector[block_start + local_index]),
+                lower_bounds=lower,
+                upper_bounds=upper,
+            )
+            for local_index in range(len(device.tap_values))
+        )
+        shared = cp.hstack((
+            variables.v_sq[from_idx],
+            variables.v_sq[to_idx],
+            variables.c_var[device.branch_index],
+            variables.s_var[device.branch_index],
+        ))
+        links += device_links
+        aggregate_links += (cp.sum(variables.z[device_index], axis=0) == shared,)
+    return links, aggregate_links
 
 
 def _add_global_parametric_obbt_constraints(
@@ -470,23 +560,26 @@ def _add_global_parametric_obbt_constraints(
 def _add_aggregate_constraints(study, bounds, variables, constraints) -> None:
     case = study.network
     positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
-    reference = positions[case.reference_bus_id]
-    constraints.append(variables.theta[reference] == 0.0)
-    for idx, bus in enumerate(case.buses):
-        constraints.extend((variables.v_sq[idx] >= bus.vmin**2, variables.v_sq[idx] <= bus.vmax**2))
-    _add_generator_constraints(case, variables, constraints)
-    flow_by_tap = tuple(
-        tuple(
-            _z_branch_flows(study, tap_idx, tap_vector, branch_idx, variables.z, positions)
-            for branch_idx in range(len(case.branches))
-        )
-        for tap_idx, tap_vector in enumerate(study.tap_vectors())
-    )
+    add = lambda _row_id, _category, constraint: constraints.append(constraint)
+    _add_voltage_generator_constraints(case, variables, add)
+    add_kocuk_quadratic_cost_constraints(case, variables, add)
+    flows = _branch_flows(study, variables, positions)
     for branch_idx, branch in enumerate(case.branches):
         if branch.status <= 0:
-            constraints.extend((variables.c_var[branch_idx] == 0.0, variables.s_var[branch_idx] == 0.0))
+            constraints.extend((
+                variables.c_var[branch_idx] == 0.0,
+                variables.s_var[branch_idx] == 0.0,
+            ))
             continue
         from_idx, to_idx = positions[branch.from_bus], positions[branch.to_bus]
+        c_lower, c_upper = bounds[f"cij_{branch_idx}"]
+        s_lower, s_upper = bounds[f"sij_{branch_idx}"]
+        constraints.extend((
+            variables.c_var[branch_idx] >= c_lower,
+            variables.c_var[branch_idx] <= c_upper,
+            variables.s_var[branch_idx] >= s_lower,
+            variables.s_var[branch_idx] <= s_upper,
+        ))
         constraints.append(cp.SOC(
             0.5 * (variables.v_sq[from_idx] + variables.v_sq[to_idx]),
             cp.hstack((
@@ -499,87 +592,95 @@ def _add_aggregate_constraints(study, bounds, variables, constraints) -> None:
         if interval is not None:
             constraints.extend((
                 variables.c_var[branch_idx] >= 0.0,
-                variables.s_var[branch_idx] >= math.tan(math.radians(interval[0])) * variables.c_var[branch_idx],
-                variables.s_var[branch_idx] <= math.tan(math.radians(interval[1])) * variables.c_var[branch_idx],
+                variables.s_var[branch_idx]
+                >= math.tan(math.radians(interval[0]))
+                * variables.c_var[branch_idx],
+                variables.s_var[branch_idx]
+                <= math.tan(math.radians(interval[1]))
+                * variables.c_var[branch_idx],
             ))
         _add_edge_and_at(study, bounds, branch_idx, variables, constraints, positions)
-        aggregate_flows = tuple(
-            sum(flow_by_tap[tap_idx][branch_idx][quantity] for tap_idx in range(study.tap_vector_count))
-            for quantity in range(4)
-        )
         if branch.rate_a_mva > 0.0:
             constraints.extend((
-                cp.SOC(branch.rate_a_mva, cp.hstack(aggregate_flows[:2])),
-                cp.SOC(branch.rate_a_mva, cp.hstack(aggregate_flows[2:])),
+                cp.SOC(branch.rate_a_mva, cp.hstack(flows[branch_idx][:2])),
+                cp.SOC(branch.rate_a_mva, cp.hstack(flows[branch_idx][2:])),
             ))
-    _add_perspective_balances(study, variables, constraints, flow_by_tap)
+    _add_balances(study, variables, constraints, flows)
 
 
-def _add_generator_constraints(case, variables, constraints) -> None:
-    for idx, generator in enumerate(case.generators):
-        if generator.status > 0:
-            constraints.extend((
-                variables.pg[idx] >= generator.pmin_mw,
-                variables.pg[idx] <= generator.pmax_mw,
-                variables.qg[idx] >= generator.qmin_mvar,
-                variables.qg[idx] <= generator.qmax_mvar,
-            ))
-        else:
-            constraints.extend((variables.pg[idx] == 0.0, variables.qg[idx] == 0.0))
-        capability = generator_capability_lines(generator)
-        if capability:
-            upper, lower = capability
-            constraints.extend((
-                variables.qg[idx] <= upper.slope * variables.pg[idx] + upper.intercept,
-                variables.qg[idx] >= lower.slope * variables.pg[idx] + lower.intercept,
-            ))
-        power_factor = dispatchable_load_power_factor_ratio(generator)
-        if power_factor is not None:
-            constraints.append(variables.qg[idx] == power_factor * variables.pg[idx])
-    _add_cost_soc_constraints(case, variables, constraints)
-
-
-def _add_cost_soc_constraints(case, variables, constraints) -> None:
-    count = len(case.generators)
-    active_costs = case.generator_costs[:count]
-    reactive_costs = case.generator_costs[count:]
-    for idx, generator in enumerate(case.generators):
-        p_cost = active_costs[idx]
-        p_quadratic = _quadratic_coefficient(p_cost)
-        if generator.status > 0 and p_quadratic > 1e-12:
-            constraints.append(cp.SOC(
-                variables.p_quadratic_cost[idx] + 1.0,
-                cp.hstack((2.0 * math.sqrt(p_quadratic) * variables.pg[idx], variables.p_quadratic_cost[idx] - 1.0)),
-            ))
-        else:
-            constraints.append(variables.p_quadratic_cost[idx] == 0.0)
-        q_cost = reactive_costs[idx] if idx < len(reactive_costs) else None
-        q_quadratic = _quadratic_coefficient(q_cost) if q_cost is not None else 0.0
-        if generator.status > 0 and q_quadratic > 1e-12:
-            constraints.append(cp.SOC(
-                variables.q_quadratic_cost[idx] + 1.0,
-                cp.hstack((2.0 * math.sqrt(q_quadratic) * variables.qg[idx], variables.q_quadratic_cost[idx] - 1.0)),
-            ))
-        else:
-            constraints.append(variables.q_quadratic_cost[idx] == 0.0)
-
-
-def _z_branch_flows(study, tap_idx, tap_vector, branch_idx, z, positions):
+def _branch_flows(study, variables, positions):
     case = study.network
-    branch = case.branches[branch_idx]
-    if branch.status <= 0:
-        return 0.0, 0.0, 0.0, 0.0
-    bus_count, branch_count = len(case.buses), len(case.branches)
+    device_by_branch = {
+        device.branch_index: device_index
+        for device_index, device in enumerate(study.pst_devices)
+    }
+    return tuple(
+        (0.0, 0.0, 0.0, 0.0)
+        if branch.status <= 0
+        else _pst_branch_flows(study, device_by_branch[branch_index], variables)
+        if branch_index in device_by_branch
+        else _shared_branch_flows(case, branch_index, variables, positions)
+        for branch_index, branch in enumerate(case.branches)
+    )
+
+
+def _pst_branch_flows(study, device_index, variables):
+    case = study.network
+    device = study.pst_devices[device_index]
+    branch = case.branches[device.branch_index]
+    local_flows = tuple(
+        _local_tap_flows(
+            case,
+            branch,
+            device.shift_deg(tap),
+            variables.z[device_index][local_index, :],
+        )
+        for local_index, tap in enumerate(device.tap_values)
+    )
+    return tuple(sum(flow[quantity] for flow in local_flows) for quantity in range(4))
+
+
+def _local_tap_flows(case, branch, additional_shift_deg, local_copy):
+    return _flow_expressions(
+        case,
+        branch_admittance(branch, shift_deg=branch.angle_deg + additional_shift_deg),
+        local_copy[0],
+        local_copy[1],
+        local_copy[2],
+        local_copy[3],
+    )
+
+
+def _shared_branch_flows(case, branch_index, variables, positions):
+    branch = case.branches[branch_index]
     from_idx, to_idx = positions[branch.from_bus], positions[branch.to_bus]
-    v_from = z[tap_idx, from_idx]
-    v_to = z[tap_idx, to_idx]
-    c_value = z[tap_idx, bus_count + branch_idx]
-    s_value = z[tap_idx, bus_count + branch_count + branch_idx]
-    admittance = branch_admittance(branch, shift_deg=study.branch_shift_deg(branch_idx, tap_vector))
-    pf = case.base_mva * (admittance.yff.real * v_from + admittance.yft.real * c_value + admittance.yft.imag * s_value)
-    qf = case.base_mva * (-admittance.yff.imag * v_from - admittance.yft.imag * c_value + admittance.yft.real * s_value)
-    pt = case.base_mva * (admittance.ytt.real * v_to + admittance.ytf.real * c_value - admittance.ytf.imag * s_value)
-    qt = case.base_mva * (-admittance.ytt.imag * v_to - admittance.ytf.imag * c_value - admittance.ytf.real * s_value)
+    return _flow_expressions(
+        case,
+        branch_admittance(branch, shift_deg=branch.angle_deg),
+        variables.v_sq[from_idx],
+        variables.v_sq[to_idx],
+        variables.c_var[branch_index],
+        variables.s_var[branch_index],
+    )
+
+
+def _flow_expressions(case, admittance, v_from, v_to, c_value, s_value):
+    pf = case.base_mva * (
+        admittance.yff.real * v_from + admittance.yft.real * c_value
+        + admittance.yft.imag * s_value
+    )
+    qf = case.base_mva * (
+        -admittance.yff.imag * v_from - admittance.yft.imag * c_value
+        + admittance.yft.real * s_value
+    )
+    pt = case.base_mva * (
+        admittance.ytt.real * v_to + admittance.ytf.real * c_value
+        - admittance.ytf.imag * s_value
+    )
+    qt = case.base_mva * (
+        -admittance.ytt.imag * v_to - admittance.ytf.imag * c_value
+        - admittance.ytf.real * s_value
+    )
     return pf, qf, pt, qt
 
 
@@ -588,51 +689,58 @@ def _add_edge_and_at(study, bounds, branch_idx, variables, constraints, position
     branch = case.branches[branch_idx]
     from_idx, to_idx = positions[branch.from_bus], positions[branch.to_bus]
     from_bus, to_bus = case.buses[from_idx], case.buses[to_idx]
-    for _m, _n, f_v, f_eta, f_delta, g_v, g_eta, g_delta in edge_minor_ec_planes(
-        (from_bus.vmin**2, from_bus.vmax**2),
-        (to_bus.vmin**2, to_bus.vmax**2),
-        bounds[f"cij_{branch_idx}"],
-        bounds[f"sij_{branch_idx}"],
-    ):
-        constraints.append(
-            f_v + f_eta * variables.c_var[branch_idx] + f_delta * variables.s_var[branch_idx]
-            >= g_v + g_eta * variables.v_sq[from_idx] + g_delta * variables.v_sq[to_idx]
-        )
-    if supported_angle_interval(branch) is None:
-        return
+    if supported_angle_interval(branch) is not None:
+        for _m, _n, f_v, f_eta, f_delta, g_v, g_eta, g_delta in edge_minor_ec_planes(
+            (from_bus.vmin**2, from_bus.vmax**2),
+            (to_bus.vmin**2, to_bus.vmax**2),
+            bounds[f"cij_{branch_idx}"],
+            bounds[f"sij_{branch_idx}"],
+        ):
+            constraints.append(
+                f_v + f_eta * variables.c_var[branch_idx]
+                + f_delta * variables.s_var[branch_idx]
+                >= g_v + g_eta * variables.v_sq[from_idx]
+                + g_delta * variables.v_sq[to_idx]
+            )
     theta_difference = variables.theta[from_idx] - variables.theta[to_idx]
     for plane in compute_at_planes(bounds[f"cij_{branch_idx}"], bounds[f"sij_{branch_idx}"]):
-        affine = plane.gamma + plane.alpha * variables.c_var[branch_idx] + plane.beta * variables.s_var[branch_idx]
-        constraints.append(theta_difference <= affine if plane.is_upper else theta_difference >= affine)
+        affine = (
+            plane.gamma + plane.alpha * variables.c_var[branch_idx]
+            + plane.beta * variables.s_var[branch_idx]
+        )
+        constraints.append(
+            theta_difference <= affine
+            if plane.is_upper
+            else theta_difference >= affine
+        )
 
 
-def _add_perspective_balances(study, variables, constraints, flow_by_tap) -> None:
+def _add_balances(study, variables, constraints, flows) -> None:
     case = study.network
     for bus_idx, bus in enumerate(case.buses):
-        generators = tuple(idx for idx, generator in enumerate(case.generators) if generator.bus_id == bus.bus_id)
-        outgoing = tuple(idx for idx, branch in enumerate(case.branches) if branch.status > 0 and branch.from_bus == bus.bus_id)
-        incoming = tuple(idx for idx, branch in enumerate(case.branches) if branch.status > 0 and branch.to_bus == bus.bus_id)
-        p_flow = sum(
-            flow_by_tap[tap_idx][branch_idx][0]
-            for tap_idx in range(study.tap_vector_count)
-            for branch_idx in outgoing
-        ) + sum(
-            flow_by_tap[tap_idx][branch_idx][2]
-            for tap_idx in range(study.tap_vector_count)
-            for branch_idx in incoming
+        generators = tuple(
+            idx for idx, generator in enumerate(case.generators)
+            if generator.bus_id == bus.bus_id
         )
-        q_flow = sum(
-            flow_by_tap[tap_idx][branch_idx][1]
-            for tap_idx in range(study.tap_vector_count)
-            for branch_idx in outgoing
-        ) + sum(
-            flow_by_tap[tap_idx][branch_idx][3]
-            for tap_idx in range(study.tap_vector_count)
-            for branch_idx in incoming
+        outgoing = tuple(
+            idx for idx, branch in enumerate(case.branches)
+            if branch.status > 0 and branch.from_bus == bus.bus_id
+        )
+        incoming = tuple(
+            idx for idx, branch in enumerate(case.branches)
+            if branch.status > 0 and branch.to_bus == bus.bus_id
+        )
+        p_flow = sum(flows[idx][0] for idx in outgoing) + sum(
+            flows[idx][2] for idx in incoming
+        )
+        q_flow = sum(flows[idx][1] for idx in outgoing) + sum(
+            flows[idx][3] for idx in incoming
         )
         constraints.extend((
-            sum(variables.pg[idx] for idx in generators) - bus.pd_mw == p_flow + bus.gs_mw_at_1pu * variables.v_sq[bus_idx],
-            sum(variables.qg[idx] for idx in generators) - bus.qd_mvar == q_flow - bus.bs_mvar_at_1pu * variables.v_sq[bus_idx],
+            sum(variables.pg[idx] for idx in generators) - bus.pd_mw
+            == p_flow + bus.gs_mw_at_1pu * variables.v_sq[bus_idx],
+            sum(variables.qg[idx] for idx in generators) - bus.qd_mvar
+            == q_flow - bus.bs_mvar_at_1pu * variables.v_sq[bus_idx],
         ))
 
 
@@ -644,42 +752,25 @@ def _perspective_objective(study, variables, names, variable_name, sense):
         x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
         sign = 1.0 if sense == "lower" else -1.0
         return sign * x[index], 0.0, sign
-    case = study.network
-    count = len(case.generators)
-    active_costs = case.generator_costs[:count]
-    reactive_costs = case.generator_costs[count:]
-    expression = 0.0
-    constant = 0.0
-    for idx, generator in enumerate(case.generators):
-        if generator.status <= 0:
-            continue
-        quadratic, linear, fixed = _cost_coefficients(active_costs[idx])
-        expression += variables.p_quadratic_cost[idx] + linear * variables.pg[idx]
-        constant += fixed
-        if idx < len(reactive_costs):
-            q_quadratic, q_linear, q_fixed = _cost_coefficients(reactive_costs[idx])
-            expression += variables.q_quadratic_cost[idx] + q_linear * variables.qg[idx]
-            constant += q_fixed
-    return expression + constant, constant, 1.0
-
-
-def _cost_coefficients(cost):
-    if cost.model != 2 or len(cost.coefficients) > 3:
-        raise ValueError("perspective model requires quadratic polynomial costs")
-    coefficients = (0.0,) * (3 - len(cost.coefficients)) + cost.coefficients
-    if coefficients[0] < -1e-12:
-        raise ValueError("generator cost must be convex")
-    return coefficients
-
-
-def _quadratic_coefficient(cost) -> float:
-    return float(_cost_coefficients(cost)[0])
+    objective, constant, _mode = build_kocuk_objective(
+        study.network,
+        variables,
+        objective_variable=None,
+        objective_sense="min",
+    )
+    return objective, constant, 1.0
 
 
 def _solve(model: _PerspectiveModel) -> tuple[float, float, float]:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
-        model.problem.solve(solver="CLARABEL")
+        model.problem.solve(
+            solver="CLARABEL",
+            tol_gap_abs=1e-10,
+            tol_gap_rel=1e-10,
+            tol_feas=1e-10,
+            max_iter=1000,
+        )
     if model.problem.status not in SOLVED_STATUSES or model.problem.value is None:
         raise ValueError(f"perspective SOCP failed: {model.problem.status}")
     primal = float(model.problem.value)
@@ -689,17 +780,16 @@ def _solve(model: _PerspectiveModel) -> tuple[float, float, float]:
 
 
 def _link_gradient(model: _PerspectiveModel) -> tuple[float, ...]:
-    lower_duals = np.vstack([
-        np.asarray(constraint.dual_value, dtype=float)
-        for constraint in model.lower_links
-    ])
-    upper_duals = np.vstack([
-        np.asarray(constraint.dual_value, dtype=float)
-        for constraint in model.upper_links
-    ])
-    gradient = np.sum(
-        lower_duals * model.lower_bounds[None, :]
-        - upper_duals * model.upper_bounds[None, :],
-        axis=1,
+    return tuple(
+        float(
+            np.dot(
+                np.asarray(link.lower.dual_value, dtype=float).ravel(),
+                link.lower_bounds,
+            )
+            - np.dot(
+                np.asarray(link.upper.dual_value, dtype=float).ravel(),
+                link.upper_bounds,
+            )
+        )
+        for link in model.links
     )
-    return tuple(float(value) for value in gradient)
