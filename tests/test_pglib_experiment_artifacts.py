@@ -12,7 +12,7 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         report = (RESULTS / "pglib_case14_comparators.md").read_text()
         rows = {row["method"]: row for row in raw["rows"]}
 
-        self.assertIn(raw["status"], {"PASS", "PARTIAL"})
+        self.assertEqual(raw["status"], "PASS")
         self.assertEqual(raw["source_sha256"], "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106")
         self.assertEqual(raw["pst_branch_indices"], [1])
         self.assertEqual(raw["truth_tap_vector"], [-2])
@@ -59,20 +59,11 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         for method in ("B1", "B3", "B4", "B5", "M"):
             self.assertEqual(rows[method]["tap_vector"], [-2])
         for method, row in rows.items():
-            if row["status"] == "PASS":
-                self.assertLessEqual(row["ac_balance_residual"], 1e-6, method)
-                self.assertLessEqual(row["max_limit_violation"], 1e-6, method)
+            self.assertEqual(row["status"], "PASS", method)
+            self.assertLessEqual(row["ac_balance_residual"], 1e-6, method)
+            self.assertLessEqual(row["max_limit_violation"], 1e-6, method)
         self.assertEqual(rows["B2"]["model_solve_count"], 1)
         self.assertEqual(rows["M"]["branching_oracles"], 0)
-
-        expected_status = "PASS" if (
-            all(row["status"] == "PASS" for row in rows.values())
-            and all(
-                rows[method]["tap_vector"] == [-2]
-                for method in ("B3", "B4", "B5", "M")
-            )
-        ) else "PARTIAL"
-        self.assertEqual(raw["status"], expected_status)
         self.assertIn("Selector encoding", report)
         self.assertIn("Cartesian points", report)
         self.assertIn("Trans readiness: PARTIAL", report)
