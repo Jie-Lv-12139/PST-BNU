@@ -21,6 +21,8 @@ _PILOT_INCUMBENT_STATUSES = frozenset({
     "TIME_LIMIT_WITH_SOLUTION",
     "SUBOPTIMAL_WITH_SOLUTION",
 })
+_PHYSICAL_AUDIT_TOLERANCE_TEXT = "1e-6"
+_PHYSICAL_AUDIT_TOLERANCE = float(_PHYSICAL_AUDIT_TOLERANCE_TEXT)
 
 
 @dataclass(frozen=True)
@@ -119,6 +121,11 @@ def _placement_metadata(
             f"baseline_status={baseline.status}",
             f"baseline_relative_gap={baseline.relative_gap!r}",
             f"baseline_runtime_seconds={baseline.runtime_seconds!r}",
+            "physical_audit=PASS",
+            "max_power_balance_residual_mva="
+            f"{baseline.max_power_balance_residual_mva!r}",
+            f"max_limit_violation={baseline.max_limit_violation!r}",
+            f"physical_audit_tolerance={_PHYSICAL_AUDIT_TOLERANCE_TEXT}",
         )),
     )
 
@@ -192,8 +199,8 @@ def _solve_zero_tap_baseline(
     if (
         baseline.max_power_balance_residual_mva < 0.0
         or baseline.max_limit_violation < 0.0
-        or baseline.max_power_balance_residual_mva > 1e-6
-        or baseline.max_limit_violation > 1e-6
+        or baseline.max_power_balance_residual_mva > _PHYSICAL_AUDIT_TOLERANCE
+        or baseline.max_limit_violation > _PHYSICAL_AUDIT_TOLERANCE
     ):
         raise ValueError("zero-tap AC placement solve failed its physical audit")
     return baseline

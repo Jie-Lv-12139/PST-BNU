@@ -132,7 +132,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         )
 
     @staticmethod
-    def _precomputed_zero_ac(study, *, tap_vector=(0,)):
+    def _zero_ac_result(study, *, tap_vector=(0,)):
         network = study.network
         return MatpowerACOPFResult(
             status="TIME_LIMIT_WITH_SOLUTION",
@@ -150,6 +150,16 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             max_power_balance_residual_mva=0.0,
             max_limit_violation=0.0,
             solver_status_code=0,
+        )
+
+    @classmethod
+    def _precomputed_zero_ac(cls, study, *, tap_vector=(0,)):
+        network = study.network
+        return benchmark_module.PrecomputedZeroTapAC(
+            network_name=network.name,
+            dataset_version=network.dataset_version,
+            source_sha256=network.source_sha256,
+            ac_result=cls._zero_ac_result(study, tap_vector=tap_vector),
         )
 
     @staticmethod
@@ -298,23 +308,36 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             )
 
         timed_ac.assert_not_called()
-        self.assertEqual(baseline.tap_vector, (0,))
+        self.assertEqual(baseline.ac_result.tap_vector, (0,))
         self.assertEqual(result.rows[0].tap_vector, (0, 0))
-        self.assertEqual(result.rows[0].wall_seconds, baseline.runtime_seconds)
+        self.assertEqual(result.rows[0].wall_seconds, baseline.ac_result.runtime_seconds)
         self.assertEqual(result.status, "PARTIAL")
 
+        raw = baseline.ac_result
         for invalid, message in (
-            (replace(baseline, tap_vector=(1,)), "zero-tap"),
+            (replace(baseline, ac_result=replace(raw, tap_vector=(1,))), "zero-tap"),
             (
-                replace(baseline, max_power_balance_residual_mva=1e-3),
+                replace(
+                    baseline,
+                    ac_result=replace(raw, max_power_balance_residual_mva=1e-3),
+                ),
                 "physical audit",
             ),
             (
-                replace(baseline, max_limit_violation=float("nan")),
+                replace(
+                    baseline,
+                    ac_result=replace(raw, max_limit_violation=float("nan")),
+                ),
                 "physical audit",
             ),
-            (replace(baseline, relative_gap=float("inf")), "finite"),
-            (replace(baseline, runtime_seconds=float("nan")), "finite"),
+            (
+                replace(baseline, ac_result=replace(raw, relative_gap=float("inf"))),
+                "finite",
+            ),
+            (
+                replace(baseline, ac_result=replace(raw, runtime_seconds=float("nan"))),
+                "finite",
+            ),
         ):
             with self.subTest(message=message):
                 with self.assertRaisesRegex(ValueError, message):
@@ -324,9 +347,38 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                         precomputed_zero_tap_ac=invalid,
                     )
 
+        with self.assertRaisesRegex(ValueError, "provenance wrapper"):
+            run_pglib_publication_benchmark(
+                study,
+                methods=("B0",),
+                precomputed_zero_tap_ac=raw,
+            )
+
+    def test_b0_rejects_same_shaped_baseline_from_different_network_identity(self):
+        study = self._two_pst_study()
+        foreign_network = replace(
+            study.network,
+            name=f"{study.network.name}_foreign",
+            source_sha256="f" * 64,
+        )
+        foreign_study = replace(study, network=foreign_network)
+        baseline = self._precomputed_zero_ac(study)
+
+        self.assertEqual(len(study.network.buses), len(foreign_network.buses))
+        self.assertEqual(len(study.network.branches), len(foreign_network.branches))
+        with self.assertRaisesRegex(ValueError, "provenance.*does not match"):
+            run_pglib_publication_benchmark(
+                foreign_study,
+                methods=("B0",),
+                precomputed_zero_tap_ac=baseline,
+            )
+
     def test_precomputed_b0_is_never_reused_as_b1_truth(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
-        baseline = self._precomputed_zero_ac(study)
+        baseline = replace(
+            self._precomputed_zero_ac(study),
+            network_name="foreign_baseline_that_b1_must_ignore",
+        )
         truth = self._ac_result((-2,))
         with patch.object(
             benchmark_module,

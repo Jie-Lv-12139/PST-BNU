@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
-from .matpower_acopf import MatpowerACOPFResult
 from .matpower_network import MatpowerPSTCase
 from .matpower_publication_study import (
     STRICT_OPTIMAL_PLACEMENT,
@@ -15,6 +14,7 @@ from .pglib_case5_benchmark import build_case5_publication_study
 from .pglib_publication_benchmark import (
     COMPARATOR_METHODS,
     PGLibPublicationBenchmarkResult,
+    PrecomputedZeroTapAC,
     render_pglib_publication_benchmark_report,
     run_pglib_publication_benchmark,
 )
@@ -33,7 +33,7 @@ _ARTIFACT_SUFFIX_PATTERN = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
 class NamedPublicationStudy:
     study: MatpowerPSTCase
     placement_evidence: object | None
-    baseline_ac: MatpowerACOPFResult | None = None
+    baseline_ac: PrecomputedZeroTapAC | None = None
 
 
 def publication_case_path(case_name: str) -> Path:
@@ -104,7 +104,12 @@ def build_named_publication_study(
     return NamedPublicationStudy(
         study=publication.study,
         placement_evidence=publication.placement,
-        baseline_ac=publication.baseline_ac,
+        baseline_ac=PrecomputedZeroTapAC(
+            network_name=publication.study.network.name,
+            dataset_version=publication.study.network.dataset_version,
+            source_sha256=publication.study.network.source_sha256,
+            ac_result=publication.baseline_ac,
+        ),
     )
 
 

@@ -113,6 +113,8 @@ class MatpowerPublicationStudyTests(unittest.TestCase):
                     status,
                     relative_gap=0.0123,
                     runtime_seconds=45.6,
+                    residual=2.5e-8,
+                    limit_violation=4.0e-8,
                 )
                 with patch(
                     "pst_decomp.matpower_publication_study.solve_fixed_tap_acopf",
@@ -131,6 +133,10 @@ class MatpowerPublicationStudyTests(unittest.TestCase):
                 self.assertIn(f"baseline_status={status}", scope)
                 self.assertIn("baseline_relative_gap=0.0123", scope)
                 self.assertIn("baseline_runtime_seconds=45.6", scope)
+                self.assertIn("physical_audit=PASS", scope)
+                self.assertIn("max_power_balance_residual_mva=2.5e-08", scope)
+                self.assertIn("max_limit_violation=4e-08", scope)
+                self.assertIn("physical_audit_tolerance=1e-6", scope)
 
         rejected = (
             self._baseline_result("INFEASIBLE"),

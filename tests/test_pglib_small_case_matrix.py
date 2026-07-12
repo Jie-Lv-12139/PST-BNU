@@ -148,10 +148,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(named.placement_evidence.information_scope, "zero_tap_ac_only")
 
     def test_named_study_threads_pilot_policy_budget_and_baseline(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        baseline_ac = object()
         publication = SimpleNamespace(
-            study=object(),
+            study=study,
             placement=object(),
-            baseline_ac=object(),
+            baseline_ac=baseline_ac,
         )
         with patch.object(
             matrix_module,
@@ -173,9 +175,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             baseline_time_limit_seconds=47.0,
             placement_baseline_policy="feasible_incumbent_pilot",
         )
-        self.assertIs(named.study, publication.study)
+        self.assertIs(named.study, study)
         self.assertIs(named.placement_evidence, publication.placement)
-        self.assertIs(named.baseline_ac, publication.baseline_ac)
+        self.assertEqual(named.baseline_ac.network_name, study.network.name)
+        self.assertEqual(named.baseline_ac.dataset_version, study.network.dataset_version)
+        self.assertEqual(named.baseline_ac.source_sha256, study.network.source_sha256)
+        self.assertIs(named.baseline_ac.ac_result, baseline_ac)
 
     def test_named_runner_threads_pilot_and_direct_budgets_with_strict_defaults(self):
         study = build_case5_publication_study(tap_values=(-1, 0, 1))

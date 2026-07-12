@@ -20,6 +20,14 @@ COMPARATOR_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "M")
 
 
 @dataclass(frozen=True)
+class PrecomputedZeroTapAC:
+    network_name: str
+    dataset_version: str
+    source_sha256: str
+    ac_result: MatpowerACOPFResult
+
+
+@dataclass(frozen=True)
 class PGLibPublicationComparatorRow:
     method: str
     status: str
@@ -163,7 +171,7 @@ def run_pglib_publication_benchmark(
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
     placement_evidence=None,
-    precomputed_zero_tap_ac: MatpowerACOPFResult | None = None,
+    precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
     require_nonzero_truth: bool = True,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
@@ -267,11 +275,29 @@ def _validate_zero_tap_cost(study: MatpowerPSTCase) -> tuple[int, ...]:
 
 def _validated_precomputed_zero_tap_ac(
     study: MatpowerPSTCase,
-    result: MatpowerACOPFResult,
+    precomputed: PrecomputedZeroTapAC,
     target_tap_vector: tuple[int, ...],
 ) -> MatpowerACOPFResult:
+    if not isinstance(precomputed, PrecomputedZeroTapAC):
+        raise ValueError("precomputed zero-tap AC requires a provenance wrapper")
+    network = study.network
+    expected_provenance = (
+        network.name,
+        network.dataset_version,
+        network.source_sha256,
+    )
+    actual_provenance = (
+        precomputed.network_name,
+        precomputed.dataset_version,
+        precomputed.source_sha256,
+    )
+    if actual_provenance != expected_provenance:
+        raise ValueError(
+            "precomputed zero-tap AC provenance does not match the study network"
+        )
+    result = precomputed.ac_result
     if not isinstance(result, MatpowerACOPFResult):
-        raise ValueError("precomputed zero-tap AC result has the wrong type")
+        raise ValueError("precomputed zero-tap AC wrapper has the wrong result type")
     if not result.tap_vector or any(tap != 0 for tap in result.tap_vector):
         raise ValueError("precomputed AC result must be a zero-tap incumbent")
     if result.status not in {
