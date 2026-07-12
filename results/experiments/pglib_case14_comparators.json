@@ -87,8 +87,10 @@
   "rows": [
     {
       "ac_balance_residual": 7.320402150583821e-13,
+      "active_path_materialized_tap_vectors": false,
       "active_path_uses_exhaustive_truth": false,
       "branching_oracles": 0,
+      "cartesian_tap_vector_count": 7,
       "certificate_spatial_nodes": 0,
       "cuts_by_family": {},
       "gap_percent": 5.741846228711961e-07,
@@ -102,8 +104,13 @@
       "model_solve_count": 1,
       "obbt_problems": 0,
       "objective": 2178.080428260151,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
       "root_only_oracles": 0,
       "scenario_oracle_calls": 1,
+      "selector_binary_count": 0,
+      "selector_encoding": "NOT_APPLICABLE",
       "spatial_nodes": 0,
       "status": "PASS",
       "strict_luo_status": "NOT_APPLICABLE",
@@ -111,14 +118,17 @@
       "tap_vector": [
         0
       ],
+      "termination_reason": "NOT_APPLICABLE",
       "unique_tap_vectors_evaluated": 1,
       "upper_bound": 2178.080428260151,
-      "wall_seconds": 7.534261875000084
+      "wall_seconds": 7.7856938329932746
     },
     {
       "ac_balance_residual": 5.105058025851342e-13,
+      "active_path_materialized_tap_vectors": true,
       "active_path_uses_exhaustive_truth": true,
       "branching_oracles": 0,
+      "cartesian_tap_vector_count": 7,
       "certificate_spatial_nodes": 0,
       "cuts_by_family": {},
       "gap_percent": 3.564282730454558e-07,
@@ -132,8 +142,13 @@
       "model_solve_count": 7,
       "obbt_problems": 0,
       "objective": 2177.013687794859,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
       "root_only_oracles": 0,
       "scenario_oracle_calls": 7,
+      "selector_binary_count": 0,
+      "selector_encoding": "EXHAUSTIVE_CARTESIAN_AUDIT",
       "spatial_nodes": 0,
       "status": "PASS",
       "strict_luo_status": "NOT_APPLICABLE",
@@ -141,46 +156,57 @@
       "tap_vector": [
         -2
       ],
+      "termination_reason": "NOT_APPLICABLE",
       "unique_tap_vectors_evaluated": 7,
       "upper_bound": 2177.013687794859,
-      "wall_seconds": 62.418960957998934
+      "wall_seconds": 65.42661654199765
     },
     {
-      "ac_balance_residual": 6.189604781871143e-13,
+      "ac_balance_residual": 8.118826497445172e-13,
+      "active_path_materialized_tap_vectors": false,
       "active_path_uses_exhaustive_truth": false,
       "branching_oracles": 0,
+      "cartesian_tap_vector_count": 7,
       "certificate_spatial_nodes": 0,
       "cuts_by_family": {
         "parametric_obbt": 32
       },
-      "gap_percent": 0.06271976778511203,
+      "gap_percent": 0.23008293660168344,
       "integrated_kocuk_luo_status": "NOT_APPLICABLE",
       "leaves": 0,
-      "lower_bound": 2175.7044060198255,
+      "lower_bound": 2175.704296235908,
       "main_loop_spatial_nodes": 0,
       "master_iterations": 0,
       "max_limit_violation": 0.0,
       "method": "B2",
       "model_solve_count": 1,
       "obbt_problems": 0,
-      "objective": 2177.069859180023,
+      "objective": 2180.7217649117288,
+      "perspective_anchor_count": 8,
+      "perspective_local_copy_count": 28,
+      "repeated_master_point_count": 0,
       "root_only_oracles": 0,
       "scenario_oracle_calls": 1,
+      "selector_binary_count": 7,
+      "selector_encoding": "factorized_per_pst_one_hot",
       "spatial_nodes": 0,
       "status": "PASS",
       "strict_luo_status": "NOT_APPLICABLE",
       "tap_cost": 0.0,
       "tap_vector": [
-        -3
+        2
       ],
+      "termination_reason": "optimal",
       "unique_tap_vectors_evaluated": 1,
-      "upper_bound": 2177.069859180023,
-      "wall_seconds": 8.273784249999153
+      "upper_bound": 2180.7217649117288,
+      "wall_seconds": 8.22211854098714
     },
     {
       "ac_balance_residual": 5.105058025851342e-13,
+      "active_path_materialized_tap_vectors": false,
       "active_path_uses_exhaustive_truth": false,
       "branching_oracles": 0,
+      "cartesian_tap_vector_count": 7,
       "certificate_spatial_nodes": 0,
       "cuts_by_family": {
         "certificate_cglp": 0,
@@ -201,8 +227,13 @@
       "model_solve_count": 14,
       "obbt_problems": 0,
       "objective": 2177.013687794859,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
       "root_only_oracles": 7,
       "scenario_oracle_calls": 7,
+      "selector_binary_count": 7,
+      "selector_encoding": "factorized_per_pst_one_hot",
       "spatial_nodes": 7,
       "status": "PASS",
       "strict_luo_status": "PASS",
@@ -210,14 +241,17 @@
       "tap_vector": [
         -2
       ],
+      "termination_reason": "gap_tolerance",
       "unique_tap_vectors_evaluated": 7,
       "upper_bound": 2177.013687794859,
-      "wall_seconds": 65.24906862499847
+      "wall_seconds": 75.9099306249991
     },
     {
       "ac_balance_residual": 5.105058025851342e-13,
+      "active_path_materialized_tap_vectors": false,
       "active_path_uses_exhaustive_truth": false,
       "branching_oracles": 0,
+      "cartesian_tap_vector_count": 7,
       "certificate_spatial_nodes": 0,
       "cuts_by_family": {
         "certificate_cglp": 0,
@@ -238,8 +272,13 @@
       "model_solve_count": 14,
       "obbt_problems": 560,
       "objective": 2177.013687794859,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
       "root_only_oracles": 7,
       "scenario_oracle_calls": 7,
+      "selector_binary_count": 7,
+      "selector_encoding": "factorized_per_pst_one_hot",
       "spatial_nodes": 7,
       "status": "PASS",
       "strict_luo_status": "PASS",
@@ -247,27 +286,30 @@
       "tap_vector": [
         -2
       ],
+      "termination_reason": "gap_tolerance",
       "unique_tap_vectors_evaluated": 7,
       "upper_bound": 2177.013687794859,
-      "wall_seconds": 234.6393670840007
+      "wall_seconds": 302.0993560000061
     },
     {
       "ac_balance_residual": 5.105058025851342e-13,
+      "active_path_materialized_tap_vectors": false,
       "active_path_uses_exhaustive_truth": false,
       "branching_oracles": 0,
+      "cartesian_tap_vector_count": 7,
       "certificate_spatial_nodes": 0,
       "cuts_by_family": {
         "certificate_cglp": 0,
         "cglp": 7,
-        "cycle": 150,
+        "cycle": 149,
         "main_loop_cglp": 7,
         "parametric_obbt": 32,
         "perspective_master": 8
       },
-      "gap_percent": 5.054784358664125e-07,
+      "gap_percent": 5.091743785114929e-07,
       "integrated_kocuk_luo_status": "PASS",
       "leaves": 7,
-      "lower_bound": 2177.013676790524,
+      "lower_bound": 2177.013676710063,
       "main_loop_spatial_nodes": 7,
       "master_iterations": 7,
       "max_limit_violation": 0.0,
@@ -275,8 +317,13 @@
       "model_solve_count": 14,
       "obbt_problems": 560,
       "objective": 2177.013687794859,
+      "perspective_anchor_count": 8,
+      "perspective_local_copy_count": 28,
+      "repeated_master_point_count": 0,
       "root_only_oracles": 7,
       "scenario_oracle_calls": 7,
+      "selector_binary_count": 7,
+      "selector_encoding": "factorized_per_pst_one_hot",
       "spatial_nodes": 7,
       "status": "PASS",
       "strict_luo_status": "PASS",
@@ -284,27 +331,30 @@
       "tap_vector": [
         -2
       ],
+      "termination_reason": "gap_tolerance",
       "unique_tap_vectors_evaluated": 7,
       "upper_bound": 2177.013687794859,
-      "wall_seconds": 255.11833945800026
+      "wall_seconds": 282.1162863750069
     },
     {
       "ac_balance_residual": 5.105058025851342e-13,
+      "active_path_materialized_tap_vectors": false,
       "active_path_uses_exhaustive_truth": false,
       "branching_oracles": 0,
+      "cartesian_tap_vector_count": 7,
       "certificate_spatial_nodes": 0,
       "cuts_by_family": {
         "certificate_cglp": 0,
         "cglp": 7,
-        "cycle": 150,
+        "cycle": 149,
         "main_loop_cglp": 7,
         "parametric_obbt": 32,
         "perspective_master": 8
       },
-      "gap_percent": 5.054784358664125e-07,
+      "gap_percent": 5.091743785114929e-07,
       "integrated_kocuk_luo_status": "PASS",
       "leaves": 7,
-      "lower_bound": 2177.013676790524,
+      "lower_bound": 2177.013676710063,
       "main_loop_spatial_nodes": 7,
       "master_iterations": 7,
       "max_limit_violation": 0.0,
@@ -312,8 +362,13 @@
       "model_solve_count": 14,
       "obbt_problems": 560,
       "objective": 2177.013687794859,
+      "perspective_anchor_count": 8,
+      "perspective_local_copy_count": 28,
+      "repeated_master_point_count": 0,
       "root_only_oracles": 7,
       "scenario_oracle_calls": 7,
+      "selector_binary_count": 7,
+      "selector_encoding": "factorized_per_pst_one_hot",
       "spatial_nodes": 7,
       "status": "PASS",
       "strict_luo_status": "PASS",
@@ -321,9 +376,10 @@
       "tap_vector": [
         -2
       ],
+      "termination_reason": "gap_tolerance",
       "unique_tap_vectors_evaluated": 7,
       "upper_bound": 2177.013687794859,
-      "wall_seconds": 254.66182270799982
+      "wall_seconds": 252.3685535419936
     }
   ],
   "source_license": "CC-BY-4.0",
