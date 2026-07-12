@@ -3,7 +3,8 @@
 Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 
 Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
-one- and two-PST gates and the case14 transfer/exactness gate
+one- and two-PST gates, the case14 transfer/exactness gate, and the case30
+budgeted B0+B2 pilot
 
 Publication Readiness: PARTIAL
 
@@ -737,13 +738,24 @@ no branching oracle, so case14 proves transfer and exactness but no spatial-
 branching benefit. Evidence is in
 `results/experiments/pglib_case14_comparators.json/.md`.
 
-The next strict PGLib gate is not closed. On `case30_ieee`, the current zero-tap
-placement ACOPF reached the default `300 s` limit with a feasible incumbent and
-returned `TIME_LIMIT_WITH_SOLUTION`. `build_publication_study` correctly
-rejected that result because the predeclared placement rule requires an
-`OPTIMAL` zero-tap baseline before ranking cycle branches. This is the next
-numerical blocker; there is no case30 comparator artifact and no case30 closure
-claim.
+The budgeted case30 pilot now exists at
+`results/experiments/pglib_case30_pst2_comparators_pilot.json/.md`. It is
+deliberately `PARTIAL`: the configured `300 s` zero-tap placement solve returned
+`TIME_LIMIT_WITH_SOLUTION`, and its physically audited feasible incumbent, not
+a global placement truth, ranked cycle branches `0` (`1-2`) and `17` (`12-15`).
+The audit records relative gap `0.12360365177220077%`, runtime
+`300.00731587409973 s`, balance residual `8.909199090190844e-13`, and zero
+limit violation. B0 reuses that solve without an extra model solve at tap
+`(0,0)`, with UB/objective `8208.515471225433` and LB `8198.369446346713`.
+
+B2 builds one factorized model with selector width `6` versus analytical domain
+`9`, no Cartesian materialization, `24` local copies, `7` anchors, and `56`
+pOBBT cuts. Its LB is `6662.150917039288`; selected-tap AC recovery returns the
+same feasible UB `8208.515471225433`, but is time-limited, so the row remains
+`PARTIAL` at `18.838541%` gap. The reported `(0,0)` is only an incumbent
+recovery point, not an optimal-tap assertion. There is no nonzero result and no
+exactness claim: strict case30 exactness and B1 remain open. The two budgeted
+rows therefore count as negative scale evidence, not case30 closure.
 
 ## Remaining Publication Gaps
 
@@ -755,10 +767,10 @@ The current status is deliberately split:
 
 The main remaining gates are:
 
-1. **Case30 baseline and transfer.** Obtain an optimal, physically audited
-   zero-tap placement solve under a predeclared numerical protocol, then run and
-   inspect the full B0-B5-M raw artifact. A time-limited incumbent is not enough
-   for placement.
+1. **Case30 exactness and transfer.** The auditable B0+B2 budgeted pilot is
+   recorded, but it supplies neither global placement truth nor tap truth.
+   Obtain an optimal, physically audited placement baseline and a strict B1
+   audit before expanding to the full B0-B5-M matrix.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST evidence is explicitly
    negative, and case14 supplies no branching benefit.

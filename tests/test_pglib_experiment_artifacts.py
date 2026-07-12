@@ -60,6 +60,18 @@ def _benchmark_result_from_record(raw):
     )
 
 
+def _placement_scope_fields(scope):
+    fields = {}
+    flags = set()
+    for token in scope.split(";"):
+        if "=" in token:
+            key, value = token.split("=", 1)
+            fields[key] = value
+        else:
+            flags.add(token)
+    return fields, flags
+
+
 class PGLibExperimentArtifactTests(unittest.TestCase):
     def test_case14_exactness_artifact_is_physical_and_nonzero(self):
         raw = json.loads((RESULTS / "pglib_case14_comparators.json").read_text())
@@ -209,6 +221,133 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertIn("Selector encoding", report)
         self.assertIn("Cartesian points", report)
         self.assertIn("Trans readiness: PARTIAL", report)
+
+    def test_case30_budgeted_pilot_is_strict_partial_evidence(self):
+        raw = json.loads(
+            (RESULTS / "pglib_case30_pst2_comparators_pilot.json").read_text()
+        )
+        rows = {row["method"]: row for row in raw["rows"]}
+        scope, scope_flags = _placement_scope_fields(
+            raw["placement_information_scope"]
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertIsNone(raw["truth_tap_vector"])
+        self.assertIsNone(raw["truth_objective"])
+        self.assertEqual(tuple(rows), ("B0", "B2"))
+        self.assertNotIn("B1", rows)
+        self.assertEqual(
+            raw["source_sha256"],
+            "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+        )
+        self.assertEqual(raw["pst_count"], 2)
+        self.assertEqual(raw["pst_branch_indices"], [0, 17])
+        self.assertEqual(raw["pst_endpoints"], [[1, 2], [12, 15]])
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(raw["direct_tap_cost"], 0.0)
+
+        self.assertEqual(
+            raw["placement_rule"],
+            "zero_tap_ac_loading_feasible_incumbent_pilot",
+        )
+        self.assertEqual(scope["placement_baseline_policy"], "feasible_incumbent_pilot")
+        self.assertIn("zero_tap_ac_feasible_incumbent_not_global_truth", scope_flags)
+        self.assertEqual(scope["baseline_status"], "TIME_LIMIT_WITH_SOLUTION")
+        self.assertEqual(float(scope["configured_placement_time_limit_seconds"]), 300.0)
+        self.assertAlmostEqual(
+            float(scope["baseline_relative_gap"]),
+            0.0012360365177220077,
+            places=15,
+        )
+        self.assertAlmostEqual(
+            float(scope["baseline_runtime_seconds"]),
+            300.00731587409973,
+            places=9,
+        )
+        self.assertEqual(scope["physical_audit"], "PASS")
+        self.assertEqual(float(scope["physical_audit_tolerance"]), 1e-6)
+        self.assertLessEqual(float(scope["max_power_balance_residual_mva"]), 1e-6)
+        self.assertLessEqual(float(scope["max_limit_violation"]), 1e-6)
+
+        scores = raw["placement_scores"]
+        self.assertEqual(
+            raw["pst_branch_indices"],
+            [entry["branch_index"] for entry in scores[:2]],
+        )
+        self.assertTrue(
+            all(
+                left["loading_ratio"] >= right["loading_ratio"]
+                for left, right in zip(scores, scores[1:])
+            )
+        )
+
+        b0 = rows["B0"]
+        self.assertEqual(b0["status"], "PASS")
+        self.assertEqual(b0["tap_vector"], [0, 0])
+        self.assertEqual(b0["objective"], 8208.515471225433)
+        self.assertEqual(b0["upper_bound"], 8208.515471225433)
+        self.assertEqual(b0["lower_bound"], 8198.369446346713)
+        self.assertEqual(b0["gap_percent"], 0.12360365177220077)
+        self.assertEqual(b0["model_solve_count"], 1)
+        self.assertEqual(b0["scenario_oracle_calls"], 1)
+        self.assertEqual(b0["unique_tap_vectors_evaluated"], 1)
+        self.assertFalse(b0["active_path_uses_exhaustive_truth"])
+        self.assertFalse(b0["active_path_materialized_tap_vectors"])
+        self.assertLessEqual(b0["ac_balance_residual"], 1e-6)
+        self.assertLessEqual(b0["max_limit_violation"], 1e-6)
+        self.assertEqual(
+            float(scope["baseline_relative_gap"]) * 100.0,
+            b0["gap_percent"],
+        )
+        self.assertEqual(
+            float(scope["baseline_runtime_seconds"]),
+            b0["wall_seconds"],
+        )
+        self.assertEqual(
+            float(scope["max_power_balance_residual_mva"]),
+            b0["ac_balance_residual"],
+        )
+        self.assertEqual(
+            float(scope["max_limit_violation"]),
+            b0["max_limit_violation"],
+        )
+
+        b2 = rows["B2"]
+        self.assertEqual(b2["status"], "PARTIAL")
+        self.assertEqual(b2["model_solve_count"], 1)
+        self.assertEqual(b2["selector_encoding"], "factorized_per_pst_one_hot")
+        self.assertEqual(b2["selector_binary_count"], 6)
+        self.assertEqual(b2["cartesian_tap_vector_count"], 9)
+        self.assertFalse(b2["active_path_uses_exhaustive_truth"])
+        self.assertFalse(b2["active_path_materialized_tap_vectors"])
+        self.assertEqual(b2["perspective_local_copy_count"], 24)
+        self.assertEqual(b2["perspective_anchor_count"], 7)
+        self.assertEqual(b2["cuts_by_family"]["parametric_obbt"], 56)
+        self.assertEqual(b2["lower_bound"], 6662.150917039288)
+        self.assertEqual(b2["upper_bound"], 8208.515471225433)
+        self.assertEqual(b2["gap_percent"], 18.838541020076697)
+        self.assertLessEqual(b2["ac_balance_residual"], 1e-6)
+        self.assertLessEqual(b2["max_limit_violation"], 1e-6)
+        self.assertEqual(len(b2["tap_vector"]), raw["pst_count"])
+        for tap, domain in zip(b2["tap_vector"], raw["tap_domains"]):
+            self.assertIn(tap, domain)
+
+    def test_case30_budgeted_pilot_markdown_is_exact_production_render(self):
+        raw = json.loads(
+            (RESULTS / "pglib_case30_pst2_comparators_pilot.json").read_text()
+        )
+        report = (
+            RESULTS / "pglib_case30_pst2_comparators_pilot.md"
+        ).read_text()
+
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                _benchmark_result_from_record(raw)
+            ),
+        )
+        self.assertIn("Status: PARTIAL", report)
+        self.assertNotIn("external B1 audit selects tap", report)
 
 
 if __name__ == "__main__":

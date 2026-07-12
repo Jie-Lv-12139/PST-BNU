@@ -645,15 +645,24 @@ git add docs/current_mathematical_model.md docs/project_log/2026-07-06-evidence-
 git commit -m "docs: record factorized Kocuk Luo gate"
 ```
 
-- [ ] **Step 7: Start case30 only after the gate is green**
+- [x] **Step 7a: Record the budgeted case30 B0+B2 pilot**
 
-The gate was authorized after Steps 1-5, but the first case30 placement attempt
-stopped before artifact generation: the zero-tap ACOPF returned
-`TIME_LIMIT_WITH_SOLUTION` at the default `300 s`, while the placement rule
-requires `OPTIMAL`. Keep this step open until a predeclared numerical protocol
-closes the baseline and a raw B0-B5-M artifact is inspected. Do not label
-case30 complete until nonzero optimal tap, AC feasibility, solver bounds,
-factorized evidence, and comparator statuses have all been verified.
+The immutable pilot is stored at
+`results/experiments/pglib_case30_pst2_comparators_pilot.json/.md`. Its
+configured `300 s` placement solve returned `TIME_LIMIT_WITH_SOLUTION`; the
+physically audited feasible incumbent ranks cycle branches `0` and `17` but is
+not global placement truth. B0 reuses that solve without an extra model solve,
+with UB `8208.515471225433` and LB `8198.369446346713`. B2 is one factorized
+model with width `6` versus analytical domain `9`, `24` local copies, `7`
+anchors, and `56` pOBBT cuts; its LB is `6662.150917039288` and time-limited AC
+recovery gives UB `8208.515471225433`, leaving a `PARTIAL` row at `18.838541%`.
+The recorded zero tap is not an optimal or nonzero-tap claim. Thus strict
+case30 exactness and B1 remain open, and the pilot is negative scale evidence.
+
+- [ ] **Step 7b: Close strict case30 exactness**
+
+Require an `OPTIMAL`, physically audited placement baseline and a strict B1
+truth audit before labeling case30 complete or running the full B0-B5-M matrix.
 
 ## Completion Rule
 

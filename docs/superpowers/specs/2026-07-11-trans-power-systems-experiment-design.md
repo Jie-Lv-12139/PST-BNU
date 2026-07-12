@@ -212,10 +212,19 @@ Current execution state:
   `8.119e-13` (attained by B2). B2 selects `+2` at gap `0.230083%`; every Luo
   method visits `7/7`, and M has no branching oracle. This is transfer/exactness
   evidence, not algorithmic benefit;
-- the next strict gate, `case30_ieee`, is blocked before PST placement. The
-  zero-tap placement ACOPF reached its default `300 s` limit and returned
-  `TIME_LIMIT_WITH_SOLUTION`; `build_publication_study` correctly rejected it
-  because placement requires an `OPTIMAL` baseline. No case30 artifact exists;
+- a budgeted case30 B0+B2 pilot now exists at
+  `results/experiments/pglib_case30_pst2_comparators_pilot.json/.md`. Its
+  configured `300 s` placement solve returned `TIME_LIMIT_WITH_SOLUTION`; the
+  physically audited feasible incumbent ranks cycle branches `0` (`1-2`) and
+  `17` (`12-15`) but is not global placement truth. B0 reuses it without an
+  extra model solve, with UB `8208.515471225433` and LB
+  `8198.369446346713`;
+- B2 uses one factorized model with width `6` versus analytical domain `9`, no
+  Cartesian materialization, `24` local copies, `7` anchors, and `56` pOBBT
+  cuts. Its LB is `6662.150917039288`; time-limited AC recovery gives UB
+  `8208.515471225433`, so the row is `PARTIAL` at `18.838541%`. It supplies no
+  optimal or nonzero tap assertion. Strict case30 exactness and B1 remain open,
+  and the pilot is negative scale evidence rather than closure;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.

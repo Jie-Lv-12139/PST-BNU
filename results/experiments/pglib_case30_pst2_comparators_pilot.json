@@ -1,0 +1,265 @@
+{
+  "case": "pglib_opf_case30_ieee",
+  "dataset_version": "v23.07",
+  "direct_tap_cost": 0.0,
+  "placement_information_scope": "placement_baseline_policy=feasible_incumbent_pilot;zero_tap_ac_feasible_incumbent_not_global_truth;baseline_status=TIME_LIMIT_WITH_SOLUTION;baseline_relative_gap=0.0012360365177220077;baseline_runtime_seconds=300.00731587409973;configured_placement_time_limit_seconds=300.0;physical_audit=PASS;max_power_balance_residual_mva=8.909199090190844e-13;max_limit_violation=0.0;physical_audit_tolerance=1e-6",
+  "placement_rule": "zero_tap_ac_loading_feasible_incumbent_pilot",
+  "placement_scores": [
+    {
+      "branch_index": 0,
+      "loading_ratio": 0.9999999999998085
+    },
+    {
+      "branch_index": 17,
+      "loading_ratio": 0.6632676320014064
+    },
+    {
+      "branch_index": 26,
+      "loading_ratio": 0.6179244765262119
+    },
+    {
+      "branch_index": 4,
+      "loading_ratio": 0.5791528703183664
+    },
+    {
+      "branch_index": 3,
+      "loading_ratio": 0.5616209182640814
+    },
+    {
+      "branch_index": 1,
+      "loading_ratio": 0.5354315798279355
+    },
+    {
+      "branch_index": 6,
+      "loading_ratio": 0.47429162007738146
+    },
+    {
+      "branch_index": 5,
+      "loading_ratio": 0.4524789975571788
+    },
+    {
+      "branch_index": 2,
+      "loading_ratio": 0.3385828455711012
+    },
+    {
+      "branch_index": 24,
+      "loading_ratio": 0.32219690716570754
+    },
+    {
+      "branch_index": 27,
+      "loading_ratio": 0.3034132408073721
+    },
+    {
+      "branch_index": 16,
+      "loading_ratio": 0.28457046965529587
+    },
+    {
+      "branch_index": 18,
+      "loading_ratio": 0.27094966128926984
+    },
+    {
+      "branch_index": 8,
+      "loading_ratio": 0.26672508195182276
+    },
+    {
+      "branch_index": 37,
+      "loading_ratio": 0.26033773223176115
+    },
+    {
+      "branch_index": 23,
+      "loading_ratio": 0.24892510305935092
+    },
+    {
+      "branch_index": 30,
+      "loading_ratio": 0.24104994011215258
+    },
+    {
+      "branch_index": 36,
+      "loading_ratio": 0.2291136654346698
+    },
+    {
+      "branch_index": 21,
+      "loading_ratio": 0.21711021730126465
+    },
+    {
+      "branch_index": 9,
+      "loading_ratio": 0.21208454221531964
+    },
+    {
+      "branch_index": 25,
+      "loading_ratio": 0.20307380851071408
+    },
+    {
+      "branch_index": 29,
+      "loading_ratio": 0.20253897203928747
+    },
+    {
+      "branch_index": 34,
+      "loading_ratio": 0.17757305932200157
+    },
+    {
+      "branch_index": 7,
+      "loading_ratio": 0.13883067392571666
+    },
+    {
+      "branch_index": 38,
+      "loading_ratio": 0.13407502124195556
+    },
+    {
+      "branch_index": 40,
+      "loading_ratio": 0.12600857229772525
+    },
+    {
+      "branch_index": 20,
+      "loading_ratio": 0.10753727258048909
+    },
+    {
+      "branch_index": 13,
+      "loading_ratio": 0.10516923651403866
+    },
+    {
+      "branch_index": 22,
+      "loading_ratio": 0.10035739486328127
+    },
+    {
+      "branch_index": 19,
+      "loading_ratio": 0.08760718970561655
+    },
+    {
+      "branch_index": 28,
+      "loading_ratio": 0.0859623136274576
+    },
+    {
+      "branch_index": 32,
+      "loading_ratio": 0.08155131540474071
+    },
+    {
+      "branch_index": 31,
+      "loading_ratio": 0.07810966730047289
+    },
+    {
+      "branch_index": 39,
+      "loading_ratio": 0.03139820112284564
+    }
+  ],
+  "pst_branch_indices": [
+    0,
+    17
+  ],
+  "pst_count": 2,
+  "pst_endpoints": [
+    [
+      1,
+      2
+    ],
+    [
+      12,
+      15
+    ]
+  ],
+  "pst_on_cycle": true,
+  "rows": [
+    {
+      "ac_balance_residual": 8.909199090190844e-13,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 0,
+      "cartesian_tap_vector_count": 9,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {},
+      "gap_percent": 0.12360365177220077,
+      "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+      "leaves": 0,
+      "lower_bound": 8198.369446346713,
+      "main_loop_spatial_nodes": 0,
+      "master_iterations": 0,
+      "max_limit_violation": 0.0,
+      "method": "B0",
+      "model_solve_count": 1,
+      "obbt_problems": 0,
+      "objective": 8208.515471225433,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 0,
+      "scenario_oracle_calls": 1,
+      "selector_binary_count": 0,
+      "selector_encoding": "NOT_APPLICABLE",
+      "spatial_nodes": 0,
+      "status": "PASS",
+      "strict_luo_status": "NOT_APPLICABLE",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        0,
+        0
+      ],
+      "termination_reason": "NOT_APPLICABLE",
+      "unique_tap_vectors_evaluated": 1,
+      "upper_bound": 8208.515471225433,
+      "wall_seconds": 300.00731587409973
+    },
+    {
+      "ac_balance_residual": 8.909199090190844e-13,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 0,
+      "cartesian_tap_vector_count": 9,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "parametric_obbt": 56
+      },
+      "gap_percent": 18.838541020076697,
+      "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+      "leaves": 0,
+      "lower_bound": 6662.150917039288,
+      "main_loop_spatial_nodes": 0,
+      "master_iterations": 0,
+      "max_limit_violation": 0.0,
+      "method": "B2",
+      "model_solve_count": 1,
+      "obbt_problems": 0,
+      "objective": 8208.515471225433,
+      "perspective_anchor_count": 7,
+      "perspective_local_copy_count": 24,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 0,
+      "scenario_oracle_calls": 1,
+      "selector_binary_count": 6,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 0,
+      "status": "PARTIAL",
+      "strict_luo_status": "NOT_APPLICABLE",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        0,
+        0
+      ],
+      "termination_reason": "optimal",
+      "unique_tap_vectors_evaluated": 1,
+      "upper_bound": 8208.515471225433,
+      "wall_seconds": 300.9565504589991
+    }
+  ],
+  "source_license": "CC-BY-4.0",
+  "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+  "source_sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+  "status": "PARTIAL",
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "tap_steps_deg": [
+    1.0,
+    1.0
+  ],
+  "truth_objective": null,
+  "truth_tap_vector": null
+}

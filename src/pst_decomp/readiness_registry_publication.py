@@ -51,6 +51,20 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "and the performance/scaling gate stays open.",
     ),
     EvidenceSpec(
+        "PGLib case30 budgeted pilot",
+        "partial",
+        True,
+        "results/experiments/pglib_case30_pst2_comparators_pilot.md",
+        "The configured 300 s feasible-incumbent placement pilot selects cycle "
+        "branches (0, 17) and remains non-global. B0 reuses that physically "
+        "audited baseline with B0 UB 8208.515471225433 and B0 LB "
+        "8198.369446346713. B2 uses selector width 6 versus analytical domain 9, "
+        "with B2 LB 6662.150917039288, B2 UB 8208.515471225433, and B2 gap "
+        "18.838541 percent. The artifact is PARTIAL with no B1 truth, no "
+        "nonzero-tap claim, and negative scale evidence; strict case30 exactness "
+        "remains blocking.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

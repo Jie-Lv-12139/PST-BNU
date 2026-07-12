@@ -169,6 +169,48 @@ class TheoryMainlineClosureTests(unittest.TestCase):
             text,
         )
 
+    def test_case30_budgeted_pilot_is_recorded_without_exactness_claim(self):
+        raw = json.loads(
+            Path(
+                "results/experiments/pglib_case30_pst2_comparators_pilot.json"
+            ).read_text(encoding="utf-8")
+        )
+        rows = {row["method"]: row for row in raw["rows"]}
+        docs = (
+            Path("docs/current_mathematical_model.md"),
+            Path("docs/project_log/2026-07-06-evidence-and-roadmap.md"),
+            Path(
+                "docs/superpowers/specs/"
+                "2026-07-11-trans-power-systems-experiment-design.md"
+            ),
+            Path(
+                "docs/superpowers/specs/"
+                "2026-07-12-factorized-pst-selector-design.md"
+            ),
+            Path(
+                "docs/superpowers/plans/"
+                "2026-07-12-factorized-multi-pst-implementation.md"
+            ),
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertIsNone(raw["truth_tap_vector"])
+        for path in docs:
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            lower_text = text.lower()
+            with self.subTest(document=path.name):
+                self.assertIn("pglib_case30_pst2_comparators_pilot", text)
+                self.assertIn("feasible incumbent", lower_text)
+                self.assertIn("TIME_LIMIT_WITH_SOLUTION", text)
+                self.assertIn(
+                    "strict case30 exactness and b1 remain open",
+                    lower_text,
+                )
+                self.assertIn("negative scale evidence", lower_text)
+                self.assertIn(str(rows["B0"]["upper_bound"]), text)
+                self.assertIn(str(rows["B2"]["lower_bound"]), text)
+                self.assertIn(f"{rows['B2']['gap_percent']:.6f}%", text)
+
     def test_closure_passes_when_pst_benders_and_kocuk_are_connected(self):
         closure = build_theory_mainline_closure()
 

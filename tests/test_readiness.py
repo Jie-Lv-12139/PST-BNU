@@ -86,6 +86,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("Meshed active Kocuk-Luo topology gate", requirements)
         self.assertIn("PGLib case14 exactness comparator gate", requirements)
         self.assertIn("PGLib two-PST correctness gate", requirements)
+        self.assertIn("PGLib case30 budgeted pilot", requirements)
         self.assertIn("Manuscript claim/reference integrity gate", requirements)
         self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
         ring_spec = next(
@@ -201,6 +202,49 @@ class TransReadinessTests(unittest.TestCase):
                     spec.note,
                 )
 
+        self.assertEqual(
+            overall_readiness_verdict(build_trans_readiness_matrix(ROOT)),
+            "not_ready_for_trans_submission",
+        )
+
+    def test_case30_budgeted_pilot_readiness_is_partial_and_json_backed(self):
+        artifact_path = Path(
+            "results/experiments/pglib_case30_pst2_comparators_pilot.json"
+        )
+        raw = json.loads((ROOT / artifact_path).read_text(encoding="utf-8"))
+        rows = {row["method"]: row for row in raw["rows"]}
+        spec = next(
+            item
+            for item in READINESS_SPECS
+            if item.requirement == "PGLib case30 budgeted pilot"
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(tuple(rows), ("B0", "B2"))
+        self.assertIsNone(raw["truth_tap_vector"])
+        self.assertEqual(spec.state, "partial")
+        self.assertTrue(spec.blocking)
+        self.assertEqual(
+            spec.evidence_path,
+            "results/experiments/pglib_case30_pst2_comparators_pilot.md",
+        )
+        self.assertIn(f"branches {tuple(raw['pst_branch_indices'])}", spec.note)
+        self.assertIn("configured 300 s", spec.note)
+        self.assertIn(f"B0 UB {rows['B0']['upper_bound']}", spec.note)
+        self.assertIn(f"B0 LB {rows['B0']['lower_bound']}", spec.note)
+        self.assertIn(f"B2 LB {rows['B2']['lower_bound']}", spec.note)
+        self.assertIn(f"B2 UB {rows['B2']['upper_bound']}", spec.note)
+        self.assertIn(f"B2 gap {rows['B2']['gap_percent']:.6f} percent", spec.note)
+        self.assertIn("selector width 6 versus analytical domain 9", spec.note)
+        self.assertIn("no B1 truth", spec.note)
+        self.assertIn("negative scale evidence", spec.note)
+
+        item = next(
+            row
+            for row in build_trans_readiness_matrix(ROOT)
+            if row.requirement == "PGLib case30 budgeted pilot"
+        )
+        self.assertEqual(item.evidence_status, "PARTIAL")
         self.assertEqual(
             overall_readiness_verdict(build_trans_readiness_matrix(ROOT)),
             "not_ready_for_trans_submission",

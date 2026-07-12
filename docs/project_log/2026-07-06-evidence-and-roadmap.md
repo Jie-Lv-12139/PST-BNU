@@ -218,12 +218,22 @@ toward PST siting and sizing.
   limit violation is zero. B2 selects `+2` with gap `0.230083%`. Every Luo
   method visits `7/7` taps and M has no branching oracle, so the row proves
   transfer/exactness rather than spatial-branching benefit.
-- Attempted the next numerical gate but did not create a case30 artifact. The
-  zero-tap placement ACOPF reached the default `300 s` limit with a feasible
-  incumbent and returned `TIME_LIMIT_WITH_SOLUTION`. The predeclared placement
-  builder correctly rejected it because branch ranking requires an `OPTIMAL`
-  zero-tap baseline. This baseline solve is now the immediate numerical blocker;
-  it is not case30 closure evidence.
+- Recorded the completed case30 budgeted pilot without rerunning it at
+  `results/experiments/pglib_case30_pst2_comparators_pilot.json/.md`. The
+  configured `300 s` placement solve returned `TIME_LIMIT_WITH_SOLUTION`; its
+  physically audited feasible incumbent has gap `0.12360365177220077%`, runtime
+  `300.00731587409973 s`, balance residual `8.909199090190844e-13`, and zero
+  limit violation. It ranks cycle branches `0` (`1-2`) and `17` (`12-15`) first,
+  but is explicitly not global placement truth.
+- B0 reuses that baseline without an extra model solve at `(0,0)`, with
+  UB/objective `8208.515471225433` and LB `8198.369446346713`. B2 uses one
+  factorized model: selector width `6` versus analytical domain `9`, no product
+  materialization, `24` local copies, `7` anchors, and `56` pOBBT cuts. Its LB
+  is `6662.150917039288`; its time-limited selected-tap AC recovery gives UB
+  `8208.515471225433`, leaving the row `PARTIAL` at `18.838541%` gap. The
+  recorded zero tap is an incumbent only, not an optimal or nonzero tap claim.
+  Thus strict case30 exactness and B1 remain open, and this is negative scale
+  evidence rather than case30 closure.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

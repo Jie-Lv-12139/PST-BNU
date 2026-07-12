@@ -47,9 +47,17 @@ gates:
   winning-row maximum AC balance residual is `5.105e-13`; the maximum over all
   comparator rows is `8.119e-13` (attained by B2). B2 selects `+2` with gap
   `0.230083%`, every Luo method visits `7/7`, and M does not branch;
-- case30 is not closed: its zero-tap placement ACOPF returned
-  `TIME_LIMIT_WITH_SOLUTION` at the default `300 s`, and the placement builder
-  correctly rejected it because the placement baseline must be `OPTIMAL`.
+- the case30 budgeted B0+B2 pilot is recorded at
+  `results/experiments/pglib_case30_pst2_comparators_pilot.json/.md`. The
+  configured `300 s` placement solve returned `TIME_LIMIT_WITH_SOLUTION`; its
+  physically audited feasible incumbent selects cycle branches `0` and `17`
+  but is not global truth. B0 reports UB `8208.515471225433` and LB
+  `8198.369446346713` without an extra model solve. B2 has factorized width `6`
+  versus analytical domain `9`, `24` local copies, `7` anchors, `56` pOBBT cuts,
+  LB `6662.150917039288`, and a time-limited AC-recovery UB
+  `8208.515471225433`; its row is `PARTIAL` at `18.838541%`. The zero-tap
+  recovery is not an optimal or nonzero-tap claim. Strict case30 exactness and
+  B1 remain open, so this is negative scale evidence rather than closure.
 
 Accordingly, the selector and small-case correctness architecture are closed,
 while scaling, runtime advantage, DRO, repeated timing, and TPWRS readiness
@@ -403,8 +411,8 @@ Migration status:
 - [x] factorized Luo master and Kocuk pOBBT injection;
 - [x] case5 two-PST exactness and non-materialization rerun;
 - [x] case14 factorized regression;
-- [ ] case30 B0-B5-M experiment: blocked before placement by the non-optimal
-  `TIME_LIMIT_WITH_SOLUTION` zero-tap baseline at `300 s`;
+- [x] case30 budgeted B0+B2 pilot recorded with feasible-incumbent provenance;
+- [ ] strict case30 B1 truth and B0-B5-M exactness matrix;
 - [ ] larger multi-PST, uncertainty, ablation, repetition, and statistical
   runs.
 
