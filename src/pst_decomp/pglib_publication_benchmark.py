@@ -46,6 +46,14 @@ class PGLibPublicationComparatorRow:
     strict_luo_status: str
     integrated_kocuk_luo_status: str
     active_path_uses_exhaustive_truth: bool
+    selector_encoding: str
+    selector_binary_count: int
+    cartesian_tap_vector_count: int
+    active_path_materialized_tap_vectors: bool
+    perspective_local_copy_count: int
+    perspective_anchor_count: int
+    termination_reason: str
+    repeated_master_point_count: int
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -152,9 +160,8 @@ def run_pglib_publication_benchmark(
     require_nonzero_truth: bool = True,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
-    if study.tap_cost(study.tap_vectors()[0]) != 0.0:
-        raise ValueError("publication benchmark requires exactly zero PST tap cost")
-    zero, zero_wall = _timed_ac(study, tuple(0 for _ in study.pst_devices))
+    zero_tap_vector = _validate_zero_tap_cost(study)
+    zero, zero_wall = _timed_ac(study, zero_tap_vector)
     truth_results, truth_wall = _exhaustive_ac_truth(study)
     truth = min(truth_results, key=lambda result: result.objective)
     direct_pool = (
@@ -226,6 +233,15 @@ def _normalise_methods(methods: Sequence[str]) -> tuple[str, ...]:
     return selected
 
 
+def _validate_zero_tap_cost(study: MatpowerPSTCase) -> tuple[int, ...]:
+    if any(0 not in device.tap_values for device in study.pst_devices):
+        raise ValueError("publication benchmark requires zero in every PST tap domain")
+    zero_tap_vector = tuple(0 for _ in study.pst_devices)
+    if study.tap_cost(zero_tap_vector) != 0.0:
+        raise ValueError("publication benchmark requires exactly zero PST tap cost")
+    return zero_tap_vector
+
+
 def _timed_ac(study, tap_vector):
     start = time.perf_counter()
     result = solve_fixed_tap_acopf(study, tap_vector)
@@ -256,7 +272,14 @@ def _run_method(
     variable_names,
 ):
     if method == "B0":
-        return _ac_row("B0", zero, zero_wall, exhaustive=False, oracle_calls=1)
+        return _ac_row(
+            "B0",
+            zero,
+            zero_wall,
+            exhaustive=False,
+            oracle_calls=1,
+            cartesian_tap_vector_count=study.tap_vector_count,
+        )
     if method == "B1":
         return _ac_row(
             "B1",
@@ -264,18 +287,23 @@ def _run_method(
             truth_wall,
             exhaustive=True,
             oracle_calls=len(truth_results),
+            cartesian_tap_vector_count=study.tap_vector_count,
         )
     if method == "B2":
         direct = solve_matpower_direct_disjunction(
             study,
             parametric_obbt_cuts=(direct_pool.cuts if direct_pool is not None else ()),
         )
-        return _direct_row(direct)
+        return _direct_row(
+            direct,
+            perspective_anchor_count=(
+                direct_pool.anchor_count if direct_pool is not None else 0
+            ),
+        )
     luo = solve_matpower_luo_decomposition(
         study,
         method=method,
         relative_gap_tolerance=1e-3 if method == "B3" else 1e-6,
-        max_iterations=study.tap_vector_count + 2,
         max_spatial_nodes=max_spatial_nodes,
         perspective_core_weight=core_weight,
         parametric_obbt_variable_names=variable_names,
@@ -286,7 +314,15 @@ def _run_method(
     return _luo_row(luo)
 
 
-def _ac_row(method, result: MatpowerACOPFResult, wall, *, exhaustive, oracle_calls):
+def _ac_row(
+    method,
+    result: MatpowerACOPFResult,
+    wall,
+    *,
+    exhaustive,
+    oracle_calls,
+    cartesian_tap_vector_count,
+):
     gap = max(0.0, result.objective - result.lower_bound) / max(abs(result.objective), 1.0)
     status = "PASS" if (
         result.status in {"OPTIMAL", "TIME_LIMIT_WITH_SOLUTION"}
@@ -294,15 +330,50 @@ def _ac_row(method, result: MatpowerACOPFResult, wall, *, exhaustive, oracle_cal
         and result.max_limit_violation <= 1e-6
     ) else "PARTIAL"
     return PGLibPublicationComparatorRow(
-        method, status, result.tap_vector, 0.0, result.objective,
-        result.lower_bound, result.objective, 100.0 * gap,
-        result.max_power_balance_residual_mva, result.max_limit_violation,
-        0, oracle_calls, oracle_calls, oracle_calls, 0, 0, 0, 0, 0, 0, 0,
-        (), wall, "NOT_APPLICABLE", "NOT_APPLICABLE", exhaustive,
+        method=method,
+        status=status,
+        tap_vector=result.tap_vector,
+        tap_cost=0.0,
+        objective=result.objective,
+        lower_bound=result.lower_bound,
+        upper_bound=result.objective,
+        gap_percent=100.0 * gap,
+        ac_balance_residual=result.max_power_balance_residual_mva,
+        max_limit_violation=result.max_limit_violation,
+        master_iterations=0,
+        scenario_oracle_calls=oracle_calls,
+        unique_tap_vectors_evaluated=oracle_calls,
+        model_solve_count=oracle_calls,
+        spatial_nodes=0,
+        main_loop_spatial_nodes=0,
+        certificate_spatial_nodes=0,
+        root_only_oracles=0,
+        branching_oracles=0,
+        leaves=0,
+        obbt_problems=0,
+        cuts_by_family=(),
+        wall_seconds=wall,
+        strict_luo_status="NOT_APPLICABLE",
+        integrated_kocuk_luo_status="NOT_APPLICABLE",
+        active_path_uses_exhaustive_truth=exhaustive,
+        selector_encoding=(
+            "EXHAUSTIVE_CARTESIAN_AUDIT" if exhaustive else "NOT_APPLICABLE"
+        ),
+        selector_binary_count=0,
+        cartesian_tap_vector_count=cartesian_tap_vector_count,
+        active_path_materialized_tap_vectors=exhaustive,
+        perspective_local_copy_count=0,
+        perspective_anchor_count=0,
+        termination_reason="NOT_APPLICABLE",
+        repeated_master_point_count=0,
     )
 
 
-def _direct_row(result: MatpowerDirectDisjunctionResult):
+def _direct_row(
+    result: MatpowerDirectDisjunctionResult,
+    *,
+    perspective_anchor_count: int,
+):
     return PGLibPublicationComparatorRow(
         method="B2",
         status=result.status,
@@ -330,6 +401,16 @@ def _direct_row(result: MatpowerDirectDisjunctionResult):
         strict_luo_status="NOT_APPLICABLE",
         integrated_kocuk_luo_status="NOT_APPLICABLE",
         active_path_uses_exhaustive_truth=result.active_path_uses_exhaustive_truth,
+        selector_encoding=result.selector_encoding,
+        selector_binary_count=result.selector_binary_count,
+        cartesian_tap_vector_count=result.cartesian_tap_vector_count,
+        active_path_materialized_tap_vectors=(
+            result.active_path_materialized_tap_vectors
+        ),
+        perspective_local_copy_count=4 * result.selector_binary_count,
+        perspective_anchor_count=perspective_anchor_count,
+        termination_reason=result.solver_status,
+        repeated_master_point_count=0,
     )
 
 
@@ -372,6 +453,16 @@ def _luo_row(result: MatpowerLuoResult):
         strict_luo_status=result.strict_luo_status,
         integrated_kocuk_luo_status=result.integrated_kocuk_luo_status,
         active_path_uses_exhaustive_truth=result.active_path_uses_exhaustive_truth,
+        selector_encoding=result.selector_encoding,
+        selector_binary_count=result.selector_binary_count,
+        cartesian_tap_vector_count=result.cartesian_tap_vector_count,
+        active_path_materialized_tap_vectors=(
+            result.active_path_materialized_tap_vectors
+        ),
+        perspective_local_copy_count=result.perspective_local_copy_count,
+        perspective_anchor_count=result.perspective_anchor_count,
+        termination_reason=result.termination_reason,
+        repeated_master_point_count=result.repeated_master_point_count,
     )
 
 
@@ -443,10 +534,25 @@ def render_pglib_publication_benchmark_report(
     )
     lines.extend((
         "",
+        "## Factorization Evidence",
+        "",
+        "| Method | Selector encoding | Selector binaries | Cartesian points | Product materialized | Perspective local copies | Perspective anchors | Termination | Repeated master points |",
+        "| --- | --- | ---: | ---: | --- | ---: | ---: | --- | ---: |",
+    ))
+    lines.extend(
+        f"| {row.method} | {row.selector_encoding} | {row.selector_binary_count} | "
+        f"{row.cartesian_tap_vector_count} | "
+        f"{row.active_path_materialized_tap_vectors} | "
+        f"{row.perspective_local_copy_count} | {row.perspective_anchor_count} | "
+        f"{row.termination_reason} | {row.repeated_master_point_count} |"
+        for row in result.rows
+    )
+    lines.extend((
+        "",
         "## Interpretation",
         "",
         f"The external B1 audit selects tap `{result.truth_tap_vector}` with objective `{result.truth_objective:.9f}`.",
-        "B1 is the only exhaustive-truth row. B2 is one monolithic binary-selector MISOCP and recovers AC only for its selected tap.",
+        "B1 is the only row that materializes the Cartesian tap product. B2 is one factorized per-PST one-hot MISOCP and recovers AC only for its selected tap.",
         "B5 retains M's perspective and pOBBT strengthening but prohibits child spatial nodes; M permits the solver-backed Kocuk spatial tree in the active Luo loop.",
         (
             f"This run records `{m_branching}` M branching oracles; zero means "
