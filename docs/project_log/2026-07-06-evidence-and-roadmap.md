@@ -175,10 +175,78 @@ toward PST siting and sizing.
   vectors. B1 and B3/B4/B5/M select `(-1,1)` and close physically, but every
   Luo method visits all nine vectors. M branches in eight oracles and takes
   `114.88 s` versus B5's `50.96 s`; B2 retains a `14.540740%` gap. This is a
-  multi-PST correctness result and a negative performance result. It exposes
-  the next architectural blocker: the current standard master has one binary
-  per Cartesian tap vector and must be factorized per PST before 4/6-device
-  claims are credible.
+  historical pre-factorization correctness result and negative performance
+  result. Its Cartesian master exposed the architectural blocker that the
+  2026-07-12 milestone below replaces.
+
+## 2026-07-12 Factorized Kocuk-Luo Gate
+
+- Implemented the approved option A end to end for B2-B5/M. The first-stage
+  selector is now one block `y_{p,k}` per PST with additive width
+  `sum_p |T_p|`. The perspective model copies only `(v_i,v_j,c_ij,s_ij)` for
+  each local tap, uses `1 + sum_p |T_p|` additive anchors, and exports
+  factorized recourse and `R y + Q x >= s` pOBBT rows. Kocuk remains a
+  fixed-tap solver-backed spatial oracle and evaluates pOBBT through
+  `encode(tap)`.
+- Replaced Cartesian CGLP regions with the product-simplex fixed point and exact
+  singleton complement. Scenario-local BNU/CGLP rows still pass through the
+  Luo worst-case probability aggregation and return to a block-one-hot MILP
+  master. The active loop no longer derives an iteration budget from the
+  Cartesian count and reports explicit gap, iteration, wall-time,
+  `repeated_master_point_no_progress`, and infeasible-master exits. The default
+  wall budget is `1800 s`. The pre-certificate `termination_reason` is retained,
+  while final `PASS` is determined by the final solver-backed certificate
+  gap/status.
+- Preserved the sole physical patch and the unified cost convention: every PST
+  tap is a first-stage discrete variable, the selected tap changes second-stage
+  AC/SOCP branch admittance, and direct tap cost is exactly zero. Independent
+  selected-tap ACOPF recovery still supplies the feasible UB and residual audit.
+- Regenerated the case5 two-PST gate. The PSTs remain on cycle branches `(5,2)`;
+  selector width is `6` for analytical Cartesian domain `9`, while B2-B5/M
+  report `active_path_materialized_tap_vectors=false`. B1 and B3/B4/B5/M select
+  `(-1,1)` at truth objective `15004.650508221732`; maximum AC residual is
+  `7.989e-12` and maximum limit violation is zero. B2 selects `(0,0)` with gap
+  `14.54074%`. B4 takes about `800.76 s`, M about `889.81 s`, and every Luo
+  method visits `9/9` tap vectors. This is a correctness and architecture
+  `PASS`, but explicitly negative runtime/scaling evidence.
+- Refreshed the factorized case14 regression. Selector width is `7`; B1 and
+  B3/B4/B5/M select `-2` at truth objective `2177.013687794859`; maximum AC
+  residual is `8.119e-13` and maximum limit violation is zero. B2 selects `+2`
+  with gap `0.230083%`. Every Luo method visits `7/7` taps and M has no
+  branching oracle, so the row proves transfer/exactness rather than spatial-
+  branching benefit.
+- Attempted the next numerical gate but did not create a case30 artifact. The
+  zero-tap placement ACOPF reached the default `300 s` limit with a feasible
+  incumbent and returned `TIME_LIMIT_WITH_SOLUTION`. The predeclared placement
+  builder correctly rejected it because branch ranking requires an `OPTIMAL`
+  zero-tap baseline. This baseline solve is now the immediate numerical blocker;
+  it is not case30 closure evidence.
+- Milestone interpretation: small-case theory closure and factorized
+  correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
+  timing, statistical evidence, and TPWRS submission readiness remain
+  `PARTIAL / NOT READY`.
+- Task 8 release regression used only the predeclared main-path commands. The
+  factorization/publication suite passed `70` tests plus `242` subtests in
+  `692.03 s`. The ring/mesh/case5 matrix suite passed `93` tests in `566.81 s`
+  with eight known CLARABEL accuracy warnings. No redundant full-suite run was
+  retained.
+- The exact stdlib `trace` command on the selector/CGLP tests passed `15` tests
+  plus `68` subtests in `1.29 s`, writing to the fresh directory
+  `/tmp/pst-factorized-coverage-task8-20260712-184336`. Executable-line coverage
+  for `PSTSelectorLayout` was `100/109 = 91.74%`; the CGLP region module was
+  `231/241 = 95.85%`. Both exceed the declared `80%` gate. Focused
+  docs/readiness tests passed `14` tests in `0.05 s`; `compileall`,
+  `git diff --check`, and the B2-B5/M no-`tap_vectors()` source audit passed.
+
+Authoritative Task 8 commands:
+
+```bash
+env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_selector.py tests/test_matpower_factorized_cglp.py tests/test_matpower_factorized_perspective.py tests/test_matpower_direct_disjunction.py tests/test_matpower_luo_decomposition.py tests/test_matpower_kocuk_node.py tests/test_pglib_publication_benchmark.py tests/test_pglib_experiment_artifacts.py -q
+env PYTHONPATH=src .venv/bin/python -m pytest tests/test_ring_ac_pst.py tests/test_ring_solver_backed_spatial_bnb.py tests/test_ring_benders_decomposition.py tests/test_ring_cycle_topology.py tests/test_ring_parametric_perspective.py tests/test_meshed_topology_gate.py tests/test_pglib_case5_benchmark.py tests/test_pglib_small_case_matrix.py -q
+env PYTHONPATH=src .venv/bin/python -m trace --count --summary --missing --ignore-dir="$PWD/.venv" --coverdir=/tmp/pst-factorized-coverage-task8-20260712-184336 --module pytest tests/test_matpower_factorized_selector.py tests/test_matpower_factorized_cglp.py -q
+env PYTHONPATH=src .venv/bin/python -m pytest tests/test_readiness.py tests/test_theory_mainline_closure.py -q
+env PYTHONPATH=src .venv/bin/python -m compileall -q src tests experiments
+```
 
 ## 2026-07-09 Active Closure
 

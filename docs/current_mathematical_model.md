@@ -2,8 +2,8 @@
 
 Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 
-Scope: active `RingACCase` closure plus standard PGLib/MATPOWER case5 and
-case14 transfer/exactness gates
+Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
+one- and two-PST gates and the case14 transfer/exactness gate
 
 Publication Readiness: PARTIAL
 
@@ -26,85 +26,124 @@ The only physical patch relative to the theory mainline is that the PST tap is
 a first-stage discrete decision and the selected PST tap enters the
 second-stage AC/SOCP recourse equations.
 
-## First-Stage Master
+## Factorized First-Stage Master
 
-The master problem uses a finite tap domain `T` and one-hot binary variables
-`y_t`:
+For PST devices `p in P`, each with local tap domain `T_p`, the active standard
+case master uses one local binary per device and tap:
 
 ```text
-sum_{t in T} y_t = 1
-y_t in {0, 1}
+y_{p,k} in {0, 1}
+sum_{k in T_p} y_{p,k} = 1                    for every p in P
+n_y = sum_{p in P} |T_p|
 eta >= global_floor
-```
-
-The current master objective is:
-
-```text
 min eta
 ```
 
-PST tap position has no direct first-stage cost in the active physical model;
-the tap only changes the second-stage AC/SOCP recourse through the fixed-tap
-physics.
-
-The master receives recourse lower-bound cuts of the form:
+There is no direct tap term in the objective. PST tap position has exactly zero
+first-stage cost; it changes value only through second-stage AC/SOCP physics.
+Generated recourse rows have factorized width:
 
 ```text
-eta >= alpha + sum_{t in T} beta_t y_t
+eta >= alpha + sum_p sum_{k in T_p} beta_{p,k} y_{p,k}.
 ```
 
-The active ring and meshed experiments now also initialize `eta` with a
-solver-backed parametric perspective floor. For the PST-dependent lifted state
-`x = (v_sq, c, s)`, the auxiliary SOCP introduces disaggregated variables
-`z_t = y_t x` and the exact one-hot perspective links
+Integral product-one-hot points are in bijection with complete PST tap vectors.
+The selector is encoded as `factorized_per_pst_one_hot`, and its width is the
+sum of local domain sizes rather than their product. Cartesian product is materialized only by B1;
+it supplies external exhaustive truth and narrowly scoped
+small-domain audit tests; B2-B5/M construct neither variables, cuts, floors,
+anchors, nor stopping limits from that product.
+
+## Factorized Perspective Recourse And pOBBT
+
+The network state `x` remains shared. For PST `p` on branch `(i_p,j_p)`, only
+the four tap-dependent lifted branch variables are copied at each local tap:
 
 ```text
-x = sum_{t in T} z_t
-l_j y_t <= z_tj <= u_j y_t
-sum_{t in T} W_t z_t = fixed-load balance
+z_{p,k} = (z_vi_{p,k}, z_vj_{p,k}, z_c_{p,k}, z_s_{p,k})
+l_{p,r} y_{p,k} <= z^r_{p,k} <= u_{p,r} y_{p,k}
+sum_{k in T_p} z^r_{p,k} = x^r_p             for r in {vi,vj,c,s}
+f_p = sum_{k in T_p} A_{p,k} z_{p,k}.
 ```
 
-while all tap-independent edge-SOC, EC, AT, voltage, and objective rows remain
-on `x`. Thus the recourse matrix is fixed and the tap dependence is confined
-to affine right-hand-side link rows. Solving this relaxation at interior simplex
-anchors exports solver-dual affine recourse cuts valid at every one-hot tap.
-Four core-point cuts (uniform plus one biased interior point per tap) are combined
-into a certified all-tap floor before the discrete master starts. The bias is
-configurable; the strict chorded-mesh gate uses `0.99` while remaining inside the
-simplex, so no discrete AC or spatial oracle is called for an unvisited tap. The same model can
-solve lower/upper objectives for selected `c_ij/s_ij` variables and export
-affine `ParametricOBBTCut` rows; one-hot validity is checked against independent
-fixed-y perspective solves.
+All tap-independent voltage, generator, edge-SOC, EC, AT, angle, thermal, and
+cost rows remain on the shared state. Hence the formulation has four local
+scalar copies per local PST tap, not one whole-network copy per complete tap
+vector. At a pure product-one-hot point, the selected local copy equals the
+shared branch state, every other copy is zero, and the recourse is exactly the
+existing fixed-tap SOCP model. Fractional points remain a valid relaxation.
 
-This is a globally valid perspective-SOCP/pOBBT bridge and does not call an
-unvisited AC or Kocuk spatial oracle. Its all-tap recourse floor is active in
-the Benders master. A selective pool of lower/upper pOBBT rows for the PST
-branch `c_ij/s_ij` coordinates is also active: the rows are passed through
-fixed-tap OBBT, every Kocuk spatial node, and the raw Luo multiplier export.
-For distinct load scenarios, the perspective floor and pOBBT pool are generated
-from that scenario's own recourse model; the scenario floors are then aggregated
-over the Luo total-variation ambiguity set before entering the master.
-Their `R y + Q x >= rhs` signs are reconstructed explicitly in the symbolic
-master row, and the selected-leaf dual objective reconstruction remains closed.
-The current pool covers the PST branch coordinates only, and the resulting
-relative master gap is still far above the publication gate, so this remains
-an improvement milestone rather than full publication-scale parameterized
-Kocuk-Luo closure.
+Perspective cores are additive: one product-uniform anchor plus one locally
+biased anchor for each PST tap, for a total of `1 + sum_p |T_p|`; no anchor
+cross-product is formed. Solver duals yield scenario recourse cuts
+
+```text
+Q_w(y) >= alpha_w + sum_p sum_k beta_{w,p,k} y_{p,k}.
+```
+
+Variable-level parametric OBBT rows retain the globally valid form
+
+```text
+R y + Q x >= s.
+```
+
+Here `R` has factorized width. Every fixed-tap Kocuk node evaluates these rows
+through `encode(tap)`. A bound obtained only after fixing one incumbent tap is
+not promoted to a global pOBBT row.
+
+## Product-Simplex BNU/CGLP And Luo Aggregation
+
+The continuous first-stage region is the product-simplex defined by nonnegative
+selectors and one equality per PST block. For selected pure vector `k^*`, the
+two exact regions used by the selected-point CGLP are:
+
+```text
+fixed:       y_{p,k_p^*} = 1                  for every p
+complement:  sum_p y_{p,k_p^*} <= |P| - 1.
+```
+
+The complement is the convex hull of all product-one-hot pure points except the
+selected vector. Thus the selected-leaf BNU rows and a valid complement floor
+enter Luo-Mehrotra's scenario-node CGLP without listing unvisited tap vectors.
+For finite-support scenarios, each scenario keeps its own solver-backed Kocuk
+leaf rows and factorized CGLP cut. The existing worst-case probability LP then
+aggregates those scenario cuts over the declared total-variation ambiguity set
+before the resulting row is installed in the master:
+
+```text
+Theta(y) = max_{pi in Pi} sum_w pi_w (alpha_w + beta_w^T y).
+```
+
+The factorized MILP master contains only `y_{p,k}` and `eta`, the block one-hot
+equalities, the safe floor, and accumulated aggregated cuts. It decodes the
+integral selector directly. There is no product-derived iteration cap. The
+default wall budget is 1800 seconds; an explicit `None` requests the unbounded
+exact mode. Every exit is auditable as `gap_tolerance`, `iteration_limit`,
+`wall_time_limit`, `repeated_master_point_no_progress`, or `master_infeasible`.
+`termination_reason` preserves that pre-certificate exit cause. A subsequent
+solver-backed final certificate may still close the certified gap after an
+iteration, wall-time, or repeated-point stop; final `PASS` is decided from the
+final certified gap and solver status, not from the stop token alone.
+
+The second-stage oracle remains the fixed-tap solver-backed Kocuk spatial
+branch-and-cut solver with terminal-leaf box coverage. The master-selected tap
+alone enters that oracle. Independent fixed-tap nonconvex ACOPF recovery is
+unchanged and supplies the feasible upper bound and physical residual audit.
 
 ### Direct B2 And Root-Only B5 Comparators
 
-The standard comparator path now contains a genuine direct finite-disjunction
-model B2. It solves one Gurobi MISOCP, not one conic model per tap. For every
-tap vector `t`, binary selector `y_t` and disaggregated lifted state `z_t`
-satisfy
+The standard comparator path contains a genuine direct factorized finite-
+disjunction model B2. It solves one Gurobi MISOCP, not one conic model per tap.
+It uses the same block binaries `y_{p,k}` and local four-variable copies
+`z_{p,k}`:
 
 ```text
-sum_t y_t = 1,                 y_t in {0,1}
-l_j y_t <= z_tj <= u_j y_t
-x = sum_t z_t
+sum_{k in T_p} y_{p,k} = 1,                  y_{p,k} in {0,1}
+l_{p,r} y_{p,k} <= z^r_{p,k} <= u_{p,r} y_{p,k}
+sum_{k in T_p} z^r_{p,k} = x^r_p.
 ```
 
-and the tap-dependent branch-flow/balance coefficients multiply `z_t` inside
+The tap-dependent branch-flow/balance coefficients multiply `z_{p,k}` inside
 the same extensive formulation. Voltage, generator, edge-SOC, thermal, EC,
 AT, convex generation-cost epigraph, and optional coupled pOBBT rows remain in
 that one model. B2 then calls the nonconvex ACOPF only for the MISOCP-selected
@@ -209,10 +248,9 @@ certificate must include the extra complement-floor CGLP row in each
 finite-support scenario before it can protect still-unvisited tap regions.
 The active report does not run the finite-domain BNU audit sidecar. This keeps
 the current main evidence focused on the master-selected BNU/CGLP connection
-rather than an all-tap auxiliary certificate. This is still not a full
-Kocuk/Luo closure proof.
-The cuts are still not the complete Luo-Mehrotra symbolic multiplier-row cut
-system.
+rather than an all-tap auxiliary certificate. The installed solver-backed rows
+close the declared small-case Kocuk-Luo multiplier/certificate gate; this is not
+a claim of universal arbitrary-network coverage or publication-scale benefit.
 
 The ring report now separates three gate statuses. `benders_gap_closed` records whether
 the numerical master-oracle gap is closed on the demo trace, whether all
@@ -265,11 +303,11 @@ ring PST two-stage closure.
 
 ## Second-Stage AC/SOCP Recourse
 
-For a selected tap `t_hat`, the subproblem fixes:
+For a selected tap vector `k_hat`, the subproblem fixes every local block:
 
 ```text
-y_{t_hat} = 1
-y_t = 0 for t != t_hat
+y_{p,k_hat_p} = 1
+y_{p,k} = 0 for k != k_hat_p
 ```
 
 The fixed tap enters the PST branch angle relation from the DistFlow patch. In
@@ -579,8 +617,8 @@ The active code now uses a non-upfront-enumeration master-selected tap-set BNU
 cut pool: each iteration reuses only previously selected tap oracles, projects
 their raw symbolic leaf rows as an all-domain tap-set CGLP row, and also adds
 one complement floor region for taps not yet selected by the master. This is
-still partial because full finite-domain all-tap closure is not used as the
-active proof.
+the intended non-enumerative active proof; full finite-domain processing remains
+an external audit path rather than a prerequisite for closure.
 For finite-support scenario recourse, the same mode keeps a separate selected
 tap oracle history for each scenario case before scenario cut aggregation, so
 scenario-local BNU rows are not mixed across load scenarios.
@@ -593,8 +631,8 @@ At the master layer, every generated cut is inserted as an explicit
 `eta >= cut(y)` row. The trace now records how many such rows are present when
 the master is solved, how many are active at the current one-hot solution, the
 maximum row violation, and the minimum slack. This closes the previous evidence
-gap between "cut generated" and "cut enforced by the master MILP", but it is
-still not the complete symbolic parametric multiplier-row system.
+gap between "cut generated" and "cut enforced by the master MILP" for the
+declared small-case closure surface.
 The zero-cost tap tie rule is now also solver-backed: the master first solves
 the true lower-bound MILP and then solves a second MILP constrained to the same
 lower-bound face to choose the deterministic center-first representative. This
@@ -666,101 +704,71 @@ Authoritative evidence:
 - `results/validation/ring_benders_decomposition.md`
 - `results/validation/theory_mainline_pst_closure.md`
 
-## Remaining Publication Gaps
+## Verified Standard-Case Evidence
 
-The minimal active ring closure remains `PASS`. The 4-bus chorded-mesh gate now
-also passes: the active two-scenario path evaluates taps `(0,-1)`, matches the
-zero-cost nonzero AC tap `-1`, and certifies `LB=5.685686e-4`,
-`UB=5.685943e-4`, and a `0.00453%` relative gap. The synthetic result is not a
-publication-scale algorithmic claim.
+The minimal ring theory closure and the factorized standard-case architecture
+are separate from publication readiness. The ring closure remains `PASS`, and
+the factorized selector, perspective recourse, pOBBT injection, product-simplex
+CGLP, Luo master, fixed-tap Kocuk oracle, and selected-tap AC recovery have all
+passed their small-case correctness gates. This is correctness/architecture
+closure, not evidence that the method scales or wins on runtime.
 
-The first standard-network transfer gate now also passes on immutable
-`PGLib-OPF v23.07 pglib_opf_case5_pjm` data. The MATPOWER layer preserves bus
-loads and shunts, all generator P/Q bounds and costs, PQ capability curves,
-dispatchable-load power factor, branch charging, transformer ratio/shift,
-thermal limits, angle-limit sentinel semantics, and inactive equipment. A PST
-is placed before optimization on minimum-rated cycle branch `4-5`; its seven
-positions are `(-3,...,3)`, its step is one degree, and its direct cost is zero.
-The external AC audit and B3/B4/B5/M all select tap `-2`:
-
-- B1 AC truth: `15004.650508222`;
-- B2 direct MISOCP selects `-3` with `0.097524%` LB/AC-UB gap;
-- B3 plain-SOCP Luo: `0.032886%` final gap;
-- B4 Kocuk-Luo without pOBBT: `9.85e-8%` final gap;
-- B5 and M with perspective/pOBBT: `1.70e-7%` final gap.
-
-B3/B4/B5/M use the integer master and only call its selected tap; B1 is not read
-by their active path. Every fixed-tap conic row has a finite dual, the spatial
-leaf cover feeds the local BNU, and the resulting scenario CGLP row returns to
-the same master. The standard seven-tap run nevertheless visited all seven
-taps. With certificate work disabled, M naturally branches in five of seven
-oracles and processes `17` main-loop nodes versus B5's seven roots. M and B5
-still end at the same bound, while M takes `68.47 s` versus B5's `31.98 s`.
-It is therefore a correctness/transfer and active branch-path result, but not
-evidence of pruning or runtime advantage. Authoritative raw and rendered evidence is in
-`results/experiments/pglib_case5_comparators.json` and
-`results/experiments/pglib_case5_comparators.md`.
-
-The second standard exactness gate now passes on immutable
-`PGLib-OPF v23.07 pglib_opf_case14_ieee` data (SHA-256
-`bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106`).
-The predeclared placement rule uses only the zero-tap AC solution: among rated
-nontransformer cycle edges it ranks `max(S_ij,S_ji)/RATE_A` and selects branch
-index `1` (`1-5`). With seven one-degree positions and zero direct tap cost:
-
-- B1 AC truth selects tap `-2`, objective `2177.013687795`;
-- B2 solves one direct finite-disjunction MISOCP, selects tap `-3`, and reports
-  valid `LB=2175.704406020`, `UB=2177.069859180`, gap `0.062720%`;
-- B3 selects tap `-2` and closes at `0.060134%`;
-- B4, B5, and M select tap `-2` and close near `5e-7%`.
-
-All seven methods pass their own solver and physical gates. B3/B4/B5/M each
-visit all seven tap vectors. B4 and M are allowed to branch in the active loop,
-but case14 closes every oracle at its root (`branching_oracles=0`), so M and B5
-have the same bound and this case supplies no branching or pruning benefit.
-The authoritative artifacts are
-`results/experiments/pglib_case14_comparators.json` and
-`results/experiments/pglib_case14_comparators.md`.
-
-The first multi-PST correctness gate also passes on case5. The same zero-tap
-loading rule selects cycle branches `(5,2)` before optimization. Two PSTs with
-domains `(-1,0,1)` create nine tap vectors; B1 and B3/B4/B5/M select nonzero
-vector `(-1,1)` at objective `15004.650508222`. M naturally branches in eight
-oracles and closes near `2.35e-7%`, but it visits all nine vectors and takes
-`114.88 s` versus B5's `50.96 s`. B2 retains a `14.540740%` gap. This proves
-that the physical, master, Kocuk, and Luo code paths accept multiple PSTs; it
-does not prove decomposition advantage. Evidence is in
+The authoritative two-PST case5 artifact uses zero-cost three-position PSTs on
+cycle branches `(5,2)`. Its selector width `6` versus analytical Cartesian domain `9`
+is recorded explicitly, and B2-B5/M report no active Cartesian materialization.
+B1 and B3/B4/B5/M all choose `(-1,1)` with AC truth objective
+`15004.650508221732`; the maximum AC balance residual is
+`7.989e-12`, and every maximum limit violation is zero. B4 takes about
+`800.76 s` and M about `889.81 s`; all Luo variants visited `9/9` tap vectors.
+B2 chooses `(0,0)` with a `14.54074%` valid LB/AC-UB gap. These runs are
+negative runtime evidence: they prove factorized construction and exact
+small-case selection for B3/B4/B5/M, but not pruning, speed, or scaling benefit.
+Raw and rendered evidence is in
 `results/experiments/pglib_case5_pst2_comparators.json/.md`.
 
-The open gates are:
+The refreshed case14 factorized regression has selector width `7` and an
+analytical seven-point domain. B1 and B3/B4/B5/M choose tap `-2` with truth
+objective `2177.013687794859`; the maximum AC balance residual is
+`8.119e-13`, and every maximum limit violation is zero. B2 chooses `+2` with a
+`0.230083%` valid LB/AC-UB gap. Every Luo variant visits `7/7` taps, and M has
+no branching oracle, so case14 proves transfer and exactness but no spatial-
+branching benefit. Evidence is in
+`results/experiments/pglib_case14_comparators.json/.md`.
 
-1. **Transfer breadth.** The standard path has passed `case5_pjm` and
-   `case14_ieee` with one PST. `case9` is not in PGLib v23.07 and cannot count
-   toward this gate. The next strict case is `case30_ieee`, followed by
-   stressed variants, nontrivial transformers, and larger multi-PST domains
-   without changing the mathematical path.
-2. **Algorithmic benefit.** With perspective core weight `0.99`,
-   the master floor is `5.685621e-4`; sixteen selective pOBBT rows per scenario,
-   `32` in the two-scenario run, remain active through Kocuk/Luo. The strict
-   absolute tolerance is `5e-7`, the angle branching tolerance is `1e-8`, and a
-   separate certificate processes at least three spatial nodes. This closes the
-   demo without visiting tap `+1`. On both standard cases M visits all seven
-   taps; case14 needs no child spatial node and M is not faster than its
-   root-only B5 ablation. The two-PST case5 gate also visits all nine vectors
-   and is slower than B5. No decomposition-performance claim is supported yet.
-3. **Uncertainty evidence.** The two multipliers `(0.999, 1.001)` and total
-   variation radius `0.4` are an integration test only. A publication claim
-   needs documented uncertainty construction, calibrated ambiguity radii, and
-   out-of-sample risk comparisons.
-4. **Scale and remaining comparators.** The complete B0-B5-M surface is now
-   implemented, including one-model B2 and root-only B5. The current standard
-   master still uses one binary per Cartesian tap vector, so its width grows as
-   the product of device-domain sizes. Replacing that publication blocker with
-   a factorized per-PST encoding, then running component ablations, 4+ PSTs,
-   repeated timing, larger domains, and anytime LB/UB records remains open.
+The next strict PGLib gate is not closed. On `case30_ieee`, the current zero-tap
+placement ACOPF reached the default `300 s` limit with a feasible incumbent and
+returned `TIME_LIMIT_WITH_SOLUTION`. `build_publication_study` correctly
+rejected that result because the predeclared placement rule requires an
+`OPTIMAL` zero-tap baseline before ranking cycle branches. This is the next
+numerical blocker; there is no case30 comparator artifact and no case30 closure
+claim.
 
-The experiment design and current checkpoint are recorded in
-`docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md`
-`results/experiments/meshed_topology_gate.md`, and
-`results/experiments/pglib_case14_comparators.md`. Until these four gates close,
-the correct publication status is `PARTIAL / NOT READY FOR TRANS SUBMISSION`.
+## Remaining Publication Gaps
+
+The current status is deliberately split:
+
+- small-case theory closure: `PASS`;
+- factorized Kocuk-Luo correctness/architecture closure: `PASS`;
+- scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
+
+The main remaining gates are:
+
+1. **Case30 baseline and transfer.** Obtain an optimal, physically audited
+   zero-tap placement solve under a predeclared numerical protocol, then run and
+   inspect the full B0-B5-M raw artifact. A time-limited incumbent is not enough
+   for placement.
+2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
+   nontrivial multi-PST instances. Current case5 two-PST evidence is explicitly
+   negative, and case14 supplies no branching benefit.
+3. **Scale and ablation.** Run predeclared 4/6-PST and 13-tap settings, component
+   ablations, larger PGLib cases, fixed-budget anytime LB/UB records, peak
+   memory, and at least three timed repetitions after warm-up.
+4. **Uncertainty and DRO value.** Replace integration-only scenarios with a
+   documented uncertainty design, calibrated ambiguity radii, common-random-
+   number out-of-sample batches, confidence intervals, and effect sizes.
+5. **Submission evidence.** Complete reproducibility metadata, statistical
+   analysis, claim/reference integrity against the manuscript, and independent
+   domain/methodology/adversarial review.
+
+Until those gates close, the correct publication status is
+`PARTIAL / NOT READY FOR TRANS SUBMISSION`.

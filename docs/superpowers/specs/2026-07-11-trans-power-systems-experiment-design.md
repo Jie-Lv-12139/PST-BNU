@@ -187,43 +187,49 @@ substantial compute time.
 
 Current execution state:
 
-- items 1 and 2 are implemented and regression-tested;
-- item 3 is complete on the chorded mesh: the strict two-scenario active path
-  matches the nonzero AC tap, avoids visiting the third tap, and closes at a
-  `0.00453%` relative gap;
-- items 4 and 5 are complete on immutable PGLib-OPF v23.07 `case5_pjm` data.
-  The seven-position, zero-cost PST is placed on cycle branch `4-5`; B1, B3,
-  B4, and M select tap `-2`. B3 closes at `0.032886%`, B4 at `9.29e-8%`, and
-  M at `6.06e-8%`. The raw and rendered comparator artifacts are
-  `results/experiments/pglib_case5_comparators.json/.md`;
-- the variable-level pOBBT rows now pass through each Kocuk node and the Luo raw
-  multiplier ledger. Distinct load scenarios now receive their own perspective
-  floor and pOBBT pool, and the floor is aggregated over the Luo ambiguity set.
-  The Kocuk split rule now uses the paper's midpoint bisection. On the first
-  standard case M still visits all seven taps and is slower than B4. A
-  three-node incumbent spatial tree returns a leaf CGLP row to the master, so
-  the branch path is closed, but this remains a transfer/exactness milestone
-  rather than an algorithmic-benefit result.
-- B2 is now a single binary-selector finite-disjunction MISOCP, not fixed-tap
-  enumeration. B5 retains M's perspective and pOBBT rows but permits only the
-  Kocuk root node. B4/M no longer have the old first-visit root-only override,
-  and main-loop versus certificate work is reported separately;
-- the seven-position `case14_ieee` exactness gate is complete. A zero-tap-only
-  loading rule places the PST on nontransformer cycle branch `1-5`; B1 and
-  B3/B4/B5/M select nonzero tap `-2`. B4/B5/M close near `5e-7%`; direct B2
-  returns a valid `0.062720%` LB/AC-UB gap at tap `-3`. Every Luo method visits
-  all seven taps and M builds no child node, so this is transfer/exactness
-  evidence, not algorithmic benefit.
-- the first two-PST standard gate is complete on case5 with branches `(5,2)`
-  and nine tap vectors. B1 and B3/B4/B5/M select `(-1,1)`, but every Luo method
-  visits all nine vectors and M is slower than B5. This is multi-PST
-  correctness and negative performance evidence. The current one-binary-per-
-  Cartesian-vector master must be factorized per PST before 4/6-device scaling
-  can support a publication claim;
-  The next strict PGLib gate is `case30_ieee`.
-  Optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
-  that gate. Multiple-PST tests must pass before substantial `case57+`
-  campaigns.
+- the original five-item mesh and standard-case milestone is implemented. The
+  chorded-mesh path selects the nonzero zero-cost tap and closes at `0.00453%`;
+  immutable PGLib v23.07 case5 and case14 artifacts expose B0-B5-M;
+- the active standard-case architecture is factorized end to end. It uses
+  per-PST binaries `y_{p,k}`, local four-variable PST branch copies, additive
+  perspective anchors, factorized `R y + Q x >= s` pOBBT rows, product-simplex
+  fixed/singleton-complement CGLP regions, a block-one-hot Luo MILP master, and
+  no product-derived iteration limit. Only B1 materializes the Cartesian domain;
+- B2 is one factorized finite-disjunction MISOCP followed by one selected-tap AC
+  recovery. B3/B4/B5/M use the same factorized master. Their selected tap is
+  evaluated by the fixed-tap solver-backed Kocuk oracle; scenario CGLP rows are
+  aggregated by the Luo worst-case probability LP and returned to the master;
+- case5 with two zero-cost PSTs on cycle branches `(5,2)` has selector width
+  `6` versus analytical domain `9`. B1 and B3/B4/B5/M select `(-1,1)` at truth
+  `15004.650508221732`, with maximum AC residual `7.989e-12`. B2 selects
+  `(0,0)` with gap `14.54074%`. B4/M take about `800.76/889.81 s`, and every
+  Luo method visits `9/9` vectors. This closes correctness and architecture but
+  is negative runtime evidence;
+- the refreshed case14 factorized gate has width `7`; B1 and B3/B4/B5/M select
+  `-2` at truth `2177.013687794859`, with maximum AC residual `8.119e-13`.
+  B2 selects `+2` at gap `0.230083%`; every Luo method visits `7/7`, and M has
+  no branching oracle. This is transfer/exactness evidence, not algorithmic
+  benefit;
+- the next strict gate, `case30_ieee`, is blocked before PST placement. The
+  zero-tap placement ACOPF reached its default `300 s` limit and returned
+  `TIME_LIMIT_WITH_SOLUTION`; `build_publication_study` correctly rejected it
+  because placement requires an `OPTIMAL` baseline. No case30 artifact exists;
+- optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
+  the strict progression. Case57+ compute remains deferred until the case30
+  numerical protocol is resolved.
+
+Current gate ledger:
+
+- [x] G1 general-mesh correctness on the declared small topology and standard
+  paths;
+- [x] G2 exact small-case agreement for case5 two-PST and case14 factorized
+  artifacts;
+- [ ] G3 algorithmic benefit: current multi-PST runtime/oracle evidence is
+  negative;
+- [ ] G4 DRO benefit: only integration-scale uncertainty is exercised;
+- [ ] G5 publication reproducibility: immutable raw artifacts exist for the
+  closed small gates, but repeated runs, statistics, case30+, and the complete
+  manuscript evidence package remain open.
 
 ## Publication Readiness Interpretation
 

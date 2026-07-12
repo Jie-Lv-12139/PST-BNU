@@ -5,30 +5,52 @@
 - Origin: approved architecture discussion and local literature audit
 - Origin Date: `2026-07-12`
 - Approval: user approved end-to-end option A on `2026-07-12`
-- Verification Status: `DESIGN_APPROVED_NOT_IMPLEMENTED`
+- Verification Status: `IMPLEMENTED_AND_SMALL_CASE_VERIFIED_PUBLICATION_PARTIAL`
 - Target: scalable B2/B5/M experiments for an IEEE Transactions on Power
   Systems submission
 
 ## Problem
 
-The current standard-case implementation represents every complete PST tap
-vector with one binary selector. For PST devices $p\in\mathcal P$, with local
-tap sets \(\mathcal T_p\), that encoding uses
+Before this milestone, the standard-case implementation represented every
+complete PST tap vector with one binary selector. For PST devices
+$p\in\mathcal P$, with local tap sets \(\mathcal T_p\), that encoding used
 
 \[
 \left|\mathcal T\right|=\prod_{p\in\mathcal P}|\mathcal T_p|
 \]
 
-binary variables. The same Cartesian width appears in the Luo master,
+binary variables. The same Cartesian width appeared in the Luo master,
 perspective recourse, pOBBT rows, BNU/CGLP cuts, direct B2 formulation, and the
-default iteration limit. The two-PST case5 experiment therefore establishes
-correctness but still visits all nine complete tap vectors. Scaling that design
-to four or six PSTs would test an avoidable encoding bottleneck rather than the
-paper's decomposition method.
+default iteration limit. That architecture has now been replaced end to end on
+the B2-B5/M path. The external B1 truth audit remains Cartesian by design.
 
-The implementation must replace the active Cartesian encoding end to end. A
-Cartesian tap-vector list may remain only in B1 and small-domain validation. It
-must not drive B2, B3, B4, B5, or M.
+The implementation replaces the active Cartesian encoding end to end. A
+Cartesian tap-vector list remains only in B1 and small-domain validation. It
+does not drive B2, B3, B4, B5, or M.
+
+## Implementation Checkpoint
+
+The factorized architecture is implemented and verified on the approved small
+gates:
+
+- case5 with two PSTs uses six master binaries for an analytical nine-point
+  domain; B2-B5/M report no active Cartesian materialization;
+- B1 and B3/B4/B5/M select `(-1,1)` at truth objective
+  `15004.650508221732`, with maximum AC residual `7.989e-12`;
+- B4 and M take about `800.76 s` and `889.81 s`, and every Luo method visits
+  `9/9` tap vectors, so the evidence is correctness plus negative performance,
+  not a scalability result;
+- the refreshed factorized case14 gate uses width seven, selects `-2` in
+  B1/B3/B4/B5/M at truth objective `2177.013687794859`, and has maximum AC
+  residual `8.119e-13`; B2 selects `+2` with gap `0.230083%`, every Luo method
+  visits `7/7`, and M does not branch;
+- case30 is not closed: its zero-tap placement ACOPF returned
+  `TIME_LIMIT_WITH_SOLUTION` at the default `300 s`, and the placement builder
+  correctly rejected it because the placement baseline must be `OPTIMAL`.
+
+Accordingly, the selector and small-case correctness architecture are closed,
+while scaling, runtime advantage, DRO, repeated timing, and TPWRS readiness
+remain `PARTIAL`.
 
 ## Scope And Invariants
 
@@ -278,8 +300,14 @@ iteration limit. It stops on one of these auditable conditions:
 
 1. certified relative gap tolerance;
 2. explicit user iteration or time budget;
-3. a repeated master tap vector with no lower-bound improvement, reported as a
-   non-successful stall rather than silently enumerated again.
+3. a repeated master tap vector with no lower-bound improvement, reported as
+   `repeated_master_point_no_progress` rather than silently enumerated again.
+
+The recorded `termination_reason` preserves the pre-certificate loop exit. A
+final solver-backed certificate may close the certified gap after a non-gap
+stop; success is therefore determined from the final certified gap and solver
+status rather than categorically from the termination token. An infeasible
+final master remains a failure.
 
 Finite-domain exhaustive truth remains outside the active loop. Exact-oracle
 finite convergence follows the Luo framework because the factorized binary set
@@ -334,54 +362,58 @@ make this structural, not merely trust a result flag.
 
 ## TDD Acceptance Gates
 
-Implementation is not complete until all gates pass:
+Implementation gate status:
 
-1. **Selector bijection:** two heterogeneous PST tap sets encode and decode
+- [x] **Selector bijection:** two heterogeneous PST tap sets encode and decode
    every small pure point; selector width equals the sum, not the product.
-2. **No-product construction:** active selector and master tests fail if
+- [x] **No-product construction:** active selector and master tests fail if
    `tap_vectors()` is called.
-3. **CGLP region:** the singleton complement contains every nonselected pure
+- [x] **CGLP region:** the singleton complement contains every nonselected pure
    point, excludes the selected point, and matches their convex hull on small
    heterogeneous blocks.
-4. **Pure-point recourse:** factorized SOCP at every small two-PST pure point
+- [x] **Pure-point recourse:** factorized SOCP at every small two-PST pure point
    matches the existing fixed-tap Kocuk root objective within solver tolerance.
-5. **Factorized B2:** one MISOCP matches exhaustive fixed-tap root truth on a
+- [x] **Factorized B2:** one MISOCP matches exhaustive fixed-tap root truth on a
    small two-PST study without an active Cartesian selector.
-6. **pOBBT validity:** every generated lower and upper cut is valid at all pure
+- [x] **pOBBT validity:** every generated lower and upper cut is valid at all pure
    points used by the small audit, and Kocuk reports the rows as solver-active.
-7. **Luo closure:** case5 with two PSTs returns the exhaustive AC truth tap
+- [x] **Luo closure:** case5 with two PSTs returns the exhaustive AC truth tap
    `(-1, 1)`, closes the declared gap, and uses factorized master rows.
-8. **Physical certificate:** every selected result has AC balance residual and
+- [x] **Physical certificate:** every selected result has AC balance residual and
    maximum limit violation at most `1e-6`.
-9. **Regression:** current ring, chorded mesh, case5, and case14 strict tests
+- [x] **Regression:** current ring, chorded mesh, case5, and case14 strict tests
    remain green.
-10. **Scaling evidence:** a synthetic selector-layout test demonstrates 4 PSTs
+- [x] **Scaling evidence:** a synthetic selector-layout test demonstrates 4 PSTs
     with 13 taps require 52 master binaries rather than 28,561.
 
-Coverage must remain at least 80 percent for newly introduced selector and
-region modules. Solver integration tests are required in addition to unit
-tests.
+The Task 8 trace measured selector-path coverage at `91.74%` and CGLP region
+coverage at `95.85%`, above the required `80%`. The two authoritative regression
+commands passed `70` tests plus `242` subtests and `93` tests, respectively.
 
 ## Migration And Experiment Gate
 
-The migration order is:
+Migration status:
 
-1. selector layout and CGLP regions;
-2. factorized perspective recourse and pOBBT;
-3. factorized B2;
-4. factorized Luo master and Kocuk pOBBT injection;
-5. case5 two-PST exactness and non-enumeration rerun;
-6. case14 regression;
-7. case30 B0-B5-M experiment;
-8. larger multi-PST, uncertainty, ablation, repetition, and statistical runs.
+- [x] selector layout and CGLP regions;
+- [x] factorized perspective recourse and pOBBT;
+- [x] factorized B2;
+- [x] factorized Luo master and Kocuk pOBBT injection;
+- [x] case5 two-PST exactness and non-materialization rerun;
+- [x] case14 factorized regression;
+- [ ] case30 B0-B5-M experiment: blocked before placement by the non-optimal
+  `TIME_LIMIT_WITH_SOLUTION` zero-tap baseline at `300 s`;
+- [ ] larger multi-PST, uncertainty, ablation, repetition, and statistical
+  runs.
 
 The old Cartesian active path is removed rather than retained behind a runtime
 flag. A compatibility wrapper is acceptable only for B1 audit utilities.
 
-Substantial case57+ compute is forbidden until gates 1 through 9 pass. Passing
-the factorization milestone proves implementation scalability of the discrete
-interface; it does not by itself prove algorithmic superiority. Publication
-readiness remains `PARTIAL` until the full experimental design gates are met.
+Substantial case57+ compute remains forbidden until the case30 numerical
+blocker and the predeclared release gates are resolved. Passing the
+factorization milestone proves additive implementation structure of the
+discrete interface; it does not by itself prove algorithmic superiority.
+Publication readiness remains `PARTIAL` until the full experimental design
+gates are met.
 
 ## Validity Traps
 

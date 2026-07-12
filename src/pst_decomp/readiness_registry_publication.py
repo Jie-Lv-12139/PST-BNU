@@ -30,19 +30,24 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         True,
         "results/experiments/pglib_case14_comparators.md",
         "The zero-tap AC loading rule places a zero-cost seven-position PST "
-        "on cycle branch 1-5. B1 and B3/B4/B5/M select nonzero tap -2; B4, "
-        "B5, and M close below 1e-6 percent. M needs no child node here, so "
-        "the row proves transfer and exactness rather than branching benefit.",
+        "on cycle branch 1-5. The factorized selector has width 7; B1 and "
+        "B3/B4/B5/M select nonzero tap -2 at objective 2177.013687794859. "
+        "B2 selects +2 with a 0.230083 percent gap. Every Luo method visits "
+        "7/7 taps and M needs no child node, so this proves transfer and "
+        "exactness rather than branching benefit.",
     ),
     EvidenceSpec(
         "PGLib two-PST correctness gate",
         "complete",
         True,
         "results/experiments/pglib_case5_pst2_comparators.md",
-        "Two zero-cost three-position PSTs on cycle branches 5 and 2 recover "
-        "the exhaustive nonzero vector (-1,1). Every Luo method visits all "
-        "nine vectors and M is slower than B5, so the performance/scaling "
-        "gate stays open.",
+        "Two zero-cost three-position PSTs on cycle branches 5 and 2 use "
+        "factorized selector width 6 versus analytical Cartesian domain 9; "
+        "B2-B5/M active-path Cartesian materialization is false. B1 and "
+        "B3/B4/B5/M recover (-1,1), but every Luo method visits 9/9 vectors. "
+        "B4 and M take about 800.76 and 889.81 seconds, respectively, so this "
+        "is negative runtime evidence and the performance/scaling gate stays "
+        "open.",
     ),
     EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",

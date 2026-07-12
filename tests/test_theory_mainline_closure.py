@@ -82,6 +82,35 @@ class TheoryMainlineClosureTests(unittest.TestCase):
         self.assertIn("best tap is `-1`", text)
         self.assertIn("zero tap is feasible but worse", text)
 
+    def test_current_model_records_factorized_standard_case_system(self):
+        text = Path("docs/current_mathematical_model.md").read_text(encoding="utf-8")
+
+        self.assertIn("y_{p,k}", text)
+        self.assertIn("sum_{k in T_p} y_{p,k} = 1", text)
+        self.assertIn("n_y = sum_{p in P} |T_p|", text)
+        self.assertIn("z_{p,k}", text)
+        self.assertIn("1 + sum_p |T_p|", text)
+        self.assertIn("R y + Q x >= s", text)
+        self.assertIn("product-simplex", text)
+        self.assertIn("sum_p y_{p,k_p^*} <= |P| - 1", text)
+        self.assertIn("factorized_per_pst_one_hot", text)
+        self.assertIn("default wall budget is 1800 seconds", text)
+        self.assertIn("repeated_master_point_no_progress", text)
+        self.assertIn("`termination_reason` preserves", text)
+        self.assertIn("final certified gap and solver status", text)
+        self.assertIn("Cartesian product is materialized only by B1", text)
+        self.assertIn("selector width `6` versus analytical Cartesian domain `9`", text)
+        self.assertIn("all Luo variants visited `9/9` tap vectors", text)
+        self.assertIn("negative runtime evidence", text)
+        self.assertNotIn(
+            "master still uses one binary per Cartesian tap vector",
+            text,
+        )
+        self.assertNotIn(
+            "non-gap exit cannot be relabeled as successful closure",
+            text,
+        )
+
     def test_closure_passes_when_pst_benders_and_kocuk_are_connected(self):
         closure = build_theory_mainline_closure()
 

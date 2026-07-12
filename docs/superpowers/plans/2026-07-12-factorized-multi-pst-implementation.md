@@ -8,6 +8,12 @@
 
 **Tech Stack:** Python 3.13, frozen dataclasses, NumPy, SciPy `milp`/`linprog`, CVXPY with CLARABEL and GUROBI, pytest/unittest, PGLib-OPF v23.07.
 
+**Execution Status:** Tasks 1-7 and Task 8 Steps 1-6 are verified and recorded.
+The two release suites passed `70` tests plus `242` subtests and `93` tests;
+selector and region coverage are `91.74%` and `95.85%`. Task 8 Step 7 and
+case30 remain open because the `300 s` zero-tap placement baseline returned
+`TIME_LIMIT_WITH_SOLUTION` rather than the required `OPTIMAL` status.
+
 ---
 
 ## File Map
@@ -37,7 +43,7 @@
 - Create: `tests/test_matpower_factorized_selector.py`
 - Modify: `src/pst_decomp/matpower_network.py`
 
-- [ ] **Step 1: Write failing selector tests**
+- [x] **Step 1: Write failing selector tests**
 
 ```python
 import itertools
@@ -71,7 +77,7 @@ class PSTSelectorLayoutTests(unittest.TestCase):
             layout.decode((0.5, 0.5, 0, 1, 0, 0))
 ```
 
-- [ ] **Step 2: Run the selector tests and verify RED**
+- [x] **Step 2: Run the selector tests and verify RED**
 
 Run:
 
@@ -81,7 +87,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_sel
 
 Expected: collection fails because `PSTSelectorLayout` does not exist.
 
-- [ ] **Step 3: Implement the immutable layout and study accessor**
+- [x] **Step 3: Implement the immutable layout and study accessor**
 
 Add this public shape to `matpower_network.py`:
 
@@ -142,7 +148,7 @@ class PSTSelectorLayout:
 
 Add `MatpowerPSTCase.selector_layout` and make `tap_vector_count` delegate only to `cartesian_point_count`; do not call `tap_vectors()`.
 
-- [ ] **Step 4: Run selector and existing network tests**
+- [x] **Step 4: Run selector and existing network tests**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_selector.py tests/test_matpower_network.py -q
@@ -150,7 +156,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_sel
 
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit the selector milestone**
+- [x] **Step 5: Commit the selector milestone**
 
 ```bash
 git add src/pst_decomp/matpower_network.py tests/test_matpower_factorized_selector.py
@@ -163,7 +169,7 @@ git commit -m "feat: add factorized PST selector layout"
 - Create: `tests/test_matpower_factorized_cglp.py`
 - Modify: `src/pst_decomp/matpower_cglp.py`
 
-- [ ] **Step 1: Write failing region tests**
+- [x] **Step 1: Write failing region tests**
 
 ```python
 import itertools
@@ -196,7 +202,7 @@ class FactorizedCGLPRegionTests(unittest.TestCase):
         self.assertFalse(region.contains((0, 1, 0, 0, 0)))
 ```
 
-- [ ] **Step 2: Run the CGLP tests and verify RED**
+- [x] **Step 2: Run the CGLP tests and verify RED**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_cglp.py -q
@@ -204,7 +210,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_cgl
 
 Expected: imports fail for the three product-selector region functions.
 
-- [ ] **Step 3: Implement block equalities and singleton complement**
+- [x] **Step 3: Implement block equalities and singleton complement**
 
 Use `FirstStageRegion` rows in the existing `F y >= a` convention:
 
@@ -258,7 +264,7 @@ def _selected_indicator(block_sizes, selected_indices):
 
 Retain the old one-block functions as wrappers around these functions.
 
-- [ ] **Step 4: Run region and existing decomposition tests**
+- [x] **Step 4: Run region and existing decomposition tests**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_cglp.py tests/test_luo_mehrotra_decomposition.py -q
@@ -266,7 +272,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_cgl
 
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit the CGLP milestone**
+- [x] **Step 5: Commit the CGLP milestone**
 
 ```bash
 git add src/pst_decomp/matpower_cglp.py tests/test_matpower_factorized_cglp.py
@@ -279,7 +285,7 @@ git commit -m "feat: add product-simplex CGLP regions"
 - Create: `tests/test_matpower_factorized_perspective.py`
 - Modify: `src/pst_decomp/matpower_perspective.py`
 
-- [ ] **Step 1: Write RED tests for additive dimensions and pure-point exactness**
+- [x] **Step 1: Write RED tests for additive dimensions and pure-point exactness**
 
 Build a case5 study with PSTs on branches 5 and 2, each using `(-1, 0, 1)`. Assert:
 
@@ -300,7 +306,7 @@ for taps in study.tap_vectors():
 
 Add a structural test that patches `MatpowerPSTCase.tap_vectors` to raise while `build_matpower_perspective_root_floor` and `build_matpower_perspective_obbt_pool` still complete.
 
-- [ ] **Step 2: Run the perspective tests and verify RED**
+- [x] **Step 2: Run the perspective tests and verify RED**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_perspective.py -q
@@ -308,7 +314,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_per
 
 Expected: root-floor evidence fields are absent and the patched `tap_vectors()` call fails.
 
-- [ ] **Step 3: Replace Cartesian anchors with product-simplex anchors**
+- [x] **Step 3: Replace Cartesian anchors with product-simplex anchors**
 
 Implement `_normalise_anchor(study, y_anchor)` using every selector block and replace `_core_anchors` with:
 
@@ -337,7 +343,7 @@ def _factorized_anchors(layout, core_weight):
     return anchors
 ```
 
-- [ ] **Step 4: Replace full-state `z` with branch-local copy blocks**
+- [x] **Step 4: Replace full-state `z` with branch-local copy blocks**
 
 Change `_PerspectiveVariables.z` to a tuple of CVXPY matrices, one of shape `(K_p, 4)` per PST. For each device, add bound links to `(v_i, v_j, c_b, s_b)` and an aggregate equality. Build one branch-flow tuple per network branch: use summed local-tap expressions on PST branches and direct shared-state expressions elsewhere. Keep balances, thermal SOCs, EC, AT, generator, and cost rows on the shared state.
 
@@ -351,11 +357,11 @@ gradient = tuple(
 )
 ```
 
-- [ ] **Step 5: Compute a floor without pure-point enumeration**
+- [x] **Step 5: Compute a floor without pure-point enumeration**
 
 Solve `min eta` over continuous product-simplex rows with `eta >= cut_j(y)` using SciPy `linprog`. Store `selector_width`, `selector_block_sizes`, `anchor_count`, and `local_copy_count` in `MatpowerPerspectiveRootFloor`; remove its Cartesian `tap_vectors` field.
 
-- [ ] **Step 6: Run perspective, Kocuk-root, and dual tests**
+- [x] **Step 6: Run perspective, Kocuk-root, and dual tests**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_perspective.py tests/test_matpower_kocuk_node.py tests/test_parametric_obbt.py -q
@@ -363,7 +369,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_per
 
 Expected: all tests pass, including pure-point objective agreement.
 
-- [ ] **Step 7: Commit the perspective milestone**
+- [x] **Step 7: Commit the perspective milestone**
 
 ```bash
 git add src/pst_decomp/matpower_perspective.py tests/test_matpower_factorized_perspective.py
@@ -377,11 +383,11 @@ git commit -m "feat: factorize PST perspective recourse"
 - Modify: `tests/test_matpower_factorized_perspective.py`
 - Modify: `tests/test_matpower_kocuk_node.py`
 
-- [ ] **Step 1: Add RED tests for cut width, validity, and solver activity**
+- [x] **Step 1: Add RED tests for cut width, validity, and solver activity**
 
 For every pure two-PST tap vector, encode with `study.selector_layout.encode`, solve each pOBBT variable's fixed-tap root model, and assert every lower/upper cut is satisfied within `1e-5`. Solve one Kocuk node with the pool and assert `parametric_obbt_cut_count == len(pool.cuts)` and the dual inventory includes the same number of `parametric_obbt` rows.
 
-- [ ] **Step 2: Run the pOBBT tests and verify RED**
+- [x] **Step 2: Run the pOBBT tests and verify RED**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_perspective.py tests/test_matpower_kocuk_node.py -q
@@ -389,7 +395,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_per
 
 Expected: Kocuk rejects factorized cut width because it still creates a Cartesian selector.
 
-- [ ] **Step 3: Evaluate pOBBT rows at factorized pure points**
+- [x] **Step 3: Evaluate pOBBT rows at factorized pure points**
 
 Replace the Cartesian lookup in `_add_parametric_obbt_constraints` with:
 
@@ -399,7 +405,7 @@ y = study.selector_layout.encode(study.validate_tap_vector(taps))
 
 Do not change the fixed-tap Kocuk branch-flow, spatial boxes, EC/AT, or cycle-cut logic.
 
-- [ ] **Step 4: Run pOBBT and spatial-node tests**
+- [x] **Step 4: Run pOBBT and spatial-node tests**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_perspective.py tests/test_matpower_kocuk_node.py tests/test_ring_solver_backed_spatial_bnb.py tests/test_spatial_branching.py -q
@@ -407,7 +413,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_per
 
 Expected: all tests pass.
 
-- [ ] **Step 5: Commit the pOBBT milestone**
+- [x] **Step 5: Commit the pOBBT milestone**
 
 ```bash
 git add src/pst_decomp/matpower_kocuk.py tests/test_matpower_factorized_perspective.py tests/test_matpower_kocuk_node.py
@@ -421,7 +427,7 @@ git commit -m "feat: inject factorized pOBBT into Kocuk nodes"
 - Modify: `src/pst_decomp/matpower_direct_disjunction.py`
 - Modify: `tests/test_matpower_direct_disjunction.py`
 
-- [ ] **Step 1: Add a two-PST RED test and structural no-product test**
+- [x] **Step 1: Add a two-PST RED test and structural no-product test**
 
 Compute exhaustive fixed-tap Kocuk root truth before patching. Then patch `MatpowerPSTCase.tap_vectors` to raise and call B2. Assert:
 
@@ -436,7 +442,7 @@ self.assertEqual(sum(value >= 0.5 for value in direct.selector_values[:3]), 1)
 self.assertEqual(sum(value >= 0.5 for value in direct.selector_values[3:]), 1)
 ```
 
-- [ ] **Step 2: Run the B2 tests and verify RED**
+- [x] **Step 2: Run the B2 tests and verify RED**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_direct_disjunction.py -q
@@ -444,15 +450,15 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_direct_disjunc
 
 Expected: the patched Cartesian tap-vector call fails.
 
-- [ ] **Step 3: Add one binary equality per selector block**
+- [x] **Step 3: Add one binary equality per selector block**
 
 In `build_matpower_direct_disjunction_model`, create `selector = cp.Variable(layout.width, boolean=True)` and add `cp.sum(selector[block]) == 1.0` for every block. Reuse the factorized local-copy recourse from Task 3 and apply factorized pOBBT coefficients directly.
 
-- [ ] **Step 4: Decode the solver selector without Cartesian lookup**
+- [x] **Step 4: Decode the solver selector without Cartesian lookup**
 
 Use `study.selector_layout.decode(selector_values)` and add the four evidence fields from Step 1 to `MatpowerDirectDisjunctionResult`. Keep one GUROBI solve and one AC recovery call.
 
-- [ ] **Step 5: Run B2 and benchmark comparator tests**
+- [x] **Step 5: Run B2 and benchmark comparator tests**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_direct_disjunction.py tests/test_pglib_publication_benchmark.py -q
@@ -460,7 +466,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_direct_disjunc
 
 Expected: all tests pass.
 
-- [ ] **Step 6: Commit the B2 milestone**
+- [x] **Step 6: Commit the B2 milestone**
 
 ```bash
 git add src/pst_decomp/matpower_perspective.py src/pst_decomp/matpower_direct_disjunction.py tests/test_matpower_direct_disjunction.py
@@ -473,13 +479,13 @@ git commit -m "feat: factorize direct PST disjunction"
 - Modify: `src/pst_decomp/matpower_luo.py`
 - Modify: `tests/test_matpower_luo_decomposition.py`
 
-- [ ] **Step 1: Add RED tests for master width and active-path non-enumeration**
+- [x] **Step 1: Add RED tests for master width and active-path non-enumeration**
 
 Add a two-PST B3 test that patches `MatpowerPSTCase.tap_vectors` to raise during `solve_matpower_luo_decomposition`. Assert the result has selector width 6, Cartesian analytical count 9, `active_path_materialized_tap_vectors is False`, and every master cut coefficient has width 6.
 
 Add a direct `_solve_master` test with two one-hot blocks and affine cuts whose optimum is known, asserting decoding returns the intended tap vector without a Cartesian list.
 
-- [ ] **Step 2: Run Luo tests and verify RED**
+- [x] **Step 2: Run Luo tests and verify RED**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_luo_decomposition.py -q
@@ -487,19 +493,19 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_luo_decomposit
 
 Expected: active master calls `tap_vectors()` and fails.
 
-- [ ] **Step 3: Replace master rows and decoding**
+- [x] **Step 3: Replace master rows and decoding**
 
 Build one equality row per `layout.block_slice(device_index)`, set integrality on all `layout.width` selectors, and append `eta`. Decode with `layout.decode`; construct returned integral `y` with `layout.encode`. Use additive tie coefficients based on each local tap's absolute value and local order.
 
-- [ ] **Step 4: Replace CGLP selected-index arguments**
+- [x] **Step 4: Replace CGLP selected-index arguments**
 
 Pass `layout.block_sizes` and the flat selected indices from `layout.encode(tap_vector)` into `fixed_product_selector_region` and `product_selector_complement_region`. Create zero node coefficients with `layout.width`. Use the factorized pure point as `y_current` and in branching-certificate aggregation.
 
-- [ ] **Step 5: Remove product-based floors and iteration limits**
+- [x] **Step 5: Remove product-based floors and iteration limits**
 
-Use the factorized perspective LP floor from each scenario. Add an optional positive `max_wall_seconds` argument and replace the `tap_vector_count + 2` default loop with gap, explicit `max_iterations`, explicit wall time, and repeated-point-no-progress termination. Add `termination_reason` and `repeated_master_point_count`; do not silently report a stalled or time-limited result as `PASS`.
+Use the factorized perspective LP floor from each scenario. Add an optional positive `max_wall_seconds` argument and replace the `tap_vector_count + 2` default loop with gap, explicit `max_iterations`, explicit wall time, and `repeated_master_point_no_progress` termination. Add `termination_reason` and `repeated_master_point_count`; preserve the pre-certificate stop token, then decide `PASS` from the final solver-backed certificate gap/status so a later valid certificate can close an iteration-, wall-, or repeat-stopped run.
 
-- [ ] **Step 6: Add structural evidence to `MatpowerLuoResult`**
+- [x] **Step 6: Add structural evidence to `MatpowerLuoResult`**
 
 Add:
 
@@ -516,7 +522,7 @@ repeated_master_point_count: int
 
 Set encoding to `factorized_per_pst_one_hot` and materialization to false from executed structure, not from an option.
 
-- [ ] **Step 7: Run Luo unit and integration tests**
+- [x] **Step 7: Run Luo unit and integration tests**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_luo_decomposition.py tests/test_matpower_factorized_cglp.py tests/test_matpower_factorized_perspective.py -q
@@ -524,7 +530,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_luo_decomposit
 
 Expected: all tests pass.
 
-- [ ] **Step 8: Commit the Luo milestone**
+- [x] **Step 8: Commit the Luo milestone**
 
 ```bash
 git add src/pst_decomp/matpower_luo.py tests/test_matpower_luo_decomposition.py
@@ -541,18 +547,18 @@ git commit -m "feat: factorize Luo PST master"
 - Regenerate: `results/experiments/pglib_case5_pst2_comparators.json`
 - Regenerate: `results/experiments/pglib_case5_pst2_comparators.md`
 
-- [ ] **Step 1: Add RED result-schema tests**
+- [x] **Step 1: Add RED result-schema tests**
 
 Require B2-B5/M rows to expose factorized encoding, selector count 6, Cartesian analytical count 9, no active materialization, and termination reason. Keep B1 explicitly exhaustive.
 
-- [ ] **Step 2: Remove the benchmark's product-sized Luo iteration argument**
+- [x] **Step 2: Remove the benchmark's product-sized Luo iteration argument**
 
 Delete `max_iterations=study.tap_vector_count + 2` from `_run_method`. Thread the new evidence fields through comparator rows and JSON/Markdown rendering.
 
-- [ ] **Step 3: Run the focused two-PST matrix**
+- [x] **Step 3: Run the focused two-PST matrix**
 
 ```bash
-env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py --case case5 --pst-count 2 --tap-min -1 --tap-max 1
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py --case case5 --pst-count 2 --taps=-1,0,1
 ```
 
 Expected physical gates:
@@ -564,7 +570,7 @@ Expected physical gates:
 - AC balance residual and maximum limit violation are at most `1e-6`;
 - every B2-B5/M row reports six selector binaries and no Cartesian materialization.
 
-- [ ] **Step 4: Run artifact and benchmark tests**
+- [x] **Step 4: Run artifact and benchmark tests**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_pglib_publication_benchmark.py tests/test_pglib_experiment_artifacts.py -q
@@ -572,7 +578,7 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_pglib_publication_bench
 
 Expected: all tests pass and the regenerated artifact status remains honest if any method stalls.
 
-- [ ] **Step 5: Commit the numerical gate**
+- [x] **Step 5: Commit the numerical gate**
 
 ```bash
 git add src/pst_decomp/pglib_publication_benchmark.py src/pst_decomp/pglib_small_case_matrix.py tests/test_pglib_publication_benchmark.py tests/test_pglib_experiment_artifacts.py results/experiments/pglib_case5_pst2_comparators.json results/experiments/pglib_case5_pst2_comparators.md
@@ -587,7 +593,7 @@ git commit -m "feat: close factorized two-PST gate"
 - Modify: `docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md`
 - Modify: `src/pst_decomp/readiness_registry_publication.py`
 
-- [ ] **Step 1: Run the focused factorization suite**
+- [x] **Step 1: Run the focused factorization suite**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_selector.py tests/test_matpower_factorized_cglp.py tests/test_matpower_factorized_perspective.py tests/test_matpower_direct_disjunction.py tests/test_matpower_luo_decomposition.py tests/test_matpower_kocuk_node.py tests/test_pglib_publication_benchmark.py tests/test_pglib_experiment_artifacts.py -q
@@ -595,7 +601,9 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_matpower_factorized_sel
 
 Expected: all tests pass.
 
-- [ ] **Step 2: Run ring, mesh, case5, and case14 regressions**
+Observed: `70 passed, 242 subtests passed in 692.03s`.
+
+- [x] **Step 2: Run ring, mesh, case5, and case14 regressions**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m pytest tests/test_ring_ac_pst.py tests/test_ring_solver_backed_spatial_bnb.py tests/test_ring_benders_decomposition.py tests/test_ring_cycle_topology.py tests/test_ring_parametric_perspective.py tests/test_meshed_topology_gate.py tests/test_pglib_case5_benchmark.py tests/test_pglib_small_case_matrix.py -q
@@ -603,19 +611,24 @@ env PYTHONPATH=src .venv/bin/python -m pytest tests/test_ring_ac_pst.py tests/te
 
 Expected: all selected tests pass; known CLARABEL `optimal_inaccurate` warnings remain warnings only.
 
-- [ ] **Step 3: Measure coverage for new selector/region code**
+Observed: `93 passed, 8 warnings in 566.81s`.
+
+- [x] **Step 3: Measure coverage for new selector/region code**
 
 ```bash
-env PYTHONPATH=src .venv/bin/python -m trace --count --summary --missing --ignore-dir="$PWD/.venv" --coverdir=/tmp/pst-factorized-coverage --module pytest tests/test_matpower_factorized_selector.py tests/test_matpower_factorized_cglp.py -q
+env PYTHONPATH=src .venv/bin/python -m trace --count --summary --missing --ignore-dir="$PWD/.venv" --coverdir=/tmp/pst-factorized-coverage-task8-20260712-184336 --module pytest tests/test_matpower_factorized_selector.py tests/test_matpower_factorized_cglp.py -q
 ```
 
 Expected: the trace summary reports at least 80 percent executable-line coverage for the introduced selector and region paths.
 
-- [ ] **Step 4: Update the mathematical model and project log**
+Observed: `15 passed, 68 subtests passed in 1.29s`; selector path
+`100/109 = 91.74%`, CGLP region module `231/241 = 95.85%`.
+
+- [x] **Step 4: Update the mathematical model and project log**
 
 Document the factorized master, local perspective links, dual/pOBBT coefficients, singleton-complement CGLP, stopping conditions, evidence fields, exact test commands, numerical results, and remaining publication gaps. Mark case30 as authorized only when Tasks 1-7 and regression Step 2 pass.
 
-- [ ] **Step 5: Run static verification**
+- [x] **Step 5: Run static verification**
 
 ```bash
 env PYTHONPATH=src .venv/bin/python -m compileall -q src tests experiments
@@ -625,16 +638,22 @@ git status --short
 
 Expected: compile and whitespace checks succeed; status contains only intended milestone files plus the user-owned untracked `ring_pst_final_certificate.md`.
 
-- [ ] **Step 6: Commit the documentation and release gate**
+- [x] **Step 6: Commit the documentation and release gate**
 
 ```bash
-git add docs/current_mathematical_model.md docs/project_log/2026-07-06-evidence-and-roadmap.md docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md src/pst_decomp/readiness_registry_publication.py
-git commit -m "docs: certify factorized PST experiment gate"
+git add docs/current_mathematical_model.md docs/project_log/2026-07-06-evidence-and-roadmap.md docs/superpowers/specs/2026-07-11-trans-power-systems-experiment-design.md docs/superpowers/specs/2026-07-12-factorized-pst-selector-design.md docs/superpowers/plans/2026-07-12-factorized-multi-pst-implementation.md src/pst_decomp/readiness_registry_publication.py tests/test_readiness.py tests/test_theory_mainline_closure.py
+git commit -m "docs: record factorized Kocuk Luo gate"
 ```
 
 - [ ] **Step 7: Start case30 only after the gate is green**
 
-Run the case30 B0-B5-M matrix with the existing experiment CLI and retain raw JSON before rendering Markdown. Do not label case30 complete until nonzero optimal tap, AC feasibility, solver bounds, factorized evidence, and comparator statuses have been inspected from the raw artifact.
+The gate was authorized after Steps 1-5, but the first case30 placement attempt
+stopped before artifact generation: the zero-tap ACOPF returned
+`TIME_LIMIT_WITH_SOLUTION` at the default `300 s`, while the placement rule
+requires `OPTIMAL`. Keep this step open until a predeclared numerical protocol
+closes the baseline and a raw B0-B5-M artifact is inspected. Do not label
+case30 complete until nonzero optimal tap, AC feasibility, solver bounds,
+factorized evidence, and comparator statuses have all been verified.
 
 ## Completion Rule
 

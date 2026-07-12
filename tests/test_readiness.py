@@ -142,6 +142,24 @@ class TransReadinessTests(unittest.TestCase):
         self.assertTrue(item.blocking)
         self.assertEqual(overall_readiness_verdict(matrix), "not_ready_for_trans_submission")
 
+    def test_two_pst_readiness_note_records_factorized_negative_evidence(self):
+        spec = next(
+            item
+            for item in READINESS_SPECS
+            if item.requirement == "PGLib two-PST correctness gate"
+        )
+
+        self.assertEqual(spec.state, "complete")
+        self.assertIn("selector width 6", spec.note)
+        self.assertIn("analytical Cartesian domain 9", spec.note)
+        self.assertIn("active-path Cartesian materialization is false", spec.note)
+        self.assertIn("9/9", spec.note)
+        self.assertIn("negative runtime evidence", spec.note)
+        self.assertEqual(
+            overall_readiness_verdict(build_trans_readiness_matrix(ROOT)),
+            "not_ready_for_trans_submission",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
