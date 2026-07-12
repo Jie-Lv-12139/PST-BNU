@@ -1,9 +1,30 @@
+import itertools
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from pst_decomp.matpower_bounds import build_matpower_root_bounds
-from pst_decomp.matpower_direct_disjunction import solve_matpower_direct_disjunction
+from pst_decomp.matpower_case import load_pglib_case
+from pst_decomp.matpower_direct_disjunction import (
+    _selector_values,
+    solve_matpower_direct_disjunction,
+)
 from pst_decomp.matpower_kocuk import solve_matpower_kocuk_node
+from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
+
+
+CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
+
+
+def build_two_pst_case5_study() -> MatpowerPSTCase:
+    return MatpowerPSTCase(
+        network=load_pglib_case(CASE_PATH),
+        pst_devices=(
+            PSTDevice(5, (-1, 0, 1), 1.0),
+            PSTDevice(2, (-1, 0, 1), 1.0),
+        ),
+    )
 
 
 class MatpowerDirectDisjunctionTests(unittest.TestCase):
@@ -53,6 +74,71 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
     def test_invalid_time_limit_fails_fast(self):
         with self.assertRaisesRegex(ValueError, "time limit"):
             solve_matpower_direct_disjunction(self.study, time_limit_seconds=0.0)
+
+
+class MatpowerFactorizedDirectDisjunctionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.study = build_two_pst_case5_study()
+        cls.layout = cls.study.selector_layout
+        bounds = build_matpower_root_bounds(cls.study)
+        cls.fixed = tuple(
+            solve_matpower_kocuk_node(cls.study, taps, bounds)
+            for taps in itertools.product((-1, 0, 1), repeat=2)
+        )
+        cls.fixed_best = min(cls.fixed, key=lambda row: row.lower_bound)
+
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("direct B2 materialized Cartesian tap vectors"),
+        ):
+            cls.direct = solve_matpower_direct_disjunction(cls.study)
+
+    def test_two_pst_direct_b2_uses_factorized_selector_without_materialization(self):
+        direct = self.direct
+
+        self.assertEqual(direct.status, "PASS")
+        self.assertEqual(direct.model_solve_count, 1)
+        self.assertEqual(direct.ac_oracle_calls, 1)
+        self.assertFalse(direct.active_path_uses_exhaustive_truth)
+        self.assertEqual(direct.selector_encoding, "factorized_per_pst_one_hot")
+        self.assertEqual(direct.selector_binary_count, 6)
+        self.assertEqual(direct.cartesian_tap_vector_count, 9)
+        self.assertFalse(direct.active_path_materialized_tap_vectors)
+        self.assertEqual(len(direct.selector_values), self.layout.width)
+        self.assertLessEqual(direct.selector_integrality_residual, 1e-7)
+        for device_index in range(len(self.layout.block_sizes)):
+            block = self.layout.block_slice(device_index)
+            with self.subTest(device_index=device_index):
+                self.assertEqual(
+                    sum(value >= 0.5 for value in direct.selector_values[block]),
+                    1,
+                )
+
+        self.assertEqual(direct.selected_tap_vector, self.fixed_best.tap_vector)
+        self.assertAlmostEqual(
+            direct.lower_bound,
+            self.fixed_best.lower_bound,
+            delta=5e-4,
+        )
+        self.assertLessEqual(direct.lower_bound, direct.ac_upper_bound + 1e-6)
+        self.assertEqual(direct.ac_result.tap_vector, direct.selected_tap_vector)
+        self.assertLessEqual(direct.ac_result.max_power_balance_residual_mva, 1e-6)
+        self.assertLessEqual(direct.ac_result.max_limit_violation, 1e-6)
+
+
+class MatpowerDirectSelectorHelperTests(unittest.TestCase):
+    def test_selector_values_rejects_invalid_width_and_nonfinite_entries(self):
+        invalid = (
+            ((1.0, 0.0), 3),
+            ((1.0, 0.0, float("nan")), 3),
+            ((1.0, 0.0, float("inf")), 3),
+        )
+        for values, expected_width in invalid:
+            with self.subTest(values=values):
+                with self.assertRaisesRegex(ValueError, "selector is invalid"):
+                    _selector_values(values, expected_width)
 
 
 if __name__ == "__main__":

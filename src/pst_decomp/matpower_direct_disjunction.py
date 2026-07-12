@@ -23,6 +23,10 @@ class MatpowerDirectDisjunctionResult:
     selected_tap_vector: tuple[int, ...]
     selector_values: tuple[float, ...]
     selector_integrality_residual: float
+    selector_encoding: str
+    selector_binary_count: int
+    cartesian_tap_vector_count: int
+    active_path_materialized_tap_vectors: bool
     lower_bound: float
     misocp_objective: float
     ac_upper_bound: float
@@ -60,15 +64,17 @@ def solve_matpower_direct_disjunction(
         solver="GUROBI",
         verbose=False,
         TimeLimit=float(time_limit_seconds),
-        MIPGap=float(relative_gap_tolerance),
+        MIPGap=min(float(relative_gap_tolerance), 1e-9),
         FeasibilityTol=1e-9,
+        IntFeasTol=1e-9,
         OptimalityTol=1e-9,
+        Presolve=2,
         OutputFlag=0,
     )
     solve_wall = time.perf_counter() - solve_start
-    selector = _selector_values(model.selector.value, study.tap_vector_count)
-    selected_index = max(range(len(selector)), key=selector.__getitem__)
-    selected_tap = study.tap_vectors()[selected_index]
+    layout = study.selector_layout
+    selector = _selector_values(model.selector.value, layout.width)
+    selected_tap = layout.decode(selector)
     ac = solve_fixed_tap_acopf(
         study,
         selected_tap,
@@ -77,6 +83,7 @@ def solve_matpower_direct_disjunction(
     )
     return _build_result(
         model,
+        layout,
         selector,
         selected_tap,
         ac,
@@ -102,7 +109,7 @@ def _solver_lower_bound(problem: cp.Problem) -> float:
     return float(min(float(candidate), float(problem.value)))
 
 
-def _build_result(model, selector, selected_tap, ac, solve_wall, total_wall):
+def _build_result(model, layout, selector, selected_tap, ac, solve_wall, total_wall):
     objective = float(model.problem.value)
     lower_bound = _solver_lower_bound(model.problem)
     integrality = max(abs(value - round(value)) for value in selector)
@@ -122,6 +129,10 @@ def _build_result(model, selector, selected_tap, ac, solve_wall, total_wall):
         selected_tap_vector=tuple(selected_tap),
         selector_values=selector,
         selector_integrality_residual=integrality,
+        selector_encoding="factorized_per_pst_one_hot",
+        selector_binary_count=layout.width,
+        cartesian_tap_vector_count=layout.cartesian_point_count,
+        active_path_materialized_tap_vectors=False,
         lower_bound=lower_bound,
         misocp_objective=objective,
         ac_upper_bound=ac.objective,
