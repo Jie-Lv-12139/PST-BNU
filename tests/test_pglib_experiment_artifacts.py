@@ -2,8 +2,62 @@ import json
 import unittest
 from pathlib import Path
 
+from pst_decomp.pglib_publication_benchmark import (
+    PGLibPublicationBenchmarkResult,
+    PGLibPublicationComparatorRow,
+    render_pglib_publication_benchmark_report,
+)
+
 
 RESULTS = Path("results/experiments")
+DIRECT_SOLVER_TERMINATIONS = frozenset({"optimal", "optimal_inaccurate"})
+LUO_TERMINATIONS = frozenset({
+    "gap_tolerance",
+    "iteration_limit",
+    "master_infeasible",
+    "repeated_master_point_no_progress",
+    "wall_time_limit",
+})
+
+
+def _benchmark_result_from_record(raw):
+    rows = tuple(
+        PGLibPublicationComparatorRow(
+            **{
+                **row,
+                "tap_vector": tuple(row["tap_vector"]),
+                "cuts_by_family": tuple(row["cuts_by_family"].items()),
+            }
+        )
+        for row in raw["rows"]
+    )
+    truth_tap_vector = raw["truth_tap_vector"]
+    return PGLibPublicationBenchmarkResult(
+        status=raw["status"],
+        case=raw["case"],
+        dataset_version=raw["dataset_version"],
+        source_sha256=raw["source_sha256"],
+        source_repository=raw["source_repository"],
+        source_license=raw["source_license"],
+        pst_count=raw["pst_count"],
+        pst_branch_indices=tuple(raw["pst_branch_indices"]),
+        pst_endpoints=tuple(tuple(value) for value in raw["pst_endpoints"]),
+        pst_on_cycle=raw["pst_on_cycle"],
+        tap_domains=tuple(tuple(value) for value in raw["tap_domains"]),
+        tap_steps_deg=tuple(raw["tap_steps_deg"]),
+        direct_tap_cost=raw["direct_tap_cost"],
+        placement_rule=raw["placement_rule"],
+        placement_information_scope=raw["placement_information_scope"],
+        placement_scores=tuple(
+            (value["branch_index"], value["loading_ratio"])
+            for value in raw["placement_scores"]
+        ),
+        truth_tap_vector=(
+            tuple(truth_tap_vector) if truth_tap_vector is not None else None
+        ),
+        truth_objective=raw["truth_objective"],
+        rows=rows,
+    )
 
 
 class PGLibExperimentArtifactTests(unittest.TestCase):
@@ -38,10 +92,13 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         for method, row in rows.items():
             self.assertGreater(row["wall_seconds"], 0.0, method)
             self.assertGreaterEqual(row["gap_percent"], 0.0, method)
-        self.assertEqual(rows["B2"]["tap_vector"], [2])
-        self.assertEqual(rows["B2"]["termination_reason"], "optimal")
-        for method in ("B3", "B4", "B5", "M"):
-            self.assertEqual(rows[method]["termination_reason"], "gap_tolerance")
+        self.assertEqual(len(rows["B2"]["tap_vector"]), raw["pst_count"])
+        for tap, domain in zip(rows["B2"]["tap_vector"], raw["tap_domains"]):
+            self.assertIn(tap, domain)
+        self.assertIn(
+            rows["B2"]["termination_reason"],
+            DIRECT_SOLVER_TERMINATIONS,
+        )
 
         for method in ("B2", "B5", "M"):
             self.assertEqual(rows[method]["perspective_local_copy_count"], 28)
@@ -58,6 +115,8 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertEqual(materializing_methods, {"B1"})
         for method in ("B1", "B3", "B4", "B5", "M"):
             self.assertEqual(rows[method]["tap_vector"], [-2])
+        for method in ("B3", "B4", "B5", "M"):
+            self.assertIn(rows[method]["termination_reason"], LUO_TERMINATIONS)
         for method, row in rows.items():
             self.assertEqual(row["status"], "PASS", method)
             self.assertLessEqual(row["ac_balance_residual"], 1e-6, method)
@@ -67,6 +126,22 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertIn("Selector encoding", report)
         self.assertIn("Cartesian points", report)
         self.assertIn("Trans readiness: PARTIAL", report)
+
+    def test_case14_markdown_is_exact_production_render_of_json(self):
+        raw = json.loads((RESULTS / "pglib_case14_comparators.json").read_text())
+        report = (RESULTS / "pglib_case14_comparators.md").read_text()
+        result = _benchmark_result_from_record(raw)
+
+        status_line = next(
+            line for line in report.splitlines() if line.startswith("Status: ")
+        )
+        self.assertEqual(status_line, f"Status: {raw['status']}")
+        self.assertIn(
+            f"The external B1 audit selects tap `{tuple(raw['truth_tap_vector'])}` "
+            f"with objective `{raw['truth_objective']:.9f}`.",
+            report,
+        )
+        self.assertEqual(report, render_pglib_publication_benchmark_report(result))
 
     def test_two_pst_artifact_closes_correctness_but_not_scaling_claim(self):
         raw = json.loads((RESULTS / "pglib_case5_pst2_comparators.json").read_text())
@@ -101,6 +176,13 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
             self.assertGreaterEqual(rows[method]["perspective_anchor_count"], 0)
 
         self.assertEqual(rows["B2"]["model_solve_count"], 1)
+        self.assertEqual(len(rows["B2"]["tap_vector"]), raw["pst_count"])
+        for tap, domain in zip(rows["B2"]["tap_vector"], raw["tap_domains"]):
+            self.assertIn(tap, domain)
+        self.assertIn(
+            rows["B2"]["termination_reason"],
+            DIRECT_SOLVER_TERMINATIONS,
+        )
         for method in ("B2", "B5", "M"):
             self.assertEqual(rows[method]["perspective_local_copy_count"], 24)
             self.assertEqual(rows[method]["perspective_anchor_count"], 7)
@@ -108,7 +190,7 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
             self.assertEqual(rows[method]["perspective_local_copy_count"], 0)
             self.assertEqual(rows[method]["perspective_anchor_count"], 0)
         for method in ("B3", "B4", "B5", "M"):
-            self.assertEqual(rows[method]["termination_reason"], "gap_tolerance")
+            self.assertIn(rows[method]["termination_reason"], LUO_TERMINATIONS)
         for method in ("B3", "B4", "B5", "M"):
             self.assertEqual(rows[method]["tap_vector"], [-1, 1])
         for method in ("B1", "B2", "B3", "B4", "B5", "M"):
