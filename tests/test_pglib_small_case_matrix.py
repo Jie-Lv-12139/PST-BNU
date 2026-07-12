@@ -484,8 +484,47 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "placement_reference_sha256": "a" * 64,
                 "luo_max_wall_seconds": 43.0,
                 "oracle_ac_time_limit_seconds": 17.0,
-                "max_spatial_nodes": 7,
+                "max_spatial_nodes_requested": 7,
+                "effective_max_spatial_nodes_by_method": '{"B5":1}',
             },
+        )
+
+    def test_mixed_b5_m_run_config_records_effective_nodes_and_omits_non_luo(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=object(),
+            baseline_ac=None,
+            placement_reference_path=str(self.PILOT_REFERENCE),
+            placement_reference_sha256="a" * 64,
+        )
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B0", "B2", "B5", "M"),
+                max_spatial_nodes=9,
+                placement_reference_artifact=self.PILOT_REFERENCE,
+            )
+
+        configuration = run_benchmark.call_args.kwargs["run_configuration"]
+        self.assertNotIn("max_spatial_nodes", configuration)
+        self.assertEqual(configuration["max_spatial_nodes_requested"], 9)
+        self.assertEqual(
+            json.loads(configuration["effective_max_spatial_nodes_by_method"]),
+            {"B5": 1, "M": 9},
         )
 
     def test_cli_threads_reference_and_luo_budgets_to_runner(self):

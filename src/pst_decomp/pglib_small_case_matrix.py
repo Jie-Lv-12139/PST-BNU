@@ -506,6 +506,13 @@ def run_named_publication_matrix(
         for device in named.study.pst_devices
         for name in (f"cij_{device.branch_index}", f"sij_{device.branch_index}")
     )
+    run_configuration = _referenced_run_configuration(
+        named,
+        methods=methods,
+        max_spatial_nodes=max_spatial_nodes,
+        luo_max_wall_seconds=luo_max_wall_seconds,
+        oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+    )
     return run_pglib_publication_benchmark(
         named.study,
         methods=methods,
@@ -517,18 +524,42 @@ def run_named_publication_matrix(
         direct_time_limit_seconds=direct_time_limit_seconds,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
-        run_configuration=(
-            {
-                "placement_reference_artifact": named.placement_reference_path,
-                "placement_reference_sha256": named.placement_reference_sha256,
-                "luo_max_wall_seconds": luo_max_wall_seconds,
-                "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
-                "max_spatial_nodes": max_spatial_nodes,
-            }
-            if named.placement_reference_path is not None
-            else None
-        ),
+        run_configuration=run_configuration,
     )
+
+
+def _referenced_run_configuration(
+    named: NamedPublicationStudy,
+    *,
+    methods: Sequence[str],
+    max_spatial_nodes: int | None,
+    luo_max_wall_seconds: float | None,
+    oracle_ac_time_limit_seconds: float,
+) -> dict[str, object] | None:
+    if named.placement_reference_path is None:
+        return None
+    effective_limits = {
+        method: 1 if method in {"B3", "B5"} else max_spatial_nodes
+        for method in methods
+        if method in {"B3", "B4", "B5", "M"}
+    }
+    configuration: dict[str, object] = {
+        "placement_reference_artifact": named.placement_reference_path,
+        "placement_reference_sha256": named.placement_reference_sha256,
+        "luo_max_wall_seconds": luo_max_wall_seconds,
+        "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+        "max_spatial_nodes_requested": max_spatial_nodes,
+    }
+    if effective_limits:
+        configuration = {
+            **configuration,
+            "effective_max_spatial_nodes_by_method": json.dumps(
+                effective_limits,
+                sort_keys=True,
+                separators=(",", ":"),
+            ),
+        }
+    return configuration
 
 
 def write_named_publication_matrix(
