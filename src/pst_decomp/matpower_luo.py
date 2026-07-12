@@ -6,9 +6,6 @@ from dataclasses import dataclass
 from math import inf
 from typing import Literal, Sequence
 
-from scipy.optimize import Bounds as ScipyBounds
-from scipy.optimize import LinearConstraint, milp
-
 from .luo_mehrotra_decomposition import (
     ScenarioCut,
     ScenarioNodeCut,
@@ -17,8 +14,8 @@ from .luo_mehrotra_decomposition import (
 )
 from .matpower_acopf import solve_fixed_tap_acopf
 from .matpower_cglp import (
-    fixed_selector_region,
-    selector_complement_region,
+    fixed_product_selector_region,
+    product_selector_complement_region,
     solve_matpower_local_cglp,
 )
 from .matpower_kocuk import (
@@ -28,6 +25,15 @@ from .matpower_kocuk import (
     solve_matpower_kocuk_node,
 )
 from .matpower_network import MatpowerPSTCase
+from .matpower_luo_master import (
+    MatpowerMasterCut,
+    MatpowerMasterSolution,
+    master_lb_improved as _master_lb_improved,
+    normalise_iteration_limit as _normalise_iteration_limit,
+    normalise_wall_limit as _normalise_wall_limit,
+    perspective_structure_counts as _perspective_structure_counts,
+    solve_factorized_master,
+)
 from .matpower_luo_support import (
     integrated_kocuk_luo_status as _integrated_status,
     network_independent_cost_floor as _network_independent_cost_floor,
@@ -48,38 +54,6 @@ from .parametric_obbt import ParametricOBBTCut
 
 
 Method = Literal["B3", "B4", "B5", "M"]
-
-@dataclass(frozen=True)
-class MatpowerMasterCut:
-    coefficients: tuple[float, ...]
-    constant: float
-    source: str
-    selected_tap_vector: tuple[int, ...] | None
-    scenario_names: tuple[str, ...]
-    probabilities: tuple[float, ...]
-    cglp_certificate_count: int
-    max_cglp_certificate_residual: float
-    raw_dual_row_count: int
-    missing_dual_row_count: int
-
-    def value(self, y: Sequence[int | float]) -> float:
-        if len(y) != len(self.coefficients):
-            raise ValueError("master cut y width mismatch")
-        return float(
-            self.constant
-            + sum(coefficient * float(value) for coefficient, value in zip(self.coefficients, y))
-        )
-
-
-@dataclass(frozen=True)
-class MatpowerMasterSolution:
-    status: str
-    selected_tap_vector: tuple[int, ...]
-    y: tuple[int, ...]
-    eta: float
-    lower_bound: float
-    active_cut_count: int
-    max_cut_violation: float
 
 
 @dataclass(frozen=True)
@@ -136,6 +110,8 @@ class MatpowerLuoResult:
     master_iteration_count: int
     cglp_cut_count: int
     perspective_master_cut_count: int
+    perspective_local_copy_count: int
+    perspective_anchor_count: int
     parametric_obbt_cut_count: int
     raw_dual_row_count: int
     missing_dual_row_count: int
@@ -156,7 +132,13 @@ class MatpowerLuoResult:
     final_worst_case_probabilities: tuple[float, ...]
     evaluated_tap_vectors: tuple[tuple[int, ...], ...]
     oracle_policy: str
+    selector_encoding: str
+    selector_binary_count: int
+    cartesian_tap_vector_count: int
+    active_path_materialized_tap_vectors: bool
     active_path_uses_exhaustive_truth: bool
+    termination_reason: str
+    repeated_master_point_count: int
     tap_cost_total: float
     wall_seconds: float
     cuts: tuple[MatpowerMasterCut, ...]
@@ -181,6 +163,7 @@ def solve_matpower_luo_decomposition(
     total_variation_radius: float = 0.0,
     relative_gap_tolerance: float = 1e-4,
     max_iterations: int | None = None,
+    max_wall_seconds: float | None = None,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -189,7 +172,11 @@ def solve_matpower_luo_decomposition(
     start = time.perf_counter()
     if method not in {"B3", "B4", "B5", "M"}:
         raise ValueError("method must be B3, B4, B5, or M")
-    if study.tap_cost(study.tap_vectors()[0]) != 0.0:
+    iteration_limit = _normalise_iteration_limit(max_iterations)
+    wall_limit = _normalise_wall_limit(max_wall_seconds)
+    layout = study.selector_layout
+    zero_tap = tuple(0 for _ in study.pst_devices)
+    if study.tap_cost(zero_tap) != 0.0:
         raise ValueError("PST tap cost must be exactly zero")
     multipliers = _normalise_multipliers(scenario_load_multipliers)
     nominal = _normalise_probabilities(nominal_probabilities, len(multipliers))
@@ -199,6 +186,9 @@ def solve_matpower_luo_decomposition(
         multipliers,
         perspective_core_weight,
         parametric_obbt_variable_names,
+    )
+    perspective_local_copy_count, perspective_anchor_count = _perspective_structure_counts(
+        contexts
     )
     global_floor, perspective_cuts = _initial_master_cuts(
         study,
@@ -213,15 +203,36 @@ def solve_matpower_luo_decomposition(
     incumbent_tap: tuple[int, ...] | None = None
     incumbent_upper = inf
     incumbent_probabilities: tuple[float, ...] = nominal
-    iteration_limit = max_iterations or study.tap_vector_count + 2
+    repeated_master_point_count = 0
+    selected_lower_bounds: dict[tuple[int, ...], float] = {}
+    termination_reason = ""
+    master = solve_factorized_master(study, cuts, global_floor)
 
-    for iteration in range(1, iteration_limit + 1):
-        master = _solve_master(study, cuts, global_floor)
-        selected_index = study.tap_vectors().index(master.selected_tap_vector)
+    while True:
+        current_gap = _relative_gap(incumbent_upper, master.lower_bound)
+        if incumbent_tap is not None and current_gap <= relative_gap_tolerance:
+            termination_reason = "gap_tolerance"
+            break
+        if wall_limit is not None and time.perf_counter() - start >= wall_limit:
+            termination_reason = "wall_time_limit"
+            break
+        if iteration_limit is not None and len(iterations) >= iteration_limit:
+            termination_reason = "iteration_limit"
+            break
+
+        selected_tap = master.selected_tap_vector
+        previous_lower = selected_lower_bounds.get(selected_tap)
+        if previous_lower is not None:
+            repeated_master_point_count += 1
+            if not _master_lb_improved(master.lower_bound, previous_lower):
+                termination_reason = "repeated_master_point_no_progress"
+                break
+        selected_lower_bounds[selected_tap] = master.lower_bound
+        iteration = len(iterations) + 1
         scenario_oracles = tuple(
             _solve_oracle(
                 context,
-                master.selected_tap_vector,
+                selected_tap,
                 method,
                 1 if method == "B5" else max_spatial_nodes,
             )
@@ -231,8 +242,8 @@ def solve_matpower_luo_decomposition(
         scenario_cglp = tuple(
             _build_scenario_cglp_cut(
                 oracle,
-                selected_index,
-                study.tap_vector_count,
+                layout,
+                selected_tap,
                 context.floor,
             )
             for context, oracle in zip(contexts, scenario_oracles)
@@ -254,7 +265,7 @@ def solve_matpower_luo_decomposition(
             coefficients=aggregated.coefficients,
             constant=aggregated.constant,
             source=f"luo_bnu_cglp_{method.lower()}",
-            selected_tap_vector=master.selected_tap_vector,
+            selected_tap_vector=selected_tap,
             scenario_names=aggregated.scenario_names,
             probabilities=aggregated.probabilities,
             cglp_certificate_count=sum(len(item.certificates) for item in scenario_cglp),
@@ -263,7 +274,9 @@ def solve_matpower_luo_decomposition(
                 default=inf,
             ),
             raw_dual_row_count=sum(oracle.raw_dual_row_count for oracle in scenario_oracles),
-            missing_dual_row_count=sum(oracle.missing_dual_row_count for oracle in scenario_oracles),
+            missing_dual_row_count=sum(
+                oracle.missing_dual_row_count for oracle in scenario_oracles
+            ),
         )
         cuts += (new_cut,)
 
@@ -279,15 +292,15 @@ def solve_matpower_luo_decomposition(
         )
         if candidate_upper < incumbent_upper:
             incumbent_upper = candidate_upper
-            incumbent_tap = master.selected_tap_vector
+            incumbent_tap = selected_tap
             incumbent_probabilities = upper_probabilities
-        evaluated += (master.selected_tap_vector,)
-        updated_master = _solve_master(study, cuts, global_floor)
+        evaluated += (selected_tap,)
+        updated_master = solve_factorized_master(study, cuts, global_floor)
         gap = _relative_gap(incumbent_upper, updated_master.lower_bound)
         iterations += (
             MatpowerLuoIteration(
                 iteration=iteration,
-                selected_tap_vector=master.selected_tap_vector,
+                selected_tap_vector=selected_tap,
                 master_lower_bound=updated_master.lower_bound,
                 incumbent_upper_bound=incumbent_upper,
                 relative_gap=gap,
@@ -298,13 +311,19 @@ def solve_matpower_luo_decomposition(
                 generated_cut_source=new_cut.source,
             ),
         )
+        master = updated_master
         if gap <= relative_gap_tolerance:
+            termination_reason = "gap_tolerance"
+            break
+        if wall_limit is not None and time.perf_counter() - start >= wall_limit:
+            termination_reason = "wall_time_limit"
+            break
+        if iteration_limit is not None and len(iterations) >= iteration_limit:
+            termination_reason = "iteration_limit"
             break
 
     main_loop_oracles = oracles
-    main_loop_cglp_cut_count = sum(
-        cut.source.startswith("luo_bnu_cglp") for cut in cuts
-    )
+    main_loop_cglp_cut_count = sum(cut.source.startswith("luo_bnu_cglp") for cut in cuts)
     branching_certificate_status = "NOT_APPLICABLE"
     branching_certificate_solved_nodes = 0
     certificate_runtime_seconds = 0.0
@@ -312,6 +331,7 @@ def solve_matpower_luo_decomposition(
         require_branching_certificate
         and method in {"B4", "M"}
         and incumbent_tap is not None
+        and (wall_limit is None or time.perf_counter() - start < wall_limit)
     ):
         certificate_start = time.perf_counter()
         certificate_oracles = tuple(
@@ -326,19 +346,15 @@ def solve_matpower_luo_decomposition(
         certificate_cglp = tuple(
             _build_scenario_cglp_cut(
                 oracle,
-                study.tap_vectors().index(incumbent_tap),
-                study.tap_vector_count,
+                layout,
+                incumbent_tap,
                 context.floor,
             )
             for context, oracle in zip(contexts, certificate_oracles)
         )
-        certificate_y = tuple(
-            1 if tap_vector == incumbent_tap else 0
-            for tap_vector in study.tap_vectors()
-        )
+        certificate_y = layout.encode(incumbent_tap)
         certificate_values = tuple(
-            item.scenario_cut.value(certificate_y)
-            for item in certificate_cglp
+            item.scenario_cut.value(certificate_y) for item in certificate_cglp
         )
         certificate_probabilities = solve_worst_case_distribution(
             certificate_values,
@@ -363,7 +379,9 @@ def solve_matpower_luo_decomposition(
                     default=inf,
                 ),
                 raw_dual_row_count=sum(oracle.raw_dual_row_count for oracle in certificate_oracles),
-                missing_dual_row_count=sum(oracle.missing_dual_row_count for oracle in certificate_oracles),
+                missing_dual_row_count=sum(
+                    oracle.missing_dual_row_count for oracle in certificate_oracles
+                ),
             ),
         )
         oracles += certificate_oracles
@@ -384,8 +402,23 @@ def solve_matpower_luo_decomposition(
             else "PARTIAL"
         )
         certificate_runtime_seconds = time.perf_counter() - certificate_start
+    elif (
+        require_branching_certificate
+        and method in {"B4", "M"}
+        and incumbent_tap is not None
+        and wall_limit is not None
+    ):
+        branching_certificate_status = "PARTIAL"
 
-    final_master = _solve_master(study, cuts, global_floor)
+    if (
+        wall_limit is not None
+        and time.perf_counter() - start >= wall_limit
+        and termination_reason != "repeated_master_point_no_progress"
+    ):
+        termination_reason = "wall_time_limit"
+
+    assert all(len(cut.coefficients) == layout.width for cut in cuts)
+    final_master = solve_factorized_master(study, cuts, global_floor)
     lower_bound = final_master.lower_bound
     absolute_gap = max(0.0, incumbent_upper - lower_bound)
     relative_gap = _relative_gap(incumbent_upper, lower_bound)
@@ -399,6 +432,7 @@ def solve_matpower_luo_decomposition(
     )
     success = (
         incumbent_tap is not None
+        and termination_reason == "gap_tolerance"
         and relative_gap <= relative_gap_tolerance
         and strict_luo == "PASS"
         and (method == "B3" or integrated == "PASS")
@@ -419,6 +453,8 @@ def solve_matpower_luo_decomposition(
         master_iteration_count=len(iterations),
         cglp_cut_count=len(cglp_cuts),
         perspective_master_cut_count=len(perspective_cuts),
+        perspective_local_copy_count=perspective_local_copy_count,
+        perspective_anchor_count=perspective_anchor_count,
         parametric_obbt_cut_count=sum(
             len(context.pobbt.cuts) if context.pobbt is not None else 0
             for context in contexts
@@ -455,7 +491,13 @@ def solve_matpower_luo_decomposition(
         final_worst_case_probabilities=incumbent_probabilities,
         evaluated_tap_vectors=evaluated,
         oracle_policy="master_selected_tap_only",
+        selector_encoding="factorized_per_pst_one_hot",
+        selector_binary_count=layout.width,
+        cartesian_tap_vector_count=layout.cartesian_point_count,
+        active_path_materialized_tap_vectors=False,
         active_path_uses_exhaustive_truth=False,
+        termination_reason=termination_reason,
+        repeated_master_point_count=repeated_master_point_count,
         tap_cost_total=0.0,
         wall_seconds=time.perf_counter() - start,
         cuts=cuts,
@@ -506,21 +548,32 @@ def _build_scenario_contexts(study, method, multipliers, core_weight, variable_n
 def _initial_master_cuts(study, contexts, nominal, radius):
     if not contexts or contexts[0].perspective is None:
         return min(context.floor for context in contexts), ()
-    cut_count = len(contexts[0].perspective.cuts)
+    layout = study.selector_layout
+    perspectives = tuple(context.perspective for context in contexts)
+    assert all(perspective is not None for perspective in perspectives)
+    cut_counts = {len(perspective.cuts) for perspective in perspectives}
+    assert len(cut_counts) == 1
+    cut_count = next(iter(cut_counts))
     cuts: tuple[MatpowerMasterCut, ...] = ()
     for cut_index in range(cut_count):
+        perspective_rows = tuple(
+            perspective.cuts[cut_index]
+            for perspective in perspectives
+        )
+        anchor = perspective_rows[0].anchor
+        assert len(anchor) == layout.width
+        assert all(row.anchor == anchor for row in perspective_rows)
         scenario_cuts = tuple(
             ScenarioCut(
                 scenario=context.name,
-                coefficients=context.perspective.cuts[cut_index].coefficients,
-                constant=context.perspective.cuts[cut_index].constant,
+                coefficients=row.coefficients,
+                constant=row.constant,
                 leaf_count=1,
-                cglp_objective=context.perspective.cuts[cut_index].primal_objective,
+                cglp_objective=row.primal_objective,
                 node_ids=(f"perspective_anchor_{cut_index}",),
             )
-            for context in contexts
+            for context, row in zip(contexts, perspective_rows)
         )
-        anchor = contexts[0].perspective.cuts[cut_index].anchor
         values = tuple(cut.value(anchor) for cut in scenario_cuts)
         probabilities = solve_worst_case_distribution(
             values,
@@ -545,11 +598,8 @@ def _initial_master_cuts(study, contexts, nominal, radius):
                 missing_dual_row_count=0,
             ),
         )
-    basis_values = tuple(
-        max(cut.value(tuple(1 if idx == tap_idx else 0 for idx in range(study.tap_vector_count))) for cut in cuts)
-        for tap_idx in range(study.tap_vector_count)
-    )
-    return min(basis_values), cuts
+    assert all(len(cut.coefficients) == layout.width for cut in cuts)
+    return min(context.floor for context in contexts), cuts
 
 
 def _solve_oracle(context, tap_vector, method, max_spatial_nodes):
@@ -715,8 +765,8 @@ def _oracle_record(
     )
 
 
-def _build_scenario_cglp_cut(oracle, selected_index, width, floor):
-    zero = tuple(0.0 for _ in range(width))
+def _build_scenario_cglp_cut(oracle, layout, tap_vector, floor):
+    zero = tuple(0.0 for _ in range(layout.width))
     node_cuts = tuple(
         ScenarioNodeCut(
             leaf_id=f"{oracle.scenario_name}_leaf_{index}",
@@ -731,68 +781,19 @@ def _build_scenario_cglp_cut(oracle, selected_index, width, floor):
             constant=floor,
         ),
     )
+    selected_indices = layout.selected_indices(tap_vector)
     regions = tuple(
-        fixed_selector_region(width, selected_index)
+        fixed_product_selector_region(layout.block_sizes, selected_indices)
         for _node in oracle.leaf_nodes
-    ) + (selector_complement_region(width, selected_index),)
-    y = tuple(1 if idx == selected_index else 0 for idx in range(width))
+    ) + (
+        product_selector_complement_region(
+            layout.block_sizes,
+            selected_indices,
+        ),
+    )
     return solve_matpower_local_cglp(
         scenario=oracle.scenario_name,
-        y_current=y,
+        y_current=layout.encode(tap_vector),
         node_cuts=node_cuts,
         node_regions=regions,
-    )
-
-
-def _solve_master(study, cuts, global_floor):
-    tap_vectors = study.tap_vectors()
-    width = len(tap_vectors) + 1
-    objective = [0.0] * len(tap_vectors) + [1.0]
-    rows = [[1.0] * len(tap_vectors) + [0.0]]
-    lower = [1.0]
-    upper = [1.0]
-    for cut in cuts:
-        rows.append([-value for value in cut.coefficients] + [1.0])
-        lower.append(cut.constant)
-        upper.append(inf)
-    bounds = ScipyBounds(
-        [0.0] * len(tap_vectors) + [global_floor],
-        [1.0] * len(tap_vectors) + [inf],
-    )
-    result = milp(
-        c=objective,
-        integrality=[1] * len(tap_vectors) + [0],
-        bounds=bounds,
-        constraints=LinearConstraint(rows, lower, upper),
-        options={"disp": False},
-    )
-    if not result.success or result.x is None:
-        return MatpowerMasterSolution("infeasible", tap_vectors[0], tuple(0 for _ in tap_vectors), inf, inf, 0, inf)
-    primary = float(result.fun)
-    tie_objective = [
-        1000.0 * sum(abs(value) for value in tap_vector)
-        + sum((index + 1) * value for index, value in enumerate(tap_vector))
-        for tap_vector in tap_vectors
-    ] + [0.0]
-    tie_rows = rows + [objective]
-    tie_result = milp(
-        c=tie_objective,
-        integrality=[1] * len(tap_vectors) + [0],
-        bounds=bounds,
-        constraints=LinearConstraint(tie_rows, lower + [-inf], upper + [primary + 1e-7]),
-        options={"disp": False},
-    )
-    values = tie_result.x if tie_result.success and tie_result.x is not None else result.x
-    selected = max(range(len(tap_vectors)), key=lambda idx: values[idx])
-    y = tuple(1 if idx == selected else 0 for idx in range(len(tap_vectors)))
-    eta = max(global_floor, max((cut.value(y) for cut in cuts), default=global_floor))
-    slacks = tuple(eta - cut.value(y) for cut in cuts)
-    return MatpowerMasterSolution(
-        status="optimal",
-        selected_tap_vector=tap_vectors[selected],
-        y=y,
-        eta=eta,
-        lower_bound=eta,
-        active_cut_count=sum(abs(slack) <= 1e-7 for slack in slacks),
-        max_cut_violation=max((max(0.0, -slack) for slack in slacks), default=0.0),
     )
