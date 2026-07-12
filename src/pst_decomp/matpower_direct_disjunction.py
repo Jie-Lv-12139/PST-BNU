@@ -15,6 +15,13 @@ from .matpower_perspective import build_matpower_direct_disjunction_model
 from .parametric_obbt import ParametricOBBTCut
 
 
+_ADMISSIBLE_INCUMBENT_STATUSES = frozenset({
+    "optimal",
+    "optimal_inaccurate",
+    "user_limit",
+})
+
+
 @dataclass(frozen=True)
 class MatpowerDirectDisjunctionResult:
     status: str
@@ -73,7 +80,8 @@ def solve_matpower_direct_disjunction(
     )
     solve_wall = time.perf_counter() - solve_start
     layout = study.selector_layout
-    selector = _selector_values(model.selector.value, layout.width)
+    raw_selector = _incumbent_selector_value(model.problem, model.selector)
+    selector = _selector_values(raw_selector, layout.width)
     selected_tap = layout.decode(selector)
     ac = solve_fixed_tap_acopf(
         study,
@@ -90,6 +98,34 @@ def solve_matpower_direct_disjunction(
         solve_wall,
         time.perf_counter() - start,
     )
+
+
+def _incumbent_selector_value(problem: cp.Problem, selector_variable):
+    status = str(problem.status)
+    if status not in _ADMISSIBLE_INCUMBENT_STATUSES:
+        raise ValueError(
+            "direct finite-disjunction MISOCP has no admissible incumbent; "
+            f"solver status={status}"
+        )
+    try:
+        objective = float(problem.value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "direct finite-disjunction MISOCP incumbent objective is invalid; "
+            f"solver status={status}"
+        ) from exc
+    if not math.isfinite(objective):
+        raise ValueError(
+            "direct finite-disjunction MISOCP incumbent objective is nonfinite; "
+            f"solver status={status}"
+        )
+    raw_selector = selector_variable.value
+    if raw_selector is None:
+        raise ValueError(
+            "direct finite-disjunction MISOCP returned no incumbent selector; "
+            f"solver status={status}"
+        )
+    return raw_selector
 
 
 def _selector_values(raw_values, expected_width: int) -> tuple[float, ...]:

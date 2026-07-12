@@ -1,8 +1,11 @@
 import itertools
+import math
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
+import pst_decomp.matpower_direct_disjunction as direct_disjunction
 from pst_decomp.matpower_bounds import build_matpower_root_bounds
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_direct_disjunction import (
@@ -15,6 +18,30 @@ from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
 
 
 CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
+
+
+class _UnreadableSelector:
+    @property
+    def value(self):
+        raise AssertionError("selector.value was read before status validation")
+
+
+def fake_direct_model(*, status, objective, selector, lower_bound=None):
+    problem = SimpleNamespace(
+        status=status,
+        value=objective,
+        solve=Mock(),
+        solver_stats=SimpleNamespace(
+            extra_stats=SimpleNamespace(
+                ObjBound=objective if lower_bound is None else lower_bound,
+            ),
+        ),
+    )
+    return SimpleNamespace(
+        problem=problem,
+        selector=selector,
+        parametric_obbt_cut_count=0,
+    )
 
 
 def build_two_pst_case5_study() -> MatpowerPSTCase:
@@ -126,6 +153,106 @@ class MatpowerFactorizedDirectDisjunctionTests(unittest.TestCase):
         self.assertEqual(direct.ac_result.tap_vector, direct.selected_tap_vector)
         self.assertLessEqual(direct.ac_result.max_power_balance_residual_mva, 1e-6)
         self.assertLessEqual(direct.ac_result.max_limit_violation, 1e-6)
+
+
+class MatpowerDirectIncumbentStatusTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.study = build_two_pst_case5_study()
+        cls.layout = cls.study.selector_layout
+
+    def _solve_with_model(self, model, ac_result=None):
+        with (
+            patch.object(
+                direct_disjunction.cp,
+                "installed_solvers",
+                return_value=("GUROBI",),
+            ),
+            patch.object(
+                direct_disjunction,
+                "build_matpower_root_bounds",
+                return_value={},
+            ),
+            patch.object(
+                direct_disjunction,
+                "build_matpower_direct_disjunction_model",
+                return_value=model,
+            ),
+            patch.object(
+                direct_disjunction,
+                "solve_fixed_tap_acopf",
+                return_value=ac_result,
+            ) as ac_recovery,
+        ):
+            try:
+                outcome = solve_matpower_direct_disjunction(self.study)
+            except Exception as exc:
+                outcome = exc
+        return outcome, ac_recovery.call_count
+
+    def test_nonfinite_or_missing_incumbent_never_reads_selector_or_calls_ac(self):
+        cases = (
+            ("infeasible", None, _UnreadableSelector()),
+            ("unbounded", -math.inf, _UnreadableSelector()),
+            ("optimal", math.nan, _UnreadableSelector()),
+            ("optimal", 14999.0, SimpleNamespace(value=None)),
+            ("user_limit", 14999.0, SimpleNamespace(value=None)),
+        )
+        for status, objective, selector in cases:
+            with self.subTest(status=status, objective=objective):
+                model = fake_direct_model(
+                    status=status,
+                    objective=objective,
+                    selector=selector,
+                )
+
+                outcome, ac_calls = self._solve_with_model(model)
+
+                self.assertIsInstance(outcome, ValueError)
+                self.assertIn(status, str(outcome))
+                self.assertEqual(ac_calls, 0)
+
+    def test_optimal_invalid_or_fractional_block_selector_never_calls_ac(self):
+        invalid_selectors = (
+            (1.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+            (1.0, 0.0, 0.0, 0.5, 0.5, 0.0),
+        )
+        for selector_values in invalid_selectors:
+            with self.subTest(selector_values=selector_values):
+                model = fake_direct_model(
+                    status="optimal",
+                    objective=14999.0,
+                    selector=SimpleNamespace(value=selector_values),
+                )
+
+                outcome, ac_calls = self._solve_with_model(model)
+
+                self.assertIsInstance(outcome, ValueError)
+                self.assertEqual(ac_calls, 0)
+
+    def test_user_limit_with_valid_incumbent_performs_one_ac_recovery(self):
+        selected_tap = (-1, 1)
+        model = fake_direct_model(
+            status="user_limit",
+            objective=14999.75,
+            lower_bound=14999.5,
+            selector=SimpleNamespace(value=self.layout.encode(selected_tap)),
+        )
+        ac_result = SimpleNamespace(
+            status="OPTIMAL",
+            objective=15000.0,
+            tap_vector=selected_tap,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+
+        outcome, ac_calls = self._solve_with_model(model, ac_result)
+
+        self.assertNotIsInstance(outcome, Exception)
+        self.assertEqual(ac_calls, 1)
+        self.assertEqual(outcome.status, "PARTIAL")
+        self.assertEqual(outcome.solver_status, "user_limit")
+        self.assertEqual(outcome.selected_tap_vector, selected_tap)
 
 
 class MatpowerDirectSelectorHelperTests(unittest.TestCase):
