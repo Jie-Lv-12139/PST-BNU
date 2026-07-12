@@ -26,6 +26,7 @@ from .matpower_kocuk import (
 )
 from .matpower_network import MatpowerPSTCase
 from .matpower_luo_master import (
+    DEFAULT_MAX_WALL_SECONDS,
     MatpowerMasterCut,
     MatpowerMasterSolution,
     master_lb_improved as _master_lb_improved,
@@ -163,7 +164,7 @@ def solve_matpower_luo_decomposition(
     total_variation_radius: float = 0.0,
     relative_gap_tolerance: float = 1e-4,
     max_iterations: int | None = None,
-    max_wall_seconds: float | None = None,
+    max_wall_seconds: float | None = DEFAULT_MAX_WALL_SECONDS,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -202,13 +203,15 @@ def solve_matpower_luo_decomposition(
     evaluated: tuple[tuple[int, ...], ...] = ()
     incumbent_tap: tuple[int, ...] | None = None
     incumbent_upper = inf
-    incumbent_probabilities: tuple[float, ...] = nominal
+    incumbent_probabilities: tuple[float, ...] = ()
     repeated_master_point_count = 0
     selected_lower_bounds: dict[tuple[int, ...], float] = {}
     termination_reason = ""
     master = solve_factorized_master(study, cuts, global_floor)
-
     while True:
+        if master.status != "optimal":
+            termination_reason = "master_infeasible"
+            break
         current_gap = _relative_gap(incumbent_upper, master.lower_bound)
         if incumbent_tap is not None and current_gap <= relative_gap_tolerance:
             termination_reason = "gap_tolerance"
@@ -312,6 +315,9 @@ def solve_matpower_luo_decomposition(
             ),
         )
         master = updated_master
+        if master.status != "optimal":
+            termination_reason = "master_infeasible"
+            break
         if gap <= relative_gap_tolerance:
             termination_reason = "gap_tolerance"
             break
@@ -321,7 +327,6 @@ def solve_matpower_luo_decomposition(
         if iteration_limit is not None and len(iterations) >= iteration_limit:
             termination_reason = "iteration_limit"
             break
-
     main_loop_oracles = oracles
     main_loop_cglp_cut_count = sum(cut.source.startswith("luo_bnu_cglp") for cut in cuts)
     branching_certificate_status = "NOT_APPLICABLE"
@@ -330,7 +335,7 @@ def solve_matpower_luo_decomposition(
     if (
         require_branching_certificate
         and method in {"B4", "M"}
-        and incumbent_tap is not None
+        and incumbent_tap is not None and master.status == "optimal"
         and (wall_limit is None or time.perf_counter() - start < wall_limit)
     ):
         certificate_start = time.perf_counter()
@@ -409,12 +414,14 @@ def solve_matpower_luo_decomposition(
         and wall_limit is not None
     ):
         branching_certificate_status = "PARTIAL"
-
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
     final_master = solve_factorized_master(study, cuts, global_floor)
+    if final_master.status != "optimal":
+        termination_reason = "master_infeasible"
+    bounds_certified = incumbent_tap is not None and final_master.status == "optimal"
     lower_bound = final_master.lower_bound
-    absolute_gap = max(0.0, incumbent_upper - lower_bound)
-    relative_gap = _relative_gap(incumbent_upper, lower_bound)
+    absolute_gap = max(0.0, incumbent_upper - lower_bound) if bounds_certified else inf
+    relative_gap = _relative_gap(incumbent_upper, lower_bound) if bounds_certified else inf
     strict_luo = _strict_luo_status(cuts, oracles, final_master)
     integrated = _integrated_status(
         method,
@@ -425,7 +432,7 @@ def solve_matpower_luo_decomposition(
     )
     success = (
         incumbent_tap is not None
-        and termination_reason == "gap_tolerance"
+        and termination_reason != "master_infeasible"
         and relative_gap <= relative_gap_tolerance
         and strict_luo == "PASS"
         and (method == "B3" or integrated == "PASS")

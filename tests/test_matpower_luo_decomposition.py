@@ -1,9 +1,11 @@
+import inspect
 import math
 import unittest
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
+import pst_decomp.matpower_luo as matpower_luo
 from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_cglp import MatpowerCGLPCertificate, MatpowerCGLPResult
@@ -314,6 +316,63 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(result.integrated_kocuk_luo_status, "PARTIAL")
         self.assertEqual(result.status, "PARTIAL")
 
+    def test_final_certificate_closes_iteration_limited_run_to_pass(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        upper_objective = 1_000_000.0
+        lower_objective = 500_000.0
+        main_oracle = replace(
+            make_mock_zero_gap_oracle(upper_objective),
+            method="B4",
+            lower_bound=lower_objective,
+            obbt_problem_count=1,
+            cycle_cut_count=1,
+            edge_minor_cut_count=1,
+            angle_envelope_count=1,
+        )
+        certificate_oracle = replace(
+            main_oracle,
+            lower_bound=upper_objective,
+            spatial_status="PASS",
+            spatial_nodes=3,
+            spatial_branch_count=1,
+        )
+        with (
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                return_value=main_oracle,
+            ),
+            patch(
+                "pst_decomp.matpower_luo._solve_branching_certificate_oracle",
+                return_value=certificate_oracle,
+            ),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                side_effect=(
+                    make_mock_zero_gap_cglp(
+                        study.selector_layout.width,
+                        lower_objective,
+                    ),
+                    make_mock_zero_gap_cglp(
+                        study.selector_layout.width,
+                        upper_objective,
+                    ),
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B4",
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(result.termination_reason, "iteration_limit")
+        self.assertEqual(result.relative_gap, 0.0)
+        self.assertEqual(result.strict_luo_status, "PASS")
+        self.assertEqual(result.branching_certificate_status, "PASS")
+        self.assertEqual(result.integrated_kocuk_luo_status, "PASS")
+        self.assertEqual(result.status, "PASS")
+
     def test_wall_limit_before_any_gap_is_partial(self):
         result = solve_matpower_luo_decomposition(
             build_case5_study(taps=(-1, 0, 1)),
@@ -326,6 +385,150 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(result.master_iteration_count, 0)
         self.assertFalse(result.oracles)
         self.assertTrue(math.isinf(result.relative_gap))
+
+    def test_initial_infeasible_master_stops_before_oracle(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        infeasible = MatpowerMasterSolution(
+            status="infeasible",
+            selected_tap_vector=(0,),
+            y=study.selector_layout.encode((0,)),
+            eta=math.inf,
+            lower_bound=math.inf,
+            active_cut_count=0,
+            max_cut_violation=math.inf,
+        )
+        with (
+            patch(
+                "pst_decomp.matpower_luo.solve_factorized_master",
+                return_value=infeasible,
+            ),
+            patch("pst_decomp.matpower_luo._solve_oracle") as oracle_solver,
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                max_wall_seconds=None,
+            )
+
+        oracle_solver.assert_not_called()
+        self.assertEqual(result.termination_reason, "master_infeasible")
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertFalse(result.oracles)
+        self.assertFalse(result.evaluated_tap_vectors)
+        self.assertEqual(result.final_worst_case_probabilities, ())
+        self.assertTrue(math.isinf(result.absolute_gap))
+
+    def test_final_infeasible_master_invalidates_closed_gap(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 1_000_000.0
+        initial = MatpowerMasterSolution(
+            status="optimal",
+            selected_tap_vector=(0,),
+            y=study.selector_layout.encode((0,)),
+            eta=0.0,
+            lower_bound=0.0,
+            active_cut_count=0,
+            max_cut_violation=0.0,
+        )
+        updated = replace(initial, eta=objective, lower_bound=objective)
+        infeasible = replace(
+            initial,
+            status="infeasible",
+            eta=math.inf,
+            lower_bound=math.inf,
+            max_cut_violation=math.inf,
+        )
+        with (
+            patch(
+                "pst_decomp.matpower_luo.solve_factorized_master",
+                side_effect=(initial, updated, infeasible),
+            ),
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                return_value=make_mock_zero_gap_oracle(objective),
+            ),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    study.selector_layout.width,
+                    objective,
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(result.final_master.status, "infeasible")
+        self.assertEqual(result.termination_reason, "master_infeasible")
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertTrue(math.isinf(result.absolute_gap))
+        self.assertTrue(math.isinf(result.relative_gap))
+        self.assertEqual(len(result.oracles), 1)
+        self.assertEqual(len(result.evaluated_tap_vectors), 1)
+
+    def test_updated_infeasible_master_stops_before_certificate_oracle(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 1_000_000.0
+        initial = MatpowerMasterSolution(
+            status="optimal",
+            selected_tap_vector=(0,),
+            y=study.selector_layout.encode((0,)),
+            eta=0.0,
+            lower_bound=0.0,
+            active_cut_count=0,
+            max_cut_violation=0.0,
+        )
+        infeasible = replace(
+            initial,
+            status="infeasible",
+            eta=math.inf,
+            lower_bound=math.inf,
+            max_cut_violation=math.inf,
+        )
+        with (
+            patch(
+                "pst_decomp.matpower_luo.solve_factorized_master",
+                side_effect=(initial, infeasible, infeasible),
+            ),
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                return_value=make_mock_zero_gap_oracle(objective),
+            ) as oracle_solver,
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    study.selector_layout.width,
+                    objective,
+                ),
+            ),
+            patch(
+                "pst_decomp.matpower_luo._solve_branching_certificate_oracle"
+            ) as certificate_solver,
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B4",
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(oracle_solver.call_count, 1)
+        certificate_solver.assert_not_called()
+        self.assertEqual(result.termination_reason, "master_infeasible")
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(len(result.oracles), 1)
+        self.assertEqual(len(result.evaluated_tap_vectors), 1)
+
+    def test_default_wall_budget_is_named_and_none_remains_exact_opt_in(self):
+        parameter = inspect.signature(
+            solve_matpower_luo_decomposition
+        ).parameters["max_wall_seconds"]
+
+        self.assertEqual(matpower_luo.DEFAULT_MAX_WALL_SECONDS, 1800.0)
+        self.assertEqual(parameter.default, matpower_luo.DEFAULT_MAX_WALL_SECONDS)
+        self.assertIsNone(matpower_luo._normalise_wall_limit(None))
 
     def test_iteration_and_wall_limits_require_positive_finite_values(self):
         study = build_case5_study()

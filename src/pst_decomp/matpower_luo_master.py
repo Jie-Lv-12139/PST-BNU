@@ -10,6 +10,9 @@ from scipy.optimize import Bounds as ScipyBounds
 from scipy.optimize import LinearConstraint, milp
 
 
+DEFAULT_MAX_WALL_SECONDS = 1800.0
+
+
 @dataclass(frozen=True)
 class MatpowerMasterCut:
     coefficients: tuple[float, ...]
