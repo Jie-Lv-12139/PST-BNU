@@ -6,6 +6,7 @@ from pst_decomp.readiness import (
     build_trans_readiness_matrix,
     overall_readiness_verdict,
     read_report_status,
+    render_trans_readiness_report,
 )
 from pst_decomp.readiness_registry import READINESS_SPEC_GROUPS, READINESS_SPECS
 
@@ -14,6 +15,20 @@ ROOT = Path(".")
 
 
 class TransReadinessTests(unittest.TestCase):
+    def test_committed_audit_exactly_matches_renderer_and_records_case30(self):
+        report = (
+            ROOT / "results/validation/trans_readiness_audit.md"
+        ).read_text(encoding="utf-8")
+
+        self.assertEqual(report, render_trans_readiness_report(ROOT))
+        self.assertIn(
+            "| PGLib case30 budgeted pilot | partial | True | PARTIAL | "
+            "`results/experiments/pglib_case30_pst2_comparators_pilot.md` |",
+            report,
+        )
+        self.assertIn("- verdict: `not_ready_for_trans_submission`", report)
+        self.assertIn("**PGLib case30 budgeted pilot:**", report)
+
     def test_reads_validation_report_status(self):
         status = read_report_status(ROOT / "results/validation/toy_validation.md")
 

@@ -66,7 +66,11 @@
 | Leaf cut pool descriptor audit | partial | True | PASS | `results/validation/leaf_cut_pool_audit.md` |
 | Leaf cut pool LP attachment audit | partial | True | PASS | `results/validation/leaf_cut_pool_lp_attachment.md` |
 | Descriptor separation callback step | partial | True | IMPROVED | `results/validation/descriptor_separation_step.md` |
-| Meshed active Kocuk-Luo topology gate | partial | True | PARTIAL | `results/experiments/meshed_topology_gate.md` |
+| Meshed active Kocuk-Luo topology gate | complete | True | PASS | `results/experiments/meshed_topology_gate.md` |
+| PGLib standard physical comparator gate | complete | True | PASS | `results/experiments/pglib_case5_comparators.md` |
+| PGLib case14 exactness comparator gate | complete | True | PASS | `results/experiments/pglib_case14_comparators.md` |
+| PGLib two-PST correctness gate | complete | True | PASS | `results/experiments/pglib_case5_pst2_comparators.md` |
+| PGLib case30 budgeted pilot | partial | True | PARTIAL | `results/experiments/pglib_case30_pst2_comparators_pilot.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Repeated case54 benchmark timing | partial | True | PASS | `results/validation/case54_repeat_timing.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
@@ -119,7 +123,11 @@
 - **Leaf cut pool descriptor audit:** Exported cut descriptors pass sign and feasible-point checks.
 - **Leaf cut pool LP attachment audit:** Descriptor-attached LP closes a diagnostic support bound; full residual closure remains open.
 - **Descriptor separation callback step:** One solver-neutral separation step lowers the maximum LP residual; full closure remains open.
-- **Meshed active Kocuk-Luo topology gate:** The four-bus chorded mesh runs the active path and matches the nonzero AC tap, but its 100% relative gap keeps the gate partial; a standard benchmark and performance evidence remain open.
+- **Meshed active Kocuk-Luo topology gate:** The four-bus chorded mesh runs the active path and matches the nonzero AC tap; scenario-specific perspective/pOBBT cuts close the relative gap to 0.00453% without visiting every tap. A standard benchmark and performance evidence remain open.
+- **PGLib standard physical comparator gate:** PGLib v23.07 case5_pjm now exposes the complete B0-B5-M matrix on one standard ACOPF kernel. The decomposition methods recover nonzero tap -2. M naturally branches in five oracles but matches root-only B5's bound at higher runtime, so algorithmic benefit remains open.
+- **PGLib case14 exactness comparator gate:** The zero-tap AC loading rule places a zero-cost seven-position PST on cycle branch 1-5. The factorized selector width 7 versus analytical Cartesian domain 7; B2-B5/M active-path Cartesian materialization is false. B1 and B3/B4/B5/M recover truth tap -2 at objective 2177.013687794859; B2 gap 0.230083 percent. Every Luo method visits 7/7 taps. B4/M times 302.10/252.37 seconds, and M needs no child node, so this proves transfer and exactness rather than branching benefit.
+- **PGLib two-PST correctness gate:** Two zero-cost three-position PSTs on cycle branches 5 and 2 use factorized selector width 6 versus analytical Cartesian domain 9; B2-B5/M active-path Cartesian materialization is false. B1 and B3/B4/B5/M recover truth tap (-1,1) at objective 15004.650508221732; B2 gap 14.540740 percent. Every Luo method visits 9/9 vectors. B4/M times 800.76/889.81 seconds, so this is negative runtime evidence and the performance/scaling gate stays open.
+- **PGLib case30 budgeted pilot:** The configured 300 s feasible-incumbent placement pilot selects cycle branches (0, 17) and remains non-global. B0 reuses that physically audited baseline with B0 UB 8208.515471225433 and B0 LB 8198.369446346713. B2 uses selector width 6 versus analytical domain 9, with B2 LB 6662.150917039288, B2 UB 8208.515471225433, and B2 gap 18.838541 percent. The artifact is PARTIAL with no B1 truth, no nonzero-tap claim, and negative scale evidence; strict case30 exactness remains blocking.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Repeated case54 benchmark timing:** Repeated runs show objective stability; broader external cases remain open.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.
