@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+from .matpower_acopf import MatpowerACOPFResult
 from .matpower_network import MatpowerPSTCase
-from .matpower_publication_study import build_publication_study
+from .matpower_publication_study import (
+    STRICT_OPTIMAL_PLACEMENT,
+    build_publication_study,
+)
 from .pglib_case5_benchmark import build_case5_publication_study
 from .pglib_publication_benchmark import (
     COMPARATOR_METHODS,
@@ -21,12 +26,14 @@ _CASE_PATHS = {
     "case14": PGLIB_DIR / "pglib_opf_case14_ieee.m",
     "case30": PGLIB_DIR / "pglib_opf_case30_ieee.m",
 }
+_ARTIFACT_SUFFIX_PATTERN = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
 
 
 @dataclass(frozen=True)
 class NamedPublicationStudy:
     study: MatpowerPSTCase
     placement_evidence: object | None
+    baseline_ac: MatpowerACOPFResult | None = None
 
 
 def publication_case_path(case_name: str) -> Path:
@@ -50,12 +57,24 @@ def publication_result_paths(
     case_name: str,
     *,
     pst_count: int = 1,
+    artifact_suffix: str | None = None,
 ) -> tuple[Path, Path]:
     publication_case_path(case_name)
     if pst_count <= 0:
         raise ValueError("PST count must be positive")
-    suffix = "" if pst_count == 1 else f"_pst{pst_count}"
-    stem = f"pglib_{case_name}{suffix}_comparators"
+    pst_suffix = "" if pst_count == 1 else f"_pst{pst_count}"
+    artifact = ""
+    if artifact_suffix is not None:
+        if (
+            not isinstance(artifact_suffix, str)
+            or _ARTIFACT_SUFFIX_PATTERN.fullmatch(artifact_suffix) is None
+        ):
+            raise ValueError(
+                "artifact suffix must be lowercase alphanumeric with optional "
+                "internal underscore or hyphen"
+            )
+        artifact = f"_{artifact_suffix}"
+    stem = f"pglib_{case_name}{pst_suffix}_comparators{artifact}"
     output_dir = Path("results/experiments")
     return output_dir / f"{stem}.json", output_dir / f"{stem}.md"
 
@@ -65,19 +84,28 @@ def build_named_publication_study(
     *,
     pst_count: int,
     tap_values: Sequence[int],
+    placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
+    placement_time_limit_seconds: float = 300.0,
 ) -> NamedPublicationStudy:
     case_path = publication_case_path(case_name)
     if case_name == "case5" and pst_count == 1:
         return NamedPublicationStudy(
             study=build_case5_publication_study(tap_values),
             placement_evidence=None,
+            baseline_ac=None,
         )
     publication = build_publication_study(
         case_path,
         pst_count=pst_count,
         tap_values=tap_values,
+        baseline_time_limit_seconds=placement_time_limit_seconds,
+        placement_baseline_policy=placement_baseline_policy,
     )
-    return NamedPublicationStudy(publication.study, publication.placement)
+    return NamedPublicationStudy(
+        study=publication.study,
+        placement_evidence=publication.placement,
+        baseline_ac=publication.baseline_ac,
+    )
 
 
 def run_named_publication_matrix(
@@ -88,11 +116,16 @@ def run_named_publication_matrix(
     methods: Sequence[str] = COMPARATOR_METHODS,
     max_spatial_nodes: int | None = 31,
     require_branching_certificate: bool = False,
+    placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
+    placement_time_limit_seconds: float = 300.0,
+    direct_time_limit_seconds: float = 300.0,
 ) -> PGLibPublicationBenchmarkResult:
     named = build_named_publication_study(
         case_name,
         pst_count=pst_count,
         tap_values=tap_values,
+        placement_baseline_policy=placement_baseline_policy,
+        placement_time_limit_seconds=placement_time_limit_seconds,
     )
     variable_names = tuple(
         name
@@ -106,16 +139,21 @@ def run_named_publication_matrix(
         max_spatial_nodes=max_spatial_nodes,
         parametric_obbt_variable_names=variable_names,
         placement_evidence=named.placement_evidence,
+        precomputed_zero_tap_ac=named.baseline_ac,
+        direct_time_limit_seconds=direct_time_limit_seconds,
     )
 
 
 def write_named_publication_matrix(
     case_name: str,
     result: PGLibPublicationBenchmarkResult,
+    *,
+    artifact_suffix: str | None = None,
 ) -> tuple[Path, Path]:
     raw_path, report_path = publication_result_paths(
         case_name,
         pst_count=result.pst_count,
+        artifact_suffix=artifact_suffix,
     )
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     raw_path.write_text(result.to_json(), encoding="utf-8")

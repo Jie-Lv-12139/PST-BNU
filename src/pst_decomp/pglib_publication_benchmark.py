@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
+import math
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Sequence
 
 from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
@@ -160,7 +161,9 @@ def run_pglib_publication_benchmark(
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     direct_use_pobbt: bool = True,
+    direct_time_limit_seconds: float = 300.0,
     placement_evidence=None,
+    precomputed_zero_tap_ac: MatpowerACOPFResult | None = None,
     require_nonzero_truth: bool = True,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
@@ -168,7 +171,15 @@ def run_pglib_publication_benchmark(
     zero: MatpowerACOPFResult | None = None
     zero_wall = 0.0
     if "B0" in selected_methods:
-        zero, zero_wall = _timed_ac(study, zero_tap_vector)
+        if precomputed_zero_tap_ac is None:
+            zero, zero_wall = _timed_ac(study, zero_tap_vector)
+        else:
+            zero = _validated_precomputed_zero_tap_ac(
+                study,
+                precomputed_zero_tap_ac,
+                zero_tap_vector,
+            )
+            zero_wall = zero.runtime_seconds
     truth_results: tuple[MatpowerACOPFResult, ...] = ()
     truth_wall = 0.0
     truth: MatpowerACOPFResult | None = None
@@ -198,6 +209,7 @@ def run_pglib_publication_benchmark(
             max_spatial_nodes,
             perspective_core_weight,
             parametric_obbt_variable_names,
+            direct_time_limit_seconds,
         )
         for method in selected_methods
     )
@@ -253,6 +265,47 @@ def _validate_zero_tap_cost(study: MatpowerPSTCase) -> tuple[int, ...]:
     return zero_tap_vector
 
 
+def _validated_precomputed_zero_tap_ac(
+    study: MatpowerPSTCase,
+    result: MatpowerACOPFResult,
+    target_tap_vector: tuple[int, ...],
+) -> MatpowerACOPFResult:
+    if not isinstance(result, MatpowerACOPFResult):
+        raise ValueError("precomputed zero-tap AC result has the wrong type")
+    if not result.tap_vector or any(tap != 0 for tap in result.tap_vector):
+        raise ValueError("precomputed AC result must be a zero-tap incumbent")
+    if result.status not in {
+        "OPTIMAL",
+        "TIME_LIMIT_WITH_SOLUTION",
+        "SUBOPTIMAL_WITH_SOLUTION",
+    }:
+        raise ValueError("precomputed zero-tap AC result has no reusable incumbent")
+    if (
+        not math.isfinite(result.relative_gap)
+        or not math.isfinite(result.runtime_seconds)
+        or result.relative_gap < 0.0
+        or result.runtime_seconds < 0.0
+    ):
+        raise ValueError("precomputed zero-tap AC gap and runtime must be finite")
+    audits = (
+        result.max_power_balance_residual_mva,
+        result.max_limit_violation,
+    )
+    if any(not math.isfinite(value) or value < 0.0 or value > 1e-6 for value in audits):
+        raise ValueError("precomputed zero-tap AC result failed its physical audit")
+    expected_lengths = (
+        (len(result.pg_mw), len(study.network.generators)),
+        (len(result.qg_mvar), len(study.network.generators)),
+        (len(result.vm), len(study.network.buses)),
+        (len(result.va_deg), len(study.network.buses)),
+        (len(result.branch_from_mva), len(study.network.branches)),
+        (len(result.branch_to_mva), len(study.network.branches)),
+    )
+    if any(actual != expected for actual, expected in expected_lengths):
+        raise ValueError("precomputed zero-tap AC result does not match the study dimensions")
+    return replace(result, tap_vector=target_tap_vector)
+
+
 def _timed_ac(study, tap_vector):
     start = time.perf_counter()
     result = solve_fixed_tap_acopf(study, tap_vector)
@@ -281,6 +334,7 @@ def _run_method(
     max_spatial_nodes,
     core_weight,
     variable_names,
+    direct_time_limit_seconds=300.0,
 ):
     if method == "B0":
         if zero is None:
@@ -307,6 +361,7 @@ def _run_method(
     if method == "B2":
         direct = solve_matpower_direct_disjunction(
             study,
+            time_limit_seconds=direct_time_limit_seconds,
             parametric_obbt_cuts=(direct_pool.cuts if direct_pool is not None else ()),
         )
         return _direct_row(

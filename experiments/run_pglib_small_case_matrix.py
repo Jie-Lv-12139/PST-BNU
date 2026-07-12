@@ -1,5 +1,6 @@
 import argparse
 
+from pst_decomp.matpower_publication_study import PLACEMENT_BASELINE_POLICIES
 from pst_decomp.pglib_publication_benchmark import COMPARATOR_METHODS
 from pst_decomp.pglib_small_case_matrix import (
     parse_integer_list,
@@ -16,6 +17,14 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--methods", default=",".join(COMPARATOR_METHODS))
     parser.add_argument("--max-spatial-nodes", type=int, default=31)
     parser.add_argument("--require-branching-certificate", action="store_true")
+    parser.add_argument(
+        "--placement-baseline-policy",
+        choices=PLACEMENT_BASELINE_POLICIES,
+        default="strict_optimal",
+    )
+    parser.add_argument("--placement-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument("--direct-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument("--artifact-suffix")
     parser.add_argument("--warm-up", action="store_true")
     return parser
 
@@ -30,11 +39,18 @@ def main() -> None:
         methods=methods,
         max_spatial_nodes=args.max_spatial_nodes,
         require_branching_certificate=args.require_branching_certificate,
+        placement_baseline_policy=args.placement_baseline_policy,
+        placement_time_limit_seconds=args.placement_time_limit_seconds,
+        direct_time_limit_seconds=args.direct_time_limit_seconds,
     )
     if args.warm_up:
         print(f"{result.case}: {result.status}")
         return
-    raw_path, report_path = write_named_publication_matrix(args.case, result)
+    raw_path, report_path = write_named_publication_matrix(
+        args.case,
+        result,
+        artifact_suffix=args.artifact_suffix,
+    )
     print(raw_path)
     print(report_path)
 

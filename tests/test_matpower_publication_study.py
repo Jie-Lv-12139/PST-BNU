@@ -1,6 +1,9 @@
 import unittest
+from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
+from pst_decomp.matpower_acopf import MatpowerACOPFResult
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_network import cycle_branch_indices
 from pst_decomp.matpower_publication_study import build_publication_study
@@ -10,6 +13,34 @@ PGLIB_DIR = Path("data/pglib/v23.07")
 
 
 class MatpowerPublicationStudyTests(unittest.TestCase):
+    @staticmethod
+    def _baseline_result(
+        status="OPTIMAL",
+        *,
+        relative_gap=0.0,
+        runtime_seconds=12.5,
+        residual=0.0,
+        limit_violation=0.0,
+    ):
+        network = load_pglib_case(PGLIB_DIR / "pglib_opf_case14_ieee.m")
+        return MatpowerACOPFResult(
+            status=status,
+            tap_vector=(0,),
+            objective=100.0,
+            lower_bound=100.0 * (1.0 - relative_gap),
+            relative_gap=relative_gap,
+            runtime_seconds=runtime_seconds,
+            pg_mw=tuple(0.0 for _ in network.generators),
+            qg_mvar=tuple(0.0 for _ in network.generators),
+            vm=tuple(1.0 for _ in network.buses),
+            va_deg=tuple(0.0 for _ in network.buses),
+            branch_from_mva=tuple(float(index + 1) for index in range(len(network.branches))),
+            branch_to_mva=tuple(float(index + 1) for index in range(len(network.branches))),
+            max_power_balance_residual_mva=residual,
+            max_limit_violation=limit_violation,
+            solver_status_code=0,
+        )
+
     def test_case14_and_case30_are_hash_verified_v2307_inputs(self):
         case14 = load_pglib_case(PGLIB_DIR / "pglib_opf_case14_ieee.m")
         case30 = load_pglib_case(PGLIB_DIR / "pglib_opf_case30_ieee.m")
@@ -52,6 +83,102 @@ class MatpowerPublicationStudyTests(unittest.TestCase):
             build_publication_study(case_path, pst_count=0, tap_values=(-1, 0, 1))
         with self.assertRaisesRegex(ValueError, "tap domain"):
             build_publication_study(case_path, pst_count=1, tap_values=(0, 1))
+
+    def test_default_policy_still_rejects_time_limited_placement_incumbent(self):
+        baseline = self._baseline_result(
+            "TIME_LIMIT_WITH_SOLUTION",
+            relative_gap=0.02,
+        )
+
+        with patch(
+            "pst_decomp.matpower_publication_study.solve_fixed_tap_acopf",
+            return_value=baseline,
+        ):
+            with self.assertRaisesRegex(ValueError, "did not close"):
+                build_publication_study(
+                    PGLIB_DIR / "pglib_opf_case14_ieee.m",
+                    pst_count=2,
+                    tap_values=(-1, 0, 1),
+                )
+
+    def test_pilot_policy_accepts_only_physically_audited_incumbents(self):
+        accepted = (
+            "OPTIMAL",
+            "TIME_LIMIT_WITH_SOLUTION",
+            "SUBOPTIMAL_WITH_SOLUTION",
+        )
+        for status in accepted:
+            with self.subTest(status=status):
+                baseline = self._baseline_result(
+                    status,
+                    relative_gap=0.0123,
+                    runtime_seconds=45.6,
+                )
+                with patch(
+                    "pst_decomp.matpower_publication_study.solve_fixed_tap_acopf",
+                    return_value=baseline,
+                ):
+                    publication = build_publication_study(
+                        PGLIB_DIR / "pglib_opf_case14_ieee.m",
+                        pst_count=2,
+                        tap_values=(-1, 0, 1),
+                        placement_baseline_policy="feasible_incumbent_pilot",
+                    )
+
+                self.assertIn("feasible_incumbent_pilot", publication.placement.rule)
+                scope = publication.placement.information_scope
+                self.assertIn("feasible_incumbent_not_global_truth", scope)
+                self.assertIn(f"baseline_status={status}", scope)
+                self.assertIn("baseline_relative_gap=0.0123", scope)
+                self.assertIn("baseline_runtime_seconds=45.6", scope)
+
+        rejected = (
+            self._baseline_result("INFEASIBLE"),
+            self._baseline_result("TIME_LIMIT_WITH_SOLUTION", residual=1e-3),
+            self._baseline_result("SUBOPTIMAL_WITH_SOLUTION", limit_violation=1e-3),
+            self._baseline_result("TIME_LIMIT_WITH_SOLUTION", residual=float("nan")),
+            self._baseline_result(
+                "TIME_LIMIT_WITH_SOLUTION",
+                limit_violation=float("inf"),
+            ),
+            replace(
+                self._baseline_result("TIME_LIMIT_WITH_SOLUTION"),
+                relative_gap=float("nan"),
+            ),
+            replace(
+                self._baseline_result("TIME_LIMIT_WITH_SOLUTION"),
+                runtime_seconds=float("inf"),
+            ),
+        )
+        for baseline in rejected:
+            with self.subTest(status=baseline.status, residual=baseline.max_power_balance_residual_mva):
+                with patch(
+                    "pst_decomp.matpower_publication_study.solve_fixed_tap_acopf",
+                    return_value=baseline,
+                ):
+                    with self.assertRaises(ValueError):
+                        build_publication_study(
+                            PGLIB_DIR / "pglib_opf_case14_ieee.m",
+                            pst_count=2,
+                            tap_values=(-1, 0, 1),
+                            placement_baseline_policy="feasible_incumbent_pilot",
+                        )
+
+    def test_strict_policy_metadata_remains_backward_compatible(self):
+        baseline = self._baseline_result()
+        with patch(
+            "pst_decomp.matpower_publication_study.solve_fixed_tap_acopf",
+            return_value=baseline,
+        ):
+            publication = build_publication_study(
+                PGLIB_DIR / "pglib_opf_case14_ieee.m",
+                pst_count=2,
+                tap_values=(-1, 0, 1),
+                placement_baseline_policy="strict_optimal",
+            )
+
+        self.assertEqual(publication.placement.rule, "zero_tap_ac_loading")
+        self.assertEqual(publication.placement.information_scope, "zero_tap_ac_only")
 
 
 if __name__ == "__main__":

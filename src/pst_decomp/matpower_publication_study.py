@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
@@ -7,6 +8,19 @@ from typing import Sequence
 from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
 from .matpower_case import MatpowerCase, load_pglib_case
 from .matpower_network import MatpowerPSTCase, PSTDevice, cycle_branch_indices
+
+
+STRICT_OPTIMAL_PLACEMENT = "strict_optimal"
+FEASIBLE_INCUMBENT_PILOT_PLACEMENT = "feasible_incumbent_pilot"
+PLACEMENT_BASELINE_POLICIES = (
+    STRICT_OPTIMAL_PLACEMENT,
+    FEASIBLE_INCUMBENT_PILOT_PLACEMENT,
+)
+_PILOT_INCUMBENT_STATUSES = frozenset({
+    "OPTIMAL",
+    "TIME_LIMIT_WITH_SOLUTION",
+    "SUBOPTIMAL_WITH_SOLUTION",
+})
 
 
 @dataclass(frozen=True)
@@ -43,10 +57,12 @@ def build_publication_study(
     tap_values: Sequence[int],
     step_deg: float = 1.0,
     baseline_time_limit_seconds: float = 300.0,
+    placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
 ) -> MatpowerPublicationStudy:
     if not isinstance(pst_count, int) or isinstance(pst_count, bool) or pst_count <= 0:
         raise ValueError("PST count must be a positive integer")
     taps = _normalise_tap_values(tap_values)
+    policy = _normalise_placement_baseline_policy(placement_baseline_policy)
     network = load_pglib_case(case_path)
     eligible = _eligible_branch_indices(network)
     if pst_count > len(eligible):
@@ -57,6 +73,7 @@ def build_publication_study(
         taps,
         step_deg,
         baseline_time_limit_seconds,
+        policy,
     )
     scores = _rank_loading_scores(network, eligible, baseline)
     selected = tuple(score.branch_index for score in scores[:pst_count])
@@ -64,16 +81,45 @@ def build_publication_study(
         network=network,
         pst_devices=tuple(PSTDevice(index, taps, step_deg) for index in selected),
     )
+    placement_rule, information_scope = _placement_metadata(policy, baseline)
     return MatpowerPublicationStudy(
         study=study,
         placement=PSTPlacementEvidence(
-            rule="zero_tap_ac_loading",
-            information_scope="zero_tap_ac_only",
+            rule=placement_rule,
+            information_scope=information_scope,
             eligible_branch_indices=eligible,
             selected_branch_indices=selected,
             scores=scores,
         ),
         baseline_ac=baseline,
+    )
+
+
+def _normalise_placement_baseline_policy(value: str) -> str:
+    policy = str(value)
+    if policy not in PLACEMENT_BASELINE_POLICIES:
+        raise ValueError(
+            "placement baseline policy must be strict_optimal or "
+            "feasible_incumbent_pilot"
+        )
+    return policy
+
+
+def _placement_metadata(
+    policy: str,
+    baseline: MatpowerACOPFResult,
+) -> tuple[str, str]:
+    if policy == STRICT_OPTIMAL_PLACEMENT:
+        return "zero_tap_ac_loading", "zero_tap_ac_only"
+    return (
+        "zero_tap_ac_loading_feasible_incumbent_pilot",
+        ";".join((
+            "placement_baseline_policy=feasible_incumbent_pilot",
+            "zero_tap_ac_feasible_incumbent_not_global_truth",
+            f"baseline_status={baseline.status}",
+            f"baseline_relative_gap={baseline.relative_gap!r}",
+            f"baseline_runtime_seconds={baseline.runtime_seconds!r}",
+        )),
     )
 
 
@@ -112,6 +158,7 @@ def _solve_zero_tap_baseline(
     tap_values: tuple[int, ...],
     step_deg: float,
     time_limit_seconds: float,
+    placement_baseline_policy: str,
 ) -> MatpowerACOPFResult:
     provisional = MatpowerPSTCase(
         network=network,
@@ -122,9 +169,32 @@ def _solve_zero_tap_baseline(
         (0,),
         time_limit_seconds=time_limit_seconds,
     )
-    if baseline.status != "OPTIMAL":
-        raise ValueError(f"zero-tap AC placement solve did not close: {baseline.status}")
-    if baseline.max_power_balance_residual_mva > 1e-6 or baseline.max_limit_violation > 1e-6:
+    if placement_baseline_policy == STRICT_OPTIMAL_PLACEMENT:
+        if baseline.status != "OPTIMAL":
+            raise ValueError(
+                f"zero-tap AC placement solve did not close: {baseline.status}"
+            )
+    elif baseline.status not in _PILOT_INCUMBENT_STATUSES:
+        raise ValueError(
+            "zero-tap AC pilot placement solve has no physically auditable "
+            f"incumbent: {baseline.status}"
+        )
+    evidence_values = (
+        baseline.max_power_balance_residual_mva,
+        baseline.max_limit_violation,
+        baseline.relative_gap,
+        baseline.runtime_seconds,
+    )
+    if any(not math.isfinite(value) for value in evidence_values):
+        raise ValueError("zero-tap AC placement evidence must be finite")
+    if baseline.relative_gap < 0.0 or baseline.runtime_seconds < 0.0:
+        raise ValueError("zero-tap AC placement gap and runtime must be nonnegative")
+    if (
+        baseline.max_power_balance_residual_mva < 0.0
+        or baseline.max_limit_violation < 0.0
+        or baseline.max_power_balance_residual_mva > 1e-6
+        or baseline.max_limit_violation > 1e-6
+    ):
         raise ValueError("zero-tap AC placement solve failed its physical audit")
     return baseline
 

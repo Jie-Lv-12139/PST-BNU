@@ -1,10 +1,12 @@
 import json
 import unittest
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pst_decomp.pglib_publication_benchmark as benchmark_module
-from pst_decomp.matpower_network import MatpowerPSTCase
+from pst_decomp.matpower_acopf import MatpowerACOPFResult
+from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice, cycle_branch_indices
 from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
 from pst_decomp.pglib_publication_benchmark import (
     render_pglib_publication_benchmark_report,
@@ -129,6 +131,44 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             max_limit_violation=0.0,
         )
 
+    @staticmethod
+    def _precomputed_zero_ac(study, *, tap_vector=(0,)):
+        network = study.network
+        return MatpowerACOPFResult(
+            status="TIME_LIMIT_WITH_SOLUTION",
+            tap_vector=tap_vector,
+            objective=101.0,
+            lower_bound=99.0,
+            relative_gap=2.0 / 101.0,
+            runtime_seconds=12.0,
+            pg_mw=tuple(0.0 for _ in network.generators),
+            qg_mvar=tuple(0.0 for _ in network.generators),
+            vm=tuple(1.0 for _ in network.buses),
+            va_deg=tuple(0.0 for _ in network.buses),
+            branch_from_mva=tuple(0.0 for _ in network.branches),
+            branch_to_mva=tuple(0.0 for _ in network.branches),
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+            solver_status_code=0,
+        )
+
+    @staticmethod
+    def _two_pst_study():
+        base = build_case5_publication_study(tap_values=(-1, 0, 1))
+        first = base.pst_devices[0]
+        second_index = next(
+            index
+            for index in cycle_branch_indices(base.network)
+            if index != first.branch_index
+        )
+        return MatpowerPSTCase(
+            network=base.network,
+            pst_devices=(
+                first,
+                PSTDevice(second_index, first.tap_values, first.step_deg),
+            ),
+        )
+
     def test_zero_tap_cost_validation_does_not_materialize_cartesian_product(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         with patch.object(
@@ -242,6 +282,116 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertNotIn("M permits", report)
         self.assertNotIn("M was not requested", report)
         timed_ac.assert_not_called()
+
+    def test_b0_reuses_physical_zero_tap_incumbent_immutably(self):
+        study = self._two_pst_study()
+        baseline = self._precomputed_zero_ac(study)
+        with patch.object(
+            benchmark_module,
+            "_timed_ac",
+            side_effect=AssertionError("B0 repeated the placement AC solve"),
+        ) as timed_ac:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B0",),
+                precomputed_zero_tap_ac=baseline,
+            )
+
+        timed_ac.assert_not_called()
+        self.assertEqual(baseline.tap_vector, (0,))
+        self.assertEqual(result.rows[0].tap_vector, (0, 0))
+        self.assertEqual(result.rows[0].wall_seconds, baseline.runtime_seconds)
+        self.assertEqual(result.status, "PARTIAL")
+
+        for invalid, message in (
+            (replace(baseline, tap_vector=(1,)), "zero-tap"),
+            (
+                replace(baseline, max_power_balance_residual_mva=1e-3),
+                "physical audit",
+            ),
+            (
+                replace(baseline, max_limit_violation=float("nan")),
+                "physical audit",
+            ),
+            (replace(baseline, relative_gap=float("inf")), "finite"),
+            (replace(baseline, runtime_seconds=float("nan")), "finite"),
+        ):
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    run_pglib_publication_benchmark(
+                        study,
+                        methods=("B0",),
+                        precomputed_zero_tap_ac=invalid,
+                    )
+
+    def test_precomputed_b0_is_never_reused_as_b1_truth(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        baseline = self._precomputed_zero_ac(study)
+        truth = self._ac_result((-2,))
+        with patch.object(
+            benchmark_module,
+            "_exhaustive_ac_truth",
+            return_value=((truth,), 0.5),
+        ) as exhaustive_truth:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                precomputed_zero_tap_ac=baseline,
+            )
+
+        exhaustive_truth.assert_called_once_with(study)
+        self.assertEqual(result.truth_tap_vector, (-2,))
+        self.assertEqual(result.rows[0].tap_vector, (-2,))
+
+    def test_b0_b2_pilot_without_b1_remains_partial(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        baseline = self._precomputed_zero_ac(study)
+        with (
+            patch.object(
+                benchmark_module,
+                "_timed_ac",
+                side_effect=AssertionError("pilot repeated the placement AC solve"),
+            ),
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=self._direct_result(),
+            ),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B0", "B2"),
+                direct_use_pobbt=False,
+                precomputed_zero_tap_ac=baseline,
+            )
+
+        self.assertEqual(tuple(row.method for row in result.rows), ("B0", "B2"))
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertIsNone(result.truth_tap_vector)
+        self.assertIsNone(result.truth_objective)
+
+    def test_direct_solver_budget_is_threaded_and_defaults_to_300_seconds(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        for requested, expected in ((None, 300.0), (17.5, 17.5)):
+            kwargs = {} if requested is None else {"direct_time_limit_seconds": requested}
+            with self.subTest(requested=requested):
+                with patch.object(
+                    benchmark_module,
+                    "solve_matpower_direct_disjunction",
+                    return_value=self._direct_result(),
+                ) as direct_solve:
+                    result = run_pglib_publication_benchmark(
+                        study,
+                        methods=("B2",),
+                        direct_use_pobbt=False,
+                        **kwargs,
+                    )
+
+                self.assertEqual(result.status, "PARTIAL")
+                self.assertEqual(
+                    direct_solve.call_args.kwargs["time_limit_seconds"],
+                    expected,
+                )
 
 
 if __name__ == "__main__":
