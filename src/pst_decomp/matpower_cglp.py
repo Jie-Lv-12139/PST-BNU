@@ -26,27 +26,141 @@ class MatpowerCGLPResult:
 def one_hot_region(width: int) -> FirstStageRegion:
     if width <= 0:
         raise ValueError("one-hot region width must be positive")
-    ones = tuple(1.0 for _ in range(width))
-    return FirstStageRegion((ones, tuple(-value for value in ones)), (1.0, -1.0))
+    return product_simplex_region((width,))
+
+
+def product_simplex_region(block_sizes: Sequence[int]) -> FirstStageRegion:
+    sizes = _validate_block_sizes(block_sizes)
+    width = sum(sizes)
+    starts = tuple(sum(sizes[:index]) for index in range(len(sizes)))
+    rows = tuple(
+        row
+        for start, size in zip(starts, sizes)
+        for row in (
+            tuple(
+                1.0 if start <= column < start + size else 0.0
+                for column in range(width)
+            ),
+            tuple(
+                -1.0 if start <= column < start + size else 0.0
+                for column in range(width)
+            ),
+        )
+    )
+    rhs = tuple(value for _ in sizes for value in (1.0, -1.0))
+    return FirstStageRegion(rows, rhs)
 
 
 def fixed_selector_region(width: int, selected_index: int) -> FirstStageRegion:
     if selected_index < 0 or selected_index >= width:
         raise ValueError("selected index is outside the one-hot region")
-    fixed = tuple(1.0 if idx == selected_index else 0.0 for idx in range(width))
-    base = one_hot_region(width)
+    return fixed_product_selector_region((width,), (selected_index,))
+
+
+def fixed_product_selector_region(
+    block_sizes: Sequence[int],
+    selected_indices: Sequence[int],
+) -> FirstStageRegion:
+    sizes = _validate_block_sizes(block_sizes)
+    selected = _validate_selected_indices(sizes, selected_indices)
+    width = sum(sizes)
+    base = product_simplex_region(sizes)
+    fixed_rows = tuple(
+        row
+        for selected_index in selected
+        for row in (
+            tuple(
+                1.0 if column == selected_index else 0.0
+                for column in range(width)
+            ),
+            tuple(
+                -1.0 if column == selected_index else 0.0
+                for column in range(width)
+            ),
+        )
+    )
+    fixed_rhs = tuple(value for _ in selected for value in (1.0, -1.0))
     return FirstStageRegion(
-        base.f_matrix + (fixed, tuple(-value for value in fixed)),
-        base.a_vector + (1.0, -1.0),
+        base.f_matrix + fixed_rows,
+        base.a_vector + fixed_rhs,
     )
 
 
 def selector_complement_region(width: int, selected_index: int) -> FirstStageRegion:
     if selected_index < 0 or selected_index >= width:
         raise ValueError("selected index is outside the one-hot region")
-    base = one_hot_region(width)
-    exclusion = tuple(-1.0 if idx == selected_index else 0.0 for idx in range(width))
-    return FirstStageRegion(base.f_matrix + (exclusion,), base.a_vector + (0.0,))
+    return product_selector_complement_region((width,), (selected_index,))
+
+
+def product_selector_complement_region(
+    block_sizes: Sequence[int],
+    selected_indices: Sequence[int],
+) -> FirstStageRegion:
+    sizes = _validate_block_sizes(block_sizes)
+    selected = _validate_selected_indices(sizes, selected_indices)
+    width = sum(sizes)
+    base = product_simplex_region(sizes)
+    exclusion = tuple(
+        -1.0 if column in selected else 0.0
+        for column in range(width)
+    )
+    return FirstStageRegion(
+        base.f_matrix + (exclusion,),
+        base.a_vector + (1.0 - len(sizes),),
+    )
+
+
+def _validate_block_sizes(block_sizes: Sequence[int]) -> tuple[int, ...]:
+    try:
+        sizes = tuple(block_sizes)
+    except TypeError as exc:
+        raise ValueError(
+            "product-simplex block sizes must be a nonempty sequence of positive integers"
+        ) from exc
+    if not sizes or any(
+        isinstance(size, bool) or not isinstance(size, int) or size <= 0
+        for size in sizes
+    ):
+        raise ValueError(
+            "product-simplex block sizes must be a nonempty sequence of positive integers"
+        )
+    return sizes
+
+
+def _validate_selected_indices(
+    block_sizes: tuple[int, ...],
+    selected_indices: Sequence[int],
+) -> tuple[int, ...]:
+    try:
+        selected = tuple(selected_indices)
+    except TypeError as exc:
+        raise ValueError(
+            "product selector requires exactly one selected index per block"
+        ) from exc
+    if len(selected) != len(block_sizes):
+        raise ValueError(
+            "product selector requires exactly one selected index per block"
+        )
+    if any(
+        isinstance(selected_index, bool) or not isinstance(selected_index, int)
+        for selected_index in selected
+    ):
+        raise ValueError("product selector indices must be integers")
+    if len(frozenset(selected)) != len(selected):
+        raise ValueError("product selector indices must be unique")
+
+    starts = tuple(
+        sum(block_sizes[:index])
+        for index in range(len(block_sizes))
+    )
+    for block_index, (start, size, selected_index) in enumerate(
+        zip(starts, block_sizes, selected)
+    ):
+        if selected_index < start or selected_index >= start + size:
+            raise ValueError(
+                f"selected index is outside selector block {block_index}"
+            )
+    return selected
 
 
 def solve_matpower_local_cglp(
