@@ -371,6 +371,32 @@ class TransReadinessTests(unittest.TestCase):
         )
         self.assertEqual(item.evidence_status, "PARTIAL")
 
+    def test_case30_b1_candidate_refinement_remains_blocking(self):
+        raw = json.loads(
+            (
+                ROOT
+                / "results/experiments/"
+                "pglib_case30_pst2_truth_refinement_300s.json"
+            ).read_text(encoding="utf-8")
+        )
+        spec = next(
+            item
+            for item in READINESS_SPECS
+            if item.requirement == "PGLib case30 B1 candidate refinement"
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertIsNone(raw["certified_truth_tap_vector"])
+        self.assertEqual(spec.state, "partial")
+        self.assertTrue(spec.blocking)
+        self.assertIn(str(raw["lower_bound"]), spec.note)
+        self.assertIn(str(raw["upper_bound"]), spec.note)
+        best_tap = "(" + ",".join(
+            str(value) for value in raw["best_feasible_tap_vector"]
+        ) + ")"
+        self.assertIn(best_tap, spec.note)
+        self.assertIn(f"{raw['gap_percent']:.6f} percent", spec.note)
+
 
 if __name__ == "__main__":
     unittest.main()

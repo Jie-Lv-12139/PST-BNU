@@ -65,6 +65,61 @@ class PGLibTruthAuditTests(unittest.TestCase):
         self.assertLessEqual(audit.relative_gap, 1e-6)
         self.assertEqual(audit.termination_reason, "global_gap_tolerance")
 
+    def test_epsilon_objective_gap_does_not_certify_unresolved_tap_identity(self):
+        audit = build_pglib_ac_truth_audit(
+            (
+                _result((-1,), objective=100.02, lower_bound=99.95),
+                _result((1,), objective=100.0, lower_bound=99.96),
+            ),
+            global_gap_tolerance=1e-3,
+        )
+
+        self.assertTrue(audit.objective_gap_closed)
+        self.assertFalse(audit.tap_identity_certified)
+        self.assertEqual(audit.surviving_tap_vectors, ((-1,), (1,)))
+        self.assertEqual(audit.status, "PARTIAL")
+        self.assertIsNone(audit.certified_truth_tap_vector)
+        self.assertIsNone(audit.certified_truth_objective)
+        self.assertEqual(audit.termination_reason, "tap_identity_open")
+        record = audit.to_record()
+        self.assertTrue(record["objective_gap_closed"])
+        self.assertFalse(record["tap_identity_certified"])
+        self.assertEqual(record["surviving_tap_vectors"], [[-1], [1]])
+
+    def test_equal_rival_lower_bound_cannot_certify_unique_tap(self):
+        audit = build_pglib_ac_truth_audit(
+            (
+                _result((-1,), objective=101.0, lower_bound=100.0),
+                _result((1,), objective=100.0, lower_bound=100.0),
+            ),
+            global_gap_tolerance=0.0,
+            tap_separation_tolerance=0.0,
+        )
+
+        self.assertTrue(audit.objective_gap_closed)
+        self.assertFalse(audit.tap_identity_certified)
+        self.assertEqual(audit.surviving_tap_vectors, ((-1,), (1,)))
+        self.assertIsNone(audit.certified_truth_tap_vector)
+
+    def test_rival_dominance_can_certify_tap_before_winner_value_closes(self):
+        audit = build_pglib_ac_truth_audit(
+            (
+                _result((-1,), objective=90.0, lower_bound=85.0),
+                _result((1,), objective=80.0, lower_bound=70.0),
+            ),
+            global_gap_tolerance=1e-6,
+        )
+
+        self.assertFalse(audit.objective_gap_closed)
+        self.assertTrue(audit.tap_identity_certified)
+        self.assertEqual(audit.surviving_tap_vectors, ((1,),))
+        self.assertEqual(audit.eliminated_tap_vectors, ((-1,),))
+        self.assertEqual(audit.winner_dominance_margin, 5.0)
+        self.assertEqual(audit.winner_self_gap, 10.0)
+        self.assertEqual(audit.status, "PARTIAL")
+        self.assertIsNone(audit.certified_truth_tap_vector)
+        self.assertEqual(audit.termination_reason, "global_gap_open")
+
     def test_missing_incumbent_or_bound_prevents_false_truth(self):
         audit = build_pglib_ac_truth_audit(
             (
@@ -122,7 +177,8 @@ class PGLibTruthAuditTests(unittest.TestCase):
 
         best, values = pglib_truth_audit_comparator_values(audit)
 
-        self.assertEqual(audit.status, "PASS")
+        self.assertEqual(audit.status, "PARTIAL")
+        self.assertIsNone(audit.certified_truth_tap_vector)
         self.assertEqual(best.tap_vector, (1,))
         self.assertEqual(values["tap_vector"], (1,))
         self.assertEqual(best.max_power_balance_residual_mva, 0.0)

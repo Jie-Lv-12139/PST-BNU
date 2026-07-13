@@ -38,6 +38,14 @@ Trans readiness: PARTIAL
 - global gap (%): `0.19714548214693398`
 - global gap tolerance: `0.001`
 - physical tolerance: `1e-06`
+- tap separation tolerance: `1e-06`
+- coverage status: `COMPLETE`
+- objective gap closed: `False`
+- strict tap identity certified: `False`
+- surviving tap vectors: `((1, -1), (1, 0), (1, 1))`
+- eliminated tap vectors: `((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 0), (0, 1))`
+- winner dominance margin: `-15.787432325470036`
+- winner self gap: `15.7986606466784`
 - termination: `global_gap_open`
 
 | Tap | Solver status | Physical status | UB | LB | Gap (%) | AC residual | Limit violation | Time (s) |

@@ -672,9 +672,17 @@ The first strict B1 sweep is stored at
 `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`.
 Nine physically valid per-tap AC rows give best feasible `(1,-1)`, UB
 `8013.706667091434`, global LB `7997.908006444755`, and `0.197145%` gap. This
-does not meet the declared `0.1%` truth threshold, so top-level truth remains
-null. Bound dominance leaves only the three `(+1,*)` taps for Step 7b
+does not meet the declared `0.1%` objective threshold, so top-level truth
+remains null. Bound dominance leaves only the three `(+1,*)` taps for Step 7b
 refinement.
+
+The `300 s` candidate-only refinement at
+`results/experiments/pglib_case30_pst2_truth_refinement_300s.json/.md` reuses
+the six excluded parent bounds and improves the combined full-domain LB to
+`8003.141655940064`. The resulting `0.131837%` gap remains above the `0.1%`
+Step 7b objective threshold. All three `(+1,*)` taps also remain strict
+identity survivors because the rival LBs do not exceed the best UB. Exactness
+therefore remains open on both the continuous-value and discrete-tap gates.
 
 - [ ] **Step 7b: Close strict case30 exactness**
 

@@ -1,0 +1,113 @@
+{
+  "status": "PARTIAL",
+  "case": "pglib_opf_case30_ieee",
+  "dataset_version": "v23.07",
+  "source_sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+  "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+  "source_license": "CC-BY-4.0",
+  "pst_branch_indices": [
+    0,
+    17
+  ],
+  "pst_endpoints": [
+    [1, 2],
+    [12, 15]
+  ],
+  "pst_on_cycle": true,
+  "tap_domains": [
+    [-1, 0, 1],
+    [-1, 0, 1]
+  ],
+  "tap_steps_deg": [1.0, 1.0],
+  "direct_tap_cost": 0.0,
+  "placement_rule": "predeclared_from_audited_pilot_artifact",
+  "placement_information_scope": "placement_reference_artifact=results/experiments/pglib_case30_pst2_comparators_pilot.json;placement_reference_sha256=4b7575278c053c04f71e3f4ccee522144af3401ee4fa3b49e835887a970af135;original_pilot_placement_rule=zero_tap_ac_loading_feasible_incumbent_pilot;original_pilot_provenance=placement_baseline_policy=feasible_incumbent_pilot;zero_tap_ac_feasible_incumbent_not_global_truth;baseline_status=TIME_LIMIT_WITH_SOLUTION;baseline_relative_gap=0.0012360365177220077;baseline_runtime_seconds=300.00731587409973;configured_placement_time_limit_seconds=300.0;physical_audit=PASS;max_power_balance_residual_mva=8.909199090190844e-13;max_limit_violation=0.0;physical_audit_tolerance=1e-6",
+  "parent_full_domain_truth_audit": "results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json",
+  "parent_full_domain_truth_audit_sha256": "ca34f0dbeaad78c6b404d76a67a1c21b39c23d3be9fe128818cd9db553408b58",
+  "parent_run_configuration": {
+    "placement_reference_artifact": "results/experiments/pglib_case30_pst2_comparators_pilot.json",
+    "placement_reference_sha256": "4b7575278c053c04f71e3f4ccee522144af3401ee4fa3b49e835887a970af135",
+    "record_truth_tap_audit": "true",
+    "truth_ac_time_limit_seconds": 60.0,
+    "truth_global_gap_tolerance": 0.001
+  },
+  "candidate_rule": "parent_lower_bound_le_parent_best_upper_bound",
+  "excluded_parent_tap_vectors": [
+    [-1, -1],
+    [-1, 0],
+    [-1, 1],
+    [0, -1],
+    [0, 0],
+    [0, 1]
+  ],
+  "refined_tap_vectors": [
+    [1, -1],
+    [1, 0],
+    [1, 1]
+  ],
+  "time_limit_seconds_per_refined_tap": 300.0,
+  "global_gap_tolerance": 0.001,
+  "physical_tolerance": 1e-06,
+  "tap_separation_tolerance": 1e-06,
+  "coverage_status": "COMPLETE",
+  "objective_gap_closed": false,
+  "tap_identity_certified": false,
+  "surviving_tap_vectors": [
+    [1, -1],
+    [1, 0],
+    [1, 1]
+  ],
+  "eliminated_tap_vectors": [
+    [-1, -1],
+    [-1, 0],
+    [-1, 1],
+    [0, -1],
+    [0, 0],
+    [0, 1]
+  ],
+  "winner_dominance_margin": -9.262335708112914,
+  "winner_self_gap": 10.565011151369617,
+  "best_feasible_tap_vector": [1, -1],
+  "certified_truth_tap_vector": null,
+  "upper_bound": 8013.706667091434,
+  "lower_bound": 8003.141655940064,
+  "relative_gap": 0.0013183675907124483,
+  "gap_percent": 0.13183675907124484,
+  "termination_reason": "global_gap_open",
+  "refinement_runtime_seconds": 900.015545129776,
+  "tap_rows": [
+    {
+      "tap_vector": [1, -1],
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "physical_status": "PASS",
+      "upper_bound": 8013.706667091434,
+      "lower_bound": 8003.141655940064,
+      "gap_percent": 0.13183675907124484,
+      "runtime_seconds": 300.00752806663513,
+      "ac_balance_residual": 5.288401445612944e-13,
+      "max_limit_violation": 0.0
+    },
+    {
+      "tap_vector": [1, 0],
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "physical_status": "PASS",
+      "upper_bound": 8014.9890127907975,
+      "lower_bound": 8004.444331383321,
+      "gap_percent": 0.13156201949433544,
+      "runtime_seconds": 300.00429701805115,
+      "ac_balance_residual": 6.530890127229386e-13,
+      "max_limit_violation": 0.0
+    },
+    {
+      "tap_vector": [1, 1],
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "physical_status": "PASS",
+      "upper_bound": 8019.667262747034,
+      "lower_bound": 8010.20485534892,
+      "gap_percent": 0.11799002487383477,
+      "runtime_seconds": 300.0037200450897,
+      "ac_balance_residual": 6.65496389811997e-13,
+      "max_limit_violation": 0.0
+    }
+  ]
+}

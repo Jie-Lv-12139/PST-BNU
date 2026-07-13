@@ -68,8 +68,15 @@ gates:
   `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`
   records all nine per-tap AC LB/UB intervals. Candidate `(1,-1)` has UB
   `8013.706667091434`, global LB is `7997.908006444755`, and the `0.197145%`
-  gap does not meet the declared `0.1%` truth threshold. It excludes all taps
+  gap does not meet the declared `0.1%` objective threshold. It excludes all taps
   with first component `-1` or `0`; three `(+1,*)` candidates remain.
+- the targeted `300 s` refinement at
+  `results/experiments/pglib_case30_pst2_truth_refinement_300s.json/.md`
+  reruns only those three candidates and combines them with the six parent
+  bounds. Full-domain LB improves to `8003.141655940064`, but the `0.131837%`
+  gap remains above the `0.1%` objective threshold. All three candidates also
+  remain strict tap-identity survivors because both rival LBs are below the
+  best feasible UB.
 
 Accordingly, the selector and small-case correctness architecture are closed,
 while scaling, runtime advantage, DRO, repeated timing, and TPWRS readiness

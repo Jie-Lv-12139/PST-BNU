@@ -578,6 +578,42 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(record["truth_tap_audit"]["status"], "PARTIAL")
         self.assertEqual(len(record["truth_tap_audit"]["tap_rows"]), 3)
 
+    def test_epsilon_closed_b1_with_unresolved_rival_withholds_truth_end_to_end(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        ac_results = (
+            self._truth_result((-2,), 100.02, 99.95),
+            self._truth_result((0,), 100.03, 100.01),
+            self._truth_result((2,), 100.0, 99.96),
+        )
+        with patch.object(
+            benchmark_module,
+            "solve_fixed_tap_acopf",
+            side_effect=ac_results,
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                truth_ac_time_limit_seconds=17.0,
+                truth_global_gap_tolerance=1e-3,
+                record_truth_tap_audit=True,
+            )
+
+        row, = result.rows
+        audit = result.truth_tap_audit
+        self.assertIsNotNone(audit)
+        self.assertTrue(audit.objective_gap_closed)
+        self.assertFalse(audit.tap_identity_certified)
+        self.assertEqual(audit.surviving_tap_vectors, ((-2,), (2,)))
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertIsNone(result.truth_tap_vector)
+        self.assertIsNone(result.truth_objective)
+        self.assertEqual(row.status, "PARTIAL")
+        self.assertEqual(row.termination_reason, "tap_identity_open")
+        record = json.loads(result.to_json())
+        self.assertIsNone(record["truth_tap_vector"])
+        self.assertTrue(record["truth_tap_audit"]["objective_gap_closed"])
+        self.assertFalse(record["truth_tap_audit"]["tap_identity_certified"])
+
     def test_default_b1_does_not_add_truth_audit_schema_to_old_artifacts(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         ac_results = tuple(

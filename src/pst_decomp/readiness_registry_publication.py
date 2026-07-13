@@ -89,6 +89,19 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "(+1,*) candidates for targeted refinement.",
     ),
     EvidenceSpec(
+        "PGLib case30 B1 candidate refinement",
+        "partial",
+        True,
+        "results/experiments/pglib_case30_pst2_truth_refinement_300s.md",
+        "The 300 s refinement reruns only the three surviving (+1,*) taps and "
+        "reuses six valid parent lower bounds. Best feasible tap remains "
+        "(1,-1), with full-domain UB 8013.706667091434 and LB "
+        "8003.141655940064, so gap falls to 0.131837 percent. This remains "
+        "above the declared 0.1 percent objective threshold; all three (+1,*) "
+        "taps also remain strict identity survivors. Certified truth is null "
+        "and exactness blocks.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

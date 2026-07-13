@@ -256,6 +256,20 @@ toward PST siting and sizing.
   keeps top-level truth null and remains `PARTIAL`. Bounds exclude every tap
   whose first component is `-1` or `0`, leaving only `(1,-1)`, `(1,0)`, and
   `(1,1)` for targeted refinement instead of rerunning all nine taps.
+- Refined only those three candidates for `300 s` each and recorded the
+  combined full-domain certificate at
+  `results/experiments/pglib_case30_pst2_truth_refinement_300s.json/.md`.
+  The best tap remains `(1,-1)`; its LB improves to `8003.141655940064`, so
+  the full-domain gap falls from `0.197145%` to `0.131837%`. This is still
+  above the `0.1%` gate and remains `PARTIAL`, but avoids rerunning six taps
+  whose parent lower bounds already exceed the best feasible UB.
+- Corrected the strict B1 truth criterion after an independent mathematical
+  review exposed that an epsilon-closed objective gap alone does not certify a
+  discrete tap identity. The audit now requires both objective-gap closure and
+  strict rival-bound dominance `L_t > U_best + tau_sep` before publishing a
+  single `certified_truth_tap_vector`. At the 300 s checkpoint all three
+  `(+1,*)` taps remain identity survivors; the winner dominance margin is
+  `-9.262335708112914`, so truth remains null for two independent reasons.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -19,6 +20,15 @@ LUO_TERMINATIONS = frozenset({
     "repeated_master_point_no_progress",
     "wall_time_limit",
 })
+TRUTH_AUDIT_DERIVED_FIELDS = frozenset({
+    "coverage_status",
+    "objective_gap_closed",
+    "tap_identity_certified",
+    "surviving_tap_vectors",
+    "eliminated_tap_vectors",
+    "winner_dominance_margin",
+    "winner_self_gap",
+})
 
 
 def _benchmark_result_from_record(raw):
@@ -34,10 +44,19 @@ def _benchmark_result_from_record(raw):
     )
     truth_tap_vector = raw["truth_tap_vector"]
     truth_audit_raw = raw.get("truth_tap_audit")
+    truth_audit_constructor = (
+        {
+            key: value
+            for key, value in truth_audit_raw.items()
+            if key not in TRUTH_AUDIT_DERIVED_FIELDS
+        }
+        if truth_audit_raw is not None
+        else None
+    )
     truth_audit = (
         PGLibACTruthAudit(
             **{
-                **truth_audit_raw,
+                **truth_audit_constructor,
                 "best_feasible_tap_vector": tuple(
                     truth_audit_raw["best_feasible_tap_vector"]
                 ),
@@ -57,6 +76,11 @@ def _benchmark_result_from_record(raw):
         if truth_audit_raw is not None
         else None
     )
+    if truth_audit is not None:
+        regenerated_audit = truth_audit.to_record()
+        for key in TRUTH_AUDIT_DERIVED_FIELDS & truth_audit_raw.keys():
+            if truth_audit_raw[key] != regenerated_audit[key]:
+                raise ValueError(f"truth audit derived field mismatch: {key}")
     return PGLibPublicationBenchmarkResult(
         status=raw["status"],
         case=raw["case"],
@@ -512,6 +536,147 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
             ),
         )
         self.assertIn("certified truth tap: `None`", report)
+
+    def test_new_truth_audit_schema_round_trips_through_artifact_loader(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_comparators_referenced-b1-60s.json"
+            ).read_text()
+        )
+        first = _benchmark_result_from_record(raw)
+        regenerated = first.to_record()
+
+        second = _benchmark_result_from_record(regenerated)
+
+        self.assertEqual(second.to_record(), regenerated)
+
+    def test_case30_b1_refinement_combines_parent_bounds_without_rerunning_six(self):
+        parent_path = (
+            RESULTS / "pglib_case30_pst2_comparators_referenced-b1-60s.json"
+        )
+        refined = json.loads(
+            (RESULTS / "pglib_case30_pst2_truth_refinement_300s.json").read_text()
+        )
+        parent = json.loads(parent_path.read_text())
+        parent_rows = {
+            tuple(row["tap_vector"]): row
+            for row in parent["truth_tap_audit"]["tap_rows"]
+        }
+        excluded = tuple(tuple(tap) for tap in refined["excluded_parent_tap_vectors"])
+        candidates = tuple(tuple(tap) for tap in refined["refined_tap_vectors"])
+        refinement_rows = {
+            tuple(row["tap_vector"]): row for row in refined["tap_rows"]
+        }
+        strict_survivors = tuple(
+            tap
+            for tap, row in refinement_rows.items()
+            if tap == tuple(refined["best_feasible_tap_vector"])
+            or row["lower_bound"] <= refined["upper_bound"]
+        )
+
+        self.assertEqual(refined["status"], "PARTIAL")
+        self.assertIsNone(refined["certified_truth_tap_vector"])
+        self.assertEqual(refined["coverage_status"], "COMPLETE")
+        self.assertFalse(refined["objective_gap_closed"])
+        self.assertFalse(refined["tap_identity_certified"])
+        self.assertEqual(
+            refined["parent_full_domain_truth_audit_sha256"],
+            hashlib.sha256(parent_path.read_bytes()).hexdigest(),
+        )
+        for key in (
+            "case",
+            "dataset_version",
+            "source_sha256",
+            "source_repository",
+            "source_license",
+            "pst_branch_indices",
+            "pst_endpoints",
+            "pst_on_cycle",
+            "tap_domains",
+            "tap_steps_deg",
+            "direct_tap_cost",
+            "placement_rule",
+            "placement_information_scope",
+        ):
+            self.assertEqual(refined[key], parent[key])
+        self.assertEqual(refined["parent_run_configuration"], parent["run_configuration"])
+        self.assertEqual(
+            refined["physical_tolerance"],
+            parent["truth_tap_audit"]["physical_tolerance"],
+        )
+        self.assertEqual(set(excluded) | set(candidates), set(parent_rows))
+        self.assertFalse(set(excluded) & set(candidates))
+        self.assertTrue(
+            all(
+                parent_rows[tap]["lower_bound"]
+                > parent["truth_tap_audit"]["upper_bound"]
+                for tap in excluded
+            )
+        )
+        self.assertEqual(
+            candidates,
+            tuple(
+                tap
+                for tap, row in parent_rows.items()
+                if row["lower_bound"] <= parent["truth_tap_audit"]["upper_bound"]
+            ),
+        )
+        self.assertEqual(
+            refined["upper_bound"],
+            min(row["upper_bound"] for row in refinement_rows.values()),
+        )
+        best_tap, best_row = min(
+            refinement_rows.items(), key=lambda item: item[1]["upper_bound"]
+        )
+        self.assertEqual(tuple(refined["best_feasible_tap_vector"]), best_tap)
+        self.assertEqual(refined["upper_bound"], best_row["upper_bound"])
+        combined_lower = min(
+            *(parent_rows[tap]["lower_bound"] for tap in excluded),
+            *(row["lower_bound"] for row in refinement_rows.values()),
+        )
+        self.assertEqual(refined["lower_bound"], combined_lower)
+        expected_gap = (
+            refined["upper_bound"] - refined["lower_bound"]
+        ) / refined["upper_bound"]
+        self.assertEqual(refined["relative_gap"], expected_gap)
+        self.assertGreater(
+            refined["relative_gap"],
+            refined["global_gap_tolerance"],
+        )
+        self.assertEqual(strict_survivors, candidates)
+        self.assertEqual(
+            tuple(tuple(tap) for tap in refined["surviving_tap_vectors"]),
+            strict_survivors,
+        )
+        self.assertEqual(
+            tuple(tuple(tap) for tap in refined["eliminated_tap_vectors"]),
+            excluded,
+        )
+        rival_lower_bound = min(
+            row["lower_bound"]
+            for tap, row in refinement_rows.items()
+            if tap != tuple(refined["best_feasible_tap_vector"])
+        )
+        self.assertEqual(
+            refined["winner_dominance_margin"],
+            rival_lower_bound - refined["upper_bound"],
+        )
+
+    def test_case30_b1_refinement_markdown_is_honest_partial_evidence(self):
+        report = (
+            RESULTS / "pglib_case30_pst2_truth_refinement_300s.md"
+        ).read_text()
+
+        self.assertIn("Status: PARTIAL", report)
+        self.assertIn("certified truth tap: `None`", report)
+        self.assertIn("best feasible tap: `(1,-1)`", report)
+        self.assertIn("global gap: `0.13183675907124484%`", report)
+        self.assertIn("strict tap identity certified: `False`", report)
+        self.assertIn("strict surviving taps: `((1,-1),(1,0),(1,1))`", report)
+        self.assertIn("source license: `CC-BY-4.0`", report)
+        self.assertIn("refinement per-tap time limit: `300.0 s`", report)
+        self.assertIn("not closure", report)
 
 
 if __name__ == "__main__":

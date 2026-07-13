@@ -133,10 +133,14 @@ measurable bound, node, oracle-call, or time effect.
 
 ### Gate G2: Exact Small-Case Agreement
 
-- Proposed tap vector equals exhaustive truth.
+- Exhaustive truth has complete per-tap bound coverage, and every rival tap LB
+  strictly exceeds the best feasible tap UB by the declared separation
+  tolerance before a unique truth tap is named.
+- Proposed tap vector equals that strictly certified truth tap.
 - Relative objective difference is at most `1e-4`.
 - AC power-balance residual and maximum constraint violation are at most `1e-6`.
-- Solver-backed gap is at most `0.1%` or the tighter declared solver tolerance.
+- Solver-backed objective gap is at most `0.1%` or the tighter declared solver
+  tolerance; this is separate from the tap-identity certificate.
 
 ### Gate G3: Algorithmic Benefit
 
@@ -238,8 +242,13 @@ Current execution state:
   `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`
   evaluates all nine taps and reports candidate `(1,-1)`, UB
   `8013.706667091434`, LB `7997.908006444755`, and `0.197145%` global gap.
-  This misses the declared `0.1%` threshold, so truth remains null. Six taps
+  This misses the declared `0.1%` objective threshold, so truth remains null. Six taps
   are bound-dominated; only `(1,-1)`, `(1,0)`, and `(1,1)` require refinement;
+- a `300 s` refinement of only those three candidates is stored at
+  `results/experiments/pglib_case30_pst2_truth_refinement_300s.json/.md`.
+  Reusing the six excluded parent bounds gives full-domain LB
+  `8003.141655940064` and gap `0.131837%`. All three `(+1,*)` taps remain
+  strict identity survivors, so both parts of the exactness gate remain open;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.

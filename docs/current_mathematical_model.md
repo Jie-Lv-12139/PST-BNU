@@ -785,10 +785,20 @@ U_B1 = min_t U_t,
 gap_B1 = (U_B1 - L_B1) / max(|U_B1|, 1).
 ```
 
-The top-level `truth_tap_vector` is populated only when every tap is covered by
-a certifying solver exit or an infeasibility proof, the best incumbent passes
-the physical audit, and `gap_B1` is no larger than the declared tolerance.
-Otherwise the best feasible tap remains an explicitly non-certified candidate.
+Let `k` be the tap with the best physically audited incumbent `U_k`, let
+`tau_sep >= 0` be the absolute tap-separation tolerance, and define
+
+```text
+S_survive = {k} union {t != k : L_t <= U_k + tau_sep}.
+```
+
+An epsilon-closed objective value requires complete tap coverage and
+`gap_B1 <= epsilon`. A strict unique tap identity separately requires
+`S_survive = {k}`, equivalently `L_t > U_k + tau_sep` for every rival tap.
+The top-level `truth_tap_vector` and `truth_objective` are populated only when
+both certificates hold. Thus a small global objective gap cannot be mislabeled
+as a discrete tap-identity proof; conversely, rival-bound dominance can prove
+the tap identity before the winner's continuous AC objective interval closes.
 
 The first budgeted case30 B1 sweep is stored at
 `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`.
@@ -799,6 +809,19 @@ tolerance. Therefore top-level truth remains null and the artifact is
 `PARTIAL`. The six tap vectors whose first tap is `-1` or `0` have lower bounds
 above the best UB and are rigorously excluded. Only `(1,-1)`, `(1,0)`, and
 `(1,1)` remain for longer targeted refinement.
+
+The first targeted refinement is stored at
+`results/experiments/pglib_case30_pst2_truth_refinement_300s.json/.md`. It
+reuses the six parent lower bounds and reruns only the three `(+1,*)` taps for
+`300 s` each. Candidate `(1,-1)` remains best with the same AC UB, while its
+LB improves to `8003.141655940064`; the combined full-domain gap becomes
+`0.131837%`. The objective-value certificate remains above the `0.1%`
+threshold. The strict identity survivor set is still
+`{(1,-1),(1,0),(1,1)}` because the two rival LBs remain below the best UB;
+the winner dominance margin is `-9.262335708112914`. Truth therefore remains
+null. More bus-count scaling is premature: the immediate numerical work is to
+raise both rival bounds above the best UB and close the winner's own objective
+gap, not merely reduce the aggregate gap by `0.031837` percentage points.
 
 ## Remaining Publication Gaps
 
@@ -813,8 +836,9 @@ The main remaining gates are:
 1. **Case30 exactness and transfer.** The auditable B0+B2/B5 evidence and the
    nine-tap B1 sweep are recorded. B1 certifies that the first PST uses tap
    `+1`, but the three second-PST alternatives remain unresolved and the
-   global gap is `0.197145%`. Refine only those three candidates before
-   expanding to the full B0-B5-M matrix.
+   refined global gap is `0.131837%`. Strict closure needs both rival-tap
+   dominance and objective-gap closure before expanding to the full B0-B5-M
+   matrix.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST evidence is explicitly
    negative, and case14 supplies no branching benefit.
