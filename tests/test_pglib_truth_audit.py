@@ -1,5 +1,8 @@
+import copy
+import json
 import math
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 
 from pst_decomp.matpower_acopf import MatpowerACOPFResult
@@ -12,6 +15,8 @@ from pst_decomp.pglib_truth_audit import (
     pglib_truth_audit_comparator_values,
     render_pglib_ac_truth_audit,
 )
+from pst_decomp.pglib_truth_reference import load_precomputed_pglib_truth_audit
+import pst_decomp.pglib_truth_reference as truth_reference_module
 
 
 def _result(
@@ -49,6 +54,59 @@ def _result(
 
 
 class PGLibTruthAuditTests(unittest.TestCase):
+    def test_scheme_a_reference_loader_reconstructs_strict_truth(self):
+        path = Path(
+            "results/experiments/"
+            "pglib_case30_pst2_truth_closure_scheme-a.json"
+        )
+
+        reference = load_precomputed_pglib_truth_audit(path)
+
+        self.assertEqual(reference.artifact_path, str(path))
+        self.assertEqual(len(reference.artifact_sha256), 64)
+        self.assertEqual(reference.network_name, "pglib_opf_case30_ieee")
+        self.assertEqual(reference.pst_branch_indices, (0, 17))
+        self.assertEqual(reference.tap_domains, ((-1, 0, 1), (-1, 0, 1)))
+        self.assertEqual(reference.tap_cost, 0.0)
+        self.assertEqual(reference.audit.status, "PASS")
+        self.assertEqual(reference.audit.coverage_status, "COMPLETE")
+        self.assertTrue(reference.audit.objective_gap_closed)
+        self.assertTrue(reference.audit.tap_identity_certified)
+        self.assertEqual(reference.audit.certified_truth_tap_vector, (1, -1))
+        self.assertAlmostEqual(
+            reference.audit.certified_truth_objective,
+            8013.706667091434,
+        )
+        self.assertEqual(len(reference.audit.results), 9)
+
+    def test_scheme_a_reference_rejects_tampered_bound_arithmetic(self):
+        path = Path(
+            "results/experiments/"
+            "pglib_case30_pst2_truth_closure_scheme-a.json"
+        )
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        reference = load_precomputed_pglib_truth_audit(path)
+        invalid_payloads = {}
+        for label, field, value in (
+            ("raw", "raw_lower_bound", 9000.0),
+            ("margin", "safety_margin", 1.0),
+            ("certified", "certified_lower_bound", 7000.0),
+        ):
+            changed = copy.deepcopy(payload)
+            changed["kocuk_bound_certificates"][0][field] = value
+            invalid_payloads[label] = changed
+        changed = copy.deepcopy(payload)
+        changed["native_bound_safety_margin"] = 1.0
+        invalid_payloads["global_margin"] = changed
+
+        for label, invalid in invalid_payloads.items():
+            with self.subTest(label=label):
+                with self.assertRaisesRegex(ValueError, "truth reference"):
+                    truth_reference_module._validate_kocuk_provenance(
+                        invalid,
+                        reference.audit,
+                    )
+
     def test_kocuk_native_certificate_uses_gurobi_global_bound(self):
         loop = SimpleNamespace(
             node=SimpleNamespace(

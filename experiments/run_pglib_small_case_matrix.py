@@ -25,6 +25,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--placement-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--placement-reference-artifact", type=Path)
+    parser.add_argument("--truth-reference-artifact", type=Path)
     parser.add_argument("--direct-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--truth-ac-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--truth-global-gap-tolerance", type=float, default=1e-6)
@@ -49,6 +50,7 @@ def main() -> None:
         placement_baseline_policy=args.placement_baseline_policy,
         placement_time_limit_seconds=args.placement_time_limit_seconds,
         placement_reference_artifact=args.placement_reference_artifact,
+        truth_reference_artifact=args.truth_reference_artifact,
         direct_time_limit_seconds=args.direct_time_limit_seconds,
         truth_ac_time_limit_seconds=args.truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=args.truth_global_gap_tolerance,

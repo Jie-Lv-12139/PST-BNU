@@ -21,6 +21,10 @@ from .pglib_truth_audit import (
     render_pglib_ac_truth_audit,
     run_pglib_ac_truth_audit,
 )
+from .pglib_truth_reference import (
+    PrecomputedPGLibTruthAudit,
+    validate_precomputed_pglib_truth_audit,
+)
 COMPARATOR_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "M")
 
 @dataclass(frozen=True)
@@ -189,10 +193,23 @@ def run_pglib_publication_benchmark(
     oracle_ac_time_limit_seconds: float = 300.0,
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
+    precomputed_truth_audit: PrecomputedPGLibTruthAudit | None = None,
     require_nonzero_truth: bool = True,
     run_configuration: Mapping[str, object] | None = None,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
+    if (
+        "B1" in selected_methods
+        and precomputed_truth_audit is not None
+        and (
+            truth_ac_time_limit_seconds != 300.0
+            or truth_global_gap_tolerance != 1e-6
+        )
+    ):
+        raise ValueError(
+            "precomputed B1 truth cannot be combined with live truth-audit "
+            "budget or tolerance overrides"
+        )
     normalized_run_configuration = _normalise_run_configuration(run_configuration)
     zero_tap_vector = _validate_zero_tap_cost(study)
     zero: MatpowerACOPFResult | None = None
@@ -210,15 +227,24 @@ def run_pglib_publication_benchmark(
     truth_audit: PGLibACTruthAudit | None = None
     truth: MatpowerACOPFResult | None = None
     if "B1" in selected_methods:
-        truth_audit = run_pglib_ac_truth_audit(
-            study,
-            time_limit_seconds=truth_ac_time_limit_seconds,
-            global_gap_tolerance=truth_global_gap_tolerance,
-            solve_ac=solve_fixed_tap_acopf,
-        )
-        if not record_truth_tap_audit and truth_ac_time_limit_seconds == 300.0 \
-                and truth_global_gap_tolerance == 1e-6:
-            truth_audit = replace(truth_audit, termination_reason="NOT_APPLICABLE")
+        if precomputed_truth_audit is None:
+            truth_audit = run_pglib_ac_truth_audit(
+                study,
+                time_limit_seconds=truth_ac_time_limit_seconds,
+                global_gap_tolerance=truth_global_gap_tolerance,
+                solve_ac=solve_fixed_tap_acopf,
+            )
+            if not record_truth_tap_audit and truth_ac_time_limit_seconds == 300.0 \
+                    and truth_global_gap_tolerance == 1e-6:
+                truth_audit = replace(
+                    truth_audit,
+                    termination_reason="NOT_APPLICABLE",
+                )
+        else:
+            truth_audit = validate_precomputed_pglib_truth_audit(
+                study,
+                precomputed_truth_audit,
+            )
         if truth_audit.certified_truth_tap_vector is not None:
             truth = next(
                 result

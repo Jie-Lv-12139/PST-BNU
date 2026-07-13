@@ -179,6 +179,19 @@ toward PST siting and sizing.
   result. Its Cartesian master exposed the architectural blocker that the
   2026-07-12 milestone below replaces.
 
+## 2026-07-13 Case30 Comparator Reuse
+
+- Added an immutable strict-B1 reference path for the case30 comparator matrix.
+  `--truth-reference-artifact` loads the committed Scheme-A closure, rebuilds
+  the full-domain truth audit, validates exact case/PST/tap-domain/tap-step and
+  zero-cost identity, checks the strict Kocuk certificate declarations, and
+  records the reference path and SHA-256. A real case30 B1 warm-up completes
+  without launching a new nine-tap AC sweep. The B1 row retains the historical
+  certification cost; B3/B4/B5/M remain active solver-backed runs and receive
+  no truth values in their master or recourse models. This removes redundant
+  truth enumeration before the method/ablation runs; overall readiness remains
+  `PARTIAL / NOT READY`.
+
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 
 - Implemented the approved option A end to end for B2-B5/M. The first-stage
@@ -322,6 +335,7 @@ toward PST siting and sizing.
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain
   `PARTIAL / NOT READY`.
+
 - Task 8 release regression used only the predeclared main-path commands. The
   factorization/publication suite passed `70` tests plus `242` subtests in
   `692.03 s`. The ring/mesh/case5 matrix suite passed `93` tests in `566.81 s`

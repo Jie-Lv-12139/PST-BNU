@@ -3,8 +3,8 @@
 Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 
 Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
-one- and two-PST gates, the case14 transfer/exactness gate, and the case30
-budgeted B0+B2 pilot
+one- and two-PST gates, the case14 transfer/exactness gate, the case30
+budgeted B0+B2/B5 runs, and the strict case30 Scheme-A B1 truth certificate
 
 Publication Readiness: PARTIAL
 
@@ -895,6 +895,18 @@ threshold. The strict rival dominance margin is `1.267126572830`; both complete
 domain coverage and unique tap identity are true. This closes case30 B1 tap
 truth, but it does not by itself close the B0-B5-M performance matrix or
 publication-scale evidence.
+
+The publication matrix can consume this committed certificate through
+`--truth-reference-artifact`. The loader recomputes the B1 audit from all nine
+tap rows, requires exact network/PST/domain/tap-step identity, verifies the
+zero tap-cost convention and strict Scheme-A/Kocuk provenance, and records the
+artifact SHA-256 in the run configuration. The B1 comparator retains the
+historical nine-tap oracle count and certification runtime, but it does not
+rerun the nine AC models. Live B1 time-limit or gap-tolerance overrides are
+rejected rather than silently ignored; audit embedding remains an explicit
+recorded option. This is an experiment-reuse mechanism only: B3, B4, B5, and M
+still execute their own factorized master, AC/SOCP recourse, dual-row/CGLP
+aggregation, pOBBT, and spatial-node paths.
 
 ## Remaining Publication Gaps
 

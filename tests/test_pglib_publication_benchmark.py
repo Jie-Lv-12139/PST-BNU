@@ -177,6 +177,42 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             ac_result=cls._zero_ac_result(study, tap_vector=tap_vector),
         )
 
+    @classmethod
+    def _precomputed_truth(cls, study):
+        base = cls._zero_ac_result(study)
+        results = tuple(
+            replace(
+                base,
+                tap_vector=(tap,),
+                objective=objective,
+                lower_bound=lower_bound,
+                relative_gap=max(0.0, objective - lower_bound)
+                / max(abs(objective), 1.0),
+                runtime_seconds=3.0,
+            )
+            for tap, objective, lower_bound in (
+                (-2, 102.0, 101.0),
+                (0, 101.0, 100.5),
+                (2, 100.0, 100.0),
+            )
+        )
+        audit = build_pglib_ac_truth_audit(results)
+        network = study.network
+        device = study.pst_devices[0]
+        return benchmark_module.PrecomputedPGLibTruthAudit(
+            artifact_path="strict-truth.json",
+            artifact_sha256="a" * 64,
+            claim_scope="STRICT_B1_AC_KOCUK_TRUTH_CLOSURE",
+            network_name=network.name,
+            dataset_version=network.dataset_version,
+            source_sha256=network.source_sha256,
+            pst_branch_indices=(device.branch_index,),
+            tap_domains=(device.tap_values,),
+            tap_steps_deg=(device.step_deg,),
+            tap_cost=0.0,
+            audit=audit,
+        )
+
     @staticmethod
     def _two_pst_study():
         base = build_case5_publication_study(tap_values=(-1, 0, 1))
@@ -536,6 +572,128 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertIs(exhaustive_truth.call_args.args[0], study)
         self.assertEqual(result.truth_tap_vector, (-2,))
         self.assertEqual(result.rows[0].tap_vector, (-2,))
+
+    def test_precomputed_b1_bypasses_enumeration_and_preserves_truth_cost(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        reference = self._precomputed_truth(study)
+        with patch.object(
+            benchmark_module,
+            "run_pglib_ac_truth_audit",
+            side_effect=AssertionError("precomputed B1 repeated exhaustive AC"),
+        ) as exhaustive_truth:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                precomputed_truth_audit=reference,
+                record_truth_tap_audit=True,
+            )
+
+        exhaustive_truth.assert_not_called()
+        row, = result.rows
+        self.assertEqual(result.truth_tap_vector, (2,))
+        self.assertEqual(result.truth_objective, 100.0)
+        self.assertEqual(row.tap_vector, (2,))
+        self.assertEqual(row.scenario_oracle_calls, 3)
+        self.assertEqual(row.wall_seconds, 9.0)
+        self.assertIs(result.truth_tap_audit, reference.audit)
+
+    def test_precomputed_b1_rejects_wrong_identity_domain_and_claim(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        reference = self._precomputed_truth(study)
+        invalid_references = (
+            (replace(reference, network_name="foreign"), "network"),
+            (replace(reference, source_sha256="f" * 64), "network"),
+            (replace(reference, pst_branch_indices=(0,)), "PST branches"),
+            (replace(reference, tap_domains=((-1, 0, 1),)), "tap domains"),
+            (replace(reference, tap_steps_deg=(2.0,)), "tap steps"),
+            (replace(reference, tap_cost=1.0), "tap cost"),
+            (replace(reference, claim_scope="UNVERIFIED"), "claim scope"),
+            (
+                replace(reference, audit=replace(reference.audit, status="PARTIAL")),
+                "strict PASS",
+            ),
+        )
+
+        for invalid, message in invalid_references:
+            with self.subTest(message=message):
+                with self.assertRaisesRegex(ValueError, message):
+                    run_pglib_publication_benchmark(
+                        study,
+                        methods=("B1",),
+                        precomputed_truth_audit=invalid,
+                    )
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "PrecomputedPGLibTruthAudit provenance wrapper",
+        ):
+            run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                precomputed_truth_audit=reference.audit,
+            )
+
+    def test_precomputed_b1_rejects_live_truth_budget_overrides(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        reference = self._precomputed_truth(study)
+        for kwargs in (
+            {"truth_ac_time_limit_seconds": 17.0},
+            {"truth_global_gap_tolerance": 1e-3},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "precomputed B1 truth.*live truth-audit",
+                ):
+                    run_pglib_publication_benchmark(
+                        study,
+                        methods=("B1",),
+                        precomputed_truth_audit=reference,
+                        **kwargs,
+                    )
+
+    def test_precomputed_b1_rejects_internally_inconsistent_audit(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        reference = self._precomputed_truth(study)
+        winner_corrupted = tuple(
+            replace(result, max_power_balance_residual_mva=1e-3)
+            if result.tap_vector == (2,)
+            else result
+            for result in reference.audit.results
+        )
+        invalid_audits = (
+            replace(reference.audit, certified_truth_tap_vector=(999,)),
+            replace(reference.audit, results=winner_corrupted),
+        )
+
+        for audit in invalid_audits:
+            with self.subTest(certified_tap=audit.certified_truth_tap_vector):
+                with self.assertRaisesRegex(ValueError, "internally inconsistent"):
+                    run_pglib_publication_benchmark(
+                        study,
+                        methods=("B1",),
+                        precomputed_truth_audit=replace(reference, audit=audit),
+                    )
+
+    def test_precomputed_b1_accepts_loader_wall_time_rounding_tolerance(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        reference = self._precomputed_truth(study)
+        rounded = replace(
+            reference,
+            audit=replace(
+                reference.audit,
+                wall_seconds=reference.audit.wall_seconds + 5e-7,
+            ),
+        )
+
+        result = run_pglib_publication_benchmark(
+            study,
+            methods=("B1",),
+            precomputed_truth_audit=rounded,
+        )
+
+        self.assertEqual(result.rows[0].status, "PASS")
+        self.assertAlmostEqual(result.rows[0].wall_seconds, 9.0000005)
 
     def test_budgeted_b1_withholds_truth_and_records_per_tap_global_bounds(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

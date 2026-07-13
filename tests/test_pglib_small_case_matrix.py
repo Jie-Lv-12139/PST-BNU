@@ -25,6 +25,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
     PILOT_REFERENCE = Path(
         "results/experiments/pglib_case30_pst2_comparators_pilot.json"
     )
+    TRUTH_REFERENCE = Path(
+        "results/experiments/"
+        "pglib_case30_pst2_truth_closure_scheme-a.json"
+    )
 
     def test_case_names_resolve_to_versioned_inputs(self):
         self.assertEqual(
@@ -54,6 +58,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.truth_global_gap_tolerance, 1e-6)
         self.assertFalse(defaults.record_truth_tap_audit)
         self.assertIsNone(defaults.placement_reference_artifact)
+        self.assertIsNone(defaults.truth_reference_artifact)
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
         self.assertIsNone(defaults.artifact_suffix)
@@ -82,6 +87,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "--taps=-1,0,1",
             "--placement-reference-artifact",
             str(self.PILOT_REFERENCE),
+            "--truth-reference-artifact",
+            str(self.TRUTH_REFERENCE),
             "--luo-max-wall-seconds",
             "43",
             "--oracle-ac-time-limit-seconds",
@@ -95,6 +102,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(referenced.placement_baseline_policy, "strict_optimal")
         self.assertEqual(referenced.placement_time_limit_seconds, 300.0)
         self.assertEqual(referenced.placement_reference_artifact, self.PILOT_REFERENCE)
+        self.assertEqual(referenced.truth_reference_artifact, self.TRUTH_REFERENCE)
         self.assertEqual(referenced.luo_max_wall_seconds, 43.0)
         self.assertEqual(referenced.oracle_ac_time_limit_seconds, 17.0)
         self.assertEqual(referenced.truth_ac_time_limit_seconds, 19.0)
@@ -673,6 +681,103 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             },
         )
 
+    def test_strict_truth_reference_is_loaded_once_and_recorded(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=object(),
+            baseline_ac=None,
+            placement_reference_path=str(self.PILOT_REFERENCE),
+            placement_reference_sha256="a" * 64,
+        )
+        truth_reference = SimpleNamespace(
+            artifact_path=str(self.TRUTH_REFERENCE),
+            artifact_sha256="b" * 64,
+            claim_scope="STRICT_B1_AC_KOCUK_TRUTH_CLOSURE",
+        )
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "load_precomputed_pglib_truth_audit",
+                return_value=truth_reference,
+            ) as load_truth,
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B1", "B5"),
+                max_spatial_nodes=7,
+                placement_reference_artifact=self.PILOT_REFERENCE,
+                truth_reference_artifact=self.TRUTH_REFERENCE,
+                record_truth_tap_audit=True,
+                luo_max_wall_seconds=43.0,
+                oracle_ac_time_limit_seconds=17.0,
+            )
+
+        load_truth.assert_called_once_with(self.TRUTH_REFERENCE)
+        kwargs = run_benchmark.call_args.kwargs
+        self.assertIs(kwargs["precomputed_truth_audit"], truth_reference)
+        self.assertEqual(
+            kwargs["run_configuration"],
+            {
+                "placement_reference_artifact": str(self.PILOT_REFERENCE),
+                "placement_reference_sha256": "a" * 64,
+                "truth_reference_artifact": str(self.TRUTH_REFERENCE),
+                "truth_reference_sha256": "b" * 64,
+                "truth_reference_claim_scope": (
+                    "STRICT_B1_AC_KOCUK_TRUTH_CLOSURE"
+                ),
+                "record_truth_tap_audit": "true",
+                "luo_max_wall_seconds": 43.0,
+                "oracle_ac_time_limit_seconds": 17.0,
+                "max_spatial_nodes_requested": 7,
+                "effective_main_loop_max_spatial_nodes_by_method": '{"B5":1}',
+            },
+        )
+        self.assertNotIn("truth_ac_time_limit_seconds", kwargs["run_configuration"])
+
+    def test_truth_reference_rejects_live_b1_budget_overrides(self):
+        for kwargs in (
+            {"truth_ac_time_limit_seconds": 17.0},
+            {"truth_global_gap_tolerance": 1e-3},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "truth reference.*live truth-audit",
+                ):
+                    run_named_publication_matrix(
+                        "case30",
+                        tap_values=(-1, 0, 1),
+                        pst_count=2,
+                        methods=("B1",),
+                        placement_reference_artifact=self.PILOT_REFERENCE,
+                        truth_reference_artifact=self.TRUTH_REFERENCE,
+                        **kwargs,
+                    )
+
+    def test_truth_reference_requires_the_b1_comparator(self):
+        with self.assertRaisesRegex(ValueError, "truth reference.*B1"):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B5",),
+                placement_reference_artifact=self.PILOT_REFERENCE,
+                truth_reference_artifact=self.TRUTH_REFERENCE,
+            )
+
     def test_requested_one_certificate_limits_are_separate_for_mixed_methods(self):
         study = build_case5_publication_study(tap_values=(-1, 0, 1))
         named = NamedPublicationStudy(
@@ -732,6 +837,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "B5",
             "--placement-reference-artifact",
             str(self.PILOT_REFERENCE),
+            "--truth-reference-artifact",
+            str(self.TRUTH_REFERENCE),
             "--luo-max-wall-seconds",
             "43",
             "--oracle-ac-time-limit-seconds",
@@ -754,6 +861,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             run_matrix.call_args.kwargs["placement_reference_artifact"],
             self.PILOT_REFERENCE,
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs["truth_reference_artifact"],
+            self.TRUTH_REFERENCE,
         )
         self.assertEqual(run_matrix.call_args.kwargs["luo_max_wall_seconds"], 43.0)
         self.assertEqual(

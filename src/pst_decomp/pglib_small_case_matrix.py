@@ -23,6 +23,10 @@ from .pglib_publication_benchmark import (
     render_pglib_publication_benchmark_report,
     run_pglib_publication_benchmark,
 )
+from .pglib_truth_reference import (
+    PrecomputedPGLibTruthAudit,
+    load_precomputed_pglib_truth_audit,
+)
 
 
 PGLIB_DIR = Path("data/pglib/v23.07")
@@ -493,9 +497,21 @@ def run_named_publication_matrix(
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
     placement_reference_artifact: str | Path | None = None,
+    truth_reference_artifact: str | Path | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
 ) -> PGLibPublicationBenchmarkResult:
+    selected_methods = tuple(methods)
+    if truth_reference_artifact is not None and "B1" not in selected_methods:
+        raise ValueError("truth reference artifact requires the B1 comparator")
+    if truth_reference_artifact is not None and (
+        truth_ac_time_limit_seconds != 300.0
+        or truth_global_gap_tolerance != 1e-6
+    ):
+        raise ValueError(
+            "truth reference artifact cannot be combined with live truth-audit "
+            "budget or tolerance overrides"
+        )
     named = build_named_publication_study(
         case_name,
         pst_count=pst_count,
@@ -504,6 +520,11 @@ def run_named_publication_matrix(
         placement_time_limit_seconds=placement_time_limit_seconds,
         placement_reference_artifact=placement_reference_artifact,
     )
+    truth_reference = (
+        load_precomputed_pglib_truth_audit(truth_reference_artifact)
+        if truth_reference_artifact is not None
+        else None
+    )
     variable_names = tuple(
         name
         for device in named.study.pst_devices
@@ -511,7 +532,7 @@ def run_named_publication_matrix(
     )
     run_configuration = _referenced_run_configuration(
         named,
-        methods=methods,
+        methods=selected_methods,
         max_spatial_nodes=max_spatial_nodes,
         require_branching_certificate=require_branching_certificate,
         direct_time_limit_seconds=direct_time_limit_seconds,
@@ -520,15 +541,17 @@ def run_named_publication_matrix(
         record_truth_tap_audit=record_truth_tap_audit,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        truth_reference=truth_reference,
     )
     return run_pglib_publication_benchmark(
         named.study,
-        methods=methods,
+        methods=selected_methods,
         require_branching_certificate=require_branching_certificate,
         max_spatial_nodes=max_spatial_nodes,
         parametric_obbt_variable_names=variable_names,
         placement_evidence=named.placement_evidence,
         precomputed_zero_tap_ac=named.baseline_ac,
+        precomputed_truth_audit=truth_reference,
         direct_time_limit_seconds=direct_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
@@ -551,8 +574,9 @@ def _referenced_run_configuration(
     record_truth_tap_audit: bool,
     luo_max_wall_seconds: float | None,
     oracle_ac_time_limit_seconds: float,
+    truth_reference: PrecomputedPGLibTruthAudit | None = None,
 ) -> dict[str, object] | None:
-    if named.placement_reference_path is None:
+    if named.placement_reference_path is None and truth_reference is None:
         return None
     main_loop_limits = {
         method: 1 if method in {"B3", "B5"} else max_spatial_nodes
@@ -568,16 +592,31 @@ def _referenced_run_configuration(
         if require_branching_certificate
         else {}
     )
-    configuration: dict[str, object] = {
-        "placement_reference_artifact": named.placement_reference_path,
-        "placement_reference_sha256": named.placement_reference_sha256,
-    }
+    configuration: dict[str, object] = {}
+    if named.placement_reference_path is not None:
+        configuration = {
+            **configuration,
+            "placement_reference_artifact": named.placement_reference_path,
+            "placement_reference_sha256": named.placement_reference_sha256,
+        }
+    if truth_reference is not None:
+        configuration = {
+            **configuration,
+            "truth_reference_artifact": truth_reference.artifact_path,
+            "truth_reference_sha256": truth_reference.artifact_sha256,
+            "truth_reference_claim_scope": truth_reference.claim_scope,
+        }
+        if record_truth_tap_audit:
+            configuration = {
+                **configuration,
+                "record_truth_tap_audit": "true",
+            }
     if "B2" in methods:
         configuration = {
             **configuration,
             "direct_time_limit_seconds": direct_time_limit_seconds,
         }
-    if "B1" in methods and (
+    if truth_reference is None and "B1" in methods and (
         record_truth_tap_audit
         or truth_ac_time_limit_seconds != 300.0
         or truth_global_gap_tolerance != 1e-6
