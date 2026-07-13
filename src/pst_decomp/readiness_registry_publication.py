@@ -65,6 +65,18 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "remains blocking.",
     ),
     EvidenceSpec(
+        "PGLib case30 referenced B5 anytime gate",
+        "partial",
+        True,
+        "results/experiments/pglib_case30_pst2_comparators_referenced-b5.md",
+        "The factorized root-only B5 path evaluates six tap vectors and selects "
+        "nonzero feasible tap (1,-1), with AC UB 8013.706667091434, LB "
+        "6658.844322714258, and gap 16.906812 percent. AC balance residual is "
+        "5.288e-13 and limit violation is zero. 12 of 984 node OBBT solves "
+        "fail numerically and retain their original valid bounds. The artifact "
+        "is PARTIAL anytime evidence, not case30 tap truth or scale closure.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

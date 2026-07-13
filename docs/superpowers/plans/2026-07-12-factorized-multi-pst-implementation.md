@@ -659,6 +659,15 @@ recovery gives UB `8208.515471225433`, leaving a `PARTIAL` row at `18.838541%`.
 The recorded zero tap is not an optimal or nonzero-tap claim. Thus strict
 case30 exactness and B1 remain open, and the pilot is negative scale evidence.
 
+The follow-on referenced B5 anytime artifact is stored at
+`results/experiments/pglib_case30_pst2_comparators_referenced-b5.json/.md`.
+It evaluates six root-only oracles without Cartesian materialization and
+selects nonzero feasible tap `(1,-1)` with AC UB `8013.706667091434`, LB
+`6658.844322714258`, and `16.906812%` gap. It records `12` numerical OBBT
+failures out of `984` auxiliary solves; those failures keep the original valid
+bounds. This advances Step 7a anytime evidence but does not close Step 7b.
+It is not an exactness claim.
+
 - [ ] **Step 7b: Close strict case30 exactness**
 
 Require an `OPTIMAL`, physically audited placement baseline and a strict B1

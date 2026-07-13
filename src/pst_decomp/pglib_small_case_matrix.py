@@ -511,6 +511,7 @@ def run_named_publication_matrix(
         methods=methods,
         max_spatial_nodes=max_spatial_nodes,
         require_branching_certificate=require_branching_certificate,
+        direct_time_limit_seconds=direct_time_limit_seconds,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
     )
@@ -535,6 +536,7 @@ def _referenced_run_configuration(
     methods: Sequence[str],
     max_spatial_nodes: int | None,
     require_branching_certificate: bool,
+    direct_time_limit_seconds: float,
     luo_max_wall_seconds: float | None,
     oracle_ac_time_limit_seconds: float,
 ) -> dict[str, object] | None:
@@ -557,13 +559,18 @@ def _referenced_run_configuration(
     configuration: dict[str, object] = {
         "placement_reference_artifact": named.placement_reference_path,
         "placement_reference_sha256": named.placement_reference_sha256,
-        "luo_max_wall_seconds": luo_max_wall_seconds,
-        "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
-        "max_spatial_nodes_requested": max_spatial_nodes,
     }
+    if "B2" in methods:
+        configuration = {
+            **configuration,
+            "direct_time_limit_seconds": direct_time_limit_seconds,
+        }
     if main_loop_limits:
         configuration = {
             **configuration,
+            "luo_max_wall_seconds": luo_max_wall_seconds,
+            "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+            "max_spatial_nodes_requested": max_spatial_nodes,
             "effective_main_loop_max_spatial_nodes_by_method": json.dumps(
                 main_loop_limits,
                 sort_keys=True,

@@ -757,6 +757,23 @@ recovery point, not an optimal-tap assertion. There is no nonzero result and no
 exactness claim: strict case30 exactness and B1 remain open. The two budgeted
 rows therefore count as negative scale evidence, not case30 closure.
 
+The referenced case30 B5 anytime run is recorded at
+`results/experiments/pglib_case30_pst2_comparators_referenced-b5.json/.md`.
+It reuses the audited placement artifact, uses the factorized selector without
+materializing the nine tap vectors, and evaluates six root-only Kocuk-Luo
+oracles. It returns the nonzero feasible incumbent `(1,-1)` with AC UB
+`8013.706667091434`, balance residual `5.288e-13`, and zero limit violation.
+Relative to the audited zero-tap feasible incumbent `8208.515471225433`, this
+is a `2.373253%` feasible-cost improvement. The global LB is
+`6658.844322714258`, leaving a `16.906812%` gap at `wall_time_limit`; the
+iteration-bound wall check records `1068.422 s` against the requested `900 s`.
+The run applies `56` parameterized OBBT cuts and attempts `984` node OBBT
+subproblems, of which `12` CLARABEL solves fail numerically. Each failure keeps
+the original valid bound rather than accepting an unsafe tightening, and the
+row is therefore explicitly `PARTIAL`. This is genuine nonzero-PST anytime
+evidence, not tap optimality, case30 exactness, or runtime scalability closure.
+It is not an exactness claim.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -767,8 +784,9 @@ The current status is deliberately split:
 
 The main remaining gates are:
 
-1. **Case30 exactness and transfer.** The auditable B0+B2 budgeted pilot is
-   recorded, but it supplies neither global placement truth nor tap truth.
+1. **Case30 exactness and transfer.** The auditable B0+B2 pilot and referenced
+   B5 nonzero anytime run are recorded, but they supply neither global
+   placement truth nor tap truth.
    Obtain an optimal, physically audited placement baseline and a strict B1
    audit before expanding to the full B0-B5-M matrix.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on

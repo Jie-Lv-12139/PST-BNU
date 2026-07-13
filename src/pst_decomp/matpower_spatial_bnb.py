@@ -63,6 +63,7 @@ class MatpowerFixedTapSpatialBNBResult:
     missing_dual_leaf_count: int
     max_dual_objective_gap: float
     parametric_obbt_cut_count: int
+    obbt_solver_failure_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -328,7 +329,9 @@ def _coverage(root, leaves) -> SpatialTreeCertificate:
     )
 
 
-def _metrics_from_solve(solve: _NodeSolve) -> tuple[int, int, int, int, int, int]:
+def _metrics_from_solve(
+    solve: _NodeSolve,
+) -> tuple[int, int, int, int, int, int, int]:
     obbt = solve.obbt
     return (
         obbt.problem_count if obbt is not None else 0,
@@ -339,6 +342,7 @@ def _metrics_from_solve(solve: _NodeSolve) -> tuple[int, int, int, int, int, int
         + solve.loop.cycle_sdp_cut_count,
         solve.node.edge_minor_cut_count,
         solve.node.angle_envelope_count,
+        obbt.solver_failure_count if obbt is not None else 0,
     )
 
 
@@ -390,4 +394,5 @@ def _result(
             default=float("inf"),
         ),
         parametric_obbt_cut_count=parametric_obbt_cut_count,
+        obbt_solver_failure_count=metrics[6],
     )

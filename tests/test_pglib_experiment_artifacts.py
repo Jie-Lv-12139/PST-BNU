@@ -57,6 +57,7 @@ def _benchmark_result_from_record(raw):
         ),
         truth_objective=raw["truth_objective"],
         rows=rows,
+        run_configuration=tuple(raw.get("run_configuration", {}).items()),
     )
 
 
@@ -348,6 +349,87 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         )
         self.assertIn("Status: PARTIAL", report)
         self.assertNotIn("external B1 audit selects tap", report)
+
+    def test_case30_referenced_b5_is_nonzero_anytime_partial_evidence(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_comparators_referenced-b5.json"
+            ).read_text()
+        )
+        row, = raw["rows"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertIsNone(raw["truth_tap_vector"])
+        self.assertIsNone(raw["truth_objective"])
+        self.assertEqual(raw["pst_branch_indices"], [0, 17])
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(raw["direct_tap_cost"], 0.0)
+        self.assertEqual(raw["placement_rule"], "predeclared_from_audited_pilot_artifact")
+        self.assertEqual(
+            raw["run_configuration"]["placement_reference_artifact"],
+            "results/experiments/pglib_case30_pst2_comparators_pilot.json",
+        )
+        self.assertEqual(raw["run_configuration"]["luo_max_wall_seconds"], 900.0)
+        self.assertEqual(
+            raw["run_configuration"]["oracle_ac_time_limit_seconds"],
+            60.0,
+        )
+        self.assertEqual(
+            json.loads(
+                raw["run_configuration"][
+                    "effective_main_loop_max_spatial_nodes_by_method"
+                ]
+            ),
+            {"B5": 1},
+        )
+
+        self.assertEqual(row["method"], "B5")
+        self.assertEqual(row["status"], "PARTIAL")
+        self.assertEqual(row["tap_vector"], [1, -1])
+        self.assertTrue(any(tap != 0 for tap in row["tap_vector"]))
+        self.assertEqual(row["tap_cost"], 0.0)
+        self.assertEqual(row["selector_encoding"], "factorized_per_pst_one_hot")
+        self.assertEqual(row["selector_binary_count"], 6)
+        self.assertEqual(row["cartesian_tap_vector_count"], 9)
+        self.assertFalse(row["active_path_uses_exhaustive_truth"])
+        self.assertFalse(row["active_path_materialized_tap_vectors"])
+        self.assertEqual(row["perspective_local_copy_count"], 24)
+        self.assertEqual(row["perspective_anchor_count"], 7)
+        self.assertEqual(row["root_only_oracles"], 6)
+        self.assertEqual(row["branching_oracles"], 0)
+        self.assertEqual(row["main_loop_spatial_nodes"], 6)
+        self.assertEqual(row["obbt_problems"], 984)
+        self.assertEqual(row["cuts_by_family"]["obbt_solver_failure"], 12)
+        self.assertEqual(row["cuts_by_family"]["parametric_obbt"], 56)
+        self.assertEqual(row["termination_reason"], "wall_time_limit")
+        self.assertEqual(row["strict_luo_status"], "PASS")
+        self.assertEqual(row["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(row["upper_bound"], 8013.706667091434)
+        self.assertEqual(row["lower_bound"], 6658.844322714258)
+        self.assertEqual(row["gap_percent"], 16.906812298745162)
+        self.assertLessEqual(row["ac_balance_residual"], 1e-6)
+        self.assertLessEqual(row["max_limit_violation"], 1e-6)
+
+    def test_case30_referenced_b5_markdown_is_exact_production_render(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_comparators_referenced-b5.json"
+            ).read_text()
+        )
+        report = (
+            RESULTS / "pglib_case30_pst2_comparators_referenced-b5.md"
+        ).read_text()
+
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                _benchmark_result_from_record(raw)
+            ),
+        )
+        self.assertIn("OBBT failures", report)
+        self.assertIn("| B5 | PARTIAL | (1, -1) |", report)
 
 
 if __name__ == "__main__":

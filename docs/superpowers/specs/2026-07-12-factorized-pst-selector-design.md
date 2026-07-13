@@ -57,7 +57,13 @@ gates:
   LB `6662.150917039288`, and a time-limited AC-recovery UB
   `8208.515471225433`; its row is `PARTIAL` at `18.838541%`. The zero-tap
   recovery is not an optimal or nonzero-tap claim. Strict case30 exactness and
-  B1 remain open, so this is negative scale evidence rather than closure.
+  B1 remain open, so this is negative scale evidence rather than closure;
+- the referenced case30 B5 anytime run is recorded at
+  `results/experiments/pglib_case30_pst2_comparators_referenced-b5.json/.md`.
+  It selects nonzero feasible tap `(1,-1)` with AC UB `8013.706667091434`, LB
+  `6658.844322714258`, and `16.906812%` gap after six root-only oracles. Twelve
+  of `984` node OBBT auxiliary solves fail numerically and retain their prior
+  valid bounds, so the row is `PARTIAL`, not an exactness claim.
 
 Accordingly, the selector and small-case correctness architecture are closed,
 while scaling, runtime advantage, DRO, repeated timing, and TPWRS readiness

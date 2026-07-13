@@ -89,6 +89,7 @@ class PGLibPublicationBenchmarkTests(unittest.TestCase):
         self.assertIn("Root-only oracles", report)
         self.assertIn("Branching oracles", report)
         self.assertIn("Certificate nodes", report)
+        self.assertNotIn("OBBT failures", report)
         self.assertIn("Selector encoding", report)
         self.assertIn("Cartesian points", report)
         self.assertIn("Termination", report)
@@ -227,6 +228,56 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             solve_luo.call_args.kwargs["oracle_ac_time_limit_seconds"],
             300.0,
         )
+
+    def test_luo_row_downgrades_and_exposes_obbt_solver_failures(self):
+        oracle = SimpleNamespace(
+            tap_vector=(-1,),
+            ac_balance_residual=0.0,
+            ac_limit_violation=0.0,
+            leaf_count=1,
+        )
+        result = SimpleNamespace(
+            method="B5",
+            status="PASS",
+            best_tap_vector=(-1,),
+            tap_cost_total=0.0,
+            upper_bound=101.0,
+            lower_bound=99.0,
+            relative_gap=2.0 / 101.0,
+            master_iteration_count=1,
+            oracles=(oracle,),
+            evaluated_tap_vectors=((-1,),),
+            spatial_node_count=1,
+            main_loop_spatial_nodes=1,
+            certificate_spatial_nodes=0,
+            root_only_oracle_count=1,
+            branching_oracle_count=0,
+            obbt_problem_count=24,
+            cglp_cut_count=1,
+            main_loop_cglp_cut_count=1,
+            certificate_cglp_cut_count=0,
+            perspective_master_cut_count=1,
+            parametric_obbt_cut_count=8,
+            cycle_cut_count=2,
+            obbt_solver_failure_count=2,
+            wall_seconds=1.0,
+            strict_luo_status="PASS",
+            integrated_kocuk_luo_status="PASS",
+            active_path_uses_exhaustive_truth=False,
+            selector_encoding="factorized_per_pst_one_hot",
+            selector_binary_count=3,
+            cartesian_tap_vector_count=3,
+            active_path_materialized_tap_vectors=False,
+            perspective_local_copy_count=4,
+            perspective_anchor_count=3,
+            termination_reason="gap_tolerance",
+            repeated_master_point_count=0,
+        )
+
+        row = benchmark_module._luo_row(result)
+
+        self.assertEqual(row.status, "PARTIAL")
+        self.assertEqual(row.cuts_by_family_dict["obbt_solver_failure"], 2)
 
     def test_luo_wall_and_oracle_budgets_are_threaded_to_b3_and_b5(self):
         sentinel = object()

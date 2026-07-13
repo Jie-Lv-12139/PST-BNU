@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Literal
 
+from cvxpy.error import SolverError
+
 from .matpower_kocuk import (
     MatpowerDualInventoryRow,
     MatpowerKocukNodeResult,
@@ -67,6 +69,13 @@ class MatpowerOBBTResult:
     def dual_bound_row_count(self) -> int:
         return sum(result.bound_row_count for result in self.dual_results)
 
+    @property
+    def solver_failure_count(self) -> int:
+        return sum(
+            result.solver_status == "solver_error"
+            for result in self.problem_results
+        )
+
 
 @dataclass(frozen=True)
 class _SolveRecord:
@@ -96,14 +105,27 @@ def solve_matpower_obbt_bounds(
             if branch.status <= 0:
                 continue
             for sense in ("lower", "upper"):
-                node = solve_matpower_kocuk_node(
-                    study,
-                    taps,
-                    bounds,
-                    objective_variable=(variable_name, variable_index),
-                    objective_sense="min" if sense == "lower" else "max",
-                    parametric_obbt_cuts=parametric_obbt_cuts,
-                )
+                try:
+                    node = solve_matpower_kocuk_node(
+                        study,
+                        taps,
+                        bounds,
+                        objective_variable=(variable_name, variable_index),
+                        objective_sense="min" if sense == "lower" else "max",
+                        parametric_obbt_cuts=parametric_obbt_cuts,
+                    )
+                except SolverError:
+                    candidate_bounds, row = _apply_candidate(
+                        candidate_bounds,
+                        variable_name,
+                        variable_index,
+                        sense,
+                        float("nan"),
+                        "solver_error",
+                        improvement_tolerance,
+                    )
+                    problem_results += (row,)
+                    continue
                 candidate = _target_value(node, variable_name, variable_index)
                 candidate_bounds, row = _apply_candidate(
                     candidate_bounds,
@@ -129,11 +151,16 @@ def solve_matpower_obbt_bounds(
                 improvement_tolerance,
             )
             dual_results += (dual_row,)
+    solver_failed = any(
+        result.solver_status == "solver_error" for result in problem_results
+    )
     improved = any(result.improvement > 0.0 for result in problem_results)
     dual_improved = any(result.improvement > 0.0 for result in dual_results)
     return MatpowerOBBTResult(
         status=(
-            "KOCUK_OBBT_WITH_DUAL_IMPROVEMENT"
+            "KOCUK_OBBT_PARTIAL_SOLVER_FAILURE"
+            if solver_failed
+            else "KOCUK_OBBT_WITH_DUAL_IMPROVEMENT"
             if dual_improved
             else "KOCUK_OBBT_TIGHTENED"
             if improved

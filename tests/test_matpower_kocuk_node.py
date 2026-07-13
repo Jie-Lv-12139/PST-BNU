@@ -1,6 +1,9 @@
 import math
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+from cvxpy.error import SolverError
 
 from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
 from pst_decomp.matpower_case import load_pglib_case
@@ -11,7 +14,12 @@ from pst_decomp.matpower_kocuk import (
 )
 from pst_decomp.matpower_cycle import build_matpower_cycle_topology
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
-from pst_decomp.matpower_obbt import solve_matpower_obbt_bounds
+from pst_decomp.matpower_obbt import (
+    MatpowerOBBTBoundResult,
+    MatpowerOBBTResult,
+    solve_matpower_obbt_bounds,
+)
+from pst_decomp import matpower_obbt as matpower_obbt_module
 from pst_decomp.matpower_perspective import (
     build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
@@ -162,6 +170,44 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             self.assertLessEqual(new_upper, old_upper + 1e-9)
             self.assertLessEqual(new_lower, new_upper + 1e-9)
 
+    def test_obbt_keeps_original_bound_and_reports_partial_solver_failure(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        original_solve = matpower_obbt_module.solve_matpower_kocuk_node
+
+        def fail_one_target(*args, **kwargs):
+            if (
+                kwargs.get("objective_variable") == ("cij", 0)
+                and kwargs.get("objective_sense") == "min"
+            ):
+                raise SolverError("numerical failure")
+            return original_solve(*args, **kwargs)
+
+        with patch.object(
+            matpower_obbt_module,
+            "solve_matpower_kocuk_node",
+            side_effect=fail_one_target,
+        ):
+            result = solve_matpower_obbt_bounds(
+                study,
+                (-2,),
+                bounds,
+                use_dual_improvement=True,
+                improvement_tolerance=1e-6,
+            )
+
+        failed = next(
+            row
+            for row in result.problem_results
+            if row.variable_name == "cij"
+            and row.variable_index == 0
+            and row.sense == "lower"
+        )
+        self.assertEqual(result.status, "KOCUK_OBBT_PARTIAL_SOLVER_FAILURE")
+        self.assertEqual(result.solver_failure_count, 1)
+        self.assertEqual(failed.solver_status, "solver_error")
+        self.assertEqual(failed.new_bound, bounds["cij_0"][0])
+
     def test_solver_backed_spatial_branch_and_cut_closes_fixed_tap_gap(self):
         study = build_case5_study()
 
@@ -181,6 +227,42 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertGreater(result.obbt_problem_count, 0)
         self.assertGreater(result.cycle_cut_count, 0)
         self.assertEqual(result.missing_dual_leaf_count, 0)
+
+    def test_spatial_result_propagates_obbt_solver_failures(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        old_lower = bounds["cij_0"][0]
+        partial_obbt = MatpowerOBBTResult(
+            status="KOCUK_OBBT_PARTIAL_SOLVER_FAILURE",
+            bounds=bounds,
+            problem_results=(
+                MatpowerOBBTBoundResult(
+                    "cij",
+                    0,
+                    "lower",
+                    "solver_error",
+                    old_lower,
+                    old_lower,
+                    old_lower,
+                    0.0,
+                ),
+            ),
+            dual_results=(),
+        )
+
+        with patch(
+            "pst_decomp.matpower_spatial_bnb.solve_matpower_obbt_bounds",
+            return_value=partial_obbt,
+        ):
+            result = solve_matpower_fixed_tap_spatial_bnb(
+                study,
+                (-2,),
+                max_nodes=1,
+                use_kocuk_callback_policy=False,
+                use_obbt_bound_tightening=True,
+            )
+
+        self.assertEqual(result.obbt_solver_failure_count, 1)
 
     def test_spatial_branching_uses_midpoint_and_preserves_leaf_cover(self):
         study = build_case5_study()

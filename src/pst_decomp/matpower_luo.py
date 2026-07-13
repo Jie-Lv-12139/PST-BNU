@@ -51,7 +51,6 @@ from .matpower_perspective import (
 from .matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
 from .parametric_obbt import ParametricOBBTCut
 Method = Literal["B3", "B4", "B5", "M"]
-
 @dataclass(frozen=True)
 class MatpowerLuoOracle:
     scenario_name: str
@@ -76,6 +75,7 @@ class MatpowerLuoOracle:
     ac_balance_residual: float
     ac_limit_violation: float
     leaf_nodes: tuple[MatpowerKocukNodeResult, ...]
+    obbt_solver_failure_count: int = 0
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -137,6 +137,7 @@ class MatpowerLuoResult:
     cuts: tuple[MatpowerMasterCut, ...]
     iterations: tuple[MatpowerLuoIteration, ...]
     oracles: tuple[MatpowerLuoOracle, ...]
+    obbt_solver_failure_count: int = 0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -462,6 +463,9 @@ def solve_matpower_luo_decomposition(
         spatial_node_count=sum(oracle.spatial_nodes for oracle in oracles),
         cycle_cut_count=sum(oracle.cycle_cut_count for oracle in oracles),
         obbt_problem_count=sum(oracle.obbt_problem_count for oracle in oracles),
+        obbt_solver_failure_count=sum(
+            oracle.obbt_solver_failure_count for oracle in oracles
+        ),
         branching_certificate_status=branching_certificate_status,
         branching_certificate_solved_nodes=branching_certificate_solved_nodes,
         main_loop_cglp_cut_count=main_loop_cglp_cut_count,
@@ -668,6 +672,7 @@ def _solve_oracle(context, tap_vector, method, max_spatial_nodes, oracle_ac_time
         len(spatial.traces),
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
+        obbt_solver_failure_count=spatial.obbt_solver_failure_count,
     )
 def _solve_branching_certificate_oracle(
     context, tap_vector, method, max_spatial_nodes, oracle_ac_time_limit_seconds
@@ -712,6 +717,7 @@ def _solve_branching_certificate_oracle(
         len(spatial.traces),
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
+        obbt_solver_failure_count=spatial.obbt_solver_failure_count,
     )
 def _oracle_record(
     context,
@@ -731,6 +737,7 @@ def _oracle_record(
     spatial_branch_count,
     ac_balance_residual,
     ac_limit_violation,
+    obbt_solver_failure_count=0,
 ):
     return MatpowerLuoOracle(
         scenario_name=context.name,
@@ -755,6 +762,7 @@ def _oracle_record(
         ac_balance_residual=ac_balance_residual,
         ac_limit_violation=ac_limit_violation,
         leaf_nodes=leaf_nodes,
+        obbt_solver_failure_count=obbt_solver_failure_count,
     )
 
 

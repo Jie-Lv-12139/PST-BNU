@@ -211,6 +211,43 @@ class TheoryMainlineClosureTests(unittest.TestCase):
                 self.assertIn(str(rows["B2"]["lower_bound"]), text)
                 self.assertIn(f"{rows['B2']['gap_percent']:.6f}%", text)
 
+    def test_case30_referenced_b5_is_recorded_as_nonzero_anytime_only(self):
+        raw = json.loads(
+            Path(
+                "results/experiments/"
+                "pglib_case30_pst2_comparators_referenced-b5.json"
+            ).read_text(encoding="utf-8")
+        )
+        row, = raw["rows"]
+        docs = (
+            Path("docs/current_mathematical_model.md"),
+            Path("docs/project_log/2026-07-06-evidence-and-roadmap.md"),
+            Path(
+                "docs/superpowers/specs/"
+                "2026-07-11-trans-power-systems-experiment-design.md"
+            ),
+            Path(
+                "docs/superpowers/specs/"
+                "2026-07-12-factorized-pst-selector-design.md"
+            ),
+            Path(
+                "docs/superpowers/plans/"
+                "2026-07-12-factorized-multi-pst-implementation.md"
+            ),
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(row["tap_vector"], [1, -1])
+        for path in docs:
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            with self.subTest(document=path.name):
+                self.assertIn("pglib_case30_pst2_comparators_referenced-b5", text)
+                self.assertIn("nonzero feasible", text.lower())
+                self.assertIn(str(row["upper_bound"]), text)
+                self.assertIn(str(row["lower_bound"]), text)
+                self.assertIn(f"{row['gap_percent']:.6f}%", text)
+                self.assertIn("not an exactness claim", text.lower())
+
     def test_closure_passes_when_pst_benders_and_kocuk_are_connected(self):
         closure = build_theory_mainline_closure()
 

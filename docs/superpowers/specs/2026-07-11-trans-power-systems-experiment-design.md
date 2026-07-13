@@ -225,6 +225,15 @@ Current execution state:
   `8208.515471225433`, so the row is `PARTIAL` at `18.838541%`. It supplies no
   optimal or nonzero tap assertion. Strict case30 exactness and B1 remain open,
   and the pilot is negative scale evidence rather than closure;
+- a referenced B5 anytime run at
+  `results/experiments/pglib_case30_pst2_comparators_referenced-b5.json/.md`
+  reuses that audited placement and selects the nonzero feasible tap `(1,-1)`.
+  Its AC UB `8013.706667091434` improves on the
+  zero-tap feasible incumbent by `2.373253%`; LB `6658.844322714258` leaves a
+  `16.906812%` gap after six root-only oracles. Twelve of `984` node OBBT
+  auxiliary solves fail numerically and conservatively retain their original
+  bounds. The artifact is therefore `PARTIAL` and supports nonzero anytime
+  behavior, not optimality or scale closure. This is not an exactness claim;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.

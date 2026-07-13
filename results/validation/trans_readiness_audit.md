@@ -71,6 +71,7 @@
 | PGLib case14 exactness comparator gate | complete | True | PASS | `results/experiments/pglib_case14_comparators.md` |
 | PGLib two-PST correctness gate | complete | True | PASS | `results/experiments/pglib_case5_pst2_comparators.md` |
 | PGLib case30 budgeted pilot | partial | True | PARTIAL | `results/experiments/pglib_case30_pst2_comparators_pilot.md` |
+| PGLib case30 referenced B5 anytime gate | partial | True | PARTIAL | `results/experiments/pglib_case30_pst2_comparators_referenced-b5.md` |
 | Baseline, scalability, and ablation benchmark | partial | True | PASS | `results/validation/case54_benchmarks.md` |
 | Repeated case54 benchmark timing | partial | True | PASS | `results/validation/case54_repeat_timing.md` |
 | Manuscript claim/reference integrity gate | partial | True | PASS | `results/validation/claim_integrity_audit.md` |
@@ -124,6 +125,7 @@
 - **Leaf cut pool LP attachment audit:** Descriptor-attached LP closes a diagnostic support bound; full residual closure remains open.
 - **Descriptor separation callback step:** One solver-neutral separation step lowers the maximum LP residual; full closure remains open.
 - **PGLib case30 budgeted pilot:** The configured 300 s feasible-incumbent placement pilot selects cycle branches (0, 17) and remains non-global. B0 reuses that physically audited baseline with B0 UB 8208.515471225433 and B0 LB 8198.369446346713. B2 uses selector width 6 versus analytical domain 9, with B2 LB 6662.150917039288, B2 UB 8208.515471225433, and B2 gap 18.838541 percent. The artifact is PARTIAL with no B1 truth, no nonzero-tap claim, and negative scale evidence; strict case30 exactness remains blocking.
+- **PGLib case30 referenced B5 anytime gate:** The factorized root-only B5 path evaluates six tap vectors and selects nonzero feasible tap (1,-1), with AC UB 8013.706667091434, LB 6658.844322714258, and gap 16.906812 percent. AC balance residual is 5.288e-13 and limit violation is zero. 12 of 984 node OBBT solves fail numerically and retain their original valid bounds. The artifact is PARTIAL anytime evidence, not case30 tap truth or scale closure.
 - **Baseline, scalability, and ablation benchmark:** Has no-PST, fixed-site, ablation, and site-limit scaling rows; needs broader cases and repeat timing.
 - **Repeated case54 benchmark timing:** Repeated runs show objective stability; broader external cases remain open.
 - **Manuscript claim/reference integrity gate:** Pre-manuscript claim registry binds internal claims to PASS reports; final draft still needs reference audit.

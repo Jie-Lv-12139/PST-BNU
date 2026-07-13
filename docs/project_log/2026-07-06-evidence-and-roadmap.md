@@ -234,6 +234,19 @@ toward PST siting and sizing.
   recorded zero tap is an incumbent only, not an optimal or nonzero tap claim.
   Thus strict case30 exactness and B1 remain open, and this is negative scale
   evidence rather than case30 closure.
+- Ran the referenced case30 B5 anytime gate at
+  `results/experiments/pglib_case30_pst2_comparators_referenced-b5.json/.md`.
+  The factorized active path evaluates six of nine tap vectors with six
+  root-only Kocuk-Luo oracles and selects the nonzero feasible incumbent
+  `(1,-1)`. Its AC UB is `8013.706667091434`, a `2.373253%` feasible-cost
+  improvement over the audited zero-tap incumbent; balance residual is
+  `5.288e-13` and limit violation is zero. The LB is `6658.844322714258`, so
+  the `wall_time_limit` row remains `PARTIAL` at `16.906812%` gap. The run
+  attempts `984` OBBT subproblems with `12` numerical solver failures; failed
+  tightenings retain their original valid bounds and are surfaced in raw and
+  rendered evidence. Actual time is `1068.422 s` for the requested `900 s`
+  outer budget because the wall gate does not interrupt an active root oracle.
+  This is not an exactness claim.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

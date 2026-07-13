@@ -305,6 +305,41 @@ class TransReadinessTests(unittest.TestCase):
             "not_ready_for_trans_submission",
         )
 
+    def test_case30_referenced_b5_readiness_is_partial_and_json_backed(self):
+        raw = json.loads(
+            (
+                ROOT
+                / "results/experiments/"
+                "pglib_case30_pst2_comparators_referenced-b5.json"
+            ).read_text(encoding="utf-8")
+        )
+        row, = raw["rows"]
+        spec = next(
+            item
+            for item in READINESS_SPECS
+            if item.requirement == "PGLib case30 referenced B5 anytime gate"
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(row["tap_vector"], [1, -1])
+        self.assertEqual(spec.state, "partial")
+        self.assertTrue(spec.blocking)
+        self.assertIn(str(row["upper_bound"]), spec.note)
+        self.assertIn(str(row["lower_bound"]), spec.note)
+        self.assertIn(f"gap {row['gap_percent']:.6f} percent", spec.note)
+        self.assertIn(
+            f"{row['cuts_by_family']['obbt_solver_failure']} of "
+            f"{row['obbt_problems']} node OBBT solves",
+            spec.note,
+        )
+
+        item = next(
+            entry
+            for entry in build_trans_readiness_matrix(ROOT)
+            if entry.requirement == "PGLib case30 referenced B5 anytime gate"
+        )
+        self.assertEqual(item.evidence_status, "PARTIAL")
+
 
 if __name__ == "__main__":
     unittest.main()

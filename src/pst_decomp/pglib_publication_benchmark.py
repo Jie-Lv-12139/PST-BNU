@@ -558,7 +558,7 @@ def _luo_row(result: MatpowerLuoResult):
     )
     return PGLibPublicationComparatorRow(
         method=result.method,
-        status=result.status,
+        status="PARTIAL" if result.obbt_solver_failure_count else result.status,
         tap_vector=result.best_tap_vector or (),
         tap_cost=result.tap_cost_total,
         objective=result.upper_bound,
@@ -585,6 +585,10 @@ def _luo_row(result: MatpowerLuoResult):
             ("perspective_master", result.perspective_master_cut_count),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
+        ) + (
+            (("obbt_solver_failure", result.obbt_solver_failure_count),)
+            if result.obbt_solver_failure_count
+            else ()
         ),
         wall_seconds=result.wall_seconds,
         strict_luo_status=result.strict_luo_status,
@@ -637,6 +641,26 @@ def render_pglib_publication_benchmark_report(
     result: PGLibPublicationBenchmarkResult,
 ) -> str:
     rows_by_method = {row.method: row for row in result.rows}
+    has_obbt_failures = any(
+        row.cuts_by_family_dict.get("obbt_solver_failure", 0)
+        for row in result.rows
+    )
+    comparator_header = (
+        "| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | "
+        "Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | "
+        "Certificate nodes | OBBT | OBBT failures | pOBBT | Time (s) |"
+        if has_obbt_failures
+        else "| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | "
+        "Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | "
+        "Certificate nodes | OBBT | pOBBT | Time (s) |"
+    )
+    comparator_rule = (
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | "
+        "---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+        if has_obbt_failures
+        else "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | "
+        "---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    )
     lines = [
         f"# {result.case} PST Comparator Gate",
         "",
@@ -656,8 +680,8 @@ def render_pglib_publication_benchmark_report(
         "",
         "## Comparator Results",
         "",
-        "| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | Certificate nodes | OBBT | pOBBT | Time (s) |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        comparator_header,
+        comparator_rule,
     ]
     if result.run_configuration:
         comparator_index = lines.index("## Comparator Results")
@@ -675,16 +699,27 @@ def render_pglib_publication_benchmark_report(
             + configuration_lines
             + lines[comparator_index:]
         )
-    lines.extend(
-        f"| {row.method} | {row.status} | {row.tap_vector} | {row.upper_bound:.6f} | "
-        f"{row.lower_bound:.6f} | {row.gap_percent:.6f} | "
-        f"{row.ac_balance_residual:.3e} | {row.max_limit_violation:.3e} | "
-        f"{row.master_iterations} | {row.unique_tap_vectors_evaluated} | {row.root_only_oracles} | "
-        f"{row.branching_oracles} | {row.main_loop_spatial_nodes} | "
-        f"{row.certificate_spatial_nodes} | {row.obbt_problems} | "
-        f"{row.cuts_by_family_dict.get('parametric_obbt', 0)} | {row.wall_seconds:.3f} |"
-        for row in result.rows
-    )
+    for row in result.rows:
+        prefix = (
+            f"| {row.method} | {row.status} | {row.tap_vector} | "
+            f"{row.upper_bound:.6f} | {row.lower_bound:.6f} | "
+            f"{row.gap_percent:.6f} | {row.ac_balance_residual:.3e} | "
+            f"{row.max_limit_violation:.3e} | {row.master_iterations} | "
+            f"{row.unique_tap_vectors_evaluated} | {row.root_only_oracles} | "
+            f"{row.branching_oracles} | {row.main_loop_spatial_nodes} | "
+            f"{row.certificate_spatial_nodes} | {row.obbt_problems} | "
+        )
+        failure_cell = (
+            f"{row.cuts_by_family_dict.get('obbt_solver_failure', 0)} | "
+            if has_obbt_failures
+            else ""
+        )
+        lines.append(
+            prefix
+            + failure_cell
+            + f"{row.cuts_by_family_dict.get('parametric_obbt', 0)} | "
+            f"{row.wall_seconds:.3f} |"
+        )
     lines.extend((
         "",
         "## Factorization Evidence",

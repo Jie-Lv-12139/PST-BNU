@@ -521,6 +521,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
 
         configuration = run_benchmark.call_args.kwargs["run_configuration"]
         self.assertNotIn("max_spatial_nodes", configuration)
+        self.assertEqual(configuration["direct_time_limit_seconds"], 300.0)
+        self.assertEqual(configuration["luo_max_wall_seconds"], 1800.0)
+        self.assertEqual(configuration["oracle_ac_time_limit_seconds"], 300.0)
         self.assertEqual(configuration["max_spatial_nodes_requested"], 9)
         self.assertEqual(
             json.loads(
@@ -531,6 +534,48 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertNotIn(
             "effective_certificate_max_spatial_nodes_by_method",
             configuration,
+        )
+
+    def test_referenced_b2_run_config_records_only_active_direct_budget(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=object(),
+            baseline_ac=None,
+            placement_reference_path=str(self.PILOT_REFERENCE),
+            placement_reference_sha256="a" * 64,
+        )
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B0", "B2"),
+                max_spatial_nodes=9,
+                direct_time_limit_seconds=19.0,
+                placement_reference_artifact=self.PILOT_REFERENCE,
+                luo_max_wall_seconds=43.0,
+                oracle_ac_time_limit_seconds=17.0,
+            )
+
+        self.assertEqual(
+            run_benchmark.call_args.kwargs["run_configuration"],
+            {
+                "placement_reference_artifact": str(self.PILOT_REFERENCE),
+                "placement_reference_sha256": "a" * 64,
+                "direct_time_limit_seconds": 19.0,
+            },
         )
 
     def test_requested_one_certificate_limits_are_separate_for_mixed_methods(self):
