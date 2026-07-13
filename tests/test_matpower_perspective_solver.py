@@ -4,8 +4,11 @@ from unittest.mock import Mock, patch
 
 import cvxpy as cp
 
+import pst_decomp.matpower_perspective_solver as solver_module
 from pst_decomp.matpower_perspective_solver import (
     PerspectiveSolverFailure,
+    PerspectiveUserLimit,
+    run_perspective_batch,
     solve_perspective_problem,
 )
 
@@ -29,6 +32,37 @@ class MatpowerPerspectiveSolverTests(unittest.TestCase):
         with self.assertRaises(PerspectiveSolverFailure):
             solve_perspective_problem(problem, (), 0.0)
 
+    def test_ambiguous_user_limit_is_not_misreported_as_wall_time(self):
+        problem = SimpleNamespace(
+            solve=Mock(),
+            status="user_limit",
+            value=None,
+        )
+
+        with self.assertRaises(PerspectiveUserLimit):
+            solve_perspective_problem(problem, (), 0.0, time_limit_seconds=1.0)
+
+    def test_batch_callback_receives_absolute_deadline(self):
+        deadlines = []
+
+        def solve_task(task, deadline):
+            deadlines.append((task, deadline))
+            return "cut"
+
+        with patch.object(
+            solver_module.time,
+            "perf_counter",
+            side_effect=(10.0, 11.0, 12.0),
+        ):
+            result = run_perspective_batch(
+                ("task",),
+                solve_task,
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(deadlines, [("task", 15.0)])
+        self.assertEqual(result.solved, ("cut",))
+
     def test_solved_problem_returns_audited_primal_dual_gap(self):
         problem = SimpleNamespace(
             solve=Mock(),
@@ -44,10 +78,24 @@ class MatpowerPerspectiveSolverTests(unittest.TestCase):
                 problem,
                 ("constraint",),
                 0.5,
+                time_limit_seconds=2.5,
             )
 
         self.assertEqual((primal, dual, gap), (10.0, 9.0, 1.0))
         audit_duals.assert_called_once_with(["constraint"], 10.0)
+        self.assertEqual(problem.solve.call_args.kwargs["time_limit"], 2.5)
+
+    def test_time_limit_must_be_positive_and_finite(self):
+        problem = SimpleNamespace(solve=Mock())
+        for invalid in (True, 0.0, -1.0, float("inf"), float("nan"), "bad"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "time limit"):
+                    solve_perspective_problem(
+                        problem,
+                        (),
+                        0.0,
+                        time_limit_seconds=invalid,
+                    )
 
 
 if __name__ == "__main__":

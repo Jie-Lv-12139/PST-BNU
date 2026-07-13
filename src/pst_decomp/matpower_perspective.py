@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass
 from math import isfinite
 from typing import Any, Literal, Sequence
@@ -14,7 +15,17 @@ from .kocuk_edge import edge_minor_ec_planes
 from .matpower_kocuk import _add_voltage_generator_constraints, build_matpower_root_bounds
 from .matpower_kocuk_cost import add_kocuk_quadratic_cost_constraints, build_kocuk_objective
 from .matpower_network import MatpowerPSTCase, branch_admittance
-from .matpower_perspective_solver import PerspectiveSolverFailure, solve_perspective_problem
+from .matpower_perspective_anchors import (
+    factorized_perspective_anchors as _factorized_anchors,
+    normalise_perspective_anchor as _normalise_anchor,
+)
+from .matpower_perspective_solver import (
+    PerspectiveTimeLimit,
+    PerspectiveUserLimit,
+    normalise_perspective_time_limit,
+    run_perspective_batch,
+    solve_perspective_problem,
+)
 from .matpower_semantics import supported_angle_interval
 from .parametric_obbt import ParametricOBBTCut
 from .spatial_branching import Bounds
@@ -67,6 +78,8 @@ class MatpowerPerspectiveOBBTPool:
     max_dual_objective_gap: float
     attempted_problem_count: int
     solver_failure_count: int
+    time_limit_reached: bool
+    wall_seconds: float
 
 
 @dataclass(frozen=True)
@@ -202,44 +215,53 @@ def build_matpower_perspective_obbt_pool(
     bounds: Bounds | None = None,
     core_weight: float = 0.9,
     variable_names: Sequence[str] | None = None,
+    max_wall_seconds: float | None = None,
 ) -> MatpowerPerspectiveOBBTPool:
+    try:
+        wall_limit = normalise_perspective_time_limit(max_wall_seconds)
+    except ValueError as exc:
+        raise ValueError(
+            "perspective OBBT wall budget must be finite and positive"
+        ) from exc
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     names = tuple(variable_names or _default_obbt_names(study))
     anchors = _factorized_anchors(study.selector_layout, core_weight)
-    cuts: tuple[ParametricOBBTCut, ...] = ()
-    gaps: tuple[float, ...] = ()
-    attempted_problem_count = 0
-    solver_failure_count = 0
-    for anchor in anchors:
-        for variable_name in names:
-            for sense in ("lower", "upper"):
-                attempted_problem_count += 1
-                try:
-                    cut, gap = _solve_obbt_cut_with_gap(
-                        study,
-                        anchor,
-                        bounds=spatial_bounds,
-                        variable_name=variable_name,
-                        sense=sense,
-                    )
-                except PerspectiveSolverFailure:
-                    solver_failure_count += 1
-                    continue
-                cuts += (cut,)
-                gaps += (gap,)
+    batch = run_perspective_batch(
+        (
+            (anchor, variable_name, sense)
+            for anchor in anchors
+            for variable_name in names
+            for sense in ("lower", "upper")
+        ),
+        lambda task, deadline: _solve_obbt_cut_with_gap(
+            study,
+            task[0],
+            bounds=spatial_bounds,
+            variable_name=task[1],
+            sense=task[2],
+            deadline=deadline,
+        ),
+        max_wall_seconds=wall_limit,
+    )
+    cuts = tuple(value[0] for value in batch.solved)
+    gaps = tuple(value[1] for value in batch.solved)
     max_gap = max(gaps, default=float("inf"))
     return MatpowerPerspectiveOBBTPool(
         status=(
-            "PASS"
-            if cuts and solver_failure_count == 0 and max_gap <= 1e-4
+            "TIME_LIMIT"
+            if batch.time_limit_reached
+            else "PASS"
+            if cuts and batch.solver_failure_count == 0 and max_gap <= 1e-4
             else "SOLVER_WARNING"
         ),
         variable_names=names,
         cuts=cuts,
         anchor_count=len(anchors),
         max_dual_objective_gap=max_gap,
-        attempted_problem_count=attempted_problem_count,
-        solver_failure_count=solver_failure_count,
+        attempted_problem_count=batch.attempted_problem_count,
+        solver_failure_count=batch.solver_failure_count,
+        time_limit_reached=batch.time_limit_reached,
+        wall_seconds=batch.wall_seconds,
     )
 
 
@@ -256,7 +278,11 @@ def solve_matpower_perspective_recourse_cut(
         variable_name=None,
         sense="lower",
     )
-    primal, dual, gap = _solve(model)
+    primal, dual, gap = solve_perspective_problem(
+        model.problem,
+        model.constraints,
+        model.objective_constant,
+    )
     coefficients = _link_gradient(model)
     certified_dual = dual - gap - 1e-8
     constant = certified_dual - sum(
@@ -299,6 +325,7 @@ def _solve_obbt_cut_with_gap(
     bounds,
     variable_name,
     sense,
+    deadline=None,
 ):
     model = _build_problem(
         study,
@@ -307,7 +334,25 @@ def _solve_obbt_cut_with_gap(
         variable_name=variable_name,
         sense=sense,
     )
-    _primal, dual, gap = _solve(model)
+    time_limit_seconds = (
+        deadline - time.perf_counter()
+        if deadline is not None else None
+    )
+    if time_limit_seconds is not None and time_limit_seconds <= 0.0:
+        raise PerspectiveTimeLimit("perspective OBBT wall budget expired")
+    try:
+        _primal, dual, gap = solve_perspective_problem(
+            model.problem,
+            model.constraints,
+            model.objective_constant,
+            time_limit_seconds=time_limit_seconds,
+        )
+    except PerspectiveUserLimit as exc:
+        if deadline is not None and time.perf_counter() >= deadline:
+            raise PerspectiveTimeLimit(
+                "perspective OBBT wall budget expired"
+            ) from exc
+        raise
     gradient = _link_gradient(model)
     certified_dual = dual - gap - 1e-8
     value_constant = certified_dual - sum(
@@ -352,59 +397,6 @@ def _solve_obbt_cut_with_gap(
         ),
         gap,
     )
-
-
-def _normalise_anchor(study, y_anchor) -> tuple[float, ...]:
-    try:
-        y = tuple(float(value) for value in y_anchor)
-    except (TypeError, ValueError, OverflowError) as exc:
-        raise ValueError("perspective anchor must contain finite numbers") from exc
-    layout = study.selector_layout
-    if len(y) != layout.width:
-        raise ValueError("perspective anchor width must match the selector layout")
-    if any(not isfinite(value) or value < 0.0 for value in y):
-        raise ValueError("perspective anchor must be finite and nonnegative")
-    if any(
-        abs(sum(y[layout.block_slice(device_index)]) - 1.0) > 1e-8
-        for device_index in range(len(layout.block_sizes))
-    ):
-        raise ValueError("each perspective anchor block must sum to one")
-    return y
-
-
-def _factorized_anchors(layout, core_weight: float) -> tuple[tuple[float, ...], ...]:
-    try:
-        weight = float(core_weight)
-    except (TypeError, ValueError, OverflowError) as exc:
-        raise ValueError("core weight must be finite") from exc
-    if not isfinite(weight):
-        raise ValueError("core weight must be finite")
-    nontrivial_sizes = tuple(size for size in layout.block_sizes if size > 1)
-    if any(not 1.0 / size < weight < 1.0 for size in nontrivial_sizes):
-        raise ValueError("core weight must lie between local uniform and one")
-
-    uniform = tuple(
-        1.0 / size
-        for size in layout.block_sizes
-        for _ in range(size)
-    )
-    heavy = tuple(
-        tuple(
-            (
-                weight
-                if block_index == device_index and index == local_index
-                else (1.0 - weight) / (size - 1)
-                if block_index == device_index
-                else 1.0 / size
-            )
-            for block_index, size in enumerate(layout.block_sizes)
-            for index in range(size)
-        )
-        for device_index, device_size in enumerate(layout.block_sizes)
-        if device_size > 1
-        for local_index in range(device_size)
-    )
-    return (uniform,) + heavy
 
 
 def _solve_perspective_floor(layout, cuts) -> float:
@@ -774,14 +766,6 @@ def _perspective_objective(study, variables, names, variable_name, sense):
         objective_sense="min",
     )
     return objective, constant, 1.0
-
-
-def _solve(model: _PerspectiveModel) -> tuple[float, float, float]:
-    return solve_perspective_problem(
-        model.problem,
-        model.constraints,
-        model.objective_constant,
-    )
 
 
 def _link_gradient(model: _PerspectiveModel) -> tuple[float, ...]:

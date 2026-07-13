@@ -309,6 +309,17 @@ Current execution state:
   same `39.060069%` gap, and M never reaches a child. All rows are `PARTIAL`
   and carry no six-PST truth claim; repeated pOBBT preprocessing is the active
   scale bottleneck;
+- Scheme A addresses that bottleneck before the 13-position run. Direct B2
+  receives an explicit pOBBT preprocessing limit. B5/M assign one shared
+  default `0.5` share of post-floor residual outer time across every scenario
+  pOBBT pool and reserve the rest for the Luo master/AC/Kocuk oracle. A limited pool retains completed
+  dual-audited cuts, omits unfinished strengthening, records
+  `perspective_obbt_time_limit`, and forces the row to `PARTIAL`. The next
+  predeclared case30 layer is four PSTs on the immutable `(0,17,26,4)` placement
+  with 13 taps each: selector width `52` versus analytical Cartesian domain
+  `28,561`, direct pOBBT capped at `150 s`, and separate `300 s` B2/B5/M solve
+  budgets. This is a factorization/anytime experiment, not an exhaustive truth
+  claim;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,

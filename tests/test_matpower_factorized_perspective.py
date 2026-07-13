@@ -2,11 +2,13 @@ import itertools
 import math
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
 
 import pst_decomp.matpower_perspective as matpower_perspective
+import pst_decomp.matpower_perspective_solver as perspective_solver
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import (
     build_matpower_root_bounds,
@@ -19,7 +21,11 @@ from pst_decomp.matpower_perspective import (
     build_matpower_perspective_root_floor,
     solve_matpower_perspective_recourse_cut,
 )
-from pst_decomp.matpower_perspective_solver import PerspectiveSolverFailure
+from pst_decomp.matpower_perspective_solver import (
+    PerspectiveSolverFailure,
+    PerspectiveTimeLimit,
+    PerspectiveUserLimit,
+)
 from pst_decomp.parametric_obbt import ParametricOBBTCut
 
 
@@ -168,6 +174,108 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
                     self.study,
                     bounds=self.bounds,
                     variable_names=("cij_5",),
+                )
+
+    def test_obbt_pool_stops_before_starting_work_after_wall_expiry(self):
+        cut = self.obbt_pool.cuts[0]
+        with (
+            patch.object(
+                matpower_perspective,
+                "_factorized_anchors",
+                return_value=(self.uniform_anchor,),
+            ),
+            patch.object(
+                matpower_perspective,
+                "_solve_obbt_cut_with_gap",
+                return_value=(cut, 1e-8),
+            ) as solve_cut,
+            patch.object(
+                perspective_solver.time,
+                "perf_counter",
+                side_effect=(0.0, 0.1, 1.1, 1.2),
+            ),
+        ):
+            pool = build_matpower_perspective_obbt_pool(
+                self.study,
+                bounds=self.bounds,
+                variable_names=("cij_5",),
+                max_wall_seconds=1.0,
+            )
+
+        self.assertEqual(solve_cut.call_count, 1)
+        self.assertEqual(pool.status, "TIME_LIMIT")
+        self.assertTrue(pool.time_limit_reached)
+        self.assertEqual(pool.attempted_problem_count, 1)
+        self.assertEqual(pool.cuts, (cut,))
+        self.assertEqual(pool.solver_failure_count, 0)
+
+    def test_obbt_pool_wall_budget_must_be_positive_and_finite(self):
+        for invalid in (True, 0.0, -1.0, math.inf, math.nan, "bad"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "wall budget"):
+                    build_matpower_perspective_obbt_pool(
+                        self.study,
+                        bounds=self.bounds,
+                        variable_names=("cij_5",),
+                        max_wall_seconds=invalid,
+                    )
+
+    def test_obbt_model_build_time_is_debited_before_solver_start(self):
+        with (
+            patch.object(
+                matpower_perspective,
+                "_build_problem",
+                return_value=SimpleNamespace(),
+            ),
+            patch.object(
+                matpower_perspective.time,
+                "perf_counter",
+                return_value=2.0,
+            ),
+            patch.object(
+                matpower_perspective,
+                "solve_perspective_problem",
+            ) as solve_problem,
+        ):
+            with self.assertRaises(PerspectiveTimeLimit):
+                matpower_perspective._solve_obbt_cut_with_gap(
+                    self.study,
+                    self.uniform_anchor,
+                    bounds=self.bounds,
+                    variable_name="cij_5",
+                    sense="lower",
+                    deadline=1.0,
+                )
+
+        solve_problem.assert_not_called()
+
+    def test_ambiguous_solver_limit_uses_wall_clock_for_classification(self):
+        model = SimpleNamespace(
+            problem=object(),
+            constraints=(),
+            objective_constant=0.0,
+        )
+        with (
+            patch.object(matpower_perspective, "_build_problem", return_value=model),
+            patch.object(
+                matpower_perspective,
+                "solve_perspective_problem",
+                side_effect=PerspectiveUserLimit("ambiguous limit"),
+            ),
+            patch.object(
+                matpower_perspective.time,
+                "perf_counter",
+                side_effect=(0.5, 1.1),
+            ),
+        ):
+            with self.assertRaises(PerspectiveTimeLimit):
+                matpower_perspective._solve_obbt_cut_with_gap(
+                    self.study,
+                    self.uniform_anchor,
+                    bounds=self.bounds,
+                    variable_name="cij_5",
+                    sense="lower",
+                    deadline=1.0,
                 )
 
     def test_factorized_recourse_matches_every_fixed_kocuk_pure_point(self):

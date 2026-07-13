@@ -267,6 +267,26 @@ toward PST siting and sizing.
   `PASS`, but the integrated/overall status remains `PARTIAL`, and there is no
   six-PST truth claim. The main scale bottleneck is now measured as repeated
   pOBBT preprocessing, not hidden inside solver time.
+- Implemented Scheme A for that bottleneck before attempting the 13-position
+  scale layer. B2 now accepts an independent direct-pOBBT wall limit. B5/M use
+  one validated `0 < rho < 1` share (default `rho=0.5`) of the post-perspective-
+  floor residual Luo wall across all scenario pOBBT pools, leaving the
+  complement for the active master/AC/Kocuk oracle. Remaining scenarios share
+  the unused preprocessing time, so scenario count cannot compound the
+  fraction. Each auxiliary receives the current residual solver
+  limit; expiry stops the batch, retains completed dual-audited rows, and is
+  exposed as `perspective_obbt_time_limit`. The corresponding comparator row
+  is forced to `PARTIAL`; skipped strengthening cannot create an invalid bound.
+  Because CVXPY conflates Clarabel time and iteration limits as `user_limit`,
+  only a simultaneously elapsed measured deadline is labeled as wall expiry;
+  an earlier user limit remains a solver failure.
+  CLI and run-configuration records now expose both controls. A real case5
+  `0.05 s` probe stopped after one certified row with `TIME_LIMIT`, confirming
+  solver-backed interruption rather than a mocked ledger-only path. A real
+  `2 s` B5 integration probe then retained `11` pOBBT cuts, completed one
+  selected-tap Kocuk oracle and one master iteration, and stopped at `2.019 s`
+  with `perspective_obbt_time_limit=1` and zero pOBBT solver failures. This is a
+  budget-control milestone, not 13-position or publication closure.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

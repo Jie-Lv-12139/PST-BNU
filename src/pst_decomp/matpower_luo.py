@@ -142,6 +142,7 @@ class MatpowerLuoResult:
     oracles: tuple[MatpowerLuoOracle, ...]
     obbt_solver_failure_count: int = 0
     perspective_obbt_solver_failure_count: int = 0
+    perspective_obbt_time_limit_count: int = 0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -161,6 +162,7 @@ def solve_matpower_luo_decomposition(
     max_iterations: int | None = None,
     max_wall_seconds: float | None = DEFAULT_MAX_WALL_SECONDS,
     oracle_ac_time_limit_seconds: float = 300.0,
+    perspective_obbt_wall_fraction: float = 0.5,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -172,6 +174,10 @@ def solve_matpower_luo_decomposition(
     iteration_limit = _normalise_iteration_limit(max_iterations)
     wall_limit = _normalise_wall_limit(max_wall_seconds)
     oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
+    pobbt_wall_fraction = _normalise_pobbt_wall_fraction(
+        perspective_obbt_wall_fraction
+    )
+    deadline = start + wall_limit if wall_limit is not None else None
     layout = study.selector_layout
     zero_tap = tuple(0 for _ in study.pst_devices)
     if study.tap_cost(zero_tap) != 0.0:
@@ -184,6 +190,8 @@ def solve_matpower_luo_decomposition(
         multipliers,
         perspective_core_weight,
         parametric_obbt_variable_names,
+        deadline=deadline,
+        perspective_obbt_wall_fraction=pobbt_wall_fraction,
     )
     perspective_local_copy_count, perspective_anchor_count = _perspective_structure_counts(
         contexts
@@ -554,6 +562,11 @@ def solve_matpower_luo_decomposition(
             if context.pobbt is not None else 0
             for context in contexts
         ),
+        perspective_obbt_time_limit_count=sum(
+            bool(context.pobbt.time_limit_reached)
+            if context.pobbt is not None else False
+            for context in contexts
+        ),
     )
 def _normalise_oracle_ac_limit(value):
     if value is None:
@@ -563,8 +576,32 @@ def _normalise_oracle_ac_limit(value):
     except ValueError as exc:
         raise ValueError("oracle AC time limit must be finite and positive") from exc
 
-def _build_scenario_contexts(study, method, multipliers, core_weight, variable_names):
-    contexts: tuple[_ScenarioContext, ...] = ()
+
+def _normalise_pobbt_wall_fraction(value):
+    if isinstance(value, bool):
+        raise ValueError("pOBBT wall fraction must be finite and between zero and one")
+    try:
+        fraction = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "pOBBT wall fraction must be finite and between zero and one"
+        ) from exc
+    if not math.isfinite(fraction) or not 0.0 < fraction < 1.0:
+        raise ValueError("pOBBT wall fraction must be finite and between zero and one")
+    return fraction
+
+
+def _build_scenario_contexts(
+    study,
+    method,
+    multipliers,
+    core_weight,
+    variable_names,
+    *,
+    deadline,
+    perspective_obbt_wall_fraction,
+):
+    prepared = ()
     for index, multiplier in enumerate(multipliers):
         scenario_study = _scale_loads(study, multiplier)
         root_bounds = build_matpower_root_bounds(scenario_study)
@@ -576,12 +613,30 @@ def _build_scenario_contexts(study, method, multipliers, core_weight, variable_n
             )
             if method in {"B5", "M"} else None
         )
+        prepared += ((index, multiplier, scenario_study, root_bounds, perspective),)
+    pobbt_deadline = None
+    if method in {"B5", "M"} and deadline is not None:
+        current_time = time.perf_counter()
+        pobbt_deadline = current_time + max(0.0, deadline - current_time) * (
+            perspective_obbt_wall_fraction
+        )
+    contexts: tuple[_ScenarioContext, ...] = ()
+    for position, item in enumerate(prepared):
+        index, multiplier, scenario_study, root_bounds, perspective = item
         pobbt = (
             build_matpower_perspective_obbt_pool(
                 scenario_study,
                 bounds=root_bounds,
                 core_weight=core_weight,
                 variable_names=variable_names,
+                max_wall_seconds=(
+                    max(
+                        1e-9,
+                        (pobbt_deadline - time.perf_counter())
+                        / (len(prepared) - position),
+                    )
+                    if pobbt_deadline is not None else None
+                ),
             )
             if method in {"B5", "M"} else None
         )

@@ -39,6 +39,10 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             signature.parameters["oracle_ac_time_limit_seconds"].default,
             300.0,
         )
+        self.assertEqual(
+            signature.parameters["perspective_obbt_wall_fraction"].default,
+            0.5,
+        )
         for invalid in (None, True, 0.0, -1.0, math.inf, -math.inf, math.nan, "bad"):
             with self.subTest(invalid=invalid):
                 with self.assertRaisesRegex(ValueError, "oracle AC time limit"):
@@ -46,6 +50,88 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                         object(),
                         oracle_ac_time_limit_seconds=invalid,
                     )
+        for invalid in (True, 0.0, -1.0, 1.0, math.inf, math.nan, "bad"):
+            with self.subTest(invalid_fraction=invalid):
+                with self.assertRaisesRegex(ValueError, "pOBBT wall fraction"):
+                    luo_module.solve_matpower_luo_decomposition(
+                        object(),
+                        perspective_obbt_wall_fraction=invalid,
+                    )
+
+    def test_context_reserves_outer_wall_time_after_perspective_floor(self):
+        scenario_study = object()
+        floor = SimpleNamespace(floor_value=0.0)
+        pool = SimpleNamespace()
+        with (
+            patch.object(luo_module, "_scale_loads", return_value=scenario_study),
+            patch.object(luo_module, "build_matpower_root_bounds", return_value={}),
+            patch.object(
+                luo_module,
+                "build_matpower_perspective_root_floor",
+                return_value=floor,
+            ),
+            patch.object(
+                luo_module,
+                "build_matpower_perspective_obbt_pool",
+                return_value=pool,
+            ) as build_pool,
+            patch.object(luo_module.time, "perf_counter", return_value=20.0),
+        ):
+            contexts = luo_module._build_scenario_contexts(
+                object(),
+                "M",
+                (1.0,),
+                0.9,
+                ("cij_0",),
+                deadline=100.0,
+                perspective_obbt_wall_fraction=0.25,
+            )
+
+        self.assertEqual(contexts[0].pobbt, pool)
+        self.assertEqual(
+            build_pool.call_args.kwargs["max_wall_seconds"],
+            20.0,
+        )
+
+    def test_scenarios_share_one_pobbt_budget_instead_of_compounding_it(self):
+        scenario_study = object()
+        floor = SimpleNamespace(floor_value=0.0)
+        with (
+            patch.object(luo_module, "_scale_loads", return_value=scenario_study),
+            patch.object(luo_module, "build_matpower_root_bounds", return_value={}),
+            patch.object(
+                luo_module,
+                "build_matpower_perspective_root_floor",
+                return_value=floor,
+            ),
+            patch.object(
+                luo_module,
+                "build_matpower_perspective_obbt_pool",
+                side_effect=(SimpleNamespace(), SimpleNamespace()),
+            ) as build_pool,
+            patch.object(
+                luo_module.time,
+                "perf_counter",
+                side_effect=(20.0, 20.0, 30.0),
+            ),
+        ):
+            luo_module._build_scenario_contexts(
+                object(),
+                "M",
+                (0.9, 1.1),
+                0.9,
+                ("cij_0",),
+                deadline=100.0,
+                perspective_obbt_wall_fraction=0.25,
+            )
+
+        self.assertEqual(
+            tuple(
+                call.kwargs["max_wall_seconds"]
+                for call in build_pool.call_args_list
+            ),
+            (10.0, 10.0),
+        )
 
     def test_b3_fixed_ac_receives_per_solve_budget(self):
         node = _dual_node()

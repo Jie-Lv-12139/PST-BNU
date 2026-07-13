@@ -493,6 +493,7 @@ def run_named_publication_matrix(
     placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
     placement_time_limit_seconds: float = 300.0,
     direct_time_limit_seconds: float = 300.0,
+    direct_pobbt_time_limit_seconds: float | None = None,
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
@@ -500,6 +501,7 @@ def run_named_publication_matrix(
     truth_reference_artifact: str | Path | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
+    perspective_obbt_wall_fraction: float = 0.5,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = tuple(methods)
     if truth_reference_artifact is not None and "B1" not in selected_methods:
@@ -536,11 +538,13 @@ def run_named_publication_matrix(
         max_spatial_nodes=max_spatial_nodes,
         require_branching_certificate=require_branching_certificate,
         direct_time_limit_seconds=direct_time_limit_seconds,
+        direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
         record_truth_tap_audit=record_truth_tap_audit,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
         truth_reference=truth_reference,
     )
     return run_pglib_publication_benchmark(
@@ -553,11 +557,13 @@ def run_named_publication_matrix(
         precomputed_zero_tap_ac=named.baseline_ac,
         precomputed_truth_audit=truth_reference,
         direct_time_limit_seconds=direct_time_limit_seconds,
+        direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
         record_truth_tap_audit=record_truth_tap_audit,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
         run_configuration=run_configuration,
     )
 
@@ -569,11 +575,13 @@ def _referenced_run_configuration(
     max_spatial_nodes: int | None,
     require_branching_certificate: bool,
     direct_time_limit_seconds: float,
+    direct_pobbt_time_limit_seconds: float | None,
     truth_ac_time_limit_seconds: float,
     truth_global_gap_tolerance: float,
     record_truth_tap_audit: bool,
     luo_max_wall_seconds: float | None,
     oracle_ac_time_limit_seconds: float,
+    perspective_obbt_wall_fraction: float,
     truth_reference: PrecomputedPGLibTruthAudit | None = None,
 ) -> dict[str, object] | None:
     if named.placement_reference_path is None and truth_reference is None:
@@ -616,6 +624,11 @@ def _referenced_run_configuration(
             **configuration,
             "direct_time_limit_seconds": direct_time_limit_seconds,
         }
+        if direct_pobbt_time_limit_seconds is not None:
+            configuration = {
+                **configuration,
+                "direct_pobbt_time_limit_seconds": direct_pobbt_time_limit_seconds,
+            }
     if truth_reference is None and "B1" in methods and (
         record_truth_tap_audit
         or truth_ac_time_limit_seconds != 300.0
@@ -632,6 +645,7 @@ def _referenced_run_configuration(
             **configuration,
             "luo_max_wall_seconds": luo_max_wall_seconds,
             "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+            "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
             "max_spatial_nodes_requested": max_spatial_nodes,
             "effective_main_loop_max_spatial_nodes_by_method": json.dumps(
                 main_loop_limits,

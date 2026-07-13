@@ -97,10 +97,38 @@ Each pOBBT auxiliary SOCP is an optional strengthening problem. A CLARABEL
 single row is omitted, previously certified rows are retained, and attempted,
 retained, and failed counts remain auditable. Modeling/input errors and dual
 audit errors are not swallowed. B2 reports pOBBT preprocessing in its total
-method wall time; B5/M already include it inside their outer Luo wall budget.
-The JSON cut-family ledger records failures separately as
-`perspective_obbt_solver_failure`. Skipping such a row weakens the relaxation
-but cannot invalidate any retained bound or cut.
+method wall time and accepts a separate direct-pOBBT wall limit. For B5/M, let
+`D` be the Luo outer deadline and let `rho in (0,1)`, with default `rho=0.5`.
+After every scenario perspective floor is available, all scenario pOBBT pools
+share the single preprocessing budget
+
+```text
+Delta_pobbt,total = max(epsilon, rho (D - current_time)).
+```
+
+The remaining preprocessing budget is divided equally among the scenarios not
+yet started; unused time rolls forward, but no later scenario receives a new
+fraction of the full Luo residual. Thus increasing scenario count does not
+geometrically consume the time reserved for recourse.
+
+Before every auxiliary problem the implementation checks the residual batch
+time, debits model-construction time before the conic solve, and passes the
+remaining duration to CLARABEL. Therefore pOBBT cannot start another auxiliary
+after expiry and leaves the `(1-rho)` portion of the post-floor residual budget
+for the Luo master/AC/Kocuk oracle path. Solver return and interface overhead
+may cause the measured wall time to exceed the requested boundary slightly.
+CVXPY maps both Clarabel `MaxTime` and `MaxIterations` to `user_limit`; the
+implementation therefore calls it a wall expiry only when the measured batch
+deadline has also elapsed. An earlier `user_limit` is recorded as a numerical
+solver failure rather than mislabeled as a timeout.
+
+The JSON cut-family ledger records numerical failures as
+`perspective_obbt_solver_failure` and budget expiry as
+`perspective_obbt_time_limit`. On expiry, every already certified pOBBT row is
+retained and every unstarted or unfinished row is omitted. This only weakens
+the relaxation; it cannot invalidate a retained lower bound or cut. The
+publication row is conservatively labeled `PARTIAL` whenever either event is
+present.
 
 ## Product-Simplex BNU/CGLP And Luo Aggregation
 

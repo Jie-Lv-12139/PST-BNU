@@ -310,6 +310,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             cycle_cut_count=2,
             obbt_solver_failure_count=2,
             perspective_obbt_solver_failure_count=0,
+            perspective_obbt_time_limit_count=0,
             wall_seconds=1.0,
             strict_luo_status="PASS",
             integrated_kocuk_luo_status="PASS",
@@ -345,6 +346,20 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             3,
         )
 
+        limited_result = SimpleNamespace(
+            **{
+                **vars(result),
+                "obbt_solver_failure_count": 0,
+                "perspective_obbt_time_limit_count": 1,
+            }
+        )
+        limited_row = benchmark_module._luo_row(limited_result)
+        self.assertEqual(limited_row.status, "PARTIAL")
+        self.assertEqual(
+            limited_row.cuts_by_family_dict["perspective_obbt_time_limit"],
+            1,
+        )
+
     def test_luo_wall_and_oracle_budgets_are_threaded_to_b3_and_b5(self):
         sentinel = object()
         for method in ("B3", "B5"):
@@ -371,6 +386,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                         None,
                         luo_max_wall_seconds=43.0,
                         oracle_ac_time_limit_seconds=17.0,
+                        perspective_obbt_wall_fraction=0.25,
                     )
 
                 self.assertIs(row, sentinel)
@@ -380,6 +396,10 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     17.0,
                 )
                 self.assertEqual(solve_luo.call_args.kwargs["max_spatial_nodes"], 7)
+                self.assertEqual(
+                    solve_luo.call_args.kwargs["perspective_obbt_wall_fraction"],
+                    0.25,
+                )
 
     def test_b2_only_never_materializes_truth_and_reports_partial_subset(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
@@ -861,6 +881,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             cuts=(),
             anchor_count=4,
             solver_failure_count=2,
+            time_limit_reached=False,
         )
         with (
             patch.object(
@@ -898,6 +919,46 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         )
         self.assertIn("OBBT failures", report)
         self.assertIn("| 0 | 2 | 0 | 2.510 |", report)
+
+    def test_direct_perspective_obbt_wall_limit_is_threaded_and_visible(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        pool = SimpleNamespace(
+            cuts=(),
+            anchor_count=4,
+            solver_failure_count=0,
+            time_limit_reached=True,
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "build_matpower_perspective_obbt_pool",
+                return_value=pool,
+            ) as build_pool,
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=self._direct_result(),
+            ),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                direct_pobbt_time_limit_seconds=13.0,
+            )
+
+        row, = result.rows
+        report = render_pglib_publication_benchmark_report(result)
+        self.assertEqual(build_pool.call_args.kwargs["max_wall_seconds"], 13.0)
+        self.assertEqual(row.status, "PARTIAL")
+        self.assertEqual(
+            row.cuts_by_family_dict["perspective_obbt_time_limit"],
+            1,
+        )
+        self.assertEqual(
+            result.run_configuration_dict["direct_pobbt_time_limit_seconds"],
+            13.0,
+        )
+        self.assertIn("pOBBT limited", report)
 
     def test_run_configuration_is_optional_json_and_report_metadata(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

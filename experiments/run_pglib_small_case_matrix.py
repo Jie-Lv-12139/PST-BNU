@@ -27,11 +27,17 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--placement-reference-artifact", type=Path)
     parser.add_argument("--truth-reference-artifact", type=Path)
     parser.add_argument("--direct-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument("--direct-pobbt-time-limit-seconds", type=float)
     parser.add_argument("--truth-ac-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--truth-global-gap-tolerance", type=float, default=1e-6)
     parser.add_argument("--record-truth-tap-audit", action="store_true")
     parser.add_argument("--luo-max-wall-seconds", type=float, default=1800.0)
     parser.add_argument("--oracle-ac-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument(
+        "--perspective-obbt-wall-fraction",
+        type=float,
+        default=0.5,
+    )
     parser.add_argument("--artifact-suffix")
     parser.add_argument("--warm-up", action="store_true")
     return parser
@@ -52,11 +58,13 @@ def main() -> None:
         placement_reference_artifact=args.placement_reference_artifact,
         truth_reference_artifact=args.truth_reference_artifact,
         direct_time_limit_seconds=args.direct_time_limit_seconds,
+        direct_pobbt_time_limit_seconds=args.direct_pobbt_time_limit_seconds,
         truth_ac_time_limit_seconds=args.truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=args.truth_global_gap_tolerance,
         record_truth_tap_audit=args.record_truth_tap_audit,
         luo_max_wall_seconds=args.luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=args.oracle_ac_time_limit_seconds,
+        perspective_obbt_wall_fraction=args.perspective_obbt_wall_fraction,
     )
     if args.warm_up:
         print(f"{result.case}: {result.status}")

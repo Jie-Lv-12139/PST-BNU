@@ -15,6 +15,7 @@ from .matpower_direct_disjunction import (
 from .matpower_luo import MatpowerLuoResult, solve_matpower_luo_decomposition
 from .matpower_network import MatpowerPSTCase, cycle_branch_indices
 from .matpower_perspective import build_matpower_perspective_obbt_pool
+from .matpower_perspective_solver import normalise_perspective_time_limit
 from .pglib_truth_audit import (
     PGLibACTruthAudit,
     pglib_truth_audit_comparator_values,
@@ -186,11 +187,13 @@ def run_pglib_publication_benchmark(
     parametric_obbt_variable_names: Sequence[str] | None = None,
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
+    direct_pobbt_time_limit_seconds: float | None = None,
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
+    perspective_obbt_wall_fraction: float = 0.5,
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
     precomputed_truth_audit: PrecomputedPGLibTruthAudit | None = None,
@@ -210,7 +213,13 @@ def run_pglib_publication_benchmark(
             "precomputed B1 truth cannot be combined with live truth-audit "
             "budget or tolerance overrides"
         )
-    normalized_run_configuration = _normalise_run_configuration(run_configuration)
+    direct_pobbt_limit = normalise_perspective_time_limit(
+        direct_pobbt_time_limit_seconds
+    )
+    configuration = dict(_normalise_run_configuration(run_configuration))
+    if direct_pobbt_limit is not None:
+        configuration["direct_pobbt_time_limit_seconds"] = direct_pobbt_limit
+    normalized_run_configuration = _normalise_run_configuration(configuration)
     zero_tap_vector = _validate_zero_tap_cost(study)
     zero: MatpowerACOPFResult | None = None
     zero_wall = 0.0
@@ -259,6 +268,7 @@ def run_pglib_publication_benchmark(
             study,
             core_weight=perspective_core_weight,
             variable_names=parametric_obbt_variable_names,
+            max_wall_seconds=direct_pobbt_limit,
         )
         direct_pool_wall_seconds = time.perf_counter() - direct_pool_start
     rows = tuple(
@@ -278,6 +288,7 @@ def run_pglib_publication_benchmark(
             luo_max_wall_seconds,
             oracle_ac_time_limit_seconds,
             direct_pool_wall_seconds,
+            perspective_obbt_wall_fraction,
         )
         for method in selected_methods
     )
@@ -438,6 +449,7 @@ def _run_method(
     luo_max_wall_seconds=1800.0,
     oracle_ac_time_limit_seconds=300.0,
     direct_pool_wall_seconds=0.0,
+    perspective_obbt_wall_fraction=0.5,
 ):
     if method == "B0":
         if zero is None:
@@ -476,6 +488,9 @@ def _run_method(
             perspective_obbt_solver_failure_count=(
                 direct_pool.solver_failure_count if direct_pool is not None else 0
             ),
+            perspective_obbt_time_limit_reached=(
+                direct_pool.time_limit_reached if direct_pool is not None else False
+            ),
             perspective_preprocessing_wall_seconds=direct_pool_wall_seconds,
         )
     luo = solve_matpower_luo_decomposition(
@@ -490,6 +505,7 @@ def _run_method(
         ),
         max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
     )
     return _luo_row(luo)
 
@@ -554,12 +570,16 @@ def _direct_row(
     *,
     perspective_anchor_count: int,
     perspective_obbt_solver_failure_count: int = 0,
+    perspective_obbt_time_limit_reached: bool = False,
     perspective_preprocessing_wall_seconds: float = 0.0,
 ):
     return PGLibPublicationComparatorRow(
         method="B2",
         status=(
-            "PARTIAL" if perspective_obbt_solver_failure_count else result.status
+            "PARTIAL"
+            if perspective_obbt_solver_failure_count
+            or perspective_obbt_time_limit_reached
+            else result.status
         ),
         tap_vector=result.selected_tap_vector,
         tap_cost=0.0,
@@ -588,6 +608,10 @@ def _direct_row(
                 perspective_obbt_solver_failure_count,
             ),)
             if perspective_obbt_solver_failure_count
+            else ()
+        ) + (
+            (("perspective_obbt_time_limit", 1),)
+            if perspective_obbt_time_limit_reached
             else ()
         ),
         wall_seconds=(
@@ -620,6 +644,7 @@ def _luo_row(result: MatpowerLuoResult):
             "PARTIAL"
             if result.obbt_solver_failure_count
             or result.perspective_obbt_solver_failure_count
+            or result.perspective_obbt_time_limit_count
             else result.status
         ),
         tap_vector=result.best_tap_vector or (),
@@ -658,6 +683,13 @@ def _luo_row(result: MatpowerLuoResult):
                 result.perspective_obbt_solver_failure_count,
             ),)
             if result.perspective_obbt_solver_failure_count
+            else ()
+        ) + (
+            ((
+                "perspective_obbt_time_limit",
+                result.perspective_obbt_time_limit_count,
+            ),)
+            if result.perspective_obbt_time_limit_count
             else ()
         ),
         wall_seconds=result.wall_seconds,
@@ -716,6 +748,10 @@ def render_pglib_publication_benchmark_report(
         + row.cuts_by_family_dict.get("perspective_obbt_solver_failure", 0)
         for row in result.rows
     )
+    has_pobbt_time_limits = any(
+        row.cuts_by_family_dict.get("perspective_obbt_time_limit", 0)
+        for row in result.rows
+    )
     comparator_header = (
         "| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | "
         "Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | "
@@ -732,6 +768,12 @@ def render_pglib_publication_benchmark_report(
         else "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | "
         "---: | ---: | ---: | ---: | ---: | ---: | ---: |"
     )
+    if has_pobbt_time_limits:
+        comparator_header = comparator_header.replace(
+            "| pOBBT | Time (s) |",
+            "| pOBBT limited | pOBBT | Time (s) |",
+        )
+        comparator_rule = comparator_rule[:-1] + " ---: |"
     lines = [
         f"# {result.case} PST Comparator Gate",
         "",
@@ -789,9 +831,15 @@ def render_pglib_publication_benchmark_report(
             if has_obbt_failures
             else ""
         )
+        time_limit_cell = (
+            f"{row.cuts_by_family_dict.get('perspective_obbt_time_limit', 0)} | "
+            if has_pobbt_time_limits
+            else ""
+        )
         lines.append(
             prefix
             + failure_cell
+            + time_limit_cell
             + f"{row.cuts_by_family_dict.get('parametric_obbt', 0)} | "
             f"{row.wall_seconds:.3f} |"
         )
@@ -857,6 +905,12 @@ def render_pglib_publication_benchmark_report(
             f"This run records `{rows_by_method['M'].branching_oracles}` M branching "
             "oracles; zero means the case supplies no spatial-branching benefit "
             "evidence."
+        )
+    if has_pobbt_time_limits:
+        lines.append(
+            "A pOBBT wall limit retains every certified cut completed before "
+            "expiry and skips the remaining strengthening problems; the resulting "
+            "relaxation stays valid but the row is reported as PARTIAL."
         )
     lines.extend((
         "Certificate work is reported separately and is disabled in performance comparisons.",
