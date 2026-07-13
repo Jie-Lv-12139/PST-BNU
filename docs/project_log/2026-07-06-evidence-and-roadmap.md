@@ -191,6 +191,16 @@ toward PST siting and sizing.
   no truth values in their master or recourse models. This removes redundant
   truth enumeration before the method/ablation runs; overall readiness remains
   `PARTIAL / NOT READY`.
+- Ran the equal-requested-budget case30 B3/B4/B5/M ablation at
+  `results/experiments/pglib_case30_pst2_comparators_referenced-b345m-300s.json/.md`
+  from commit `097a6f1`. With `300 s` outer, `60 s` AC, and seven-node spatial
+  limits, B5 and M both find certified truth `(1,-1)` after `2/9` master tap
+  vectors; B3 visits five and returns `(1,0)`, and B4 visits only `(0,0)`.
+  B5 and M share LB `6345.415166779451` and gap `20.817976%`, so M's six child
+  nodes add no bound benefit at this horizon. The decisive failure is budget
+  control: B4 takes `1032.434 s` and M `1324.216 s` because the outer wall gate
+  cannot interrupt an active OBBT/spatial oracle. The next implementation task
+  is residual wall-budget propagation, before repeated timing or larger cases.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

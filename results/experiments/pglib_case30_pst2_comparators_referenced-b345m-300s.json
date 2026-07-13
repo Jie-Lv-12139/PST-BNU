@@ -1,0 +1,620 @@
+{
+  "case": "pglib_opf_case30_ieee",
+  "dataset_version": "v23.07",
+  "direct_tap_cost": 0.0,
+  "placement_information_scope": "placement_reference_artifact=results/experiments/pglib_case30_pst2_comparators_pilot.json;placement_reference_sha256=4b7575278c053c04f71e3f4ccee522144af3401ee4fa3b49e835887a970af135;original_pilot_placement_rule=zero_tap_ac_loading_feasible_incumbent_pilot;original_pilot_provenance=placement_baseline_policy=feasible_incumbent_pilot;zero_tap_ac_feasible_incumbent_not_global_truth;baseline_status=TIME_LIMIT_WITH_SOLUTION;baseline_relative_gap=0.0012360365177220077;baseline_runtime_seconds=300.00731587409973;configured_placement_time_limit_seconds=300.0;physical_audit=PASS;max_power_balance_residual_mva=8.909199090190844e-13;max_limit_violation=0.0;physical_audit_tolerance=1e-6",
+  "placement_rule": "predeclared_from_audited_pilot_artifact",
+  "placement_scores": [
+    {
+      "branch_index": 0,
+      "loading_ratio": 0.9999999999998085
+    },
+    {
+      "branch_index": 17,
+      "loading_ratio": 0.6632676320014064
+    },
+    {
+      "branch_index": 26,
+      "loading_ratio": 0.6179244765262119
+    },
+    {
+      "branch_index": 4,
+      "loading_ratio": 0.5791528703183664
+    },
+    {
+      "branch_index": 3,
+      "loading_ratio": 0.5616209182640814
+    },
+    {
+      "branch_index": 1,
+      "loading_ratio": 0.5354315798279355
+    },
+    {
+      "branch_index": 6,
+      "loading_ratio": 0.47429162007738146
+    },
+    {
+      "branch_index": 5,
+      "loading_ratio": 0.4524789975571788
+    },
+    {
+      "branch_index": 2,
+      "loading_ratio": 0.3385828455711012
+    },
+    {
+      "branch_index": 24,
+      "loading_ratio": 0.32219690716570754
+    },
+    {
+      "branch_index": 27,
+      "loading_ratio": 0.3034132408073721
+    },
+    {
+      "branch_index": 16,
+      "loading_ratio": 0.28457046965529587
+    },
+    {
+      "branch_index": 18,
+      "loading_ratio": 0.27094966128926984
+    },
+    {
+      "branch_index": 8,
+      "loading_ratio": 0.26672508195182276
+    },
+    {
+      "branch_index": 37,
+      "loading_ratio": 0.26033773223176115
+    },
+    {
+      "branch_index": 23,
+      "loading_ratio": 0.24892510305935092
+    },
+    {
+      "branch_index": 30,
+      "loading_ratio": 0.24104994011215258
+    },
+    {
+      "branch_index": 36,
+      "loading_ratio": 0.2291136654346698
+    },
+    {
+      "branch_index": 21,
+      "loading_ratio": 0.21711021730126465
+    },
+    {
+      "branch_index": 9,
+      "loading_ratio": 0.21208454221531964
+    },
+    {
+      "branch_index": 25,
+      "loading_ratio": 0.20307380851071408
+    },
+    {
+      "branch_index": 29,
+      "loading_ratio": 0.20253897203928747
+    },
+    {
+      "branch_index": 34,
+      "loading_ratio": 0.17757305932200157
+    },
+    {
+      "branch_index": 7,
+      "loading_ratio": 0.13883067392571666
+    },
+    {
+      "branch_index": 38,
+      "loading_ratio": 0.13407502124195556
+    },
+    {
+      "branch_index": 40,
+      "loading_ratio": 0.12600857229772525
+    },
+    {
+      "branch_index": 20,
+      "loading_ratio": 0.10753727258048909
+    },
+    {
+      "branch_index": 13,
+      "loading_ratio": 0.10516923651403866
+    },
+    {
+      "branch_index": 22,
+      "loading_ratio": 0.10035739486328127
+    },
+    {
+      "branch_index": 19,
+      "loading_ratio": 0.08760718970561655
+    },
+    {
+      "branch_index": 28,
+      "loading_ratio": 0.0859623136274576
+    },
+    {
+      "branch_index": 32,
+      "loading_ratio": 0.08155131540474071
+    },
+    {
+      "branch_index": 31,
+      "loading_ratio": 0.07810966730047289
+    },
+    {
+      "branch_index": 39,
+      "loading_ratio": 0.03139820112284564
+    }
+  ],
+  "pst_branch_indices": [
+    0,
+    17
+  ],
+  "pst_count": 2,
+  "pst_endpoints": [
+    [
+      1,
+      2
+    ],
+    [
+      12,
+      15
+    ]
+  ],
+  "pst_on_cycle": true,
+  "rows": [
+    {
+      "ac_balance_residual": 5.288401445612944e-13,
+      "active_path_materialized_tap_vectors": true,
+      "active_path_uses_exhaustive_truth": true,
+      "branching_oracles": 0,
+      "cartesian_tap_vector_count": 9,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {},
+      "gap_percent": 0.0030037620162457652,
+      "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+      "leaves": 0,
+      "lower_bound": 8013.465954414474,
+      "main_loop_spatial_nodes": 0,
+      "master_iterations": 0,
+      "max_limit_violation": 0.0,
+      "method": "B1",
+      "model_solve_count": 9,
+      "obbt_problems": 0,
+      "objective": 8013.706667091434,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 0,
+      "scenario_oracle_calls": 9,
+      "selector_binary_count": 0,
+      "selector_encoding": "EXHAUSTIVE_CARTESIAN_AUDIT",
+      "spatial_nodes": 0,
+      "status": "PASS",
+      "strict_luo_status": "NOT_APPLICABLE",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "termination_reason": "global_gap_tolerance",
+      "unique_tap_vectors_evaluated": 9,
+      "upper_bound": 8013.706667091434,
+      "wall_seconds": 609.3211291824118
+    },
+    {
+      "ac_balance_residual": 6.530890127229386e-13,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 0,
+      "cartesian_tap_vector_count": 9,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "certificate_cglp": 0,
+        "cglp": 5,
+        "cycle": 0,
+        "main_loop_cglp": 5,
+        "parametric_obbt": 0,
+        "perspective_master": 0
+      },
+      "gap_percent": 100.0,
+      "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+      "leaves": 5,
+      "lower_bound": 0.0,
+      "main_loop_spatial_nodes": 5,
+      "master_iterations": 5,
+      "max_limit_violation": 0.0,
+      "method": "B3",
+      "model_solve_count": 10,
+      "obbt_problems": 0,
+      "objective": 8014.9890127907975,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 5,
+      "scenario_oracle_calls": 5,
+      "selector_binary_count": 6,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 5,
+      "status": "PARTIAL",
+      "strict_luo_status": "PASS",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        1,
+        0
+      ],
+      "termination_reason": "wall_time_limit",
+      "unique_tap_vectors_evaluated": 5,
+      "upper_bound": 8014.9890127907975,
+      "wall_seconds": 302.26046104199486
+    },
+    {
+      "ac_balance_residual": 8.909199090190844e-13,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 1,
+      "cartesian_tap_vector_count": 9,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "certificate_cglp": 0,
+        "cglp": 1,
+        "cycle": 260,
+        "main_loop_cglp": 1,
+        "obbt_solver_failure": 28,
+        "parametric_obbt": 0,
+        "perspective_master": 0
+      },
+      "gap_percent": 100.0,
+      "integrated_kocuk_luo_status": "PASS",
+      "leaves": 1,
+      "lower_bound": 0.0,
+      "main_loop_spatial_nodes": 7,
+      "master_iterations": 1,
+      "max_limit_violation": 0.0,
+      "method": "B4",
+      "model_solve_count": 2,
+      "obbt_problems": 1148,
+      "objective": 8208.515471225433,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 0,
+      "scenario_oracle_calls": 1,
+      "selector_binary_count": 6,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 7,
+      "status": "PARTIAL",
+      "strict_luo_status": "PASS",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        0,
+        0
+      ],
+      "termination_reason": "wall_time_limit",
+      "unique_tap_vectors_evaluated": 1,
+      "upper_bound": 8208.515471225433,
+      "wall_seconds": 1032.4337355419993
+    },
+    {
+      "ac_balance_residual": 5.288401445612944e-13,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 0,
+      "cartesian_tap_vector_count": 9,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "certificate_cglp": 0,
+        "cglp": 2,
+        "cycle": 120,
+        "main_loop_cglp": 2,
+        "obbt_solver_failure": 5,
+        "parametric_obbt": 56,
+        "perspective_master": 7
+      },
+      "gap_percent": 20.817975621230055,
+      "integrated_kocuk_luo_status": "PASS",
+      "leaves": 2,
+      "lower_bound": 6345.415166779451,
+      "main_loop_spatial_nodes": 2,
+      "master_iterations": 2,
+      "max_limit_violation": 0.0,
+      "method": "B5",
+      "model_solve_count": 4,
+      "obbt_problems": 328,
+      "objective": 8013.706667091434,
+      "perspective_anchor_count": 7,
+      "perspective_local_copy_count": 24,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 2,
+      "scenario_oracle_calls": 2,
+      "selector_binary_count": 6,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 2,
+      "status": "PARTIAL",
+      "strict_luo_status": "PASS",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "termination_reason": "wall_time_limit",
+      "unique_tap_vectors_evaluated": 2,
+      "upper_bound": 8013.706667091434,
+      "wall_seconds": 478.0366090830066
+    },
+    {
+      "ac_balance_residual": 5.288401445612944e-13,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 1,
+      "cartesian_tap_vector_count": 9,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "certificate_cglp": 0,
+        "cglp": 2,
+        "cycle": 275,
+        "main_loop_cglp": 2,
+        "obbt_solver_failure": 19,
+        "parametric_obbt": 56,
+        "perspective_master": 7
+      },
+      "gap_percent": 20.817975621230055,
+      "integrated_kocuk_luo_status": "PASS",
+      "leaves": 2,
+      "lower_bound": 6345.415166779451,
+      "main_loop_spatial_nodes": 8,
+      "master_iterations": 2,
+      "max_limit_violation": 0.0,
+      "method": "M",
+      "model_solve_count": 4,
+      "obbt_problems": 1312,
+      "objective": 8013.706667091434,
+      "perspective_anchor_count": 7,
+      "perspective_local_copy_count": 24,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 1,
+      "scenario_oracle_calls": 2,
+      "selector_binary_count": 6,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 8,
+      "status": "PARTIAL",
+      "strict_luo_status": "PASS",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "termination_reason": "wall_time_limit",
+      "unique_tap_vectors_evaluated": 2,
+      "upper_bound": 8013.706667091434,
+      "wall_seconds": 1324.2158107080031
+    }
+  ],
+  "run_configuration": {
+    "effective_main_loop_max_spatial_nodes_by_method": "{\"B3\":1,\"B4\":7,\"B5\":1,\"M\":7}",
+    "luo_max_wall_seconds": 300.0,
+    "max_spatial_nodes_requested": 7,
+    "oracle_ac_time_limit_seconds": 60.0,
+    "placement_reference_artifact": "results/experiments/pglib_case30_pst2_comparators_pilot.json",
+    "placement_reference_sha256": "4b7575278c053c04f71e3f4ccee522144af3401ee4fa3b49e835887a970af135",
+    "record_truth_tap_audit": "true",
+    "truth_reference_artifact": "results/experiments/pglib_case30_pst2_truth_closure_scheme-a.json",
+    "truth_reference_claim_scope": "STRICT_B1_AC_KOCUK_TRUTH_CLOSURE",
+    "truth_reference_sha256": "4fa8893a3c958b976f051120760b63582793534269b7ee6b3278bdc73ca7d7c7"
+  },
+  "source_license": "CC-BY-4.0",
+  "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+  "source_sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+  "status": "PARTIAL",
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "tap_steps_deg": [
+    1.0,
+    1.0
+  ],
+  "truth_objective": 8013.706667091434,
+  "truth_tap_audit": {
+    "best_feasible_tap_vector": [
+      1,
+      -1
+    ],
+    "certified_truth_objective": 8013.706667091434,
+    "certified_truth_tap_vector": [
+      1,
+      -1
+    ],
+    "coverage_status": "COMPLETE",
+    "eliminated_tap_vectors": [
+      [
+        -1,
+        -1
+      ],
+      [
+        -1,
+        0
+      ],
+      [
+        -1,
+        1
+      ],
+      [
+        0,
+        -1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "gap_percent": 0.0030037620162457652,
+    "global_gap_tolerance": 0.001,
+    "lower_bound": 8013.465954414474,
+    "objective_gap_closed": true,
+    "physical_tolerance": 1e-06,
+    "relative_gap": 3.0037620162457653e-05,
+    "status": "PASS",
+    "surviving_tap_vectors": [
+      [
+        1,
+        -1
+      ]
+    ],
+    "tap_identity_certified": true,
+    "tap_rows": [
+      {
+        "ac_balance_residual": 1.0968410149681476e-12,
+        "gap_percent": 0.15907755405413002,
+        "lower_bound": 8390.092631124897,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 60.00475096702576,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          -1,
+          -1
+        ],
+        "upper_bound": 8403.460650784065
+      },
+      {
+        "ac_balance_residual": 6.976447848723869e-13,
+        "gap_percent": 0.2539103037690029,
+        "lower_bound": 8383.487403821151,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 60.00552010536194,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          -1,
+          0
+        ],
+        "upper_bound": 8404.82812845337
+      },
+      {
+        "ac_balance_residual": 6.207395036836247e-13,
+        "gap_percent": 0.20047702789546865,
+        "lower_bound": 8392.722446177631,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 60.00692296028137,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          -1,
+          1
+        ],
+        "upper_bound": 8409.581725679715
+      },
+      {
+        "ac_balance_residual": 6.827128885029375e-13,
+        "gap_percent": 0.18555603142412982,
+        "lower_bound": 8191.956426657483,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 60.00347113609314,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          0,
+          -1
+        ],
+        "upper_bound": 8207.185354092158
+      },
+      {
+        "ac_balance_residual": 8.909199090190844e-13,
+        "gap_percent": 0.2299144464553301,
+        "lower_bound": 8189.642908317565,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 60.00645899772644,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          0,
+          0
+        ],
+        "upper_bound": 8208.515471225433
+      },
+      {
+        "ac_balance_residual": 9.983588678103872e-13,
+        "gap_percent": 0.1721051277771706,
+        "lower_bound": 8199.0982927288,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 60.007673025131226,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          0,
+          1
+        ],
+        "upper_bound": 8213.233689064002
+      },
+      {
+        "ac_balance_residual": 5.288401445612944e-13,
+        "gap_percent": 0.0030037620162457652,
+        "lower_bound": 8013.465954414474,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 69.91987858188804,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          1,
+          -1
+        ],
+        "upper_bound": 8013.706667091434
+      },
+      {
+        "ac_balance_residual": 6.530890127229386e-13,
+        "gap_percent": 0.0001898833112554549,
+        "lower_bound": 8014.973793664263,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 108.32154503895435,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          1,
+          0
+        ],
+        "upper_bound": 8014.9890127907975
+      },
+      {
+        "ac_balance_residual": 6.65496389811997e-13,
+        "gap_percent": 0.0006420428047132506,
+        "lower_bound": 8019.615773050412,
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 71.04490836994955,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          1,
+          1
+        ],
+        "upper_bound": 8019.667262747034
+      }
+    ],
+    "tap_separation_tolerance": 1e-06,
+    "termination_reason": "global_gap_tolerance",
+    "upper_bound": 8013.706667091434,
+    "wall_seconds": 609.3211291824118,
+    "winner_dominance_margin": 1.2671265728295111,
+    "winner_self_gap": 0.24071267695944698
+  },
+  "truth_tap_vector": [
+    1,
+    -1
+  ]
+}

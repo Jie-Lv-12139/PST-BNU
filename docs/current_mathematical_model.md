@@ -908,6 +908,20 @@ recorded option. This is an experiment-reuse mechanism only: B3, B4, B5, and M
 still execute their own factorized master, AC/SOCP recourse, dual-row/CGLP
 aggregation, pOBBT, and spatial-node paths.
 
+The first equal-requested-budget case30 ablation is stored at
+`results/experiments/pglib_case30_pst2_comparators_referenced-b345m-300s.json/.md`.
+Each active method receives a `300 s` outer request, `60 s` AC-oracle limit,
+and at most seven spatial nodes. B5 and M both reach the certified nonzero tap
+`(1,-1)` after two of nine tap vectors; B3 visits five vectors and returns
+`(1,0)`, while B4 completes one seven-node oracle and remains at `(0,0)`.
+At this horizon B5 and M have the same LB `6345.415166779451` and gap
+`20.817976%`; M's child spatial nodes do not yet improve the master bound.
+The run also exposes a budget-control defect: an active Kocuk/OBBT oracle is
+not interrupted by the outer gate, so requested `300 s` rows take `1032.434 s`
+for B4 and `1324.216 s` for M. Fair repeated timing and larger-scale runs
+therefore require residual wall-budget propagation into the conic/OBBT oracle,
+not merely more cases under the current soft outer stop.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
