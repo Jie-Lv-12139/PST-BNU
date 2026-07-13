@@ -886,6 +886,16 @@ to non-truth algorithmic ablations only. Box coverage is checked in normalized
 root coordinates, so a tiny absolute root volume cannot make an empty or
 incomplete leaf set pass.
 
+The committed closure artifact is
+`results/experiments/pglib_case30_pst2_truth_closure_scheme-a.json/.md` on
+baseline `74ea3b3a1e0f26299353f50b8eddab324f322c0d`. It reports `PASS`, unique
+cost-free tap `(1,-1)`, AC UB `8013.706667091434`, global LB
+`8013.465954414474`, and gap `0.003003762016%` against the declared `0.1%`
+threshold. The strict rival dominance margin is `1.267126572830`; both complete
+domain coverage and unique tap identity are true. This closes case30 B1 tap
+truth, but it does not by itself close the B0-B5-M performance matrix or
+publication-scale evidence.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -896,12 +906,10 @@ The current status is deliberately split:
 
 The main remaining gates are:
 
-1. **Case30 exactness and transfer.** The auditable B0+B2/B5 evidence and the
-   nine-tap B1 sweep are recorded. B1 certifies that the first PST uses tap
-   `+1`, but the three second-PST alternatives remain unresolved and the
-   refined global gap is `0.131837%`. Strict closure needs both rival-tap
-   dominance and objective-gap closure before expanding to the full B0-B5-M
-   matrix.
+1. **Case30 transfer and full method matrix.** Scheme-A B1 now certifies unique
+   tap `(1,-1)` and closes the objective interval. The remaining case30 work is
+   to run the full B0-B5-M comparator/ablation matrix against that fixed truth,
+   then transfer the protocol to larger PGLib systems.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST evidence is explicitly
    negative, and case14 supplies no branching benefit.

@@ -79,19 +79,20 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
     EvidenceSpec(
         "PGLib case30 budgeted B1 truth audit",
         "partial",
-        True,
+        False,
         "results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.md",
         "The exhaustive nine-tap AC audit records physically valid incumbents "
         "for every tap. Best feasible tap is (1,-1), with UB "
         "8013.706667091434, global LB 7997.908006444755, and gap 0.197145 "
         "percent versus the declared 0.1 percent threshold. Top-level truth "
         "remains null. Bounds exclude six taps and leave only the three "
-        "(+1,*) candidates for targeted refinement.",
+        "(+1,*) candidates for targeted refinement. This checkpoint is "
+        "superseded by the Scheme-A strict B1 closure artifact.",
     ),
     EvidenceSpec(
         "PGLib case30 B1 candidate refinement",
         "partial",
-        True,
+        False,
         "results/experiments/pglib_case30_pst2_truth_refinement_300s.md",
         "The 300 s refinement reruns only the three surviving (+1,*) taps and "
         "reuses six valid parent lower bounds. Best feasible tap remains "
@@ -99,7 +100,20 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "8003.141655940064, so gap falls to 0.131837 percent. This remains "
         "above the declared 0.1 percent objective threshold; all three (+1,*) "
         "taps also remain strict identity survivors. Certified truth is null "
-        "and exactness blocks.",
+        "at this checkpoint, now superseded by the Scheme-A strict closure.",
+    ),
+    EvidenceSpec(
+        "PGLib case30 Scheme-A strict B1 truth closure",
+        "complete",
+        False,
+        "results/experiments/pglib_case30_pst2_truth_closure_scheme-a.md",
+        "The full nine-vector cost-free tap domain is covered. AC incumbents "
+        "and native Gurobi Kocuk bounds certify unique tap (1,-1) at objective "
+        "8013.706667091434, global LB 8013.465954414474, and gap 0.003004 "
+        "percent versus the declared 0.1 percent threshold. The hard rival "
+        "(1,0) uses a seven-node spatial partition with normalized coverage; "
+        "uncertified SEP(M) rows are excluded and every SEP(S) row carries a "
+        "nonnegative PSD eigenvalue certificate.",
     ),
     EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",

@@ -431,7 +431,8 @@ Migration status:
 - [x] case5 two-PST exactness and non-materialization rerun;
 - [x] case14 factorized regression;
 - [x] case30 budgeted B0+B2 pilot recorded with feasible-incumbent provenance;
-- [ ] strict case30 B1 truth and B0-B5-M exactness matrix;
+- [x] strict case30 B1 truth;
+- [ ] case30 B0-B5-M exactness and performance matrix;
 - [ ] larger multi-PST, uncertainty, ablation, repetition, and statistical
   runs.
 

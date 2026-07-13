@@ -275,6 +275,12 @@ Current execution state:
   this truth path, and root-box coverage uses normalized volume. CLARABEL
   primal values and reconstructed dual objectives are diagnostics only and
   cannot certify this gate;
+- the committed Scheme-A run on baseline
+  `74ea3b3a1e0f26299353f50b8eddab324f322c0d` passes both strict B1 gates. It
+  certifies unique tap `(1,-1)`, UB `8013.706667091434`, LB
+  `8013.465954414474`, `0.003004%` gap, complete full-domain coverage, and
+  rival-dominance margin `1.267126572830`. Case30 B1 is closed; the full
+  B0-B5-M comparison and larger-case progression remain open;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.

@@ -358,7 +358,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertEqual(raw["status"], "PARTIAL")
         self.assertIsNone(raw["truth_tap_vector"])
         self.assertEqual(spec.state, "partial")
-        self.assertTrue(spec.blocking)
+        self.assertFalse(spec.blocking)
         self.assertIn(str(audit["upper_bound"]), spec.note)
         self.assertIn(str(audit["lower_bound"]), spec.note)
         self.assertIn(f"gap {audit['gap_percent']:.6f} percent", spec.note)
@@ -371,7 +371,40 @@ class TransReadinessTests(unittest.TestCase):
         )
         self.assertEqual(item.evidence_status, "PARTIAL")
 
-    def test_case30_b1_candidate_refinement_remains_blocking(self):
+    def test_case30_scheme_a_truth_closure_is_complete_and_json_backed(self):
+        raw = json.loads(
+            (
+                ROOT
+                / "results/experiments/"
+                "pglib_case30_pst2_truth_closure_scheme-a.json"
+            ).read_text(encoding="utf-8")
+        )
+        audit = raw["truth_tap_audit"]
+        spec = next(
+            item
+            for item in READINESS_SPECS
+            if item.requirement
+            == "PGLib case30 Scheme-A strict B1 truth closure"
+        )
+
+        self.assertEqual(raw["status"], "PASS")
+        self.assertEqual(audit["certified_truth_tap_vector"], [1, -1])
+        self.assertTrue(audit["objective_gap_closed"])
+        self.assertTrue(audit["tap_identity_certified"])
+        self.assertEqual(spec.state, "complete")
+        self.assertFalse(spec.blocking)
+        self.assertIn(str(audit["upper_bound"]), spec.note)
+        self.assertIn(str(audit["lower_bound"]), spec.note)
+
+        item = next(
+            entry
+            for entry in build_trans_readiness_matrix(ROOT)
+            if entry.requirement
+            == "PGLib case30 Scheme-A strict B1 truth closure"
+        )
+        self.assertEqual(item.evidence_status, "PASS")
+
+    def test_case30_b1_candidate_refinement_is_superseded(self):
         raw = json.loads(
             (
                 ROOT
@@ -388,7 +421,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertEqual(raw["status"], "PARTIAL")
         self.assertIsNone(raw["certified_truth_tap_vector"])
         self.assertEqual(spec.state, "partial")
-        self.assertTrue(spec.blocking)
+        self.assertFalse(spec.blocking)
         self.assertIn(str(raw["lower_bound"]), spec.note)
         self.assertIn(str(raw["upper_bound"]), spec.note)
         best_tap = "(" + ",".join(

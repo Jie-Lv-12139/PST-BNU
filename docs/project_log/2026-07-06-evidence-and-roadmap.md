@@ -310,8 +310,14 @@ toward PST siting and sizing.
   `8014.973793664263`, above the winner UB `8013.706667091434`. The winner root
   cut loop gave native LB `8013.465954414474`, already inside the declared
   `0.1%` objective gap; `(1,1)` gave native LB `8019.615773050412`. These are
-  pre-artifact execution results; the committed Scheme-A runner must reproduce
-  all three before the case30 truth gate is marked closed.
+  pre-artifact execution results. The committed runner subsequently reproduced
+  them in
+  `results/experiments/pglib_case30_pst2_truth_closure_scheme-a.json/.md` on
+  baseline `74ea3b3a1e0f26299353f50b8eddab324f322c0d`. The formal audit is `PASS`:
+  unique tap `(1,-1)`, UB `8013.706667091434`, LB `8013.465954414474`, gap
+  `0.003003762016%`, normalized full-domain coverage, and strict rival margin
+  `1.267126572830`. This closes case30 B1 truth, not the full B0-B5-M runtime
+  and ablation matrix.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

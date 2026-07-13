@@ -131,6 +131,8 @@ def _render_report(payload: dict[str, object], audit) -> str:
     lines = (
         "# PGLib case30 Scheme-A B1 truth closure",
         "",
+        f"Status: {payload['status']}",
+        "",
         f"- status: `{payload['status']}`",
         f"- baseline commit: `{payload['baseline_commit']}`",
         f"- parent AC audit: `{payload['parent_ac_audit']}`",
@@ -141,6 +143,9 @@ def _render_report(payload: dict[str, object], audit) -> str:
         "- certificate composition: AC feasible incumbents and full-domain "
         "bounds, strengthened only on surviving taps by Kocuk root cut-loop "
         "native Gurobi objective bounds",
+        "- diagnostic note: dual gap and recovered-primal violation are "
+        "reported but are not bound-acceptance conditions; certification uses "
+        "native Gurobi ObjBound, PSD-valid SEP(S), and normalized box coverage",
         "",
         "## Kocuk Native-Bound Certificates",
         "",
@@ -236,6 +241,13 @@ def main() -> None:
     payload = {
         "status": audit.status,
         "claim_scope": "STRICT_B1_AC_KOCUK_TRUTH_CLOSURE",
+        "certificate_acceptance_rule": (
+            "native_gurobi_objbound_plus_psd_sep_s_plus_normalized_coverage"
+        ),
+        "certificate_diagnostics_not_used_as_bounds": [
+            "dual_gap",
+            "max_constraint_violation",
+        ],
         "baseline_commit": baseline_commit,
         "case": named.study.network.name,
         "dataset_version": named.study.network.dataset_version,
