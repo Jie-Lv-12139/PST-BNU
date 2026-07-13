@@ -975,6 +975,35 @@ budget, so it provides no spatial-bound or runtime benefit over root-only B5
 on case30. This is the main algorithmic result of the corrected ablation, not
 a closure claim.
 
+The first controlled scaling layer keeps the same case30 network and expands
+the first-stage design to four zero-cost PSTs on cycle branches
+`(0,17,26,4)`, with endpoints `(1-2,12-15,10-21,2-5)`. The three-tap local
+domains define `3^4 = 81` joint designs, while the factorized master uses only
+`12` selector binaries. The immutable placement/B0+B2 pilot is
+`results/experiments/pglib_case30_pst4_comparators_scale-pst4-pilot-300s.json/.md`;
+the equal-budget strengthened rows are
+`results/experiments/pglib_case30_pst4_comparators_scale-pst4-b5-300s.json/.md`
+and
+`results/experiments/pglib_case30_pst4_comparators_scale-pst4-m-300s.json/.md`.
+
+```text
+Method  tap            LB             AC UB          gap (%)   wall (s)
+B0      (0,0,0,0)      8198.122237    8208.515471      0.126615  300.007
+B2      (0,0,1,1)      6662.157818    8185.821276     18.613446  301.440
+B5      (-1,-1,-1,-1)  5644.676130    8433.759603     33.070464  300.304
+M       (-1,-1,-1,-1)  5625.416540    8433.759603     33.298828  301.007
+```
+
+B2 uses `48` local PST copies, `13` additive anchors, and `208` parameterized
+OBBT rows; it finds a physically feasible nonzero design that improves the
+zero-tap AC objective, but its `18.61%` gap is not an optimality certificate.
+B5 completes two root-only master iterations. M spends the same horizon on one
+three-node branching oracle, completes only one master iteration, and returns
+a lower LB and larger gap than B5. Thus spatial branching is genuinely active
+at four PSTs, but its opportunity cost dominates its bound benefit in this
+configuration. No four-PST truth audit exists, so all non-B0 scaling claims are
+strictly anytime `PARTIAL` evidence.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -990,8 +1019,8 @@ The main remaining gates are:
    remaining work is to consolidate it with the existing B0/B2 rows under the
    fixed protocol, then transfer the protocol to larger PGLib systems.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
-   nontrivial multi-PST instances. Current case5 two-PST evidence is explicitly
-   negative, and case14 supplies no branching benefit.
+   nontrivial multi-PST instances. Current case5 two-PST and case30 four-PST
+   evidence is explicitly negative, and case14 supplies no branching benefit.
 3. **Scale and ablation.** Run predeclared 4/6-PST and 13-tap settings, component
    ablations, larger PGLib cases, fixed-budget anytime LB/UB records, peak
    memory, and at least three timed repetitions after warm-up.

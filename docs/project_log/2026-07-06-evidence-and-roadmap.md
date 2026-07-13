@@ -235,6 +235,18 @@ toward PST siting and sizing.
   result is numerically identical to root-only B5. Every row remains honest
   `PARTIAL / wall_time_limit`; case30 therefore supports nonzero tap selection
   by the strengthened Luo path but supplies negative spatial-benefit evidence.
+- Added the first four-PST scale layer on case30. The immutable pilot selects
+  cycle branches `(0,17,26,4)` and defines `81` joint three-tap designs. B2
+  represents them with `12` binaries, `48` local copies, `13` anchors, and
+  `208` pOBBT rows; it finds feasible nonzero `(0,0,1,1)` with AC UB
+  `8185.821276104507`, improving zero-tap `8208.515471225433`, but retains an
+  `18.613446%` gap. Under separate `300 s` runs, B5 completes two root oracles
+  and reports LB `5644.676129719071`, while M activates one three-node spatial
+  oracle but completes only one master iteration and reports the weaker LB
+  `5625.416540377076`. Both choose `(-1,-1,-1,-1)` with AC UB
+  `8433.759602875281`. This is honest `PARTIAL` scale evidence: factorization
+  works and M really branches, but branching loses to another root iteration
+  at the current horizon; no four-PST truth claim is made.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

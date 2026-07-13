@@ -292,6 +292,13 @@ Current execution state:
   gap `20.817976%`. M creates no child node within this budget, so case30 gives
   negative spatial-benefit evidence even though the strengthened Luo path
   succeeds at nonzero tap selection;
+- the first four-PST case30 layer fixes cycle branches `(0,17,26,4)`. B2 uses
+  `12` binaries for `81` joint designs and finds feasible nonzero `(0,0,1,1)`
+  with UB `8185.821276104507` and `18.613446%` gap. At `300 s`, B5 completes
+  two root oracles with LB `5644.676129719071`; M activates one three-node
+  spatial oracle but completes only one master iteration and returns the lower
+  LB `5625.416540377076`. This is negative branching-value evidence with no
+  four-PST truth claim;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,
