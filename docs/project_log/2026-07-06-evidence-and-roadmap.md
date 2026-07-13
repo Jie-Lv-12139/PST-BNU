@@ -247,6 +247,15 @@ toward PST siting and sizing.
   rendered evidence. Actual time is `1068.422 s` for the requested `900 s`
   outer budget because the wall gate does not interrupt an active root oracle.
   This is not an exactness claim.
+- Added a strict budgeted B1 truth-audit path and ran the case30 nine-tap sweep
+  at `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`.
+  Each tap receives `60 s`; all nine rows are physically valid
+  `TIME_LIMIT_WITH_SOLUTION` incumbents. The best feasible candidate is
+  `(1,-1)` with UB `8013.706667091434`; global LB `7997.908006444755` leaves
+  `0.197145%` gap, above the declared `0.1%` threshold. The artifact therefore
+  keeps top-level truth null and remains `PARTIAL`. Bounds exclude every tap
+  whose first component is `-1` or `0`, leaving only `(1,-1)`, `(1,0)`, and
+  `(1,1)` for targeted refinement instead of rerunning all nine taps.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

@@ -12,6 +12,7 @@ from pst_decomp.pglib_publication_benchmark import (
     render_pglib_publication_benchmark_report,
     run_pglib_publication_benchmark,
 )
+from pst_decomp.pglib_truth_audit import build_pglib_ac_truth_audit
 
 
 class PGLibPublicationBenchmarkTests(unittest.TestCase):
@@ -128,6 +129,19 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             tap_vector=tap_vector,
             objective=100.0,
             lower_bound=100.0,
+            runtime_seconds=0.01,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+
+    @staticmethod
+    def _truth_result(tap_vector, objective, lower_bound):
+        return SimpleNamespace(
+            status="TIME_LIMIT_WITH_SOLUTION",
+            tap_vector=tap_vector,
+            objective=objective,
+            lower_bound=lower_bound,
+            runtime_seconds=17.0,
             max_power_balance_residual_mva=0.0,
             max_limit_violation=0.0,
         )
@@ -212,8 +226,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 None,
                 0.0,
                 None,
-                (),
-                0.0,
+                None,
                 None,
                 False,
                 3,
@@ -297,8 +310,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                         None,
                         0.0,
                         None,
-                        (),
-                        0.0,
+                        None,
                         None,
                         False,
                         7,
@@ -390,6 +402,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
     def test_b1_truth_without_algorithm_row_keeps_overall_status_partial(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         truth = self._ac_result()
+        audit = build_pglib_ac_truth_audit((truth,))
         with (
             patch.object(
                 benchmark_module,
@@ -398,14 +411,15 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             ) as timed_ac,
             patch.object(
                 benchmark_module,
-                "_exhaustive_ac_truth",
-                return_value=((truth,), 0.01),
+                "run_pglib_ac_truth_audit",
+                return_value=audit,
             ) as exhaustive_truth,
         ):
             result = run_pglib_publication_benchmark(study, methods=("B1",))
 
         report = render_pglib_publication_benchmark_report(result)
-        exhaustive_truth.assert_called_once_with(study)
+        exhaustive_truth.assert_called_once()
+        self.assertIs(exhaustive_truth.call_args.args[0], study)
         self.assertEqual(result.rows[0].status, "PASS")
         self.assertEqual(result.status, "PARTIAL")
         self.assertEqual(result.truth_tap_vector, (-2,))
@@ -506,10 +520,11 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             network_name="foreign_baseline_that_b1_must_ignore",
         )
         truth = self._ac_result((-2,))
+        audit = build_pglib_ac_truth_audit((truth,))
         with patch.object(
             benchmark_module,
-            "_exhaustive_ac_truth",
-            return_value=((truth,), 0.5),
+            "run_pglib_ac_truth_audit",
+            return_value=audit,
         ) as exhaustive_truth:
             result = run_pglib_publication_benchmark(
                 study,
@@ -517,9 +532,67 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 precomputed_zero_tap_ac=baseline,
             )
 
-        exhaustive_truth.assert_called_once_with(study)
+        exhaustive_truth.assert_called_once()
+        self.assertIs(exhaustive_truth.call_args.args[0], study)
         self.assertEqual(result.truth_tap_vector, (-2,))
         self.assertEqual(result.rows[0].tap_vector, (-2,))
+
+    def test_budgeted_b1_withholds_truth_and_records_per_tap_global_bounds(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        ac_results = (
+            self._truth_result((-2,), 90.0, 75.0),
+            self._truth_result((0,), 100.0, 79.0),
+            self._truth_result((2,), 80.0, 70.0),
+        )
+        with patch.object(
+            benchmark_module,
+            "solve_fixed_tap_acopf",
+            side_effect=ac_results,
+        ) as solve_ac:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                truth_ac_time_limit_seconds=17.0,
+                truth_global_gap_tolerance=1e-6,
+                record_truth_tap_audit=True,
+            )
+
+        row, = result.rows
+        self.assertEqual(solve_ac.call_count, 3)
+        self.assertTrue(
+            all(
+                call.kwargs["time_limit_seconds"] == 17.0
+                for call in solve_ac.call_args_list
+            )
+        )
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertIsNone(result.truth_tap_vector)
+        self.assertIsNone(result.truth_objective)
+        self.assertEqual(row.status, "PARTIAL")
+        self.assertEqual(row.tap_vector, (2,))
+        self.assertEqual(row.upper_bound, 80.0)
+        self.assertEqual(row.lower_bound, 70.0)
+        self.assertEqual(row.gap_percent, 12.5)
+        self.assertEqual(row.termination_reason, "global_gap_open")
+        record = json.loads(result.to_json())
+        self.assertEqual(record["truth_tap_audit"]["status"], "PARTIAL")
+        self.assertEqual(len(record["truth_tap_audit"]["tap_rows"]), 3)
+
+    def test_default_b1_does_not_add_truth_audit_schema_to_old_artifacts(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        ac_results = tuple(
+            self._truth_result((tap,), 100.0 + tap, 100.0 + tap)
+            for tap in (-2, 0, 2)
+        )
+        with patch.object(
+            benchmark_module,
+            "solve_fixed_tap_acopf",
+            side_effect=ac_results,
+        ):
+            result = run_pglib_publication_benchmark(study, methods=("B1",))
+
+        self.assertNotIn("truth_tap_audit", json.loads(result.to_json()))
+        self.assertEqual(result.rows[0].termination_reason, "NOT_APPLICABLE")
 
     def test_b0_b2_pilot_without_b1_remains_partial(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

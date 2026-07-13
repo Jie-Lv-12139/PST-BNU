@@ -234,6 +234,12 @@ Current execution state:
   auxiliary solves fail numerically and conservatively retain their original
   bounds. The artifact is therefore `PARTIAL` and supports nonzero anytime
   behavior, not optimality or scale closure. This is not an exactness claim;
+- the 60-second-per-tap B1 audit at
+  `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`
+  evaluates all nine taps and reports candidate `(1,-1)`, UB
+  `8013.706667091434`, LB `7997.908006444755`, and `0.197145%` global gap.
+  This misses the declared `0.1%` threshold, so truth remains null. Six taps
+  are bound-dominated; only `(1,-1)`, `(1,0)`, and `(1,1)` require refinement;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.

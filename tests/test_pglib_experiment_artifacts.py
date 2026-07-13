@@ -7,6 +7,7 @@ from pst_decomp.pglib_publication_benchmark import (
     PGLibPublicationComparatorRow,
     render_pglib_publication_benchmark_report,
 )
+from pst_decomp.pglib_truth_audit import PGLibACTapAuditRow, PGLibACTruthAudit
 
 
 RESULTS = Path("results/experiments")
@@ -32,6 +33,30 @@ def _benchmark_result_from_record(raw):
         for row in raw["rows"]
     )
     truth_tap_vector = raw["truth_tap_vector"]
+    truth_audit_raw = raw.get("truth_tap_audit")
+    truth_audit = (
+        PGLibACTruthAudit(
+            **{
+                **truth_audit_raw,
+                "best_feasible_tap_vector": tuple(
+                    truth_audit_raw["best_feasible_tap_vector"]
+                ),
+                "certified_truth_tap_vector": (
+                    tuple(truth_audit_raw["certified_truth_tap_vector"])
+                    if truth_audit_raw["certified_truth_tap_vector"] is not None
+                    else None
+                ),
+                "tap_rows": tuple(
+                    PGLibACTapAuditRow(
+                        **{**row, "tap_vector": tuple(row["tap_vector"])}
+                    )
+                    for row in truth_audit_raw["tap_rows"]
+                ),
+            }
+        )
+        if truth_audit_raw is not None
+        else None
+    )
     return PGLibPublicationBenchmarkResult(
         status=raw["status"],
         case=raw["case"],
@@ -58,6 +83,7 @@ def _benchmark_result_from_record(raw):
         truth_objective=raw["truth_objective"],
         rows=rows,
         run_configuration=tuple(raw.get("run_configuration", {}).items()),
+        truth_tap_audit=truth_audit,
     )
 
 
@@ -430,6 +456,62 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         )
         self.assertIn("OBBT failures", report)
         self.assertIn("| B5 | PARTIAL | (1, -1) |", report)
+
+    def test_case30_referenced_b1_sweep_is_strict_partial_truth_evidence(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_comparators_referenced-b1-60s.json"
+            ).read_text()
+        )
+        audit = raw["truth_tap_audit"]
+        row, = raw["rows"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertIsNone(raw["truth_tap_vector"])
+        self.assertIsNone(raw["truth_objective"])
+        self.assertEqual(row["method"], "B1")
+        self.assertEqual(row["status"], "PARTIAL")
+        self.assertEqual(row["tap_vector"], [1, -1])
+        self.assertEqual(audit["best_feasible_tap_vector"], [1, -1])
+        self.assertIsNone(audit["certified_truth_tap_vector"])
+        self.assertEqual(audit["termination_reason"], "global_gap_open")
+        self.assertEqual(audit["gap_percent"], 0.19714548214693398)
+        self.assertEqual(len(audit["tap_rows"]), 9)
+        self.assertTrue(
+            all(item["physical_status"] == "PASS" for item in audit["tap_rows"])
+        )
+        self.assertTrue(
+            all(
+                item["solver_status"] == "TIME_LIMIT_WITH_SOLUTION"
+                for item in audit["tap_rows"]
+            )
+        )
+        candidates = tuple(
+            item["tap_vector"]
+            for item in audit["tap_rows"]
+            if item["lower_bound"] <= audit["upper_bound"]
+        )
+        self.assertEqual(candidates, ([1, -1], [1, 0], [1, 1]))
+
+    def test_case30_referenced_b1_markdown_is_exact_production_render(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_comparators_referenced-b1-60s.json"
+            ).read_text()
+        )
+        report = (
+            RESULTS / "pglib_case30_pst2_comparators_referenced-b1-60s.md"
+        ).read_text()
+
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                _benchmark_result_from_record(raw)
+            ),
+        )
+        self.assertIn("certified truth tap: `None`", report)
 
 
 if __name__ == "__main__":

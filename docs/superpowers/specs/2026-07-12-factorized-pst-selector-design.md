@@ -64,6 +64,12 @@ gates:
   `6658.844322714258`, and `16.906812%` gap after six root-only oracles. Twelve
   of `984` node OBBT auxiliary solves fail numerically and retain their prior
   valid bounds, so the row is `PARTIAL`, not an exactness claim.
+- the external case30 B1 audit at
+  `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`
+  records all nine per-tap AC LB/UB intervals. Candidate `(1,-1)` has UB
+  `8013.706667091434`, global LB is `7997.908006444755`, and the `0.197145%`
+  gap does not meet the declared `0.1%` truth threshold. It excludes all taps
+  with first component `-1` or `0`; three `(+1,*)` candidates remain.
 
 Accordingly, the selector and small-case correctness architecture are closed,
 while scaling, runtime advantage, DRO, repeated timing, and TPWRS readiness

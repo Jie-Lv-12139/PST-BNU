@@ -668,6 +668,14 @@ failures out of `984` auxiliary solves; those failures keep the original valid
 bounds. This advances Step 7a anytime evidence but does not close Step 7b.
 It is not an exactness claim.
 
+The first strict B1 sweep is stored at
+`results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`.
+Nine physically valid per-tap AC rows give best feasible `(1,-1)`, UB
+`8013.706667091434`, global LB `7997.908006444755`, and `0.197145%` gap. This
+does not meet the declared `0.1%` truth threshold, so top-level truth remains
+null. Bound dominance leaves only the three `(+1,*)` taps for Step 7b
+refinement.
+
 - [ ] **Step 7b: Close strict case30 exactness**
 
 Require an `OPTIMAL`, physically audited placement baseline and a strict B1

@@ -77,6 +77,18 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "is PARTIAL anytime evidence, not case30 tap truth or scale closure.",
     ),
     EvidenceSpec(
+        "PGLib case30 budgeted B1 truth audit",
+        "partial",
+        True,
+        "results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.md",
+        "The exhaustive nine-tap AC audit records physically valid incumbents "
+        "for every tap. Best feasible tap is (1,-1), with UB "
+        "8013.706667091434, global LB 7997.908006444755, and gap 0.197145 "
+        "percent versus the declared 0.1 percent threshold. Top-level truth "
+        "remains null. Bounds exclude six taps and leave only the three "
+        "(+1,*) candidates for targeted refinement.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

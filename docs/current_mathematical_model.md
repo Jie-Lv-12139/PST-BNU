@@ -774,6 +774,32 @@ row is therefore explicitly `PARTIAL`. This is genuine nonzero-PST anytime
 evidence, not tap optimality, case30 exactness, or runtime scalability closure.
 It is not an exactness claim.
 
+The external B1 audit now treats every fixed tap vector separately. For each
+`t` in the finite audit domain it records a solver-backed AC lower bound
+`L_t`, a physically audited feasible upper bound `U_t` when available, solver
+status, runtime, and physical residuals. The exhaustive audit certificate is
+
+```text
+L_B1 = min_t L_t,
+U_B1 = min_t U_t,
+gap_B1 = (U_B1 - L_B1) / max(|U_B1|, 1).
+```
+
+The top-level `truth_tap_vector` is populated only when every tap is covered by
+a certifying solver exit or an infeasibility proof, the best incumbent passes
+the physical audit, and `gap_B1` is no larger than the declared tolerance.
+Otherwise the best feasible tap remains an explicitly non-certified candidate.
+
+The first budgeted case30 B1 sweep is stored at
+`results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`.
+All nine tap vectors return physically valid `TIME_LIMIT_WITH_SOLUTION` rows.
+The best feasible candidate is `(1,-1)` with UB `8013.706667091434`; the global
+LB is `7997.908006444755`, leaving `0.197145%` gap against the declared `0.1%`
+tolerance. Therefore top-level truth remains null and the artifact is
+`PARTIAL`. The six tap vectors whose first tap is `-1` or `0` have lower bounds
+above the best UB and are rigorously excluded. Only `(1,-1)`, `(1,0)`, and
+`(1,1)` remain for longer targeted refinement.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -784,11 +810,11 @@ The current status is deliberately split:
 
 The main remaining gates are:
 
-1. **Case30 exactness and transfer.** The auditable B0+B2 pilot and referenced
-   B5 nonzero anytime run are recorded, but they supply neither global
-   placement truth nor tap truth.
-   Obtain an optimal, physically audited placement baseline and a strict B1
-   audit before expanding to the full B0-B5-M matrix.
+1. **Case30 exactness and transfer.** The auditable B0+B2/B5 evidence and the
+   nine-tap B1 sweep are recorded. B1 certifies that the first PST uses tap
+   `+1`, but the three second-PST alternatives remain unresolved and the
+   global gap is `0.197145%`. Refine only those three candidates before
+   expanding to the full B0-B5-M matrix.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST evidence is explicitly
    negative, and case14 supplies no branching benefit.

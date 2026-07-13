@@ -50,6 +50,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.placement_baseline_policy, "strict_optimal")
         self.assertEqual(defaults.placement_time_limit_seconds, 300.0)
         self.assertEqual(defaults.direct_time_limit_seconds, 300.0)
+        self.assertEqual(defaults.truth_ac_time_limit_seconds, 300.0)
+        self.assertEqual(defaults.truth_global_gap_tolerance, 1e-6)
+        self.assertFalse(defaults.record_truth_tap_audit)
         self.assertIsNone(defaults.placement_reference_artifact)
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
@@ -83,12 +86,20 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "43",
             "--oracle-ac-time-limit-seconds",
             "17",
+            "--truth-ac-time-limit-seconds",
+            "19",
+            "--truth-global-gap-tolerance",
+            "0.0001",
+            "--record-truth-tap-audit",
         ))
         self.assertEqual(referenced.placement_baseline_policy, "strict_optimal")
         self.assertEqual(referenced.placement_time_limit_seconds, 300.0)
         self.assertEqual(referenced.placement_reference_artifact, self.PILOT_REFERENCE)
         self.assertEqual(referenced.luo_max_wall_seconds, 43.0)
         self.assertEqual(referenced.oracle_ac_time_limit_seconds, 17.0)
+        self.assertEqual(referenced.truth_ac_time_limit_seconds, 19.0)
+        self.assertEqual(referenced.truth_global_gap_tolerance, 1e-4)
+        self.assertTrue(referenced.record_truth_tap_audit)
 
     def test_result_paths_are_stable_and_case_specific(self):
         raw, report = publication_result_paths("case14")
@@ -575,6 +586,90 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "placement_reference_artifact": str(self.PILOT_REFERENCE),
                 "placement_reference_sha256": "a" * 64,
                 "direct_time_limit_seconds": 19.0,
+            },
+        )
+
+    def test_referenced_b1_run_config_records_only_active_truth_budget(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=object(),
+            baseline_ac=None,
+            placement_reference_path=str(self.PILOT_REFERENCE),
+            placement_reference_sha256="a" * 64,
+        )
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B1",),
+                placement_reference_artifact=self.PILOT_REFERENCE,
+                truth_ac_time_limit_seconds=19.0,
+                truth_global_gap_tolerance=1e-4,
+                record_truth_tap_audit=True,
+            )
+
+        kwargs = run_benchmark.call_args.kwargs
+        self.assertEqual(kwargs["truth_ac_time_limit_seconds"], 19.0)
+        self.assertEqual(kwargs["truth_global_gap_tolerance"], 1e-4)
+        self.assertTrue(kwargs["record_truth_tap_audit"])
+        self.assertEqual(
+            kwargs["run_configuration"],
+            {
+                "placement_reference_artifact": str(self.PILOT_REFERENCE),
+                "placement_reference_sha256": "a" * 64,
+                "truth_ac_time_limit_seconds": 19.0,
+                "truth_global_gap_tolerance": 1e-4,
+                "record_truth_tap_audit": "true",
+            },
+        )
+
+    def test_referenced_default_b1_preserves_legacy_run_configuration(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=object(),
+            baseline_ac=None,
+            placement_reference_path=str(self.PILOT_REFERENCE),
+            placement_reference_sha256="a" * 64,
+        )
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B1",),
+                placement_reference_artifact=self.PILOT_REFERENCE,
+            )
+
+        self.assertEqual(
+            run_benchmark.call_args.kwargs["run_configuration"],
+            {
+                "placement_reference_artifact": str(self.PILOT_REFERENCE),
+                "placement_reference_sha256": "a" * 64,
             },
         )
 

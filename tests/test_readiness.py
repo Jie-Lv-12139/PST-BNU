@@ -340,6 +340,37 @@ class TransReadinessTests(unittest.TestCase):
         )
         self.assertEqual(item.evidence_status, "PARTIAL")
 
+    def test_case30_budgeted_b1_truth_audit_is_partial_and_json_backed(self):
+        raw = json.loads(
+            (
+                ROOT
+                / "results/experiments/"
+                "pglib_case30_pst2_comparators_referenced-b1-60s.json"
+            ).read_text(encoding="utf-8")
+        )
+        audit = raw["truth_tap_audit"]
+        spec = next(
+            item
+            for item in READINESS_SPECS
+            if item.requirement == "PGLib case30 budgeted B1 truth audit"
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertIsNone(raw["truth_tap_vector"])
+        self.assertEqual(spec.state, "partial")
+        self.assertTrue(spec.blocking)
+        self.assertIn(str(audit["upper_bound"]), spec.note)
+        self.assertIn(str(audit["lower_bound"]), spec.note)
+        self.assertIn(f"gap {audit['gap_percent']:.6f} percent", spec.note)
+        self.assertIn("Top-level truth remains null", spec.note)
+
+        item = next(
+            entry
+            for entry in build_trans_readiness_matrix(ROOT)
+            if entry.requirement == "PGLib case30 budgeted B1 truth audit"
+        )
+        self.assertEqual(item.evidence_status, "PARTIAL")
+
 
 if __name__ == "__main__":
     unittest.main()

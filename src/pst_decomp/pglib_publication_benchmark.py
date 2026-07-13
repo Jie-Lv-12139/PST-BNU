@@ -15,10 +15,13 @@ from .matpower_direct_disjunction import (
 from .matpower_luo import MatpowerLuoResult, solve_matpower_luo_decomposition
 from .matpower_network import MatpowerPSTCase, cycle_branch_indices
 from .matpower_perspective import build_matpower_perspective_obbt_pool
-
-
+from .pglib_truth_audit import (
+    PGLibACTruthAudit,
+    pglib_truth_audit_comparator_values,
+    render_pglib_ac_truth_audit,
+    run_pglib_ac_truth_audit,
+)
 COMPARATOR_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "M")
-
 
 @dataclass(frozen=True)
 class PrecomputedZeroTapAC:
@@ -26,7 +29,6 @@ class PrecomputedZeroTapAC:
     dataset_version: str
     source_sha256: str
     ac_result: MatpowerACOPFResult
-
 
 @dataclass(frozen=True)
 class PGLibPublicationComparatorRow:
@@ -75,7 +77,6 @@ class PGLibPublicationComparatorRow:
         record["cuts_by_family"] = self.cuts_by_family_dict
         return record
 
-
 @dataclass(frozen=True)
 class PGLibPublicationBenchmarkResult:
     status: str
@@ -98,6 +99,7 @@ class PGLibPublicationBenchmarkResult:
     truth_objective: float | None
     rows: tuple[PGLibPublicationComparatorRow, ...]
     run_configuration: tuple[tuple[str, object], ...] = ()
+    truth_tap_audit: PGLibACTruthAudit | None = None
 
     @property
     def pst_branch_index(self) -> int:
@@ -154,6 +156,8 @@ class PGLibPublicationBenchmarkResult:
         }
         if self.run_configuration:
             record["run_configuration"] = self.run_configuration_dict
+        if self.truth_tap_audit is not None:
+            record["truth_tap_audit"] = self.truth_tap_audit.to_record()
         if self.pst_count == 1:
             record.update({
                 "pst_branch_index": self.pst_branch_index,
@@ -178,6 +182,9 @@ def run_pglib_publication_benchmark(
     parametric_obbt_variable_names: Sequence[str] | None = None,
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
+    truth_ac_time_limit_seconds: float = 300.0,
+    truth_global_gap_tolerance: float = 1e-6,
+    record_truth_tap_audit: bool = False,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
     placement_evidence=None,
@@ -200,12 +207,24 @@ def run_pglib_publication_benchmark(
                 zero_tap_vector,
             )
             zero_wall = zero.runtime_seconds
-    truth_results: tuple[MatpowerACOPFResult, ...] = ()
-    truth_wall = 0.0
+    truth_audit: PGLibACTruthAudit | None = None
     truth: MatpowerACOPFResult | None = None
     if "B1" in selected_methods:
-        truth_results, truth_wall = _exhaustive_ac_truth(study)
-        truth = min(truth_results, key=lambda result: result.objective)
+        truth_audit = run_pglib_ac_truth_audit(
+            study,
+            time_limit_seconds=truth_ac_time_limit_seconds,
+            global_gap_tolerance=truth_global_gap_tolerance,
+            solve_ac=solve_fixed_tap_acopf,
+        )
+        if not record_truth_tap_audit and truth_ac_time_limit_seconds == 300.0 \
+                and truth_global_gap_tolerance == 1e-6:
+            truth_audit = replace(truth_audit, termination_reason="NOT_APPLICABLE")
+        if truth_audit.certified_truth_tap_vector is not None:
+            truth = next(
+                result
+                for result in truth_audit.results
+                if tuple(result.tap_vector) == truth_audit.certified_truth_tap_vector
+            )
     direct_pool = (
         build_matpower_perspective_obbt_pool(
             study,
@@ -222,8 +241,7 @@ def run_pglib_publication_benchmark(
             zero,
             zero_wall,
             truth,
-            truth_results,
-            truth_wall,
+            truth_audit,
             direct_pool,
             require_branching_certificate,
             max_spatial_nodes,
@@ -266,6 +284,7 @@ def run_pglib_publication_benchmark(
         truth_objective=(truth.objective if truth is not None else None),
         rows=rows,
         run_configuration=normalized_run_configuration,
+        truth_tap_audit=(truth_audit if record_truth_tap_audit else None),
     )
 
 
@@ -375,23 +394,13 @@ def _timed_ac(study, tap_vector):
     return result, time.perf_counter() - start
 
 
-def _exhaustive_ac_truth(study):
-    start = time.perf_counter()
-    results = tuple(
-        solve_fixed_tap_acopf(study, tap_vector)
-        for tap_vector in study.tap_vectors()
-    )
-    return results, time.perf_counter() - start
-
-
 def _run_method(
     method,
     study,
     zero,
     zero_wall,
     truth,
-    truth_results,
-    truth_wall,
+    truth_audit,
     direct_pool,
     require_certificate,
     max_spatial_nodes,
@@ -413,15 +422,16 @@ def _run_method(
             cartesian_tap_vector_count=study.tap_vector_count,
         )
     if method == "B1":
-        if truth is None:
-            raise RuntimeError("B1 requires an external exhaustive AC truth result")
-        return _ac_row(
-            "B1",
-            truth,
-            truth_wall,
-            exhaustive=True,
-            oracle_calls=len(truth_results),
-            cartesian_tap_vector_count=study.tap_vector_count,
+        if truth_audit is None:
+            raise RuntimeError("B1 requires an external exhaustive AC audit")
+        best, values = pglib_truth_audit_comparator_values(truth_audit)
+        return replace(
+            _ac_row(
+                "B1", best, truth_audit.wall_seconds, exhaustive=True,
+                oracle_calls=len(truth_audit.tap_rows),
+                cartesian_tap_vector_count=study.tap_vector_count,
+            ),
+            **values,
         )
     if method == "B2":
         direct = solve_matpower_direct_disjunction(
@@ -720,6 +730,8 @@ def render_pglib_publication_benchmark_report(
             + f"{row.cuts_by_family_dict.get('parametric_obbt', 0)} | "
             f"{row.wall_seconds:.3f} |"
         )
+    if result.truth_tap_audit is not None:
+        lines.extend(("", *render_pglib_ac_truth_audit(result.truth_tap_audit)))
     lines.extend((
         "",
         "## Factorization Evidence",
