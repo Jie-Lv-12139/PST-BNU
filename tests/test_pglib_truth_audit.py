@@ -202,6 +202,27 @@ class PGLibTruthAuditTests(unittest.TestCase):
         self.assertEqual(audit.status, "PASS")
         self.assertEqual(audit.certified_truth_tap_vector, (1,))
 
+    def test_objective_cutoff_proof_certifies_rival_domain_bound(self):
+        audit = build_pglib_ac_truth_audit(
+            (
+                _result(
+                    (-1,),
+                    status="CUTOFF_PROVEN_NO_BETTER_SOLUTION",
+                    objective=math.inf,
+                    lower_bound=80.000002,
+                    balance=math.inf,
+                    violation=math.inf,
+                ),
+                _result((1,), objective=80.0, lower_bound=79.99995),
+            ),
+            global_gap_tolerance=1e-6,
+            tap_separation_tolerance=1e-6,
+        )
+
+        self.assertEqual(audit.coverage_status, "COMPLETE")
+        self.assertTrue(audit.tap_identity_certified)
+        self.assertEqual(audit.status, "PASS")
+
     def test_comparator_uses_best_physically_feasible_tap_result(self):
         audit = build_pglib_ac_truth_audit(
             (

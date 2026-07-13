@@ -68,6 +68,19 @@ class MatpowerACOPFTests(unittest.TestCase):
         self.assertGreaterEqual(result.lower_bound, 0.0)
         self.assertEqual(result.objective, float("inf"))
 
+    def test_objective_cutoff_proves_no_better_solution_without_incumbent(self):
+        result = solve_fixed_tap_acopf(
+            build_case5_study(),
+            (0,),
+            time_limit_seconds=60.0,
+            solve_options=MatpowerACOPFSolveOptions(objective_cutoff=0.0),
+        )
+
+        self.assertEqual(result.status, "CUTOFF_PROVEN_NO_BETTER_SOLUTION")
+        self.assertEqual(result.solver_status_code, 6)
+        self.assertGreaterEqual(result.lower_bound, 0.0)
+        self.assertEqual(result.objective, float("inf"))
+
     def test_zero_tap_acopf_matches_pglib_case5_reference_and_limits(self):
         result = solve_fixed_tap_acopf(
             build_case5_study(),

@@ -251,7 +251,9 @@ Current execution state:
   strict identity survivors, so both parts of the exactness gate remain open;
 - the next strict B1 refinement is target-driven. Rival taps `(1,0)` and
   `(1,1)` use the solver-only bound-focus preset (`MIPFocus=3`, `OBBT=3`) and
-  stop only after `ObjBound > 8013.706667091434 + 1e-6` or at the declared
+  set both objective `Cutoff` and `BestBdStop` to `8013.7066690914335`. They
+  certify elimination only after `ObjBound > 8013.706667091434 + 1e-6`, or
+  otherwise stop at the declared
   wall limit. The two independent rival solves run concurrently with five
   Gurobi threads each on the ten-core host. Winner `(1,-1)` keeps the default strategy and targets the
   `0.1%` objective-gap bound. Each new valid LB is combined with prior evidence

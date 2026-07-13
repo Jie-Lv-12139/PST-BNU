@@ -18,12 +18,14 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
             MIPFocus=0,
             OBBT=-1,
             BestBdStop=math.inf,
+            Cutoff=math.inf,
             Threads=0,
         )
         model = SimpleNamespace(Params=params)
         options = MatpowerACOPFSolveOptions(
             bound_focus=True,
             best_bound_stop=8013.706668,
+            objective_cutoff=8013.706668,
             threads=5,
         )
 
@@ -32,6 +34,7 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
         self.assertEqual(params.MIPFocus, 3)
         self.assertEqual(params.OBBT, 3)
         self.assertEqual(params.BestBdStop, 8013.706668)
+        self.assertEqual(params.Cutoff, 8013.706668)
         self.assertEqual(params.Threads, 5)
 
     def test_default_options_leave_automatic_bound_strategy_unchanged(self):
@@ -39,6 +42,7 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
             MIPFocus=0,
             OBBT=-1,
             BestBdStop=math.inf,
+            Cutoff=math.inf,
             Threads=0,
         )
         model = SimpleNamespace(Params=params)
@@ -48,6 +52,7 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
         self.assertEqual(params.MIPFocus, 0)
         self.assertEqual(params.OBBT, -1)
         self.assertEqual(params.BestBdStop, math.inf)
+        self.assertEqual(params.Cutoff, math.inf)
         self.assertEqual(params.Threads, 0)
 
     def test_bound_stop_requires_a_finite_number(self):
@@ -55,6 +60,12 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
             with self.subTest(invalid=invalid):
                 with self.assertRaisesRegex(ValueError, "best-bound stop"):
                     MatpowerACOPFSolveOptions(best_bound_stop=invalid)
+
+    def test_objective_cutoff_requires_a_finite_number(self):
+        for invalid in (math.inf, -math.inf, math.nan, True, "8013"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "objective cutoff"):
+                    MatpowerACOPFSolveOptions(objective_cutoff=invalid)
 
     def test_bound_focus_requires_a_boolean(self):
         with self.assertRaisesRegex(ValueError, "bound focus"):
@@ -96,6 +107,24 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
                 bound_target_requested=False,
             ),
             "GUROBI_STATUS_15",
+        )
+
+    def test_cutoff_status_is_named_only_for_requested_objective_cutoff(self):
+        self.assertEqual(
+            _status_name(
+                GRB.CUTOFF,
+                0,
+                objective_cutoff_requested=True,
+            ),
+            "CUTOFF_PROVEN_NO_BETTER_SOLUTION",
+        )
+        self.assertEqual(
+            _status_name(
+                GRB.CUTOFF,
+                0,
+                objective_cutoff_requested=False,
+            ),
+            "GUROBI_STATUS_6",
         )
 
 

@@ -39,6 +39,7 @@ class MatpowerACOPFResult:
 class MatpowerACOPFSolveOptions:
     bound_focus: bool = False
     best_bound_stop: float | None = None
+    objective_cutoff: float | None = None
     threads: int | None = None
 
     def __post_init__(self) -> None:
@@ -51,6 +52,12 @@ class MatpowerACOPFSolveOptions:
                 or not math.isfinite(self.best_bound_stop)
             ):
                 raise ValueError("ACOPF best-bound stop must be finite")
+        if self.objective_cutoff is not None and (
+            isinstance(self.objective_cutoff, bool)
+            or not isinstance(self.objective_cutoff, (int, float))
+            or not math.isfinite(self.objective_cutoff)
+        ):
+            raise ValueError("ACOPF objective cutoff must be finite")
         if self.threads is not None and (
             isinstance(self.threads, bool)
             or not isinstance(self.threads, int)
@@ -96,6 +103,7 @@ def _status_name(
     solution_count: int,
     *,
     bound_target_requested: bool = False,
+    objective_cutoff_requested: bool = False,
 ) -> str:
     if status_code == GRB.OPTIMAL:
         return "OPTIMAL"
@@ -105,6 +113,8 @@ def _status_name(
         return "SUBOPTIMAL_WITH_SOLUTION"
     if status_code == GRB.INFEASIBLE:
         return "INFEASIBLE"
+    if status_code == GRB.CUTOFF and objective_cutoff_requested:
+        return "CUTOFF_PROVEN_NO_BETTER_SOLUTION"
     if status_code == GRB.USER_OBJ_LIMIT and bound_target_requested:
         return (
             "BOUND_TARGET_REACHED_WITH_SOLUTION"
@@ -123,6 +133,8 @@ def _apply_global_solve_options(
         model.Params.OBBT = 3
     if options.best_bound_stop is not None:
         model.Params.BestBdStop = float(options.best_bound_stop)
+    if options.objective_cutoff is not None:
+        model.Params.Cutoff = float(options.objective_cutoff)
     if options.threads is not None:
         model.Params.Threads = options.threads
 
@@ -321,6 +333,7 @@ def solve_fixed_tap_acopf(
         model.Status,
         model.SolCount,
         bound_target_requested=options.best_bound_stop is not None,
+        objective_cutoff_requested=options.objective_cutoff is not None,
     )
     if model.SolCount <= 0:
         return _empty_result(status, taps, model)
