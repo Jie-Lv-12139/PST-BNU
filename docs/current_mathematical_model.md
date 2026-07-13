@@ -801,16 +801,35 @@ as a discrete tap-identity proof; conversely, rival-bound dominance can prove
 the tap identity before the winner's continuous AC objective interval closes.
 
 The next refinement uses solver termination targets without changing this
-mathematical model. For a rival tap, Gurobi applies an objective `Cutoff` and
-may stop when its valid global `ObjBound` reaches a predeclared value strictly
-above `U_k + tau_sep`; for the winner, it may stop when the bound reaches the
-declared objective-gap target.
+mathematical model. For a rival tap, the counterexample set is
+
+```text
+F_t(U_k + delta) = {x in F_t : cost_t(x) <= U_k + delta},
+delta > tau_sep.
+```
+
+Define the fixed-tap extended-value optimum as
+`z_t = inf {cost_t(x) : x in F_t}`, with `inf(empty) = +infinity`.
+Gurobi may apply the same threshold as an objective `Cutoff` or add the convex
+objective-ceiling row explicitly. A global infeasibility proof for
+`F_t(U_k + delta)` certifies that no AC-feasible point exists at or below the
+ceiling and hence `z_t > U_k + delta`. This certificate intentionally does not
+distinguish an infeasible original fixed-tap problem from a feasible one whose
+optimum exceeds the ceiling; either case rigorously eliminates the rival tap.
+On any nonfinal no-incumbent exit, the restricted model's `ObjBound` is capped
+at the objective ceiling before it is reused as an original-problem lower
+bound: above-ceiling bounds on an empty restricted set must not overstate the
+unknown unrestricted optimum. For the winner, `BestBdStop` targets the declared
+objective gap.
 `MIPFocus=3` and `OBBT=3` are optional bound-search settings, not additional
 constraints or a physical patch. A `USER_OBJ_LIMIT` row is accepted as domain
 coverage only when the requested bound target caused the exit and the returned
 `ObjBound` is finite. A requested `CUTOFF` exit likewise certifies only that no
-solution beats the predeclared cutoff. Neither exit is treated as a feasible AC
-incumbent without a separately audited solution.
+solution beats the predeclared cutoff. An `OBJECTIVE_CEILING_SET_INFEASIBLE`
+exit records the ceiling as a valid lower bound on the fixed-tap extended-value
+optimum, without asserting that the unconstrained fixed-tap AC set is feasible.
+None of these exits is treated as a feasible AC incumbent without a separately
+audited solution.
 
 The first budgeted case30 B1 sweep is stored at
 `results/experiments/pglib_case30_pst2_comparators_referenced-b1-60s.json/.md`.

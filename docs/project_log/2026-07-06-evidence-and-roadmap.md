@@ -281,6 +281,21 @@ toward PST siting and sizing.
   to `7995.692492453985`. The predeclared next run therefore applies bound
   focus only to rival elimination and keeps the default strategy for closing
   the winner's own objective interval.
+- Formal target-driven rival runs confirmed valid but incomplete progress.
+  With ten threads and 300 s, bound focus reached LBs `8009.836055544873` for
+  `(1,0)` and `8010.809666626309` for `(1,1)`. Splitting ten host cores across
+  concurrent 600 s runs did not improve the retained evidence, and adding only
+  Gurobi `Cutoff` produced weaker bounds; those rows are discarded under the
+  predeclared max-LB rule. A ten-thread 900 s run improved `(1,1)` to
+  `8012.302996920854`, still `1.403672170580` below the strict target.
+- Added an explicit objective-ceiling counterexample formulation. For rival
+  tap `t`, global infeasibility of
+  `{x in F_t : cost_t(x) <= U_best + delta}` directly proves that no rival AC
+  point beats the threshold and therefore proves strict elimination. This does
+  not distinguish an infeasible original fixed-tap problem from one whose
+  optimum exceeds the threshold. A real case5 test verifies the solver status
+  and lower-bound translation; this is a derived certification subproblem, not
+  a physical or objective-model change.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

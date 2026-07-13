@@ -7,6 +7,7 @@ from gurobipy import GRB
 from pst_decomp.matpower_acopf import (
     MatpowerACOPFSolveOptions,
     _apply_global_solve_options,
+    _empty_result,
     _status_name,
     solve_fixed_tap_acopf,
 )
@@ -67,6 +68,12 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "objective cutoff"):
                     MatpowerACOPFSolveOptions(objective_cutoff=invalid)
 
+    def test_objective_ceiling_requires_a_finite_number(self):
+        for invalid in (math.inf, -math.inf, math.nan, True, "8013"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "objective ceiling"):
+                    MatpowerACOPFSolveOptions(objective_ceiling=invalid)
+
     def test_bound_focus_requires_a_boolean(self):
         with self.assertRaisesRegex(ValueError, "bound focus"):
             MatpowerACOPFSolveOptions(bound_focus=1)
@@ -126,6 +133,35 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
             ),
             "GUROBI_STATUS_6",
         )
+
+    def test_infeasible_status_distinguishes_objective_ceiling_proof(self):
+        self.assertEqual(
+            _status_name(
+                GRB.INFEASIBLE,
+                0,
+                objective_ceiling_requested=True,
+            ),
+            "OBJECTIVE_CEILING_SET_INFEASIBLE",
+        )
+        self.assertEqual(
+            _status_name(
+                GRB.INFEASIBLE,
+                0,
+                objective_ceiling_requested=False,
+            ),
+            "INFEASIBLE",
+        )
+
+    def test_ceiling_certificate_caps_restricted_model_bound(self):
+        result = _empty_result(
+            "OBJECTIVE_CEILING_SET_INFEASIBLE",
+            (1, 1),
+            SimpleNamespace(ObjBound=9000.0, Runtime=1.0, Status=GRB.INFEASIBLE),
+            lower_bound_floor=8013.0,
+            lower_bound_cap=8013.0,
+        )
+
+        self.assertEqual(result.lower_bound, 8013.0)
 
 
 if __name__ == "__main__":

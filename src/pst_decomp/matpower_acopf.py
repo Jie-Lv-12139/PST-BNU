@@ -40,6 +40,7 @@ class MatpowerACOPFSolveOptions:
     bound_focus: bool = False
     best_bound_stop: float | None = None
     objective_cutoff: float | None = None
+    objective_ceiling: float | None = None
     threads: int | None = None
 
     def __post_init__(self) -> None:
@@ -58,6 +59,12 @@ class MatpowerACOPFSolveOptions:
             or not math.isfinite(self.objective_cutoff)
         ):
             raise ValueError("ACOPF objective cutoff must be finite")
+        if self.objective_ceiling is not None and (
+            isinstance(self.objective_ceiling, bool)
+            or not isinstance(self.objective_ceiling, (int, float))
+            or not math.isfinite(self.objective_ceiling)
+        ):
+            raise ValueError("ACOPF objective ceiling must be finite")
         if self.threads is not None and (
             isinstance(self.threads, bool)
             or not isinstance(self.threads, int)
@@ -104,6 +111,7 @@ def _status_name(
     *,
     bound_target_requested: bool = False,
     objective_cutoff_requested: bool = False,
+    objective_ceiling_requested: bool = False,
 ) -> str:
     if status_code == GRB.OPTIMAL:
         return "OPTIMAL"
@@ -111,6 +119,8 @@ def _status_name(
         return "TIME_LIMIT_WITH_SOLUTION"
     if status_code == GRB.SUBOPTIMAL and solution_count > 0:
         return "SUBOPTIMAL_WITH_SOLUTION"
+    if status_code == GRB.INFEASIBLE and objective_ceiling_requested:
+        return "OBJECTIVE_CEILING_SET_INFEASIBLE"
     if status_code == GRB.INFEASIBLE:
         return "INFEASIBLE"
     if status_code == GRB.CUTOFF and objective_cutoff_requested:
@@ -324,19 +334,33 @@ def solve_fixed_tap_acopf(
             name=f"q_balance_{bus.bus_id}",
         )
 
-    model.setObjective(
-        _cost_expression(pg_vars, qg_vars, case),
-        GRB.MINIMIZE,
-    )
+    objective_expression = _cost_expression(pg_vars, qg_vars, case)
+    if options.objective_ceiling is not None:
+        model.addQConstr(
+            objective_expression <= options.objective_ceiling,
+            name="objective_ceiling",
+        )
+    model.setObjective(objective_expression, GRB.MINIMIZE)
     model.optimize()
     status = _status_name(
         model.Status,
         model.SolCount,
         bound_target_requested=options.best_bound_stop is not None,
         objective_cutoff_requested=options.objective_cutoff is not None,
+        objective_ceiling_requested=options.objective_ceiling is not None,
     )
     if model.SolCount <= 0:
-        return _empty_result(status, taps, model)
+        return _empty_result(
+            status,
+            taps,
+            model,
+            lower_bound_floor=(
+                options.objective_ceiling
+                if status == "OBJECTIVE_CEILING_SET_INFEASIBLE"
+                else None
+            ),
+            lower_bound_cap=options.objective_ceiling,
+        )
 
     pg = tuple(float(variable.X) for variable in pg_vars)
     qg = tuple(float(variable.X) for variable in qg_vars)
@@ -553,12 +577,32 @@ def _branch_angle_violation(case, branch, voltages) -> float:
     return max(0.0, interval[0] - angle, angle - interval[1])
 
 
-def _empty_result(status: str, taps: tuple[int, ...], model: gp.Model) -> MatpowerACOPFResult:
+def _empty_result(
+    status: str,
+    taps: tuple[int, ...],
+    model: gp.Model,
+    *,
+    lower_bound_floor: float | None = None,
+    lower_bound_cap: float | None = None,
+) -> MatpowerACOPFResult:
+    model_bound = (
+        float(model.ObjBound) if math.isfinite(model.ObjBound) else float("-inf")
+    )
+    capped_bound = (
+        min(model_bound, lower_bound_cap)
+        if lower_bound_cap is not None
+        else model_bound
+    )
+    lower_bound = (
+        max(capped_bound, lower_bound_floor)
+        if lower_bound_floor is not None
+        else capped_bound
+    )
     return MatpowerACOPFResult(
         status=status,
         tap_vector=taps,
         objective=float("inf"),
-        lower_bound=float(model.ObjBound) if math.isfinite(model.ObjBound) else float("-inf"),
+        lower_bound=float(lower_bound),
         relative_gap=float("inf"),
         runtime_seconds=float(model.Runtime),
         pg_mw=(),

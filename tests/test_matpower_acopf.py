@@ -81,6 +81,22 @@ class MatpowerACOPFTests(unittest.TestCase):
         self.assertGreaterEqual(result.lower_bound, 0.0)
         self.assertEqual(result.objective, float("inf"))
 
+    def test_objective_ceiling_infeasibility_returns_the_certified_threshold(self):
+        result = solve_fixed_tap_acopf(
+            build_case5_study(),
+            (0,),
+            time_limit_seconds=60.0,
+            solve_options=MatpowerACOPFSolveOptions(objective_ceiling=0.0),
+        )
+
+        self.assertEqual(
+            result.status,
+            "OBJECTIVE_CEILING_SET_INFEASIBLE",
+        )
+        self.assertEqual(result.solver_status_code, 3)
+        self.assertGreaterEqual(result.lower_bound, 0.0)
+        self.assertEqual(result.objective, float("inf"))
+
     def test_zero_tap_acopf_matches_pglib_case5_reference_and_limits(self):
         result = solve_fixed_tap_acopf(
             build_case5_study(),

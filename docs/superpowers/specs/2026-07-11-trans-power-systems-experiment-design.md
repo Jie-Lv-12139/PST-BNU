@@ -259,6 +259,12 @@ Current execution state:
   `0.1%` objective-gap bound. Each new valid LB is combined with prior evidence
   by `max`, while feasible UBs are combined by `min`; no weaker run can replace
   an existing certificate;
+- because the cutoff-only run did not improve either retained LB, the next
+  predeclared rival attempt adds the explicit counterexample constraint
+  `cost <= 8013.7066690914335`, uses bound focus and ten threads, and accepts
+  elimination only on a global infeasibility proof or a safe returned LB above
+  `U_best + tau_sep`; any restricted-model bound is capped at the declared
+  ceiling before combination with prior unrestricted evidence;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.
