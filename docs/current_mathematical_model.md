@@ -92,6 +92,16 @@ Here `R` has factorized width. Every fixed-tap Kocuk node evaluates these rows
 through `encode(tap)`. A bound obtained only after fixing one incumbent tap is
 not promoted to a global pOBBT row.
 
+Each pOBBT auxiliary SOCP is an optional strengthening problem. A CLARABEL
+`SolverError` or non-solved status is classified as a solver failure: that
+single row is omitted, previously certified rows are retained, and attempted,
+retained, and failed counts remain auditable. Modeling/input errors and dual
+audit errors are not swallowed. B2 reports pOBBT preprocessing in its total
+method wall time; B5/M already include it inside their outer Luo wall budget.
+The JSON cut-family ledger records failures separately as
+`perspective_obbt_solver_failure`. Skipping such a row weakens the relaxation
+but cannot invalidate any retained bound or cut.
+
 ## Product-Simplex BNU/CGLP And Luo Aggregation
 
 The continuous first-stage region is the product-simplex defined by nonnegative
@@ -981,6 +991,8 @@ the first-stage design to four zero-cost PSTs on cycle branches
 domains define `3^4 = 81` joint designs, while the factorized master uses only
 `12` selector binaries. The immutable placement/B0+B2 pilot is
 `results/experiments/pglib_case30_pst4_comparators_scale-pst4-pilot-300s.json/.md`;
+the fully accounted B2 timing row is
+`results/experiments/pglib_case30_pst4_comparators_scale-pst4-b2-accounted-300s.json/.md`;
 the equal-budget strengthened rows are
 `results/experiments/pglib_case30_pst4_comparators_scale-pst4-b5-300s.json/.md`
 and
@@ -989,7 +1001,7 @@ and
 ```text
 Method  tap            LB             AC UB          gap (%)   wall (s)
 B0      (0,0,0,0)      8198.122237    8208.515471      0.126615  300.007
-B2      (0,0,1,1)      6662.157818    8185.821276     18.613446  301.440
+B2      (0,0,1,1)      6662.157818    8185.821276     18.613446  406.389
 B5      (-1,-1,-1,-1)  5644.676130    8433.759603     33.070464  300.304
 M       (-1,-1,-1,-1)  5625.416540    8433.759603     33.298828  301.007
 ```
@@ -997,12 +1009,44 @@ M       (-1,-1,-1,-1)  5625.416540    8433.759603     33.298828  301.007
 B2 uses `48` local PST copies, `13` additive anchors, and `208` parameterized
 OBBT rows; it finds a physically feasible nonzero design that improves the
 zero-tap AC objective, but its `18.61%` gap is not an optimality certificate.
+Its method wall includes about `105 s` of pOBBT preprocessing before the direct
+MISOCP/AC path; the old pilot row is placement provenance, not the corrected
+performance timing.
 B5 completes two root-only master iterations. M spends the same horizon on one
 three-node branching oracle, completes only one master iteration, and returns
 a lower LB and larger gap than B5. Thus spatial branching is genuinely active
 at four PSTs, but its opportunity cost dominates its bound benefit in this
 configuration. No four-PST truth audit exists, so all non-B0 scaling claims are
 strictly anytime `PARTIAL` evidence.
+
+The next layer expands the same protocol to six zero-cost PSTs on cycle
+branches `(0,17,26,4,3,1)`. The first stage has `18` selector binaries for
+`3^6 = 729` joint designs, `72` local copies, and `19` additive anchors. Its
+placement pilot is
+`results/experiments/pglib_case30_pst6_comparators_scale-pst6-pilot-300s.json/.md`.
+The fully accounted direct row and outer-budget Luo rows are
+`results/experiments/pglib_case30_pst6_comparators_scale-pst6-b2-accounted-300s.json/.md`,
+`results/experiments/pglib_case30_pst6_comparators_scale-pst6-b5-300s.json/.md`,
+and
+`results/experiments/pglib_case30_pst6_comparators_scale-pst6-m-300s.json/.md`.
+
+```text
+Method  tap                   LB             AC UB          gap (%)   wall (s)
+B2      (-1,-1,-1,1,1,0)      6662.139846    8579.329185     22.346611  539.840
+B5      (-1,-1,-1,-1,-1,1)    5139.527255    8433.759603     39.060069  300.125
+M       (-1,-1,-1,-1,-1,1)    5139.527255    8433.759603     39.060069  301.085
+```
+
+Of `456` requested pOBBT auxiliaries, `455` produce certified rows and one
+CLARABEL solve fails; all three artifacts expose that `455+1` ledger. B2's
+total wall includes roughly `237.6 s` of pOBBT preprocessing plus its direct
+MISOCP/AC work. Under the strict `300 s` Luo outer budget, B5 and M each have
+time for only one root oracle and one master cut; M never reaches a child node,
+so both return identical bounds. Their strict Luo status is `PASS`, while the
+integrated status and overall row remain `PARTIAL`. None of the six-PST rows
+has an exhaustive truth audit, and none improves the zero-tap AC incumbent;
+the result identifies preprocessing amortization as the active scaling
+bottleneck rather than establishing solution-quality benefit.
 
 ## Remaining Publication Gaps
 
@@ -1019,11 +1063,12 @@ The main remaining gates are:
    remaining work is to consolidate it with the existing B0/B2 rows under the
    fixed protocol, then transfer the protocol to larger PGLib systems.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
-   nontrivial multi-PST instances. Current case5 two-PST and case30 four-PST
+   nontrivial multi-PST instances. Current case5 two-PST and case30 four/six-PST
    evidence is explicitly negative, and case14 supplies no branching benefit.
-3. **Scale and ablation.** Run predeclared 4/6-PST and 13-tap settings, component
-   ablations, larger PGLib cases, fixed-budget anytime LB/UB records, peak
-   memory, and at least three timed repetitions after warm-up.
+3. **Scale and ablation.** The predeclared 4/6-PST three-tap layer is complete;
+   run the 13-tap setting, component ablations, larger PGLib cases,
+   fixed-budget anytime LB/UB records, peak memory, and at least three timed
+   repetitions after warm-up.
 4. **Uncertainty and DRO value.** Replace integration-only scenarios with a
    documented uncertainty design, calibrated ambiguity radii, common-random-
    number out-of-sample batches, confidence intervals, and effect sizes.

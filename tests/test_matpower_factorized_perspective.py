@@ -19,6 +19,8 @@ from pst_decomp.matpower_perspective import (
     build_matpower_perspective_root_floor,
     solve_matpower_perspective_recourse_cut,
 )
+from pst_decomp.matpower_perspective_solver import PerspectiveSolverFailure
+from pst_decomp.parametric_obbt import ParametricOBBTCut
 
 
 CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
@@ -107,7 +109,66 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
         self.assertEqual(self.floor.cut_count, 7)
         self.assertEqual(self.obbt_pool.status, "PASS")
         self.assertEqual(self.obbt_pool.anchor_count, 7)
+        self.assertEqual(self.obbt_pool.attempted_problem_count, 14)
+        self.assertEqual(self.obbt_pool.solver_failure_count, 0)
         self.assertTrue(math.isfinite(self.floor.floor_value))
+
+    def test_obbt_pool_retains_valid_cuts_after_one_solver_failure(self):
+        cut = ParametricOBBTCut(
+            sense="lower",
+            variable_name="cij_5",
+            variable_index=0,
+            bound_coefficients=(0.0,) * self.layout.width,
+            bound_constant=0.0,
+            r_coefficients=(0.0,) * self.layout.width,
+            q_coefficients=(1.0,),
+            rhs=0.0,
+            dual=(),
+            source_dual_status="test_valid_cut",
+        )
+        with (
+            patch.object(
+                matpower_perspective,
+                "_factorized_anchors",
+                return_value=(self.uniform_anchor,),
+            ),
+            patch.object(
+                matpower_perspective,
+                "_solve_obbt_cut_with_gap",
+                side_effect=((cut, 1e-8), PerspectiveSolverFailure("failed")),
+            ),
+        ):
+            pool = build_matpower_perspective_obbt_pool(
+                self.study,
+                bounds=self.bounds,
+                variable_names=("cij_5",),
+            )
+
+        self.assertEqual(pool.status, "SOLVER_WARNING")
+        self.assertEqual(pool.attempted_problem_count, 2)
+        self.assertEqual(pool.solver_failure_count, 1)
+        self.assertEqual(pool.cuts, (cut,))
+        self.assertEqual(pool.max_dual_objective_gap, 1e-8)
+
+    def test_obbt_pool_does_not_swallow_model_or_input_errors(self):
+        with (
+            patch.object(
+                matpower_perspective,
+                "_factorized_anchors",
+                return_value=(self.uniform_anchor,),
+            ),
+            patch.object(
+                matpower_perspective,
+                "_solve_obbt_cut_with_gap",
+                side_effect=ValueError("invalid model"),
+            ),
+        ):
+            with self.assertRaisesRegex(ValueError, "invalid model"):
+                build_matpower_perspective_obbt_pool(
+                    self.study,
+                    bounds=self.bounds,
+                    variable_names=("cij_5",),
+                )
 
     def test_factorized_recourse_matches_every_fixed_kocuk_pure_point(self):
         for taps in self.audit_taps:

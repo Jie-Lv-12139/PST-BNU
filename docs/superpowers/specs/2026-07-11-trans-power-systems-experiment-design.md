@@ -299,6 +299,16 @@ Current execution state:
   spatial oracle but completes only one master iteration and returns the lower
   LB `5625.416540377076`. This is negative branching-value evidence with no
   four-PST truth claim;
+- fully accounted B2 timing adds pOBBT preprocessing to the method wall:
+  four-PST B2 takes `406.389 s`, including about `105 s` of preprocessing;
+- the six-PST layer fixes cycle branches `(0,17,26,4,3,1)` and uses `18`
+  binaries for `729` joint designs. Of `456` pOBBT auxiliaries, `455` return
+  certified rows and one CLARABEL solve fails conservatively. Accounted B2
+  takes `539.840 s` and returns gap `22.346611%`. Under a true `300 s` outer
+  budget, B5 and M each complete only one root/master iteration, return the
+  same `39.060069%` gap, and M never reaches a child. All rows are `PARTIAL`
+  and carry no six-PST truth claim; repeated pOBBT preprocessing is the active
+  scale bottleneck;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,

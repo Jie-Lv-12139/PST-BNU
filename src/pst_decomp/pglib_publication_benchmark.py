@@ -251,15 +251,16 @@ def run_pglib_publication_benchmark(
                 for result in truth_audit.results
                 if tuple(result.tap_vector) == truth_audit.certified_truth_tap_vector
             )
-    direct_pool = (
-        build_matpower_perspective_obbt_pool(
+    direct_pool_wall_seconds = 0.0
+    direct_pool = None
+    if "B2" in selected_methods and direct_use_pobbt:
+        direct_pool_start = time.perf_counter()
+        direct_pool = build_matpower_perspective_obbt_pool(
             study,
             core_weight=perspective_core_weight,
             variable_names=parametric_obbt_variable_names,
         )
-        if "B2" in selected_methods and direct_use_pobbt
-        else None
-    )
+        direct_pool_wall_seconds = time.perf_counter() - direct_pool_start
     rows = tuple(
         _run_method(
             method,
@@ -276,6 +277,7 @@ def run_pglib_publication_benchmark(
             direct_time_limit_seconds,
             luo_max_wall_seconds,
             oracle_ac_time_limit_seconds,
+            direct_pool_wall_seconds,
         )
         for method in selected_methods
     )
@@ -435,6 +437,7 @@ def _run_method(
     direct_time_limit_seconds=300.0,
     luo_max_wall_seconds=1800.0,
     oracle_ac_time_limit_seconds=300.0,
+    direct_pool_wall_seconds=0.0,
 ):
     if method == "B0":
         if zero is None:
@@ -470,6 +473,10 @@ def _run_method(
             perspective_anchor_count=(
                 direct_pool.anchor_count if direct_pool is not None else 0
             ),
+            perspective_obbt_solver_failure_count=(
+                direct_pool.solver_failure_count if direct_pool is not None else 0
+            ),
+            perspective_preprocessing_wall_seconds=direct_pool_wall_seconds,
         )
     luo = solve_matpower_luo_decomposition(
         study,
@@ -546,10 +553,14 @@ def _direct_row(
     result: MatpowerDirectDisjunctionResult,
     *,
     perspective_anchor_count: int,
+    perspective_obbt_solver_failure_count: int = 0,
+    perspective_preprocessing_wall_seconds: float = 0.0,
 ):
     return PGLibPublicationComparatorRow(
         method="B2",
-        status=result.status,
+        status=(
+            "PARTIAL" if perspective_obbt_solver_failure_count else result.status
+        ),
         tap_vector=result.selected_tap_vector,
         tap_cost=0.0,
         objective=result.ac_upper_bound,
@@ -569,8 +580,19 @@ def _direct_row(
         branching_oracles=0,
         leaves=0,
         obbt_problems=0,
-        cuts_by_family=(("parametric_obbt", result.parametric_obbt_cut_count),),
-        wall_seconds=result.runtime_seconds,
+        cuts_by_family=(
+            ("parametric_obbt", result.parametric_obbt_cut_count),
+        ) + (
+            ((
+                "perspective_obbt_solver_failure",
+                perspective_obbt_solver_failure_count,
+            ),)
+            if perspective_obbt_solver_failure_count
+            else ()
+        ),
+        wall_seconds=(
+            perspective_preprocessing_wall_seconds + result.runtime_seconds
+        ),
         strict_luo_status="NOT_APPLICABLE",
         integrated_kocuk_luo_status="NOT_APPLICABLE",
         active_path_uses_exhaustive_truth=result.active_path_uses_exhaustive_truth,
@@ -594,7 +616,12 @@ def _luo_row(result: MatpowerLuoResult):
     )
     return PGLibPublicationComparatorRow(
         method=result.method,
-        status="PARTIAL" if result.obbt_solver_failure_count else result.status,
+        status=(
+            "PARTIAL"
+            if result.obbt_solver_failure_count
+            or result.perspective_obbt_solver_failure_count
+            else result.status
+        ),
         tap_vector=result.best_tap_vector or (),
         tap_cost=result.tap_cost_total,
         objective=result.upper_bound,
@@ -624,6 +651,13 @@ def _luo_row(result: MatpowerLuoResult):
         ) + (
             (("obbt_solver_failure", result.obbt_solver_failure_count),)
             if result.obbt_solver_failure_count
+            else ()
+        ) + (
+            ((
+                "perspective_obbt_solver_failure",
+                result.perspective_obbt_solver_failure_count,
+            ),)
+            if result.perspective_obbt_solver_failure_count
             else ()
         ),
         wall_seconds=result.wall_seconds,
@@ -679,6 +713,7 @@ def render_pglib_publication_benchmark_report(
     rows_by_method = {row.method: row for row in result.rows}
     has_obbt_failures = any(
         row.cuts_by_family_dict.get("obbt_solver_failure", 0)
+        + row.cuts_by_family_dict.get("perspective_obbt_solver_failure", 0)
         for row in result.rows
     )
     comparator_header = (
@@ -745,8 +780,12 @@ def render_pglib_publication_benchmark_report(
             f"{row.branching_oracles} | {row.main_loop_spatial_nodes} | "
             f"{row.certificate_spatial_nodes} | {row.obbt_problems} | "
         )
+        failure_count = (
+            row.cuts_by_family_dict.get("obbt_solver_failure", 0)
+            + row.cuts_by_family_dict.get("perspective_obbt_solver_failure", 0)
+        )
         failure_cell = (
-            f"{row.cuts_by_family_dict.get('obbt_solver_failure', 0)} | "
+            f"{failure_count} | "
             if has_obbt_failures
             else ""
         )

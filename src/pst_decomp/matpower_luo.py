@@ -141,6 +141,7 @@ class MatpowerLuoResult:
     iterations: tuple[MatpowerLuoIteration, ...]
     oracles: tuple[MatpowerLuoOracle, ...]
     obbt_solver_failure_count: int = 0
+    perspective_obbt_solver_failure_count: int = 0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -548,6 +549,11 @@ def solve_matpower_luo_decomposition(
         cuts=cuts,
         iterations=iterations,
         oracles=oracles,
+        perspective_obbt_solver_failure_count=sum(
+            context.pobbt.solver_failure_count
+            if context.pobbt is not None else 0
+            for context in contexts
+        ),
     )
 def _normalise_oracle_ac_limit(value):
     if value is None:

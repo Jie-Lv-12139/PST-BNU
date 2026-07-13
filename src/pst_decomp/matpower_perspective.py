@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-import warnings
 from dataclasses import dataclass
 from math import isfinite
 from typing import Any, Literal, Sequence
@@ -15,9 +14,9 @@ from .kocuk_edge import edge_minor_ec_planes
 from .matpower_kocuk import _add_voltage_generator_constraints, build_matpower_root_bounds
 from .matpower_kocuk_cost import add_kocuk_quadratic_cost_constraints, build_kocuk_objective
 from .matpower_network import MatpowerPSTCase, branch_admittance
+from .matpower_perspective_solver import PerspectiveSolverFailure, solve_perspective_problem
 from .matpower_semantics import supported_angle_interval
 from .parametric_obbt import ParametricOBBTCut
-from .ring_socp_duals import audit_problem_duals
 from .spatial_branching import Bounds
 
 
@@ -66,6 +65,8 @@ class MatpowerPerspectiveOBBTPool:
     cuts: tuple[ParametricOBBTCut, ...]
     anchor_count: int
     max_dual_objective_gap: float
+    attempted_problem_count: int
+    solver_failure_count: int
 
 
 @dataclass(frozen=True)
@@ -207,25 +208,38 @@ def build_matpower_perspective_obbt_pool(
     anchors = _factorized_anchors(study.selector_layout, core_weight)
     cuts: tuple[ParametricOBBTCut, ...] = ()
     gaps: tuple[float, ...] = ()
+    attempted_problem_count = 0
+    solver_failure_count = 0
     for anchor in anchors:
         for variable_name in names:
             for sense in ("lower", "upper"):
-                cut, gap = _solve_obbt_cut_with_gap(
-                    study,
-                    anchor,
-                    bounds=spatial_bounds,
-                    variable_name=variable_name,
-                    sense=sense,
-                )
+                attempted_problem_count += 1
+                try:
+                    cut, gap = _solve_obbt_cut_with_gap(
+                        study,
+                        anchor,
+                        bounds=spatial_bounds,
+                        variable_name=variable_name,
+                        sense=sense,
+                    )
+                except PerspectiveSolverFailure:
+                    solver_failure_count += 1
+                    continue
                 cuts += (cut,)
                 gaps += (gap,)
     max_gap = max(gaps, default=float("inf"))
     return MatpowerPerspectiveOBBTPool(
-        status="PASS" if cuts and max_gap <= 1e-4 else "SOLVER_WARNING",
+        status=(
+            "PASS"
+            if cuts and solver_failure_count == 0 and max_gap <= 1e-4
+            else "SOLVER_WARNING"
+        ),
         variable_names=names,
         cuts=cuts,
         anchor_count=len(anchors),
         max_dual_objective_gap=max_gap,
+        attempted_problem_count=attempted_problem_count,
+        solver_failure_count=solver_failure_count,
     )
 
 
@@ -763,21 +777,11 @@ def _perspective_objective(study, variables, names, variable_name, sense):
 
 
 def _solve(model: _PerspectiveModel) -> tuple[float, float, float]:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UserWarning)
-        model.problem.solve(
-            solver="CLARABEL",
-            tol_gap_abs=1e-10,
-            tol_gap_rel=1e-10,
-            tol_feas=1e-10,
-            max_iter=1000,
-        )
-    if model.problem.status not in SOLVED_STATUSES or model.problem.value is None:
-        raise ValueError(f"perspective SOCP failed: {model.problem.status}")
-    primal = float(model.problem.value)
-    audit = audit_problem_duals(list(model.constraints), primal)
-    dual = audit.dual_objective_value + model.objective_constant
-    return primal, dual, abs(primal - dual)
+    return solve_perspective_problem(
+        model.problem,
+        model.constraints,
+        model.objective_constant,
+    )
 
 
 def _link_gradient(model: _PerspectiveModel) -> tuple[float, ...]:

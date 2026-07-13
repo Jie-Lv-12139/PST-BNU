@@ -309,6 +309,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             parametric_obbt_cut_count=8,
             cycle_cut_count=2,
             obbt_solver_failure_count=2,
+            perspective_obbt_solver_failure_count=0,
             wall_seconds=1.0,
             strict_luo_status="PASS",
             integrated_kocuk_luo_status="PASS",
@@ -327,6 +328,22 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
 
         self.assertEqual(row.status, "PARTIAL")
         self.assertEqual(row.cuts_by_family_dict["obbt_solver_failure"], 2)
+
+        perspective_result = SimpleNamespace(
+            **{
+                **vars(result),
+                "obbt_solver_failure_count": 0,
+                "perspective_obbt_solver_failure_count": 3,
+            }
+        )
+        perspective_row = benchmark_module._luo_row(perspective_result)
+        self.assertEqual(perspective_row.status, "PARTIAL")
+        self.assertEqual(
+            perspective_row.to_record()["cuts_by_family"][
+                "perspective_obbt_solver_failure"
+            ],
+            3,
+        )
 
     def test_luo_wall_and_oracle_budgets_are_threaded_to_b3_and_b5(self):
         sentinel = object()
@@ -837,6 +854,50 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     direct_solve.call_args.kwargs["time_limit_seconds"],
                     expected,
                 )
+
+    def test_perspective_obbt_failures_are_visible_and_conservative(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        pool = SimpleNamespace(
+            cuts=(),
+            anchor_count=4,
+            solver_failure_count=2,
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "build_matpower_perspective_obbt_pool",
+                return_value=pool,
+            ),
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=self._direct_result(),
+            ),
+            patch.object(
+                benchmark_module.time,
+                "perf_counter",
+                side_effect=(10.0, 12.5),
+            ),
+        ):
+            result = run_pglib_publication_benchmark(study, methods=("B2",))
+
+        row, = result.rows
+        record = json.loads(result.to_json())
+        report = render_pglib_publication_benchmark_report(result)
+        self.assertEqual(row.status, "PARTIAL")
+        self.assertEqual(row.wall_seconds, 2.51)
+        self.assertEqual(
+            row.cuts_by_family_dict["perspective_obbt_solver_failure"],
+            2,
+        )
+        self.assertEqual(
+            record["rows"][0]["cuts_by_family"][
+                "perspective_obbt_solver_failure"
+            ],
+            2,
+        )
+        self.assertIn("OBBT failures", report)
+        self.assertIn("| 0 | 2 | 0 | 2.510 |", report)
 
     def test_run_configuration_is_optional_json_and_report_metadata(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

@@ -247,6 +247,26 @@ toward PST siting and sizing.
   `8433.759602875281`. This is honest `PARTIAL` scale evidence: factorization
   works and M really branches, but branching loses to another root iteration
   at the current horizon; no four-PST truth claim is made.
+- Corrected B2 timing to include pOBBT preprocessing. Reusing the fixed
+  four-PST placement, the fully accounted B2 wall is `406.389 s`, not the
+  pilot row's `301.440 s`; about `105 s` belongs to the `208` pOBBT auxiliary
+  solves. This timing correction changes no tap, bound, gap, or physical audit.
+- Added the six-PST case30 scale layer on cycle branches `(0,17,26,4,3,1)`.
+  The factorized selector uses `18` binaries for `729` joint designs, `72`
+  local copies, and `19` anchors. One of `456` pOBBT auxiliary solves raises a
+  CLARABEL solver failure; the implementation now omits only that row, retains
+  `455` certified cuts, records `perspective_obbt_solver_failure=1`, and lets
+  model/input errors propagate. The accounted B2 wall is `539.840 s`, including
+  about `237.6 s` of preprocessing; its nonzero tap
+  `(-1,-1,-1,1,1,0)` has LB `6662.139846331974`, AC UB
+  `8579.329185464228`, and gap `22.346611%`.
+- Under the actual `300 s` Luo outer budget, six-PST B5 and M each complete one
+  root oracle and one CGLP/master iteration after preprocessing. Both select
+  `(-1,-1,-1,-1,-1,1)`, return LB `5139.527254955661`, AC UB
+  `8433.759602875298`, and gap `39.060069%`; M creates no child. Strict Luo is
+  `PASS`, but the integrated/overall status remains `PARTIAL`, and there is no
+  six-PST truth claim. The main scale bottleneck is now measured as repeated
+  pOBBT preprocessing, not hidden inside solver time.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 
