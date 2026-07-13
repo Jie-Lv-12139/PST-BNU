@@ -11,6 +11,34 @@ from pst_decomp.spatial_tree import (
 
 
 class SpatialTreeCoverageTests(unittest.TestCase):
+    def test_tiny_root_cannot_pass_with_an_empty_leaf_set(self):
+        root = {"x": (0.0, 1e-9), "y": (0.0, 1e-9)}
+
+        cert = certify_box_partition(root, ())
+
+        self.assertEqual(cert.status, "FAIL")
+        self.assertEqual(cert.normalized_leaf_volume, 0.0)
+        self.assertEqual(cert.relative_volume_gap, 1.0)
+
+    def test_tiny_root_split_uses_normalized_coverage(self):
+        root = {"x": (0.0, 1e-9), "y": (0.0, 1e-9)}
+        left = SpatialTreeLeaf(
+            1,
+            1,
+            {"x": (0.0, 0.5e-9), "y": (0.0, 1e-9)},
+        )
+        right = SpatialTreeLeaf(
+            2,
+            1,
+            {"x": (0.5e-9, 1e-9), "y": (0.0, 1e-9)},
+        )
+
+        cert = certify_box_partition(root, (left, right))
+
+        self.assertEqual(cert.status, "PASS")
+        self.assertAlmostEqual(cert.normalized_leaf_volume, 1.0)
+        self.assertAlmostEqual(cert.relative_volume_gap, 0.0)
+
     def test_split_leaf_box_preserves_volume_and_parent_bounds(self):
         root = SpatialTreeLeaf(
             0,

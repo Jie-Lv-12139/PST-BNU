@@ -296,6 +296,22 @@ toward PST siting and sizing.
   optimum exceeds the threshold. A real case5 test verifies the solver status
   and lower-bound translation; this is a derived certification subproblem, not
   a physical or objective-model change.
+- The formal objective-ceiling probe excluded `(1,1)` in `128.399855 s` with
+  Gurobi status `INFEASIBLE`. The corresponding `600 s` `(1,0)` probe stopped
+  without an incumbent at safe LB `8005.462955202047`, weaker than the retained
+  unrestricted LB, so it was discarded rather than used to claim progress.
+- Replaced the exploratory CLARABEL-dual shortcut with a native Gurobi Kocuk
+  certificate path. Kocuk nodes now retain Gurobi `ObjBound`; the certificate
+  rejects approximate reconstructed duals. The strict certificate path also
+  PSD-repairs and eigenvalue-checks SEP(S), disables uncertified approximate
+  SEP(M) rows, and uses normalized box coverage. A seven-node fixed-tap spatial
+  run for case30 `(1,0)` produced complete coverage, three
+  Gurobi-infeasible leaves, and one bounded leaf, giving global LB
+  `8014.973793664263`, above the winner UB `8013.706667091434`. The winner root
+  cut loop gave native LB `8013.465954414474`, already inside the declared
+  `0.1%` objective gap; `(1,1)` gave native LB `8019.615773050412`. These are
+  pre-artifact execution results; the committed Scheme-A runner must reproduce
+  all three before the case30 truth gate is marked closed.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

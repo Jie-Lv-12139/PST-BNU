@@ -854,6 +854,38 @@ null. More bus-count scaling is premature: the immediate numerical work is to
 raise both rival bounds above the best UB and close the winner's own objective
 gap, not merely reduce the aggregate gap by `0.031837` percentage points.
 
+The Scheme-A refinement now admits a second rigorous bound source from the
+fixed-tap Kocuk relaxation. Every Kocuk node is a convex conic relaxation of
+the same fixed-tap AC problem. When Gurobi terminates that node as `OPTIMAL`,
+the implementation records the native solver `ObjBound`, not the conic primal
+objective and not an approximately reconstructed CLARABEL dual. For a spatial
+leaf partition `L_t`, the fixed-tap bound is
+
+```text
+L_t^K = min {ObjBound_l : l in L_t},
+```
+
+where a Gurobi-proven infeasible leaf contributes `+infinity`. The bound is
+eligible for the truth audit only when the leaf boxes exactly cover the root
+box and every leaf is either Gurobi `OPTIMAL` with a finite native bound or
+Gurobi `INFEASIBLE`. Independent valid evidence is aggregated by
+
+```text
+L_t = max(L_t^AC, L_t^K),    U_t = min(U_t^AC feasible incumbents).
+```
+
+This aggregation changes neither the physical model nor the cost-free PST
+decision. It only replaces weaker fixed-tap lower bounds with stronger
+solver-backed ones. The case30 Scheme-A runner uses root cut-loop bounds for
+`(1,-1)` and `(1,1)`, and a seven-node spatial partition for the harder rival
+`(1,0)`. On this strict truth path, SEP(S) coefficients are zero-cleaned,
+diagonally shifted, and eigenvalue-checked before attachment. Approximate
+CLARABEL-derived SEP(M) and discretized SEP(M) rows are disabled because their
+Farkas multipliers are not yet independently certified; they remain available
+to non-truth algorithmic ablations only. Box coverage is checked in normalized
+root coordinates, so a tiny absolute root volume cannot make an empty or
+incomplete leaf set pass.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:

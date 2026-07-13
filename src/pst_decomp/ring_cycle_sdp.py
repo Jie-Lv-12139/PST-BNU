@@ -11,6 +11,8 @@ from .ring_cycle_topology import RingSimpleCycle, select_ring_cycles
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
 SUPPORTED_SDP_CYCLE_FAMILY = "all_simple_cycles"
+PSD_CERTIFICATION_MARGIN = 1e-8
+PSD_COEFFICIENT_ZERO_TOLERANCE = 1e-10
 
 
 def supported_ring_sdp_cycle_lengths(case: RingACCase) -> tuple[int, ...]:
@@ -28,6 +30,8 @@ class RingCycleSDPCut:
     beta: float
     violation: float
     solver_status: str
+    psd_min_eigenvalue: float
+    psd_diagonal_shift: float
 
     def evaluate(
         self,
@@ -95,6 +99,41 @@ def _cycle_sdp_dual_matrix(
     return matrix
 
 
+def _certified_psd_alpha(
+    cycle: RingSimpleCycle,
+    bus_count: int,
+    raw_alpha: np.ndarray,
+) -> tuple[np.ndarray, float, float]:
+    alpha = np.asarray(raw_alpha, dtype=float).copy()
+    alpha[np.abs(alpha) < PSD_COEFFICIENT_ZERO_TOLERANCE] = 0.0
+    active_indices = tuple(cycle.cycle) + tuple(
+        bus_idx + bus_count for bus_idx in cycle.cycle
+    )
+
+    def active_min_eigenvalue(values: np.ndarray) -> float:
+        matrix = np.asarray(
+            _cycle_sdp_dual_matrix(cycle, bus_count, values),
+            dtype=float,
+        )
+        active = matrix[np.ix_(active_indices, active_indices)]
+        return float(np.linalg.eigvalsh(active).min())
+
+    raw_min = active_min_eigenvalue(alpha)
+    diagonal_shift = max(0.0, PSD_CERTIFICATION_MARGIN - raw_min)
+    voltage_offset = 2 * len(cycle.branch_indices)
+    if diagonal_shift > 0.0:
+        alpha[voltage_offset:] += diagonal_shift
+    certified_min = active_min_eigenvalue(alpha)
+    if certified_min < 0.5 * PSD_CERTIFICATION_MARGIN:
+        correction = PSD_CERTIFICATION_MARGIN - certified_min
+        alpha[voltage_offset:] += correction
+        diagonal_shift += correction
+        certified_min = active_min_eigenvalue(alpha)
+    if certified_min < 0.5 * PSD_CERTIFICATION_MARGIN:
+        raise ValueError("cycle SDP cut PSD repair failed")
+    return alpha, certified_min, diagonal_shift
+
+
 def separate_ring_cycle_sdp_cuts(
     case: RingACCase,
     c_values: tuple[float, ...],
@@ -126,8 +165,15 @@ def separate_ring_cycle_sdp_cuts(
             problem.solve(solver=solver)
         if problem.status not in SOLVED_STATUSES or problem.value is None:
             continue
-        violation = float(problem.value)
-        if violation <= tolerance or alpha.value is None:
+        if alpha.value is None:
+            continue
+        certified_alpha, min_eigenvalue, diagonal_shift = _certified_psd_alpha(
+            cycle,
+            case.bus_count,
+            np.asarray(alpha.value, dtype=float),
+        )
+        violation = float(-certified_alpha @ z_star)
+        if violation <= tolerance:
             continue
         cuts = cuts + (
             RingCycleSDPCut(
@@ -136,10 +182,12 @@ def separate_ring_cycle_sdp_cuts(
                 cycle=cycle.cycle,
                 branch_indices=cycle.branch_indices,
                 s_signs=cycle.s_signs,
-                alpha=tuple(float(value) for value in alpha.value),  # type: ignore[arg-type]
+                alpha=tuple(float(value) for value in certified_alpha),
                 beta=0.0,
                 violation=violation,
                 solver_status=problem.status,
+                psd_min_eigenvalue=min_eigenvalue,
+                psd_diagonal_shift=diagonal_shift,
             ),
         )
     return cuts

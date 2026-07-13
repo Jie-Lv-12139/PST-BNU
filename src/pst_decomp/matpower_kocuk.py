@@ -77,6 +77,10 @@ class MatpowerKocukNodeResult:
     constraint_inventory: tuple[MatpowerDualInventoryRow, ...]
     constraint_inventory_count: int
     missing_dual_constraint_count: int
+    primal_objective_value: float = float("inf")
+    native_lower_bound: float = float("-inf")
+    native_bound_available: bool = False
+    native_solver_status_code: int = -1
 
 
 @dataclass(frozen=True)
@@ -89,6 +93,7 @@ class MatpowerKocukCutLoopResult:
     cycle_sdp_cut_count: int
     max_separated_violation: float
     final_separation_violation: float
+    min_cycle_sdp_eigenvalue: float = float("inf")
 
 
 @dataclass(frozen=True)
@@ -156,6 +161,16 @@ def solve_matpower_kocuk_node(
                 "tol_feas": 1e-9,
                 "max_iter": 500,
             })
+        elif solver_name == "GUROBI":
+            solve_options.update({
+                "BarConvTol": 1e-9,
+                "BarIterLimit": 5000,
+                "NumericFocus": 3,
+                "Presolve": 0,
+                "Aggregate": 0,
+                "QCPDual": 1,
+                "ScaleFlag": 2,
+            })
         model.problem.solve(**solve_options)
     return _build_result(study, taps, model, solver_name)
 
@@ -204,6 +219,7 @@ def solve_matpower_kocuk_root_cut_loop(
             cycle_sdp_cut_count=0,
             max_separated_violation=0.0,
             final_separation_violation=0.0,
+            min_cycle_sdp_eigenvalue=float("inf"),
         )
     for round_index in range(max_cut_rounds):
         new_m = (
@@ -274,6 +290,10 @@ def solve_matpower_kocuk_root_cut_loop(
         cycle_sdp_cut_count=len(active_s),
         max_separated_violation=max_violation,
         final_separation_violation=final_violation,
+        min_cycle_sdp_eigenvalue=min(
+            (cut.psd_min_eigenvalue for cut in active_s),
+            default=float("inf"),
+        ),
     )
 
 
@@ -549,6 +569,8 @@ def _add_cycle_mccormick_constraints(cuts, variables, add) -> None:
 
 def _add_cycle_sdp_constraints(cuts, variables, add) -> None:
     for cut in cuts:
+        if cut.psd_min_eigenvalue < 0.0:
+            raise ValueError("cycle SDP cut lacks a PSD certificate")
         lhs = sum(
             cut.alpha[2 * local_idx] * variables.c_var[branch_idx]
             + cut.alpha[2 * local_idx + 1]
@@ -639,11 +661,30 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         for variable in (variables.pg, variables.qg, variables.v_sq, variables.c_var, variables.s_var, variables.theta)
     )
     status = str(model.problem.status)
-    lower_bound = float(model.problem.value) if model.problem.value is not None else float("inf")
+    primal_objective = (
+        float(model.problem.value)
+        if model.problem.value is not None
+        else float("inf")
+    )
+    (
+        native_lower_bound,
+        native_bound_available,
+        native_solver_status_code,
+    ) = _native_solver_bound(
+        model,
+        solver_name,
+    )
+    lower_bound = (
+        native_lower_bound if native_bound_available else primal_objective
+    )
     inventory = _dual_inventory(model.specs)
-    raw_audit = audit_problem_duals(list(model.constraints), lower_bound)
+    raw_audit = audit_problem_duals(list(model.constraints), primal_objective)
     dual_objective = raw_audit.dual_objective_value + model.objective_constant
-    dual_gap = abs(lower_bound - dual_objective) if isfinite(lower_bound) else float("inf")
+    dual_gap = (
+        abs(primal_objective - dual_objective)
+        if isfinite(primal_objective)
+        else float("inf")
+    )
     missing_duals = sum(1 for row in inventory if row.dual_entry_count <= 0)
     dual_available = (
         status in SOLVED_STATUSES
@@ -653,7 +694,9 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
     if not values_available:
         return _empty_result(
             taps, solver_name, status, lower_bound, model, inventory,
-            dual_objective, dual_gap, missing_duals,
+            dual_objective, dual_gap, missing_duals, primal_objective,
+            native_lower_bound, native_bound_available,
+            native_solver_status_code,
         )
     pg = _values(variables.pg)
     qg = _values(variables.qg)
@@ -690,7 +733,25 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         constraint_inventory=inventory,
         constraint_inventory_count=len(inventory),
         missing_dual_constraint_count=missing_duals,
+        primal_objective_value=primal_objective,
+        native_lower_bound=native_lower_bound,
+        native_bound_available=native_bound_available,
+        native_solver_status_code=native_solver_status_code,
     )
+
+
+def _native_solver_bound(
+    model: _NodeModel,
+    solver_name: str,
+) -> tuple[float, bool, int]:
+    if solver_name != "GUROBI":
+        return float("-inf"), False, -1
+    native_model = getattr(model.problem.solver_stats, "extra_stats", None)
+    status_code = int(getattr(native_model, "Status", -1))
+    raw_bound = getattr(native_model, "ObjBound", None)
+    if raw_bound is None or not isfinite(float(raw_bound)):
+        return float("-inf"), False, status_code
+    return float(raw_bound), True, status_code
 
 
 def _dual_inventory(specs) -> tuple[MatpowerDualInventoryRow, ...]:
@@ -754,7 +815,8 @@ def _max_violation(constraints) -> float:
 
 def _empty_result(
     taps, solver_name, status, lower_bound, model, inventory,
-    dual_objective, dual_gap, missing_duals,
+    dual_objective, dual_gap, missing_duals, primal_objective,
+    native_lower_bound, native_bound_available, native_solver_status_code,
 ) -> MatpowerKocukNodeResult:
     return MatpowerKocukNodeResult(
         tap_vector=taps,
@@ -784,4 +846,8 @@ def _empty_result(
         constraint_inventory=inventory,
         constraint_inventory_count=len(inventory),
         missing_dual_constraint_count=missing_duals,
+        primal_objective_value=primal_objective,
+        native_lower_bound=native_lower_bound,
+        native_bound_available=native_bound_available,
+        native_solver_status_code=native_solver_status_code,
     )

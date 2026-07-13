@@ -24,6 +24,8 @@ class SpatialTreeCertificate:
     all_inside_root: bool
     same_dimensions: bool
     max_depth: int
+    normalized_leaf_volume: float
+    relative_volume_gap: float
 
 
 @dataclass(frozen=True)
@@ -76,11 +78,27 @@ def _inside_root(root_bounds: Bounds, leaf: SpatialTreeLeaf) -> bool:
 
 
 def _positive_overlap(first: Bounds, second: Bounds) -> bool:
-    overlap = 1.0
     for variable, (first_lo, first_hi) in first.items():
         second_lo, second_hi = second[variable]
-        overlap *= max(0.0, min(first_hi, second_hi) - max(first_lo, second_lo))
-    return overlap > 1e-12
+        if min(first_hi, second_hi) <= max(first_lo, second_lo):
+            return False
+    return True
+
+
+def _normalized_box_volume(root_bounds: Bounds, leaf_bounds: Bounds) -> float:
+    volume = 1.0
+    for variable, (root_lo, root_hi) in root_bounds.items():
+        leaf_lo, leaf_hi = leaf_bounds[variable]
+        root_width = root_hi - root_lo
+        leaf_width = max(0.0, leaf_hi - leaf_lo)
+        if root_width < 0.0:
+            return 0.0
+        if root_width == 0.0:
+            if leaf_lo != root_lo or leaf_hi != root_hi:
+                return 0.0
+            continue
+        volume *= leaf_width / root_width
+    return float(volume)
 
 
 def certify_box_partition(
@@ -94,6 +112,12 @@ def certify_box_partition(
     volume_gap = abs(root_volume - leaf_volume)
     same_dimensions = _same_dimensions(root_bounds, leaves)
     all_inside = same_dimensions and all(_inside_root(root_bounds, leaf) for leaf in leaves)
+    normalized_leaf_volume = (
+        sum(_normalized_box_volume(root_bounds, leaf.bounds) for leaf in leaves)
+        if same_dimensions and all_inside
+        else 0.0
+    )
+    relative_volume_gap = abs(1.0 - normalized_leaf_volume)
     has_overlap = False
     if same_dimensions:
         for idx, first in enumerate(leaves):
@@ -104,7 +128,10 @@ def certify_box_partition(
             if has_overlap:
                 break
     status = "PASS" if (
-        same_dimensions and all_inside and not has_overlap and volume_gap <= tolerance
+        same_dimensions
+        and all_inside
+        and not has_overlap
+        and relative_volume_gap <= tolerance
     ) else "FAIL"
     return SpatialTreeCertificate(
         status=status,
@@ -116,6 +143,8 @@ def certify_box_partition(
         all_inside_root=all_inside,
         same_dimensions=same_dimensions,
         max_depth=max((leaf.depth for leaf in leaves), default=0),
+        normalized_leaf_volume=float(normalized_leaf_volume),
+        relative_volume_gap=float(relative_volume_gap),
     )
 
 
@@ -168,6 +197,8 @@ def render_spatial_tree_coverage_report(probe: SpatialTreeCoverageProbe) -> str:
         f"- root_volume: `{cert.root_volume:.10f}`",
         f"- leaf_volume: `{cert.leaf_volume:.10f}`",
         f"- volume_gap: `{cert.volume_gap:.3e}`",
+        f"- normalized_leaf_volume: `{cert.normalized_leaf_volume:.12f}`",
+        f"- relative_volume_gap: `{cert.relative_volume_gap:.3e}`",
         f"- has_overlap: `{cert.has_overlap}`",
         f"- all_inside_root: `{cert.all_inside_root}`",
         f"- same_dimensions: `{cert.same_dimensions}`",

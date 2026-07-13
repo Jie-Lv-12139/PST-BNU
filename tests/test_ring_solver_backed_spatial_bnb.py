@@ -564,6 +564,8 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
 
         self.assertGreater(len(cuts), 0)
         self.assertTrue(all(cut.source == "kocuk_sep_s_cycle_sdp" for cut in cuts))
+        self.assertTrue(all(cut.psd_min_eigenvalue >= 0.0 for cut in cuts))
+        self.assertTrue(all(cut.psd_diagonal_shift >= 0.0 for cut in cuts))
         self.assertGreater(max(cut.violation for cut in cuts), 1e-2)
         self.assertEqual(category_counts["cycle_sdp_sep"], len(cuts))
         self.assertEqual(affine_counts["cycle_sdp_sep"], len(cuts))

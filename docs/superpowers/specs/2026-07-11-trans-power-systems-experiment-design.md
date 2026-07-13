@@ -265,6 +265,16 @@ Current execution state:
   elimination only on a global infeasibility proof or a safe returned LB above
   `U_best + tau_sep`; any restricted-model bound is capped at the declared
   ceiling before combination with prior unrestricted evidence;
+- the solver-backed Scheme-A closure attempt then combines the parent AC rows
+  with native Gurobi bounds from the fixed-tap Kocuk relaxation. It runs five
+  root cut rounds for `(1,-1)` and `(1,1)`. The harder `(1,0)` rival uses seven
+  spatial nodes, five cut rounds per node, and requires exact root-box coverage;
+  every retained leaf must be Gurobi `OPTIMAL` with finite `ObjBound` or
+  Gurobi `INFEASIBLE`. SEP(S) rows require a nonnegative recorded PSD
+  eigenvalue after diagonal repair. Approximate SEP(M) rows are disabled on
+  this truth path, and root-box coverage uses normalized volume. CLARABEL
+  primal values and reconstructed dual objectives are diagnostics only and
+  cannot certify this gate;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.

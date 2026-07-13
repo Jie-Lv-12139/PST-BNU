@@ -52,6 +52,22 @@ def build_two_pst_case5_study() -> MatpowerPSTCase:
 
 
 class MatpowerKocukNodeTests(unittest.TestCase):
+    def test_gurobi_kocuk_node_exposes_native_global_objective_bound(self):
+        study = build_case5_study()
+
+        node = solve_matpower_kocuk_node(
+            study,
+            (-2,),
+            build_matpower_root_bounds(study),
+            solver_name="GUROBI",
+        )
+
+        self.assertEqual(node.solver_status, "optimal")
+        self.assertTrue(node.native_bound_available)
+        self.assertTrue(math.isfinite(node.native_lower_bound))
+        self.assertEqual(node.lower_bound, node.native_lower_bound)
+        self.assertLessEqual(node.native_lower_bound, node.primal_objective_value)
+
     def test_plain_node_matches_independent_socp_and_exports_complete_duals(self):
         study = build_case5_study()
         bounds = build_matpower_root_bounds(study)

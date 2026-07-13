@@ -46,6 +46,77 @@ class PGLibACTapAuditRow:
 
 
 @dataclass(frozen=True)
+class PGLibTapLowerBoundCertificate:
+    tap_vector: tuple[int, ...]
+    source: str
+    solver_status: str
+    raw_lower_bound: float
+    safety_margin: float
+    certified_lower_bound: float
+    runtime_seconds: float
+    dual_gap: float
+    max_constraint_violation: float
+    solve_count: int
+    cycle_mccormick_cut_count: int
+    cycle_discretized_mccormick_cut_count: int
+    cycle_sdp_cut_count: int
+    min_cycle_sdp_eigenvalue: float
+
+    def __post_init__(self) -> None:
+        if not self.tap_vector or any(
+            not isinstance(value, int) or isinstance(value, bool)
+            for value in self.tap_vector
+        ):
+            raise ValueError("bound certificate tap vector must contain integers")
+        if not self.source or not self.solver_status:
+            raise ValueError("bound certificate provenance must be nonempty")
+        numeric = (
+            self.raw_lower_bound,
+            self.safety_margin,
+            self.certified_lower_bound,
+            self.runtime_seconds,
+            self.dual_gap,
+            self.max_constraint_violation,
+        )
+        if any(not math.isfinite(value) for value in numeric):
+            raise ValueError("bound certificate values must be finite")
+        if any(
+            value < 0.0
+            for value in (
+                self.safety_margin,
+                self.runtime_seconds,
+                self.dual_gap,
+                self.max_constraint_violation,
+            )
+        ):
+            raise ValueError("bound certificate tolerances must be nonnegative")
+        counts = (
+            self.solve_count,
+            self.cycle_mccormick_cut_count,
+            self.cycle_discretized_mccormick_cut_count,
+            self.cycle_sdp_cut_count,
+        )
+        if any(
+            not isinstance(value, int) or isinstance(value, bool) or value < 0
+            for value in counts
+        ):
+            raise ValueError("bound certificate counts must be nonnegative integers")
+        if (
+            math.isnan(self.min_cycle_sdp_eigenvalue)
+            or self.min_cycle_sdp_eigenvalue < 0.0
+        ):
+            raise ValueError("bound certificate cycle SDP matrix must be PSD")
+        expected = self.raw_lower_bound - self.safety_margin
+        if abs(self.certified_lower_bound - expected) > 1e-9:
+            raise ValueError("certified lower bound must include the safety margin")
+
+    def to_record(self) -> dict[str, object]:
+        record = asdict(self)
+        record["tap_vector"] = list(self.tap_vector)
+        return record
+
+
+@dataclass(frozen=True)
 class PGLibACTruthAudit:
     status: str
     best_feasible_tap_vector: tuple[int, ...] | None
@@ -172,6 +243,191 @@ class PGLibACTruthAudit:
             "termination_reason": self.termination_reason,
             "tap_rows": [row.to_record() for row in self.tap_rows],
         }
+
+
+def build_kocuk_root_native_bound_certificate(
+    cut_loop_result,
+    *,
+    runtime_seconds: float,
+    safety_margin: float = 0.0,
+    bound_consistency_tolerance: float = 1e-4,
+) -> PGLibTapLowerBoundCertificate:
+    tolerances = (
+        runtime_seconds,
+        safety_margin,
+        bound_consistency_tolerance,
+    )
+    if any(not math.isfinite(value) or value < 0.0 for value in tolerances):
+        raise ValueError("Kocuk certificate tolerances must be nonnegative")
+    node = cut_loop_result.node
+    if node.objective_mode != "generation_cost":
+        raise ValueError("Kocuk certificate requires the generation-cost objective")
+    if (
+        node.solver_name != "GUROBI"
+        or node.solver_status != "optimal"
+        or node.native_solver_status_code != 2
+        or not node.native_bound_available
+    ):
+        raise ValueError("Kocuk certificate requires a native Gurobi objective bound")
+    if not math.isfinite(node.native_lower_bound):
+        raise ValueError("Kocuk certificate native lower bound must be finite")
+    if (
+        node.native_lower_bound
+        > node.primal_objective_value + bound_consistency_tolerance
+    ):
+        raise ValueError("Kocuk native bound exceeds the relaxation incumbent")
+    if cut_loop_result.min_cycle_sdp_eigenvalue < 0.0:
+        raise ValueError("Kocuk certificate requires PSD-valid cycle cuts")
+    if (
+        cut_loop_result.cycle_mccormick_cut_count != 0
+        or cut_loop_result.cycle_discretized_mccormick_cut_count != 0
+    ):
+        raise ValueError(
+            "Kocuk truth certificate excludes uncertified McCormick cuts"
+        )
+    return PGLibTapLowerBoundCertificate(
+        tap_vector=tuple(node.tap_vector),
+        source="KOCUK_ROOT_CUT_LOOP_GUROBI_OBJBOUND",
+        solver_status=str(node.solver_status),
+        raw_lower_bound=float(node.native_lower_bound),
+        safety_margin=float(safety_margin),
+        certified_lower_bound=float(node.native_lower_bound - safety_margin),
+        runtime_seconds=float(runtime_seconds),
+        dual_gap=float(node.dual_objective_gap),
+        max_constraint_violation=float(node.max_constraint_violation),
+        solve_count=int(cut_loop_result.solve_count),
+        cycle_mccormick_cut_count=int(cut_loop_result.cycle_mccormick_cut_count),
+        cycle_discretized_mccormick_cut_count=int(
+            cut_loop_result.cycle_discretized_mccormick_cut_count
+        ),
+        cycle_sdp_cut_count=int(cut_loop_result.cycle_sdp_cut_count),
+        min_cycle_sdp_eigenvalue=float(
+            cut_loop_result.min_cycle_sdp_eigenvalue
+        ),
+    )
+
+
+def build_kocuk_spatial_bound_certificate(
+    spatial_result,
+    *,
+    runtime_seconds: float,
+    safety_margin: float = 0.0,
+) -> PGLibTapLowerBoundCertificate:
+    if any(
+        not math.isfinite(value) or value < 0.0
+        for value in (runtime_seconds, safety_margin)
+    ):
+        raise ValueError("Kocuk spatial certificate values must be nonnegative")
+    if spatial_result.coverage.status != "PASS":
+        raise ValueError("Kocuk spatial certificate requires complete box coverage")
+    if not math.isfinite(spatial_result.lower_bound):
+        raise ValueError("Kocuk spatial certificate lower bound must be finite")
+    for leaf in spatial_result.leaves:
+        node = leaf.node
+        if node.solver_name != "GUROBI":
+            raise ValueError("Kocuk spatial certificate requires Gurobi leaves")
+        if node.solver_status == "infeasible":
+            if node.native_solver_status_code != 3:
+                raise ValueError("Kocuk infeasible leaf lacks a Gurobi proof")
+            continue
+        if (
+            node.solver_status != "optimal"
+            or node.native_solver_status_code != 2
+            or not node.native_bound_available
+        ):
+            raise ValueError(
+                "Kocuk spatial certificate requires native bounds on all leaves"
+            )
+    if spatial_result.min_cycle_sdp_eigenvalue < 0.0:
+        raise ValueError("Kocuk spatial certificate requires PSD-valid cycle cuts")
+    if (
+        spatial_result.cycle_mccormick_cut_count != 0
+        or spatial_result.cycle_discretized_mccormick_cut_count != 0
+    ):
+        raise ValueError(
+            "Kocuk truth certificate excludes uncertified McCormick cuts"
+        )
+    finite_dual_gaps = tuple(
+        leaf.node.dual_objective_gap
+        for leaf in spatial_result.leaves
+        if math.isfinite(leaf.node.dual_objective_gap)
+    )
+    finite_violations = tuple(
+        leaf.node.max_constraint_violation
+        for leaf in spatial_result.leaves
+        if math.isfinite(leaf.node.max_constraint_violation)
+    )
+    return PGLibTapLowerBoundCertificate(
+        tap_vector=tuple(spatial_result.tap_vector),
+        source="KOCUK_SPATIAL_BNB_GUROBI_OBJBOUND",
+        solver_status=str(spatial_result.status),
+        raw_lower_bound=float(spatial_result.lower_bound),
+        safety_margin=float(safety_margin),
+        certified_lower_bound=float(spatial_result.lower_bound - safety_margin),
+        runtime_seconds=float(runtime_seconds),
+        dual_gap=max(finite_dual_gaps, default=0.0),
+        max_constraint_violation=max(finite_violations, default=0.0),
+        solve_count=int(spatial_result.solved_nodes),
+        cycle_mccormick_cut_count=int(
+            spatial_result.cycle_mccormick_cut_count
+        ),
+        cycle_discretized_mccormick_cut_count=int(
+            spatial_result.cycle_discretized_mccormick_cut_count
+        ),
+        cycle_sdp_cut_count=int(spatial_result.cycle_sdp_cut_count),
+        min_cycle_sdp_eigenvalue=float(
+            spatial_result.min_cycle_sdp_eigenvalue
+        ),
+    )
+
+
+def apply_pglib_tap_bound_certificates(
+    results: Sequence[MatpowerACOPFResult],
+    certificates: Sequence[PGLibTapLowerBoundCertificate],
+) -> tuple[MatpowerACOPFResult, ...]:
+    solved = tuple(results)
+    tap_vectors = tuple(tuple(result.tap_vector) for result in solved)
+    if len(frozenset(tap_vectors)) != len(tap_vectors):
+        raise ValueError("AC evidence tap vectors must be unique")
+    known = frozenset(tap_vectors)
+    certified = tuple(certificates)
+    unknown = tuple(
+        certificate.tap_vector
+        for certificate in certified
+        if certificate.tap_vector not in known
+    )
+    if unknown:
+        raise ValueError(f"bound certificate tap vector is outside AC evidence: {unknown}")
+
+    refined: tuple[MatpowerACOPFResult, ...] = ()
+    for result in solved:
+        matching = tuple(
+            certificate
+            for certificate in certified
+            if certificate.tap_vector == tuple(result.tap_vector)
+        )
+        if not matching:
+            refined += (result,)
+            continue
+        certificate_bound = max(
+            certificate.certified_lower_bound for certificate in matching
+        )
+        if (
+            math.isfinite(result.objective)
+            and certificate_bound > result.objective + 1e-4
+        ):
+            raise ValueError("certified lower bound exceeds the AC incumbent")
+        lower_bound = max(float(result.lower_bound), certificate_bound)
+        refined += (
+            replace(
+                result,
+                lower_bound=lower_bound,
+                relative_gap=_relative_gap(float(result.objective), lower_bound),
+                runtime_seconds=float(result.runtime_seconds)
+                + sum(certificate.runtime_seconds for certificate in matching),
+            ),
+        )
+    return refined
 
 
 def build_pglib_ac_truth_audit(

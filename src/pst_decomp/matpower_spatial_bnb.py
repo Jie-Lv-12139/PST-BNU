@@ -64,6 +64,10 @@ class MatpowerFixedTapSpatialBNBResult:
     max_dual_objective_gap: float
     parametric_obbt_cut_count: int
     obbt_solver_failure_count: int = 0
+    min_cycle_sdp_eigenvalue: float = float("inf")
+    cycle_mccormick_cut_count: int = 0
+    cycle_discretized_mccormick_cut_count: int = 0
+    cycle_sdp_cut_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -93,6 +97,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
     max_cut_rounds: int = 8,
     cut_tolerance: float = 1e-7,
     ac_time_limit_seconds: float = 300.0,
+    solver_name: str = "CLARABEL",
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
 ) -> MatpowerFixedTapSpatialBNBResult:
     if relative_gap_tolerance < 0.0 or angle_tolerance < 0.0:
@@ -128,6 +133,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
         use_cycle_sdp=use_cycle_sdp,
         max_cut_rounds=max_cut_rounds,
         cut_tolerance=cut_tolerance,
+        solver_name=solver_name,
         parametric_obbt_cuts=parametric_obbt_cuts,
     )
     root_leaf = MatpowerSpatialLeaf(0, 0, root, root_solve.node, "open")
@@ -207,6 +213,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 use_cycle_sdp=use_cycle_sdp,
                 max_cut_rounds=max_cut_rounds,
                 cut_tolerance=cut_tolerance,
+                solver_name=solver_name,
                 parametric_obbt_cuts=parametric_obbt_cuts,
             )
             solved_nodes += 1
@@ -245,6 +252,7 @@ def _solve_node(
     use_cycle_sdp,
     max_cut_rounds,
     cut_tolerance,
+    solver_name,
     parametric_obbt_cuts,
 ) -> _NodeSolve:
     obbt = None
@@ -265,6 +273,7 @@ def _solve_node(
         solve_bounds,
         max_cut_rounds=max_cut_rounds,
         cut_tolerance=cut_tolerance,
+        solver_name=solver_name,
         use_cycle_mccormick=use_cycle_mccormick,
         use_cycle_discretized_mccormick=use_cycle_discretized_mccormick,
         use_cycle_sdp=use_cycle_sdp,
@@ -331,23 +340,26 @@ def _coverage(root, leaves) -> SpatialTreeCertificate:
 
 def _metrics_from_solve(
     solve: _NodeSolve,
-) -> tuple[int, int, int, int, int, int, int]:
+) -> tuple[int, int, int, int, int, int, int, int, int, float]:
     obbt = solve.obbt
     return (
         obbt.problem_count if obbt is not None else 0,
         obbt.improved_bound_count if obbt is not None else 0,
         obbt.dual_improved_bound_count if obbt is not None else 0,
-        solve.loop.cycle_mccormick_cut_count
-        + solve.loop.cycle_discretized_mccormick_cut_count
-        + solve.loop.cycle_sdp_cut_count,
+        solve.loop.cycle_mccormick_cut_count,
+        solve.loop.cycle_discretized_mccormick_cut_count,
+        solve.loop.cycle_sdp_cut_count,
         solve.node.edge_minor_cut_count,
         solve.node.angle_envelope_count,
         obbt.solver_failure_count if obbt is not None else 0,
+        solve.loop.min_cycle_sdp_eigenvalue,
     )
 
 
 def _add_metrics(first, second):
-    return tuple(left + right for left, right in zip(first, second))
+    return tuple(
+        left + right for left, right in zip(first[:-1], second[:-1])
+    ) + (min(first[-1], second[-1]),)
 
 
 def _result(
@@ -384,9 +396,9 @@ def _result(
         obbt_problem_count=metrics[0],
         obbt_improved_bound_count=metrics[1],
         dual_obbt_improved_bound_count=metrics[2],
-        cycle_cut_count=metrics[3],
-        edge_minor_cut_count=metrics[4],
-        angle_envelope_count=metrics[5],
+        cycle_cut_count=metrics[3] + metrics[4] + metrics[5],
+        edge_minor_cut_count=metrics[6],
+        angle_envelope_count=metrics[7],
         dual_backed_leaf_count=dual_backed,
         missing_dual_leaf_count=len(leaves) - dual_backed,
         max_dual_objective_gap=max(
@@ -394,5 +406,9 @@ def _result(
             default=float("inf"),
         ),
         parametric_obbt_cut_count=parametric_obbt_cut_count,
-        obbt_solver_failure_count=metrics[6],
+        obbt_solver_failure_count=metrics[8],
+        min_cycle_sdp_eigenvalue=metrics[9],
+        cycle_mccormick_cut_count=metrics[3],
+        cycle_discretized_mccormick_cut_count=metrics[4],
+        cycle_sdp_cut_count=metrics[5],
     )
