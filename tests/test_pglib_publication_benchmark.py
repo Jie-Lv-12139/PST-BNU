@@ -542,7 +542,10 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     "luo_max_wall_seconds": 1800.0,
                     "oracle_ac_time_limit_seconds": 300.0,
                     "max_spatial_nodes_requested": 31,
-                    "effective_max_spatial_nodes_by_method": '{"B5":1}',
+                    "effective_main_loop_max_spatial_nodes_by_method": '{"B5":1}',
+                    "effective_certificate_max_spatial_nodes_by_method": (
+                        '{"B4":31,"M":31}'
+                    ),
                 },
             )
 
@@ -561,8 +564,16 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             31,
         )
         self.assertEqual(
-            record["run_configuration"]["effective_max_spatial_nodes_by_method"],
+            record["run_configuration"][
+                "effective_main_loop_max_spatial_nodes_by_method"
+            ],
             '{"B5":1}',
+        )
+        self.assertEqual(
+            record["run_configuration"][
+                "effective_certificate_max_spatial_nodes_by_method"
+            ],
+            '{"B4":31,"M":31}',
         )
         self.assertEqual(
             record["run_configuration"]["placement_reference_sha256"],
@@ -572,7 +583,12 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertIn("placement_reference_artifact: `pilot.json`", report)
         self.assertIn("oracle_ac_time_limit_seconds: `300.0`", report)
         self.assertIn(
-            'effective_max_spatial_nodes_by_method: `{"B5":1}`',
+            'effective_main_loop_max_spatial_nodes_by_method: `{"B5":1}`',
+            report,
+        )
+        self.assertIn(
+            "effective_certificate_max_spatial_nodes_by_method: "
+            '`{"B4":31,"M":31}`',
             report,
         )
         self.assertEqual(json.loads(roundtrip.to_json()), record)

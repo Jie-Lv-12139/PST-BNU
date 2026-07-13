@@ -510,6 +510,7 @@ def run_named_publication_matrix(
         named,
         methods=methods,
         max_spatial_nodes=max_spatial_nodes,
+        require_branching_certificate=require_branching_certificate,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
     )
@@ -533,16 +534,26 @@ def _referenced_run_configuration(
     *,
     methods: Sequence[str],
     max_spatial_nodes: int | None,
+    require_branching_certificate: bool,
     luo_max_wall_seconds: float | None,
     oracle_ac_time_limit_seconds: float,
 ) -> dict[str, object] | None:
     if named.placement_reference_path is None:
         return None
-    effective_limits = {
+    main_loop_limits = {
         method: 1 if method in {"B3", "B5"} else max_spatial_nodes
         for method in methods
         if method in {"B3", "B4", "B5", "M"}
     }
+    certificate_limits = (
+        {
+            method: max(3, max_spatial_nodes or 3)
+            for method in methods
+            if method in {"B4", "M"}
+        }
+        if require_branching_certificate
+        else {}
+    )
     configuration: dict[str, object] = {
         "placement_reference_artifact": named.placement_reference_path,
         "placement_reference_sha256": named.placement_reference_sha256,
@@ -550,11 +561,20 @@ def _referenced_run_configuration(
         "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
         "max_spatial_nodes_requested": max_spatial_nodes,
     }
-    if effective_limits:
+    if main_loop_limits:
         configuration = {
             **configuration,
-            "effective_max_spatial_nodes_by_method": json.dumps(
-                effective_limits,
+            "effective_main_loop_max_spatial_nodes_by_method": json.dumps(
+                main_loop_limits,
+                sort_keys=True,
+                separators=(",", ":"),
+            ),
+        }
+    if certificate_limits:
+        configuration = {
+            **configuration,
+            "effective_certificate_max_spatial_nodes_by_method": json.dumps(
+                certificate_limits,
                 sort_keys=True,
                 separators=(",", ":"),
             ),

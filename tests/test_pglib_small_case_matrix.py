@@ -485,7 +485,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "luo_max_wall_seconds": 43.0,
                 "oracle_ac_time_limit_seconds": 17.0,
                 "max_spatial_nodes_requested": 7,
-                "effective_max_spatial_nodes_by_method": '{"B5":1}',
+                "effective_main_loop_max_spatial_nodes_by_method": '{"B5":1}',
             },
         )
 
@@ -523,8 +523,60 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertNotIn("max_spatial_nodes", configuration)
         self.assertEqual(configuration["max_spatial_nodes_requested"], 9)
         self.assertEqual(
-            json.loads(configuration["effective_max_spatial_nodes_by_method"]),
+            json.loads(
+                configuration["effective_main_loop_max_spatial_nodes_by_method"]
+            ),
             {"B5": 1, "M": 9},
+        )
+        self.assertNotIn(
+            "effective_certificate_max_spatial_nodes_by_method",
+            configuration,
+        )
+
+    def test_requested_one_certificate_limits_are_separate_for_mixed_methods(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=object(),
+            baseline_ac=None,
+            placement_reference_path=str(self.PILOT_REFERENCE),
+            placement_reference_sha256="a" * 64,
+        )
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B0", "B3", "B4", "B5", "M"),
+                max_spatial_nodes=1,
+                require_branching_certificate=True,
+                placement_reference_artifact=self.PILOT_REFERENCE,
+            )
+
+        configuration = run_benchmark.call_args.kwargs["run_configuration"]
+        self.assertEqual(configuration["max_spatial_nodes_requested"], 1)
+        self.assertEqual(
+            json.loads(
+                configuration["effective_main_loop_max_spatial_nodes_by_method"]
+            ),
+            {"B3": 1, "B4": 1, "B5": 1, "M": 1},
+        )
+        self.assertEqual(
+            json.loads(
+                configuration["effective_certificate_max_spatial_nodes_by_method"]
+            ),
+            {"B4": 3, "M": 3},
         )
 
     def test_cli_threads_reference_and_luo_budgets_to_runner(self):
