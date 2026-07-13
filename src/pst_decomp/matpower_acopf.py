@@ -39,6 +39,7 @@ class MatpowerACOPFResult:
 class MatpowerACOPFSolveOptions:
     bound_focus: bool = False
     best_bound_stop: float | None = None
+    threads: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.bound_focus, bool):
@@ -50,6 +51,12 @@ class MatpowerACOPFSolveOptions:
                 or not math.isfinite(self.best_bound_stop)
             ):
                 raise ValueError("ACOPF best-bound stop must be finite")
+        if self.threads is not None and (
+            isinstance(self.threads, bool)
+            or not isinstance(self.threads, int)
+            or self.threads <= 0
+        ):
+            raise ValueError("ACOPF threads must be a positive integer")
 
 
 def _cost_expression(
@@ -116,6 +123,8 @@ def _apply_global_solve_options(
         model.Params.OBBT = 3
     if options.best_bound_stop is not None:
         model.Params.BestBdStop = float(options.best_bound_stop)
+    if options.threads is not None:
+        model.Params.Threads = options.threads
 
 
 def solve_fixed_tap_acopf(

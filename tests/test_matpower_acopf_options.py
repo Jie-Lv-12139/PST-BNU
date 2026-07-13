@@ -14,11 +14,17 @@ from pst_decomp.matpower_acopf import (
 
 class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
     def test_bound_focus_and_best_bound_stop_are_applied_together(self):
-        params = SimpleNamespace(MIPFocus=0, OBBT=-1, BestBdStop=math.inf)
+        params = SimpleNamespace(
+            MIPFocus=0,
+            OBBT=-1,
+            BestBdStop=math.inf,
+            Threads=0,
+        )
         model = SimpleNamespace(Params=params)
         options = MatpowerACOPFSolveOptions(
             bound_focus=True,
             best_bound_stop=8013.706668,
+            threads=5,
         )
 
         _apply_global_solve_options(model, options)
@@ -26,9 +32,15 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
         self.assertEqual(params.MIPFocus, 3)
         self.assertEqual(params.OBBT, 3)
         self.assertEqual(params.BestBdStop, 8013.706668)
+        self.assertEqual(params.Threads, 5)
 
     def test_default_options_leave_automatic_bound_strategy_unchanged(self):
-        params = SimpleNamespace(MIPFocus=0, OBBT=-1, BestBdStop=math.inf)
+        params = SimpleNamespace(
+            MIPFocus=0,
+            OBBT=-1,
+            BestBdStop=math.inf,
+            Threads=0,
+        )
         model = SimpleNamespace(Params=params)
 
         _apply_global_solve_options(model, MatpowerACOPFSolveOptions())
@@ -36,6 +48,7 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
         self.assertEqual(params.MIPFocus, 0)
         self.assertEqual(params.OBBT, -1)
         self.assertEqual(params.BestBdStop, math.inf)
+        self.assertEqual(params.Threads, 0)
 
     def test_bound_stop_requires_a_finite_number(self):
         for invalid in (math.inf, -math.inf, math.nan, True, "8013"):
@@ -46,6 +59,12 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
     def test_bound_focus_requires_a_boolean(self):
         with self.assertRaisesRegex(ValueError, "bound focus"):
             MatpowerACOPFSolveOptions(bound_focus=1)
+
+    def test_threads_require_a_positive_integer(self):
+        for invalid in (True, 0, -1, 1.5, "5"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "threads"):
+                    MatpowerACOPFSolveOptions(threads=invalid)
 
     def test_solver_rejects_falsey_nonoption_mapping(self):
         study = SimpleNamespace(validate_tap_vector=lambda tap: tuple(tap))
