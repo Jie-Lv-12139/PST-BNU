@@ -2,7 +2,10 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
+from pst_decomp.matpower_acopf import (
+    MatpowerACOPFSolveOptions,
+    solve_fixed_tap_acopf,
+)
 from pst_decomp.matpower_case import (
     MatpowerBranch,
     MatpowerBus,
@@ -52,6 +55,19 @@ def build_unlimited_parallel_study() -> MatpowerPSTCase:
 
 
 class MatpowerACOPFTests(unittest.TestCase):
+    def test_best_bound_stop_returns_a_solver_backed_bound_without_incumbent(self):
+        result = solve_fixed_tap_acopf(
+            build_case5_study(),
+            (0,),
+            time_limit_seconds=60.0,
+            solve_options=MatpowerACOPFSolveOptions(best_bound_stop=0.0),
+        )
+
+        self.assertEqual(result.status, "BOUND_TARGET_REACHED_NO_SOLUTION")
+        self.assertEqual(result.solver_status_code, 15)
+        self.assertGreaterEqual(result.lower_bound, 0.0)
+        self.assertEqual(result.objective, float("inf"))
+
     def test_zero_tap_acopf_matches_pglib_case5_reference_and_limits(self):
         result = solve_fixed_tap_acopf(
             build_case5_study(),

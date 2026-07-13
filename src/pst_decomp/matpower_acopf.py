@@ -35,6 +35,23 @@ class MatpowerACOPFResult:
     solver_status_code: int
 
 
+@dataclass(frozen=True)
+class MatpowerACOPFSolveOptions:
+    bound_focus: bool = False
+    best_bound_stop: float | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.bound_focus, bool):
+            raise ValueError("ACOPF bound focus must be boolean")
+        if self.best_bound_stop is not None:
+            if (
+                isinstance(self.best_bound_stop, bool)
+                or not isinstance(self.best_bound_stop, (int, float))
+                or not math.isfinite(self.best_bound_stop)
+            ):
+                raise ValueError("ACOPF best-bound stop must be finite")
+
+
 def _cost_expression(
     pg_vars: Sequence[gp.Var],
     qg_vars: Sequence[gp.Var],
@@ -67,7 +84,12 @@ def _polynomial_cost_expression(variable: gp.Var, cost) -> gp.QuadExpr:
     return expression
 
 
-def _status_name(status_code: int, solution_count: int) -> str:
+def _status_name(
+    status_code: int,
+    solution_count: int,
+    *,
+    bound_target_requested: bool = False,
+) -> str:
     if status_code == GRB.OPTIMAL:
         return "OPTIMAL"
     if status_code == GRB.TIME_LIMIT and solution_count > 0:
@@ -76,7 +98,24 @@ def _status_name(status_code: int, solution_count: int) -> str:
         return "SUBOPTIMAL_WITH_SOLUTION"
     if status_code == GRB.INFEASIBLE:
         return "INFEASIBLE"
+    if status_code == GRB.USER_OBJ_LIMIT and bound_target_requested:
+        return (
+            "BOUND_TARGET_REACHED_WITH_SOLUTION"
+            if solution_count > 0
+            else "BOUND_TARGET_REACHED_NO_SOLUTION"
+        )
     return f"GUROBI_STATUS_{status_code}"
+
+
+def _apply_global_solve_options(
+    model: gp.Model,
+    options: MatpowerACOPFSolveOptions,
+) -> None:
+    if options.bound_focus:
+        model.Params.MIPFocus = 3
+        model.Params.OBBT = 3
+    if options.best_bound_stop is not None:
+        model.Params.BestBdStop = float(options.best_bound_stop)
 
 
 def solve_fixed_tap_acopf(
@@ -85,10 +124,18 @@ def solve_fixed_tap_acopf(
     *,
     time_limit_seconds: float = 300.0,
     relative_gap_tolerance: float = 1e-8,
+    solve_options: MatpowerACOPFSolveOptions | None = None,
 ) -> MatpowerACOPFResult:
     taps = study.validate_tap_vector(tap_vector)
     if time_limit_seconds <= 0.0:
         raise ValueError("ACOPF time limit must be positive")
+    options = (
+        MatpowerACOPFSolveOptions()
+        if solve_options is None
+        else solve_options
+    )
+    if not isinstance(options, MatpowerACOPFSolveOptions):
+        raise ValueError("ACOPF solve options must use MatpowerACOPFSolveOptions")
     case = study.network
     bus_ids = tuple(bus.bus_id for bus in case.buses)
     bus_position = {bus_id: idx for idx, bus_id in enumerate(bus_ids)}
@@ -99,6 +146,7 @@ def solve_fixed_tap_acopf(
     model.Params.MIPGap = float(relative_gap_tolerance)
     model.Params.FeasibilityTol = 1e-9
     model.Params.OptimalityTol = 1e-9
+    _apply_global_solve_options(model, options)
 
     e_vars = tuple(
         model.addVar(
@@ -260,7 +308,11 @@ def solve_fixed_tap_acopf(
         GRB.MINIMIZE,
     )
     model.optimize()
-    status = _status_name(model.Status, model.SolCount)
+    status = _status_name(
+        model.Status,
+        model.SolCount,
+        bound_target_requested=options.best_bound_stop is not None,
+    )
     if model.SolCount <= 0:
         return _empty_result(status, taps, model)
 

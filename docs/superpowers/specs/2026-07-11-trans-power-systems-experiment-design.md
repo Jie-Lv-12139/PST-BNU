@@ -249,6 +249,13 @@ Current execution state:
   Reusing the six excluded parent bounds gives full-domain LB
   `8003.141655940064` and gap `0.131837%`. All three `(+1,*)` taps remain
   strict identity survivors, so both parts of the exactness gate remain open;
+- the next strict B1 refinement is target-driven. Rival taps `(1,0)` and
+  `(1,1)` use the solver-only bound-focus preset (`MIPFocus=3`, `OBBT=3`) and
+  stop only after `ObjBound > 8013.706667091434 + 1e-6` or at the declared
+  wall limit. Winner `(1,-1)` keeps the default strategy and targets the
+  `0.1%` objective-gap bound. Each new valid LB is combined with prior evidence
+  by `max`, while feasible UBs are combined by `min`; no weaker run can replace
+  an existing certificate;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. Case57+ compute remains deferred until the case30
   numerical protocol is resolved.

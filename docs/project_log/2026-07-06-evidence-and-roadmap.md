@@ -270,6 +270,17 @@ toward PST siting and sizing.
   single `certified_truth_tap_vector`. At the 300 s checkpoint all three
   `(+1,*)` taps remain identity survivors; the winner dominance margin is
   `-9.262335708112914`, so truth remains null for two independent reasons.
+- Added an immutable solver-only refinement option for Gurobi bound focus
+  (`MIPFocus=3`, `OBBT=3`) and `BestBdStop`. The default ACOPF model and solver
+  policy remain unchanged. A real case5 integration test confirms that a
+  `USER_OBJ_LIMIT` exit without an incumbent preserves `ObjBound` as a
+  certifying row instead of being mistaken for AC feasibility.
+- A non-artifact 60 s tuning probe showed why the option must be targeted, not
+  global: bound focus raised the `(1,0)` case30 LB to `8006.774285259779`
+  versus the earlier 60 s LB `7997.919234765964`, but reduced the `(1,-1)` LB
+  to `7995.692492453985`. The predeclared next run therefore applies bound
+  focus only to rival elimination and keeps the default strategy for closing
+  the winner's own objective interval.
 - Milestone interpretation: small-case theory closure and factorized
   correctness/architecture are `PASS`. Scaling, speed, DRO benefit, repeated
   timing, statistical evidence, and TPWRS submission readiness remain

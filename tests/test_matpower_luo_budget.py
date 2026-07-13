@@ -84,6 +84,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             edge_minor_cut_count=4,
             angle_envelope_count=5,
             parametric_obbt_cut_count=6,
+            obbt_solver_failure_count=0,
             traces=(),
             ac_result=SimpleNamespace(
                 max_power_balance_residual_mva=0.0,

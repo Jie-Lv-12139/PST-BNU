@@ -162,6 +162,46 @@ class PGLibTruthAuditTests(unittest.TestCase):
         self.assertEqual(audit.lower_bound, -math.inf)
         self.assertEqual(audit.termination_reason, "incomplete_tap_coverage")
 
+    def test_bound_target_exit_without_incumbent_still_certifies_rival_bound(self):
+        audit = build_pglib_ac_truth_audit(
+            (
+                _result(
+                    (-1,),
+                    status="BOUND_TARGET_REACHED_NO_SOLUTION",
+                    objective=math.inf,
+                    lower_bound=85.0,
+                    balance=math.inf,
+                    violation=math.inf,
+                ),
+                _result((1,), objective=80.0, lower_bound=79.99995),
+            ),
+            global_gap_tolerance=1e-6,
+        )
+
+        self.assertEqual(audit.coverage_status, "COMPLETE")
+        self.assertTrue(audit.objective_gap_closed)
+        self.assertTrue(audit.tap_identity_certified)
+        self.assertEqual(audit.status, "PASS")
+        self.assertEqual(audit.certified_truth_tap_vector, (1,))
+
+    def test_bound_target_exit_with_incumbent_is_physically_audited(self):
+        audit = build_pglib_ac_truth_audit(
+            (
+                _result((-1,), objective=90.0, lower_bound=85.0),
+                _result(
+                    (1,),
+                    status="BOUND_TARGET_REACHED_WITH_SOLUTION",
+                    objective=80.0,
+                    lower_bound=79.99995,
+                ),
+            ),
+            global_gap_tolerance=1e-6,
+        )
+
+        self.assertEqual(audit.tap_rows[1].physical_status, "PASS")
+        self.assertEqual(audit.status, "PASS")
+        self.assertEqual(audit.certified_truth_tap_vector, (1,))
+
     def test_comparator_uses_best_physically_feasible_tap_result(self):
         audit = build_pglib_ac_truth_audit(
             (
