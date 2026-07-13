@@ -17,6 +17,7 @@ LUO_TERMINATIONS = frozenset({
     "gap_tolerance",
     "iteration_limit",
     "master_infeasible",
+    "oracle_incomplete",
     "repeated_master_point_no_progress",
     "wall_time_limit",
 })
@@ -677,6 +678,105 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertIn("source license: `CC-BY-4.0`", report)
         self.assertIn("refinement per-tap time limit: `300.0 s`", report)
         self.assertIn("not closure", report)
+
+    def test_case30_corrected_300s_ablation_is_budgeted_and_truth_audited(self):
+        suffix_by_method = {
+            "B3": "corrected-b3-300s",
+            "B4": "corrected-b4-300s",
+            "B5": "corrected-b5-300s",
+            "M": "corrected-m-300s",
+        }
+        node_budget_by_method = {"B3": 1, "B4": 7, "B5": 1, "M": 7}
+        active_rows = {}
+        for method, suffix in suffix_by_method.items():
+            with self.subTest(method=method):
+                stem = f"pglib_case30_pst2_comparators_{suffix}"
+                raw = json.loads((RESULTS / f"{stem}.json").read_text())
+                report = (RESULTS / f"{stem}.md").read_text()
+                rows = {row["method"]: row for row in raw["rows"]}
+                active = rows[method]
+                active_rows[method] = active
+
+                self.assertEqual(raw["status"], "PARTIAL")
+                self.assertEqual(tuple(rows), ("B1", method))
+                self.assertEqual(raw["truth_tap_vector"], [1, -1])
+                self.assertEqual(raw["truth_objective"], 8013.706667091434)
+                self.assertEqual(raw["pst_branch_indices"], [0, 17])
+                self.assertTrue(raw["pst_on_cycle"])
+                self.assertEqual(raw["direct_tap_cost"], 0.0)
+                self.assertEqual(
+                    raw["run_configuration"]["luo_max_wall_seconds"],
+                    300.0,
+                )
+                self.assertEqual(
+                    raw["run_configuration"]["oracle_ac_time_limit_seconds"],
+                    60.0,
+                )
+                self.assertEqual(
+                    raw["run_configuration"]["truth_reference_sha256"],
+                    "4fa8893a3c958b976f051120760b63582793534269b7ee6b3278bdc73ca7d7c7",
+                )
+                self.assertEqual(
+                    json.loads(
+                        raw["run_configuration"][
+                            "effective_main_loop_max_spatial_nodes_by_method"
+                        ]
+                    ),
+                    {method: node_budget_by_method[method]},
+                )
+                audit = raw["truth_tap_audit"]
+                self.assertEqual(audit["status"], "PASS")
+                self.assertEqual(audit["coverage_status"], "COMPLETE")
+                self.assertTrue(audit["objective_gap_closed"])
+                self.assertTrue(audit["tap_identity_certified"])
+                self.assertEqual(audit["certified_truth_tap_vector"], [1, -1])
+                self.assertEqual(
+                    audit["certified_truth_objective"],
+                    raw["truth_objective"],
+                )
+                self.assertEqual(audit["upper_bound"], raw["truth_objective"])
+                self.assertEqual(audit["surviving_tap_vectors"], [[1, -1]])
+                self.assertEqual(active["status"], "PARTIAL")
+                self.assertEqual(active["termination_reason"], "wall_time_limit")
+                self.assertGreaterEqual(active["wall_seconds"], 299.0)
+                self.assertLessEqual(active["wall_seconds"], 302.0)
+                self.assertFalse(active["active_path_materialized_tap_vectors"])
+                self.assertEqual(active["tap_cost"], 0.0)
+                self.assertLessEqual(active["ac_balance_residual"], 1e-6)
+                self.assertLessEqual(active["max_limit_violation"], 1e-6)
+                self.assertEqual(
+                    report,
+                    render_pglib_publication_benchmark_report(
+                        _benchmark_result_from_record(raw)
+                    ),
+                )
+
+        self.assertEqual(active_rows["B3"]["tap_vector"], [1, 0])
+        self.assertEqual(active_rows["B4"]["tap_vector"], [0, 0])
+        for method in ("B5", "M"):
+            self.assertEqual(active_rows[method]["tap_vector"], [1, -1])
+            self.assertEqual(active_rows[method]["strict_luo_status"], "PASS")
+            self.assertEqual(
+                active_rows[method]["integrated_kocuk_luo_status"],
+                "PASS",
+            )
+            self.assertEqual(active_rows[method]["master_iterations"], 2)
+            self.assertEqual(active_rows[method]["root_only_oracles"], 2)
+            self.assertEqual(active_rows[method]["spatial_nodes"], 2)
+        self.assertEqual(active_rows["B5"]["branching_oracles"], 0)
+        self.assertEqual(active_rows["M"]["branching_oracles"], 0)
+        self.assertEqual(
+            active_rows["B5"]["lower_bound"],
+            active_rows["M"]["lower_bound"],
+        )
+        self.assertEqual(
+            active_rows["B5"]["upper_bound"],
+            active_rows["M"]["upper_bound"],
+        )
+        self.assertEqual(
+            active_rows["B5"]["gap_percent"],
+            active_rows["M"]["gap_percent"],
+        )
 
 
 if __name__ == "__main__":

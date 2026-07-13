@@ -222,6 +222,19 @@ toward PST siting and sizing.
   overrun is removed. This closes the budget-control implementation milestone,
   not the publication experiment program. The next critical run is the
   corrected equal-budget `300 s` B3/B4/B5/M matrix.
+- Completed that corrected case30 `300 s` ablation as four independently
+  flushed artifacts (`corrected-b3-300s`, `corrected-b4-300s`,
+  `corrected-b5-300s`, and `corrected-m-300s`). B3 stops at `300.049 s`, visits
+  five taps, and returns `(1,0)` with LB zero. B4 stops at `300.469 s`, returns
+  `(0,0)` with LB zero, and records two oracle calls, one branching oracle, and
+  one accepted main-loop CGLP cut; its strict and integrated statuses are
+  `PARTIAL`. B5 and M stop at `300.156 s` and `300.992 s`; both find strict B1
+  truth `(1,-1)` after two master iterations and share LB
+  `6345.415166779451`, UB `8013.706667091434`, and gap
+  `20.817975621230055%`. M creates no spatial child within the budget, so its
+  result is numerically identical to root-only B5. Every row remains honest
+  `PARTIAL / wall_time_limit`; case30 therefore supports nonzero tap selection
+  by the strengthened Luo path but supplies negative spatial-benefit evidence.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

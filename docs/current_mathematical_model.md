@@ -944,9 +944,36 @@ With a `60 s` outer request, B4 terminates at `60.820 s` and M at `60.077 s`;
 both report `wall_time_limit`, preserve one certified root leaf, install one
 dual-backed main-loop CGLP cut, and remain honestly `PARTIAL`. The small excess
 is solver-call/bookkeeping overhead rather than another unbounded OBBT solve.
-These checks validate budget control, not comparative performance: the
-corrected equal-budget `300 s` B3/B4/B5/M matrix still must be rerun before
-scaling conclusions are drawn.
+These checks validate budget control, not comparative performance. The
+equal-budget `300 s` B3/B4/B5/M matrix was therefore rerun before drawing any
+scaling conclusion.
+
+That corrected case30 ablation is now recorded in four independently flushed
+artifacts:
+
+```text
+Method  tap       LB             AC UB          gap (%)    wall (s)
+B3      (1,0)     0.000000       8014.989013    100.000000  300.049
+B4      (0,0)     0.000000       8208.515471    100.000000  300.469
+B5      (1,-1)    6345.415167    8013.706667     20.817976  300.156
+M       (1,-1)    6345.415167    8013.706667     20.817976  300.992
+```
+
+The paths are
+`results/experiments/pglib_case30_pst2_comparators_corrected-b3-300s.json/.md`,
+`results/experiments/pglib_case30_pst2_comparators_corrected-b4-300s.json/.md`,
+`results/experiments/pglib_case30_pst2_comparators_corrected-b5-300s.json/.md`,
+and
+`results/experiments/pglib_case30_pst2_comparators_corrected-m-300s.json/.md`.
+All four rows terminate honestly as
+`PARTIAL / wall_time_limit`. B3 evaluates five selected taps. B4 installs one
+valid main-loop CGLP cut and records two oracle calls, including one branching
+oracle; its final strict and integrated statuses are `PARTIAL`. B5 and M each
+evaluate two taps, find the strictly certified zero-cost truth tap `(1,-1)`,
+and return identical LB, UB, and gap. M creates no child node within this
+budget, so it provides no spatial-bound or runtime benefit over root-only B5
+on case30. This is the main algorithmic result of the corrected ablation, not
+a closure claim.
 
 ## Remaining Publication Gaps
 
@@ -958,10 +985,10 @@ The current status is deliberately split:
 
 The main remaining gates are:
 
-1. **Case30 transfer and full method matrix.** Scheme-A B1 now certifies unique
-   tap `(1,-1)` and closes the objective interval. The remaining case30 work is
-   to run the full B0-B5-M comparator/ablation matrix against that fixed truth,
-   then transfer the protocol to larger PGLib systems.
+1. **Case30 transfer and full method matrix.** Scheme-A B1 certifies unique tap
+   `(1,-1)`, and the corrected `300 s` B3/B4/B5/M ablation is complete. The
+   remaining work is to consolidate it with the existing B0/B2 rows under the
+   fixed protocol, then transfer the protocol to larger PGLib systems.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST evidence is explicitly
    negative, and case14 supplies no branching benefit.

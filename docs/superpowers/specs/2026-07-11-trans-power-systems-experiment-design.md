@@ -279,11 +279,23 @@ Current execution state:
   `74ea3b3a1e0f26299353f50b8eddab324f322c0d` passes both strict B1 gates. It
   certifies unique tap `(1,-1)`, UB `8013.706667091434`, LB
   `8013.465954414474`, `0.003004%` gap, complete full-domain coverage, and
-  rival-dominance margin `1.267126572830`. Case30 B1 is closed; the full
-  B0-B5-M comparison and larger-case progression remain open;
+  rival-dominance margin `1.267126572830`. Case30 B1 is closed; the corrected
+  Luo comparison follows below, while larger-case progression remains open;
+- residual wall budgets now propagate through AC, Kocuk cut-loop/node solves,
+  OBBT targets, and transactional spatial splits. Focused `60 s` B4/M checks
+  stop at `60.820/60.077 s`, preserve complete certified coverage, and never
+  export a CGLP row from an incomplete or dual-free oracle;
+- the corrected `300 s` B3/B4/B5/M runs stop at
+  `300.049/300.469/300.156/300.992 s`. B3 and B4 return `(1,0)` and `(0,0)`
+  with zero master LB. B5 and M both find strict truth `(1,-1)` in two master
+  iterations and share LB `6345.415166779451`, UB `8013.706667091434`, and
+  gap `20.817976%`. M creates no child node within this budget, so case30 gives
+  negative spatial-benefit evidence even though the strengthened Luo path
+  succeeds at nonzero tap selection;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
-  the strict progression. Case57+ compute remains deferred until the case30
-  numerical protocol is resolved.
+  the strict progression. The case30 numerical protocol is now controlled;
+  larger-case compute may begin, but it must retain the same fixed budgets,
+  immutable placement, and honest `PARTIAL` stopping rules.
 
 Current gate ledger:
 
@@ -295,8 +307,9 @@ Current gate ledger:
   negative;
 - [ ] G4 DRO benefit: only integration-scale uncertainty is exercised;
 - [ ] G5 publication reproducibility: immutable raw artifacts exist for the
-  closed small gates, but repeated runs, statistics, case30+, and the complete
-  manuscript evidence package remain open.
+  closed small gates and corrected case30 ablation, but repeated runs,
+  statistics, larger systems, and the complete manuscript evidence package
+  remain open.
 
 ## Publication Readiness Interpretation
 
