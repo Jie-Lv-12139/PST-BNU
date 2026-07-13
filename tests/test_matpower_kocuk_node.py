@@ -1,6 +1,7 @@
 import math
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from cvxpy.error import SolverError
@@ -20,6 +21,8 @@ from pst_decomp.matpower_obbt import (
     solve_matpower_obbt_bounds,
 )
 from pst_decomp import matpower_obbt as matpower_obbt_module
+from pst_decomp import matpower_kocuk as matpower_kocuk_module
+from pst_decomp import matpower_spatial_bnb as matpower_spatial_bnb_module
 from pst_decomp.matpower_perspective import (
     build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
@@ -52,6 +55,346 @@ def build_two_pst_case5_study() -> MatpowerPSTCase:
 
 
 class MatpowerKocukNodeTests(unittest.TestCase):
+    def test_kocuk_node_threads_finite_solver_time_limit(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        sentinel = object()
+        with (
+            patch.object(
+                matpower_kocuk_module.cp.Problem,
+                "solve",
+                return_value=None,
+            ) as solve,
+            patch.object(
+                matpower_kocuk_module,
+                "_build_result",
+                return_value=sentinel,
+            ),
+        ):
+            result = solve_matpower_kocuk_node(
+                study,
+                (-2,),
+                bounds,
+                time_limit_seconds=2.5,
+            )
+
+        self.assertIs(result, sentinel)
+        self.assertEqual(solve.call_args.kwargs["time_limit"], 2.5)
+        for invalid in (True, 0.0, -1.0, math.inf, math.nan):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "time limit"):
+                    solve_matpower_kocuk_node(
+                        study,
+                        (-2,),
+                        bounds,
+                        time_limit_seconds=invalid,
+                    )
+
+    def test_obbt_stops_between_targets_at_wall_deadline(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        node = SimpleNamespace(
+            solver_status="optimal",
+            c_values=tuple(0.0 for _ in study.network.branches),
+            s_values=tuple(0.0 for _ in study.network.branches),
+        )
+        with (
+            patch.object(
+                matpower_obbt_module.time,
+                "perf_counter",
+                side_effect=(0.0, 0.25, 1.1),
+            ),
+            patch.object(
+                matpower_obbt_module,
+                "solve_matpower_kocuk_node",
+                return_value=node,
+            ) as solve_node,
+        ):
+            result = solve_matpower_obbt_bounds(
+                study,
+                (-2,),
+                bounds,
+                use_dual_improvement=False,
+                max_wall_seconds=1.0,
+            )
+
+        self.assertEqual(result.status, "KOCUK_OBBT_TIME_LIMIT")
+        self.assertTrue(result.time_limit_reached)
+        self.assertEqual(result.problem_count, 1)
+        self.assertAlmostEqual(
+            solve_node.call_args.kwargs["time_limit_seconds"],
+            0.75,
+        )
+
+    def test_kocuk_cut_loop_stops_before_next_round_at_wall_deadline(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        node = SimpleNamespace(
+            solver_status="optimal",
+            c_values=(1.0,),
+            s_values=(0.0,),
+            v_sq=(1.0,),
+        )
+        with (
+            patch.object(
+                matpower_kocuk_module.time,
+                "perf_counter",
+                side_effect=(0.0, 0.25, 1.1),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "solve_matpower_kocuk_node",
+                return_value=node,
+            ) as solve_node,
+        ):
+            result = solve_matpower_kocuk_root_cut_loop(
+                study,
+                (-2,),
+                bounds,
+                max_cut_rounds=3,
+                max_wall_seconds=1.0,
+            )
+
+        self.assertTrue(result.time_limit_reached)
+        self.assertEqual(result.solve_count, 1)
+        self.assertAlmostEqual(
+            solve_node.call_args.kwargs["time_limit_seconds"],
+            0.75,
+        )
+
+    def test_kocuk_cut_loop_keeps_last_certified_node_when_resolve_times_out(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        solved = SimpleNamespace(
+            solver_status="optimal",
+            c_values=tuple(1.0 for _ in study.network.branches),
+            s_values=tuple(0.0 for _ in study.network.branches),
+            v_sq=tuple(1.0 for _ in study.network.buses),
+        )
+        limited = SimpleNamespace(
+            solver_status="user_limit",
+            c_values=(),
+            s_values=(),
+            v_sq=(),
+        )
+        separated = SimpleNamespace(violation=1.0)
+        with (
+            patch.object(
+                matpower_kocuk_module,
+                "solve_matpower_kocuk_node",
+                side_effect=(solved, limited),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_mccormick_cuts",
+                return_value=(separated,),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_discretized_mccormick_cuts",
+                return_value=(),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_sdp_cuts",
+                return_value=(),
+            ),
+        ):
+            result = solve_matpower_kocuk_root_cut_loop(
+                study,
+                (-2,),
+                bounds,
+                max_cut_rounds=1,
+                max_wall_seconds=1.0,
+            )
+
+        self.assertIs(result.node, solved)
+        self.assertEqual(result.solve_count, 2)
+        self.assertEqual(result.cycle_mccormick_cut_count, 0)
+        self.assertTrue(result.time_limit_reached)
+
+    def test_spatial_oracle_splits_wall_budget_between_ac_and_conic_root(self):
+        study = build_case5_study()
+        root = build_matpower_root_bounds(study)
+        ac = SimpleNamespace(
+            objective=100.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+        node = SimpleNamespace(
+            lower_bound=90.0,
+            solver_status="optimal",
+            dual_available=True,
+            dual_objective_gap=0.0,
+            edge_minor_cut_count=0,
+            angle_envelope_count=0,
+            max_angle_residual=0.0,
+            angle_residuals=(),
+        )
+        loop = SimpleNamespace(
+            cycle_mccormick_cut_count=0,
+            cycle_discretized_mccormick_cut_count=0,
+            cycle_sdp_cut_count=0,
+            min_cycle_sdp_eigenvalue=math.inf,
+        )
+        solve = SimpleNamespace(node=node, loop=loop, obbt=None)
+        with (
+            patch(
+                "pst_decomp.matpower_spatial_bnb.solve_fixed_tap_acopf",
+                return_value=ac,
+            ) as solve_ac,
+            patch(
+                "pst_decomp.matpower_spatial_bnb._solve_node",
+                return_value=solve,
+            ) as solve_node,
+        ):
+            result = solve_matpower_fixed_tap_spatial_bnb(
+                study,
+                (-2,),
+                root_bounds=root,
+                max_nodes=1,
+                use_kocuk_callback_policy=False,
+                max_wall_seconds=10.0,
+            )
+
+        self.assertLessEqual(solve_ac.call_args.kwargs["time_limit_seconds"], 7.5)
+        self.assertGreater(solve_node.call_args.kwargs["max_wall_seconds"], 0.0)
+        self.assertLessEqual(solve_node.call_args.kwargs["max_wall_seconds"], 10.0)
+
+    def test_spatial_child_timeout_keeps_parent_partition_certificate(self):
+        study = build_case5_study()
+        root = build_matpower_root_bounds(study)
+        ac = SimpleNamespace(
+            objective=100.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+
+        def make_node(status, lower_bound, residual):
+            return SimpleNamespace(
+                lower_bound=lower_bound,
+                solver_status=status,
+                dual_available=status == "optimal",
+                dual_objective_gap=0.0,
+                edge_minor_cut_count=0,
+                angle_envelope_count=0,
+                max_angle_residual=residual,
+                angle_residuals=(residual,) + tuple(
+                    0.0 for _ in study.network.branches[1:]
+                ),
+                c_values=tuple(
+                    0.5 * sum(root[f"cij_{idx}"])
+                    for idx in range(len(study.network.branches))
+                ),
+                s_values=tuple(
+                    0.5 * sum(root[f"sij_{idx}"])
+                    for idx in range(len(study.network.branches))
+                ),
+            )
+
+        def make_solve(node, *, timed_out=False):
+            return SimpleNamespace(
+                node=node,
+                loop=SimpleNamespace(
+                    cycle_mccormick_cut_count=0,
+                    cycle_discretized_mccormick_cut_count=0,
+                    cycle_sdp_cut_count=0,
+                    min_cycle_sdp_eigenvalue=math.inf,
+                    time_limit_reached=timed_out,
+                ),
+                obbt=None,
+            )
+
+        root_solve = make_solve(make_node("optimal", 90.0, 1.0))
+        first_child = make_solve(make_node("optimal", 92.0, 0.0))
+        timed_out_child = make_solve(
+            make_node("user_limit", float("-inf"), 0.0),
+            timed_out=True,
+        )
+        with (
+            patch.object(
+                matpower_spatial_bnb_module,
+                "solve_fixed_tap_acopf",
+                return_value=ac,
+            ),
+            patch.object(
+                matpower_spatial_bnb_module,
+                "_solve_node",
+                side_effect=(root_solve, first_child, timed_out_child),
+            ),
+        ):
+            result = solve_matpower_fixed_tap_spatial_bnb(
+                study,
+                (-2,),
+                root_bounds=root,
+                relative_gap_tolerance=1e-9,
+                angle_tolerance=1e-9,
+                use_kocuk_callback_policy=False,
+                max_wall_seconds=10.0,
+            )
+
+        self.assertEqual(result.status, "TIME_LIMIT")
+        self.assertTrue(result.time_limit_reached)
+        self.assertEqual(result.solved_nodes, 1)
+        self.assertEqual(len(result.leaves), 1)
+        self.assertEqual(result.leaves[0].bounds, root)
+        self.assertEqual(result.leaves[0].termination, "time_limit")
+        self.assertEqual(result.coverage.status, "PASS")
+
+    def test_spatial_gap_does_not_bypass_minimum_branching_certificate_size(self):
+        study = build_case5_study()
+        root = build_matpower_root_bounds(study)
+        ac = SimpleNamespace(
+            objective=100.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+        node = SimpleNamespace(
+            lower_bound=99.99995,
+            solver_status="optimal",
+            dual_available=True,
+            dual_objective_gap=0.0,
+            edge_minor_cut_count=0,
+            angle_envelope_count=0,
+            max_angle_residual=0.0,
+            angle_residuals=(),
+        )
+        solve = SimpleNamespace(
+            node=node,
+            loop=SimpleNamespace(
+                cycle_mccormick_cut_count=0,
+                cycle_discretized_mccormick_cut_count=0,
+                cycle_sdp_cut_count=0,
+                min_cycle_sdp_eigenvalue=math.inf,
+                time_limit_reached=False,
+            ),
+            obbt=None,
+        )
+        with (
+            patch.object(
+                matpower_spatial_bnb_module,
+                "solve_fixed_tap_acopf",
+                return_value=ac,
+            ),
+            patch.object(
+                matpower_spatial_bnb_module,
+                "_solve_node",
+                return_value=solve,
+            ),
+        ):
+            result = solve_matpower_fixed_tap_spatial_bnb(
+                study,
+                (-2,),
+                root_bounds=root,
+                relative_gap_tolerance=1e-6,
+                min_solved_nodes=3,
+                max_nodes=1,
+                use_kocuk_callback_policy=False,
+            )
+
+        self.assertEqual(result.solved_nodes, 1)
+        self.assertEqual(result.status, "NODE_LIMIT_OR_STALLED")
+
     def test_gurobi_kocuk_node_exposes_native_global_objective_bound(self):
         study = build_case5_study()
 

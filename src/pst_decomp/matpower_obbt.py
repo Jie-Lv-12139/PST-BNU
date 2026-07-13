@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+import time
 from dataclasses import dataclass
 from math import isfinite
 from typing import Literal
@@ -48,6 +50,7 @@ class MatpowerOBBTResult:
     bounds: Bounds
     problem_results: tuple[MatpowerOBBTBoundResult, ...]
     dual_results: tuple[MatpowerDualOBBTResult, ...]
+    time_limit_reached: bool = False
 
     @property
     def problem_count(self) -> int:
@@ -93,52 +96,67 @@ def solve_matpower_obbt_bounds(
     improvement_tolerance: float = 1e-6,
     use_dual_improvement: bool = True,
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
+    max_wall_seconds: float | None = None,
 ) -> MatpowerOBBTResult:
     if improvement_tolerance < 0.0:
         raise ValueError("OBBT improvement tolerance must be nonnegative")
+    wall_limit = _normalise_wall_limit(max_wall_seconds)
+    deadline = time.perf_counter() + wall_limit if wall_limit is not None else None
     taps = study.validate_tap_vector(tap_vector)
     candidate_bounds: Bounds = dict(bounds)
     problem_results: tuple[MatpowerOBBTBoundResult, ...] = ()
     records: tuple[_SolveRecord, ...] = ()
-    for variable_name in ("cij", "sij"):
-        for variable_index, branch in enumerate(study.network.branches):
-            if branch.status <= 0:
-                continue
-            for sense in ("lower", "upper"):
-                try:
-                    node = solve_matpower_kocuk_node(
-                        study,
-                        taps,
-                        bounds,
-                        objective_variable=(variable_name, variable_index),
-                        objective_sense="min" if sense == "lower" else "max",
-                        parametric_obbt_cuts=parametric_obbt_cuts,
-                    )
-                except SolverError:
-                    candidate_bounds, row = _apply_candidate(
-                        candidate_bounds,
-                        variable_name,
-                        variable_index,
-                        sense,
-                        float("nan"),
-                        "solver_error",
-                        improvement_tolerance,
-                    )
-                    problem_results += (row,)
-                    continue
-                candidate = _target_value(node, variable_name, variable_index)
-                candidate_bounds, row = _apply_candidate(
-                    candidate_bounds,
-                    variable_name,
-                    variable_index,
-                    sense,
-                    candidate,
-                    node.solver_status,
-                    improvement_tolerance,
-                )
-                problem_results += (row,)
-                if node.solver_status in SOLVED_STATUSES and isfinite(candidate):
-                    records += (_SolveRecord(variable_name, variable_index, sense, node),)
+    time_limit_reached = False
+    targets = tuple(
+        (variable_name, variable_index, sense)
+        for variable_name in ("cij", "sij")
+        for variable_index, branch in enumerate(study.network.branches)
+        if branch.status > 0
+        for sense in ("lower", "upper")
+    )
+    for variable_name, variable_index, sense in targets:
+        remaining = _remaining_seconds(deadline)
+        if remaining is not None and remaining <= 0.0:
+            time_limit_reached = True
+            break
+        try:
+            node = solve_matpower_kocuk_node(
+                study,
+                taps,
+                bounds,
+                objective_variable=(variable_name, variable_index),
+                objective_sense="min" if sense == "lower" else "max",
+                parametric_obbt_cuts=parametric_obbt_cuts,
+                time_limit_seconds=remaining,
+            )
+        except SolverError:
+            candidate_bounds, row = _apply_candidate(
+                candidate_bounds,
+                variable_name,
+                variable_index,
+                sense,
+                float("nan"),
+                "solver_error",
+                improvement_tolerance,
+            )
+            problem_results += (row,)
+            continue
+        candidate = _target_value(node, variable_name, variable_index)
+        candidate_bounds, row = _apply_candidate(
+            candidate_bounds,
+            variable_name,
+            variable_index,
+            sense,
+            candidate,
+            node.solver_status,
+            improvement_tolerance,
+        )
+        problem_results += (row,)
+        if _is_time_limit_status(node.solver_status):
+            time_limit_reached = True
+            break
+        if node.solver_status in SOLVED_STATUSES and isfinite(candidate):
+            records += (_SolveRecord(variable_name, variable_index, sense, node),)
 
     tightened = candidate_bounds
     dual_results: tuple[MatpowerDualOBBTResult, ...] = ()
@@ -158,7 +176,9 @@ def solve_matpower_obbt_bounds(
     dual_improved = any(result.improvement > 0.0 for result in dual_results)
     return MatpowerOBBTResult(
         status=(
-            "KOCUK_OBBT_PARTIAL_SOLVER_FAILURE"
+            "KOCUK_OBBT_TIME_LIMIT"
+            if time_limit_reached
+            else "KOCUK_OBBT_PARTIAL_SOLVER_FAILURE"
             if solver_failed
             else "KOCUK_OBBT_WITH_DUAL_IMPROVEMENT"
             if dual_improved
@@ -169,7 +189,29 @@ def solve_matpower_obbt_bounds(
         bounds=tightened,
         problem_results=problem_results,
         dual_results=dual_results,
+        time_limit_reached=time_limit_reached,
     )
+
+
+def _normalise_wall_limit(value: float | None) -> float | None:
+    if value is None:
+        return None
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value <= 0.0
+    ):
+        raise ValueError("OBBT wall limit must be finite and positive")
+    return float(value)
+
+
+def _remaining_seconds(deadline: float | None) -> float | None:
+    return None if deadline is None else deadline - time.perf_counter()
+
+
+def _is_time_limit_status(status: str) -> bool:
+    return str(status).lower() in {"user_limit", "time_limit", "timelimit"}
 
 
 def _target_value(node, variable_name: str, variable_index: int) -> float:

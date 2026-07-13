@@ -120,8 +120,11 @@ equalities, the safe floor, and accumulated aggregated cuts. It decodes the
 integral selector directly. There is no product-derived iteration cap. The
 default wall budget is 1800 seconds; an explicit `None` requests the unbounded
 exact mode. Every exit is auditable as `gap_tolerance`, `iteration_limit`,
-`wall_time_limit`, `repeated_master_point_no_progress`, or `master_infeasible`.
-`termination_reason` preserves that pre-certificate exit cause. A subsequent
+`wall_time_limit`, `oracle_incomplete`, `repeated_master_point_no_progress`, or
+`master_infeasible`. `oracle_incomplete` means that a second-stage call did not
+return complete box coverage and a finite, gap-audited raw-dual row set, so no
+CGLP cut is installed from that call. `termination_reason` preserves that
+pre-certificate exit cause. A subsequent
 solver-backed final certificate may still close the certified gap after an
 iteration, wall-time, or repeated-point stop; final `PASS` is decided from the
 final certified gap and solver status, not from the stop token alone.
@@ -921,6 +924,29 @@ not interrupted by the outer gate, so requested `300 s` rows take `1032.434 s`
 for B4 and `1324.216 s` for M. Fair repeated timing and larger-scale runs
 therefore require residual wall-budget propagation into the conic/OBBT oracle,
 not merely more cases under the current soft outer stop.
+
+That defect is now repaired in the implementation. The residual outer budget
+is propagated through fixed-tap AC recovery, Kocuk node solves, cut-loop
+resolves, OBBT targets, and spatial child nodes. A call that starts after the
+deadline is represented as unsolved (`+inf` UB, `-inf` LB, no dual row), while
+an in-flight solver call receives only the remaining solver time. Cut-loop and
+spatial updates are transactional: a time-limited candidate cut is not
+committed, and an incomplete child split retains its last certified parent box.
+Consequently the terminal leaves still form the exact root-box partition, and
+only leaves with complete coverage and finite audited dual rows may enter the
+Luo-Mehrotra CGLP. Exact infeasibility remains a valid pruning certificate.
+
+The focused case30 budget checks are stored at
+`results/experiments/pglib_case30_pst2_comparators_budgeted-b4-60s.json/.md`
+and
+`results/experiments/pglib_case30_pst2_comparators_budgeted-m-60s.json/.md`.
+With a `60 s` outer request, B4 terminates at `60.820 s` and M at `60.077 s`;
+both report `wall_time_limit`, preserve one certified root leaf, install one
+dual-backed main-loop CGLP cut, and remain honestly `PARTIAL`. The small excess
+is solver-call/bookkeeping overhead rather than another unbounded OBBT solve.
+These checks validate budget control, not comparative performance: the
+corrected equal-budget `300 s` B3/B4/B5/M matrix still must be rerun before
+scaling conclusions are drawn.
 
 ## Remaining Publication Gaps
 

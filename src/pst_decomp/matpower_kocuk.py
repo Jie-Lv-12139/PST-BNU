@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import time
 import warnings
 from dataclasses import dataclass
 from math import isfinite
@@ -36,6 +37,8 @@ from .spatial_branching import Bounds
 
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
+CERTIFIED_INFEASIBLE_STATUSES = {"infeasible"}
+CERTIFIED_NODE_STATUSES = SOLVED_STATUSES | CERTIFIED_INFEASIBLE_STATUSES
 
 
 @dataclass(frozen=True)
@@ -94,6 +97,7 @@ class MatpowerKocukCutLoopResult:
     max_separated_violation: float
     final_separation_violation: float
     min_cycle_sdp_eigenvalue: float = float("inf")
+    time_limit_reached: bool = False
 
 
 @dataclass(frozen=True)
@@ -121,6 +125,45 @@ class _NodeModel:
     objective_mode: str
 
 
+def build_matpower_kocuk_unsolved_result(
+    study: MatpowerPSTCase,
+    tap_vector: Sequence[int],
+    *,
+    solver_name: str,
+    status: str = "wall_time_limit",
+) -> MatpowerKocukNodeResult:
+    taps = study.validate_tap_vector(tap_vector)
+    return MatpowerKocukNodeResult(
+        tap_vector=taps,
+        solver_name=solver_name,
+        solver_status=status,
+        lower_bound=float("-inf"),
+        objective_mode="generation_cost",
+        pg_mw=(),
+        qg_mvar=(),
+        v_sq=(),
+        c_values=(),
+        s_values=(),
+        theta_values=(),
+        angle_residuals=(),
+        rank_residuals=(),
+        max_angle_residual=float("inf"),
+        max_rank_residual=float("inf"),
+        max_constraint_violation=float("inf"),
+        edge_minor_cut_count=0,
+        angle_envelope_count=0,
+        parametric_obbt_cut_count=0,
+        dual_available=False,
+        dual_constraint_count=0,
+        dual_soc_constraint_count=0,
+        dual_objective_value=float("-inf"),
+        dual_objective_gap=float("inf"),
+        constraint_inventory=(),
+        constraint_inventory_count=0,
+        missing_dual_constraint_count=0,
+    )
+
+
 def solve_matpower_kocuk_node(
     study: MatpowerPSTCase,
     tap_vector: Sequence[int],
@@ -134,8 +177,10 @@ def solve_matpower_kocuk_node(
     cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = (),
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
+    time_limit_seconds: float | None = None,
 ) -> MatpowerKocukNodeResult:
     taps = study.validate_tap_vector(tap_vector)
+    time_limit = _normalise_time_limit(time_limit_seconds)
     if solver_name not in cp.installed_solvers():
         raise ValueError(f"conic solver is not installed: {solver_name}")
     _validate_bounds(study, bounds)
@@ -161,6 +206,8 @@ def solve_matpower_kocuk_node(
                 "tol_feas": 1e-9,
                 "max_iter": 500,
             })
+            if time_limit is not None:
+                solve_options["time_limit"] = time_limit
         elif solver_name == "GUROBI":
             solve_options.update({
                 "BarConvTol": 1e-9,
@@ -171,8 +218,23 @@ def solve_matpower_kocuk_node(
                 "QCPDual": 1,
                 "ScaleFlag": 2,
             })
+            if time_limit is not None:
+                solve_options["TimeLimit"] = time_limit
         model.problem.solve(**solve_options)
     return _build_result(study, taps, model, solver_name)
+
+
+def _normalise_time_limit(value: float | None) -> float | None:
+    if value is None:
+        return None
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value <= 0.0
+    ):
+        raise ValueError("Kocuk solver time limit must be finite and positive")
+    return float(value)
 
 
 def solve_matpower_kocuk_root_cut_loop(
@@ -189,14 +251,34 @@ def solve_matpower_kocuk_root_cut_loop(
     use_angle_envelopes: bool = True,
     solver_name: str = "CLARABEL",
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
+    max_wall_seconds: float | None = None,
 ) -> MatpowerKocukCutLoopResult:
     if max_cut_rounds < 0:
         raise ValueError("max_cut_rounds must be nonnegative")
+    wall_limit = _normalise_time_limit(max_wall_seconds)
+    deadline = time.perf_counter() + wall_limit if wall_limit is not None else None
     taps = study.validate_tap_vector(tap_vector)
     topology = build_matpower_cycle_topology(study.network)
     active_m: tuple[RingCycleMcCormickCut, ...] = ()
     active_md: tuple[RingCycleMcCormickCut, ...] = ()
     active_s: tuple[RingCycleSDPCut, ...] = ()
+    remaining = _remaining_seconds(deadline)
+    if remaining is not None and remaining <= 0.0:
+        return MatpowerKocukCutLoopResult(
+            node=build_matpower_kocuk_unsolved_result(
+                study,
+                taps,
+                solver_name=solver_name,
+            ),
+            solve_count=0,
+            cycle_basis_count=len(select_ring_cycles(topology)),
+            cycle_mccormick_cut_count=0,
+            cycle_discretized_mccormick_cut_count=0,
+            cycle_sdp_cut_count=0,
+            max_separated_violation=0.0,
+            final_separation_violation=0.0,
+            time_limit_reached=True,
+        )
     node = solve_matpower_kocuk_node(
         study,
         taps,
@@ -205,11 +287,13 @@ def solve_matpower_kocuk_root_cut_loop(
         use_edge_minor_cuts=use_edge_minor_cuts,
         use_angle_envelopes=use_angle_envelopes,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        time_limit_seconds=remaining,
     )
     solve_count = 1
     max_violation = 0.0
     final_violation = 0.0
     if node.solver_status not in SOLVED_STATUSES or not node.c_values:
+        remaining = _remaining_seconds(deadline)
         return MatpowerKocukCutLoopResult(
             node=node,
             solve_count=solve_count,
@@ -220,8 +304,20 @@ def solve_matpower_kocuk_root_cut_loop(
             max_separated_violation=0.0,
             final_separation_violation=0.0,
             min_cycle_sdp_eigenvalue=float("inf"),
+            time_limit_reached=(
+                wall_limit is not None
+                and (
+                    _is_time_limit_status(node.solver_status)
+                    or (remaining is not None and remaining <= 0.0)
+                )
+            ),
         )
+    time_limit_reached = False
     for round_index in range(max_cut_rounds):
+        remaining = _remaining_seconds(deadline)
+        if remaining is not None and remaining <= 0.0:
+            time_limit_reached = True
+            break
         new_m = (
             separate_ring_cycle_mccormick_cuts(
                 topology,
@@ -264,23 +360,43 @@ def solve_matpower_kocuk_root_cut_loop(
         max_violation = max(max_violation, final_violation)
         if not (new_m or new_md or new_s):
             break
-        active_m += new_m
-        active_md += new_md
-        active_s += new_s
-        node = solve_matpower_kocuk_node(
+        remaining = _remaining_seconds(deadline)
+        if remaining is not None and remaining <= 0.0:
+            time_limit_reached = True
+            break
+        candidate_m = active_m + new_m
+        candidate_md = active_md + new_md
+        candidate_s = active_s + new_s
+        candidate_node = solve_matpower_kocuk_node(
             study,
             taps,
             bounds,
             solver_name=solver_name,
             use_edge_minor_cuts=use_edge_minor_cuts,
             use_angle_envelopes=use_angle_envelopes,
-            cycle_mccormick_cuts=active_m + active_md,
-            cycle_sdp_cuts=active_s,
+            cycle_mccormick_cuts=candidate_m + candidate_md,
+            cycle_sdp_cuts=candidate_s,
             parametric_obbt_cuts=parametric_obbt_cuts,
+            time_limit_seconds=remaining,
         )
         solve_count += 1
-        if node.solver_status not in SOLVED_STATUSES or not node.c_values:
+        if candidate_node.solver_status in CERTIFIED_INFEASIBLE_STATUSES:
+            active_m = candidate_m
+            active_md = candidate_md
+            active_s = candidate_s
+            node = candidate_node
             break
+        if candidate_node.solver_status not in SOLVED_STATUSES or not candidate_node.c_values:
+            remaining = _remaining_seconds(deadline)
+            time_limit_reached = wall_limit is not None and (
+                _is_time_limit_status(candidate_node.solver_status)
+                or (remaining is not None and remaining <= 0.0)
+            )
+            break
+        active_m = candidate_m
+        active_md = candidate_md
+        active_s = candidate_s
+        node = candidate_node
     return MatpowerKocukCutLoopResult(
         node=node,
         solve_count=solve_count,
@@ -294,7 +410,16 @@ def solve_matpower_kocuk_root_cut_loop(
             (cut.psd_min_eigenvalue for cut in active_s),
             default=float("inf"),
         ),
+        time_limit_reached=time_limit_reached,
     )
+
+
+def _remaining_seconds(deadline: float | None) -> float | None:
+    return None if deadline is None else deadline - time.perf_counter()
+
+
+def _is_time_limit_status(status: str) -> bool:
+    return str(status).lower() in {"user_limit", "time_limit", "timelimit"}
 
 
 def _validate_bounds(study: MatpowerPSTCase, bounds: Bounds) -> None:

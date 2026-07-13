@@ -201,6 +201,27 @@ toward PST siting and sizing.
   control: B4 takes `1032.434 s` and M `1324.216 s` because the outer wall gate
   cannot interrupt an active OBBT/spatial oracle. The next implementation task
   is residual wall-budget propagation, before repeated timing or larger cases.
+- Implemented residual wall-budget propagation through AC recovery, Kocuk
+  node/cut-loop solves, OBBT targets, and spatial child solves. Expired calls
+  now return explicit unsolved records without usable bounds or dual rows;
+  cut insertion and child splitting are transactional, so a limited solve
+  retains the last certified node/parent box and cannot create false coverage.
+  Luo installs a CGLP cut only from complete box coverage with finite audited
+  raw-dual rows; otherwise it exits as `oracle_incomplete` or
+  `wall_time_limit`. A targeted regression also exercises the legitimate case
+  where a timed child split retains a dual-backed parent leaf and may still
+  support a valid CGLP cut.
+- Regenerated focused case30 budget evidence at
+  `results/experiments/pglib_case30_pst2_comparators_budgeted-b4-60s.json/.md`
+  and
+  `results/experiments/pglib_case30_pst2_comparators_budgeted-m-60s.json/.md`.
+  Against a `60 s` outer request, B4 stops at `60.820 s` after `63` OBBT
+  targets and M at `60.077 s` after `21` OBBT targets plus `56` pOBBT rows.
+  Both retain one certified root leaf, contribute one valid main-loop CGLP
+  cut, and report `PARTIAL / wall_time_limit`; the former fourfold budget
+  overrun is removed. This closes the budget-control implementation milestone,
+  not the publication experiment program. The next critical run is the
+  corrected equal-budget `300 s` B3/B4/B5/M matrix.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

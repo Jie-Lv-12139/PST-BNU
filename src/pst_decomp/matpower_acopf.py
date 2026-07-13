@@ -35,6 +35,32 @@ class MatpowerACOPFResult:
     solver_status_code: int
 
 
+def build_unsolved_matpower_acopf_result(
+    study: MatpowerPSTCase,
+    tap_vector: Sequence[int],
+    *,
+    status: str = "WALL_TIME_LIMIT_NO_SOLUTION",
+) -> MatpowerACOPFResult:
+    taps = study.validate_tap_vector(tap_vector)
+    return MatpowerACOPFResult(
+        status=status,
+        tap_vector=taps,
+        objective=float("inf"),
+        lower_bound=float("-inf"),
+        relative_gap=float("inf"),
+        runtime_seconds=0.0,
+        pg_mw=(),
+        qg_mvar=(),
+        vm=(),
+        va_deg=(),
+        branch_from_mva=(),
+        branch_to_mva=(),
+        max_power_balance_residual_mva=float("inf"),
+        max_limit_violation=float("inf"),
+        solver_status_code=-1,
+    )
+
+
 @dataclass(frozen=True)
 class MatpowerACOPFSolveOptions:
     bound_focus: bool = False

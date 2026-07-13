@@ -269,7 +269,10 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         cglp = make_mock_zero_gap_cglp(study.selector_layout.width, objective)
         with (
             patch("pst_decomp.matpower_luo.time") as mocked_time,
-            patch("pst_decomp.matpower_luo._solve_oracle", return_value=oracle),
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                return_value=oracle,
+            ) as solve_oracle,
             patch(
                 "pst_decomp.matpower_luo._build_scenario_cglp_cut",
                 return_value=cglp,
@@ -287,6 +290,10 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertGreaterEqual(result.wall_seconds, 1.0)
         self.assertEqual(result.termination_reason, "gap_tolerance")
         self.assertEqual(result.status, "PASS")
+        self.assertAlmostEqual(
+            solve_oracle.call_args.kwargs["max_wall_seconds"],
+            0.5,
+        )
 
     def test_expired_certificate_budget_preserves_gap_reason_but_is_partial(self):
         study = build_case5_study(taps=(-1, 0, 1))

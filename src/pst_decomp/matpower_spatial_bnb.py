@@ -2,14 +2,22 @@ from __future__ import annotations
 
 import heapq
 import math
+import time
 from dataclasses import dataclass
 from typing import Sequence
 
-from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
+from .matpower_acopf import (
+    MatpowerACOPFResult,
+    build_unsolved_matpower_acopf_result,
+    solve_fixed_tap_acopf,
+)
 from .matpower_kocuk import (
+    CERTIFIED_INFEASIBLE_STATUSES,
+    CERTIFIED_NODE_STATUSES,
     MatpowerKocukCutLoopResult,
     MatpowerKocukNodeResult,
     SOLVED_STATUSES,
+    build_matpower_kocuk_unsolved_result,
     build_matpower_root_bounds,
     solve_matpower_kocuk_root_cut_loop,
 )
@@ -68,6 +76,9 @@ class MatpowerFixedTapSpatialBNBResult:
     cycle_mccormick_cut_count: int = 0
     cycle_discretized_mccormick_cut_count: int = 0
     cycle_sdp_cut_count: int = 0
+    wall_seconds: float = 0.0
+    wall_time_limit_seconds: float | None = None
+    time_limit_reached: bool = False
 
 
 @dataclass(frozen=True)
@@ -99,11 +110,15 @@ def solve_matpower_fixed_tap_spatial_bnb(
     ac_time_limit_seconds: float = 300.0,
     solver_name: str = "CLARABEL",
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
+    max_wall_seconds: float | None = None,
 ) -> MatpowerFixedTapSpatialBNBResult:
     if relative_gap_tolerance < 0.0 or angle_tolerance < 0.0:
         raise ValueError("spatial tolerances must be nonnegative")
     if min_solved_nodes < 1:
         raise ValueError("min_solved_nodes must be positive")
+    wall_limit = _normalise_wall_limit(max_wall_seconds)
+    start = time.perf_counter()
+    deadline = start + wall_limit if wall_limit is not None else None
     taps = study.validate_tap_vector(tap_vector)
     root = dict(root_bounds or build_matpower_root_bounds(study))
     if use_kocuk_callback_policy:
@@ -114,12 +129,38 @@ def solve_matpower_fixed_tap_spatial_bnb(
         use_cycle_mccormick = True
         use_cycle_discretized_mccormick = True
         use_cycle_sdp = True
+    remaining = _remaining_seconds(deadline)
+    if remaining is not None and remaining <= 0.0:
+        return _expired_spatial_result(
+            study,
+            taps,
+            root,
+            build_unsolved_matpower_acopf_result(study, taps),
+            use_kocuk_callback_policy,
+            len(parametric_obbt_cuts),
+            start,
+            wall_limit,
+            solver_name,
+        )
     ac_result = solve_fixed_tap_acopf(
         study,
         taps,
-        time_limit_seconds=ac_time_limit_seconds,
+        time_limit_seconds=_ac_budget(ac_time_limit_seconds, remaining),
     )
     upper_bound = ac_result.objective
+    remaining = _remaining_seconds(deadline)
+    if remaining is not None and remaining <= 0.0:
+        return _expired_spatial_result(
+            study,
+            taps,
+            root,
+            ac_result,
+            use_kocuk_callback_policy,
+            len(parametric_obbt_cuts),
+            start,
+            wall_limit,
+            solver_name,
+        )
     root_solve = _solve_node(
         study,
         taps,
@@ -135,6 +176,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
         cut_tolerance=cut_tolerance,
         solver_name=solver_name,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        max_wall_seconds=remaining,
     )
     root_leaf = MatpowerSpatialLeaf(0, 0, root, root_solve.node, "open")
     heap: list[tuple[float, int, MatpowerSpatialLeaf]] = [
@@ -145,9 +187,20 @@ def solve_matpower_fixed_tap_spatial_bnb(
     solved_nodes = 1
     counter = 0
     metrics = _metrics_from_solve(root_solve)
+    budget_stopped = False
 
     while heap:
         frontier = terminal + tuple(item[2] for item in heap)
+        if _deadline_reached(deadline):
+            leaves = tuple(
+                _with_termination(leaf, "time_limit") for leaf in frontier
+            )
+            return _result(
+                "TIME_LIMIT", study, taps, upper_bound, solved_nodes, root,
+                leaves, traces, ac_result, use_kocuk_callback_policy, metrics,
+                len(parametric_obbt_cuts), start, wall_limit, True,
+            )
+
         lower_bound = _global_lower_bound(frontier)
         if _gap_closed(
             upper_bound,
@@ -163,12 +216,22 @@ def solve_matpower_fixed_tap_spatial_bnb(
             return _result(
                 "PASS", study, taps, upper_bound, solved_nodes, root,
                 leaves, traces, ac_result, use_kocuk_callback_policy, metrics,
-                len(parametric_obbt_cuts),
+                len(parametric_obbt_cuts), start, wall_limit, False,
             )
 
         _bound, _order, leaf = heapq.heappop(heap)
+        if leaf.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES:
+            terminal += (_with_termination(leaf, "infeasible"),)
+            continue
         if leaf.node.solver_status not in SOLVED_STATUSES:
-            terminal += (_with_termination(leaf, "solver_status"),)
+            timed_out = _node_time_limit(root_solve) if leaf.leaf_id == 0 else False
+            budget_stopped = budget_stopped or timed_out
+            terminal += (
+                _with_termination(
+                    leaf,
+                    "time_limit" if timed_out else "solver_status",
+                ),
+            )
             continue
         if (
             leaf.node.lower_bound >= upper_bound - 1e-7
@@ -188,18 +251,20 @@ def solve_matpower_fixed_tap_spatial_bnb(
             continue
 
         variable, split_value = branch
-        traces += (
-            MatpowerSpatialNodeTrace(
-                leaf.leaf_id,
-                leaf.depth,
-                leaf.node.lower_bound,
-                leaf.node.max_angle_residual,
-                variable,
-                split_value,
-            ),
-        )
-        for child_bounds in _split_bounds(leaf.bounds, variable, split_value):
-            counter += 1
+        child_solves: tuple[tuple[Bounds, _NodeSolve], ...] = ()
+        split_bounds = _split_bounds(leaf.bounds, variable, split_value)
+        branch_timed_out = False
+        branch_solver_failed = False
+        for child_index, child_bounds in enumerate(split_bounds):
+            remaining = _remaining_seconds(deadline)
+            if remaining is not None and remaining <= 0.0:
+                branch_timed_out = True
+                break
+            child_budget = (
+                remaining / (len(split_bounds) - child_index)
+                if remaining is not None
+                else None
+            )
             child = _solve_node(
                 study,
                 taps,
@@ -215,7 +280,36 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 cut_tolerance=cut_tolerance,
                 solver_name=solver_name,
                 parametric_obbt_cuts=parametric_obbt_cuts,
+                max_wall_seconds=child_budget,
             )
+            if child.node.solver_status not in CERTIFIED_NODE_STATUSES:
+                branch_timed_out = (
+                    _node_time_limit(child) or _deadline_reached(deadline)
+                )
+                branch_solver_failed = not branch_timed_out
+                break
+            child_solves += ((child_bounds, child),)
+        if branch_timed_out or branch_solver_failed or len(child_solves) != 2:
+            budget_stopped = budget_stopped or branch_timed_out
+            terminal += (
+                _with_termination(
+                    leaf,
+                    "time_limit" if branch_timed_out else "solver_status",
+                ),
+            )
+            continue
+        traces += (
+            MatpowerSpatialNodeTrace(
+                leaf.leaf_id,
+                leaf.depth,
+                leaf.node.lower_bound,
+                leaf.node.max_angle_residual,
+                variable,
+                split_value,
+            ),
+        )
+        for child_bounds, child in child_solves:
+            counter += 1
             solved_nodes += 1
             metrics = _add_metrics(metrics, _metrics_from_solve(child))
             child_leaf = MatpowerSpatialLeaf(
@@ -228,13 +322,22 @@ def solve_matpower_fixed_tap_spatial_bnb(
             heapq.heappush(heap, (child.node.lower_bound, counter, child_leaf))
 
     lower_bound = _global_lower_bound(terminal)
-    status = "PASS" if _gap_closed(
-        upper_bound, lower_bound, relative_gap_tolerance
-    ) else "NODE_LIMIT_OR_STALLED"
+    gap_closed = (
+        _gap_closed(upper_bound, lower_bound, relative_gap_tolerance)
+        and solved_nodes >= min_solved_nodes
+    )
+    time_limit_reached = budget_stopped or _deadline_reached(deadline)
+    status = (
+        "PASS"
+        if gap_closed
+        else "TIME_LIMIT"
+        if time_limit_reached
+        else "NODE_LIMIT_OR_STALLED"
+    )
     return _result(
         status, study, taps, upper_bound, solved_nodes, root,
         terminal, traces, ac_result, use_kocuk_callback_policy, metrics,
-        len(parametric_obbt_cuts),
+        len(parametric_obbt_cuts), start, wall_limit, time_limit_reached,
     )
 
 
@@ -254,10 +357,18 @@ def _solve_node(
     cut_tolerance,
     solver_name,
     parametric_obbt_cuts,
+    max_wall_seconds,
 ) -> _NodeSolve:
+    wall_limit = _normalise_wall_limit(max_wall_seconds)
+    start = time.perf_counter()
+    deadline = start + wall_limit if wall_limit is not None else None
     obbt = None
     solve_bounds = bounds
+    remaining = _remaining_seconds(deadline)
+    if remaining is not None and remaining <= 0.0:
+        return _expired_node_solve(study, taps, solver_name)
     if use_obbt_bound_tightening:
+        obbt_budget = remaining * 0.8 if remaining is not None else None
         obbt = solve_matpower_obbt_bounds(
             study,
             taps,
@@ -265,8 +376,12 @@ def _solve_node(
             use_dual_improvement=use_obbt_dual_improvement,
             improvement_tolerance=max(1e-7, cut_tolerance),
             parametric_obbt_cuts=parametric_obbt_cuts,
+            max_wall_seconds=obbt_budget,
         )
         solve_bounds = obbt.bounds
+    remaining = _remaining_seconds(deadline)
+    if remaining is not None and remaining <= 0.0:
+        return _expired_node_solve(study, taps, solver_name, obbt=obbt)
     loop = solve_matpower_kocuk_root_cut_loop(
         study,
         taps,
@@ -280,6 +395,7 @@ def _solve_node(
         use_edge_minor_cuts=use_edge_minor_cuts,
         use_angle_envelopes=use_angle_envelopes,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        max_wall_seconds=remaining,
     )
     return _NodeSolve(loop.node, loop, obbt)
 
@@ -375,10 +491,17 @@ def _result(
     policy,
     metrics,
     parametric_obbt_cut_count,
+    start,
+    wall_limit,
+    time_limit_reached,
 ) -> MatpowerFixedTapSpatialBNBResult:
     lower_bound = _global_lower_bound(leaves)
-    absolute_gap = max(0.0, upper_bound - lower_bound)
-    relative_gap = absolute_gap / max(abs(upper_bound), 1.0)
+    if math.isfinite(upper_bound) and math.isfinite(lower_bound):
+        absolute_gap = max(0.0, upper_bound - lower_bound)
+        relative_gap = absolute_gap / max(abs(upper_bound), 1.0)
+    else:
+        absolute_gap = float("inf")
+        relative_gap = float("inf")
     dual_backed = sum(leaf.node.dual_available for leaf in leaves)
     return MatpowerFixedTapSpatialBNBResult(
         status=status,
@@ -411,4 +534,98 @@ def _result(
         cycle_mccormick_cut_count=metrics[3],
         cycle_discretized_mccormick_cut_count=metrics[4],
         cycle_sdp_cut_count=metrics[5],
+        wall_seconds=time.perf_counter() - start,
+        wall_time_limit_seconds=wall_limit,
+        time_limit_reached=time_limit_reached,
     )
+
+
+def _expired_spatial_result(
+    study,
+    taps,
+    root,
+    ac_result,
+    policy,
+    parametric_obbt_cut_count,
+    start,
+    wall_limit,
+    solver_name,
+) -> MatpowerFixedTapSpatialBNBResult:
+    solve = _expired_node_solve(study, taps, solver_name)
+    leaf = MatpowerSpatialLeaf(0, 0, root, solve.node, "time_limit")
+    return _result(
+        "TIME_LIMIT",
+        study,
+        taps,
+        ac_result.objective,
+        0,
+        root,
+        (leaf,),
+        (),
+        ac_result,
+        policy,
+        _metrics_from_solve(solve),
+        parametric_obbt_cut_count,
+        start,
+        wall_limit,
+        True,
+    )
+
+
+def _expired_node_solve(
+    study,
+    taps,
+    solver_name,
+    *,
+    obbt=None,
+) -> _NodeSolve:
+    node = build_matpower_kocuk_unsolved_result(
+        study,
+        taps,
+        solver_name=solver_name,
+    )
+    loop = MatpowerKocukCutLoopResult(
+        node=node,
+        solve_count=0,
+        cycle_basis_count=0,
+        cycle_mccormick_cut_count=0,
+        cycle_discretized_mccormick_cut_count=0,
+        cycle_sdp_cut_count=0,
+        max_separated_violation=0.0,
+        final_separation_violation=0.0,
+        time_limit_reached=True,
+    )
+    return _NodeSolve(node, loop, obbt)
+
+
+def _normalise_wall_limit(value: float | None) -> float | None:
+    if value is None:
+        return None
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value <= 0.0
+    ):
+        raise ValueError("spatial wall limit must be finite and positive")
+    return float(value)
+
+
+def _remaining_seconds(deadline: float | None) -> float | None:
+    return None if deadline is None else deadline - time.perf_counter()
+
+
+def _deadline_reached(deadline: float | None) -> bool:
+    return deadline is not None and time.perf_counter() >= deadline
+
+
+def _node_time_limit(solve: _NodeSolve) -> bool:
+    return bool(getattr(solve.loop, "time_limit_reached", False)) or str(
+        solve.node.solver_status
+    ).lower() in {"user_limit", "time_limit", "timelimit"}
+
+
+def _ac_budget(configured: float, remaining: float | None) -> float:
+    if remaining is None:
+        return configured
+    return min(configured, 0.75 * remaining)

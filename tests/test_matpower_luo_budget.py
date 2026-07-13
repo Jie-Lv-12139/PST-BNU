@@ -99,19 +99,31 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 return_value=spatial,
             ) as solve_spatial,
         ):
-            luo_module._solve_oracle(_context(), (0,), "B5", 1, 19.0)
+            luo_module._solve_oracle(
+                _context(),
+                (0,),
+                "B5",
+                1,
+                19.0,
+                max_wall_seconds=7.0,
+            )
             luo_module._solve_branching_certificate_oracle(
                 _context(),
                 (0,),
                 "M",
                 31,
                 23.0,
+                max_wall_seconds=11.0,
             )
 
         self.assertEqual(solve_spatial.call_count, 2)
         self.assertEqual(
             [call.kwargs["ac_time_limit_seconds"] for call in solve_spatial.call_args_list],
             [19.0, 23.0],
+        )
+        self.assertEqual(
+            [call.kwargs["max_wall_seconds"] for call in solve_spatial.call_args_list],
+            [7.0, 11.0],
         )
 
 

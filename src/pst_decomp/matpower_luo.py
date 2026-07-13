@@ -10,7 +10,10 @@ from .luo_mehrotra_decomposition import (
     aggregate_scenario_cuts,
     solve_worst_case_distribution,
 )
-from .matpower_acopf import solve_fixed_tap_acopf
+from .matpower_acopf import (
+    build_unsolved_matpower_acopf_result,
+    solve_fixed_tap_acopf,
+)
 from .matpower_cglp import (
     fixed_product_selector_region,
     product_selector_complement_region,
@@ -209,9 +212,12 @@ def solve_matpower_luo_decomposition(
         if incumbent_tap is not None and current_gap <= relative_gap_tolerance:
             termination_reason = "gap_tolerance"
             break
-        if wall_limit is not None and time.perf_counter() - start >= wall_limit:
-            termination_reason = "wall_time_limit"
-            break
+        oracle_wall_seconds = None
+        if wall_limit is not None:
+            oracle_wall_seconds = wall_limit - (time.perf_counter() - start)
+            if oracle_wall_seconds <= 0.0:
+                termination_reason = "wall_time_limit"
+                break
         if iteration_limit is not None and len(iterations) >= iteration_limit:
             termination_reason = "iteration_limit"
             break
@@ -232,10 +238,44 @@ def solve_matpower_luo_decomposition(
                 method,
                 1 if method == "B5" else max_spatial_nodes,
                 oracle_ac_limit,
+                max_wall_seconds=(
+                    oracle_wall_seconds / len(contexts)
+                    if oracle_wall_seconds is not None
+                    else None
+                ),
             )
             for context in contexts
         )
         oracles += scenario_oracles
+        scenario_upper = tuple(oracle.upper_bound for oracle in scenario_oracles)
+        finite_upper = all(math.isfinite(value) for value in scenario_upper)
+        upper_probabilities: tuple[float, ...] = ()
+        if finite_upper:
+            upper_probabilities = solve_worst_case_distribution(
+                scenario_upper,
+                nominal=nominal,
+                total_variation_radius=total_variation_radius,
+            )
+            candidate_upper = sum(
+                probability * value
+                for probability, value in zip(upper_probabilities, scenario_upper)
+            )
+            if candidate_upper < incumbent_upper:
+                incumbent_upper = candidate_upper
+                incumbent_tap = selected_tap
+                incumbent_probabilities = upper_probabilities
+        evaluated += (selected_tap,)
+        if (
+            not finite_upper
+            or not all(_oracle_supports_cglp(oracle) for oracle in scenario_oracles)
+        ):
+            termination_reason = (
+                "wall_time_limit"
+                if wall_limit is not None
+                and time.perf_counter() - start >= wall_limit
+                else "oracle_incomplete"
+            )
+            break
         scenario_cglp = tuple(
             _build_scenario_cglp_cut(
                 oracle,
@@ -277,21 +317,6 @@ def solve_matpower_luo_decomposition(
         )
         cuts += (new_cut,)
 
-        scenario_upper = tuple(oracle.upper_bound for oracle in scenario_oracles)
-        upper_probabilities = solve_worst_case_distribution(
-            scenario_upper,
-            nominal=nominal,
-            total_variation_radius=total_variation_radius,
-        )
-        candidate_upper = sum(
-            probability * value
-            for probability, value in zip(upper_probabilities, scenario_upper)
-        )
-        if candidate_upper < incumbent_upper:
-            incumbent_upper = candidate_upper
-            incumbent_tap = selected_tap
-            incumbent_probabilities = upper_probabilities
-        evaluated += (selected_tap,)
         updated_master = solve_factorized_master(study, cuts, global_floor)
         gap = _relative_gap(incumbent_upper, updated_master.lower_bound)
         iterations += (
@@ -333,57 +358,79 @@ def solve_matpower_luo_decomposition(
         and (wall_limit is None or time.perf_counter() - start < wall_limit)
     ):
         certificate_start = time.perf_counter()
-        certificate_oracles = tuple(
-            _solve_branching_certificate_oracle(
-                context,
-                incumbent_tap,
-                method,
-                max_spatial_nodes,
-                oracle_ac_limit,
+        certificate_wall_seconds = (
+            (wall_limit - (certificate_start - start)) / len(contexts)
+            if wall_limit is not None
+            else None
+        )
+        certificate_oracles = (
+            tuple(
+                _solve_branching_certificate_oracle(
+                    context,
+                    incumbent_tap,
+                    method,
+                    max_spatial_nodes,
+                    oracle_ac_limit,
+                    max_wall_seconds=certificate_wall_seconds,
+                )
+                for context in contexts
             )
-            for context in contexts
+            if certificate_wall_seconds is None or certificate_wall_seconds > 0.0
+            else ()
         )
-        certificate_cglp = tuple(
-            _build_scenario_cglp_cut(
-                oracle,
-                layout,
-                incumbent_tap,
-                context.floor,
+        certificate_ready = bool(certificate_oracles) and all(
+            _oracle_supports_cglp(oracle) for oracle in certificate_oracles
+        )
+        if certificate_ready:
+            certificate_cglp = tuple(
+                _build_scenario_cglp_cut(
+                    oracle,
+                    layout,
+                    incumbent_tap,
+                    context.floor,
+                )
+                for context, oracle in zip(contexts, certificate_oracles)
             )
-            for context, oracle in zip(contexts, certificate_oracles)
-        )
-        certificate_y = layout.encode(incumbent_tap)
-        certificate_values = tuple(
-            item.scenario_cut.value(certificate_y) for item in certificate_cglp
-        )
-        certificate_probabilities = solve_worst_case_distribution(
-            certificate_values,
-            nominal=nominal,
-            total_variation_radius=total_variation_radius,
-        )
-        certificate_aggregate = aggregate_scenario_cuts(
-            probabilities=certificate_probabilities,
-            scenario_cuts=tuple(item.scenario_cut for item in certificate_cglp),
-        )
-        cuts += (
-            MatpowerMasterCut(
-                coefficients=certificate_aggregate.coefficients,
-                constant=certificate_aggregate.constant,
-                source=f"luo_bnu_cglp_{method.lower()}_spatial_branching_certificate",
-                selected_tap_vector=incumbent_tap,
-                scenario_names=certificate_aggregate.scenario_names,
-                probabilities=certificate_aggregate.probabilities,
-                cglp_certificate_count=sum(len(item.certificates) for item in certificate_cglp),
-                max_cglp_certificate_residual=max(
-                    (item.max_certificate_residual for item in certificate_cglp),
-                    default=inf,
+            certificate_y = layout.encode(incumbent_tap)
+            certificate_values = tuple(
+                item.scenario_cut.value(certificate_y) for item in certificate_cglp
+            )
+            certificate_probabilities = solve_worst_case_distribution(
+                certificate_values,
+                nominal=nominal,
+                total_variation_radius=total_variation_radius,
+            )
+            certificate_aggregate = aggregate_scenario_cuts(
+                probabilities=certificate_probabilities,
+                scenario_cuts=tuple(item.scenario_cut for item in certificate_cglp),
+            )
+            cuts += (
+                MatpowerMasterCut(
+                    coefficients=certificate_aggregate.coefficients,
+                    constant=certificate_aggregate.constant,
+                    source=(
+                        f"luo_bnu_cglp_{method.lower()}_"
+                        "spatial_branching_certificate"
+                    ),
+                    selected_tap_vector=incumbent_tap,
+                    scenario_names=certificate_aggregate.scenario_names,
+                    probabilities=certificate_aggregate.probabilities,
+                    cglp_certificate_count=sum(
+                        len(item.certificates) for item in certificate_cglp
+                    ),
+                    max_cglp_certificate_residual=max(
+                        (item.max_certificate_residual for item in certificate_cglp),
+                        default=inf,
+                    ),
+                    raw_dual_row_count=sum(
+                        oracle.raw_dual_row_count for oracle in certificate_oracles
+                    ),
+                    missing_dual_row_count=sum(
+                        oracle.missing_dual_row_count
+                        for oracle in certificate_oracles
+                    ),
                 ),
-                raw_dual_row_count=sum(oracle.raw_dual_row_count for oracle in certificate_oracles),
-                missing_dual_row_count=sum(
-                    oracle.missing_dual_row_count for oracle in certificate_oracles
-                ),
-            ),
-        )
+            )
         oracles += certificate_oracles
         branching_certificate_solved_nodes = min(
             (oracle.spatial_nodes for oracle in certificate_oracles),
@@ -391,7 +438,7 @@ def solve_matpower_luo_decomposition(
         )
         branching_certificate_status = (
             "PASS"
-            if certificate_oracles
+            if certificate_ready
             and all(
                 oracle.spatial_status == "PASS"
                 and oracle.spatial_nodes >= 3
@@ -602,22 +649,52 @@ def _initial_master_cuts(study, contexts, nominal, radius):
         )
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
     return min(context.floor for context in contexts), cuts
-def _solve_oracle(context, tap_vector, method, max_spatial_nodes, oracle_ac_time_limit_seconds):
+def _solve_oracle(
+    context,
+    tap_vector,
+    method,
+    max_spatial_nodes,
+    oracle_ac_time_limit_seconds,
+    *,
+    max_wall_seconds=None,
+):
+    oracle_start = time.perf_counter()
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
     )
     root = build_matpower_root_bounds(context.study)
     if method == "B3":
+        node_budget = (
+            min(5.0, 0.2 * max_wall_seconds)
+            if max_wall_seconds is not None
+            else None
+        )
         node = solve_matpower_kocuk_node(
             context.study,
             tap_vector,
             root,
             use_edge_minor_cuts=False,
             use_angle_envelopes=False,
+            time_limit_seconds=node_budget,
         )
-        ac = solve_fixed_tap_acopf(
-            context.study, tap_vector, time_limit_seconds=oracle_ac_time_limit_seconds
+        remaining = (
+            max_wall_seconds - (time.perf_counter() - oracle_start)
+            if max_wall_seconds is not None
+            else None
         )
+        ac = (
+            build_unsolved_matpower_acopf_result(context.study, tap_vector)
+            if remaining is not None and remaining <= 0.0
+            else solve_fixed_tap_acopf(
+                context.study,
+                tap_vector,
+                time_limit_seconds=min(
+                    oracle_ac_time_limit_seconds,
+                    remaining if remaining is not None else oracle_ac_time_limit_seconds,
+                ),
+            )
+        )
+        leaf_nodes = _dual_backed_nodes((node,))
         return _oracle_record(
             context,
             tap_vector,
@@ -627,7 +704,7 @@ def _solve_oracle(context, tap_vector, method, max_spatial_nodes, oracle_ac_time
             "ROOT_SOCP",
             1,
             "PASS",
-            (node,),
+            leaf_nodes,
             0,
             0,
             0,
@@ -645,14 +722,11 @@ def _solve_oracle(context, tap_vector, method, max_spatial_nodes, oracle_ac_time
         max_nodes=max_spatial_nodes,
         use_kocuk_callback_policy=True,
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        max_wall_seconds=max_wall_seconds,
         parametric_obbt_cuts=pobbt_cuts,
     )
-    dual_leaf_nodes = tuple(
-        leaf.node
-        for leaf in spatial.leaves
-        if leaf.node.solver_status in SOLVED_STATUSES
-        and leaf.node.dual_available
-        and math.isfinite(leaf.node.dual_objective_value)
+    dual_leaf_nodes = _dual_backed_nodes(
+        tuple(leaf.node for leaf in spatial.leaves)
     )
     return _oracle_record(
         context,
@@ -675,7 +749,13 @@ def _solve_oracle(context, tap_vector, method, max_spatial_nodes, oracle_ac_time
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
     )
 def _solve_branching_certificate_oracle(
-    context, tap_vector, method, max_spatial_nodes, oracle_ac_time_limit_seconds
+    context,
+    tap_vector,
+    method,
+    max_spatial_nodes,
+    oracle_ac_time_limit_seconds,
+    *,
+    max_wall_seconds=None,
 ):
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
@@ -690,14 +770,11 @@ def _solve_branching_certificate_oracle(
         min_solved_nodes=3,
         use_kocuk_callback_policy=True,
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        max_wall_seconds=max_wall_seconds,
         parametric_obbt_cuts=pobbt_cuts,
     )
-    dual_leaf_nodes = tuple(
-        leaf.node
-        for leaf in spatial.leaves
-        if leaf.node.solver_status in SOLVED_STATUSES
-        and leaf.node.dual_available
-        and math.isfinite(leaf.node.dual_objective_value)
+    dual_leaf_nodes = _dual_backed_nodes(
+        tuple(leaf.node for leaf in spatial.leaves)
     )
     return _oracle_record(
         context,
@@ -763,6 +840,26 @@ def _oracle_record(
         ac_limit_violation=ac_limit_violation,
         leaf_nodes=leaf_nodes,
         obbt_solver_failure_count=obbt_solver_failure_count,
+    )
+
+
+def _dual_backed_nodes(nodes):
+    return tuple(
+        node
+        for node in nodes
+        if node.solver_status in SOLVED_STATUSES
+        and node.dual_available
+        and math.isfinite(node.dual_objective_value)
+        and math.isfinite(node.dual_objective_gap)
+    )
+
+
+def _oracle_supports_cglp(oracle) -> bool:
+    return (
+        oracle.coverage_status == "PASS"
+        and oracle.raw_dual_row_count > 0
+        and oracle.missing_dual_row_count == 0
+        and math.isfinite(oracle.max_dual_objective_gap)
     )
 
 
