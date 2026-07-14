@@ -2,8 +2,10 @@ import unittest
 from dataclasses import replace
 from math import cos, isfinite, sin
 from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import numpy as np
+import pst_decomp.ring_socp_node as ring_socp_node
 
 from pst_decomp.ring_ac_pst import RingACCase, RingBranch, solve_ring_fixed_tap
 from pst_decomp.ring_cycle_mccormick import (
@@ -42,6 +44,52 @@ from pst_decomp.ring_two_stage_decomposition import (
 
 
 class RingSolverBackedSpatialBNBTests(unittest.TestCase):
+    def test_clarabel_node_solves_request_certificate_grade_tolerances(self):
+        problem = SimpleNamespace(
+            status="optimal",
+            solve=Mock(return_value=1.25),
+        )
+
+        status, value = ring_socp_node._solve_problem(problem, "CLARABEL")
+
+        self.assertEqual(status, "optimal")
+        self.assertEqual(value, 1.25)
+        problem.solve.assert_called_once_with(
+            solver="CLARABEL",
+            tol_gap_abs=1e-10,
+            tol_gap_rel=1e-10,
+            tol_feas=1e-10,
+            max_iter=500,
+        )
+
+    def test_unsolved_clarabel_status_falls_through_to_gurobi(self):
+        problem = SimpleNamespace()
+        with (
+            patch.object(
+                ring_socp_node.cp,
+                "installed_solvers",
+                return_value=("CLARABEL", "GUROBI"),
+            ),
+            patch.object(
+                ring_socp_node,
+                "_solve_problem",
+                side_effect=(
+                    ("user_limit", float("inf")),
+                    ("optimal", 1.25),
+                ),
+            ) as solve_problem,
+        ):
+            solver, status, value = ring_socp_node._solve_with_fallback(
+                problem,
+                "CLARABEL",
+            )
+
+        self.assertEqual((solver, status, value), ("GUROBI", "optimal", 1.25))
+        self.assertEqual(
+            tuple(call.args[1] for call in solve_problem.call_args_list),
+            ("CLARABEL", "GUROBI"),
+        )
+
     def test_cycle_sdp_workspace_reuses_dpp_solver_models(self):
         case = RingACCase.sample()
         bounds = build_ring_root_bounds(case)

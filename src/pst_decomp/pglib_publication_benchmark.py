@@ -211,6 +211,7 @@ def run_pglib_publication_benchmark(
     parametric_obbt_variable_names: Sequence[str] | None = None,
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
+    direct_ac_time_limit_seconds: float = 60.0,
     direct_pobbt_time_limit_seconds: float | None = None,
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
@@ -240,7 +241,13 @@ def run_pglib_publication_benchmark(
     direct_pobbt_limit = normalise_perspective_time_limit(
         direct_pobbt_time_limit_seconds
     )
+    effective_direct_ac_limit = float(direct_ac_time_limit_seconds)
     configuration = dict(_normalise_run_configuration(run_configuration))
+    if "B2" in selected_methods:
+        configuration["direct_time_limit_seconds"] = float(
+            direct_time_limit_seconds
+        )
+        configuration["direct_ac_time_limit_seconds"] = effective_direct_ac_limit
     if direct_pobbt_limit is not None:
         configuration["direct_pobbt_time_limit_seconds"] = direct_pobbt_limit
     normalized_run_configuration = _normalise_run_configuration(configuration)
@@ -309,6 +316,7 @@ def run_pglib_publication_benchmark(
             perspective_core_weight,
             parametric_obbt_variable_names,
             direct_time_limit_seconds,
+            effective_direct_ac_limit,
             luo_max_wall_seconds,
             oracle_ac_time_limit_seconds,
             direct_pool_wall_seconds,
@@ -470,6 +478,7 @@ def _run_method(
     core_weight,
     variable_names,
     direct_time_limit_seconds=300.0,
+    direct_ac_time_limit_seconds=60.0,
     luo_max_wall_seconds=1800.0,
     oracle_ac_time_limit_seconds=300.0,
     direct_pool_wall_seconds=0.0,
@@ -502,6 +511,7 @@ def _run_method(
         direct = solve_matpower_direct_disjunction(
             study,
             time_limit_seconds=direct_time_limit_seconds,
+            ac_time_limit_seconds=direct_ac_time_limit_seconds,
             parametric_obbt_cuts=(direct_pool.cuts if direct_pool is not None else ()),
         )
         return _direct_row(

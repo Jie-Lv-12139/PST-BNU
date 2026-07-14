@@ -1015,7 +1015,14 @@ def _cycle_sdp_constraints(
 
 def _solve_problem(problem: cp.Problem, solver_name: str) -> tuple[str, float]:
     kwargs = {"solver": solver_name}
-    if solver_name == "GUROBI":
+    if solver_name == "CLARABEL":
+        kwargs.update(
+            tol_gap_abs=1e-10,
+            tol_gap_rel=1e-10,
+            tol_feas=1e-10,
+            max_iter=500,
+        )
+    elif solver_name == "GUROBI":
         kwargs["QCPDual"] = 1
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
@@ -1031,13 +1038,18 @@ def _solve_with_fallback(problem: cp.Problem, requested_solver: str) -> tuple[st
         )
     )
     last_error: Exception | None = None
+    last_outcome: tuple[str, str, float] | None = None
     for solver_name in solver_candidates:
         try:
             status, value = _solve_problem(problem, solver_name)
         except Exception as exc:
             last_error = exc
             continue
-        return solver_name, status, value
+        last_outcome = (solver_name, status, value)
+        if status in SOLVED_STATUSES:
+            return last_outcome
+    if last_outcome is not None:
+        return last_outcome
     if last_error is not None:
         raise last_error
     raise RuntimeError("no conic solver is installed")

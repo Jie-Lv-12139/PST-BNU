@@ -494,6 +494,7 @@ def run_named_publication_matrix(
     placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
     placement_time_limit_seconds: float = 300.0,
     direct_time_limit_seconds: float = 300.0,
+    direct_ac_time_limit_seconds: float = 60.0,
     direct_pobbt_time_limit_seconds: float | None = None,
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
@@ -539,6 +540,7 @@ def run_named_publication_matrix(
         max_spatial_nodes=max_spatial_nodes,
         require_branching_certificate=require_branching_certificate,
         direct_time_limit_seconds=direct_time_limit_seconds,
+        direct_ac_time_limit_seconds=direct_ac_time_limit_seconds,
         direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
@@ -558,6 +560,7 @@ def run_named_publication_matrix(
         precomputed_zero_tap_ac=named.baseline_ac,
         precomputed_truth_audit=truth_reference,
         direct_time_limit_seconds=direct_time_limit_seconds,
+        direct_ac_time_limit_seconds=direct_ac_time_limit_seconds,
         direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
@@ -576,6 +579,7 @@ def _referenced_run_configuration(
     max_spatial_nodes: int | None,
     require_branching_certificate: bool,
     direct_time_limit_seconds: float,
+    direct_ac_time_limit_seconds: float,
     direct_pobbt_time_limit_seconds: float | None,
     truth_ac_time_limit_seconds: float,
     truth_global_gap_tolerance: float,
@@ -624,6 +628,7 @@ def _referenced_run_configuration(
         configuration = {
             **configuration,
             "direct_time_limit_seconds": direct_time_limit_seconds,
+            "direct_ac_time_limit_seconds": direct_ac_time_limit_seconds,
         }
         if direct_pobbt_time_limit_seconds is not None:
             configuration = {

@@ -866,11 +866,20 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertIsNone(result.truth_tap_vector)
         self.assertIsNone(result.truth_objective)
 
-    def test_direct_solver_budget_is_threaded_and_defaults_to_300_seconds(self):
+    def test_direct_solver_and_ac_budgets_are_threaded_separately(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
-        for requested, expected in ((None, 300.0), (17.5, 17.5)):
-            kwargs = {} if requested is None else {"direct_time_limit_seconds": requested}
-            with self.subTest(requested=requested):
+        cases = (
+            (None, None, 300.0, 60.0),
+            (17.5, None, 17.5, 60.0),
+            (17.5, 6.5, 17.5, 6.5),
+        )
+        for requested, ac_requested, expected, ac_expected in cases:
+            kwargs = {}
+            if requested is not None:
+                kwargs["direct_time_limit_seconds"] = requested
+            if ac_requested is not None:
+                kwargs["direct_ac_time_limit_seconds"] = ac_requested
+            with self.subTest(requested=requested, ac_requested=ac_requested):
                 with patch.object(
                     benchmark_module,
                     "solve_matpower_direct_disjunction",
@@ -887,6 +896,20 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 self.assertEqual(
                     direct_solve.call_args.kwargs["time_limit_seconds"],
                     expected,
+                )
+                self.assertEqual(
+                    direct_solve.call_args.kwargs["ac_time_limit_seconds"],
+                    ac_expected,
+                )
+                self.assertEqual(
+                    result.run_configuration_dict["direct_time_limit_seconds"],
+                    expected,
+                )
+                self.assertEqual(
+                    result.run_configuration_dict[
+                        "direct_ac_time_limit_seconds"
+                    ],
+                    ac_expected,
                 )
 
     def test_perspective_obbt_failures_are_visible_and_conservative(self):
@@ -1022,7 +1045,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         report = render_pglib_publication_benchmark_report(result)
         self.assertIn("| NA | 99.000000 | NA | NA | NA |", report)
 
-    def test_run_configuration_is_optional_json_and_report_metadata(self):
+    def test_run_configuration_records_b2_budgets_and_optional_metadata(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         with patch.object(
             benchmark_module,
@@ -1059,8 +1082,15 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             configured,
             run_configuration=tuple(record["run_configuration"].items()),
         )
-        self.assertNotIn("run_configuration", default_record)
-        self.assertNotIn("## Run Configuration", default_report)
+        self.assertEqual(
+            default_record["run_configuration"],
+            {
+                "direct_ac_time_limit_seconds": 60.0,
+                "direct_time_limit_seconds": 300.0,
+            },
+        )
+        self.assertIn("## Run Configuration", default_report)
+        self.assertIn("direct_ac_time_limit_seconds: `60.0`", default_report)
         self.assertEqual(
             record["run_configuration"]["max_spatial_nodes_requested"],
             31,

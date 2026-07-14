@@ -50,12 +50,22 @@ class MatpowerDirectDisjunctionResult:
 def solve_matpower_direct_disjunction(
     study: MatpowerPSTCase,
     *,
+    ac_time_limit_seconds: float,
     time_limit_seconds: float = 300.0,
     relative_gap_tolerance: float = 1e-6,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
 ) -> MatpowerDirectDisjunctionResult:
-    if time_limit_seconds <= 0.0:
+    misocp_time_limit = float(time_limit_seconds)
+    if not math.isfinite(misocp_time_limit) or misocp_time_limit <= 0.0:
         raise ValueError("direct-disjunction time limit must be positive")
+    effective_ac_time_limit = float(ac_time_limit_seconds)
+    if (
+        not math.isfinite(effective_ac_time_limit)
+        or effective_ac_time_limit <= 0.0
+    ):
+        raise ValueError(
+            "direct-disjunction AC recovery time limit must be positive"
+        )
     if relative_gap_tolerance < 0.0:
         raise ValueError("direct-disjunction gap tolerance must be nonnegative")
     if "GUROBI" not in cp.installed_solvers():
@@ -70,7 +80,7 @@ def solve_matpower_direct_disjunction(
     model.problem.solve(
         solver="GUROBI",
         verbose=False,
-        TimeLimit=float(time_limit_seconds),
+        TimeLimit=misocp_time_limit,
         MIPGap=min(float(relative_gap_tolerance), 1e-9),
         FeasibilityTol=1e-9,
         IntFeasTol=1e-9,
@@ -86,7 +96,7 @@ def solve_matpower_direct_disjunction(
     ac = solve_fixed_tap_acopf(
         study,
         selected_tap,
-        time_limit_seconds=time_limit_seconds,
+        time_limit_seconds=effective_ac_time_limit,
         relative_gap_tolerance=relative_gap_tolerance,
     )
     return _build_result(

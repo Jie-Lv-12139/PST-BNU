@@ -355,11 +355,47 @@ toward PST siting and sizing.
   strict/integrated and overall statuses remain `PARTIAL`. The unchanged
   `3.743520%` gap and B3's better feasible UB make this positive strict-tree
   execution evidence but negative G3 algorithmic-benefit evidence.
+- Completed the fair latest-code case57 B4/B5 comparison at the same immutable
+  placement and 300-second outer budget. B4 builds a seven-node spatial tree
+  but evaluates only zero tap and leaves LB zero. B5 completes two root-only
+  iterations, selects cost-free nonzero `(5,6,-6,6)`, and returns UB
+  `37784.65314549362`, LB `36394.61658012074`, and gap `3.678839%`; it is
+  strictly better than formal M in UB, LB, and gap. Lowering the B5 pOBBT share
+  from `0.25` to `0.15` reduces retained pOBBT rows from 56 to 32 but changes
+  none of the tap, iteration, UB, LB, or gap values. Further case57 budget-share
+  tuning is stopped; root-oracle/master throughput is the active bottleneck.
+- Split B2's direct MISOCP and AC-recovery limits after an ostensibly 300-second
+  diagnostic exposed `422.434 s` of accounted wall time: the old
+  `direct_time_limit_seconds=225` was independently reused by both phases. That
+  diagnostic is retained under an explicit `accounted422s` name and is not a
+  fair comparator; its raw configuration is marked
+  `INELIGIBLE_OVERSHOOT_DIAGNOSTIC`. The low-level direct solver now requires
+  an explicit AC budget, and the CLI default is `60 s`. The corrected case57
+  B2 row declares `75 s` pOBBT, `165 s`
+  MISOCP, and `60 s` AC budgets. It finishes in `222.974 s`, selects nonzero
+  `(6,6,-3,-6)`, and returns AC UB `37722.37543428651`, solver LB
+  `37529.66195088319`, gap `0.510873%`, AC residual `5.543e-11`, and zero
+  violation. pOBBT expiry keeps the artifact `PARTIAL`, but B2 dominates B5/M
+  in UB, LB, gap, and wall. This makes the case118 scale crossover, rather than
+  more case57 tree tuning, the next main contradiction.
+- A full-suite rerun exposed a reproducible numerical certificate failure in
+  the existing meshed-ring gate: default CLARABEL accuracy produced one raw
+  dual-objective gap `1.364e-7`, above the unchanged strict certificate cap
+  `1e-7`. The implementation does not enable post-hoc fallback and does not
+  relax that cap. Ring SOCP node solves now request CLARABEL absolute gap,
+  relative gap, and feasibility tolerances of `1e-10` with at most 500
+  iterations. A non-solved status now advances to the next installed conic
+  solver instead of suppressing fallback. The previously failing strict meshed
+  gate then passes with its solver-backed symbolic certificate intact.
 - The corrected Kocuk surfaces pass `66` tests plus `5` subtests, including
   active-principal-block equality, DPP reuse, gap-controlled branching, local
   OBBT targets, local cycle scheduling, parent-cut inheritance, transactional
   child coverage, and the existing ring/Matpower regressions. Case57 artifact
   checks pin placement, B3, root-only B5/M, and the formal strict M JSON.
+- Final verification after the controlled B2 budget split and strict ring
+  solver correction passes the complete suite: `526` tests plus `425`
+  subtests in `1514.40 s`. A repository-wide `compileall` pass over `src`,
+  `experiments`, and `tests` also succeeds.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

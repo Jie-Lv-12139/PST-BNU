@@ -216,6 +216,15 @@ that one model. B2 then calls the nonconvex ACOPF only for the MISOCP-selected
 tap to obtain a feasible UB. Its root MISOCP LB is valid but need not identify
 the AC-optimal tap; exhaustive B1 values never enter B2.
 
+B2 accounts for three distinct wall budgets: pOBBT preprocessing, the direct
+MISOCP, and fixed-tap AC recovery. `direct_time_limit_seconds` controls only
+the MISOCP and `direct_ac_time_limit_seconds` controls only AC recovery; the
+low-level solver requires the AC budget explicitly, while the publication CLI
+uses a visible `60 s` default. A fixed-budget publication row declares all
+three limits and reports their combined measured wall time. This prevents one
+nominal direct limit from being spent once by the MISOCP and a second time by
+AC recovery.
+
 The implemented Luo ablations are now defined without overlap:
 
 ```text
@@ -725,6 +734,13 @@ active no-selector path generates the complement-floor CGLP row before any
 tap-domain AC sweep, and strict solver-backed validation disables the
 post-hoc AC-sweep fallback. The all-tap AC sweep remains only as a legacy
 fallback outside the active proof path that connects BNU rows to the master.
+The ring SOCP node solver requests CLARABEL absolute-gap, relative-gap, and
+feasibility tolerances of `1e-10` with at most 500 iterations. This is a
+numerical realization of the existing certificate requirement: the accepted
+raw-dual gap cap remains `min(requested_tolerance, 1e-7)`, and tightening the
+solver does not enable the prohibited post-hoc AC-sweep fallback. An exception
+or non-solved CLARABEL status advances to the next installed conic solver; an
+unsolved node is returned only after all configured solver candidates fail.
 The reported Benders lower bound comes from a final master solve after all
 generated cuts are added; that solve now carries the same cut-row count,
 activity, violation, minimum-slack audit, selected tap, eta, and one-hot
@@ -1146,6 +1162,30 @@ B3 finds a better feasible UB `37582.43998483023`. Thus case57 closes the
 larger-network spatial-tree execution gap but still supplies negative G3
 algorithmic-benefit evidence.
 
+The same-code, same-placement 300-second ablation is now complete for B4, B5,
+and M. B4 creates one seven-node spatial oracle but, without pOBBT, evaluates
+only zero tap and retains LB zero. Root-only B5 completes two master/oracle
+iterations and selects `(5,6,-6,6)` with UB `37784.65314549362`, LB
+`36394.61658012074`, and gap `3.678839025%`. It is better than M by
+`25.194583108` in UB, `0.187928999` in LB, and `0.064681` percentage points in
+gap. Reducing B5's pOBBT share from `0.25` to `0.15` cuts retained pOBBT rows
+from 56 to 32 but leaves the tap, two iterations, UB, LB, and gap exactly
+unchanged. Budget-share tuning therefore stops here: the active case57
+bottleneck is root SOCP/AC and master throughput, not pOBBT preprocessing.
+
+The controlled B2 row separates `75 s` pOBBT, `165 s` MISOCP, and `60 s` AC
+limits. Its measured combined wall is `222.974 s`; it selects cost-free nonzero
+tap `(6,6,-3,-6)`, returns physical AC UB `37722.37543428651`, solver-backed
+LB `37529.66195088319`, gap `0.510873139%`, AC residual `5.543e-11`, and zero
+limit violation. Its row remains `PARTIAL` because pOBBT expires after retaining
+66 valid cuts, not because the direct MISOCP or physical audit failed. B2 is
+strictly better than both B5 and M in UB, LB, gap, and wall time on this case.
+An earlier diagnostic applied the same nominal `225 s` limit independently to
+MISOCP and AC and consumed `422.434 s`; it is retained as an overshoot pilot and
+is ineligible for the fixed-budget table. Thus case57 currently gives negative
+decomposition and negative spatial-branching benefit. The next decisive test is
+the predeclared larger-network crossover, not more case57 tree tuning.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -1158,12 +1198,14 @@ The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
    `(1,-1)`, the corrected case30 B3/B4/B5/M ablation is complete, and the
-   strict path now executes on case57. The remaining work is a controlled B2
-   row and repeated B5/M comparisons on case57, followed by case118.
+   strict path now executes on case57, and the controlled B2 row is complete.
+   The remaining work is repeated B2/B5/M comparisons and the predeclared
+   case118 crossover.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST and case30 four/six-PST
    evidence is explicitly negative, case14 supplies no branching benefit, and
-   case57 activates a strict spatial tree without improving the root-only gap.
+   case57 activates a strict spatial tree without improving the root-only gap,
+   while direct B2 is also stronger and faster under the controlled budget.
 3. **Scale and ablation.** The case30 and case57 four-PST 13-tap paths now run;
    complete case57 comparator repetitions, case118 transfer, fixed-budget
    anytime LB/UB records, peak memory, and at least three timed repetitions

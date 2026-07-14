@@ -73,6 +73,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.placement_baseline_policy, "strict_optimal")
         self.assertEqual(defaults.placement_time_limit_seconds, 300.0)
         self.assertEqual(defaults.direct_time_limit_seconds, 300.0)
+        self.assertEqual(defaults.direct_ac_time_limit_seconds, 60.0)
         self.assertIsNone(defaults.direct_pobbt_time_limit_seconds)
         self.assertEqual(defaults.truth_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.truth_global_gap_tolerance, 1e-6)
@@ -97,6 +98,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "47",
             "--direct-time-limit-seconds",
             "19",
+            "--direct-ac-time-limit-seconds",
+            "7",
             "--direct-pobbt-time-limit-seconds",
             "13",
             "--artifact-suffix",
@@ -105,6 +108,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(pilot.placement_baseline_policy, "feasible_incumbent_pilot")
         self.assertEqual(pilot.placement_time_limit_seconds, 47.0)
         self.assertEqual(pilot.direct_time_limit_seconds, 19.0)
+        self.assertEqual(pilot.direct_ac_time_limit_seconds, 7.0)
         self.assertEqual(pilot.direct_pobbt_time_limit_seconds, 13.0)
         self.assertEqual(pilot.artifact_suffix, "pilot")
 
@@ -416,12 +420,13 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         )
         sentinel = object()
         cases = (
-            ({}, "strict_optimal", 300.0, 300.0, 1800.0, 300.0),
+            ({}, "strict_optimal", 300.0, 300.0, 60.0, 1800.0, 300.0),
             (
                 {
                     "placement_baseline_policy": "feasible_incumbent_pilot",
                     "placement_time_limit_seconds": 41.0,
                     "direct_time_limit_seconds": 17.0,
+                    "direct_ac_time_limit_seconds": 7.0,
                     "direct_pobbt_time_limit_seconds": 11.0,
                     "luo_max_wall_seconds": 43.0,
                     "oracle_ac_time_limit_seconds": 13.0,
@@ -430,6 +435,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "feasible_incumbent_pilot",
                 41.0,
                 17.0,
+                7.0,
                 43.0,
                 13.0,
             ),
@@ -439,6 +445,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             expected_policy,
             expected_placement_time,
             expected_direct_time,
+            expected_direct_ac_time,
             expected_luo_wall,
             expected_oracle_time,
         ) in cases:
@@ -479,6 +486,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 self.assertEqual(
                     run_benchmark.call_args.kwargs["direct_time_limit_seconds"],
                     expected_direct_time,
+                )
+                self.assertEqual(
+                    run_benchmark.call_args.kwargs[
+                        "direct_ac_time_limit_seconds"
+                    ],
+                    expected_direct_ac_time,
                 )
                 self.assertEqual(
                     run_benchmark.call_args.kwargs[
@@ -654,6 +667,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "placement_reference_artifact": str(self.PILOT_REFERENCE),
                 "placement_reference_sha256": "a" * 64,
                 "direct_time_limit_seconds": 19.0,
+                "direct_ac_time_limit_seconds": 60.0,
                 "direct_pobbt_time_limit_seconds": 13.0,
             },
         )

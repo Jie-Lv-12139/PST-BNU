@@ -1,4 +1,5 @@
 import itertools
+import inspect
 import math
 import unittest
 from pathlib import Path
@@ -58,7 +59,10 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.study = build_case5_publication_study(tap_values=(-2, 0, 2))
-        cls.direct = solve_matpower_direct_disjunction(cls.study)
+        cls.direct = solve_matpower_direct_disjunction(
+            cls.study,
+            ac_time_limit_seconds=300.0,
+        )
         bounds = build_matpower_root_bounds(cls.study)
         cls.fixed = tuple(
             solve_matpower_kocuk_node(cls.study, tap_vector, bounds)
@@ -99,8 +103,83 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
         self.assertLessEqual(self.direct.ac_result.max_limit_violation, 1e-6)
 
     def test_invalid_time_limit_fails_fast(self):
-        with self.assertRaisesRegex(ValueError, "time limit"):
-            solve_matpower_direct_disjunction(self.study, time_limit_seconds=0.0)
+        for invalid in (0.0, math.nan, math.inf):
+            with self.subTest(phase="misocp", invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "time limit"):
+                    solve_matpower_direct_disjunction(
+                        self.study,
+                        time_limit_seconds=invalid,
+                        ac_time_limit_seconds=300.0,
+                    )
+            with self.subTest(phase="ac", invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "AC recovery time limit"):
+                    solve_matpower_direct_disjunction(
+                        self.study,
+                        ac_time_limit_seconds=invalid,
+                    )
+
+    def test_ac_recovery_budget_is_required_at_the_low_level_boundary(self):
+        parameter = inspect.signature(
+            solve_matpower_direct_disjunction
+        ).parameters["ac_time_limit_seconds"]
+
+        self.assertIs(parameter.default, inspect.Parameter.empty)
+
+    def test_misocp_and_ac_recovery_receive_separate_time_limits(self):
+        layout = self.study.selector_layout
+        selector = [0.0] * layout.width
+        for device_index in range(len(layout.block_sizes)):
+            selector[layout.block_slice(device_index).start] = 1.0
+        selected_tap = layout.decode(selector)
+        ac_result = SimpleNamespace(
+            status="OPTIMAL",
+            objective=15_000.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+            tap_vector=selected_tap,
+        )
+        model = fake_direct_model(
+            status="optimal",
+            objective=14_999.0,
+            selector=SimpleNamespace(value=selector),
+        )
+
+        with (
+            patch.object(
+                direct_disjunction.cp,
+                "installed_solvers",
+                return_value=("GUROBI",),
+            ),
+            patch.object(
+                direct_disjunction,
+                "build_matpower_root_bounds",
+                return_value={},
+            ),
+            patch.object(
+                direct_disjunction,
+                "build_matpower_direct_disjunction_model",
+                return_value=model,
+            ),
+            patch.object(
+                direct_disjunction,
+                "solve_fixed_tap_acopf",
+                return_value=ac_result,
+            ) as ac_recovery,
+        ):
+            result = solve_matpower_direct_disjunction(
+                self.study,
+                time_limit_seconds=17.0,
+                ac_time_limit_seconds=5.0,
+            )
+
+        self.assertEqual(result.selected_tap_vector, selected_tap)
+        self.assertEqual(model.problem.solve.call_args.kwargs["TimeLimit"], 17.0)
+        ac_recovery.assert_called_once_with(
+            self.study,
+            selected_tap,
+            time_limit_seconds=5.0,
+            relative_gap_tolerance=1e-6,
+        )
 
 
 class MatpowerFactorizedDirectDisjunctionTests(unittest.TestCase):
@@ -120,7 +199,10 @@ class MatpowerFactorizedDirectDisjunctionTests(unittest.TestCase):
             "tap_vectors",
             side_effect=AssertionError("direct B2 materialized Cartesian tap vectors"),
         ):
-            cls.direct = solve_matpower_direct_disjunction(cls.study)
+            cls.direct = solve_matpower_direct_disjunction(
+                cls.study,
+                ac_time_limit_seconds=300.0,
+            )
 
     def test_two_pst_direct_b2_uses_factorized_selector_without_materialization(self):
         direct = self.direct
@@ -185,7 +267,10 @@ class MatpowerDirectIncumbentStatusTests(unittest.TestCase):
             ) as ac_recovery,
         ):
             try:
-                outcome = solve_matpower_direct_disjunction(self.study)
+                outcome = solve_matpower_direct_disjunction(
+                    self.study,
+                    ac_time_limit_seconds=300.0,
+                )
             except Exception as exc:
                 outcome = exc
         return outcome, ac_recovery.call_count

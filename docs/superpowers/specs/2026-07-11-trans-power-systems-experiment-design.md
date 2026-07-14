@@ -358,6 +358,28 @@ Current execution state:
   A second oracle is incomplete at 300 seconds, so every case57 row remains
   `PARTIAL`; M does not improve the root-only bound and is not positive G3
   evidence;
+- the fair latest-code case57 B4/B5 rows sharpen that negative result. B4 uses
+  one seven-node branching oracle but retains LB zero. B5 completes two
+  root-only iterations at nonzero `(5,6,-6,6)`, with UB
+  `37784.65314549362`, LB `36394.61658012074`, and gap `3.678839%`; all three
+  are better than the formal M row. Reducing the pOBBT share from `0.25` to
+  `0.15` retains only 32 rather than 56 pOBBT rows but produces the identical
+  tap, iteration count, UB, LB, and gap. This terminates pOBBT-share tuning and
+  identifies root-oracle/master throughput as the 300-second bottleneck;
+- the direct B2 comparator now has separate pOBBT, MISOCP, and AC-recovery
+  limits. The controlled case57 row requests `75/165/60 s`, consumes
+  `222.974 s`, and returns nonzero `(6,6,-3,-6)`, AC UB
+  `37722.37543428651`, LB `37529.66195088319`, and gap `0.510873%`, with AC
+  residual `5.543e-11` and zero violation. The pOBBT pool times out after 66
+  valid rows, so status remains `PARTIAL`. It nevertheless dominates B5/M in
+  UB, LB, gap, and time. A preceding `422.434 s` diagnostic is explicitly an
+  overshoot pilot because the old single direct limit was spent independently
+  by MISOCP and AC; machine-readable eligibility marks distinguish the
+  controlled row from that ineligible diagnostic, and the low-level B2 solver
+  now requires an explicit AC budget. The overshoot diagnostic is not eligible
+  for a 300-second comparison. The next
+  G3 experiment is therefore the predeclared case118 crossover, not additional
+  case57 branch or pOBBT-share tuning;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,
@@ -370,7 +392,8 @@ Current gate ledger:
 - [x] G2 exact small-case agreement for case5 two-PST and case14 factorized
   artifacts;
 - [ ] G3 algorithmic benefit: case57 now supplies larger-network strict
-  branching evidence, but its bound/runtime comparison remains negative;
+  branching evidence, but both its root-only and direct-model comparisons are
+  negative; case118 and repetitions must establish or reject a scale crossover;
 - [ ] G4 DRO benefit: only integration-scale uncertainty is exercised;
 - [ ] G5 publication reproducibility: immutable raw artifacts now include
   case57, but repeated runs, statistics, case118, and the complete manuscript
