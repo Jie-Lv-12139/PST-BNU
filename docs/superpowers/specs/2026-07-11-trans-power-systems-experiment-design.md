@@ -320,6 +320,27 @@ Current execution state:
   `28,561`, direct pOBBT capped at `150 s`, and separate `300 s` B2/B5/M solve
   budgets. This is a factorization/anytime experiment, not an exhaustive truth
   claim;
+- the first 13-position pilot confirms the factorized dimensions but exposes
+  incomplete recourse handling: direct B2 selects `(-2,-6,-4,2)`, whose AC
+  recovery has no feasible solution, and the first default-`rho=0.5` B5 run
+  stops at that type of design without a master feasibility row. The adaptive
+  follow-up therefore adds only the exact product-one-hot no-good cut for a
+  Gurobi `INFEASIBLE` AC proof. It next uses `rho=0.25` for B5/M so one shared
+  `75 s` pOBBT budget reserves roughly `225 s` for feasibility cuts and active
+  Kocuk-Luo oracles. This is explicitly a post-pilot adaptive budget study;
+- the adaptive 13-position results are now recorded. B3 completes five
+  master/oracle/CGLP iterations and returns feasible nonzero `(0,-1,0,0)` with
+  UB `8207.185354092158` but LB zero. B5 and M each install two exact
+  feasibility no-good rows; neither finds a feasible incumbent or creates a
+  spatial child within `300 s`. Their common LB is `4173.9636545056765`.
+  Therefore the 52-versus-28,561 factorization claim is supported, while bound,
+  branching, and runtime benefit are not. These rows remain `PARTIAL` and are
+  not eligible as positive G3 evidence;
+- feasibility no-goods are valid only for the ambiguity-set support. At radius
+  zero, nominal-zero scenarios are removed before recourse construction; at a
+  positive TV radius they remain because they can receive positive mass. Tests
+  cover both cases, preventing an inactive scenario from deleting a feasible
+  first-stage PST design;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,

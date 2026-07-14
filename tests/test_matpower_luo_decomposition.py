@@ -148,6 +148,12 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 (make_master_cut((0.0,) * layout.width, 4.0),),
                 global_floor=-100.0,
             )
+            excluded_tie_solution = solve_factorized_master(
+                study,
+                (make_master_cut((0.0,) * layout.width, 4.0),),
+                global_floor=-100.0,
+                excluded_tap_vectors=((0, 0),),
+            )
 
         self.assertEqual(layout.width, 6)
         self.assertEqual(solution.selected_tap_vector, (-1, 1))
@@ -162,6 +168,164 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
         )
         self.assertEqual(tie_solution.selected_tap_vector, (0, 0))
+        self.assertNotEqual(excluded_tie_solution.selected_tap_vector, (0, 0))
+
+    def test_proven_ac_infeasibility_adds_no_good_and_continues(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 100.0
+        template = make_mock_zero_gap_oracle(objective)
+        selected_taps = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            selected_taps.append(tuple(tap_vector))
+            if len(selected_taps) == 1:
+                return replace(
+                    template,
+                    tap_vector=tuple(tap_vector),
+                    upper_bound=math.inf,
+                    ac_status="INFEASIBLE",
+                    ac_balance_residual=math.inf,
+                    ac_limit_violation=math.inf,
+                )
+            return replace(template, tap_vector=tuple(tap_vector))
+
+        with (
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                side_effect=solve_oracle,
+            ),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    study.selector_layout.width,
+                    objective,
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                relative_gap_tolerance=0.0,
+                max_iterations=3,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(selected_taps[0], (0,))
+        self.assertNotEqual(selected_taps[1], (0,))
+        self.assertEqual(result.feasibility_no_good_cut_count, 1)
+        self.assertEqual(result.master_iteration_count, 2)
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_ac_infeasibility_no_good",
+        )
+        self.assertEqual(result.cglp_cut_count, 1)
+        self.assertEqual(result.status, "PASS")
+
+    def test_zero_nominal_scenario_is_inactive_when_tv_radius_is_zero(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 100.0
+        template = make_mock_zero_gap_oracle(objective)
+        solved_multipliers = []
+
+        def solve_oracle(context, tap_vector, *_args, **_kwargs):
+            solved_multipliers.append(context.load_multiplier)
+            if context.load_multiplier > 1.0:
+                return replace(
+                    template,
+                    scenario_name=context.name,
+                    load_multiplier=context.load_multiplier,
+                    tap_vector=tuple(tap_vector),
+                    upper_bound=math.inf,
+                    ac_status="INFEASIBLE",
+                    ac_balance_residual=math.inf,
+                    ac_limit_violation=math.inf,
+                )
+            return replace(
+                template,
+                scenario_name=context.name,
+                load_multiplier=context.load_multiplier,
+                tap_vector=tuple(tap_vector),
+            )
+
+        with (
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                side_effect=solve_oracle,
+            ),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    study.selector_layout.width,
+                    objective,
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                scenario_load_multipliers=(1.0, 1.1),
+                nominal_probabilities=(1.0, 0.0),
+                total_variation_radius=0.0,
+                relative_gap_tolerance=0.0,
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(solved_multipliers, [1.0])
+        self.assertEqual(result.scenario_count, 1)
+        self.assertEqual(result.feasibility_no_good_cut_count, 0)
+        self.assertEqual(result.best_tap_vector, (0,))
+        self.assertEqual(result.status, "PASS")
+
+    def test_positive_tv_radius_keeps_zero_nominal_scenario_in_support(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 100.0
+        template = make_mock_zero_gap_oracle(objective)
+        solved_multipliers = []
+
+        def solve_oracle(context, tap_vector, *_args, **_kwargs):
+            solved_multipliers.append(context.load_multiplier)
+            return replace(
+                template,
+                scenario_name=context.name,
+                load_multiplier=context.load_multiplier,
+                tap_vector=tuple(tap_vector),
+                upper_bound=(
+                    math.inf if context.load_multiplier > 1.0 else objective
+                ),
+                ac_status=(
+                    "INFEASIBLE" if context.load_multiplier > 1.0 else "OPTIMAL"
+                ),
+                ac_balance_residual=(
+                    math.inf if context.load_multiplier > 1.0 else 0.0
+                ),
+                ac_limit_violation=(
+                    math.inf if context.load_multiplier > 1.0 else 0.0
+                ),
+            )
+
+        with patch(
+            "pst_decomp.matpower_luo._solve_oracle",
+            side_effect=solve_oracle,
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                scenario_load_multipliers=(1.0, 1.1),
+                nominal_probabilities=(1.0, 0.0),
+                total_variation_radius=0.2,
+                relative_gap_tolerance=0.0,
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(solved_multipliers, [1.0, 1.1])
+        self.assertEqual(result.scenario_count, 2)
+        self.assertEqual(result.feasibility_no_good_cut_count, 1)
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_ac_infeasibility_no_good",
+        )
 
     def test_two_pst_b3_loop_never_materializes_cartesian_taps(self):
         study = build_two_pst_case5_study()
@@ -547,6 +711,19 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             with self.subTest(max_wall_seconds=invalid):
                 with self.assertRaises(ValueError):
                     solve_matpower_luo_decomposition(study, max_wall_seconds=invalid)
+        for invalid in (-1.0, math.inf, math.nan, True):
+            with self.subTest(total_variation_radius=invalid):
+                with self.assertRaises(ValueError):
+                    solve_matpower_luo_decomposition(
+                        study,
+                        total_variation_radius=invalid,
+                    )
+        with self.assertRaises(ValueError):
+            solve_matpower_luo_decomposition(
+                study,
+                scenario_load_multipliers=(0.9, 1.1),
+                nominal_probabilities=(math.nan, math.nan),
+            )
 
     def test_repeated_master_point_without_lb_progress_stalls_before_second_oracle(self):
         study = build_case5_study(taps=(-1, 0, 1))

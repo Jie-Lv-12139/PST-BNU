@@ -107,6 +107,8 @@ def solve_factorized_master(
     study,
     cuts: Sequence[MatpowerMasterCut],
     global_floor: float,
+    *,
+    excluded_tap_vectors: Sequence[Sequence[int]] = (),
 ) -> MatpowerMasterSolution:
     layout = study.selector_layout
     master_cuts = tuple(cuts)
@@ -115,6 +117,12 @@ def solve_factorized_master(
         raise ValueError("master global floor must be finite")
     if any(len(cut.coefficients) != layout.width for cut in master_cuts):
         raise ValueError("master cut width must match the selector layout")
+    excluded = tuple(
+        study.validate_tap_vector(tap_vector)
+        for tap_vector in excluded_tap_vectors
+    )
+    if len(frozenset(excluded)) != len(excluded):
+        raise ValueError("excluded master tap vectors must be unique")
 
     variable_count = layout.width + 1
     objective = [0.0] * layout.width + [1.0]
@@ -135,6 +143,11 @@ def solve_factorized_master(
         rows.append([-value for value in cut.coefficients] + [1.0])
         lower.append(cut.constant)
         upper.append(inf)
+    for tap_vector in excluded:
+        encoded = layout.encode(tap_vector)
+        rows.append([float(value) for value in encoded] + [0.0])
+        lower.append(-inf)
+        upper.append(float(len(layout.block_sizes) - 1))
 
     bounds = ScipyBounds(
         [0.0] * layout.width + [floor],

@@ -275,6 +275,7 @@ class MatpowerWallBudgetTests(unittest.TestCase):
             obbt_solver_failure_count=0,
             traces=(),
             ac_result=SimpleNamespace(
+                status="OPTIMAL",
                 max_power_balance_residual_mva=0.0,
                 max_limit_violation=0.0,
             ),

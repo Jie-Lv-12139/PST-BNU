@@ -4,7 +4,8 @@ Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 
 Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
 one- and two-PST gates, the case14 transfer/exactness gate, the case30
-budgeted B0+B2/B5 runs, and the strict case30 Scheme-A B1 truth certificate
+budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
+anytime diagnostics, and the strict case30 Scheme-A B1 truth certificate
 
 Publication Readiness: PARTIAL
 
@@ -144,6 +145,29 @@ complement:  sum_p y_{p,k_p^*} <= |P| - 1.
 The complement is the convex hull of all product-one-hot pure points except the
 selected vector. Thus the selected-leaf BNU rows and a valid complement floor
 enter Luo-Mehrotra's scenario-node CGLP without listing unvisited tap vectors.
+The effective recourse support is
+
+```text
+Omega_Pi = {omega: there exists pi in Pi with pi_omega > 0}.
+```
+
+Only scenarios in `Omega_Pi` are instantiated. At zero TV radius, a scenario
+with zero nominal probability is therefore inactive; at positive radius it
+remains active because probability mass can move to it. If the independent
+nonconvex AC solver returns a global `INFEASIBLE` proof for the selected vector
+`k^*` in any active scenario, the master instead receives the exact discrete
+feasibility cut
+
+```text
+sum_p y_{p,k_p^*} <= |P| - 1.
+```
+
+This no-good row removes only the proven-infeasible complete first-stage
+design; it changes no AC/SOCP physics and does not enumerate the remaining
+Cartesian domain. A time limit, an inactive zero-support scenario, or any other
+no-incumbent status is not treated as design infeasibility and cannot generate
+this row. Proven-infeasible active oracle calls remain in work metrics but are
+excluded from CGLP dual-completeness checks.
 For finite-support scenarios, each scenario keeps its own solver-backed Kocuk
 leaf rows and factorized CGLP cut. The existing worst-case probability LP then
 aggregates those scenario cuts over the declared total-variation ambiguity set

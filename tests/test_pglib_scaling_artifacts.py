@@ -12,6 +12,16 @@ PILOT_STEM = "pglib_case30_pst4_comparators_scale-pst4-pilot-300s"
 PILOT_SHA256 = "e76c7be4e0a9328a7a71fa3ec0cee6a5f7ac6c1013075de2843d81a3a70c59d8"
 PST6_PILOT_STEM = "pglib_case30_pst6_comparators_scale-pst6-pilot-300s"
 PST6_PILOT_SHA256 = "906b4777a83f09c8852e0e797368ab4b374feff761186a987ccae94c4ade20ce"
+TAP13_PILOT_STEM = "pglib_case30_pst4_comparators_scale-pst4-tap13-pilot-300s"
+TAP13_PILOT_SHA256 = "2fe836bf29307ad7809a42c11e33d51977f1836cfda8e97a98606b046412fc45"
+TAP13_FOLLOWUP_SHA256 = {
+    "B3": "6a71dffbae8e6e6842f626ca573a9bba3b3cb92142a17661d0b446e2ee74b16e",
+    "B5": "6b52dfe1132fbb4138a2c13c98046f308de42f908a2405c542d520637450ad60",
+    "M": "db83244a1863da947f5049a0f617ec863386852e89dbf0f11c693cc2fb200c6f",
+}
+TAP13_PRE_FEASCUT_SHA256 = (
+    "a076375596c0c62108ffab8791b15bbb2be93721600e6401713aaa5a2e6279be"
+)
 
 
 def _load(stem):
@@ -21,6 +31,144 @@ def _load(stem):
 
 
 class PGLibScalingArtifactTests(unittest.TestCase):
+    def test_case30_four_pst_thirteen_tap_pilot_is_strict_partial_json(self):
+        raw, report = _load(TAP13_PILOT_STEM)
+        rows = {row["method"]: row for row in raw["rows"]}
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["pst_count"], 4)
+        self.assertEqual(raw["pst_branch_indices"], [0, 17, 26, 4])
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(raw["direct_tap_cost"], 0.0)
+        self.assertEqual(len(raw["tap_domains"][0]), 13)
+        self.assertEqual(
+            hashlib.sha256(
+                (RESULTS / f"{TAP13_PILOT_STEM}.json").read_bytes()
+            ).hexdigest(),
+            TAP13_PILOT_SHA256,
+        )
+
+        b0 = rows["B0"]
+        b2 = rows["B2"]
+        self.assertEqual(b0["tap_vector"], [0, 0, 0, 0])
+        self.assertEqual(b0["status"], "PASS")
+        self.assertEqual(b2["status"], "PARTIAL")
+        self.assertEqual(b2["tap_vector"], [-2, -6, -4, 2])
+        self.assertEqual(b2["selector_binary_count"], 52)
+        self.assertEqual(b2["cartesian_tap_vector_count"], 28_561)
+        self.assertEqual(b2["perspective_local_copy_count"], 208)
+        self.assertEqual(b2["perspective_anchor_count"], 53)
+        self.assertEqual(b2["cuts_by_family"]["parametric_obbt"], 247)
+        self.assertEqual(
+            b2["cuts_by_family"]["perspective_obbt_solver_failure"],
+            1,
+        )
+        self.assertEqual(
+            b2["cuts_by_family"]["perspective_obbt_time_limit"],
+            1,
+        )
+        self.assertEqual(b2["lower_bound"], 6662.08816625038)
+        self.assertIsNone(b2["upper_bound"])
+        self.assertIsNone(b2["gap_percent"])
+        self.assertIsNone(b2["ac_balance_residual"])
+        self.assertIn("| B2 | PARTIAL | (-2, -6, -4, 2) | NA |", report)
+        self.assertIn("pOBBT limited", report)
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                benchmark_result_from_record(raw)
+            ),
+        )
+
+    def test_thirteen_tap_feasibility_cut_followup_is_honestly_partial(self):
+        stems = {
+            "B3": "pglib_case30_pst4_comparators_scale-pst4-tap13-b3-feascut-300s",
+            "B5": "pglib_case30_pst4_comparators_scale-pst4-tap13-b5-feascut-rho25-300s",
+            "M": "pglib_case30_pst4_comparators_scale-pst4-tap13-m-feascut-rho25-300s",
+        }
+        rows = {}
+        for method, stem in stems.items():
+            with self.subTest(method=method):
+                raw, report = _load(stem)
+                row, = raw["rows"]
+                rows[method] = row
+
+                self.assertEqual(raw["status"], "PARTIAL")
+                self.assertEqual(raw["pst_branch_indices"], [0, 17, 26, 4])
+                self.assertEqual(
+                    hashlib.sha256(
+                        (RESULTS / f"{stem}.json").read_bytes()
+                    ).hexdigest(),
+                    TAP13_FOLLOWUP_SHA256[method],
+                )
+                self.assertEqual(
+                    raw["run_configuration"]["placement_reference_sha256"],
+                    TAP13_PILOT_SHA256,
+                )
+                self.assertEqual(row["selector_binary_count"], 52)
+                self.assertEqual(row["cartesian_tap_vector_count"], 28_561)
+                self.assertFalse(row["active_path_materialized_tap_vectors"])
+                self.assertEqual(row["termination_reason"], "wall_time_limit")
+                self.assertGreaterEqual(row["wall_seconds"], 299.0)
+                self.assertLessEqual(row["wall_seconds"], 302.0)
+                self.assertEqual(
+                    report,
+                    render_pglib_publication_benchmark_report(
+                        benchmark_result_from_record(raw)
+                    ),
+                )
+
+        b3 = rows["B3"]
+        self.assertEqual(b3["tap_vector"], [0, -1, 0, 0])
+        self.assertEqual(b3["upper_bound"], 8207.185354092158)
+        self.assertEqual(b3["lower_bound"], 0.0)
+        self.assertEqual(b3["master_iterations"], 5)
+        self.assertEqual(b3["cuts_by_family"]["main_loop_cglp"], 5)
+        self.assertNotIn("feasibility_no_good", b3["cuts_by_family"])
+        self.assertLessEqual(b3["ac_balance_residual"], 1e-6)
+
+        for method in ("B5", "M"):
+            row = rows[method]
+            self.assertEqual(row["tap_vector"], [])
+            self.assertIsNone(row["upper_bound"])
+            self.assertIsNone(row["gap_percent"])
+            self.assertEqual(row["cuts_by_family"]["feasibility_no_good"], 2)
+            self.assertEqual(row["cuts_by_family"]["perspective_obbt_time_limit"], 1)
+            self.assertEqual(row["strict_luo_status"], "PARTIAL")
+            self.assertEqual(row["integrated_kocuk_luo_status"], "PARTIAL")
+
+        self.assertEqual(rows["B5"]["scenario_oracle_calls"], 2)
+        self.assertEqual(rows["M"]["scenario_oracle_calls"], 3)
+        self.assertEqual(rows["B5"]["branching_oracles"], 0)
+        self.assertEqual(rows["M"]["branching_oracles"], 0)
+        self.assertEqual(rows["B5"]["lower_bound"], 4173.9636545056765)
+        self.assertEqual(rows["M"]["lower_bound"], 4173.9636545056765)
+
+    def test_pre_feasibility_cut_b5_diagnostic_is_preserved(self):
+        stem = (
+            "pglib_case30_pst4_comparators_"
+            "scale-pst4-tap13-b5-pre-feascut-300s"
+        )
+        raw, report = _load(stem)
+        row, = raw["rows"]
+
+        self.assertEqual(row["status"], "PARTIAL")
+        self.assertEqual(row["master_iterations"], 0)
+        self.assertEqual(row["scenario_oracle_calls"], 1)
+        self.assertEqual(row["termination_reason"], "oracle_incomplete")
+        self.assertEqual(
+            hashlib.sha256((RESULTS / f"{stem}.json").read_bytes()).hexdigest(),
+            TAP13_PRE_FEASCUT_SHA256,
+        )
+        self.assertNotIn("feasibility_no_good", row["cuts_by_family"])
+        self.assertIsNone(row["upper_bound"])
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                benchmark_result_from_record(raw)
+            ),
+        )
+
     def test_case30_four_pst_pilot_is_factorized_nonzero_partial_evidence(self):
         raw, report = _load(PILOT_STEM)
         rows = {row["method"]: row for row in raw["rows"]}

@@ -311,6 +311,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             obbt_solver_failure_count=2,
             perspective_obbt_solver_failure_count=0,
             perspective_obbt_time_limit_count=0,
+            feasibility_no_good_cut_count=0,
             wall_seconds=1.0,
             strict_luo_status="PASS",
             integrated_kocuk_luo_status="PASS",
@@ -358,6 +359,19 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             limited_row.cuts_by_family_dict["perspective_obbt_time_limit"],
             1,
+        )
+
+        feasibility_result = SimpleNamespace(
+            **{
+                **vars(result),
+                "obbt_solver_failure_count": 0,
+                "feasibility_no_good_cut_count": 2,
+            }
+        )
+        feasibility_row = benchmark_module._luo_row(feasibility_result)
+        self.assertEqual(
+            feasibility_row.cuts_by_family_dict["feasibility_no_good"],
+            2,
         )
 
     def test_luo_wall_and_oracle_budgets_are_threaded_to_b3_and_b5(self):
@@ -959,6 +973,54 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             13.0,
         )
         self.assertIn("pOBBT limited", report)
+        comparator_lines = tuple(
+            line for line in report.splitlines() if line.startswith("| ")
+        )[:3]
+        self.assertEqual(
+            len({line.count("|") for line in comparator_lines}),
+            1,
+        )
+
+    def test_nonfinite_failed_ac_metrics_serialize_as_strict_json_nulls(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        direct = SimpleNamespace(
+            **{
+                **vars(self._direct_result()),
+                "status": "PARTIAL",
+                "ac_upper_bound": float("inf"),
+                "relative_gap": float("nan"),
+                "ac_result": SimpleNamespace(
+                    max_power_balance_residual_mva=float("inf"),
+                    max_limit_violation=float("inf"),
+                ),
+            }
+        )
+        with patch.object(
+            benchmark_module,
+            "solve_matpower_direct_disjunction",
+            return_value=direct,
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                direct_use_pobbt=False,
+            )
+
+        raw = result.to_json()
+        record = json.loads(
+            raw,
+            parse_constant=lambda value: self.fail(
+                f"non-standard JSON constant: {value}"
+            ),
+        )
+        row = record["rows"][0]
+        self.assertIsNone(row["objective"])
+        self.assertIsNone(row["upper_bound"])
+        self.assertIsNone(row["gap_percent"])
+        self.assertIsNone(row["ac_balance_residual"])
+        self.assertIsNone(row["max_limit_violation"])
+        report = render_pglib_publication_benchmark_report(result)
+        self.assertIn("| NA | 99.000000 | NA | NA | NA |", report)
 
     def test_run_configuration_is_optional_json_and_report_metadata(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

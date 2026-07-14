@@ -136,6 +136,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
     def test_b3_fixed_ac_receives_per_solve_budget(self):
         node = _dual_node()
         ac = SimpleNamespace(
+            status="OPTIMAL",
             objective=100.0,
             max_power_balance_residual_mva=0.0,
             max_limit_violation=0.0,
@@ -173,6 +174,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             obbt_solver_failure_count=0,
             traces=(),
             ac_result=SimpleNamespace(
+                status="OPTIMAL",
                 max_power_balance_residual_mva=0.0,
                 max_limit_violation=0.0,
             ),

@@ -28,6 +28,25 @@ from .pglib_truth_reference import (
 )
 COMPARATOR_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "M")
 
+
+def _json_safe(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_json_safe(item) for item in value)
+    return value
+
+
+def _finite_text(value: float | None, format_spec: str) -> str:
+    if value is None or not math.isfinite(value):
+        return "NA"
+    return format(value, format_spec)
+
+
 @dataclass(frozen=True)
 class PrecomputedZeroTapAC:
     network_name: str
@@ -80,7 +99,7 @@ class PGLibPublicationComparatorRow:
         record = asdict(self)
         record["tap_vector"] = list(self.tap_vector)
         record["cuts_by_family"] = self.cuts_by_family_dict
-        return record
+        return _json_safe(record)
 
 @dataclass(frozen=True)
 class PGLibPublicationBenchmarkResult:
@@ -171,10 +190,15 @@ class PGLibPublicationBenchmarkResult:
                 "tap_values": list(self.tap_values),
                 "tap_step_deg": self.tap_step_deg,
             })
-        return record
+        return _json_safe(record)
 
     def to_json(self) -> str:
-        return json.dumps(self.to_record(), indent=2, sort_keys=True) + "\n"
+        return json.dumps(
+            self.to_record(),
+            allow_nan=False,
+            indent=2,
+            sort_keys=True,
+        ) + "\n"
 
 
 def run_pglib_publication_benchmark(
@@ -674,6 +698,10 @@ def _luo_row(result: MatpowerLuoResult):
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
         ) + (
+            (("feasibility_no_good", result.feasibility_no_good_cut_count),)
+            if result.feasibility_no_good_cut_count
+            else ()
+        ) + (
             (("obbt_solver_failure", result.obbt_solver_failure_count),)
             if result.obbt_solver_failure_count
             else ()
@@ -752,6 +780,10 @@ def render_pglib_publication_benchmark_report(
         row.cuts_by_family_dict.get("perspective_obbt_time_limit", 0)
         for row in result.rows
     )
+    feasibility_no_good_count = sum(
+        row.cuts_by_family_dict.get("feasibility_no_good", 0)
+        for row in result.rows
+    )
     comparator_header = (
         "| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | "
         "Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | "
@@ -773,7 +805,7 @@ def render_pglib_publication_benchmark_report(
             "| pOBBT | Time (s) |",
             "| pOBBT limited | pOBBT | Time (s) |",
         )
-        comparator_rule = comparator_rule[:-1] + " ---: |"
+        comparator_rule += " ---: |"
     lines = [
         f"# {result.case} PST Comparator Gate",
         "",
@@ -815,9 +847,12 @@ def render_pglib_publication_benchmark_report(
     for row in result.rows:
         prefix = (
             f"| {row.method} | {row.status} | {row.tap_vector} | "
-            f"{row.upper_bound:.6f} | {row.lower_bound:.6f} | "
-            f"{row.gap_percent:.6f} | {row.ac_balance_residual:.3e} | "
-            f"{row.max_limit_violation:.3e} | {row.master_iterations} | "
+            f"{_finite_text(row.upper_bound, '.6f')} | "
+            f"{_finite_text(row.lower_bound, '.6f')} | "
+            f"{_finite_text(row.gap_percent, '.6f')} | "
+            f"{_finite_text(row.ac_balance_residual, '.3e')} | "
+            f"{_finite_text(row.max_limit_violation, '.3e')} | "
+            f"{row.master_iterations} | "
             f"{row.unique_tap_vectors_evaluated} | {row.root_only_oracles} | "
             f"{row.branching_oracles} | {row.main_loop_spatial_nodes} | "
             f"{row.certificate_spatial_nodes} | {row.obbt_problems} | "
@@ -911,6 +946,12 @@ def render_pglib_publication_benchmark_report(
             "A pOBBT wall limit retains every certified cut completed before "
             "expiry and skips the remaining strengthening problems; the resulting "
             "relaxation stays valid but the row is reported as PARTIAL."
+        )
+    if feasibility_no_good_count:
+        lines.append(
+            f"This run installs `{feasibility_no_good_count}` exact no-good "
+            "feasibility cuts for first-stage tap vectors with a global AC "
+            "infeasibility proof; no time-limited vector is excluded."
         )
     lines.extend((
         "Certificate work is reported separately and is disabled in performance comparisons.",

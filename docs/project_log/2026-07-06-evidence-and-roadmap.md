@@ -287,6 +287,47 @@ toward PST siting and sizing.
   selected-tap Kocuk oracle and one master iteration, and stopped at `2.019 s`
   with `perspective_obbt_time_limit=1` and zero pOBBT solver failures. This is a
   budget-control milestone, not 13-position or publication closure.
+- Completed the four-PST, 13-position case30 pilot on fixed cycle branches
+  `(0,17,26,4)`. The factorized model uses `52` binaries, `208` local copies,
+  and `53` anchors for an analytical Cartesian domain of `28,561`. Under the
+  direct `150 s` pOBBT limit, `247` rows are retained, one CLARABEL solve fails,
+  and the pool stops on time. B2 returns LB `6662.08816625038` at
+  `(-2,-6,-4,2)`, but independent AC recovery has no feasible solution, so UB,
+  gap, and physical residuals are explicitly `null`/`NA`, not IEEE-754
+  `Infinity`/`NaN`. The serializer now emits strict JSON and the dynamic
+  Markdown pOBBT column has matching header/separator/data widths.
+- That pilot exposed a missing relatively-incomplete-recourse branch in the
+  Luo loop. A globally proven fixed-tap AC `INFEASIBLE` status now adds the
+  exact product-one-hot no-good row
+  `sum_p y[p,k_p*] <= |P|-1`; time limits cannot generate it. The row excludes
+  only that complete design, is counted as `feasibility_no_good`, and leaves
+  the AC/SOCP model unchanged. Focused tests prove that the master advances to
+  a different design and subsequently installs a normal CGLP row.
+- Closed the ambiguity-support edge case found in independent review. The
+  no-good is now driven only by scenarios that can receive positive mass in the
+  declared TV ambiguity set. With radius zero, nominal vector `(1,0)` instantiates
+  only the first scenario; with positive radius, the nominal-zero scenario is
+  retained and its proven AC infeasibility can exclude the tap. End-to-end tests
+  cover both directions, while original scenario indices remain in oracle names.
+- SHA256 pins now cover the pilot, pre-feasibility-cut diagnostic, and every B3,
+  B5, and M 13-position follow-up JSON, not only the initial placement artifact.
+- Milestone verification passed `72` tests plus `61` subtests on the modified
+  Luo/budget/publication/artifact surface, `25` theory/readiness tests plus `25`
+  subtests, and `15` factorized selector/CGLP tests plus `68` subtests.
+  `compileall`, `git diff --check`, and an external `pip-audit` also pass; the
+  dependency audit reports no known vulnerabilities. Independent review reports
+  zero critical or high findings after the ambiguity-support correction.
+- The real 13-position follow-up remains negative but now terminates honestly.
+  Plain B3 completes five master-selected oracles and five CGLP rows in
+  `300.034 s`, selects feasible nonzero `(0,-1,0,0)` with AC UB
+  `8207.185354092158`, residual `6.827e-13`, and zero violation, but retains
+  LB zero. Adaptive `rho=0.25` B5 and M each exclude two globally infeasible
+  designs with valid no-good rows; B5 uses two root oracles, M makes three
+  oracle calls, neither reaches a spatial child or a feasible incumbent, and
+  both retain LB `4173.9636545056765` at about `300.8 s`. Thus factorization
+  reaches `28,561` analytical designs without product materialization, but the
+  current 300-second 13-position evidence does not support algorithmic benefit
+  or publication closure. Status remains `PARTIAL / NOT READY`.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

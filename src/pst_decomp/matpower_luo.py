@@ -37,10 +37,12 @@ from .matpower_luo_master import (
     solve_factorized_master,
 )
 from .matpower_luo_support import (
+    ambiguity_support_indices as _ambiguity_support_indices,
     integrated_kocuk_luo_status as _integrated_status,
     network_independent_cost_floor as _network_independent_cost_floor,
     normalise_load_multipliers as _normalise_multipliers,
     normalise_probabilities as _normalise_probabilities,
+    normalise_total_variation_radius as _normalise_tv_radius,
     relative_optimality_gap as _relative_gap,
     scale_matpower_loads as _scale_loads,
     strict_luo_status as _strict_luo_status,
@@ -79,6 +81,7 @@ class MatpowerLuoOracle:
     ac_limit_violation: float
     leaf_nodes: tuple[MatpowerKocukNodeResult, ...]
     obbt_solver_failure_count: int = 0
+    ac_status: str = "UNKNOWN"
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -143,6 +146,7 @@ class MatpowerLuoResult:
     obbt_solver_failure_count: int = 0
     perspective_obbt_solver_failure_count: int = 0
     perspective_obbt_time_limit_count: int = 0
+    feasibility_no_good_cut_count: int = 0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -182,8 +186,20 @@ def solve_matpower_luo_decomposition(
     zero_tap = tuple(0 for _ in study.pst_devices)
     if study.tap_cost(zero_tap) != 0.0:
         raise ValueError("PST tap cost must be exactly zero")
-    multipliers = _normalise_multipliers(scenario_load_multipliers)
-    nominal = _normalise_probabilities(nominal_probabilities, len(multipliers))
+    declared_multipliers = _normalise_multipliers(scenario_load_multipliers)
+    declared_nominal = _normalise_probabilities(
+        nominal_probabilities,
+        len(declared_multipliers),
+    )
+    total_variation_radius = _normalise_tv_radius(total_variation_radius)
+    scenario_indices = _ambiguity_support_indices(
+        declared_nominal,
+        total_variation_radius,
+    )
+    multipliers = tuple(declared_multipliers[index] for index in scenario_indices)
+    active_nominal = tuple(declared_nominal[index] for index in scenario_indices)
+    active_nominal_mass = sum(active_nominal)
+    nominal = tuple(value / active_nominal_mass for value in active_nominal)
     contexts = _build_scenario_contexts(
         study,
         method,
@@ -192,6 +208,7 @@ def solve_matpower_luo_decomposition(
         parametric_obbt_variable_names,
         deadline=deadline,
         perspective_obbt_wall_fraction=pobbt_wall_fraction,
+        scenario_indices=scenario_indices,
     )
     perspective_local_copy_count, perspective_anchor_count = _perspective_structure_counts(
         contexts
@@ -211,8 +228,14 @@ def solve_matpower_luo_decomposition(
     incumbent_probabilities: tuple[float, ...] = ()
     repeated_master_point_count = 0
     selected_lower_bounds: dict[tuple[int, ...], float] = {}
+    excluded_tap_vectors: tuple[tuple[int, ...], ...] = ()
     termination_reason = ""
-    master = solve_factorized_master(study, cuts, global_floor)
+    master = solve_factorized_master(
+        study,
+        cuts,
+        global_floor,
+        excluded_tap_vectors=excluded_tap_vectors,
+    )
     while True:
         if master.status != "optimal":
             termination_reason = "master_infeasible"
@@ -257,6 +280,45 @@ def solve_matpower_luo_decomposition(
         )
         oracles += scenario_oracles
         scenario_upper = tuple(oracle.upper_bound for oracle in scenario_oracles)
+        evaluated += (selected_tap,)
+        if any(oracle.ac_status == "INFEASIBLE" for oracle in scenario_oracles):
+            excluded_tap_vectors += (selected_tap,)
+            updated_master = solve_factorized_master(
+                study,
+                cuts,
+                global_floor,
+                excluded_tap_vectors=excluded_tap_vectors,
+            )
+            iterations += (
+                MatpowerLuoIteration(
+                    iteration=iteration,
+                    selected_tap_vector=selected_tap,
+                    master_lower_bound=updated_master.lower_bound,
+                    incumbent_upper_bound=incumbent_upper,
+                    relative_gap=_relative_gap(
+                        incumbent_upper,
+                        updated_master.lower_bound,
+                    ),
+                    scenario_lower_bounds=tuple(
+                        oracle.lower_bound for oracle in scenario_oracles
+                    ),
+                    scenario_upper_bounds=scenario_upper,
+                    lower_cut_probabilities=(),
+                    upper_bound_probabilities=(),
+                    generated_cut_source="luo_ac_infeasibility_no_good",
+                ),
+            )
+            master = updated_master
+            if master.status != "optimal":
+                termination_reason = "master_infeasible"
+                break
+            if wall_limit is not None and time.perf_counter() - start >= wall_limit:
+                termination_reason = "wall_time_limit"
+                break
+            if iteration_limit is not None and len(iterations) >= iteration_limit:
+                termination_reason = "iteration_limit"
+                break
+            continue
         finite_upper = all(math.isfinite(value) for value in scenario_upper)
         upper_probabilities: tuple[float, ...] = ()
         if finite_upper:
@@ -273,7 +335,6 @@ def solve_matpower_luo_decomposition(
                 incumbent_upper = candidate_upper
                 incumbent_tap = selected_tap
                 incumbent_probabilities = upper_probabilities
-        evaluated += (selected_tap,)
         if (
             not finite_upper
             or not all(_oracle_supports_cglp(oracle) for oracle in scenario_oracles)
@@ -326,7 +387,12 @@ def solve_matpower_luo_decomposition(
         )
         cuts += (new_cut,)
 
-        updated_master = solve_factorized_master(study, cuts, global_floor)
+        updated_master = solve_factorized_master(
+            study,
+            cuts,
+            global_floor,
+            excluded_tap_vectors=excluded_tap_vectors,
+        )
         gap = _relative_gap(incumbent_upper, updated_master.lower_bound)
         iterations += (
             MatpowerLuoIteration(
@@ -466,18 +532,26 @@ def solve_matpower_luo_decomposition(
     ):
         branching_certificate_status = "PARTIAL"
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
-    final_master = solve_factorized_master(study, cuts, global_floor)
+    final_master = solve_factorized_master(
+        study,
+        cuts,
+        global_floor,
+        excluded_tap_vectors=excluded_tap_vectors,
+    )
     if final_master.status != "optimal":
         termination_reason = "master_infeasible"
     bounds_certified = incumbent_tap is not None and final_master.status == "optimal"
     lower_bound = final_master.lower_bound
     absolute_gap = max(0.0, incumbent_upper - lower_bound) if bounds_certified else inf
     relative_gap = _relative_gap(incumbent_upper, lower_bound) if bounds_certified else inf
-    strict_luo = _strict_luo_status(cuts, oracles, final_master)
+    recourse_oracles = tuple(
+        oracle for oracle in oracles if oracle.ac_status != "INFEASIBLE"
+    )
+    strict_luo = _strict_luo_status(cuts, recourse_oracles, final_master)
     integrated = _integrated_status(
         method,
         strict_luo,
-        oracles,
+        recourse_oracles,
         branching_certificate_status,
         require_branching_certificate,
     )
@@ -567,6 +641,7 @@ def solve_matpower_luo_decomposition(
             if context.pobbt is not None else False
             for context in contexts
         ),
+        feasibility_no_good_cut_count=len(excluded_tap_vectors),
     )
 def _normalise_oracle_ac_limit(value):
     if value is None:
@@ -600,9 +675,16 @@ def _build_scenario_contexts(
     *,
     deadline,
     perspective_obbt_wall_fraction,
+    scenario_indices=None,
 ):
+    indices = (
+        tuple(range(len(multipliers)))
+        if scenario_indices is None else tuple(scenario_indices)
+    )
+    if len(indices) != len(multipliers) or len(frozenset(indices)) != len(indices):
+        raise ValueError("scenario indices must be unique and match multipliers")
     prepared = ()
-    for index, multiplier in enumerate(multipliers):
+    for index, multiplier in zip(indices, multipliers):
         scenario_study = _scale_loads(study, multiplier)
         root_bounds = build_matpower_root_bounds(scenario_study)
         perspective = (
@@ -772,6 +854,7 @@ def _solve_oracle(
             0,
             0,
             0,
+            ac.status,
             ac.max_power_balance_residual_mva,
             ac.max_limit_violation,
         )
@@ -805,6 +888,7 @@ def _solve_oracle(
         spatial.angle_envelope_count,
         spatial.parametric_obbt_cut_count,
         len(spatial.traces),
+        spatial.ac_result.status,
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
@@ -853,6 +937,7 @@ def _solve_branching_certificate_oracle(
         spatial.angle_envelope_count,
         spatial.parametric_obbt_cut_count,
         len(spatial.traces),
+        spatial.ac_result.status,
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
@@ -873,6 +958,7 @@ def _oracle_record(
     angle_count,
     pobbt_count,
     spatial_branch_count,
+    ac_status,
     ac_balance_residual,
     ac_limit_violation,
     obbt_solver_failure_count=0,
@@ -901,6 +987,7 @@ def _oracle_record(
         ac_limit_violation=ac_limit_violation,
         leaf_nodes=leaf_nodes,
         obbt_solver_failure_count=obbt_solver_failure_count,
+        ac_status=ac_status,
     )
 
 

@@ -4,6 +4,8 @@ import math
 from dataclasses import replace
 from math import inf
 
+from .luo_mehrotra_decomposition import TOLERANCE
+
 
 def scale_matpower_loads(study, multiplier):
     return replace(
@@ -38,11 +40,42 @@ def normalise_probabilities(values, count):
         if values is not None
         else tuple(1.0 / count for _ in range(count))
     )
-    if len(probabilities) != count or any(value < 0.0 for value in probabilities):
+    if len(probabilities) != count or any(
+        not math.isfinite(value) or value < 0.0
+        for value in probabilities
+    ):
         raise ValueError("nominal probability width or sign is invalid")
     if abs(sum(probabilities) - 1.0) > 1e-9:
         raise ValueError("nominal probabilities must sum to one")
     return probabilities
+
+
+def normalise_total_variation_radius(value):
+    if isinstance(value, bool):
+        raise ValueError("total variation radius must be finite and nonnegative")
+    try:
+        radius = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "total variation radius must be finite and nonnegative"
+        ) from exc
+    if not math.isfinite(radius) or radius < -TOLERANCE:
+        raise ValueError("total variation radius must be finite and nonnegative")
+    return 0.0 if radius <= TOLERANCE else radius
+
+
+def ambiguity_support_indices(probabilities, total_variation_radius):
+    radius = normalise_total_variation_radius(total_variation_radius)
+    if radius > TOLERANCE:
+        return tuple(range(len(probabilities)))
+    indices = tuple(
+        index
+        for index, probability in enumerate(probabilities)
+        if probability > TOLERANCE
+    )
+    if not indices:
+        raise ValueError("ambiguity set has no active scenario support")
+    return indices
 
 
 def network_independent_cost_floor(study):
