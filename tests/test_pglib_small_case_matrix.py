@@ -30,6 +30,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         "results/experiments/"
         "pglib_case30_pst2_truth_closure_scheme-a.json"
     )
+    CASE118_PILOT_REFERENCE = Path(
+        "results/experiments/"
+        "pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json"
+    )
 
     def test_case_names_resolve_to_versioned_inputs(self):
         self.assertEqual(
@@ -43,6 +47,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             publication_case_path("case57"),
             Path("data/pglib/v23.07/pglib_opf_case57_ieee.m"),
+        )
+        self.assertEqual(
+            publication_case_path("case118"),
+            Path("data/pglib/v23.07/pglib_opf_case118_ieee.m"),
         )
         with self.assertRaisesRegex(ValueError, "supported publication case"):
             publication_case_path("case9")
@@ -60,6 +68,33 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(len(case.generators), 7)
         self.assertEqual(len(case.branches), 80)
         self.assertEqual(case.cycle_rank, 24)
+
+    def test_case118_input_has_pinned_identity_and_expected_mesh_scale(self):
+        case_path = publication_case_path("case118")
+        case = load_pglib_case(case_path)
+        raw = case_path.read_bytes()
+        manifest = json.loads((case_path.parent / "manifest.json").read_text())
+        manifest_entry = manifest["files"][case_path.name]
+
+        self.assertEqual(case.name, "pglib_opf_case118_ieee")
+        self.assertEqual(case.dataset_version, "v23.07")
+        self.assertEqual(
+            case.source_sha256,
+            "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+        )
+        self.assertEqual(len(case.buses), 118)
+        self.assertEqual(len(case.generators), 54)
+        self.assertEqual(len(case.branches), 186)
+        self.assertEqual(case.cycle_rank, 69)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), case.source_sha256)
+        self.assertEqual(
+            hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest(),
+            manifest_entry["git_blob_sha"],
+        )
+        self.assertEqual(
+            manifest_entry["git_blob_sha"],
+            "59f5b27205f8aff56339d9aa666460ce056e6482",
+        )
 
     def test_cli_lists_are_strictly_parsed(self):
         self.assertEqual(parse_integer_list("-3,-2,-1,0,1,2,3"), (-3, -2, -1, 0, 1, 2, 3))
@@ -87,6 +122,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
 
         case57 = _parser().parse_args(("--case", "case57", "--taps=-1,0,1"))
         self.assertEqual(case57.case, "case57")
+
+        case118 = _parser().parse_args(("--case", "case118", "--taps=-1,0,1"))
+        self.assertEqual(case118.case, "case118")
 
         pilot = _parser().parse_args((
             "--case",
@@ -150,6 +188,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "case57",
             pst_count=4,
         )
+        case118_raw, case118_report = publication_result_paths(
+            "case118",
+            pst_count=4,
+        )
 
         self.assertEqual(raw, Path("results/experiments/pglib_case14_comparators.json"))
         self.assertEqual(report, Path("results/experiments/pglib_case14_comparators.md"))
@@ -168,6 +210,14 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             case57_report,
             Path("results/experiments/pglib_case57_pst4_comparators.md"),
+        )
+        self.assertEqual(
+            case118_raw,
+            Path("results/experiments/pglib_case118_pst4_comparators.json"),
+        )
+        self.assertEqual(
+            case118_report,
+            Path("results/experiments/pglib_case118_pst4_comparators.md"),
         )
 
     def test_pilot_suffix_is_separate_and_strictly_validated(self):
@@ -308,6 +358,37 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertIn(expected_sha, named.placement_evidence.information_scope)
         self.assertEqual(named.placement_reference_path, str(self.PILOT_REFERENCE))
         self.assertEqual(named.placement_reference_sha256, expected_sha)
+
+    def test_referenced_case118_study_matches_byte_exact_official_input(self):
+        expected_sha = hashlib.sha256(
+            self.CASE118_PILOT_REFERENCE.read_bytes()
+        ).hexdigest()
+        with patch.object(
+            matrix_module,
+            "build_publication_study",
+            side_effect=AssertionError("reference path repeated placement AC"),
+        ) as build_publication:
+            named = build_named_publication_study(
+                "case118",
+                pst_count=4,
+                tap_values=tuple(range(-6, 7)),
+                placement_reference_artifact=self.CASE118_PILOT_REFERENCE,
+            )
+
+        build_publication.assert_not_called()
+        self.assertEqual(
+            tuple(device.branch_index for device in named.study.pst_devices),
+            (105, 162, 104, 154),
+        )
+        self.assertEqual(
+            named.study.network.source_sha256,
+            "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+        )
+        self.assertEqual(named.placement_reference_sha256, expected_sha)
+        self.assertEqual(
+            expected_sha,
+            "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda",
+        )
 
     def test_reference_rejects_mismatched_shape_identity_and_physics(self):
         payload = json.loads(self.PILOT_REFERENCE.read_text(encoding="utf-8"))

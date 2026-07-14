@@ -397,6 +397,47 @@ toward PST siting and sizing.
   subtests in `1514.40 s`. A repository-wide `compileall` pass over `src`,
   `experiments`, and `tests` also succeeds.
 
+## 2026-07-13 Case118 Crossover Gate
+
+- Added the official PGLib-OPF v23.07 `case118` input with source SHA-256
+  `b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78`
+  and upstream Git blob `59f5b27205f8aff56339d9aa666460ce056e6482`. The
+  parsed network has 118 buses, 54 generators, 186 branches, and cycle rank 69.
+  CLI, manifest, parser identity, and result-path tests now treat it as a
+  first-class publication case.
+- The immutable zero-tap 60-second pilot passes its physical audit and fixes
+  four zero-cost PSTs on cycle branches `(105,162,104,154)`, with endpoints
+  `(49,69)`, `(100,103)`, `(47,69)`, and `(94,100)`. Thirteen positions per PST
+  preserve 52 factorized selector binaries for 28,561 analytical designs.
+- The controlled B2 row spends at most `75 s` on pOBBT, `165 s` on the direct
+  MISOCP, and `60 s` on AC recovery. It finishes in `230.859 s`, selects
+  nonzero `(-6,4,-6,-3)`, and returns UB `96744.3174271635`, LB
+  `96346.42854298954`, gap `0.411279%`, AC residual `1.335e-11`, and zero limit
+  violation. Its machine-readable budget status is
+  `ELIGIBLE_CONTROLLED_BUDGET`.
+- Same-placement 300-second B5 and M runs produce the same incumbent, bounds,
+  and gap despite different tree allowances: B5 is intentionally root-only,
+  while M permits 31 main-loop and certificate nodes. Both stop in their first
+  root oracle at nonzero `(-6,6,6,-6)`, UB `98376.81093785404`, LB
+  `94596.97276545968`, and gap `3.842204%`; even the wider M allowance produces
+  no CGLP row or spatial child. Strict and integrated statuses are `PARTIAL`.
+  B4 disables pOBBT and reaches one five-node branching oracle, but evaluates
+  only zero tap and leaves LB zero. This isolates the bottleneck: pOBBT supplies
+  the useful first-stage floor but consumes root throughput; removing it
+  restores branching without a competitive bound.
+- The predeclared single-scenario case118 scale crossover is therefore
+  rejected. B2 dominates B5/M in UB, LB, gap, and wall on both case57 and
+  case118. Further bus-only budget-share tuning is stopped. The next main
+  contradiction is genuine two-stage scale: multi-scenario recourse and TV-DRO
+  with a fair shared-selector direct comparator, followed by repetitions only
+  after that configuration is frozen. Overall status remains
+  `PARTIAL / NOT READY`.
+- Byte-exact provenance and artifact checks pass `27` tests plus `41` subtests;
+  theory/readiness checks pass `25` tests plus `25` subtests. `compileall` and
+  `git diff --check` pass, and independent re-review reports no remaining
+  critical, high, or medium finding. The user-owned untracked certificate file
+  remains outside this checkpoint.
+
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 
 - Implemented the approved option A end to end for B2-B5/M. The first-stage

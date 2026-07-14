@@ -380,6 +380,19 @@ Current execution state:
   for a 300-second comparison. The next
   G3 experiment is therefore the predeclared case118 crossover, not additional
   case57 branch or pOBBT-share tuning;
+- the predeclared single-scenario case118 crossover is now complete on official
+  PGLib v23.07 data (118 buses, 186 branches, cycle rank 69, source SHA-256
+  `b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78`).
+  The audited placement fixes four zero-cost PSTs on cycle branches
+  `(105,162,104,154)`. Controlled B2 selects nonzero `(-6,4,-6,-3)` with UB
+  `96744.3174271635`, LB `96346.42854298954`, gap `0.411279%`, and `230.859 s`
+  wall. B5/M each stop in their first root-only oracle with UB
+  `98376.81093785404`, LB `94596.97276545968`, and gap `3.842204%`; B4 reaches
+  five spatial nodes without pOBBT but retains LB zero. Thus bus-count scaling
+  alone does not produce a crossover. The next G3 experiment must activate the
+  actual two-stage dimension: shared first-stage PST taps with multi-scenario
+  AC/SOCP recourse and TV-DRO aggregation, plus a fair shared-selector direct
+  comparator. More single-scenario budget-share tuning is out of scope;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,
@@ -392,12 +405,13 @@ Current gate ledger:
 - [x] G2 exact small-case agreement for case5 two-PST and case14 factorized
   artifacts;
 - [ ] G3 algorithmic benefit: case57 now supplies larger-network strict
-  branching evidence, but both its root-only and direct-model comparisons are
-  negative; case118 and repetitions must establish or reject a scale crossover;
+  branching evidence, but its comparison is negative; single-scenario case118
+  also rejects a bus-scale crossover. Multi-scenario/DRO scaling must now
+  establish or reject the proposed decomposition advantage;
 - [ ] G4 DRO benefit: only integration-scale uncertainty is exercised;
 - [ ] G5 publication reproducibility: immutable raw artifacts now include
-  case57, but repeated runs, statistics, case118, and the complete manuscript
-  evidence package remain open.
+  case57 and case118, but repeated runs, statistics, multi-scenario/DRO rows,
+  and the complete manuscript evidence package remain open.
 
 ## Publication Readiness Interpretation
 

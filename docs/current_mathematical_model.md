@@ -1186,6 +1186,31 @@ is ineligible for the fixed-budget table. Thus case57 currently gives negative
 decomposition and negative spatial-branching benefit. The next decisive test is
 the predeclared larger-network crossover, not more case57 tree tuning.
 
+That single-scenario scale crossover has now been executed on official PGLib
+v23.07 `case118` (118 buses, 186 branches, cycle rank 69, source SHA-256
+`b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78`).
+The audited zero-tap placement pilot fixes four cost-free PSTs on cycle branches
+`(105,162,104,154)` with the same 13-position domains and 52 factorized
+binaries. Under the controlled `75/165/60 s` pOBBT/MISOCP/AC budget, B2 selects
+nonzero `(-6,4,-6,-3)` and returns physical UB `96744.3174271635`, LB
+`96346.42854298954`, gap `0.411278817%`, AC residual `1.335e-11`, and zero
+limit violation in `230.859 s`. B5 and M each exhaust the 300-second outer
+budget in their first root-only oracle at `(-6,6,6,-6)`, with UB
+`98376.81093785404`, LB `94596.97276545968`, and gap `3.842204414%`; neither
+produces a CGLP row or a spatial child. B4, without pOBBT, reaches a five-node
+branching oracle but evaluates only zero tap and retains LB zero. Thus removing
+pOBBT restores tree throughput but destroys useful global first-stage bounds,
+while retaining it leaves too little root-oracle throughput. The predeclared
+single-scenario bus-scale crossover is rejected, not merely inconclusive.
+
+This result changes the next main experiment. Bus count alone cannot create a
+decomposition advantage when there is only one recourse block. Further
+case57/case118 share tuning is stopped. The next decisive gate is the actual
+two-stage setting: common-random-number multi-scenario recourse and TV-DRO,
+with the same shared zero-cost first-stage PST selector, solver-backed
+scenario-local Kocuk oracles, Luo aggregation, and a fair shared-selector
+direct comparator.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -1198,18 +1223,19 @@ The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
    `(1,-1)`, the corrected case30 B3/B4/B5/M ablation is complete, and the
-   strict path now executes on case57, and the controlled B2 row is complete.
-   The remaining work is repeated B2/B5/M comparisons and the predeclared
-   case118 crossover.
+   controlled case57 and case118 single-scenario rows are complete. The
+   remaining work is multi-scenario/DRO comparator consolidation and timed
+   repetitions of the final configuration.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST and case30 four/six-PST
    evidence is explicitly negative, case14 supplies no branching benefit, and
    case57 activates a strict spatial tree without improving the root-only gap,
-   while direct B2 is also stronger and faster under the controlled budget.
+   while direct B2 is stronger and faster under the controlled budget on both
+   case57 and single-scenario case118.
 3. **Scale and ablation.** The case30 and case57 four-PST 13-tap paths now run;
-   complete case57 comparator repetitions, case118 transfer, fixed-budget
-   anytime LB/UB records, peak memory, and at least three timed repetitions
-   after warm-up.
+   case118 transfer is complete and rejects a bus-count-only crossover. Add
+   scenario-count scaling, fixed-budget anytime LB/UB records, peak memory, and
+   at least three timed repetitions after warm-up only for the final method set.
 4. **Uncertainty and DRO value.** Replace integration-only scenarios with a
    documented uncertainty design, calibrated ambiguity radii, common-random-
    number out-of-sample batches, confidence intervals, and effect sizes.
