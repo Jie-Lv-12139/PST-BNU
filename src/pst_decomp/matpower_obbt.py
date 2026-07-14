@@ -96,6 +96,7 @@ def solve_matpower_obbt_bounds(
     improvement_tolerance: float = 1e-6,
     use_dual_improvement: bool = True,
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
+    branch_indices: tuple[int, ...] | None = None,
     max_wall_seconds: float | None = None,
 ) -> MatpowerOBBTResult:
     if improvement_tolerance < 0.0:
@@ -107,11 +108,11 @@ def solve_matpower_obbt_bounds(
     problem_results: tuple[MatpowerOBBTBoundResult, ...] = ()
     records: tuple[_SolveRecord, ...] = ()
     time_limit_reached = False
+    target_branch_indices = _target_branch_indices(study, branch_indices)
     targets = tuple(
         (variable_name, variable_index, sense)
         for variable_name in ("cij", "sij")
-        for variable_index, branch in enumerate(study.network.branches)
-        if branch.status > 0
+        for variable_index in target_branch_indices
         for sense in ("lower", "upper")
     )
     for variable_name, variable_index, sense in targets:
@@ -191,6 +192,29 @@ def solve_matpower_obbt_bounds(
         dual_results=dual_results,
         time_limit_reached=time_limit_reached,
     )
+
+
+def _target_branch_indices(
+    study: MatpowerPSTCase,
+    requested: tuple[int, ...] | None,
+) -> tuple[int, ...]:
+    active = tuple(
+        branch_idx
+        for branch_idx, branch in enumerate(study.network.branches)
+        if branch.status > 0
+    )
+    if requested is None:
+        return active
+    if len(set(requested)) != len(requested):
+        raise ValueError("OBBT branch indices must be unique")
+    for branch_idx in requested:
+        if (
+            isinstance(branch_idx, bool)
+            or not isinstance(branch_idx, int)
+            or branch_idx not in active
+        ):
+            raise ValueError("OBBT branch index must identify an active branch")
+    return requested
 
 
 def _normalise_wall_limit(value: float | None) -> float | None:

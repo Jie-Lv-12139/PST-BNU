@@ -24,8 +24,12 @@ from .matpower_kocuk import (
 from .matpower_network import MatpowerPSTCase
 from .matpower_obbt import MatpowerOBBTResult, solve_matpower_obbt_bounds
 from .parametric_obbt import ParametricOBBTCut
+from .ring_cycle_mccormick import RingCycleMcCormickCut
+from .ring_cycle_sdp import RingCycleSDPCut
 from .spatial_branching import Bounds
 from .spatial_tree import SpatialTreeCertificate, SpatialTreeLeaf, certify_box_partition
+
+NODE_OBBT_WALL_FRACTION = 0.25
 
 
 @dataclass(frozen=True)
@@ -45,6 +49,9 @@ class MatpowerSpatialLeaf:
     bounds: Bounds
     node: MatpowerKocukNodeResult
     termination: str
+    cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
+    cycle_discretized_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
+    cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -176,9 +183,24 @@ def solve_matpower_fixed_tap_spatial_bnb(
         cut_tolerance=cut_tolerance,
         solver_name=solver_name,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        obbt_branch_indices=None,
+        cycle_branch_indices=None,
+        initial_cycle_mccormick_cuts=(),
+        initial_cycle_discretized_mccormick_cuts=(),
+        initial_cycle_sdp_cuts=(),
+        cut_id_namespace="node_root",
         max_wall_seconds=remaining,
     )
-    root_leaf = MatpowerSpatialLeaf(0, 0, root, root_solve.node, "open")
+    root_leaf = MatpowerSpatialLeaf(
+        0,
+        0,
+        root,
+        root_solve.node,
+        "open",
+        getattr(root_solve.loop, "active_cycle_mccormick_cuts", ()),
+        getattr(root_solve.loop, "active_cycle_discretized_mccormick_cuts", ()),
+        getattr(root_solve.loop, "active_cycle_sdp_cuts", ()),
+    )
     heap: list[tuple[float, int, MatpowerSpatialLeaf]] = [
         (root_solve.node.lower_bound, 0, root_leaf)
     ]
@@ -209,7 +231,14 @@ def solve_matpower_fixed_tap_spatial_bnb(
         ) and solved_nodes >= min_solved_nodes:
             leaves = tuple(
                 MatpowerSpatialLeaf(
-                    leaf.leaf_id, leaf.depth, leaf.bounds, leaf.node, "gap"
+                    leaf.leaf_id,
+                    leaf.depth,
+                    leaf.bounds,
+                    leaf.node,
+                    "gap",
+                    leaf.cycle_mccormick_cuts,
+                    leaf.cycle_discretized_mccormick_cuts,
+                    leaf.cycle_sdp_cuts,
                 )
                 for leaf in frontier
             )
@@ -243,14 +272,14 @@ def solve_matpower_fixed_tap_spatial_bnb(
         node_budget_hit = max_nodes is not None and solved_nodes + 2 > max_nodes
         if (
             branch is None
-            or leaf.node.max_angle_residual <= angle_tolerance
             or node_budget_hit
         ):
-            termination = "node_limit" if node_budget_hit else "angle"
+            termination = "node_limit" if node_budget_hit else "no_branch_variable"
             terminal += (_with_termination(leaf, termination),)
             continue
 
         variable, split_value = branch
+        local_obbt_branch_indices = _local_obbt_branch_indices(study, variable)
         child_solves: tuple[tuple[Bounds, _NodeSolve], ...] = ()
         split_bounds = _split_bounds(leaf.bounds, variable, split_value)
         branch_timed_out = False
@@ -280,6 +309,16 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 cut_tolerance=cut_tolerance,
                 solver_name=solver_name,
                 parametric_obbt_cuts=parametric_obbt_cuts,
+                obbt_branch_indices=local_obbt_branch_indices,
+                cycle_branch_indices=(
+                    int(variable.rsplit("_", 1)[1]),
+                ),
+                initial_cycle_mccormick_cuts=leaf.cycle_mccormick_cuts,
+                initial_cycle_discretized_mccormick_cuts=(
+                    leaf.cycle_discretized_mccormick_cuts
+                ),
+                initial_cycle_sdp_cuts=leaf.cycle_sdp_cuts,
+                cut_id_namespace=f"node_{leaf.leaf_id}_child_{child_index}",
                 max_wall_seconds=child_budget,
             )
             if child.node.solver_status not in CERTIFIED_NODE_STATUSES:
@@ -318,6 +357,9 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 child_bounds,
                 child.node,
                 "open",
+                getattr(child.loop, "active_cycle_mccormick_cuts", ()),
+                getattr(child.loop, "active_cycle_discretized_mccormick_cuts", ()),
+                getattr(child.loop, "active_cycle_sdp_cuts", ()),
             )
             heapq.heappush(heap, (child.node.lower_bound, counter, child_leaf))
 
@@ -357,6 +399,12 @@ def _solve_node(
     cut_tolerance,
     solver_name,
     parametric_obbt_cuts,
+    obbt_branch_indices,
+    cycle_branch_indices,
+    initial_cycle_mccormick_cuts,
+    initial_cycle_discretized_mccormick_cuts,
+    initial_cycle_sdp_cuts,
+    cut_id_namespace,
     max_wall_seconds,
 ) -> _NodeSolve:
     wall_limit = _normalise_wall_limit(max_wall_seconds)
@@ -368,7 +416,7 @@ def _solve_node(
     if remaining is not None and remaining <= 0.0:
         return _expired_node_solve(study, taps, solver_name)
     if use_obbt_bound_tightening:
-        obbt_budget = remaining * 0.8 if remaining is not None else None
+        obbt_budget = _obbt_budget(remaining)
         obbt = solve_matpower_obbt_bounds(
             study,
             taps,
@@ -376,6 +424,7 @@ def _solve_node(
             use_dual_improvement=use_obbt_dual_improvement,
             improvement_tolerance=max(1e-7, cut_tolerance),
             parametric_obbt_cuts=parametric_obbt_cuts,
+            branch_indices=obbt_branch_indices,
             max_wall_seconds=obbt_budget,
         )
         solve_bounds = obbt.bounds
@@ -395,6 +444,13 @@ def _solve_node(
         use_edge_minor_cuts=use_edge_minor_cuts,
         use_angle_envelopes=use_angle_envelopes,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        cycle_branch_indices=cycle_branch_indices,
+        initial_cycle_mccormick_cuts=initial_cycle_mccormick_cuts,
+        initial_cycle_discretized_mccormick_cuts=(
+            initial_cycle_discretized_mccormick_cuts
+        ),
+        initial_cycle_sdp_cuts=initial_cycle_sdp_cuts,
+        cut_id_namespace=cut_id_namespace,
         max_wall_seconds=remaining,
     )
     return _NodeSolve(loop.node, loop, obbt)
@@ -417,6 +473,24 @@ def _branch_variable(node, bounds) -> tuple[str, float] | None:
     return variable, 0.5 * (lower + upper)
 
 
+def _local_obbt_branch_indices(
+    study: MatpowerPSTCase,
+    branch_variable: str,
+) -> tuple[int, ...]:
+    try:
+        branch_idx = int(branch_variable.rsplit("_", 1)[1])
+        parent = study.network.branches[branch_idx]
+    except (IndexError, ValueError) as exc:
+        raise ValueError("invalid spatial branch variable") from exc
+    parent_buses = {parent.from_bus, parent.to_bus}
+    return tuple(
+        candidate_idx
+        for candidate_idx, candidate in enumerate(study.network.branches)
+        if candidate.status > 0
+        and parent_buses.intersection((candidate.from_bus, candidate.to_bus))
+    )
+
+
 def _interior_margin(value: float, interval: tuple[float, float]) -> float:
     return min(value - interval[0], interval[1] - value)
 
@@ -431,7 +505,14 @@ def _split_bounds(bounds, variable, split_value) -> tuple[Bounds, Bounds]:
 
 def _with_termination(leaf, termination) -> MatpowerSpatialLeaf:
     return MatpowerSpatialLeaf(
-        leaf.leaf_id, leaf.depth, leaf.bounds, leaf.node, termination
+        leaf.leaf_id,
+        leaf.depth,
+        leaf.bounds,
+        leaf.node,
+        termination,
+        leaf.cycle_mccormick_cuts,
+        leaf.cycle_discretized_mccormick_cuts,
+        leaf.cycle_sdp_cuts,
     )
 
 
@@ -629,3 +710,11 @@ def _ac_budget(configured: float, remaining: float | None) -> float:
     if remaining is None:
         return configured
     return min(configured, 0.75 * remaining)
+
+
+def _obbt_budget(remaining: float | None) -> float | None:
+    return (
+        None
+        if remaining is None
+        else NODE_OBBT_WALL_FRACTION * remaining
+    )

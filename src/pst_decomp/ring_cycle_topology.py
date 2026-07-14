@@ -245,3 +245,18 @@ def select_ring_cycles(case: CycleNetwork) -> tuple[RingSimpleCycle, ...]:
     raise ValueError(
         "cycle_family_mode must be either 'all_simple' or 'cycle_basis'"
     )
+
+
+def select_ring_cycles_for_branches(
+    case: CycleNetwork,
+    required_branch_indices: tuple[int, ...] | None,
+) -> tuple[RingSimpleCycle, ...]:
+    cycles = select_ring_cycles(case)
+    if required_branch_indices is None:
+        return cycles
+    required = frozenset(required_branch_indices)
+    return tuple(
+        cycle
+        for cycle in cycles
+        if required.intersection(cycle.branch_indices)
+    )

@@ -34,6 +34,7 @@ _CASE_PATHS = {
     "case5": PGLIB_DIR / "pglib_opf_case5_pjm.m",
     "case14": PGLIB_DIR / "pglib_opf_case14_ieee.m",
     "case30": PGLIB_DIR / "pglib_opf_case30_ieee.m",
+    "case57": PGLIB_DIR / "pglib_opf_case57_ieee.m",
 }
 _ARTIFACT_SUFFIX_PATTERN = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
 _REFERENCE_BASELINE_STATUSES = frozenset({

@@ -55,6 +55,10 @@ def build_two_pst_case5_study() -> MatpowerPSTCase:
 
 
 class MatpowerKocukNodeTests(unittest.TestCase):
+    def test_spatial_node_reserves_most_wall_budget_for_cut_and_branch(self):
+        self.assertEqual(matpower_spatial_bnb_module._obbt_budget(100.0), 25.0)
+        self.assertIsNone(matpower_spatial_bnb_module._obbt_budget(None))
+
     def test_kocuk_node_threads_finite_solver_time_limit(self):
         study = build_case5_study()
         bounds = build_matpower_root_bounds(study)
@@ -124,6 +128,36 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertAlmostEqual(
             solve_node.call_args.kwargs["time_limit_seconds"],
             0.75,
+        )
+
+    def test_obbt_can_restrict_targets_to_local_branch_neighborhood(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        node = SimpleNamespace(
+            solver_status="optimal",
+            c_values=tuple(0.0 for _ in study.network.branches),
+            s_values=tuple(0.0 for _ in study.network.branches),
+        )
+        with patch.object(
+            matpower_obbt_module,
+            "solve_matpower_kocuk_node",
+            return_value=node,
+        ) as solve_node:
+            result = solve_matpower_obbt_bounds(
+                study,
+                (-2,),
+                bounds,
+                branch_indices=(0, 2),
+                use_dual_improvement=False,
+            )
+
+        self.assertEqual(result.problem_count, 8)
+        self.assertEqual(
+            {
+                call.kwargs["objective_variable"][1]
+                for call in solve_node.call_args_list
+            },
+            {0, 2},
         )
 
     def test_kocuk_cut_loop_stops_before_next_round_at_wall_deadline(self):
@@ -212,6 +246,65 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertEqual(result.solve_count, 2)
         self.assertEqual(result.cycle_mccormick_cut_count, 0)
         self.assertTrue(result.time_limit_reached)
+
+    def test_kocuk_child_cut_loop_starts_from_inherited_parent_cuts(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        solved = SimpleNamespace(
+            solver_status="optimal",
+            c_values=tuple(1.0 for _ in study.network.branches),
+            s_values=tuple(0.0 for _ in study.network.branches),
+            v_sq=tuple(1.0 for _ in study.network.buses),
+        )
+        parent_m = SimpleNamespace(violation=0.0)
+        parent_md = SimpleNamespace(violation=0.0)
+        parent_s = SimpleNamespace(violation=0.0, psd_min_eigenvalue=1e-8)
+        with (
+            patch.object(
+                matpower_kocuk_module,
+                "solve_matpower_kocuk_node",
+                return_value=solved,
+            ) as solve_node,
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_mccormick_cuts",
+                return_value=(),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_discretized_mccormick_cuts",
+                return_value=(),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_sdp_cuts",
+                return_value=(),
+            ),
+        ):
+            result = solve_matpower_kocuk_root_cut_loop(
+                study,
+                (-2,),
+                bounds,
+                max_cut_rounds=1,
+                initial_cycle_mccormick_cuts=(parent_m,),
+                initial_cycle_discretized_mccormick_cuts=(parent_md,),
+                initial_cycle_sdp_cuts=(parent_s,),
+            )
+
+        self.assertEqual(
+            solve_node.call_args.kwargs["cycle_mccormick_cuts"],
+            (parent_m, parent_md),
+        )
+        self.assertEqual(
+            solve_node.call_args.kwargs["cycle_sdp_cuts"],
+            (parent_s,),
+        )
+        self.assertEqual(result.active_cycle_mccormick_cuts, (parent_m,))
+        self.assertEqual(
+            result.active_cycle_discretized_mccormick_cuts,
+            (parent_md,),
+        )
+        self.assertEqual(result.active_cycle_sdp_cuts, (parent_s,))
 
     def test_spatial_oracle_splits_wall_budget_between_ac_and_conic_root(self):
         study = build_case5_study()
@@ -340,6 +433,116 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertEqual(result.leaves[0].bounds, root)
         self.assertEqual(result.leaves[0].termination, "time_limit")
         self.assertEqual(result.coverage.status, "PASS")
+
+    def test_spatial_gap_not_angle_residual_controls_kocuk_branching(self):
+        study = build_case5_study()
+        root = build_matpower_root_bounds(study)
+        ac = SimpleNamespace(
+            objective=100.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+
+        def make_solve(lower_bound):
+            node = SimpleNamespace(
+                lower_bound=lower_bound,
+                solver_status="optimal",
+                dual_available=True,
+                dual_objective_gap=0.0,
+                edge_minor_cut_count=0,
+                angle_envelope_count=0,
+                max_angle_residual=0.0,
+                angle_residuals=tuple(0.0 for _ in study.network.branches),
+                c_values=tuple(
+                    0.5 * sum(root[f"cij_{idx}"])
+                    for idx in range(len(study.network.branches))
+                ),
+                s_values=tuple(
+                    0.5 * sum(root[f"sij_{idx}"])
+                    for idx in range(len(study.network.branches))
+                ),
+            )
+            return SimpleNamespace(
+                node=node,
+                loop=SimpleNamespace(
+                    cycle_mccormick_cut_count=0,
+                    cycle_discretized_mccormick_cut_count=0,
+                    cycle_sdp_cut_count=0,
+                    min_cycle_sdp_eigenvalue=math.inf,
+                    time_limit_reached=False,
+                ),
+                obbt=None,
+            )
+
+        root_solve = make_solve(90.0)
+        first_child_solve = make_solve(92.0)
+        second_child_solve = make_solve(93.0)
+        root_solve.loop.active_cycle_mccormick_cuts = ("parent_m",)
+        root_solve.loop.active_cycle_discretized_mccormick_cuts = ("parent_md",)
+        root_solve.loop.active_cycle_sdp_cuts = ("parent_s",)
+        with (
+            patch.object(
+                matpower_spatial_bnb_module,
+                "solve_fixed_tap_acopf",
+                return_value=ac,
+            ),
+            patch.object(
+                matpower_spatial_bnb_module,
+                "_solve_node",
+                side_effect=(root_solve, first_child_solve, second_child_solve),
+            ) as solve_node,
+        ):
+            result = solve_matpower_fixed_tap_spatial_bnb(
+                study,
+                (-2,),
+                root_bounds=root,
+                relative_gap_tolerance=1e-9,
+                angle_tolerance=1e-5,
+                min_solved_nodes=1,
+                max_nodes=3,
+                use_kocuk_callback_policy=False,
+                max_wall_seconds=10.0,
+            )
+
+        self.assertEqual(result.solved_nodes, 3)
+        self.assertEqual(len(result.traces), 1)
+        self.assertEqual(result.leaves[0].termination, "node_limit")
+        self.assertEqual(result.coverage.status, "PASS")
+        self.assertIsNone(
+            solve_node.call_args_list[0].kwargs["obbt_branch_indices"]
+        )
+        self.assertIsNone(
+            solve_node.call_args_list[0].kwargs["cycle_branch_indices"]
+        )
+        self.assertEqual(
+            solve_node.call_args_list[0].kwargs["cut_id_namespace"],
+            "node_root",
+        )
+        branch_idx = int(result.traces[0].branch_variable.rsplit("_", 1)[1])
+        for child_index, child_call in enumerate(solve_node.call_args_list[1:]):
+            local_indices = child_call.kwargs["obbt_branch_indices"]
+            self.assertIn(branch_idx, local_indices)
+            self.assertLess(len(local_indices), len(study.network.branches))
+            self.assertEqual(
+                child_call.kwargs["cycle_branch_indices"],
+                (branch_idx,),
+            )
+            self.assertEqual(
+                child_call.kwargs["initial_cycle_mccormick_cuts"],
+                ("parent_m",),
+            )
+            self.assertEqual(
+                child_call.kwargs["initial_cycle_discretized_mccormick_cuts"],
+                ("parent_md",),
+            )
+            self.assertEqual(
+                child_call.kwargs["initial_cycle_sdp_cuts"],
+                ("parent_s",),
+            )
+            self.assertEqual(
+                child_call.kwargs["cut_id_namespace"],
+                f"node_0_child_{child_index}",
+            )
 
     def test_spatial_gap_does_not_bypass_minimum_branching_certificate_size(self):
         study = build_case5_study()

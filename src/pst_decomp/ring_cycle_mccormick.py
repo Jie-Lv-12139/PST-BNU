@@ -7,7 +7,10 @@ import cvxpy as cp
 import numpy as np
 
 from .ring_ac_pst import RingACCase
-from .ring_cycle_topology import RingSimpleCycle, select_ring_cycles
+from .ring_cycle_topology import (
+    RingSimpleCycle,
+    select_ring_cycles_for_branches,
+)
 from .spatial_branching import Bounds
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
@@ -379,9 +382,11 @@ def separate_ring_cycle_mccormick_cuts(
     *,
     tolerance: float = 1e-7,
     cut_id_prefix: str = "cycle_mccormick_sep_ring_0",
+    required_branch_indices: tuple[int, ...] | None = None,
 ) -> tuple[RingCycleMcCormickCut, ...]:
     cuts: tuple[RingCycleMcCormickCut, ...] = ()
-    for cycle_idx, cycle in enumerate(select_ring_cycles(case)):
+    cycles = select_ring_cycles_for_branches(case, required_branch_indices)
+    for cycle_idx, cycle in enumerate(cycles):
         z_star = _z_values(c_values, s_values, v_sq_values, cycle)
         if not bool(np.all(np.isfinite(z_star))):
             continue
@@ -448,9 +453,11 @@ def separate_ring_cycle_discretized_mccormick_cuts(
     split_variable_indices: tuple[int, ...] = (0, 1, 4, 5),
     tolerance: float = 1e-7,
     cut_id_prefix: str = "cycle_mccormick_d_sep_ring_0",
+    required_branch_indices: tuple[int, ...] | None = None,
 ) -> tuple[RingCycleMcCormickCut, ...]:
     cuts: tuple[RingCycleMcCormickCut, ...] = ()
-    for cycle_idx, cycle in enumerate(select_ring_cycles(case)):
+    cycles = select_ring_cycles_for_branches(case, required_branch_indices)
+    for cycle_idx, cycle in enumerate(cycles):
         z_star = _z_values(c_values, s_values, v_sq_values, cycle)
         if not bool(np.all(np.isfinite(z_star))):
             continue

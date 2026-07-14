@@ -341,6 +341,23 @@ Current execution state:
   positive TV radius they remain because they can receive positive mass. Tests
   cover both cases, preventing an inactive scenario from deleting a feasible
   first-stage PST design;
+- the strict progression has reached PGLib case57. The immutable network has
+  57 buses, 80 branches, cycle rank 24, and source SHA-256
+  `aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22`.
+  Four zero-cost PSTs on cycle branches `(7,6,10,8)` and 13 taps create 52
+  first-stage binaries for 28,561 analytical designs. B3 finds feasible
+  `(-1,0,0,0)` with UB `37582.43998483023` but zero LB. Root-only B5/M return
+  LB `36394.42865112216`, UB `37809.84772860147`, and gap `3.743520%`;
+- case57 also exposed the scaling-critical strict-K corrections. SEP(S) now
+  solves the exact `2|C|` active principal block, its DPP problems are reused,
+  gap rather than angle residual controls termination, child nodes inherit
+  parent cycle cuts, and child OBBT/cycle callbacks follow the parent branch
+  neighborhood. A 25% node-OBBT share leaves 75% for solve/separate/branch.
+  The formal M run creates one six-node branching oracle and one accepted
+  main-loop CGLP row at nonzero tap `(6,6,-6,6)`, with AC residual `5.566e-11`.
+  A second oracle is incomplete at 300 seconds, so every case57 row remains
+  `PARTIAL`; M does not improve the root-only bound and is not positive G3
+  evidence;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,
@@ -352,13 +369,12 @@ Current gate ledger:
   paths;
 - [x] G2 exact small-case agreement for case5 two-PST and case14 factorized
   artifacts;
-- [ ] G3 algorithmic benefit: current multi-PST runtime/oracle evidence is
-  negative;
+- [ ] G3 algorithmic benefit: case57 now supplies larger-network strict
+  branching evidence, but its bound/runtime comparison remains negative;
 - [ ] G4 DRO benefit: only integration-scale uncertainty is exercised;
-- [ ] G5 publication reproducibility: immutable raw artifacts exist for the
-  closed small gates and corrected case30 ablation, but repeated runs,
-  statistics, larger systems, and the complete manuscript evidence package
-  remain open.
+- [ ] G5 publication reproducibility: immutable raw artifacts now include
+  case57, but repeated runs, statistics, case118, and the complete manuscript
+  evidence package remain open.
 
 ## Publication Readiness Interpretation
 

@@ -328,6 +328,38 @@ toward PST siting and sizing.
   reaches `28,561` analytical designs without product materialization, but the
   current 300-second 13-position evidence does not support algorithmic benefit
   or publication closure. Status remains `PARTIAL / NOT READY`.
+- Added the official PGLib v23.07 case57 input with source SHA-256
+  `aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22`.
+  It has 57 buses, 80 branches, and cycle rank 24. The immutable 60-second
+  placement pilot fixes four zero-cost PSTs on cycle branches `(7,6,10,8)`;
+  13 taps per PST give 52 one-hot binaries for 28,561 analytical joint designs.
+  B3 returns feasible `(-1,0,0,0)` with UB `37582.43998483023` and zero LB.
+  Initial B5/M runs share LB `36394.42865112216`, UB `37809.84772860147`, and
+  gap `3.743520%`, but remain root-only.
+- Traced the root-only case57 behavior to four mainline issues rather than
+  adding sidecar evidence. SEP(S) formerly built a mostly-zero 114-by-114 PSD
+  matrix for every cycle; it now solves the exactly equivalent active
+  `2|C|` principal block and reuses DPP-parameterized solver models. The spatial
+  tree no longer treats small angle residual as an optimality stop, because
+  Kocuk Algorithm 2 uses that residual only to select the branch line. Children
+  now inherit all parent SEP(M), SEP(M_D), and SEP(S) rows, perform OBBT on the
+  parent line's one-hop electrical neighborhood, and separate only cycles
+  containing that line. Node budgets reserve 25% for optional OBBT and 75% for
+  solve/separate/branch work.
+- The formal post-correction artifact is
+  `results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-m-strict-inherit-local-budget25-rho25-300s.json/.md`.
+  It records one genuine branching oracle, six main-loop spatial nodes, two
+  retained leaves, and one solver-backed Luo CGLP at cost-free nonzero tap
+  `(6,6,-6,6)`. The AC balance residual is `5.566e-11` with zero limit
+  violation. A second root-only oracle is incomplete at the wall limit, so the
+  strict/integrated and overall statuses remain `PARTIAL`. The unchanged
+  `3.743520%` gap and B3's better feasible UB make this positive strict-tree
+  execution evidence but negative G3 algorithmic-benefit evidence.
+- The corrected Kocuk surfaces pass `66` tests plus `5` subtests, including
+  active-principal-block equality, DPP reuse, gap-controlled branching, local
+  OBBT targets, local cycle scheduling, parent-cut inheritance, transactional
+  child coverage, and the existing ring/Matpower regressions. Case57 artifact
+  checks pin placement, B3, root-only B5/M, and the formal strict M JSON.
 
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 

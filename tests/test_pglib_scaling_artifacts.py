@@ -22,6 +22,31 @@ TAP13_FOLLOWUP_SHA256 = {
 TAP13_PRE_FEASCUT_SHA256 = (
     "a076375596c0c62108ffab8791b15bbb2be93721600e6401713aaa5a2e6279be"
 )
+CASE57_PLACEMENT_STEM = (
+    "pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s"
+)
+CASE57_PLACEMENT_SHA256 = (
+    "8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660"
+)
+CASE57_B3_STEM = "pglib_case57_pst4_comparators_scale-pst4-tap13-b3-300s"
+CASE57_B3_SHA256 = (
+    "c079bf39958de9cf9f3e3adba3e0b7ad874cedb67be570f8feea7f99bad8330a"
+)
+CASE57_B5_M_STEMS = {
+    "B5": "pglib_case57_pst4_comparators_scale-pst4-tap13-b5-rho25-300s",
+    "M": "pglib_case57_pst4_comparators_scale-pst4-tap13-m-rho25-300s",
+}
+CASE57_B5_M_SHA256 = {
+    "B5": "a3157f1d21b9d6863eaac0b20a3349b86ebabda4a13f52549a8b704bbe0c0796",
+    "M": "6e24db10140a9cabd45f83da513015eee5c334ef625f2a8485905753d2559a90",
+}
+CASE57_STRICT_M_STEM = (
+    "pglib_case57_pst4_comparators_"
+    "scale-pst4-tap13-m-strict-inherit-local-budget25-rho25-300s"
+)
+CASE57_STRICT_M_SHA256 = (
+    "0ff30acbb423247f088c565e1f5068a9a17f2b981bc78e46b1a13301d1c5d348"
+)
 
 
 def _load(stem):
@@ -31,6 +56,158 @@ def _load(stem):
 
 
 class PGLibScalingArtifactTests(unittest.TestCase):
+    def test_case57_strict_m_enters_spatial_tree_and_returns_luo_cglp(self):
+        raw, report = _load(CASE57_STRICT_M_STEM)
+        row, = raw["rows"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(
+            raw["run_configuration"]["placement_reference_sha256"],
+            CASE57_PLACEMENT_SHA256,
+        )
+        self.assertEqual(row["method"], "M")
+        self.assertEqual(row["status"], "PARTIAL")
+        self.assertEqual(row["tap_vector"], [6, 6, -6, 6])
+        self.assertTrue(any(tap != 0 for tap in row["tap_vector"]))
+        self.assertEqual(row["tap_cost"], 0.0)
+        self.assertEqual(row["branching_oracles"], 1)
+        self.assertEqual(row["main_loop_spatial_nodes"], 6)
+        self.assertEqual(row["leaves"], 2)
+        self.assertEqual(row["cuts_by_family"]["main_loop_cglp"], 1)
+        self.assertEqual(row["scenario_oracle_calls"], 2)
+        self.assertEqual(row["root_only_oracles"], 1)
+        self.assertEqual(row["strict_luo_status"], "PARTIAL")
+        self.assertEqual(row["integrated_kocuk_luo_status"], "PARTIAL")
+        self.assertEqual(row["termination_reason"], "wall_time_limit")
+        self.assertLessEqual(row["ac_balance_residual"], 1e-6)
+        self.assertEqual(row["max_limit_violation"], 0.0)
+        self.assertEqual(
+            hashlib.sha256(
+                (RESULTS / f"{CASE57_STRICT_M_STEM}.json").read_bytes()
+            ).hexdigest(),
+            CASE57_STRICT_M_SHA256,
+        )
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                benchmark_result_from_record(raw)
+            ),
+        )
+
+    def test_case57_b5_m_record_bound_gain_without_spatial_branching(self):
+        rows = {}
+        for method, stem in CASE57_B5_M_STEMS.items():
+            with self.subTest(method=method):
+                raw, report = _load(stem)
+                row, = raw["rows"]
+                rows[method] = row
+
+                self.assertEqual(raw["status"], "PARTIAL")
+                self.assertEqual(raw["case"], "pglib_opf_case57_ieee")
+                self.assertEqual(
+                    raw["run_configuration"]["placement_reference_sha256"],
+                    CASE57_PLACEMENT_SHA256,
+                )
+                self.assertEqual(row["method"], method)
+                self.assertEqual(row["tap_vector"], [6, 6, -6, 6])
+                self.assertEqual(row["selector_binary_count"], 52)
+                self.assertEqual(row["cartesian_tap_vector_count"], 28_561)
+                self.assertFalse(row["active_path_materialized_tap_vectors"])
+                self.assertEqual(row["lower_bound"], 36_394.42865112216)
+                self.assertEqual(row["upper_bound"], 37_809.84772860147)
+                self.assertAlmostEqual(row["gap_percent"], 3.743519645038422)
+                self.assertEqual(row["root_only_oracles"], 1)
+                self.assertEqual(row["branching_oracles"], 0)
+                self.assertEqual(row["cuts_by_family"]["cycle"], 45)
+                self.assertEqual(row["termination_reason"], "wall_time_limit")
+                self.assertLessEqual(row["ac_balance_residual"], 1e-6)
+                self.assertEqual(row["max_limit_violation"], 0.0)
+                self.assertEqual(
+                    hashlib.sha256((RESULTS / f"{stem}.json").read_bytes()).hexdigest(),
+                    CASE57_B5_M_SHA256[method],
+                )
+                self.assertEqual(
+                    report,
+                    render_pglib_publication_benchmark_report(
+                        benchmark_result_from_record(raw)
+                    ),
+                )
+
+        self.assertEqual(rows["B5"]["main_loop_spatial_nodes"], 1)
+        self.assertEqual(rows["M"]["main_loop_spatial_nodes"], 1)
+        self.assertEqual(rows["B5"]["branching_oracles"], rows["M"]["branching_oracles"])
+
+    def test_case57_b3_is_nonzero_physical_but_has_no_bound_closure(self):
+        raw, report = _load(CASE57_B3_STEM)
+        row, = raw["rows"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(
+            raw["run_configuration"]["placement_reference_sha256"],
+            CASE57_PLACEMENT_SHA256,
+        )
+        self.assertEqual(row["method"], "B3")
+        self.assertEqual(row["status"], "PARTIAL")
+        self.assertEqual(row["tap_vector"], [-1, 0, 0, 0])
+        self.assertTrue(any(tap != 0 for tap in row["tap_vector"]))
+        self.assertEqual(row["selector_binary_count"], 52)
+        self.assertEqual(row["cartesian_tap_vector_count"], 28_561)
+        self.assertFalse(row["active_path_materialized_tap_vectors"])
+        self.assertEqual(row["master_iterations"], 5)
+        self.assertEqual(row["cuts_by_family"]["main_loop_cglp"], 5)
+        self.assertEqual(row["lower_bound"], 0.0)
+        self.assertEqual(row["gap_percent"], 100.0)
+        self.assertLessEqual(row["ac_balance_residual"], 1e-6)
+        self.assertEqual(row["max_limit_violation"], 0.0)
+        self.assertEqual(row["termination_reason"], "wall_time_limit")
+        self.assertEqual(
+            hashlib.sha256(
+                (RESULTS / f"{CASE57_B3_STEM}.json").read_bytes()
+            ).hexdigest(),
+            CASE57_B3_SHA256,
+        )
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                benchmark_result_from_record(raw)
+            ),
+        )
+
+    def test_case57_thirteen_tap_placement_gate_is_immutable_partial_input(self):
+        raw, report = _load(CASE57_PLACEMENT_STEM)
+        row, = raw["rows"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["case"], "pglib_opf_case57_ieee")
+        self.assertEqual(
+            raw["source_sha256"],
+            "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+        )
+        self.assertEqual(raw["pst_branch_indices"], [7, 6, 10, 8])
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(raw["direct_tap_cost"], 0.0)
+        self.assertTrue(all(len(domain) == 13 for domain in raw["tap_domains"]))
+        self.assertIn("baseline_status=TIME_LIMIT_WITH_SOLUTION", raw[
+            "placement_information_scope"
+        ])
+        self.assertEqual(row["method"], "B0")
+        self.assertEqual(row["status"], "PASS")
+        self.assertEqual(row["tap_vector"], [0, 0, 0, 0])
+        self.assertLessEqual(row["ac_balance_residual"], 1e-6)
+        self.assertEqual(row["max_limit_violation"], 0.0)
+        self.assertEqual(
+            hashlib.sha256(
+                (RESULTS / f"{CASE57_PLACEMENT_STEM}.json").read_bytes()
+            ).hexdigest(),
+            CASE57_PLACEMENT_SHA256,
+        )
+        self.assertEqual(
+            report,
+            render_pglib_publication_benchmark_report(
+                benchmark_result_from_record(raw)
+            ),
+        )
+
     def test_case30_four_pst_thirteen_tap_pilot_is_strict_partial_json(self):
         raw, report = _load(TAP13_PILOT_STEM)
         rows = {row["method"]: row for row in raw["rows"]}

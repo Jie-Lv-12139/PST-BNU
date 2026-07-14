@@ -12,7 +12,11 @@ from pst_decomp.pglib_small_case_matrix import (
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--case", choices=("case5", "case14", "case30"), required=True)
+    parser.add_argument(
+        "--case",
+        choices=("case5", "case14", "case30", "case57"),
+        required=True,
+    )
     parser.add_argument("--taps", required=True)
     parser.add_argument("--pst-count", type=int, default=1)
     parser.add_argument("--methods", default=",".join(COMPARATOR_METHODS))

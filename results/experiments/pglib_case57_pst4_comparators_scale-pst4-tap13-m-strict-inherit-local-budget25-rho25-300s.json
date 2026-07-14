@@ -1,0 +1,426 @@
+{
+  "case": "pglib_opf_case57_ieee",
+  "dataset_version": "v23.07",
+  "direct_tap_cost": 0.0,
+  "placement_information_scope": "placement_reference_artifact=results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json;placement_reference_sha256=8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660;original_pilot_placement_rule=zero_tap_ac_loading_feasible_incumbent_pilot;original_pilot_provenance=placement_baseline_policy=feasible_incumbent_pilot;zero_tap_ac_feasible_incumbent_not_global_truth;baseline_status=TIME_LIMIT_WITH_SOLUTION;baseline_relative_gap=0.012372830765988092;baseline_runtime_seconds=60.005738973617554;configured_placement_time_limit_seconds=60.0;physical_audit=PASS;max_power_balance_residual_mva=5.554112724537726e-11;max_limit_violation=0.0;physical_audit_tolerance=1e-6",
+  "placement_rule": "predeclared_from_audited_pilot_artifact",
+  "placement_scores": [
+    {
+      "branch_index": 7,
+      "loading_ratio": 0.790079975503935
+    },
+    {
+      "branch_index": 6,
+      "loading_ratio": 0.6478129668377083
+    },
+    {
+      "branch_index": 10,
+      "loading_ratio": 0.6337818797561399
+    },
+    {
+      "branch_index": 8,
+      "loading_ratio": 0.44565065923356884
+    },
+    {
+      "branch_index": 15,
+      "loading_ratio": 0.42320591110680505
+    },
+    {
+      "branch_index": 11,
+      "loading_ratio": 0.3999286456450803
+    },
+    {
+      "branch_index": 21,
+      "loading_ratio": 0.3989456845905648
+    },
+    {
+      "branch_index": 35,
+      "loading_ratio": 0.32485435933583356
+    },
+    {
+      "branch_index": 34,
+      "loading_ratio": 0.3245245579557974
+    },
+    {
+      "branch_index": 37,
+      "loading_ratio": 0.3198888036008289
+    },
+    {
+      "branch_index": 16,
+      "loading_ratio": 0.27669335978690807
+    },
+    {
+      "branch_index": 4,
+      "loading_ratio": 0.2736392158403615
+    },
+    {
+      "branch_index": 9,
+      "loading_ratio": 0.2495808576793315
+    },
+    {
+      "branch_index": 5,
+      "loading_ratio": 0.24556026663115016
+    },
+    {
+      "branch_index": 24,
+      "loading_ratio": 0.24065441873802604
+    },
+    {
+      "branch_index": 66,
+      "loading_ratio": 0.19854383142855997
+    },
+    {
+      "branch_index": 22,
+      "loading_ratio": 0.19410581189222137
+    },
+    {
+      "branch_index": 26,
+      "loading_ratio": 0.18996844458836923
+    },
+    {
+      "branch_index": 55,
+      "loading_ratio": 0.18798975435011636
+    },
+    {
+      "branch_index": 73,
+      "loading_ratio": 0.18442886825161076
+    },
+    {
+      "branch_index": 14,
+      "loading_ratio": 0.18103904736078538
+    },
+    {
+      "branch_index": 28,
+      "loading_ratio": 0.17722529027523232
+    },
+    {
+      "branch_index": 3,
+      "loading_ratio": 0.16466656508195232
+    },
+    {
+      "branch_index": 33,
+      "loading_ratio": 0.16368694361774802
+    },
+    {
+      "branch_index": 38,
+      "loading_ratio": 0.15929074315457198
+    },
+    {
+      "branch_index": 23,
+      "loading_ratio": 0.14895941979929342
+    },
+    {
+      "branch_index": 54,
+      "loading_ratio": 0.14850008834409972
+    },
+    {
+      "branch_index": 17,
+      "loading_ratio": 0.13824347014573538
+    },
+    {
+      "branch_index": 71,
+      "loading_ratio": 0.12293366420560006
+    },
+    {
+      "branch_index": 42,
+      "loading_ratio": 0.12117956595769314
+    },
+    {
+      "branch_index": 63,
+      "loading_ratio": 0.11811380329014422
+    },
+    {
+      "branch_index": 59,
+      "loading_ratio": 0.11788831831444153
+    },
+    {
+      "branch_index": 39,
+      "loading_ratio": 0.11475626681335757
+    },
+    {
+      "branch_index": 20,
+      "loading_ratio": 0.11026787401108723
+    },
+    {
+      "branch_index": 27,
+      "loading_ratio": 0.10100217261222727
+    },
+    {
+      "branch_index": 49,
+      "loading_ratio": 0.09190819950900822
+    },
+    {
+      "branch_index": 13,
+      "loading_ratio": 0.08842735806584633
+    },
+    {
+      "branch_index": 41,
+      "loading_ratio": 0.08513860138259635
+    },
+    {
+      "branch_index": 69,
+      "loading_ratio": 0.08400621487901659
+    },
+    {
+      "branch_index": 67,
+      "loading_ratio": 0.08083614159340972
+    },
+    {
+      "branch_index": 77,
+      "loading_ratio": 0.07261256135380144
+    },
+    {
+      "branch_index": 2,
+      "loading_ratio": 0.0667792167403349
+    },
+    {
+      "branch_index": 62,
+      "loading_ratio": 0.05580554759607391
+    },
+    {
+      "branch_index": 68,
+      "loading_ratio": 0.0534163120983356
+    },
+    {
+      "branch_index": 29,
+      "loading_ratio": 0.05001231587674575
+    },
+    {
+      "branch_index": 74,
+      "loading_ratio": 0.045924779900526416
+    },
+    {
+      "branch_index": 78,
+      "loading_ratio": 0.04484185077702395
+    },
+    {
+      "branch_index": 76,
+      "loading_ratio": 0.04327658427565752
+    },
+    {
+      "branch_index": 25,
+      "loading_ratio": 0.04236145507749382
+    },
+    {
+      "branch_index": 0,
+      "loading_ratio": 0.04066207436514044
+    },
+    {
+      "branch_index": 1,
+      "loading_ratio": 0.03556303722548436
+    },
+    {
+      "branch_index": 47,
+      "loading_ratio": 0.03176365928989906
+    },
+    {
+      "branch_index": 61,
+      "loading_ratio": 0.030699952361747957
+    },
+    {
+      "branch_index": 56,
+      "loading_ratio": 0.030199584266985272
+    },
+    {
+      "branch_index": 48,
+      "loading_ratio": 0.02843868026225978
+    },
+    {
+      "branch_index": 43,
+      "loading_ratio": 0.0225591630569074
+    },
+    {
+      "branch_index": 46,
+      "loading_ratio": 0.022160824405796007
+    },
+    {
+      "branch_index": 12,
+      "loading_ratio": 0.018483527302542727
+    },
+    {
+      "branch_index": 60,
+      "loading_ratio": 0.01803302016877266
+    },
+    {
+      "branch_index": 52,
+      "loading_ratio": 0.014189865535781852
+    },
+    {
+      "branch_index": 51,
+      "loading_ratio": 0.009260611587613654
+    },
+    {
+      "branch_index": 32,
+      "loading_ratio": 0.007406273001052247
+    },
+    {
+      "branch_index": 50,
+      "loading_ratio": 0.006496869307353594
+    },
+    {
+      "branch_index": 31,
+      "loading_ratio": 0.0017693978507461678
+    }
+  ],
+  "pst_branch_indices": [
+    7,
+    6,
+    10,
+    8
+  ],
+  "pst_count": 4,
+  "pst_endpoints": [
+    [
+      8,
+      9
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      9,
+      12
+    ],
+    [
+      9,
+      10
+    ]
+  ],
+  "pst_on_cycle": true,
+  "rows": [
+    {
+      "ac_balance_residual": 5.565623873925212e-11,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 1,
+      "cartesian_tap_vector_count": 28561,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "certificate_cglp": 0,
+        "cglp": 1,
+        "cycle": 720,
+        "main_loop_cglp": 1,
+        "obbt_solver_failure": 1,
+        "parametric_obbt": 55,
+        "perspective_master": 53,
+        "perspective_obbt_time_limit": 1
+      },
+      "gap_percent": 3.743519645038422,
+      "integrated_kocuk_luo_status": "PARTIAL",
+      "leaves": 2,
+      "lower_bound": 36394.42865112216,
+      "main_loop_spatial_nodes": 6,
+      "master_iterations": 1,
+      "max_limit_violation": 0.0,
+      "method": "M",
+      "model_solve_count": 3,
+      "obbt_problems": 62,
+      "objective": 37809.84772860147,
+      "perspective_anchor_count": 53,
+      "perspective_local_copy_count": 208,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 1,
+      "scenario_oracle_calls": 2,
+      "selector_binary_count": 52,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 6,
+      "status": "PARTIAL",
+      "strict_luo_status": "PARTIAL",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        6,
+        6,
+        -6,
+        6
+      ],
+      "termination_reason": "wall_time_limit",
+      "unique_tap_vectors_evaluated": 2,
+      "upper_bound": 37809.84772860147,
+      "wall_seconds": 301.73682212500717
+    }
+  ],
+  "run_configuration": {
+    "effective_main_loop_max_spatial_nodes_by_method": "{\"M\":31}",
+    "luo_max_wall_seconds": 300.0,
+    "max_spatial_nodes_requested": 31,
+    "oracle_ac_time_limit_seconds": 60.0,
+    "perspective_obbt_wall_fraction": 0.25,
+    "placement_reference_artifact": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "placement_reference_sha256": "8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660"
+  },
+  "source_license": "CC-BY-4.0",
+  "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+  "source_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+  "status": "PARTIAL",
+  "tap_domains": [
+    [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  ],
+  "tap_steps_deg": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "truth_objective": null,
+  "truth_tap_vector": null
+}

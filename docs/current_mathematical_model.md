@@ -1100,6 +1100,52 @@ has an exhaustive truth audit, and none improves the zero-tap AC incumbent;
 the result identifies preprocessing amortization as the active scaling
 bottleneck rather than establishing solution-quality benefit.
 
+### Case57 strict spatial scaling result
+
+The next immutable PGLib layer uses `pglib_opf_case57_ieee` from v23.07
+(SHA-256 `aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22`).
+It has 57 buses, 80 branches, cycle rank 24, and four zero-cost PSTs on cycle
+branches `(7,6,10,8)`. Thirteen local taps give 52 one-hot binaries and an
+analytical Cartesian domain of `13^4 = 28,561`; the active path does not
+materialize those products. The placement/B0 input is the physically audited
+60-second feasible-incumbent pilot, not a global placement or tap truth.
+
+The case57 run exposed and repaired four strict Kocuk implementation issues.
+For a cycle `C`, all rows and columns outside its real/imaginary bus indices are
+zero in the SEP(S) dual matrix. Therefore
+
+```math
+M_C(\alpha)\succeq0
+\iff
+M_C(\alpha)[I_C,I_C]\succeq0,
+\qquad |I_C|=2|C|.
+```
+
+The solver now enforces that exact active principal block and reuses a DPP
+parameterized, solver-backed SDP separation workspace across cut rounds. The
+spatial tree stops only on the global bound criterion, time, or node budget;
+the arctangent residual selects the Kocuk branch line but is not an additional
+optimality stopping test. Every child inherits its parent's SEP(M), SEP(M_D),
+and SEP(S) rows, performs local OBBT only on the parent line's one-hop electrical
+neighborhood, and generates new cycle cuts only on cycles containing the parent
+line. Node time is divided as 25% for optional OBBT strengthening and 75% for
+node solves, separation, and branching. Every completed OBBT bound remains
+solver certified; an expired strengthening batch cannot invalidate the node.
+
+The formal 300-second M artifact is
+`results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-m-strict-inherit-local-budget25-rho25-300s.json/.md`.
+It selects nonzero cost-free tap `(6,6,-6,6)`, returns AC UB
+`37809.84772860147`, LB `36394.42865112216`, gap `3.743519645%`, AC balance
+residual `5.566e-11`, and zero limit violation. The active Luo loop contains
+one six-node branching oracle, two terminal leaves for its accepted partial
+tree, and one solver-backed main-loop CGLP row. A second root-only oracle starts
+but does not complete before the wall limit, so strict Luo, integrated status,
+and the overall artifact remain `PARTIAL`; this is not a global tap-optimality
+claim. Earlier root-only B5/M rows attain the same lower bound and gap, while
+B3 finds a better feasible UB `37582.43998483023`. Thus case57 closes the
+larger-network spatial-tree execution gap but still supplies negative G3
+algorithmic-benefit evidence.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -1110,17 +1156,18 @@ The current status is deliberately split:
 
 The main remaining gates are:
 
-1. **Case30 transfer and full method matrix.** Scheme-A B1 certifies unique tap
-   `(1,-1)`, and the corrected `300 s` B3/B4/B5/M ablation is complete. The
-   remaining work is to consolidate it with the existing B0/B2 rows under the
-   fixed protocol, then transfer the protocol to larger PGLib systems.
+1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
+   `(1,-1)`, the corrected case30 B3/B4/B5/M ablation is complete, and the
+   strict path now executes on case57. The remaining work is a controlled B2
+   row and repeated B5/M comparisons on case57, followed by case118.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST and case30 four/six-PST
-   evidence is explicitly negative, and case14 supplies no branching benefit.
-3. **Scale and ablation.** The predeclared 4/6-PST three-tap layer is complete;
-   run the 13-tap setting, component ablations, larger PGLib cases,
-   fixed-budget anytime LB/UB records, peak memory, and at least three timed
-   repetitions after warm-up.
+   evidence is explicitly negative, case14 supplies no branching benefit, and
+   case57 activates a strict spatial tree without improving the root-only gap.
+3. **Scale and ablation.** The case30 and case57 four-PST 13-tap paths now run;
+   complete case57 comparator repetitions, case118 transfer, fixed-budget
+   anytime LB/UB records, peak memory, and at least three timed repetitions
+   after warm-up.
 4. **Uncertainty and DRO value.** Replace integration-only scenarios with a
    documented uncertainty design, calibrated ambiguity radii, common-random-
    number out-of-sample batches, confidence intervals, and effect sizes.

@@ -10,6 +10,7 @@ from unittest.mock import call, patch
 import pst_decomp.pglib_small_case_matrix as matrix_module
 from experiments.run_pglib_small_case_matrix import _parser, main
 from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
+from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_network import MatpowerPSTCase
 from pst_decomp.pglib_small_case_matrix import (
     NamedPublicationStudy,
@@ -39,8 +40,26 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             publication_case_path("case30"),
             Path("data/pglib/v23.07/pglib_opf_case30_ieee.m"),
         )
+        self.assertEqual(
+            publication_case_path("case57"),
+            Path("data/pglib/v23.07/pglib_opf_case57_ieee.m"),
+        )
         with self.assertRaisesRegex(ValueError, "supported publication case"):
             publication_case_path("case9")
+
+    def test_case57_input_has_pinned_identity_and_expected_mesh_scale(self):
+        case = load_pglib_case(publication_case_path("case57"))
+
+        self.assertEqual(case.name, "pglib_opf_case57_ieee")
+        self.assertEqual(case.dataset_version, "v23.07")
+        self.assertEqual(
+            case.source_sha256,
+            "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+        )
+        self.assertEqual(len(case.buses), 57)
+        self.assertEqual(len(case.generators), 7)
+        self.assertEqual(len(case.branches), 80)
+        self.assertEqual(case.cycle_rank, 24)
 
     def test_cli_lists_are_strictly_parsed(self):
         self.assertEqual(parse_integer_list("-3,-2,-1,0,1,2,3"), (-3, -2, -1, 0, 1, 2, 3))
@@ -64,6 +83,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.perspective_obbt_wall_fraction, 0.5)
         self.assertIsNone(defaults.artifact_suffix)
+
+        case57 = _parser().parse_args(("--case", "case57", "--taps=-1,0,1"))
+        self.assertEqual(case57.case, "case57")
 
         pilot = _parser().parse_args((
             "--case",
@@ -120,6 +142,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
     def test_result_paths_are_stable_and_case_specific(self):
         raw, report = publication_result_paths("case14")
         multi_raw, multi_report = publication_result_paths("case5", pst_count=2)
+        case57_raw, case57_report = publication_result_paths(
+            "case57",
+            pst_count=4,
+        )
 
         self.assertEqual(raw, Path("results/experiments/pglib_case14_comparators.json"))
         self.assertEqual(report, Path("results/experiments/pglib_case14_comparators.md"))
@@ -130,6 +156,14 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             multi_report,
             Path("results/experiments/pglib_case5_pst2_comparators.md"),
+        )
+        self.assertEqual(
+            case57_raw,
+            Path("results/experiments/pglib_case57_pst4_comparators.json"),
+        )
+        self.assertEqual(
+            case57_report,
+            Path("results/experiments/pglib_case57_pst4_comparators.md"),
         )
 
     def test_pilot_suffix_is_separate_and_strictly_validated(self):

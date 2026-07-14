@@ -31,7 +31,11 @@ from .ring_cycle_mccormick import (
     separate_ring_cycle_discretized_mccormick_cuts,
     separate_ring_cycle_mccormick_cuts,
 )
-from .ring_cycle_sdp import RingCycleSDPCut, separate_ring_cycle_sdp_cuts
+from .ring_cycle_sdp import (
+    RingCycleSDPCut,
+    _build_cycle_sdp_separation_workspace,
+    separate_ring_cycle_sdp_cuts,
+)
 from .ring_cycle_topology import select_ring_cycles
 from .spatial_branching import Bounds
 
@@ -98,6 +102,9 @@ class MatpowerKocukCutLoopResult:
     final_separation_violation: float
     min_cycle_sdp_eigenvalue: float = float("inf")
     time_limit_reached: bool = False
+    active_cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
+    active_cycle_discretized_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
+    active_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -251,6 +258,11 @@ def solve_matpower_kocuk_root_cut_loop(
     use_angle_envelopes: bool = True,
     solver_name: str = "CLARABEL",
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
+    cycle_branch_indices: tuple[int, ...] | None = None,
+    initial_cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = (),
+    initial_cycle_discretized_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = (),
+    initial_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
+    cut_id_namespace: str = "matpower",
     max_wall_seconds: float | None = None,
 ) -> MatpowerKocukCutLoopResult:
     if max_cut_rounds < 0:
@@ -259,9 +271,14 @@ def solve_matpower_kocuk_root_cut_loop(
     deadline = time.perf_counter() + wall_limit if wall_limit is not None else None
     taps = study.validate_tap_vector(tap_vector)
     topology = build_matpower_cycle_topology(study.network)
-    active_m: tuple[RingCycleMcCormickCut, ...] = ()
-    active_md: tuple[RingCycleMcCormickCut, ...] = ()
-    active_s: tuple[RingCycleSDPCut, ...] = ()
+    cycle_sdp_workspace = (
+        _build_cycle_sdp_separation_workspace(topology, cycle_branch_indices)
+        if use_cycle_sdp
+        else ()
+    )
+    active_m = initial_cycle_mccormick_cuts
+    active_md = initial_cycle_discretized_mccormick_cuts
+    active_s = initial_cycle_sdp_cuts
     remaining = _remaining_seconds(deadline)
     if remaining is not None and remaining <= 0.0:
         return MatpowerKocukCutLoopResult(
@@ -286,6 +303,8 @@ def solve_matpower_kocuk_root_cut_loop(
         solver_name=solver_name,
         use_edge_minor_cuts=use_edge_minor_cuts,
         use_angle_envelopes=use_angle_envelopes,
+        cycle_mccormick_cuts=active_m + active_md,
+        cycle_sdp_cuts=active_s,
         parametric_obbt_cuts=parametric_obbt_cuts,
         time_limit_seconds=remaining,
     )
@@ -326,7 +345,8 @@ def solve_matpower_kocuk_root_cut_loop(
                 node.s_values,
                 node.v_sq,
                 tolerance=cut_tolerance,
-                cut_id_prefix=f"matpower_sep_m_round_{round_index}",
+                cut_id_prefix=f"{cut_id_namespace}_sep_m_round_{round_index}",
+                required_branch_indices=cycle_branch_indices,
             )
             if use_cycle_mccormick else ()
         )
@@ -338,7 +358,8 @@ def solve_matpower_kocuk_root_cut_loop(
                 node.s_values,
                 node.v_sq,
                 tolerance=cut_tolerance,
-                cut_id_prefix=f"matpower_sep_md_round_{round_index}",
+                cut_id_prefix=f"{cut_id_namespace}_sep_md_round_{round_index}",
+                required_branch_indices=cycle_branch_indices,
             )
             if use_cycle_discretized_mccormick else ()
         )
@@ -349,7 +370,9 @@ def solve_matpower_kocuk_root_cut_loop(
                 node.s_values,
                 node.v_sq,
                 tolerance=cut_tolerance,
-                cut_id_prefix=f"matpower_sep_s_round_{round_index}",
+                cut_id_prefix=f"{cut_id_namespace}_sep_s_round_{round_index}",
+                workspace=cycle_sdp_workspace,
+                required_branch_indices=cycle_branch_indices,
             )
             if use_cycle_sdp else ()
         )
@@ -411,6 +434,9 @@ def solve_matpower_kocuk_root_cut_loop(
             default=float("inf"),
         ),
         time_limit_reached=time_limit_reached,
+        active_cycle_mccormick_cuts=active_m,
+        active_cycle_discretized_mccormick_cuts=active_md,
+        active_cycle_sdp_cuts=active_s,
     )
 
 

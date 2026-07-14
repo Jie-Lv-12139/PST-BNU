@@ -3,6 +3,8 @@ from dataclasses import replace
 from math import cos, isfinite, sin
 from types import SimpleNamespace
 
+import numpy as np
+
 from pst_decomp.ring_ac_pst import RingACCase, RingBranch, solve_ring_fixed_tap
 from pst_decomp.ring_cycle_mccormick import (
     separate_ring_cycle_discretized_mccormick_cuts,
@@ -11,9 +13,13 @@ from pst_decomp.ring_cycle_mccormick import (
 from pst_decomp.ring_benders_cglp import _raw_symbolic_multiplier_node_cut
 from pst_decomp.ring_cycle_ms import separate_ring_cycle_ms_cuts
 from pst_decomp.ring_cycle_sdp import (
+    _build_cycle_sdp_separation_workspace,
+    _cycle_sdp_active_dual_matrix,
+    _cycle_sdp_dual_matrix,
     separate_ring_cycle_sdp_cuts,
     supported_ring_sdp_cycle_lengths,
 )
+from pst_decomp.ring_cycle_topology import select_ring_cycles
 from pst_decomp.ring_obbt import solve_ring_obbt_bounds
 from pst_decomp.meshed_topology_gate import build_chorded_mesh_case
 from pst_decomp.ring_parametric_perspective import build_ring_perspective_obbt_pool
@@ -36,6 +42,69 @@ from pst_decomp.ring_two_stage_decomposition import (
 
 
 class RingSolverBackedSpatialBNBTests(unittest.TestCase):
+    def test_cycle_sdp_workspace_reuses_dpp_solver_models(self):
+        case = RingACCase.sample()
+        bounds = build_ring_root_bounds(case)
+        node = solve_ring_socp_node(
+            case,
+            6,
+            bounds,
+            angle_constraint_ids=frozenset(),
+        )
+        workspace = _build_cycle_sdp_separation_workspace(case)
+        problem_ids = tuple(id(model.problem) for model in workspace)
+
+        first = separate_ring_cycle_sdp_cuts(
+            case,
+            node.c_values,
+            node.s_values,
+            node.v_sq,
+            tolerance=1e-6,
+            workspace=workspace,
+        )
+        second = separate_ring_cycle_sdp_cuts(
+            case,
+            node.c_values,
+            node.s_values,
+            node.v_sq,
+            tolerance=1e-6,
+            workspace=workspace,
+        )
+
+        self.assertTrue(workspace)
+        self.assertTrue(all(model.problem.is_dpp() for model in workspace))
+        self.assertEqual(tuple(id(model.problem) for model in workspace), problem_ids)
+        self.assertEqual(len(first), len(second))
+        np.testing.assert_allclose(
+            tuple(cut.violation for cut in first),
+            tuple(cut.violation for cut in second),
+            atol=1e-7,
+            rtol=1e-7,
+        )
+
+    def test_cycle_sdp_active_matrix_is_exact_global_principal_block(self):
+        case = build_chorded_mesh_case()
+        cycle = select_ring_cycles(case)[0]
+        alpha = np.linspace(-0.8, 0.9, 3 * len(cycle.cycle))
+        global_matrix = np.asarray(
+            _cycle_sdp_dual_matrix(cycle, case.bus_count, alpha),
+            dtype=float,
+        )
+        active_indices = tuple(cycle.cycle) + tuple(
+            bus_idx + case.bus_count for bus_idx in cycle.cycle
+        )
+        expected = global_matrix[np.ix_(active_indices, active_indices)]
+        active = np.asarray(
+            _cycle_sdp_active_dual_matrix(cycle, alpha),
+            dtype=float,
+        )
+
+        self.assertEqual(
+            active.shape,
+            (2 * len(cycle.cycle), 2 * len(cycle.cycle)),
+        )
+        np.testing.assert_allclose(active, expected, atol=0.0, rtol=0.0)
+
     def test_kocuk_branching_bisects_selected_variable_interval(self):
         node = SimpleNamespace(
             angle_residuals=(0.2,),
