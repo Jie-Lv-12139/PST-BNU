@@ -27,6 +27,11 @@ from .matpower_perspective import (
 )
 from .matpower_perspective_solver import normalise_perspective_time_limit
 from .parametric_obbt import ParametricOBBTCut
+from .pglib_robust_ac_audit import (
+    PGLibRobustACAudit,
+    render_pglib_robust_ac_audit,
+    run_pglib_robust_ac_audit,
+)
 from .pglib_truth_audit import (
     PGLibACTruthAudit,
     pglib_truth_audit_comparator_values,
@@ -67,6 +72,12 @@ class PrecomputedZeroTapAC:
 
 
 @dataclass(frozen=True)
+class _CertifiedTruthPoint:
+    tap_vector: tuple[int, ...]
+    objective: float
+
+
+@dataclass(frozen=True)
 class _PublicationScenarioConfiguration:
     declared_multipliers: tuple[float, ...]
     declared_nominal: tuple[float, ...]
@@ -74,6 +85,19 @@ class _PublicationScenarioConfiguration:
     active_indices: tuple[int, ...]
     active_nominal: tuple[float, ...]
     active_studies: tuple[MatpowerPSTCase, ...]
+
+    @property
+    def active_multipliers(self) -> tuple[float, ...]:
+        return tuple(
+            self.declared_multipliers[index] for index in self.active_indices
+        )
+
+    @property
+    def active_scenario_names(self) -> tuple[str, ...]:
+        return tuple(
+            f"load_{index}_{self.declared_multipliers[index]:.6g}"
+            for index in self.active_indices
+        )
 
     @property
     def is_deterministic_default(self) -> bool:
@@ -189,7 +213,8 @@ class PGLibPublicationBenchmarkResult:
     truth_objective: float | None
     rows: tuple[PGLibPublicationComparatorRow, ...]
     run_configuration: tuple[tuple[str, object], ...] = ()
-    truth_tap_audit: PGLibACTruthAudit | None = None
+    truth_tap_audit: PGLibACTruthAudit | PGLibRobustACAudit | None = None
+    zero_tap_scenario_audit: PGLibRobustACAudit | None = None
 
     @property
     def pst_branch_index(self) -> int:
@@ -248,6 +273,10 @@ class PGLibPublicationBenchmarkResult:
             record["run_configuration"] = self.run_configuration_dict
         if self.truth_tap_audit is not None:
             record["truth_tap_audit"] = self.truth_tap_audit.to_record()
+        if self.zero_tap_scenario_audit is not None:
+            record["zero_tap_scenario_audit"] = (
+                self.zero_tap_scenario_audit.to_record()
+            )
         if self.pst_count == 1:
             record.update({
                 "pst_branch_index": self.pst_branch_index,
@@ -282,6 +311,7 @@ def run_pglib_publication_benchmark(
     direct_time_limit_seconds: float = 300.0,
     direct_ac_time_limit_seconds: float = 60.0,
     direct_pobbt_time_limit_seconds: float | None = None,
+    baseline_ac_time_limit_seconds: float = 300.0,
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
@@ -301,13 +331,18 @@ def run_pglib_publication_benchmark(
         nominal_probabilities=nominal_probabilities,
         total_variation_radius=total_variation_radius,
     )
+    uses_deterministic_reference = (
+        "B0" in selected_methods and precomputed_zero_tap_ac is not None
+    ) or (
+        "B1" in selected_methods and precomputed_truth_audit is not None
+    )
     if (
         not scenario_configuration.is_deterministic_default
-        and any(method in {"B0", "B1"} for method in selected_methods)
+        and uses_deterministic_reference
     ):
         raise ValueError(
-            "nondefault scenario publication supports B2-B5 and M; "
-            "B0/B1 remain deterministic-only"
+            "precomputed deterministic AC evidence cannot be reused by a "
+            "nondefault scenario comparator"
         )
     if (
         "B1" in selected_methods
@@ -325,6 +360,16 @@ def run_pglib_publication_benchmark(
         direct_pobbt_time_limit_seconds
     )
     effective_direct_ac_limit = float(direct_ac_time_limit_seconds)
+    effective_baseline_ac_limit = float(baseline_ac_time_limit_seconds)
+    if (
+        not scenario_configuration.is_deterministic_default
+        and "B0" in selected_methods
+        and (
+            not math.isfinite(effective_baseline_ac_limit)
+            or effective_baseline_ac_limit <= 0.0
+        )
+    ):
+        raise ValueError("robust B0 AC time limit must be finite and positive")
     configuration = dict(_normalise_run_configuration(run_configuration))
     if not scenario_configuration.is_deterministic_default:
         configuration.update(
@@ -335,14 +380,54 @@ def run_pglib_publication_benchmark(
             direct_time_limit_seconds
         )
         configuration["direct_ac_time_limit_seconds"] = effective_direct_ac_limit
+    if (
+        "B0" in selected_methods
+        and not scenario_configuration.is_deterministic_default
+    ):
+        configuration["baseline_ac_time_limit_seconds"] = (
+            effective_baseline_ac_limit
+        )
+        configuration["baseline_ac_time_limit_scope"] = "shared_total"
+    if (
+        "B1" in selected_methods
+        and not scenario_configuration.is_deterministic_default
+    ):
+        configuration["truth_ac_time_limit_seconds"] = float(
+            truth_ac_time_limit_seconds
+        )
+        configuration["truth_ac_time_limit_scope"] = "per_tap_scenario"
+        configuration["truth_global_gap_tolerance"] = float(
+            truth_global_gap_tolerance
+        )
+        configuration["truth_tap_separation_tolerance"] = 1e-6
+        configuration["record_truth_tap_audit"] = str(
+            record_truth_tap_audit
+        ).lower()
     if direct_pobbt_limit is not None:
         configuration["direct_pobbt_time_limit_seconds"] = direct_pobbt_limit
     normalized_run_configuration = _normalise_run_configuration(configuration)
     zero_tap_vector = _validate_zero_tap_cost(study)
     zero: MatpowerACOPFResult | None = None
+    zero_scenario_audit: PGLibRobustACAudit | None = None
     zero_wall = 0.0
     if "B0" in selected_methods:
-        if precomputed_zero_tap_ac is None:
+        if not scenario_configuration.is_deterministic_default:
+            zero_scenario_audit = run_pglib_robust_ac_audit(
+                scenario_configuration.active_studies,
+                tap_vectors=(zero_tap_vector,),
+                scenario_names=scenario_configuration.active_scenario_names,
+                scenario_load_multipliers=(
+                    scenario_configuration.active_multipliers
+                ),
+                nominal_probabilities=scenario_configuration.active_nominal,
+                total_variation_radius=(
+                    scenario_configuration.total_variation_radius
+                ),
+                audit_kind="BASELINE",
+                ac_time_limit_seconds=effective_baseline_ac_limit,
+                budget_policy="SHARED_TOTAL",
+            )
+        elif precomputed_zero_tap_ac is None:
             zero, zero_wall = _timed_ac(study, zero_tap_vector)
         else:
             zero = _validated_precomputed_zero_tap_ac(
@@ -351,10 +436,27 @@ def run_pglib_publication_benchmark(
                 zero_tap_vector,
             )
             zero_wall = zero.runtime_seconds
-    truth_audit: PGLibACTruthAudit | None = None
-    truth: MatpowerACOPFResult | None = None
+    truth_audit: PGLibACTruthAudit | PGLibRobustACAudit | None = None
+    truth: MatpowerACOPFResult | _CertifiedTruthPoint | None = None
     if "B1" in selected_methods:
-        if precomputed_truth_audit is None:
+        if not scenario_configuration.is_deterministic_default:
+            truth_audit = run_pglib_robust_ac_audit(
+                scenario_configuration.active_studies,
+                tap_vectors=tuple(study.tap_vectors()),
+                scenario_names=scenario_configuration.active_scenario_names,
+                scenario_load_multipliers=(
+                    scenario_configuration.active_multipliers
+                ),
+                nominal_probabilities=scenario_configuration.active_nominal,
+                total_variation_radius=(
+                    scenario_configuration.total_variation_radius
+                ),
+                audit_kind="TRUTH",
+                ac_time_limit_seconds=truth_ac_time_limit_seconds,
+                budget_policy="PER_TAP_SCENARIO",
+                global_gap_tolerance=truth_global_gap_tolerance,
+            )
+        elif precomputed_truth_audit is None:
             truth_audit = run_pglib_ac_truth_audit(
                 study,
                 time_limit_seconds=truth_ac_time_limit_seconds,
@@ -373,11 +475,27 @@ def run_pglib_publication_benchmark(
                 precomputed_truth_audit,
             )
         if truth_audit.certified_truth_tap_vector is not None:
-            truth = next(
-                result
-                for result in truth_audit.results
-                if tuple(result.tap_vector) == truth_audit.certified_truth_tap_vector
-            )
+            if isinstance(truth_audit, PGLibRobustACAudit):
+                if (
+                    truth_audit.certified_truth_objective is None
+                    or not math.isfinite(
+                        truth_audit.certified_truth_objective
+                    )
+                ):
+                    raise RuntimeError(
+                        "certified robust truth requires a finite objective"
+                    )
+                truth = _CertifiedTruthPoint(
+                    tap_vector=truth_audit.certified_truth_tap_vector,
+                    objective=float(truth_audit.certified_truth_objective),
+                )
+            else:
+                truth = next(
+                    result
+                    for result in truth_audit.results
+                    if tuple(result.tap_vector)
+                    == truth_audit.certified_truth_tap_vector
+                )
     direct_pool_bundle = _DirectPoolBundle(
         scenario_pools=tuple(
             None for _ in scenario_configuration.declared_multipliers
@@ -414,6 +532,7 @@ def run_pglib_publication_benchmark(
             scenario_configuration.declared_multipliers,
             scenario_configuration.declared_nominal,
             scenario_configuration.total_variation_radius,
+            zero_scenario_audit,
         )
         for method in selected_methods
     )
@@ -449,6 +568,7 @@ def run_pglib_publication_benchmark(
         rows=rows,
         run_configuration=normalized_run_configuration,
         truth_tap_audit=(truth_audit if record_truth_tap_audit else None),
+        zero_tap_scenario_audit=zero_scenario_audit,
     )
 
 
@@ -671,8 +791,16 @@ def _run_method(
     scenario_load_multipliers=(1.0,),
     nominal_probabilities=(1.0,),
     total_variation_radius=0.0,
+    zero_scenario_audit=None,
 ):
     if method == "B0":
+        if zero_scenario_audit is not None:
+            return _robust_ac_row(
+                "B0",
+                zero_scenario_audit,
+                exhaustive=False,
+                cartesian_tap_vector_count=study.tap_vector_count,
+            )
         if zero is None:
             raise RuntimeError("B0 requires a zero-tap AC result")
         return _ac_row(
@@ -686,6 +814,13 @@ def _run_method(
     if method == "B1":
         if truth_audit is None:
             raise RuntimeError("B1 requires an external exhaustive AC audit")
+        if isinstance(truth_audit, PGLibRobustACAudit):
+            return _robust_ac_row(
+                "B1",
+                truth_audit,
+                exhaustive=True,
+                cartesian_tap_vector_count=study.tap_vector_count,
+            )
         best, values = pglib_truth_audit_comparator_values(truth_audit)
         return replace(
             _ac_row(
@@ -816,6 +951,60 @@ def _ac_row(
         perspective_local_copy_count=0,
         perspective_anchor_count=0,
         termination_reason="NOT_APPLICABLE",
+        repeated_master_point_count=0,
+    )
+
+
+def _robust_ac_row(
+    method: str,
+    audit: PGLibRobustACAudit,
+    *,
+    exhaustive: bool,
+    cartesian_tap_vector_count: int,
+) -> PGLibPublicationComparatorRow:
+    selected_tap = (
+        audit.best_feasible_tap_vector
+        or audit.tap_rows[0].tap_vector
+    )
+    selected_row = next(
+        row for row in audit.tap_rows if row.tap_vector == selected_tap
+    )
+    return PGLibPublicationComparatorRow(
+        method=method,
+        status=audit.status,
+        tap_vector=selected_tap,
+        tap_cost=0.0,
+        objective=audit.upper_bound,
+        lower_bound=audit.lower_bound,
+        upper_bound=audit.upper_bound,
+        gap_percent=audit.gap_percent,
+        ac_balance_residual=selected_row.ac_balance_residual,
+        max_limit_violation=selected_row.max_limit_violation,
+        master_iterations=0,
+        scenario_oracle_calls=audit.ac_oracle_calls,
+        unique_tap_vectors_evaluated=len(audit.tap_rows),
+        model_solve_count=audit.ac_oracle_calls,
+        spatial_nodes=0,
+        main_loop_spatial_nodes=0,
+        certificate_spatial_nodes=0,
+        root_only_oracles=0,
+        branching_oracles=0,
+        leaves=0,
+        obbt_problems=0,
+        cuts_by_family=(),
+        wall_seconds=audit.wall_seconds,
+        strict_luo_status="NOT_APPLICABLE",
+        integrated_kocuk_luo_status="NOT_APPLICABLE",
+        active_path_uses_exhaustive_truth=exhaustive,
+        selector_encoding=(
+            "EXHAUSTIVE_CARTESIAN_AUDIT" if exhaustive else "NOT_APPLICABLE"
+        ),
+        selector_binary_count=0,
+        cartesian_tap_vector_count=cartesian_tap_vector_count,
+        active_path_materialized_tap_vectors=exhaustive,
+        perspective_local_copy_count=0,
+        perspective_anchor_count=0,
+        termination_reason=audit.termination_reason,
         repeated_master_point_count=0,
     )
 
@@ -1117,8 +1306,24 @@ def render_pglib_publication_benchmark_report(
             + f"{row.cuts_by_family_dict.get('parametric_obbt', 0)} | "
             f"{row.wall_seconds:.3f} |"
         )
+    if result.zero_tap_scenario_audit is not None:
+        lines.extend((
+            "",
+            *render_pglib_robust_ac_audit(
+                result.zero_tap_scenario_audit,
+                heading="## Robust B0 Zero-Tap Audit",
+            ),
+        ))
     if result.truth_tap_audit is not None:
-        lines.extend(("", *render_pglib_ac_truth_audit(result.truth_tap_audit)))
+        truth_lines = (
+            render_pglib_robust_ac_audit(
+                result.truth_tap_audit,
+                heading="## Robust B1 Tap Truth Audit",
+            )
+            if isinstance(result.truth_tap_audit, PGLibRobustACAudit)
+            else render_pglib_ac_truth_audit(result.truth_tap_audit)
+        )
+        lines.extend(("", *truth_lines))
     lines.extend((
         "",
         "## Factorization Evidence",

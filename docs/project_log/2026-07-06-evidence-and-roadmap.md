@@ -495,6 +495,54 @@ toward PST siting and sizing.
   solver-heavy suite and the frozen case118 bridge were intentionally not run
   while other heavy workloads are active.
 
+## 2026-07-16 Robust B0/B1 Reference Closure
+
+- Closed the missing scenario-consistent reference layer without changing the
+  physical model. `pglib_robust_ac_audit.py` now evaluates the same active
+  load scenarios, normalized nominal probabilities, and full-L1 ambiguity set
+  used by B2-B5/M. PST tap remains a zero-cost first-stage discrete choice and
+  the fixed tap enters every second-stage nonconvex ACOPF.
+- For every tap, the audit aggregates solver-backed scenario lower bounds and
+  physically audited incumbent upper bounds through separate worst-case
+  probability LPs. Robust B1 computes the minimum tap LB and UB, requires a
+  valid global bound for every tap, closes the declared global gap, and names a
+  tap only when every rival robust LB strictly exceeds the best robust UB by
+  the separation tolerance or is globally robust-infeasible. Incomplete
+  scenario solves remain `PARTIAL`; they cannot create a truth certificate.
+- Robust B0 evaluates only the zero tap and shares one total AC wall budget
+  across active scenarios. Robust B1 is explicitly exhaustive and gives every
+  tap-scenario global AC solve its declared per-call limit. Artifacts record
+  both budget scopes, actual oracle-call counts, per-scenario physical rows,
+  separate robust LB/UB distributions, coverage, surviving taps, and the
+  dominance margin. Deterministic precomputed B0/B1 evidence is rejected for
+  nondefault scenario runs.
+- Added B0/B1 to the common publication scenario interface and threaded the B0
+  budget through the named matrix runner and CLI. The deterministic default
+  schema remains unchanged. For a multi-scenario referenced case, the runner
+  reuses the certified PST branch placement but deliberately drops the
+  reference artifact's deterministic zero-tap AC value, forcing robust B0 to
+  resolve every active scenario. The frozen case118 bridge is now B0/B2/B5/M;
+  exhaustive B1 remains restricted to small reference domains and is not
+  attempted on the `13^4` case118 tap product.
+- The real case5 two-scenario solver gate uses taps `(-2,0,2)`, load
+  multipliers `(0.98,1.02)`, nominal probabilities `(0.5,0.5)`, and full-L1
+  radius `0.2`. Six tap-scenario global AC solves close robust B1 at nonzero
+  tap `(-2,)`, with LB `15124.49763751859`, UB `15124.497732394666`, relative
+  gap below `1e-6`, complete coverage, unique tap identity, and all physical
+  rows passing. Robust B0's zero-tap UB is `17683.548165564145`. The raw and
+  rendered reference artifact is
+  `results/experiments/pglib_case5_comparators_tv2-rho20-b0-b1-truth.json/.md`;
+  its overall matrix status remains honestly `PARTIAL` because it contains
+  reference rows only and no B3/B4/B5/M algorithm row.
+- This closes the comparator/reference implementation gap, not the paper.
+  G3 multi-scenario scaling, repeated timing, G4 out-of-sample DRO evidence,
+  and the final manuscript package remain `PARTIAL / NOT READY`. No case57 or
+  case118 heavy computation was launched in this checkpoint.
+- Final low-resource regression passes `103` tests plus `94` subtests across
+  robust B0/B1 aggregation, the real case5 global-AC truth solve, publication
+  structure, named runner/CLI, committed artifacts, theory documentation, and
+  readiness guards. `compileall` and `git diff --check` also pass.
+
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 
 - Implemented the approved option A end to end for B2-B5/M. The first-stage

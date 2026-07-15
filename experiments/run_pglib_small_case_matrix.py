@@ -45,6 +45,11 @@ def _parser() -> argparse.ArgumentParser:
         default=60.0,
     )
     parser.add_argument("--direct-pobbt-time-limit-seconds", type=float)
+    parser.add_argument(
+        "--baseline-ac-time-limit-seconds",
+        type=float,
+        default=300.0,
+    )
     parser.add_argument("--truth-ac-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--truth-global-gap-tolerance", type=float, default=1e-6)
     parser.add_argument("--record-truth-tap-audit", action="store_true")
@@ -80,6 +85,7 @@ def main() -> None:
         direct_time_limit_seconds=args.direct_time_limit_seconds,
         direct_ac_time_limit_seconds=args.direct_ac_time_limit_seconds,
         direct_pobbt_time_limit_seconds=args.direct_pobbt_time_limit_seconds,
+        baseline_ac_time_limit_seconds=args.baseline_ac_time_limit_seconds,
         truth_ac_time_limit_seconds=args.truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=args.truth_global_gap_tolerance,
         record_truth_tap_audit=args.record_truth_tap_audit,

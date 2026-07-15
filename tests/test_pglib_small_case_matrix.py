@@ -116,6 +116,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.direct_time_limit_seconds, 300.0)
         self.assertEqual(defaults.direct_ac_time_limit_seconds, 60.0)
         self.assertIsNone(defaults.direct_pobbt_time_limit_seconds)
+        self.assertEqual(defaults.baseline_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.truth_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.truth_global_gap_tolerance, 1e-6)
         self.assertFalse(defaults.record_truth_tap_audit)
@@ -149,6 +150,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "7",
             "--direct-pobbt-time-limit-seconds",
             "13",
+            "--baseline-ac-time-limit-seconds",
+            "11",
             "--scenario-load-multipliers",
             "0.95,1.05",
             "--nominal-probabilities",
@@ -163,6 +166,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(pilot.direct_time_limit_seconds, 19.0)
         self.assertEqual(pilot.direct_ac_time_limit_seconds, 7.0)
         self.assertEqual(pilot.direct_pobbt_time_limit_seconds, 13.0)
+        self.assertEqual(pilot.baseline_ac_time_limit_seconds, 11.0)
         self.assertEqual(pilot.scenario_load_multipliers, (0.95, 1.05))
         self.assertEqual(pilot.nominal_probabilities, (0.7, 0.3))
         self.assertEqual(pilot.total_variation_radius, 0.2)
@@ -683,7 +687,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         named = NamedPublicationStudy(
             study=study,
             placement_evidence=None,
-            baseline_ac=None,
+            baseline_ac=object(),
         )
         with (
             patch.object(
@@ -701,10 +705,11 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "case30",
                 tap_values=(-1, 0, 1),
                 pst_count=2,
-                methods=("B2", "B5", "M"),
+                methods=("B0", "B2", "B5", "M"),
                 scenario_load_multipliers=(0.95, 1.0, 1.05),
                 nominal_probabilities=(0.2, 0.5, 0.3),
                 total_variation_radius=0.2,
+                baseline_ac_time_limit_seconds=11.0,
             )
 
         kwargs = run_benchmark.call_args.kwargs
@@ -714,6 +719,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         )
         self.assertEqual(kwargs["nominal_probabilities"], (0.2, 0.5, 0.3))
         self.assertEqual(kwargs["total_variation_radius"], 0.2)
+        self.assertEqual(kwargs["baseline_ac_time_limit_seconds"], 11.0)
+        self.assertIsNone(kwargs["precomputed_zero_tap_ac"])
 
     def test_mixed_b5_m_run_config_records_effective_nodes_and_omits_non_luo(self):
         study = build_case5_publication_study(tap_values=(-1, 0, 1))
@@ -1065,6 +1072,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "0.7,0.3",
             "--total-variation-radius",
             "0.2",
+            "--baseline-ac-time-limit-seconds",
+            "11",
             "--max-spatial-nodes",
             "7",
             "--warm-up",
@@ -1112,6 +1121,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             run_matrix.call_args.kwargs["total_variation_radius"],
             0.2,
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs["baseline_ac_time_limit_seconds"],
+            11.0,
         )
         self.assertEqual(run_matrix.call_args.kwargs["max_spatial_nodes"], 7)
 

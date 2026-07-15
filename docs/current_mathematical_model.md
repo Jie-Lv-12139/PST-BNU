@@ -6,7 +6,8 @@ Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
 one- and two-PST gates, the case14 transfer/exactness gate, the case30
 budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
 anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
-shared-selector two-scenario case5 TV-DRO implementation gate
+shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
+truth gates
 
 Publication Readiness: PARTIAL
 
@@ -28,6 +29,23 @@ not claim Transactions-ready publication readiness.
 The only physical patch relative to the theory mainline is that the PST tap is
 a first-stage discrete decision and the selected PST tap enters the
 second-stage AC/SOCP recourse equations.
+
+## Theory-To-Code Map
+
+| theory item | active code modules |
+| --- | --- |
+| Luo first-stage master, scenario cuts, CGLP, ambiguity aggregation, and outer loop | `matpower_luo_master.py`, `matpower_cglp.py`, `luo_mehrotra_decomposition.py`, `matpower_luo.py`, `matpower_luo_support.py` |
+| Kocuk lifted SOCP, EC/AT and cycle separation, OBBT, spatial branching, and terminal box cover | `matpower_socp.py`, `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` |
+| Mainline parameterized perspective and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
+| PST first-stage selector and tap-dependent second-stage AC/SOCP coefficients | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py`, `matpower_direct_disjunction.py` |
+| Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
+| Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
+| Common B0-B5/M experiment surface, named cases, artifacts, and CLI | `pglib_publication_benchmark.py`, `pglib_small_case_matrix.py`, `experiments/run_pglib_small_case_matrix.py` |
+
+The detailed executable checklist remains in
+`results/validation/theory_mainline_pst_closure.md`; this table identifies the
+driving modules rather than treating isolated envelope or smoke tests as the
+algorithmic closure.
 
 ## Factorized First-Stage Master
 
@@ -52,10 +70,11 @@ eta >= alpha + sum_p sum_{k in T_p} beta_{p,k} y_{p,k}.
 
 Integral product-one-hot points are in bijection with complete PST tap vectors.
 The selector is encoded as `factorized_per_pst_one_hot`, and its width is the
-sum of local domain sizes rather than their product. Cartesian product is materialized only by B1;
-it supplies external exhaustive truth and narrowly scoped
-small-domain audit tests; B2-B5/M construct neither variables, cuts, floors,
-anchors, nor stopping limits from that product.
+sum of local domain sizes rather than their product. Cartesian product is materialized only by B1.
+This applies to deterministic and robust exhaustive truth and narrowly scoped
+small-domain audit tests. B2-B5/M
+construct neither variables, cuts, floors, anchors, nor stopping limits from
+that product.
 
 ## Factorized Perspective Recourse And pOBBT
 
@@ -278,13 +297,65 @@ matching scenario block. Structural work therefore scales as
 `4 |Omega_Pi| sum_p |T_p|` local PST copies while retaining only
 `sum_p |T_p|` shared selector binaries.
 
+### Scenario-Consistent B0 And Strict Robust B1
+
+B0 and B1 use the same active scenario support and full-L1 ambiguity set as
+B2-B5/M. For fixed tap vector `k` and active scenario `w`, the global ACOPF
+solver supplies, when available,
+
+```text
+L_{k,w} <= Q_w(k) <= U_{k,w}.
+```
+
+The robust bounds for that tap are computed separately:
+
+```text
+R_lower(k) = max_{pi in Pi} sum_w pi_w L_{k,w}
+R_upper(k) = max_{pi in Pi} sum_w pi_w U_{k,w}.
+```
+
+The maximizing distributions for the lower and upper rows may differ; reusing
+one probability row for both is not valid in general. If any active scenario
+is globally `INFEASIBLE` at `k`, then the robust value of `k` is infinite,
+because that scenario can carry positive mass by the definition of
+`Omega_Pi`.
+
+Robust B0 evaluates only the all-zero tap vector. Its AC solves share one total
+wall budget across active scenarios, with unused time rolled forward, and its
+reported objective is `R_upper(0)`. This is a physically audited zero-tap
+baseline, not a truth certificate.
+
+Robust B1 exhaustively evaluates every complete tap vector only on a declared
+small domain. Each tap-scenario ACOPF receives the declared per-call time limit.
+Its global bounds are
+
+```text
+LB_B1 = min_k R_lower(k)
+UB_B1 = min_k R_upper(k).
+```
+
+A unique truth tap `k*` is reported only when every tap has a valid global
+domain bound, the relative `LB_B1/UB_B1` gap closes, every active scenario at
+`k*` passes the physical audit, and every rival tap satisfies
+
+```text
+R_lower(k) > R_upper(k*) + tau_sep
+```
+
+or is robust-infeasible. Thus neither a feasible incumbent nor a few closed
+tap-scenario solves can be labeled robust truth. The implementation records
+per-scenario solver/physical rows, separate worst-case probability rows,
+coverage, surviving taps, dominance margin, actual AC calls, and the budget
+policy in the B0/B1 audit artifacts.
+
 The publication runner records declared and active scenario counts, load
 multipliers, normalized nominal probabilities, radius, and the full-L1 radius
-convention. Nondefault scenario runs currently support the fair B2-B5/M
-surface. Deterministic B0 and exhaustive B1 are rejected rather than silently
-reported against a different scenario objective; scenario-consistent B0/B1
-extensions remain an experiment-layer task. This implementation gate is not
-yet G3 algorithmic-benefit or G4 out-of-sample DRO evidence.
+convention. Nondefault scenario runs now support B0-B5/M under one scenario
+definition. Deterministic precomputed B0/B1 evidence is rejected for such a
+run rather than silently reused against a different objective. B1 remains a
+small-domain external truth comparator; it is not part of the non-enumerative
+algorithmic path. This implementation gate is not yet G3 algorithmic-benefit
+or G4 out-of-sample DRO evidence.
 
 The executable case5 implementation gate uses load multipliers `(0.98,1.02)`,
 nominal probabilities `(0.5,0.5)`, full-L1 radius `0.2`, one zero-cost PST on a
@@ -294,6 +365,16 @@ returns LB `15119.585900759492`, robust AC UB `15496.027026897147`, gap
 `2.429275%`, final probabilities `(0.4,0.6)`, maximum AC balance residual
 `4.578e-12`, and zero limit violation. This is a formulation gate, not a
 publication-scale performance result.
+
+On the same case5 topology with taps `(-2,0,2)`, robust B1 evaluates all six
+tap-scenario ACOPFs for load multipliers `(0.98,1.02)`, nominal probabilities
+`(0.5,0.5)`, and full-L1 radius `0.2`. It closes complete global coverage and
+unique tap identity at nonzero tap `(-2,)`: LB `15124.49763751859`, UB
+`15124.497732394666`, and relative gap below `1e-6`. Robust B0 audits the same
+two scenarios at zero tap and returns UB `17683.548165564145`. This is the
+solver-backed scenario-consistent reference gate for the multi-scenario
+comparators, not a scale result. Raw and rendered evidence is in
+`results/experiments/pglib_case5_comparators_tv2-rho20-b0-b1-truth.json/.md`.
 
 The implemented Luo ablations are now defined without overlap:
 
@@ -1294,7 +1375,8 @@ The main remaining gates are:
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
    `(1,-1)`, the corrected case30 B3/B4/B5/M ablation is complete, and the
    controlled case57 and case118 single-scenario rows are complete. The
-   remaining work is multi-scenario/DRO comparator consolidation and timed
+   scenario-consistent B0-B5/M implementation surface is now consolidated;
+   the remaining work is the frozen multi-scenario scale matrix and timed
    repetitions of the final configuration.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST and case30 four/six-PST

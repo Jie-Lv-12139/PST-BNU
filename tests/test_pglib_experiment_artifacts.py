@@ -30,6 +30,40 @@ def _placement_scope_fields(scope):
 
 
 class PGLibExperimentArtifactTests(unittest.TestCase):
+    def test_case5_robust_b0_b1_reference_artifact_closes_nonzero_truth(self):
+        stem = "pglib_case5_comparators_tv2-rho20-b0-b1-truth"
+        raw = json.loads((RESULTS / f"{stem}.json").read_text())
+        report = (RESULTS / f"{stem}.md").read_text()
+        rows = {row["method"]: row for row in raw["rows"]}
+        zero_audit = raw["zero_tap_scenario_audit"]
+        truth_audit = raw["truth_tap_audit"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(tuple(rows), ("B0", "B1"))
+        self.assertEqual(raw["truth_tap_vector"], [-2])
+        self.assertEqual(raw["direct_tap_cost"], 0.0)
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(rows["B0"]["scenario_oracle_calls"], 2)
+        self.assertEqual(rows["B1"]["scenario_oracle_calls"], 6)
+        self.assertEqual(rows["B1"]["status"], "PASS")
+        self.assertEqual(rows["B1"]["tap_vector"], [-2])
+        self.assertLessEqual(rows["B1"]["gap_percent"], 1e-4)
+        self.assertEqual(zero_audit["budget_policy"], "SHARED_TOTAL")
+        self.assertEqual(truth_audit["budget_policy"], "PER_TAP_SCENARIO")
+        self.assertEqual(truth_audit["coverage_status"], "COMPLETE")
+        self.assertTrue(truth_audit["objective_gap_closed"])
+        self.assertTrue(truth_audit["tap_identity_certified"])
+        self.assertEqual(truth_audit["certified_truth_tap_vector"], [-2])
+        self.assertEqual(len(truth_audit["tap_rows"]), 3)
+        self.assertTrue(
+            all(
+                len(tap_row["scenario_rows"]) == 2
+                for tap_row in truth_audit["tap_rows"]
+            )
+        )
+        self.assertIn("Robust B0 Zero-Tap Audit", report)
+        self.assertIn("Robust B1 Tap Truth Audit", report)
+
     def test_case14_exactness_artifact_is_physical_and_nonzero(self):
         raw = json.loads((RESULTS / "pglib_case14_comparators.json").read_text())
         report = (RESULTS / "pglib_case14_comparators.md").read_text()

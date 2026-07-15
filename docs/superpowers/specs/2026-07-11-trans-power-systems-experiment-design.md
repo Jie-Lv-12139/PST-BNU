@@ -108,8 +108,8 @@ one PST with thirteen taps is too small to demonstrate a decomposition advantage
 
 | ID | method | purpose |
 | --- | --- | --- |
-| B0 | zero-tap AC baseline | physical value of PST control |
-| B1 | exhaustive tap truth | correctness on small domains only |
+| B0 | scenario-consistent zero-tap robust AC baseline | physical value of PST control |
+| B1 | scenario-consistent exhaustive robust AC truth | correctness on small domains only |
 | B2 | direct finite-disjunction model | decomposition value |
 | B3 | Luo master plus plain SOCP oracle | value of Kocuk strengthening |
 | B4 | integrated Kocuk-Luo without pOBBT | value of parametric tightening |
@@ -120,6 +120,13 @@ Kocuk ablation rows additionally switch EC, AT, SEP(M), SEP(S), optimization
 OBBT, and dual/pOBBT components off one at a time. A component is a supported
 paper contribution only if it is solver-active in the integrated run and has a
 measurable bound, node, oracle-call, or time effect.
+
+Every comparator in one row block uses the same active scenarios, nominal
+probabilities, full-L1 radius, and zero direct tap cost. Robust B0 aggregates
+the zero-tap scenario AC values. Robust B1 aggregates separate scenario global
+LB/UB rows for every tap and names a truth tap only after complete coverage,
+global gap closure, and strict rival-tap dominance. Deterministic B0/B1
+artifacts cannot be reused in a nondefault scenario run.
 
 ## Verification Gates
 
@@ -401,18 +408,29 @@ Current execution state:
   distinct load-scaled recourse blocks, the strong dual of the declared
   full-L1 probability ambiguity set, scenario-specific pOBBT rows, and robust
   fixed-tap AC recovery. The publication runner passes the identical scenario
-  multipliers, nominal probabilities, and radius to B2 and B3/B4/B5/M. This is
-  an implementation gate only; no case57/case118 multi-scenario performance
-  artifact or out-of-sample G4 claim exists yet;
+  multipliers, nominal probabilities, and radius to B0-B5/M. Robust B0 now
+  evaluates the all-zero tap over every active scenario under one shared total
+  AC budget. Robust B1 uses exhaustive tap-scenario global AC bounds only on
+  small domains and requires complete coverage, robust global-gap closure, and
+  strict rival-tap dominance before naming a truth tap. The two-scenario case5
+  B1 gate certifies nonzero tap `(-2,)` with six AC calls; its reference
+  artifact is
+  `results/experiments/pglib_case5_comparators_tv2-rho20-b0-b1-truth.json/.md`.
+  This is an implementation/reference gate only; no case57/case118
+  multi-scenario performance artifact or out-of-sample G4 claim exists yet;
 - the next resource-enabled controlled bridge run is frozen as five common
   load scenarios `(0.96,0.98,1.00,1.02,1.04)`, nominal probabilities
   `(0.10,0.20,0.40,0.20,0.10)`, and full-L1 radius `0.10`, on the immutable
-  four-PST case118 placement and 13-tap domains. It first compares B2/B5/M
-  under the existing controlled budgets; B3/B4 are added only after the bridge
-  artifact passes scenario identity, shared-tap AC, and budget-accounting
-  audits. This global load-scale bridge can decide the immediate G3 scaling
-  contradiction, but it cannot by itself close G4, which still requires
-  spatially correlated uncertainty and out-of-sample batches;
+  four-PST case118 placement and 13-tap domains. It first compares
+  B0/B2/B5/M under the existing controlled budgets; B1 is deliberately omitted
+  because its `13^4` exhaustive reference domain is outside its declared
+  small-domain scope. The placement reference fixes only the four PST branches;
+  its deterministic zero-tap AC value is not reused, and robust B0 resolves all
+  five active scenarios. B3/B4 are added only after the bridge artifact passes
+  scenario identity, shared-tap AC, and budget-accounting audits. This global
+  load-scale bridge can decide the immediate G3 scaling contradiction, but it
+  cannot by itself close G4, which still requires spatially correlated
+  uncertainty and out-of-sample batches;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,
@@ -426,7 +444,7 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py \
   --case case118 \
   --pst-count 4 \
   --taps=-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6 \
-  --methods B2,B5,M \
+  --methods B0,B2,B5,M \
   --placement-reference-artifact results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json \
   --scenario-load-multipliers 0.96,0.98,1.00,1.02,1.04 \
   --nominal-probabilities 0.10,0.20,0.40,0.20,0.10 \
@@ -434,11 +452,12 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py \
   --direct-pobbt-time-limit-seconds 75 \
   --direct-time-limit-seconds 165 \
   --direct-ac-time-limit-seconds 60 \
+  --baseline-ac-time-limit-seconds 300 \
   --luo-max-wall-seconds 300 \
   --oracle-ac-time-limit-seconds 300 \
   --perspective-obbt-wall-fraction 0.25 \
   --max-spatial-nodes 31 \
-  --artifact-suffix tv5-rho10-b2-b5-m-budget300s
+  --artifact-suffix tv5-rho10-b0-b2-b5-m-budget300s
 ```
 
 Current gate ledger:
@@ -453,8 +472,9 @@ Current gate ledger:
   establish or reject the proposed decomposition advantage;
 - [ ] G4 DRO benefit: only integration-scale uncertainty is exercised;
 - [ ] G5 publication reproducibility: immutable raw artifacts now include
-  case57 and case118, but repeated runs, statistics, multi-scenario/DRO rows,
-  and the complete manuscript evidence package remain open.
+  case57 and case118, but repeated runs, statistics, publication-scale
+  multi-scenario/DRO rows, and the complete manuscript evidence package remain
+  open.
 
 ## Publication Readiness Interpretation
 

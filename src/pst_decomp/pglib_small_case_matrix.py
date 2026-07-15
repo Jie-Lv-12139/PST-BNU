@@ -9,6 +9,11 @@ from pathlib import Path
 from typing import Sequence
 
 from .matpower_case import MatpowerCase, load_pglib_case
+from .matpower_luo_support import (
+    normalise_load_multipliers,
+    normalise_probabilities,
+    normalise_total_variation_radius,
+)
 from .matpower_network import MatpowerPSTCase, PSTDevice
 from .matpower_publication_study import (
     STRICT_OPTIMAL_PLACEMENT,
@@ -515,6 +520,7 @@ def run_named_publication_matrix(
     direct_time_limit_seconds: float = 300.0,
     direct_ac_time_limit_seconds: float = 60.0,
     direct_pobbt_time_limit_seconds: float | None = None,
+    baseline_ac_time_limit_seconds: float = 300.0,
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
@@ -553,6 +559,11 @@ def run_named_publication_matrix(
         for device in named.study.pst_devices
         for name in (f"cij_{device.branch_index}", f"sij_{device.branch_index}")
     )
+    deterministic_scenarios = _is_deterministic_default_scenario_request(
+        scenario_load_multipliers,
+        nominal_probabilities,
+        total_variation_radius,
+    )
     run_configuration = _referenced_run_configuration(
         named,
         methods=selected_methods,
@@ -579,11 +590,14 @@ def run_named_publication_matrix(
         max_spatial_nodes=max_spatial_nodes,
         parametric_obbt_variable_names=variable_names,
         placement_evidence=named.placement_evidence,
-        precomputed_zero_tap_ac=named.baseline_ac,
+        precomputed_zero_tap_ac=(
+            named.baseline_ac if deterministic_scenarios else None
+        ),
         precomputed_truth_audit=truth_reference,
         direct_time_limit_seconds=direct_time_limit_seconds,
         direct_ac_time_limit_seconds=direct_ac_time_limit_seconds,
         direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
+        baseline_ac_time_limit_seconds=baseline_ac_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
         record_truth_tap_audit=record_truth_tap_audit,
@@ -591,6 +605,24 @@ def run_named_publication_matrix(
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
         run_configuration=run_configuration,
+    )
+
+
+def _is_deterministic_default_scenario_request(
+    scenario_load_multipliers: Sequence[float],
+    nominal_probabilities: Sequence[float] | None,
+    total_variation_radius: float,
+) -> bool:
+    multipliers = normalise_load_multipliers(scenario_load_multipliers)
+    probabilities = normalise_probabilities(
+        nominal_probabilities,
+        len(multipliers),
+    )
+    radius = normalise_total_variation_radius(total_variation_radius)
+    return (
+        multipliers == (1.0,)
+        and probabilities == (1.0,)
+        and radius == 0.0
     )
 
 

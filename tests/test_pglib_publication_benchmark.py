@@ -12,6 +12,7 @@ from pst_decomp.pglib_publication_benchmark import (
     render_pglib_publication_benchmark_report,
     run_pglib_publication_benchmark,
 )
+from pst_decomp.pglib_robust_ac_audit import build_pglib_robust_ac_audit
 from pst_decomp.pglib_truth_audit import build_pglib_ac_truth_audit
 
 
@@ -85,6 +86,7 @@ class PGLibPublicationBenchmarkTests(unittest.TestCase):
 
         self.assertEqual(record["pst_count"], 1)
         self.assertEqual(len(record["rows"]), 7)
+        self.assertNotIn("zero_tap_scenario_audit", record)
         self.assertIn("B2", report)
         self.assertIn("B5", report)
         self.assertIn("Root-only oracles", report)
@@ -996,21 +998,164 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             render_pglib_publication_benchmark_report(result),
         )
 
-    def test_multiscenario_b0_and_b1_are_rejected_instead_of_misreported(self):
+    def test_multiscenario_b0_uses_the_same_robust_objective(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        robust_audit = build_pglib_robust_ac_audit(
+            ((self._ac_result((0,)), self._truth_result((0,), 120.0, 120.0)),),
+            scenario_names=("load_0_0.95", "load_1_1.05"),
+            scenario_load_multipliers=(0.95, 1.05),
+            nominal_probabilities=(0.5, 0.5),
+            total_variation_radius=0.4,
+            audit_kind="BASELINE",
+            budget_policy="SHARED_TOTAL",
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "run_pglib_robust_ac_audit",
+                return_value=robust_audit,
+            ) as run_robust,
+            patch.object(
+                benchmark_module,
+                "_timed_ac",
+                side_effect=AssertionError("multi-scenario B0 used deterministic AC"),
+            ),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B0",),
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                total_variation_radius=0.4,
+                baseline_ac_time_limit_seconds=12.0,
+            )
+
+        row, = result.rows
+        self.assertEqual(row.status, "PASS")
+        self.assertEqual(row.tap_vector, (0,))
+        self.assertEqual(row.objective, 114.0)
+        self.assertEqual(row.lower_bound, 114.0)
+        self.assertEqual(row.scenario_oracle_calls, 2)
+        self.assertEqual(row.unique_tap_vectors_evaluated, 1)
+        self.assertEqual(
+            result.run_configuration_dict["baseline_ac_time_limit_seconds"],
+            12.0,
+        )
+        self.assertEqual(
+            result.run_configuration_dict["baseline_ac_time_limit_scope"],
+            "shared_total",
+        )
+        record = json.loads(result.to_json())
+        self.assertEqual(
+            record["zero_tap_scenario_audit"]["audit_kind"],
+            "BASELINE",
+        )
+        self.assertEqual(
+            run_robust.call_args.kwargs["budget_policy"],
+            "SHARED_TOTAL",
+        )
+        scenario_studies = run_robust.call_args.args[0]
+        self.assertAlmostEqual(
+            sum(bus.pd_mw for bus in scenario_studies[0].network.buses),
+            0.95 * sum(bus.pd_mw for bus in study.network.buses),
+        )
+
+    def test_multiscenario_b1_certifies_robust_nonzero_tap_truth(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        robust_audit = build_pglib_robust_ac_audit(
+            (
+                (
+                    self._truth_result((-2,), 16.0, 16.0),
+                    self._truth_result((-2,), 16.0, 16.0),
+                ),
+                (
+                    self._truth_result((0,), 10.0, 10.0),
+                    self._truth_result((0,), 20.0, 20.0),
+                ),
+                (
+                    self._truth_result((2,), 18.0, 18.0),
+                    self._truth_result((2,), 18.0, 18.0),
+                ),
+            ),
+            scenario_names=("load_0_0.95", "load_1_1.05"),
+            scenario_load_multipliers=(0.95, 1.05),
+            nominal_probabilities=(0.5, 0.5),
+            total_variation_radius=0.4,
+            audit_kind="TRUTH",
+            budget_policy="PER_TAP_SCENARIO",
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "run_pglib_robust_ac_audit",
+                return_value=robust_audit,
+            ) as run_robust,
+            patch.object(
+                benchmark_module,
+                "run_pglib_ac_truth_audit",
+                side_effect=AssertionError("multi-scenario B1 used deterministic truth"),
+            ),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                total_variation_radius=0.4,
+                truth_ac_time_limit_seconds=7.0,
+                record_truth_tap_audit=True,
+            )
+
+        row, = result.rows
+        self.assertEqual(row.status, "PASS")
+        self.assertEqual(row.tap_vector, (-2,))
+        self.assertEqual(row.objective, 16.0)
+        self.assertEqual(row.lower_bound, 16.0)
+        self.assertEqual(row.scenario_oracle_calls, 6)
+        self.assertEqual(result.truth_tap_vector, (-2,))
+        self.assertEqual(result.truth_objective, 16.0)
+        self.assertEqual(
+            run_robust.call_args.kwargs["budget_policy"],
+            "PER_TAP_SCENARIO",
+        )
+        configuration = result.run_configuration_dict
+        self.assertEqual(configuration["truth_ac_time_limit_seconds"], 7.0)
+        self.assertEqual(
+            configuration["truth_ac_time_limit_scope"],
+            "per_tap_scenario",
+        )
+        self.assertEqual(configuration["truth_global_gap_tolerance"], 1e-6)
+        self.assertEqual(
+            configuration["truth_tap_separation_tolerance"],
+            1e-6,
+        )
+        self.assertEqual(configuration["record_truth_tap_audit"], "true")
+        record = json.loads(result.to_json())
+        self.assertEqual(record["truth_tap_audit"]["audit_kind"], "TRUTH")
+        self.assertIn(
+            "Robust B1 Tap Truth Audit",
+            render_pglib_publication_benchmark_report(result),
+        )
+
+    def test_multiscenario_precomputed_deterministic_ac_is_rejected(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
 
-        for method in ("B0", "B1"):
-            with self.subTest(method=method):
-                with self.assertRaisesRegex(
-                    ValueError,
-                    "nondefault scenario publication supports B2-B5 and M",
-                ):
-                    run_pglib_publication_benchmark(
-                        study,
-                        methods=(method,),
-                        scenario_load_multipliers=(0.95, 1.05),
-                        nominal_probabilities=(0.5, 0.5),
-                    )
+        with self.assertRaisesRegex(ValueError, "precomputed deterministic"):
+            run_pglib_publication_benchmark(
+                study,
+                methods=("B0",),
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                precomputed_zero_tap_ac=self._precomputed_zero_ac(study),
+            )
+        with self.assertRaisesRegex(ValueError, "precomputed deterministic"):
+            run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                precomputed_truth_audit=self._precomputed_truth(study),
+            )
 
     def test_multiscenario_b2_builds_scenario_specific_pobbt_pools(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
