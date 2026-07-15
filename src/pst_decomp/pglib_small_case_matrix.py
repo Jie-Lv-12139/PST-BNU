@@ -531,6 +531,7 @@ def run_named_publication_matrix(
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
+    comparison_core_budget: int | None = None,
     placement_reference_artifact: str | Path | None = None,
     truth_reference_artifact: str | Path | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
@@ -606,6 +607,7 @@ def run_named_publication_matrix(
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
         record_truth_tap_audit=record_truth_tap_audit,
+        comparison_core_budget=comparison_core_budget,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
@@ -636,6 +638,7 @@ def run_named_publication_matrix(
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=truth_global_gap_tolerance,
         record_truth_tap_audit=record_truth_tap_audit,
+        comparison_core_budget=comparison_core_budget,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
@@ -676,6 +679,7 @@ def _referenced_run_configuration(
     truth_ac_time_limit_seconds: float,
     truth_global_gap_tolerance: float,
     record_truth_tap_audit: bool,
+    comparison_core_budget: int | None,
     luo_max_wall_seconds: float | None,
     oracle_ac_time_limit_seconds: float,
     scenario_parallel_workers: int,
@@ -741,14 +745,22 @@ def _referenced_run_configuration(
             "truth_global_gap_tolerance": truth_global_gap_tolerance,
             "record_truth_tap_audit": str(record_truth_tap_audit).lower(),
         }
+    if comparison_core_budget is not None and any(
+        method in {"B2", "B3", "B4", "B5", "M"}
+        for method in methods
+    ):
+        configuration = {
+            **configuration,
+            "comparison_core_budget": comparison_core_budget,
+            "comparison_resource_policy": (
+                "stagewise_concurrency_not_above_declared_core_budget"
+            ),
+        }
     if main_loop_limits:
         configuration = {
             **configuration,
             "luo_max_wall_seconds": luo_max_wall_seconds,
             "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
-            "scenario_parallel_workers": scenario_parallel_workers,
-            "scenario_parallel_backend": scenario_parallel_backend,
-            "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
             "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
             "max_spatial_nodes_requested": max_spatial_nodes,
             "effective_main_loop_max_spatial_nodes_by_method": json.dumps(
@@ -757,6 +769,13 @@ def _referenced_run_configuration(
                 separators=(",", ":"),
             ),
         }
+        if comparison_core_budget is None:
+            configuration = {
+                **configuration,
+                "scenario_parallel_workers": scenario_parallel_workers,
+                "scenario_parallel_backend": scenario_parallel_backend,
+                "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
+            }
     if certificate_limits:
         configuration = {
             **configuration,

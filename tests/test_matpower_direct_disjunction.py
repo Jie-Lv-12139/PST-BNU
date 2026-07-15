@@ -125,6 +125,36 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
 
         self.assertIs(parameter.default, inspect.Parameter.empty)
 
+    def test_parallel_resource_contract_validation(self):
+        parameter_cases = (
+            ("misocp_solver_threads", "MISOCP solver threads"),
+            ("ac_parallel_workers", "AC parallel workers"),
+            ("ac_solver_threads_per_worker", "AC solver threads per worker"),
+        )
+        for parameter, message in parameter_cases:
+            for invalid in (None, True, False, 0, -1, 1.5, "2"):
+                with self.subTest(parameter=parameter, invalid=invalid):
+                    with self.assertRaisesRegex(ValueError, message):
+                        solve_matpower_direct_disjunction(
+                            self.study,
+                            ac_time_limit_seconds=5.0,
+                            **{parameter: invalid},
+                        )
+
+        with self.assertRaisesRegex(ValueError, "exactly one worker"):
+            solve_matpower_direct_disjunction(
+                self.study,
+                ac_time_limit_seconds=5.0,
+                ac_parallel_workers=2,
+                ac_parallel_backend="sequential",
+            )
+        with self.assertRaisesRegex(ValueError, "parallel backend"):
+            solve_matpower_direct_disjunction(
+                self.study,
+                ac_time_limit_seconds=5.0,
+                ac_parallel_backend="threads",
+            )
+
     def test_misocp_and_ac_recovery_receive_separate_time_limits(self):
         layout = self.study.selector_layout
         selector = [0.0] * layout.width
@@ -170,16 +200,27 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
                 self.study,
                 time_limit_seconds=17.0,
                 ac_time_limit_seconds=5.0,
+                misocp_solver_threads=3,
+                ac_solver_threads_per_worker=2,
             )
 
         self.assertEqual(result.selected_tap_vector, selected_tap)
         self.assertEqual(model.problem.solve.call_args.kwargs["TimeLimit"], 17.0)
-        ac_recovery.assert_called_once_with(
-            self.study,
-            selected_tap,
-            time_limit_seconds=5.0,
-            relative_gap_tolerance=1e-6,
+        self.assertEqual(model.problem.solve.call_args.kwargs["Threads"], 3)
+        self.assertEqual(ac_recovery.call_count, 1)
+        self.assertEqual(ac_recovery.call_args.args, (self.study, selected_tap))
+        self.assertAlmostEqual(
+            ac_recovery.call_args.kwargs["time_limit_seconds"],
+            5.0,
+            delta=0.01,
         )
+        self.assertEqual(
+            ac_recovery.call_args.kwargs["solve_options"].threads,
+            2,
+        )
+        self.assertEqual(result.misocp_solver_threads, 3)
+        self.assertEqual(result.ac_solver_threads_per_worker, 2)
+        self.assertEqual(result.ac_parallel_backend, "sequential")
 
 
 class MatpowerFactorizedDirectDisjunctionTests(unittest.TestCase):

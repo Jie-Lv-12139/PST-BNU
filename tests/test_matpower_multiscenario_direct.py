@@ -1,4 +1,7 @@
+import math
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import call, patch
@@ -207,8 +210,18 @@ class MatpowerMultiScenarioDirectStructureTests(unittest.TestCase):
             ) as build_model,
             patch.object(
                 direct_module,
-                "_recover_scenario_ac_results",
-                return_value=(ac_results, 2),
+                "_recover_scenario_ac_batch",
+                return_value=SimpleNamespace(
+                    results=ac_results,
+                    oracle_calls=2,
+                    workers_requested=1,
+                    workers_effective=1,
+                    backend="sequential",
+                    solver_threads_per_worker=1,
+                    wall_seconds=0.01,
+                    work_seconds=0.01,
+                    worker_failure_count=0,
+                ),
             ),
         ):
             result = solve_matpower_direct_disjunction(
@@ -334,7 +347,16 @@ class MatpowerMultiScenarioDirectSolverTests(unittest.TestCase):
             patch.object(
                 direct_module.time,
                 "perf_counter",
-                side_effect=(100.0, 100.0, 102.0),
+                side_effect=(
+                    100.0,
+                    100.0,
+                    100.0,
+                    102.0,
+                    102.0,
+                    102.0,
+                    104.0,
+                    104.0,
+                ),
             ),
             patch.object(
                 direct_module,
@@ -357,14 +379,88 @@ class MatpowerMultiScenarioDirectSolverTests(unittest.TestCase):
                 selected_tap,
                 time_limit_seconds=5.0,
                 relative_gap_tolerance=1e-6,
+                solve_options=direct_module.MatpowerACOPFSolveOptions(threads=1),
             ),
             call(
                 scenarios[1],
                 selected_tap,
                 time_limit_seconds=8.0,
                 relative_gap_tolerance=1e-6,
+                solve_options=direct_module.MatpowerACOPFSolveOptions(threads=1),
             ),
         ))
+
+    def test_parallel_completion_cannot_reorder_scenario_results(self):
+        scenarios = (
+            scale_matpower_loads(self.study, 0.98),
+            scale_matpower_loads(self.study, 1.02),
+        )
+        selected_tap = (0,)
+        second_finished = threading.Event()
+
+        def execute(task):
+            if task.study is scenarios[0]:
+                self.assertTrue(second_finished.wait(timeout=1.0))
+            else:
+                second_finished.set()
+            return direct_module._DirectACRecoveryRecord(
+                result=task.study,
+                wall_seconds=0.01,
+                solver_called=True,
+            )
+
+        pool = ThreadPoolExecutor(max_workers=2)
+        with (
+            patch.object(
+                direct_module,
+                "ProcessPoolExecutor",
+                return_value=pool,
+            ) as process_pool,
+            patch.object(
+                direct_module,
+                "_execute_direct_ac_recovery_task",
+                side_effect=execute,
+            ),
+        ):
+            batch = direct_module._recover_scenario_ac_batch(
+                scenarios,
+                selected_tap,
+                total_time_limit_seconds=5.0,
+                relative_gap_tolerance=1e-6,
+                parallel_workers=2,
+                parallel_backend="spawn_process",
+                solver_threads_per_worker=3,
+            )
+
+        self.assertEqual(batch.results, scenarios)
+        self.assertEqual(batch.oracle_calls, 2)
+        self.assertEqual(batch.workers_effective, 2)
+        self.assertEqual(batch.backend, "spawn_process")
+        self.assertEqual(batch.solver_threads_per_worker, 3)
+        self.assertEqual(process_pool.call_args.kwargs["max_workers"], 2)
+
+    def test_expired_worker_deadline_does_not_call_ac_solver(self):
+        scenario = scale_matpower_loads(self.study, 0.98)
+        task = direct_module._DirectACRecoveryTask(
+            study=scenario,
+            selected_tap=(0,),
+            relative_gap_tolerance=1e-6,
+            wall_deadline=9.0,
+            solver_threads=2,
+        )
+        with (
+            patch.object(
+                direct_module.time,
+                "perf_counter",
+                return_value=10.0,
+            ),
+            patch.object(direct_module, "solve_fixed_tap_acopf") as solve_ac,
+        ):
+            record = direct_module._execute_direct_ac_recovery_task(task)
+
+        solve_ac.assert_not_called()
+        self.assertFalse(record.solver_called)
+        self.assertFalse(math.isfinite(record.result.objective))
 
 
 if __name__ == "__main__":

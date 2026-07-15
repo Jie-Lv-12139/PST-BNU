@@ -1,0 +1,117 @@
+{
+  "case": "pglib_opf_case5_pjm",
+  "dataset_version": "v23.07",
+  "direct_tap_cost": 0.0,
+  "placement_information_scope": "no_discrete_optimum_used",
+  "placement_rule": "predeclared_external",
+  "placement_scores": [],
+  "pst_branch_index": 5,
+  "pst_branch_indices": [
+    5
+  ],
+  "pst_count": 1,
+  "pst_endpoints": [
+    [
+      4,
+      5
+    ]
+  ],
+  "pst_from_bus": 4,
+  "pst_on_cycle": true,
+  "pst_to_bus": 5,
+  "rows": [
+    {
+      "ac_balance_residual": 2.766478755540868e-09,
+      "ac_solver_threads_per_worker": 1,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 0,
+      "cartesian_tap_vector_count": 3,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "parametric_obbt": 32
+      },
+      "declared_core_budget": 2,
+      "gap_percent": 21.43109930316021,
+      "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+      "leaves": 0,
+      "lower_bound": 15119.587627950166,
+      "main_loop_spatial_nodes": 0,
+      "master_iterations": 0,
+      "max_limit_violation": 0.0,
+      "method": "B2",
+      "model_solve_count": 1,
+      "obbt_problems": 0,
+      "objective": 19243.73065405293,
+      "parallel_stage": "selected_tap_ac_recovery",
+      "perspective_anchor_count": 8,
+      "perspective_local_copy_count": 24,
+      "primary_solver_threads": 2,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 0,
+      "scenario_oracle_batch_wall_seconds": 1.0184259579982609,
+      "scenario_oracle_calls": 2,
+      "scenario_oracle_concurrency_ratio": 0.6332922339119174,
+      "scenario_oracle_work_seconds": 0.6449612500146031,
+      "scenario_parallel_backend": "spawn_process",
+      "scenario_parallel_worker_failure_count": 0,
+      "scenario_parallel_workers_effective": 2,
+      "scenario_parallel_workers_requested": 2,
+      "selector_binary_count": 3,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 0,
+      "status": "PASS",
+      "strict_luo_status": "NOT_APPLICABLE",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        1
+      ],
+      "termination_reason": "optimal",
+      "unique_tap_vectors_evaluated": 1,
+      "upper_bound": 19243.73065405293,
+      "wall_seconds": 3.8985409989836626
+    }
+  ],
+  "run_configuration": {
+    "comparison_core_budget": 2,
+    "comparison_resource_policy": "stagewise_concurrency_not_above_declared_core_budget",
+    "direct_ac_parallel_backend": "spawn_process",
+    "direct_ac_parallel_workers": 2,
+    "direct_ac_solver_threads_per_worker": 1,
+    "direct_ac_time_limit_seconds": 30.0,
+    "direct_maximum_concurrent_solver_threads": 2,
+    "direct_misocp_solver_threads": 2,
+    "direct_pobbt_time_limit_seconds": 10.0,
+    "direct_time_limit_seconds": 60.0,
+    "nominal_probabilities_json": "[0.5,0.5]",
+    "scenario_count_active": 2,
+    "scenario_count_declared": 2,
+    "scenario_definition_kind": "uniform_scalar",
+    "scenario_load_multipliers_json": "[0.98,1.02]",
+    "scenario_names_json": "[\"load_0_0.98\",\"load_1_1.02\"]",
+    "total_variation_radius": 0.2,
+    "total_variation_radius_convention": "l1_probability_distance"
+  },
+  "source_license": "CC-BY-4.0",
+  "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+  "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f",
+  "status": "PARTIAL",
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "tap_step_deg": 1.0,
+  "tap_steps_deg": [
+    1.0
+  ],
+  "tap_values": [
+    -1,
+    0,
+    1
+  ],
+  "truth_objective": null,
+  "truth_tap_vector": null
+}

@@ -436,6 +436,161 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     2,
                 )
 
+    def test_comparison_core_budget_derives_stagewise_resource_caps(self):
+        five_cores_two_scenarios = benchmark_module._comparison_resource_profile(
+            active_scenario_count=2,
+            comparison_core_budget=5,
+            scenario_parallel_workers=1,
+            scenario_parallel_backend="auto",
+            ac_solver_threads_per_worker=1,
+        )
+        self.assertEqual(five_cores_two_scenarios.direct_misocp_threads, 5)
+        self.assertEqual(five_cores_two_scenarios.direct_ac_workers, 2)
+        self.assertEqual(five_cores_two_scenarios.direct_ac_backend, "spawn_process")
+        self.assertEqual(five_cores_two_scenarios.direct_ac_threads_per_worker, 2)
+        self.assertEqual(five_cores_two_scenarios.luo_workers, 2)
+        self.assertEqual(five_cores_two_scenarios.luo_ac_threads_per_worker, 2)
+        self.assertEqual(
+            five_cores_two_scenarios.direct_maximum_concurrent_threads,
+            5,
+        )
+        self.assertEqual(
+            five_cores_two_scenarios.luo_maximum_concurrent_ac_threads,
+            4,
+        )
+
+        two_cores_five_scenarios = benchmark_module._comparison_resource_profile(
+            active_scenario_count=5,
+            comparison_core_budget=2,
+            scenario_parallel_workers=1,
+            scenario_parallel_backend="auto",
+            ac_solver_threads_per_worker=1,
+        )
+        self.assertEqual(two_cores_five_scenarios.direct_ac_workers, 2)
+        self.assertEqual(two_cores_five_scenarios.direct_ac_threads_per_worker, 1)
+        self.assertEqual(
+            two_cores_five_scenarios.direct_maximum_concurrent_threads,
+            2,
+        )
+        self.assertEqual(
+            two_cores_five_scenarios.luo_maximum_concurrent_ac_threads,
+            2,
+        )
+
+        manual_single_scenario = benchmark_module._comparison_resource_profile(
+            active_scenario_count=1,
+            comparison_core_budget=None,
+            scenario_parallel_workers=4,
+            scenario_parallel_backend="auto",
+            ac_solver_threads_per_worker=2,
+        )
+        self.assertEqual(manual_single_scenario.luo_workers, 4)
+        self.assertEqual(manual_single_scenario.luo_backend, "spawn_process")
+        self.assertEqual(
+            manual_single_scenario.luo_maximum_concurrent_ac_threads,
+            2,
+        )
+
+        with self.assertRaisesRegex(ValueError, "cannot be combined"):
+            benchmark_module._comparison_resource_profile(
+                active_scenario_count=2,
+                comparison_core_budget=4,
+                scenario_parallel_workers=2,
+                scenario_parallel_backend="auto",
+                ac_solver_threads_per_worker=1,
+            )
+
+    def test_comparison_core_budget_is_forwarded_to_b2_and_luo(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        ac_rows = tuple(
+            SimpleNamespace(
+                max_power_balance_residual_mva=0.0,
+                max_limit_violation=0.0,
+            )
+            for _ in range(2)
+        )
+        direct = SimpleNamespace(
+            **{
+                **vars(self._direct_result()),
+                "ac_result": ac_rows[0],
+                "ac_results": ac_rows,
+                "ac_oracle_calls": 2,
+                "scenario_count": 2,
+                "misocp_solver_threads": 5,
+                "ac_parallel_workers_requested": 2,
+                "ac_parallel_workers_effective": 2,
+                "ac_parallel_backend": "spawn_process",
+                "ac_solver_threads_per_worker": 2,
+                "ac_recovery_batch_wall_seconds": 3.0,
+                "ac_recovery_work_seconds": 5.0,
+                "ac_recovery_concurrency_ratio": 5.0 / 3.0,
+                "ac_parallel_worker_failure_count": 0,
+            }
+        )
+        luo_row = replace(
+            benchmark_module._ac_row(
+                "B5",
+                self._ac_result(),
+                0.01,
+                exhaustive=False,
+                oracle_calls=2,
+                cartesian_tap_vector_count=study.tap_vector_count,
+            ),
+            primary_solver_threads=2,
+            parallel_stage="fixed_tap_scenario_oracles",
+            scenario_parallel_workers_requested=2,
+            scenario_parallel_workers_effective=2,
+            scenario_parallel_backend="spawn_process",
+            ac_solver_threads_per_worker=2,
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=direct,
+            ) as solve_direct,
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=object(),
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=luo_row),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2", "B5"),
+                direct_use_pobbt=False,
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                comparison_core_budget=5,
+            )
+
+        self.assertEqual(solve_direct.call_args.kwargs["misocp_solver_threads"], 5)
+        self.assertEqual(solve_direct.call_args.kwargs["ac_parallel_workers"], 2)
+        self.assertEqual(
+            solve_direct.call_args.kwargs["ac_parallel_backend"],
+            "spawn_process",
+        )
+        self.assertEqual(
+            solve_direct.call_args.kwargs["ac_solver_threads_per_worker"],
+            2,
+        )
+        self.assertEqual(solve_luo.call_args.kwargs["scenario_parallel_workers"], 2)
+        self.assertEqual(
+            solve_luo.call_args.kwargs["scenario_parallel_backend"],
+            "spawn_process",
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["ac_solver_threads_per_worker"],
+            2,
+        )
+        self.assertTrue(all(row.declared_core_budget == 5 for row in result.rows))
+        configuration = result.run_configuration_dict
+        self.assertEqual(configuration["comparison_core_budget"], 5)
+        self.assertEqual(configuration["direct_misocp_solver_threads"], 5)
+        self.assertEqual(configuration["direct_maximum_concurrent_solver_threads"], 5)
+        self.assertEqual(configuration["maximum_concurrent_ac_solver_threads"], 4)
+
     def test_b2_only_never_materializes_truth_and_reports_partial_subset(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         with (
@@ -1568,7 +1723,12 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             default_record["run_configuration"],
             {
+                "direct_ac_parallel_backend": "sequential",
+                "direct_ac_parallel_workers": 1,
+                "direct_ac_solver_threads_per_worker": 1,
                 "direct_ac_time_limit_seconds": 60.0,
+                "direct_maximum_concurrent_solver_threads": 1,
+                "direct_misocp_solver_threads": 1,
                 "direct_time_limit_seconds": 300.0,
             },
         )

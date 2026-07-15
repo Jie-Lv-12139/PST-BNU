@@ -1813,3 +1813,54 @@ large run for a valid decomposition.
   multi-scenario case118 bridge and case30 spatial/OOS program, then compare
   solver resources and repeated wall distributions. Overall status remains
   `PARTIAL / NOT READY FOR TRANS`.
+
+## 2026-07-16 Plan A: Fair B2-Luo Stagewise Core Budget
+
+- Closed the remaining timing-fairness defect before launching case118. B2's
+  extensive-form Gurobi MISOCP previously had no explicit thread cap and its
+  selected-tap multi-scenario AC recovery was serial, while the Luo path had an
+  explicit process/thread ledger. A wall-time comparison under those settings
+  would not be eligible G3 evidence even if both algorithms were otherwise
+  correct.
+- Added one comparison-level core budget `C`. For `S` active scenarios, both B2
+  AC recovery and Luo scenario batches use `W=min(C,S)` workers and
+  `H=floor(C/W)` threads per worker, hence `W H <= C`; B2's serial MISOCP stage
+  uses exactly `C` Gurobi threads. The stages do not overlap. Manual Luo
+  worker/backend/thread overrides cannot be combined with this derived policy.
+  Without a comparison budget, B2 now defaults conservatively to one MISOCP
+  thread and one sequential one-thread AC worker.
+- Implemented B2 AC recovery with a batch-local persistent `spawn` pool,
+  consecutive deterministic waves, one shared total AC wall deadline, unused
+  time rollover, and absolute worker deadlines that debit process startup and
+  serialization. Results are collected in declared scenario order. Expired
+  tasks produce explicit unsolved AC rows, while worker exceptions propagate
+  instead of becoming favorable mathematical evidence.
+- Extended raw and rendered comparator rows with declared core budget, primary
+  solver threads, parallel stage, requested/effective workers, backend,
+  threads per worker, batch wall, summed work, work/wall ratio, and worker
+  failures. Run configuration separately records the B2 MISOCP cap, B2 AC
+  allocation, Luo allocation, and maximum declared concurrent solver threads.
+  This is only a solver schedule; PST cost remains zero and no first-stage,
+  ambiguity, AC/SOCP, Kocuk, CGLP, or aggregation equation changed.
+- Accepted one real low-cost resource-path gate at
+  `results/experiments/pglib_case5_comparators_resource-fair-b2-core2-nonzero.json/.md`.
+  It uses PGLib v23.07 case5, the on-cycle PST branch `5`, tap domain
+  `(-1,0,1)`, zero tap cost, load scenarios `(0.98,1.02)`, nominal
+  probabilities `(0.5,0.5)`, full-L1 radius `0.2`, and `C=2`. B2 returns a
+  `PASS` method row and nonzero tap `(+1,)`; the MISOCP uses two threads and the
+  two selected-tap AC rows use two `spawn` workers with one thread each. Both
+  AC calls complete, maximum balance residual is `2.7665e-9`, maximum limit
+  violation is zero, and worker failures are zero.
+- The accepted gate is not promoted to exactness or algorithmic-benefit
+  evidence. Its LB is `15119.587627950166`, robust AC UB is
+  `19243.73065405293`, and gap is `21.431099%`; B1 and Luo rows were deliberately
+  omitted, so matrix status remains `PARTIAL`. The gate proves that the fair
+  B2 resource path is executable with a physically audited nonzero PST tap,
+  while the earlier full-M case5 certificate remains the small-case integrated
+  Kocuk-Luo closure.
+- The affected direct/Luo-resource/publication/CLI regression passes `100`
+  tests in `87.129 s`; Python compilation and `git diff --check` also pass.
+  The frozen case118 five-scenario G3 bridge now uses
+  `--comparison-core-budget 5` instead of incomparable manual settings. No
+  case118 or held-out case30 G4 workload was launched during the constrained
+  compute window. Overall status remains `PARTIAL / NOT READY FOR TRANS`.

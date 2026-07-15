@@ -47,6 +47,7 @@ case, operating_condition, pst_count, tap_count, scenario_count, tv_radius,
 method, seed, status, tap_vector, objective, AC_residual, max_limit_violation,
 LB, UB, gap_percent, master_iterations, scenario_oracle_calls,
 spatial_nodes, leaves, OBBT_problems, cuts_by_family, wall_seconds, peak_memory,
+comparison_core_budget, primary_solver_threads, parallel_stage,
 scenario_parallel_backend, workers_requested, workers_effective,
 ac_threads_per_worker, scenario_batch_wall, scenario_oracle_work,
 scenario_work_wall_ratio, worker_failures
@@ -155,6 +156,13 @@ order before worst-case probability optimization and cut aggregation. Timed
 comparisons declare the worker count and solver threads per worker. The
 one-worker implementation is the sequential reference, and any claimed speedup
 requires identical scenarios, tap/cut/bound outcomes, and repeated paired runs.
+Every timed B2/B3/B4/B5/M row block must also declare one common core budget
+`C`. B2 uses `C` threads for its extensive-form MISOCP. With `S` active
+scenarios, B2 AC recovery and every Luo scenario batch use
+`W=min(C,S)` workers and `floor(C/W)` threads per worker, so no declared stage
+exceeds `C` concurrent solver threads. Manual Luo worker/thread overrides are
+not mixed with this protocol. Supporting serial preprocessing/master/CGLP work
+remains timed and must be reported; it cannot be hidden from method wall time.
 
 ## Verification Gates
 
@@ -181,6 +189,9 @@ requires identical scenarios, tap/cut/bound outcomes, and repeated paired runs.
 
 - Full method improves median final gap, wall time, or oracle calls over B3 and
   B4 on a predeclared majority of nontrivial instances.
+- B2 and all Luo ablations use the same declared stagewise core budget and
+  report the effective worker/thread ledger; an unrestricted B2 MISOCP is not
+  an eligible timing comparator.
 - Report failures and timeouts; do not average them away.
 - Use at least three timed repetitions after one untimed warm-up when runs are
   deterministic, and retain raw run-level records.
@@ -482,6 +493,18 @@ Current execution state:
   strict/integrated statuses `PASS`, gap `2.2215e-7%`, eight scenario oracles,
   36 spatial nodes, and zero limit violation. This validates the scheduler and
   complete small-case M path, but one timing pair is not G3 evidence;
+- B2 is now inside the same auditable resource contract. A declared core budget
+  `C` caps its extensive-form MISOCP at `C` Gurobi threads, then assigns the
+  same `min(C,S)` workers and `floor(C/min(C,S))` threads per worker to B2 AC
+  recovery and Luo scenario batches. B2 recovery uses persistent `spawn`
+  workers, absolute shared-wall deadlines, and declared-order aggregation. The
+  accepted real resource-path gate uses case5, taps `(-1,0,1)`, two load
+  scenarios `(0.98,1.02)`, full-L1 radius `0.2`, and `C=2`; B2 selects nonzero
+  `(+1,)`, both AC rows are solved with zero limit violation and maximum balance
+  residual `2.77e-9`, and the ledger records two MISOCP threads plus two
+  one-thread AC workers with no worker failure. Its B2 relaxation-to-AC gap is
+  still `21.4311%`, so this is resource and physical-plumbing evidence, not G2
+  exactness or positive G3 evidence;
 - the next resource-enabled controlled bridge run is frozen as five common
   load scenarios `(0.96,0.98,1.00,1.02,1.04)`, nominal probabilities
   `(0.10,0.20,0.40,0.20,0.10)`, and full-L1 radius `0.10`, on the immutable
@@ -519,12 +542,10 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py \
   --baseline-ac-time-limit-seconds 300 \
   --luo-max-wall-seconds 300 \
   --oracle-ac-time-limit-seconds 300 \
-  --scenario-parallel-workers 5 \
-  --scenario-parallel-backend spawn_process \
-  --ac-solver-threads-per-worker 1 \
+  --comparison-core-budget 5 \
   --perspective-obbt-wall-fraction 0.25 \
   --max-spatial-nodes 31 \
-  --artifact-suffix tv5-rho10-b0-b2-b5-m-budget300s
+  --artifact-suffix tv5-rho10-b0-b2-b5-m-core5-budget300s
 ```
 
 Frozen first spatial/OOS G4 command (not executed in the implementation

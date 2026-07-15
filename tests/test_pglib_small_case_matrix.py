@@ -121,6 +121,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.truth_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.truth_global_gap_tolerance, 1e-6)
         self.assertFalse(defaults.record_truth_tap_audit)
+        self.assertIsNone(defaults.comparison_core_budget)
         self.assertIsNone(defaults.placement_reference_artifact)
         self.assertIsNone(defaults.truth_reference_artifact)
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
@@ -843,6 +844,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 max_spatial_nodes=9,
                 direct_time_limit_seconds=19.0,
                 direct_pobbt_time_limit_seconds=13.0,
+                comparison_core_budget=5,
                 placement_reference_artifact=self.PILOT_REFERENCE,
                 luo_max_wall_seconds=43.0,
                 oracle_ac_time_limit_seconds=17.0,
@@ -856,6 +858,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "direct_time_limit_seconds": 19.0,
                 "direct_ac_time_limit_seconds": 60.0,
                 "direct_pobbt_time_limit_seconds": 13.0,
+                "comparison_core_budget": 5,
+                "comparison_resource_policy": (
+                    "stagewise_concurrency_not_above_declared_core_budget"
+                ),
             },
         )
 
@@ -1111,6 +1117,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "17",
             "--direct-pobbt-time-limit-seconds",
             "13",
+            "--comparison-core-budget",
+            "5",
             "--perspective-obbt-wall-fraction",
             "0.25",
             "--scenario-load-multipliers",
@@ -1153,6 +1161,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             run_matrix.call_args.kwargs["direct_pobbt_time_limit_seconds"],
             13.0,
         )
+        self.assertEqual(run_matrix.call_args.kwargs["comparison_core_budget"], 5)
         self.assertEqual(
             run_matrix.call_args.kwargs["perspective_obbt_wall_fraction"],
             0.25,

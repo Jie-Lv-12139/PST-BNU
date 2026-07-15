@@ -9,7 +9,8 @@ anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and held-out
 G4 experiment pipeline (not yet publication-scale executed), and the
-resource-audited all-scenario Luo oracle scheduler
+resource-audited all-scenario Luo oracle scheduler with a stagewise common-core
+B2/Luo comparison protocol
 
 Publication Readiness: PARTIAL
 
@@ -414,6 +415,42 @@ above; only the dominant fixed-tap AC/Kocuk scenario-oracle phase is parallel.
 This scheduling layer changes no first-stage variable, ambiguity set, recourse
 equation, Kocuk node, CGLP row, aggregation rule, or stopping certificate.
 
+### Stagewise Common-Core Comparison Protocol
+
+Timed B2-versus-Luo comparisons declare one positive integer core budget `C`.
+For `S` active scenarios, the common scenario-stage allocation is
+
+```text
+W_C = min(C, S),
+H_C = max(1, floor(C / W_C)),
+W_C H_C <= C.
+```
+
+B2 sets Gurobi `Threads=C` for its one extensive-form MISOCP. Its subsequent
+selected-tap AC recovery uses `W_C` process workers and `H_C` Gurobi threads
+per worker. Every B3-B5/M fixed-tap AC/Kocuk scenario batch uses the same
+`W_C,H_C` allocation. These stages do not overlap, so B2's maximum declared
+concurrent solver-thread count is
+
+```text
+max(C, W_C H_C) = C,
+```
+
+and the Luo scenario stage uses at most `W_C H_C <= C`. The protocol covers
+the explicitly multithreaded Gurobi stages; serial parent-process
+CLARABEL/SciPy preprocessing, master, and CGLP work is retained and timed but
+is not multiplied by scenario workers. B2 pOBBT and Luo scenario-pOBBT retain
+their separate shared sequential wall budgets.
+
+Supplying `comparison_core_budget` is mutually exclusive with manual Luo
+worker/backend/thread overrides. Without it, B2 defaults to one MISOCP thread
+and one sequential one-thread AC worker, while Luo retains its explicit manual
+resource settings. JSON and Markdown record `C`, primary solver threads,
+parallel stage, backend, requested/effective workers, threads per worker,
+batch wall, summed work, concurrency ratio, and worker failures. This protocol
+changes only scheduling and solver resources; it adds no decision variable,
+cost, uncertainty, or power-flow equation.
+
 ### Direct B2 And Root-Only B5 Comparators
 
 The standard comparator path contains a genuine direct factorized finite-
@@ -447,12 +484,14 @@ nominal direct limit from being spent once by the MISOCP and a second time by
 AC recovery.
 
 For multi-scenario B2, the AC recovery limit is one total wall budget shared
-across all active scenarios; remaining time is divided among the unsolved
-scenarios and unused time rolls forward. The pOBBT limit is likewise one total
-preprocessing budget. A separate pOBBT pool is built from each active
-scenario's own load-scaled network, and its remaining budget is divided among
-the pools not yet started. The direct model receives those rows only in the
-matching scenario block. Structural work therefore scales as
+across all active scenarios. Recovery uses the same consecutive-wave,
+absolute-deadline, declared-order protocol as the Luo scenario scheduler;
+unused time rolls forward and expired scenarios become explicit unsolved rows.
+The pOBBT limit is likewise one total preprocessing budget. A separate pOBBT
+pool is built from each active scenario's own load-scaled network, and its
+remaining budget is divided among the pools not yet started. The direct model
+receives those rows only in the matching scenario block. Structural work
+therefore scales as
 `4 |Omega_Pi| sum_p |T_p|` local PST copies while retaining only
 `sum_p |T_p|` shared selector binaries.
 

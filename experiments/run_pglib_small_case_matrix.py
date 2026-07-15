@@ -67,6 +67,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--truth-ac-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--truth-global-gap-tolerance", type=float, default=1e-6)
     parser.add_argument("--record-truth-tap-audit", action="store_true")
+    parser.add_argument("--comparison-core-budget", type=int)
     parser.add_argument("--luo-max-wall-seconds", type=float, default=1800.0)
     parser.add_argument("--oracle-ac-time-limit-seconds", type=float, default=300.0)
     parser.add_argument("--scenario-parallel-workers", type=int, default=1)
@@ -126,6 +127,7 @@ def main() -> None:
         truth_ac_time_limit_seconds=args.truth_ac_time_limit_seconds,
         truth_global_gap_tolerance=args.truth_global_gap_tolerance,
         record_truth_tap_audit=args.record_truth_tap_audit,
+        comparison_core_budget=args.comparison_core_budget,
         luo_max_wall_seconds=args.luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=args.oracle_ac_time_limit_seconds,
         scenario_parallel_workers=args.scenario_parallel_workers,

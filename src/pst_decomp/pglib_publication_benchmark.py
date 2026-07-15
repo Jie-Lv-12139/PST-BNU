@@ -116,6 +116,34 @@ class _PublicationScenarioConfiguration:
 
 
 @dataclass(frozen=True)
+class _ComparisonResourceProfile:
+    declared_core_budget: int | None
+    active_scenario_count: int
+    direct_misocp_threads: int
+    direct_ac_workers: int
+    direct_ac_backend: str
+    direct_ac_threads_per_worker: int
+    luo_workers: int
+    luo_backend: str
+    luo_ac_threads_per_worker: int
+
+    @property
+    def direct_maximum_concurrent_threads(self) -> int:
+        return max(
+            self.direct_misocp_threads,
+            min(self.direct_ac_workers, self.active_scenario_count)
+            * self.direct_ac_threads_per_worker,
+        )
+
+    @property
+    def luo_maximum_concurrent_ac_threads(self) -> int:
+        return (
+            min(self.luo_workers, self.active_scenario_count)
+            * self.luo_ac_threads_per_worker
+        )
+
+
+@dataclass(frozen=True)
 class _DirectPoolBundle:
     scenario_pools: tuple[MatpowerPerspectiveOBBTPool | None, ...]
     active_indices: tuple[int, ...]
@@ -187,6 +215,9 @@ class PGLibPublicationComparatorRow:
     perspective_anchor_count: int
     termination_reason: str
     repeated_master_point_count: int
+    declared_core_budget: int | None = None
+    primary_solver_threads: int = 1
+    parallel_stage: str = "not_applicable"
     scenario_parallel_workers_requested: int = 1
     scenario_parallel_workers_effective: int = 1
     scenario_parallel_backend: str = "sequential"
@@ -311,6 +342,94 @@ class PGLibPublicationBenchmarkResult:
         ) + "\n"
 
 
+def _comparison_resource_profile(
+    *,
+    active_scenario_count: int,
+    comparison_core_budget: int | None,
+    scenario_parallel_workers: int,
+    scenario_parallel_backend: str,
+    ac_solver_threads_per_worker: int,
+) -> _ComparisonResourceProfile:
+    if (
+        isinstance(active_scenario_count, bool)
+        or not isinstance(active_scenario_count, int)
+        or active_scenario_count <= 0
+    ):
+        raise ValueError("active scenario count must be a positive integer")
+    if comparison_core_budget is None:
+        workers = _positive_integer(
+            scenario_parallel_workers,
+            label="scenario parallel workers",
+        )
+        threads = _positive_integer(
+            ac_solver_threads_per_worker,
+            label="AC solver threads per worker",
+        )
+        backend = _resource_backend(
+            scenario_parallel_backend,
+            workers,
+        )
+        return _ComparisonResourceProfile(
+            declared_core_budget=None,
+            active_scenario_count=active_scenario_count,
+            direct_misocp_threads=1,
+            direct_ac_workers=1,
+            direct_ac_backend="sequential",
+            direct_ac_threads_per_worker=1,
+            luo_workers=workers,
+            luo_backend=backend,
+            luo_ac_threads_per_worker=threads,
+        )
+
+    core_budget = _positive_integer(
+        comparison_core_budget,
+        label="comparison core budget",
+    )
+    if (
+        scenario_parallel_workers != 1
+        or scenario_parallel_backend != "auto"
+        or ac_solver_threads_per_worker != 1
+    ):
+        raise ValueError(
+            "comparison core budget cannot be combined with explicit Luo "
+            "worker/backend/thread overrides"
+        )
+    workers = min(core_budget, active_scenario_count)
+    threads_per_worker = max(1, core_budget // workers)
+    backend = "sequential" if workers == 1 else "spawn_process"
+    return _ComparisonResourceProfile(
+        declared_core_budget=core_budget,
+        active_scenario_count=active_scenario_count,
+        direct_misocp_threads=core_budget,
+        direct_ac_workers=workers,
+        direct_ac_backend=backend,
+        direct_ac_threads_per_worker=threads_per_worker,
+        luo_workers=workers,
+        luo_backend=backend,
+        luo_ac_threads_per_worker=threads_per_worker,
+    )
+
+
+def _positive_integer(value, *, label):
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{label} must be a positive integer")
+    return value
+
+
+def _resource_backend(value, workers):
+    if value not in {"auto", "sequential", "spawn_process"}:
+        raise ValueError(
+            "scenario parallel backend must be auto, sequential, or spawn_process"
+        )
+    if workers == 1:
+        return "sequential"
+    if value == "sequential":
+        raise ValueError(
+            "sequential scenario backend requires exactly one worker"
+        )
+    return "spawn_process"
+
+
 def run_pglib_publication_benchmark(
     study: MatpowerPSTCase,
     *,
@@ -331,6 +450,7 @@ def run_pglib_publication_benchmark(
     truth_ac_time_limit_seconds: float = 300.0,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
+    comparison_core_budget: int | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
@@ -350,6 +470,13 @@ def run_pglib_publication_benchmark(
         nominal_probabilities=nominal_probabilities,
         load_scenario_set=load_scenario_set,
         total_variation_radius=total_variation_radius,
+    )
+    resource_profile = _comparison_resource_profile(
+        active_scenario_count=len(scenario_configuration.active_indices),
+        comparison_core_budget=comparison_core_budget,
+        scenario_parallel_workers=scenario_parallel_workers,
+        scenario_parallel_backend=scenario_parallel_backend,
+        ac_solver_threads_per_worker=ac_solver_threads_per_worker,
     )
     uses_deterministic_reference = (
         "B0" in selected_methods and precomputed_zero_tap_ac is not None
@@ -400,6 +527,19 @@ def run_pglib_publication_benchmark(
             direct_time_limit_seconds
         )
         configuration["direct_ac_time_limit_seconds"] = effective_direct_ac_limit
+        configuration.update({
+            "direct_misocp_solver_threads": (
+                resource_profile.direct_misocp_threads
+            ),
+            "direct_ac_parallel_workers": resource_profile.direct_ac_workers,
+            "direct_ac_parallel_backend": resource_profile.direct_ac_backend,
+            "direct_ac_solver_threads_per_worker": (
+                resource_profile.direct_ac_threads_per_worker
+            ),
+            "direct_maximum_concurrent_solver_threads": (
+                resource_profile.direct_maximum_concurrent_threads
+            ),
+        })
     if (
         "B0" in selected_methods
         and not scenario_configuration.is_deterministic_default
@@ -427,17 +567,22 @@ def run_pglib_publication_benchmark(
         configuration["direct_pobbt_time_limit_seconds"] = direct_pobbt_limit
     if any(method in {"B3", "B4", "B5", "M"} for method in selected_methods):
         configuration.update({
-            "scenario_parallel_workers": scenario_parallel_workers,
-            "scenario_parallel_backend": scenario_parallel_backend,
-            "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
+            "scenario_parallel_workers": resource_profile.luo_workers,
+            "scenario_parallel_backend": resource_profile.luo_backend,
+            "ac_solver_threads_per_worker": (
+                resource_profile.luo_ac_threads_per_worker
+            ),
             "maximum_concurrent_ac_solver_threads": (
-                min(
-                    scenario_parallel_workers,
-                    len(scenario_configuration.active_indices),
-                )
-                * ac_solver_threads_per_worker
+                resource_profile.luo_maximum_concurrent_ac_threads
             ),
             "scenario_parallel_policy": "all_active_scenarios_declared_order",
+        })
+    if resource_profile.declared_core_budget is not None:
+        configuration.update({
+            "comparison_core_budget": resource_profile.declared_core_budget,
+            "comparison_resource_policy": (
+                "stagewise_concurrency_not_above_declared_core_budget"
+            ),
         })
     normalized_run_configuration = _normalise_run_configuration(configuration)
     zero_tap_vector = _validate_zero_tap_cost(study)
@@ -561,9 +706,14 @@ def run_pglib_publication_benchmark(
             effective_direct_ac_limit,
             luo_max_wall_seconds,
             oracle_ac_time_limit_seconds,
-            scenario_parallel_workers,
-            scenario_parallel_backend,
-            ac_solver_threads_per_worker,
+            resource_profile.luo_workers,
+            resource_profile.luo_backend,
+            resource_profile.luo_ac_threads_per_worker,
+            resource_profile.direct_misocp_threads,
+            resource_profile.direct_ac_workers,
+            resource_profile.direct_ac_backend,
+            resource_profile.direct_ac_threads_per_worker,
+            resource_profile.declared_core_budget,
             direct_pool_bundle.wall_seconds,
             perspective_obbt_wall_fraction,
             scenario_configuration.declared_multipliers,
@@ -860,6 +1010,11 @@ def _run_method(
     scenario_parallel_workers=1,
     scenario_parallel_backend="auto",
     ac_solver_threads_per_worker=1,
+    direct_misocp_solver_threads=1,
+    direct_ac_parallel_workers=1,
+    direct_ac_parallel_backend="auto",
+    direct_ac_solver_threads_per_worker=1,
+    declared_core_budget=None,
     direct_pool_wall_seconds=0.0,
     perspective_obbt_wall_fraction=0.5,
     scenario_load_multipliers=(1.0,),
@@ -914,6 +1069,12 @@ def _run_method(
         direct_kwargs = {
             "time_limit_seconds": direct_time_limit_seconds,
             "ac_time_limit_seconds": direct_ac_time_limit_seconds,
+            "misocp_solver_threads": direct_misocp_solver_threads,
+            "ac_parallel_workers": direct_ac_parallel_workers,
+            "ac_parallel_backend": direct_ac_parallel_backend,
+            "ac_solver_threads_per_worker": (
+                direct_ac_solver_threads_per_worker
+            ),
         }
         if _is_deterministic_scenario_arguments(
             scenario_load_multipliers,
@@ -936,12 +1097,16 @@ def _run_method(
             else:
                 direct_kwargs["load_scenario_set"] = load_scenario_set
         direct = solve_matpower_direct_disjunction(study, **direct_kwargs)
-        return _direct_row(
+        row = _direct_row(
             direct,
             perspective_anchor_count=bundle.anchor_count,
             perspective_obbt_solver_failure_count=bundle.solver_failure_count,
             perspective_obbt_time_limit_count=bundle.time_limit_count,
             perspective_preprocessing_wall_seconds=direct_pool_wall_seconds,
+        )
+        return (
+            replace(row, declared_core_budget=declared_core_budget)
+            if declared_core_budget is not None else row
         )
     luo_kwargs = {
         "method": method,
@@ -975,7 +1140,11 @@ def _run_method(
         else:
             luo_kwargs["load_scenario_set"] = load_scenario_set
     luo = solve_matpower_luo_decomposition(study, **luo_kwargs)
-    return _luo_row(luo)
+    row = _luo_row(luo)
+    return (
+        replace(row, declared_core_budget=declared_core_budget)
+        if declared_core_budget is not None else row
+    )
 
 
 def _is_deterministic_scenario_arguments(
@@ -1172,6 +1341,48 @@ def _direct_row(
         perspective_anchor_count=perspective_anchor_count,
         termination_reason=result.solver_status,
         repeated_master_point_count=0,
+        primary_solver_threads=getattr(result, "misocp_solver_threads", 1),
+        parallel_stage="selected_tap_ac_recovery",
+        scenario_parallel_workers_requested=getattr(
+            result,
+            "ac_parallel_workers_requested",
+            1,
+        ),
+        scenario_parallel_workers_effective=getattr(
+            result,
+            "ac_parallel_workers_effective",
+            1,
+        ),
+        scenario_parallel_backend=getattr(
+            result,
+            "ac_parallel_backend",
+            "sequential",
+        ),
+        ac_solver_threads_per_worker=getattr(
+            result,
+            "ac_solver_threads_per_worker",
+            1,
+        ),
+        scenario_oracle_batch_wall_seconds=getattr(
+            result,
+            "ac_recovery_batch_wall_seconds",
+            0.0,
+        ),
+        scenario_oracle_work_seconds=getattr(
+            result,
+            "ac_recovery_work_seconds",
+            0.0,
+        ),
+        scenario_oracle_concurrency_ratio=getattr(
+            result,
+            "ac_recovery_concurrency_ratio",
+            1.0,
+        ),
+        scenario_parallel_worker_failure_count=getattr(
+            result,
+            "ac_parallel_worker_failure_count",
+            0,
+        ),
     )
 
 
@@ -1253,6 +1464,12 @@ def _luo_row(result: MatpowerLuoResult):
         perspective_anchor_count=result.perspective_anchor_count,
         termination_reason=result.termination_reason,
         repeated_master_point_count=result.repeated_master_point_count,
+        primary_solver_threads=getattr(
+            result,
+            "ac_solver_threads_per_worker",
+            1,
+        ),
+        parallel_stage="fixed_tap_scenario_oracles",
         scenario_parallel_workers_requested=getattr(
             result,
             "scenario_parallel_workers_requested",
@@ -1470,19 +1687,23 @@ def render_pglib_publication_benchmark_report(
         f"{row.termination_reason} | {row.repeated_master_point_count} |"
         for row in result.rows
     )
-    luo_rows = tuple(
-        row for row in result.rows if row.method in {"B3", "B4", "B5", "M"}
+    resource_rows = tuple(
+        row for row in result.rows
+        if row.method in {"B2", "B3", "B4", "B5", "M"}
     )
-    if luo_rows:
+    if resource_rows:
         lines.extend((
             "",
-            "## Scenario Oracle Resources",
+            "## Solver Resources",
             "",
-            "| Method | Backend | Workers requested | Workers effective | AC threads/worker | Batch wall (s) | Oracle work (s) | Work/wall | Worker failures |",
-            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            "| Method | Core budget | Primary threads | Parallel stage | Backend | Workers requested | Workers effective | Threads/worker | Batch wall (s) | Work (s) | Work/wall | Worker failures |",
+            "| --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ))
         lines.extend(
-            f"| {row.method} | {row.scenario_parallel_backend} | "
+            f"| {row.method} | "
+            f"{row.declared_core_budget if row.declared_core_budget is not None else 'NA'} | "
+            f"{row.primary_solver_threads} | {row.parallel_stage} | "
+            f"{row.scenario_parallel_backend} | "
             f"{row.scenario_parallel_workers_requested} | "
             f"{row.scenario_parallel_workers_effective} | "
             f"{row.ac_solver_threads_per_worker} | "
@@ -1490,7 +1711,7 @@ def render_pglib_publication_benchmark_report(
             f"{row.scenario_oracle_work_seconds:.3f} | "
             f"{row.scenario_oracle_concurrency_ratio:.3f} | "
             f"{row.scenario_parallel_worker_failure_count} |"
-            for row in luo_rows
+            for row in resource_rows
         )
     lines.extend(("", "## Interpretation", ""))
     if (
@@ -1541,11 +1762,16 @@ def render_pglib_publication_benchmark_report(
             "oracles; zero means the case supplies no spatial-branching benefit "
             "evidence."
         )
-    if luo_rows:
+    if any(row.method in {"B3", "B4", "B5", "M"} for row in resource_rows):
         lines.append(
             "Scenario parallelism changes only the execution schedule: every "
             "active scenario oracle is solved, and cuts are aggregated in the "
             "declared scenario order."
+        )
+    if "B2" in rows_by_method:
+        lines.append(
+            "B2 caps its extensive-form MISOCP threads and its selected-tap AC "
+            "recovery under the recorded stagewise resource profile."
         )
     if has_pobbt_time_limits:
         lines.append(
