@@ -1,6 +1,11 @@
 import unittest
 
-from experiments.run_pglib_dro_oos import _artifact_suffix, _parser
+from experiments.run_pglib_dro_oos import (
+    _artifact_suffix,
+    _parser,
+    _plan_fingerprint,
+    _validate_protocol_metadata,
+)
 
 
 class RunPGLibDROOutOfSampleTests(unittest.TestCase):
@@ -21,6 +26,8 @@ class RunPGLibDROOutOfSampleTests(unittest.TestCase):
         self.assertEqual(args.test_scenarios_per_batch, 20)
         self.assertEqual(args.test_seed, 2026071301)
         self.assertEqual(args.maximum_mean_cost_increase_fraction, 0.02)
+        self.assertEqual(args.cvar_level, 0.95)
+        self.assertEqual(args.test_confidence_level, 0.95)
         self.assertEqual(args.oos_ac_relative_gap_tolerance, 1e-6)
         self.assertEqual(args.oos_parallel_workers, 1)
         self.assertEqual(args.oos_parallel_backend, "auto")
@@ -32,6 +39,15 @@ class RunPGLibDROOutOfSampleTests(unittest.TestCase):
         self.assertEqual(_artifact_suffix("spatial-tv-dro"), "spatial-tv-dro")
         with self.assertRaisesRegex(Exception, "artifact suffix"):
             _artifact_suffix("../outside")
+
+    def test_protocol_metadata_must_be_complete_and_sha256_typed(self):
+        fingerprint = "a" * 64
+        self.assertEqual(_plan_fingerprint(fingerprint), fingerprint)
+        _validate_protocol_metadata("formal-g4", fingerprint)
+        with self.assertRaisesRegex(Exception, "SHA-256"):
+            _plan_fingerprint("not-a-hash")
+        with self.assertRaisesRegex(ValueError, "supplied together"):
+            _validate_protocol_metadata("formal-g4", None)
 
 
 if __name__ == "__main__":

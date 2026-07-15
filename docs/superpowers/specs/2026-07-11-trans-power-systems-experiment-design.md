@@ -276,6 +276,12 @@ remains timed and must be reported; it cannot be hidden from method wall time.
   `(batch, scenario, policy)` order before paired inference. Report complete
   split wall time, summed AC work, work/wall ratio, backend, effective workers,
   threads per worker, and failures; worker exceptions invalidate the run.
+- Before TEST is ever opened, freeze the complete case/PST/tap identity,
+  placement input hash, radius list, generator parameters, split seeds and
+  counts, solver/statistical tolerances, branching requirement, resource
+  budgets, expected outputs, and decision rule in a registered SHA-256 plan.
+  Raw results and the scenario manifest must carry that plan fingerprint; a
+  mismatch is ineligible rather than a new post-hoc protocol.
 
 ### Gate G5: Reproducibility
 
@@ -633,43 +639,40 @@ A single campaign remains `NOT_COMPLETE_SINGLE_INSTANCE`, irrespective of its
 outcome. Missing or ineligible rows keep the suite `PARTIAL` rather than being
 dropped from the denominator.
 
-Frozen first spatial/OOS G4 command (not executed in the implementation
-checkpoint):
+The first spatial/OOS G4 protocol is registered but not executed at this
+implementation checkpoint. Inspecting it is computation-light and writes no
+state or result files:
 
 ```bash
-env PYTHONPATH=src .venv/bin/python experiments/run_pglib_dro_oos.py \
-  --case case30 \
-  --pst-count 2 \
-  --taps=-1,0,1 \
-  --placement-reference-artifact results/experiments/pglib_case30_pst2_comparators_pilot.json \
-  --radius-candidates 0,0.05,0.10,0.20 \
-  --training-scenario-count 20 \
-  --training-seed 2026071101 \
-  --calibration-batch-count 20 \
-  --calibration-scenarios-per-batch 20 \
-  --calibration-seed 2026071201 \
-  --test-batch-count 20 \
-  --test-scenarios-per-batch 20 \
-  --test-seed 2026071301 \
-  --maximum-mean-cost-increase-fraction 0.02 \
-  --luo-max-wall-seconds 1800 \
-  --oracle-ac-time-limit-seconds 300 \
-  --scenario-parallel-workers 4 \
-  --scenario-parallel-backend spawn_process \
-  --ac-solver-threads-per-worker 1 \
-  --oos-ac-time-limit-seconds-per-solve 60 \
-  --oos-ac-relative-gap-tolerance 1e-6 \
-  --oos-parallel-workers 4 \
-  --oos-parallel-backend spawn_process \
-  --oos-ac-solver-threads-per-worker 1 \
-  --max-spatial-nodes 31 \
-  --artifact-suffix case30-pst2-spatial-tv
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
+  --registration experiments/pglib_case30_g4_registration.json \
+  --plan-only
 ```
 
-The command writes raw results, a rendered report, and a self-contained
-TRAIN/CALIBRATION/TEST factor manifest. It must run on the resource-enabled
-machine; reducing the batch counts converts the artifact to an integration
-pilot and cannot close G4.
+The registration locks protocol
+`g4-case30-pst2-tap3-tv4-split20x20-core4` to fingerprint
+`94c8dbfcefac2c0febdfe78e8178deb3182eda09ed1e092a80bb59aafc015b99`.
+The plan fixes case30, two zero-cost PSTs on cycle branches `(0,17)`, three taps,
+four radii, all `20/20x20/20x20` split seeds and generator parameters,
+`CVaR_0.95`, paired `95%` confidence, a required spatial-branching certificate,
+and four one-thread workers for both training and OOS stages. It contains `820`
+unique factor rows, `1600` calibration AC requests, `800-1200` test requests,
+and a `64800 s` hard process timeout around `51000 s` of declared solver wall
+budgets.
+
+When the resource-enabled machine is available, execute exactly the registered
+plan by removing only `--plan-only`:
+
+```bash
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
+  --registration experiments/pglib_case30_g4_registration.json
+```
+
+The runner writes a frozen plan and execution ledger, raw results, a rendered
+report, and a self-contained TRAIN/CALIBRATION/TEST factor manifest, then audits
+all of them against the registration. Changing batch counts, seeds, confidence
+level, branching requirement, or any other formal knob changes the fingerprint
+and cannot close this G4 protocol.
 
 Current gate ledger:
 
@@ -683,9 +686,9 @@ Current gate ledger:
   case30/case57/case118 suite must now establish or reject the proposed
   decomposition advantage;
 - [ ] G4 DRO benefit: the spatial generator, split firewall, radius calibration,
-  OOS AC evaluation, paired inference, and end-to-end command are implemented;
-  no held-out publication-scale result has been executed, so benefit is not yet
-  established;
+  OOS AC evaluation, paired inference, registered plan, one-command runner, and
+  post-run auditor are implemented; no held-out publication-scale result has
+  been executed, so benefit is not yet established;
 - [ ] G5 publication reproducibility: immutable raw artifacts now include
   case57 and case118, and the G3 repeated-run/statistics/resume harness is
   implemented. Publication-scale repeated G3 rows, held-out G4 results, and the

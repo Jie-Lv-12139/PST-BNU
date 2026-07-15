@@ -79,6 +79,8 @@ class MatpowerDROExperimentResult:
     test_batch_fingerprints: tuple[str, ...]
     radius_candidates: tuple[float, ...]
     maximum_mean_cost_increase_fraction: float
+    cvar_level: float
+    test_confidence_level: float
     oos_ac_time_limit_seconds_per_solve: float
     oos_ac_relative_gap_tolerance: float
     oos_parallel_workers_requested: int
@@ -133,6 +135,8 @@ class MatpowerDROExperimentResult:
             "maximum_mean_cost_increase_fraction": (
                 self.maximum_mean_cost_increase_fraction
             ),
+            "cvar_level": self.cvar_level,
+            "test_confidence_level": self.test_confidence_level,
             "oos_ac_time_limit_seconds_per_solve": (
                 self.oos_ac_time_limit_seconds_per_solve
             ),
@@ -211,6 +215,7 @@ def run_matpower_dro_experiment(
     oos_parallel_backend: str = "auto",
     oos_ac_solver_threads_per_worker: int = 1,
     cvar_level: float = 0.95,
+    test_confidence_level: float = 0.95,
     minimum_calibration_batch_count: int = 20,
     minimum_test_batch_count: int = 20,
     solve_luo: Callable[..., MatpowerLuoResult] = (
@@ -257,6 +262,12 @@ def run_matpower_dro_experiment(
         or maximum_mean_cost_increase_fraction < 0.0
     ):
         raise ValueError("DRO mean-cost increase fraction must be nonnegative")
+    for value, label in (
+        (cvar_level, "DRO CVaR level"),
+        (test_confidence_level, "DRO test confidence level"),
+    ):
+        if not math.isfinite(value) or not 0.0 < value < 1.0:
+            raise ValueError(f"{label} must lie strictly between zero and one")
     _validate_oos_parallel_resources(
         workers=oos_parallel_workers,
         backend=oos_parallel_backend,
@@ -303,6 +314,8 @@ def run_matpower_dro_experiment(
         tests,
         radii,
         maximum_mean_cost_increase_fraction,
+        cvar_level,
+        test_confidence_level,
         oos_ac_time_limit_seconds_per_solve,
         oos_ac_relative_gap_tolerance,
         oos_parallel_workers,
@@ -406,11 +419,13 @@ def run_matpower_dro_experiment(
             test_evaluation,
             baseline_policy_name=_radius_policy_name(0.0),
             dro_policy_name=selected_policy_name,
+            confidence_level=test_confidence_level,
         )
         dro_vs_deterministic = assess_dro_benefit_on_test(
             test_evaluation,
             baseline_policy_name="deterministic",
             dro_policy_name=selected_policy_name,
+            confidence_level=test_confidence_level,
         )
 
     complete_training = all(run.is_solver_certified for run in training_runs)
@@ -461,6 +476,8 @@ def render_matpower_dro_experiment_report(
         f"- case: `{result.case_name}`",
         f"- training fingerprint: `{result.training_scenario_set_fingerprint}`",
         f"- radius candidates: `{result.radius_candidates}`",
+        f"- CVaR level: `{result.cvar_level}`",
+        f"- held-out confidence level: `{result.test_confidence_level}`",
         "- OOS requested workers/backend/threads: "
         f"`{result.oos_parallel_workers_requested}/"
         f"{result.oos_parallel_backend_requested}/"
@@ -626,6 +643,8 @@ def _base_result(
     test_batches,
     radii,
     maximum_mean_cost_increase_fraction,
+    cvar_level,
+    test_confidence_level,
     oos_ac_time_limit_seconds_per_solve,
     oos_ac_relative_gap_tolerance,
     oos_parallel_workers,
@@ -655,6 +674,8 @@ def _base_result(
         "maximum_mean_cost_increase_fraction": (
             maximum_mean_cost_increase_fraction
         ),
+        "cvar_level": cvar_level,
+        "test_confidence_level": test_confidence_level,
         "oos_ac_time_limit_seconds_per_solve": (
             oos_ac_time_limit_seconds_per_solve
         ),

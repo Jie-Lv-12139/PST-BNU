@@ -2076,3 +2076,50 @@ large run for a valid decomposition.
   empirical speedup is claimed. Overall status remains
   `PARTIAL / NOT READY FOR TRANS`; the next protocol task is freezing the G4
   plan and then executing G3/G4 when resources are available.
+
+## 2026-07-16 Plan A: Registered And Audited G4 Protocol
+
+- Replaced the mutable documented G4 shell command with a registered formal
+  protocol. `experiments/pglib_case30_g4_registration.json` binds protocol
+  `g4-case30-pst2-tap3-tv4-split20x20-core4` to plan fingerprint
+  `94c8dbfcefac2c0febdfe78e8178deb3182eda09ed1e092a80bb59aafc015b99`.
+  The spec freezes PGLib v23.07 case30, two zero-cost PSTs on cycle branches
+  `(0,17)`, endpoints `(1,2)/(12,15)`, tap domain `(-1,0,1)`, placement input
+  SHA-256 `4b757527...0af135`, four radii, all split seeds, generator parameters,
+  solver budgets, `CVaR_0.95`, paired `95%` confidence, and the nonzero-PST
+  dual-baseline decision rule.
+- The deterministic plan regenerates and hashes all inputs before a solve. It
+  fixes `20` TRAIN samples, `20 x 20` CALIBRATION samples, and `20 x 20` TEST
+  samples with `820` unique, split-disjoint factor rows. The training manifest
+  fingerprint is `a044c2e3...5a380f`; the complete scenario payload fingerprint
+  is `a9f17aab...64827e`. Calibration contains `1600` fixed-tap AC requests and
+  TEST contains `800-1200`, for at most `2800` OOS ACOPFs.
+- Both training and OOS stages declare four one-thread spawn workers under one
+  four-core ceiling. Each of the five deterministic/SAA/DRO training policies
+  must return solver, strict-Luo, and integrated-Kocuk-Luo `PASS`, and the formal
+  run requires the solver-backed spatial branching certificate. The sum of
+  declared solver wall limits is `51000 s`; an independent process-group timeout
+  is fixed at `64800 s`.
+- Added `experiments/run_pglib_g4_protocol.py`. `--plan-only` reconstructs the
+  complete plan and writes nothing. The execution path requires every formal
+  input to be Git tracked, a clean tracked worktree, and sufficient CPUs,
+  refuses output collisions, enforces a hard timeout, records
+  git/environment/input hashes and peak memory, and stamps the protocol ID and
+  fingerprint into raw results and the scenario manifest.
+  CVaR and held-out confidence levels are now explicit CLI/result fields rather
+  than unrecorded defaults.
+- Added a post-run eligibility audit for exact case/PST/tap/cost identity,
+  registration and manifest fingerprints, all training policies and branching
+  evidence, OOS resources and cost certification, calibrated-radius ledger,
+  selected-policy/tap consistency, nonzero physical action, and both held-out
+  confidence rows. Counterexamples reject fingerprint drift, `90%` substituted
+  confidence, an all-zero selected PST, and a top-level `PASS` that hides a
+  partial training solve. A mocked registered execution verifies the terminal
+  ledger without invoking a solver.
+- The focused G4/OOS/uncertainty/Luo-budget/theory suite passes `62` lightweight
+  tests. Python compilation, registered plan-only reconstruction, and
+  `git diff --check` pass. No AC, SOCP, G3, or G4 solver workload was launched.
+  This milestone closes pre-registration and execution/audit plumbing only; it
+  is not empirical G4 evidence. Overall status remains
+  `PARTIAL / NOT READY FOR TRANS`, with the corrected repeated G3 suite and then
+  this exact held-out G4 fingerprint still awaiting a compute window.

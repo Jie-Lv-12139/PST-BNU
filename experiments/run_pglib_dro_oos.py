@@ -21,12 +21,21 @@ from pst_decomp.pglib_small_case_matrix import (
 
 
 _ARTIFACT_SUFFIX = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
+_PLAN_FINGERPRINT = re.compile(r"[0-9a-f]{64}")
 
 
 def _artifact_suffix(value: str) -> str:
     if _ARTIFACT_SUFFIX.fullmatch(value) is None:
         raise argparse.ArgumentTypeError(
             "artifact suffix must be lowercase alphanumeric with internal - or _"
+        )
+    return value
+
+
+def _plan_fingerprint(value: str) -> str:
+    if _PLAN_FINGERPRINT.fullmatch(value) is None:
+        raise argparse.ArgumentTypeError(
+            "protocol plan fingerprint must be a lowercase SHA-256"
         )
     return value
 
@@ -57,6 +66,8 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=0.02,
     )
+    parser.add_argument("--cvar-level", type=float, default=0.95)
+    parser.add_argument("--test-confidence-level", type=float, default=0.95)
     parser.add_argument("--training-scenario-count", type=int, default=20)
     parser.add_argument("--training-seed", type=int, default=2026071101)
     parser.add_argument("--calibration-batch-count", type=int, default=20)
@@ -113,11 +124,20 @@ def _parser() -> argparse.ArgumentParser:
         type=_artifact_suffix,
         default="spatial-tv-dro",
     )
+    parser.add_argument("--protocol-id", type=_artifact_suffix)
+    parser.add_argument(
+        "--protocol-plan-fingerprint",
+        type=_plan_fingerprint,
+    )
     return parser
 
 
 def main() -> None:
     args = _parser().parse_args()
+    _validate_protocol_metadata(
+        args.protocol_id,
+        args.protocol_plan_fingerprint,
+    )
     named = build_named_publication_study(
         args.case,
         pst_count=args.pst_count,
@@ -177,6 +197,8 @@ def main() -> None:
         maximum_mean_cost_increase_fraction=(
             args.maximum_mean_cost_increase_fraction
         ),
+        cvar_level=args.cvar_level,
+        test_confidence_level=args.test_confidence_level,
         max_spatial_nodes=args.max_spatial_nodes,
         luo_max_wall_seconds=args.luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=args.oracle_ac_time_limit_seconds,
@@ -205,20 +227,40 @@ def main() -> None:
     raw_path = output_dir / f"{stem}.json"
     report_path = output_dir / f"{stem}.md"
     manifest_path = output_dir / f"{stem}_scenario_manifest.json"
-    raw_path.write_text(result.to_json(), encoding="utf-8")
+    raw_record = result.to_record()
+    if args.protocol_id is not None:
+        raw_record.update({
+            "protocol_id": args.protocol_id,
+            "protocol_plan_fingerprint": args.protocol_plan_fingerprint,
+        })
+    raw_path.write_text(
+        json.dumps(
+            raw_record,
+            allow_nan=False,
+            indent=2,
+            sort_keys=True,
+        ) + "\n",
+        encoding="utf-8",
+    )
     report_path.write_text(
         render_matpower_dro_experiment_report(result),
         encoding="utf-8",
     )
+    manifest_record = {
+        "training": training.to_record(),
+        "calibration_batches": [
+            batch.to_record() for batch in calibration
+        ],
+        "test_batches": [batch.to_record() for batch in tests],
+    }
+    if args.protocol_id is not None:
+        manifest_record.update({
+            "protocol_id": args.protocol_id,
+            "protocol_plan_fingerprint": args.protocol_plan_fingerprint,
+        })
     manifest_path.write_text(
         json.dumps(
-            {
-                "training": training.to_record(),
-                "calibration_batches": [
-                    batch.to_record() for batch in calibration
-                ],
-                "test_batches": [batch.to_record() for batch in tests],
-            },
+            manifest_record,
             allow_nan=False,
             indent=2,
             sort_keys=True,
@@ -228,6 +270,13 @@ def main() -> None:
     print(raw_path)
     print(report_path)
     print(manifest_path)
+
+
+def _validate_protocol_metadata(protocol_id, plan_fingerprint):
+    if (protocol_id is None) != (plan_fingerprint is None):
+        raise ValueError(
+            "protocol id and protocol plan fingerprint must be supplied together"
+        )
 
 
 if __name__ == "__main__":
