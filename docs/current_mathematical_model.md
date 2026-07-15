@@ -1218,6 +1218,381 @@ counts solver rows that have not been exported as PST-parametric
 needed before multiplier assembly. These rows and audits form the active
 Kocuk/Luo closure certificate surface for the ring PST demo.
 
+## Formal Validity And Convergence Contract
+
+This section states the proof contract for the integrated method. It separates
+three claims that must not be conflated:
+
+1. every accepted pOBBT/CGLP row is a globally valid lower-bounding row;
+2. a finite or interrupted Kocuk tree with a complete frontier is an anytime
+   global lower-bounding oracle, but need not be tight;
+3. Luo-Mehrotra finite outer convergence applies only when every selected-point
+   scenario oracle is globally exact and the generated scenario cuts are tight
+   there.
+
+The first two are invariants of the budgeted implementation. The third is a
+conditional exact-mode theorem. A numerical run may still prove global
+epsilon-optimality without satisfying the finite-convergence assumptions when
+its independently valid lower and upper bounds close the declared gap.
+
+### Integrated Two-Stage Problem
+
+Let `P` be the fixed set of PST devices, let `T_p` be the finite tap set of PST
+`p`, and let `n_y = sum_p |T_p|`. The first-stage domain is
+
+```math
+Y=\left\{y\in\{0,1\}^{n_y}:\sum_{k\in T_p}y_{p,k}=1
+\quad\forall p\in P\right\}.
+```
+
+For scenario `omega`, the selected taps enter the second-stage branch
+admittance/phase coefficients through
+
+```math
+t_p(y)=\sum_{k\in T_p} k y_{p,k},
+\qquad
+\phi_p(y)=\phi_p^0+\Delta\phi_p t_p(y).
+```
+
+At an integral one-hot point this is exactly one fixed PST position. There is no
+coefficient of `y` in the objective. With `F_omega^AC(y)` denoting the physical
+nonconvex AC feasible set and `f_omega(x)` the operating cost, define the
+extended-value recourse function
+
+```math
+Q_\omega(y)=
+\inf\{f_\omega(x):x\in F_\omega^{AC}(y)\},
+\qquad \inf\varnothing=+\infty.
+```
+
+For a compact ambiguity set `Pi` on the finite scenario support, define
+
+```math
+\Omega_\Pi=\{\omega:\max_{\pi\in\Pi}\pi_\omega>0\},
+```
+
+```math
+\mathcal Q(y)=
+\max_{\pi\in\Pi}\sum_{\omega\in\Omega_\Pi}
+\pi_\omega Q_\omega(y),
+\qquad
+z^*=\min_{y\in Y}\mathcal Q(y).
+```
+
+If one active scenario is globally infeasible at `y`, then
+`mathcal Q(y)=+infinity`: by the definition of `Omega_Pi`, an admissible
+distribution can assign that scenario positive mass. This is why a globally
+certified scenario infeasibility may remove the complete tap vector, while a
+timeout or missing incumbent may not.
+
+### Validity Assumptions
+
+The anytime lower/upper-bound claim uses the following assumptions.
+
+- **V1, finite exact selector.** `Y` is the finite product-one-hot set above,
+  and the PST tap has zero direct first-stage cost.
+- **V2, physical embedding.** For every integral `y`, the factorized
+  perspective model reduces to the same fixed-tap SOCP equations and the
+  independent AC recovery uses the same selected tap and scenario data.
+- **V3, bounded spatial domain.** Every fixed-tap Kocuk oracle starts from a
+  constant bounded root box. Its current terminal frontier covers that root
+  box; an incomplete split retains its certified parent.
+- **V4, valid node relaxation.** Edge-SOC, EC, AT, SEP, thermal, angle, OBBT,
+  and inherited rows outer-approximate the physical AC set in the node box.
+  A pOBBT row is reused across first-stage points only when its dual certificate
+  proves the global affine form `R y + Q x >= s`. A fixed-`y` OBBT constant may
+  be used inside that fixed-tap tree but is never promoted to a global row.
+- **V5, dual feasibility.** Every exported affine/SOC multiplier row is
+  dual-feasible under the recorded conic convention. Weak duality is sufficient
+  for validity. Every non-infeasible frontier leaf must be dual-backed; a leaf
+  without an audited dual makes the complete scenario oracle ineligible for
+  CGLP export. Missing, non-finite, or unaudited dual rows are not exported. A
+  scenario CGLP candidate enters the master only after its leaf-plus-complement
+  certificate identities and counts reconstruct the intended region union, all
+  coefficients, objectives, multipliers, and residuals pass the numerical
+  audit, and its value at the selected point does not exceed the certified
+  scenario-oracle lower bound.
+- **V6, ambiguity oracle.** `Pi` is nonempty and compact, probabilities are
+  nonnegative and sum to one, and every probability vector used for aggregation
+  belongs to `Pi`.
+- **V7, physical incumbent and infeasibility discipline.** An upper-bound row
+  is accepted only from an AC-feasible point that passes the balance and limit
+  audits. A no-good row is accepted only from a solver-global `INFEASIBLE`
+  result for an active scenario.
+
+Exact finite outer convergence additionally requires:
+
+- **E1, exact master.** Every first-stage master is solved globally over `Y`.
+- **E2, exact scenario oracle.** At each selected `y^r`, every active scenario
+  recourse is solved globally and its terminal conic relaxations satisfy strong
+  duality, so the scenario CGLP row is tight at `y^r`.
+- **E3, exact ambiguity maximization.** The worst-case probability problem is
+  solved exactly at `y^r`.
+- **E4, zero cut inexactness.** No numerical safety displacement remains in the
+  mathematical cut, or its displacement is explicitly included in the target
+  outer tolerance.
+
+These are the PST specialization of Luo-Mehrotra Theorem 2.1 and Remark 2.3.
+The paper's complete-recourse assumption is replaced here only by the exact
+extended-value no-good mechanism in V7; unresolved recourse does not satisfy
+E2. Kocuk Algorithm 2 supplies the fixed-tap spatial global-bounding oracle,
+subject to the node-validity and spatial-exhaustiveness conditions stated below.
+
+### Lemma 1: Factorized Perspective Exactness At Integral Taps
+
+For PST `p`, local copied branch variables satisfy
+
+```math
+\ell_{p,r}y_{p,k}\le z^r_{p,k}\le u_{p,r}y_{p,k},
+\qquad
+\sum_{k\in T_p}z^r_{p,k}=x^r_p.
+```
+
+At any `y in Y`, every unselected copy is zero and the unique selected copy
+equals `x_p`. Therefore
+
+```math
+\sum_{k\in T_p}A_{p,k}z_{p,k}=A_{p,k_p}x_p,
+```
+
+which is exactly the fixed-tap SOCP coefficient block. Conversely, every
+fixed-tap SOCP point embeds by assigning the shared branch state to the selected
+copy and zero to all other copies. Hence the formulation is exact on integral
+product-one-hot points. Because the perspective model is convex and contains
+every such embedding, its fractional projection contains the convex hull of the
+fixed-tap SOCP sets and is a valid relaxation. It is not asserted to equal that
+convex hull.
+
+### Lemma 2: Global Validity Of Parameterized OBBT Rows
+
+Write one conic relaxation in the convention
+
+```math
+A x \succeq_K b-B y.
+```
+
+For the lower-bound problem on component `x_j`, let
+`lambda in K^*` be any dual-feasible vector satisfying
+`A^T lambda=e_j`. For every primal-feasible `(x,y)`, conic weak duality gives
+
+```math
+x_j=e_j^T x=\lambda^T A x
+\ge \lambda^T(b-B y).
+```
+
+This is an affine global lower bound on `x_j` and can be written as
+`R y + Q x >= s`. The upper row follows from a dual-feasible certificate with
+`A^T lambda=-e_j`. Dual feasibility alone proves global validity; strong
+duality is needed only to make the row tight at the anchor where the auxiliary
+OBBT problem was solved. Consequently, omitting a failed pOBBT auxiliary merely
+weakens the relaxation. Replacing the affine right-hand side by its value at
+one fixed incumbent would destroy global validity and is prohibited.
+
+### Proposition 1: Kocuk Frontier And Scenario-CGLP Validity
+
+Fix iteration `r`, selected point `y^r`, and scenario `omega`. Let `B_0` be the
+Kocuk root box and let `L_omega^r` be the current terminal frontier. Partition
+that frontier into dual-backed leaves `L_{omega,D}^r` and solver-certified
+infeasible leaves `L_{omega,I}^r`. Under V3 and V5 there is no third class, and
+
+```math
+B_0=\bigcup_{v\in L_\omega^r}B_v,
+```
+
+with disjoint interiors. For each dual-backed leaf, dual feasibility supplies a
+lower row `ell_{omega,v}^r(y)` for `v in L_{omega,D}^r` that is valid on the
+fixed-selector region containing `y^r`; a leaf in `L_{omega,I}^r` contains no
+physical recourse point. Let `q_omega^floor` be a globally valid scenario
+floor. The two types of first-stage CGLP regions are
+
+```math
+V_{\rm fix}(y^r)=\{y\in\prod_p\Delta(T_p):
+y_{p,k_p^r}=1\ \forall p\},
+```
+
+```math
+V_{\rm comp}(y^r)=\left\{y\in\prod_p\Delta(T_p):
+\sum_p y_{p,k_p^r}\le |P|-1\right\}.
+```
+
+The complement is the convex hull of every pure product-one-hot point except
+`y^r`. Consider the union of leaf epigraph regions plus the complement floor:
+
+```math
+\mathcal D_\omega^r=
+\bigcup_{v\in L_{\omega,D}^r}
+\{(\eta,y):y\in V_{\rm fix}(y^r),
+\eta\ge\ell_{\omega,v}^r(y)\}
+\ \cup\
+\{(\eta,y):y\in V_{\rm comp}(y^r),
+\eta\ge q_\omega^{\rm floor}\}.
+```
+
+For `y=y^r`, every physical AC optimizer lies in some covered spatial leaf and
+cannot lie in a solver-certified infeasible leaf, so its epigraph point belongs
+to one dual-backed leaf region by weak duality. Every other `y in Y` belongs to
+the complement and its recourse is no smaller than the global floor. Thus the
+true recourse epigraph over all pure first-stage points is contained in
+`D_omega^r`. Any CGLP inequality valid for
+`conv(D_omega^r)` is therefore a globally valid scenario estimator
+
+```math
+\widehat Q_\omega^r(y)=\alpha_\omega^r+
+(\beta_\omega^r)^T y\le Q_\omega(y)
+\qquad\forall y\in Y.
+```
+
+This proves validity for a partial tree only when its retained frontier still
+covers the root box. Partial depth does not prove tightness. If E2 holds, the
+minimum dual-backed terminal-leaf lower bound equals `Q_omega(y^r)` and the
+selected-point CGLP is tight:
+
+```math
+\widehat Q_\omega^r(y^r)=Q_\omega(y^r).
+```
+
+Replacing a parent by valid nested children cannot lower the exact tree bound,
+but individual projected affine cuts need not dominate their predecessors
+coefficient by coefficient.
+
+### Proposition 2: Fixed-Distribution Luo Aggregation
+
+Let `pi^r` be any feasible distribution in `Pi`. By Proposition 1 and
+nonnegativity of probabilities,
+
+```math
+\sum_\omega\pi_\omega^r\widehat Q_\omega^r(y)
+\le
+\sum_\omega\pi_\omega^r Q_\omega(y)
+\le
+\max_{\pi\in\Pi}\sum_\omega\pi_\omega Q_\omega(y)
+=\mathcal Q(y).
+```
+
+Therefore the fixed-probability aggregate is a valid master cut even when
+`pi^r` was obtained by maximizing the partial-tree lower estimates. If all
+scenario rows are tight at `y^r` and `pi^r` is an exact maximizer of their
+values, then it is also a maximizer of the true scenario recourse values and
+the aggregate row is tight at `y^r`.
+
+### Proposition 3: Global Bounds And Anytime Monotonicity
+
+Let `C_r` be the set of accepted aggregate cuts and let `N_r` be the set of
+tap vectors excluded by exact active-scenario infeasibility. The master is
+
+```math
+L_r=\min_{y\in Y\setminus N_r,\eta}
+\{\eta:\eta\ge\underline q,
+\eta\ge c(y)\ \forall c\in C_r\}.
+```
+
+Propositions 1-2 and V7 imply `L_r <= z^*`. If `U_omega(y)` is an audited
+AC-feasible scenario objective, then
+
+```math
+U(y)=\max_{\pi\in\Pi}\sum_\omega\pi_\omega U_\omega(y)
+\ge\mathcal Q(y)\ge z^*.
+```
+
+The incumbent `U_r=min_{j<=r} U(y^j)` is therefore a global upper bound. Adding
+valid cuts or exact no-goods makes `L_r` nondecreasing, while adding feasible
+incumbents makes `U_r` nonincreasing. Time limits, node limits, and omitted
+pOBBT rows do not invalidate these inequalities; they can only prevent bound
+closure. An incomplete oracle contributes no CGLP row.
+
+### Theorem 1: Conditional Finite Luo Outer Convergence
+
+Under V1-V7 and E1-E4, the master-selected Kocuk-Luo algorithm terminates after
+finitely many outer iterations with a globally optimal PST tap vector.
+
+To see this, consider a selected `y^r`. If an active scenario is globally
+infeasible, the exact no-good removes `y^r`, so it cannot recur. Otherwise E2-E3
+and Proposition 2 produce a cut tight at `y^r`, and the same scenario solves
+supply the true robust value as a feasible upper bound. If a feasible `y^r`
+recurs, its accumulated tight row forces the master value at that point to
+`mathcal Q(y^r)`. Since the repeated point is master-optimal,
+
+```math
+L_r\ge\mathcal Q(y^r)\ge U_r,
+```
+
+while Proposition 3 gives `L_r<=z^*<=U_r`; all inequalities are equalities and
+the algorithm terminates. Every nonterminal iteration therefore selects a new
+element of finite `Y` or permanently excludes one. Infinite iteration is
+impossible. If all points are excluded, the master instead certifies global
+infeasibility.
+
+The deterministic center-first tie solve does not alter this proof: it is
+constrained to the same optimal `eta` face and adds no tap cost. This theorem is
+the exact-oracle Luo-Mehrotra statement specialized to the product-one-hot PST
+domain; it is not a claim that a budgeted partial Kocuk tree is exact.
+
+### Proposition 4: Kocuk Epsilon Termination Scope
+
+For a fixed tap and scenario, suppose in addition that (i) every conic node is
+solved globally, (ii) bisection is spatially exhaustive so every infinite branch
+has vanishing nonconvex box diameter, (iii) the EC/AT/SEP relaxation is
+consistent, meaning its lower-bound error converges uniformly to zero as that
+diameter vanishes, and (iv) a finite physical incumbent exists. Then Kocuk
+best-bound spatial branching closes any strictly positive requested global gap
+after finitely many nodes. This is the standard epsilon-global scope of a
+bounded spatial branch-and-bound method.
+
+Exact zero-gap finite termination is not asserted for a continuous spatial
+tree. `max_nodes=None` removes the artificial node cap, but exactness still
+depends on the conic solver, the spatial consistency assumptions, and the
+requested positive tolerance. A finite budget returns the current valid tree
+bound and coverage certificate, not an exact-oracle declaration.
+
+### Corollary: Numerical Epsilon Certificate
+
+The implemented dual rows subtract their audited primal-dual discrepancy and a
+small safety displacement. Let the resulting selected-point scenario
+underestimation be `delta_{omega,r} >= 0`. The aggregate cut remains valid, but
+its selected-point shortfall can be as large as
+
+```math
+\delta_r=\max_{\pi\in\Pi}
+\sum_\omega\pi_\omega\delta_{\omega,r}.
+```
+
+Thus E4 and the exact finite-termination proof do not apply literally when
+`delta_r>0`. Nevertheless, Proposition 3 is enough for a rigorous numerical
+certificate. If the final audited bounds satisfy
+
+```math
+0\le U-L\le\varepsilon\max\{|U|,1\},
+```
+
+then the reported physical AC incumbent is globally epsilon-optimal for the
+declared discrete-PST problem. This conclusion does not require the last
+partial-tree cut to be tight. If the inequality is not met, the result remains
+`PARTIAL` regardless of structural `strict_luo_status` or
+`integrated_kocuk_luo_status` fields.
+
+### Proof-Obligation-To-Code Map
+
+| proof obligation | theory source | implementation modules | acceptance condition |
+| --- | --- | --- | --- |
+| finite zero-cost product-one-hot `Y` and exact tie-face master | Luo-Mehrotra Algorithm 1; local mainline Sects. 1.1 and 7 | `matpower_network.py`, `matpower_luo_master.py` | one binary block per PST, `min eta`, no tap objective term |
+| discrete tap enters second-stage phase/admittance coefficients | PST DistFlow patch only | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py` | selected tap is fixed in each scenario AC/SOCP block; no additional physical patch |
+| integral perspective exactness and fractional relaxation | local mainline Sects. 1.1 and 9.8 | `matpower_perspective.py`, `matpower_direct_disjunction.py` | selected copies equal shared state; no Cartesian selector variables |
+| globally valid dual pOBBT rows | local mainline Sects. 2.2-2.4, 9.2-9.3, and 9.7 | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_solver.py` | dual-audited `R y + Q x >= s`; failed rows omitted |
+| pOBBT use inside fixed-tap Kocuk nodes | local mainline Sects. 3, 8.4, and 9.9 | `matpower_kocuk.py`, `matpower_spatial_bnb.py` | global rows evaluated through `encode(tap)`; local constants stay local |
+| lifted SOCP, EC/AT/SEP, OBBT, best-bound spatial tree, and root-box cover | Kocuk Sects. 3.8 and 4, Algorithms 1-2 | `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` | finite valid node LB, AC UB, complete retained frontier |
+| leaf dual rows, fixed/complement BNU regions, and scenario CGLP | Luo-Mehrotra Props. 2.1-2.3 | `matpower_cglp.py`, `matpower_luo.py` | every frontier leaf is dual-backed or certified infeasible; before insertion, leaf-plus-complement identities/counts and finite numerical certificates pass and the cut value is no greater than the oracle LB |
+| finite-support ambiguity maximization and fixed-probability aggregation | Luo-Mehrotra Prop. 2.4 | `luo_mehrotra_decomposition.py`, `matpower_luo_support.py`, `total_variation.py`, `matpower_luo.py` | feasible probability row from the declared full-L1 set |
+| physical UB and exact infeasibility no-good extension | Luo complete-recourse assumption plus the stated extended-value extension | `matpower_acopf.py`, `matpower_luo.py` | AC residual/limit audit; no-good only on global `INFEASIBLE` |
+| exact finite outer convergence versus partial-tree anytime scope | Luo-Mehrotra Theorem 2.1 and Remark 2.3; local mainline Sect. 9.10 | `matpower_luo_master.py`, `matpower_luo.py`, `matpower_luo_support.py` | final master re-solve plus physical incumbent; `PASS` only at gap tolerance |
+
+The allowed claim language is therefore precise. The repository implements a
+solver-backed Kocuk-Luo-pOBBT decomposition with valid anytime global bounds and
+an exact-mode finite outer-convergence theorem. A completed run with a closed
+audited LB/UB gap is a numerical global epsilon certificate. A finite-depth or
+time-limited tree may support validity and performance claims, but it may not be
+called an exact Luo oracle or finite-convergence evidence. The frozen 300-second
+G3 campaigns are algorithmic anytime comparisons, not proofs of Theorem 1.
+
 ## Demo Case Requirement
 
 The current acceptance demo is a small ring AC case with the PST branch located

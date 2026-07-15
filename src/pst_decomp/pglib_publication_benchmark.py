@@ -226,6 +226,9 @@ class PGLibPublicationComparatorRow:
     scenario_oracle_work_seconds: float = 0.0
     scenario_oracle_concurrency_ratio: float = 1.0
     scenario_parallel_worker_failure_count: int = 0
+    dual_backed_leaves: int = 0
+    certified_infeasible_leaves: int = 0
+    missing_dual_leaves: int = 0
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -1418,7 +1421,11 @@ def _luo_row(result: MatpowerLuoResult):
         certificate_spatial_nodes=result.certificate_spatial_nodes,
         root_only_oracles=result.root_only_oracle_count,
         branching_oracles=result.branching_oracle_count,
-        leaves=sum(oracle.leaf_count for oracle in result.oracles),
+        leaves=getattr(
+            result,
+            "frontier_leaf_count",
+            sum(oracle.leaf_count for oracle in result.oracles),
+        ),
         obbt_problems=result.obbt_problem_count,
         cuts_by_family=(
             ("cglp", result.cglp_cut_count),
@@ -1505,6 +1512,17 @@ def _luo_row(result: MatpowerLuoResult):
             "scenario_oracle_concurrency_ratio",
             1.0,
         ),
+        dual_backed_leaves=getattr(
+            result,
+            "dual_backed_leaf_count",
+            sum(oracle.leaf_count for oracle in result.oracles),
+        ),
+        certified_infeasible_leaves=getattr(
+            result,
+            "certified_infeasible_leaf_count",
+            0,
+        ),
+        missing_dual_leaves=getattr(result, "missing_dual_leaf_count", 0),
         scenario_parallel_worker_failure_count=getattr(
             result,
             "scenario_parallel_worker_failure_count",

@@ -87,22 +87,37 @@ def make_mock_zero_gap_oracle(objective: float) -> MatpowerLuoOracle:
         ac_balance_residual=0.0,
         ac_limit_violation=0.0,
         leaf_nodes=(),
+        frontier_leaf_count=1,
+        certified_infeasible_leaf_count=0,
+        missing_dual_leaf_count=0,
     )
 
 
-def make_mock_zero_gap_cglp(width: int, objective: float) -> MatpowerCGLPResult:
+def make_mock_zero_gap_cglp(
+    width: int,
+    objective: float,
+    scenario: str = "load_0_1",
+) -> MatpowerCGLPResult:
+    leaf_id = f"{scenario}_leaf_0"
+    complement_id = f"{scenario}_unvisited_tap_floor"
     return MatpowerCGLPResult(
         scenario_cut=ScenarioCut(
-            scenario="load_0_1",
+            scenario=scenario,
             coefficients=(0.0,) * width,
             constant=objective,
-            leaf_count=1,
+            leaf_count=2,
             cglp_objective=objective,
-            node_ids=("mock_leaf",),
+            node_ids=(leaf_id, complement_id),
         ),
         certificates=(
             MatpowerCGLPCertificate(
-                node_id="mock_leaf",
+                node_id=leaf_id,
+                sigma_multipliers=(),
+                gamma_multipliers=(),
+                max_residual=0.0,
+            ),
+            MatpowerCGLPCertificate(
+                node_id=complement_id,
                 sigma_multipliers=(),
                 gamma_multipliers=(),
                 max_residual=0.0,
@@ -172,6 +187,69 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         )
         self.assertEqual(tie_solution.selected_tap_vector, (0, 0))
         self.assertNotEqual(excluded_tie_solution.selected_tap_vector, (0, 0))
+
+    def test_uncertified_scenario_cglp_never_enters_master(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 100.0
+        oracle = make_mock_zero_gap_oracle(objective)
+        valid = make_mock_zero_gap_cglp(study.selector_layout.width, objective)
+        variants = {
+            "certificate_residual": replace(
+                valid,
+                max_certificate_residual=1e-4,
+            ),
+            "certificate_identity": replace(
+                valid,
+                certificates=(
+                    replace(valid.certificates[0], node_id="wrong_leaf"),
+                    valid.certificates[1],
+                ),
+            ),
+            "nonfinite_multiplier": replace(
+                valid,
+                certificates=(
+                    replace(
+                        valid.certificates[0],
+                        sigma_multipliers=(math.nan,),
+                    ),
+                    valid.certificates[1],
+                ),
+            ),
+            "objective_mismatch": replace(
+                valid,
+                scenario_cut=replace(
+                    valid.scenario_cut,
+                    cglp_objective=objective + 1.0,
+                ),
+            ),
+            "above_oracle_lower_bound": replace(
+                valid,
+                scenario_cut=replace(
+                    valid.scenario_cut,
+                    constant=objective + 1.0,
+                ),
+            ),
+        }
+        for name, cglp in variants.items():
+            with self.subTest(name=name), patch.object(
+                matpower_luo,
+                "_solve_oracle",
+                return_value=oracle,
+            ), patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=cglp,
+            ):
+                result = solve_matpower_luo_decomposition(
+                    study,
+                    method="B3",
+                    max_iterations=1,
+                    max_wall_seconds=None,
+                )
+
+            self.assertEqual(result.status, "PARTIAL")
+            self.assertEqual(result.termination_reason, "oracle_incomplete")
+            self.assertEqual(result.cglp_cut_count, 0)
 
     def test_proven_ac_infeasibility_adds_no_good_and_continues(self):
         study = build_case5_study(taps=(-1, 0, 1))
@@ -308,13 +386,10 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
 
         def build_cglp(oracle, layout, *_args):
-            result = make_mock_zero_gap_cglp(layout.width, objective)
-            return replace(
-                result,
-                scenario_cut=replace(
-                    result.scenario_cut,
-                    scenario=oracle.scenario_name,
-                ),
+            return make_mock_zero_gap_cglp(
+                layout.width,
+                objective,
+                scenario=oracle.scenario_name,
             )
 
         with (
@@ -511,7 +586,9 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 return_value=cglp,
             ),
         ):
-            mocked_time.perf_counter.side_effect = (0.0, 0.5, 1.1, 1.2)
+            mocked_time.perf_counter.side_effect = (
+                0.0, 0.5, 0.5, 0.5, 0.5, 1.1, 1.2, 1.2
+            )
             result = solve_matpower_luo_decomposition(
                 study,
                 method="B3",
@@ -541,7 +618,9 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 return_value=cglp,
             ),
         ):
-            mocked_time.perf_counter.side_effect = (0.0, 0.5, 1.1, 1.2)
+            mocked_time.perf_counter.side_effect = (
+                0.0, 0.5, 0.5, 0.5, 0.5, 1.1, 1.2, 1.2
+            )
             result = solve_matpower_luo_decomposition(
                 study,
                 method="B4",
@@ -858,6 +937,14 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertGreater(result.cglp_cut_count, 0)
         self.assertGreater(result.raw_dual_row_count, 0)
         self.assertEqual(result.missing_dual_row_count, 0)
+        self.assertGreater(result.frontier_leaf_count, 0)
+        self.assertEqual(
+            result.frontier_leaf_count,
+            result.dual_backed_leaf_count
+            + result.certified_infeasible_leaf_count
+            + result.missing_dual_leaf_count,
+        )
+        self.assertEqual(result.missing_dual_leaf_count, 0)
         self.assertLessEqual(result.max_cglp_certificate_residual, 1e-7)
         self.assertEqual(result.scenario_count, 2)
         self.assertAlmostEqual(sum(result.final_worst_case_probabilities), 1.0)

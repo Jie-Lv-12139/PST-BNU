@@ -23,6 +23,7 @@ from .matpower_cglp import (
     solve_matpower_local_cglp,
 )
 from .matpower_kocuk import (
+    CERTIFIED_INFEASIBLE_STATUSES,
     MatpowerKocukNodeResult,
     SOLVED_STATUSES,
     build_matpower_root_bounds,
@@ -90,6 +91,9 @@ class MatpowerLuoOracle:
     ac_status: str = "UNKNOWN"
     wall_seconds: float = 0.0
     worker_error: str | None = None
+    frontier_leaf_count: int = 0
+    certified_infeasible_leaf_count: int = 0
+    missing_dual_leaf_count: int = 0
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -168,6 +172,10 @@ class MatpowerLuoResult:
     scenario_oracle_work_seconds: float = 0.0
     scenario_oracle_concurrency_ratio: float = 1.0
     scenario_parallel_worker_failure_count: int = 0
+    frontier_leaf_count: int = 0
+    dual_backed_leaf_count: int = 0
+    certified_infeasible_leaf_count: int = 0
+    missing_dual_leaf_count: int = 0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -570,6 +578,12 @@ def solve_matpower_luo_decomposition(
             for context, oracle in zip(contexts, scenario_oracles)
         )
         y_current = master.y
+        if not all(
+            _scenario_cglp_supports_master(cglp, oracle, y_current)
+            for cglp, oracle in zip(scenario_cglp, scenario_oracles)
+        ):
+            termination_reason = "oracle_incomplete"
+            break
         lower_values = tuple(
             cglp.scenario_cut.value(y_current) for cglp in scenario_cglp
         )
@@ -693,45 +707,57 @@ def solve_matpower_luo_decomposition(
                 for context, oracle in zip(contexts, certificate_oracles)
             )
             certificate_y = layout.encode(incumbent_tap)
-            certificate_values = tuple(
-                item.scenario_cut.value(certificate_y) for item in certificate_cglp
+            certificate_ready = all(
+                _scenario_cglp_supports_master(cglp, oracle, certificate_y)
+                for cglp, oracle in zip(certificate_cglp, certificate_oracles)
             )
-            certificate_probabilities = solve_worst_case_distribution(
-                certificate_values,
-                nominal=nominal,
-                total_variation_radius=total_variation_radius,
-            )
-            certificate_aggregate = aggregate_scenario_cuts(
-                probabilities=certificate_probabilities,
-                scenario_cuts=tuple(item.scenario_cut for item in certificate_cglp),
-            )
-            cuts += (
-                MatpowerMasterCut(
-                    coefficients=certificate_aggregate.coefficients,
-                    constant=certificate_aggregate.constant,
-                    source=(
-                        f"luo_bnu_cglp_{method.lower()}_"
-                        "spatial_branching_certificate"
+            if certificate_ready:
+                certificate_values = tuple(
+                    item.scenario_cut.value(certificate_y)
+                    for item in certificate_cglp
+                )
+                certificate_probabilities = solve_worst_case_distribution(
+                    certificate_values,
+                    nominal=nominal,
+                    total_variation_radius=total_variation_radius,
+                )
+                certificate_aggregate = aggregate_scenario_cuts(
+                    probabilities=certificate_probabilities,
+                    scenario_cuts=tuple(
+                        item.scenario_cut for item in certificate_cglp
                     ),
-                    selected_tap_vector=incumbent_tap,
-                    scenario_names=certificate_aggregate.scenario_names,
-                    probabilities=certificate_aggregate.probabilities,
-                    cglp_certificate_count=sum(
-                        len(item.certificates) for item in certificate_cglp
+                )
+                cuts += (
+                    MatpowerMasterCut(
+                        coefficients=certificate_aggregate.coefficients,
+                        constant=certificate_aggregate.constant,
+                        source=(
+                            f"luo_bnu_cglp_{method.lower()}_"
+                            "spatial_branching_certificate"
+                        ),
+                        selected_tap_vector=incumbent_tap,
+                        scenario_names=certificate_aggregate.scenario_names,
+                        probabilities=certificate_aggregate.probabilities,
+                        cglp_certificate_count=sum(
+                            len(item.certificates) for item in certificate_cglp
+                        ),
+                        max_cglp_certificate_residual=max(
+                            (
+                                item.max_certificate_residual
+                                for item in certificate_cglp
+                            ),
+                            default=inf,
+                        ),
+                        raw_dual_row_count=sum(
+                            oracle.raw_dual_row_count
+                            for oracle in certificate_oracles
+                        ),
+                        missing_dual_row_count=sum(
+                            oracle.missing_dual_row_count
+                            for oracle in certificate_oracles
+                        ),
                     ),
-                    max_cglp_certificate_residual=max(
-                        (item.max_certificate_residual for item in certificate_cglp),
-                        default=inf,
-                    ),
-                    raw_dual_row_count=sum(
-                        oracle.raw_dual_row_count for oracle in certificate_oracles
-                    ),
-                    missing_dual_row_count=sum(
-                        oracle.missing_dual_row_count
-                        for oracle in certificate_oracles
-                    ),
-                ),
-            )
+                )
         oracles += certificate_oracles
         branching_certificate_solved_nodes = min(
             (oracle.spatial_nodes for oracle in certificate_oracles),
@@ -897,6 +923,14 @@ def solve_matpower_luo_decomposition(
         ),
         scenario_parallel_worker_failure_count=(
             scenario_parallel_worker_failure_count
+        ),
+        frontier_leaf_count=sum(oracle.frontier_leaf_count for oracle in oracles),
+        dual_backed_leaf_count=sum(oracle.leaf_count for oracle in oracles),
+        certified_infeasible_leaf_count=sum(
+            oracle.certified_infeasible_leaf_count for oracle in oracles
+        ),
+        missing_dual_leaf_count=sum(
+            oracle.missing_dual_leaf_count for oracle in oracles
         ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
@@ -1222,6 +1256,9 @@ def _solve_oracle(
             )
         )
         leaf_nodes = _dual_backed_nodes((node,))
+        frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
+            _frontier_certificate_counts((node,), leaf_nodes)
+        )
         return _oracle_record(
             context,
             tap_vector,
@@ -1242,6 +1279,9 @@ def _solve_oracle(
             ac.max_power_balance_residual_mva,
             ac.max_limit_violation,
             wall_seconds=time.perf_counter() - oracle_start,
+            frontier_leaf_count=frontier_leaf_count,
+            certified_infeasible_leaf_count=infeasible_leaf_count,
+            missing_dual_leaf_count=missing_dual_leaf_count,
         )
     spatial = solve_matpower_fixed_tap_spatial_bnb(
         context.study,
@@ -1255,8 +1295,10 @@ def _solve_oracle(
         parametric_obbt_cuts=pobbt_cuts,
         ac_solve_options=ac_solve_options,
     )
-    dual_leaf_nodes = _dual_backed_nodes(
-        tuple(leaf.node for leaf in spatial.leaves)
+    frontier_nodes = tuple(leaf.node for leaf in spatial.leaves)
+    dual_leaf_nodes = _dual_backed_nodes(frontier_nodes)
+    frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
+        _frontier_certificate_counts(frontier_nodes, dual_leaf_nodes)
     )
     return _oracle_record(
         context,
@@ -1279,6 +1321,9 @@ def _solve_oracle(
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
         wall_seconds=time.perf_counter() - oracle_start,
+        frontier_leaf_count=frontier_leaf_count,
+        certified_infeasible_leaf_count=infeasible_leaf_count,
+        missing_dual_leaf_count=missing_dual_leaf_count,
     )
 def _solve_branching_certificate_oracle(
     context,
@@ -1309,8 +1354,10 @@ def _solve_branching_certificate_oracle(
         parametric_obbt_cuts=pobbt_cuts,
         ac_solve_options=ac_solve_options,
     )
-    dual_leaf_nodes = _dual_backed_nodes(
-        tuple(leaf.node for leaf in spatial.leaves)
+    frontier_nodes = tuple(leaf.node for leaf in spatial.leaves)
+    dual_leaf_nodes = _dual_backed_nodes(frontier_nodes)
+    frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
+        _frontier_certificate_counts(frontier_nodes, dual_leaf_nodes)
     )
     return _oracle_record(
         context,
@@ -1333,6 +1380,9 @@ def _solve_branching_certificate_oracle(
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
         wall_seconds=time.perf_counter() - oracle_start,
+        frontier_leaf_count=frontier_leaf_count,
+        certified_infeasible_leaf_count=infeasible_leaf_count,
+        missing_dual_leaf_count=missing_dual_leaf_count,
     )
 def _oracle_record(
     context,
@@ -1356,7 +1406,32 @@ def _oracle_record(
     obbt_solver_failure_count=0,
     wall_seconds=0.0,
     worker_error=None,
+    frontier_leaf_count=None,
+    certified_infeasible_leaf_count=0,
+    missing_dual_leaf_count=None,
 ):
+    resolved_frontier_leaf_count = (
+        len(leaf_nodes)
+        if frontier_leaf_count is None
+        else int(frontier_leaf_count)
+    )
+    resolved_missing_dual_leaf_count = (
+        resolved_frontier_leaf_count
+        - len(leaf_nodes)
+        - int(certified_infeasible_leaf_count)
+        if missing_dual_leaf_count is None
+        else int(missing_dual_leaf_count)
+    )
+    if (
+        resolved_frontier_leaf_count < 0
+        or certified_infeasible_leaf_count < 0
+        or resolved_missing_dual_leaf_count < 0
+        or len(leaf_nodes)
+        + int(certified_infeasible_leaf_count)
+        + resolved_missing_dual_leaf_count
+        != resolved_frontier_leaf_count
+    ):
+        raise ValueError("scenario oracle leaf certificate counts are inconsistent")
     return MatpowerLuoOracle(
         scenario_name=context.name,
         load_multiplier=context.load_multiplier,
@@ -1384,6 +1459,9 @@ def _oracle_record(
         ac_status=ac_status,
         wall_seconds=wall_seconds,
         worker_error=worker_error,
+        frontier_leaf_count=resolved_frontier_leaf_count,
+        certified_infeasible_leaf_count=int(certified_infeasible_leaf_count),
+        missing_dual_leaf_count=resolved_missing_dual_leaf_count,
     )
 
 
@@ -1393,17 +1471,84 @@ def _dual_backed_nodes(nodes):
         for node in nodes
         if node.solver_status in SOLVED_STATUSES
         and node.dual_available
+        and node.constraint_inventory_count > 0
+        and node.missing_dual_constraint_count == 0
         and math.isfinite(node.dual_objective_value)
         and math.isfinite(node.dual_objective_gap)
     )
 
 
+def _frontier_certificate_counts(nodes, dual_nodes):
+    frontier = tuple(nodes)
+    dual_backed = tuple(dual_nodes)
+    certified_infeasible = sum(
+        node.solver_status in CERTIFIED_INFEASIBLE_STATUSES
+        for node in frontier
+    )
+    missing_dual = len(frontier) - len(dual_backed) - certified_infeasible
+    if missing_dual < 0:
+        raise ValueError("scenario oracle frontier certificate counts are inconsistent")
+    return len(frontier), certified_infeasible, missing_dual
+
+
 def _oracle_supports_cglp(oracle) -> bool:
     return (
         oracle.coverage_status == "PASS"
+        and oracle.frontier_leaf_count > 0
+        and oracle.missing_dual_leaf_count == 0
+        and oracle.leaf_count + oracle.certified_infeasible_leaf_count
+        == oracle.frontier_leaf_count
         and oracle.raw_dual_row_count > 0
         and oracle.missing_dual_row_count == 0
+        and math.isfinite(oracle.lower_bound)
         and math.isfinite(oracle.max_dual_objective_gap)
+    )
+
+
+def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
+    cut = cglp.scenario_cut
+    expected_region_count = oracle.leaf_count + 1
+    expected_node_ids = tuple(
+        f"{oracle.scenario_name}_leaf_{index}"
+        for index in range(oracle.leaf_count)
+    ) + (f"{oracle.scenario_name}_unvisited_tap_floor",)
+    certificate_node_ids = tuple(
+        certificate.node_id for certificate in cglp.certificates
+    )
+    if (
+        not cglp.certificates
+        or len(cglp.certificates) != expected_region_count
+        or cut.leaf_count != expected_region_count
+        or len(cut.node_ids) != expected_region_count
+        or cut.scenario != oracle.scenario_name
+        or cut.node_ids != expected_node_ids
+        or certificate_node_ids != cut.node_ids
+        or len(cut.coefficients) != len(y_current)
+        or not math.isfinite(cut.constant)
+        or not math.isfinite(cut.cglp_objective)
+        or any(not math.isfinite(value) for value in cut.coefficients)
+        or not math.isfinite(cglp.max_certificate_residual)
+        or cglp.max_certificate_residual > 1e-7
+        or any(
+            not math.isfinite(certificate.max_residual)
+            or certificate.max_residual > 1e-7
+            or any(
+                not math.isfinite(value)
+                for value in (
+                    certificate.sigma_multipliers
+                    + certificate.gamma_multipliers
+                )
+            )
+            for certificate in cglp.certificates
+        )
+    ):
+        return False
+    cut_value = cut.value(y_current)
+    tolerance = 1e-7 * max(1.0, abs(oracle.lower_bound), abs(cut_value))
+    return (
+        math.isfinite(cut_value)
+        and abs(cut.cglp_objective - cut_value) <= tolerance
+        and cut_value <= oracle.lower_bound + tolerance
     )
 
 

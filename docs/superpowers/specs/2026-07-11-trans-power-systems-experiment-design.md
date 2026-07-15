@@ -56,6 +56,40 @@ scenario_work_wall_ratio, worker_failures
 No row produced by near-AC enumeration, a detached local cut probe, or a smoke
 solver may be labeled as an integrated-algorithm result.
 
+### Certificate Scope Gate
+
+Every B3-B5/M row must distinguish three logically different statuses:
+
+1. **structural connection:** the master, every active scenario Kocuk oracle,
+   BNU/CGLP rows, ambiguity aggregation, and final master are connected;
+2. **oracle completeness:** the retained Kocuk frontier covers the root box and
+   every frontier leaf is either dual-backed or solver-certified infeasible;
+3. **global numerical certificate:** the final valid master LB and physical AC
+   incumbent UB satisfy the declared relative gap.
+
+Before any scenario CGLP row is inserted into the master, its expected
+dual-leaf-plus-complement certificate identities and counts must align, all
+reported coefficients/objectives/residuals must be finite and within tolerance,
+and its selected-point value must not exceed the scenario-oracle lower bound.
+Failure blocks the row and makes the run `PARTIAL`; a post-insertion status
+downgrade is not an acceptable substitute.
+
+The first two make a partial-tree row a valid anytime lower-bounding
+decomposition. They do not invoke Luo-Mehrotra finite convergence unless every
+selected-point scenario cut is also tight, which requires globally exact
+scenario solves and exact ambiguity maximization. The mathematical exact-oracle
+algorithm is conditionally finitely convergent because the product-one-hot PST
+domain is finite. The numerical implementation may instead certify
+epsilon-optimality directly from its final global LB/UB pair.
+
+Accordingly, a fixed-budget G3 row may be eligible for paired gap/time/oracle
+statistics while remaining `PARTIAL`. It may not be cited as exact-oracle or
+finite-convergence evidence. `strict_luo_status: PASS` and
+`integrated_kocuk_luo_status: PASS` certify the connected row-generation path;
+they are not substitutes for a closed final gap. A timeout, missing dual row,
+incomplete spatial cover, unresolved AC recovery, or non-finite bound blocks a
+global certificate rather than being averaged away.
+
 ## Benchmark Data
 
 Use versioned PGLib-OPF v23.07 MATPOWER cases. The library is maintained by the

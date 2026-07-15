@@ -330,12 +330,19 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             perspective_anchor_count=3,
             termination_reason="gap_tolerance",
             repeated_master_point_count=0,
+            frontier_leaf_count=1,
+            dual_backed_leaf_count=1,
+            certified_infeasible_leaf_count=0,
+            missing_dual_leaf_count=0,
         )
 
         row = benchmark_module._luo_row(result)
 
         self.assertEqual(row.status, "PARTIAL")
         self.assertEqual(row.cuts_by_family_dict["obbt_solver_failure"], 2)
+        self.assertEqual(row.leaves, 1)
+        self.assertEqual(row.dual_backed_leaves, 1)
+        self.assertEqual(row.missing_dual_leaves, 0)
 
         perspective_result = SimpleNamespace(
             **{

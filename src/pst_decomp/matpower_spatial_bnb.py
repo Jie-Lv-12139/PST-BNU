@@ -76,6 +76,7 @@ class MatpowerFixedTapSpatialBNBResult:
     edge_minor_cut_count: int
     angle_envelope_count: int
     dual_backed_leaf_count: int
+    certified_infeasible_leaf_count: int
     missing_dual_leaf_count: int
     max_dual_objective_gap: float
     parametric_obbt_cut_count: int
@@ -586,7 +587,22 @@ def _result(
     else:
         absolute_gap = float("inf")
         relative_gap = float("inf")
-    dual_backed = sum(leaf.node.dual_available for leaf in leaves)
+    dual_backed = sum(
+        leaf.node.solver_status in SOLVED_STATUSES
+        and leaf.node.dual_available
+        and leaf.node.constraint_inventory_count > 0
+        and leaf.node.missing_dual_constraint_count == 0
+        and math.isfinite(leaf.node.dual_objective_value)
+        and math.isfinite(leaf.node.dual_objective_gap)
+        for leaf in leaves
+    )
+    certified_infeasible = sum(
+        leaf.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES
+        for leaf in leaves
+    )
+    missing_dual = len(leaves) - dual_backed - certified_infeasible
+    if missing_dual < 0:
+        raise ValueError("spatial leaf certificate counts are inconsistent")
     return MatpowerFixedTapSpatialBNBResult(
         status=status,
         tap_vector=taps,
@@ -607,7 +623,8 @@ def _result(
         edge_minor_cut_count=metrics[6],
         angle_envelope_count=metrics[7],
         dual_backed_leaf_count=dual_backed,
-        missing_dual_leaf_count=len(leaves) - dual_backed,
+        certified_infeasible_leaf_count=certified_infeasible,
+        missing_dual_leaf_count=missing_dual,
         max_dual_objective_gap=max(
             (leaf.node.dual_objective_gap for leaf in leaves),
             default=float("inf"),

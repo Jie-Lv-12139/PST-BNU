@@ -133,6 +133,14 @@ def strict_luo_status(cuts, oracles, final_master):
     if any(oracle.coverage_status != "PASS" for oracle in oracles):
         return "PARTIAL"
     if any(
+        oracle.frontier_leaf_count <= 0
+        or oracle.missing_dual_leaf_count != 0
+        or oracle.leaf_count + oracle.certified_infeasible_leaf_count
+        != oracle.frontier_leaf_count
+        for oracle in oracles
+    ):
+        return "PARTIAL"
+    if any(
         oracle.raw_dual_row_count <= 0 or oracle.missing_dual_row_count != 0
         for oracle in oracles
     ):

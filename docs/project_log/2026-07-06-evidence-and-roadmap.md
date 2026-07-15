@@ -1907,3 +1907,70 @@ large run for a valid decomposition.
   empirical G3 evidence. Overall status remains
   `PARTIAL / NOT READY FOR TRANS`; the next substantive work is to execute the
   frozen suite when the compute window is available, then run held-out G4.
+
+## 2026-07-16 Plan A: Formal Kocuk-Luo-PST Proof Contract
+
+- Closed the main remaining theory-presentation gap without launching another
+  credibility sidecar. `current_mathematical_model.md` now states one integrated
+  zero-cost PST problem, its extended-value AC recourse, full-L1 robust
+  objective, and the exact conditions under which an active-scenario
+  infeasibility can remove a complete first-stage tap vector.
+- Added the proof chain required by the local mainline and the two source
+  papers: integral exactness of the factorized perspective selector; global
+  validity of `R y + Q x >= s` pOBBT rows by conic weak duality; validity of a
+  Kocuk partial-tree leaf union only when the retained frontier covers the root
+  box; validity of the selected/complement BNU-CGLP scenario row; validity of a
+  fixed-probability Luo aggregate; and monotone global master LB/physical AC UB
+  invariants.
+- Formalized the finite outer-convergence extension with exact active-scenario
+  infeasibility no-goods. Under a globally exact master, globally exact
+  selected-point scenario oracles with strong-duality-tight rows, exact
+  ambiguity maximization, and zero cut inexactness, a nonterminal iteration
+  cannot revisit a feasible tap vector and an infeasible vector is permanently
+  excluded. Finiteness of the product-one-hot domain then gives Luo-Mehrotra
+  finite termination. The zero-cost center-first second MILP remains on the same
+  master lower-bound face and does not change the argument.
+- Scoped the inner Kocuk claim correctly. Complete retained leaf coverage gives
+  a valid anytime global lower bound at any finite depth. Finite positive-gap
+  termination additionally needs exact conic nodes, exhaustive bisection, and
+  uniform consistency as box diameters vanish. Exact zero-gap finite
+  termination for a continuous spatial tree is not claimed.
+- Recorded the numerical distinction that matters for the implementation. Raw
+  dual rows subtract the audited primal-dual discrepancy and a safety margin;
+  this protects validity but can remove selected-point tightness. Therefore the
+  exact finite-termination theorem is conditional, while an actual run is
+  globally epsilon-certified only when its independent final master LB and
+  physically audited AC UB close the declared gap. Structural
+  `strict_luo_status` or `integrated_kocuk_luo_status` alone cannot promote a
+  row from `PARTIAL`.
+- Added a proof-obligation-to-code table covering the first-stage master,
+  factorized perspective recourse, pOBBT generation/injection, Kocuk spatial
+  tree, BNU/CGLP, ambiguity aggregation, physical upper bound, exact no-good,
+  and final status. The experiment design now imposes the same three-way scope
+  gate: structural connection, oracle completeness, and global numerical
+  certificate.
+- Tightened the active oracle gate discovered by the proof audit. Complete box
+  coverage alone is no longer enough to enter CGLP: every frontier leaf must be
+  either solver-dual-backed or solver-certified infeasible, and the three counts
+  must reconstruct the complete frontier. The Luo result and publication JSON
+  now expose total, dual-backed, infeasible, and missing-dual leaf counts. A
+  regression constructs a formally complete two-leaf cover with one missing
+  dual and confirms that no scenario CGLP row is generated.
+- Added the corresponding pre-insertion CGLP gate. A candidate row is discarded
+  before it can alter the master unless its dual-leaf-plus-complement region and
+  certificate identities/counts align, every numerical field and multiplier
+  residual passes, and its selected-point value is no greater than the oracle
+  lower bound. Regressions cover residual, identity, non-finite multiplier,
+  objective-mismatch, and lower-bound violations.
+- No publication experiment or G3/G4 campaign was run. One broad regression
+  invocation entered an existing full-M solver test and was interrupted to
+  honor the compute constraint; the targeted lightweight suite and one existing
+  small solver-backed B3 path passed. In total, `65` targeted tests pass: `19`
+  Luo light/mock tests, `9` wall-budget/oracle-gate tests, `12` Luo budget and
+  scheduler tests, the real two-scenario B3 test, and `24`
+  publication/G3/theory-closure tests. Python compilation and `git diff --check`
+  also pass. The frozen 300-second G3 campaigns remain
+  anytime performance comparisons rather than convergence evidence. Overall
+  status remains `PARTIAL / NOT READY FOR TRANS`; the next empirical work is
+  still the frozen repeated G3 suite followed by held-out G4 when compute is
+  available.

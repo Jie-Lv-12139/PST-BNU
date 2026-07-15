@@ -123,7 +123,10 @@ class MatpowerWallBudgetTests(unittest.TestCase):
             lower_bound=100.0,
             solver_status="optimal",
             dual_available=True,
+            dual_objective_value=100.0,
             dual_objective_gap=0.0,
+            constraint_inventory_count=1,
+            missing_dual_constraint_count=0,
             edge_minor_cut_count=0,
             angle_envelope_count=0,
             max_angle_residual=0.0,
@@ -322,6 +325,96 @@ class MatpowerWallBudgetTests(unittest.TestCase):
         self.assertEqual(result.relative_gap, 0.0)
         self.assertGreater(result.cglp_cut_count, 0)
 
+    def test_complete_box_cover_cannot_hide_a_frontier_leaf_without_dual(self):
+        study = build_case5_study()
+        dual_node = SimpleNamespace(
+            solver_status="optimal",
+            dual_available=True,
+            dual_objective_value=90.0,
+            dual_objective_gap=0.0,
+            constraint_inventory_count=1,
+            missing_dual_constraint_count=0,
+        )
+        missing_dual_node = SimpleNamespace(
+            solver_status="optimal",
+            dual_available=True,
+            dual_objective_value=90.0,
+            dual_objective_gap=0.0,
+            constraint_inventory_count=0,
+            missing_dual_constraint_count=0,
+        )
+        spatial = SimpleNamespace(
+            lower_bound=80.0,
+            upper_bound=100.0,
+            status="TIME_LIMIT",
+            solved_nodes=2,
+            coverage=SimpleNamespace(status="PASS"),
+            leaves=(
+                SimpleNamespace(node=dual_node),
+                SimpleNamespace(node=missing_dual_node),
+            ),
+            obbt_problem_count=1,
+            cycle_cut_count=1,
+            edge_minor_cut_count=1,
+            angle_envelope_count=1,
+            parametric_obbt_cut_count=0,
+            obbt_solver_failure_count=0,
+            traces=(),
+            ac_result=SimpleNamespace(
+                status="OPTIMAL",
+                max_power_balance_residual_mva=0.0,
+                max_limit_violation=0.0,
+            ),
+        )
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=None,
+            pobbt=None,
+        )
+        with (
+            patch.object(luo_module, "build_matpower_root_bounds", return_value={}),
+            patch.object(
+                luo_module,
+                "solve_matpower_fixed_tap_spatial_bnb",
+                return_value=spatial,
+            ),
+        ):
+            oracle = luo_module._solve_oracle(
+                context,
+                (0,),
+                "B4",
+                3,
+                10.0,
+            )
+
+        self.assertEqual(oracle.frontier_leaf_count, 2)
+        self.assertEqual(oracle.leaf_count, 1)
+        self.assertEqual(oracle.certified_infeasible_leaf_count, 0)
+        self.assertEqual(oracle.missing_dual_leaf_count, 1)
+        self.assertFalse(luo_module._oracle_supports_cglp(oracle))
+        with (
+            patch.object(luo_module, "_solve_oracle", return_value=oracle),
+            patch.object(
+                luo_module,
+                "_build_scenario_cglp_cut",
+                side_effect=AssertionError("missing frontier dual entered CGLP"),
+            ),
+        ):
+            result = luo_module.solve_matpower_luo_decomposition(
+                study,
+                method="B4",
+                max_iterations=1,
+                max_wall_seconds=None,
+                require_branching_certificate=False,
+            )
+
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(result.termination_reason, "oracle_incomplete")
+        self.assertEqual(result.cglp_cut_count, 0)
+
     def test_incomplete_branching_certificate_never_enters_cglp(self):
         study = build_case5_study()
         objective = 100.0
@@ -353,6 +446,9 @@ class MatpowerWallBudgetTests(unittest.TestCase):
                     dual_objective_gap=0.0,
                 ),
             ),
+            frontier_leaf_count=1,
+            certified_infeasible_leaf_count=0,
+            missing_dual_leaf_count=0,
         )
         certificate_oracle = replace(
             main_oracle,
@@ -362,6 +458,7 @@ class MatpowerWallBudgetTests(unittest.TestCase):
             raw_dual_row_count=0,
             max_dual_objective_gap=float("inf"),
             leaf_nodes=(),
+            frontier_leaf_count=0,
         )
         with (
             patch.object(luo_module, "_solve_oracle", return_value=main_oracle),
