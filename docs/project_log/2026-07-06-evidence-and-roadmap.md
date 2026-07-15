@@ -1864,3 +1864,46 @@ large run for a valid decomposition.
   `--comparison-core-budget 5` instead of incomparable manual settings. No
   case118 or held-out case30 G4 workload was launched during the constrained
   compute window. Overall status remains `PARTIAL / NOT READY FOR TRANS`.
+
+## 2026-07-16 Plan A: Frozen Repeated G3 Suite
+
+- Closed the experiment-design gap between one controlled command and a formal
+  algorithmic-benefit decision. `pglib_g3_campaign.py` now freezes one excluded
+  warm-up per method, three timed repetitions, a seeded cyclic B2/B3/B4/B5/M
+  order, paired medians against M, noninferiority guards, and the strict rule
+  that M must improve at least one declared metric against both B3 and B4.
+  One positive campaign remains `NOT_COMPLETE_SINGLE_INSTANCE`; the suite
+  requires two positive complete instances out of three.
+- The artifact gate now compares every result with its frozen protocol, not
+  merely with the other repetitions. It checks PGLib case/version, on-cycle PST
+  placement, four 13-tap domains, five-scenario distribution and TV radius,
+  zero tap cost, exact method budgets, exact derived worker/thread allocation,
+  consistent LB/UB/gap, AC residuals, and solver-backed status. Exhaustive-truth
+  use or Cartesian tap-vector materialization makes a row ineligible.
+- Added an isolated-process campaign runner with immutable plans, tracked input
+  hashes including the placement reference, fixed support-library thread pools,
+  hard process-group deadlines, stdout/stderr and artifact hashes, external
+  wall/RSS measurements, atomic state updates, and conservative resume. A
+  failed run is never automatically retried; a failed warm-up blocks all timed
+  rows.
+- Froze case30, case57, and case118 campaigns in
+  `experiments/pglib_g3_suite.json`. Every instance uses four PSTs, 13 taps,
+  scenarios `(0.96,0.98,1.00,1.02,1.04)`, probabilities
+  `(0.10,0.20,0.40,0.20,0.10)`, full-L1 radius `0.10`, 300-second method
+  budgets, and five cores. The three immutable plan fingerprints are
+  `df49a87a...`, `f15b1498...`, and `ece993de...`; the suite contains 60 runs,
+  of which 45 are timed.
+- Added a suite assessor that rejects changed campaign fingerprints, rereads
+  raw timed artifacts, verifies immutable execution states and a common
+  code/solver environment, recomputes eligibility and paired statistics, and
+  emits `PASS`, `FAIL`, or `PARTIAL` without dropping failed or missing
+  instances.
+  The computation-free suite plan gate and Python compilation pass. The new
+  campaign tests pass `15` cases; the combined campaign, named-matrix, and
+  publication-structure regression passes `75` tests plus `65` subtests in
+  `1.73 s`.
+- No case30, case57, case118, or held-out G4 solve was launched. This milestone
+  makes the G3 compute campaign executable and decision-complete, but it is not
+  empirical G3 evidence. Overall status remains
+  `PARTIAL / NOT READY FOR TRANS`; the next substantive work is to execute the
+  frozen suite when the compute window is available, then run held-out G4.

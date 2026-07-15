@@ -192,9 +192,24 @@ remains timed and must be reported; it cannot be hidden from method wall time.
 - B2 and all Luo ablations use the same declared stagewise core budget and
   report the effective worker/thread ledger; an unrestricted B2 MISOCP is not
   an eligible timing comparator.
+- Every timed artifact must match its frozen case, PGLib version, PST branches
+  and tap domains, scenario distribution, ambiguity radius, method budgets,
+  and derived worker/thread allocation. Exhaustive-truth and materialized
+  Cartesian tap-vector paths are ineligible.
 - Report failures and timeouts; do not average them away.
 - Use at least three timed repetitions after one untimed warm-up when runs are
   deterministic, and retain raw run-level records.
+- Rotate a seeded method order across repetitions. For each comparator `j`, use
+  paired medians `gap_j-gap_M`, `(time_j-time_M)/time_j`, and
+  `oracles_j-oracles_M`. Freeze minimum improvements at `0.01` percentage point,
+  `5%`, and one oracle respectively. Wall improvement requires gap
+  noninferiority within `0.01` percentage point; oracle improvement also
+  requires wall noninferiority within `5%`. `time` is complete method wall;
+  external process wall is reported as a secondary audit.
+- A complete instance is positive only when M improves by at least one frozen
+  metric against both B3 and B4. Transactions-level G3 requires at least three
+  complete predeclared nontrivial instances and a strict positive majority. A
+  single positive campaign must remain `NOT_COMPLETE_SINGLE_INSTANCE`.
 
 ### Gate G4: DRO Benefit
 
@@ -505,48 +520,63 @@ Current execution state:
   one-thread AC workers with no worker failure. Its B2 relaxation-to-AC gap is
   still `21.4311%`, so this is resource and physical-plumbing evidence, not G2
   exactness or positive G3 evidence;
-- the next resource-enabled controlled bridge run is frozen as five common
-  load scenarios `(0.96,0.98,1.00,1.02,1.04)`, nominal probabilities
-  `(0.10,0.20,0.40,0.20,0.10)`, and full-L1 radius `0.10`, on the immutable
-  four-PST case118 placement and 13-tap domains. It first compares
-  B0/B2/B5/M under the existing controlled budgets; B1 is deliberately omitted
-  because its `13^4` exhaustive reference domain is outside its declared
-  small-domain scope. The placement reference fixes only the four PST branches;
-  its deterministic zero-tap AC value is not reused, and robust B0 resolves all
-  five active scenarios. B3/B4 are added only after the bridge artifact passes
-  scenario identity, shared-tap AC, and budget-accounting audits. This global
-  load-scale bridge can decide the immediate G3 scaling contradiction, but it
-  cannot by itself close G4, which still requires spatially correlated
-  uncertainty and out-of-sample batches;
+- the next resource-enabled G3 suite is frozen on case30, case57, and case118
+  with five common load scenarios `(0.96,0.98,1.00,1.02,1.04)`, nominal
+  probabilities `(0.10,0.20,0.40,0.20,0.10)`, full-L1 radius `0.10`, four PSTs,
+  and 13-tap domains. Every instance compares B2/B3/B4/B5/M under the same
+  controlled budget. B1 is omitted because its `13^4` exhaustive reference
+  domain is outside its declared small-domain scope. Each placement reference
+  fixes only the PST branches; its deterministic zero-tap AC value is not
+  reused. This global load-scale suite decides G3, but cannot close G4, which
+  still requires spatially correlated uncertainty and held-out OOS batches;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,
   immutable placement, and honest `PARTIAL` stopping rules.
 
-Frozen case118 five-scenario bridge command (not executed in the implementation
-checkpoint):
+The former one-off case118 bridge command is superseded by the frozen G3 suite
+`experiments/pglib_g3_suite.json`. Its case30, case57, and case118 campaigns all
+use four PSTs, 13 taps, five scenarios, a 300-second method budget, and five
+cores. Each campaign adds one warm-up per method, three paired timed
+repetitions, seeded cyclic ordering, peak-memory measurement, environment
+hashes, and automatic B3/B4-versus-M assessment. The suite fixes all three
+campaign IDs and plan fingerprints before execution; two positive complete
+instances are required. Inspecting the exact 60-run suite plan is
+computation-free:
 
 ```bash
-env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py \
-  --case case118 \
-  --pst-count 4 \
-  --taps=-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6 \
-  --methods B0,B2,B5,M \
-  --placement-reference-artifact results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json \
-  --scenario-load-multipliers 0.96,0.98,1.00,1.02,1.04 \
-  --nominal-probabilities 0.10,0.20,0.40,0.20,0.10 \
-  --total-variation-radius 0.10 \
-  --direct-pobbt-time-limit-seconds 75 \
-  --direct-time-limit-seconds 165 \
-  --direct-ac-time-limit-seconds 60 \
-  --baseline-ac-time-limit-seconds 300 \
-  --luo-max-wall-seconds 300 \
-  --oracle-ac-time-limit-seconds 300 \
-  --comparison-core-budget 5 \
-  --perspective-obbt-wall-fraction 0.25 \
-  --max-spatial-nodes 31 \
-  --artifact-suffix tv5-rho10-b0-b2-b5-m-core5-budget300s
+env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g3_suite.py \
+  --suite-spec experiments/pglib_g3_suite.json \
+  --plan-only
 ```
+
+When the compute window is available, execute each frozen campaign. The
+case118 command is shown below; case30 and case57 differ only in the committed
+spec filename. An interrupted campaign resumes only missing run IDs and never
+retries a failed run automatically:
+
+```bash
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g3_campaign.py \
+  --spec experiments/pglib_case118_g3_campaign.json
+
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g3_campaign.py \
+  --spec experiments/pglib_case118_g3_campaign.json \
+  --resume
+```
+
+After all three campaigns, the suite assessor accepts only reports matching the
+frozen fingerprints and execution states, enforces one common code/solver
+environment, rereads every raw artifact, recomputes all audits and paired
+statistics, and emits the final G3 `PASS`, `FAIL`, or `PARTIAL` result:
+
+```bash
+env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g3_suite.py \
+  --suite-spec experiments/pglib_g3_suite.json
+```
+
+A single campaign remains `NOT_COMPLETE_SINGLE_INSTANCE`, irrespective of its
+outcome. Missing or ineligible rows keep the suite `PARTIAL` rather than being
+dropped from the denominator.
 
 Frozen first spatial/OOS G4 command (not executed in the implementation
 checkpoint):
@@ -590,16 +620,17 @@ Current gate ledger:
   artifacts;
 - [ ] G3 algorithmic benefit: case57 now supplies larger-network strict
   branching evidence, but its comparison is negative; single-scenario case118
-  also rejects a bus-scale crossover. Multi-scenario/DRO scaling must now
-  establish or reject the proposed decomposition advantage;
+  also rejects a bus-scale crossover. The frozen repeated multi-scenario
+  case30/case57/case118 suite must now establish or reject the proposed
+  decomposition advantage;
 - [ ] G4 DRO benefit: the spatial generator, split firewall, radius calibration,
   OOS AC evaluation, paired inference, and end-to-end command are implemented;
   no held-out publication-scale result has been executed, so benefit is not yet
   established;
 - [ ] G5 publication reproducibility: immutable raw artifacts now include
-  case57 and case118, but repeated runs, statistics, publication-scale
-  multi-scenario/DRO rows, and the complete manuscript evidence package remain
-  open.
+  case57 and case118, and the G3 repeated-run/statistics/resume harness is
+  implemented. Publication-scale repeated G3 rows, held-out G4 results, and the
+  complete manuscript evidence package remain open.
 
 ## Publication Readiness Interpretation
 

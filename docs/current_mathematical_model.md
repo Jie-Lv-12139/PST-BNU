@@ -10,7 +10,8 @@ shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and held-out
 G4 experiment pipeline (not yet publication-scale executed), and the
 resource-audited all-scenario Luo oracle scheduler with a stagewise common-core
-B2/Luo comparison protocol
+B2/Luo comparison protocol, plus a frozen repeated-run G3 campaign and paired
+cross-instance decision rule (not yet publication-scale executed)
 
 Publication Readiness: PARTIAL
 
@@ -44,6 +45,7 @@ second-stage AC/SOCP recourse equations.
 | Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
 | Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
 | Common B0-B5/M experiment surface, named cases, artifacts, and CLI | `pglib_publication_benchmark.py`, `pglib_small_case_matrix.py`, `experiments/run_pglib_small_case_matrix.py` |
+| Predeclared G3 repetitions, artifact/resource audits, paired method statistics, and cross-instance majority gate | `pglib_g3_campaign.py`, `experiments/run_pglib_g3_campaign.py`, `experiments/assess_pglib_g3_suite.py`, `experiments/pglib_g3_suite.json` |
 | Power-factor-preserving spatial scenarios, immutable split manifests, and common scenario resolution | `matpower_uncertainty.py`, `matpower_direct_disjunction.py`, `matpower_luo.py`, `pglib_publication_benchmark.py` |
 | Fixed-tap OOS AC recourse, paired inference, radius calibration, and the held-out G4 driver | `matpower_oos_evaluation.py`, `matpower_dro_experiment.py`, `experiments/run_pglib_dro_oos.py` |
 
@@ -450,6 +452,70 @@ parallel stage, backend, requested/effective workers, threads per worker,
 batch wall, summed work, concurrency ratio, and worker failures. This protocol
 changes only scheduling and solver resources; it adds no decision variable,
 cost, uncertainty, or power-flow equation.
+
+### Predeclared G3 Campaign And Decision Rule
+
+A G3 instance campaign contains one excluded warm-up for every method and at
+least three timed repetitions. A seeded base permutation of
+`(B2,B3,B4,B5,M)` is frozen before execution; repetition `r` uses its cyclic
+shift, so each repetition contains every method exactly once while method
+position changes deterministically. Every method is launched in an isolated
+process with the same study/scenario arguments and common-core protocol.
+Supporting BLAS/OpenMP thread pools are fixed to one. A hard process timeout
+must exceed the largest declared method wall budget by at least 30 seconds.
+
+For comparator `j` and timed repetition `r`, define the paired improvements
+
+```text
+Delta_gap(j) = median_r(gap_{j,r} - gap_{M,r}),
+Delta_wall(j) = median_r((time_{j,r} - time_{M,r}) / time_{j,r}),
+Delta_oracle(j) = median_r(N_{j,r} - N_{M,r}).
+```
+
+Here `time` is the artifact's complete method wall, including declared
+preprocessing; external process wall is retained as a secondary audit. Positive
+values favor M. Before any result is run, the current campaign freezes
+`0.01` percentage point as the minimum gap improvement, `5%` as the minimum
+wall speedup, and one call as the minimum scenario-oracle reduction. A wall
+claim also requires gap noninferiority within `0.01` percentage point. An
+oracle claim requires both that gap condition and wall noninferiority within
+`5%`. An instance is `POSITIVE` only if all three timed pairs are eligible and
+M has at least one positive metric against each of B3 and B4. Otherwise a
+complete instance is `NEGATIVE`; missing or ineligible evidence is `PARTIAL`.
+
+Eligibility is checked from raw artifacts rather than process return codes
+alone. Each artifact must match the frozen case, dataset, PST count and cycle
+placement, tap domains, scalar/spatial scenario definition, ambiguity radius,
+method wall budgets, and exact derived `W,H` allocation. The active path must
+retain factorized selectors and may neither use exhaustive truth nor materialize
+the Cartesian tap-vector domain. The audit also requires zero tap cost, finite
+and mutually consistent LB/UB/gap, a finite AC-feasible incumbent, residuals at
+most `1e-6`, no worker failure, raw method and external process wall times, and
+the timed command's measured maximum resident set size. Every run records the
+git commit, hashes of the runner, matrix driver, campaign spec, and referenced
+placement artifact, Python/solver versions, hardware, command,
+stdout/stderr hashes, and artifact hash. Failed runs are never retried
+automatically. A failed warm-up blocks timed runs; a later `--resume` executes
+only run IDs absent from the atomically updated state ledger and refuses a
+changed plan, environment, commit, or tracked input.
+
+One positive instance remains `NOT_COMPLETE_SINGLE_INSTANCE`. The formal G3
+suite requires at least three unique predeclared nontrivial campaigns, no
+missing or partial campaign, and
+
+```text
+positive_instance_count >= floor(instance_count / 2) + 1.
+```
+
+The frozen suite contains four-PST, 13-tap case30, case57, and case118
+campaigns with five scalar scenarios and the same 300-second/five-core
+protocol. Their plan fingerprints are fixed in `pglib_g3_suite.json`; the suite
+assessor rejects a changed fingerprint, rereads and reaudits every raw timed
+artifact, verifies each immutable execution state and a common code/solver
+environment, recomputes the paired report, and applies the majority rule only
+to complete eligible evidence. Thus no single case can be converted into
+Transactions-level G3 closure. This layer changes no optimization model or
+physical equation.
 
 ### Direct B2 And Root-Only B5 Comparators
 

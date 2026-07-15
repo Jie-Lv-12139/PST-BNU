@@ -1,0 +1,27 @@
+{
+  "campaigns": [
+    {
+      "campaign_id": "g3-case30-tv5-core5-budget300s",
+      "plan_fingerprint": "df49a87ab787626bf4af49aaea333fb427ca3c0167429aece6c6f7f0d0a5866f",
+      "spec_path": "experiments/pglib_case30_g3_campaign.json"
+    },
+    {
+      "campaign_id": "g3-case57-tv5-core5-budget300s",
+      "plan_fingerprint": "f15b149808aac49d97c1ff21ba1cae7944e4afd6514957955ff6661c7ae8dfbb",
+      "spec_path": "experiments/pglib_case57_g3_campaign.json"
+    },
+    {
+      "campaign_id": "g3-case118-tv5-core5-budget300s",
+      "plan_fingerprint": "ece993de159ca9602a78e5ae10993bac318a0b68404158434c6aebbc779a6e6b",
+      "spec_path": "experiments/pglib_case118_g3_campaign.json"
+    }
+  ],
+  "decision_rule": "strict_positive_instance_majority",
+  "minimum_campaign_count": 3,
+  "proposed_method": "M",
+  "required_comparators": [
+    "B3",
+    "B4"
+  ],
+  "suite_id": "g3-pglib-case30-case57-case118-tv5-core5-budget300s"
+}
