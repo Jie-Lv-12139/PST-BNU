@@ -184,7 +184,7 @@ class MatpowerWallBudgetTests(unittest.TestCase):
             patch.object(
                 luo_module.time,
                 "perf_counter",
-                side_effect=(0.0, 1.1),
+                side_effect=(0.0, 1.1, 1.1),
             ),
             patch.object(luo_module, "build_matpower_root_bounds", return_value={}),
             patch.object(luo_module, "solve_matpower_kocuk_node", return_value=node),

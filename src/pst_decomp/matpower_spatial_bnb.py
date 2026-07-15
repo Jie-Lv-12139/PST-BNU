@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from .matpower_acopf import (
+    MatpowerACOPFSolveOptions,
     MatpowerACOPFResult,
     build_unsolved_matpower_acopf_result,
     solve_fixed_tap_acopf,
@@ -115,6 +116,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
     max_cut_rounds: int = 8,
     cut_tolerance: float = 1e-7,
     ac_time_limit_seconds: float = 300.0,
+    ac_solve_options: MatpowerACOPFSolveOptions | None = None,
     solver_name: str = "CLARABEL",
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     max_wall_seconds: float | None = None,
@@ -153,6 +155,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
         study,
         taps,
         time_limit_seconds=_ac_budget(ac_time_limit_seconds, remaining),
+        solve_options=ac_solve_options,
     )
     upper_bound = ac_result.objective
     remaining = _remaining_seconds(deadline)

@@ -406,6 +406,9 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                         None,
                         luo_max_wall_seconds=43.0,
                         oracle_ac_time_limit_seconds=17.0,
+                        scenario_parallel_workers=4,
+                        scenario_parallel_backend="spawn_process",
+                        ac_solver_threads_per_worker=2,
                         perspective_obbt_wall_fraction=0.25,
                     )
 
@@ -419,6 +422,18 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 self.assertEqual(
                     solve_luo.call_args.kwargs["perspective_obbt_wall_fraction"],
                     0.25,
+                )
+                self.assertEqual(
+                    solve_luo.call_args.kwargs["scenario_parallel_workers"],
+                    4,
+                )
+                self.assertEqual(
+                    solve_luo.call_args.kwargs["scenario_parallel_backend"],
+                    "spawn_process",
+                )
+                self.assertEqual(
+                    solve_luo.call_args.kwargs["ac_solver_threads_per_worker"],
+                    2,
                 )
 
     def test_b2_only_never_materializes_truth_and_reports_partial_subset(self):

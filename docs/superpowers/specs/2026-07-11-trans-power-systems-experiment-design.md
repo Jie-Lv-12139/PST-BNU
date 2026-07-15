@@ -46,7 +46,10 @@ row must use the same active Kocuk-Luo path and record:
 case, operating_condition, pst_count, tap_count, scenario_count, tv_radius,
 method, seed, status, tap_vector, objective, AC_residual, max_limit_violation,
 LB, UB, gap_percent, master_iterations, scenario_oracle_calls,
-spatial_nodes, leaves, OBBT_problems, cuts_by_family, wall_seconds, peak_memory
+spatial_nodes, leaves, OBBT_problems, cuts_by_family, wall_seconds, peak_memory,
+scenario_parallel_backend, workers_requested, workers_effective,
+ac_threads_per_worker, scenario_batch_wall, scenario_oracle_work,
+scenario_work_wall_ratio, worker_failures
 ```
 
 No row produced by near-AC enumeration, a detached local cut probe, or a smoke
@@ -144,6 +147,14 @@ the zero-tap scenario AC values. Robust B1 aggregates separate scenario global
 LB/UB rows for every tap and names a truth tap only after complete coverage,
 global gap closure, and strict rival-tap dominance. Deterministic B0/B1
 artifacts cannot be reused in a nondefault scenario run.
+
+Luo rows must solve every active scenario oracle at every master-selected tap;
+scenario screening is not an allowed acceleration. Scenario oracles may run in
+parallel processes, but their results must be restored to declared scenario
+order before worst-case probability optimization and cut aggregation. Timed
+comparisons declare the worker count and solver threads per worker. The
+one-worker implementation is the sequential reference, and any claimed speedup
+requires identical scenarios, tap/cut/bound outcomes, and repeated paired runs.
 
 ## Verification Gates
 
@@ -454,6 +465,23 @@ Current execution state:
   this contract, but they are not empirical G4 evidence. The publication-scale
   command has not been executed while another project occupies the heavy
   compute window;
+- Plan A now removes the serial-scenario implementation bottleneck without
+  weakening Luo. The paper requires every second-stage scenario problem and
+  reports solving scenario programs with 60 cores; its tables attribute about
+  `76%-96%` of time to scenario work. The implementation now uses a persistent
+  `spawn` process pool, deterministic scenario waves under one residual outer
+  deadline, one AC Gurobi thread per worker by default, declared-order cut
+  aggregation, and explicit batch-wall/work/concurrency/failure ledgers. pOBBT
+  preprocessing remains under its separate shared sequential budget;
+- the real two-scenario spatial case5 scheduler gate uses manifest fingerprint
+  `8579d45359e78390c8b416e0f9d036136609a7f1a384c4ddb19bb804291aac19`.
+  Sequential and two-worker B3 runs have exactly equal tap, LB, UB, gap,
+  iterations, oracle count, and cuts; oracle-batch wall is `7.123 s` versus
+  `4.552 s` in this one paired gate. A two-worker full M run with required
+  branching certificate returns a `PASS` method row at nonzero tap `(-2,)`,
+  strict/integrated statuses `PASS`, gap `2.2215e-7%`, eight scenario oracles,
+  36 spatial nodes, and zero limit violation. This validates the scheduler and
+  complete small-case M path, but one timing pair is not G3 evidence;
 - the next resource-enabled controlled bridge run is frozen as five common
   load scenarios `(0.96,0.98,1.00,1.02,1.04)`, nominal probabilities
   `(0.10,0.20,0.40,0.20,0.10)`, and full-L1 radius `0.10`, on the immutable
@@ -491,6 +519,9 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py \
   --baseline-ac-time-limit-seconds 300 \
   --luo-max-wall-seconds 300 \
   --oracle-ac-time-limit-seconds 300 \
+  --scenario-parallel-workers 5 \
+  --scenario-parallel-backend spawn_process \
+  --ac-solver-threads-per-worker 1 \
   --perspective-obbt-wall-fraction 0.25 \
   --max-spatial-nodes 31 \
   --artifact-suffix tv5-rho10-b0-b2-b5-m-budget300s
@@ -517,6 +548,9 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_dro_oos.py \
   --maximum-mean-cost-increase-fraction 0.02 \
   --luo-max-wall-seconds 1800 \
   --oracle-ac-time-limit-seconds 300 \
+  --scenario-parallel-workers 4 \
+  --scenario-parallel-backend spawn_process \
+  --ac-solver-threads-per-worker 1 \
   --oos-ac-time-limit-seconds-per-solve 60 \
   --max-spatial-nodes 31 \
   --artifact-suffix case30-pst2-spatial-tv

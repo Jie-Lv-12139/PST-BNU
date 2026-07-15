@@ -8,7 +8,8 @@ budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
 anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and held-out
-G4 experiment pipeline (not yet publication-scale executed)
+G4 experiment pipeline (not yet publication-scale executed), and the
+resource-audited all-scenario Luo oracle scheduler
 
 Publication Readiness: PARTIAL
 
@@ -35,7 +36,7 @@ second-stage AC/SOCP recourse equations.
 
 | theory item | active code modules |
 | --- | --- |
-| Luo first-stage master, scenario cuts, CGLP, ambiguity aggregation, and outer loop | `matpower_luo_master.py`, `matpower_cglp.py`, `luo_mehrotra_decomposition.py`, `matpower_luo.py`, `matpower_luo_support.py` |
+| Luo first-stage master, all-scenario oracle scheduling, scenario cuts, CGLP, ambiguity aggregation, and outer loop | `matpower_luo_master.py`, `matpower_cglp.py`, `luo_mehrotra_decomposition.py`, `matpower_luo.py`, `matpower_luo_support.py` |
 | Kocuk lifted SOCP, EC/AT and cycle separation, OBBT, spatial branching, and terminal box cover | `matpower_socp.py`, `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` |
 | Mainline parameterized perspective and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
 | PST first-stage selector and tap-dependent second-stage AC/SOCP coefficients | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py`, `matpower_direct_disjunction.py` |
@@ -361,6 +362,58 @@ branch-and-cut solver with terminal-leaf box coverage. The master-selected tap
 alone enters that oracle. Independent fixed-tap nonconvex ACOPF recovery is
 unchanged and supplies the feasible upper bound and physical residual audit.
 
+### Resource-Audited All-Scenario Oracle Schedule
+
+Luo-Mehrotra Algorithm 1 requires the second-stage problem for every active
+scenario at the current first-stage point. Parallel execution therefore does
+not screen, sample, prioritize, or omit scenarios. Let `S = |Omega_Pi|`, let
+`W` be the requested process count, and define
+
+```text
+W_eff = min(W, S).
+```
+
+The active scenarios are partitioned into consecutive waves of at most
+`W_eff` scenarios. If wave `r` starts at time `t_r`, the oracle-batch deadline
+is `D_o`, and `K_r` waves remain, every task in that wave receives
+
+```text
+tau_r = max(0, D_o - t_r) / K_r.
+```
+
+Unused wall time rolls into later waves. With `W=1`, this is the original one
+shared sequential scenario budget. With `W>=S`, every scenario starts in one
+wave under the same residual outer deadline. A deadline reached before a wave
+starts creates explicit incomplete oracle rows and cannot generate a CGLP cut.
+The absolute wave deadline is carried into each worker, so process startup and
+task serialization are debited before the AC/Kocuk solver receives its local
+wall limit.
+
+The implementation uses a persistent `spawn` process pool, because independent
+solver environments are safer than sharing one Gurobi environment across
+threads. The pool is sized to `W_eff`, not merely the requested ceiling. Each
+worker receives an explicit AC Gurobi thread count, with default one. Worker
+exceptions propagate and terminate the run rather than being relabeled as a
+mathematical `PARTIAL` result. Completed oracles are always restored to the
+declared scenario order before worst-case probability optimization and cut
+aggregation, so worker completion order cannot change the master sequence.
+
+For every iteration and final branching certificate, the artifact records
+batch wall time, summed scenario-oracle work time, effective workers, and
+worker failures. The run-level concurrency diagnostic is
+
+```text
+scenario_oracle_concurrency_ratio
+    = summed scenario-oracle work / summed oracle-batch wall.
+```
+
+This is a utilization diagnostic, not a speedup claim. Startup, serialization,
+and master work can make it smaller than one on tiny cases. Scenario pOBBT
+preprocessing remains under the separate shared sequential budget described
+above; only the dominant fixed-tap AC/Kocuk scenario-oracle phase is parallel.
+This scheduling layer changes no first-stage variable, ambiguity set, recourse
+equation, Kocuk node, CGLP row, aggregation rule, or stopping certificate.
+
 ### Direct B2 And Root-Only B5 Comparators
 
 The standard comparator path contains a genuine direct factorized finite-
@@ -496,6 +549,22 @@ its strict Luo and integrated statuses pass, but its overall result remains
 `PARTIAL / wall_time_limit` at tap `(0,)` with `13.8898%` gap. Therefore the
 spatial manifest is solver-active in both direct and decomposition paths, while
 only B2 closes this small integration solve and neither row is a G4 experiment.
+
+The first solver-backed scheduler gate uses two spatial scenarios with manifest
+fingerprint
+`8579d45359e78390c8b416e0f9d036136609a7f1a384c4ddb19bb804291aac19`.
+For B3, one-worker sequential and two-worker `spawn` runs produce exactly the
+same nonzero tap `(-2,)`, LB `14999.88094008029`, UB
+`15005.084630132067`, `0.0346795%` gap, three master iterations, six scenario
+oracles, and three CGLP cuts. Oracle-batch wall falls from `7.123 s` to
+`4.552 s` in this single paired run; this is implementation equivalence and a
+low-resource timing gate, not repeated-runtime G3 evidence. On the same
+manifest, the full two-worker M row with a required branching certificate
+returns `PASS`: strict Luo `PASS`, integrated Kocuk-Luo `PASS`, nonzero tap
+`(-2,)`, LB `15005.084596798788`, UB `15005.084630132067`, eight scenario
+oracles, 36 spatial nodes including six certificate nodes, and zero physical
+limit violation. The publication matrix itself remains `PARTIAL` because this
+algorithm-only gate deliberately omits the independent B1 reference row.
 
 The implemented Luo ablations are now defined without overlap:
 

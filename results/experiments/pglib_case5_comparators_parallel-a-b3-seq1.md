@@ -1,0 +1,61 @@
+# pglib_opf_case5_pjm PST Comparator Gate
+
+Status: PARTIAL
+Trans readiness: PARTIAL
+
+## Immutable Input
+
+- dataset: `PGLib-OPF v23.07`
+- SHA-256: `cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f`
+- PST branches: `(5,)`
+- PST on cycle: `True`
+- tap domains: `((-2, 0, 2),)`
+- direct tap cost: `0.0`
+- placement rule: `predeclared_external`
+- placement information: `no_discrete_optimum_used`
+
+## Run Configuration
+
+- ac_solver_threads_per_worker: `1`
+- maximum_concurrent_ac_solver_threads: `1`
+- nominal_probabilities_json: `[0.5,0.5]`
+- scenario_count_active: `2`
+- scenario_count_declared: `2`
+- scenario_definition_kind: `bus_profile`
+- scenario_factor_hashes_json: `["cf237800d9c290450d67665995089aeb9c93744b971e36f2a0d14da86e3e0895","37d939f5f4f43bc829b898c89941c9caa374cfd4d5c067fae8fc064c7d1bc3b1"]`
+- scenario_generator_configuration_json: `{"global_log_sigma":0.03,"local_log_sigma":0.05,"maximum_multiplier":1.2,"minimum_multiplier":0.8,"scenario_count":2,"seed":20260716,"smoothing_steps":2,"smoothing_weight":0.6}`
+- scenario_generator_name: `graph_smoothed_lognormal_v1`
+- scenario_load_multipliers_json: `[1.0001618684445734,0.9997141141267605]`
+- scenario_names_json: `["train_seed20260716_draw0000","train_seed20260716_draw0001"]`
+- scenario_parallel_backend: `sequential`
+- scenario_parallel_policy: `all_active_scenarios_declared_order`
+- scenario_parallel_workers: `1`
+- scenario_power_factor_convention: `same_bus_multiplier_for_pd_and_qd`
+- scenario_role: `TRAIN`
+- scenario_set_fingerprint: `8579d45359e78390c8b416e0f9d036136609a7f1a384c4ddb19bb804291aac19`
+- total_variation_radius: `0.1`
+- total_variation_radius_convention: `l1_probability_distance`
+
+## Comparator Results
+
+| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | Certificate nodes | OBBT | pOBBT | Time (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B3 | PASS | (-2,) | 15005.084630 | 14999.880940 | 0.034680 | 8.547e-12 | 0.000e+00 | 3 | 3 | 6 | 0 | 6 | 0 | 0 | 0 | 7.148 |
+
+## Factorization Evidence
+
+| Method | Selector encoding | Selector binaries | Cartesian points | Product materialized | Perspective local copies | Perspective anchors | Termination | Repeated master points |
+| --- | --- | ---: | ---: | --- | ---: | ---: | --- | ---: |
+| B3 | factorized_per_pst_one_hot | 3 | 3 | False | 0 | 0 | gap_tolerance | 0 |
+
+## Scenario Oracle Resources
+
+| Method | Backend | Workers requested | Workers effective | AC threads/worker | Batch wall (s) | Oracle work (s) | Work/wall | Worker failures |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B3 | sequential | 1 | 1 | 1 | 7.123 | 7.123 | 1.000 | 0 |
+
+## Interpretation
+
+Scenario parallelism changes only the execution schedule: every active scenario oracle is solved, and cuts are aggregated in the declared scenario order.
+Certificate work is reported separately and is disabled in performance comparisons.
+This gate does not by itself establish multi-PST scalability, DRO risk benefit, repeated-runtime superiority, or Transactions-level readiness.

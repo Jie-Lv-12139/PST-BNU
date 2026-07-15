@@ -1,0 +1,120 @@
+{
+  "case": "pglib_opf_case5_pjm",
+  "dataset_version": "v23.07",
+  "direct_tap_cost": 0.0,
+  "placement_information_scope": "no_discrete_optimum_used",
+  "placement_rule": "predeclared_external",
+  "placement_scores": [],
+  "pst_branch_index": 5,
+  "pst_branch_indices": [
+    5
+  ],
+  "pst_count": 1,
+  "pst_endpoints": [
+    [
+      4,
+      5
+    ]
+  ],
+  "pst_from_bus": 4,
+  "pst_on_cycle": true,
+  "pst_to_bus": 5,
+  "rows": [
+    {
+      "ac_balance_residual": 8.54667137380311e-12,
+      "ac_solver_threads_per_worker": 1,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branching_oracles": 0,
+      "cartesian_tap_vector_count": 3,
+      "certificate_spatial_nodes": 0,
+      "cuts_by_family": {
+        "certificate_cglp": 0,
+        "cglp": 3,
+        "cycle": 0,
+        "main_loop_cglp": 3,
+        "parametric_obbt": 0,
+        "perspective_master": 0
+      },
+      "gap_percent": 0.03467951151257193,
+      "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+      "leaves": 6,
+      "lower_bound": 14999.88094008029,
+      "main_loop_spatial_nodes": 6,
+      "master_iterations": 3,
+      "max_limit_violation": 0.0,
+      "method": "B3",
+      "model_solve_count": 9,
+      "obbt_problems": 0,
+      "objective": 15005.084630132067,
+      "perspective_anchor_count": 0,
+      "perspective_local_copy_count": 0,
+      "repeated_master_point_count": 0,
+      "root_only_oracles": 6,
+      "scenario_oracle_batch_wall_seconds": 4.552050582948141,
+      "scenario_oracle_calls": 6,
+      "scenario_oracle_concurrency_ratio": 1.6625261031570113,
+      "scenario_oracle_work_seconds": 7.567902917042375,
+      "scenario_parallel_backend": "spawn_process",
+      "scenario_parallel_worker_failure_count": 0,
+      "scenario_parallel_workers_effective": 2,
+      "scenario_parallel_workers_requested": 2,
+      "selector_binary_count": 3,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_nodes": 6,
+      "status": "PASS",
+      "strict_luo_status": "PASS",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        -2
+      ],
+      "termination_reason": "gap_tolerance",
+      "unique_tap_vectors_evaluated": 3,
+      "upper_bound": 15005.084630132067,
+      "wall_seconds": 4.642087457992602
+    }
+  ],
+  "run_configuration": {
+    "ac_solver_threads_per_worker": 1,
+    "maximum_concurrent_ac_solver_threads": 2,
+    "nominal_probabilities_json": "[0.5,0.5]",
+    "scenario_count_active": 2,
+    "scenario_count_declared": 2,
+    "scenario_definition_kind": "bus_profile",
+    "scenario_factor_hashes_json": "[\"cf237800d9c290450d67665995089aeb9c93744b971e36f2a0d14da86e3e0895\",\"37d939f5f4f43bc829b898c89941c9caa374cfd4d5c067fae8fc064c7d1bc3b1\"]",
+    "scenario_generator_configuration_json": "{\"global_log_sigma\":0.03,\"local_log_sigma\":0.05,\"maximum_multiplier\":1.2,\"minimum_multiplier\":0.8,\"scenario_count\":2,\"seed\":20260716,\"smoothing_steps\":2,\"smoothing_weight\":0.6}",
+    "scenario_generator_name": "graph_smoothed_lognormal_v1",
+    "scenario_load_multipliers_json": "[1.0001618684445734,0.9997141141267605]",
+    "scenario_names_json": "[\"train_seed20260716_draw0000\",\"train_seed20260716_draw0001\"]",
+    "scenario_parallel_backend": "spawn_process",
+    "scenario_parallel_policy": "all_active_scenarios_declared_order",
+    "scenario_parallel_workers": 2,
+    "scenario_power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+    "scenario_role": "TRAIN",
+    "scenario_set_fingerprint": "8579d45359e78390c8b416e0f9d036136609a7f1a384c4ddb19bb804291aac19",
+    "total_variation_radius": 0.1,
+    "total_variation_radius_convention": "l1_probability_distance"
+  },
+  "source_license": "CC-BY-4.0",
+  "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+  "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f",
+  "status": "PARTIAL",
+  "tap_domains": [
+    [
+      -2,
+      0,
+      2
+    ]
+  ],
+  "tap_step_deg": 1.0,
+  "tap_steps_deg": [
+    1.0
+  ],
+  "tap_values": [
+    -2,
+    0,
+    2
+  ],
+  "truth_objective": null,
+  "truth_tap_vector": null
+}

@@ -39,6 +39,14 @@ class DROTrainingRun:
     scenario_oracle_calls: int
     spatial_nodes: int
     wall_seconds: float
+    scenario_parallel_workers_requested: int
+    scenario_parallel_workers_effective: int
+    scenario_parallel_backend: str
+    ac_solver_threads_per_worker: int
+    scenario_oracle_batch_wall_seconds: float
+    scenario_oracle_work_seconds: float
+    scenario_oracle_concurrency_ratio: float
+    scenario_parallel_worker_failure_count: int
 
     @property
     def has_ac_incumbent(self) -> bool:
@@ -135,6 +143,9 @@ def run_matpower_dro_experiment(
     max_spatial_nodes: int | None = 31,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
+    scenario_parallel_workers: int = 1,
+    scenario_parallel_backend: str = "auto",
+    ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -194,6 +205,9 @@ def run_matpower_dro_experiment(
         "max_spatial_nodes": max_spatial_nodes,
         "max_wall_seconds": luo_max_wall_seconds,
         "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+        "scenario_parallel_workers": scenario_parallel_workers,
+        "scenario_parallel_backend": scenario_parallel_backend,
+        "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
         "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
         "perspective_core_weight": perspective_core_weight,
         "parametric_obbt_variable_names": parametric_obbt_variable_names,
@@ -349,13 +363,14 @@ def render_matpower_dro_experiment_report(
         "",
         "## Training Policies",
         "",
-        "| policy | radius | status | tap | LB | UB | gap | wall (s) |",
-        "| --- | ---: | --- | --- | ---: | ---: | ---: | ---: |",
+        "| policy | radius | status | tap | LB | UB | gap | workers | backend | oracle wall (s) | work/wall | wall (s) |",
+        "| --- | ---: | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |",
     ]
     for run in result.training_runs:
         lines.append(
             "| {name} | {radius} | {status} | `{tap}` | {lb:.6g} | "
-            "{ub:.6g} | {gap:.3%} | {wall:.3f} |".format(
+            "{ub:.6g} | {gap:.3%} | {workers} | {backend} | "
+            "{oracle_wall:.3f} | {ratio:.3f} | {wall:.3f} |".format(
                 name=run.policy_name,
                 radius=(
                     "det" if run.source_total_variation_radius is None
@@ -366,6 +381,10 @@ def render_matpower_dro_experiment_report(
                 lb=run.lower_bound,
                 ub=run.upper_bound,
                 gap=run.relative_gap,
+                workers=run.scenario_parallel_workers_effective,
+                backend=run.scenario_parallel_backend,
+                oracle_wall=run.scenario_oracle_batch_wall_seconds,
+                ratio=run.scenario_oracle_concurrency_ratio,
                 wall=run.wall_seconds,
             )
         )
@@ -432,6 +451,46 @@ def _training_run(name, radius, fingerprint, result):
         scenario_oracle_calls=len(result.oracles),
         spatial_nodes=int(result.spatial_node_count),
         wall_seconds=float(result.wall_seconds),
+        scenario_parallel_workers_requested=int(getattr(
+            result,
+            "scenario_parallel_workers_requested",
+            1,
+        )),
+        scenario_parallel_workers_effective=int(getattr(
+            result,
+            "scenario_parallel_workers_effective",
+            1,
+        )),
+        scenario_parallel_backend=str(getattr(
+            result,
+            "scenario_parallel_backend",
+            "sequential",
+        )),
+        ac_solver_threads_per_worker=int(getattr(
+            result,
+            "ac_solver_threads_per_worker",
+            1,
+        )),
+        scenario_oracle_batch_wall_seconds=float(getattr(
+            result,
+            "scenario_oracle_batch_wall_seconds",
+            0.0,
+        )),
+        scenario_oracle_work_seconds=float(getattr(
+            result,
+            "scenario_oracle_work_seconds",
+            0.0,
+        )),
+        scenario_oracle_concurrency_ratio=float(getattr(
+            result,
+            "scenario_oracle_concurrency_ratio",
+            1.0,
+        )),
+        scenario_parallel_worker_failure_count=int(getattr(
+            result,
+            "scenario_parallel_worker_failure_count",
+            0,
+        )),
     )
 
 

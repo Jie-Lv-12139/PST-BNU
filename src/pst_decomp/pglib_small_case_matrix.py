@@ -535,6 +535,9 @@ def run_named_publication_matrix(
     truth_reference_artifact: str | Path | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
+    scenario_parallel_workers: int = 1,
+    scenario_parallel_backend: str = "auto",
+    ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = tuple(methods)
@@ -605,6 +608,9 @@ def run_named_publication_matrix(
         record_truth_tap_audit=record_truth_tap_audit,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        scenario_parallel_workers=scenario_parallel_workers,
+        scenario_parallel_backend=scenario_parallel_backend,
+        ac_solver_threads_per_worker=ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
         truth_reference=truth_reference,
     )
@@ -632,6 +638,9 @@ def run_named_publication_matrix(
         record_truth_tap_audit=record_truth_tap_audit,
         luo_max_wall_seconds=luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        scenario_parallel_workers=scenario_parallel_workers,
+        scenario_parallel_backend=scenario_parallel_backend,
+        ac_solver_threads_per_worker=ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
         run_configuration=run_configuration,
     )
@@ -669,6 +678,9 @@ def _referenced_run_configuration(
     record_truth_tap_audit: bool,
     luo_max_wall_seconds: float | None,
     oracle_ac_time_limit_seconds: float,
+    scenario_parallel_workers: int,
+    scenario_parallel_backend: str,
+    ac_solver_threads_per_worker: int,
     perspective_obbt_wall_fraction: float,
     truth_reference: PrecomputedPGLibTruthAudit | None = None,
 ) -> dict[str, object] | None:
@@ -734,6 +746,9 @@ def _referenced_run_configuration(
             **configuration,
             "luo_max_wall_seconds": luo_max_wall_seconds,
             "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+            "scenario_parallel_workers": scenario_parallel_workers,
+            "scenario_parallel_backend": scenario_parallel_backend,
+            "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
             "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
             "max_spatial_nodes_requested": max_spatial_nodes,
             "effective_main_loop_max_spatial_nodes_by_method": json.dumps(

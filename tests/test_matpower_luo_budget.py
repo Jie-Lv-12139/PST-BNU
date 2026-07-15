@@ -1,6 +1,9 @@
 import inspect
 import math
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -19,9 +22,9 @@ def _dual_node(*, lower_bound=98.0):
     )
 
 
-def _context():
+def _context(name="nominal"):
     return SimpleNamespace(
-        name="nominal",
+        name=name,
         load_multiplier=1.0,
         study=object(),
         floor=0.0,
@@ -43,6 +46,18 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             signature.parameters["perspective_obbt_wall_fraction"].default,
             0.5,
         )
+        self.assertEqual(
+            signature.parameters["scenario_parallel_workers"].default,
+            1,
+        )
+        self.assertEqual(
+            signature.parameters["scenario_parallel_backend"].default,
+            "auto",
+        )
+        self.assertEqual(
+            signature.parameters["ac_solver_threads_per_worker"].default,
+            1,
+        )
         for invalid in (None, True, 0.0, -1.0, math.inf, -math.inf, math.nan, "bad"):
             with self.subTest(invalid=invalid):
                 with self.assertRaisesRegex(ValueError, "oracle AC time limit"):
@@ -57,6 +72,216 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                         object(),
                         perspective_obbt_wall_fraction=invalid,
                     )
+
+    def test_parallel_resource_contract_validation(self):
+        for invalid in (None, True, False, 0, -1, 1.5, "2"):
+            with self.subTest(invalid_worker_count=invalid):
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    luo_module._normalise_parallel_worker_count(invalid)
+
+        self.assertEqual(
+            luo_module._normalise_parallel_backend("auto", 1),
+            "sequential",
+        )
+        self.assertEqual(
+            luo_module._normalise_parallel_backend("spawn_process", 1),
+            "sequential",
+        )
+        self.assertEqual(
+            luo_module._normalise_parallel_backend("auto", 2),
+            "spawn_process",
+        )
+        with self.assertRaisesRegex(ValueError, "exactly one worker"):
+            luo_module._normalise_parallel_backend("sequential", 2)
+        with self.assertRaisesRegex(ValueError, "scenario parallel backend"):
+            luo_module._normalise_parallel_backend("threads", 2)
+
+    def test_sequential_oracle_waves_roll_unused_wall_budget_forward(self):
+        contexts = tuple(_context(f"scenario_{index}") for index in range(3))
+        task_budgets = []
+
+        def execute(task):
+            task_budgets.append(task.max_wall_seconds)
+            base = luo_module._incomplete_scenario_oracle(
+                task.context,
+                task.tap_vector,
+                task.method,
+                status="TEST",
+            )
+            return replace(base, wall_seconds=(3.0, 4.0, 2.0)[len(task_budgets) - 1])
+
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="auto",
+            ac_solver_threads_per_worker=2,
+        )
+        with (
+            patch.object(
+                luo_module.time,
+                "perf_counter",
+                side_effect=(0.0, 0.0, 3.0, 7.0, 9.0),
+            ),
+            patch.object(
+                luo_module,
+                "_execute_scenario_oracle_task",
+                side_effect=execute,
+            ),
+        ):
+            batch = executor.solve_batch(
+                contexts,
+                (1,),
+                "M",
+                31,
+                17.0,
+                max_wall_seconds=30.0,
+            )
+
+        self.assertEqual(
+            tuple(oracle.scenario_name for oracle in batch.oracles),
+            ("scenario_0", "scenario_1", "scenario_2"),
+        )
+        self.assertEqual(task_budgets, [10.0, 13.5, 23.0])
+        self.assertEqual(batch.wall_seconds, 9.0)
+        self.assertEqual(batch.work_seconds, 9.0)
+        self.assertEqual(batch.effective_workers, 1)
+        self.assertEqual(batch.worker_failure_count, 0)
+
+    def test_expired_oracle_batch_preserves_declared_scenario_width(self):
+        contexts = (_context("first"), _context("second"))
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=2,
+            backend="auto",
+            ac_solver_threads_per_worker=1,
+        )
+        with patch.object(
+            luo_module.time,
+            "perf_counter",
+            side_effect=(0.0, 1.0, 1.0),
+        ):
+            batch = executor.solve_batch(
+                contexts,
+                (0,),
+                "B4",
+                7,
+                5.0,
+                max_wall_seconds=0.5,
+            )
+
+        self.assertEqual(
+            tuple(oracle.scenario_name for oracle in batch.oracles),
+            ("first", "second"),
+        )
+        self.assertTrue(
+            all(oracle.spatial_status == "WALL_TIME_LIMIT" for oracle in batch.oracles)
+        )
+        self.assertEqual(batch.effective_workers, 2)
+
+    def test_process_pool_is_sized_to_active_scenarios_not_requested_ceiling(self):
+        pool = SimpleNamespace(shutdown=lambda **_kwargs: None)
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=8,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+        )
+        with patch.object(
+            luo_module,
+            "ProcessPoolExecutor",
+            return_value=pool,
+        ) as process_pool:
+            self.assertIs(executor._process_pool(2), pool)
+
+        self.assertEqual(process_pool.call_args.kwargs["max_workers"], 2)
+        executor.close()
+
+    def test_parallel_completion_order_cannot_reorder_scenario_aggregation(self):
+        contexts = (_context("slow_first"), _context("fast_second"))
+        second_finished = threading.Event()
+
+        def execute(task):
+            if task.context.name == "slow_first":
+                self.assertTrue(second_finished.wait(timeout=1.0))
+            else:
+                second_finished.set()
+            return luo_module._incomplete_scenario_oracle(
+                task.context,
+                task.tap_vector,
+                task.method,
+                status="TEST",
+            )
+
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=2,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+        )
+        with (
+            ThreadPoolExecutor(max_workers=2) as pool,
+            patch.object(executor, "_process_pool", return_value=pool),
+            patch.object(
+                luo_module,
+                "_execute_scenario_oracle_task",
+                side_effect=execute,
+            ),
+        ):
+            batch = executor.solve_batch(
+                contexts,
+                (0,),
+                "M",
+                3,
+                5.0,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(
+            tuple(oracle.scenario_name for oracle in batch.oracles),
+            ("slow_first", "fast_second"),
+        )
+
+    def test_scenario_oracle_exceptions_propagate(self):
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="sequential",
+            ac_solver_threads_per_worker=1,
+        )
+        with patch.object(
+            luo_module,
+            "_execute_scenario_oracle_task",
+            side_effect=RuntimeError("modeling failure"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "modeling failure"):
+                executor.solve_batch(
+                    (_context(),),
+                    (0,),
+                    "B4",
+                    3,
+                    5.0,
+                    max_wall_seconds=None,
+                )
+
+    def test_worker_startup_is_debited_from_the_wave_wall_budget(self):
+        task = luo_module._ScenarioOracleTask(
+            context=_context(),
+            tap_vector=(0,),
+            method="B4",
+            max_spatial_nodes=3,
+            oracle_ac_time_limit_seconds=5.0,
+            max_wall_seconds=2.0,
+            wall_deadline=10.0,
+            ac_solver_threads=1,
+            branching_certificate=False,
+        )
+        with (
+            patch.object(luo_module.time, "perf_counter", return_value=10.1),
+            patch.object(
+                luo_module,
+                "_solve_oracle",
+                side_effect=AssertionError("expired task entered the solver"),
+            ),
+        ):
+            oracle = luo_module._execute_scenario_oracle_task(task)
+
+        self.assertEqual(oracle.spatial_status, "WALL_TIME_LIMIT")
+        self.assertEqual(oracle.coverage_status, "PARTIAL")
 
     def test_context_reserves_outer_wall_time_after_perspective_floor(self):
         scenario_study = object()
@@ -152,10 +377,15 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 "B3",
                 31,
                 17.5,
+                ac_solver_threads=2,
             )
 
         self.assertEqual(oracle.upper_bound, 100.0)
         self.assertEqual(solve_ac.call_args.kwargs["time_limit_seconds"], 17.5)
+        self.assertEqual(
+            solve_ac.call_args.kwargs["solve_options"].threads,
+            2,
+        )
 
     def test_spatial_and_branch_certificate_receive_per_solve_budget(self):
         node = _dual_node()
@@ -194,6 +424,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 1,
                 19.0,
                 max_wall_seconds=7.0,
+                ac_solver_threads=2,
             )
             luo_module._solve_branching_certificate_oracle(
                 _context(),
@@ -202,6 +433,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 31,
                 23.0,
                 max_wall_seconds=11.0,
+                ac_solver_threads=3,
             )
 
         self.assertEqual(solve_spatial.call_count, 2)
@@ -212,6 +444,13 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         self.assertEqual(
             [call.kwargs["max_wall_seconds"] for call in solve_spatial.call_args_list],
             [7.0, 11.0],
+        )
+        self.assertEqual(
+            [
+                call.kwargs["ac_solve_options"].threads
+                for call in solve_spatial.call_args_list
+            ],
+            [2, 3],
         )
 
 

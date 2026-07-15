@@ -1,6 +1,8 @@
 from __future__ import annotations
+import multiprocessing
 import math
 import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from math import inf
 from typing import Literal, Sequence
@@ -11,6 +13,7 @@ from .luo_mehrotra_decomposition import (
     solve_worst_case_distribution,
 )
 from .matpower_acopf import (
+    MatpowerACOPFSolveOptions,
     build_unsolved_matpower_acopf_result,
     solve_fixed_tap_acopf,
 )
@@ -58,6 +61,7 @@ from .matpower_uncertainty import (
 )
 from .parametric_obbt import ParametricOBBTCut
 Method = Literal["B3", "B4", "B5", "M"]
+ScenarioParallelBackend = Literal["auto", "sequential", "spawn_process"]
 @dataclass(frozen=True)
 class MatpowerLuoOracle:
     scenario_name: str
@@ -84,6 +88,8 @@ class MatpowerLuoOracle:
     leaf_nodes: tuple[MatpowerKocukNodeResult, ...]
     obbt_solver_failure_count: int = 0
     ac_status: str = "UNKNOWN"
+    wall_seconds: float = 0.0
+    worker_error: str | None = None
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -96,6 +102,9 @@ class MatpowerLuoIteration:
     lower_cut_probabilities: tuple[float, ...]
     upper_bound_probabilities: tuple[float, ...]
     generated_cut_source: str
+    scenario_oracle_batch_wall_seconds: float = 0.0
+    scenario_oracle_work_seconds: float = 0.0
+    scenario_parallel_workers_effective: int = 1
 @dataclass(frozen=True)
 class MatpowerLuoResult:
     status: str
@@ -151,6 +160,14 @@ class MatpowerLuoResult:
     feasibility_no_good_cut_count: int = 0
     scenario_definition_kind: str = "uniform_scalar"
     scenario_set_fingerprint: str | None = None
+    scenario_parallel_workers_requested: int = 1
+    scenario_parallel_workers_effective: int = 1
+    scenario_parallel_backend: str = "sequential"
+    ac_solver_threads_per_worker: int = 1
+    scenario_oracle_batch_wall_seconds: float = 0.0
+    scenario_oracle_work_seconds: float = 0.0
+    scenario_oracle_concurrency_ratio: float = 1.0
+    scenario_parallel_worker_failure_count: int = 0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -159,6 +176,165 @@ class _ScenarioContext:
     floor: float
     perspective: MatpowerPerspectiveRootFloor | None
     pobbt: MatpowerPerspectiveOBBTPool | None
+
+
+@dataclass(frozen=True)
+class _ScenarioOracleTask:
+    context: _ScenarioContext
+    tap_vector: tuple[int, ...]
+    method: Method
+    max_spatial_nodes: int | None
+    oracle_ac_time_limit_seconds: float
+    max_wall_seconds: float | None
+    wall_deadline: float | None
+    ac_solver_threads: int
+    branching_certificate: bool
+
+
+@dataclass(frozen=True)
+class _ScenarioOracleBatch:
+    oracles: tuple[MatpowerLuoOracle, ...]
+    wall_seconds: float
+    work_seconds: float
+    effective_workers: int
+    worker_failure_count: int
+
+
+class _ScenarioOracleExecutor:
+    def __init__(
+        self,
+        *,
+        workers: int,
+        backend: ScenarioParallelBackend,
+        ac_solver_threads_per_worker: int,
+    ) -> None:
+        self.workers = _normalise_parallel_worker_count(workers)
+        self.backend = _normalise_parallel_backend(backend, self.workers)
+        self.ac_solver_threads_per_worker = _normalise_parallel_worker_count(
+            ac_solver_threads_per_worker,
+            label="AC solver threads per worker",
+        )
+        self._pool: ProcessPoolExecutor | None = None
+        self._pool_workers = 0
+
+    def close(self) -> None:
+        if self._pool is not None:
+            self._pool.shutdown(wait=True, cancel_futures=False)
+            self._pool = None
+            self._pool_workers = 0
+
+    def solve_batch(
+        self,
+        contexts: Sequence[_ScenarioContext],
+        tap_vector: tuple[int, ...],
+        method: Method,
+        max_spatial_nodes: int | None,
+        oracle_ac_time_limit_seconds: float,
+        *,
+        max_wall_seconds: float | None,
+        branching_certificate: bool = False,
+    ) -> _ScenarioOracleBatch:
+        ordered_contexts = tuple(contexts)
+        if not ordered_contexts:
+            raise ValueError("scenario oracle batch must be nonempty")
+        effective_workers = min(self.workers, len(ordered_contexts))
+        effective_backend = (
+            "sequential"
+            if effective_workers == 1 else self.backend
+        )
+        start = time.perf_counter()
+        deadline = (
+            start + max_wall_seconds
+            if max_wall_seconds is not None else None
+        )
+        results: list[MatpowerLuoOracle] = []
+        for wave_start in range(0, len(ordered_contexts), effective_workers):
+            wave = ordered_contexts[
+                wave_start:wave_start + effective_workers
+            ]
+            wave_start_time = time.perf_counter()
+            remaining = (
+                deadline - wave_start_time
+                if deadline is not None else None
+            )
+            remaining_waves = math.ceil(
+                (len(ordered_contexts) - wave_start) / effective_workers
+            )
+            task_wall_seconds = (
+                max(0.0, remaining) / remaining_waves
+                if remaining is not None else None
+            )
+            if task_wall_seconds is not None and task_wall_seconds <= 0.0:
+                results.extend(
+                    _incomplete_scenario_oracle(
+                        context,
+                        tap_vector,
+                        method,
+                        status="WALL_TIME_LIMIT",
+                    )
+                    for context in ordered_contexts[wave_start:]
+                )
+                break
+            tasks = tuple(
+                _ScenarioOracleTask(
+                    context=context,
+                    tap_vector=tap_vector,
+                    method=method,
+                    max_spatial_nodes=max_spatial_nodes,
+                    oracle_ac_time_limit_seconds=(
+                        oracle_ac_time_limit_seconds
+                    ),
+                    max_wall_seconds=task_wall_seconds,
+                    wall_deadline=(
+                        wave_start_time + task_wall_seconds
+                        if task_wall_seconds is not None else None
+                    ),
+                    ac_solver_threads=self.ac_solver_threads_per_worker,
+                    branching_certificate=branching_certificate,
+                )
+                for context in wave
+            )
+            if effective_backend == "sequential":
+                results.extend(
+                    _execute_scenario_oracle_task(task) for task in tasks
+                )
+            else:
+                pool = self._process_pool(effective_workers)
+                try:
+                    futures = tuple(
+                        pool.submit(_execute_scenario_oracle_task, task)
+                        for task in tasks
+                    )
+                    results.extend(future.result() for future in futures)
+                except BaseException:
+                    self.close()
+                    raise
+        wall_seconds = time.perf_counter() - start
+        oracles = tuple(results)
+        if len(oracles) != len(ordered_contexts):
+            raise RuntimeError("scenario oracle batch returned the wrong width")
+        return _ScenarioOracleBatch(
+            oracles=oracles,
+            wall_seconds=wall_seconds,
+            work_seconds=sum(oracle.wall_seconds for oracle in oracles),
+            effective_workers=effective_workers,
+            worker_failure_count=sum(
+                oracle.worker_error is not None for oracle in oracles
+            ),
+        )
+
+    def _process_pool(self, effective_workers: int) -> ProcessPoolExecutor:
+        if self.backend != "spawn_process":
+            raise RuntimeError("parallel scenario execution requires spawn_process")
+        if self._pool is not None and effective_workers > self._pool_workers:
+            self.close()
+        if self._pool is None:
+            self._pool = ProcessPoolExecutor(
+                max_workers=effective_workers,
+                mp_context=multiprocessing.get_context("spawn"),
+            )
+            self._pool_workers = effective_workers
+        return self._pool
 def solve_matpower_luo_decomposition(
     study: MatpowerPSTCase,
     *,
@@ -171,6 +347,9 @@ def solve_matpower_luo_decomposition(
     max_iterations: int | None = None,
     max_wall_seconds: float | None = DEFAULT_MAX_WALL_SECONDS,
     oracle_ac_time_limit_seconds: float = 300.0,
+    scenario_parallel_workers: int = 1,
+    scenario_parallel_backend: ScenarioParallelBackend = "auto",
+    ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
@@ -185,6 +364,11 @@ def solve_matpower_luo_decomposition(
     oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
     pobbt_wall_fraction = _normalise_pobbt_wall_fraction(
         perspective_obbt_wall_fraction
+    )
+    scenario_executor = _ScenarioOracleExecutor(
+        workers=scenario_parallel_workers,
+        backend=scenario_parallel_backend,
+        ac_solver_threads_per_worker=ac_solver_threads_per_worker,
     )
     deadline = start + wall_limit if wall_limit is not None else None
     layout = study.selector_layout
@@ -226,6 +410,10 @@ def solve_matpower_luo_decomposition(
             for index in scenario_indices
         ),
     )
+    scenario_oracle_batch_wall_seconds = 0.0
+    scenario_oracle_work_seconds = 0.0
+    scenario_parallel_workers_effective = 1
+    scenario_parallel_worker_failure_count = 0
     perspective_local_copy_count, perspective_anchor_count = _perspective_structure_counts(
         contexts
     )
@@ -279,20 +467,23 @@ def solve_matpower_luo_decomposition(
                 break
         selected_lower_bounds[selected_tap] = master.lower_bound
         iteration = len(iterations) + 1
-        scenario_oracles = tuple(
-            _solve_oracle(
-                context,
-                selected_tap,
-                method,
-                1 if method == "B5" else max_spatial_nodes,
-                oracle_ac_limit,
-                max_wall_seconds=(
-                    oracle_wall_seconds / len(contexts)
-                    if oracle_wall_seconds is not None
-                    else None
-                ),
-            )
-            for context in contexts
+        oracle_batch = scenario_executor.solve_batch(
+            contexts,
+            selected_tap,
+            method,
+            1 if method == "B5" else max_spatial_nodes,
+            oracle_ac_limit,
+            max_wall_seconds=oracle_wall_seconds,
+        )
+        scenario_oracles = oracle_batch.oracles
+        scenario_oracle_batch_wall_seconds += oracle_batch.wall_seconds
+        scenario_oracle_work_seconds += oracle_batch.work_seconds
+        scenario_parallel_workers_effective = max(
+            scenario_parallel_workers_effective,
+            oracle_batch.effective_workers,
+        )
+        scenario_parallel_worker_failure_count += (
+            oracle_batch.worker_failure_count
         )
         oracles += scenario_oracles
         scenario_upper = tuple(oracle.upper_bound for oracle in scenario_oracles)
@@ -322,6 +513,13 @@ def solve_matpower_luo_decomposition(
                     lower_cut_probabilities=(),
                     upper_bound_probabilities=(),
                     generated_cut_source="luo_ac_infeasibility_no_good",
+                    scenario_oracle_batch_wall_seconds=(
+                        oracle_batch.wall_seconds
+                    ),
+                    scenario_oracle_work_seconds=oracle_batch.work_seconds,
+                    scenario_parallel_workers_effective=(
+                        oracle_batch.effective_workers
+                    ),
                 ),
             )
             master = updated_master
@@ -422,6 +620,11 @@ def solve_matpower_luo_decomposition(
                 lower_cut_probabilities=lower_probabilities,
                 upper_bound_probabilities=upper_probabilities,
                 generated_cut_source=new_cut.source,
+                scenario_oracle_batch_wall_seconds=oracle_batch.wall_seconds,
+                scenario_oracle_work_seconds=oracle_batch.work_seconds,
+                scenario_parallel_workers_effective=(
+                    oracle_batch.effective_workers
+                ),
             ),
         )
         master = updated_master
@@ -450,25 +653,32 @@ def solve_matpower_luo_decomposition(
     ):
         certificate_start = time.perf_counter()
         certificate_wall_seconds = (
-            (wall_limit - (certificate_start - start)) / len(contexts)
+            wall_limit - (certificate_start - start)
             if wall_limit is not None
             else None
         )
-        certificate_oracles = (
-            tuple(
-                _solve_branching_certificate_oracle(
-                    context,
-                    incumbent_tap,
-                    method,
-                    max_spatial_nodes,
-                    oracle_ac_limit,
-                    max_wall_seconds=certificate_wall_seconds,
-                )
-                for context in contexts
+        if certificate_wall_seconds is None or certificate_wall_seconds > 0.0:
+            certificate_batch = scenario_executor.solve_batch(
+                contexts,
+                incumbent_tap,
+                method,
+                max_spatial_nodes,
+                oracle_ac_limit,
+                max_wall_seconds=certificate_wall_seconds,
+                branching_certificate=True,
             )
-            if certificate_wall_seconds is None or certificate_wall_seconds > 0.0
-            else ()
-        )
+            certificate_oracles = certificate_batch.oracles
+            scenario_oracle_batch_wall_seconds += certificate_batch.wall_seconds
+            scenario_oracle_work_seconds += certificate_batch.work_seconds
+            scenario_parallel_workers_effective = max(
+                scenario_parallel_workers_effective,
+                certificate_batch.effective_workers,
+            )
+            scenario_parallel_worker_failure_count += (
+                certificate_batch.worker_failure_count
+            )
+        else:
+            certificate_oracles = ()
         certificate_ready = bool(certificate_oracles) and all(
             _oracle_supports_cglp(oracle) for oracle in certificate_oracles
         )
@@ -580,6 +790,7 @@ def solve_matpower_luo_decomposition(
     )
     cglp_cuts = tuple(cut for cut in cuts if cut.source.startswith("luo_bnu_cglp"))
     certificate_oracles = oracles[len(main_loop_oracles):]
+    scenario_executor.close()
     return MatpowerLuoResult(
         status="PASS" if success else "PARTIAL",
         method=method,
@@ -662,7 +873,124 @@ def solve_matpower_luo_decomposition(
         scenario_set_fingerprint=(
             resolved_scenarios.scenario_set_fingerprint
         ),
+        scenario_parallel_workers_requested=scenario_executor.workers,
+        scenario_parallel_workers_effective=(
+            scenario_parallel_workers_effective
+        ),
+        scenario_parallel_backend=(
+            "sequential"
+            if scenario_parallel_workers_effective == 1
+            else scenario_executor.backend
+        ),
+        ac_solver_threads_per_worker=(
+            scenario_executor.ac_solver_threads_per_worker
+        ),
+        scenario_oracle_batch_wall_seconds=(
+            scenario_oracle_batch_wall_seconds
+        ),
+        scenario_oracle_work_seconds=scenario_oracle_work_seconds,
+        scenario_oracle_concurrency_ratio=(
+            scenario_oracle_work_seconds
+            / scenario_oracle_batch_wall_seconds
+            if scenario_oracle_batch_wall_seconds > 0.0
+            else 1.0
+        ),
+        scenario_parallel_worker_failure_count=(
+            scenario_parallel_worker_failure_count
+        ),
     )
+def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{label} must be a positive integer")
+    return value
+
+
+def _normalise_parallel_backend(value, workers):
+    if value not in {"auto", "sequential", "spawn_process"}:
+        raise ValueError(
+            "scenario parallel backend must be auto, sequential, or spawn_process"
+        )
+    if workers == 1:
+        return "sequential"
+    if value == "sequential":
+        raise ValueError(
+            "sequential scenario backend requires exactly one worker"
+        )
+    return "spawn_process"
+
+
+def _execute_scenario_oracle_task(task):
+    max_wall_seconds = task.max_wall_seconds
+    if task.wall_deadline is not None:
+        max_wall_seconds = max(
+            0.0,
+            task.wall_deadline - time.perf_counter(),
+        )
+        if max_wall_seconds <= 0.0:
+            return _incomplete_scenario_oracle(
+                task.context,
+                task.tap_vector,
+                task.method,
+                status="WALL_TIME_LIMIT",
+            )
+    if task.branching_certificate:
+        return _solve_branching_certificate_oracle(
+            task.context,
+            task.tap_vector,
+            task.method,
+            task.max_spatial_nodes,
+            task.oracle_ac_time_limit_seconds,
+            max_wall_seconds=max_wall_seconds,
+            ac_solver_threads=task.ac_solver_threads,
+        )
+    return _solve_oracle(
+        task.context,
+        task.tap_vector,
+        task.method,
+        task.max_spatial_nodes,
+        task.oracle_ac_time_limit_seconds,
+        max_wall_seconds=max_wall_seconds,
+        ac_solver_threads=task.ac_solver_threads,
+    )
+
+
+def _incomplete_scenario_oracle(
+    context,
+    tap_vector,
+    method,
+    *,
+    status,
+    worker_error=None,
+):
+    return MatpowerLuoOracle(
+        scenario_name=context.name,
+        load_multiplier=context.load_multiplier,
+        tap_vector=tuple(tap_vector),
+        method=method,
+        lower_bound=-inf,
+        upper_bound=inf,
+        spatial_status=status,
+        spatial_nodes=0,
+        spatial_branch_count=0,
+        leaf_count=0,
+        coverage_status="PARTIAL",
+        raw_dual_row_count=0,
+        missing_dual_row_count=0,
+        max_dual_objective_gap=inf,
+        obbt_problem_count=0,
+        cycle_cut_count=0,
+        edge_minor_cut_count=0,
+        angle_envelope_count=0,
+        parametric_obbt_cut_count=0,
+        ac_balance_residual=inf,
+        ac_limit_violation=inf,
+        leaf_nodes=(),
+        ac_status=status,
+        wall_seconds=0.0,
+        worker_error=worker_error,
+    )
+
+
 def _normalise_oracle_ac_limit(value):
     if value is None:
         raise ValueError("oracle AC time limit must be finite and positive")
@@ -853,8 +1181,10 @@ def _solve_oracle(
     oracle_ac_time_limit_seconds,
     *,
     max_wall_seconds=None,
+    ac_solver_threads=1,
 ):
     oracle_start = time.perf_counter()
+    ac_solve_options = MatpowerACOPFSolveOptions(threads=ac_solver_threads)
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
     )
@@ -888,6 +1218,7 @@ def _solve_oracle(
                     oracle_ac_time_limit_seconds,
                     remaining if remaining is not None else oracle_ac_time_limit_seconds,
                 ),
+                solve_options=ac_solve_options,
             )
         )
         leaf_nodes = _dual_backed_nodes((node,))
@@ -910,6 +1241,7 @@ def _solve_oracle(
             ac.status,
             ac.max_power_balance_residual_mva,
             ac.max_limit_violation,
+            wall_seconds=time.perf_counter() - oracle_start,
         )
     spatial = solve_matpower_fixed_tap_spatial_bnb(
         context.study,
@@ -921,6 +1253,7 @@ def _solve_oracle(
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         max_wall_seconds=max_wall_seconds,
         parametric_obbt_cuts=pobbt_cuts,
+        ac_solve_options=ac_solve_options,
     )
     dual_leaf_nodes = _dual_backed_nodes(
         tuple(leaf.node for leaf in spatial.leaves)
@@ -945,6 +1278,7 @@ def _solve_oracle(
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
+        wall_seconds=time.perf_counter() - oracle_start,
     )
 def _solve_branching_certificate_oracle(
     context,
@@ -954,7 +1288,10 @@ def _solve_branching_certificate_oracle(
     oracle_ac_time_limit_seconds,
     *,
     max_wall_seconds=None,
+    ac_solver_threads=1,
 ):
+    oracle_start = time.perf_counter()
+    ac_solve_options = MatpowerACOPFSolveOptions(threads=ac_solver_threads)
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
     )
@@ -970,6 +1307,7 @@ def _solve_branching_certificate_oracle(
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         max_wall_seconds=max_wall_seconds,
         parametric_obbt_cuts=pobbt_cuts,
+        ac_solve_options=ac_solve_options,
     )
     dual_leaf_nodes = _dual_backed_nodes(
         tuple(leaf.node for leaf in spatial.leaves)
@@ -994,6 +1332,7 @@ def _solve_branching_certificate_oracle(
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
+        wall_seconds=time.perf_counter() - oracle_start,
     )
 def _oracle_record(
     context,
@@ -1015,6 +1354,8 @@ def _oracle_record(
     ac_balance_residual,
     ac_limit_violation,
     obbt_solver_failure_count=0,
+    wall_seconds=0.0,
+    worker_error=None,
 ):
     return MatpowerLuoOracle(
         scenario_name=context.name,
@@ -1041,6 +1382,8 @@ def _oracle_record(
         leaf_nodes=leaf_nodes,
         obbt_solver_failure_count=obbt_solver_failure_count,
         ac_status=ac_status,
+        wall_seconds=wall_seconds,
+        worker_error=worker_error,
     )
 
 

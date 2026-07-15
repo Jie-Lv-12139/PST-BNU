@@ -74,6 +74,13 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-spatial-nodes", type=int, default=31)
     parser.add_argument("--luo-max-wall-seconds", type=float, default=1800.0)
     parser.add_argument("--oracle-ac-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument("--scenario-parallel-workers", type=int, default=1)
+    parser.add_argument(
+        "--scenario-parallel-backend",
+        choices=("auto", "sequential", "spawn_process"),
+        default="auto",
+    )
+    parser.add_argument("--ac-solver-threads-per-worker", type=int, default=1)
     parser.add_argument(
         "--perspective-obbt-wall-fraction",
         type=float,
@@ -157,6 +164,9 @@ def main() -> None:
         max_spatial_nodes=args.max_spatial_nodes,
         luo_max_wall_seconds=args.luo_max_wall_seconds,
         oracle_ac_time_limit_seconds=args.oracle_ac_time_limit_seconds,
+        scenario_parallel_workers=args.scenario_parallel_workers,
+        scenario_parallel_backend=args.scenario_parallel_backend,
+        ac_solver_threads_per_worker=args.ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=args.perspective_obbt_wall_fraction,
         parametric_obbt_variable_names=variable_names,
         require_branching_certificate=args.require_branching_certificate,

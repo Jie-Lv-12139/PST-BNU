@@ -187,6 +187,14 @@ class PGLibPublicationComparatorRow:
     perspective_anchor_count: int
     termination_reason: str
     repeated_master_point_count: int
+    scenario_parallel_workers_requested: int = 1
+    scenario_parallel_workers_effective: int = 1
+    scenario_parallel_backend: str = "sequential"
+    ac_solver_threads_per_worker: int = 1
+    scenario_oracle_batch_wall_seconds: float = 0.0
+    scenario_oracle_work_seconds: float = 0.0
+    scenario_oracle_concurrency_ratio: float = 1.0
+    scenario_parallel_worker_failure_count: int = 0
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -325,6 +333,9 @@ def run_pglib_publication_benchmark(
     record_truth_tap_audit: bool = False,
     luo_max_wall_seconds: float | None = 1800.0,
     oracle_ac_time_limit_seconds: float = 300.0,
+    scenario_parallel_workers: int = 1,
+    scenario_parallel_backend: str = "auto",
+    ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
@@ -414,6 +425,20 @@ def run_pglib_publication_benchmark(
         ).lower()
     if direct_pobbt_limit is not None:
         configuration["direct_pobbt_time_limit_seconds"] = direct_pobbt_limit
+    if any(method in {"B3", "B4", "B5", "M"} for method in selected_methods):
+        configuration.update({
+            "scenario_parallel_workers": scenario_parallel_workers,
+            "scenario_parallel_backend": scenario_parallel_backend,
+            "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
+            "maximum_concurrent_ac_solver_threads": (
+                min(
+                    scenario_parallel_workers,
+                    len(scenario_configuration.active_indices),
+                )
+                * ac_solver_threads_per_worker
+            ),
+            "scenario_parallel_policy": "all_active_scenarios_declared_order",
+        })
     normalized_run_configuration = _normalise_run_configuration(configuration)
     zero_tap_vector = _validate_zero_tap_cost(study)
     zero: MatpowerACOPFResult | None = None
@@ -536,6 +561,9 @@ def run_pglib_publication_benchmark(
             effective_direct_ac_limit,
             luo_max_wall_seconds,
             oracle_ac_time_limit_seconds,
+            scenario_parallel_workers,
+            scenario_parallel_backend,
+            ac_solver_threads_per_worker,
             direct_pool_bundle.wall_seconds,
             perspective_obbt_wall_fraction,
             scenario_configuration.declared_multipliers,
@@ -829,6 +857,9 @@ def _run_method(
     direct_ac_time_limit_seconds=60.0,
     luo_max_wall_seconds=1800.0,
     oracle_ac_time_limit_seconds=300.0,
+    scenario_parallel_workers=1,
+    scenario_parallel_backend="auto",
+    ac_solver_threads_per_worker=1,
     direct_pool_wall_seconds=0.0,
     perspective_obbt_wall_fraction=0.5,
     scenario_load_multipliers=(1.0,),
@@ -923,6 +954,9 @@ def _run_method(
         ),
         "max_wall_seconds": luo_max_wall_seconds,
         "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+        "scenario_parallel_workers": scenario_parallel_workers,
+        "scenario_parallel_backend": scenario_parallel_backend,
+        "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
         "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
     }
     if not _is_deterministic_scenario_arguments(
@@ -1153,6 +1187,7 @@ def _luo_row(result: MatpowerLuoResult):
             if result.obbt_solver_failure_count
             or result.perspective_obbt_solver_failure_count
             or result.perspective_obbt_time_limit_count
+            or getattr(result, "scenario_parallel_worker_failure_count", 0)
             else result.status
         ),
         tap_vector=result.best_tap_vector or (),
@@ -1218,6 +1253,46 @@ def _luo_row(result: MatpowerLuoResult):
         perspective_anchor_count=result.perspective_anchor_count,
         termination_reason=result.termination_reason,
         repeated_master_point_count=result.repeated_master_point_count,
+        scenario_parallel_workers_requested=getattr(
+            result,
+            "scenario_parallel_workers_requested",
+            1,
+        ),
+        scenario_parallel_workers_effective=getattr(
+            result,
+            "scenario_parallel_workers_effective",
+            1,
+        ),
+        scenario_parallel_backend=getattr(
+            result,
+            "scenario_parallel_backend",
+            "sequential",
+        ),
+        ac_solver_threads_per_worker=getattr(
+            result,
+            "ac_solver_threads_per_worker",
+            1,
+        ),
+        scenario_oracle_batch_wall_seconds=getattr(
+            result,
+            "scenario_oracle_batch_wall_seconds",
+            0.0,
+        ),
+        scenario_oracle_work_seconds=getattr(
+            result,
+            "scenario_oracle_work_seconds",
+            0.0,
+        ),
+        scenario_oracle_concurrency_ratio=getattr(
+            result,
+            "scenario_oracle_concurrency_ratio",
+            1.0,
+        ),
+        scenario_parallel_worker_failure_count=getattr(
+            result,
+            "scenario_parallel_worker_failure_count",
+            0,
+        ),
     )
 
 
@@ -1395,6 +1470,28 @@ def render_pglib_publication_benchmark_report(
         f"{row.termination_reason} | {row.repeated_master_point_count} |"
         for row in result.rows
     )
+    luo_rows = tuple(
+        row for row in result.rows if row.method in {"B3", "B4", "B5", "M"}
+    )
+    if luo_rows:
+        lines.extend((
+            "",
+            "## Scenario Oracle Resources",
+            "",
+            "| Method | Backend | Workers requested | Workers effective | AC threads/worker | Batch wall (s) | Oracle work (s) | Work/wall | Worker failures |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ))
+        lines.extend(
+            f"| {row.method} | {row.scenario_parallel_backend} | "
+            f"{row.scenario_parallel_workers_requested} | "
+            f"{row.scenario_parallel_workers_effective} | "
+            f"{row.ac_solver_threads_per_worker} | "
+            f"{row.scenario_oracle_batch_wall_seconds:.3f} | "
+            f"{row.scenario_oracle_work_seconds:.3f} | "
+            f"{row.scenario_oracle_concurrency_ratio:.3f} | "
+            f"{row.scenario_parallel_worker_failure_count} |"
+            for row in luo_rows
+        )
     lines.extend(("", "## Interpretation", ""))
     if (
         "B1" in rows_by_method
@@ -1443,6 +1540,12 @@ def render_pglib_publication_benchmark_report(
             f"This run records `{rows_by_method['M'].branching_oracles}` M branching "
             "oracles; zero means the case supplies no spatial-branching benefit "
             "evidence."
+        )
+    if luo_rows:
+        lines.append(
+            "Scenario parallelism changes only the execution schedule: every "
+            "active scenario oracle is solved, and cuts are aggregated in the "
+            "declared scenario order."
         )
     if has_pobbt_time_limits:
         lines.append(

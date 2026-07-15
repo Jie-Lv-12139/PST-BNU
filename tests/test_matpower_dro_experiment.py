@@ -99,11 +99,26 @@ class MatpowerDROExperimentTests(unittest.TestCase):
             minimum_calibration_batch_count=3,
             minimum_test_batch_count=3,
             oos_ac_time_limit_seconds_per_solve=1.0,
+            scenario_parallel_workers=2,
+            scenario_parallel_backend="spawn_process",
+            ac_solver_threads_per_worker=3,
             solve_luo=solve_luo,
             solve_ac=solve_ac,
         )
 
         self.assertEqual(len(solve_calls), 3)
+        self.assertTrue(
+            all(call["scenario_parallel_workers"] == 2 for call in solve_calls)
+        )
+        self.assertTrue(
+            all(
+                call["scenario_parallel_backend"] == "spawn_process"
+                for call in solve_calls
+            )
+        )
+        self.assertTrue(
+            all(call["ac_solver_threads_per_worker"] == 3 for call in solve_calls)
+        )
         self.assertEqual(result.status, "PASS")
         self.assertEqual(result.radius_decision.selected_total_variation_radius, 0.1)
         self.assertEqual(result.dro_vs_saa_assessment.status, "PASS")

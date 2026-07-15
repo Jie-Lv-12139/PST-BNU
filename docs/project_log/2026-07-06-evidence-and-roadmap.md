@@ -1748,3 +1748,68 @@ large run for a valid decomposition.
   experiment design. Overall status remains `PARTIAL / NOT READY FOR TRANS`:
   the G4 mathematical and software loop is implemented, while the held-out
   result and multi-scenario G3 scale evidence remain unexecuted.
+
+## 2026-07-16 Plan A: All-Scenario Luo Parallel Recourse
+
+- Confirmed Plan A after auditing the actual bottleneck rather than adding
+  another detached module. The implementation previously solved every active
+  Luo scenario oracle serially. This was mathematically valid but not a fair
+  computational realization of Luo-Mehrotra's experiment: Algorithm 1 solves
+  the second-stage problem for every scenario, while the paper reports using
+  60 cores for those scenario programs and attributes roughly `76%-96%` of
+  wall time to scenario work. The accepted acceleration therefore preserves
+  every active scenario and parallelizes only their execution.
+- Added a persistent `spawn` process scheduler to `matpower_luo.py`. Requested
+  workers are capped by active scenario count, scenarios run in deterministic
+  waves under one residual outer deadline, unused wave budget rolls forward,
+  and results are restored to declared scenario order before the ambiguity LP
+  and BNU/CGLP aggregation. The one-worker path recovers the previous shared
+  sequential budget. The same scheduler drives main-loop and optional final
+  branching-certificate oracles; pOBBT preprocessing remains under its existing
+  separate shared sequential budget.
+- Added explicit solver-resource isolation. Each worker receives an ACOPF
+  `Threads` value, default one, through both direct B3 AC recovery and the
+  fixed-tap Kocuk spatial solver. The process pool is sized to the effective
+  scenario width rather than the requested ceiling. Worker exceptions are
+  raised and close the pool; they are not silently converted to a valid cut or
+  a favorable `PARTIAL` row.
+- Added iteration- and run-level resource ledgers: requested/effective workers,
+  backend, AC threads per worker, scenario-batch wall, summed oracle work,
+  work/wall concurrency ratio, and worker failures. Publication JSON and
+  Markdown, the named-case CLI, and the DRO TRAIN/CALIBRATION/TEST driver now
+  carry the same resource contract. This is a computational schedule only; it
+  changes no PST cost, first-stage selector, AC/SOCP physics, Kocuk tree,
+  scenario set, ambiguity set, CGLP row, aggregation, or stopping proof.
+- Ran an actual sequential/parallel equivalence gate on case5, taps
+  `(-2,0,2)`, two spatial scenarios, full-L1 radius `0.1`, and manifest
+  fingerprint
+  `8579d45359e78390c8b416e0f9d036136609a7f1a384c4ddb19bb804291aac19`.
+  B3 is exactly identical across one-worker sequential and two-worker `spawn`:
+  nonzero tap `(-2,)`, LB `14999.88094008029`, UB
+  `15005.084630132067`, gap `0.0346795%`, three master iterations, six
+  scenario oracles, and three CGLP cuts. Scenario-batch wall is `7.123 s`
+  sequential versus `4.552 s` parallel, with concurrency ratio `1.663` in the
+  parallel run. The evidence is in
+  `pglib_case5_comparators_parallel-a-b3-seq1.json/.md` and
+  `pglib_case5_comparators_parallel-a-b3-spawn2.json/.md`.
+- Ran the full M path on the same manifest with two workers, seven spatial
+  nodes per main oracle, and a required branching certificate. The M row is
+  `PASS`: strict Luo and integrated Kocuk-Luo both pass, tap is nonzero
+  `(-2,)`, LB is `15005.084596798788`, UB is `15005.084630132067`, gap is
+  `2.2215e-7%`, and all eight scenario oracles return in declared order. The
+  run records 36 spatial nodes, six certificate nodes, four CGLP cuts including
+  one certificate cut, 32 pOBBT cuts, AC balance residual `8.547e-12`, zero
+  limit violation, scenario work `128.641 s`, batch wall `65.485 s`, and
+  concurrency ratio `1.964`. The evidence is
+  `pglib_case5_comparators_parallel-a-m-spawn2-cert.json/.md`.
+- The matrix-level status of these algorithm-only gates remains honestly
+  `PARTIAL` because B1 was deliberately omitted; they do not establish
+  publication-scale G3 superiority, repeated timing, or held-out G4 benefit.
+  The final focused scheduler/Luo/publication/DRO regression passes `84` tests
+  in `81.182 s`; both experiment CLIs expose the worker/backend/thread
+  contract, and Python compilation plus `git diff --check` pass.
+  The immediate next experiment is no longer another single-scenario tuning
+  run. When compute is available, use this scheduler in the frozen
+  multi-scenario case118 bridge and case30 spatial/OOS program, then compare
+  solver resources and repeated wall distributions. Overall status remains
+  `PARTIAL / NOT READY FOR TRANS`.
