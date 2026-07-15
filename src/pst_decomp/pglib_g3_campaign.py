@@ -12,6 +12,7 @@ from typing import Literal, Mapping, Sequence
 
 
 G3_METHODS = ("B2", "B3", "B4", "B5", "M")
+G3_REQUIRED_COMPARATORS = ("B2", "B3", "B4", "B5")
 G3Phase = Literal["WARMUP", "TIMED"]
 _CAMPAIGN_ID = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
 _EXPECTED_CASE_NAMES = {
@@ -57,6 +58,7 @@ class G3CampaignConfig:
     method_order_seed: int
     process_timeout_seconds: float
     matrix_arguments: tuple[str, ...]
+    required_comparators: tuple[str, ...] = G3_REQUIRED_COMPARATORS
     minimum_gap_improvement_pp: float = 0.01
     minimum_wall_speedup_fraction: float = 0.05
     gap_noninferiority_tolerance_pp: float = 0.01
@@ -76,8 +78,12 @@ class G3CampaignConfig:
             or any(method not in G3_METHODS for method in self.methods)
         ):
             raise ValueError("G3 campaign methods must be unique B2-B5/M methods")
-        if not {"B3", "B4", "M"}.issubset(self.methods):
-            raise ValueError("formal G3 campaign requires B3, B4, and M")
+        if tuple(self.required_comparators) != G3_REQUIRED_COMPARATORS:
+            raise ValueError(
+                "formal G3 campaign requires B2, B3, B4, and B5 comparators"
+            )
+        if not {*G3_REQUIRED_COMPARATORS, "M"}.issubset(self.methods):
+            raise ValueError("formal G3 campaign requires B2-B5 and M")
         _positive_integer(self.warmup_count, "G3 warm-up count")
         if (
             isinstance(self.timed_repetition_count, bool)
@@ -279,6 +285,7 @@ class G3CampaignConfig:
             **asdict(self),
             "methods": list(self.methods),
             "matrix_arguments": list(self.matrix_arguments),
+            "required_comparators": list(self.required_comparators),
             "case_name": self.case_name,
             "pst_count": self.pst_count,
             "comparison_core_budget": self.comparison_core_budget,
@@ -296,6 +303,7 @@ class G3CampaignConfig:
             "method_order_seed",
             "process_timeout_seconds",
             "matrix_arguments",
+            "required_comparators",
             "minimum_gap_improvement_pp",
             "minimum_wall_speedup_fraction",
             "gap_noninferiority_tolerance_pp",
@@ -326,6 +334,12 @@ class G3CampaignConfig:
                 method_order_seed=record["method_order_seed"],
                 process_timeout_seconds=record["process_timeout_seconds"],
                 matrix_arguments=tuple(record["matrix_arguments"]),
+                required_comparators=tuple(
+                    record.get(
+                        "required_comparators",
+                        G3_REQUIRED_COMPARATORS,
+                    )
+                ),
                 **{
                     key: record.get(key, value)
                     for key, value in defaults.items()
@@ -1079,14 +1093,17 @@ def analyze_g3_campaign(
     )
     required_pairs = {
         item.comparator: item for item in pairwise
-        if item.comparator in {"B3", "B4"}
+        if item.comparator in plan.config.required_comparators
     }
     integrity_complete = (
         not errors
         and len(observed) == len(timed_specs)
         and len(eligible) == len(timed_specs)
     )
-    if not integrity_complete or set(required_pairs) != {"B3", "B4"}:
+    if (
+        not integrity_complete
+        or set(required_pairs) != set(plan.config.required_comparators)
+    ):
         instance_conclusion = "PARTIAL"
     elif any(item.conclusion == "PARTIAL" for item in required_pairs.values()):
         instance_conclusion = "PARTIAL"
@@ -1242,8 +1259,10 @@ def render_g3_campaign_report(report: PGLibG3CampaignReport) -> str:
         "a seeded cyclic method-order rotation. Artifact eligibility requires",
         "identical study/scenario identities, the declared common-core ledger,",
         "finite anytime bounds, physical AC audits, and peak-memory accounting.",
-        "A POSITIVE instance must improve over both B3 and B4 under the frozen",
-        "thresholds. Transactions-level G3 requires a predeclared majority over",
+        "A POSITIVE instance must improve over B2-B5 under the frozen",
+        "thresholds. For B2, only gap or wall is an admissible claim metric;",
+        "scenario-oracle counts are not comparable to direct extensive-form",
+        "work. Transactions-level G3 requires a predeclared majority over",
         "at least three complete nontrivial instance campaigns.",
     ))
     return "\n".join(lines) + "\n"
@@ -1317,7 +1336,8 @@ def _pairwise_comparison(plan, comparator, by_run_id):
     ):
         positive.append("wall")
     if (
-        oracle_gain >= plan.config.minimum_oracle_reduction
+        comparator != "B2"
+        and oracle_gain >= plan.config.minimum_oracle_reduction
         and gap_noninferior
         and wall_noninferior
     ):

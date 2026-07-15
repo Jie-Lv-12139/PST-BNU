@@ -207,8 +207,10 @@ class PGLibG3CampaignPlanTests(unittest.TestCase):
     def test_invalid_campaign_contracts_fail_before_any_solver_call(self):
         with self.assertRaisesRegex(ValueError, "at least three"):
             _config(timed_repetition_count=2)
-        with self.assertRaisesRegex(ValueError, "requires B3, B4, and M"):
+        with self.assertRaisesRegex(ValueError, "requires B2-B5 and M"):
             _config(methods=("B2", "B5", "M"))
+        with self.assertRaisesRegex(ValueError, "requires B2, B3, B4, and B5"):
+            _config(required_comparators=("B3", "B4"))
         with self.assertRaisesRegex(ValueError, "owns matrix option"):
             _config(matrix_arguments=_config().matrix_arguments + ("--methods", "M"))
         invalid_core = list(_config().matrix_arguments)
@@ -290,6 +292,14 @@ class PGLibG3CampaignPlanTests(unittest.TestCase):
             self.assertEqual(len(record["campaigns"]), 3)
             self.assertEqual(record["required_positive_count"], 2)
             self.assertEqual(
+                record["required_comparators"],
+                ["B2", "B3", "B4", "B5"],
+            )
+            self.assertEqual(
+                record["decision_rule"],
+                "claim_aligned_strict_positive_instance_majority",
+            )
+            self.assertEqual(
                 sum(item["timed_run_count"] for item in record["campaigns"]),
                 45,
             )
@@ -315,7 +325,7 @@ class PGLibG3CampaignPlanTests(unittest.TestCase):
                 suite_cli.main()
             raw_path = (
                 output
-                / "g3-pglib-case30-case57-case118-tv5-core5-budget300s"
+                / "g3-pglib-case30-case57-case118-tv5-core5-budget300s-claim-gated"
                 / "report.json"
             )
             record = json.loads(raw_path.read_text())
@@ -382,13 +392,20 @@ class PGLibG3CampaignPlanTests(unittest.TestCase):
 
 
 class PGLibG3CampaignAnalysisTests(unittest.TestCase):
-    def _observations(self, directory, *, m_gap=4.0):
+    def _observations(
+        self,
+        directory,
+        *,
+        m_gap=4.0,
+        b2_metrics=(6.0, 80.0, 2),
+        b5_metrics=(5.0, 85.0, 7),
+    ):
         plan = build_g3_campaign_plan(_config())
         metrics = {
-            "B2": (6.0, 80.0, 2),
+            "B2": b2_metrics,
             "B3": (10.0, 100.0, 10),
             "B4": (8.0, 90.0, 8),
-            "B5": (5.0, 85.0, 7),
+            "B5": b5_metrics,
             "M": (m_gap, 80.0, 6),
         }
         observations = []
@@ -422,12 +439,47 @@ class PGLibG3CampaignAnalysisTests(unittest.TestCase):
         self.assertEqual(report.eligible_timed_runs, 15)
         self.assertIn("gap", pairs["B3"].positive_metrics)
         self.assertIn("gap", pairs["B4"].positive_metrics)
+        self.assertIn("gap", pairs["B5"].positive_metrics)
+        self.assertIn("gap", pairs["B2"].positive_metrics)
         self.assertIn("single instance cannot close", render_g3_campaign_report(report))
         json.loads(report.to_json())
         self.assertEqual(
             type(report).from_record(json.loads(report.to_json())),
             report,
         )
+
+    def test_winning_ablations_but_losing_direct_b2_is_negative(self):
+        with tempfile.TemporaryDirectory() as directory:
+            plan, observations = self._observations(
+                directory,
+                b2_metrics=(3.0, 70.0, 100),
+            )
+            report = analyze_g3_campaign(plan, observations)
+
+        pairs = {item.comparator: item for item in report.pairwise_comparisons}
+        self.assertEqual(report.status, "PASS")
+        self.assertEqual(pairs["B3"].conclusion, "POSITIVE")
+        self.assertEqual(pairs["B4"].conclusion, "POSITIVE")
+        self.assertEqual(pairs["B5"].conclusion, "POSITIVE")
+        self.assertEqual(pairs["B2"].median_oracle_reduction, 94.0)
+        self.assertNotIn("scenario_oracles", pairs["B2"].positive_metrics)
+        self.assertEqual(pairs["B2"].conclusion, "NEGATIVE")
+        self.assertEqual(report.instance_conclusion, "NEGATIVE")
+
+    def test_winning_direct_and_weaker_ablations_but_losing_b5_is_negative(self):
+        with tempfile.TemporaryDirectory() as directory:
+            plan, observations = self._observations(
+                directory,
+                b5_metrics=(3.0, 70.0, 100),
+            )
+            report = analyze_g3_campaign(plan, observations)
+
+        pairs = {item.comparator: item for item in report.pairwise_comparisons}
+        self.assertEqual(pairs["B2"].conclusion, "POSITIVE")
+        self.assertEqual(pairs["B3"].conclusion, "POSITIVE")
+        self.assertEqual(pairs["B4"].conclusion, "POSITIVE")
+        self.assertEqual(pairs["B5"].conclusion, "NEGATIVE")
+        self.assertEqual(report.instance_conclusion, "NEGATIVE")
 
     def test_missing_memory_or_scenario_mismatch_makes_campaign_partial(self):
         with tempfile.TemporaryDirectory() as directory:

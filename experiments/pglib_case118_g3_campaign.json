@@ -45,6 +45,12 @@
   "minimum_wall_speedup_fraction": 0.05,
   "physical_tolerance": 1e-06,
   "process_timeout_seconds": 420.0,
+  "required_comparators": [
+    "B2",
+    "B3",
+    "B4",
+    "B5"
+  ],
   "timed_repetition_count": 3,
   "wall_noninferiority_tolerance_fraction": 0.05,
   "warmup_count": 1

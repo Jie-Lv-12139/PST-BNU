@@ -221,8 +221,11 @@ remains timed and must be reported; it cannot be hidden from method wall time.
 
 ### Gate G3: Algorithmic Benefit
 
-- Full method improves median final gap, wall time, or oracle calls over B3 and
-  B4 on a predeclared majority of nontrivial instances.
+- Full method improves median final gap or wall time over the direct B2 model,
+  and improves median final gap, wall time, or oracle calls over every B3-B5
+  ablation, on a predeclared majority of nontrivial instances. Scenario-oracle
+  counts are not a comparison metric against B2 because an extensive-form solve
+  has no equivalent oracle-call unit.
 - B2 and all Luo ablations use the same declared stagewise core budget and
   report the effective worker/thread ledger; an unrestricted B2 MISOCP is not
   an eligible timing comparator.
@@ -240,10 +243,13 @@ remains timed and must be reported; it cannot be hidden from method wall time.
   noninferiority within `0.01` percentage point; oracle improvement also
   requires wall noninferiority within `5%`. `time` is complete method wall;
   external process wall is reported as a secondary audit.
-- A complete instance is positive only when M improves by at least one frozen
-  metric against both B3 and B4. Transactions-level G3 requires at least three
-  complete predeclared nontrivial instances and a strict positive majority. A
-  single positive campaign must remain `NOT_COMPLETE_SINGLE_INSTANCE`.
+- A complete instance is positive only when M improves by at least one
+  admissible frozen metric against each of B2-B5. Beating B3/B4 while losing to
+  B2 is negative for the decomposition-value claim; losing to root-only B5 is
+  negative for the spatial-branching contribution. Transactions-level G3
+  requires at least three complete predeclared nontrivial instances and a
+  strict positive majority. A single positive campaign must remain
+  `NOT_COMPLETE_SINGLE_INSTANCE`.
 
 ### Gate G4: DRO Benefit
 
@@ -573,9 +579,11 @@ The former one-off case118 bridge command is superseded by the frozen G3 suite
 use four PSTs, 13 taps, five scenarios, a 300-second method budget, and five
 cores. Each campaign adds one warm-up per method, three paired timed
 repetitions, seeded cyclic ordering, peak-memory measurement, environment
-hashes, and automatic B3/B4-versus-M assessment. The suite fixes all three
-campaign IDs and plan fingerprints before execution; two positive complete
-instances are required. Inspecting the exact 60-run suite plan is
+hashes, and automatic B2-B5-versus-M assessment. B2 is claim-eligible only
+on paired gap or wall; its oracle count is retained descriptively but cannot
+make the pair positive. The suite fixes all three campaign IDs and plan
+fingerprints before execution; two positive complete instances are required.
+Inspecting the exact 60-run suite plan is
 computation-free:
 
 ```bash

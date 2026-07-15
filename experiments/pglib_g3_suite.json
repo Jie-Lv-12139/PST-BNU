@@ -2,26 +2,28 @@
   "campaigns": [
     {
       "campaign_id": "g3-case30-tv5-core5-budget300s",
-      "plan_fingerprint": "df49a87ab787626bf4af49aaea333fb427ca3c0167429aece6c6f7f0d0a5866f",
+      "plan_fingerprint": "57a41c315c024ba7ac3902e25007131c310e72bf72cd41c06b77c7234393287f",
       "spec_path": "experiments/pglib_case30_g3_campaign.json"
     },
     {
       "campaign_id": "g3-case57-tv5-core5-budget300s",
-      "plan_fingerprint": "f15b149808aac49d97c1ff21ba1cae7944e4afd6514957955ff6661c7ae8dfbb",
+      "plan_fingerprint": "b93dc0be508e9e2132c755cde1d7f94f8c337377d248764e3bf07250fcba4b6f",
       "spec_path": "experiments/pglib_case57_g3_campaign.json"
     },
     {
       "campaign_id": "g3-case118-tv5-core5-budget300s",
-      "plan_fingerprint": "ece993de159ca9602a78e5ae10993bac318a0b68404158434c6aebbc779a6e6b",
+      "plan_fingerprint": "a32887e02c1a34167ac39b264514b5cad507810be70c6fad730b0172fb0b2e36",
       "spec_path": "experiments/pglib_case118_g3_campaign.json"
     }
   ],
-  "decision_rule": "strict_positive_instance_majority",
+  "decision_rule": "claim_aligned_strict_positive_instance_majority",
   "minimum_campaign_count": 3,
   "proposed_method": "M",
   "required_comparators": [
+    "B2",
     "B3",
-    "B4"
+    "B4",
+    "B5"
   ],
-  "suite_id": "g3-pglib-case30-case57-case118-tv5-core5-budget300s"
+  "suite_id": "g3-pglib-case30-case57-case118-tv5-core5-budget300s-claim-gated"
 }

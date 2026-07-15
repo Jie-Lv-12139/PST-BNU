@@ -1974,3 +1974,35 @@ large run for a valid decomposition.
   status remains `PARTIAL / NOT READY FOR TRANS`; the next empirical work is
   still the frozen repeated G3 suite followed by held-out G4 when compute is
   available.
+
+## 2026-07-16 Plan A: Claim-Aligned G3 Direct-And-Spatial Gate
+
+- Corrected a decision-rule mismatch before spending the frozen G3 compute
+  budget. The paper-level decomposition claim compares M with the direct
+  finite-disjunction B2 formulation, but the previous instance conclusion
+  required positive pairs only against B3 and B4. It also omitted root-only B5,
+  the comparator that isolates the value of spatial branching. It could
+  therefore have labeled an instance `POSITIVE` while either the direct model
+  or the no-spatial-branching ablation remained faster and tighter.
+- Every formal campaign now freezes `(B2,B3,B4,B5)` as required comparators. M
+  must have at least one admissible positive paired metric against each
+  comparator before the instance is positive. Gap and complete method wall are
+  admissible against B2; scenario-oracle calls are not, because no equivalent
+  oracle-call work unit exists for an extensive-form MISOCP. B3-B5 retain gap,
+  wall, and oracle metrics with the existing noninferiority guards.
+- The suite decision rule is now
+  `claim_aligned_strict_positive_instance_majority`, and the output suite ID is
+  suffixed `claim-gated` so it cannot be confused with the superseded analysis
+  contract. The refreshed case30/case57/case118 plan fingerprints are
+  `57a41c31...`, `b93dc0be...`, and `a32887e0...`; execution remains the same
+  60-run, 45-timed-run, five-core protocol.
+- Added a counterexample regression in which M beats B3 and B4, B2 has better
+  gap and wall, and B2 is assigned 100 descriptive oracle calls. The B2 oracle
+  difference is ignored for the claim and the instance is correctly
+  `NEGATIVE`. A second counterexample makes M beat B2/B3/B4 but lose to B5 and
+  likewise requires `NEGATIVE`. The computation-free suite plan, all `17` G3
+  campaign tests, and `8` theory-closure tests pass; compilation and
+  `git diff --check` also pass.
+  No publication solve was launched. Overall status remains
+  `PARTIAL / NOT READY FOR TRANS` pending execution of the corrected G3 suite
+  and held-out G4.

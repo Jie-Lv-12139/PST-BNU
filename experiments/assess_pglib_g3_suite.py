@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from pst_decomp.pglib_g3_campaign import (
+    G3_REQUIRED_COMPARATORS,
     G3CampaignConfig,
     PGLibG3CampaignReport,
     analyze_g3_campaign,
@@ -146,10 +147,11 @@ def _load_suite(path: Path) -> dict[str, object]:
     if (
         not isinstance(record["suite_id"], str)
         or _SUITE_ID.fullmatch(record["suite_id"]) is None
-        or record["decision_rule"] != "strict_positive_instance_majority"
+        or record["decision_rule"]
+        != "claim_aligned_strict_positive_instance_majority"
         or record["minimum_campaign_count"] != 3
         or record["proposed_method"] != "M"
-        or record["required_comparators"] != ["B3", "B4"]
+        or record["required_comparators"] != list(G3_REQUIRED_COMPARATORS)
     ):
         raise ValueError("G3 suite decision protocol is invalid")
     campaigns = record["campaigns"]
@@ -218,7 +220,8 @@ def _render_suite(record) -> str:
         f"Required positives: {assessment['required_positive_count']}",
         "",
         "PASS requires all frozen campaigns to be complete and a strict positive",
-        "majority. Missing or ineligible campaign evidence remains PARTIAL.",
+        "majority in which M beats direct B2 and every B3-B5 ablation under the",
+        "claim-aligned metric rules. Missing or ineligible evidence is PARTIAL.",
     ))
     return "\n".join(lines) + "\n"
 

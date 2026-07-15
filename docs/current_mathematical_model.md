@@ -11,7 +11,8 @@ truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and held-out
 G4 experiment pipeline (not yet publication-scale executed), and the
 resource-audited all-scenario Luo oracle scheduler with a stagewise common-core
 B2/Luo comparison protocol, plus a frozen repeated-run G3 campaign and paired
-cross-instance decision rule (not yet publication-scale executed)
+claim-aligned B2-B5 cross-instance decision rule (not yet publication-scale
+executed)
 
 Publication Readiness: PARTIAL
 
@@ -45,7 +46,7 @@ second-stage AC/SOCP recourse equations.
 | Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
 | Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
 | Common B0-B5/M experiment surface, named cases, artifacts, and CLI | `pglib_publication_benchmark.py`, `pglib_small_case_matrix.py`, `experiments/run_pglib_small_case_matrix.py` |
-| Predeclared G3 repetitions, artifact/resource audits, paired method statistics, and cross-instance majority gate | `pglib_g3_campaign.py`, `experiments/run_pglib_g3_campaign.py`, `experiments/assess_pglib_g3_suite.py`, `experiments/pglib_g3_suite.json` |
+| Predeclared G3 repetitions, artifact/resource audits, B2-B5 paired statistics, and claim-aligned cross-instance majority gate | `pglib_g3_campaign.py`, `experiments/run_pglib_g3_campaign.py`, `experiments/assess_pglib_g3_suite.py`, `experiments/pglib_g3_suite.json` |
 | Power-factor-preserving spatial scenarios, immutable split manifests, and common scenario resolution | `matpower_uncertainty.py`, `matpower_direct_disjunction.py`, `matpower_luo.py`, `pglib_publication_benchmark.py` |
 | Fixed-tap OOS AC recourse, paired inference, radius calibration, and the held-out G4 driver | `matpower_oos_evaluation.py`, `matpower_dro_experiment.py`, `experiments/run_pglib_dro_oos.py` |
 
@@ -479,9 +480,15 @@ values favor M. Before any result is run, the current campaign freezes
 wall speedup, and one call as the minimum scenario-oracle reduction. A wall
 claim also requires gap noninferiority within `0.01` percentage point. An
 oracle claim requires both that gap condition and wall noninferiority within
-`5%`. An instance is `POSITIVE` only if all three timed pairs are eligible and
-M has at least one positive metric against each of B3 and B4. Otherwise a
-complete instance is `NEGATIVE`; missing or ineligible evidence is `PARTIAL`.
+`5%`. Scenario-oracle counts are internal decomposition work units and are not
+comparable with B2's extensive-form solve, so only gap or wall can establish a
+positive M-versus-B2 result. An instance is `POSITIVE` only if every required
+timed repetition pair is eligible and M has at least one admissible positive
+metric against each of B2-B5. Thus losing to the direct formulation or to
+root-only B5 cannot support the full-method claim, even if M beats the other
+decomposition ablations.
+Otherwise a complete instance is `NEGATIVE`; missing or ineligible evidence is
+`PARTIAL`.
 
 Eligibility is checked from raw artifacts rather than process return codes
 alone. Each artifact must match the frozen case, dataset, PST count and cycle
@@ -509,13 +516,15 @@ positive_instance_count >= floor(instance_count / 2) + 1.
 
 The frozen suite contains four-PST, 13-tap case30, case57, and case118
 campaigns with five scalar scenarios and the same 300-second/five-core
-protocol. Their plan fingerprints are fixed in `pglib_g3_suite.json`; the suite
-assessor rejects a changed fingerprint, rereads and reaudits every raw timed
-artifact, verifies each immutable execution state and a common code/solver
-environment, recomputes the paired report, and applies the majority rule only
-to complete eligible evidence. Thus no single case can be converted into
-Transactions-level G3 closure. This layer changes no optimization model or
-physical equation.
+protocol. Each campaign records `(B2,B3,B4,B5)` as its immutable required
+comparators. Their plan fingerprints are fixed in `pglib_g3_suite.json`; the
+suite assessor rejects a changed fingerprint, rereads and reaudits every raw
+timed artifact, verifies each immutable execution state and a common
+code/solver environment, recomputes the claim-aligned paired report, and
+applies the majority rule only to complete eligible evidence. Thus no single
+case, and no result that loses to B2 or any required ablation, can be converted
+into Transactions-level G3 closure. This layer changes no optimization model
+or physical equation.
 
 ### Direct B2 And Root-Only B5 Comparators
 
