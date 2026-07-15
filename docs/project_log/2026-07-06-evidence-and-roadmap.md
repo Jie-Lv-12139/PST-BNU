@@ -2041,3 +2041,38 @@ large run for a valid decomposition.
   compilation and `git diff --check` pass. No AC, G3, or G4 solver workload was
   launched. Overall status remains `PARTIAL / NOT READY FOR TRANS` pending the
   corrected repeated G3 suite and frozen held-out G4 execution.
+
+## 2026-07-16 Plan A: Resource-Controlled OOS AC Scheduler
+
+- Removed the main avoidable G4 runtime bottleneck without launching the
+  publication workload. Under the frozen default split, calibration alone
+  evaluates four radius policies on `20 x 20` scenarios, and TEST evaluates up
+  to three policies on another `20 x 20` scenarios: up to `2,800` independent
+  fixed-tap nonconvex ACOPFs. The previous implementation solved every row
+  serially even though the rows are independent conditional on the fixed taps.
+- Added a dedicated OOS batch executor. Requests are frozen in
+  `(batch, scenario, policy)` order, run in consecutive waves through a
+  batch-persistent `spawn` process pool, and restored to that order before any
+  radius decision or paired statistic. The sequential one-worker path remains
+  the reference. A worker exception propagates and aborts the evaluation rather
+  than being converted into a missing or favorable row.
+- Added an independent OOS resource contract with requested/effective workers,
+  backend, and Gurobi threads per worker. The maximum declared concurrent OOS
+  solver threads are `W_OOS H_OOS`; training and OOS stages do not overlap. Each
+  worker receives `MatpowerACOPFSolveOptions(threads=H_OOS)`. Raw calibration
+  and TEST records now include split wall time, summed AC work, work/wall
+  concurrency ratio, and worker-failure count.
+- The G4 CLI now exposes `--oos-parallel-workers`,
+  `--oos-parallel-backend`, and
+  `--oos-ac-solver-threads-per-worker`; the publication command declares four
+  one-thread workers. Top-level JSON retains the requested resource contract
+  even if a training or calibration gate terminates before TEST.
+- Scheduler regressions force out-of-order completion and verify that raw OOS
+  rows remain ordered, validate the three-thread worker solve option, prove
+  worker exceptions propagate, and reject an invalid multiworker-sequential
+  contract before any training solve. The focused OOS/DRO/CLI/uncertainty/theory
+  suite passes `32` tests; Python compilation, CLI parsing, and
+  `git diff --check` pass. No AC, G3, or G4 solver workload was launched, so no
+  empirical speedup is claimed. Overall status remains
+  `PARTIAL / NOT READY FOR TRANS`; the next protocol task is freezing the G4
+  plan and then executing G3/G4 when resources are available.

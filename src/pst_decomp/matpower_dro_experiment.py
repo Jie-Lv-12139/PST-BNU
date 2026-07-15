@@ -79,6 +79,11 @@ class MatpowerDROExperimentResult:
     test_batch_fingerprints: tuple[str, ...]
     radius_candidates: tuple[float, ...]
     maximum_mean_cost_increase_fraction: float
+    oos_ac_time_limit_seconds_per_solve: float
+    oos_ac_relative_gap_tolerance: float
+    oos_parallel_workers_requested: int
+    oos_parallel_backend_requested: str
+    oos_ac_solver_threads_per_worker: int
     training_runs: tuple[DROTrainingRun, ...]
     calibration_evaluation: OutOfSampleEvaluationResult | None
     radius_decision: RadiusCalibrationDecision | None
@@ -127,6 +132,21 @@ class MatpowerDROExperimentResult:
             "radius_candidates": list(self.radius_candidates),
             "maximum_mean_cost_increase_fraction": (
                 self.maximum_mean_cost_increase_fraction
+            ),
+            "oos_ac_time_limit_seconds_per_solve": (
+                self.oos_ac_time_limit_seconds_per_solve
+            ),
+            "oos_ac_relative_gap_tolerance": (
+                self.oos_ac_relative_gap_tolerance
+            ),
+            "oos_parallel_workers_requested": (
+                self.oos_parallel_workers_requested
+            ),
+            "oos_parallel_backend_requested": (
+                self.oos_parallel_backend_requested
+            ),
+            "oos_ac_solver_threads_per_worker": (
+                self.oos_ac_solver_threads_per_worker
             ),
             "training_runs": [asdict(run) for run in self.training_runs],
             "calibration_evaluation": (
@@ -187,6 +207,9 @@ def run_matpower_dro_experiment(
     require_branching_certificate: bool = False,
     oos_ac_time_limit_seconds_per_solve: float = 60.0,
     oos_ac_relative_gap_tolerance: float = 1e-6,
+    oos_parallel_workers: int = 1,
+    oos_parallel_backend: str = "auto",
+    oos_ac_solver_threads_per_worker: int = 1,
     cvar_level: float = 0.95,
     minimum_calibration_batch_count: int = 20,
     minimum_test_batch_count: int = 20,
@@ -234,6 +257,11 @@ def run_matpower_dro_experiment(
         or maximum_mean_cost_increase_fraction < 0.0
     ):
         raise ValueError("DRO mean-cost increase fraction must be nonnegative")
+    _validate_oos_parallel_resources(
+        workers=oos_parallel_workers,
+        backend=oos_parallel_backend,
+        solver_threads_per_worker=oos_ac_solver_threads_per_worker,
+    )
 
     common_solver_kwargs = {
         "method": "M",
@@ -275,6 +303,11 @@ def run_matpower_dro_experiment(
         tests,
         radii,
         maximum_mean_cost_increase_fraction,
+        oos_ac_time_limit_seconds_per_solve,
+        oos_ac_relative_gap_tolerance,
+        oos_parallel_workers,
+        oos_parallel_backend,
+        oos_ac_solver_threads_per_worker,
         training_runs,
     )
     if any(not run.has_ac_incumbent for run in training_runs):
@@ -322,6 +355,9 @@ def run_matpower_dro_experiment(
         ac_relative_gap_tolerance=oos_ac_relative_gap_tolerance,
         cvar_level=cvar_level,
         minimum_batch_count=minimum_calibration_batch_count,
+        parallel_workers=oos_parallel_workers,
+        parallel_backend=oos_parallel_backend,
+        ac_solver_threads_per_worker=oos_ac_solver_threads_per_worker,
         solve_ac=solve_ac,
     )
     if calibration_evaluation.status != "PASS":
@@ -358,6 +394,9 @@ def run_matpower_dro_experiment(
         ac_relative_gap_tolerance=oos_ac_relative_gap_tolerance,
         cvar_level=cvar_level,
         minimum_batch_count=minimum_test_batch_count,
+        parallel_workers=oos_parallel_workers,
+        parallel_backend=oos_parallel_backend,
+        ac_solver_threads_per_worker=oos_ac_solver_threads_per_worker,
         solve_ac=solve_ac,
     )
     dro_vs_saa = None
@@ -422,6 +461,11 @@ def render_matpower_dro_experiment_report(
         f"- case: `{result.case_name}`",
         f"- training fingerprint: `{result.training_scenario_set_fingerprint}`",
         f"- radius candidates: `{result.radius_candidates}`",
+        "- OOS requested workers/backend/threads: "
+        f"`{result.oos_parallel_workers_requested}/"
+        f"{result.oos_parallel_backend_requested}/"
+        f"{result.oos_ac_solver_threads_per_worker}`",
+        f"- OOS AC relative gap tolerance: `{result.oos_ac_relative_gap_tolerance}`",
         f"- termination: `{result.termination_reason}`",
         "",
         "## Training Policies",
@@ -467,6 +511,18 @@ def render_matpower_dro_experiment_report(
             f"`{result.calibration_evaluation.cost_certification_complete}`",
             "- test AC costs certified: "
             f"`{result.test_evaluation.cost_certification_complete}`",
+            "- OOS AC workers/backend/threads: "
+            f"`{result.test_evaluation.parallel_workers_effective}/"
+            f"{result.test_evaluation.parallel_backend}/"
+            f"{result.test_evaluation.ac_solver_threads_per_worker}`",
+            "- OOS CALIBRATION wall/work/concurrency: "
+            f"`{result.calibration_evaluation.evaluation_wall_seconds:.6g}/"
+            f"{result.calibration_evaluation.ac_solver_work_seconds:.6g}/"
+            f"{result.calibration_evaluation.ac_solver_concurrency_ratio:.6g}`",
+            "- OOS TEST wall/work/concurrency: "
+            f"`{result.test_evaluation.evaluation_wall_seconds:.6g}/"
+            f"{result.test_evaluation.ac_solver_work_seconds:.6g}/"
+            f"{result.test_evaluation.ac_solver_concurrency_ratio:.6g}`",
             "- DRO vs SAA test: "
             f"`{_assessment_status(result.dro_vs_saa_assessment)}`",
             "- DRO vs deterministic test: "
@@ -570,6 +626,11 @@ def _base_result(
     test_batches,
     radii,
     maximum_mean_cost_increase_fraction,
+    oos_ac_time_limit_seconds_per_solve,
+    oos_ac_relative_gap_tolerance,
+    oos_parallel_workers,
+    oos_parallel_backend,
+    oos_ac_solver_threads_per_worker,
     training_runs,
 ):
     return {
@@ -594,6 +655,15 @@ def _base_result(
         "maximum_mean_cost_increase_fraction": (
             maximum_mean_cost_increase_fraction
         ),
+        "oos_ac_time_limit_seconds_per_solve": (
+            oos_ac_time_limit_seconds_per_solve
+        ),
+        "oos_ac_relative_gap_tolerance": oos_ac_relative_gap_tolerance,
+        "oos_parallel_workers_requested": oos_parallel_workers,
+        "oos_parallel_backend_requested": oos_parallel_backend,
+        "oos_ac_solver_threads_per_worker": (
+            oos_ac_solver_threads_per_worker
+        ),
         "training_runs": training_runs,
     }
 
@@ -612,6 +682,21 @@ def _selected_tap_nonzero(training_runs, selected_policy_name):
         None,
     )
     return selected_tap is not None and any(tap != 0 for tap in selected_tap)
+
+
+def _validate_oos_parallel_resources(*, workers, backend, solver_threads_per_worker):
+    for value, label in (
+        (workers, "OOS parallel workers"),
+        (solver_threads_per_worker, "OOS AC solver threads per worker"),
+    ):
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError(f"{label} must be a positive integer")
+    if backend not in {"auto", "sequential", "spawn_process"}:
+        raise ValueError(
+            "OOS parallel backend must be auto, sequential, or spawn_process"
+        )
+    if workers > 1 and backend == "sequential":
+        raise ValueError("sequential OOS backend requires exactly one worker")
 
 
 def _json_safe(value):

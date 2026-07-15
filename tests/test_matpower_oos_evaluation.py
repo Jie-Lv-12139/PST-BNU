@@ -1,7 +1,12 @@
 import json
 import math
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
+from unittest.mock import patch
+
+import pst_decomp.matpower_oos_evaluation as oos_module
 
 from pst_decomp.matpower_oos_evaluation import (
     FixedTapPolicy,
@@ -302,6 +307,133 @@ class MatpowerOutOfSampleEvaluationTests(unittest.TestCase):
             evaluation.policy_summaries[0].pooled_conditional_mean_cost,
             100.0,
         )
+
+    def test_parallel_completion_preserves_oos_row_order_and_resources(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=980),
+            batch_count=2,
+        )
+        policies = (
+            FixedTapPolicy("saa", (0,), "M", 0.0),
+            FixedTapPolicy("dro", (1,), "M", 0.1),
+        )
+        order = {
+            (id(batch.scenarios[0].study), policy.tap_vector): (
+                2 * batch_index + policy_index
+            )
+            for batch_index, batch in enumerate(batches)
+            for policy_index, policy in enumerate(policies)
+        }
+        second_finished = threading.Event()
+        task_threads = []
+
+        def execute(task):
+            index = order[(id(task.study), task.tap_vector)]
+            task_threads.append(task.solver_threads)
+            if index == 0:
+                self.assertTrue(second_finished.wait(timeout=1.0))
+            elif index == 1:
+                second_finished.set()
+            return oos_module._OOSACRecord(
+                result=_ac_result("OPTIMAL", 100.0 + index),
+                wall_seconds=0.1,
+            )
+
+        pool = ThreadPoolExecutor(max_workers=2)
+        with (
+            patch.object(
+                oos_module,
+                "ProcessPoolExecutor",
+                return_value=pool,
+            ) as process_pool,
+            patch.object(
+                oos_module,
+                "_execute_oos_ac_task",
+                side_effect=execute,
+            ),
+        ):
+            evaluation = evaluate_fixed_tap_policies(
+                self.study,
+                policies,
+                batches,
+                evaluation_role="TEST",
+                ac_time_limit_seconds_per_solve=1.0,
+                minimum_batch_count=2,
+                parallel_workers=2,
+                parallel_backend="spawn_process",
+                ac_solver_threads_per_worker=3,
+            )
+
+        self.assertEqual(
+            tuple(row.objective for row in evaluation.scenario_rows),
+            (100.0, 101.0, 102.0, 103.0),
+        )
+        self.assertEqual(evaluation.parallel_workers_requested, 2)
+        self.assertEqual(evaluation.parallel_workers_effective, 2)
+        self.assertEqual(evaluation.parallel_backend, "spawn_process")
+        self.assertEqual(evaluation.ac_solver_threads_per_worker, 3)
+        self.assertEqual(evaluation.parallel_worker_failure_count, 0)
+        self.assertAlmostEqual(evaluation.ac_solver_work_seconds, 0.4)
+        self.assertEqual(task_threads, [3, 3, 3, 3])
+        self.assertEqual(process_pool.call_args.kwargs["max_workers"], 2)
+
+    def test_parallel_oos_worker_exception_propagates(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=990),
+            batch_count=2,
+        )
+        pool = ThreadPoolExecutor(max_workers=2)
+        with (
+            patch.object(
+                oos_module,
+                "ProcessPoolExecutor",
+                return_value=pool,
+            ),
+            patch.object(
+                oos_module,
+                "_execute_oos_ac_task",
+                side_effect=RuntimeError("OOS worker failure"),
+            ),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "OOS worker failure"):
+                evaluate_fixed_tap_policies(
+                    self.study,
+                    (FixedTapPolicy("dro", (1,), "M", 0.1),),
+                    batches,
+                    evaluation_role="TEST",
+                    ac_time_limit_seconds_per_solve=1.0,
+                    minimum_batch_count=2,
+                    parallel_workers=2,
+                    parallel_backend="spawn_process",
+                )
+
+    def test_oos_worker_applies_declared_solver_thread_cap(self):
+        task = oos_module._OOSACTask(
+            study=self.study,
+            tap_vector=(1,),
+            time_limit_seconds=7.0,
+            relative_gap_tolerance=1e-5,
+            solver_threads=3,
+        )
+        with patch.object(
+            oos_module,
+            "solve_fixed_tap_acopf",
+            return_value=_ac_result("OPTIMAL", 100.0),
+        ) as solve_ac:
+            record = oos_module._execute_oos_ac_task(task)
+
+        solve_ac.assert_called_once_with(
+            self.study,
+            (1,),
+            time_limit_seconds=7.0,
+            relative_gap_tolerance=1e-5,
+            solve_options=oos_module.MatpowerACOPFSolveOptions(threads=3),
+        )
+        self.assertEqual(record.result.objective, 100.0)
 
     def test_held_out_g4_rule_falls_back_to_cvar_when_failures_are_zero(self):
         batches = build_spatial_load_scenario_batches(

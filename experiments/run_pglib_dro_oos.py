@@ -97,6 +97,17 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=1e-6,
     )
+    parser.add_argument("--oos-parallel-workers", type=int, default=1)
+    parser.add_argument(
+        "--oos-parallel-backend",
+        choices=("auto", "sequential", "spawn_process"),
+        default="auto",
+    )
+    parser.add_argument(
+        "--oos-ac-solver-threads-per-worker",
+        type=int,
+        default=1,
+    )
     parser.add_argument(
         "--artifact-suffix",
         type=_artifact_suffix,
@@ -179,6 +190,11 @@ def main() -> None:
             args.oos_ac_time_limit_seconds_per_solve
         ),
         oos_ac_relative_gap_tolerance=args.oos_ac_relative_gap_tolerance,
+        oos_parallel_workers=args.oos_parallel_workers,
+        oos_parallel_backend=args.oos_parallel_backend,
+        oos_ac_solver_threads_per_worker=(
+            args.oos_ac_solver_threads_per_worker
+        ),
         minimum_calibration_batch_count=args.calibration_batch_count,
         minimum_test_batch_count=args.test_batch_count,
     )

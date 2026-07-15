@@ -271,6 +271,11 @@ remains timed and must be reported; it cannot be hidden from method wall time.
 - At least one component of the selected positive-radius PST tap vector must be
   nonzero. An all-zero tap cannot close the physical G4 gate even if its paired
   statistics happen to favor DRO.
+- OOS fixed-tap ACOPFs use a separately declared process/thread budget
+  `C_OOS=W_OOS H_OOS`. CALIBRATION and TEST requests must be restored in frozen
+  `(batch, scenario, policy)` order before paired inference. Report complete
+  split wall time, summed AC work, work/wall ratio, backend, effective workers,
+  threads per worker, and failures; worker exceptions invalidate the run.
 
 ### Gate G5: Reproducibility
 
@@ -654,6 +659,9 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_dro_oos.py \
   --ac-solver-threads-per-worker 1 \
   --oos-ac-time-limit-seconds-per-solve 60 \
   --oos-ac-relative-gap-tolerance 1e-6 \
+  --oos-parallel-workers 4 \
+  --oos-parallel-backend spawn_process \
+  --oos-ac-solver-threads-per-worker 1 \
   --max-spatial-nodes 31 \
   --artifact-suffix case30-pst2-spatial-tv
 ```

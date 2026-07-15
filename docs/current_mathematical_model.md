@@ -7,12 +7,12 @@ one- and two-PST gates, the case14 transfer/exactness gate, the case30
 budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
 anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
-truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and held-out
-G4 experiment pipeline (not yet publication-scale executed), and the
-resource-audited all-scenario Luo oracle scheduler with a stagewise common-core
-B2/Luo comparison protocol, plus a frozen repeated-run G3 campaign and paired
-claim-aligned B2-B5 cross-instance decision rule (not yet publication-scale
-executed)
+truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and
+resource-audited held-out G4 experiment pipeline (not yet publication-scale
+executed), and the resource-audited all-scenario Luo oracle scheduler with a
+stagewise common-core B2/Luo comparison protocol, plus a frozen repeated-run G3
+campaign and paired claim-aligned B2-B5 cross-instance decision rule (not yet
+publication-scale executed)
 
 Publication Readiness: PARTIAL
 
@@ -343,6 +343,23 @@ d_r = M_{DRO,r} - M_{baseline,r},
 CI = mean(d) +/- t_{1-a/2,R-1} sd(d) / sqrt(R),
 d_z = mean(d) / sd(d).
 ```
+
+The OOS AC schedule is independent of the mathematical policy comparison.
+Requests are ordered by `(batch, scenario, policy)` and executed in consecutive
+waves using `W_OOS` spawn-process workers and `H_OOS` Gurobi threads per worker.
+The declared concurrent solver-thread ceiling is therefore
+
+```text
+C_OOS = W_OOS H_OOS.
+```
+
+A persistent pool is reused within each CALIBRATION or TEST evaluation, and
+results are restored to the original request order before any paired statistic
+is formed. Worker exceptions propagate instead of becoming favorable missing
+rows. Raw output records requested/effective workers, backend, threads, complete
+evaluation wall time, summed solver work, work/wall ratio, and failure count.
+The one-worker path remains the sequential reference. This scheduling layer
+changes no scenario, tap, AC equation, radius decision, or statistical rule.
 
 The radius is selected only on `CALIBRATION` batches. Candidate radii are first
 screened by the predeclared mean-cost cap relative to radius-zero SAA on the

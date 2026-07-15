@@ -2,6 +2,7 @@ import json
 import math
 import unittest
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 from pst_decomp.matpower_dro_experiment import (
     render_matpower_dro_experiment_report,
@@ -125,11 +126,17 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         self.assertEqual(result.radius_decision.selected_total_variation_radius, 0.1)
         self.assertEqual(result.dro_vs_saa_assessment.status, "PASS")
         self.assertEqual(result.dro_vs_deterministic_assessment.status, "PASS")
+        self.assertEqual(result.oos_parallel_workers_requested, 1)
+        self.assertEqual(result.oos_parallel_backend_requested, "auto")
+        self.assertEqual(result.test_evaluation.parallel_backend, "sequential")
+        self.assertEqual(result.test_evaluation.parallel_workers_effective, 1)
         self.assertEqual(
             result.termination_reason,
             "held_out_dro_benefit_certified",
         )
-        self.assertIn("dro_rho0p1", render_matpower_dro_experiment_report(result))
+        rendered = render_matpower_dro_experiment_report(result)
+        self.assertIn("dro_rho0p1", rendered)
+        self.assertIn("OOS TEST wall/work/concurrency", rendered)
         json.loads(result.to_json())
 
     def test_split_factor_reuse_is_rejected_before_training(self):
@@ -161,6 +168,39 @@ class MatpowerDROExperimentTests(unittest.TestCase):
                 radius_candidates=(0.0, 0.1),
                 solve_luo=lambda *_args, **_kwargs: _luo_result((0,)),
             )
+
+    def test_invalid_oos_resource_contract_fails_before_training(self):
+        training = build_spatial_load_scenario_set(
+            self.study,
+            role="TRAIN",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=550),
+        )
+        calibration = build_spatial_load_scenario_batches(
+            self.study,
+            role="CALIBRATION",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=560),
+            batch_count=1,
+        )
+        tests = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=570),
+            batch_count=1,
+        )
+        solve_luo = Mock()
+
+        with self.assertRaisesRegex(ValueError, "sequential OOS backend"):
+            run_matpower_dro_experiment(
+                self.study,
+                training_scenario_set=training,
+                calibration_batches=calibration,
+                test_batches=tests,
+                oos_parallel_workers=2,
+                oos_parallel_backend="sequential",
+                solve_luo=solve_luo,
+            )
+
+        solve_luo.assert_not_called()
 
     def test_uncertified_calibration_cost_stops_before_test(self):
         training = build_spatial_load_scenario_set(

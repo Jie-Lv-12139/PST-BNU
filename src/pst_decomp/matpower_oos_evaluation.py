@@ -2,13 +2,20 @@ from __future__ import annotations
 
 import json
 import math
+import multiprocessing
 import statistics
+import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from typing import Callable, Literal, Mapping, Sequence
 
 from scipy.stats import t as student_t
 
-from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
+from .matpower_acopf import (
+    MatpowerACOPFResult,
+    MatpowerACOPFSolveOptions,
+    solve_fixed_tap_acopf,
+)
 from .matpower_network import MatpowerPSTCase
 from .matpower_uncertainty import (
     MatpowerLoadScenarioSet,
@@ -17,6 +24,7 @@ from .matpower_uncertainty import (
 
 
 EvaluationRole = Literal["CALIBRATION", "TEST"]
+OOSParallelBackend = Literal["auto", "sequential", "spawn_process"]
 ScenarioOutcome = Literal[
     "AC_FEASIBLE",
     "PROVEN_AC_INFEASIBLE",
@@ -136,6 +144,14 @@ class OutOfSampleEvaluationResult:
     power_balance_tolerance_mva: float
     limit_violation_tolerance: float
     ac_oracle_calls: int
+    parallel_workers_requested: int
+    parallel_workers_effective: int
+    parallel_backend: str
+    ac_solver_threads_per_worker: int
+    evaluation_wall_seconds: float
+    ac_solver_work_seconds: float
+    ac_solver_concurrency_ratio: float
+    parallel_worker_failure_count: int
     policies: tuple[FixedTapPolicy, ...]
     scenario_rows: tuple[OutOfSampleScenarioRow, ...]
     batch_metrics: tuple[PolicyBatchMetrics, ...]
@@ -166,6 +182,18 @@ class OutOfSampleEvaluationResult:
             ),
             "limit_violation_tolerance": self.limit_violation_tolerance,
             "ac_oracle_calls": self.ac_oracle_calls,
+            "parallel_workers_requested": self.parallel_workers_requested,
+            "parallel_workers_effective": self.parallel_workers_effective,
+            "parallel_backend": self.parallel_backend,
+            "ac_solver_threads_per_worker": (
+                self.ac_solver_threads_per_worker
+            ),
+            "evaluation_wall_seconds": self.evaluation_wall_seconds,
+            "ac_solver_work_seconds": self.ac_solver_work_seconds,
+            "ac_solver_concurrency_ratio": self.ac_solver_concurrency_ratio,
+            "parallel_worker_failure_count": (
+                self.parallel_worker_failure_count
+            ),
             "policies": [asdict(policy) for policy in self.policies],
             "scenario_rows": [asdict(row) for row in self.scenario_rows],
             "batch_metrics": [asdict(row) for row in self.batch_metrics],
@@ -252,6 +280,42 @@ class DROBenefitAssessment:
         ) + "\n"
 
 
+@dataclass(frozen=True)
+class _OOSACRequest:
+    batch_index: int
+    batch: MatpowerLoadScenarioSet
+    scenario_index: int
+    policy: FixedTapPolicy
+
+
+@dataclass(frozen=True)
+class _OOSACTask:
+    study: MatpowerPSTCase
+    tap_vector: tuple[int, ...]
+    time_limit_seconds: float
+    relative_gap_tolerance: float
+    solver_threads: int
+
+
+@dataclass(frozen=True)
+class _OOSACRecord:
+    result: MatpowerACOPFResult
+    wall_seconds: float
+    worker_error: str | None = None
+
+
+@dataclass(frozen=True)
+class _OOSACBatch:
+    records: tuple[_OOSACRecord, ...]
+    wall_seconds: float
+    work_seconds: float
+    workers_requested: int
+    workers_effective: int
+    backend: str
+    solver_threads_per_worker: int
+    worker_failure_count: int
+
+
 def evaluate_fixed_tap_policies(
     study: MatpowerPSTCase,
     policies: Sequence[FixedTapPolicy],
@@ -264,6 +328,9 @@ def evaluate_fixed_tap_policies(
     limit_violation_tolerance: float = 1e-6,
     cvar_level: float = 0.95,
     minimum_batch_count: int = 20,
+    parallel_workers: int = 1,
+    parallel_backend: OOSParallelBackend = "auto",
+    ac_solver_threads_per_worker: int = 1,
     solve_ac: Callable[..., MatpowerACOPFResult] = solve_fixed_tap_acopf,
 ) -> OutOfSampleEvaluationResult:
     normalized_policies = tuple(policies)
@@ -281,28 +348,39 @@ def evaluate_fixed_tap_policies(
         minimum_batch_count=minimum_batch_count,
     )
 
-    scenario_rows: tuple[OutOfSampleScenarioRow, ...] = ()
-    for batch_index, batch in enumerate(batches):
-        for scenario_index, scenario in enumerate(batch.scenarios):
-            for policy in normalized_policies:
-                ac_result = solve_ac(
-                    scenario.study,
-                    policy.tap_vector,
-                    time_limit_seconds=ac_time_limit_seconds_per_solve,
-                    relative_gap_tolerance=ac_relative_gap_tolerance,
-                )
-                scenario_rows += (
-                    _scenario_row(
-                        batch_index,
-                        batch,
-                        scenario_index,
-                        policy,
-                        ac_result,
-                        ac_relative_gap_tolerance,
-                        power_balance_tolerance_mva,
-                        limit_violation_tolerance,
-                    ),
-                )
+    requests = tuple(
+        _OOSACRequest(
+            batch_index=batch_index,
+            batch=batch,
+            scenario_index=scenario_index,
+            policy=policy,
+        )
+        for batch_index, batch in enumerate(batches)
+        for scenario_index, _scenario in enumerate(batch.scenarios)
+        for policy in normalized_policies
+    )
+    ac_batch = _solve_oos_ac_batch(
+        requests,
+        time_limit_seconds=ac_time_limit_seconds_per_solve,
+        relative_gap_tolerance=ac_relative_gap_tolerance,
+        parallel_workers=parallel_workers,
+        parallel_backend=parallel_backend,
+        solver_threads_per_worker=ac_solver_threads_per_worker,
+        solve_ac=solve_ac,
+    )
+    scenario_rows = tuple(
+        _scenario_row(
+            request.batch_index,
+            request.batch,
+            request.scenario_index,
+            request.policy,
+            record.result,
+            ac_relative_gap_tolerance,
+            power_balance_tolerance_mva,
+            limit_violation_tolerance,
+        )
+        for request, record in zip(requests, ac_batch.records)
+    )
 
     batch_metrics = tuple(
         _build_batch_metrics(
@@ -365,6 +443,17 @@ def evaluate_fixed_tap_policies(
         power_balance_tolerance_mva=power_balance_tolerance_mva,
         limit_violation_tolerance=limit_violation_tolerance,
         ac_oracle_calls=len(scenario_rows),
+        parallel_workers_requested=ac_batch.workers_requested,
+        parallel_workers_effective=ac_batch.workers_effective,
+        parallel_backend=ac_batch.backend,
+        ac_solver_threads_per_worker=ac_batch.solver_threads_per_worker,
+        evaluation_wall_seconds=ac_batch.wall_seconds,
+        ac_solver_work_seconds=ac_batch.work_seconds,
+        ac_solver_concurrency_ratio=(
+            ac_batch.work_seconds / ac_batch.wall_seconds
+            if ac_batch.wall_seconds > 0.0 else 0.0
+        ),
+        parallel_worker_failure_count=ac_batch.worker_failure_count,
         policies=normalized_policies,
         scenario_rows=scenario_rows,
         batch_metrics=batch_metrics,
@@ -693,6 +782,140 @@ def _validate_evaluation_inputs(
         or minimum_batch_count <= 0
     ):
         raise ValueError("minimum batch count must be a positive integer")
+
+
+def _solve_oos_ac_batch(
+    requests,
+    *,
+    time_limit_seconds,
+    relative_gap_tolerance,
+    parallel_workers,
+    parallel_backend,
+    solver_threads_per_worker,
+    solve_ac,
+):
+    ordered_requests = tuple(requests)
+    if not ordered_requests:
+        raise ValueError("OOS AC batch requires at least one request")
+    workers = _positive_integer(
+        parallel_workers,
+        label="OOS AC parallel workers",
+    )
+    threads = _positive_integer(
+        solver_threads_per_worker,
+        label="OOS AC solver threads per worker",
+    )
+    backend = _normalise_parallel_backend(parallel_backend, workers)
+    effective_workers = min(workers, len(ordered_requests))
+    effective_backend = "sequential" if effective_workers == 1 else backend
+    custom_solver = solve_ac is not solve_fixed_tap_acopf
+    if custom_solver and effective_backend != "sequential":
+        raise ValueError(
+            "custom OOS AC solver injection supports sequential execution only"
+        )
+    if custom_solver and threads != 1:
+        raise ValueError(
+            "custom OOS AC solver injection requires one declared solver thread"
+        )
+    tasks = tuple(
+        _OOSACTask(
+            study=request.batch.scenarios[request.scenario_index].study,
+            tap_vector=request.policy.tap_vector,
+            time_limit_seconds=time_limit_seconds,
+            relative_gap_tolerance=relative_gap_tolerance,
+            solver_threads=threads,
+        )
+        for request in ordered_requests
+    )
+    start = time.perf_counter()
+    records: list[_OOSACRecord] = []
+    pool: ProcessPoolExecutor | None = None
+    try:
+        for wave_start in range(0, len(tasks), effective_workers):
+            wave = tasks[wave_start:wave_start + effective_workers]
+            if effective_backend == "sequential":
+                records.extend(
+                    _execute_custom_oos_ac_task(task, solve_ac)
+                    if custom_solver else _execute_oos_ac_task(task)
+                    for task in wave
+                )
+            else:
+                if pool is None:
+                    pool = ProcessPoolExecutor(
+                        max_workers=effective_workers,
+                        mp_context=multiprocessing.get_context("spawn"),
+                    )
+                futures = tuple(
+                    pool.submit(_execute_oos_ac_task, task) for task in wave
+                )
+                records.extend(future.result() for future in futures)
+    finally:
+        if pool is not None:
+            pool.shutdown(wait=True, cancel_futures=False)
+    wall_seconds = time.perf_counter() - start
+    if len(records) != len(tasks):
+        raise RuntimeError("OOS AC batch returned the wrong request width")
+    return _OOSACBatch(
+        records=tuple(records),
+        wall_seconds=wall_seconds,
+        work_seconds=sum(record.wall_seconds for record in records),
+        workers_requested=workers,
+        workers_effective=effective_workers,
+        backend=effective_backend,
+        solver_threads_per_worker=threads,
+        worker_failure_count=sum(
+            record.worker_error is not None for record in records
+        ),
+    )
+
+
+def _execute_oos_ac_task(task):
+    task_start = time.perf_counter()
+    result = solve_fixed_tap_acopf(
+        task.study,
+        task.tap_vector,
+        time_limit_seconds=task.time_limit_seconds,
+        relative_gap_tolerance=task.relative_gap_tolerance,
+        solve_options=MatpowerACOPFSolveOptions(threads=task.solver_threads),
+    )
+    return _OOSACRecord(
+        result=result,
+        wall_seconds=time.perf_counter() - task_start,
+    )
+
+
+def _execute_custom_oos_ac_task(task, solve_ac):
+    task_start = time.perf_counter()
+    result = solve_ac(
+        task.study,
+        task.tap_vector,
+        time_limit_seconds=task.time_limit_seconds,
+        relative_gap_tolerance=task.relative_gap_tolerance,
+    )
+    return _OOSACRecord(
+        result=result,
+        wall_seconds=time.perf_counter() - task_start,
+    )
+
+
+def _positive_integer(value, *, label):
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{label} must be a positive integer")
+    return value
+
+
+def _normalise_parallel_backend(value, workers):
+    if value not in {"auto", "sequential", "spawn_process"}:
+        raise ValueError(
+            "OOS AC parallel backend must be auto, sequential, or spawn_process"
+        )
+    if workers == 1:
+        return "sequential"
+    if value == "sequential":
+        raise ValueError(
+            "sequential OOS AC backend requires exactly one worker"
+        )
+    return "spawn_process"
 
 
 def _scenario_row(
