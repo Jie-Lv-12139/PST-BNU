@@ -63,6 +63,9 @@ class OutOfSampleScenarioRow:
     solver_status: str
     outcome: ScenarioOutcome
     objective: float | None
+    lower_bound: float | None
+    relative_gap: float | None
+    cost_certified: bool
     max_power_balance_residual_mva: float | None
     max_limit_violation: float | None
     runtime_seconds: float | None
@@ -75,6 +78,8 @@ class PolicyBatchMetrics:
     batch_fingerprint: str
     scenario_count: int
     feasible_count: int
+    cost_certified_count: int
+    cost_uncertified_feasible_count: int
     proven_ac_infeasible_count: int
     unresolved_count: int
     power_balance_violation_count: int
@@ -100,6 +105,8 @@ class PolicyOutOfSampleSummary:
     batch_count: int
     scenario_count: int
     feasible_count: int
+    cost_certified_count: int
+    cost_uncertified_feasible_count: int
     proven_ac_infeasible_count: int
     unresolved_count: int
     mean_batch_ac_failure_rate: float
@@ -119,6 +126,8 @@ class OutOfSampleEvaluationResult:
     common_random_numbers: bool
     minimum_batch_count: int
     batch_requirement_met: bool
+    cost_certification_complete: bool
+    uncertified_cost_row_count: int
     batch_fingerprints: tuple[str, ...]
     scenarios_per_batch: int
     cvar_level: float
@@ -143,6 +152,8 @@ class OutOfSampleEvaluationResult:
             "common_random_numbers": self.common_random_numbers,
             "minimum_batch_count": self.minimum_batch_count,
             "batch_requirement_met": self.batch_requirement_met,
+            "cost_certification_complete": self.cost_certification_complete,
+            "uncertified_cost_row_count": self.uncertified_cost_row_count,
             "batch_fingerprints": list(self.batch_fingerprints),
             "scenarios_per_batch": self.scenarios_per_batch,
             "cvar_level": self.cvar_level,
@@ -287,6 +298,7 @@ def evaluate_fixed_tap_policies(
                         scenario_index,
                         policy,
                         ac_result,
+                        ac_relative_gap_tolerance,
                         power_balance_tolerance_mva,
                         limit_violation_tolerance,
                     ),
@@ -325,16 +337,26 @@ def evaluate_fixed_tap_policies(
     )
     batch_requirement_met = len(batches) >= minimum_batch_count
     unresolved_count = sum(summary.unresolved_count for summary in summaries)
+    uncertified_cost_row_count = sum(
+        summary.cost_uncertified_feasible_count for summary in summaries
+    )
+    cost_certification_complete = uncertified_cost_row_count == 0
     return OutOfSampleEvaluationResult(
         status=(
             "PASS"
-            if batch_requirement_met and unresolved_count == 0
+            if (
+                batch_requirement_met
+                and unresolved_count == 0
+                and cost_certification_complete
+            )
             else "PARTIAL"
         ),
         evaluation_role=evaluation_role,
         common_random_numbers=True,
         minimum_batch_count=minimum_batch_count,
         batch_requirement_met=batch_requirement_met,
+        cost_certification_complete=cost_certification_complete,
+        uncertified_cost_row_count=uncertified_cost_row_count,
         batch_fingerprints=tuple(batch.fingerprint for batch in batches),
         scenarios_per_batch=len(batches[0].scenarios),
         cvar_level=cvar_level,
@@ -420,6 +442,10 @@ def select_total_variation_radius_on_calibration(
 ) -> RadiusCalibrationDecision:
     if evaluation.evaluation_role != "CALIBRATION":
         raise ValueError("TV radius selection requires CALIBRATION batches")
+    if evaluation.status != "PASS" or not evaluation.cost_certification_complete:
+        raise ValueError(
+            "TV radius selection requires complete cost-certified calibration"
+        )
     if (
         not math.isfinite(maximum_mean_cost_increase_fraction)
         or maximum_mean_cost_increase_fraction < 0.0
@@ -573,7 +599,9 @@ def assess_dro_benefit_on_test(
         "have zero failures in every batch, then use conditional_cvar_cost"
     )
     if (
-        not evaluation.batch_requirement_met
+        evaluation.status != "PASS"
+        or not evaluation.batch_requirement_met
+        or not evaluation.cost_certification_complete
         or baseline.unresolved_count > 0
         or dro.unresolved_count > 0
     ):
@@ -673,10 +701,15 @@ def _scenario_row(
     scenario_index,
     policy,
     ac_result,
+    relative_gap_tolerance,
     balance_tolerance,
     limit_tolerance,
 ):
     objective = _finite_or_none(ac_result.objective)
+    lower_bound = _finite_or_none(getattr(ac_result, "lower_bound", None))
+    relative_gap = _finite_nonnegative_or_none(
+        getattr(ac_result, "relative_gap", None)
+    )
     balance = _finite_or_none(ac_result.max_power_balance_residual_mva)
     violation = _finite_or_none(ac_result.max_limit_violation)
     if ac_result.status == "INFEASIBLE":
@@ -691,6 +724,14 @@ def _scenario_row(
         outcome = "AC_FEASIBLE"
     else:
         outcome = "UNRESOLVED"
+    cost_certified = _cost_is_certified(
+        solver_status=str(ac_result.status),
+        outcome=outcome,
+        objective=objective,
+        lower_bound=lower_bound,
+        relative_gap=relative_gap,
+        relative_gap_tolerance=relative_gap_tolerance,
+    )
     scenario = batch.scenarios[scenario_index]
     return OutOfSampleScenarioRow(
         batch_index=batch_index,
@@ -703,6 +744,9 @@ def _scenario_row(
         solver_status=str(ac_result.status),
         outcome=outcome,
         objective=objective if outcome == "AC_FEASIBLE" else None,
+        lower_bound=lower_bound,
+        relative_gap=relative_gap,
+        cost_certified=cost_certified,
         max_power_balance_residual_mva=balance,
         max_limit_violation=violation,
         runtime_seconds=_finite_nonnegative_or_none(ac_result.runtime_seconds),
@@ -720,6 +764,10 @@ def _build_batch_metrics(
 ):
     count = len(rows)
     feasible = sum(row.outcome == "AC_FEASIBLE" for row in rows)
+    cost_certified = sum(
+        row.outcome == "AC_FEASIBLE" and row.cost_certified for row in rows
+    )
+    cost_uncertified = feasible - cost_certified
     infeasible = sum(row.outcome == "PROVEN_AC_INFEASIBLE" for row in rows)
     unresolved = count - feasible - infeasible
     balance_violations = sum(
@@ -733,7 +781,9 @@ def _build_batch_metrics(
         for row in rows
     )
     costs = tuple(
-        row.objective for row in rows if row.objective is not None
+        row.objective
+        for row in rows
+        if row.objective is not None and row.cost_certified
     )
     var, cvar = _empirical_var_cvar(costs, cvar_level)
     return PolicyBatchMetrics(
@@ -742,6 +792,8 @@ def _build_batch_metrics(
         batch_fingerprint=batch_fingerprint,
         scenario_count=count,
         feasible_count=feasible,
+        cost_certified_count=cost_certified,
+        cost_uncertified_feasible_count=cost_uncertified,
         proven_ac_infeasible_count=infeasible,
         unresolved_count=unresolved,
         power_balance_violation_count=balance_violations,
@@ -759,7 +811,11 @@ def _build_batch_metrics(
 
 
 def _build_policy_summary(policy, rows, batch_metrics):
-    costs = tuple(row.objective for row in rows if row.objective is not None)
+    costs = tuple(
+        row.objective
+        for row in rows
+        if row.objective is not None and row.cost_certified
+    )
     return PolicyOutOfSampleSummary(
         policy_name=policy.name,
         tap_vector=policy.tap_vector,
@@ -771,6 +827,13 @@ def _build_policy_summary(policy, rows, batch_metrics):
         batch_count=len(batch_metrics),
         scenario_count=len(rows),
         feasible_count=sum(row.outcome == "AC_FEASIBLE" for row in rows),
+        cost_certified_count=sum(
+            row.outcome == "AC_FEASIBLE" and row.cost_certified for row in rows
+        ),
+        cost_uncertified_feasible_count=sum(
+            row.outcome == "AC_FEASIBLE" and not row.cost_certified
+            for row in rows
+        ),
         proven_ac_infeasible_count=sum(
             row.outcome == "PROVEN_AC_INFEASIBLE" for row in rows
         ),
@@ -877,3 +940,28 @@ def _finite_or_none(value):
 def _finite_nonnegative_or_none(value):
     number = _finite_or_none(value)
     return number if number is not None and number >= 0.0 else None
+
+
+def _cost_is_certified(
+    *,
+    solver_status,
+    outcome,
+    objective,
+    lower_bound,
+    relative_gap,
+    relative_gap_tolerance,
+):
+    if outcome != "AC_FEASIBLE" or objective is None:
+        return False
+    if solver_status == "OPTIMAL":
+        return True
+    if lower_bound is None or relative_gap is None:
+        return False
+    scale = max(abs(objective), 1.0)
+    if lower_bound > objective + 1e-10 * scale:
+        return False
+    audited_gap = max(0.0, objective - lower_bound) / max(abs(objective), 1e-12)
+    return (
+        relative_gap <= relative_gap_tolerance + 1e-12
+        and audited_gap <= relative_gap_tolerance + 1e-12
+    )

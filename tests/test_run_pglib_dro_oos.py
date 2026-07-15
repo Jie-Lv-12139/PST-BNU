@@ -21,6 +21,7 @@ class RunPGLibDROOutOfSampleTests(unittest.TestCase):
         self.assertEqual(args.test_scenarios_per_batch, 20)
         self.assertEqual(args.test_seed, 2026071301)
         self.assertEqual(args.maximum_mean_cost_increase_fraction, 0.02)
+        self.assertEqual(args.oos_ac_relative_gap_tolerance, 1e-6)
         self.assertEqual(args.global_log_sigma, 0.03)
         self.assertEqual(args.local_log_sigma, 0.05)
 

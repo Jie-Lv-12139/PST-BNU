@@ -304,6 +304,22 @@ limit audits meet the declared tolerances. A solver-certified physical
 `INFEASIBLE` result is recorded separately from `UNRESOLVED`; a timeout or
 missing incumbent is never relabeled as physical infeasibility.
 
+Physical feasibility and operating-cost certification are separate. An
+`AC_FEASIBLE` row may enter a mean, VaR, CVaR, or calibration cost cap only when
+the nonconvex ACOPF is solver `OPTIMAL`, or when it supplies a finite global
+lower bound and both its reported and independently reconstructed relative gaps
+meet the declared `tau_AC` tolerance:
+
+```text
+0 <= U_AC-L_AC <= tau_AC max{|U_AC|,1}.
+```
+
+A time-limited physical incumbent with a larger or unauditable global gap
+remains recorded as physically feasible, but its cost is uncertified and is
+excluded from all cost statistics. Any such row makes the complete calibration
+or test evaluation `PARTIAL`, so solver effort cannot create an artificially
+favorable held-out cost comparison.
+
 For batch `r` with `N_r` scenarios, the primary safety statistic is
 
 ```text
@@ -342,10 +358,14 @@ On the held-out test set, G4 passes only when the paired upper confidence bound
 for `DRO - baseline` is strictly below zero. AC failure rate is the declared
 metric unless both policies have zero failures in every batch; only then does
 the rule fall back to conditional CVaR. The selected DRO policy must pass this
-rule against both radius-zero SAA and the deterministic policy. Otherwise the
-artifact says `NO_DRO_BENEFIT`; insufficient batches or unresolved AC rows say
-`PARTIAL`. No load-shedding variable or penalty has been added to the physical
-model.
+rule against both radius-zero SAA and the deterministic policy. Every trained
+policy must itself be a solver-certified strict Kocuk-Luo `PASS`, all feasible
+calibration and test costs must pass the global AC gap audit, and at least one
+component of the selected positive-radius PST tap vector must be nonzero.
+Statistical benefit with an all-zero selected tap is therefore `PARTIAL`, not a
+PST-validation result. Otherwise the artifact says `NO_DRO_BENEFIT`;
+insufficient batches, unresolved AC rows, or uncertified costs say `PARTIAL`.
+No load-shedding variable or penalty has been added to the physical model.
 
 The factorized MILP master contains only `y_{p,k}` and `eta`, the block one-hot
 equalities, the safe floor, and accumulated aggregated cuts. It decodes the

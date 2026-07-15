@@ -22,6 +22,8 @@ def _ac_result(status, objective):
     return SimpleNamespace(
         status=status,
         objective=objective,
+        lower_bound=objective if feasible else -math.inf,
+        relative_gap=0.0 if feasible else math.inf,
         runtime_seconds=0.01,
         max_power_balance_residual_mva=0.0 if feasible else math.inf,
         max_limit_violation=0.0 if feasible else math.inf,
@@ -213,6 +215,93 @@ class MatpowerOutOfSampleEvaluationTests(unittest.TestCase):
                 radius_zero_policy_name="deterministic",
                 maximum_mean_cost_increase_fraction=0.02,
             )
+
+    def test_feasible_time_limit_without_global_cost_gap_is_partial(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=950),
+            batch_count=2,
+        )
+
+        def solve_ac(_study, _tap_vector, **_kwargs):
+            return SimpleNamespace(
+                status="TIME_LIMIT_WITH_SOLUTION",
+                objective=100.0,
+                lower_bound=90.0,
+                relative_gap=0.1,
+                runtime_seconds=1.0,
+                max_power_balance_residual_mva=0.0,
+                max_limit_violation=0.0,
+            )
+
+        evaluation = evaluate_fixed_tap_policies(
+            self.study,
+            (FixedTapPolicy("dro", (1,), "M", 0.1),),
+            batches,
+            evaluation_role="TEST",
+            ac_time_limit_seconds_per_solve=1.0,
+            ac_relative_gap_tolerance=1e-6,
+            minimum_batch_count=2,
+            solve_ac=solve_ac,
+        )
+
+        self.assertEqual(evaluation.status, "PARTIAL")
+        self.assertFalse(evaluation.cost_certification_complete)
+        self.assertEqual(evaluation.uncertified_cost_row_count, 2)
+        self.assertEqual(evaluation.policy_summaries[0].feasible_count, 2)
+        self.assertEqual(
+            evaluation.policy_summaries[0].cost_uncertified_feasible_count,
+            2,
+        )
+        self.assertTrue(
+            all(row.outcome == "AC_FEASIBLE" for row in evaluation.scenario_rows)
+        )
+        self.assertTrue(
+            all(not row.cost_certified for row in evaluation.scenario_rows)
+        )
+        self.assertIsNone(
+            evaluation.policy_summaries[0].pooled_conditional_mean_cost
+        )
+
+    def test_time_limit_cost_with_closed_global_gap_is_certified(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=975),
+            batch_count=2,
+        )
+
+        def solve_ac(_study, _tap_vector, **_kwargs):
+            return SimpleNamespace(
+                status="TIME_LIMIT_WITH_SOLUTION",
+                objective=100.0,
+                lower_bound=99.99995,
+                relative_gap=5e-7,
+                runtime_seconds=1.0,
+                max_power_balance_residual_mva=0.0,
+                max_limit_violation=0.0,
+            )
+
+        evaluation = evaluate_fixed_tap_policies(
+            self.study,
+            (FixedTapPolicy("dro", (1,), "M", 0.1),),
+            batches,
+            evaluation_role="TEST",
+            ac_time_limit_seconds_per_solve=1.0,
+            ac_relative_gap_tolerance=1e-6,
+            minimum_batch_count=2,
+            solve_ac=solve_ac,
+        )
+
+        self.assertEqual(evaluation.status, "PASS")
+        self.assertTrue(evaluation.cost_certification_complete)
+        self.assertEqual(evaluation.uncertified_cost_row_count, 0)
+        self.assertTrue(all(row.cost_certified for row in evaluation.scenario_rows))
+        self.assertEqual(
+            evaluation.policy_summaries[0].pooled_conditional_mean_cost,
+            100.0,
+        )
 
     def test_held_out_g4_rule_falls_back_to_cvar_when_failures_are_zero(self):
         batches = build_spatial_load_scenario_batches(

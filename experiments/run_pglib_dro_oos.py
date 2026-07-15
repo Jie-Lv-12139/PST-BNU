@@ -93,6 +93,11 @@ def _parser() -> argparse.ArgumentParser:
         default=60.0,
     )
     parser.add_argument(
+        "--oos-ac-relative-gap-tolerance",
+        type=float,
+        default=1e-6,
+    )
+    parser.add_argument(
         "--artifact-suffix",
         type=_artifact_suffix,
         default="spatial-tv-dro",
@@ -173,6 +178,7 @@ def main() -> None:
         oos_ac_time_limit_seconds_per_solve=(
             args.oos_ac_time_limit_seconds_per_solve
         ),
+        oos_ac_relative_gap_tolerance=args.oos_ac_relative_gap_tolerance,
         minimum_calibration_batch_count=args.calibration_batch_count,
         minimum_test_batch_count=args.test_batch_count,
     )

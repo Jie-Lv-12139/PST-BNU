@@ -257,12 +257,20 @@ remains timed and must be reported; it cannot be hidden from method wall time.
 - Report confidence intervals and effect sizes across out-of-sample batches.
 - The selected ambiguity radius must reduce a declared risk metric rather than
   merely increase the objective.
+- Every deterministic/SAA/DRO training policy must be a solver-certified strict
+  Kocuk-Luo `PASS`. A physically feasible OOS incumbent contributes to cost,
+  VaR, CVaR, and the calibration cost cap only if solver optimality or a finite
+  global AC lower bound closes the declared relative gap. Any feasible but
+  cost-uncertified row keeps G4 `PARTIAL`.
 - Freeze the radius on CALIBRATION data. On TEST data, require the upper endpoint
   of the paired `DRO - baseline` `95%` confidence interval to be below zero
   against both radius-zero SAA and the deterministic policy. Use AC failure rate
   unless both compared policies have zero failures in every batch; only then use
   conditional `CVaR_0.95`. Otherwise report `NO_DRO_BENEFIT`, not a positive G4
   result.
+- At least one component of the selected positive-radius PST tap vector must be
+  nonzero. An all-zero tap cannot close the physical G4 gate even if its paired
+  statistics happen to favor DRO.
 
 ### Gate G5: Reproducibility
 
@@ -645,6 +653,7 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_dro_oos.py \
   --scenario-parallel-backend spawn_process \
   --ac-solver-threads-per-worker 1 \
   --oos-ac-time-limit-seconds-per-solve 60 \
+  --oos-ac-relative-gap-tolerance 1e-6 \
   --max-spatial-nodes 31 \
   --artifact-suffix case30-pst2-spatial-tv
 ```

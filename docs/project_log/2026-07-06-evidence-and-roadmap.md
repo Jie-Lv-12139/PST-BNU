@@ -2006,3 +2006,38 @@ large run for a valid decomposition.
   No publication solve was launched. Overall status remains
   `PARTIAL / NOT READY FOR TRANS` pending execution of the corrected G3 suite
   and held-out G4.
+
+## 2026-07-16 Plan A: Solver-Certified Nonzero-PST G4 Gate
+
+- Closed two G4 false-positive paths before any publication OOS workload was
+  launched. A finite, physically audited fixed-tap AC incumbent was previously
+  allowed into calibration cost caps and held-out CVaR even when the nonconvex
+  ACOPF stopped with an unaudited or open global gap. In addition, statistically
+  favorable DRO rows could receive top-level `PASS` with an all-zero selected
+  PST vector, which does not verify the required PST physics.
+- OOS rows now separate physical feasibility from operating-cost
+  certification. A feasible cost is admissible only for solver `OPTIMAL`, or
+  when a finite global lower bound makes both the solver-reported and
+  independently reconstructed gaps no larger than the declared OOS AC
+  tolerance. Uncertified feasible costs remain visible as physical incumbents
+  but are excluded from mean/VaR/CVaR and make the evaluation `PARTIAL`.
+- Every deterministic, radius-zero SAA, and positive-radius training policy
+  must now have an AC incumbent and simultaneous solver, strict-Luo, and
+  integrated-Kocuk-Luo `PASS` status before calibration starts. An incomplete
+  calibration AC contract stops before opening TEST solves. The selected
+  positive-radius policy can close G4 only if at least one PST tap component is
+  nonzero; otherwise even two favorable paired tests remain `PARTIAL` with
+  `selected_dro_tap_is_zero`.
+- Raw OOS rows and summaries now record global lower bounds, relative gaps,
+  per-row cost certification, certified/uncertified counts, and a split-level
+  certification gate. The G4 CLI exposes the frozen
+  `--oos-ac-relative-gap-tolerance`, default `1e-6`, and rendered reports expose
+  both cost-certification and nonzero-tap decisions.
+- Added direct counterexamples for a physically feasible `10%`-gap time-limit
+  incumbent and for a zero-tap DRO policy that statistically beats both SAA and
+  deterministic baselines. Both are rejected from G4 `PASS`; the former also
+  proves that no TEST call is spent after incomplete calibration. The focused
+  OOS/DRO/CLI/uncertainty/theory regression passes `28` tests; Python
+  compilation and `git diff --check` pass. No AC, G3, or G4 solver workload was
+  launched. Overall status remains `PARTIAL / NOT READY FOR TRANS` pending the
+  corrected repeated G3 suite and frozen held-out G4 execution.

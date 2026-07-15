@@ -55,6 +55,15 @@ class DROTrainingRun:
             and math.isfinite(self.upper_bound)
         )
 
+    @property
+    def is_solver_certified(self) -> bool:
+        return (
+            self.has_ac_incumbent
+            and self.solver_status == "PASS"
+            and self.strict_luo_status == "PASS"
+            and self.integrated_kocuk_luo_status == "PASS"
+        )
+
 
 @dataclass(frozen=True)
 class MatpowerDROExperimentResult:
@@ -77,6 +86,27 @@ class MatpowerDROExperimentResult:
     dro_vs_saa_assessment: DROBenefitAssessment | None
     dro_vs_deterministic_assessment: DROBenefitAssessment | None
     termination_reason: str
+
+    @property
+    def selected_dro_tap_vector(self) -> tuple[int, ...] | None:
+        if self.radius_decision is None:
+            return None
+        selected = self.radius_decision.selected_policy_name
+        return next(
+            (
+                run.tap_vector
+                for run in self.training_runs
+                if run.policy_name == selected
+            ),
+            None,
+        )
+
+    @property
+    def selected_dro_tap_nonzero(self) -> bool | None:
+        tap_vector = self.selected_dro_tap_vector
+        if tap_vector is None:
+            return None
+        return any(tap != 0 for tap in tap_vector)
 
     def to_record(self) -> dict[str, object]:
         record = {
@@ -119,6 +149,11 @@ class MatpowerDROExperimentResult:
                 asdict(self.dro_vs_deterministic_assessment)
                 if self.dro_vs_deterministic_assessment is not None else None
             ),
+            "selected_dro_tap_vector": (
+                list(self.selected_dro_tap_vector)
+                if self.selected_dro_tap_vector is not None else None
+            ),
+            "selected_dro_tap_nonzero": self.selected_dro_tap_nonzero,
             "termination_reason": self.termination_reason,
         }
         return _json_safe(record)
@@ -253,6 +288,17 @@ def run_matpower_dro_experiment(
             dro_vs_deterministic_assessment=None,
             termination_reason="training_policy_without_ac_incumbent",
         )
+    if any(not run.is_solver_certified for run in training_runs):
+        return MatpowerDROExperimentResult(
+            **base_result,
+            status="PARTIAL",
+            calibration_evaluation=None,
+            radius_decision=None,
+            test_evaluation=None,
+            dro_vs_saa_assessment=None,
+            dro_vs_deterministic_assessment=None,
+            termination_reason="training_policy_not_solver_certified",
+        )
 
     policies = {
         run.policy_name: FixedTapPolicy(
@@ -278,6 +324,17 @@ def run_matpower_dro_experiment(
         minimum_batch_count=minimum_calibration_batch_count,
         solve_ac=solve_ac,
     )
+    if calibration_evaluation.status != "PASS":
+        return MatpowerDROExperimentResult(
+            **base_result,
+            status="PARTIAL",
+            calibration_evaluation=calibration_evaluation,
+            radius_decision=None,
+            test_evaluation=None,
+            dro_vs_saa_assessment=None,
+            dro_vs_deterministic_assessment=None,
+            termination_reason="calibration_ac_contract_incomplete",
+        )
     radius_decision = select_total_variation_radius_on_calibration(
         calibration_evaluation,
         policy_radii={
@@ -317,7 +374,7 @@ def run_matpower_dro_experiment(
             dro_policy_name=selected_policy_name,
         )
 
-    complete_training = all(run.solver_status == "PASS" for run in training_runs)
+    complete_training = all(run.is_solver_certified for run in training_runs)
     complete_evaluation = (
         calibration_evaluation.status == "PASS"
         and test_evaluation.status == "PASS"
@@ -331,9 +388,15 @@ def run_matpower_dro_experiment(
     if not complete_training or not complete_evaluation:
         status = "PARTIAL"
         termination_reason = "solver_or_sampling_contract_incomplete"
-    elif benefit:
+    elif benefit and _selected_tap_nonzero(
+        training_runs,
+        radius_decision.selected_policy_name,
+    ):
         status = "PASS"
         termination_reason = "held_out_dro_benefit_certified"
+    elif benefit:
+        status = "PARTIAL"
+        termination_reason = "selected_dro_tap_is_zero"
     else:
         status = "NO_DRO_BENEFIT"
         termination_reason = "held_out_dro_benefit_not_established"
@@ -398,6 +461,12 @@ def render_matpower_dro_experiment_report(
             f"`{result.radius_decision.selected_total_variation_radius}`",
             "- calibration status: "
             f"`{result.radius_decision.status}`",
+            f"- selected tap: `{result.selected_dro_tap_vector}`",
+            f"- selected tap nonzero: `{result.selected_dro_tap_nonzero}`",
+            "- calibration AC costs certified: "
+            f"`{result.calibration_evaluation.cost_certification_complete}`",
+            "- test AC costs certified: "
+            f"`{result.test_evaluation.cost_certification_complete}`",
             "- DRO vs SAA test: "
             f"`{_assessment_status(result.dro_vs_saa_assessment)}`",
             "- DRO vs deterministic test: "
@@ -531,6 +600,18 @@ def _base_result(
 
 def _assessment_status(assessment):
     return assessment.status if assessment is not None else "NOT_APPLICABLE"
+
+
+def _selected_tap_nonzero(training_runs, selected_policy_name):
+    selected_tap = next(
+        (
+            run.tap_vector
+            for run in training_runs
+            if run.policy_name == selected_policy_name
+        ),
+        None,
+    )
+    return selected_tap is not None and any(tap != 0 for tap in selected_tap)
 
 
 def _json_safe(value):
