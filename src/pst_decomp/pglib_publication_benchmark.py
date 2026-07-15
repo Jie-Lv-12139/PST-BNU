@@ -15,10 +15,7 @@ from .matpower_direct_disjunction import (
 from .matpower_luo import MatpowerLuoResult, solve_matpower_luo_decomposition
 from .matpower_luo_support import (
     ambiguity_support_indices,
-    normalise_load_multipliers,
-    normalise_probabilities,
     normalise_total_variation_radius,
-    scale_matpower_loads,
 )
 from .matpower_network import MatpowerPSTCase, cycle_branch_indices
 from .matpower_perspective import (
@@ -26,6 +23,10 @@ from .matpower_perspective import (
     build_matpower_perspective_obbt_pool,
 )
 from .matpower_perspective_solver import normalise_perspective_time_limit
+from .matpower_uncertainty import (
+    MatpowerLoadScenarioSet,
+    resolve_matpower_load_scenarios,
+)
 from .parametric_obbt import ParametricOBBTCut
 from .pglib_robust_ac_audit import (
     PGLibRobustACAudit,
@@ -80,11 +81,15 @@ class _CertifiedTruthPoint:
 @dataclass(frozen=True)
 class _PublicationScenarioConfiguration:
     declared_multipliers: tuple[float, ...]
+    declared_scenario_names: tuple[str, ...]
     declared_nominal: tuple[float, ...]
     total_variation_radius: float
     active_indices: tuple[int, ...]
     active_nominal: tuple[float, ...]
     active_studies: tuple[MatpowerPSTCase, ...]
+    definition_kind: str
+    scenario_set_fingerprint: str | None
+    load_scenario_set: MatpowerLoadScenarioSet | None
 
     @property
     def active_multipliers(self) -> tuple[float, ...]:
@@ -95,14 +100,16 @@ class _PublicationScenarioConfiguration:
     @property
     def active_scenario_names(self) -> tuple[str, ...]:
         return tuple(
-            f"load_{index}_{self.declared_multipliers[index]:.6g}"
+            self.declared_scenario_names[index]
             for index in self.active_indices
         )
 
     @property
     def is_deterministic_default(self) -> bool:
         return (
-            self.declared_multipliers == (1.0,)
+            self.definition_kind == "uniform_scalar"
+            and self.load_scenario_set is None
+            and self.declared_multipliers == (1.0,)
             and self.declared_nominal == (1.0,)
             and self.total_variation_radius == 0.0
         )
@@ -302,6 +309,7 @@ def run_pglib_publication_benchmark(
     methods: Sequence[str] = COMPARATOR_METHODS,
     scenario_load_multipliers: Sequence[float] = (1.0,),
     nominal_probabilities: Sequence[float] | None = None,
+    load_scenario_set: MatpowerLoadScenarioSet | None = None,
     total_variation_radius: float = 0.0,
     require_branching_certificate: bool = False,
     max_spatial_nodes: int | None = 31,
@@ -329,6 +337,7 @@ def run_pglib_publication_benchmark(
         study,
         scenario_load_multipliers=scenario_load_multipliers,
         nominal_probabilities=nominal_probabilities,
+        load_scenario_set=load_scenario_set,
         total_variation_radius=total_variation_radius,
     )
     uses_deterministic_reference = (
@@ -533,6 +542,7 @@ def run_pglib_publication_benchmark(
             scenario_configuration.declared_nominal,
             scenario_configuration.total_variation_radius,
             zero_scenario_audit,
+            scenario_configuration.load_scenario_set,
         )
         for method in selected_methods
     )
@@ -587,39 +597,49 @@ def _normalise_publication_scenarios(
     *,
     scenario_load_multipliers: Sequence[float],
     nominal_probabilities: Sequence[float] | None,
+    load_scenario_set: MatpowerLoadScenarioSet | None,
     total_variation_radius: float,
 ) -> _PublicationScenarioConfiguration:
-    multipliers = normalise_load_multipliers(scenario_load_multipliers)
-    nominal = normalise_probabilities(nominal_probabilities, len(multipliers))
+    resolved = resolve_matpower_load_scenarios(
+        study,
+        scenario_load_multipliers=scenario_load_multipliers,
+        nominal_probabilities=nominal_probabilities,
+        load_scenario_set=load_scenario_set,
+    )
+    multipliers = resolved.aggregate_load_multipliers
+    nominal = resolved.nominal_probabilities
     radius = normalise_total_variation_radius(total_variation_radius)
     active_indices = ambiguity_support_indices(nominal, radius)
     active_mass = sum(nominal[index] for index in active_indices)
     active_nominal = tuple(
         nominal[index] / active_mass for index in active_indices
     )
-    active_studies = tuple(
-        study if multipliers[index] == 1.0 else scale_matpower_loads(
-            study,
-            multipliers[index],
-        )
-        for index in active_indices
-    )
+    active_studies = tuple(resolved.studies[index] for index in active_indices)
     return _PublicationScenarioConfiguration(
         declared_multipliers=multipliers,
+        declared_scenario_names=resolved.scenario_names,
         declared_nominal=nominal,
         total_variation_radius=radius,
         active_indices=active_indices,
         active_nominal=active_nominal,
         active_studies=active_studies,
+        definition_kind=resolved.definition_kind,
+        scenario_set_fingerprint=resolved.scenario_set_fingerprint,
+        load_scenario_set=resolved.scenario_set,
     )
 
 
 def _scenario_run_configuration(
     configuration: _PublicationScenarioConfiguration,
 ) -> dict[str, object]:
-    return {
+    record = {
         "scenario_count_declared": len(configuration.declared_multipliers),
         "scenario_count_active": len(configuration.active_indices),
+        "scenario_definition_kind": configuration.definition_kind,
+        "scenario_names_json": json.dumps(
+            configuration.declared_scenario_names,
+            separators=(",", ":"),
+        ),
         "scenario_load_multipliers_json": json.dumps(
             configuration.declared_multipliers,
             separators=(",", ":"),
@@ -631,6 +651,29 @@ def _scenario_run_configuration(
         "total_variation_radius": configuration.total_variation_radius,
         "total_variation_radius_convention": "l1_probability_distance",
     }
+    scenario_set = configuration.load_scenario_set
+    if scenario_set is not None:
+        record.update({
+            "scenario_set_fingerprint": scenario_set.fingerprint,
+            "scenario_role": scenario_set.role,
+            "scenario_generator_name": scenario_set.generator_name,
+            "scenario_generator_configuration_json": json.dumps(
+                dict(scenario_set.generator_configuration),
+                sort_keys=True,
+                separators=(",", ":"),
+            ),
+            "scenario_factor_hashes_json": json.dumps(
+                tuple(
+                    scenario.factor_sha256
+                    for scenario in scenario_set.scenarios
+                ),
+                separators=(",", ":"),
+            ),
+            "scenario_power_factor_convention": (
+                "same_bus_multiplier_for_pd_and_qd"
+            ),
+        })
+    return record
 
 
 def _build_direct_pool_bundle(
@@ -792,6 +835,7 @@ def _run_method(
     nominal_probabilities=(1.0,),
     total_variation_radius=0.0,
     zero_scenario_audit=None,
+    load_scenario_set=None,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -844,15 +888,22 @@ def _run_method(
             scenario_load_multipliers,
             nominal_probabilities,
             total_variation_radius,
-        ):
+        ) and load_scenario_set is None:
             direct_kwargs["parametric_obbt_cuts"] = bundle.cut_groups[0]
         else:
             direct_kwargs.update({
-                "scenario_load_multipliers": tuple(scenario_load_multipliers),
-                "nominal_probabilities": tuple(nominal_probabilities),
                 "total_variation_radius": total_variation_radius,
                 "scenario_parametric_obbt_cuts": bundle.cut_groups,
             })
+            if load_scenario_set is None:
+                direct_kwargs.update({
+                    "scenario_load_multipliers": tuple(
+                        scenario_load_multipliers
+                    ),
+                    "nominal_probabilities": tuple(nominal_probabilities),
+                })
+            else:
+                direct_kwargs["load_scenario_set"] = load_scenario_set
         direct = solve_matpower_direct_disjunction(study, **direct_kwargs)
         return _direct_row(
             direct,
@@ -878,12 +929,17 @@ def _run_method(
         scenario_load_multipliers,
         nominal_probabilities,
         total_variation_radius,
-    ):
-        luo_kwargs.update({
-            "scenario_load_multipliers": tuple(scenario_load_multipliers),
-            "nominal_probabilities": tuple(nominal_probabilities),
-            "total_variation_radius": total_variation_radius,
-        })
+    ) or load_scenario_set is not None:
+        luo_kwargs["total_variation_radius"] = total_variation_radius
+        if load_scenario_set is None:
+            luo_kwargs.update({
+                "scenario_load_multipliers": tuple(
+                    scenario_load_multipliers
+                ),
+                "nominal_probabilities": tuple(nominal_probabilities),
+            })
+        else:
+            luo_kwargs["load_scenario_set"] = load_scenario_set
     luo = solve_matpower_luo_decomposition(study, **luo_kwargs)
     return _luo_row(luo)
 

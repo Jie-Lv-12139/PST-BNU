@@ -1,0 +1,265 @@
+import json
+import math
+import unittest
+from types import SimpleNamespace
+
+from pst_decomp.matpower_oos_evaluation import (
+    FixedTapPolicy,
+    assess_dro_benefit_on_test,
+    compare_policies_by_paired_batches,
+    evaluate_fixed_tap_policies,
+    select_total_variation_radius_on_calibration,
+)
+from pst_decomp.matpower_uncertainty import (
+    SpatialLoadGeneratorConfig,
+    build_spatial_load_scenario_batches,
+)
+from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
+
+
+def _ac_result(status, objective):
+    feasible = math.isfinite(objective)
+    return SimpleNamespace(
+        status=status,
+        objective=objective,
+        runtime_seconds=0.01,
+        max_power_balance_residual_mva=0.0 if feasible else math.inf,
+        max_limit_violation=0.0 if feasible else math.inf,
+    )
+
+
+class MatpowerOutOfSampleEvaluationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.study = build_case5_publication_study(tap_values=(-1, 0, 1))
+
+    def test_common_random_numbers_statistics_and_radius_calibration(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="CALIBRATION",
+            config=SpatialLoadGeneratorConfig(
+                scenario_count=2,
+                seed=700,
+            ),
+            batch_count=3,
+        )
+        locations = {
+            id(scenario.study): (batch_index, scenario_index)
+            for batch_index, batch in enumerate(batches)
+            for scenario_index, scenario in enumerate(batch.scenarios)
+        }
+        calls = []
+
+        def solve_ac(study, tap_vector, **kwargs):
+            batch_index, scenario_index = locations[id(study)]
+            calls.append((batch_index, scenario_index, tuple(tap_vector), kwargs))
+            if tap_vector == (0,) and batch_index in {0, 2} and scenario_index == 0:
+                return _ac_result("INFEASIBLE", math.inf)
+            base_cost = 100.0 + batch_index + 0.1 * scenario_index
+            return _ac_result(
+                "OPTIMAL",
+                base_cost + (2.0 if tap_vector == (1,) else 0.0),
+            )
+
+        policies = (
+            FixedTapPolicy(
+                name="saa_rho0",
+                tap_vector=(0,),
+                source_method="M",
+                source_total_variation_radius=0.0,
+            ),
+            FixedTapPolicy(
+                name="dro_rho10",
+                tap_vector=(1,),
+                source_method="M",
+                source_total_variation_radius=0.1,
+            ),
+        )
+        evaluation = evaluate_fixed_tap_policies(
+            self.study,
+            policies,
+            batches,
+            evaluation_role="CALIBRATION",
+            ac_time_limit_seconds_per_solve=5.0,
+            minimum_batch_count=3,
+            solve_ac=solve_ac,
+        )
+
+        self.assertEqual(evaluation.status, "PASS")
+        self.assertTrue(evaluation.common_random_numbers)
+        self.assertEqual(evaluation.ac_oracle_calls, 12)
+        self.assertEqual(len(calls), 12)
+        self.assertTrue(
+            all(call[3]["time_limit_seconds"] == 5.0 for call in calls)
+        )
+        summaries = evaluation.summaries_by_policy
+        self.assertAlmostEqual(
+            summaries["saa_rho0"].mean_batch_ac_failure_rate,
+            1.0 / 3.0,
+        )
+        self.assertEqual(
+            summaries["dro_rho10"].mean_batch_ac_failure_rate,
+            0.0,
+        )
+
+        comparison = compare_policies_by_paired_batches(
+            evaluation,
+            baseline_policy_name="saa_rho0",
+            candidate_policy_name="dro_rho10",
+            metric="ac_failure_rate",
+        )
+        self.assertAlmostEqual(
+            comparison.mean_candidate_minus_baseline,
+            -1.0 / 3.0,
+        )
+        self.assertLess(comparison.confidence_interval_lower, 0.0)
+        self.assertIsNotNone(comparison.paired_standardized_effect_dz)
+
+        decision = select_total_variation_radius_on_calibration(
+            evaluation,
+            policy_radii={"saa_rho0": 0.0, "dro_rho10": 0.1},
+            radius_zero_policy_name="saa_rho0",
+            maximum_mean_cost_increase_fraction=0.05,
+        )
+        self.assertEqual(decision.selected_policy_name, "dro_rho10")
+        self.assertEqual(decision.selected_total_variation_radius, 0.1)
+        self.assertEqual(
+            decision.status,
+            "SELECTED_NONZERO_RISK_IMPROVING",
+        )
+        self.assertTrue(decision.selected_risk_improves_over_radius_zero)
+        json.loads(evaluation.to_json())
+        json.loads(decision.to_json())
+
+    def test_cost_cap_can_retain_radius_zero_without_claiming_g4_benefit(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="CALIBRATION",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=800),
+            batch_count=2,
+        )
+
+        def solve_ac(_study, tap_vector, **_kwargs):
+            return _ac_result(
+                "OPTIMAL",
+                100.0 if tap_vector == (0,) else 110.0,
+            )
+
+        evaluation = evaluate_fixed_tap_policies(
+            self.study,
+            (
+                FixedTapPolicy("rho0", (0,), "M", 0.0),
+                FixedTapPolicy("rho20", (1,), "M", 0.2),
+            ),
+            batches,
+            evaluation_role="CALIBRATION",
+            ac_time_limit_seconds_per_solve=1.0,
+            minimum_batch_count=2,
+            solve_ac=solve_ac,
+        )
+        decision = select_total_variation_radius_on_calibration(
+            evaluation,
+            policy_radii={"rho0": 0.0, "rho20": 0.2},
+            radius_zero_policy_name="rho0",
+            maximum_mean_cost_increase_fraction=0.02,
+        )
+
+        self.assertEqual(decision.selected_policy_name, "rho0")
+        self.assertEqual(decision.status, "NO_CALIBRATED_DRO_BENEFIT")
+        candidate = next(
+            row for row in decision.candidates if row.policy_name == "rho20"
+        )
+        self.assertFalse(candidate.eligible)
+        self.assertEqual(candidate.rejection_reason, "mean_cost_cap_exceeded")
+
+    def test_unresolved_ac_and_too_few_test_batches_remain_partial(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=900),
+            batch_count=2,
+        )
+        call_count = 0
+
+        def solve_ac(_study, _tap_vector, **_kwargs):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                return _ac_result("WALL_TIME_LIMIT_NO_SOLUTION", math.inf)
+            return _ac_result("OPTIMAL", 100.0)
+
+        evaluation = evaluate_fixed_tap_policies(
+            self.study,
+            (FixedTapPolicy("deterministic", (0,), "B0"),),
+            batches,
+            evaluation_role="TEST",
+            ac_time_limit_seconds_per_solve=1.0,
+            minimum_batch_count=20,
+            solve_ac=solve_ac,
+        )
+
+        self.assertEqual(evaluation.status, "PARTIAL")
+        self.assertFalse(evaluation.batch_requirement_met)
+        self.assertEqual(
+            evaluation.summaries_by_policy["deterministic"].unresolved_count,
+            1,
+        )
+        record = json.loads(evaluation.to_json())
+        self.assertIsNone(record["scenario_rows"][0]["objective"])
+        with self.assertRaisesRegex(ValueError, "CALIBRATION"):
+            select_total_variation_radius_on_calibration(
+                evaluation,
+                policy_radii={"deterministic": 0.0},
+                radius_zero_policy_name="deterministic",
+                maximum_mean_cost_increase_fraction=0.02,
+            )
+
+    def test_held_out_g4_rule_falls_back_to_cvar_when_failures_are_zero(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=1, seed=1000),
+            batch_count=3,
+        )
+        batch_positions = {
+            id(batch.scenarios[0].study): index
+            for index, batch in enumerate(batches)
+        }
+
+        def solve_ac(study, tap_vector, **_kwargs):
+            batch_index = batch_positions[id(study)]
+            baseline_cost = 100.0 + batch_index
+            return _ac_result(
+                "OPTIMAL",
+                baseline_cost - (2.0 if tap_vector == (1,) else 0.0),
+            )
+
+        evaluation = evaluate_fixed_tap_policies(
+            self.study,
+            (
+                FixedTapPolicy("saa", (0,), "M", 0.0),
+                FixedTapPolicy("dro", (1,), "M", 0.1),
+            ),
+            batches,
+            evaluation_role="TEST",
+            ac_time_limit_seconds_per_solve=1.0,
+            minimum_batch_count=3,
+            solve_ac=solve_ac,
+        )
+        assessment = assess_dro_benefit_on_test(
+            evaluation,
+            baseline_policy_name="saa",
+            dro_policy_name="dro",
+        )
+
+        self.assertEqual(assessment.status, "PASS")
+        self.assertEqual(assessment.declared_metric, "conditional_cvar_cost")
+        self.assertAlmostEqual(
+            assessment.paired_comparison.confidence_interval_upper,
+            -2.0,
+        )
+        json.loads(assessment.to_json())
+
+
+if __name__ == "__main__":
+    unittest.main()

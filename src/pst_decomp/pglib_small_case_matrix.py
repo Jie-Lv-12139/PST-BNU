@@ -20,6 +20,11 @@ from .matpower_publication_study import (
     build_publication_study,
     eligible_pst_branch_indices,
 )
+from .matpower_uncertainty import (
+    ScenarioRole,
+    SpatialLoadGeneratorConfig,
+    build_spatial_load_scenario_set,
+)
 from .pglib_case5_benchmark import build_case5_publication_study
 from .pglib_publication_benchmark import (
     COMPARATOR_METHODS,
@@ -512,6 +517,8 @@ def run_named_publication_matrix(
     methods: Sequence[str] = COMPARATOR_METHODS,
     scenario_load_multipliers: Sequence[float] = (1.0,),
     nominal_probabilities: Sequence[float] | None = None,
+    spatial_load_generator_config: SpatialLoadGeneratorConfig | None = None,
+    spatial_scenario_role: ScenarioRole = "TRAIN",
     total_variation_radius: float = 0.0,
     max_spatial_nodes: int | None = 31,
     require_branching_certificate: bool = False,
@@ -549,6 +556,24 @@ def run_named_publication_matrix(
         placement_time_limit_seconds=placement_time_limit_seconds,
         placement_reference_artifact=placement_reference_artifact,
     )
+    load_scenario_set = None
+    if spatial_load_generator_config is not None:
+        if spatial_scenario_role not in {"TRAIN", "INTEGRATION"}:
+            raise ValueError(
+                "optimization scenario role must be TRAIN or INTEGRATION"
+            )
+        if (
+            normalise_load_multipliers(scenario_load_multipliers) != (1.0,)
+            or nominal_probabilities is not None
+        ):
+            raise ValueError(
+                "spatial scenarios cannot be combined with legacy scenario inputs"
+            )
+        load_scenario_set = build_spatial_load_scenario_set(
+            named.study,
+            role=spatial_scenario_role,
+            config=spatial_load_generator_config,
+        )
     truth_reference = (
         load_precomputed_pglib_truth_audit(truth_reference_artifact)
         if truth_reference_artifact is not None
@@ -559,10 +584,13 @@ def run_named_publication_matrix(
         for device in named.study.pst_devices
         for name in (f"cij_{device.branch_index}", f"sij_{device.branch_index}")
     )
-    deterministic_scenarios = _is_deterministic_default_scenario_request(
-        scenario_load_multipliers,
-        nominal_probabilities,
-        total_variation_radius,
+    deterministic_scenarios = (
+        load_scenario_set is None
+        and _is_deterministic_default_scenario_request(
+            scenario_load_multipliers,
+            nominal_probabilities,
+            total_variation_radius,
+        )
     )
     run_configuration = _referenced_run_configuration(
         named,
@@ -585,6 +613,7 @@ def run_named_publication_matrix(
         methods=selected_methods,
         scenario_load_multipliers=scenario_load_multipliers,
         nominal_probabilities=nominal_probabilities,
+        load_scenario_set=load_scenario_set,
         total_variation_radius=total_variation_radius,
         require_branching_certificate=require_branching_certificate,
         max_spatial_nodes=max_spatial_nodes,

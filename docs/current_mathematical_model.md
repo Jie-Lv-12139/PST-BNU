@@ -7,7 +7,8 @@ one- and two-PST gates, the case14 transfer/exactness gate, the case30
 budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
 anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
-truth gates
+truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and held-out
+G4 experiment pipeline (not yet publication-scale executed)
 
 Publication Readiness: PARTIAL
 
@@ -41,6 +42,8 @@ second-stage AC/SOCP recourse equations.
 | Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
 | Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
 | Common B0-B5/M experiment surface, named cases, artifacts, and CLI | `pglib_publication_benchmark.py`, `pglib_small_case_matrix.py`, `experiments/run_pglib_small_case_matrix.py` |
+| Power-factor-preserving spatial scenarios, immutable split manifests, and common scenario resolution | `matpower_uncertainty.py`, `matpower_direct_disjunction.py`, `matpower_luo.py`, `pglib_publication_benchmark.py` |
+| Fixed-tap OOS AC recourse, paired inference, radius calibration, and the held-out G4 driver | `matpower_oos_evaluation.py`, `matpower_dro_experiment.py`, `experiments/run_pglib_dro_oos.py` |
 
 The detailed executable checklist remains in
 `results/validation/theory_mainline_pst_closure.md`; this table identifies the
@@ -236,6 +239,109 @@ removed only at zero radius. At positive radius it remains in the extensive
 form because adversarial mass can move to it. This support rule is identical
 to the Luo path.
 
+### Bus-Wise Spatial Load Scenario Contract
+
+The production uncertainty interface is no longer limited to one scalar load
+multiplier for the whole network. Let `A` be the adjacency matrix of the active
+network graph and `D` its degree matrix. For declared smoothing weight
+`lambda in [0,1)` and integer smoothing depth `s`, the implemented generator
+forms
+
+```text
+H = (1-lambda) I + lambda D^(-1/2) A D^(-1/2),
+T = H^s,
+R_b = T_b / ||T_b||_2,
+C = R R^T.
+```
+
+`C` is symmetric positive semidefinite with unit diagonal. If `G_w` is one
+network-wide standard normal draw and `Z_w` is a zero-mean Gaussian vector with
+covariance `C`, the bus-wise load factor is
+
+```text
+log m_{b,w} = sigma_g G_w + sigma_l Z_{b,w}
+              - 0.5 (sigma_g^2 + sigma_l^2),
+m_{b,w} = clip(exp(log m_{b,w}), m_min, m_max).
+```
+
+The same factor scales active and reactive demand at one bus:
+
+```text
+P^d_{b,w} = m_{b,w} P^d_b,
+Q^d_{b,w} = m_{b,w} Q^d_b.
+```
+
+This preserves each bus power factor. It changes no branch, generator, voltage,
+cost, or PST data. In particular, PST tap remains the sole added first-stage
+discrete physical decision and the selected tap enters every scenario AC/SOCP
+recourse model exactly as before. The per-scenario aggregate load multiplier is
+stored only as a compact reporting statistic; B0-B5/M consume the complete
+bus-factor row and never reconstruct a spatial scenario from that scalar.
+
+Every scenario set has role `TRAIN`, `CALIBRATION`, `TEST`, or `INTEGRATION`, a
+fixed RNG seed and generator configuration, case/PST provenance, normalized
+nominal probabilities, one SHA-256 for each bus-factor row, and a SHA-256 over
+the complete manifest. Validation reconstructs every scenario from the base
+case and rejects any non-load mutation or `Pd/Qd` scaling mismatch. The same
+manifest object is passed to robust B0/B1, shared-selector B2, and every
+scenario-local B3-B5/M oracle. Legacy uniform-scalar scenarios remain supported
+for old artifacts, but they cannot be combined with or override a bus-profile
+manifest. Optimization entry points accept only `TRAIN` or `INTEGRATION` roles;
+`CALIBRATION` and `TEST` manifests are accepted only by fixed-policy evaluation.
+
+### Held-Out AC Recourse And G4 Decision Rule
+
+For a learned first-stage policy `h` with fixed tap vector `k_h`, every
+independent calibration or test scenario solves a fresh nonconvex fixed-tap
+ACOPF. No second-stage dispatch is carried between scenarios. A row is
+`AC_FEASIBLE` only when its objective is finite and both the power-balance and
+limit audits meet the declared tolerances. A solver-certified physical
+`INFEASIBLE` result is recorded separately from `UNRESOLVED`; a timeout or
+missing incumbent is never relabeled as physical infeasibility.
+
+For batch `r` with `N_r` scenarios, the primary safety statistic is
+
+```text
+F_{h,r} = (number proven AC infeasible + number unresolved) / N_r.
+```
+
+Proven-infeasibility rate, unresolved rate, power-balance violation rate, and
+voltage/thermal limit-violation rate are also reported separately. Mean,
+worst, empirical VaR, and empirical CVaR are conditional on AC-feasible rows;
+the failure rates prevent a policy with missing high-cost rows from appearing
+artificially cheap. With empirical point mass `1/N` and tail mass `1-alpha`,
+CVaR is the probability-weighted average of the worst `1-alpha` mass, including
+the fractional boundary observation when needed.
+
+All policies use the exact same ordered batch manifests, which enforces common
+random numbers. For a declared batch metric `M`, inference uses paired
+differences
+
+```text
+d_r = M_{DRO,r} - M_{baseline,r},
+CI = mean(d) +/- t_{1-a/2,R-1} sd(d) / sqrt(R),
+d_z = mean(d) / sd(d).
+```
+
+The radius is selected only on `CALIBRATION` batches. Candidate radii are first
+screened by the predeclared mean-cost cap relative to radius-zero SAA on the
+scenario rows that are AC feasible under both policies; this avoids rewarding
+the baseline for missing a difficult scenario. Among
+eligible candidates, the rule minimizes lexicographically (i) mean AC failure
+rate, (ii) mean conditional CVaR at level `0.95`, and (iii) radius. Thus ties
+return the smallest radius and cannot manufacture a DRO claim. The `TEST`
+manifests are factor-row-disjoint from training and calibration and are not
+opened until the radius is fixed.
+
+On the held-out test set, G4 passes only when the paired upper confidence bound
+for `DRO - baseline` is strictly below zero. AC failure rate is the declared
+metric unless both policies have zero failures in every batch; only then does
+the rule fall back to conditional CVaR. The selected DRO policy must pass this
+rule against both radius-zero SAA and the deterministic policy. Otherwise the
+artifact says `NO_DRO_BENEFIT`; insufficient batches or unresolved AC rows say
+`PARTIAL`. No load-shedding variable or penalty has been added to the physical
+model.
+
 The factorized MILP master contains only `y_{p,k}` and `eta`, the block one-hot
 equalities, the safe floor, and accumulated aggregated cuts. It decodes the
 integral selector directly. There is no product-derived iteration cap. The
@@ -348,14 +454,17 @@ per-scenario solver/physical rows, separate worst-case probability rows,
 coverage, surviving taps, dominance margin, actual AC calls, and the budget
 policy in the B0/B1 audit artifacts.
 
-The publication runner records declared and active scenario counts, load
-multipliers, normalized nominal probabilities, radius, and the full-L1 radius
-convention. Nondefault scenario runs now support B0-B5/M under one scenario
-definition. Deterministic precomputed B0/B1 evidence is rejected for such a
-run rather than silently reused against a different objective. B1 remains a
-small-domain external truth comparator; it is not part of the non-enumerative
-algorithmic path. This implementation gate is not yet G3 algorithmic-benefit
-or G4 out-of-sample DRO evidence.
+The publication runner records declared and active scenario counts, scenario
+names, definition kind, aggregate reporting multipliers, normalized nominal
+probabilities, radius, full-L1 convention, generator configuration, factor-row
+hashes, and the scenario-set fingerprint. Nondefault scenario runs now support B0-B5/M
+under one manifest. Deterministic precomputed B0/B1 evidence is rejected
+for such a run rather than silently reused against a different objective. B1
+remains a small-domain external truth comparator; it is not part of the
+non-enumerative algorithmic path. The spatial generator, split validation,
+calibration rule, paired statistics, and end-to-end G4 runner are implemented;
+no publication-scale spatial/OOS artifact has been executed yet, so G3/G4
+benefit remains unestablished.
 
 The executable case5 implementation gate uses load multipliers `(0.98,1.02)`,
 nominal probabilities `(0.5,0.5)`, full-L1 radius `0.2`, one zero-cost PST on a
@@ -375,6 +484,18 @@ two scenarios at zero tap and returns UB `17683.548165564145`. This is the
 solver-backed scenario-consistent reference gate for the multi-scenario
 comparators, not a scale result. Raw and rendered evidence is in
 `results/experiments/pglib_case5_comparators_tv2-rho20-b0-b1-truth.json/.md`.
+
+A separate two-draw bus-profile gate uses the spatial manifest fingerprint
+`34f046c64f37f7fe9b19dcc9954c1138124e777192f88d378fd7025bd16ba895`.
+Shared-selector B2 solves the actual nonuniform scenario blocks, selects
+nonzero tap `(-1,)`, and returns `PASS` with LB `15000.572603598592`, robust
+AC UB `15233.240976828094`, two optimal AC rows, maximum balance residual
+`4.6951e-12`, and zero limit violation. A 30-second M plumbing run uses the
+same two scenario names in four Kocuk-Luo oracle calls and 12 spatial nodes;
+its strict Luo and integrated statuses pass, but its overall result remains
+`PARTIAL / wall_time_limit` at tap `(0,)` with `13.8898%` gap. Therefore the
+spatial manifest is solver-active in both direct and decomposition paths, while
+only B2 closes this small integration solve and neither row is a G4 experiment.
 
 The implemented Luo ablations are now defined without overlap:
 
@@ -1388,9 +1509,12 @@ The main remaining gates are:
    case118 transfer is complete and rejects a bus-count-only crossover. Add
    scenario-count scaling, fixed-budget anytime LB/UB records, peak memory, and
    at least three timed repetitions after warm-up only for the final method set.
-4. **Uncertainty and DRO value.** Replace integration-only scenarios with a
-   documented uncertainty design, calibrated ambiguity radii, common-random-
-   number out-of-sample batches, confidence intervals, and effect sizes.
+4. **Uncertainty and DRO value.** The documented spatial generator, immutable
+   TRAIN/CALIBRATION/TEST manifests, calibrated-radius rule, common-random-
+   number AC evaluation, paired confidence intervals, effect sizes, and one-
+   command driver are implemented. Execute the frozen protocol on the selected
+   cases and establish or reject the held-out benefit; no G4 result is claimed
+   from unit or mocked integration tests.
 5. **Submission evidence.** Complete reproducibility metadata, statistical
    analysis, claim/reference integrity against the manuscript, and independent
    domain/methodology/adversarial review.

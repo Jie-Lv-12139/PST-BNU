@@ -12,6 +12,7 @@ from experiments.run_pglib_small_case_matrix import _parser, main
 from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_network import MatpowerPSTCase
+from pst_decomp.matpower_uncertainty import SpatialLoadGeneratorConfig
 from pst_decomp.pglib_small_case_matrix import (
     NamedPublicationStudy,
     build_named_publication_study,
@@ -722,6 +723,46 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(kwargs["baseline_ac_time_limit_seconds"], 11.0)
         self.assertIsNone(kwargs["precomputed_zero_tap_ac"])
 
+    def test_named_runner_builds_one_spatial_manifest_for_all_methods(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=None,
+            baseline_ac=object(),
+        )
+        config = SpatialLoadGeneratorConfig(scenario_count=3, seed=101)
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B0", "B2", "B5", "M"),
+                spatial_load_generator_config=config,
+                total_variation_radius=0.1,
+            )
+
+        kwargs = run_benchmark.call_args.kwargs
+        scenario_set = kwargs["load_scenario_set"]
+        self.assertEqual(scenario_set.role, "TRAIN")
+        self.assertEqual(len(scenario_set.scenarios), 3)
+        self.assertEqual(
+            dict(scenario_set.generator_configuration)["seed"],
+            101,
+        )
+        self.assertEqual(kwargs["total_variation_radius"], 0.1)
+        self.assertIsNone(kwargs["precomputed_zero_tap_ac"])
+
     def test_mixed_b5_m_run_config_records_effective_nodes_and_omits_non_luo(self):
         study = build_case5_publication_study(tap_values=(-1, 0, 1))
         named = NamedPublicationStudy(
@@ -1117,6 +1158,13 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             run_matrix.call_args.kwargs["nominal_probabilities"],
             (0.7, 0.3),
+        )
+        self.assertIsNone(
+            run_matrix.call_args.kwargs["spatial_load_generator_config"]
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs["spatial_scenario_role"],
+            "TRAIN",
         )
         self.assertEqual(
             run_matrix.call_args.kwargs["total_variation_radius"],

@@ -1683,3 +1683,68 @@ large run for a valid decomposition.
   probability row used by the master cut. The symbolic gate now rejects a cut
   if that aggregated second-stage lower-bound audit fails, instead of relying
   only on per-scenario local slacks.
+
+## 2026-07-16 Plan A: Spatial Uncertainty And Held-Out G4 Pipeline
+
+- Confirmed Plan A: stop adding detached credibility probes and close the
+  experiment-layer contradiction first. The audit found that all active
+  B0-B5/M paths shared only whole-network scalar load multipliers, while the
+  frozen G4 claim required spatially correlated, power-factor-preserving
+  uncertainty. This was a real model-interface gap, not a missing large case.
+- Added `matpower_uncertainty.py`. The generator uses active-network normalized
+  adjacency smoothing, a global plus graph-correlated local Gaussian latent,
+  mean-corrected lognormal factors, and declared clipping. Every bus uses the
+  same multiplier for `Pd` and `Qd`. Case/PST provenance, factor-row hashes,
+  generator configuration, role, probabilities, and a complete manifest
+  fingerprint are immutable and validated. No branch, generator, cost, voltage,
+  or PST datum may differ from the base study.
+- Replaced the duplicated scalar-only preparation logic with one resolver while
+  retaining backward compatibility. One bus-profile manifest now reaches
+  robust B0/B1 AC audits, B2's shared-selector scenario blocks, and every
+  B3-B5/M scenario-local Kocuk/Luo recourse context. Aggregate load multipliers
+  remain reporting fields only. Direct and Luo results retain the scenario
+  definition kind and manifest fingerprint, and the publication configuration
+  records scenario names, generator parameters, and factor hashes.
+- Added `matpower_oos_evaluation.py`. Fixed first-stage taps are evaluated by
+  independent ACOPF recourse on identical ordered calibration/test batches.
+  Proven physical infeasibility and unresolved solver rows are distinct;
+  unresolved rows cannot improve a risk claim. Outputs include failure,
+  infeasibility, unresolved, balance, and voltage/thermal rates plus conditional
+  mean/worst/VaR/CVaR. Paired batch differences use Student-t confidence
+  intervals and paired `d_z`.
+- Froze the no-test-leakage selection rule. Radius candidates are screened by a
+  `2%` calibration mean-cost cap, then ranked lexicographically by AC failure
+  rate, conditional `CVaR_0.95`, and radius. TRAIN/CALIBRATION/TEST factor rows
+  must be disjoint. Held-out G4 requires the upper `95%` confidence endpoint of
+  `DRO - baseline` to be below zero against both radius-zero SAA and the
+  deterministic policy. Failure rate is primary; CVaR is used only when both
+  policies have zero failures in every batch.
+- Added `matpower_dro_experiment.py` and
+  `experiments/run_pglib_dro_oos.py`. The driver solves deterministic, SAA, and
+  all predeclared TV-radius M policies on one training manifest, selects only on
+  calibration batches, evaluates fixed taps only on test batches, and writes
+  raw JSON, Markdown, and a self-contained scenario manifest. The existing
+  publication matrix CLI can also generate one solver-active spatial TRAIN or
+  INTEGRATION manifest for B0-B5/M.
+- Verification is deliberately split. A real solver-backed regression over the
+  affected direct, Luo, publication, and uncertainty surfaces completed with
+  `83 passed, 66 subtests passed` in `599.69 s`. The new low-cost uncertainty,
+  OOS, end-to-end orchestration, and CLI contracts add `16 passed`. These tests
+  establish implementation consistency, including an actual case5 solver path,
+  but mocked statistical tests are not empirical G4 evidence.
+- Ran one additional real bus-profile case5 gate with two nonuniform spatial
+  scenarios and manifest fingerprint
+  `34f046c64f37f7fe9b19dcc9954c1138124e777192f88d378fd7025bd16ba895`.
+  Shared-selector B2 returns `PASS`, nonzero tap `(-1,)`, LB
+  `15000.572603598592`, AC UB `15233.240976828094`, gap `1.527373%`, two
+  `OPTIMAL` AC recourse rows, maximum balance residual `4.6951e-12`, and zero
+  limit violation. A separate 30-second M run consumes the same named scenarios
+  in four solver-backed recourse calls and 12 spatial nodes; strict Luo and
+  integrated Kocuk-Luo statuses are `PASS`, but the row is honestly `PARTIAL /
+  wall_time_limit` with tap `(0,)` and `13.8898%` gap. This proves scenario
+  plumbing into the real algorithms, not spatial-policy optimality or G4 value.
+- No case57/case118 or `20 x 20` OOS workload was launched. The next
+  resource-enabled run is the frozen case30 two-PST spatial/OOS command in the
+  experiment design. Overall status remains `PARTIAL / NOT READY FOR TRANS`:
+  the G4 mathematical and software loop is implemented, while the held-out
+  result and multi-scenario G3 scale evidence remain unexecuted.

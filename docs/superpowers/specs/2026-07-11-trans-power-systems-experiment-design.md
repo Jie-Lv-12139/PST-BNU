@@ -95,14 +95,31 @@ one PST with thirteen taps is too small to demonstrate a decomposition advantage
 ### Uncertainty
 
 - Scenario counts: `5, 20, 50`, with `100` as a stress setting.
-- At least `20` independent out-of-sample batches for risk evaluation.
+- Spatial generator: active-network normalized adjacency smoothing with
+  `global_log_sigma=0.03`, `local_log_sigma=0.05`, smoothing weight `0.6`, two
+  smoothing steps, and bus multipliers clipped to `[0.8,1.2]`. The same bus
+  factor multiplies `Pd` and `Qd`; all non-load and PST data are immutable.
+- Training uses seed `2026071101`; the `5/20/50/100` rows use prefixes of that
+  same stream so scenario-count comparisons have common random numbers.
+- Calibration uses `20` independent batches of `20` scenarios, starting at
+  seed `2026071201` with stride one. Final testing uses another `20 x 20`
+  scenarios starting at seed `2026071301`. Factor hashes must be disjoint among
+  TRAIN, CALIBRATION, and TEST before any policy solve is accepted.
 - TV radii: `0, 0.05, 0.10, 0.20`; select the headline radius using a held-out
   calibration rule, not the test objective.
-- Scenario perturbations preserve power factor and use documented spatial
-  correlation or public load/renewable profiles.
+- The calibration cost cap is `2%` above radius-zero SAA mean AC cost on rows
+  feasible under both compared policies. Eligible radii minimize
+  lexicographically mean AC failure rate,
+  conditional `CVaR_0.95`, then radius. Ties therefore select the smaller
+  radius and do not support a DRO claim.
+- Final comparisons use paired batch differences, two-sided `95%` Student-t
+  confidence intervals, and paired standardized effect `d_z`.
 - Report nominal expected cost, worst-case expected cost, tail violation rate,
   voltage/thermal violation rate, and load-shedding or infeasibility rate if the
   final physical model includes those quantities.
+- The present physical model has no load shedding. Report proven AC
+  infeasibility and unresolved-solver rates separately; never convert a timeout
+  into physical infeasibility or assign it an invented shedding penalty.
 
 ## Required Comparators
 
@@ -163,6 +180,12 @@ artifacts cannot be reused in a nondefault scenario run.
 - Report confidence intervals and effect sizes across out-of-sample batches.
 - The selected ambiguity radius must reduce a declared risk metric rather than
   merely increase the objective.
+- Freeze the radius on CALIBRATION data. On TEST data, require the upper endpoint
+  of the paired `DRO - baseline` `95%` confidence interval to be below zero
+  against both radius-zero SAA and the deterministic policy. Use AC failure rate
+  unless both compared policies have zero failures in every batch; only then use
+  conditional `CVaR_0.95`. Otherwise report `NO_DRO_BENEFIT`, not a positive G4
+  result.
 
 ### Gate G5: Reproducibility
 
@@ -418,6 +441,19 @@ Current execution state:
   `results/experiments/pglib_case5_comparators_tv2-rho20-b0-b1-truth.json/.md`.
   This is an implementation/reference gate only; no case57/case118
   multi-scenario performance artifact or out-of-sample G4 claim exists yet;
+- the spatial/OOS experiment layer is now implemented without adding new
+  physics. `graph_smoothed_lognormal_v1` produces immutable bus-factor
+  manifests and preserves each bus power factor. The exact same manifest is
+  solver-active in B0/B1, shared-selector B2, and B3-B5/M. The end-to-end driver
+  solves deterministic, radius-zero SAA, and predeclared TV-radius M policies;
+  selects the radius on disjoint calibration batches under the `2%` mean-cost
+  cap; then evaluates only the fixed first-stage taps with independent ACOPF on
+  held-out common-random-number test batches. It reports proven infeasibility,
+  unresolved solves, conditional VaR/CVaR, paired t intervals, and `d_z` and
+  applies the frozen G4 decision rule. Unit and mocked end-to-end tests validate
+  this contract, but they are not empirical G4 evidence. The publication-scale
+  command has not been executed while another project occupies the heavy
+  compute window;
 - the next resource-enabled controlled bridge run is frozen as five common
   load scenarios `(0.96,0.98,1.00,1.02,1.04)`, nominal probabilities
   `(0.10,0.20,0.40,0.20,0.10)`, and full-L1 radius `0.10`, on the immutable
@@ -460,6 +496,37 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py \
   --artifact-suffix tv5-rho10-b0-b2-b5-m-budget300s
 ```
 
+Frozen first spatial/OOS G4 command (not executed in the implementation
+checkpoint):
+
+```bash
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_dro_oos.py \
+  --case case30 \
+  --pst-count 2 \
+  --taps=-1,0,1 \
+  --placement-reference-artifact results/experiments/pglib_case30_pst2_comparators_pilot.json \
+  --radius-candidates 0,0.05,0.10,0.20 \
+  --training-scenario-count 20 \
+  --training-seed 2026071101 \
+  --calibration-batch-count 20 \
+  --calibration-scenarios-per-batch 20 \
+  --calibration-seed 2026071201 \
+  --test-batch-count 20 \
+  --test-scenarios-per-batch 20 \
+  --test-seed 2026071301 \
+  --maximum-mean-cost-increase-fraction 0.02 \
+  --luo-max-wall-seconds 1800 \
+  --oracle-ac-time-limit-seconds 300 \
+  --oos-ac-time-limit-seconds-per-solve 60 \
+  --max-spatial-nodes 31 \
+  --artifact-suffix case30-pst2-spatial-tv
+```
+
+The command writes raw results, a rendered report, and a self-contained
+TRAIN/CALIBRATION/TEST factor manifest. It must run on the resource-enabled
+machine; reducing the batch counts converts the artifact to an integration
+pilot and cannot close G4.
+
 Current gate ledger:
 
 - [x] G1 general-mesh correctness on the declared small topology and standard
@@ -470,7 +537,10 @@ Current gate ledger:
   branching evidence, but its comparison is negative; single-scenario case118
   also rejects a bus-scale crossover. Multi-scenario/DRO scaling must now
   establish or reject the proposed decomposition advantage;
-- [ ] G4 DRO benefit: only integration-scale uncertainty is exercised;
+- [ ] G4 DRO benefit: the spatial generator, split firewall, radius calibration,
+  OOS AC evaluation, paired inference, and end-to-end command are implemented;
+  no held-out publication-scale result has been executed, so benefit is not yet
+  established;
 - [ ] G5 publication reproducibility: immutable raw artifacts now include
   case57 and case118, but repeated runs, statistics, publication-scale
   multi-scenario/DRO rows, and the complete manuscript evidence package remain

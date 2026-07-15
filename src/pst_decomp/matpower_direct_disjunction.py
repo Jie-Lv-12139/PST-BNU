@@ -17,10 +17,7 @@ from .matpower_acopf import (
 from .matpower_bounds import build_matpower_root_bounds
 from .matpower_luo_support import (
     ambiguity_support_indices,
-    normalise_load_multipliers,
-    normalise_probabilities,
     normalise_total_variation_radius,
-    scale_matpower_loads,
 )
 from .matpower_network import MatpowerPSTCase
 from .matpower_perspective import (
@@ -28,6 +25,10 @@ from .matpower_perspective import (
     build_matpower_multiscenario_direct_disjunction_model,
 )
 from .parametric_obbt import ParametricOBBTCut
+from .matpower_uncertainty import (
+    MatpowerLoadScenarioSet,
+    resolve_matpower_load_scenarios,
+)
 
 
 _ADMISSIBLE_INCUMBENT_STATUSES = frozenset({
@@ -68,6 +69,8 @@ class MatpowerDirectDisjunctionResult:
     runtime_seconds: float
     ac_result: MatpowerACOPFResult
     ac_results: tuple[MatpowerACOPFResult, ...]
+    scenario_definition_kind: str = "uniform_scalar"
+    scenario_set_fingerprint: str | None = None
 
 
 def solve_matpower_direct_disjunction(
@@ -79,6 +82,7 @@ def solve_matpower_direct_disjunction(
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
     scenario_load_multipliers: Sequence[float] = (1.0,),
     nominal_probabilities: Sequence[float] | None = None,
+    load_scenario_set: MatpowerLoadScenarioSet | None = None,
     total_variation_radius: float = 0.0,
     scenario_parametric_obbt_cuts: Sequence[
         Sequence[ParametricOBBTCut]
@@ -99,11 +103,14 @@ def solve_matpower_direct_disjunction(
         raise ValueError("direct-disjunction gap tolerance must be nonnegative")
     if "GUROBI" not in cp.installed_solvers():
         raise ValueError("GUROBI is required for the direct finite-disjunction MISOCP")
-    declared_multipliers = normalise_load_multipliers(scenario_load_multipliers)
-    declared_nominal = normalise_probabilities(
-        nominal_probabilities,
-        len(declared_multipliers),
+    resolved_scenarios = resolve_matpower_load_scenarios(
+        study,
+        scenario_load_multipliers=scenario_load_multipliers,
+        nominal_probabilities=nominal_probabilities,
+        load_scenario_set=load_scenario_set,
     )
+    declared_multipliers = resolved_scenarios.aggregate_load_multipliers
+    declared_nominal = resolved_scenarios.nominal_probabilities
     radius = normalise_total_variation_radius(total_variation_radius)
     scenario_indices = ambiguity_support_indices(declared_nominal, radius)
     active_multipliers = tuple(
@@ -115,8 +122,7 @@ def solve_matpower_direct_disjunction(
         for index in scenario_indices
     )
     scenario_studies = tuple(
-        study if multiplier == 1.0 else scale_matpower_loads(study, multiplier)
-        for multiplier in active_multipliers
+        resolved_scenarios.studies[index] for index in scenario_indices
     )
     cut_groups = _normalise_scenario_cut_groups(
         declared_scenario_count=len(declared_multipliers),
@@ -125,8 +131,8 @@ def solve_matpower_direct_disjunction(
         scenario_cuts=scenario_parametric_obbt_cuts,
     )
     scenario_names = tuple(
-        f"load_{index}_{multiplier:.6g}"
-        for index, multiplier in zip(scenario_indices, active_multipliers)
+        resolved_scenarios.scenario_names[index]
+        for index in scenario_indices
     )
     start = time.perf_counter()
     model = (
@@ -183,6 +189,8 @@ def solve_matpower_direct_disjunction(
         active_nominal,
         radius,
         scenario_misocp_objectives,
+        resolved_scenarios.definition_kind,
+        resolved_scenarios.scenario_set_fingerprint,
         solve_wall,
         time.perf_counter() - start,
     )
@@ -338,6 +346,8 @@ def _build_result(
     nominal_probabilities,
     total_variation_radius,
     scenario_misocp_objectives,
+    scenario_definition_kind,
+    scenario_set_fingerprint,
     solve_wall,
     total_wall,
 ):
@@ -406,4 +416,6 @@ def _build_result(
         runtime_seconds=total_wall,
         ac_result=ac_results[0],
         ac_results=tuple(ac_results),
+        scenario_definition_kind=scenario_definition_kind,
+        scenario_set_fingerprint=scenario_set_fingerprint,
     )

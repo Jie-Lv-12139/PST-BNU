@@ -13,6 +13,10 @@ from pst_decomp.matpower_direct_disjunction import (
 )
 from pst_decomp.matpower_luo_support import scale_matpower_loads
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_uncertainty import (
+    SpatialLoadGeneratorConfig,
+    build_spatial_load_scenario_set,
+)
 from pst_decomp.matpower_perspective import (
     build_matpower_multiscenario_direct_disjunction_model,
 )
@@ -151,6 +155,78 @@ class MatpowerMultiScenarioDirectStructureTests(unittest.TestCase):
                 nominal_probabilities=(0.5, 0.5),
                 total_variation_radius=0.2,
             )
+
+    def test_solver_consumes_bus_profile_manifest_without_rescaling(self):
+        scenario_set = build_spatial_load_scenario_set(
+            self.study,
+            role="INTEGRATION",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=37),
+        )
+        selector = self.study.selector_layout.encode((0,))
+
+        class FakeProblem:
+            status = "optimal"
+            value = 10.0
+            solver_stats = SimpleNamespace(
+                extra_stats=SimpleNamespace(ObjBound=9.0)
+            )
+
+            def solve(self, **_kwargs):
+                return None
+
+        model = SimpleNamespace(
+            problem=FakeProblem(),
+            selector=SimpleNamespace(value=selector),
+            scenario_objectives=(
+                SimpleNamespace(value=9.5),
+                SimpleNamespace(value=10.5),
+            ),
+            parametric_obbt_cut_count=0,
+        )
+        ac_results = tuple(
+            SimpleNamespace(
+                status="OPTIMAL",
+                objective=12.0 + index,
+                tap_vector=(0,),
+                max_power_balance_residual_mva=0.0,
+                max_limit_violation=0.0,
+            )
+            for index in range(2)
+        )
+        with (
+            patch.object(cp, "installed_solvers", return_value=["GUROBI"]),
+            patch.object(
+                direct_module,
+                "build_matpower_root_bounds",
+                return_value=object(),
+            ),
+            patch.object(
+                direct_module,
+                "build_matpower_multiscenario_direct_disjunction_model",
+                return_value=model,
+            ) as build_model,
+            patch.object(
+                direct_module,
+                "_recover_scenario_ac_results",
+                return_value=(ac_results, 2),
+            ),
+        ):
+            result = solve_matpower_direct_disjunction(
+                self.study,
+                load_scenario_set=scenario_set,
+                total_variation_radius=0.2,
+                time_limit_seconds=1.0,
+                ac_time_limit_seconds=1.0,
+            )
+
+        self.assertEqual(build_model.call_args.args[0], scenario_set.studies)
+        self.assertEqual(result.scenario_names, scenario_set.scenario_names)
+        self.assertEqual(result.scenario_definition_kind, "bus_profile")
+        self.assertEqual(
+            result.scenario_set_fingerprint,
+            scenario_set.fingerprint,
+        )
+        self.assertEqual(result.status, "PASS")
 
 
 class MatpowerMultiScenarioDirectSolverTests(unittest.TestCase):

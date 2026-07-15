@@ -7,6 +7,10 @@ from unittest.mock import patch
 import pst_decomp.pglib_publication_benchmark as benchmark_module
 from pst_decomp.matpower_acopf import MatpowerACOPFResult
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice, cycle_branch_indices
+from pst_decomp.matpower_uncertainty import (
+    SpatialLoadGeneratorConfig,
+    build_spatial_load_scenario_set,
+)
 from pst_decomp.pglib_case5_benchmark import build_case5_publication_study
 from pst_decomp.pglib_publication_benchmark import (
     render_pglib_publication_benchmark_report,
@@ -997,6 +1001,150 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             "selected tap in each active AC scenario",
             render_pglib_publication_benchmark_report(result),
         )
+
+    def test_bus_profile_manifest_is_shared_by_b2_and_luo(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        scenario_set = build_spatial_load_scenario_set(
+            study,
+            role="INTEGRATION",
+            config=SpatialLoadGeneratorConfig(
+                scenario_count=2,
+                seed=20260716,
+            ),
+        )
+        direct = SimpleNamespace(
+            **{
+                **vars(self._direct_result()),
+                "ac_oracle_calls": 2,
+                "scenario_count": 2,
+            }
+        )
+        luo_row = benchmark_module._ac_row(
+            "B5",
+            self._ac_result(),
+            0.01,
+            exhaustive=False,
+            oracle_calls=2,
+            cartesian_tap_vector_count=study.tap_vector_count,
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=direct,
+            ) as solve_direct,
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=object(),
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=luo_row),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2", "B5"),
+                direct_use_pobbt=False,
+                load_scenario_set=scenario_set,
+                total_variation_radius=0.2,
+            )
+
+        for solver_call in (solve_direct.call_args, solve_luo.call_args):
+            self.assertIs(
+                solver_call.kwargs["load_scenario_set"],
+                scenario_set,
+            )
+            self.assertEqual(
+                solver_call.kwargs["total_variation_radius"],
+                0.2,
+            )
+            self.assertNotIn(
+                "scenario_load_multipliers",
+                solver_call.kwargs,
+            )
+            self.assertNotIn("nominal_probabilities", solver_call.kwargs)
+        configuration = result.run_configuration_dict
+        self.assertEqual(configuration["scenario_definition_kind"], "bus_profile")
+        self.assertEqual(
+            configuration["scenario_set_fingerprint"],
+            scenario_set.fingerprint,
+        )
+        self.assertEqual(
+            json.loads(configuration["scenario_names_json"]),
+            list(scenario_set.scenario_names),
+        )
+        self.assertEqual(
+            json.loads(configuration["scenario_factor_hashes_json"]),
+            [scenario.factor_sha256 for scenario in scenario_set.scenarios],
+        )
+
+    def test_bus_profile_manifest_is_shared_by_b0_and_b1_ac_audits(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        scenario_set = build_spatial_load_scenario_set(
+            study,
+            role="INTEGRATION",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=41),
+        )
+        common = {
+            "scenario_names": scenario_set.scenario_names,
+            "scenario_load_multipliers": (
+                scenario_set.aggregate_load_multipliers
+            ),
+            "nominal_probabilities": scenario_set.nominal_probabilities,
+            "total_variation_radius": 0.2,
+        }
+        baseline = build_pglib_robust_ac_audit(
+            ((
+                self._truth_result((0,), 20.0, 20.0),
+                self._truth_result((0,), 21.0, 21.0),
+            ),),
+            audit_kind="BASELINE",
+            budget_policy="SHARED_TOTAL",
+            **common,
+        )
+        truth = build_pglib_robust_ac_audit(
+            (
+                (
+                    self._truth_result((-2,), 10.0, 10.0),
+                    self._truth_result((-2,), 11.0, 11.0),
+                ),
+                (
+                    self._truth_result((0,), 20.0, 20.0),
+                    self._truth_result((0,), 21.0, 21.0),
+                ),
+                (
+                    self._truth_result((2,), 30.0, 30.0),
+                    self._truth_result((2,), 31.0, 31.0),
+                ),
+            ),
+            audit_kind="TRUTH",
+            budget_policy="PER_TAP_SCENARIO",
+            **common,
+        )
+        with patch.object(
+            benchmark_module,
+            "run_pglib_robust_ac_audit",
+            side_effect=(baseline, truth),
+        ) as run_robust:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B0", "B1"),
+                load_scenario_set=scenario_set,
+                total_variation_radius=0.2,
+                record_truth_tap_audit=True,
+            )
+
+        self.assertEqual(tuple(row.status for row in result.rows), ("PASS", "PASS"))
+        self.assertEqual(run_robust.call_count, 2)
+        for robust_call in run_robust.call_args_list:
+            self.assertEqual(robust_call.args[0], scenario_set.studies)
+            self.assertEqual(
+                robust_call.kwargs["scenario_names"],
+                scenario_set.scenario_names,
+            )
+            self.assertEqual(
+                robust_call.kwargs["scenario_load_multipliers"],
+                scenario_set.aggregate_load_multipliers,
+            )
 
     def test_multiscenario_b0_uses_the_same_robust_objective(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

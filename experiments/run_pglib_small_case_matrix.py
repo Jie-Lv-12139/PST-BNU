@@ -2,6 +2,7 @@ import argparse
 from pathlib import Path
 
 from pst_decomp.matpower_publication_study import PLACEMENT_BASELINE_POLICIES
+from pst_decomp.matpower_uncertainty import SpatialLoadGeneratorConfig
 from pst_decomp.pglib_publication_benchmark import COMPARATOR_METHODS
 from pst_decomp.pglib_small_case_matrix import (
     parse_float_list,
@@ -27,6 +28,19 @@ def _parser() -> argparse.ArgumentParser:
         default=(1.0,),
     )
     parser.add_argument("--nominal-probabilities", type=parse_float_list)
+    parser.add_argument("--spatial-scenario-count", type=int)
+    parser.add_argument("--spatial-seed", type=int, default=2026071101)
+    parser.add_argument(
+        "--spatial-scenario-role",
+        choices=("TRAIN", "INTEGRATION"),
+        default="TRAIN",
+    )
+    parser.add_argument("--spatial-global-log-sigma", type=float, default=0.03)
+    parser.add_argument("--spatial-local-log-sigma", type=float, default=0.05)
+    parser.add_argument("--spatial-smoothing-weight", type=float, default=0.6)
+    parser.add_argument("--spatial-smoothing-steps", type=int, default=2)
+    parser.add_argument("--spatial-minimum-multiplier", type=float, default=0.8)
+    parser.add_argument("--spatial-maximum-multiplier", type=float, default=1.2)
     parser.add_argument("--total-variation-radius", type=float, default=0.0)
     parser.add_argument("--max-spatial-nodes", type=int, default=31)
     parser.add_argument("--require-branching-certificate", action="store_true")
@@ -68,6 +82,20 @@ def _parser() -> argparse.ArgumentParser:
 def main() -> None:
     args = _parser().parse_args()
     methods = tuple(value.strip() for value in args.methods.split(",") if value.strip())
+    spatial_config = (
+        SpatialLoadGeneratorConfig(
+            scenario_count=args.spatial_scenario_count,
+            seed=args.spatial_seed,
+            global_log_sigma=args.spatial_global_log_sigma,
+            local_log_sigma=args.spatial_local_log_sigma,
+            smoothing_weight=args.spatial_smoothing_weight,
+            smoothing_steps=args.spatial_smoothing_steps,
+            minimum_multiplier=args.spatial_minimum_multiplier,
+            maximum_multiplier=args.spatial_maximum_multiplier,
+        )
+        if args.spatial_scenario_count is not None
+        else None
+    )
     result = run_named_publication_matrix(
         args.case,
         tap_values=parse_integer_list(args.taps),
@@ -75,6 +103,8 @@ def main() -> None:
         methods=methods,
         scenario_load_multipliers=args.scenario_load_multipliers,
         nominal_probabilities=args.nominal_probabilities,
+        spatial_load_generator_config=spatial_config,
+        spatial_scenario_role=args.spatial_scenario_role,
         total_variation_radius=args.total_variation_radius,
         max_spatial_nodes=args.max_spatial_nodes,
         require_branching_certificate=args.require_branching_certificate,

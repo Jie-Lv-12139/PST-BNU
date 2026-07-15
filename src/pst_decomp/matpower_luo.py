@@ -40,8 +40,6 @@ from .matpower_luo_support import (
     ambiguity_support_indices as _ambiguity_support_indices,
     integrated_kocuk_luo_status as _integrated_status,
     network_independent_cost_floor as _network_independent_cost_floor,
-    normalise_load_multipliers as _normalise_multipliers,
-    normalise_probabilities as _normalise_probabilities,
     normalise_total_variation_radius as _normalise_tv_radius,
     relative_optimality_gap as _relative_gap,
     scale_matpower_loads as _scale_loads,
@@ -54,6 +52,10 @@ from .matpower_perspective import (
     build_matpower_perspective_root_floor,
 )
 from .matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
+from .matpower_uncertainty import (
+    MatpowerLoadScenarioSet,
+    resolve_matpower_load_scenarios,
+)
 from .parametric_obbt import ParametricOBBTCut
 Method = Literal["B3", "B4", "B5", "M"]
 @dataclass(frozen=True)
@@ -147,6 +149,8 @@ class MatpowerLuoResult:
     perspective_obbt_solver_failure_count: int = 0
     perspective_obbt_time_limit_count: int = 0
     feasibility_no_good_cut_count: int = 0
+    scenario_definition_kind: str = "uniform_scalar"
+    scenario_set_fingerprint: str | None = None
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -161,6 +165,7 @@ def solve_matpower_luo_decomposition(
     method: Method = "M",
     scenario_load_multipliers: Sequence[float] = (1.0,),
     nominal_probabilities: Sequence[float] | None = None,
+    load_scenario_set: MatpowerLoadScenarioSet | None = None,
     total_variation_radius: float = 0.0,
     relative_gap_tolerance: float = 1e-4,
     max_iterations: int | None = None,
@@ -186,11 +191,14 @@ def solve_matpower_luo_decomposition(
     zero_tap = tuple(0 for _ in study.pst_devices)
     if study.tap_cost(zero_tap) != 0.0:
         raise ValueError("PST tap cost must be exactly zero")
-    declared_multipliers = _normalise_multipliers(scenario_load_multipliers)
-    declared_nominal = _normalise_probabilities(
-        nominal_probabilities,
-        len(declared_multipliers),
+    resolved_scenarios = resolve_matpower_load_scenarios(
+        study,
+        scenario_load_multipliers=scenario_load_multipliers,
+        nominal_probabilities=nominal_probabilities,
+        load_scenario_set=load_scenario_set,
     )
+    declared_multipliers = resolved_scenarios.aggregate_load_multipliers
+    declared_nominal = resolved_scenarios.nominal_probabilities
     total_variation_radius = _normalise_tv_radius(total_variation_radius)
     scenario_indices = _ambiguity_support_indices(
         declared_nominal,
@@ -209,6 +217,14 @@ def solve_matpower_luo_decomposition(
         deadline=deadline,
         perspective_obbt_wall_fraction=pobbt_wall_fraction,
         scenario_indices=scenario_indices,
+        scenario_studies=tuple(
+            resolved_scenarios.studies[index]
+            for index in scenario_indices
+        ),
+        scenario_names=tuple(
+            resolved_scenarios.scenario_names[index]
+            for index in scenario_indices
+        ),
     )
     perspective_local_copy_count, perspective_anchor_count = _perspective_structure_counts(
         contexts
@@ -642,6 +658,10 @@ def solve_matpower_luo_decomposition(
             for context in contexts
         ),
         feasibility_no_good_cut_count=len(excluded_tap_vectors),
+        scenario_definition_kind=resolved_scenarios.definition_kind,
+        scenario_set_fingerprint=(
+            resolved_scenarios.scenario_set_fingerprint
+        ),
     )
 def _normalise_oracle_ac_limit(value):
     if value is None:
@@ -676,6 +696,8 @@ def _build_scenario_contexts(
     deadline,
     perspective_obbt_wall_fraction,
     scenario_indices=None,
+    scenario_studies=None,
+    scenario_names=None,
 ):
     indices = (
         tuple(range(len(multipliers)))
@@ -683,9 +705,26 @@ def _build_scenario_contexts(
     )
     if len(indices) != len(multipliers) or len(frozenset(indices)) != len(indices):
         raise ValueError("scenario indices must be unique and match multipliers")
+    studies = None if scenario_studies is None else tuple(scenario_studies)
+    names = None if scenario_names is None else tuple(scenario_names)
+    if studies is not None and len(studies) != len(multipliers):
+        raise ValueError("scenario studies must match multipliers")
+    if names is not None and (
+        len(names) != len(multipliers)
+        or any(not isinstance(name, str) or not name for name in names)
+        or len(frozenset(names)) != len(names)
+    ):
+        raise ValueError("scenario names must be nonempty, unique, and matched")
     prepared = ()
-    for index, multiplier in zip(indices, multipliers):
-        scenario_study = _scale_loads(study, multiplier)
+    for position, (index, multiplier) in enumerate(zip(indices, multipliers)):
+        scenario_study = (
+            _scale_loads(study, multiplier)
+            if studies is None else studies[position]
+        )
+        scenario_name = (
+            f"load_{index}_{multiplier:.6g}"
+            if names is None else names[position]
+        )
         root_bounds = build_matpower_root_bounds(scenario_study)
         perspective = (
             build_matpower_perspective_root_floor(
@@ -695,7 +734,14 @@ def _build_scenario_contexts(
             )
             if method in {"B5", "M"} else None
         )
-        prepared += ((index, multiplier, scenario_study, root_bounds, perspective),)
+        prepared += ((
+            index,
+            scenario_name,
+            multiplier,
+            scenario_study,
+            root_bounds,
+            perspective,
+        ),)
     pobbt_deadline = None
     if method in {"B5", "M"} and deadline is not None:
         current_time = time.perf_counter()
@@ -704,7 +750,14 @@ def _build_scenario_contexts(
         )
     contexts: tuple[_ScenarioContext, ...] = ()
     for position, item in enumerate(prepared):
-        index, multiplier, scenario_study, root_bounds, perspective = item
+        (
+            _,
+            scenario_name,
+            multiplier,
+            scenario_study,
+            root_bounds,
+            perspective,
+        ) = item
         pobbt = (
             build_matpower_perspective_obbt_pool(
                 scenario_study,
@@ -724,7 +777,7 @@ def _build_scenario_contexts(
         )
         contexts += (
             _ScenarioContext(
-                name=f"load_{index}_{multiplier:.6g}",
+                name=scenario_name,
                 load_multiplier=multiplier,
                 study=scenario_study,
                 floor=(

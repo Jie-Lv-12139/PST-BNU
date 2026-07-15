@@ -18,6 +18,9 @@ from pst_decomp.matpower_luo import (
 )
 from pst_decomp.luo_mehrotra_decomposition import ScenarioCut
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_uncertainty import (
+    build_load_scenario_set_from_bus_factors,
+)
 
 
 CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
@@ -275,6 +278,72 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(result.scenario_count, 1)
         self.assertEqual(result.feasibility_no_good_cut_count, 0)
         self.assertEqual(result.best_tap_vector, (0,))
+        self.assertEqual(result.status, "PASS")
+
+    def test_bus_profile_manifest_reaches_luo_recourse_context(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        factors = tuple(
+            0.96 if index % 2 == 0 else 1.04
+            for index in range(len(study.network.buses))
+        )
+        scenario_set = build_load_scenario_set_from_bus_factors(
+            study,
+            role="INTEGRATION",
+            scenario_names=("spatial_profile",),
+            bus_load_multiplier_rows=(factors,),
+            nominal_probabilities=(1.0,),
+            generator_name="unit_test_profile_v1",
+        )
+        objective = 100.0
+        template = make_mock_zero_gap_oracle(objective)
+        observed_contexts = []
+
+        def solve_oracle(context, tap_vector, *_args, **_kwargs):
+            observed_contexts.append(context)
+            return replace(
+                template,
+                scenario_name=context.name,
+                load_multiplier=context.load_multiplier,
+                tap_vector=tuple(tap_vector),
+            )
+
+        def build_cglp(oracle, layout, *_args):
+            result = make_mock_zero_gap_cglp(layout.width, objective)
+            return replace(
+                result,
+                scenario_cut=replace(
+                    result.scenario_cut,
+                    scenario=oracle.scenario_name,
+                ),
+            )
+
+        with (
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                side_effect=solve_oracle,
+            ),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                side_effect=build_cglp,
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                load_scenario_set=scenario_set,
+                relative_gap_tolerance=0.0,
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(len(observed_contexts), 1)
+        self.assertEqual(observed_contexts[0].name, "spatial_profile")
+        self.assertEqual(observed_contexts[0].study, scenario_set.studies[0])
+        self.assertEqual(result.scenario_definition_kind, "bus_profile")
+        self.assertEqual(
+            result.scenario_set_fingerprint,
+            scenario_set.fingerprint,
+        )
         self.assertEqual(result.status, "PASS")
 
     def test_positive_tv_radius_keeps_zero_nominal_scenario_in_support(self):
