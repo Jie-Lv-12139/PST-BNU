@@ -29,6 +29,10 @@ from .matpower_perspective_solver import (
 from .matpower_semantics import supported_angle_interval
 from .parametric_obbt import ParametricOBBTCut
 from .spatial_branching import Bounds
+from .total_variation import (
+    TotalVariationWorstCaseEpigraph,
+    build_total_variation_worst_case_epigraph,
+)
 
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
@@ -106,6 +110,28 @@ class _PerspectiveVariables:
 
 
 @dataclass(frozen=True)
+class MatpowerMultiScenarioDirectDisjunctionModel:
+    problem: Any
+    selector: Any
+    selector_constraints: tuple[Any, ...]
+    scenario_variables: tuple[_PerspectiveVariables, ...]
+    scenario_objectives: tuple[Any, ...]
+    scenario_constraints: tuple[tuple[Any, ...], ...]
+    constraints: tuple[Any, ...]
+    parametric_obbt_cut_count: int
+    tv_epigraph: TotalVariationWorstCaseEpigraph
+
+
+@dataclass(frozen=True)
+class _DirectScenarioBlock:
+    variables: _PerspectiveVariables
+    objective: Any
+    x_names: tuple[str, ...]
+    constraints: tuple[Any, ...]
+    parametric_obbt_cut_count: int
+
+
+@dataclass(frozen=True)
 class _PerspectiveLink:
     lower: Any
     upper: Any
@@ -121,21 +147,132 @@ def build_matpower_direct_disjunction_model(
 ) -> MatpowerDirectDisjunctionModel:
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     layout = study.selector_layout
-    names = _x_names(study)
     selector = cp.Variable(layout.width, boolean=True, name="matpower_direct_selector")
-    variables = _make_variables(study)
-    x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
-    links, aggregate_links = _local_copy_links(study, spatial_bounds, variables, selector)
-    constraints: list[Any] = [
-        *(
-            cp.sum(selector[layout.block_slice(device_index)]) == 1.0
-            for device_index in range(len(layout.block_sizes))
+    selector_constraints = tuple(
+        cp.sum(selector[layout.block_slice(device_index)]) == 1.0
+        for device_index in range(len(layout.block_sizes))
+    )
+    block = _build_direct_scenario_block(
+        study,
+        spatial_bounds,
+        selector,
+        tuple(parametric_obbt_cuts),
+        name_suffix="",
+    )
+    constraints = selector_constraints + block.constraints
+    return MatpowerDirectDisjunctionModel(
+        problem=cp.Problem(cp.Minimize(block.objective), constraints),
+        selector=selector,
+        variables=block.variables,
+        x_names=block.x_names,
+        constraints=constraints,
+        parametric_obbt_cut_count=block.parametric_obbt_cut_count,
+    )
+
+
+def build_matpower_multiscenario_direct_disjunction_model(
+    scenario_studies: Sequence[MatpowerPSTCase],
+    *,
+    nominal_probabilities: Sequence[float] | None,
+    total_variation_radius: float,
+    bounds_by_scenario: Sequence[Bounds] | None = None,
+    parametric_obbt_cuts_by_scenario: Sequence[
+        Sequence[ParametricOBBTCut]
+    ] | None = None,
+) -> MatpowerMultiScenarioDirectDisjunctionModel:
+    studies = tuple(scenario_studies)
+    if not studies:
+        raise ValueError("multi-scenario direct model requires at least one scenario")
+    layout = studies[0].selector_layout
+    if any(study.selector_layout != layout for study in studies[1:]):
+        raise ValueError("all scenarios must share the same PST selector layout")
+    if any(
+        study.pst_devices != studies[0].pst_devices
+        for study in studies[1:]
+    ):
+        raise ValueError("all scenarios must share the same PST devices")
+    bounds = (
+        tuple(build_matpower_root_bounds(study) for study in studies)
+        if bounds_by_scenario is None
+        else tuple(bounds_by_scenario)
+    )
+    if len(bounds) != len(studies):
+        raise ValueError("scenario bounds must match the scenario count")
+    cut_groups = (
+        tuple(() for _ in studies)
+        if parametric_obbt_cuts_by_scenario is None
+        else tuple(tuple(group) for group in parametric_obbt_cuts_by_scenario)
+    )
+    if len(cut_groups) != len(studies):
+        raise ValueError("scenario pOBBT cut groups must match the scenario count")
+
+    selector = cp.Variable(
+        layout.width,
+        boolean=True,
+        name="matpower_multiscenario_direct_selector",
+    )
+    selector_constraints = tuple(
+        cp.sum(selector[layout.block_slice(device_index)]) == 1.0
+        for device_index in range(len(layout.block_sizes))
+    )
+    blocks = tuple(
+        _build_direct_scenario_block(
+            study,
+            scenario_bounds,
+            selector,
+            scenario_cuts,
+            name_suffix=f"scenario_{scenario_index}",
+        )
+        for scenario_index, (study, scenario_bounds, scenario_cuts) in enumerate(
+            zip(studies, bounds, cut_groups)
+        )
+    )
+    objectives = tuple(block.objective for block in blocks)
+    tv_epigraph = build_total_variation_worst_case_epigraph(
+        objectives,
+        nominal_probabilities=nominal_probabilities,
+        total_variation_radius=total_variation_radius,
+        name_prefix="matpower_direct_tv",
+    )
+    scenario_constraints = tuple(block.constraints for block in blocks)
+    constraints = (
+        selector_constraints
+        + tuple(row for group in scenario_constraints for row in group)
+        + tv_epigraph.constraints
+    )
+    return MatpowerMultiScenarioDirectDisjunctionModel(
+        problem=cp.Problem(cp.Minimize(tv_epigraph.objective), constraints),
+        selector=selector,
+        selector_constraints=selector_constraints,
+        scenario_variables=tuple(block.variables for block in blocks),
+        scenario_objectives=objectives,
+        scenario_constraints=scenario_constraints,
+        constraints=constraints,
+        parametric_obbt_cut_count=sum(
+            block.parametric_obbt_cut_count for block in blocks
         ),
+        tv_epigraph=tv_epigraph,
+    )
+
+
+def _build_direct_scenario_block(
+    study: MatpowerPSTCase,
+    bounds: Bounds,
+    selector: Any,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut],
+    *,
+    name_suffix: str,
+) -> _DirectScenarioBlock:
+    names = _x_names(study)
+    variables = _make_variables(study, name_suffix=name_suffix)
+    x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
+    links, aggregate_links = _local_copy_links(study, bounds, variables, selector)
+    constraints: list[Any] = [
         *(link.lower for link in links),
         *(link.upper for link in links),
         *aggregate_links,
     ]
-    _add_aggregate_constraints(study, spatial_bounds, variables, constraints)
+    _add_aggregate_constraints(study, bounds, variables, constraints)
     _add_global_parametric_obbt_constraints(
         names,
         selector,
@@ -150,10 +287,9 @@ def build_matpower_direct_disjunction_model(
         None,
         "lower",
     )
-    return MatpowerDirectDisjunctionModel(
-        problem=cp.Problem(cp.Minimize(objective), constraints),
-        selector=selector,
+    return _DirectScenarioBlock(
         variables=variables,
+        objective=objective,
         x_names=names,
         constraints=tuple(constraints),
         parametric_obbt_cut_count=len(parametric_obbt_cuts),
@@ -468,25 +604,38 @@ def _build_problem(study, y_anchor, bounds, *, variable_name, sense) -> _Perspec
     )
 
 
-def _make_variables(study):
+def _make_variables(study, *, name_suffix: str = ""):
     case = study.network
+    suffix = f"_{name_suffix}" if name_suffix else ""
     return _PerspectiveVariables(
-        v_sq=cp.Variable(len(case.buses), name="matpower_perspective_v_sq"),
-        c_var=cp.Variable(len(case.branches), name="matpower_perspective_c"),
-        s_var=cp.Variable(len(case.branches), name="matpower_perspective_s"),
-        theta=cp.Variable(len(case.buses), name="matpower_perspective_theta"),
-        pg=cp.Variable(len(case.generators), name="matpower_perspective_pg"),
-        qg=cp.Variable(len(case.generators), name="matpower_perspective_qg"),
+        v_sq=cp.Variable(
+            len(case.buses), name=f"matpower_perspective_v_sq{suffix}"
+        ),
+        c_var=cp.Variable(
+            len(case.branches), name=f"matpower_perspective_c{suffix}"
+        ),
+        s_var=cp.Variable(
+            len(case.branches), name=f"matpower_perspective_s{suffix}"
+        ),
+        theta=cp.Variable(
+            len(case.buses), name=f"matpower_perspective_theta{suffix}"
+        ),
+        pg=cp.Variable(
+            len(case.generators), name=f"matpower_perspective_pg{suffix}"
+        ),
+        qg=cp.Variable(
+            len(case.generators), name=f"matpower_perspective_qg{suffix}"
+        ),
         p_quadratic_cost=cp.Variable(
-            len(case.generators), name="matpower_perspective_p_cost"
+            len(case.generators), name=f"matpower_perspective_p_cost{suffix}"
         ),
         q_quadratic_cost=cp.Variable(
-            len(case.generators), name="matpower_perspective_q_cost"
+            len(case.generators), name=f"matpower_perspective_q_cost{suffix}"
         ),
         z=tuple(
             cp.Variable(
                 (len(device.tap_values), 4),
-                name=f"matpower_perspective_z_{device_index}",
+                name=f"matpower_perspective_z_{device_index}{suffix}",
             )
             for device_index, device in enumerate(study.pst_devices)
         ),

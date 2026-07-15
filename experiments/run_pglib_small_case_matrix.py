@@ -4,6 +4,7 @@ from pathlib import Path
 from pst_decomp.matpower_publication_study import PLACEMENT_BASELINE_POLICIES
 from pst_decomp.pglib_publication_benchmark import COMPARATOR_METHODS
 from pst_decomp.pglib_small_case_matrix import (
+    parse_float_list,
     parse_integer_list,
     run_named_publication_matrix,
     write_named_publication_matrix,
@@ -20,6 +21,13 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--taps", required=True)
     parser.add_argument("--pst-count", type=int, default=1)
     parser.add_argument("--methods", default=",".join(COMPARATOR_METHODS))
+    parser.add_argument(
+        "--scenario-load-multipliers",
+        type=parse_float_list,
+        default=(1.0,),
+    )
+    parser.add_argument("--nominal-probabilities", type=parse_float_list)
+    parser.add_argument("--total-variation-radius", type=float, default=0.0)
     parser.add_argument("--max-spatial-nodes", type=int, default=31)
     parser.add_argument("--require-branching-certificate", action="store_true")
     parser.add_argument(
@@ -60,6 +68,9 @@ def main() -> None:
         tap_values=parse_integer_list(args.taps),
         pst_count=args.pst_count,
         methods=methods,
+        scenario_load_multipliers=args.scenario_load_multipliers,
+        nominal_probabilities=args.nominal_probabilities,
+        total_variation_radius=args.total_variation_radius,
         max_spatial_nodes=args.max_spatial_nodes,
         require_branching_certificate=args.require_branching_certificate,
         placement_baseline_policy=args.placement_baseline_policy,

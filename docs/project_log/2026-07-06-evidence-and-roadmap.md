@@ -438,6 +438,63 @@ toward PST siting and sizing.
   critical, high, or medium finding. The user-owned untracked certificate file
   remains outside this checkpoint.
 
+## 2026-07-16 Shared-Selector Multi-Scenario Gate
+
+- Implemented the fair direct comparator required after the negative
+  single-scenario case57/case118 crossover. B2 now solves one Gurobi MISOCP
+  with one shared factorized PST selector and one independent continuous
+  AC/SOCP recourse block per active load scenario. It embeds the strong dual of
+  the same finite-support ambiguity problem used by Luo. The repository radius
+  is explicitly the full L1 probability-distance budget in Luo-Mehrotra
+  equation (53), not the half-L1 convention sometimes also called total
+  variation.
+- Preserved the only physical patch: PST taps remain zero-cost first-stage
+  discrete variables, and the same selected tap enters every second-stage
+  scenario. Scenario loads, nominal probabilities, support pruning, and TV
+  radius are shared by B2 and B3/B4/B5/M. Nominal-zero scenarios are pruned
+  only at zero radius; positive radius retains them because adversarial mass
+  can move onto them.
+- Made B2 strengthening and recovery budget-honest in the multi-scenario
+  setting. Each active scenario receives its own pOBBT pool built from that
+  scenario's load-scaled network, while all pools share one direct-pOBBT wall
+  limit. Fixed-tap AC recovery also shares one total wall limit across all
+  active scenarios. The robust AC upper bound is recomputed from all recovered
+  scenario objectives under the same ambiguity set, and publication residuals
+  use the worst scenario rather than the first scenario compatibility field.
+- Threaded `scenario_load_multipliers`, `nominal_probabilities`, and
+  `total_variation_radius` through the named publication runner and CLI.
+  Nondefault artifacts record declared/active scenario counts, normalized
+  probabilities, the radius, and its L1 convention. The default deterministic
+  path and its existing artifact schema remain unchanged. Nondefault B0/B1
+  rows are rejected rather than mislabeled; the current fair performance
+  surface is B2-B5/M.
+- The low-resource case5 gate solves two distinct load scenarios with one
+  Boolean selector, selects zero-cost nonzero tap `(-1,)`, performs two AC
+  recourse audits, computes a robust AC upper bound, and uses no tap
+  enumeration. Its solver-backed LB is `15119.585900759492`, robust AC UB is
+  `15496.027026897147`, gap is `2.429275%`, final worst-case probabilities are
+  `(0.4,0.6)`, maximum AC balance residual is `4.578e-12`, and maximum limit
+  violation is zero. Focused tests also compare the embedded strong dual against the
+  existing worst-case probability LP, verify zero-radius reduction, enforce
+  scenario-local pOBBT pools and shared budgets, and check publication/CLI
+  parameter identity. No case57/case118 heavy run was launched in this
+  checkpoint.
+- Froze the next resource-enabled bridge experiment on the immutable four-PST
+  case118 placement: load multipliers
+  `(0.96,0.98,1.00,1.02,1.04)`, nominal probabilities
+  `(0.10,0.20,0.40,0.20,0.10)`, and full-L1 radius `0.10`, initially for
+  B2/B5/M under the existing controlled budgets. This run tests the immediate
+  G3 scenario-scaling contradiction. It is not sufficient for G4, which still
+  requires spatially correlated uncertainty, out-of-sample batches, confidence
+  intervals, and risk-effect evidence. Overall status remains
+  `PARTIAL / NOT READY`.
+- Final low-resource verification passes `109` focused tests plus `269`
+  subtests across the new multi-scenario direct solver, deterministic direct
+  regressions, factorized perspective model, publication runner/CLI, and
+  theory/readiness gates. `compileall` and `git diff --check` pass. The complete
+  solver-heavy suite and the frozen case118 bridge were intentionally not run
+  while other heavy workloads are active.
+
 ## 2026-07-12 Factorized Kocuk-Luo Gate
 
 - Implemented the approved option A end to end for B2-B5/M. The first-stage

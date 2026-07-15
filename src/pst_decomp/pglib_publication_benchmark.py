@@ -13,9 +13,20 @@ from .matpower_direct_disjunction import (
     solve_matpower_direct_disjunction,
 )
 from .matpower_luo import MatpowerLuoResult, solve_matpower_luo_decomposition
+from .matpower_luo_support import (
+    ambiguity_support_indices,
+    normalise_load_multipliers,
+    normalise_probabilities,
+    normalise_total_variation_radius,
+    scale_matpower_loads,
+)
 from .matpower_network import MatpowerPSTCase, cycle_branch_indices
-from .matpower_perspective import build_matpower_perspective_obbt_pool
+from .matpower_perspective import (
+    MatpowerPerspectiveOBBTPool,
+    build_matpower_perspective_obbt_pool,
+)
 from .matpower_perspective_solver import normalise_perspective_time_limit
+from .parametric_obbt import ParametricOBBTCut
 from .pglib_truth_audit import (
     PGLibACTruthAudit,
     pglib_truth_audit_comparator_values,
@@ -53,6 +64,61 @@ class PrecomputedZeroTapAC:
     dataset_version: str
     source_sha256: str
     ac_result: MatpowerACOPFResult
+
+
+@dataclass(frozen=True)
+class _PublicationScenarioConfiguration:
+    declared_multipliers: tuple[float, ...]
+    declared_nominal: tuple[float, ...]
+    total_variation_radius: float
+    active_indices: tuple[int, ...]
+    active_nominal: tuple[float, ...]
+    active_studies: tuple[MatpowerPSTCase, ...]
+
+    @property
+    def is_deterministic_default(self) -> bool:
+        return (
+            self.declared_multipliers == (1.0,)
+            and self.declared_nominal == (1.0,)
+            and self.total_variation_radius == 0.0
+        )
+
+
+@dataclass(frozen=True)
+class _DirectPoolBundle:
+    scenario_pools: tuple[MatpowerPerspectiveOBBTPool | None, ...]
+    active_indices: tuple[int, ...]
+    wall_seconds: float
+    skipped_time_limit_count: int = 0
+
+    @property
+    def cut_groups(self) -> tuple[tuple[ParametricOBBTCut, ...], ...]:
+        return tuple(
+            tuple(pool.cuts) if pool is not None else ()
+            for pool in self.scenario_pools
+        )
+
+    @property
+    def active_pools(self) -> tuple[MatpowerPerspectiveOBBTPool, ...]:
+        return tuple(
+            pool
+            for index, pool in enumerate(self.scenario_pools)
+            if index in self.active_indices and pool is not None
+        )
+
+    @property
+    def anchor_count(self) -> int:
+        return sum(pool.anchor_count for pool in self.active_pools)
+
+    @property
+    def solver_failure_count(self) -> int:
+        return sum(pool.solver_failure_count for pool in self.active_pools)
+
+    @property
+    def time_limit_count(self) -> int:
+        return self.skipped_time_limit_count + sum(
+            int(pool.time_limit_reached) for pool in self.active_pools
+        )
 
 @dataclass(frozen=True)
 class PGLibPublicationComparatorRow:
@@ -205,6 +271,9 @@ def run_pglib_publication_benchmark(
     study: MatpowerPSTCase,
     *,
     methods: Sequence[str] = COMPARATOR_METHODS,
+    scenario_load_multipliers: Sequence[float] = (1.0,),
+    nominal_probabilities: Sequence[float] | None = None,
+    total_variation_radius: float = 0.0,
     require_branching_certificate: bool = False,
     max_spatial_nodes: int | None = 31,
     perspective_core_weight: float = 0.9,
@@ -226,6 +295,20 @@ def run_pglib_publication_benchmark(
     run_configuration: Mapping[str, object] | None = None,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
+    scenario_configuration = _normalise_publication_scenarios(
+        study,
+        scenario_load_multipliers=scenario_load_multipliers,
+        nominal_probabilities=nominal_probabilities,
+        total_variation_radius=total_variation_radius,
+    )
+    if (
+        not scenario_configuration.is_deterministic_default
+        and any(method in {"B0", "B1"} for method in selected_methods)
+    ):
+        raise ValueError(
+            "nondefault scenario publication supports B2-B5 and M; "
+            "B0/B1 remain deterministic-only"
+        )
     if (
         "B1" in selected_methods
         and precomputed_truth_audit is not None
@@ -243,6 +326,10 @@ def run_pglib_publication_benchmark(
     )
     effective_direct_ac_limit = float(direct_ac_time_limit_seconds)
     configuration = dict(_normalise_run_configuration(run_configuration))
+    if not scenario_configuration.is_deterministic_default:
+        configuration.update(
+            _scenario_run_configuration(scenario_configuration)
+        )
     if "B2" in selected_methods:
         configuration["direct_time_limit_seconds"] = float(
             direct_time_limit_seconds
@@ -291,17 +378,20 @@ def run_pglib_publication_benchmark(
                 for result in truth_audit.results
                 if tuple(result.tap_vector) == truth_audit.certified_truth_tap_vector
             )
-    direct_pool_wall_seconds = 0.0
-    direct_pool = None
+    direct_pool_bundle = _DirectPoolBundle(
+        scenario_pools=tuple(
+            None for _ in scenario_configuration.declared_multipliers
+        ),
+        active_indices=scenario_configuration.active_indices,
+        wall_seconds=0.0,
+    )
     if "B2" in selected_methods and direct_use_pobbt:
-        direct_pool_start = time.perf_counter()
-        direct_pool = build_matpower_perspective_obbt_pool(
-            study,
+        direct_pool_bundle = _build_direct_pool_bundle(
+            scenario_configuration,
             core_weight=perspective_core_weight,
             variable_names=parametric_obbt_variable_names,
             max_wall_seconds=direct_pobbt_limit,
         )
-        direct_pool_wall_seconds = time.perf_counter() - direct_pool_start
     rows = tuple(
         _run_method(
             method,
@@ -310,7 +400,7 @@ def run_pglib_publication_benchmark(
             zero_wall,
             truth,
             truth_audit,
-            direct_pool,
+            direct_pool_bundle,
             require_branching_certificate,
             max_spatial_nodes,
             perspective_core_weight,
@@ -319,8 +409,11 @@ def run_pglib_publication_benchmark(
             effective_direct_ac_limit,
             luo_max_wall_seconds,
             oracle_ac_time_limit_seconds,
-            direct_pool_wall_seconds,
+            direct_pool_bundle.wall_seconds,
             perspective_obbt_wall_fraction,
+            scenario_configuration.declared_multipliers,
+            scenario_configuration.declared_nominal,
+            scenario_configuration.total_variation_radius,
         )
         for method in selected_methods
     )
@@ -367,6 +460,98 @@ def _normalise_methods(methods: Sequence[str]) -> tuple[str, ...]:
     if unknown:
         raise ValueError(f"unknown publication comparator: {unknown}")
     return selected
+
+
+def _normalise_publication_scenarios(
+    study: MatpowerPSTCase,
+    *,
+    scenario_load_multipliers: Sequence[float],
+    nominal_probabilities: Sequence[float] | None,
+    total_variation_radius: float,
+) -> _PublicationScenarioConfiguration:
+    multipliers = normalise_load_multipliers(scenario_load_multipliers)
+    nominal = normalise_probabilities(nominal_probabilities, len(multipliers))
+    radius = normalise_total_variation_radius(total_variation_radius)
+    active_indices = ambiguity_support_indices(nominal, radius)
+    active_mass = sum(nominal[index] for index in active_indices)
+    active_nominal = tuple(
+        nominal[index] / active_mass for index in active_indices
+    )
+    active_studies = tuple(
+        study if multipliers[index] == 1.0 else scale_matpower_loads(
+            study,
+            multipliers[index],
+        )
+        for index in active_indices
+    )
+    return _PublicationScenarioConfiguration(
+        declared_multipliers=multipliers,
+        declared_nominal=nominal,
+        total_variation_radius=radius,
+        active_indices=active_indices,
+        active_nominal=active_nominal,
+        active_studies=active_studies,
+    )
+
+
+def _scenario_run_configuration(
+    configuration: _PublicationScenarioConfiguration,
+) -> dict[str, object]:
+    return {
+        "scenario_count_declared": len(configuration.declared_multipliers),
+        "scenario_count_active": len(configuration.active_indices),
+        "scenario_load_multipliers_json": json.dumps(
+            configuration.declared_multipliers,
+            separators=(",", ":"),
+        ),
+        "nominal_probabilities_json": json.dumps(
+            configuration.declared_nominal,
+            separators=(",", ":"),
+        ),
+        "total_variation_radius": configuration.total_variation_radius,
+        "total_variation_radius_convention": "l1_probability_distance",
+    }
+
+
+def _build_direct_pool_bundle(
+    configuration: _PublicationScenarioConfiguration,
+    *,
+    core_weight: float,
+    variable_names: Sequence[str] | None,
+    max_wall_seconds: float | None,
+) -> _DirectPoolBundle:
+    pools: list[MatpowerPerspectiveOBBTPool | None] = [
+        None for _ in configuration.declared_multipliers
+    ]
+    start = time.perf_counter()
+    active_count = len(configuration.active_indices)
+    deadline = start + max_wall_seconds if max_wall_seconds is not None else None
+    skipped = 0
+    for position, (scenario_index, scenario_study) in enumerate(
+        zip(configuration.active_indices, configuration.active_studies)
+    ):
+        scenario_budget = None
+        if max_wall_seconds is not None:
+            if active_count == 1:
+                scenario_budget = max_wall_seconds
+            else:
+                remaining = deadline - time.perf_counter()
+                if remaining <= 0.0:
+                    skipped = active_count - position
+                    break
+                scenario_budget = remaining / (active_count - position)
+        pools[scenario_index] = build_matpower_perspective_obbt_pool(
+            scenario_study,
+            core_weight=core_weight,
+            variable_names=variable_names,
+            max_wall_seconds=scenario_budget,
+        )
+    return _DirectPoolBundle(
+        scenario_pools=tuple(pools),
+        active_indices=configuration.active_indices,
+        wall_seconds=time.perf_counter() - start,
+        skipped_time_limit_count=skipped,
+    )
 
 
 def _normalise_run_configuration(
@@ -472,7 +657,7 @@ def _run_method(
     zero_wall,
     truth,
     truth_audit,
-    direct_pool,
+    direct_pool_bundle,
     require_certificate,
     max_spatial_nodes,
     core_weight,
@@ -483,6 +668,9 @@ def _run_method(
     oracle_ac_time_limit_seconds=300.0,
     direct_pool_wall_seconds=0.0,
     perspective_obbt_wall_fraction=0.5,
+    scenario_load_multipliers=(1.0,),
+    nominal_probabilities=(1.0,),
+    total_variation_radius=0.0,
 ):
     if method == "B0":
         if zero is None:
@@ -508,40 +696,73 @@ def _run_method(
             **values,
         )
     if method == "B2":
-        direct = solve_matpower_direct_disjunction(
-            study,
-            time_limit_seconds=direct_time_limit_seconds,
-            ac_time_limit_seconds=direct_ac_time_limit_seconds,
-            parametric_obbt_cuts=(direct_pool.cuts if direct_pool is not None else ()),
+        bundle = direct_pool_bundle or _DirectPoolBundle(
+            scenario_pools=tuple(None for _ in scenario_load_multipliers),
+            active_indices=tuple(range(len(scenario_load_multipliers))),
+            wall_seconds=direct_pool_wall_seconds,
         )
+        direct_kwargs = {
+            "time_limit_seconds": direct_time_limit_seconds,
+            "ac_time_limit_seconds": direct_ac_time_limit_seconds,
+        }
+        if _is_deterministic_scenario_arguments(
+            scenario_load_multipliers,
+            nominal_probabilities,
+            total_variation_radius,
+        ):
+            direct_kwargs["parametric_obbt_cuts"] = bundle.cut_groups[0]
+        else:
+            direct_kwargs.update({
+                "scenario_load_multipliers": tuple(scenario_load_multipliers),
+                "nominal_probabilities": tuple(nominal_probabilities),
+                "total_variation_radius": total_variation_radius,
+                "scenario_parametric_obbt_cuts": bundle.cut_groups,
+            })
+        direct = solve_matpower_direct_disjunction(study, **direct_kwargs)
         return _direct_row(
             direct,
-            perspective_anchor_count=(
-                direct_pool.anchor_count if direct_pool is not None else 0
-            ),
-            perspective_obbt_solver_failure_count=(
-                direct_pool.solver_failure_count if direct_pool is not None else 0
-            ),
-            perspective_obbt_time_limit_reached=(
-                direct_pool.time_limit_reached if direct_pool is not None else False
-            ),
+            perspective_anchor_count=bundle.anchor_count,
+            perspective_obbt_solver_failure_count=bundle.solver_failure_count,
+            perspective_obbt_time_limit_count=bundle.time_limit_count,
             perspective_preprocessing_wall_seconds=direct_pool_wall_seconds,
         )
-    luo = solve_matpower_luo_decomposition(
-        study,
-        method=method,
-        relative_gap_tolerance=1e-3 if method == "B3" else 1e-6,
-        max_spatial_nodes=max_spatial_nodes,
-        perspective_core_weight=core_weight,
-        parametric_obbt_variable_names=variable_names,
-        require_branching_certificate=(
+    luo_kwargs = {
+        "method": method,
+        "relative_gap_tolerance": 1e-3 if method == "B3" else 1e-6,
+        "max_spatial_nodes": max_spatial_nodes,
+        "perspective_core_weight": core_weight,
+        "parametric_obbt_variable_names": variable_names,
+        "require_branching_certificate": (
             require_certificate if method in {"B4", "M"} else False
         ),
-        max_wall_seconds=luo_max_wall_seconds,
-        oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
-        perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
-    )
+        "max_wall_seconds": luo_max_wall_seconds,
+        "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
+        "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
+    }
+    if not _is_deterministic_scenario_arguments(
+        scenario_load_multipliers,
+        nominal_probabilities,
+        total_variation_radius,
+    ):
+        luo_kwargs.update({
+            "scenario_load_multipliers": tuple(scenario_load_multipliers),
+            "nominal_probabilities": tuple(nominal_probabilities),
+            "total_variation_radius": total_variation_radius,
+        })
+    luo = solve_matpower_luo_decomposition(study, **luo_kwargs)
     return _luo_row(luo)
+
+
+def _is_deterministic_scenario_arguments(
+    scenario_load_multipliers,
+    nominal_probabilities,
+    total_variation_radius,
+) -> bool:
+    return (
+        tuple(scenario_load_multipliers) == (1.0,)
+        and tuple(nominal_probabilities) == (1.0,)
+        and total_variation_radius == 0.0
+    )
 
 
 def _ac_row(
@@ -604,15 +825,19 @@ def _direct_row(
     *,
     perspective_anchor_count: int,
     perspective_obbt_solver_failure_count: int = 0,
-    perspective_obbt_time_limit_reached: bool = False,
+    perspective_obbt_time_limit_count: int = 0,
     perspective_preprocessing_wall_seconds: float = 0.0,
 ):
+    ac_results = tuple(
+        getattr(result, "ac_results", (result.ac_result,))
+    )
+    scenario_count = int(getattr(result, "scenario_count", len(ac_results)))
     return PGLibPublicationComparatorRow(
         method="B2",
         status=(
             "PARTIAL"
             if perspective_obbt_solver_failure_count
-            or perspective_obbt_time_limit_reached
+            or perspective_obbt_time_limit_count
             else result.status
         ),
         tap_vector=result.selected_tap_vector,
@@ -621,8 +846,10 @@ def _direct_row(
         lower_bound=result.lower_bound,
         upper_bound=result.ac_upper_bound,
         gap_percent=100.0 * result.relative_gap,
-        ac_balance_residual=result.ac_result.max_power_balance_residual_mva,
-        max_limit_violation=result.ac_result.max_limit_violation,
+        ac_balance_residual=max(
+            ac.max_power_balance_residual_mva for ac in ac_results
+        ),
+        max_limit_violation=max(ac.max_limit_violation for ac in ac_results),
         master_iterations=0,
         scenario_oracle_calls=result.ac_oracle_calls,
         unique_tap_vectors_evaluated=1,
@@ -644,8 +871,8 @@ def _direct_row(
             if perspective_obbt_solver_failure_count
             else ()
         ) + (
-            (("perspective_obbt_time_limit", 1),)
-            if perspective_obbt_time_limit_reached
+            (("perspective_obbt_time_limit", perspective_obbt_time_limit_count),)
+            if perspective_obbt_time_limit_count
             else ()
         ),
         wall_seconds=(
@@ -660,7 +887,9 @@ def _direct_row(
         active_path_materialized_tap_vectors=(
             result.active_path_materialized_tap_vectors
         ),
-        perspective_local_copy_count=4 * result.selector_binary_count,
+        perspective_local_copy_count=(
+            4 * result.selector_binary_count * scenario_count
+        ),
         perspective_anchor_count=perspective_anchor_count,
         termination_reason=result.solver_status,
         repeated_master_point_count=0,
@@ -915,21 +1144,24 @@ def render_pglib_publication_benchmark_report(
             f"The external B1 audit selects tap `{result.truth_tap_vector}` "
             f"with objective `{result.truth_objective:.9f}`."
         )
+    b2_description = (
+        "B2 is one factorized per-PST one-hot MISOCP and recovers the same "
+        "selected tap in each active AC scenario."
+        if "scenario_count_declared" in result.run_configuration_dict
+        else "B2 is one factorized per-PST one-hot MISOCP and recovers AC only "
+        "for its selected tap."
+    )
     if "B1" in rows_by_method and "B2" in rows_by_method:
         lines.append(
             "B1 is the only row that materializes the Cartesian tap product. "
-            "B2 is one factorized per-PST one-hot MISOCP and recovers AC only "
-            "for its selected tap."
+            + b2_description
         )
     elif "B1" in rows_by_method:
         lines.append(
             "B1 is the only row that materializes the Cartesian tap product."
         )
     elif "B2" in rows_by_method:
-        lines.append(
-            "B2 is one factorized per-PST one-hot MISOCP and recovers AC only "
-            "for its selected tap."
-        )
+        lines.append(b2_description)
     if "B5" in rows_by_method and "M" in rows_by_method:
         lines.append(
             "B5 retains M's perspective and pOBBT strengthening but prohibits "

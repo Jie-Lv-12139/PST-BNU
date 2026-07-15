@@ -5,7 +5,8 @@ Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
 one- and two-PST gates, the case14 transfer/exactness gate, the case30
 budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
-anytime diagnostics, and the strict case30 Scheme-A B1 truth certificate
+anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
+shared-selector two-scenario case5 TV-DRO implementation gate
 
 Publication Readiness: PARTIAL
 
@@ -177,6 +178,45 @@ before the resulting row is installed in the master:
 Theta(y) = max_{pi in Pi} sum_w pi_w (alpha_w + beta_w^T y).
 ```
 
+The direct B2 comparator now uses the same two-stage scenario definition rather
+than solving a different deterministic problem. One first-stage selector `y`
+is shared by every active scenario, while each scenario has an independent
+recourse state and independent local PST copies:
+
+```text
+y in product_p {one-hot(T_p)}
+x_w, z_w in X_w(y)                           for w in Omega_Pi
+q_w >= f_w(x_w)                              for w in Omega_Pi.
+```
+
+Thus B2 contains one set of selector binaries and `|Omega_Pi|` continuous
+AC/SOCP recourse blocks. It never creates a scenario-specific tap decision.
+With `p^0` denoting the normalized nominal mass on the active support, the
+implemented ambiguity set is
+
+```text
+Pi = {pi >= 0: 1^T pi = 1, ||pi - p^0||_1 <= epsilon}.
+```
+
+The repository parameter called `total_variation_radius` is exactly the full
+L1 probability-distance budget `epsilon`. This matches Luo-Mehrotra equation
+(53), `sum_w |pi_w-p^0_w| <= d_TV`; it is not the alternative
+`0.5 ||pi-p^0||_1` convention. B2 embeds the strong LP dual of the worst-case
+expectation directly in its single MISOCP:
+
+```text
+min  a + sum_w p^0_w lambda_w + epsilon gamma
+s.t. a + lambda_w >= q_w                     for w in Omega_Pi
+     -gamma <= lambda_w <= gamma              for w in Omega_Pi
+     gamma >= 0,                              a, lambda free.
+```
+
+At `epsilon=0`, this reduces exactly to the nominal expected recourse cost and
+the implementation uses that expression directly. A nominal-zero scenario is
+removed only at zero radius. At positive radius it remains in the extensive
+form because adversarial mass can move to it. This support rule is identical
+to the Luo path.
+
 The factorized MILP master contains only `y_{p,k}` and `eta`, the block one-hot
 equalities, the safe floor, and accumulated aggregated cuts. It decodes the
 integral selector directly. There is no product-derived iteration cap. The
@@ -199,22 +239,25 @@ unchanged and supplies the feasible upper bound and physical residual audit.
 ### Direct B2 And Root-Only B5 Comparators
 
 The standard comparator path contains a genuine direct factorized finite-
-disjunction model B2. It solves one Gurobi MISOCP, not one conic model per tap.
-It uses the same block binaries `y_{p,k}` and local four-variable copies
-`z_{p,k}`:
+disjunction model B2. It solves one Gurobi MISOCP, not one conic model per tap
+or per complete tap vector. It uses the same shared block binaries `y_{p,k}`
+and scenario-local four-variable copies `z_{w,p,k}`:
 
 ```text
 sum_{k in T_p} y_{p,k} = 1,                  y_{p,k} in {0,1}
-l_{p,r} y_{p,k} <= z^r_{p,k} <= u_{p,r} y_{p,k}
-sum_{k in T_p} z^r_{p,k} = x^r_p.
+l_{w,p,r} y_{p,k} <= z^r_{w,p,k} <= u_{w,p,r} y_{p,k}
+sum_{k in T_p} z^r_{w,p,k} = x^r_{w,p}       for every active w.
 ```
 
-The tap-dependent branch-flow/balance coefficients multiply `z_{p,k}` inside
+The tap-dependent branch-flow/balance coefficients multiply `z_{w,p,k}` inside
 the same extensive formulation. Voltage, generator, edge-SOC, thermal, EC,
 AT, convex generation-cost epigraph, and optional coupled pOBBT rows remain in
-that one model. B2 then calls the nonconvex ACOPF only for the MISOCP-selected
-tap to obtain a feasible UB. Its root MISOCP LB is valid but need not identify
-the AC-optimal tap; exhaustive B1 values never enter B2.
+that one model. In deterministic mode, B2 then calls the nonconvex ACOPF once
+for the MISOCP-selected tap. In multi-scenario mode, it fixes that same selected
+tap in every active scenario ACOPF and computes the robust AC upper bound from
+the resulting scenario objectives using the same ambiguity set. Its root
+MISOCP LB is valid but need not identify the AC-optimal tap; exhaustive B1
+values never enter B2.
 
 B2 accounts for three distinct wall budgets: pOBBT preprocessing, the direct
 MISOCP, and fixed-tap AC recovery. `direct_time_limit_seconds` controls only
@@ -224,6 +267,33 @@ uses a visible `60 s` default. A fixed-budget publication row declares all
 three limits and reports their combined measured wall time. This prevents one
 nominal direct limit from being spent once by the MISOCP and a second time by
 AC recovery.
+
+For multi-scenario B2, the AC recovery limit is one total wall budget shared
+across all active scenarios; remaining time is divided among the unsolved
+scenarios and unused time rolls forward. The pOBBT limit is likewise one total
+preprocessing budget. A separate pOBBT pool is built from each active
+scenario's own load-scaled network, and its remaining budget is divided among
+the pools not yet started. The direct model receives those rows only in the
+matching scenario block. Structural work therefore scales as
+`4 |Omega_Pi| sum_p |T_p|` local PST copies while retaining only
+`sum_p |T_p|` shared selector binaries.
+
+The publication runner records declared and active scenario counts, load
+multipliers, normalized nominal probabilities, radius, and the full-L1 radius
+convention. Nondefault scenario runs currently support the fair B2-B5/M
+surface. Deterministic B0 and exhaustive B1 are rejected rather than silently
+reported against a different scenario objective; scenario-consistent B0/B1
+extensions remain an experiment-layer task. This implementation gate is not
+yet G3 algorithmic-benefit or G4 out-of-sample DRO evidence.
+
+The executable case5 implementation gate uses load multipliers `(0.98,1.02)`,
+nominal probabilities `(0.5,0.5)`, full-L1 radius `0.2`, one zero-cost PST on a
+cycle branch, and taps `(-1,0,1)`. The solver-backed shared-selector B2 result
+selects nonzero tap `(-1,)`, audits that same tap in both AC scenarios, and
+returns LB `15119.585900759492`, robust AC UB `15496.027026897147`, gap
+`2.429275%`, final probabilities `(0.4,0.6)`, maximum AC balance residual
+`4.578e-12`, and zero limit violation. This is a formulation gate, not a
+publication-scale performance result.
 
 The implemented Luo ablations are now defined without overlap:
 

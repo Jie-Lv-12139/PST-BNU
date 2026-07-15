@@ -451,6 +451,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertIsNone(record["truth_tap_vector"])
         self.assertIsNone(record["truth_objective"])
         self.assertIn("B2 is one factorized", report)
+        self.assertIn("recovers AC only for its selected tap", report)
         self.assertNotIn("external B1 audit", report)
         self.assertNotIn("B5 retains", report)
         self.assertNotIn("M permits", report)
@@ -911,6 +912,180 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     ],
                     ac_expected,
                 )
+
+    def test_multiscenario_configuration_is_shared_by_b2_and_luo(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        ac_rows = tuple(
+            SimpleNamespace(
+                max_power_balance_residual_mva=value,
+                max_limit_violation=value / 10.0,
+            )
+            for value in (1e-8, 2e-8)
+        )
+        direct = SimpleNamespace(
+            **{
+                **vars(self._direct_result()),
+                "ac_result": ac_rows[0],
+                "ac_results": ac_rows,
+                "ac_oracle_calls": 2,
+                "scenario_count": 2,
+            }
+        )
+        luo_row = benchmark_module._ac_row(
+            "B5",
+            self._ac_result(),
+            0.01,
+            exhaustive=False,
+            oracle_calls=2,
+            cartesian_tap_vector_count=study.tap_vector_count,
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=direct,
+            ) as solve_direct,
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=object(),
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=luo_row),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2", "B5"),
+                direct_use_pobbt=False,
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.7, 0.3),
+                total_variation_radius=0.2,
+            )
+
+        expected = {
+            "scenario_load_multipliers": (0.95, 1.05),
+            "nominal_probabilities": (0.7, 0.3),
+            "total_variation_radius": 0.2,
+        }
+        for key, value in expected.items():
+            with self.subTest(solver="B2", parameter=key):
+                self.assertEqual(solve_direct.call_args.kwargs[key], value)
+            with self.subTest(solver="B5", parameter=key):
+                self.assertEqual(solve_luo.call_args.kwargs[key], value)
+        direct_row = result.rows[0]
+        self.assertEqual(direct_row.scenario_oracle_calls, 2)
+        self.assertEqual(direct_row.perspective_local_copy_count, 24)
+        self.assertEqual(direct_row.ac_balance_residual, 2e-8)
+        configuration = result.run_configuration_dict
+        self.assertEqual(configuration["scenario_count_declared"], 2)
+        self.assertEqual(configuration["scenario_count_active"], 2)
+        self.assertEqual(
+            json.loads(configuration["scenario_load_multipliers_json"]),
+            [0.95, 1.05],
+        )
+        self.assertEqual(
+            json.loads(configuration["nominal_probabilities_json"]),
+            [0.7, 0.3],
+        )
+        self.assertEqual(configuration["total_variation_radius"], 0.2)
+        self.assertEqual(
+            configuration["total_variation_radius_convention"],
+            "l1_probability_distance",
+        )
+        self.assertIn(
+            "selected tap in each active AC scenario",
+            render_pglib_publication_benchmark_report(result),
+        )
+
+    def test_multiscenario_b0_and_b1_are_rejected_instead_of_misreported(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+
+        for method in ("B0", "B1"):
+            with self.subTest(method=method):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "nondefault scenario publication supports B2-B5 and M",
+                ):
+                    run_pglib_publication_benchmark(
+                        study,
+                        methods=(method,),
+                        scenario_load_multipliers=(0.95, 1.05),
+                        nominal_probabilities=(0.5, 0.5),
+                    )
+
+    def test_multiscenario_b2_builds_scenario_specific_pobbt_pools(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        pools = (
+            SimpleNamespace(
+                cuts=("low-cut",),
+                anchor_count=3,
+                solver_failure_count=0,
+                time_limit_reached=False,
+            ),
+            SimpleNamespace(
+                cuts=("high-cut",),
+                anchor_count=4,
+                solver_failure_count=1,
+                time_limit_reached=False,
+            ),
+        )
+        direct = SimpleNamespace(
+            **{
+                **vars(self._direct_result()),
+                "ac_oracle_calls": 2,
+                "scenario_count": 2,
+            }
+        )
+        with (
+            patch.object(
+                benchmark_module,
+                "build_matpower_perspective_obbt_pool",
+                side_effect=pools,
+            ) as build_pool,
+            patch.object(
+                benchmark_module,
+                "solve_matpower_direct_disjunction",
+                return_value=direct,
+            ) as solve_direct,
+            patch.object(
+                benchmark_module.time,
+                "perf_counter",
+                side_effect=(100.0, 100.0, 102.0, 104.0),
+            ),
+        ):
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                total_variation_radius=0.2,
+                direct_pobbt_time_limit_seconds=12.0,
+            )
+
+        self.assertEqual(build_pool.call_count, 2)
+        first_call, second_call = build_pool.call_args_list
+        self.assertEqual(first_call.kwargs["max_wall_seconds"], 6.0)
+        self.assertEqual(second_call.kwargs["max_wall_seconds"], 10.0)
+        self.assertAlmostEqual(
+            sum(bus.pd_mw for bus in first_call.args[0].network.buses),
+            0.95 * sum(bus.pd_mw for bus in study.network.buses),
+        )
+        self.assertAlmostEqual(
+            sum(bus.pd_mw for bus in second_call.args[0].network.buses),
+            1.05 * sum(bus.pd_mw for bus in study.network.buses),
+        )
+        self.assertEqual(
+            solve_direct.call_args.kwargs["scenario_parametric_obbt_cuts"],
+            (("low-cut",), ("high-cut",)),
+        )
+        self.assertNotIn("parametric_obbt_cuts", solve_direct.call_args.kwargs)
+        row, = result.rows
+        self.assertEqual(row.status, "PARTIAL")
+        self.assertEqual(row.perspective_anchor_count, 7)
+        self.assertEqual(
+            row.cuts_by_family_dict["perspective_obbt_solver_failure"],
+            1,
+        )
+        self.assertEqual(row.wall_seconds, 4.01)
 
     def test_perspective_obbt_failures_are_visible_and_conservative(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

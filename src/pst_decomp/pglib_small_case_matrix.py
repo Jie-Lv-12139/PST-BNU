@@ -87,6 +87,21 @@ def parse_integer_list(value: str) -> tuple[int, ...]:
         raise ValueError("a nonempty comma-separated integer list is required") from exc
 
 
+def parse_float_list(value: str) -> tuple[float, ...]:
+    try:
+        parts = tuple(part.strip() for part in value.split(","))
+        if not parts or any(not part for part in parts):
+            raise ValueError
+        values = tuple(float(part) for part in parts)
+        if any(not math.isfinite(item) for item in values):
+            raise ValueError
+        return values
+    except (AttributeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "a nonempty comma-separated finite number list is required"
+        ) from exc
+
+
 def publication_result_paths(
     case_name: str,
     *,
@@ -490,6 +505,9 @@ def run_named_publication_matrix(
     tap_values: Sequence[int],
     pst_count: int = 1,
     methods: Sequence[str] = COMPARATOR_METHODS,
+    scenario_load_multipliers: Sequence[float] = (1.0,),
+    nominal_probabilities: Sequence[float] | None = None,
+    total_variation_radius: float = 0.0,
     max_spatial_nodes: int | None = 31,
     require_branching_certificate: bool = False,
     placement_baseline_policy: str = STRICT_OPTIMAL_PLACEMENT,
@@ -554,6 +572,9 @@ def run_named_publication_matrix(
     return run_pglib_publication_benchmark(
         named.study,
         methods=selected_methods,
+        scenario_load_multipliers=scenario_load_multipliers,
+        nominal_probabilities=nominal_probabilities,
+        total_variation_radius=total_variation_radius,
         require_branching_certificate=require_branching_certificate,
         max_spatial_nodes=max_spatial_nodes,
         parametric_obbt_variable_names=variable_names,

@@ -15,6 +15,7 @@ from pst_decomp.matpower_network import MatpowerPSTCase
 from pst_decomp.pglib_small_case_matrix import (
     NamedPublicationStudy,
     build_named_publication_study,
+    parse_float_list,
     parse_integer_list,
     publication_case_path,
     publication_result_paths,
@@ -98,10 +99,15 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
 
     def test_cli_lists_are_strictly_parsed(self):
         self.assertEqual(parse_integer_list("-3,-2,-1,0,1,2,3"), (-3, -2, -1, 0, 1, 2, 3))
+        self.assertEqual(parse_float_list("0.95,1,1.05"), (0.95, 1.0, 1.05))
         with self.assertRaisesRegex(ValueError, "integer list"):
             parse_integer_list("")
         with self.assertRaisesRegex(ValueError, "integer list"):
             parse_integer_list("-1,x,1")
+        with self.assertRaisesRegex(ValueError, "finite number list"):
+            parse_float_list("0.5,nan")
+        with self.assertRaisesRegex(ValueError, "finite number list"):
+            parse_float_list("")
 
     def test_cli_exposes_pilot_flags_without_changing_defaults(self):
         defaults = _parser().parse_args(("--case", "case30", "--taps=-1,0,1"))
@@ -118,6 +124,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.perspective_obbt_wall_fraction, 0.5)
+        self.assertEqual(defaults.scenario_load_multipliers, (1.0,))
+        self.assertIsNone(defaults.nominal_probabilities)
+        self.assertEqual(defaults.total_variation_radius, 0.0)
         self.assertIsNone(defaults.artifact_suffix)
 
         case57 = _parser().parse_args(("--case", "case57", "--taps=-1,0,1"))
@@ -140,6 +149,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "7",
             "--direct-pobbt-time-limit-seconds",
             "13",
+            "--scenario-load-multipliers",
+            "0.95,1.05",
+            "--nominal-probabilities",
+            "0.7,0.3",
+            "--total-variation-radius",
+            "0.2",
             "--artifact-suffix",
             "pilot",
         ))
@@ -148,6 +163,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(pilot.direct_time_limit_seconds, 19.0)
         self.assertEqual(pilot.direct_ac_time_limit_seconds, 7.0)
         self.assertEqual(pilot.direct_pobbt_time_limit_seconds, 13.0)
+        self.assertEqual(pilot.scenario_load_multipliers, (0.95, 1.05))
+        self.assertEqual(pilot.nominal_probabilities, (0.7, 0.3))
+        self.assertEqual(pilot.total_variation_radius, 0.2)
         self.assertEqual(pilot.artifact_suffix, "pilot")
 
         referenced = _parser().parse_args((
@@ -660,6 +678,43 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             },
         )
 
+    def test_named_runner_threads_one_multiscenario_definition_to_all_methods(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        named = NamedPublicationStudy(
+            study=study,
+            placement_evidence=None,
+            baseline_ac=None,
+        )
+        with (
+            patch.object(
+                matrix_module,
+                "build_named_publication_study",
+                return_value=named,
+            ),
+            patch.object(
+                matrix_module,
+                "run_pglib_publication_benchmark",
+                return_value=object(),
+            ) as run_benchmark,
+        ):
+            run_named_publication_matrix(
+                "case30",
+                tap_values=(-1, 0, 1),
+                pst_count=2,
+                methods=("B2", "B5", "M"),
+                scenario_load_multipliers=(0.95, 1.0, 1.05),
+                nominal_probabilities=(0.2, 0.5, 0.3),
+                total_variation_radius=0.2,
+            )
+
+        kwargs = run_benchmark.call_args.kwargs
+        self.assertEqual(
+            kwargs["scenario_load_multipliers"],
+            (0.95, 1.0, 1.05),
+        )
+        self.assertEqual(kwargs["nominal_probabilities"], (0.2, 0.5, 0.3))
+        self.assertEqual(kwargs["total_variation_radius"], 0.2)
+
     def test_mixed_b5_m_run_config_records_effective_nodes_and_omits_non_luo(self):
         study = build_case5_publication_study(tap_values=(-1, 0, 1))
         named = NamedPublicationStudy(
@@ -1004,6 +1059,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "13",
             "--perspective-obbt-wall-fraction",
             "0.25",
+            "--scenario-load-multipliers",
+            "0.95,1.05",
+            "--nominal-probabilities",
+            "0.7,0.3",
+            "--total-variation-radius",
+            "0.2",
             "--max-spatial-nodes",
             "7",
             "--warm-up",
@@ -1039,6 +1100,18 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             run_matrix.call_args.kwargs["perspective_obbt_wall_fraction"],
             0.25,
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs["scenario_load_multipliers"],
+            (0.95, 1.05),
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs["nominal_probabilities"],
+            (0.7, 0.3),
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs["total_variation_radius"],
+            0.2,
         )
         self.assertEqual(run_matrix.call_args.kwargs["max_spatial_nodes"], 7)
 

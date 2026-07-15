@@ -199,10 +199,13 @@ Current execution state:
   perspective anchors, factorized `R y + Q x >= s` pOBBT rows, product-simplex
   fixed/singleton-complement CGLP regions, a block-one-hot Luo MILP master, and
   no product-derived iteration limit. Only B1 materializes the Cartesian domain;
-- B2 is one factorized finite-disjunction MISOCP followed by one selected-tap AC
-  recovery. B3/B4/B5/M use the same factorized master. Their selected tap is
-  evaluated by the fixed-tap solver-backed Kocuk oracle; scenario CGLP rows are
-  aggregated by the Luo worst-case probability LP and returned to the master;
+- B2 is one factorized finite-disjunction MISOCP with one shared first-stage
+  selector and one continuous recourse block per active scenario. The same
+  selected tap is recovered by ACOPF in every active scenario under one shared
+  AC wall budget. B3/B4/B5/M use the same factorized master and scenario
+  definition. Their selected tap is evaluated by the fixed-tap solver-backed
+  Kocuk oracle; scenario CGLP rows are aggregated by the Luo worst-case
+  probability LP and returned to the master;
 - case5 with two zero-cost PSTs on cycle branches `(5,2)` has selector width
   `6` versus analytical domain `9`. B1 and B3/B4/B5/M select `(-1,1)` at truth
   `15004.650508221732`; the B1/B3/B4/B5/M winning-row maximum AC balance
@@ -393,10 +396,50 @@ Current execution state:
   actual two-stage dimension: shared first-stage PST taps with multi-scenario
   AC/SOCP recourse and TV-DRO aggregation, plus a fair shared-selector direct
   comparator. More single-scenario budget-share tuning is out of scope;
+- the shared-selector multi-scenario comparator interface is now implemented
+  and solver-backed on a two-scenario case5 gate. B2 uses one Boolean selector,
+  distinct load-scaled recourse blocks, the strong dual of the declared
+  full-L1 probability ambiguity set, scenario-specific pOBBT rows, and robust
+  fixed-tap AC recovery. The publication runner passes the identical scenario
+  multipliers, nominal probabilities, and radius to B2 and B3/B4/B5/M. This is
+  an implementation gate only; no case57/case118 multi-scenario performance
+  artifact or out-of-sample G4 claim exists yet;
+- the next resource-enabled controlled bridge run is frozen as five common
+  load scenarios `(0.96,0.98,1.00,1.02,1.04)`, nominal probabilities
+  `(0.10,0.20,0.40,0.20,0.10)`, and full-L1 radius `0.10`, on the immutable
+  four-PST case118 placement and 13-tap domains. It first compares B2/B5/M
+  under the existing controlled budgets; B3/B4 are added only after the bridge
+  artifact passes scenario identity, shared-tap AC, and budget-accounting
+  audits. This global load-scale bridge can decide the immediate G3 scaling
+  contradiction, but it cannot by itself close G4, which still requires
+  spatially correlated uncertainty and out-of-sample batches;
 - optional MATPOWER `case9` remains a non-PGLib cross-check and cannot satisfy
   the strict progression. The case30 numerical protocol is now controlled;
   larger-case compute may begin, but it must retain the same fixed budgets,
   immutable placement, and honest `PARTIAL` stopping rules.
+
+Frozen case118 five-scenario bridge command (not executed in the implementation
+checkpoint):
+
+```bash
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_small_case_matrix.py \
+  --case case118 \
+  --pst-count 4 \
+  --taps=-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6 \
+  --methods B2,B5,M \
+  --placement-reference-artifact results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json \
+  --scenario-load-multipliers 0.96,0.98,1.00,1.02,1.04 \
+  --nominal-probabilities 0.10,0.20,0.40,0.20,0.10 \
+  --total-variation-radius 0.10 \
+  --direct-pobbt-time-limit-seconds 75 \
+  --direct-time-limit-seconds 165 \
+  --direct-ac-time-limit-seconds 60 \
+  --luo-max-wall-seconds 300 \
+  --oracle-ac-time-limit-seconds 300 \
+  --perspective-obbt-wall-fraction 0.25 \
+  --max-spatial-nodes 31 \
+  --artifact-suffix tv5-rho10-b2-b5-m-budget300s
+```
 
 Current gate ledger:
 
