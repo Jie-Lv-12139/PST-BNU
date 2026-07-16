@@ -2666,6 +2666,25 @@ oracle more than its prior 16-second no-incumbent limit, so the solver can test
 the predicted `0.0119125` robust policy switch physically. No scenario, radius,
 tap, cost, cut tolerance, node limit, or AC model changes.
 
+That rerun verifies the fallback but is still `PARTIAL`. Five fallback master
+cuts use 14 raw scenario views with maximum CGLP residual `1.3215e-9`; the
+`(0,1)` master value rises from about `6676.50` to `8227.31`, and the global gap
+falls from `15.2690%` to `0.358061%`. The remaining master minimum is precisely
+`(1,0)`. Runtime variation again leaves its first batch only `10.95 s`, with no
+AC incumbent; an additional near-deadline batch produces no cut and accounts
+for the reported one leaf solver failure, one leaf timeout, and four missing
+leaves. Hence strict/integrated status and the pilot gate correctly remain
+`PARTIAL` despite the valid fallback cuts and a passing final certificate.
+
+No larger total budget is required for the last bounded pilot attempt. Across
+three completed four-scenario certificate batches, total certificate time is
+`140.2-162.8 s`; the maximum observed spatial portion is `157.8 s` and the
+maximum leaf portion is `5.3 s`. Within the unchanged `T=2600 s`, reserving
+`300 s` still supplies 195 seconds to the spatial phase and 105 seconds to leaf
+construction, while increasing `D_main-t_0` from 2100 to 2300 seconds. This
+budget rebalance is expected to move `(1,0)` from an 11-second failed recovery
+to roughly 210 seconds without changing any mathematical or physical setting.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:

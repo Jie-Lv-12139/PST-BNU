@@ -3105,3 +3105,37 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main1950-certreserve500-s1710.json`,
   SHA-256
   `91008f350b0d1196ce7fcba841083a41c94191936c4d963a9d9f202674f3db7d`.
+
+## 2026-07-17 Case30 Robust Fallback Activation And Budget Rebalance
+
+- The repaired 2100-second robust main phase installs five explicitly labeled
+  raw-CGLP fallback master cuts backed by 14 scenario views. Their maximum CGLP
+  certificate residual is `1.3215e-9`. The previously weak `(0,1)` point now
+  has master value `8227.314026099064`, confirming that the strict handoff
+  repaired the diagnosed cut hole.
+- The global LB improves from `6676.502920190882` to `7851.433165070628`; gap
+  falls from `15.2690%` to `0.358061%`. This is material positive movement but
+  not closure. Strict Luo and integrated Kocuk-Luo remain `PARTIAL`, the
+  incumbent remains `(1,-1)`, and the top-level pilot gate remains `PARTIAL`.
+- The residual is now localized entirely at `(1,0)`. It is the ninth distinct
+  master point, but early-batch variance leaves only `10.95 s`; all four AC
+  recoveries return no incumbent and its root cut gives master value
+  `7851.433165070628`. A subsequent unrecorded near-deadline repeat cannot
+  generate a cut and creates the visible one leaf solver failure, one leaf
+  timeout, and four missing leaves. No accepted CGLP row has a missing dual or
+  failed multiplier certificate.
+- The next action reallocates rather than increases total compute. The three
+  completed final certificates consume `140.2`, `153.6`, and `162.8 s`; their
+  maximum spatial portion is `157.8 s` and leaf portion `5.3 s`. Under the same
+  2600-second outer budget, a 300-second reserve supplies 195 seconds to the
+  spatial certificate and 105 seconds to leaf work, while moving 200 seconds
+  into the main phase. This gives the expected tap about 210 seconds instead of
+  11, with about 23% margin over the maximum measured certificate spatial time.
+- One final pilot rerun is authorized at `2300+300 s`. This is a fixed budget
+  rebalance based on three direct certificate measurements, not a larger wall
+  limit or solver sweep. Any failure still remains negative evidence; no formal
+  G4 run is authorized by an unclosed pilot.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2100-certreserve500-s1710.json`,
+  SHA-256
+  `7694532ad1baef2109211d2b3b64e7d5e7a18c8d67c2b83eb30f903447269178`.
