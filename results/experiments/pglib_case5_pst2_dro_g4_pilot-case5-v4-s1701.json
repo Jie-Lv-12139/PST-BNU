@@ -1,0 +1,174 @@
+{
+  "calibration_batch_fingerprints": [
+    "784e4d74f512606e73dfad3918b263cec6c723e029adaab9302131f395ac1003",
+    "2d6ca50eff78de296e6841c87ef645937dfec5f24e182069ddb8752f1627c7f6",
+    "e3ee99cb77d8fb0b226bbfc57efb127b71fd6fb2f9d4a66c948f0f7568d9a7ab",
+    "b34176279d2be155278660a257bbfe400cc1f9fd9c8a49e5128ad30336644143",
+    "00b17eabb0b4f83ac0d2331f5b0995dc665e7ae7f9800476c3826a7255042da0",
+    "06021c9a325b645a0fdfdf7c13b49ae1950ffe5ceb6f8605032a86d3f6c19caf"
+  ],
+  "calibration_evaluation": null,
+  "case_name": "pglib_opf_case5_pjm",
+  "cvar_level": 0.95,
+  "dataset_version": "v23.07",
+  "dro_vs_deterministic_assessment": null,
+  "dro_vs_saa_assessment": null,
+  "maximum_mean_cost_increase_fraction": 0.02,
+  "oos_ac_relative_gap_tolerance": 1e-06,
+  "oos_ac_solver_threads_per_worker": 1,
+  "oos_ac_time_limit_seconds_per_solve": 30.0,
+  "oos_parallel_backend_requested": "spawn_process",
+  "oos_parallel_workers_requested": 4,
+  "pst_branch_indices": [
+    5,
+    2
+  ],
+  "radius_candidates": [
+    0.0,
+    0.1
+  ],
+  "radius_decision": null,
+  "selected_dro_tap_nonzero": null,
+  "selected_dro_tap_vector": null,
+  "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f",
+  "status": "PARTIAL",
+  "tap_cost": 0.0,
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "termination_reason": "training_policy_not_solver_certified",
+  "test_batch_fingerprints": [
+    "4b4e65ab97dcbb94506e047fcc03466d5f804d83a9f2ca45e4ee2c0d6ab88c1e",
+    "79acb57efe5d7136c259e19a4ef3238f6c4db3b434ea0f8fc6cbe9c927873d77",
+    "7c10c98097049563ac60d3b87e717d38425e36641da803892a625fb21a3b1eae",
+    "b1d6ba780e10f7a3c478f10e4369b7ca08a5d30ba7ee8ff0b20ab4f71e27096c",
+    "38d59644d3a978eb044ac4f79325ca26c5e27641858f650158e0eec0c86bb770",
+    "7d05cfef89fa26e0b8511544d0dcbab8cdede0ac15b8cedeb050eacb3de3375d",
+    "aba3712ee4e37b31b1b0b5757ca016bf1febfbdb27902adfde7fa1d483385d11",
+    "5a835d25767bc3597b01e6cf4672a05e8a41eef42db97dbb0a129ecb4379420a",
+    "2c94e3f4fb8909d9b472b584203eeb2da886473de3e5a4f540a927fcb3ffbf2c",
+    "df6e9b91a880f07ec3ea1514f44cfd3f98aff6802d03acca0fbeebcbceeef6d1"
+  ],
+  "test_confidence_level": 0.95,
+  "test_evaluation": null,
+  "training_runs": [
+    {
+      "ac_solver_threads_per_worker": 1,
+      "integrated_kocuk_luo_status": "PASS",
+      "lower_bound": 15004.650461628215,
+      "master_iterations": 9,
+      "policy_name": "deterministic",
+      "relative_gap": 3.105272229076578e-09,
+      "scenario_oracle_batch_wall_seconds": 236.86933462397428,
+      "scenario_oracle_calls": 10,
+      "scenario_oracle_concurrency_ratio": 0.9999961172353626,
+      "scenario_oracle_work_seconds": 236.86841491609812,
+      "scenario_parallel_backend": "sequential",
+      "scenario_parallel_worker_failure_count": 0,
+      "scenario_parallel_workers_effective": 1,
+      "scenario_parallel_workers_requested": 4,
+      "solver_status": "PASS",
+      "source_total_variation_radius": null,
+      "spatial_nodes": 60,
+      "strict_luo_status": "PASS",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "training_scenario_set_fingerprint": null,
+      "upper_bound": 15004.650508221739,
+      "wall_seconds": 242.586158332997
+    },
+    {
+      "ac_solver_threads_per_worker": 1,
+      "integrated_kocuk_luo_status": "PARTIAL",
+      "lower_bound": 13643.099322091191,
+      "master_iterations": 9,
+      "policy_name": "saa_rho0",
+      "relative_gap": 3.210038136946243e-09,
+      "scenario_oracle_batch_wall_seconds": 260.7863268320216,
+      "scenario_oracle_calls": 40,
+      "scenario_oracle_concurrency_ratio": 3.930052078421424,
+      "scenario_oracle_work_seconds": 1024.9038457900751,
+      "scenario_parallel_backend": "spawn_process",
+      "scenario_parallel_worker_failure_count": 0,
+      "scenario_parallel_workers_effective": 4,
+      "scenario_parallel_workers_requested": 4,
+      "solver_status": "PARTIAL",
+      "source_total_variation_radius": 0.0,
+      "spatial_nodes": 240,
+      "strict_luo_status": "PARTIAL",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "training_scenario_set_fingerprint": "48ff05b8de1405ec0ea373d4a1a476dfa9a8cc265b0ba551adb66358eea90bfd",
+      "upper_bound": 13643.09936588606,
+      "wall_seconds": 269.34453633398516
+    },
+    {
+      "ac_solver_threads_per_worker": 1,
+      "integrated_kocuk_luo_status": "PARTIAL",
+      "lower_bound": 13729.71909367205,
+      "master_iterations": 9,
+      "policy_name": "dro_rho0p1",
+      "relative_gap": 3.337435165485815e-09,
+      "scenario_oracle_batch_wall_seconds": 276.5056804170017,
+      "scenario_oracle_calls": 40,
+      "scenario_oracle_concurrency_ratio": 3.9319048531487986,
+      "scenario_oracle_work_seconds": 1087.1940267548198,
+      "scenario_parallel_backend": "spawn_process",
+      "scenario_parallel_worker_failure_count": 0,
+      "scenario_parallel_workers_effective": 4,
+      "scenario_parallel_workers_requested": 4,
+      "solver_status": "PARTIAL",
+      "source_total_variation_radius": 0.1,
+      "spatial_nodes": 240,
+      "strict_luo_status": "PARTIAL",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "training_scenario_set_fingerprint": "48ff05b8de1405ec0ea373d4a1a476dfa9a8cc265b0ba551adb66358eea90bfd",
+      "upper_bound": 13729.719139494098,
+      "wall_seconds": 285.71735754195834
+    }
+  ],
+  "training_scenario_set_fingerprint": "48ff05b8de1405ec0ea373d4a1a476dfa9a8cc265b0ba551adb66358eea90bfd",
+  "training_solver_configuration": {
+    "ac_solver_threads_per_worker": 1,
+    "initial_tap_policy": "zero_tap_then_master",
+    "leaf_artificial_penalty": 1000000.0,
+    "leaf_local_parametric_obbt_max_targets": 0,
+    "leaf_local_parametric_obbt_wall_fraction": 0.4,
+    "leaf_parametric_wall_fraction": 0.35,
+    "max_spatial_nodes": 7,
+    "max_wall_seconds": 600.0,
+    "method": "M",
+    "oracle_ac_time_limit_seconds": 60.0,
+    "parametric_obbt_variable_names": [
+      "cij_5",
+      "sij_5",
+      "cij_2",
+      "sij_2"
+    ],
+    "perspective_core_weight": 0.9,
+    "perspective_obbt_wall_fraction": 0.06,
+    "perspective_prepass_max_rounds": 0,
+    "perspective_prepass_wall_fraction": 0.25,
+    "require_branching_certificate": true,
+    "scenario_parallel_backend": "spawn_process",
+    "scenario_parallel_workers": 4,
+    "spatial_continuation_wall_fraction": 0.5,
+    "use_leaf_parametric_cuts": true
+  }
+}

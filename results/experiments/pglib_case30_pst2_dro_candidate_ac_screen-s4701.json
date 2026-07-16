@@ -1,0 +1,999 @@
+{
+  "ac_oracle_calls": 12,
+  "ac_solver_threads": 1,
+  "ac_time_limit_seconds_per_solve": 30.0,
+  "all_candidate_audits_pass": false,
+  "candidate_tap_vectors": [
+    [
+      1,
+      -1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      -1
+    ]
+  ],
+  "case_name": "pglib_opf_case30_ieee",
+  "decision_rule": "GO only if every candidate audit is globally AC certified and a positive radius changes the nonzero winner",
+  "evidence_scope": "PILOT_THREE_CANDIDATE_AC_SCREEN_NOT_GLOBAL_TAP_ENUMERATION_NOT_ALGORITHM_EVIDENCE",
+  "go_gate": "NO_GO",
+  "positive_radius_tap_separation": false,
+  "pst_branch_indices": [
+    0,
+    17
+  ],
+  "radius_results": [
+    {
+      "gap_percent": 19.963709907965075,
+      "objective": 8001.22775866877,
+      "radius": 0.0,
+      "status": "PARTIAL",
+      "tap_rows": [
+        {
+          "ac_balance_residual": 8.265176681814189e-13,
+          "gap_percent": 18.39190051382113,
+          "lower_bound": 6529.649909410169,
+          "lower_worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00072574615479,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 6.224993867128142e-13,
+              "gap_percent": 61.62821991325208,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 3196.6625513487584,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00027298927307,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8330.764285946581
+            },
+            {
+              "ac_balance_residual": 6.354821940111827e-13,
+              "gap_percent": 2.185162706339192,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7353.129780929184,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000303983688354,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7517.397139713615
+            },
+            {
+              "ac_balance_residual": 6.243995362609221e-13,
+              "gap_percent": 3.5574116949814836,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8077.112038170405,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000065803527832,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8375.046937380985
+            },
+            {
+              "ac_balance_residual": 8.265176681814189e-13,
+              "gap_percent": 3.72678598346752,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7491.695267192329,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000082969665527,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7781.702671633899
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "upper_bound": 8001.22775866877,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 9.329645287649593e-13,
+          "gap_percent": 19.976739572134882,
+          "lower_bound": 6403.88585985256,
+          "lower_worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00034880638123,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 9.048460139546567e-13,
+              "gap_percent": 0.4917057048471595,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8291.097039754914,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000085830688477,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8332.066285009954
+            },
+            {
+              "ac_balance_residual": 9.163697988401788e-13,
+              "gap_percent": 3.7433301131774552,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7237.255943961498,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00006604194641,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7518.705927050019
+            },
+            {
+              "ac_balance_residual": 5.870933256646912e-13,
+              "gap_percent": 69.54154468279313,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 2551.3117676731304,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000099897384644,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8376.366237561038
+            },
+            {
+              "ac_balance_residual": 9.329645287649593e-13,
+              "gap_percent": 3.1749397891089353,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7535.878688020699,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000097036361694,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7782.983735416308
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            0
+          ],
+          "upper_bound": 8002.53054625933,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 1.3382523523936188e-12,
+          "gap_percent": 1.944682251038252,
+          "lower_bound": 8035.375827046659,
+          "lower_worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00049686431885,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 7.617071152741003e-13,
+              "gap_percent": 2.709218873599194,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8293.15546659814,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000077962875366,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8524.091769623701
+            },
+            {
+              "ac_balance_residual": 1.3382523523936188e-12,
+              "gap_percent": 3.7147532978951388,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7424.660704077076,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00028395652771,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7711.109394617948
+            },
+            {
+              "ac_balance_residual": 7.194245199571014e-13,
+              "gap_percent": 0.5933235018280615,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8517.476400278878,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000067949295044,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8568.314222270083
+            },
+            {
+              "ac_balance_residual": 9.023892744153272e-13,
+              "gap_percent": 0.867960275133072,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7906.210737232543,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000066995620728,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7975.434339064948
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "upper_bound": 8194.73743139417,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        }
+      ],
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "winner_dominance_margin": -1597.3418988162093
+    },
+    {
+      "gap_percent": 18.38899886424234,
+      "objective": 8022.669003610454,
+      "radius": 0.05,
+      "status": "PARTIAL",
+      "tap_rows": [
+        {
+          "ac_balance_residual": 8.265176681814189e-13,
+          "gap_percent": 17.089173894781737,
+          "lower_bound": 6651.66114658071,
+          "lower_worst_case_probabilities": [
+            0.22499999999999998,
+            0.25,
+            0.275,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00072574615479,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 6.224993867128142e-13,
+              "gap_percent": 61.62821991325208,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 3196.6625513487584,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00027298927307,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8330.764285946581
+            },
+            {
+              "ac_balance_residual": 6.354821940111827e-13,
+              "gap_percent": 2.185162706339192,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7353.129780929184,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000303983688354,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7517.397139713615
+            },
+            {
+              "ac_balance_residual": 6.243995362609221e-13,
+              "gap_percent": 3.5574116949814836,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8077.112038170405,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000065803527832,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8375.046937380985
+            },
+            {
+              "ac_balance_residual": 8.265176681814189e-13,
+              "gap_percent": 3.72678598346752,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7491.695267192329,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000082969665527,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7781.702671633899
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "upper_bound": 8022.669003610454,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.22499999999999998,
+            0.275,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 9.329645287649593e-13,
+          "gap_percent": 18.402252057038794,
+          "lower_bound": 6547.380491654605,
+          "lower_worst_case_probabilities": [
+            0.275,
+            0.25,
+            0.22499999999999998,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00034880638123,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 9.048460139546567e-13,
+              "gap_percent": 0.4917057048471595,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8291.097039754914,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000085830688477,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8332.066285009954
+            },
+            {
+              "ac_balance_residual": 9.163697988401788e-13,
+              "gap_percent": 3.7433301131774552,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7237.255943961498,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00006604194641,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7518.705927050019
+            },
+            {
+              "ac_balance_residual": 5.870933256646912e-13,
+              "gap_percent": 69.54154468279313,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 2551.3117676731304,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000099897384644,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8376.366237561038
+            },
+            {
+              "ac_balance_residual": 9.329645287649593e-13,
+              "gap_percent": 3.1749397891089353,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7535.878688020699,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000097036361694,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7782.983735416308
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            0
+          ],
+          "upper_bound": 8023.972054022106,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.22499999999999998,
+            0.275,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 1.3382523523936188e-12,
+          "gap_percent": 1.8679187304890672,
+          "lower_bound": 8062.696219451704,
+          "lower_worst_case_probabilities": [
+            0.25,
+            0.22499999999999998,
+            0.275,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00049686431885,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 7.617071152741003e-13,
+              "gap_percent": 2.709218873599194,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8293.15546659814,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000077962875366,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8524.091769623701
+            },
+            {
+              "ac_balance_residual": 1.3382523523936188e-12,
+              "gap_percent": 3.7147532978951388,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7424.660704077076,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00028395652771,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7711.109394617948
+            },
+            {
+              "ac_balance_residual": 7.194245199571014e-13,
+              "gap_percent": 0.5933235018280615,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8517.476400278878,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000067949295044,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8568.314222270083
+            },
+            {
+              "ac_balance_residual": 9.023892744153272e-13,
+              "gap_percent": 0.867960275133072,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7906.210737232543,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000066995620728,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7975.434339064948
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "upper_bound": 8216.167552085473,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.22499999999999998,
+            0.275,
+            0.25
+          ]
+        }
+      ],
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "winner_dominance_margin": -1475.2885119558487
+    },
+    {
+      "gap_percent": 16.822682475529945,
+      "objective": 8044.110248552139,
+      "radius": 0.1,
+      "status": "PARTIAL",
+      "tap_rows": [
+        {
+          "ac_balance_residual": 8.265176681814189e-13,
+          "gap_percent": 15.793392004162962,
+          "lower_bound": 6773.672383751252,
+          "lower_worst_case_probabilities": [
+            0.19999999999999996,
+            0.25,
+            0.30000000000000004,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00072574615479,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 6.224993867128142e-13,
+              "gap_percent": 61.62821991325208,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 3196.6625513487584,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00027298927307,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8330.764285946581
+            },
+            {
+              "ac_balance_residual": 6.354821940111827e-13,
+              "gap_percent": 2.185162706339192,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7353.129780929184,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000303983688354,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7517.397139713615
+            },
+            {
+              "ac_balance_residual": 6.243995362609221e-13,
+              "gap_percent": 3.5574116949814836,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8077.112038170405,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000065803527832,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8375.046937380985
+            },
+            {
+              "ac_balance_residual": 8.265176681814189e-13,
+              "gap_percent": 3.72678598346752,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7491.695267192329,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000082969665527,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7781.702671633899
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "upper_bound": 8044.110248552139,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.19999999999999996,
+            0.30000000000000004,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 9.329645287649593e-13,
+          "gap_percent": 16.83615674851307,
+          "lower_bound": 6690.87512345665,
+          "lower_worst_case_probabilities": [
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00034880638123,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 9.048460139546567e-13,
+              "gap_percent": 0.4917057048471595,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8291.097039754914,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000085830688477,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8332.066285009954
+            },
+            {
+              "ac_balance_residual": 9.163697988401788e-13,
+              "gap_percent": 3.7433301131774552,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7237.255943961498,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00006604194641,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7518.705927050019
+            },
+            {
+              "ac_balance_residual": 5.870933256646912e-13,
+              "gap_percent": 69.54154468279313,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 2551.3117676731304,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000099897384644,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8376.366237561038
+            },
+            {
+              "ac_balance_residual": 9.329645287649593e-13,
+              "gap_percent": 3.1749397891089353,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7535.878688020699,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000097036361694,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7782.983735416308
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            0
+          ],
+          "upper_bound": 8045.413561784881,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.19999999999999996,
+            0.30000000000000004,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 1.3382523523936188e-12,
+          "gap_percent": 1.7915546107301026,
+          "lower_bound": 8090.0166118567495,
+          "lower_worst_case_probabilities": [
+            0.25,
+            0.19999999999999996,
+            0.30000000000000004,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00049686431885,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 7.617071152741003e-13,
+              "gap_percent": 2.709218873599194,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8293.15546659814,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000077962875366,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8524.091769623701
+            },
+            {
+              "ac_balance_residual": 1.3382523523936188e-12,
+              "gap_percent": 3.7147532978951388,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7424.660704077076,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00028395652771,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7711.109394617948
+            },
+            {
+              "ac_balance_residual": 7.194245199571014e-13,
+              "gap_percent": 0.5933235018280615,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8517.476400278878,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000067949295044,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8568.314222270083
+            },
+            {
+              "ac_balance_residual": 9.023892744153272e-13,
+              "gap_percent": 0.867960275133072,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7906.210737232543,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000066995620728,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7975.434339064948
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "upper_bound": 8237.597672776777,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.19999999999999996,
+            0.30000000000000004,
+            0.25
+          ]
+        }
+      ],
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "winner_dominance_margin": -1353.235125095489
+    },
+    {
+      "gap_percent": 13.714966579645257,
+      "objective": 8086.992738435507,
+      "radius": 0.2,
+      "status": "PARTIAL",
+      "tap_rows": [
+        {
+          "ac_balance_residual": 8.265176681814189e-13,
+          "gap_percent": 13.22244145541347,
+          "lower_bound": 7017.694858092334,
+          "lower_worst_case_probabilities": [
+            0.15000000000000002,
+            0.25,
+            0.35,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00072574615479,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 6.224993867128142e-13,
+              "gap_percent": 61.62821991325208,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 3196.6625513487584,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00027298927307,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8330.764285946581
+            },
+            {
+              "ac_balance_residual": 6.354821940111827e-13,
+              "gap_percent": 2.185162706339192,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7353.129780929184,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000303983688354,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7517.397139713615
+            },
+            {
+              "ac_balance_residual": 6.243995362609221e-13,
+              "gap_percent": 3.5574116949814836,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8077.112038170405,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000065803527832,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8375.046937380985
+            },
+            {
+              "ac_balance_residual": 8.265176681814189e-13,
+              "gap_percent": 3.72678598346752,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7491.695267192329,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000082969665527,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7781.702671633899
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "upper_bound": 8086.992738435507,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.15000000000000002,
+            0.35,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 9.329645287649593e-13,
+          "gap_percent": 13.728875785350352,
+          "lower_bound": 6977.864387060738,
+          "lower_worst_case_probabilities": [
+            0.35,
+            0.25,
+            0.15000000000000002,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00034880638123,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 9.048460139546567e-13,
+              "gap_percent": 0.4917057048471595,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8291.097039754914,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000085830688477,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8332.066285009954
+            },
+            {
+              "ac_balance_residual": 9.163697988401788e-13,
+              "gap_percent": 3.7433301131774552,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7237.255943961498,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00006604194641,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7518.705927050019
+            },
+            {
+              "ac_balance_residual": 5.870933256646912e-13,
+              "gap_percent": 69.54154468279313,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 2551.3117676731304,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000099897384644,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8376.366237561038
+            },
+            {
+              "ac_balance_residual": 9.329645287649593e-13,
+              "gap_percent": 3.1749397891089353,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7535.878688020699,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000097036361694,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7782.983735416308
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            1,
+            0
+          ],
+          "upper_bound": 8088.2965773104315,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.15000000000000002,
+            0.35,
+            0.25
+          ]
+        },
+        {
+          "ac_balance_residual": 1.3382523523936188e-12,
+          "gap_percent": 1.640012169620826,
+          "lower_bound": 8144.657396666839,
+          "lower_worst_case_probabilities": [
+            0.25,
+            0.15000000000000002,
+            0.35,
+            0.25
+          ],
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 120.00049686431885,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 7.617071152741003e-13,
+              "gap_percent": 2.709218873599194,
+              "load_multiplier": 1.0214398701797547,
+              "lower_bound": 8293.15546659814,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000077962875366,
+              "scenario_name": "train_seed2026074701_draw0000",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8524.091769623701
+            },
+            {
+              "ac_balance_residual": 1.3382523523936188e-12,
+              "gap_percent": 3.7147532978951388,
+              "load_multiplier": 0.9660931180874117,
+              "lower_bound": 7424.660704077076,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.00028395652771,
+              "scenario_name": "train_seed2026074701_draw0001",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7711.109394617948
+            },
+            {
+              "ac_balance_residual": 7.194245199571014e-13,
+              "gap_percent": 0.5933235018280615,
+              "load_multiplier": 1.0259752921138565,
+              "lower_bound": 8517.476400278878,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000067949295044,
+              "scenario_name": "train_seed2026074701_draw0002",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 8568.314222270083
+            },
+            {
+              "ac_balance_residual": 9.023892744153272e-13,
+              "gap_percent": 0.867960275133072,
+              "load_multiplier": 0.9832206098068471,
+              "lower_bound": 7906.210737232543,
+              "max_limit_violation": 0.0,
+              "physical_status": "PASS",
+              "runtime_seconds": 30.000066995620728,
+              "scenario_name": "train_seed2026074701_draw0003",
+              "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+              "upper_bound": 7975.434339064948
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "upper_bound": 8280.457914159384,
+          "upper_worst_case_probabilities": [
+            0.25,
+            0.15000000000000002,
+            0.35,
+            0.25
+          ]
+        }
+      ],
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "winner_dominance_margin": -1109.1283513747685
+    }
+  ],
+  "scenario_count": 4,
+  "scenario_seed": 2026074701,
+  "scenario_set_fingerprint": "bf6600e90f4cfdfaba555d71af4d501c44820aedc854d57f30a0c805a777674f",
+  "tap_cost": 0.0
+}

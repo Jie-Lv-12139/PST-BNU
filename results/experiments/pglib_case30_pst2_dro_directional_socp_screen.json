@@ -1,0 +1,1149 @@
+{
+  "case_name": "pglib_opf_case30_ieee",
+  "configurations": [
+    {
+      "amplitude": 0.1,
+      "complete": true,
+      "factor_max": 1.2191169499295345,
+      "factor_min": 0.819989515663627,
+      "positive_radius_nonzero_tap_separation": true,
+      "radius_best_taps": [
+        {
+          "objective": 6663.058178283981,
+          "radius": 0.0,
+          "runner_up_margin": 1.8467289919499308e-08,
+          "tap_vector": [
+            0,
+            0
+          ]
+        },
+        {
+          "objective": 6663.419535236884,
+          "radius": 0.05,
+          "runner_up_margin": 1.0673829820007086e-08,
+          "tap_vector": [
+            0,
+            0
+          ]
+        },
+        {
+          "objective": 6663.7808921897895,
+          "radius": 0.1,
+          "runner_up_margin": 2.879460225813091e-09,
+          "tap_vector": [
+            0,
+            0
+          ]
+        },
+        {
+          "objective": 6664.503606082889,
+          "radius": 0.2,
+          "runner_up_margin": 1.2708369467873126e-08,
+          "tap_vector": [
+            -1,
+            0
+          ]
+        }
+      ],
+      "scenario_set_fingerprint": "a20418ccc488c20b3cc82d8209261b56b1ec271c6cda5d925516cd4edf4fc2e2",
+      "tap_rows": [
+        {
+          "scenario_objectives": [
+            6663.678073995705,
+            6660.318411726734,
+            6671.29020829368,
+            6656.950342406141,
+            6669.219584715941,
+            6656.835930529819,
+            6659.265888245195,
+            6666.906988438441
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.6780738362495,
+            6660.318409919902,
+            6671.290208274926,
+            6656.950342379374,
+            6669.219584709409,
+            6656.835930470526,
+            6659.265888177242,
+            6666.90698865196
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.678073906941,
+            6660.318411337383,
+            6671.290208426539,
+            6656.9503424445775,
+            6669.219584964196,
+            6656.835930481409,
+            6659.265888289334,
+            6666.906988525526
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.678074151305,
+            6660.318411621993,
+            6671.290208420146,
+            6656.950342358501,
+            6669.219584539506,
+            6656.835930354068,
+            6659.2658882140395,
+            6666.907150075023
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.678074027525,
+            6660.3184098371685,
+            6671.290208397308,
+            6656.9503423281985,
+            6669.219584788626,
+            6656.835930281142,
+            6659.265888148108,
+            6666.906988463767
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.678074031777,
+            6660.318411165483,
+            6671.290208546679,
+            6656.950342397207,
+            6669.219584817008,
+            6656.835930255024,
+            6659.265888247089,
+            6666.906988309569
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.678075361596,
+            6660.318413983365,
+            6671.290208249022,
+            6656.950342284634,
+            6669.219584993919,
+            6656.835930340979,
+            6659.265888171581,
+            6666.906988091865
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.678075219614,
+            6660.318412105208,
+            6671.290208248016,
+            6656.950342204944,
+            6669.2195850631415,
+            6656.835930379272,
+            6659.265888110112,
+            6666.906988347154
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6663.678075241316,
+            6660.3184136435575,
+            6671.2902084170955,
+            6656.950342323125,
+            6669.219585106085,
+            6656.835930374242,
+            6659.265888197415,
+            6666.906988197807
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "amplitude": 0.2,
+      "complete": true,
+      "factor_max": 1.4856369240550058,
+      "factor_min": 0.6721967698193714,
+      "positive_radius_nonzero_tap_separation": false,
+      "radius_best_taps": [
+        {
+          "objective": 6665.792367507383,
+          "radius": 0.0,
+          "runner_up_margin": 4.0399299905402586e-07,
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "objective": 6666.610443603524,
+          "radius": 0.05,
+          "runner_up_margin": 5.142892405274324e-07,
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "objective": 6667.428519699666,
+          "radius": 0.1,
+          "runner_up_margin": 4.582916517392732e-07,
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "objective": 6669.06467189195,
+          "radius": 0.2,
+          "runner_up_margin": 1.634325599297881e-07,
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        }
+      ],
+      "scenario_set_fingerprint": "a14712d2b430a6b00ef6ca27a11f532ef7d12d5c1bf6d5620100ab8fc679bb4c",
+      "tap_rows": [
+        {
+          "scenario_objectives": [
+            6664.929283710724,
+            6658.090626022253,
+            6685.561805420855,
+            6654.661339548691,
+            6678.475413151629,
+            6652.838761575185,
+            6657.873980582145,
+            6673.907730047577
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929283581512,
+            6658.090668412884,
+            6685.56179394536,
+            6654.661339203862,
+            6678.475415219214,
+            6652.838761549793,
+            6657.873980606566,
+            6673.90772926445
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929283684059,
+            6658.090637334006,
+            6685.561799412588,
+            6654.6613395055865,
+            6678.475414435049,
+            6652.838761464078,
+            6657.873980589178,
+            6673.907729659708
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929283861078,
+            6658.0906281638745,
+            6685.561809069574,
+            6654.661339911727,
+            6678.4754115772685,
+            6652.83876081208,
+            6657.873980559236,
+            6673.90772933617
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929283715428,
+            6658.090668394959,
+            6685.561797368206,
+            6654.661339469418,
+            6678.475413590694,
+            6652.838760826826,
+            6657.873980571597,
+            6673.907729176294
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929283811513,
+            6658.090640332224,
+            6685.561802933573,
+            6654.66133979334,
+            6678.475412744166,
+            6652.838760829286,
+            6657.873980569516,
+            6673.908091261522
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929284731919,
+            6658.090597167043,
+            6685.56184825701,
+            6654.661340409231,
+            6678.475412689664,
+            6652.838760677168,
+            6657.873980514327,
+            6673.907737079481
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929284623057,
+            6658.090609691652,
+            6685.561834929938,
+            6654.661340056252,
+            6678.4754138123235,
+            6652.838760651375,
+            6657.873980526757,
+            6673.907733751483
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6664.929284712372,
+            6658.090600274102,
+            6685.561841432246,
+            6654.661340183536,
+            6678.475413088121,
+            6652.8387607776385,
+            6657.87398053599,
+            6673.907734553907
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "amplitude": 0.3,
+      "complete": true,
+      "factor_max": 1.8095205713314968,
+      "factor_min": 0.550916651047602,
+      "positive_radius_nonzero_tap_separation": false,
+      "radius_best_taps": [
+        {
+          "objective": 6670.481108377375,
+          "radius": 0.0,
+          "runner_up_margin": 7.8917892096797e-06,
+          "tap_vector": [
+            -1,
+            0
+          ]
+        },
+        {
+          "objective": 6671.896592641145,
+          "radius": 0.05,
+          "runner_up_margin": 8.699781574250665e-06,
+          "tap_vector": [
+            -1,
+            0
+          ]
+        },
+        {
+          "objective": 6673.312076904916,
+          "radius": 0.1,
+          "runner_up_margin": 9.507772119832225e-06,
+          "tap_vector": [
+            -1,
+            0
+          ]
+        },
+        {
+          "objective": 6676.143045432455,
+          "radius": 0.2,
+          "runner_up_margin": 1.112375502998475e-05,
+          "tap_vector": [
+            -1,
+            0
+          ]
+        }
+      ],
+      "scenario_set_fingerprint": "d07b8e3089b39a3edd96231bb1047e261d59d0d1354f22c31b0f3bd3e5862f9f",
+      "tap_rows": [
+        {
+          "scenario_objectives": [
+            6665.958910517044,
+            6655.399788884523,
+            6706.43257627518,
+            6654.5090289053205,
+            6690.435028191673,
+            6649.812767635988,
+            6657.694983498282,
+            6683.606114855395
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.95891046259,
+            6655.399816149822,
+            6706.432138385061,
+            6654.509039330185,
+            6690.435027415389,
+            6649.812767834252,
+            6657.694988576863,
+            6683.606178864834
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.9589105608675,
+            6655.399833052672,
+            6706.432557730504,
+            6654.509027545077,
+            6690.435027441247,
+            6649.812767726691,
+            6657.694986203243,
+            6683.606217646298
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.958910578335,
+            6655.399802297138,
+            6706.432685518268,
+            6654.509031296206,
+            6690.435028766084,
+            6649.812767623043,
+            6657.694981250794,
+            6683.606071482448
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.958910519149,
+            6655.399816900909,
+            6706.432170722616,
+            6654.509032282529,
+            6690.435027973357,
+            6649.812767852155,
+            6657.694988355627,
+            6683.606215546972
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.958910616224,
+            6655.399845478126,
+            6706.432544665549,
+            6654.509029969915,
+            6690.435028003165,
+            6649.812767723217,
+            6657.694982539251,
+            6683.6060705965265
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.958910871168,
+            6655.399798857907,
+            6706.432583580642,
+            6654.509035610924,
+            6690.435033111462,
+            6649.812767594194,
+            6657.694979875564,
+            6683.606342672262
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.958910799515,
+            6655.399781488471,
+            6706.432473936323,
+            6654.509031756445,
+            6690.435032350444,
+            6649.812767817067,
+            6657.6949811399145,
+            6683.606147461113
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6665.958910905296,
+            6655.399772591329,
+            6706.432552442299,
+            6654.509034551762,
+            6690.435032395057,
+            6649.812767638867,
+            6657.694977395793,
+            6683.606299169527
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "amplitude": 0.4,
+      "complete": true,
+      "factor_max": 2.202680168865173,
+      "factor_min": 0.4514341869657976,
+      "positive_radius_nonzero_tap_separation": false,
+      "radius_best_taps": [
+        {
+          "objective": 6678.043690731891,
+          "radius": 0.0,
+          "runner_up_margin": 1.4140038729237858e-05,
+          "tap_vector": [
+            1,
+            1
+          ]
+        },
+        {
+          "objective": 6680.394472392526,
+          "radius": 0.05,
+          "runner_up_margin": 1.8628372345119715e-05,
+          "tap_vector": [
+            1,
+            1
+          ]
+        },
+        {
+          "objective": 6682.74525405316,
+          "radius": 0.1,
+          "runner_up_margin": 2.311670596100157e-05,
+          "tap_vector": [
+            1,
+            1
+          ]
+        },
+        {
+          "objective": 6687.44681737443,
+          "radius": 0.2,
+          "runner_up_margin": 1.7285698959312867e-05,
+          "tap_vector": [
+            1,
+            1
+          ]
+        }
+      ],
+      "scenario_set_fingerprint": "2b9e0b680791663904324949c85aa8e9cc1800160f6e833c682f0c88de8ba369",
+      "tap_rows": [
+        {
+          "scenario_objectives": [
+            6666.805401828931,
+            6652.1589040597355,
+            6741.476674163314,
+            6655.849816270447,
+            6705.654338482093,
+            6647.444958090366,
+            6658.472967701015,
+            6696.487489673547
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805401772026,
+            6652.158903908954,
+            6741.476527123741,
+            6655.84982195631,
+            6705.654269070286,
+            6647.445081165012,
+            6658.472146321101,
+            6696.487487658009
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805401988282,
+            6652.15890443954,
+            6741.476716131997,
+            6655.849817117709,
+            6705.654327392096,
+            6647.445027542701,
+            6658.472833224966,
+            6696.487492155519
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805401861393,
+            6652.1589034173685,
+            6741.476718560067,
+            6655.849814778256,
+            6705.654307954406,
+            6647.444963411226,
+            6658.472683355561,
+            6696.4874918587375
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805401819735,
+            6652.158903537616,
+            6741.476543217537,
+            6655.849818827399,
+            6705.654244100098,
+            6647.445086667012,
+            6658.473011046695,
+            6696.4874893083015
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805401903017,
+            6652.158900211474,
+            6741.476138118051,
+            6655.849815368042,
+            6705.654358347602,
+            6647.445032962662,
+            6658.472651216782,
+            6696.487495029089
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            0,
+            1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805402074187,
+            6652.158909097603,
+            6741.476498022898,
+            6655.849813773224,
+            6705.654271633081,
+            6647.444809997523,
+            6658.472509994483,
+            6696.487486024165
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805402015204,
+            6652.158909277929,
+            6741.476546981425,
+            6655.849814256737,
+            6705.654222522097,
+            6647.444986094686,
+            6658.472851556031,
+            6696.487484505265
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            0
+          ]
+        },
+        {
+          "scenario_objectives": [
+            6666.805402129741,
+            6652.158907876016,
+            6741.476176483908,
+            6655.849813671692,
+            6705.654321433498,
+            6647.444910058525,
+            6658.472506661187,
+            6696.487487540562
+          ],
+          "scenario_statuses": [
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal",
+            "optimal"
+          ],
+          "tap_vector": [
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence_scope": "PILOT_TOPOLOGY_DIRECTIONAL_FIXED_TAP_SOCP_SCREEN_NOT_AC_OR_KOCUK_LUO_EVIDENCE",
+  "first_separating_amplitude": 0.1,
+  "generator_rule": "truth-independent PST-endpoint graph-distance modes with load-weighted active-demand recentering",
+  "go_gate": "PASS",
+  "pst_branch_indices": [
+    0,
+    17
+  ],
+  "radii": [
+    0.0,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "tap_cost": 0.0,
+  "wall_seconds": 52.56169649999356
+}

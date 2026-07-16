@@ -1,0 +1,776 @@
+{
+  "ac_oracle_calls": 36,
+  "audit_kind": "TRUTH",
+  "best_feasible_tap_vector": [
+    -1,
+    1
+  ],
+  "budget_policy": "PER_TAP_SCENARIO",
+  "certified_truth_objective": 13643.09936588606,
+  "certified_truth_tap_vector": [
+    -1,
+    1
+  ],
+  "coverage_status": "COMPLETE",
+  "eliminated_tap_vectors": [
+    [
+      -1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "evidence_scope": "INDEPENDENT_EXHAUSTIVE_ROBUST_B1_AC_TRUTH_REFERENCE",
+  "gap_percent": 9.832051029251066e-07,
+  "global_gap_tolerance": 1e-06,
+  "lower_bound": 13643.099231746412,
+  "nominal_probabilities": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "objective_gap_closed": true,
+  "physical_tolerance": 1e-06,
+  "relative_gap": 9.832051029251067e-09,
+  "scenario_load_multipliers": [
+    0.9710987475949678,
+    0.9867073356584686,
+    0.9315337699595087,
+    0.9288414436227803
+  ],
+  "scenario_names": [
+    "train_seed2026071701_draw0000",
+    "train_seed2026071701_draw0001",
+    "train_seed2026071701_draw0002",
+    "train_seed2026071701_draw0003"
+  ],
+  "scenario_set_fingerprint": "48ff05b8de1405ec0ea373d4a1a476dfa9a8cc265b0ba551adb66358eea90bfd",
+  "status": "PASS",
+  "surviving_tap_vectors": [
+    [
+      -1,
+      1
+    ]
+  ],
+  "tap_identity_certified": true,
+  "tap_rows": [
+    {
+      "ac_balance_residual": 6.696555239483789e-12,
+      "gap_percent": 8.583243363801155e-07,
+      "lower_bound": 16097.72871050408,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 5.546452760696411,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 3.467565030968549e-12,
+          "gap_percent": 7.263187135904874e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 16570.183722908132,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.1755998134613037,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 16570.183843260478
+        },
+        {
+          "ac_balance_residual": 2.8229211001948686e-12,
+          "gap_percent": 9.077881218167854e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 17160.45459883757,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.5051629543304443,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 17160.45475461814
+        },
+        {
+          "ac_balance_residual": 6.696555239483789e-12,
+          "gap_percent": 8.30481699977787e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 15406.831799611951,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.5005478858947754,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 15406.831927562871
+        },
+        {
+          "ac_balance_residual": 1.7100329565086353e-12,
+          "gap_percent": 9.742000461825706e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 15253.444720658665,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.3651421070098877,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 15253.444869257732
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        -1,
+        -1
+      ],
+      "upper_bound": 16097.728848674804,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 7.505268883277968e-12,
+      "gap_percent": 9.463549291455915e-07,
+      "lower_bound": 13913.768975025021,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 0.8259310722351074,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 3.5535093975540313e-12,
+          "gap_percent": 9.103606335882439e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 14385.273819507684,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.1901531219482422,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 14385.273950465555
+        },
+        {
+          "ac_balance_residual": 7.505268883277968e-12,
+          "gap_percent": 9.692194454360508e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 14973.874128524336,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.25058889389038086,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 14973.874273654037
+        },
+        {
+          "ac_balance_residual": 6.1717007430869205e-12,
+          "gap_percent": 9.159070895898509e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 13224.575872398533,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.2050340175628662,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 13224.575993523362
+        },
+        {
+          "ac_balance_residual": 4.1369211326439845e-12,
+          "gap_percent": 9.905796849840059e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 13071.35207966953,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.18015503883361816,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 13071.35220915169
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        -1,
+        0
+      ],
+      "upper_bound": 13913.76910669866,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 8.261397001699288e-12,
+      "gap_percent": 9.832051029251066e-07,
+      "lower_bound": 13643.099231746412,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 3.8640711307525635,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 3.659702076448527e-12,
+          "gap_percent": 9.989772669084284e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 14139.609569380857,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.8278689384460449,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 14139.609710632343
+        },
+        {
+          "ac_balance_residual": 3.1519999313087994e-12,
+          "gap_percent": 9.883521443259497e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 14605.887144802608,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.1945991516113281,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 14605.887289160208
+        },
+        {
+          "ac_balance_residual": 8.261397001699288e-12,
+          "gap_percent": 9.868488233476782e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 12953.408518921668,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.031825065612793,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 12953.408646752228
+        },
+        {
+          "ac_balance_residual": 8.082616478569884e-12,
+          "gap_percent": 9.563757257655488e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 12873.491693880513,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.8097779750823975,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 12873.491816999463
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "upper_bound": 13643.09936588606,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 2.7723969220073477e-09,
+      "gap_percent": 7.841025204265636e-07,
+      "lower_bound": 17656.23598617187,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 1.028571605682373,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 2.7723969220073477e-09,
+          "gap_percent": 9.740014969607544e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 18129.16740256753,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.2574489116668701,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 18129.167579145895
+        },
+        {
+          "ac_balance_residual": 2.761075378864484e-09,
+          "gap_percent": 3.408900867265759e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 18720.275975780198,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.27509188652038574,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 18720.276039595763
+        },
+        {
+          "ac_balance_residual": 2.754612508968346e-09,
+          "gap_percent": 9.775572308054276e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 16964.294822581094,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.2686328887939453,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 16964.294988416787
+        },
+        {
+          "ac_balance_residual": 2.7640082974992226e-09,
+          "gap_percent": 8.776428847851956e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 16811.205743758648,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.22739791870117188,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 16811.205891301
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "upper_bound": 17656.23612461486,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 6.793323669577583e-12,
+      "gap_percent": 7.249269230235136e-07,
+      "lower_bound": 16097.728731978023,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 6.670583009719849,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 5.0335320826703e-12,
+          "gap_percent": 6.177060963643517e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 16570.183740905428,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.5309679508209229,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 16570.183843260464
+        },
+        {
+          "ac_balance_residual": 6.793323669577583e-12,
+          "gap_percent": 8.079489197201552e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 17160.454615970426,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.6053681373596191,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 17160.454754618135
+        },
+        {
+          "ac_balance_residual": 1.8198773652309366e-12,
+          "gap_percent": 9.621940025140312e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 15406.831779319236,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 2.0794320106506348,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 15406.83192756285
+        },
+        {
+          "ac_balance_residual": 5.25832349737114e-12,
+          "gap_percent": 5.083489572882834e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 15253.444791716998,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.4548149108886719,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 15253.444869257726
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "upper_bound": 16097.728848674793,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 6.208696241134543e-12,
+      "gap_percent": 6.205965891529615e-07,
+      "lower_bound": 13913.769020350297,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 0.6930902004241943,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 6.208696241134543e-12,
+          "gap_percent": 7.475887258557087e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 14385.27384292288,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.16039609909057617,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 14385.273950465566
+        },
+        {
+          "ac_balance_residual": 2.776031453112132e-12,
+          "gap_percent": 8.331285831055873e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 14973.874148902423,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.26764893531799316,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 14973.87427365405
+        },
+        {
+          "ac_balance_residual": 2.8991536806586193e-12,
+          "gap_percent": 2.6495660450308773e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 13224.575958483987,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.12287211418151855,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 13224.575993523375
+        },
+        {
+          "ac_balance_residual": 1.6855295829353437e-12,
+          "gap_percent": 5.971823299114743e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 13071.352131091895,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.14217305183410645,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 13071.3522091517
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        0,
+        1
+      ],
+      "upper_bound": 13913.769106698674,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 1.3275588440669734e-09,
+      "gap_percent": 9.27432455435851e-07,
+      "lower_bound": 19195.36566087514,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 3.0751287937164307,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 1.3275588440669734e-09,
+          "gap_percent": 9.65082806530909e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 19667.6564105728,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.7618889808654785,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 19667.65660038197
+        },
+        {
+          "ac_balance_residual": 1.325130287581283e-09,
+          "gap_percent": 9.756405068337184e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 20260.83940267894,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.740959882736206,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 20260.839600351897
+        },
+        {
+          "ac_balance_residual": 1.323735076369377e-09,
+          "gap_percent": 8.596088661544978e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 18503.599314244897,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.7965259552001953,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 18503.59947330348
+        },
+        {
+          "ac_balance_residual": 1.32499312414379e-09,
+          "gap_percent": 9.022408731451124e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 18349.367516003935,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.7757539749145508,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 18349.36768155943
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "upper_bound": 19195.365838899193,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 2.7710062015518892e-09,
+      "gap_percent": 8.392234260391604e-07,
+      "lower_bound": 17656.235976439584,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 1.2644102573394775,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 2.7710062015518892e-09,
+          "gap_percent": 9.830960990373346e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 18129.167400918748,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.32680416107177734,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 18129.167579145887
+        },
+        {
+          "ac_balance_residual": 2.761529533209176e-09,
+          "gap_percent": 8.294782249482161e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 18720.275884315142,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.2848660945892334,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 18720.276039595756
+        },
+        {
+          "ac_balance_residual": 2.7552115489554596e-09,
+          "gap_percent": 6.676745492394278e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 16964.294875150506,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.33677196502685547,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 16964.294988416787
+        },
+        {
+          "ac_balance_residual": 2.764512979436736e-09,
+          "gap_percent": 8.680343756958498e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 16811.20574537394,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 0.31596803665161133,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 16811.205891300986
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        1,
+        0
+      ],
+      "upper_bound": 17656.236124614854,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "ac_balance_residual": 6.851754427168202e-12,
+      "gap_percent": 6.814209309339047e-07,
+      "lower_bound": 16097.72873898151,
+      "lower_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "max_limit_violation": 0.0,
+      "physical_status": "PASS",
+      "runtime_seconds": 5.249967098236084,
+      "scenario_rows": [
+        {
+          "ac_balance_residual": 5.005126781425137e-12,
+          "gap_percent": 4.041055615098372e-07,
+          "load_multiplier": 0.9710987475949678,
+          "lower_bound": 16570.183776299433,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.6958870887756348,
+          "scenario_name": "train_seed2026071701_draw0000",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 16570.183843260467
+        },
+        {
+          "ac_balance_residual": 4.837037613357281e-12,
+          "gap_percent": 9.449223152106403e-07,
+          "load_multiplier": 0.9867073356584686,
+          "lower_bound": 17160.454592465176,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.3006510734558105,
+          "scenario_name": "train_seed2026071701_draw0001",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 17160.454754618142
+        },
+        {
+          "ac_balance_residual": 6.083308219130823e-12,
+          "gap_percent": 8.998188684741209e-07,
+          "load_multiplier": 0.9315337699595087,
+          "lower_bound": 15406.8317889293,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.1750729084014893,
+          "scenario_name": "train_seed2026071701_draw0002",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 15406.83192756288
+        },
+        {
+          "ac_balance_residual": 6.851754427168202e-12,
+          "gap_percent": 4.6563641314383714e-07,
+          "load_multiplier": 0.9288414436227803,
+          "lower_bound": 15253.444798232129,
+          "max_limit_violation": 0.0,
+          "physical_status": "PASS",
+          "runtime_seconds": 1.0783560276031494,
+          "scenario_name": "train_seed2026071701_draw0003",
+          "solver_status": "OPTIMAL",
+          "upper_bound": 15253.444869257723
+        }
+      ],
+      "solver_status": "COMPLETE",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "upper_bound": 16097.728848674804,
+      "upper_worst_case_probabilities": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    }
+  ],
+  "tap_separation_tolerance": 1e-06,
+  "termination_reason": "global_gap_tolerance",
+  "total_variation_radius": 0.0,
+  "total_variation_radius_convention": "l1_probability_distance",
+  "upper_bound": 13643.09936588606,
+  "wall_seconds": 28.266418208018877,
+  "winner_dominance_margin": 270.66960913896037
+}

@@ -265,6 +265,87 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertIn("Status: PASS", report)
         self.assertIn("Trans readiness: PARTIAL", report)
 
+    def test_case5_four_scenario_m_matches_independent_robust_ac_truth(self):
+        decomposition = json.loads(
+            (
+                RESULTS
+                / (
+                    "pglib_case5_pst2_dro_saa_leaf_diagnostic-"
+                    "complete-recourse-693db10-s1701.json"
+                )
+            ).read_text()
+        )
+        truth = json.loads(
+            (
+                RESULTS
+                / "pglib_case5_pst2_robust_b1_saa_truth-s1701.json"
+            ).read_text()
+        )
+        result = decomposition["result"]
+        fingerprint = (
+            "48ff05b8de1405ec0ea373d4a1a476dfa9a8cc265b0ba551adb66358eea90bfd"
+        )
+
+        self.assertEqual(
+            decomposition["evidence_scope"],
+            "DIAGNOSTIC_REPRODUCTION_NOT_PUBLICATION_EVIDENCE",
+        )
+        self.assertEqual(decomposition["scenario_set_fingerprint"], fingerprint)
+        self.assertEqual(result["scenario_set_fingerprint"], fingerprint)
+        self.assertEqual(truth["scenario_set_fingerprint"], fingerprint)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["strict_luo_status"], "PASS")
+        self.assertEqual(result["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(result["termination_reason"], "gap_tolerance")
+        self.assertEqual(result["best_tap_vector"], [-1, 1])
+        self.assertEqual(result["tap_cost_total"], 0.0)
+        self.assertEqual(result["scenario_count"], 4)
+        self.assertEqual(result["selector_binary_count"], 6)
+        self.assertEqual(result["selector_encoding"], "factorized_per_pst_one_hot")
+        self.assertEqual(result["master_iteration_count"], 9)
+        self.assertFalse(result["active_path_uses_exhaustive_truth"])
+        self.assertFalse(result["active_path_materialized_tap_vectors"])
+        self.assertEqual(result["branching_certificate_status"], "PASS")
+        self.assertGreater(result["branching_oracle_count"], 0)
+        self.assertGreater(result["spatial_node_count"], 0)
+        self.assertEqual(result["missing_dual_leaf_count"], 0)
+        self.assertEqual(result["missing_dual_row_count"], 0)
+        self.assertGreater(result["leaf_parametric_master_cut_count"], 0)
+        self.assertGreater(result["parametric_obbt_cut_count"], 0)
+        for key in (
+            "leaf_parametric_solver_failure_count",
+            "leaf_parametric_certificate_failure_count",
+            "leaf_parametric_time_limit_count",
+            "leaf_feasibility_cut_solver_failure_count",
+            "leaf_feasibility_cut_certificate_failure_count",
+            "leaf_feasibility_cut_time_limit_count",
+            "scenario_parallel_worker_failure_count",
+        ):
+            self.assertEqual(result[key], 0, key)
+
+        self.assertEqual(
+            result["leaf_hard_recourse_strengthening_attempted_count"],
+            1,
+        )
+        self.assertEqual(result["leaf_hard_recourse_strengthening_cut_count"], 0)
+        self.assertEqual(
+            result["leaf_hard_recourse_strengthening_solver_failure_count"],
+            1,
+        )
+        self.assertEqual(truth["status"], "PASS")
+        self.assertEqual(truth["coverage_status"], "COMPLETE")
+        self.assertTrue(truth["tap_identity_certified"])
+        self.assertTrue(truth["objective_gap_closed"])
+        self.assertEqual(truth["ac_oracle_calls"], 36)
+        self.assertEqual(truth["certified_truth_tap_vector"], [-1, 1])
+        self.assertEqual(
+            truth["certified_truth_objective"],
+            result["upper_bound"],
+        )
+        self.assertLessEqual(result["relative_gap"], 1e-6)
+        self.assertLessEqual(truth["relative_gap"], 1e-6)
+        self.assertGreater(truth["winner_dominance_margin"], 0.0)
+
     def test_case30_budgeted_pilot_is_strict_partial_evidence(self):
         raw = json.loads(
             (RESULTS / "pglib_case30_pst2_comparators_pilot.json").read_text()

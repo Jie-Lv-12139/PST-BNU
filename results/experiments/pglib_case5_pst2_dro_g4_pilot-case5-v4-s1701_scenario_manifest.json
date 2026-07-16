@@ -1,0 +1,2465 @@
+{
+  "calibration_batches": [
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026072701,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "CALIBRATION",
+      "scenario_set_fingerprint": "784e4d74f512606e73dfad3918b263cec6c723e029adaab9302131f395ac1003",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 1.0133326721544438,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.007625039243662,
+            1.0218815732402822,
+            1.0183258934055632,
+            1.0031760804017256,
+            0.9978528891537528
+          ],
+          "factor_sha256": "e7225337aa09f30a026bcdc7850f831ff0be8eca0f4d86492d35f9a8a417c0c1",
+          "name": "calibration_seed2026072701_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.0148347886366293,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9858627308264146,
+            0.996656464916831,
+            1.0273224780392378,
+            1.0191027643745219,
+            1.000103707051106
+          ],
+          "factor_sha256": "d8e9b950a73af4789d9bf95f6c52c5e1b6905fb172cd18cb91e320b0df9ed375",
+          "name": "calibration_seed2026072701_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.0049803515066593,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.021019344574346,
+            0.9993194003308318,
+            0.9945892942497568,
+            1.017019357831207,
+            1.0258838517032554
+          ],
+          "factor_sha256": "6ee504a2962e7fcd2044b11b73768a340dfffc90bb816d0fa285a0e5dd98ab0f",
+          "name": "calibration_seed2026072701_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 1.049950828869108,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0588114257105046,
+            1.0842028743406167,
+            1.0488469085518501,
+            1.0250897350034196,
+            1.0289204131484992
+          ],
+          "factor_sha256": "e1c1b74cc8d0f819991e4cab9295b852e1531d2365d830093e4c2ea0de1284f0",
+          "name": "calibration_seed2026072701_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9587473152882815,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9549121355480029,
+            0.9680565439707342,
+            0.9607273492536811,
+            0.9502803683023923,
+            0.9481400678529444
+          ],
+          "factor_sha256": "57a5e9b75bedce406eb29193087891c60281c5b9636a012b578964d9e39b8122",
+          "name": "calibration_seed2026072701_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 1.01694830470778,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9923924785348506,
+            1.0105906960257842,
+            1.0308362374060467,
+            1.011300561695577,
+            0.9875694976610507
+          ],
+          "factor_sha256": "bd4b5a66e4aa1f997c93245cddc5c66a5b61c96c96f97e805c73673faa42704e",
+          "name": "calibration_seed2026072701_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026072702,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "CALIBRATION",
+      "scenario_set_fingerprint": "2d6ca50eff78de296e6841c87ef645937dfec5f24e182069ddb8752f1627c7f6",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.8777325163540703,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.8692144912595209,
+            0.8907841994251721,
+            0.8839923417903626,
+            0.8632488849735247,
+            0.868754970880011
+          ],
+          "factor_sha256": "69dcccd3850e33cc0cc397e527140f7ac7ba34817c1f2c5305940e5f2248a61c",
+          "name": "calibration_seed2026072702_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.9816590028941198,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9860065233260044,
+            0.9736457855311961,
+            0.9800540667778154,
+            0.9888726180035409,
+            0.9890648313188674
+          ],
+          "factor_sha256": "188cfa542867774991a81710609578879cba3e2248a9fa6c7abe952024b35906",
+          "name": "calibration_seed2026072702_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.9814708916516833,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0138132073088864,
+            0.9620558046694951,
+            0.9577396167533729,
+            1.0138306630620575,
+            1.0341341999159348
+          ],
+          "factor_sha256": "7c54b039854689e025d3f87fc25a42ba061671d1632c7cbf85124136dfe26016",
+          "name": "calibration_seed2026072702_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 1.041717822064397,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0467873956043634,
+            1.0351731542843619,
+            1.0383817221860903,
+            1.0491283978081538,
+            1.049452452568334
+          ],
+          "factor_sha256": "46f83ef56db0f41265742dc8d31fa4ab2f6e2c857baf71db39c64bb258f2e63d",
+          "name": "calibration_seed2026072702_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9622558873430569,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9551033640521025,
+            0.9648335249237115,
+            0.9659274899711976,
+            0.9575689571864602,
+            0.9555544138989219
+          ],
+          "factor_sha256": "8baa4ef2e516240b41c12a4d297d34844236985a02b08c65fd4352f9210a80fe",
+          "name": "calibration_seed2026072702_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9860255809241524,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9738818354755304,
+            0.9655110533986055,
+            0.9888556793109964,
+            0.9992889027781795,
+            0.9931163658139204
+          ],
+          "factor_sha256": "4abec14ebd5b51365659e3e2d5e757a5ac625efa3975f30cf40d1e0e942f66d1",
+          "name": "calibration_seed2026072702_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026072703,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "CALIBRATION",
+      "scenario_set_fingerprint": "e3ee99cb77d8fb0b226bbfc57efb127b71fd6fb2f9d4a66c948f0f7568d9a7ab",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 1.1299032777145774,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.1361918124332528,
+            1.156199872872481,
+            1.1290204632051908,
+            1.1108429422281896,
+            1.1062646489491716
+          ],
+          "factor_sha256": "bbe18bc0f10fada74fc84f115278b8326917c3ccf0cbc4803bd310ebf032234a",
+          "name": "calibration_seed2026072703_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.0592201584403231,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.083296101211187,
+            1.0351961488593104,
+            1.0436193123524375,
+            1.0889388001919966,
+            1.1052501207421823
+          ],
+          "factor_sha256": "a070ec18493f84f59145188d0f158bfd79b1cd8cfec5f20edbf56ffb874945dd",
+          "name": "calibration_seed2026072703_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.9871140043591615,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9815731737410439,
+            0.9626313302755621,
+            0.9855666771003476,
+            1.0066365053659714,
+            1.0053773443000875
+          ],
+          "factor_sha256": "d1e1e35246816136582630494e56b2a8770f103baaab3313714974ab31c3a2f4",
+          "name": "calibration_seed2026072703_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 1.1247511942216215,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.125408154321365,
+            1.1454368669084358,
+            1.1263065528916476,
+            1.1080704207039915,
+            1.093958923292941
+          ],
+          "factor_sha256": "7533e4bcd881d84fdaab780b8af1e7c0270e5273d21cc65c08ef441fba6d0a31",
+          "name": "calibration_seed2026072703_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 1.0377252054739294,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0181484009720667,
+            1.0512061991948325,
+            1.052117183475009,
+            1.0168204766824425,
+            1.0042687085297974
+          ],
+          "factor_sha256": "8246928d6df3178a7e6613e67ae4f2afb8751249aab141865d919334ad385bbf",
+          "name": "calibration_seed2026072703_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9589880928134099,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9481122659275336,
+            0.9605056801062128,
+            0.9682667491829164,
+            0.9508909100666778,
+            0.9441749036068215
+          ],
+          "factor_sha256": "84452ac3260a049f2eb1c506dc7009e7ad4c2824a507bb490564a16caddbd85a",
+          "name": "calibration_seed2026072703_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026072704,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "CALIBRATION",
+      "scenario_set_fingerprint": "b34176279d2be155278660a257bbfe400cc1f9fd9c8a49e5128ad30336644143",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 1.0685988700391127,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0572825476521297,
+            1.0504917696148104,
+            1.0692953905943092,
+            1.0816568049409419,
+            1.0636245984004773
+          ],
+          "factor_sha256": "52d61416233d5ed7124142b209dd6cc3f3cf857c03e15131669d27026caf4773",
+          "name": "calibration_seed2026072704_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.955119466811852,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9482400306452724,
+            0.940365647770175,
+            0.9561564363768881,
+            0.9654071039193327,
+            0.9631314911204026
+          ],
+          "factor_sha256": "f55889463dfdeb28d85426b6e8ebc648b0af6c26f21d738f7d9ea7974cbc6479",
+          "name": "calibration_seed2026072704_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.081119274836567,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.08835786737949,
+            1.074798285060939,
+            1.0750297958056452,
+            1.0904271264414793,
+            1.090627700901922
+          ],
+          "factor_sha256": "e2e3d71632d71186d801924c115a3083aca35bce5977412a06b619c1259e3278",
+          "name": "calibration_seed2026072704_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 1.0252136152812243,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.013842274643377,
+            1.021619761750428,
+            1.029971751515475,
+            1.0243404032536334,
+            1.0046316711857723
+          ],
+          "factor_sha256": "22ad884c33b00130ef5bbf64c35ca3defa512e8b52f29406b52923907efc661c",
+          "name": "calibration_seed2026072704_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9610957187631937,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9737205828747688,
+            0.9564323269651019,
+            0.9536639347972633,
+            0.9701671005862101,
+            0.9825218913273082
+          ],
+          "factor_sha256": "21ab1b859e5aea9f13556f0a801c1259c9facea758edb30930f3d23545c9261f",
+          "name": "calibration_seed2026072704_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9746602054422125,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9881863868762393,
+            0.96576995355179,
+            0.9677605953791705,
+            0.9865026019073112,
+            1.0034654606939508
+          ],
+          "factor_sha256": "a17104078a678de7783076e4f03d1b406f7a71a54c0a365a6ee81a3eb161df45",
+          "name": "calibration_seed2026072704_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026072705,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "CALIBRATION",
+      "scenario_set_fingerprint": "00b17eabb0b4f83ac0d2331f5b0995dc665e7ae7f9800476c3826a7255042da0",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9835205876157631,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.011146605308157,
+            0.9768763257601991,
+            0.9679469108763442,
+            1.0001840415620005,
+            1.021586347704046
+          ],
+          "factor_sha256": "bca577208b7adfe96f79300e41eb0f88d3652dd45ada2059ee288875e5784980",
+          "name": "calibration_seed2026072705_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.037745246331278,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0546795129022426,
+            1.026425558938887,
+            1.0273178146929356,
+            1.0540555856043279,
+            1.0627879946761274
+          ],
+          "factor_sha256": "9798daf75408679f967399164b59ecc82f7f2e0ab63669430c3cb6d91ef2a5f2",
+          "name": "calibration_seed2026072705_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.9952127368995682,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9985996736873908,
+            0.9965947853450455,
+            0.9928325031105868,
+            0.9959613759071964,
+            0.9954856145284261
+          ],
+          "factor_sha256": "3240ddb9928620308570743410a19545a69ea648156ee62b6663349ae606e2d7",
+          "name": "calibration_seed2026072705_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9610813316591621,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9742983047244325,
+            0.9528210367767805,
+            0.9504009872335035,
+            0.975286811140192,
+            0.9833692095783753
+          ],
+          "factor_sha256": "ca10c40783d57f8890d3786d28613018b33ee1f0489889fb25f17e671a58d395",
+          "name": "calibration_seed2026072705_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 1.0929257691256735,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0825107399883052,
+            1.0707226419462357,
+            1.0933694510480338,
+            1.1092453530684816,
+            1.1007882536404048
+          ],
+          "factor_sha256": "d6e381116c7f9925f71176f3470f35ebb31caf9029b7f99ef552508b2be4d4d7",
+          "name": "calibration_seed2026072705_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9872297495100102,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0163722073467074,
+            0.9868430286424678,
+            0.9752134844432552,
+            0.9965319889607331,
+            1.0216059598706473
+          ],
+          "factor_sha256": "406d9b0b388fe92e46808204923b11600108db24a126d73c6674f5fb0bf87250",
+          "name": "calibration_seed2026072705_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026072706,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "CALIBRATION",
+      "scenario_set_fingerprint": "06021c9a325b645a0fdfdf7c13b49ae1950ffe5ceb6f8605032a86d3f6c19caf",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 1.0362245695528562,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0595416913310163,
+            1.03405114980766,
+            1.0241374112777337,
+            1.0469200030680952,
+            1.057729312735596
+          ],
+          "factor_sha256": "bc303f6ead013cb08078bb1de6f15275d7c2e3c680fb6ac975dccc6f9b5f1c4b",
+          "name": "calibration_seed2026072706_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.002754268320392,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0145305010966639,
+            0.9863636167870797,
+            0.9956947034095485,
+            1.0203419306535093,
+            1.0272819781285252
+          ],
+          "factor_sha256": "4433afd1c90b558368cdfa9cd363938fa41254d45e758206b367a843a9bd0d3a",
+          "name": "calibration_seed2026072706_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.9480282131838766,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9794227013663516,
+            0.9296595369170683,
+            0.9263939106804785,
+            0.9780304472615317,
+            1.0115810847678102
+          ],
+          "factor_sha256": "2eb43b2b4e21ea3da98be6904e5adf1d0ddde840cd45d740df99ab366ac8246b",
+          "name": "calibration_seed2026072706_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9943288236668762,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9909199570022639,
+            1.0104843697867412,
+            0.998150861645875,
+            0.9793456355927286,
+            0.9733804763218811
+          ],
+          "factor_sha256": "634a80c0a4739a187f6249c3dd81e698c644c07f4284cf97d71c2ecb92eab22b",
+          "name": "calibration_seed2026072706_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9265725573129685,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.8811344665753406,
+            0.9503361734726149,
+            0.9551871687474424,
+            0.8872888866173783,
+            0.8540542691215005
+          ],
+          "factor_sha256": "245c7f69d575e1c4f2fef672eae5f4225f556c937c6782ebce3bd410785ec3fb",
+          "name": "calibration_seed2026072706_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 1.0162109037745963,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.03276491269073,
+            0.9933765090039592,
+            1.0026025496550504,
+            1.0435429654422335,
+            1.0604167408781286
+          ],
+          "factor_sha256": "1f46cc8ea9f6bb8997f628c75fa195113f7e3ee74554f0ad69a6499daefc635f",
+          "name": "calibration_seed2026072706_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    }
+  ],
+  "test_batches": [
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073701,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "4b4e65ab97dcbb94506e047fcc03466d5f804d83a9f2ca45e4ee2c0d6ab88c1e",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 1.0187031427084268,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0105271195949304,
+            1.0135672684399284,
+            1.0222967671517411,
+            1.019859830077315,
+            1.0125511949318344
+          ],
+          "factor_sha256": "4b61e1c8b988b6cdb1e548d2c13526f7cfe4132470585e28c32aaa440957a62e",
+          "name": "test_seed2026073701_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.9685218362854112,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9323250838753109,
+            0.9876593037206434,
+            0.9901556868884355,
+            0.9379433477567191,
+            0.9085912610135671
+          ],
+          "factor_sha256": "f3129f618f3e6ba638c4adecdf07aad038f2a4fe8ea548af176a7442d017f7f1",
+          "name": "test_seed2026073701_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.9062574442769726,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9132338842964196,
+            0.9165423938036265,
+            0.90186695738301,
+            0.9018365973024539,
+            0.9112028298285113
+          ],
+          "factor_sha256": "63a1b7a34f04d1b71170f8a5593ab709fb5a310db08e35077069805782869937",
+          "name": "test_seed2026073701_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9918745037211302,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0284035730729963,
+            1.0013706294350402,
+            0.9737273721338674,
+            0.998362758126145,
+            1.0268978600130578
+          ],
+          "factor_sha256": "7a66fdf836c9fb35bb4159954de0230c9022f618afc8b0b5b3b283bfe769c8c1",
+          "name": "test_seed2026073701_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 1.0075964636870651,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9997659910839318,
+            1.0119299766965988,
+            1.0121055392779104,
+            1.0009645222367811,
+            0.9955461741131754
+          ],
+          "factor_sha256": "57c399a81beca78fcc7a8de3f19afa0f2100cfa4884b8d6293c13a8684d66288",
+          "name": "test_seed2026073701_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9557875546945258,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9580976573874203,
+            0.958540001799086,
+            0.9543686723865548,
+            0.9547873810970842,
+            0.9572884984685716
+          ],
+          "factor_sha256": "895a97ae89d53d298bc448a60f449f29ca20706cd048ef279eabc7103494334d",
+          "name": "test_seed2026073701_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073702,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "79acb57efe5d7136c259e19a4ef3238f6c4db3b434ea0f8fc6cbe9c927873d77",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9490252121898902,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.931422218127335,
+            0.9388649088943412,
+            0.956378235524424,
+            0.9511306721606516,
+            0.9404727771159441
+          ],
+          "factor_sha256": "bf58fae593c4dd5624ae00be1edf37fdaa8393f454ea03b4d475526279cdd1cb",
+          "name": "test_seed2026073702_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.9672692849106703,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0051794095018987,
+            0.9445446545536426,
+            0.9410778730211647,
+            1.0039563165955703,
+            1.036597818757014
+          ],
+          "factor_sha256": "da98918e2faa16174f9dee5c52717b0654a72dc6a886cc89054129fdfadf8f54",
+          "name": "test_seed2026073702_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.0090696425919372,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.987596243965245,
+            1.022321623221138,
+            1.0235732956391903,
+            0.988252917334597,
+            0.9739427965706267
+          ],
+          "factor_sha256": "f0d9c803f9917b9d370b2ad06d402bea2a5b4b1ed44c952d996e8c0e7e8a73ca",
+          "name": "test_seed2026073702_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9509027221961983,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9408867164950835,
+            0.9613972985364386,
+            0.9604706468553823,
+            0.9358558464466302,
+            0.9313773265336116
+          ],
+          "factor_sha256": "32c322e2a57b704b17154b13215ec71aef778ad405b0445f90044dd884b2f16e",
+          "name": "test_seed2026073702_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9566654280714431,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9481428890720704,
+            0.9628174618145605,
+            0.9614313746783384,
+            0.9484769428089334,
+            0.945083623252711
+          ],
+          "factor_sha256": "f50458c5a79fa2e14b422f5dfd74ac88f5f0aecbd4d0ccf313dda6ffdb699ff9",
+          "name": "test_seed2026073702_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 1.0504390285760825,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.045475579137866,
+            1.0805805462923415,
+            1.0571991531471525,
+            1.022762796860586,
+            1.0097939615758464
+          ],
+          "factor_sha256": "4b98bd20ce88a6b4e97ebd8108ff6a5efb5c3ac7e226412f56dae361c2a96b6a",
+          "name": "test_seed2026073702_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073703,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "7c10c98097049563ac60d3b87e717d38425e36641da803892a625fb21a3b1eae",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 1.0459617829697005,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.053947528606555,
+            1.0765213779414395,
+            1.0470909831065018,
+            1.0221951866382954,
+            1.0218925183284968
+          ],
+          "factor_sha256": "925c45bc2285956000b6119b2abd5aad979664b717cc114c01fd67d2251cd76b",
+          "name": "test_seed2026073703_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.9863838173090661,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9789711658881165,
+            0.9817465515809768,
+            0.9879204574909769,
+            0.9887092864687,
+            0.9767354901352132
+          ],
+          "factor_sha256": "04e79b8e7d5a16e4a69dabd41797dbe9ce9242ce6bbfa49aca9b5728d5ebaf97",
+          "name": "test_seed2026073703_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.0171823188481957,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9923679008438736,
+            1.016325765445796,
+            1.029627434950385,
+            1.0084908968233535,
+            0.9944981913798991
+          ],
+          "factor_sha256": "786d702d3a136ac262739a30a74f36cdd8af508796864de07628f6776f1294f0",
+          "name": "test_seed2026073703_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.8907620413487195,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.8772538653574418,
+            0.8957254382425047,
+            0.8997929449163691,
+            0.8802663160026434,
+            0.8805088584199392
+          ],
+          "factor_sha256": "4c41962f626183d0aaae513efd59479e89bbe00eddde9d90647cd07fec09e2f8",
+          "name": "test_seed2026073703_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9640711089448789,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9492870810138607,
+            0.9495150758889866,
+            0.9718032497177533,
+            0.9691890281571423,
+            0.9599703952482365
+          ],
+          "factor_sha256": "2611fab6552902362848c7454b76d362682378d9afa4437a7c2105ab75b0ec9c",
+          "name": "test_seed2026073703_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 1.0212745366586966,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0290796672935516,
+            1.0067044684008075,
+            1.0128991693501455,
+            1.0384836133335271,
+            1.0436976951378907
+          ],
+          "factor_sha256": "8552cfa3c5e236955566514d0cb8b49d0103dfb05c3d5b72ab591c4671d309d3",
+          "name": "test_seed2026073703_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073704,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "b1d6ba780e10f7a3c478f10e4369b7ca08a5d30ba7ee8ff0b20ab4f71e27096c",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9460946794928403,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9434265841027305,
+            0.9547221119949064,
+            0.9484893756291372,
+            0.9378280830140681,
+            0.9407803298267269
+          ],
+          "factor_sha256": "89b3c5665d6bcca8407c1bf29504d9b3a5a4c0409e64347590803132b021a610",
+          "name": "test_seed2026073704_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.0543912353832943,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0823761656385182,
+            1.0257311667741735,
+            1.0315556292255652,
+            1.0930129914584314,
+            1.1160747912489188
+          ],
+          "factor_sha256": "7326e0116b83e8be728ad841e7d3754b93d4a4f9717b85ff87a6a84a6f8a5e32",
+          "name": "test_seed2026073704_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.021460298171627,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9994598866762452,
+            1.0043752248380986,
+            1.0299164969681347,
+            1.0279319540743928,
+            1.018265823212891
+          ],
+          "factor_sha256": "9e3e0e85f68e9fdd901c05dac31e1238a1e288e0e19b2ea39ee17d0cbb69c7ef",
+          "name": "test_seed2026073704_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 1.0069994753321023,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9922246489692274,
+            1.0299698082403987,
+            1.0177657345090496,
+            0.9816970312681694,
+            0.9720557812196586
+          ],
+          "factor_sha256": "051d344e76aa3e108cc8ddf4c3dc1fc2a1913c42f797cfed405f6dff0f72d724",
+          "name": "test_seed2026073704_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 1.000509890750783,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0047335032610518,
+            0.9895528516049295,
+            0.9978179347013091,
+            1.0107466371472784,
+            1.0139978415577355
+          ],
+          "factor_sha256": "f933f8fa5d816429bfa3b2b3d9d9dc0c928281fb659d02e1818a67a14c87d243",
+          "name": "test_seed2026073704_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9992405966216245,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9939400184324255,
+            1.0157238175107741,
+            1.0060237232358924,
+            0.9817908359940615,
+            0.979178950353941
+          ],
+          "factor_sha256": "a3df0f42d64047368e1412ba890f1599fa9cb3625a65f486919477272e9fc5dc",
+          "name": "test_seed2026073704_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073705,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "38d59644d3a978eb044ac4f79325ca26c5e27641858f650158e0eec0c86bb770",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 1.0849030830377324,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.092741496853863,
+            1.091281745175688,
+            1.0827676787486855,
+            1.0817206396510508,
+            1.0738300198618116
+          ],
+          "factor_sha256": "81909822e7565f2c546c5aff6709a9c1a092b26bfc627704f89226b0934f2294",
+          "name": "test_seed2026073705_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.027280811918391,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0215102015366235,
+            1.0439792547697686,
+            1.0342032942605528,
+            1.0095651180232368,
+            0.9996971460281102
+          ],
+          "factor_sha256": "3e8ddc80d1d7b54b4836c0d35dc5187cedafcb495e1264619bae4ca1935bf64e",
+          "name": "test_seed2026073705_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.0320043500657967,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.04729122105533,
+            1.0428368711108285,
+            1.0271633429597302,
+            1.027510714611573,
+            1.0344551517691611
+          ],
+          "factor_sha256": "2700e3eebb37be7b8d0c7bdf1573a8340b85b146c606e064adcf09a46587519d",
+          "name": "test_seed2026073705_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 1.0330760623375035,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0228973241154038,
+            1.0422390053320782,
+            1.0396990010624132,
+            1.0212366510478903,
+            1.0121854116016586
+          ],
+          "factor_sha256": "f26c7c4b8eb3cdc7777d363155a966f1a9356d16982d1c836ecc16cb98f5ab78",
+          "name": "test_seed2026073705_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 1.0211481992975528,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.022198440144954,
+            1.0462129638608628,
+            1.025550464980124,
+            0.9990479266131418,
+            0.993929548596357
+          ],
+          "factor_sha256": "ecf165e2f00317bc8dce68f10f3891716926ebda2ccd5fba5f4ee29a0ea3bce0",
+          "name": "test_seed2026073705_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9542877203026698,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9658434605983686,
+            0.9453741654439928,
+            0.947143608865027,
+            0.9663309700249096,
+            0.9762798857265095
+          ],
+          "factor_sha256": "0f4090c260ebbd6b4ee9adaf2e821e630e7726b20300f430b23659004f0b0420",
+          "name": "test_seed2026073705_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073706,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "7d05cfef89fa26e0b8511544d0dcbab8cdede0ac15b8cedeb050eacb3de3375d",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9321042567621921,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.8974746455099846,
+            0.9470827306265346,
+            0.9554314413946858,
+            0.903375012889565,
+            0.879482613827183
+          ],
+          "factor_sha256": "8d5f09a59ca39156cbf54d5a77688f0c17c50777caf26413e4201afe4d03834c",
+          "name": "test_seed2026073706_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.9535118226432778,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9851705016361543,
+            0.9531183488805007,
+            0.9351361193619414,
+            0.967588705426363,
+            0.9964493043629714
+          ],
+          "factor_sha256": "6972af56561224ccbfe4140eda06d75f7b5f0e17e73980080b28ba69d61ea810",
+          "name": "test_seed2026073706_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.9094472007164045,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9128288082298269,
+            0.8927466645441291,
+            0.9059753165824823,
+            0.9245765159460525,
+            0.940059200453363
+          ],
+          "factor_sha256": "b8e58806cced0cf8b682d47b215b7a428ecd4f2686baba7fd734eece3de486bf",
+          "name": "test_seed2026073706_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9549594932159002,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9349844043536992,
+            0.9698909214873271,
+            0.9695413198904207,
+            0.9328245520064399,
+            0.9214648118649795
+          ],
+          "factor_sha256": "b7fd2d2aecf01e1a7cf07887d8baedd8af63419b968f3b2c68d2ff73c09ffdf5",
+          "name": "test_seed2026073706_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 1.080858877010241,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0963941944857225,
+            1.0667713001745012,
+            1.0705759125051089,
+            1.0991367830158951,
+            1.1001065394915857
+          ],
+          "factor_sha256": "01cbd7bce941f5b81748485ec4ae1e9279febf7e9656569361f6df4e5b390ce0",
+          "name": "test_seed2026073706_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 1.0282324167533603,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0490098565266102,
+            1.0211977905004168,
+            1.015194974370979,
+            1.043286468229854,
+            1.0584992854644095
+          ],
+          "factor_sha256": "e16385dcd94ac56fae838d49d4ffe33d4e5f1ae7c33f8fb0d495e5f43a9aa36e",
+          "name": "test_seed2026073706_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073707,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "aba3712ee4e37b31b1b0b5757ca016bf1febfbdb27902adfde7fa1d483385d11",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9211731594845046,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9234951402192159,
+            0.905528889074189,
+            0.917222517719914,
+            0.9358693436156843,
+            0.9442155831675577
+          ],
+          "factor_sha256": "99eaf7912c897f0d58e28066174830033cfad0336e7db5f68dacf60a29e3db7e",
+          "name": "test_seed2026073707_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.9989067385733069,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0021643985255857,
+            1.023110164314622,
+            1.0007539931230904,
+            0.9793687283549829,
+            0.9807573350164317
+          ],
+          "factor_sha256": "34e3a322587a6123bb208e9c59346e2bd13ce40cb62c3a2342840481468325df",
+          "name": "test_seed2026073707_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.125152347007679,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.098156952878702,
+            1.155622163702128,
+            1.1450864964061969,
+            1.0873493724379537,
+            1.059063204207464
+          ],
+          "factor_sha256": "ea46d2c24f2299a9386a118042489f631d21d87ed610179c9ff6ee9c0a1bee01",
+          "name": "test_seed2026073707_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9237573430976126,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9304802125779885,
+            0.9473860159569008,
+            0.9227418150590618,
+            0.9067974844820599,
+            0.9198248072050123
+          ],
+          "factor_sha256": "d36a01b4d987ec80d4a8fb690444efa07955ce3f5bbbce91bcd30ee5626f5aae",
+          "name": "test_seed2026073707_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9719659732991677,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9564900485290008,
+            0.943957149051448,
+            0.9744567735514192,
+            0.9911044912957686,
+            0.9848852381453724
+          ],
+          "factor_sha256": "841cd4903af65ee7c131850aaff36dbf9d39a33662cf7d6f7c5d6e72714d4037",
+          "name": "test_seed2026073707_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 1.0254968395773802,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9907977388070562,
+            1.0269676642595105,
+            1.0455267692696402,
+            1.009371273796588,
+            0.9870516897154281
+          ],
+          "factor_sha256": "0a4eed87cdd0d7e2a128da86ac5b21d2e19675c9ce4160ec9e51839cbd9bfe3e",
+          "name": "test_seed2026073707_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073708,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "5a835d25767bc3597b01e6cf4672a05e8a41eef42db97dbb0a129ecb4379420a",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9995401302519785,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9768527922499349,
+            0.9728116924210727,
+            1.0037607698321365,
+            1.0164209789400394,
+            1.0003829796851573
+          ],
+          "factor_sha256": "471fe720958f701671c847883cbd121f6ec80383051a1d53dda608e3da213b8b",
+          "name": "test_seed2026073708_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 0.8841131754865135,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9069467221646241,
+            0.8870618245924293,
+            0.8728980649273143,
+            0.8903130215764761,
+            0.9095508853635773
+          ],
+          "factor_sha256": "955f807c151c89aa2044a2f6f349b4d0669a5f42b237254b0c92b9a55bc4e3a5",
+          "name": "test_seed2026073708_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.8668196536389992,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.8671220794734222,
+            0.8837793511353442,
+            0.8678236780733807,
+            0.8533468621909541,
+            0.8585965385816267
+          ],
+          "factor_sha256": "6f904e42811a9209c108623c5410b11d9111d2d1051ea687d1e3d1e736c6f1e4",
+          "name": "test_seed2026073708_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9824296125427382,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0023708591092917,
+            0.9954606118092462,
+            0.9744157758340384,
+            0.9786667406243819,
+            0.9917026691583279
+          ],
+          "factor_sha256": "7aadd576688af9398b45dc83874a930962e91fe1611b64d494e9f94b8d881801",
+          "name": "test_seed2026073708_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.9986434179070027,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0138172845285927,
+            1.0093677173796143,
+            0.9926325515386389,
+            0.9951083430788167,
+            1.0042404497136035
+          ],
+          "factor_sha256": "9654c7a6229fd799de64bbfc8487471a7eaae045aa498d3f2baff7a31ef9c2bc",
+          "name": "test_seed2026073708_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.939517584869555,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9619510063399491,
+            0.9421221711861806,
+            0.9288354186591669,
+            0.945575769789877,
+            0.9652476144725165
+          ],
+          "factor_sha256": "6fda9bfca347672f066d2274374bff057bc638e2e55b09b1c2aa4152dafefff9",
+          "name": "test_seed2026073708_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073709,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "2c94e3f4fb8909d9b472b584203eeb2da886473de3e5a4f540a927fcb3ffbf2c",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9919994607369638,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9758833559041616,
+            0.9724410348349937,
+            0.9968813106120727,
+            1.0030068927571099,
+            0.9921964610921759
+          ],
+          "factor_sha256": "eeebed32dcc9491ed3c902d4ffa2f894b03fed583cf4d24d84f081b78584421e",
+          "name": "test_seed2026073709_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.0088878209453929,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.034465351102432,
+            0.9792337739197399,
+            0.989105177978958,
+            1.0459653384394587,
+            1.0598215718318766
+          ],
+          "factor_sha256": "8147aed84d07afc7530fc321f13e3202c9dea037366f2af8c99295ed77e9fc6e",
+          "name": "test_seed2026073709_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 0.9515862328058732,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9881019259542771,
+            0.9529223694343935,
+            0.9331053901581271,
+            0.9644447623202923,
+            0.989511762375032
+          ],
+          "factor_sha256": "22c5b54b9a6326bd3b6f6a7c808eb5c629073d73c20b9ccf53f2a747ae4bf040",
+          "name": "test_seed2026073709_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 1.1185879466495579,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.1709238256219683,
+            1.0987436583699497,
+            1.0856353885934584,
+            1.1581855814013386,
+            1.182273049770368
+          ],
+          "factor_sha256": "354ea323ebd9079fd776899420ed4ae9735b42b4ac87e6f1b52f1d1d2658869a",
+          "name": "test_seed2026073709_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 0.953792365272444,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.963458012144877,
+            0.947934323263519,
+            0.9467966050055131,
+            0.963432716979336,
+            0.9734781872847459
+          ],
+          "factor_sha256": "c040507f042d65d5cb29a1897b9a7bb80270cff4bf8fa6c3cdf80190b1f1394f",
+          "name": "test_seed2026073709_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 1.1364146205964132,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.151518403805235,
+            1.1222522728744477,
+            1.1244950322667724,
+            1.155976072635118,
+            1.1528016317747303
+          ],
+          "factor_sha256": "84a4b8267f35210ed944e8cf19095f9fa7b8ed433057e42ac4d0073fa75982f5",
+          "name": "test_seed2026073709_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    },
+    {
+      "base_case_name": "pglib_opf_case5_pjm",
+      "dataset_version": "v23.07",
+      "generator_configuration": {
+        "global_log_sigma": 0.03,
+        "local_log_sigma": 0.05,
+        "maximum_multiplier": 1.2,
+        "minimum_multiplier": 0.8,
+        "scenario_count": 6,
+        "seed": 2026073710,
+        "smoothing_steps": 2,
+        "smoothing_weight": 0.6
+      },
+      "generator_name": "graph_smoothed_lognormal_v1",
+      "nominal_probabilities": [
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666,
+        0.16666666666666666
+      ],
+      "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "pst_branch_indices": [
+        5,
+        2
+      ],
+      "role": "TEST",
+      "scenario_set_fingerprint": "df6e9b91a880f07ec3ea1514f44cfd3f98aff6802d03acca0fbeebcbceeef6d1",
+      "scenarios": [
+        {
+          "aggregate_load_multiplier": 0.9804918120736665,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.986531321642083,
+            0.9620474188388962,
+            0.9751650611731479,
+            0.9983201701751334,
+            1.004903529746188
+          ],
+          "factor_sha256": "8085f97440f9f86370633e36051cc32cfdaadb9bb1fb5e6bd183cb48adcf9ae2",
+          "name": "test_seed2026073710_draw0000"
+        },
+        {
+          "aggregate_load_multiplier": 1.017792362584472,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0385194383950576,
+            1.0144847272341853,
+            1.0040030860666875,
+            1.0306150464855255,
+            1.0478665735797401
+          ],
+          "factor_sha256": "3734690013af340ed314b4b7c76f587577fc00c5fe5738cedcdfb67e2496a9b5",
+          "name": "test_seed2026073710_draw0001"
+        },
+        {
+          "aggregate_load_multiplier": 1.0240316925213775,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.0243036478636816,
+            1.0170089912778917,
+            1.0221839822496213,
+            1.0306845011578085,
+            1.0322768031276937
+          ],
+          "factor_sha256": "81f5b9cd42c4a05fe263396e5f2aae381a01ea799684c89e520be9ab0bed0919",
+          "name": "test_seed2026073710_draw0002"
+        },
+        {
+          "aggregate_load_multiplier": 0.9683148508463362,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9826473816161869,
+            0.9649548112393197,
+            0.959243345624921,
+            0.97763850946766,
+            0.990443032216009
+          ],
+          "factor_sha256": "f79c54154406bc7673061c42a64591b74d4954f8a5d8ff1360cab9b909923d81",
+          "name": "test_seed2026073710_draw0003"
+        },
+        {
+          "aggregate_load_multiplier": 1.1661000886801838,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            1.1578856289896675,
+            1.1805839467733312,
+            1.1708756105692215,
+            1.1516555536935447,
+            1.130513887164595
+          ],
+          "factor_sha256": "79d35417db5a429846b3f882cc2ea06e9211ce1ea99f2b18c1d9ad262ec500a0",
+          "name": "test_seed2026073710_draw0004"
+        },
+        {
+          "aggregate_load_multiplier": 0.9926889921650525,
+          "bus_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bus_load_multipliers": [
+            0.9823865361421308,
+            1.0008981364361627,
+            0.9978038615402557,
+            0.9826959819303176,
+            0.9736048923614451
+          ],
+          "factor_sha256": "b5001ad20f9a8b7cff5e9a18086420301a83ae648000db52d8eaaf8b283ab56a",
+          "name": "test_seed2026073710_draw0005"
+        }
+      ],
+      "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    }
+  ],
+  "training": {
+    "base_case_name": "pglib_opf_case5_pjm",
+    "dataset_version": "v23.07",
+    "generator_configuration": {
+      "global_log_sigma": 0.03,
+      "local_log_sigma": 0.05,
+      "maximum_multiplier": 1.2,
+      "minimum_multiplier": 0.8,
+      "scenario_count": 4,
+      "seed": 2026071701,
+      "smoothing_steps": 2,
+      "smoothing_weight": 0.6
+    },
+    "generator_name": "graph_smoothed_lognormal_v1",
+    "nominal_probabilities": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+    "pst_branch_indices": [
+      5,
+      2
+    ],
+    "role": "TRAIN",
+    "scenario_set_fingerprint": "48ff05b8de1405ec0ea373d4a1a476dfa9a8cc265b0ba551adb66358eea90bfd",
+    "scenarios": [
+      {
+        "aggregate_load_multiplier": 0.9710987475949678,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "bus_load_multipliers": [
+          0.9629205286148227,
+          0.9753852972485287,
+          0.9760639326887389,
+          0.9641599465344688,
+          0.960731556484416
+        ],
+        "factor_sha256": "12c8a6072266431de334c65005c747d89711ea879a995d91f2a84476f4993126",
+        "name": "train_seed2026071701_draw0000"
+      },
+      {
+        "aggregate_load_multiplier": 0.9867073356584686,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "bus_load_multipliers": [
+          1.0242523985879581,
+          0.9891688213303799,
+          0.9676005127267828,
+          0.9991913386032993,
+          1.0260937784494621
+        ],
+        "factor_sha256": "47b8c4044539b0de98fc5e2ffe14307c78b4e8dc129c4325e6510f29d7bc9140",
+        "name": "train_seed2026071701_draw0001"
+      },
+      {
+        "aggregate_load_multiplier": 0.9315337699595087,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "bus_load_multipliers": [
+          0.9329986416499826,
+          0.9081693156377061,
+          0.9262351229634782,
+          0.9530310959478834,
+          0.9610764351971802
+        ],
+        "factor_sha256": "b1fe3f103347c37294924a0e5d07db99c2e1cf1c11476d94d4dcfb0c2a0c630a",
+        "name": "train_seed2026071701_draw0002"
+      },
+      {
+        "aggregate_load_multiplier": 0.9288414436227803,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "bus_load_multipliers": [
+          0.9516355382475106,
+          0.9268519134333302,
+          0.9171463527374865,
+          0.9391049094288383,
+          0.9651956062678364
+        ],
+        "factor_sha256": "74767bb62ff1eff33bd43072f04f3df4c9360988fb2b32157684f3cc604edc24",
+        "name": "train_seed2026071701_draw0003"
+      }
+    ],
+    "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+  }
+}

@@ -29,6 +29,7 @@ Status: PASS
 | PST Benders master and second-stage oracle are connected by cuts | PASS | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
 | Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
 | Controlled PGLib case30 factorized Kocuk-Luo closure matches independent nonzero B1 truth | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md; literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/experiments/pglib_case30_pst2_comparators_complete-recourse-2f0d43b-b1-m-core2-1200s.json` |
+| Four-scenario PGLib case5 factorized Kocuk-Luo closure matches independent nonzero robust B1/AC truth | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md; literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/experiments/pglib_case5_pst2_dro_saa_leaf_diagnostic-complete-recourse-693db10-s1701.json; results/experiments/pglib_case5_pst2_robust_b1_saa_truth-s1701.json` |
 
 ## Closure Evidence
 
@@ -169,6 +170,25 @@ Status: PASS
 - M integrated Kocuk-Luo status: `PASS`
 - all-leaf parametric master cuts: `5`
 - active path materialized tap product: `False`
+
+## Four-Scenario PGLib Closure Summary
+
+- case: `pglib_opf_case5_pjm`
+- PST branches: `(5,2)`
+- PSTs on cycles: `True`
+- direct tap cost: `0.0`
+- scenario count: `4`
+- robust B1 truth tap: `(-1,1)`
+- factorized M tap: `(-1,1)`
+- truth objective / M UB: `13643.09936588606 / 13643.09936588606`
+- M LB: `13643.099322091191`
+- M strict Luo status: `PASS`
+- M integrated Kocuk-Luo status: `PASS`
+- branching scenario oracles / spatial nodes: `36 / 240`
+- all-leaf parametric master cuts: `5`
+- required failure and missing-dual counts: `0`
+- active path materialized tap product: `False`
+- evidence scope: `DIAGNOSTIC_REPRODUCTION_NOT_PUBLICATION_EVIDENCE`, not formal G4
 
 ## Interpretation
 

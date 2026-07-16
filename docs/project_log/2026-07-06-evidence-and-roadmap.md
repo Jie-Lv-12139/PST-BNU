@@ -2875,3 +2875,53 @@ large run for a valid decomposition.
   heavier case30 bridge or a formal registered run eligible. A PARTIAL row,
   identical SAA/DRO taps with no risk effect, or adverse held-out direction
   stops escalation rather than triggering a longer retry.
+
+## 2026-07-17 Multi-Scenario Closure And G4 Compute Gate
+
+- The bounded V4 case5 G4 pilot used a separate seed, four TRAIN scenarios,
+  radii `0` and `0.1`, a `6 x 6` CALIBRATION split, and a `10 x 6` TEST split.
+  Deterministic training passed, but the SAA and DRO rows were `PARTIAL` before
+  the complete-recourse fallback below. More decisively, all three policies
+  selected the same nonzero tap `(-1,1)`. There was therefore no possible
+  policy-mediated DRO benefit on that pilot; it is negative go/no-go evidence,
+  not a formal G4 result.
+- Cheap case30 screens then evaluated random spatial samples and
+  truth-independent PST-endpoint directional load modes with fixed-tap SOCP
+  and bounded AC recovery. The physically complete AC screens retained the
+  same tap across radii. One SOCP-only directional screen showed a nominal to
+  robust tap change, but its winner margin was about `1e-8` and a 72-model AC
+  check selected `(1,-1)` in every scenario. The current uncertainty family
+  therefore fails the physical radius-driven tap-separation gate. The formal
+  case30 G4 campaign was not launched.
+- Two exploratory wrappers ended without usable evidence: one 30-second AC
+  screen finished its solves but failed JSON serialization of nonfinite
+  diagnostics, and one uncertainty-amplitude sweep did the same after exposing
+  incomplete SOCP rows. Neither is cited as a result and neither was rerun.
+- The exact case5 SAA failure was isolated to one fixed-tap-solved spatial leaf:
+  hard all-`y` recourse failed numerically after the leaf already had a valid
+  complete-recourse formulation. Fixed-solved leaves now try hard recourse
+  first and, on solver failure or solver limit, retry the identical leaf box
+  with the theory-permitted artificial complete-recourse model. A successful
+  fallback remains a required valid row; the hard failure is visible only as
+  an optional-strengthening failure. Sixteen leaf tests and 87 focused
+  publication/Luo/budget tests pass after the change.
+- The identical four-scenario SAA run at commit `693db10` is now fully `PASS`.
+  It selects zero-cost nonzero tap `(-1,1)`, closes LB/UB to
+  `13643.099322091191 / 13643.09936588606` with relative gap
+  `3.21004e-9`, and reports strict Luo and integrated Kocuk-Luo `PASS`. Across
+  nine master iterations it executes 36 branching scenario oracles, 240
+  spatial nodes, 140 terminal leaves, 14 CGLP cuts, five all-leaf parametric
+  master cuts, and 224 pOBBT rows. All required failure, missing-dual, and
+  worker counts are zero; the single failed hard strengthening remains visible.
+- An independent robust B1 audit solves all `9 x 4 = 36` fixed-tap AC models
+  on the same scenario fingerprint. It gives complete coverage, unique truth
+  tap `(-1,1)`, objective `13643.09936588606`, relative global gap
+  `9.83205e-9`, and winner dominance margin `270.66960913896037`. The M AC UB
+  equals the independent truth objective exactly. This closes the strict
+  four-scenario correctness/exactness gate, but the artifact remains
+  `DIAGNOSTIC` and Transactions readiness remains `PARTIAL`.
+- The next main contradiction is now physical rather than algorithmic: produce
+  a truth-independent congestion-stress scenario family that is AC-feasible,
+  has materially different scenario-wise optimal taps, and changes the robust
+  AC-optimal tap over a predeclared radius grid. Only a family passing those
+  cheap all-tap AC gates may enter solver-heavy M training and held-out OOS.

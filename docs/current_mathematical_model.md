@@ -8,7 +8,8 @@ budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
 anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, the
 controlled case30 two-PST all-leaf Kocuk-Luo exactness gate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
-truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and
+truth gates, the independent four-scenario case5 Kocuk-Luo/AC truth gate,
+plus the implemented spatial TRAIN/CALIBRATION/TEST and
 resource-audited held-out G4 experiment pipeline and registered
 case5/case14/case30 G4 suite (not yet publication-scale executed), and the
 resource-audited all-scenario Luo oracle scheduler with a
@@ -1797,9 +1798,14 @@ Hence the node epigraph term
 \{(\eta,y):y\in V_v^r,\ \eta\ge g_v^r(y)\}
 ```
 
-is valid for the physical recourse union. A fixed-tap-solved leaf uses the same
-epigraph construction with the hard-recourse dual and the full product-simplex
-region. A fixed-tap-infeasible leaf without a positive certified minimum-slack
+is valid for the physical recourse union. A fixed-tap-solved leaf first uses
+the same epigraph construction with the hard-recourse dual and the full
+product-simplex region. If that hard all-`y` solve fails or reaches its solver
+limit, the implementation retries the identical constant leaf box with the
+penalized complete-recourse model. A successfully audited fallback row is
+valid by the same `rho_v=0` embedding argument above; the failed hard solve is
+retained as an optional-strengthening failure and does not become a required
+recourse failure. A fixed-tap-infeasible leaf without a positive certified minimum-slack
 margin likewise retains the full region. Its artificial objective row is
 replaced only by a successfully audited hard-recourse dual; otherwise the
 artificial row remains. Every
@@ -2512,12 +2518,41 @@ enumeration, but it is also not evidence that the visit count scales
 sub-enumeratively. The gate establishes controlled correctness and exactness;
 it does not establish runtime superiority or publication-scale scalability.
 
+## Four-Scenario Case5 Kocuk-Luo/AC Truth Gate
+
+The separate-seed four-scenario case5 diagnostic uses two zero-cost PSTs on
+cycle branches `(5,2)`, tap domains `(-1,0,1)^2`, and scenario fingerprint
+`48ff05b8...0bfd`. The factorized M path is solver-backed and does not import
+truth or materialize the Cartesian tap product. It terminates with strict Luo
+and integrated Kocuk-Luo status `PASS`, selects nonzero tap `(-1,1)`, and
+closes LB/UB to `13643.099322091191 / 13643.09936588606`, a relative gap of
+`3.21004e-9`.
+
+The run executes nine master iterations, 36 branching scenario oracles, 240
+spatial nodes, and a complete 140-leaf frontier. It installs 14 CGLP cuts,
+including five all-leaf parametric master cuts, and retains 224 pOBBT rows.
+All required leaf recourse, certificate, time, feasibility, missing-dual, and
+worker failure counts are zero. One hard all-`y` solve fails and is explicitly
+recorded as optional strengthening; the audited complete-recourse fallback
+keeps the required row valid and the strict status closed.
+
+An independent robust B1 audit solves all `9 x 4 = 36` fixed-tap AC recourse
+models. It reports complete coverage, a closed objective gap, and the unique
+truth tap `(-1,1)` with objective `13643.09936588606`; the winner dominance
+margin is `270.66960913896037`. Thus the decomposition AC upper bound equals
+the independent truth objective on the identical scenario fingerprint. The M
+artifact remains labeled
+`DIAGNOSTIC_REPRODUCTION_NOT_PUBLICATION_EVIDENCE`: this closes the strict
+multi-scenario correctness gate, not the preregistered G4 held-out DRO-benefit
+gate.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
 
 - small-case theory closure: `PASS`;
 - factorized Kocuk-Luo correctness/architecture closure: `PASS`;
+- four-scenario Kocuk-Luo/independent-AC exactness closure: `PASS`;
 - scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
 
 The main remaining gates are:
