@@ -625,7 +625,7 @@ def run_pglib_publication_benchmark(
         })
     if use_leaf_parametric_cuts:
         configuration.update({
-            "use_leaf_parametric_cuts": True,
+            "use_leaf_parametric_cuts": "true",
             "leaf_parametric_wall_fraction": (
                 leaf_parametric_wall_fraction
             ),
