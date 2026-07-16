@@ -2622,13 +2622,18 @@ are `7874.705822322671 / 7876.764081973764`, relative gap `2.61308e-4`, above
 the unchanged `1e-4` tolerance. In the earlier closed-gap run, the identical
 final point used `19.93 s` and raised the LB to `7876.762877675805`.
 
-The decisive rerun therefore changes only the main scheduling buffer:
-`T=2450 s`, `D_main-t_0=1950 s`, and a still-conservative 500-second
-certificate reserve. The extra 150 seconds is greater than the observed
-early-batch timing shift and should leave roughly 160 seconds for the final
-point, versus the 20 seconds already sufficient for gap closure. The `rho=0.2`
-row remains unauthorized until one single `rho=0` execution closes both the
-numerical gap and integrated certificate gate.
+The decisive rerun changed only the main scheduling buffer: `T=2450 s`,
+`D_main-t_0=1950 s`, and the same 500-second certificate reserve. It closes all
+required gates in one execution. The nine master-selected points are distinct,
+the final `(1,0)` batch receives `19.19 s`, and the solver selects the AC-screen
+tap `(1,-1)`. LB/UB are `7876.762416894293 / 7876.764081973764`, relative gap
+`2.11391e-7`, with `termination_reason=gap_tolerance`. Strict Luo, the four
+three-node Kocuk branching certificates, integrated Kocuk-Luo, and the
+algorithm row all report `PASS`; all required failure, missing-dual, and worker
+counts are zero. The artifact's top-level publication status remains
+`PARTIAL_NOT_FORMAL_G4` because the post-hoc pilot scenarios are not formal or
+held-out evidence. This one-run closure authorizes the identical `rho=0.2`
+solver-backed pilot, not a formal G4 claim.
 
 ## Remaining Publication Gaps
 

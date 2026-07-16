@@ -3037,3 +3037,32 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_m_training-rho0p0-certreserve500-s1710.json`,
   SHA-256
   `8e3eef41891ad5d66b58bac2418d39e6c6890ebda6beb89797f2cb4d02ae6529`.
+
+## 2026-07-17 Case30 Rho-Zero One-Run Pilot Closure
+
+- The decisive `1950+500 s` execution closes the nominal policy in one
+  solver-backed run. It selects the zero-cost nonzero tap `(1,-1)`, matching the
+  independent physical AC screen, and terminates by gap tolerance with LB/UB
+  `7876.762416894293 / 7876.764081973764`, absolute gap `0.00166508`, and
+  relative gap `2.11391e-7`.
+- Strict Luo, the required Kocuk branching certificate, integrated Kocuk-Luo,
+  and the algorithm row all report `PASS`. Each of the four incumbent scenario
+  certificates solves three nodes and one branch with complete coverage. The
+  maximum CGLP certificate residual is `1.146e-9`; all required leaf recourse,
+  feasibility, certificate, timeout, missing-dual, and worker failure counts
+  are zero.
+- The active path executes nine distinct factorized master-selected points,
+  194 main-loop spatial nodes plus 12 certificate nodes, 12 total CGLP cuts,
+  123 terminal leaves, and 734 pOBBT rows. It neither materializes the Cartesian
+  product nor imports exhaustive truth. The final `(1,0)` oracle receives
+  `19.19 s`, quantitatively confirming the preceding deadline diagnosis.
+- Total wall time is `2097.45 s`, including a `153.58 s` four-scenario final
+  certificate. The runner's top-level status deliberately remains `PARTIAL`
+  with `publication_status=PARTIAL_NOT_FORMAL_G4`: this is a post-hoc
+  congestion-stress training pilot, not held-out or preregistered evidence.
+  Its `pilot_closure_gate=PASS` now authorizes the same frozen solver path at
+  `rho=0.2`; no other radius or formal TEST split is authorized yet.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p0-main1950-certreserve500-s1710.json`,
+  SHA-256
+  `0381b9a6f66341aee5306342319e95fbe34f7fb85a3348ac125617de03da3197`.

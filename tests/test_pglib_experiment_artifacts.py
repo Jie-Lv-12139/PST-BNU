@@ -487,6 +487,61 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertEqual(result["scenario_parallel_worker_failure_count"], 0)
         json.dumps(raw, allow_nan=False)
 
+    def test_case30_congestion_stress_rho0_one_run_closes_pilot_gate(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_congestion_stress_m_training-"
+                "rho0p0-main1950-certreserve500-s1710.json"
+            ).read_text()
+        )
+        result = raw["result"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["publication_status"], "PARTIAL_NOT_FORMAL_G4")
+        self.assertEqual(raw["pilot_closure_gate"], "PASS")
+        self.assertFalse(raw["formal_g4_authorized"])
+        self.assertEqual(raw["total_variation_radius"], 0.0)
+        self.assertEqual(raw["expected_screen_tap_vector"], [1, -1])
+        self.assertTrue(raw["tap_matches_screen_incumbent"])
+        self.assertEqual(raw["selected_tap_physical_status"], "PASS")
+        self.assertEqual(raw["tap_cost"], 0.0)
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(
+            raw["wall_budget_schedule"],
+            {
+                "outer_wall_seconds": 2450.0,
+                "main_phase_wall_seconds": 1950.0,
+                "branching_certificate_reserve_seconds": 500.0,
+            },
+        )
+        self.assertTrue(
+            all(value == 0 for value in raw["required_failure_counts"].values())
+        )
+
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["strict_luo_status"], "PASS")
+        self.assertEqual(result["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(result["branching_certificate_status"], "PASS")
+        self.assertEqual(result["branching_certificate_solved_nodes"], 3)
+        self.assertEqual(result["certificate_spatial_nodes"], 12)
+        self.assertEqual(result["best_tap_vector"], [1, -1])
+        self.assertEqual(result["tap_cost_total"], 0.0)
+        self.assertEqual(result["termination_reason"], "gap_tolerance")
+        self.assertLessEqual(result["relative_gap"], 1e-4)
+        self.assertLessEqual(result["max_cglp_certificate_residual"], 1e-7)
+        self.assertEqual(result["master_iteration_count"], 9)
+        self.assertEqual(len({tuple(tap) for tap in result["evaluated_tap_vectors"]}), 9)
+        self.assertFalse(result["active_path_uses_exhaustive_truth"])
+        self.assertFalse(result["active_path_materialized_tap_vectors"])
+        self.assertGreater(result["main_loop_spatial_nodes"], 0)
+        self.assertGreater(result["branching_oracle_count"], 0)
+        self.assertGreater(result["parametric_obbt_cut_count"], 0)
+        self.assertEqual(result["missing_dual_row_count"], 0)
+        self.assertEqual(result["missing_dual_leaf_count"], 0)
+        self.assertEqual(result["scenario_parallel_worker_failure_count"], 0)
+        json.dumps(raw, allow_nan=False)
+
     def test_case30_budgeted_pilot_is_strict_partial_evidence(self):
         raw = json.loads(
             (RESULTS / "pglib_case30_pst2_comparators_pilot.json").read_text()
