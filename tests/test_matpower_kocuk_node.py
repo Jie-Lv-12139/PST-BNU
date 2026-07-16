@@ -965,6 +965,13 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertGreater(result.obbt_problem_count, 0)
         self.assertGreater(result.cycle_cut_count, 0)
         self.assertEqual(result.missing_dual_leaf_count, 0)
+        self.assertTrue(result.leaves)
+        self.assertTrue(
+            all(leaf.fixed_tap_obbt is not None for leaf in result.leaves)
+        )
+        self.assertTrue(
+            all(leaf.fixed_tap_obbt.problem_count > 0 for leaf in result.leaves)
+        )
 
     def test_spatial_result_propagates_obbt_solver_failures(self):
         study = build_case5_study()

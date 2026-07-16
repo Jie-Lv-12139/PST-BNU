@@ -54,6 +54,7 @@ class MatpowerSpatialLeaf:
     cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
     cycle_discretized_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
+    fixed_tap_obbt: MatpowerOBBTResult | None = None
 
 
 @dataclass(frozen=True)
@@ -226,6 +227,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
         getattr(root_solve.loop, "active_cycle_mccormick_cuts", ()),
         getattr(root_solve.loop, "active_cycle_discretized_mccormick_cuts", ()),
         getattr(root_solve.loop, "active_cycle_sdp_cuts", ()),
+        root_solve.obbt,
     )
     heap: list[tuple[float, int, MatpowerSpatialLeaf]] = [
         (root_solve.node.lower_bound, 0, root_leaf)
@@ -283,6 +285,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
                     leaf.cycle_mccormick_cuts,
                     leaf.cycle_discretized_mccormick_cuts,
                     leaf.cycle_sdp_cuts,
+                    leaf.fixed_tap_obbt,
                 )
                 for leaf in frontier
             )
@@ -417,6 +420,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 getattr(child.loop, "active_cycle_mccormick_cuts", ()),
                 getattr(child.loop, "active_cycle_discretized_mccormick_cuts", ()),
                 getattr(child.loop, "active_cycle_sdp_cuts", ()),
+                child.obbt,
             )
             heapq.heappush(heap, (child.node.lower_bound, counter, child_leaf))
 
@@ -613,6 +617,7 @@ def _with_termination(leaf, termination) -> MatpowerSpatialLeaf:
         leaf.cycle_mccormick_cuts,
         leaf.cycle_discretized_mccormick_cuts,
         leaf.cycle_sdp_cuts,
+        leaf.fixed_tap_obbt,
     )
 
 
