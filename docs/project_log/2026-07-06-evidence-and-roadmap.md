@@ -2661,3 +2661,55 @@ large run for a valid decomposition.
   target: select the fixed-node OBBT improvements that matter, regenerate them
   as all-`y` dual rows on the same leaf box, use them only in that leaf's
   recourse dual, and rerun this strength gate before any heavy matrix.
+
+## 2026-07-16 Node-Local pOBBT And Leaf Feasibility Closure
+
+- Terminal spatial leaves now retain their fixed-tap OBBT solve. The
+  leaf-parametric oracle selects only the largest material `c_ij/s_ij`
+  improvements, resolves those targets in the same constant leaf box as
+  all-`y` pOBBT dual rows, and injects them only into that leaf's recourse
+  model. The real two-PST case5 audit validated every generated row at all nine
+  pure tap vectors; the Luo path produced two attempts and two accepted cuts
+  with no failure, rejection, or timeout.
+- A larger bounded case30 retry showed that this tightening alone was not the
+  missing closure mechanism. The feasible leaf remained near the spatial
+  lower bound, but a fixed-zero-tap infeasible leaf with artificial slack
+  `0.001794716` still supplied the lower CGLP anchor value. Raising the
+  artificial penalty from `1e6` to `2e6` improved that one value but magnified
+  the all-domain slopes and worsened global strength. Further penalty tuning
+  was rejected before a heavy run.
+- The implemented correction solves a second conic problem for each relevant
+  fixed-tap-infeasible leaf: minimize its common artificial slack and extract
+  the affine dual lower bound `phi_v(y)`. Since every physical point in that
+  leaf has zero slack, `phi_v(y)<=0` is a valid node-specific first-stage
+  region. A positive certified value excludes only that leaf at the current
+  tap; it is not a global tap infeasibility claim. Required rows are counted,
+  dual-audited, and must be complete before the all-leaf CGLP is eligible.
+- On the two-PST case5 tree, both fixed-tap-infeasible leaves had positive
+  certified margins and were excluded at the zero anchor. Direct Kocuk solves
+  over all nine pure tap vectors found no feasibility-region violation. The
+  existing selected CGLP closure and all-y validity tests remained passing.
+
+## 2026-07-16 Case30 Feasibility-Region Strength Gate
+
+- The repeated nominal case30 gate used four 13-position PSTs on branches
+  `(0,17,26,4)`, zero tap, a seven-node cap, a 60-second spatial budget, and
+  two node-local pOBBT targets. The three-leaf bundle passed. Both infeasible
+  leaves received feasibility rows, with minimum certified anchor margin
+  `7.80066e-4`; there were no solver, certificate, or timeout failures.
+- The selected CGLP value became `8208.499865839798` against spatial LB/UB
+  `8208.513143772238 / 8208.515471225433`. Thus the former `1421.56` anchor
+  loss fell to `0.01328`. Product-simplex anchor centering reduced the maximum
+  CGLP reconstruction residual from `2.54e-3` to `1.33e-9` without changing
+  any row value on the first-stage domain.
+- This is a positive selected-point closure result but a negative four-PST
+  scale gate. The current CGLP row, plus 53 additional factorized-anchor CGLP
+  objectives over the same leaf rows, improved only one of `28,561` pure tap
+  vectors above the global floor. The master lower envelope therefore remained
+  exactly `3303.6355356434224`. A 300-second four-PST run was not launched.
+- The next heavy experiment is narrowed to the already audited case30
+  two-PST, three-position domain on branches `(0,17)`. It has only nine pure
+  first-stage points and an independent B1 reference selecting nonzero tap
+  `(1,-1)`. Selected-point closure plus finiteness gives a high-confidence
+  route to a positive exactness result; larger four-PST and G3 campaigns remain
+  blocked until this controlled row closes.

@@ -496,6 +496,17 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             leaf_local_parametric_obbt_rejected_cut_count=0,
             leaf_local_parametric_obbt_time_limit_count=0,
             leaf_local_parametric_obbt_work_seconds=0.25,
+            leaf_feasibility_cut_attempted_count=2,
+            leaf_feasibility_cut_required_count=1,
+            leaf_feasibility_cut_count=1,
+            leaf_feasibility_cut_solver_failure_count=0,
+            leaf_feasibility_cut_certificate_failure_count=0,
+            leaf_feasibility_cut_time_limit_count=0,
+            leaf_feasibility_cut_refinement_solve_count=1,
+            leaf_feasibility_cut_refinement_solver_failure_count=0,
+            leaf_feasibility_cut_max_dual_objective_gap=2e-6,
+            leaf_feasibility_cut_max_dual_relative_gap=2e-6,
+            leaf_feasibility_cut_min_anchor_margin=7.8e-4,
         )
 
         row = benchmark_module._luo_row(result)
@@ -520,6 +531,20 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             2,
         )
         self.assertEqual(row.leaf_local_parametric_obbt_work_seconds, 0.25)
+        self.assertEqual(
+            row.cuts_by_family_dict["leaf_feasibility_cut_attempt"],
+            2,
+        )
+        self.assertEqual(
+            row.cuts_by_family_dict["leaf_feasibility_cut_required"],
+            1,
+        )
+        self.assertEqual(row.cuts_by_family_dict["leaf_feasibility_cut"], 1)
+        self.assertEqual(
+            row.leaf_feasibility_cut_max_dual_objective_gap,
+            2e-6,
+        )
+        self.assertEqual(row.leaf_feasibility_cut_min_anchor_margin, 7.8e-4)
         self.assertEqual(len(row.leaf_parametric_failures), 1)
         self.assertEqual(
             row.to_record()["leaf_parametric_failures"][0]["reason"],

@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pst_decomp.matpower_luo as matpower_luo
+import pst_decomp.matpower_luo_support as matpower_luo_support
 from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_cglp import MatpowerCGLPCertificate, MatpowerCGLPResult
@@ -147,6 +148,78 @@ def scaled_study(study: MatpowerPSTCase, multiplier: float) -> MatpowerPSTCase:
 
 
 class MatpowerLuoDecompositionTests(unittest.TestCase):
+    def test_attempted_leaf_bundle_failure_cannot_fall_back_to_raw_strict_status(self):
+        oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            leaf_parametric_bundle=SimpleNamespace(
+                complete=False,
+                frontier_leaf_count=1,
+                cuts=(),
+            ),
+            leaf_parametric_status="CERTIFICATE_FAILURE",
+        )
+
+        self.assertFalse(
+            matpower_luo_support._oracle_has_complete_leaf_certificate(oracle)
+        )
+        root_view = replace(
+            make_mock_zero_gap_oracle(100.0),
+            leaf_parametric_status="NOT_APPLICABLE_ROOT_VIEW",
+        )
+        self.assertTrue(
+            matpower_luo_support._oracle_has_complete_leaf_certificate(
+                root_view
+            )
+        )
+
+    def test_leaf_cglp_must_close_selected_oracle_bound(self):
+        record = SimpleNamespace(leaf_id=0)
+        bundle = SimpleNamespace(
+            complete=True,
+            frontier_leaf_count=1,
+            cuts=(record,),
+            max_dual_objective_gap=0.0,
+            max_dual_relative_gap=0.0,
+            dual_audit_pass=True,
+            max_selected_closure_gap=0.0,
+        )
+        oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            leaf_parametric_bundle=bundle,
+            leaf_parametric_status="PASS",
+        )
+
+        def cglp(value):
+            leaf_id = "load_0_1_leaf_0"
+            return MatpowerCGLPResult(
+                scenario_cut=ScenarioCut(
+                    scenario="load_0_1",
+                    coefficients=(0.0,),
+                    constant=value,
+                    leaf_count=1,
+                    cglp_objective=value,
+                    node_ids=(leaf_id,),
+                ),
+                certificates=(MatpowerCGLPCertificate(
+                    node_id=leaf_id,
+                    sigma_multipliers=(),
+                    gamma_multipliers=(),
+                    max_residual=0.0,
+                ),),
+                max_certificate_residual=0.0,
+            )
+
+        self.assertFalse(
+            matpower_luo._scenario_cglp_supports_master(
+                cglp(99.0), oracle, (1,)
+            )
+        )
+        self.assertTrue(
+            matpower_luo._scenario_cglp_supports_master(
+                cglp(99.9999), oracle, (1,)
+            )
+        )
+
     def test_factorized_master_uses_product_blocks_and_additive_tie_break(self):
         study = build_two_pst_case5_study()
         layout = study.selector_layout

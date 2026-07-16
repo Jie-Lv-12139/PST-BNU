@@ -1634,7 +1634,10 @@ The anytime lower/upper-bound claim uses the following assumptions.
   certificate identities and counts reconstruct the intended region union, all
   coefficients, objectives, multipliers, and residuals pass the numerical
   audit, and its value at the selected point does not exceed the certified
-  scenario-oracle lower bound.
+  scenario-oracle lower bound. If a fixed-`y` leaf needs artificial recourse,
+  a separate minimum-slack dual must either certify the leaf-local region in
+  Lemma 3 or show that its certified anchor margin is numerically nonpositive;
+  fixed-`y` infeasibility alone is never promoted to an all-`y` claim.
 - **V6, ambiguity oracle.** `Pi` is nonempty and compact, probabilities are
   nonnegative and sum to one, and every probability vector used for aggregation
   belongs to `Pi`.
@@ -1656,10 +1659,12 @@ Exact finite outer convergence additionally requires:
   outer tolerance.
 
 These are the PST specialization of Luo-Mehrotra Theorem 2.1 and Remark 2.3.
-The paper's complete-recourse assumption is replaced here only by the exact
-extended-value no-good mechanism in V7; unresolved recourse does not satisfy
-E2. Kocuk Algorithm 2 supplies the fixed-tap spatial global-bounding oracle,
-subject to the node-validity and spatial-exhaustiveness conditions stated below.
+Artificial leaf recourse supplies finite node duals, while Lemma 3 prevents an
+artificial-only leaf from lowering the physical selected-point disjunction.
+A globally infeasible active scenario is handled by the exact extended-value
+no-good mechanism in V7; unresolved recourse does not satisfy E2. Kocuk
+Algorithm 2 supplies the fixed-tap spatial global-bounding oracle, subject to
+the node-validity and spatial-exhaustiveness conditions stated below.
 
 ### Lemma 1: Factorized Perspective Exactness At Integral Taps
 
@@ -1710,6 +1715,64 @@ duality is needed only to make the row tight at the anchor where the auxiliary
 OBBT problem was solved. Consequently, omitting a failed pOBBT auxiliary merely
 weakens the relaxation. Replacing the affine right-hand side by its value at
 one fixed incumbent would destroy global validity and is prohibited.
+
+### Lemma 3: Solver-Backed Parametric Feasibility Region For One Spatial Leaf
+
+Fix a constant Kocuk spatial box `B_v`. In the all-`y` perspective leaf model,
+keep selector-copy links and the bounded variable domain hard, and soften the
+aggregate conic, balance, cycle, and pOBBT rows with one common
+`rho_v >= 0`. Define
+
+```math
+\rho_v^*(y)=\min\{\rho_v:(x,y,\rho_v)\in\mathcal R_v^{\rho}\}.
+```
+
+At the selected pure point `y^r`, a solver-backed conic dual of this
+minimum-slack problem gives an affine lower bound
+
+```math
+\phi_v^r(y)=a_v^{r\top}y+b_v^r\le\rho_v^*(y).
+```
+
+Every physical recourse point in `B_v` satisfies all softened rows with
+`rho_v=0`. Therefore its first-stage point necessarily belongs to
+
+```math
+V_v^r=\left\{y\in\prod_p\Delta(T_p):\phi_v^r(y)\le0\right\}.
+```
+
+If the certified value `phi_v^r(y^r)` is positive, `V_v^r` excludes the
+current point from this leaf only. It does not declare `y^r` globally
+infeasible, and it makes no claim that the leaf is infeasible for every `y`.
+If the minimum slack is numerically zero, no exclusion row is installed.
+
+Let `g_v^r(y)` be the affine dual lower bound from the penalized
+complete-recourse leaf objective `f_omega(x)+M rho_v`. For every physical leaf
+point, the same point with `rho_v=0` is feasible in the artificial model, so
+
+```math
+g_v^r(y)\le f_omega(x)
+\qquad\text{for every physical }(x,y)\text{ in }B_v.
+```
+
+Hence the node epigraph term
+
+```math
+\{(\eta,y):y\in V_v^r,\ \eta\ge g_v^r(y)\}
+```
+
+is valid for the physical recourse union. Leaves without a positive certified
+minimum-slack margin retain the full product-simplex region. Every
+positive-margin row must have a solved conic status, finite coefficients, an
+accepted absolute-or-relative dual gap, and a strictly positive certified
+anchor margin. A missing required row makes the all-leaf bundle ineligible
+rather than silently falling back to raw fixed-`y` evidence.
+
+Affine selector rows are stored in anchor-centered form. In each PST block,
+subtract `s_p=sum_k a_{p,k} y^r_{p,k}` from every block coefficient and add
+`s_p` to the constant. Since `sum_k y_{p,k}=1`, this leaves the affine function
+unchanged on the whole product-simplex domain while removing large constant
+cancellation from the CGLP certificate.
 
 ### Proposition 1: Kocuk Frontier And Scenario-CGLP Validity
 
@@ -1764,6 +1827,19 @@ true recourse epigraph over all pure first-stage points is contained in
 (\beta_\omega^r)^T y\le Q_\omega(y)
 \qquad\forall y\in Y.
 ```
+
+The active all-leaf parametric construction strengthens this fallback union.
+It replaces each fixed-selector leaf term by the all-`y` affine row
+`g_v^r(y)` and, when Lemma 3 supplies a positive certificate, its node-specific
+region `V_v^r`. Any physical recourse optimizer belongs to one covered spatial
+box and satisfies that box's feasibility region, so the true epigraph remains
+contained in the resulting union. At `y^r`, a certified artificial-only leaf
+is removed from that leaf's region while every physical feasible leaf remains.
+The CGLP therefore cannot select a low-penalty artificial leaf merely because
+its penalized row lies below the physical spatial lower bound. The exported row
+must additionally close the selected oracle bound within the declared
+absolute-or-relative conic tolerance; otherwise it is not admitted to the
+master.
 
 This proves validity for a partial tree only when its retained frontier still
 covers the root box. Partial depth does not prove tightness. If E2 holds, the
@@ -1912,7 +1988,8 @@ partial-tree cut to be tight. If the inequality is not met, the result remains
 | globally valid dual pOBBT rows | local mainline Sects. 2.2-2.4, 9.2-9.3, and 9.7 | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_solver.py` | dual-audited `R y + Q x >= s`; failed rows omitted |
 | pOBBT use inside fixed-tap Kocuk nodes | local mainline Sects. 3, 8.4, and 9.9 | `matpower_kocuk.py`, `matpower_spatial_bnb.py` | global rows evaluated through `encode(tap)`; local constants stay local |
 | lifted SOCP, EC/AT/SEP, OBBT, best-bound spatial tree, and root-box cover | Kocuk Sects. 3.8 and 4, Algorithms 1-2 | `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` | finite valid node LB, AC UB, complete retained frontier |
-| leaf dual rows, fixed/complement BNU regions, and scenario CGLP | Luo-Mehrotra Props. 2.1-2.3 | `matpower_cglp.py`, `matpower_luo.py` | every frontier leaf is dual-backed or certified infeasible; before insertion, leaf-plus-complement identities/counts and finite numerical certificates pass and the cut value is no greater than the oracle LB |
+| leaf dual rows, fixed/complement BNU regions, and scenario CGLP | Luo-Mehrotra Props. 2.1-2.3 | `matpower_cglp.py`, `matpower_luo.py` | fallback construction retains every frontier region; identities/counts and finite numerical certificates pass before insertion |
+| all-`y` leaf rows and parametric minimum-slack regions | Luo-Mehrotra node epigraph CGLP plus local mainline Sects. 9.4-9.7 | `matpower_perspective.py`, `matpower_leaf_parametric.py`, `matpower_cglp.py` | artificial rows remain lower bounds; a separate conic dual proves each leaf-local `phi_v(y)<=0` region, positive rows exclude only that leaf, and selected-point closure is audited |
 | finite-support ambiguity maximization and fixed-probability aggregation | Luo-Mehrotra Prop. 2.4 | `luo_mehrotra_decomposition.py`, `matpower_luo_support.py`, `total_variation.py`, `matpower_luo.py` | feasible probability row from the declared full-L1 set |
 | physical UB and exact infeasibility no-good extension | Luo complete-recourse assumption plus the stated extended-value extension | `matpower_acopf.py`, `matpower_luo.py` | AC residual/limit audit; no-good only on global `INFEASIBLE` |
 | exact finite outer convergence versus partial-tree anytime scope | Luo-Mehrotra Theorem 2.1 and Remark 2.3; local mainline Sect. 9.10 | `matpower_luo_master.py`, `matpower_luo.py`, `matpower_luo_support.py` | final master re-solve plus physical incumbent; `PASS` only at gap tolerance |

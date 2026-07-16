@@ -76,6 +76,8 @@ from .parametric_obbt import ParametricOBBTCut
 Method = Literal["B3", "B4", "B5", "M"]
 ScenarioParallelBackend = Literal["auto", "sequential", "spawn_process"]
 SELECTED_PERSPECTIVE_CUT_MAX_WALL_SECONDS = 10.0
+LEAF_CGLP_SELECTED_ABSOLUTE_TOLERANCE = 1e-4
+LEAF_CGLP_SELECTED_RELATIVE_TOLERANCE = 2e-6
 @dataclass(frozen=True)
 class MatpowerLuoOracle:
     scenario_name: str
@@ -247,6 +249,17 @@ class MatpowerLuoResult:
     leaf_local_parametric_obbt_rejected_cut_count: int = 0
     leaf_local_parametric_obbt_time_limit_count: int = 0
     leaf_local_parametric_obbt_work_seconds: float = 0.0
+    leaf_feasibility_cut_attempted_count: int = 0
+    leaf_feasibility_cut_required_count: int = 0
+    leaf_feasibility_cut_count: int = 0
+    leaf_feasibility_cut_solver_failure_count: int = 0
+    leaf_feasibility_cut_certificate_failure_count: int = 0
+    leaf_feasibility_cut_time_limit_count: int = 0
+    leaf_feasibility_cut_refinement_solve_count: int = 0
+    leaf_feasibility_cut_refinement_solver_failure_count: int = 0
+    leaf_feasibility_cut_max_dual_objective_gap: float = 0.0
+    leaf_feasibility_cut_max_dual_relative_gap: float = 0.0
+    leaf_feasibility_cut_min_anchor_margin: float = float("inf")
 
 
 @dataclass(frozen=True)
@@ -1475,6 +1488,71 @@ def solve_matpower_luo_decomposition(
             oracle.leaf_parametric_bundle.local_parametric_obbt_wall_seconds
             if oracle.leaf_parametric_bundle is not None else 0.0
             for oracle in oracles
+        ),
+        leaf_feasibility_cut_attempted_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_attempted_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_required_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_required_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_solver_failure_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_solver_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_certificate_failure_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_certificate_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_time_limit_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_time_limit_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_refinement_solve_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_refinement_solve_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_refinement_solver_failure_count=sum(
+            oracle.leaf_parametric_bundle.feasibility_cut_refinement_solver_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_feasibility_cut_max_dual_objective_gap=max(
+            (
+                oracle.leaf_parametric_bundle.max_feasibility_dual_objective_gap
+                for oracle in oracles
+                if oracle.leaf_parametric_bundle is not None
+            ),
+            default=0.0,
+        ),
+        leaf_feasibility_cut_max_dual_relative_gap=max(
+            (
+                oracle.leaf_parametric_bundle.max_feasibility_dual_relative_gap
+                for oracle in oracles
+                if oracle.leaf_parametric_bundle is not None
+            ),
+            default=0.0,
+        ),
+        leaf_feasibility_cut_min_anchor_margin=min(
+            (
+                oracle.leaf_parametric_bundle.min_feasibility_anchor_margin
+                for oracle in oracles
+                if oracle.leaf_parametric_bundle is not None
+                and oracle.leaf_parametric_bundle.feasibility_cut_count > 0
+            ),
+            default=float("inf"),
         ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
@@ -2861,11 +2939,19 @@ def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
         return False
     cut_value = cut.value(y_current)
     tolerance = 1e-7 * max(1.0, abs(oracle.lower_bound), abs(cut_value))
-    return (
+    valid = (
         math.isfinite(cut_value)
         and abs(cut.cglp_objective - cut_value) <= tolerance
         and cut_value <= oracle.lower_bound + tolerance
     )
+    if not valid or not leaf_parametric:
+        return valid
+    closure_tolerance = max(
+        LEAF_CGLP_SELECTED_ABSOLUTE_TOLERANCE,
+        LEAF_CGLP_SELECTED_RELATIVE_TOLERANCE
+        * max(1.0, abs(oracle.lower_bound), abs(cut_value)),
+    )
+    return oracle.lower_bound - cut_value <= closure_tolerance
 
 
 def _selected_perspective_complement_node_cut(oracle, layout, tap_vector):

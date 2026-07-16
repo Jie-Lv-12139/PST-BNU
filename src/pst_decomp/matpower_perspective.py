@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 from typing import Any, Literal, Sequence
 
@@ -90,6 +90,40 @@ class MatpowerPerspectiveRecourseCut:
         return float(
             self.constant
             + sum(coefficient * float(value) for coefficient, value in zip(self.coefficients, y))
+        )
+
+
+@dataclass(frozen=True)
+class MatpowerPerspectiveFeasibilityCut:
+    coefficients: tuple[float, ...]
+    constant: float
+    anchor: tuple[float, ...]
+    primal_slack: float
+    dual_objective: float
+    dual_objective_gap: float
+    solver_status: str
+    softened_constraint_count: int
+    numerical_profile: str = "default"
+
+    @property
+    def dual_scale(self) -> float:
+        return max(1.0, abs(self.primal_slack), abs(self.dual_objective))
+
+    @property
+    def dual_relative_gap(self) -> float:
+        if not math.isfinite(self.dual_objective_gap):
+            return float("inf")
+        return self.dual_objective_gap / self.dual_scale
+
+    def value(self, y: Sequence[int | float]) -> float:
+        if len(y) != len(self.coefficients):
+            raise ValueError("perspective feasibility cut y width mismatch")
+        return float(
+            self.constant
+            + sum(
+                coefficient * float(value)
+                for coefficient, value in zip(self.coefficients, y)
+            )
         )
 
 
@@ -461,6 +495,7 @@ class _PerspectiveModel:
     y_anchor: tuple[float, ...]
     objective_constant: float
     objective_sign: float
+    selector_block_sizes: tuple[int, ...]
     artificial_slack: Any | None = None
     artificial_penalty: float = 0.0
     softened_constraint_count: int = 0
@@ -613,6 +648,77 @@ def solve_matpower_perspective_complete_recourse_cut(
     )
 
 
+def solve_matpower_perspective_feasibility_cut(
+    study: MatpowerPSTCase,
+    y_anchor: Sequence[float],
+    *,
+    bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+    time_limit_seconds: float | None = None,
+    numerical_profile: str = "default",
+) -> MatpowerPerspectiveFeasibilityCut:
+    model = _build_problem(
+        study,
+        _normalise_anchor(study, y_anchor),
+        bounds or build_matpower_root_bounds(study),
+        variable_name=None,
+        sense="lower",
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
+        artificial_penalty=1.0,
+    )
+    if model.artificial_slack is None:
+        raise RuntimeError("feasibility model did not create artificial slack")
+    feasibility_model = replace(
+        model,
+        problem=cp.Problem(cp.Minimize(model.artificial_slack), model.constraints),
+        objective_constant=0.0,
+        objective_sign=1.0,
+        artificial_penalty=0.0,
+    )
+    primal, dual, gap = solve_perspective_problem(
+        feasibility_model.problem,
+        feasibility_model.constraints,
+        0.0,
+        time_limit_seconds=time_limit_seconds,
+        numerical_profile=numerical_profile,
+    )
+    coefficients = _link_gradient(feasibility_model)
+    margin = (
+        gap
+        + RECOURSE_DUAL_RELATIVE_SAFETY * max(1.0, abs(primal), abs(dual))
+        + RECOURSE_DUAL_ABSOLUTE_SAFETY
+    )
+    certified_dual = dual - margin
+    constant = certified_dual - sum(
+        coefficient * value
+        for coefficient, value in zip(
+            coefficients,
+            feasibility_model.y_anchor,
+        )
+    )
+    coefficients, constant = _center_selector_affine_at_anchor(
+        coefficients,
+        constant,
+        feasibility_model.y_anchor,
+        feasibility_model.selector_block_sizes,
+    )
+    return MatpowerPerspectiveFeasibilityCut(
+        coefficients=coefficients,
+        constant=float(constant),
+        anchor=feasibility_model.y_anchor,
+        primal_slack=primal,
+        dual_objective=dual,
+        dual_objective_gap=gap,
+        solver_status=str(feasibility_model.problem.status),
+        softened_constraint_count=feasibility_model.softened_constraint_count,
+        numerical_profile=numerical_profile,
+    )
+
+
 def _solve_recourse_model_cut(
     model,
     time_limit_seconds,
@@ -636,6 +742,12 @@ def _solve_recourse_model_cut(
     constant = certified_dual - sum(
         coefficient * value
         for coefficient, value in zip(coefficients, model.y_anchor)
+    )
+    coefficients, constant = _center_selector_affine_at_anchor(
+        coefficients,
+        constant,
+        model.y_anchor,
+        model.selector_block_sizes,
     )
     return MatpowerPerspectiveRecourseCut(
         coefficients=coefficients,
@@ -931,6 +1043,7 @@ def _build_problem(
         y_anchor=tuple(y_anchor),
         objective_constant=objective_constant,
         objective_sign=objective_sign,
+        selector_block_sizes=layout.block_sizes,
         artificial_slack=artificial_slack,
         artificial_penalty=(
             0.0 if artificial_penalty is None else artificial_penalty
@@ -1368,3 +1481,28 @@ def _link_gradient(model: _PerspectiveModel) -> tuple[float, ...]:
         for index, coefficient in enumerate(link.y_coefficients):
             gradient[index] += dual * coefficient
     return tuple(gradient)
+
+
+def _center_selector_affine_at_anchor(
+    coefficients: Sequence[float],
+    constant: float,
+    anchor: Sequence[float],
+    block_sizes: Sequence[int],
+) -> tuple[tuple[float, ...], float]:
+    centered: list[float] = []
+    centered_constant = float(constant)
+    offset = 0
+    for size in block_sizes:
+        stop = offset + int(size)
+        block_coefficients = tuple(float(value) for value in coefficients[offset:stop])
+        block_anchor = tuple(float(value) for value in anchor[offset:stop])
+        shift = sum(
+            coefficient * value
+            for coefficient, value in zip(block_coefficients, block_anchor)
+        )
+        centered.extend(coefficient - shift for coefficient in block_coefficients)
+        centered_constant += shift
+        offset = stop
+    if offset != len(coefficients) or len(anchor) != len(coefficients):
+        raise ValueError("selector affine centering width mismatch")
+    return tuple(centered), float(centered_constant)

@@ -260,6 +260,9 @@ class PGLibPublicationComparatorRow:
     leaf_parametric_max_dual_relative_gap: float | None = None
     leaf_parametric_failures: tuple[PGLibLeafParametricFailure, ...] = ()
     leaf_local_parametric_obbt_work_seconds: float = 0.0
+    leaf_feasibility_cut_max_dual_objective_gap: float | None = None
+    leaf_feasibility_cut_max_dual_relative_gap: float | None = None
+    leaf_feasibility_cut_min_anchor_margin: float | None = None
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -1550,6 +1553,26 @@ def _luo_row(result: MatpowerLuoResult):
                 "leaf_local_parametric_obbt_time_limit_count",
                 0,
             )
+            or getattr(
+                result,
+                "leaf_feasibility_cut_solver_failure_count",
+                0,
+            )
+            or getattr(
+                result,
+                "leaf_feasibility_cut_certificate_failure_count",
+                0,
+            )
+            or getattr(
+                result,
+                "leaf_feasibility_cut_time_limit_count",
+                0,
+            )
+            or getattr(
+                result,
+                "leaf_feasibility_cut_refinement_solver_failure_count",
+                0,
+            )
             or getattr(result, "scenario_parallel_worker_failure_count", 0)
             else result.status
         ),
@@ -1573,6 +1596,12 @@ def _luo_row(result: MatpowerLuoResult):
             + getattr(
                 result,
                 "leaf_local_parametric_obbt_attempted_problem_count",
+                0,
+            )
+            + getattr(result, "leaf_feasibility_cut_attempted_count", 0)
+            + getattr(
+                result,
+                "leaf_feasibility_cut_refinement_solve_count",
                 0,
             )
         ),
@@ -1671,6 +1700,26 @@ def _luo_row(result: MatpowerLuoResult):
             (
                 "leaf_local_parametric_obbt_cut",
                 getattr(result, "leaf_local_parametric_obbt_cut_count", 0),
+            ),
+            (
+                "leaf_feasibility_cut_attempt",
+                getattr(result, "leaf_feasibility_cut_attempted_count", 0),
+            ),
+            (
+                "leaf_feasibility_cut_required",
+                getattr(result, "leaf_feasibility_cut_required_count", 0),
+            ),
+            (
+                "leaf_feasibility_cut",
+                getattr(result, "leaf_feasibility_cut_count", 0),
+            ),
+            (
+                "leaf_feasibility_cut_refinement_solve",
+                getattr(
+                    result,
+                    "leaf_feasibility_cut_refinement_solve_count",
+                    0,
+                ),
             ),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
@@ -1794,6 +1843,62 @@ def _luo_row(result: MatpowerLuoResult):
             else ()
         ) + (
             ((
+                "leaf_feasibility_cut_solver_failure",
+                getattr(
+                    result,
+                    "leaf_feasibility_cut_solver_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_feasibility_cut_solver_failure_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_feasibility_cut_certificate_failure",
+                getattr(
+                    result,
+                    "leaf_feasibility_cut_certificate_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_feasibility_cut_certificate_failure_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_feasibility_cut_time_limit",
+                getattr(
+                    result,
+                    "leaf_feasibility_cut_time_limit_count",
+                    0,
+                ),
+            ),)
+            if getattr(result, "leaf_feasibility_cut_time_limit_count", 0)
+            else ()
+        ) + (
+            ((
+                "leaf_feasibility_cut_refinement_solver_failure",
+                getattr(
+                    result,
+                    "leaf_feasibility_cut_refinement_solver_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_feasibility_cut_refinement_solver_failure_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
                 "perspective_obbt_solver_failure",
                 result.perspective_obbt_solver_failure_count,
             ),)
@@ -1910,6 +2015,21 @@ def _luo_row(result: MatpowerLuoResult):
             result,
             "leaf_local_parametric_obbt_work_seconds",
             0.0,
+        ),
+        leaf_feasibility_cut_max_dual_objective_gap=getattr(
+            result,
+            "leaf_feasibility_cut_max_dual_objective_gap",
+            None,
+        ),
+        leaf_feasibility_cut_max_dual_relative_gap=getattr(
+            result,
+            "leaf_feasibility_cut_max_dual_relative_gap",
+            None,
+        ),
+        leaf_feasibility_cut_min_anchor_margin=getattr(
+            result,
+            "leaf_feasibility_cut_min_anchor_margin",
+            None,
         ),
     )
 
@@ -2137,6 +2257,29 @@ def render_pglib_publication_benchmark_report(
             f"{row.scenario_oracle_concurrency_ratio:.3f} | "
             f"{row.scenario_parallel_worker_failure_count} |"
             for row in resource_rows
+        )
+    feasibility_rows = tuple(
+        row
+        for row in result.rows
+        if row.cuts_by_family_dict.get("leaf_feasibility_cut_attempt", 0)
+    )
+    if feasibility_rows:
+        lines.extend((
+            "",
+            "## Leaf Feasibility Regions",
+            "",
+            "| Method | Attempts | Required | Accepted | Max absolute dual gap | Max relative dual gap | Min anchor margin |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ))
+        lines.extend(
+            f"| {row.method} | "
+            f"{row.cuts_by_family_dict.get('leaf_feasibility_cut_attempt', 0)} | "
+            f"{row.cuts_by_family_dict.get('leaf_feasibility_cut_required', 0)} | "
+            f"{row.cuts_by_family_dict.get('leaf_feasibility_cut', 0)} | "
+            f"{_finite_text(row.leaf_feasibility_cut_max_dual_objective_gap, '.3e')} | "
+            f"{_finite_text(row.leaf_feasibility_cut_max_dual_relative_gap, '.3e')} | "
+            f"{_finite_text(row.leaf_feasibility_cut_min_anchor_margin, '.3e')} |"
+            for row in feasibility_rows
         )
     leaf_failures = tuple(
         (row.method, failure)

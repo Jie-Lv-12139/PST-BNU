@@ -148,13 +148,18 @@ def strict_luo_status(cuts, oracles, final_master):
 
 def _oracle_has_complete_leaf_certificate(oracle):
     bundle = getattr(oracle, "leaf_parametric_bundle", None)
-    if (
-        getattr(oracle, "leaf_parametric_status", None) == "PASS"
-        and bundle is not None
-        and getattr(bundle, "complete", False)
-    ):
+    leaf_status = getattr(oracle, "leaf_parametric_status", None)
+    if bundle is not None or leaf_status not in {
+        None,
+        "NOT_ATTEMPTED",
+        "NOT_APPLICABLE_ROOT_VIEW",
+        "INFEASIBLE",
+    }:
         return (
-            oracle.frontier_leaf_count > 0
+            leaf_status == "PASS"
+            and bundle is not None
+            and getattr(bundle, "complete", False)
+            and oracle.frontier_leaf_count > 0
             and bundle.frontier_leaf_count == oracle.frontier_leaf_count
             and len(bundle.cuts) == oracle.frontier_leaf_count
         )

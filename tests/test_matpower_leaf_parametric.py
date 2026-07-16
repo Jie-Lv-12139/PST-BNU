@@ -117,6 +117,22 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             self.spatial.certified_infeasible_leaf_count,
         )
         self.assertGreater(self.bundle.artificial_leaf_count, 0)
+        self.assertEqual(
+            self.bundle.feasibility_cut_attempted_count,
+            self.spatial.certified_infeasible_leaf_count,
+        )
+        self.assertEqual(
+            self.bundle.feasibility_cut_required_count,
+            self.spatial.certified_infeasible_leaf_count,
+        )
+        self.assertEqual(
+            self.bundle.feasibility_cut_count,
+            self.bundle.feasibility_cut_required_count,
+        )
+        self.assertGreater(
+            self.bundle.min_feasibility_anchor_margin,
+            leaf_parametric_module.LEAF_FEASIBILITY_ANCHOR_MARGIN_TOLERANCE,
+        )
         self.assertLessEqual(self.bundle.max_dual_objective_gap, 1e-4)
         self.assertTrue(math.isfinite(self.bundle.max_dual_relative_gap))
         self.assertTrue(self.bundle.dual_audit_pass)
@@ -277,12 +293,50 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                 )
                 if node.solver_status in SOLVED_STATUSES:
                     leaf_lower_bounds.append(node.lower_bound)
+                    record = next(
+                        item
+                        for item in self.bundle.cuts
+                        if item.leaf_id == leaf.leaf_id
+                    )
+                    if record.feasibility_cut is not None:
+                        self.assertLessEqual(
+                            record.feasibility_cut.value(
+                                self.layout.encode(taps)
+                            ),
+                            5e-6,
+                        )
             with self.subTest(taps=taps):
                 self.assertTrue(leaf_lower_bounds)
                 self.assertLessEqual(
                     cut.value(self.layout.encode(taps)),
                     min(leaf_lower_bounds) + 5e-4,
                 )
+
+    def test_infeasible_leaf_feasibility_regions_exclude_only_the_anchor(self):
+        base = leaf_parametric_module.product_simplex_region(
+            self.layout.block_sizes
+        )
+        anchor = self.layout.encode(self.taps)
+        records = tuple(
+            record
+            for record in self.bundle.cuts
+            if record.feasibility_cut is not None
+        )
+
+        self.assertEqual(
+            len(records),
+            self.bundle.feasibility_cut_required_count,
+        )
+        for record in records:
+            region = leaf_parametric_module._leaf_parametric_first_stage_region(
+                base,
+                record,
+            )
+            self.assertFalse(region.contains(anchor))
+            self.assertGreater(
+                record.feasibility_cut.value(anchor),
+                leaf_parametric_module.LEAF_FEASIBILITY_ANCHOR_MARGIN_TOLERANCE,
+            )
 
     def test_local_parametric_obbt_selects_material_fixed_tap_rows(self):
         targets = select_matpower_leaf_parametric_obbt_targets(
