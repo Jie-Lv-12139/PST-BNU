@@ -419,7 +419,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 luo_initial_tap_policy="unknown",
             )
 
-    def test_luo_row_downgrades_and_exposes_obbt_solver_failures(self):
+    def test_luo_row_exposes_optional_obbt_failures_without_downgrade(self):
         oracle = SimpleNamespace(
             tap_vector=(-1,),
             ac_balance_residual=0.0,
@@ -511,7 +511,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
 
         row = benchmark_module._luo_row(result)
 
-        self.assertEqual(row.status, "PARTIAL")
+        self.assertEqual(row.status, "PASS")
         self.assertEqual(row.cuts_by_family_dict["obbt_solver_failure"], 2)
         self.assertEqual(row.leaves, 1)
         self.assertEqual(row.dual_backed_leaves, 1)
@@ -583,7 +583,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             }
         )
         local_failure_row = benchmark_module._luo_row(local_failure_result)
-        self.assertEqual(local_failure_row.status, "PARTIAL")
+        self.assertEqual(local_failure_row.status, "PASS")
         self.assertEqual(
             local_failure_row.cuts_by_family_dict[
                 "leaf_local_parametric_obbt_solver_failure"
@@ -599,7 +599,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             }
         )
         perspective_row = benchmark_module._luo_row(perspective_result)
-        self.assertEqual(perspective_row.status, "PARTIAL")
+        self.assertEqual(perspective_row.status, "PASS")
         self.assertEqual(
             perspective_row.to_record()["cuts_by_family"][
                 "perspective_obbt_solver_failure"
@@ -615,7 +615,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             }
         )
         limited_row = benchmark_module._luo_row(limited_result)
-        self.assertEqual(limited_row.status, "PARTIAL")
+        self.assertEqual(limited_row.status, "PASS")
         self.assertEqual(
             limited_row.cuts_by_family_dict["perspective_obbt_time_limit"],
             1,

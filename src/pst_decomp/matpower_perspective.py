@@ -603,6 +603,7 @@ def solve_matpower_perspective_recourse_cut(
     cycle_mccormick_cuts: Sequence[Any] = (),
     cycle_sdp_cuts: Sequence[Any] = (),
     time_limit_seconds: float | None = None,
+    numerical_profile: str = "default",
 ) -> MatpowerPerspectiveRecourseCut:
     model = _build_problem(
         study,
@@ -614,7 +615,11 @@ def solve_matpower_perspective_recourse_cut(
         cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
         cycle_sdp_cuts=tuple(cycle_sdp_cuts),
     )
-    return _solve_recourse_model_cut(model, time_limit_seconds)
+    return _solve_recourse_model_cut(
+        model,
+        time_limit_seconds,
+        numerical_profile=numerical_profile,
+    )
 
 
 def solve_matpower_perspective_complete_recourse_cut(

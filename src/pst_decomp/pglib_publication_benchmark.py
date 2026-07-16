@@ -1527,30 +1527,12 @@ def _luo_row(result: MatpowerLuoResult):
         method=result.method,
         status=(
             "PARTIAL"
-            if result.obbt_solver_failure_count
-            or result.perspective_obbt_solver_failure_count
-            or result.perspective_obbt_time_limit_count
-            or getattr(result, "leaf_parametric_solver_failure_count", 0)
+            if getattr(result, "leaf_parametric_solver_failure_count", 0)
             or getattr(result, "leaf_parametric_certificate_failure_count", 0)
             or getattr(result, "leaf_parametric_time_limit_count", 0)
             or getattr(
                 result,
                 "leaf_parametric_refinement_solver_failure_count",
-                0,
-            )
-            or getattr(
-                result,
-                "leaf_local_parametric_obbt_solver_failure_count",
-                0,
-            )
-            or getattr(
-                result,
-                "leaf_local_parametric_obbt_rejected_cut_count",
-                0,
-            )
-            or getattr(
-                result,
-                "leaf_local_parametric_obbt_time_limit_count",
                 0,
             )
             or getattr(

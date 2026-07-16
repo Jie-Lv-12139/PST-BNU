@@ -22,7 +22,10 @@ from pst_decomp.matpower_leaf_parametric import (
 from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 from pst_decomp.matpower_obbt import solve_matpower_obbt_bounds
-from pst_decomp.matpower_perspective import MatpowerPerspectiveRecourseCut
+from pst_decomp.matpower_perspective import (
+    MatpowerPerspectiveFeasibilityCut,
+    MatpowerPerspectiveRecourseCut,
+)
 from pst_decomp.matpower_spatial_bnb import (
     MatpowerSpatialLeaf,
     solve_matpower_fixed_tap_spatial_bnb,
@@ -117,6 +120,16 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             self.spatial.certified_infeasible_leaf_count,
         )
         self.assertGreater(self.bundle.artificial_leaf_count, 0)
+        self.assertTrue(all(
+            record.cut.artificial_penalty == 0.0
+            for record in self.bundle.cuts
+            if record.fixed_node_status in SOLVED_STATUSES
+        ))
+        self.assertTrue(all(
+            record.cut.artificial_penalty == 1e6
+            for record in self.bundle.cuts
+            if record.feasibility_cut is not None
+        ))
         self.assertEqual(
             self.bundle.feasibility_cut_attempted_count,
             self.spatial.certified_infeasible_leaf_count,
@@ -235,7 +248,7 @@ class MatpowerLeafParametricTests(unittest.TestCase):
 
         with patch.object(
             leaf_parametric_module,
-            "solve_matpower_perspective_complete_recourse_cut",
+            "_solve_leaf_parametric_recourse_cut",
             side_effect=(
                 recourse(0.1, "default"),
                 recourse(1e-5, "balanced_equilibration"),
@@ -262,6 +275,79 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             solve_cut.call_args_list[1].kwargs["numerical_profile"],
             "balanced_equilibration",
         )
+
+    def test_zero_margin_infeasible_leaf_replaces_artificial_recourse(self):
+        leaf = next(
+            item
+            for item in self.spatial.leaves
+            if item.node.solver_status not in SOLVED_STATUSES
+        )
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+        artificial = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=10.0,
+            anchor=anchor,
+            primal_objective=10.0,
+            dual_objective=10.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            artificial_slack=1e-4,
+            artificial_penalty=1e6,
+            softened_constraint_count=1,
+        )
+        zero_margin = MatpowerPerspectiveFeasibilityCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=0.0,
+            anchor=anchor,
+            primal_slack=0.0,
+            dual_objective=0.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            softened_constraint_count=1,
+        )
+        hard = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=20.0,
+            anchor=anchor,
+            primal_objective=20.0,
+            dual_objective=20.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+        )
+
+        with (
+            patch.object(
+                leaf_parametric_module,
+                "_solve_leaf_parametric_recourse_cut",
+                return_value=artificial,
+            ),
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_feasibility_cut",
+                return_value=zero_margin,
+            ),
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_recourse_cut",
+                return_value=hard,
+            ) as solve_hard,
+        ):
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (leaf,),
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertEqual(bundle.feasibility_cut_attempted_count, 1)
+        self.assertEqual(bundle.feasibility_cut_required_count, 0)
+        self.assertEqual(bundle.feasibility_cut_count, 0)
+        self.assertEqual(bundle.artificial_leaf_count, 0)
+        self.assertIs(bundle.cuts[0].cut, hard)
+        self.assertIsNone(bundle.cuts[0].feasibility_cut)
+        self.assertEqual(bundle.cuts[0].cut.artificial_penalty, 0.0)
+        solve_hard.assert_called_once()
 
     def test_leaf_cglp_closes_selected_spatial_lower_bound(self):
         cut = self.cglp.scenario_cut

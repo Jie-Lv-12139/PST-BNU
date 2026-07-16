@@ -2713,3 +2713,42 @@ large run for a valid decomposition.
   `(1,-1)`. Selected-point closure plus finiteness gives a high-confidence
   route to a positive exactness result; larger four-PST and G3 campaigns remain
   blocked until this controlled row closes.
+
+## 2026-07-16 Controlled Case30 Two-PST Run And Hard-Recourse Gate
+
+- The first authorized `B1+M` run used the nine-point domain on case30 branches
+  `(0,17)`, cost-free taps `(-1,0,1)`, one nominal scenario, seven spatial
+  nodes, two common CPU cores, and a 900-second Luo wall limit. Independent B1
+  certified the unique nonzero truth tap `(1,-1)` at objective
+  `8013.706667091434`. M found the same tap with objective
+  `8013.706667091443`, AC balance residual `7.58e-13`, zero limit violation,
+  and strict/integrated Kocuk-Luo status `PASS`.
+- The run is nevertheless recorded as `PARTIAL`, not closure complete. It
+  evaluated eight of nine points before the wall limit and stopped at LB
+  `6660.201140401003`, UB `8013.706667091443`, gap `16.8898810865%`. No
+  all-leaf parametric CGLP entered the master. Optional strengthening also
+  reported 16 fixed-node OBBT failures, one global pOBBT timeout, and five
+  node-local pOBBT failures; one required leaf bundle timed out. The committed
+  artifact is
+  `pglib_case30_pst2_comparators_leaf-feasibility-968a6bc-b1-m-core2-900s`.
+- Diagnosis isolated the dominant defect: every leaf used finite-penalty
+  complete recourse, even when its hard all-`y` recourse was feasible. The
+  optimizer could exchange a tiny violation for lower operating cost, making a
+  valid but weak selected-point row. Solved fixed-tap leaves now use hard
+  recourse directly. A fixed-tap-infeasible leaf still starts with artificial
+  recourse; a positive minimum-slack certificate supplies its local feasibility
+  region, while a numerically zero margin triggers a hard-recourse replacement
+  rather than retaining the weak artificial objective.
+- A bounded truth-tap gate after this correction retained 31 global pOBBT rows
+  and completed seven nodes/four leaves in `13.12 s` of leaf-bundle work. Its
+  oracle LB/UB were `8013.705734400628 / 8013.706667091443`; the hard leaf row
+  gave selected value `8013.702133`, and the full-leaf CGLP gave the same value,
+  only `0.003601` below the spatial LB, with maximum reconstruction residual
+  `8.57e-10`. Crucially, `supports_master=true`. Together with the finite
+  nine-point domain and independent nonzero B1 truth, this authorizes one
+  1200-second same-case closure run, not a larger campaign.
+- OBBT and pOBBT auxiliary problems are optional valid strengthening: a failed
+  auxiliary contributes no row and can slow convergence, but cannot invalidate
+  retained bounds. Their failure and timeout counts remain visible without
+  alone downgrading the algorithm row. Required leaf recourse, leaf feasibility,
+  CGLP, AC, or worker-certificate failures still force `PARTIAL`.

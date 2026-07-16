@@ -43,7 +43,7 @@ second-stage AC/SOCP recourse equations.
 | Luo first-stage master, all-scenario oracle scheduling, scenario cuts, CGLP, ambiguity aggregation, and outer loop | `matpower_luo_master.py`, `matpower_cglp.py`, `luo_mehrotra_decomposition.py`, `matpower_luo.py`, `matpower_luo_support.py` |
 | Kocuk lifted SOCP, EC/AT and cycle separation, OBBT, spatial branching, and terminal box cover | `matpower_socp.py`, `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` |
 | Mainline parameterized perspective and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
-| All-`y` spatial-leaf dual rows, artificial complete recourse, and full-leaf CGLP | `matpower_leaf_parametric.py`, `matpower_perspective.py`, `matpower_cglp.py`, `matpower_luo.py` |
+| All-`y` spatial-leaf hard/complete recourse dual rows, feasibility regions, and full-leaf CGLP | `matpower_leaf_parametric.py`, `matpower_perspective.py`, `matpower_cglp.py`, `matpower_luo.py` |
 | PST first-stage selector and tap-dependent second-stage AC/SOCP coefficients | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py`, `matpower_direct_disjunction.py` |
 | Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
 | Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
@@ -170,15 +170,29 @@ The JSON cut-family ledger records numerical failures as
 `perspective_obbt_solver_failure` and budget expiry as
 `perspective_obbt_time_limit`. On expiry, every already certified pOBBT row is
 retained and every unstarted or unfinished row is omitted. This only weakens
-the relaxation; it cannot invalidate a retained lower bound or cut. The
-publication row is conservatively labeled `PARTIAL` whenever either event is
-present.
+the relaxation; it cannot invalidate a retained lower bound or cut. Therefore
+fixed-node OBBT, global pOBBT, and node-local pOBBT failures or time limits stay
+visible in the ledger but do not by themselves downgrade an otherwise complete
+algorithm row. Missing required leaf recourse, feasibility, CGLP, or physical
+AC certificates still make the row `PARTIAL`.
 
 ## Product-Simplex BNU/CGLP And Luo Aggregation
 
 The theory-aligned leaf-parametric path uses the complete spatial frontier,
-not only leaves that are feasible at the incumbent tap. For terminal partition
-box `B_v`, it constructs a factorized perspective relaxation
+not only leaves that are feasible at the incumbent tap. For a terminal
+partition box `B_v` that is solved at the selected tap, it directly solves the
+hard factorized perspective recourse
+
+```text
+Q_v(y) = min f(x)
+         s.t. hard product-copy links and x in B_v,
+              conic, balance, cycle, and pOBBT rows.
+```
+
+Its audited dual supplies the strongest available physical leaf row at the
+anchor without allowing a finite artificial penalty to trade a small violation
+for lower operating cost. If the fixed-tap Kocuk node is solver-certified
+infeasible, the path first constructs the complete-recourse model
 
 ```text
 phi_v^M(y) = min f(x) + M rho_v
@@ -199,7 +213,12 @@ when the leaf is infeasible at the incumbent tap. A solver-audited dual at
 phi_v^M(y) >= R_v^T y + S_v
 ```
 
-for every first-stage tap vector. This is the required Luo node row. The model
+for every first-stage tap vector. A separate minimum-slack dual then decides
+whether the artificial row may be restricted by a positive-margin leaf
+feasibility region. If that margin is numerically nonpositive, no exclusion is
+valid; the implementation instead solves the hard all-`y` leaf recourse and
+replaces the artificial objective row. Failure of that required hard solve
+makes the bundle incomplete. These are the required Luo node rows. The model
 includes the leaf's constant spatial partition box, EC/AT rows, retained cycle
 rows, and global pOBBT rows. It deliberately excludes fixed-`y^k` OBBT bounds:
 those bounds may accelerate the Kocuk search node but are not valid
@@ -238,9 +257,10 @@ solver failures are charged separately in the publication ledger.
 
 An incomplete bundle cannot enter this CGLP. The legacy selected/complement
 row remains a conservative fallback, and publication accounting marks any
-leaf solver failure, certificate failure, or time limit as `PARTIAL`. The
-feature is disabled by default until its nonzero case5 and bounded case30 gates
-are recorded.
+required leaf solver failure, certificate failure, or time limit as `PARTIAL`.
+Optional OBBT strengthening failures only omit the uncertified row. The
+all-leaf path remains an explicit experiment option; its nonzero case5 and
+bounded case30 gates are recorded in the project log.
 
 The continuous first-stage region is the product-simplex defined by nonnegative
 selectors and one equality per PST block. For selected pure vector `k^*`, the
@@ -1744,7 +1764,9 @@ V_v^r=\left\{y\in\prod_p\Delta(T_p):\phi_v^r(y)\le0\right\}.
 If the certified value `phi_v^r(y^r)` is positive, `V_v^r` excludes the
 current point from this leaf only. It does not declare `y^r` globally
 infeasible, and it makes no claim that the leaf is infeasible for every `y`.
-If the minimum slack is numerically zero, no exclusion row is installed.
+If the minimum slack is numerically zero, no exclusion row is installed. In
+that case the implementation must obtain an audited dual from the hard all-`y`
+leaf recourse; otherwise the complete frontier bundle is rejected.
 
 Let `g_v^r(y)` be the affine dual lower bound from the penalized
 complete-recourse leaf objective `f_omega(x)+M rho_v`. For every physical leaf
@@ -1761,8 +1783,11 @@ Hence the node epigraph term
 \{(\eta,y):y\in V_v^r,\ \eta\ge g_v^r(y)\}
 ```
 
-is valid for the physical recourse union. Leaves without a positive certified
-minimum-slack margin retain the full product-simplex region. Every
+is valid for the physical recourse union. A fixed-tap-solved leaf uses the same
+epigraph construction with the hard-recourse dual and the full product-simplex
+region. A fixed-tap-infeasible leaf without a positive certified minimum-slack
+margin likewise retains the full region, but its artificial objective row is
+replaced by a hard-recourse dual. Every
 positive-margin row must have a solved conic status, finite coefficients, an
 accepted absolute-or-relative dual gap, and a strictly positive certified
 anchor margin. A missing required row makes the all-leaf bundle ineligible
@@ -2407,8 +2432,11 @@ The controlled B2 row separates `75 s` pOBBT, `165 s` MISOCP, and `60 s` AC
 limits. Its measured combined wall is `222.974 s`; it selects cost-free nonzero
 tap `(6,6,-3,-6)`, returns physical AC UB `37722.37543428651`, solver-backed
 LB `37529.66195088319`, gap `0.510873139%`, AC residual `5.543e-11`, and zero
-limit violation. Its row remains `PARTIAL` because pOBBT expires after retaining
-66 valid cuts, not because the direct MISOCP or physical audit failed. B2 is
+limit violation. That historical artifact was labeled `PARTIAL` under the
+former conservative accounting because pOBBT expired after retaining 66 valid
+cuts, not because the direct MISOCP or physical audit failed. Under the current
+validity-based policy, that optional expiry remains visible but does not alone
+downgrade a complete row. B2 is
 strictly better than both B5 and M in UB, LB, gap, and wall time on this case.
 An earlier diagnostic applied the same nominal `225 s` limit independently to
 MISOCP and AC and consumed `422.434 s`; it is retained as an overshoot pilot and
