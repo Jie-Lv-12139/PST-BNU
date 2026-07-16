@@ -139,6 +139,12 @@ class _PerspectiveLink:
     upper_bounds: tuple[float, ...]
 
 
+@dataclass(frozen=True)
+class _PerspectiveParametricLink:
+    constraint: Any
+    y_coefficients: tuple[float, ...]
+
+
 def build_matpower_direct_disjunction_model(
     study: MatpowerPSTCase,
     *,
@@ -301,6 +307,7 @@ class _PerspectiveModel:
     problem: cp.Problem
     constraints: tuple[Any, ...]
     links: tuple[_PerspectiveLink, ...]
+    parametric_links: tuple[_PerspectiveParametricLink, ...]
     variables: _PerspectiveVariables
     x_names: tuple[str, ...]
     y_anchor: tuple[float, ...]
@@ -406,6 +413,8 @@ def solve_matpower_perspective_recourse_cut(
     y_anchor: Sequence[float],
     *,
     bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    time_limit_seconds: float | None = None,
 ) -> MatpowerPerspectiveRecourseCut:
     model = _build_problem(
         study,
@@ -413,11 +422,13 @@ def solve_matpower_perspective_recourse_cut(
         bounds or build_matpower_root_bounds(study),
         variable_name=None,
         sense="lower",
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
     )
     primal, dual, gap = solve_perspective_problem(
         model.problem,
         model.constraints,
         model.objective_constant,
+        time_limit_seconds=time_limit_seconds,
     )
     coefficients = _link_gradient(model)
     certified_dual = dual - gap - 1e-8
@@ -577,7 +588,15 @@ def _default_obbt_names(study) -> tuple[str, ...]:
     )
 
 
-def _build_problem(study, y_anchor, bounds, *, variable_name, sense) -> _PerspectiveModel:
+def _build_problem(
+    study,
+    y_anchor,
+    bounds,
+    *,
+    variable_name,
+    sense,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+) -> _PerspectiveModel:
     layout = study.selector_layout
     names = _x_names(study)
     y = cp.Parameter(layout.width, nonneg=True, value=np.asarray(y_anchor))
@@ -589,6 +608,14 @@ def _build_problem(study, y_anchor, bounds, *, variable_name, sense) -> _Perspec
         *aggregate_links,
     ]
     _add_aggregate_constraints(study, bounds, variables, constraints)
+    x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
+    parametric_links = _add_global_parametric_obbt_constraints(
+        names,
+        y,
+        x,
+        tuple(parametric_obbt_cuts),
+        constraints,
+    )
     objective, objective_constant, objective_sign = _perspective_objective(
         study, variables, names, variable_name, sense
     )
@@ -596,6 +623,7 @@ def _build_problem(study, y_anchor, bounds, *, variable_name, sense) -> _Perspec
         problem=cp.Problem(cp.Minimize(objective), constraints),
         constraints=tuple(constraints),
         links=links,
+        parametric_links=parametric_links,
         variables=variables,
         x_names=names,
         y_anchor=tuple(y_anchor),
@@ -692,7 +720,8 @@ def _add_global_parametric_obbt_constraints(
     x,
     cuts,
     constraints,
-) -> None:
+) -> tuple[_PerspectiveParametricLink, ...]:
+    links: tuple[_PerspectiveParametricLink, ...] = ()
     for cut in cuts:
         if len(cut.bound_coefficients) != int(selector.shape[0]):
             raise ValueError("parametric OBBT selector width mismatch")
@@ -705,11 +734,22 @@ def _add_global_parametric_obbt_constraints(
         bound = cut.bound_constant + cp.sum(
             cp.multiply(np.asarray(cut.bound_coefficients), selector)
         )
-        constraints.append(
+        constraint = (
             x[variable_index] >= bound
             if cut.sense == "lower"
             else x[variable_index] <= bound
         )
+        constraints.append(constraint)
+        links += (
+            _PerspectiveParametricLink(
+                constraint=constraint,
+                y_coefficients=tuple(
+                    float(value if cut.sense == "lower" else -value)
+                    for value in cut.bound_coefficients
+                ),
+            ),
+        )
+    return links
 
 
 def _add_aggregate_constraints(study, bounds, variables, constraints) -> None:
@@ -918,7 +958,7 @@ def _perspective_objective(study, variables, names, variable_name, sense):
 
 
 def _link_gradient(model: _PerspectiveModel) -> tuple[float, ...]:
-    return tuple(
+    gradient = [
         float(
             np.dot(
                 np.asarray(link.lower.dual_value, dtype=float).ravel(),
@@ -930,4 +970,9 @@ def _link_gradient(model: _PerspectiveModel) -> tuple[float, ...]:
             )
         )
         for link in model.links
-    )
+    ]
+    for link in model.parametric_links:
+        dual = float(np.asarray(link.constraint.dual_value, dtype=float).item())
+        for index, coefficient in enumerate(link.y_coefficients):
+            gradient[index] += dual * coefficient
+    return tuple(gradient)

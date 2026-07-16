@@ -2376,3 +2376,25 @@ large run for a valid decomposition.
   `9.290e-13`, and maximum limit violation is zero. The one-row matrix remains
   `PARTIAL` by design, but this direct feasibility evidence makes one bounded
   M-only post-change run a justified next experiment rather than a blind retry.
+- The authorized M-only run recovered robust zero-tap UB
+  `8266.047715049306` with balance residual `6.722e-13` and zero violation. It
+  also produced two root-first CGLP rows, one spatial-refinement row, six
+  branching oracles, 14 dual-backed and 15 certified-infeasible leaves, zero
+  missing-dual leaves, and strict/integrated Kocuk-Luo `PASS`. The structural
+  fixes therefore worked. The row still ended `PARTIAL` at `301.234 s`: LB
+  remained `4203.795025518763`, gap was `49.1438%`, and the incumbent stayed at
+  the all-zero tap. The declared nonzero/gap gate failed, so B5 and G3 were not
+  started.
+- Inspection of the accepted master rows isolated the remaining performance
+  defect. The selected/complement BNU construction is valid and finite, but on
+  every unvisited product-one-hot point it reverts to the global floor. With
+  four 13-tap PSTs this behaves like pointwise progress over 28,561 vectors.
+  Repetition or a larger node budget cannot fix that master geometry.
+- Added a solver-backed global strengthening path under focused regression.
+  Every evaluated vector may now anchor one factorized-perspective recourse
+  solve per scenario with the retained global pOBBT rows. The link and pOBBT
+  dual gradient gives an affine all-domain lower row, which is ambiguity-
+  aggregated and installed alongside the exact Kocuk BNU/CGLP rows. No other
+  tap vector is materialized or evaluated. This implementation is not yet
+  frozen into formal G3; it must first retain the nonzero case5 closure and
+  demonstrate actual LB movement in a bounded gate.

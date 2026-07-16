@@ -52,9 +52,15 @@ from .matpower_luo_support import (
 )
 from .matpower_perspective import (
     MatpowerPerspectiveOBBTPool,
+    MatpowerPerspectiveRecourseCut,
     MatpowerPerspectiveRootFloor,
     build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
+    solve_matpower_perspective_recourse_cut,
+)
+from .matpower_perspective_solver import (
+    PerspectiveSolverFailure,
+    PerspectiveTimeLimit,
 )
 from .matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
 from .matpower_uncertainty import (
@@ -64,6 +70,7 @@ from .matpower_uncertainty import (
 from .parametric_obbt import ParametricOBBTCut
 Method = Literal["B3", "B4", "B5", "M"]
 ScenarioParallelBackend = Literal["auto", "sequential", "spawn_process"]
+SELECTED_PERSPECTIVE_CUT_MAX_WALL_SECONDS = 10.0
 @dataclass(frozen=True)
 class MatpowerLuoOracle:
     scenario_name: str
@@ -103,6 +110,9 @@ class MatpowerLuoOracle:
     branch_phase_wall_seconds: float = 0.0
     continuation_wall_fraction: float | None = None
     continuation_budget_reached: bool = False
+    selected_perspective_cut: MatpowerPerspectiveRecourseCut | None = None
+    selected_perspective_cut_status: str = "NOT_ATTEMPTED"
+    selected_perspective_cut_wall_seconds: float = 0.0
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -193,6 +203,11 @@ class MatpowerLuoResult:
     branch_phase_work_seconds: float = 0.0
     spatial_continuation_wall_fraction: float | None = None
     continuation_budget_oracle_count: int = 0
+    selected_perspective_master_cut_count: int = 0
+    selected_perspective_oracle_cut_count: int = 0
+    selected_perspective_solver_failure_count: int = 0
+    selected_perspective_time_limit_count: int = 0
+    selected_perspective_work_seconds: float = 0.0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -637,6 +652,15 @@ def solve_matpower_luo_decomposition(
                 incumbent_upper = candidate_upper
                 incumbent_tap = selected_tap
                 incumbent_probabilities = upper_probabilities
+        selected_perspective_bundle = (
+            _build_aggregated_selected_perspective_cut(
+                oracles=scenario_oracles,
+                layout=layout,
+                selected_tap=selected_tap,
+                nominal=nominal,
+                total_variation_radius=total_variation_radius,
+            )
+        )
         root_oracles: tuple[MatpowerLuoOracle, ...] = ()
         if method == "M":
             root_views = tuple(
@@ -684,7 +708,7 @@ def solve_matpower_luo_decomposition(
         )
         if final_bundle is not None and refinement_is_distinct:
             generated_bundles += ((final_bundle, scenario_oracles),)
-        if not generated_bundles:
+        if not generated_bundles and selected_perspective_bundle is None:
             termination_reason = (
                 "wall_time_limit"
                 if wall_limit is not None
@@ -692,12 +716,24 @@ def solve_matpower_luo_decomposition(
                 else "oracle_incomplete"
             )
             break
-        new_cuts = tuple(bundle[0][0] for bundle in generated_bundles)
+        selected_perspective_cuts = (
+            (selected_perspective_bundle[0],)
+            if selected_perspective_bundle is not None
+            else ()
+        )
+        new_cuts = selected_perspective_cuts + tuple(
+            bundle[0][0] for bundle in generated_bundles
+        )
         cuts += new_cuts
         for _bundle, backing_oracles in generated_bundles:
             cglp_backing_oracles += tuple(backing_oracles)
-        lower_probabilities = generated_bundles[-1][0][1]
-        lower_bound_oracles = generated_bundles[-1][1]
+        if generated_bundles:
+            lower_probabilities = generated_bundles[-1][0][1]
+            lower_bound_oracles = generated_bundles[-1][1]
+        else:
+            assert selected_perspective_bundle is not None
+            lower_probabilities = selected_perspective_bundle[1]
+            lower_bound_oracles = scenario_oracles
 
         updated_master = solve_factorized_master(
             study,
@@ -1049,6 +1085,28 @@ def solve_matpower_luo_decomposition(
         ),
         continuation_budget_oracle_count=sum(
             oracle.continuation_budget_reached for oracle in oracles
+        ),
+        selected_perspective_master_cut_count=sum(
+            cut.source == "luo_selected_perspective_dual_cut"
+            for cut in cuts
+        ),
+        selected_perspective_oracle_cut_count=sum(
+            oracle.selected_perspective_cut is not None
+            for oracle in oracles
+        ),
+        selected_perspective_solver_failure_count=sum(
+            oracle.selected_perspective_cut_status
+            in {"SOLVER_FAILURE", "CERTIFICATE_FAILURE"}
+            for oracle in oracles
+        ),
+        selected_perspective_time_limit_count=sum(
+            oracle.selected_perspective_cut_status
+            in {"TIME_LIMIT", "WALL_TIME_LIMIT"}
+            for oracle in oracles
+        ),
+        selected_perspective_work_seconds=sum(
+            oracle.selected_perspective_cut_wall_seconds
+            for oracle in oracles
         ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
@@ -1513,6 +1571,74 @@ def _build_aggregated_luo_cut(
     )
 
 
+def _build_aggregated_selected_perspective_cut(
+    *,
+    oracles,
+    layout,
+    selected_tap,
+    nominal,
+    total_variation_radius,
+):
+    cuts = tuple(oracle.selected_perspective_cut for oracle in oracles)
+    if not cuts or any(cut is None for cut in cuts):
+        return None
+    y_current = layout.encode(selected_tap)
+    scenario_cuts: tuple[ScenarioCut, ...] = ()
+    for oracle, cut in zip(oracles, cuts):
+        assert cut is not None
+        value = cut.value(y_current)
+        tolerance = 1e-5 * max(1.0, abs(value), abs(oracle.lower_bound))
+        if (
+            cut.solver_status not in SOLVED_STATUSES
+            or tuple(cut.anchor) != tuple(float(value) for value in y_current)
+            or len(cut.coefficients) != layout.width
+            or not math.isfinite(value)
+            or not math.isfinite(cut.constant)
+            or any(not math.isfinite(coefficient) for coefficient in cut.coefficients)
+            or not math.isfinite(cut.dual_objective_gap)
+            or cut.dual_objective_gap > 1e-4
+            or value > oracle.lower_bound + tolerance
+        ):
+            return None
+        scenario_cuts += (
+            ScenarioCut(
+                scenario=oracle.scenario_name,
+                coefficients=cut.coefficients,
+                constant=cut.constant,
+                leaf_count=1,
+                cglp_objective=value,
+                node_ids=(
+                    f"{oracle.scenario_name}_selected_perspective_root",
+                ),
+            ),
+        )
+    values = tuple(cut.value(y_current) for cut in scenario_cuts)
+    probabilities = solve_worst_case_distribution(
+        values,
+        nominal=nominal,
+        total_variation_radius=total_variation_radius,
+    )
+    aggregate = aggregate_scenario_cuts(
+        probabilities=probabilities,
+        scenario_cuts=scenario_cuts,
+    )
+    return (
+        MatpowerMasterCut(
+            coefficients=aggregate.coefficients,
+            constant=aggregate.constant,
+            source="luo_selected_perspective_dual_cut",
+            selected_tap_vector=selected_tap,
+            scenario_names=aggregate.scenario_names,
+            probabilities=aggregate.probabilities,
+            cglp_certificate_count=0,
+            max_cglp_certificate_residual=0.0,
+            raw_dual_row_count=0,
+            missing_dual_row_count=0,
+        ),
+        probabilities,
+    )
+
+
 def _kocuk_ac_warm_start(node, study) -> MatpowerACOPFWarmStart | None:
     if node.solver_status not in SOLVED_STATUSES:
         return None
@@ -1537,6 +1663,53 @@ def _kocuk_ac_warm_start(node, study) -> MatpowerACOPFWarmStart | None:
         vm=tuple(math.sqrt(value) for value in v_sq),
         va_deg=tuple(math.degrees(value) for value in theta),
     )
+
+
+def _solve_selected_perspective_cut(
+    context,
+    tap_vector,
+    pobbt_cuts,
+    *,
+    remaining_wall_seconds,
+):
+    if (
+        remaining_wall_seconds is not None
+        and remaining_wall_seconds <= 0.0
+    ):
+        return None, "WALL_TIME_LIMIT", 0.0
+    cut_limit = (
+        SELECTED_PERSPECTIVE_CUT_MAX_WALL_SECONDS
+        if remaining_wall_seconds is None
+        else min(
+            SELECTED_PERSPECTIVE_CUT_MAX_WALL_SECONDS,
+            remaining_wall_seconds,
+        )
+    )
+    cut_start = time.perf_counter()
+    try:
+        cut = solve_matpower_perspective_recourse_cut(
+            context.study,
+            context.study.selector_layout.encode(tap_vector),
+            bounds=build_matpower_root_bounds(context.study),
+            parametric_obbt_cuts=pobbt_cuts,
+            time_limit_seconds=cut_limit,
+        )
+    except PerspectiveTimeLimit:
+        return None, "TIME_LIMIT", time.perf_counter() - cut_start
+    except PerspectiveSolverFailure:
+        return None, "SOLVER_FAILURE", time.perf_counter() - cut_start
+    y = context.study.selector_layout.encode(tap_vector)
+    value = cut.value(y)
+    tolerance = 1e-6 * max(1.0, abs(cut.primal_objective), abs(value))
+    if (
+        cut.solver_status not in SOLVED_STATUSES
+        or not math.isfinite(value)
+        or not math.isfinite(cut.dual_objective_gap)
+        or cut.dual_objective_gap > 1e-4
+        or value > cut.primal_objective + tolerance
+    ):
+        return None, "CERTIFICATE_FAILURE", time.perf_counter() - cut_start
+    return cut, "PASS", time.perf_counter() - cut_start
 
 
 def _solve_oracle(
@@ -1603,6 +1776,21 @@ def _solve_oracle(
         frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
             _frontier_certificate_counts((node,), leaf_nodes)
         )
+        remaining_for_cut = (
+            max_wall_seconds - (time.perf_counter() - oracle_start)
+            if max_wall_seconds is not None
+            else None
+        )
+        selected_cut, selected_cut_status, selected_cut_wall = (
+            (None, "INFEASIBLE", 0.0)
+            if ac.status == "INFEASIBLE"
+            else _solve_selected_perspective_cut(
+                context,
+                tap_vector,
+                pobbt_cuts,
+                remaining_wall_seconds=remaining_for_cut,
+            )
+        )
         return _oracle_record(
             context,
             tap_vector,
@@ -1626,6 +1814,9 @@ def _solve_oracle(
             frontier_leaf_count=frontier_leaf_count,
             certified_infeasible_leaf_count=infeasible_leaf_count,
             missing_dual_leaf_count=missing_dual_leaf_count,
+            selected_perspective_cut=selected_cut,
+            selected_perspective_cut_status=selected_cut_status,
+            selected_perspective_cut_wall_seconds=selected_cut_wall,
         )
     spatial = solve_matpower_fixed_tap_spatial_bnb(
         context.study,
@@ -1646,6 +1837,21 @@ def _solve_oracle(
     dual_leaf_nodes = _dual_backed_nodes(frontier_nodes)
     frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
         _frontier_certificate_counts(frontier_nodes, dual_leaf_nodes)
+    )
+    remaining_for_cut = (
+        max_wall_seconds - (time.perf_counter() - oracle_start)
+        if max_wall_seconds is not None
+        else None
+    )
+    selected_cut, selected_cut_status, selected_cut_wall = (
+        (None, "INFEASIBLE", 0.0)
+        if spatial.ac_result.status == "INFEASIBLE"
+        else _solve_selected_perspective_cut(
+            context,
+            tap_vector,
+            pobbt_cuts,
+            remaining_wall_seconds=remaining_for_cut,
+        )
     )
     return _oracle_record(
         context,
@@ -1691,6 +1897,9 @@ def _solve_oracle(
         continuation_budget_reached=getattr(
             spatial, "continuation_budget_reached", False
         ),
+        selected_perspective_cut=selected_cut,
+        selected_perspective_cut_status=selected_cut_status,
+        selected_perspective_cut_wall_seconds=selected_cut_wall,
     )
 def _solve_branching_certificate_oracle(
     context,
@@ -1802,6 +2011,9 @@ def _oracle_record(
     branch_phase_wall_seconds=0.0,
     continuation_wall_fraction=None,
     continuation_budget_reached=False,
+    selected_perspective_cut=None,
+    selected_perspective_cut_status="NOT_ATTEMPTED",
+    selected_perspective_cut_wall_seconds=0.0,
 ):
     resolved_frontier_leaf_count = (
         len(leaf_nodes)
@@ -1863,6 +2075,11 @@ def _oracle_record(
         branch_phase_wall_seconds=branch_phase_wall_seconds,
         continuation_wall_fraction=continuation_wall_fraction,
         continuation_budget_reached=continuation_budget_reached,
+        selected_perspective_cut=selected_perspective_cut,
+        selected_perspective_cut_status=selected_perspective_cut_status,
+        selected_perspective_cut_wall_seconds=(
+            selected_perspective_cut_wall_seconds
+        ),
     )
 
 

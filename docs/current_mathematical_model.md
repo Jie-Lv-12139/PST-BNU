@@ -112,6 +112,17 @@ cross-product is formed. Solver duals yield scenario recourse cuts
 Q_w(y) >= alpha_w + sum_p sum_k beta_{w,p,k} y_{p,k}.
 ```
 
+The additive anchor set supplies the initial master floor, but it does not
+contain Cartesian pure combinations. At every evaluated tap vector, the active
+Luo path therefore solves one additional factorized perspective recourse SOCP
+per scenario at that pure anchor, with all retained global pOBBT rows. Its link
+and pOBBT duals generate a globally valid selected-perspective cut of the same
+affine form. The ambiguity oracle aggregates these rows and installs them next
+to, not instead of, the Kocuk leaf BNU/CGLP cut. This gives one solver-backed
+global row per selected point without materializing any other tap vector;
+local Kocuk/CGLP rows still provide the exact selected-point closure needed by
+the finite Luo argument.
+
 Variable-level parametric OBBT rows retain the globally valid form
 
 ```text

@@ -663,6 +663,18 @@ is `9.290e-13`, and maximum limit violation is zero. The containing one-row
 matrix is intentionally `PARTIAL`, while its B0 row and scenario audit are
 `PASS`. This evidence authorizes one post-change M gate; it does not authorize
 B5 or formal G3 unless M itself returns the declared closure evidence.
+That M gate recovered the same audited zero-tap UB `8266.047715049306` and,
+unlike the preceding attempts, produced two root-first CGLP cuts, one spatial
+refinement CGLP cut, six branching oracles, zero missing-dual leaves, and
+strict/integrated `PASS`. It nevertheless stopped at `301.234 s` with LB
+`4203.7950255`, gap `49.144%`, and an all-zero incumbent. The nonzero/gap gate
+therefore failed and neither B5 nor formal G3 was launched. The binding issue
+is now the selected/complement CGLP geometry: outside each visited product
+point, the row falls back to the global floor over `13^4` combinations. The
+next implementation step adds one globally valid factorized-perspective dual
+row, including retained pOBBT dual terms, at each evaluated point. This is an
+algorithmic lower-bound strengthening, not a physical-model or success-rule
+change, and must pass small-case closure before the G3 plans are refreshed.
 Inspecting the exact 60-run suite plan is
 computation-free:
 

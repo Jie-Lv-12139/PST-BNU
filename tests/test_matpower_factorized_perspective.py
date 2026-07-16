@@ -341,6 +341,34 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
                 self.uniform_recourse.primal_objective + certified_tolerance,
             )
 
+    def test_recourse_cut_includes_global_parametric_obbt_dual_gradient(self):
+        selected_taps = (0, 0)
+        selected_y = self.layout.encode(selected_taps)
+        cut = solve_matpower_perspective_recourse_cut(
+            self.study,
+            selected_y,
+            bounds=self.bounds,
+            parametric_obbt_cuts=self.obbt_pool.cuts,
+        )
+
+        self.assertAlmostEqual(
+            cut.value(selected_y),
+            cut.dual_objective - cut.dual_objective_gap - 1e-8,
+            delta=1e-6,
+        )
+        for taps in self.audit_taps:
+            fixed = solve_matpower_kocuk_node(
+                self.study,
+                taps,
+                self.bounds,
+                parametric_obbt_cuts=self.obbt_pool.cuts,
+            )
+            with self.subTest(taps=taps):
+                self.assertLessEqual(
+                    cut.value(self.layout.encode(taps)),
+                    fixed.lower_bound + 5e-4,
+                )
+
     def test_anchor_validation_applies_to_each_product_simplex_block(self):
         invalid_anchors = (
             (1.0, 0.0, 0.0),

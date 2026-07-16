@@ -19,6 +19,7 @@ from pst_decomp.matpower_luo import (
 )
 from pst_decomp.luo_mehrotra_decomposition import ScenarioCut
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_perspective import MatpowerPerspectiveRecourseCut
 from pst_decomp.matpower_uncertainty import (
     build_load_scenario_set_from_bus_factors,
 )
@@ -290,6 +291,50 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(
             result.iterations[0].generated_cut_source,
             "luo_bnu_cglp_b3",
+        )
+
+    def test_selected_perspective_cut_advances_master_when_cglp_is_incomplete(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        anchor = tuple(float(value) for value in layout.encode((0,)))
+        perspective = MatpowerPerspectiveRecourseCut(
+            coefficients=(0.0, 100.0, 0.0),
+            constant=19_899.0,
+            anchor=anchor,
+            primal_objective=20_000.0,
+            dual_objective=20_000.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+        )
+        oracle = replace(
+            make_mock_zero_gap_oracle(20_000.0),
+            upper_bound=math.inf,
+            coverage_status="PARTIAL",
+            raw_dual_row_count=0,
+            ac_status="TIME_LIMIT",
+            selected_perspective_cut=perspective,
+            selected_perspective_cut_status="PASS",
+        )
+        with patch.object(matpower_luo, "_solve_oracle", return_value=oracle):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                initial_tap_vector=(0,),
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(result.termination_reason, "iteration_limit")
+        self.assertEqual(result.cglp_cut_count, 0)
+        self.assertEqual(result.selected_perspective_master_cut_count, 1)
+        self.assertEqual(result.selected_perspective_oracle_cut_count, 1)
+        self.assertIn(
+            "luo_selected_perspective_dual_cut",
+            tuple(cut.source for cut in result.cuts),
+        )
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_selected_perspective_dual_cut",
         )
 
     def test_declared_initial_tap_is_evaluated_before_master_selection(self):

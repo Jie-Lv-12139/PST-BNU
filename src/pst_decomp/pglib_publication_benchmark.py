@@ -1483,6 +1483,14 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(result, "spatial_refinement_cglp_cut_count", 0),
             ),
             ("perspective_master", result.perspective_master_cut_count),
+            (
+                "selected_perspective_master",
+                getattr(result, "selected_perspective_master_cut_count", 0),
+            ),
+            (
+                "selected_perspective_oracle",
+                getattr(result, "selected_perspective_oracle_cut_count", 0),
+            ),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
         ) + (
@@ -1492,6 +1500,24 @@ def _luo_row(result: MatpowerLuoResult):
         ) + (
             (("obbt_solver_failure", result.obbt_solver_failure_count),)
             if result.obbt_solver_failure_count
+            else ()
+        ) + (
+            ((
+                "selected_perspective_solver_failure",
+                getattr(
+                    result,
+                    "selected_perspective_solver_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(result, "selected_perspective_solver_failure_count", 0)
+            else ()
+        ) + (
+            ((
+                "selected_perspective_time_limit",
+                getattr(result, "selected_perspective_time_limit_count", 0),
+            ),)
+            if getattr(result, "selected_perspective_time_limit_count", 0)
             else ()
         ) + (
             ((
