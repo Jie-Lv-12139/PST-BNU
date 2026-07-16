@@ -2990,10 +2990,17 @@ large run for a valid decomposition.
   proves a `0.25` reserve caps the main oracle at 75 seconds and still supplies
   25 seconds to a genuine three-node certificate. The complete Luo plus
   congestion-stress test modules pass 38 tests in `600.977 s`.
-- The only authorized rerun uses total wall `2100 s`, explicit certificate
-  reserve `300 s`, and hence the same `1800 s` main budget that already closed
-  the first run. The identical `rho=0.2` heavy row remains blocked until this
-  rerun reaches full strict/integrated `PASS`; no parameter sweep or blind
+- A phase-timing audit rejected the preliminary 300-second reserve before it
+  consumed compute. The certificate's unchanged `0.35` leaf-parametric share
+  would leave only 195 seconds for its spatial phase. On the identical
+  incumbent, measured roots take `170.65-172.88 s`, the observed three-node
+  spatial path takes about `240.40 s`, and the slowest complete seven-node
+  spatial path takes about `311.60 s`. Leaf construction takes only
+  `3.90-8.71 s`. The only authorized rerun therefore uses total wall `2300 s`,
+  explicit reserve `500 s`, and the same `1800 s` main budget. This supplies
+  `325 s` to the spatial certificate and `175 s` to leaf construction, each
+  above its same-incumbent observation. The `rho=0.2` row remains blocked until
+  the rerun reaches full strict/integrated `PASS`; no parameter sweep or blind
   compute escalation is authorized.
 - Diagnostic artifact:
   `pglib_case30_pst2_congestion_stress_m_training-rho0p0-s1710.json`, SHA-256

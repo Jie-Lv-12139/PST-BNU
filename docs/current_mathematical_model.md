@@ -2604,9 +2604,14 @@ therefore remain `PARTIAL`.
 
 The controlled rerun uses the same model, scenarios, tap domain, zero cost,
 initial point, workers, and all algorithmic tolerances. Its only change is the
-scheduler above: `T=2100 s` and `kappa=300/2100`, reproducing the successful
-1800-second main budget while reserving 300 seconds for the mandatory final
-certificate. The `rho=0.2` row remains unauthorized until this identical
+scheduler above. A phase-timing audit rejected a preliminary 300-second reserve
+before execution: the fixed `0.35` leaf-parametric share would leave only 195
+seconds for a spatial phase whose same-incumbent measurements require about 240
+seconds for three nodes and at most 312 seconds for seven nodes. The accepted
+schedule is therefore `T=2300 s` and `kappa=500/2300`. It reproduces the
+successful 1800-second main budget, supplies 325 seconds to the certificate's
+spatial phase, and leaves 175 seconds for a leaf phase previously measured at
+4-9 seconds. The `rho=0.2` row remains unauthorized until this identical
 `rho=0` rerun returns strict and integrated `PASS`.
 
 ## Remaining Publication Gaps

@@ -3,6 +3,9 @@ from dataclasses import replace
 
 from experiments.run_pglib_case30_congestion_stress_screen import _radius_rows
 from experiments.run_pglib_case30_congestion_stress_training import (
+    DEFAULT_CERTIFICATE_RESERVE_SECONDS,
+    DEFAULT_WALL_SECONDS,
+    _default_output,
     _load_and_validate_screen,
 )
 from pst_decomp.matpower_congestion_stress import (
@@ -100,6 +103,18 @@ class MatpowerCongestionStressTests(unittest.TestCase):
         self.assertEqual(nominal["expected_tap_vector"], (1, -1))
         self.assertEqual(robust["expected_tap_vector"], (1, 0))
         self.assertEqual(nominal["sha256"], robust["sha256"])
+
+    def test_training_default_preserves_main_budget_and_names_reserve(self):
+        self.assertEqual(
+            DEFAULT_WALL_SECONDS - DEFAULT_CERTIFICATE_RESERVE_SECONDS,
+            1800.0,
+        )
+        self.assertEqual(DEFAULT_CERTIFICATE_RESERVE_SECONDS, 500.0)
+        self.assertEqual(
+            _default_output(0.0, DEFAULT_CERTIFICATE_RESERVE_SECONDS).name,
+            "pglib_case30_pst2_congestion_stress_m_training-"
+            "rho0p0-certreserve500-s1710.json",
+        )
 
 
 if __name__ == "__main__":
