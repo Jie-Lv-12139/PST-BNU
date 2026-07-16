@@ -1,6 +1,7 @@
 import unittest
 from dataclasses import replace
 
+from experiments.run_pglib_case30_congestion_stress_screen import _radius_rows
 from pst_decomp.matpower_congestion_stress import (
     CONGESTION_STRESS_GENERATOR,
     CongestionStressGeneratorConfig,
@@ -66,6 +67,23 @@ class MatpowerCongestionStressTests(unittest.TestCase):
                 accepted_profile_a_index=4,
                 accepted_profile_b_index=4,
             )
+
+    def test_radius_rows_execute_and_detect_a_positive_radius_switch(self):
+        taps = ((-1, 0), (1, 0))
+        ac_rows = (
+            {"scenario_index": 0, "tap_vector": [-1, 0], "objective": 1.0},
+            {"scenario_index": 1, "tap_vector": [-1, 0], "objective": 3.0},
+            {"scenario_index": 0, "tap_vector": [1, 0], "objective": 2.01},
+            {"scenario_index": 1, "tap_vector": [1, 0], "objective": 2.01},
+        )
+
+        rows = _radius_rows(ac_rows, taps, 2, (0.5, 0.5))
+
+        self.assertEqual(len(rows), 4)
+        self.assertEqual(rows[0]["best_tap_vector"], [-1, 0])
+        self.assertEqual(rows[-1]["best_tap_vector"], [1, 0])
+        self.assertGreater(rows[0]["runner_up_margin"], 0.0)
+        self.assertGreater(rows[-1]["runner_up_margin"], 0.0)
 
 
 if __name__ == "__main__":

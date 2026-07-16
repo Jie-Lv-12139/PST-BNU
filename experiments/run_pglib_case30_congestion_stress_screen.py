@@ -112,7 +112,7 @@ def _finite_or_none(value):
 
 def _radius_rows(ac_rows, tap_vectors, scenario_count, nominal_probabilities):
     matrix = {
-        tuple(row["tap_vector"]): {
+        tap: {
             int(row["scenario_index"]): row["objective"]
             for row in ac_rows
             if tuple(row["tap_vector"]) == tap
