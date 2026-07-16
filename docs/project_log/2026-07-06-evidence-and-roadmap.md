@@ -2550,3 +2550,14 @@ large run for a valid decomposition.
   reproduction is the next eligible run. Case30 and all larger campaigns stay
   blocked until the case5 algorithm row has zero leaf solver, certificate, and
   timeout failures.
+- The diagnostic reproduction at commit `612a05c` added a scale-relative
+  safety deduction to every recourse row and used a `1e-8` relative audit. It
+  still remained `PARTIAL`, now with two explicitly identified physical leaves
+  at tap `(2)`: scenario draw 0 leaf 10 had absolute/relative gaps
+  `1.6916e-3 / 8.3971e-8`, and draw 1 leaf 13 had
+  `6.0102e-3 / 2.9960e-7`. Both had zero artificial slack. The selected tap,
+  strict/integrated statuses, AC residual, limits, and final LB/UB were
+  unchanged. This rules out treating the issue as only an artificial-objective
+  scale threshold; the next change must improve failed-leaf dual numerics or
+  conservatively refine them, not launch case30 or keep raising one global
+  tolerance.
