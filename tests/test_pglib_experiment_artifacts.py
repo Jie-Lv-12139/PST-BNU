@@ -346,6 +346,56 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertLessEqual(truth["relative_gap"], 1e-6)
         self.assertGreater(truth["winner_dominance_margin"], 0.0)
 
+    def test_case30_congestion_stress_screen_is_positive_but_partial(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_congestion_stress_ac_screen-s1710.json"
+            ).read_text()
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["screen_result"], "POSITIVE_CANDIDATE")
+        self.assertEqual(raw["go_gate"], "PASS_FOR_SOLVER_HEAVY_PILOT")
+        self.assertFalse(raw["formal_g4_authorized"])
+        self.assertTrue(raw["physical_complete"])
+        self.assertFalse(raw["cost_certification_complete"])
+        self.assertFalse(raw["tap_identity_certified"])
+        self.assertEqual(raw["pst_branch_indices"], [0, 17])
+        self.assertEqual(raw["pst_step_degrees"], [1.75, 1.75])
+        self.assertEqual(raw["tap_cost"], 0.0)
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(raw["ac_oracle_calls"], 37)
+        self.assertEqual(len(raw["ac_rows"]), 36)
+        self.assertEqual(len(raw["attempts"]), 2)
+        self.assertEqual(
+            sum(attempt["ac_oracle_calls"] for attempt in raw["attempts"]),
+            37,
+        )
+        self.assertEqual(raw["worker_failure_count"], 0)
+        self.assertTrue(
+            all(row["physical_status"] == "PASS" for row in raw["ac_rows"])
+        )
+        self.assertEqual(
+            {tuple(row["tap_vector"]) for row in raw["scenario_winners"]},
+            {(1, -1), (1, 0)},
+        )
+        radius_rows = raw["radius_rows"]
+        self.assertEqual(
+            [row["radius"] for row in radius_rows],
+            [0.0, 0.05, 0.1, 0.2],
+        )
+        self.assertEqual(radius_rows[0]["best_tap_vector"], [1, -1])
+        self.assertEqual(radius_rows[-1]["best_tap_vector"], [1, 0])
+        self.assertTrue(
+            all(
+                row["runner_up_margin"]
+                >= raw["minimum_radius_winner_margin_required"]
+                for row in radius_rows
+            )
+        )
+        json.dumps(raw, allow_nan=False)
+
     def test_case30_budgeted_pilot_is_strict_partial_evidence(self):
         raw = json.loads(
             (RESULTS / "pglib_case30_pst2_comparators_pilot.json").read_text()

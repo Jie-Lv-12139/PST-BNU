@@ -2925,3 +2925,38 @@ large run for a valid decomposition.
   has materially different scenario-wise optimal taps, and changes the robust
   AC-optimal tap over a predeclared radius grid. Only a family passing those
   cheap all-tap AC gates may enter solver-heavy M training and held-out OOS.
+
+## 2026-07-17 Positive Case30 Congestion-Stress AC Screen
+
+- A DC mechanism pre-screen first rejected the existing `1 degree` case30
+  setup: its tap winner stayed fixed across 1,494 total-load-preserving random
+  profiles inside `[0.8,1.2]`. A narrow step-size study then located an AC
+  crossover near `1.75 degrees`. This changes neither PST placement, the
+  three-position discrete domain, zero tap cost, nor second-stage physics; it
+  is a new pilot configuration and therefore cannot reuse the formal G4 label.
+- The committed generator deterministically builds four distinct
+  power-factor-preserving profiles from seed `2026071710`: nominal, one
+  DC-preselected redistribution, its `0.95` interpolation, and an opposing
+  redistribution. Every profile remains inside `[0.8,1.2]` and preserves total
+  active load exactly. The selection is explicitly post-hoc pilot scope, not a
+  held-out claim.
+- The full AC screen evaluates all nine factorized tap vectors in all four
+  scenarios. Its first 36-call, four-worker wave produced 35 physical
+  incumbents; one `(-1,0)` row in profile A had no 10-second incumbent. A
+  fingerprint-checked resume path was added and reran only that row for 30
+  seconds. The final artifact records both attempts, 37 calls, `390.04 s` of
+  solver work, `122.12 s` cumulative wall time, zero worker failures, and 36
+  physically passing rows.
+- Scenario winners contain `(1,0)` and `(1,-1)`. Full-L1 TV aggregation selects
+  `(1,-1)` for radii `0`, `0.05`, and `0.1`, then nonzero `(1,0)` for radius
+  `0.2`. Runner-up margins are `0.0316343`, `0.0207476`, `0.00986094`, and
+  `0.0119125`, each above the frozen `0.005` screen threshold. The physical
+  go gate is `PASS_FOR_SOLVER_HEAVY_PILOT`.
+- Top-level status remains `PARTIAL`. These are time-limited AC incumbents with
+  open global gaps, not certified AC tap identities, Kocuk-Luo training, or
+  formal G4 evidence. The next authorized work is one full `rho=0` M run using
+  the closed V4 solver path and the same four profiles. Only a strict and
+  integrated `PASS` matching `(1,-1)` authorizes the `rho=0.2` M run.
+- The JSON artifact is
+  `pglib_case30_pst2_congestion_stress_ac_screen-s1710.json`, SHA-256
+  `51969a513cfdacd1fbf8aa0f8e0b6475a3e32664cbd76cda11c153b1710a1650`.

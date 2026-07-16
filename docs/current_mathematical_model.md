@@ -2546,6 +2546,33 @@ artifact remains labeled
 multi-scenario correctness gate, not the preregistered G4 held-out DRO-benefit
 gate.
 
+## Case30 Congestion-Stress Physical Screen
+
+The original case30 `1 degree` spatial-load protocol did not change the
+physical AC-optimal tap over radii `(0,0.05,0.1,0.2)`, so its formal G4 run
+remains blocked. A bounded pilot now tests a different, explicitly post-hoc
+stress configuration before any Kocuk-Luo training: the same zero-cost PSTs
+remain on cycle branches `(0,17)` with the same three local positions, while
+their physical step is `1.75 degrees`. Four distinct power-factor-preserving
+load profiles stay in `[0.8,1.2]` and preserve total active load exactly. They
+were selected by a DC pre-screen and are not formal TEST data.
+
+The resumable fixed-tap AC screen covers all `4 x 9 = 36` physical combinations
+using 37 calls: 35 rows passed in the first 10-second wave, one unresolved row
+was retried alone for 30 seconds, and all final rows have balance and limit
+residuals at most `1e-6`. Scenario-wise incumbent winners include both `(1,0)`
+and `(1,-1)`. Under the full-L1 TV convention, the incumbent matrix selects
+`(1,-1)` at radii `0`, `0.05`, and `0.1`, then `(1,0)` at radius `0.2`; the
+four runner-up margins are approximately `0.0316`, `0.0207`, `0.00986`, and
+`0.0119`, all above the predeclared `0.005` screen threshold.
+
+This artifact is deliberately `PARTIAL`: the nonconvex AC global gaps are not
+closed, tap identity is not certified, the profile selection is a pilot, and
+the formal G4 plan still uses `1 degree`. It authorizes only two solver-backed
+Kocuk-Luo training pilots on the identical four profiles, first `rho=0` and
+then `rho=0.2` if the first closes. Formal protocol replacement, independent
+splits, and held-out benefit remain downstream gates.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -2553,6 +2580,7 @@ The current status is deliberately split:
 - small-case theory closure: `PASS`;
 - factorized Kocuk-Luo correctness/architecture closure: `PASS`;
 - four-scenario Kocuk-Luo/independent-AC exactness closure: `PASS`;
+- case30 physical radius-separation screen: `PARTIAL / POSITIVE_CANDIDATE`;
 - scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
 
 The main remaining gates are:

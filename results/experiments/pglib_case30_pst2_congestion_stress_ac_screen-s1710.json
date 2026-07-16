@@ -1,0 +1,2094 @@
+{
+  "ac_oracle_calls": 37,
+  "ac_relative_gap_tolerance": 1e-06,
+  "ac_rows": [
+    {
+      "lower_bound": 2385.190793159641,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 5.474207910254811e-13,
+      "objective": 8553.759922327532,
+      "physical_status": "PASS",
+      "relative_gap": 0.7211529415346724,
+      "runtime_seconds": 10.000628232955933,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1834.2964960477805,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 8.597461584985381e-13,
+      "objective": 8553.98190043229,
+      "physical_status": "PASS",
+      "relative_gap": 0.7855622659249395,
+      "runtime_seconds": 10.00040578842163,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1434.4927329444283,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 8.310692639687644e-13,
+      "objective": 8564.568748060723,
+      "physical_status": "PASS",
+      "relative_gap": 0.8325084688859272,
+      "runtime_seconds": 10.007261991500854,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1235.280615367011,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.007794100568757e-12,
+      "objective": 8208.40787152597,
+      "physical_status": "PASS",
+      "relative_gap": 0.8495103271303004,
+      "runtime_seconds": 10.000269174575806,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2338.8012030083714,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 6.72214838600402e-13,
+      "objective": 8208.515471225459,
+      "physical_status": "PASS",
+      "relative_gap": 0.7150762264861505,
+      "runtime_seconds": 10.002059936523438,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1750.8219017300805,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.2199596176131517e-12,
+      "objective": 8218.997158688559,
+      "physical_status": "PASS",
+      "relative_gap": 0.7869786461868731,
+      "runtime_seconds": 10.00044584274292,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1822.1903352127888,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 6.93120832535585e-13,
+      "objective": 7871.68078122189,
+      "physical_status": "PASS",
+      "relative_gap": 0.7685131821453338,
+      "runtime_seconds": 10.000388145446777,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2438.680983532618,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 7.37465859299121e-13,
+      "objective": 7871.63275164667,
+      "physical_status": "PASS",
+      "relative_gap": 0.6901937551618539,
+      "runtime_seconds": 10.000089883804321,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 4071.386866028574,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 4.614153139941158e-13,
+      "objective": 7882.000397020005,
+      "physical_status": "PASS",
+      "relative_gap": 0.4834576679838956,
+      "runtime_seconds": 10.000192880630493,
+      "scenario_factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1836.8433364906032,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 5.401994317466066e-13,
+      "objective": 8571.380497988821,
+      "physical_status": "PASS",
+      "relative_gap": 0.7857004088289398,
+      "runtime_seconds": 10.000078916549683,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 8485.062768457587,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 5.431964447096892e-13,
+      "objective": 8571.585587809504,
+      "physical_status": "PASS",
+      "relative_gap": 0.010094144014028219,
+      "runtime_seconds": 30.00026297569275,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1660.107238982729,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 6.932094586636933e-13,
+      "objective": 8582.151016672651,
+      "physical_status": "PASS",
+      "relative_gap": 0.8065628027568358,
+      "runtime_seconds": 10.000782012939453,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2010.2638667125832,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.1372920044977926e-12,
+      "objective": 8225.728284455367,
+      "physical_status": "PASS",
+      "relative_gap": 0.7556126585762023,
+      "runtime_seconds": 10.000108003616333,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 6399.323879470876,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 4.427228658594827e-13,
+      "objective": 8225.796719262433,
+      "physical_status": "PASS",
+      "relative_gap": 0.2220420589186804,
+      "runtime_seconds": 10.00023889541626,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 7563.271478955394,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.0954610584337692e-12,
+      "objective": 8236.253236003473,
+      "physical_status": "PASS",
+      "relative_gap": 0.08170969708729282,
+      "runtime_seconds": 10.00022292137146,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 5436.547675284873,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.3239043446020761e-12,
+      "objective": 7888.374206350898,
+      "physical_status": "PASS",
+      "relative_gap": 0.3108151904218831,
+      "runtime_seconds": 10.000118970870972,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1844.616634102786,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.0200256436595842e-12,
+      "objective": 7888.286565981529,
+      "physical_status": "PASS",
+      "relative_gap": 0.7661575021807968,
+      "runtime_seconds": 10.00043797492981,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1609.0817218535178,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 6.172850000927802e-13,
+      "objective": 7898.628624225563,
+      "physical_status": "PASS",
+      "relative_gap": 0.7962834058410635,
+      "runtime_seconds": 10.000093936920166,
+      "scenario_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 7950.5437908244285,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 9.558065995742263e-13,
+      "objective": 8570.411958663455,
+      "physical_status": "PASS",
+      "relative_gap": 0.07232653118995394,
+      "runtime_seconds": 10.000175952911377,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1491.64628837235,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.0155986234517702e-12,
+      "objective": 8570.617927461124,
+      "physical_status": "PASS",
+      "relative_gap": 0.8259581396584061,
+      "runtime_seconds": 10.00203800201416,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1738.407325323966,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.1158066395350464e-12,
+      "objective": 8581.184438355216,
+      "physical_status": "PASS",
+      "relative_gap": 0.7974163895657774,
+      "runtime_seconds": 10.00037407875061,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2223.2676157714914,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 6.146425689051667e-13,
+      "objective": 8224.780554592362,
+      "physical_status": "PASS",
+      "relative_gap": 0.7296866948589753,
+      "runtime_seconds": 10.000077962875366,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1402.4546389293491,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.7634670130529984e-12,
+      "objective": 8224.85098837989,
+      "physical_status": "PASS",
+      "relative_gap": 0.8294857085057536,
+      "runtime_seconds": 10.000396013259888,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2347.7090137524333,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 3.739009623192587e-13,
+      "objective": 8235.30878114419,
+      "physical_status": "PASS",
+      "relative_gap": 0.7149215559314765,
+      "runtime_seconds": 10.000363826751709,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 7166.949821456808,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 7.406790316506202e-13,
+      "objective": 7887.4575117915065,
+      "physical_status": "PASS",
+      "relative_gap": 0.09134853522285999,
+      "runtime_seconds": 10.000275135040283,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2040.8051555946336,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.1058406294777088e-12,
+      "objective": 7887.371891473407,
+      "physical_status": "PASS",
+      "relative_gap": 0.7412566335561237,
+      "runtime_seconds": 10.000396013259888,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2222.3324101157123,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 9.377279907942384e-13,
+      "objective": 7897.7152472477155,
+      "physical_status": "PASS",
+      "relative_gap": 0.7186107196141092,
+      "runtime_seconds": 10.008486032485962,
+      "scenario_factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2022.345501044079,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.0013375656669111e-12,
+      "objective": 8540.728236295674,
+      "physical_status": "PASS",
+      "relative_gap": 0.7632115851140557,
+      "runtime_seconds": 10.000335931777954,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 3815.879254356898,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.5439456112451874e-12,
+      "objective": 8541.322963928822,
+      "physical_status": "PASS",
+      "relative_gap": 0.5532449398679947,
+      "runtime_seconds": 10.005853176116943,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2060.8683944488234,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 8.369355723004879e-13,
+      "objective": 8552.30148484668,
+      "physical_status": "PASS",
+      "relative_gap": 0.7590276257098332,
+      "runtime_seconds": 10.000426054000854,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2050.7251310904066,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 5.127669576054134e-13,
+      "objective": 8195.648699782185,
+      "physical_status": "PASS",
+      "relative_gap": 0.749778790403143,
+      "runtime_seconds": 10.001206874847412,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1843.8036784342708,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 7.092676106829955e-13,
+      "objective": 8196.127882095789,
+      "physical_status": "PASS",
+      "relative_gap": 0.7750396644661915,
+      "runtime_seconds": 10.00113296508789,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 2298.1270230886716,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 8.191769283332481e-13,
+      "objective": 8207.000512109324,
+      "physical_status": "PASS",
+      "relative_gap": 0.7199796661767214,
+      "runtime_seconds": 10.000219106674194,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1418.7757862864612,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 8.26531030222941e-13,
+      "objective": 7859.543828530762,
+      "physical_status": "PASS",
+      "relative_gap": 0.8194836981331928,
+      "runtime_seconds": 10.000098943710327,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 5482.242658398622,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 5.734258394402724e-13,
+      "objective": 7859.891656168167,
+      "physical_status": "PASS",
+      "relative_gap": 0.30250404226674676,
+      "runtime_seconds": 10.000231981277466,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "lower_bound": 1419.3233751625776,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 8.468454038661248e-13,
+      "objective": 7870.654489241942,
+      "physical_status": "PASS",
+      "relative_gap": 0.8196689516605525,
+      "runtime_seconds": 10.0001380443573,
+      "scenario_factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    }
+  ],
+  "ac_solver_threads_per_worker": 1,
+  "attempts": [
+    {
+      "ac_oracle_calls": 36,
+      "ac_time_limit_seconds_per_solve": 10.0,
+      "attempt_index": 1,
+      "parallel_workers": 4,
+      "request_keys": [
+        [
+          0,
+          [
+            -1,
+            -1
+          ]
+        ],
+        [
+          0,
+          [
+            -1,
+            0
+          ]
+        ],
+        [
+          0,
+          [
+            -1,
+            1
+          ]
+        ],
+        [
+          0,
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          0,
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          0,
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          0,
+          [
+            1,
+            -1
+          ]
+        ],
+        [
+          0,
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          0,
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          1,
+          [
+            -1,
+            -1
+          ]
+        ],
+        [
+          1,
+          [
+            -1,
+            0
+          ]
+        ],
+        [
+          1,
+          [
+            -1,
+            1
+          ]
+        ],
+        [
+          1,
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          1,
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          1,
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          1,
+          [
+            1,
+            -1
+          ]
+        ],
+        [
+          1,
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          1,
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          2,
+          [
+            -1,
+            -1
+          ]
+        ],
+        [
+          2,
+          [
+            -1,
+            0
+          ]
+        ],
+        [
+          2,
+          [
+            -1,
+            1
+          ]
+        ],
+        [
+          2,
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          2,
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          2,
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          2,
+          [
+            1,
+            -1
+          ]
+        ],
+        [
+          2,
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          2,
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          3,
+          [
+            -1,
+            -1
+          ]
+        ],
+        [
+          3,
+          [
+            -1,
+            0
+          ]
+        ],
+        [
+          3,
+          [
+            -1,
+            1
+          ]
+        ],
+        [
+          3,
+          [
+            0,
+            -1
+          ]
+        ],
+        [
+          3,
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          3,
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          3,
+          [
+            1,
+            -1
+          ]
+        ],
+        [
+          3,
+          [
+            1,
+            0
+          ]
+        ],
+        [
+          3,
+          [
+            1,
+            1
+          ]
+        ]
+      ],
+      "resume": false,
+      "solver_work_seconds": 360.0361874103546,
+      "wall_seconds": 90.94807016599225,
+      "worker_failure_count": 0
+    },
+    {
+      "ac_oracle_calls": 1,
+      "ac_time_limit_seconds_per_solve": 30.0,
+      "attempt_index": 2,
+      "parallel_workers": 1,
+      "request_keys": [
+        [
+          1,
+          [
+            -1,
+            0
+          ]
+        ]
+      ],
+      "resume": true,
+      "solver_work_seconds": 30.00026297569275,
+      "wall_seconds": 31.171193666988984,
+      "worker_failure_count": 0
+    }
+  ],
+  "case_name": "pglib_opf_case30_ieee",
+  "cost_certification_complete": false,
+  "dataset_version": "v23.07",
+  "evidence_scope": "PILOT_TIME_LIMITED_AC_INCUMBENT_CONGESTION_STRESS_SCREEN_NOT_GLOBAL_AC_OR_KOCUK_LUO_EVIDENCE",
+  "formal_g4_authorized": false,
+  "full_l1_total_variation_convention": true,
+  "generator_configuration": {
+    "accepted_profile_a_index": 4,
+    "accepted_profile_b_index": 1466,
+    "interpolation_weight": 0.95,
+    "load_total_rule": "exact_active_load_preservation",
+    "maximum_multiplier": 1.2,
+    "minimum_multiplier": 0.8,
+    "raw_draw_count": 5000,
+    "seed": 2026071710,
+    "selection_scope": "pilot_dc_preselection_not_formal_test_data"
+  },
+  "go_gate": "PASS_FOR_SOLVER_HEAVY_PILOT",
+  "latest_ac_time_limit_seconds_per_solve": 30.0,
+  "minimum_radius_winner_margin_required": 0.005,
+  "parallel_workers": 1,
+  "physical_complete": true,
+  "physical_tolerance": 1e-06,
+  "positive_radius_nonzero_tap_separation": true,
+  "pst_branch_indices": [
+    0,
+    17
+  ],
+  "pst_on_cycle": true,
+  "pst_step_degrees": [
+    1.75,
+    1.75
+  ],
+  "radii": [
+    0.0,
+    0.05,
+    0.1,
+    0.2
+  ],
+  "radius_rows": [
+    {
+      "best_objective": 7876.764081973764,
+      "best_tap_vector": [
+        1,
+        -1
+      ],
+      "radius": 0.0,
+      "runner_up_margin": 0.0316343436788884,
+      "runner_up_tap_vector": [
+        1,
+        0
+      ],
+      "tap_rows": [
+        {
+          "objective": 7876.764081973764,
+          "scenario_objectives": [
+            7871.68078122189,
+            7888.374206350898,
+            7887.4575117915065,
+            7859.543828530762
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 7876.795716317443,
+          "scenario_objectives": [
+            7871.63275164667,
+            7888.286565981529,
+            7887.371891473407,
+            7859.891656168167
+          ],
+          "tap_vector": [
+            1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 7887.249689433806,
+          "scenario_objectives": [
+            7882.000397020005,
+            7898.628624225563,
+            7897.7152472477155,
+            7870.654489241942
+          ],
+          "tap_vector": [
+            1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 8213.641352588971,
+          "scenario_objectives": [
+            8208.40787152597,
+            8225.728284455367,
+            8224.780554592362,
+            8195.648699782185
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 8213.822765240893,
+          "scenario_objectives": [
+            8208.515471225459,
+            8225.796719262433,
+            8224.85098837989,
+            8196.127882095789
+          ],
+          "tap_vector": [
+            0,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 8224.389921986385,
+          "scenario_objectives": [
+            8218.997158688559,
+            8236.253236003473,
+            8235.30878114419,
+            8207.000512109324
+          ],
+          "tap_vector": [
+            0,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 8559.07015381887,
+          "scenario_objectives": [
+            8553.759922327532,
+            8571.380497988821,
+            8570.411958663455,
+            8540.728236295674
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 8559.377094907935,
+          "scenario_objectives": [
+            8553.98190043229,
+            8571.585587809504,
+            8570.617927461124,
+            8541.322963928822
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        },
+        {
+          "objective": 8570.051421983817,
+          "scenario_objectives": [
+            8564.568748060723,
+            8582.151016672651,
+            8581.184438355216,
+            8552.30148484668
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.25,
+            0.25,
+            0.25
+          ]
+        }
+      ]
+    },
+    {
+      "best_objective": 7877.4848414192675,
+      "best_tap_vector": [
+        1,
+        -1
+      ],
+      "radius": 0.05,
+      "runner_up_margin": 0.0207476435098215,
+      "runner_up_tap_vector": [
+        1,
+        0
+      ],
+      "tap_rows": [
+        {
+          "objective": 7877.4848414192675,
+          "scenario_objectives": [
+            7871.68078122189,
+            7888.374206350898,
+            7887.4575117915065,
+            7859.543828530762
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 7877.505589062777,
+          "scenario_objectives": [
+            7871.63275164667,
+            7888.286565981529,
+            7887.371891473407,
+            7859.891656168167
+          ],
+          "tap_vector": [
+            1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 7887.949042808397,
+          "scenario_objectives": [
+            7882.000397020005,
+            7898.628624225563,
+            7897.7152472477155,
+            7870.654489241942
+          ],
+          "tap_vector": [
+            1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 8214.3933422058,
+          "scenario_objectives": [
+            8208.40787152597,
+            8225.728284455367,
+            8224.780554592362,
+            8195.648699782185
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 8214.564486170058,
+          "scenario_objectives": [
+            8208.515471225459,
+            8225.796719262433,
+            8224.85098837989,
+            8196.127882095789
+          ],
+          "tap_vector": [
+            0,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 8225.12124008374,
+          "scenario_objectives": [
+            8218.997158688559,
+            8236.253236003473,
+            8235.30878114419,
+            8207.000512109324
+          ],
+          "tap_vector": [
+            0,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 8559.836460361199,
+          "scenario_objectives": [
+            8553.759922327532,
+            8571.380497988821,
+            8570.411958663455,
+            8540.728236295674
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 8560.133660504953,
+          "scenario_objectives": [
+            8553.98190043229,
+            8571.585587809504,
+            8570.617927461124,
+            8541.322963928822
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        },
+        {
+          "objective": 8570.797660279466,
+          "scenario_objectives": [
+            8564.568748060723,
+            8582.151016672651,
+            8581.184438355216,
+            8552.30148484668
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.275,
+            0.25,
+            0.22499999999999998
+          ]
+        }
+      ]
+    },
+    {
+      "best_objective": 7878.205600864771,
+      "best_tap_vector": [
+        1,
+        -1
+      ],
+      "radius": 0.1,
+      "runner_up_margin": 0.009860943339845107,
+      "runner_up_tap_vector": [
+        1,
+        0
+      ],
+      "tap_rows": [
+        {
+          "objective": 7878.205600864771,
+          "scenario_objectives": [
+            7871.68078122189,
+            7888.374206350898,
+            7887.4575117915065,
+            7859.543828530762
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 7878.215461808111,
+          "scenario_objectives": [
+            7871.63275164667,
+            7888.286565981529,
+            7887.371891473407,
+            7859.891656168167
+          ],
+          "tap_vector": [
+            1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 7888.648396182987,
+          "scenario_objectives": [
+            7882.000397020005,
+            7898.628624225563,
+            7897.7152472477155,
+            7870.654489241942
+          ],
+          "tap_vector": [
+            1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 8215.14533182263,
+          "scenario_objectives": [
+            8208.40787152597,
+            8225.728284455367,
+            8224.780554592362,
+            8195.648699782185
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 8215.306207099226,
+          "scenario_objectives": [
+            8208.515471225459,
+            8225.796719262433,
+            8224.85098837989,
+            8196.127882095789
+          ],
+          "tap_vector": [
+            0,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 8225.852558181094,
+          "scenario_objectives": [
+            8218.997158688559,
+            8236.253236003473,
+            8235.30878114419,
+            8207.000512109324
+          ],
+          "tap_vector": [
+            0,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 8560.602766903528,
+          "scenario_objectives": [
+            8553.759922327532,
+            8571.380497988821,
+            8570.411958663455,
+            8540.728236295674
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 8560.89022610197,
+          "scenario_objectives": [
+            8553.98190043229,
+            8571.585587809504,
+            8570.617927461124,
+            8541.322963928822
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        },
+        {
+          "objective": 8571.543898575117,
+          "scenario_objectives": [
+            8564.568748060723,
+            8582.151016672651,
+            8581.184438355216,
+            8552.30148484668
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.30000000000000004,
+            0.25,
+            0.19999999999999996
+          ]
+        }
+      ]
+    },
+    {
+      "best_objective": 7879.635207298779,
+      "best_tap_vector": [
+        1,
+        0
+      ],
+      "radius": 0.2,
+      "runner_up_margin": 0.01191245699828869,
+      "runner_up_tap_vector": [
+        1,
+        -1
+      ],
+      "tap_rows": [
+        {
+          "objective": 7879.635207298779,
+          "scenario_objectives": [
+            7871.63275164667,
+            7888.286565981529,
+            7887.371891473407,
+            7859.891656168167
+          ],
+          "tap_vector": [
+            1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 7879.647119755778,
+          "scenario_objectives": [
+            7871.68078122189,
+            7888.374206350898,
+            7887.4575117915065,
+            7859.543828530762
+          ],
+          "tap_vector": [
+            1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 7890.047102932169,
+          "scenario_objectives": [
+            7882.000397020005,
+            7898.628624225563,
+            7897.7152472477155,
+            7870.654489241942
+          ],
+          "tap_vector": [
+            1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 8216.649311056288,
+          "scenario_objectives": [
+            8208.40787152597,
+            8225.728284455367,
+            8224.780554592362,
+            8195.648699782185
+          ],
+          "tap_vector": [
+            0,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 8216.789648957558,
+          "scenario_objectives": [
+            8208.515471225459,
+            8225.796719262433,
+            8224.85098837989,
+            8196.127882095789
+          ],
+          "tap_vector": [
+            0,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 8227.315194375802,
+          "scenario_objectives": [
+            8218.997158688559,
+            8236.253236003473,
+            8235.30878114419,
+            8207.000512109324
+          ],
+          "tap_vector": [
+            0,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 8562.135379988185,
+          "scenario_objectives": [
+            8553.759922327532,
+            8571.380497988821,
+            8570.411958663455,
+            8540.728236295674
+          ],
+          "tap_vector": [
+            -1,
+            -1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 8562.403357296003,
+          "scenario_objectives": [
+            8553.98190043229,
+            8571.585587809504,
+            8570.617927461124,
+            8541.322963928822
+          ],
+          "tap_vector": [
+            -1,
+            0
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        },
+        {
+          "objective": 8573.036375166415,
+          "scenario_objectives": [
+            8564.568748060723,
+            8582.151016672651,
+            8581.184438355216,
+            8552.30148484668
+          ],
+          "tap_vector": [
+            -1,
+            1
+          ],
+          "worst_case_probabilities": [
+            0.25,
+            0.35,
+            0.25,
+            0.15000000000000002
+          ]
+        }
+      ]
+    }
+  ],
+  "radius_winner_margins_pass": true,
+  "scenario_set": {
+    "base_case_name": "pglib_opf_case30_ieee",
+    "dataset_version": "v23.07",
+    "generator_configuration": {
+      "accepted_profile_a_index": 4,
+      "accepted_profile_b_index": 1466,
+      "interpolation_weight": 0.95,
+      "load_total_rule": "exact_active_load_preservation",
+      "maximum_multiplier": 1.2,
+      "minimum_multiplier": 0.8,
+      "raw_draw_count": 5000,
+      "seed": 2026071710,
+      "selection_scope": "pilot_dc_preselection_not_formal_test_data"
+    },
+    "generator_name": "dc_preselected_congestion_stress_v1",
+    "nominal_probabilities": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+    "pst_branch_indices": [
+      0,
+      17
+    ],
+    "role": "CALIBRATION",
+    "scenario_set_fingerprint": "ddcd396ee06899c4d09ea8dbb0ead81397b584cc7a33a4d41dd38ac088474051",
+    "scenarios": [
+      {
+        "aggregate_load_multiplier": 1.0,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "bus_load_multipliers": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "factor_sha256": "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+        "name": "congestion_nominal"
+      },
+      {
+        "aggregate_load_multiplier": 1.0000000000000002,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "bus_load_multipliers": [
+          1.0,
+          0.8670535201563782,
+          0.9292035275935078,
+          1.0454580686879582,
+          1.068945396301245,
+          1.0,
+          0.9841198585969491,
+          0.8065713069744246,
+          1.0,
+          1.1021636926960174,
+          1.0,
+          1.017714889416884,
+          1.0,
+          1.031201005052649,
+          1.1509342080051663,
+          1.0276152447631954,
+          0.8131731856049511,
+          1.0724186505658029,
+          1.073228789741327,
+          1.1498138182863276,
+          1.0580864712822073,
+          1.0,
+          0.8397688479623436,
+          0.8383777036631754,
+          1.0,
+          1.0377771638471711,
+          1.0,
+          1.0,
+          0.8316616271486431,
+          1.1565560772028332
+        ],
+        "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+        "name": "congestion_profile_a"
+      },
+      {
+        "aggregate_load_multiplier": 1.0000000000000002,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "bus_load_multipliers": [
+          1.0,
+          0.8737008441485592,
+          0.9327433512138323,
+          1.0431851652535602,
+          1.0654981264861827,
+          1.0,
+          0.9849138656671016,
+          0.8162427416257034,
+          1.0,
+          1.0970555080612165,
+          1.0,
+          1.0168291449460398,
+          1.0,
+          1.0296409548000165,
+          1.143387497604908,
+          1.0262344825250356,
+          0.8225145263247036,
+          1.0687977180375128,
+          1.0695673502542606,
+          1.1423231273720111,
+          1.055182147718097,
+          1.0,
+          0.8477804055642264,
+          0.8464588184800167,
+          1.0,
+          1.0358883056548125,
+          1.0,
+          1.0,
+          0.840078545791211,
+          1.1487282733426916
+        ],
+        "factor_sha256": "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+        "name": "congestion_profile_a_interpolated"
+      },
+      {
+        "aggregate_load_multiplier": 1.0,
+        "bus_ids": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "bus_load_multipliers": [
+          1.0,
+          0.8366058083966803,
+          0.8493955904168513,
+          0.8480028099483228,
+          0.9697642090167855,
+          1.0,
+          1.0933601808173627,
+          1.1853886170770775,
+          1.0,
+          0.8987028622158223,
+          1.0,
+          1.0948157986547964,
+          1.0,
+          0.8689497697534437,
+          1.002932927797761,
+          1.1299261225417785,
+          0.8540721610161145,
+          1.1097398568228292,
+          1.1363798285925029,
+          0.9595869725172748,
+          1.012366672381948,
+          1.0,
+          1.1996573601756038,
+          1.0299387291930204,
+          1.0,
+          0.8308424944571503,
+          1.0,
+          1.0,
+          1.0472143457320797,
+          0.9243361679276433
+        ],
+        "factor_sha256": "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a",
+        "name": "congestion_profile_b"
+      }
+    ],
+    "source_sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+  },
+  "scenario_set_fingerprint": "ddcd396ee06899c4d09ea8dbb0ead81397b584cc7a33a4d41dd38ac088474051",
+  "scenario_winner_diversity": true,
+  "scenario_winners": [
+    {
+      "objective": 7871.63275164667,
+      "runner_up_margin": 0.04802957522042561,
+      "scenario_name": "congestion_nominal",
+      "tap_vector": [
+        1,
+        0
+      ]
+    },
+    {
+      "objective": 7888.286565981529,
+      "runner_up_margin": 0.08764036936918274,
+      "scenario_name": "congestion_profile_a",
+      "tap_vector": [
+        1,
+        0
+      ]
+    },
+    {
+      "objective": 7887.371891473407,
+      "runner_up_margin": 0.0856203180992452,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "tap_vector": [
+        1,
+        0
+      ]
+    },
+    {
+      "objective": 7859.543828530762,
+      "runner_up_margin": 0.34782763740531664,
+      "scenario_name": "congestion_profile_b",
+      "tap_vector": [
+        1,
+        -1
+      ]
+    }
+  ],
+  "screen_result": "POSITIVE_CANDIDATE",
+  "solver_work_seconds": 390.03645038604736,
+  "source_sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+  "status": "PARTIAL",
+  "tap_cost": 0.0,
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "tap_identity_certified": false,
+  "wall_seconds": 122.11926383298123,
+  "worker_failure_count": 0
+}
