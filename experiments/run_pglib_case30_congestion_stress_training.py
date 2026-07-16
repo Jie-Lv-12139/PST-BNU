@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import subprocess
+from dataclasses import asdict, replace
+from pathlib import Path
+
+from pst_decomp.matpower_congestion_stress import (
+    CongestionStressGeneratorConfig,
+    build_congestion_stress_scenario_set,
+)
+from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
+from pst_decomp.matpower_network import PSTDevice
+from pst_decomp.pglib_small_case_matrix import build_named_publication_study
+
+
+DEFAULT_REFERENCE = Path(
+    "results/experiments/pglib_case30_pst2_comparators_pilot.json"
+)
+DEFAULT_SCREEN = Path(
+    "results/experiments/"
+    "pglib_case30_pst2_congestion_stress_ac_screen-s1710.json"
+)
+REQUIRED_ZERO_FIELDS = (
+    "missing_dual_row_count",
+    "missing_dual_leaf_count",
+    "leaf_parametric_solver_failure_count",
+    "leaf_parametric_certificate_failure_count",
+    "leaf_parametric_time_limit_count",
+    "leaf_parametric_refinement_solver_failure_count",
+    "leaf_feasibility_cut_solver_failure_count",
+    "leaf_feasibility_cut_certificate_failure_count",
+    "leaf_feasibility_cut_time_limit_count",
+    "leaf_feasibility_cut_refinement_solver_failure_count",
+    "scenario_parallel_worker_failure_count",
+)
+
+
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Run one solver-backed case30 congestion-stress M policy."
+    )
+    parser.add_argument("--radius", type=float, required=True)
+    parser.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
+    parser.add_argument("--screen", type=Path, default=DEFAULT_SCREEN)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--wall-seconds", type=float, default=1800.0)
+    parser.add_argument("--workers", type=int, default=4)
+    return parser.parse_args()
+
+
+def _radius_token(radius: float) -> str:
+    return str(radius).replace(".", "p")
+
+
+def _default_output(radius: float) -> Path:
+    return Path(
+        "results/experiments/"
+        "pglib_case30_pst2_congestion_stress_m_training-"
+        f"rho{_radius_token(radius)}-s1710.json"
+    )
+
+
+def _load_and_validate_screen(path: Path, *, radius: float) -> dict[str, object]:
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError("congestion-stress AC screen artifact is missing")
+    raw = path.read_bytes()
+    screen = json.loads(raw.decode("utf-8"))
+    required = {
+        "status": "PARTIAL",
+        "screen_result": "POSITIVE_CANDIDATE",
+        "go_gate": "PASS_FOR_SOLVER_HEAVY_PILOT",
+        "physical_complete": True,
+        "formal_g4_authorized": False,
+        "pst_branch_indices": [0, 17],
+        "pst_step_degrees": [1.75, 1.75],
+        "tap_cost": 0.0,
+        "pst_on_cycle": True,
+    }
+    for key, value in required.items():
+        if screen.get(key) != value:
+            raise ValueError(f"congestion-stress AC screen {key} mismatch")
+    radius_row = next(
+        (
+            row
+            for row in screen.get("radius_rows", [])
+            if abs(float(row["radius"]) - radius) <= 1e-12
+        ),
+        None,
+    )
+    if radius_row is None:
+        raise ValueError("requested radius is absent from the AC screen")
+    if not any(int(tap) != 0 for tap in radius_row["best_tap_vector"]):
+        raise ValueError("AC screen radius winner must be nonzero")
+    return {
+        "record": screen,
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "expected_tap_vector": tuple(radius_row["best_tap_vector"]),
+    }
+
+
+def _validate_training_factors(training, screen) -> None:
+    screen_scenarios = screen["record"]["scenario_set"]["scenarios"]
+    screen_hashes = tuple(row["factor_sha256"] for row in screen_scenarios)
+    training_hashes = tuple(
+        scenario.factor_sha256 for scenario in training.scenarios
+    )
+    if training_hashes != screen_hashes:
+        raise ValueError("training factors do not match the physical AC screen")
+
+
+def _physical_best_tap_status(result, scenario_names) -> str:
+    if result.best_tap_vector is None:
+        return "PARTIAL"
+    for name in scenario_names:
+        matching = tuple(
+            oracle
+            for oracle in result.oracles
+            if oracle.scenario_name == name
+            and oracle.tap_vector == result.best_tap_vector
+            and math.isfinite(oracle.upper_bound)
+            and oracle.ac_balance_residual <= 1e-6
+            and oracle.ac_limit_violation <= 1e-6
+        )
+        if not matching:
+            return "PARTIAL"
+    return "PASS"
+
+
+def _git_commit() -> str:
+    return subprocess.run(
+        ("git", "rev-parse", "HEAD"),
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+
+def _json_safe(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
+def main() -> int:
+    args = _parse_args()
+    radius = float(args.radius)
+    if radius not in {0.0, 0.2}:
+        raise ValueError("pilot training radius must be exactly 0 or 0.2")
+    if not math.isfinite(args.wall_seconds) or args.wall_seconds <= 0.0:
+        raise ValueError("training wall limit must be finite and positive")
+    if isinstance(args.workers, bool) or args.workers <= 0:
+        raise ValueError("training workers must be positive")
+    output = args.output or _default_output(radius)
+    if output.exists():
+        raise FileExistsError(f"refusing to overwrite training artifact: {output}")
+
+    screen = _load_and_validate_screen(args.screen, radius=radius)
+    named = build_named_publication_study(
+        "case30",
+        pst_count=2,
+        tap_values=(-1, 0, 1),
+        placement_reference_artifact=args.reference,
+    )
+    study = replace(
+        named.study,
+        pst_devices=tuple(
+            PSTDevice(device.branch_index, device.tap_values, 1.75)
+            for device in named.study.pst_devices
+        ),
+    )
+    training = build_congestion_stress_scenario_set(
+        study,
+        role="TRAIN",
+        config=CongestionStressGeneratorConfig(),
+    )
+    _validate_training_factors(training, screen)
+    solver_configuration = {
+        "method": "M",
+        "relative_gap_tolerance": 1e-4,
+        "max_wall_seconds": args.wall_seconds,
+        "oracle_ac_time_limit_seconds": 60.0,
+        "scenario_parallel_workers": args.workers,
+        "scenario_parallel_backend": "spawn_process",
+        "ac_solver_threads_per_worker": 1,
+        "perspective_obbt_wall_fraction": 0.06,
+        "spatial_continuation_wall_fraction": 0.5,
+        "perspective_prepass_max_rounds": 0,
+        "perspective_prepass_wall_fraction": 0.25,
+        "use_leaf_parametric_cuts": True,
+        "leaf_parametric_wall_fraction": 0.35,
+        "leaf_artificial_penalty": 1e6,
+        "leaf_local_parametric_obbt_max_targets": 0,
+        "leaf_local_parametric_obbt_wall_fraction": 0.4,
+        "max_spatial_nodes": 7,
+        "perspective_core_weight": 0.9,
+        "parametric_obbt_variable_names": None,
+        "require_branching_certificate": True,
+        "initial_tap_vector": (0, 0),
+    }
+    result = solve_matpower_luo_decomposition(
+        study,
+        load_scenario_set=training,
+        total_variation_radius=radius,
+        **solver_configuration,
+    )
+    required_failures = {
+        field: int(getattr(result, field)) for field in REQUIRED_ZERO_FIELDS
+    }
+    expected_tap = screen["expected_tap_vector"]
+    physical_status = _physical_best_tap_status(
+        result,
+        training.scenario_names,
+    )
+    pilot_pass = (
+        result.status == "PASS"
+        and result.strict_luo_status == "PASS"
+        and result.integrated_kocuk_luo_status == "PASS"
+        and result.branching_certificate_status == "PASS"
+        and result.best_tap_vector == expected_tap
+        and result.best_tap_vector is not None
+        and any(tap != 0 for tap in result.best_tap_vector)
+        and physical_status == "PASS"
+        and all(value == 0 for value in required_failures.values())
+    )
+    record = {
+        "status": "PARTIAL",
+        "publication_status": "PARTIAL_NOT_FORMAL_G4",
+        "pilot_closure_gate": "PASS" if pilot_pass else "PARTIAL",
+        "evidence_scope": (
+            "SOLVER_BACKED_CONGESTION_STRESS_TRAINING_PILOT_"
+            "NOT_FORMAL_G4_OR_HELD_OUT_EVIDENCE"
+        ),
+        "git_commit": _git_commit(),
+        "screen_reference_path": str(args.screen),
+        "screen_reference_sha256": screen["sha256"],
+        "expected_screen_tap_vector": list(expected_tap),
+        "tap_matches_screen_incumbent": result.best_tap_vector == expected_tap,
+        "case_name": study.network.name,
+        "dataset_version": study.network.dataset_version,
+        "source_sha256": study.network.source_sha256,
+        "pst_branch_indices": [device.branch_index for device in study.pst_devices],
+        "pst_step_degrees": [device.step_deg for device in study.pst_devices],
+        "tap_domains": [list(device.tap_values) for device in study.pst_devices],
+        "tap_cost": 0.0,
+        "pst_on_cycle": True,
+        "total_variation_radius": radius,
+        "full_l1_total_variation_convention": True,
+        "training_scenario_set": training.to_record(),
+        "training_scenario_set_fingerprint": training.fingerprint,
+        "solver_configuration": _json_safe(solver_configuration),
+        "required_failure_counts": required_failures,
+        "selected_tap_physical_status": physical_status,
+        "formal_g4_authorized": False,
+        "result": _json_safe(asdict(result)),
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = output.with_suffix(output.suffix + ".tmp")
+    temporary.write_text(
+        json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(output)
+    print(json.dumps({
+        "output": str(output),
+        "status": record["status"],
+        "pilot_closure_gate": record["pilot_closure_gate"],
+        "algorithm_status": result.status,
+        "strict_luo_status": result.strict_luo_status,
+        "integrated_kocuk_luo_status": result.integrated_kocuk_luo_status,
+        "best_tap_vector": result.best_tap_vector,
+        "expected_screen_tap_vector": expected_tap,
+        "lower_bound": _json_safe(result.lower_bound),
+        "upper_bound": _json_safe(result.upper_bound),
+        "relative_gap": _json_safe(result.relative_gap),
+        "termination_reason": result.termination_reason,
+        "wall_seconds": result.wall_seconds,
+    }, indent=2, sort_keys=True, allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -2,6 +2,9 @@ import unittest
 from dataclasses import replace
 
 from experiments.run_pglib_case30_congestion_stress_screen import _radius_rows
+from experiments.run_pglib_case30_congestion_stress_training import (
+    _load_and_validate_screen,
+)
 from pst_decomp.matpower_congestion_stress import (
     CONGESTION_STRESS_GENERATOR,
     CongestionStressGeneratorConfig,
@@ -84,6 +87,19 @@ class MatpowerCongestionStressTests(unittest.TestCase):
         self.assertEqual(rows[-1]["best_tap_vector"], [1, 0])
         self.assertGreater(rows[0]["runner_up_margin"], 0.0)
         self.assertGreater(rows[-1]["runner_up_margin"], 0.0)
+
+    def test_positive_screen_authorizes_only_the_two_pilot_radii(self):
+        path = (
+            "results/experiments/"
+            "pglib_case30_pst2_congestion_stress_ac_screen-s1710.json"
+        )
+
+        nominal = _load_and_validate_screen(path, radius=0.0)
+        robust = _load_and_validate_screen(path, radius=0.2)
+
+        self.assertEqual(nominal["expected_tap_vector"], (1, -1))
+        self.assertEqual(robust["expected_tap_vector"], (1, 0))
+        self.assertEqual(nominal["sha256"], robust["sha256"])
 
 
 if __name__ == "__main__":
