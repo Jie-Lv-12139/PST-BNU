@@ -64,14 +64,20 @@ def build_unsolved_matpower_acopf_result(
 @dataclass(frozen=True)
 class MatpowerACOPFSolveOptions:
     bound_focus: bool = False
+    feasibility_focus: bool = False
     best_bound_stop: float | None = None
     objective_cutoff: float | None = None
     objective_ceiling: float | None = None
+    solution_limit: int | None = None
     threads: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.bound_focus, bool):
             raise ValueError("ACOPF bound focus must be boolean")
+        if not isinstance(self.feasibility_focus, bool):
+            raise ValueError("ACOPF feasibility focus must be boolean")
+        if self.bound_focus and self.feasibility_focus:
+            raise ValueError("ACOPF bound and feasibility focus are exclusive")
         if self.best_bound_stop is not None:
             if (
                 isinstance(self.best_bound_stop, bool)
@@ -91,12 +97,33 @@ class MatpowerACOPFSolveOptions:
             or not math.isfinite(self.objective_ceiling)
         ):
             raise ValueError("ACOPF objective ceiling must be finite")
+        if self.solution_limit is not None and (
+            isinstance(self.solution_limit, bool)
+            or not isinstance(self.solution_limit, int)
+            or self.solution_limit <= 0
+        ):
+            raise ValueError("ACOPF solution limit must be a positive integer")
         if self.threads is not None and (
             isinstance(self.threads, bool)
             or not isinstance(self.threads, int)
             or self.threads <= 0
         ):
             raise ValueError("ACOPF threads must be a positive integer")
+
+
+@dataclass(frozen=True)
+class MatpowerACOPFWarmStart:
+    pg_mw: tuple[float, ...]
+    qg_mvar: tuple[float, ...]
+    vm: tuple[float, ...]
+    va_deg: tuple[float, ...]
+
+    def __post_init__(self) -> None:
+        values = self.pg_mw + self.qg_mvar + self.vm + self.va_deg
+        if any(not math.isfinite(float(value)) for value in values):
+            raise ValueError("ACOPF warm start values must be finite")
+        if any(float(value) <= 0.0 for value in self.vm):
+            raise ValueError("ACOPF warm start voltage magnitudes must be positive")
 
 
 def _cost_expression(
@@ -138,6 +165,7 @@ def _status_name(
     bound_target_requested: bool = False,
     objective_cutoff_requested: bool = False,
     objective_ceiling_requested: bool = False,
+    solution_limit_requested: bool = False,
 ) -> str:
     if status_code == GRB.OPTIMAL:
         return "OPTIMAL"
@@ -145,6 +173,11 @@ def _status_name(
         return "TIME_LIMIT_WITH_SOLUTION"
     if status_code == GRB.SUBOPTIMAL and solution_count > 0:
         return "SUBOPTIMAL_WITH_SOLUTION"
+    if status_code == GRB.SOLUTION_LIMIT and solution_limit_requested:
+        return (
+            "SOLUTION_LIMIT_WITH_SOLUTION"
+            if solution_count > 0 else "SOLUTION_LIMIT_NO_SOLUTION"
+        )
     if status_code == GRB.INFEASIBLE and objective_ceiling_requested:
         return "OBJECTIVE_CEILING_SET_INFEASIBLE"
     if status_code == GRB.INFEASIBLE:
@@ -167,10 +200,15 @@ def _apply_global_solve_options(
     if options.bound_focus:
         model.Params.MIPFocus = 3
         model.Params.OBBT = 3
+    if options.feasibility_focus:
+        model.Params.MIPFocus = 1
+        model.Params.Heuristics = 0.5
     if options.best_bound_stop is not None:
         model.Params.BestBdStop = float(options.best_bound_stop)
     if options.objective_cutoff is not None:
         model.Params.Cutoff = float(options.objective_cutoff)
+    if options.solution_limit is not None:
+        model.Params.SolutionLimit = options.solution_limit
     if options.threads is not None:
         model.Params.Threads = options.threads
 
@@ -182,6 +220,7 @@ def solve_fixed_tap_acopf(
     time_limit_seconds: float = 300.0,
     relative_gap_tolerance: float = 1e-8,
     solve_options: MatpowerACOPFSolveOptions | None = None,
+    warm_start: MatpowerACOPFWarmStart | None = None,
 ) -> MatpowerACOPFResult:
     taps = study.validate_tap_vector(tap_vector)
     if time_limit_seconds <= 0.0:
@@ -193,7 +232,19 @@ def solve_fixed_tap_acopf(
     )
     if not isinstance(options, MatpowerACOPFSolveOptions):
         raise ValueError("ACOPF solve options must use MatpowerACOPFSolveOptions")
+    if warm_start is not None and not isinstance(
+        warm_start,
+        MatpowerACOPFWarmStart,
+    ):
+        raise ValueError("ACOPF warm start must use MatpowerACOPFWarmStart")
     case = study.network
+    if warm_start is not None and (
+        len(warm_start.pg_mw) != len(case.generators)
+        or len(warm_start.qg_mvar) != len(case.generators)
+        or len(warm_start.vm) != len(case.buses)
+        or len(warm_start.va_deg) != len(case.buses)
+    ):
+        raise ValueError("ACOPF warm start dimensions do not match the network")
     bus_ids = tuple(bus.bus_id for bus in case.buses)
     bus_position = {bus_id: idx for idx, bus_id in enumerate(bus_ids)}
     model = gp.Model(f"acopf_{case.name}")
@@ -255,15 +306,55 @@ def solve_fixed_tap_acopf(
     )
     model.update()
 
+    start_vm = (
+        tuple(float(value) for value in warm_start.vm)
+        if warm_start is not None
+        else tuple(bus.vm for bus in case.buses)
+    )
+    start_va = (
+        tuple(float(value) for value in warm_start.va_deg)
+        if warm_start is not None
+        else tuple(bus.va_deg for bus in case.buses)
+    )
+    e_start = tuple(
+        min(bus.vmax, max(bus.vmin, vm_value))
+        * math.cos(
+            0.0
+            if bus.bus_id == case.reference_bus_id
+            else math.radians(va_value)
+        )
+        for bus, vm_value, va_value in zip(case.buses, start_vm, start_va)
+    )
+    f_start = tuple(
+        min(bus.vmax, max(bus.vmin, vm_value))
+        * math.sin(
+            0.0
+            if bus.bus_id == case.reference_bus_id
+            else math.radians(va_value)
+        )
+        for bus, vm_value, va_value in zip(case.buses, start_vm, start_va)
+    )
     for idx, bus in enumerate(case.buses):
-        e_vars[idx].Start = bus.vm * math.cos(math.radians(bus.va_deg))
-        f_vars[idx].Start = bus.vm * math.sin(math.radians(bus.va_deg))
+        e_vars[idx].Start = e_start[idx]
+        f_vars[idx].Start = f_start[idx]
         voltage_square = e_vars[idx] * e_vars[idx] + f_vars[idx] * f_vars[idx]
         model.addQConstr(voltage_square >= bus.vmin * bus.vmin, name=f"vmin_{bus.bus_id}")
         model.addQConstr(voltage_square <= bus.vmax * bus.vmax, name=f"vmax_{bus.bus_id}")
+    start_pg = warm_start.pg_mw if warm_start is not None else tuple(
+        gen.pg_mw for gen in case.generators
+    )
+    start_qg = warm_start.qg_mvar if warm_start is not None else tuple(
+        gen.qg_mvar for gen in case.generators
+    )
     for idx, gen in enumerate(case.generators):
-        pg_vars[idx].Start = gen.pg_mw
-        qg_vars[idx].Start = gen.qg_mvar
+        pg_vars[idx].Start = (
+            min(gen.pmax_mw, max(gen.pmin_mw, start_pg[idx]))
+            if gen.status > 0 else 0.0
+        )
+        qg_vars[idx].Start = (
+            min(gen.qmax_mvar, max(gen.qmin_mvar, start_qg[idx]))
+            if gen.status > 0 else 0.0
+        )
         _add_generator_semantics(model, idx, gen, pg_vars[idx], qg_vars[idx])
 
     for branch_idx, branch in enumerate(case.branches):
@@ -275,6 +366,7 @@ def solve_fixed_tap_acopf(
                 qt_vars[branch_idx],
             ):
                 model.addConstr(variable == 0.0)
+                variable.Start = 0.0
             continue
         from_idx = bus_position[branch.from_bus]
         to_idx = bus_position[branch.to_bus]
@@ -288,6 +380,30 @@ def solve_fixed_tap_acopf(
             branch,
             shift_deg=study.branch_shift_deg(branch_idx, taps),
         )
+        start_v_from = complex(e_start[from_idx], f_start[from_idx])
+        start_v_to = complex(e_start[to_idx], f_start[to_idx])
+        start_from_current = (
+            admittance.yff * start_v_from
+            + admittance.yft * start_v_to
+        )
+        start_to_current = (
+            admittance.ytf * start_v_from
+            + admittance.ytt * start_v_to
+        )
+        start_from_flow = (
+            case.base_mva
+            * start_v_from
+            * start_from_current.conjugate()
+        )
+        start_to_flow = (
+            case.base_mva
+            * start_v_to
+            * start_to_current.conjugate()
+        )
+        pf_vars[branch_idx].Start = start_from_flow.real
+        qf_vars[branch_idx].Start = start_from_flow.imag
+        pt_vars[branch_idx].Start = start_to_flow.real
+        qt_vars[branch_idx].Start = start_to_flow.imag
         pf_pu = (
             admittance.yff.real * v_from
             + admittance.yft.real * c_value
@@ -374,6 +490,7 @@ def solve_fixed_tap_acopf(
         bound_target_requested=options.best_bound_stop is not None,
         objective_cutoff_requested=options.objective_cutoff is not None,
         objective_ceiling_requested=options.objective_ceiling is not None,
+        solution_limit_requested=options.solution_limit is not None,
     )
     if model.SolCount <= 0:
         return _empty_result(

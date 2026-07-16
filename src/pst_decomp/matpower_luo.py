@@ -14,6 +14,7 @@ from .luo_mehrotra_decomposition import (
 )
 from .matpower_acopf import (
     MatpowerACOPFSolveOptions,
+    MatpowerACOPFWarmStart,
     build_unsolved_matpower_acopf_result,
     solve_fixed_tap_acopf,
 )
@@ -666,7 +667,7 @@ def solve_matpower_luo_decomposition(
         )
         if final_bundle is not None and refinement_is_distinct:
             generated_bundles += ((final_bundle, scenario_oracles),)
-        if not finite_upper or not generated_bundles:
+        if not generated_bundles:
             termination_reason = (
                 "wall_time_limit"
                 if wall_limit is not None
@@ -1491,6 +1492,32 @@ def _build_aggregated_luo_cut(
     )
 
 
+def _kocuk_ac_warm_start(node, study) -> MatpowerACOPFWarmStart | None:
+    if node.solver_status not in SOLVED_STATUSES:
+        return None
+    network = getattr(study, "network", None)
+    if network is None:
+        return None
+    pg = tuple(getattr(node, "pg_mw", ()))
+    qg = tuple(getattr(node, "qg_mvar", ()))
+    v_sq = tuple(getattr(node, "v_sq", ()))
+    theta = tuple(getattr(node, "theta_values", ()))
+    if (
+        len(pg) != len(network.generators)
+        or len(qg) != len(network.generators)
+        or len(v_sq) != len(network.buses)
+        or len(theta) != len(network.buses)
+        or any(not math.isfinite(value) or value <= 0.0 for value in v_sq)
+    ):
+        return None
+    return MatpowerACOPFWarmStart(
+        pg_mw=pg,
+        qg_mvar=qg,
+        vm=tuple(math.sqrt(value) for value in v_sq),
+        va_deg=tuple(math.degrees(value) for value in theta),
+    )
+
+
 def _solve_oracle(
     context,
     tap_vector,
@@ -1503,7 +1530,11 @@ def _solve_oracle(
     continuation_wall_fraction=None,
 ):
     oracle_start = time.perf_counter()
-    ac_solve_options = MatpowerACOPFSolveOptions(threads=ac_solver_threads)
+    ac_solve_options = MatpowerACOPFSolveOptions(
+        feasibility_focus=True,
+        solution_limit=1,
+        threads=ac_solver_threads,
+    )
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
     )
@@ -1528,7 +1559,13 @@ def _solve_oracle(
             else None
         )
         ac = (
-            build_unsolved_matpower_acopf_result(context.study, tap_vector)
+            build_unsolved_matpower_acopf_result(
+                context.study,
+                tap_vector,
+                status="INFEASIBLE",
+            )
+            if node.solver_status in CERTIFIED_INFEASIBLE_STATUSES
+            else build_unsolved_matpower_acopf_result(context.study, tap_vector)
             if remaining is not None and remaining <= 0.0
             else solve_fixed_tap_acopf(
                 context.study,
@@ -1538,6 +1575,7 @@ def _solve_oracle(
                     remaining if remaining is not None else oracle_ac_time_limit_seconds,
                 ),
                 solve_options=ac_solve_options,
+                warm_start=_kocuk_ac_warm_start(node, context.study),
             )
         )
         leaf_nodes = _dual_backed_nodes((node,))
@@ -1644,7 +1682,11 @@ def _solve_branching_certificate_oracle(
     ac_solver_threads=1,
 ):
     oracle_start = time.perf_counter()
-    ac_solve_options = MatpowerACOPFSolveOptions(threads=ac_solver_threads)
+    ac_solve_options = MatpowerACOPFSolveOptions(
+        feasibility_focus=True,
+        solution_limit=1,
+        threads=ac_solver_threads,
+    )
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
     )

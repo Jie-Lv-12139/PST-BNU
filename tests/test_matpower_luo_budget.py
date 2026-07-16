@@ -451,6 +451,13 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             solve_ac.call_args.kwargs["solve_options"].threads,
             2,
         )
+        self.assertTrue(
+            solve_ac.call_args.kwargs["solve_options"].feasibility_focus
+        )
+        self.assertEqual(
+            solve_ac.call_args.kwargs["solve_options"].solution_limit,
+            1,
+        )
 
     def test_spatial_and_branch_certificate_receive_per_solve_budget(self):
         node = _dual_node()
@@ -516,6 +523,17 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 for call in solve_spatial.call_args_list
             ],
             [2, 3],
+        )
+        self.assertTrue(all(
+            call.kwargs["ac_solve_options"].feasibility_focus
+            for call in solve_spatial.call_args_list
+        ))
+        self.assertEqual(
+            [
+                call.kwargs["ac_solve_options"].solution_limit
+                for call in solve_spatial.call_args_list
+            ],
+            [1, 1],
         )
 
 

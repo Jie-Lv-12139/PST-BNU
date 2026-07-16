@@ -6,6 +6,7 @@ from gurobipy import GRB
 
 from pst_decomp.matpower_acopf import (
     MatpowerACOPFSolveOptions,
+    MatpowerACOPFWarmStart,
     _apply_global_solve_options,
     _empty_result,
     _status_name,
@@ -56,6 +57,33 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
         self.assertEqual(params.Cutoff, math.inf)
         self.assertEqual(params.Threads, 0)
 
+    def test_feasibility_focus_and_solution_limit_are_applied(self):
+        params = SimpleNamespace(
+            MIPFocus=0,
+            Heuristics=0.05,
+            SolutionLimit=GRB.MAXINT,
+        )
+        model = SimpleNamespace(Params=params)
+
+        _apply_global_solve_options(
+            model,
+            MatpowerACOPFSolveOptions(
+                feasibility_focus=True,
+                solution_limit=1,
+            ),
+        )
+
+        self.assertEqual(params.MIPFocus, 1)
+        self.assertEqual(params.Heuristics, 0.5)
+        self.assertEqual(params.SolutionLimit, 1)
+
+    def test_bound_and_feasibility_focus_are_exclusive(self):
+        with self.assertRaisesRegex(ValueError, "exclusive"):
+            MatpowerACOPFSolveOptions(
+                bound_focus=True,
+                feasibility_focus=True,
+            )
+
     def test_bound_stop_requires_a_finite_number(self):
         for invalid in (math.inf, -math.inf, math.nan, True, "8013"):
             with self.subTest(invalid=invalid):
@@ -84,11 +112,26 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "threads"):
                     MatpowerACOPFSolveOptions(threads=invalid)
 
+    def test_solution_limit_requires_a_positive_integer(self):
+        for invalid in (True, 0, -1, 1.5, "1"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "solution limit"):
+                    MatpowerACOPFSolveOptions(solution_limit=invalid)
+
+    def test_warm_start_requires_finite_positive_voltage_values(self):
+        with self.assertRaisesRegex(ValueError, "finite"):
+            MatpowerACOPFWarmStart((0.0,), (0.0,), (1.0,), (math.nan,))
+        with self.assertRaisesRegex(ValueError, "positive"):
+            MatpowerACOPFWarmStart((0.0,), (0.0,), (0.0,), (0.0,))
+
     def test_solver_rejects_falsey_nonoption_mapping(self):
         study = SimpleNamespace(validate_tap_vector=lambda tap: tuple(tap))
 
         with self.assertRaisesRegex(ValueError, "solve options"):
             solve_fixed_tap_acopf(study, (0,), solve_options={})
+
+        with self.assertRaisesRegex(ValueError, "warm start"):
+            solve_fixed_tap_acopf(study, (0,), warm_start={})
 
     def test_user_object_limit_is_named_only_for_requested_bound_stop(self):
         self.assertEqual(
@@ -114,6 +157,24 @@ class MatpowerACOPFSolveOptionsTests(unittest.TestCase):
                 bound_target_requested=False,
             ),
             "GUROBI_STATUS_15",
+        )
+
+    def test_solution_limit_status_is_named_only_when_requested(self):
+        self.assertEqual(
+            _status_name(
+                GRB.SOLUTION_LIMIT,
+                1,
+                solution_limit_requested=True,
+            ),
+            "SOLUTION_LIMIT_WITH_SOLUTION",
+        )
+        self.assertEqual(
+            _status_name(
+                GRB.SOLUTION_LIMIT,
+                0,
+                solution_limit_requested=True,
+            ),
+            "SOLUTION_LIMIT_NO_SOLUTION",
         )
 
     def test_cutoff_status_is_named_only_for_requested_objective_cutoff(self):

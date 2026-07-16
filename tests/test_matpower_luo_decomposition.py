@@ -252,6 +252,46 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             self.assertEqual(result.termination_reason, "oracle_incomplete")
             self.assertEqual(result.cglp_cut_count, 0)
 
+    def test_valid_lower_cut_enters_master_without_ac_incumbent(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 100.0
+        oracle = replace(
+            make_mock_zero_gap_oracle(objective),
+            upper_bound=math.inf,
+            ac_status="TIME_LIMIT",
+            ac_balance_residual=math.inf,
+            ac_limit_violation=math.inf,
+        )
+        with (
+            patch.object(matpower_luo, "_solve_oracle", return_value=oracle),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    study.selector_layout.width,
+                    objective,
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(result.termination_reason, "iteration_limit")
+        self.assertEqual(result.cglp_cut_count, 1)
+        self.assertEqual(result.main_loop_cglp_cut_count, 1)
+        self.assertEqual(result.strict_luo_status, "PASS")
+        self.assertIsNone(result.best_tap_vector)
+        self.assertTrue(math.isinf(result.upper_bound))
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_bnu_cglp_b3",
+        )
+
     def test_proven_ac_infeasibility_adds_no_good_and_continues(self):
         study = build_case5_study(taps=(-1, 0, 1))
         objective = 100.0

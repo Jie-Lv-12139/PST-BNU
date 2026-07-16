@@ -619,7 +619,8 @@ Before any formal execution, M's schedule was corrected at the algorithmic
 bottleneck exposed by the case57/case118 pilots. Each M oracle now exports the
 same strengthened root certificate available to B5 as a root-first CGLP cut,
 then continues that exact tree without repeating AC recovery or the root SOCP.
-The continued tree receives `0.25` of the time remaining after the root phase;
+The continued tree receives `0.25` of the time remaining after the root/AC
+recovery phase;
 the other `0.75` returns to the Luo master loop. Formal M artifacts must expose
 a root snapshot/root cut, a real child branch, and a spatial-refinement CGLP
 cut or the run is ineligible. This schedule changes neither the mathematical
@@ -632,6 +633,16 @@ that scenario-local preparation on the same five-worker spawn pool and shared
 stage deadline as the declared scenario work. It preserves scenario order,
 the five-core ceiling, all mathematical rows, and every G3 threshold; artifacts
 name the combined parallel stage explicitly.
+The resulting second case30 pair reached two M branching oracles but still
+returned no UB or CGLP rows. The solver frontier itself was complete; the
+implementation was incorrectly requiring a finite AC incumbent before
+installing a valid lower cut. Lower-cut insertion is now independent of AC
+availability. Each fixed-tap oracle solves the Kocuk root first, uses its
+`(P_g,Q_g,v^2,theta)` point to warm-start feasibility-focused AC recovery, and
+stops recovery after the first audited incumbent. A certified infeasible root
+skips AC recovery and is an exact feasibility certificate. These changes alter
+only valid work scheduling: an AC incumbent updates the UB, while a complete
+dual frontier independently updates the master LB.
 Inspecting the exact 60-run suite plan is
 computation-free:
 

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from pst_decomp.matpower_acopf import (
     MatpowerACOPFSolveOptions,
+    MatpowerACOPFWarmStart,
     solve_fixed_tap_acopf,
 )
 from pst_decomp.matpower_case import (
@@ -113,6 +114,32 @@ class MatpowerACOPFTests(unittest.TestCase):
         self.assertEqual(len(result.pg_mw), 5)
         self.assertEqual(len(result.vm), 5)
         self.assertEqual(len(result.branch_from_mva), 6)
+
+    def test_feasibility_recovery_accepts_audited_polar_warm_start(self):
+        study = build_case5_study()
+        result = solve_fixed_tap_acopf(
+            study,
+            (0,),
+            time_limit_seconds=30.0,
+            solve_options=MatpowerACOPFSolveOptions(
+                feasibility_focus=True,
+                solution_limit=1,
+                threads=1,
+            ),
+            warm_start=MatpowerACOPFWarmStart(
+                pg_mw=tuple(gen.pg_mw for gen in study.network.generators),
+                qg_mvar=tuple(gen.qg_mvar for gen in study.network.generators),
+                vm=tuple(bus.vm for bus in study.network.buses),
+                va_deg=tuple(bus.va_deg for bus in study.network.buses),
+            ),
+        )
+
+        self.assertIn(
+            result.status,
+            {"OPTIMAL", "SOLUTION_LIMIT_WITH_SOLUTION"},
+        )
+        self.assertLessEqual(result.max_power_balance_residual_mva, 1e-5)
+        self.assertLessEqual(result.max_limit_violation, 1e-6)
 
     def test_socp_is_a_valid_case5_lower_bound_with_expected_pglib_gap_scale(self):
         ac = solve_fixed_tap_acopf(

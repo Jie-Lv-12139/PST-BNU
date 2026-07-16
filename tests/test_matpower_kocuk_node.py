@@ -306,9 +306,10 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         )
         self.assertEqual(result.active_cycle_sdp_cuts, (parent_s,))
 
-    def test_spatial_oracle_splits_wall_budget_between_ac_and_conic_root(self):
+    def test_spatial_oracle_solves_conic_root_before_ac_recovery(self):
         study = build_case5_study()
         root = build_matpower_root_bounds(study)
+        call_order = []
         ac = SimpleNamespace(
             objective=100.0,
             max_power_balance_residual_mva=0.0,
@@ -318,7 +319,16 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             lower_bound=90.0,
             solver_status="optimal",
             dual_available=True,
+            constraint_inventory_count=1,
+            missing_dual_constraint_count=0,
+            dual_objective_value=90.0,
             dual_objective_gap=0.0,
+            pg_mw=tuple(gen.pg_mw for gen in study.network.generators),
+            qg_mvar=tuple(gen.qg_mvar for gen in study.network.generators),
+            v_sq=tuple(bus.vm**2 for bus in study.network.buses),
+            theta_values=tuple(
+                math.radians(bus.va_deg) for bus in study.network.buses
+            ),
             edge_minor_cut_count=0,
             angle_envelope_count=0,
             max_angle_residual=0.0,
@@ -331,14 +341,23 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             min_cycle_sdp_eigenvalue=math.inf,
         )
         solve = SimpleNamespace(node=node, loop=loop, obbt=None)
+
+        def solve_ac_call(*_args, **_kwargs):
+            call_order.append("ac")
+            return ac
+
+        def solve_node_call(*_args, **_kwargs):
+            call_order.append("root")
+            return solve
+
         with (
             patch(
                 "pst_decomp.matpower_spatial_bnb.solve_fixed_tap_acopf",
-                return_value=ac,
+                side_effect=solve_ac_call,
             ) as solve_ac,
             patch(
                 "pst_decomp.matpower_spatial_bnb._solve_node",
-                return_value=solve,
+                side_effect=solve_node_call,
             ) as solve_node,
         ):
             result = solve_matpower_fixed_tap_spatial_bnb(
@@ -350,9 +369,63 @@ class MatpowerKocukNodeTests(unittest.TestCase):
                 max_wall_seconds=10.0,
             )
 
+        self.assertEqual(call_order, ["root", "ac"])
         self.assertLessEqual(solve_ac.call_args.kwargs["time_limit_seconds"], 7.5)
+        self.assertIsNotNone(solve_ac.call_args.kwargs["warm_start"])
         self.assertGreater(solve_node.call_args.kwargs["max_wall_seconds"], 0.0)
         self.assertLessEqual(solve_node.call_args.kwargs["max_wall_seconds"], 10.0)
+
+    def test_certified_infeasible_root_skips_ac_recovery(self):
+        study = build_case5_study()
+        root = build_matpower_root_bounds(study)
+        node = SimpleNamespace(
+            lower_bound=float("inf"),
+            solver_status="infeasible",
+            dual_available=False,
+            constraint_inventory_count=0,
+            missing_dual_constraint_count=0,
+            dual_objective_value=float("-inf"),
+            dual_objective_gap=float("inf"),
+            edge_minor_cut_count=0,
+            angle_envelope_count=0,
+            max_angle_residual=float("inf"),
+            angle_residuals=(),
+        )
+        solve = SimpleNamespace(
+            node=node,
+            loop=SimpleNamespace(
+                cycle_mccormick_cut_count=0,
+                cycle_discretized_mccormick_cut_count=0,
+                cycle_sdp_cut_count=0,
+                min_cycle_sdp_eigenvalue=math.inf,
+                time_limit_reached=False,
+            ),
+            obbt=None,
+        )
+        with (
+            patch.object(
+                matpower_spatial_bnb_module,
+                "solve_fixed_tap_acopf",
+            ) as solve_ac,
+            patch.object(
+                matpower_spatial_bnb_module,
+                "_solve_node",
+                return_value=solve,
+            ),
+        ):
+            result = solve_matpower_fixed_tap_spatial_bnb(
+                study,
+                (-2,),
+                root_bounds=root,
+                max_nodes=1,
+                use_kocuk_callback_policy=False,
+            )
+
+        solve_ac.assert_not_called()
+        self.assertEqual(result.ac_result.status, "INFEASIBLE")
+        self.assertEqual(result.certified_infeasible_leaf_count, 1)
+        self.assertEqual(result.missing_dual_leaf_count, 0)
+        self.assertEqual(result.coverage.status, "PASS")
 
     def test_spatial_child_timeout_keeps_parent_partition_certificate(self):
         study = build_case5_study()
@@ -545,6 +618,9 @@ class MatpowerKocukNodeTests(unittest.TestCase):
                 lower_bound=lower_bound,
                 solver_status="optimal",
                 dual_available=True,
+                constraint_inventory_count=1,
+                missing_dual_constraint_count=0,
+                dual_objective_value=lower_bound,
                 dual_objective_gap=0.0,
                 edge_minor_cut_count=0,
                 angle_envelope_count=0,
@@ -653,6 +729,9 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             lower_bound=99.99995,
             solver_status="optimal",
             dual_available=True,
+            constraint_inventory_count=1,
+            missing_dual_constraint_count=0,
+            dual_objective_value=99.99995,
             dual_objective_gap=0.0,
             edge_minor_cut_count=0,
             angle_envelope_count=0,

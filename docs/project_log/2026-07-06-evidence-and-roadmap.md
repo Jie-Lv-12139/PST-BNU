@@ -2305,7 +2305,37 @@ large run for a valid decomposition.
   tap `(-2)`, three root-first cuts, six branching oracles, two refinement
   cuts, and no worker failure. Its top-level matrix remains `PARTIAL` because
   it is a single-method smoke, not publication evidence.
+- Repeated only the bounded case30 B5/M pair after committing that scheduler.
+  B5/M again stopped at `300.803/301.706 s` with the same LB and no UB. M did
+  progress from zero to two branching oracles, but still emitted zero root and
+  refinement cuts, so the formal go gate again failed and no campaign run was
+  started. This second no-go artifact is retained; a third identical run would
+  be blind repetition.
+- The second row exposed a stricter implementation defect than preprocessing:
+  all B5 leaves were dual-backed or solver-certified infeasible with zero
+  missing leaves, but the Luo loop discarded their valid CGLP bundle whenever
+  AC recovery lacked a finite incumbent. Lower-cut insertion is now independent
+  of incumbent availability. A complete Kocuk frontier updates the master LB;
+  a physically audited AC point independently updates the UB.
+- Reordered each fixed-tap oracle to solve the strengthened Kocuk root first.
+  A certified infeasible root now skips AC and supplies exact infeasibility.
+  Otherwise its `(P_g,Q_g,v^2,theta)` solution is converted to a polar Gurobi
+  warm start; AC recovery is feasibility-focused and stops after its first
+  audited feasible point. This does not treat the point as globally optimal:
+  it is only a valid incumbent UB, while Kocuk/CGLP supplies the LB.
+- The new cut/UB separation, root-before-AC order, warm-start propagation,
+  solution-limit status, and infeasible-root shortcut have focused unit
+  coverage. Two real solver-backed case5 B5/M closure tests pass in `63.82 s`,
+  including M root and refinement cuts with genuine branching. The broader
+  AC/Kocuk/Luo/G3/publication/theory regression passes `171` tests plus `151`
+  subtests. A final two-scenario spawn gate returns an M `PASS` row in
+  `66.223 s`: nonzero tap `(-2)`, LB/UB gap `2.22e-7%`, three root cuts, six
+  branching oracles, two refinement cuts, strict/integrated status `PASS`, AC
+  balance residual `8.55e-12`, zero limit violation, and zero worker failure.
+  The containing matrix remains `PARTIAL` because it intentionally contains
+  only M and is not a publication comparator block.
 - Overall status remains `PARTIAL / NOT READY FOR TRANS`. The next compute
-  decision is one fresh case30 B5/M pair under the unchanged formal budget.
-  Only a root-cut/branch/refinement row with positive paired performance may
-  unlock the registered G3 campaign.
+  decision is not another unchanged case30 run. The corrected path must first
+  pass the full lightweight regression and a bounded solver-backed gate. Only
+  then may one newly fingerprinted case30 discrimination pair be considered;
+  the registered G3 campaign still requires the original positive gate.

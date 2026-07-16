@@ -836,7 +836,13 @@ M  = B5-equivalent root cut followed by same-tree Kocuk continuation
 B4 receives no first-visit one-node override. B5 always stops at the
 strengthened root. M now retains that exact root solve as an explicit BNU/CGLP
 cut before using the same root state for spatial branching. It neither restarts
-the AC recovery/root SOCP nor calls B5 as a hidden second solver. For selected
+the root, repeats physical AC recovery, nor calls B5 as a hidden second solver.
+At each fixed tap, the strengthened Kocuk root is solved first. A certified
+infeasible root proves AC infeasibility and skips recovery. Otherwise its
+`(P_g,Q_g,v^2,theta)` point supplies a polar warm start to a
+feasibility-focused AC solve that stops after its first physically audited
+incumbent. This incumbent is only an upper bound; no local or global optimality
+is inferred. For selected
 tap `y^k` and scenario `w`, let the strengthened root dual bound be
 `q^R_w(y^k)` and the terminal spatial partition bound be `q^S_w(y^k)`. The
 master receives
@@ -851,9 +857,11 @@ master receives
 Both rows are independent Luo-Mehrotra CGLP certificates. The root row is the
 same mathematical row available to B5; the second row uses the certified leaf
 partition of the continued Kocuk tree. Thus spatial work cannot erase the root
-progress even when the continued tree reaches its local budget.
+progress even when the continued tree reaches its local budget. A complete
+dual-backed lower row enters the master even if AC recovery has not yet found
+an incumbent; AC availability controls only the upper-bound update.
 
-For the formal G3 schedule, after the AC/root phase completes with remaining
+For the formal G3 schedule, after the root/AC-recovery phase completes with remaining
 oracle time `T_rem`, the same-tree continuation receives the predeclared share
 
 ```math
@@ -1026,9 +1034,12 @@ vector audited in the raw row export is:
 (v_sq, c, s, theta, abs_theta[1:n], vdev, loss)
 ```
 
-The fixed-tap AC solve supplies incumbent feasible upper bounds. It now uses
-one slack bus plus `bus_count - 1` voltage-angle and voltage-magnitude pairs,
-so the same physical AC recourse can supply upper bounds for 3-bus and
+The fixed-tap AC solve supplies incumbent feasible upper bounds. In the
+MATPOWER Kocuk-Luo path, the SOCP root precedes AC recovery and warm-starts it;
+the first audited AC-feasible point is sufficient for a valid UB. A missing AC
+incumbent cannot suppress a complete solver-backed lower cut. The ring path
+uses one slack bus plus `bus_count - 1` voltage-angle and voltage-magnitude
+pairs, so the same physical AC recourse can supply upper bounds for 3-bus and
 larger RingACCase cycle demos. The AC and SOCP objectives both include angle
 deviation for every non-slack bus, voltage deviation over every non-slack bus,
 and loss over every branch. The lifted SOCP relaxation supplies solver-backed
@@ -1683,7 +1694,9 @@ The incumbent `U_r=min_{j<=r} U(y^j)` is therefore a global upper bound. Adding
 valid cuts or exact no-goods makes `L_r` nondecreasing, while adding feasible
 incumbents makes `U_r` nonincreasing. Time limits, node limits, and omitted
 pOBBT rows do not invalidate these inequalities; they can only prevent bound
-closure. An incomplete oracle contributes no CGLP row.
+closure. An incomplete Kocuk frontier or dual inventory contributes no CGLP
+row. Missing AC recovery blocks only the incumbent UB, not an otherwise
+complete lower row.
 
 ### Theorem 1: Conditional Finite Luo Outer Convergence
 

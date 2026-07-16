@@ -81,22 +81,45 @@ class MatpowerWallBudgetTests(unittest.TestCase):
         self.assertEqual(result.node.solver_status, "wall_time_limit")
         self.assertTrue(result.time_limit_reached)
 
-    def test_spatial_oracle_does_not_start_root_after_ac_exhausts_budget(self):
+    def test_spatial_oracle_does_not_start_ac_after_root_exhausts_budget(self):
         study = build_case5_study()
         root = build_matpower_root_bounds(study)
-        ac = SimpleNamespace(
-            objective=100.0,
-            max_power_balance_residual_mva=0.0,
-            max_limit_violation=0.0,
+        root_node = SimpleNamespace(
+            lower_bound=float("-inf"),
+            solver_status="user_limit",
+            dual_available=False,
+            dual_objective_value=float("-inf"),
+            dual_objective_gap=float("inf"),
+            constraint_inventory_count=0,
+            missing_dual_constraint_count=0,
+            edge_minor_cut_count=0,
+            angle_envelope_count=0,
+            max_angle_residual=float("inf"),
+            angle_residuals=(),
+        )
+        root_solve = SimpleNamespace(
+            node=root_node,
+            loop=SimpleNamespace(
+                cycle_mccormick_cut_count=0,
+                cycle_discretized_mccormick_cut_count=0,
+                cycle_sdp_cut_count=0,
+                min_cycle_sdp_eigenvalue=math.inf,
+                time_limit_reached=True,
+            ),
+            obbt=None,
         )
         with (
             patch.object(
                 spatial_module.time,
                 "perf_counter",
-                side_effect=(0.0, 0.1, 1.1, 1.2),
+                side_effect=(0.0, 0.1, 1.1, 1.2, 1.3, 1.4),
             ),
-            patch.object(spatial_module, "solve_fixed_tap_acopf", return_value=ac),
-            patch.object(spatial_module, "_solve_node") as solve_node,
+            patch.object(spatial_module, "solve_fixed_tap_acopf") as solve_ac,
+            patch.object(
+                spatial_module,
+                "_solve_node",
+                return_value=root_solve,
+            ) as solve_node,
         ):
             result = solve_matpower_fixed_tap_spatial_bnb(
                 study,
@@ -105,10 +128,11 @@ class MatpowerWallBudgetTests(unittest.TestCase):
                 max_wall_seconds=1.0,
             )
 
-        solve_node.assert_not_called()
+        self.assertEqual(solve_node.call_count, 1)
+        solve_ac.assert_not_called()
         self.assertEqual(result.status, "TIME_LIMIT")
-        self.assertEqual(result.solved_nodes, 0)
-        self.assertEqual(result.leaves[0].node.solver_status, "wall_time_limit")
+        self.assertEqual(result.solved_nodes, 1)
+        self.assertEqual(result.leaves[0].node.solver_status, "user_limit")
         self.assertEqual(result.coverage.status, "PASS")
 
     def test_spatial_deadline_takes_precedence_over_postsolve_gap(self):

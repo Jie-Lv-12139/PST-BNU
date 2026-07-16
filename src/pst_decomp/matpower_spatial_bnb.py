@@ -9,6 +9,7 @@ from typing import Sequence
 from .matpower_acopf import (
     MatpowerACOPFSolveOptions,
     MatpowerACOPFResult,
+    MatpowerACOPFWarmStart,
     build_unsolved_matpower_acopf_result,
     solve_fixed_tap_acopf,
 )
@@ -164,26 +165,6 @@ def solve_matpower_fixed_tap_spatial_bnb(
             wall_limit,
             solver_name,
         )
-    ac_result = solve_fixed_tap_acopf(
-        study,
-        taps,
-        time_limit_seconds=_ac_budget(ac_time_limit_seconds, remaining),
-        solve_options=ac_solve_options,
-    )
-    upper_bound = ac_result.objective
-    remaining = _remaining_seconds(deadline)
-    if remaining is not None and remaining <= 0.0:
-        return _expired_spatial_result(
-            study,
-            taps,
-            root,
-            ac_result,
-            use_kocuk_callback_policy,
-            len(parametric_obbt_cuts),
-            start,
-            wall_limit,
-            solver_name,
-        )
     root_solve = _solve_node(
         study,
         taps,
@@ -207,6 +188,27 @@ def solve_matpower_fixed_tap_spatial_bnb(
         cut_id_namespace="node_root",
         max_wall_seconds=remaining,
     )
+    remaining = _remaining_seconds(deadline)
+    if root_solve.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES:
+        ac_result = build_unsolved_matpower_acopf_result(
+            study,
+            taps,
+            status="INFEASIBLE",
+        )
+    elif remaining is not None and remaining <= 0.0:
+        ac_result = build_unsolved_matpower_acopf_result(study, taps)
+    else:
+        ac_result = solve_fixed_tap_acopf(
+            study,
+            taps,
+            time_limit_seconds=_ac_budget(
+                ac_time_limit_seconds,
+                remaining,
+            ),
+            solve_options=ac_solve_options,
+            warm_start=_ac_warm_start(root_solve.node, study),
+        )
+    upper_bound = ac_result.objective
     root_phase_wall_seconds = time.perf_counter() - start
     continuation_deadline = deadline
     if continuation_fraction is not None and deadline is not None:
@@ -452,6 +454,32 @@ def solve_matpower_fixed_tap_spatial_bnb(
         root_phase_wall_seconds=root_phase_wall_seconds,
         continuation_wall_fraction=continuation_fraction,
         continuation_budget_reached=continuation_budget_reached,
+    )
+
+
+def _ac_warm_start(node, study) -> MatpowerACOPFWarmStart | None:
+    if node.solver_status not in SOLVED_STATUSES:
+        return None
+    network = getattr(study, "network", None)
+    if network is None:
+        return None
+    pg = tuple(getattr(node, "pg_mw", ()))
+    qg = tuple(getattr(node, "qg_mvar", ()))
+    v_sq = tuple(getattr(node, "v_sq", ()))
+    theta = tuple(getattr(node, "theta_values", ()))
+    if (
+        len(pg) != len(network.generators)
+        or len(qg) != len(network.generators)
+        or len(v_sq) != len(network.buses)
+        or len(theta) != len(network.buses)
+        or any(not math.isfinite(value) or value <= 0.0 for value in v_sq)
+    ):
+        return None
+    return MatpowerACOPFWarmStart(
+        pg_mw=pg,
+        qg_mvar=qg,
+        vm=tuple(math.sqrt(value) for value in v_sq),
+        va_deg=tuple(math.degrees(value) for value in theta),
     )
 
 
