@@ -147,7 +147,7 @@ class MatpowerWallBudgetTests(unittest.TestCase):
             patch.object(
                 spatial_module.time,
                 "perf_counter",
-                side_effect=(0.0, 0.1, 0.2, 1.1, 1.2),
+                side_effect=(0.0, 0.1, 0.2, 1.1, 1.2, 1.3),
             ),
             patch.object(spatial_module, "solve_fixed_tap_acopf", return_value=ac),
             patch.object(spatial_module, "_solve_node", return_value=solve),

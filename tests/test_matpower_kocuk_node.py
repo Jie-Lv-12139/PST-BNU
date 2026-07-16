@@ -368,6 +368,11 @@ class MatpowerKocukNodeTests(unittest.TestCase):
                 lower_bound=lower_bound,
                 solver_status=status,
                 dual_available=status == "optimal",
+                constraint_inventory_count=1 if status == "optimal" else 0,
+                missing_dual_constraint_count=0,
+                dual_objective_value=(
+                    lower_bound if status == "optimal" else float("-inf")
+                ),
                 dual_objective_gap=0.0,
                 edge_minor_cut_count=0,
                 angle_envelope_count=0,
@@ -432,6 +437,98 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertEqual(len(result.leaves), 1)
         self.assertEqual(result.leaves[0].bounds, root)
         self.assertEqual(result.leaves[0].termination, "time_limit")
+        self.assertEqual(result.coverage.status, "PASS")
+
+    def test_root_first_continuation_reserves_outer_wall_without_restarting_root(self):
+        study = build_case5_study()
+        root = build_matpower_root_bounds(study)
+        ac = SimpleNamespace(
+            objective=100.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+
+        def node(status, lower_bound, residual):
+            return SimpleNamespace(
+                lower_bound=lower_bound,
+                solver_status=status,
+                dual_available=status == "optimal",
+                constraint_inventory_count=1 if status == "optimal" else 0,
+                missing_dual_constraint_count=0,
+                dual_objective_value=(
+                    lower_bound if status == "optimal" else float("-inf")
+                ),
+                dual_objective_gap=0.0,
+                edge_minor_cut_count=1,
+                angle_envelope_count=1,
+                parametric_obbt_cut_count=1,
+                max_angle_residual=residual,
+                angle_residuals=(residual,) + tuple(
+                    0.0 for _ in study.network.branches[1:]
+                ),
+                c_values=tuple(
+                    0.5 * sum(root[f"cij_{idx}"])
+                    for idx in range(len(study.network.branches))
+                ),
+                s_values=tuple(
+                    0.5 * sum(root[f"sij_{idx}"])
+                    for idx in range(len(study.network.branches))
+                ),
+            )
+
+        def solved(value, *, timed_out=False):
+            return SimpleNamespace(
+                node=value,
+                loop=SimpleNamespace(
+                    cycle_mccormick_cut_count=1,
+                    cycle_discretized_mccormick_cut_count=0,
+                    cycle_sdp_cut_count=0,
+                    min_cycle_sdp_eigenvalue=math.inf,
+                    time_limit_reached=timed_out,
+                ),
+                obbt=None,
+            )
+
+        root_solve = solved(node("optimal", 90.0, 1.0))
+        expired_child = solved(
+            node("user_limit", float("-inf"), 0.0),
+            timed_out=True,
+        )
+        with (
+            patch.object(
+                matpower_spatial_bnb_module,
+                "solve_fixed_tap_acopf",
+                return_value=ac,
+            ),
+            patch.object(
+                matpower_spatial_bnb_module,
+                "_solve_node",
+                side_effect=(root_solve, expired_child),
+            ) as solve_node,
+        ):
+            result = solve_matpower_fixed_tap_spatial_bnb(
+                study,
+                (-2,),
+                root_bounds=root,
+                relative_gap_tolerance=1e-9,
+                use_kocuk_callback_policy=False,
+                max_wall_seconds=10.0,
+                continuation_wall_fraction=0.25,
+            )
+
+        self.assertEqual(solve_node.call_count, 2)
+        self.assertGreater(solve_node.call_args_list[0].kwargs["max_wall_seconds"], 9.0)
+        self.assertLessEqual(
+            solve_node.call_args_list[1].kwargs["max_wall_seconds"],
+            2.6,
+        )
+        self.assertEqual(result.status, "CONTINUATION_BUDGET")
+        self.assertFalse(result.time_limit_reached)
+        self.assertTrue(result.continuation_budget_reached)
+        self.assertEqual(result.continuation_wall_fraction, 0.25)
+        self.assertIs(result.root_node, root_solve.node)
+        self.assertEqual(result.solved_nodes, 1)
+        self.assertEqual(result.leaves[0].termination, "continuation_budget")
         self.assertEqual(result.coverage.status, "PASS")
 
     def test_spatial_gap_not_angle_residual_controls_kocuk_branching(self):

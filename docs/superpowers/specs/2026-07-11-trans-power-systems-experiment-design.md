@@ -612,6 +612,16 @@ hashes, and automatic B2-B5-versus-M assessment. B2 is claim-eligible only
 on paired gap or wall; its oracle count is retained descriptively but cannot
 make the pair positive. The suite fixes all three campaign IDs and plan
 fingerprints before execution; two positive complete instances are required.
+Before any formal execution, M's schedule was corrected at the algorithmic
+bottleneck exposed by the case57/case118 pilots. Each M oracle now exports the
+same strengthened root certificate available to B5 as a root-first CGLP cut,
+then continues that exact tree without repeating AC recovery or the root SOCP.
+The continued tree receives `0.25` of the time remaining after the root phase;
+the other `0.75` returns to the Luo master loop. Formal M artifacts must expose
+a root snapshot/root cut, a real child branch, and a spatial-refinement CGLP
+cut or the run is ineligible. This schedule changes neither the mathematical
+model nor any G3 success threshold. The refreshed plan fingerprints are
+`02c7bf8f...` (case30), `a789f25b...` (case57), and `e6680a53...` (case118).
 Inspecting the exact 60-run suite plan is
 computation-free:
 

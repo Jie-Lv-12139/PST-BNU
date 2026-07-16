@@ -185,6 +185,14 @@ class G3CampaignConfig:
         )
         if obbt_fraction >= 1.0:
             raise ValueError("G3 perspective OBBT fraction must be below one")
+        continuation_fraction = _required_positive_matrix_float(
+            self.matrix_arguments,
+            "--spatial-continuation-wall-fraction",
+        )
+        if continuation_fraction >= 1.0:
+            raise ValueError(
+                "G3 spatial continuation fraction must be below one"
+            )
         declared_method_wall = 0.0
         if "B2" in self.methods:
             declared_method_wall = max(
@@ -920,6 +928,43 @@ def _audit_resource_protocol(config, method, row, run_configuration, errors):
         expected_nodes = 1 if method in {"B3", "B5"} else maximum_nodes
         if effective is None or effective.get(method) != expected_nodes:
             errors.append("effective_spatial_node_budget_mismatch")
+        if method == "M":
+            continuation_fraction = _required_positive_matrix_float(
+                config.matrix_arguments,
+                "--spatial-continuation-wall-fraction",
+            )
+            if run_configuration.get("m_root_first_schedule") != (
+                "b5_equivalent_root_cut_then_same_tree_continuation"
+            ):
+                errors.append("m_root_first_schedule_mismatch")
+            if not _same_float(
+                run_configuration.get("spatial_continuation_wall_fraction"),
+                continuation_fraction,
+            ):
+                errors.append("m_continuation_fraction_mismatch")
+            if not _same_float(
+                row.get("spatial_continuation_wall_fraction"),
+                continuation_fraction,
+            ):
+                errors.append("m_row_continuation_fraction_mismatch")
+            if not _positive_int_or_none(row.get("root_first_cglp_cuts")):
+                errors.append("m_root_first_cut_missing")
+            if not _positive_int_or_none(row.get("root_snapshot_oracles")):
+                errors.append("m_root_snapshot_missing")
+            if not _positive_int_or_none(row.get("branching_oracles")):
+                errors.append("m_spatial_branching_missing")
+            if not _positive_int_or_none(
+                row.get("spatial_refinement_cglp_cuts")
+            ):
+                errors.append("m_spatial_refinement_cut_missing")
+            if not _positive_finite_or_none(
+                row.get("root_phase_work_seconds")
+            ):
+                errors.append("m_root_phase_work_missing")
+            if not _positive_finite_or_none(
+                row.get("branch_phase_work_seconds")
+            ):
+                errors.append("m_branch_phase_work_missing")
     for key, expected in expected_configuration.items():
         if run_configuration.get(key) != expected:
             errors.append(f"configuration_resource_mismatch:{key}")
@@ -1535,6 +1580,11 @@ def _finite_float_or_none(value):
         return None
     result = float(value)
     return result if math.isfinite(result) else None
+
+
+def _positive_finite_or_none(value):
+    result = _finite_float_or_none(value)
+    return result if result is not None and result > 0.0 else None
 
 
 def _positive_int_or_none(value):

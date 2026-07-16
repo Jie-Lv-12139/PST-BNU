@@ -2240,3 +2240,39 @@ large run for a valid decomposition.
   resumable execution mechanism, not empirical G4 evidence; overall status
   remains `PARTIAL / NOT READY FOR TRANS` until the registered G3 and all three
   formal G4 computations are executed and independently audited.
+
+## 2026-07-16 Plan A: Root-First Same-Tree M Schedule
+
+- Audited the negative case57/case118 pilots before launching the 60-run G3
+  suite. B5 and M share the strengthened root relaxation, but the old M call
+  spent the entire remaining Luo wall budget on one selected tap's spatial
+  tree. B5 could return its root cut and open another master iteration, while M
+  often returned the same root bound after fewer master iterations. Repetition
+  cannot remove this structural disadvantage.
+- Implemented the root-first schedule without changing the optimization model.
+  Every M oracle stores the already solved AC/root state, exports a
+  B5-equivalent root BNU/CGLP cut, and then continues that exact Kocuk tree. It
+  does not restart the root and does not execute B5 inside M. A certified child
+  partition adds a second spatial-refinement CGLP cut; an expired continuation
+  leaves the root cut valid and the root-box coverage intact.
+- Froze `spatial_continuation_wall_fraction=0.25`: after the root phase, only
+  one quarter of the remaining oracle wall is available to the continued tree,
+  while three quarters return to the Luo master. New result fields separate
+  root/refinement cuts, root snapshots, root/branch solver work, and continuation
+  exits. Formal G3 M rows are ineligible unless they contain a root cut, a real
+  child branch, and a refinement cut.
+- Refreshed the still-unexecuted G3 plans. Their fingerprints are
+  `02c7bf8f...914840` for case30, `a789f25b...4eb59a` for case57, and
+  `e6680a53...ac80b9` for case118. The cases, taps, scenarios, ambiguity set,
+  zero PST cost, five-core/300-second budgets, comparators, repetitions, and
+  positive-result decision rule are unchanged.
+- Structural tests prove that the root solve is called once, its child budget
+  is capped from post-root remaining wall, a timed-out child transaction keeps
+  the parent partition, and one M oracle installs distinct root and spatial
+  CGLP rows. Four real solver-backed B5/M case5 gates pass in `274.12 s`, and
+  the real M row records both cut families and child branching. The combined
+  Luo-budget, wall-budget, G3, publication, named-matrix, and theory regression
+  passes `113` tests plus `116` subtests in `84.19 s`; compilation, exact suite
+  reconstruction, and diff checks pass. No formal G3 result is claimed yet.
+  The next action is a bounded real B5/M pilot; the full suite starts only if
+  that pilot shows the intended root-throughput/refinement behavior.

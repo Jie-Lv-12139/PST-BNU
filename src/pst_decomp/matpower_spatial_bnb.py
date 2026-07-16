@@ -88,6 +88,14 @@ class MatpowerFixedTapSpatialBNBResult:
     wall_seconds: float = 0.0
     wall_time_limit_seconds: float | None = None
     time_limit_reached: bool = False
+    root_node: MatpowerKocukNodeResult | None = None
+    root_obbt_problem_count: int = 0
+    root_cycle_cut_count: int = 0
+    root_obbt_solver_failure_count: int = 0
+    root_phase_wall_seconds: float = 0.0
+    branch_phase_wall_seconds: float = 0.0
+    continuation_wall_fraction: float | None = None
+    continuation_budget_reached: bool = False
 
 
 @dataclass(frozen=True)
@@ -121,12 +129,16 @@ def solve_matpower_fixed_tap_spatial_bnb(
     solver_name: str = "CLARABEL",
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     max_wall_seconds: float | None = None,
+    continuation_wall_fraction: float | None = None,
 ) -> MatpowerFixedTapSpatialBNBResult:
     if relative_gap_tolerance < 0.0 or angle_tolerance < 0.0:
         raise ValueError("spatial tolerances must be nonnegative")
     if min_solved_nodes < 1:
         raise ValueError("min_solved_nodes must be positive")
     wall_limit = _normalise_wall_limit(max_wall_seconds)
+    continuation_fraction = _normalise_continuation_wall_fraction(
+        continuation_wall_fraction
+    )
     start = time.perf_counter()
     deadline = start + wall_limit if wall_limit is not None else None
     taps = study.validate_tap_vector(tap_vector)
@@ -195,6 +207,14 @@ def solve_matpower_fixed_tap_spatial_bnb(
         cut_id_namespace="node_root",
         max_wall_seconds=remaining,
     )
+    root_phase_wall_seconds = time.perf_counter() - start
+    continuation_deadline = deadline
+    if continuation_fraction is not None and deadline is not None:
+        now = time.perf_counter()
+        remaining_after_root = max(0.0, deadline - now)
+        continuation_deadline = now + (
+            continuation_fraction * remaining_after_root
+        )
     root_leaf = MatpowerSpatialLeaf(
         0,
         0,
@@ -225,6 +245,24 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 "TIME_LIMIT", study, taps, upper_bound, solved_nodes, root,
                 leaves, traces, ac_result, use_kocuk_callback_policy, metrics,
                 len(parametric_obbt_cuts), start, wall_limit, True,
+                root_solve=root_solve,
+                root_phase_wall_seconds=root_phase_wall_seconds,
+                continuation_wall_fraction=continuation_fraction,
+            )
+        if _deadline_reached(continuation_deadline):
+            leaves = tuple(
+                _with_termination(leaf, "continuation_budget")
+                for leaf in frontier
+            )
+            return _result(
+                "CONTINUATION_BUDGET", study, taps, upper_bound,
+                solved_nodes, root, leaves, traces, ac_result,
+                use_kocuk_callback_policy, metrics,
+                len(parametric_obbt_cuts), start, wall_limit, False,
+                root_solve=root_solve,
+                root_phase_wall_seconds=root_phase_wall_seconds,
+                continuation_wall_fraction=continuation_fraction,
+                continuation_budget_reached=True,
             )
 
         lower_bound = _global_lower_bound(frontier)
@@ -250,6 +288,9 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 "PASS", study, taps, upper_bound, solved_nodes, root,
                 leaves, traces, ac_result, use_kocuk_callback_policy, metrics,
                 len(parametric_obbt_cuts), start, wall_limit, False,
+                root_solve=root_solve,
+                root_phase_wall_seconds=root_phase_wall_seconds,
+                continuation_wall_fraction=continuation_fraction,
             )
 
         _bound, _order, leaf = heapq.heappop(heap)
@@ -289,7 +330,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
         branch_timed_out = False
         branch_solver_failed = False
         for child_index, child_bounds in enumerate(split_bounds):
-            remaining = _remaining_seconds(deadline)
+            remaining = _remaining_seconds(continuation_deadline)
             if remaining is not None and remaining <= 0.0:
                 branch_timed_out = True
                 break
@@ -327,17 +368,27 @@ def solve_matpower_fixed_tap_spatial_bnb(
             )
             if child.node.solver_status not in CERTIFIED_NODE_STATUSES:
                 branch_timed_out = (
-                    _node_time_limit(child) or _deadline_reached(deadline)
+                    _node_time_limit(child)
+                    or _deadline_reached(continuation_deadline)
                 )
                 branch_solver_failed = not branch_timed_out
                 break
             child_solves += ((child_bounds, child),)
         if branch_timed_out or branch_solver_failed or len(child_solves) != 2:
             budget_stopped = budget_stopped or branch_timed_out
+            continuation_stopped = (
+                branch_timed_out
+                and continuation_fraction is not None
+                and not _deadline_reached(deadline)
+            )
             terminal += (
                 _with_termination(
                     leaf,
-                    "time_limit" if branch_timed_out else "solver_status",
+                    "continuation_budget"
+                    if continuation_stopped
+                    else "time_limit"
+                    if branch_timed_out
+                    else "solver_status",
                 ),
             )
             continue
@@ -372,10 +423,23 @@ def solve_matpower_fixed_tap_spatial_bnb(
         _gap_closed(upper_bound, lower_bound, relative_gap_tolerance)
         and solved_nodes >= min_solved_nodes
     )
-    time_limit_reached = budget_stopped or _deadline_reached(deadline)
+    wall_time_reached = _deadline_reached(deadline)
+    continuation_budget_reached = (
+        continuation_fraction is not None
+        and not wall_time_reached
+        and (
+            budget_stopped
+            or _deadline_reached(continuation_deadline)
+        )
+    )
+    time_limit_reached = wall_time_reached or (
+        budget_stopped and not continuation_budget_reached
+    )
     status = (
         "PASS"
         if gap_closed
+        else "CONTINUATION_BUDGET"
+        if continuation_budget_reached
         else "TIME_LIMIT"
         if time_limit_reached
         else "NODE_LIMIT_OR_STALLED"
@@ -384,6 +448,10 @@ def solve_matpower_fixed_tap_spatial_bnb(
         status, study, taps, upper_bound, solved_nodes, root,
         terminal, traces, ac_result, use_kocuk_callback_policy, metrics,
         len(parametric_obbt_cuts), start, wall_limit, time_limit_reached,
+        root_solve=root_solve,
+        root_phase_wall_seconds=root_phase_wall_seconds,
+        continuation_wall_fraction=continuation_fraction,
+        continuation_budget_reached=continuation_budget_reached,
     )
 
 
@@ -579,6 +647,11 @@ def _result(
     start,
     wall_limit,
     time_limit_reached,
+    *,
+    root_solve=None,
+    root_phase_wall_seconds=0.0,
+    continuation_wall_fraction=None,
+    continuation_budget_reached=False,
 ) -> MatpowerFixedTapSpatialBNBResult:
     lower_bound = _global_lower_bound(leaves)
     if math.isfinite(upper_bound) and math.isfinite(lower_bound):
@@ -603,6 +676,12 @@ def _result(
     missing_dual = len(leaves) - dual_backed - certified_infeasible
     if missing_dual < 0:
         raise ValueError("spatial leaf certificate counts are inconsistent")
+    wall_seconds = time.perf_counter() - start
+    root_metrics = (
+        _metrics_from_solve(root_solve)
+        if root_solve is not None
+        else (0, 0, 0, 0, 0, 0, 0, 0, 0, math.inf)
+    )
     return MatpowerFixedTapSpatialBNBResult(
         status=status,
         tap_vector=taps,
@@ -635,9 +714,20 @@ def _result(
         cycle_mccormick_cut_count=metrics[3],
         cycle_discretized_mccormick_cut_count=metrics[4],
         cycle_sdp_cut_count=metrics[5],
-        wall_seconds=time.perf_counter() - start,
+        wall_seconds=wall_seconds,
         wall_time_limit_seconds=wall_limit,
         time_limit_reached=time_limit_reached,
+        root_node=(root_solve.node if root_solve is not None else None),
+        root_obbt_problem_count=root_metrics[0],
+        root_cycle_cut_count=sum(root_metrics[3:6]),
+        root_obbt_solver_failure_count=root_metrics[8],
+        root_phase_wall_seconds=root_phase_wall_seconds,
+        branch_phase_wall_seconds=max(
+            0.0,
+            wall_seconds - root_phase_wall_seconds,
+        ),
+        continuation_wall_fraction=continuation_wall_fraction,
+        continuation_budget_reached=continuation_budget_reached,
     )
 
 
@@ -709,6 +799,24 @@ def _normalise_wall_limit(value: float | None) -> float | None:
         or value <= 0.0
     ):
         raise ValueError("spatial wall limit must be finite and positive")
+    return float(value)
+
+
+def _normalise_continuation_wall_fraction(
+    value: float | None,
+) -> float | None:
+    if value is None:
+        return None
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        or value <= 0.0
+        or value > 1.0
+    ):
+        raise ValueError(
+            "spatial continuation wall fraction must be finite in (0, 1]"
+        )
     return float(value)
 
 

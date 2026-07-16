@@ -825,13 +825,45 @@ The implemented Luo ablations are now defined without overlap:
 B3 = plain SOCP root oracle
 B4 = Kocuk spatial oracle without perspective/pOBBT
 B5 = M-strength root oracle with perspective/pOBBT and no child nodes
-M  = Kocuk spatial oracle with perspective/pOBBT
+M  = B5-equivalent root cut followed by same-tree Kocuk continuation
 ```
 
-B4 and M no longer receive the old first-visit one-node override: their active
-main-loop oracle may build the spatial tree immediately. B5 always stops at
-the strengthened root. Main-loop nodes/CGLP cuts, optional closure-certificate
-nodes/cuts, root-only oracles, and branching oracles are reported separately.
+B4 receives no first-visit one-node override. B5 always stops at the
+strengthened root. M now retains that exact root solve as an explicit BNU/CGLP
+cut before using the same root state for spatial branching. It neither restarts
+the AC recovery/root SOCP nor calls B5 as a hidden second solver. For selected
+tap `y^k` and scenario `w`, let the strengthened root dual bound be
+`q^R_w(y^k)` and the terminal spatial partition bound be `q^S_w(y^k)`. The
+master receives
+
+```math
+\eta \ge \alpha_R^k + (\beta_R^k)^\top y,
+\qquad
+\eta \ge \alpha_S^k + (\beta_S^k)^\top y
+\quad\text{when at least one child split is certified}.
+```
+
+Both rows are independent Luo-Mehrotra CGLP certificates. The root row is the
+same mathematical row available to B5; the second row uses the certified leaf
+partition of the continued Kocuk tree. Thus spatial work cannot erase the root
+progress even when the continued tree reaches its local budget.
+
+For the formal G3 schedule, after the AC/root phase completes with remaining
+oracle time `T_rem`, the same-tree continuation receives the predeclared share
+
+```math
+T_{branch}=\rho_c T_{rem},\qquad \rho_c=0.25.
+```
+
+The unused `0.75 T_rem` returns to the Luo master loop for another selected-tap
+root pass. This is an execution schedule only: the first-stage PST variables,
+zero tap cost, scenario AC equations, ambiguity set, node relaxations, and
+spatial partition remain unchanged. A formal M row is G3-eligible only when it
+records a root snapshot/root cut, a genuine child branch, and a spatial
+refinement cut. Main-loop nodes/CGLP cuts, optional closure-certificate
+nodes/cuts, root-only oracles, branching oracles, root/branch solver work, and
+continuation-budget exits are reported separately.
+
 The forced three-node certificate remains available for the dedicated theory
 gate, but is disabled in performance comparisons so certificate overhead
 cannot masquerade as algorithmic work.

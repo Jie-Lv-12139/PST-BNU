@@ -229,6 +229,13 @@ class PGLibPublicationComparatorRow:
     dual_backed_leaves: int = 0
     certified_infeasible_leaves: int = 0
     missing_dual_leaves: int = 0
+    root_first_cglp_cuts: int = 0
+    spatial_refinement_cglp_cuts: int = 0
+    root_snapshot_oracles: int = 0
+    root_phase_work_seconds: float = 0.0
+    branch_phase_work_seconds: float = 0.0
+    spatial_continuation_wall_fraction: float | None = None
+    continuation_budget_oracles: int = 0
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -460,6 +467,7 @@ def run_pglib_publication_benchmark(
     scenario_parallel_backend: str = "auto",
     ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
+    spatial_continuation_wall_fraction: float | None = 0.25,
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
     precomputed_truth_audit: PrecomputedPGLibTruthAudit | None = None,
@@ -579,6 +587,15 @@ def run_pglib_publication_benchmark(
                 resource_profile.luo_maximum_concurrent_ac_threads
             ),
             "scenario_parallel_policy": "all_active_scenarios_declared_order",
+        })
+    if "M" in selected_methods:
+        configuration.update({
+            "m_root_first_schedule": (
+                "b5_equivalent_root_cut_then_same_tree_continuation"
+            ),
+            "spatial_continuation_wall_fraction": (
+                spatial_continuation_wall_fraction
+            ),
         })
     if resource_profile.declared_core_budget is not None:
         configuration.update({
@@ -719,6 +736,7 @@ def run_pglib_publication_benchmark(
             resource_profile.declared_core_budget,
             direct_pool_bundle.wall_seconds,
             perspective_obbt_wall_fraction,
+            spatial_continuation_wall_fraction,
             scenario_configuration.declared_multipliers,
             scenario_configuration.declared_nominal,
             scenario_configuration.total_variation_radius,
@@ -1020,6 +1038,7 @@ def _run_method(
     declared_core_budget=None,
     direct_pool_wall_seconds=0.0,
     perspective_obbt_wall_fraction=0.5,
+    spatial_continuation_wall_fraction=0.25,
     scenario_load_multipliers=(1.0,),
     nominal_probabilities=(1.0,),
     total_variation_radius=0.0,
@@ -1126,6 +1145,9 @@ def _run_method(
         "scenario_parallel_backend": scenario_parallel_backend,
         "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
         "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
+        "spatial_continuation_wall_fraction": (
+            spatial_continuation_wall_fraction
+        ),
     }
     if not _is_deterministic_scenario_arguments(
         scenario_load_multipliers,
@@ -1431,6 +1453,14 @@ def _luo_row(result: MatpowerLuoResult):
             ("cglp", result.cglp_cut_count),
             ("main_loop_cglp", result.main_loop_cglp_cut_count),
             ("certificate_cglp", result.certificate_cglp_cut_count),
+            (
+                "root_first_cglp",
+                getattr(result, "root_first_cglp_cut_count", 0),
+            ),
+            (
+                "spatial_refinement_cglp",
+                getattr(result, "spatial_refinement_cglp_cut_count", 0),
+            ),
             ("perspective_master", result.perspective_master_cut_count),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
@@ -1527,6 +1557,27 @@ def _luo_row(result: MatpowerLuoResult):
             result,
             "scenario_parallel_worker_failure_count",
             0,
+        ),
+        root_first_cglp_cuts=getattr(
+            result, "root_first_cglp_cut_count", 0
+        ),
+        spatial_refinement_cglp_cuts=getattr(
+            result, "spatial_refinement_cglp_cut_count", 0
+        ),
+        root_snapshot_oracles=getattr(
+            result, "root_snapshot_oracle_count", 0
+        ),
+        root_phase_work_seconds=getattr(
+            result, "root_phase_work_seconds", 0.0
+        ),
+        branch_phase_work_seconds=getattr(
+            result, "branch_phase_work_seconds", 0.0
+        ),
+        spatial_continuation_wall_fraction=getattr(
+            result, "spatial_continuation_wall_fraction", None
+        ),
+        continuation_budget_oracles=getattr(
+            result, "continuation_budget_oracle_count", 0
         ),
     )
 

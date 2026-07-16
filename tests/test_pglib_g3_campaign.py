@@ -55,6 +55,8 @@ def _config(**overrides):
             "300",
             "--perspective-obbt-wall-fraction",
             "0.25",
+            "--spatial-continuation-wall-fraction",
+            "0.25",
             "--max-spatial-nodes",
             "31",
         ),
@@ -100,6 +102,13 @@ def _artifact(method, *, gap, wall, oracle_calls, scenario_names="[\"a\",\"b\"]"
                 method: 1 if method in {"B3", "B5"} else 31,
             }, sort_keys=True, separators=(",", ":")),
         })
+        if method == "M":
+            configuration.update({
+                "m_root_first_schedule": (
+                    "b5_equivalent_root_cut_then_same_tree_continuation"
+                ),
+                "spatial_continuation_wall_fraction": 0.25,
+            })
     configuration["comparison_resource_policy"] = (
         "stagewise_concurrency_not_above_declared_core_budget"
     )
@@ -153,6 +162,15 @@ def _artifact(method, *, gap, wall, oracle_calls, scenario_names="[\"a\",\"b\"]"
                 else "NOT_APPLICABLE"
             ),
             "termination_reason": "wall_time_limit",
+            "root_first_cglp_cuts": 1 if method == "M" else 0,
+            "spatial_refinement_cglp_cuts": 1 if method == "M" else 0,
+            "root_snapshot_oracles": 2 if method == "M" else 0,
+            "root_phase_work_seconds": 10.0 if method == "M" else 0.0,
+            "branch_phase_work_seconds": 5.0 if method == "M" else 0.0,
+            "spatial_continuation_wall_fraction": (
+                0.25 if method == "M" else None
+            ),
+            "branching_oracles": 1 if method == "M" else 0,
         }],
     }
 

@@ -627,6 +627,7 @@ def run_named_publication_matrix(
     scenario_parallel_backend: str = "auto",
     ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
+    spatial_continuation_wall_fraction: float | None = 0.25,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = tuple(methods)
     if truth_reference_artifact is not None and "B1" not in selected_methods:
@@ -701,6 +702,9 @@ def run_named_publication_matrix(
         scenario_parallel_backend=scenario_parallel_backend,
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
+        spatial_continuation_wall_fraction=(
+            spatial_continuation_wall_fraction
+        ),
         truth_reference=truth_reference,
     )
     return run_pglib_publication_benchmark(
@@ -732,6 +736,9 @@ def run_named_publication_matrix(
         scenario_parallel_backend=scenario_parallel_backend,
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
+        spatial_continuation_wall_fraction=(
+            spatial_continuation_wall_fraction
+        ),
         run_configuration=run_configuration,
     )
 
@@ -773,6 +780,7 @@ def _referenced_run_configuration(
     scenario_parallel_backend: str,
     ac_solver_threads_per_worker: int,
     perspective_obbt_wall_fraction: float,
+    spatial_continuation_wall_fraction: float | None,
     truth_reference: PrecomputedPGLibTruthAudit | None = None,
 ) -> dict[str, object] | None:
     if named.placement_reference_path is None and truth_reference is None:
@@ -863,6 +871,16 @@ def _referenced_run_configuration(
                 "scenario_parallel_backend": scenario_parallel_backend,
                 "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
             }
+    if "M" in methods:
+        configuration = {
+            **configuration,
+            "m_root_first_schedule": (
+                "b5_equivalent_root_cut_then_same_tree_continuation"
+            ),
+            "spatial_continuation_wall_fraction": (
+                spatial_continuation_wall_fraction
+            ),
+        }
     if certificate_limits:
         configuration = {
             **configuration,

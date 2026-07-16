@@ -82,6 +82,11 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=0.5,
     )
+    parser.add_argument(
+        "--spatial-continuation-wall-fraction",
+        type=float,
+        default=0.25,
+    )
     parser.add_argument("--artifact-suffix")
     parser.add_argument("--warm-up", action="store_true")
     return parser
@@ -134,6 +139,9 @@ def main() -> None:
         scenario_parallel_backend=args.scenario_parallel_backend,
         ac_solver_threads_per_worker=args.ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=args.perspective_obbt_wall_fraction,
+        spatial_continuation_wall_fraction=(
+            args.spatial_continuation_wall_fraction
+        ),
     )
     if args.warm_up:
         print(f"{result.case}: {result.status}")

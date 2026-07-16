@@ -3,6 +3,7 @@ import math
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pst_decomp.matpower_luo as matpower_luo
@@ -866,6 +867,13 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                         study,
                         total_variation_radius=invalid,
                     )
+        for invalid in (0.0, -1.0, 1.01, math.inf, math.nan, True):
+            with self.subTest(spatial_continuation_wall_fraction=invalid):
+                with self.assertRaises(ValueError):
+                    solve_matpower_luo_decomposition(
+                        study,
+                        spatial_continuation_wall_fraction=invalid,
+                    )
         with self.assertRaises(ValueError):
             solve_matpower_luo_decomposition(
                 study,
@@ -1047,6 +1055,117 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             len(result.oracles),
         )
         self.assertGreater(result.branching_oracle_count, 0)
+        self.assertGreater(result.root_first_cglp_cut_count, 0)
+        self.assertGreater(result.spatial_refinement_cglp_cut_count, 0)
+        self.assertEqual(
+            result.root_snapshot_oracle_count,
+            len(result.oracles),
+        )
+
+    def test_m_keeps_b5_equivalent_root_cut_before_spatial_refinement_cut(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+
+        def dual_node(lower_bound):
+            return SimpleNamespace(
+                lower_bound=lower_bound,
+                solver_status="optimal",
+                dual_available=True,
+                constraint_inventory_count=1,
+                missing_dual_constraint_count=0,
+                dual_objective_value=lower_bound,
+                dual_objective_gap=0.0,
+                edge_minor_cut_count=1,
+                angle_envelope_count=1,
+                parametric_obbt_cut_count=1,
+            )
+
+        root_node = dual_node(100.0)
+        refined_node = dual_node(110.0)
+        oracle = replace(
+            make_mock_zero_gap_oracle(120.0),
+            method="M",
+            lower_bound=110.0,
+            upper_bound=120.0,
+            spatial_status="CONTINUATION_BUDGET",
+            spatial_nodes=3,
+            spatial_branch_count=1,
+            obbt_problem_count=2,
+            cycle_cut_count=2,
+            edge_minor_cut_count=2,
+            angle_envelope_count=2,
+            parametric_obbt_cut_count=1,
+            leaf_nodes=(refined_node,),
+            root_node=root_node,
+            root_obbt_problem_count=1,
+            root_cycle_cut_count=1,
+            root_obbt_solver_failure_count=0,
+            root_phase_wall_seconds=4.0,
+            branch_phase_wall_seconds=1.0,
+            continuation_wall_fraction=0.25,
+            continuation_budget_reached=True,
+            wall_seconds=5.0,
+        )
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=None,
+            pobbt=None,
+        )
+
+        def cglp_for(oracle_view, layout, *_args):
+            return make_mock_zero_gap_cglp(
+                layout.width,
+                oracle_view.lower_bound,
+                scenario=oracle_view.scenario_name,
+            )
+
+        with (
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch(
+                "pst_decomp.matpower_luo._solve_oracle",
+                return_value=oracle,
+            ) as solve_oracle,
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                side_effect=cglp_for,
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                max_iterations=1,
+                max_wall_seconds=None,
+                require_branching_certificate=False,
+                spatial_continuation_wall_fraction=0.25,
+            )
+
+        self.assertEqual(solve_oracle.call_count, 1)
+        self.assertEqual(result.root_first_cglp_cut_count, 1)
+        self.assertEqual(result.spatial_refinement_cglp_cut_count, 1)
+        self.assertEqual(result.main_loop_cglp_cut_count, 2)
+        self.assertEqual(
+            tuple(
+                cut.source
+                for cut in result.cuts
+                if cut.source.startswith("luo_bnu_cglp")
+            ),
+            (
+                "luo_bnu_cglp_m_root_first",
+                "luo_bnu_cglp_m_spatial_refinement",
+            ),
+        )
+        self.assertEqual(result.lower_bound, 110.0)
+        self.assertEqual(result.upper_bound, 120.0)
+        self.assertEqual(result.root_snapshot_oracle_count, 1)
+        self.assertEqual(result.continuation_budget_oracle_count, 1)
+        self.assertEqual(result.root_phase_work_seconds, 4.0)
+        self.assertEqual(result.branch_phase_work_seconds, 1.0)
+        self.assertEqual(result.spatial_continuation_wall_fraction, 0.25)
 
 
 if __name__ == "__main__":

@@ -29,6 +29,8 @@
     "5",
     "--perspective-obbt-wall-fraction",
     "0.25",
+    "--spatial-continuation-wall-fraction",
+    "0.25",
     "--max-spatial-nodes",
     "31"
   ],
