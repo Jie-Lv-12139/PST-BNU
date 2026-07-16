@@ -2471,3 +2471,26 @@ large run for a valid decomposition.
   master representation that preserves cross-device information. Repeating
   Kocuk trees, adding perspective anchors, or scaling the benchmark cannot
   address that lower-envelope defect.
+
+## 2026-07-16 Exact Continuous-Perspective No-Go Gate
+
+- Added a solver-backed diagnostic that keeps the complete five-scenario
+  factorized perspective SOCP in one model while relaxing only the 52 PST
+  selectors to their four product-simplex blocks. The same TV ambiguity
+  epigraph is solved by CLARABEL, and the reported floor is reconstructed from
+  constraint duals rather than trusted from the primal objective alone.
+  Focused case5 tests cover every one of the nine pure two-PST vectors and also
+  validate a fixed-local-tap conditional floor against all matching pure
+  vectors.
+- The bounded case30 diagnostic solved in `4.93 s`: primal
+  `3752.9272297482685`, dual `3752.927226196181`, certified floor
+  `3752.9272226340936`, and primal-dual gap `3.5521e-6`. This is
+  `450.86780284230645` below the existing M lower bound
+  `4203.7950254764`, a `10.7253%` regression relative to that bound.
+- This is a decisive negative gate, not a reason to spend more. The 52
+  single-selector conditional solves, another 300-second case30 run, B5, and
+  G3 were not launched. The continuous extensive perspective relaxation loses
+  too much cross-device strength at fractional selectors. The next eligible
+  work is the theory-required all-`y` affine dualization of each Kocuk spatial
+  leaf, with complete-recourse treatment for leaves infeasible at the current
+  tap; pointwise anchor throughput remains ineligible.

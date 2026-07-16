@@ -207,6 +207,25 @@ count as AC/Kocuk evaluations. Every conic call and its parallel work remains
 in the publication ledger. The subsequent selected vector still enters the
 full Kocuk spatial tree and AC recovery, so the strict Luo CGLP and physical UB
 paths are unchanged.
+
+The code also exposes a diagnostic continuous perspective floor. It replaces
+the binary product-one-hot selector by its product-simplex relaxation and
+solves all active scenario recourse models together:
+
+```text
+L_CP = min_{y in product-simplex} max_{p in P} sum_w p_w phi_w^persp(y).
+```
+
+The value reported to the master side is reconstructed from the CLARABEL
+constraint duals, reduced by the audited primal-dual gap and a numerical
+margin. Optional constraints `y_{p,k}=1` produce pure-master-valid conditional
+floors. Neither the global nor conditional form is currently active in B5/M.
+The five-scenario case30 gate returned `L_CP=3752.9272226340936`, with dual gap
+`3.5521e-6`, while the existing M master already had
+`4203.7950254764`. Therefore this continuous extensive relaxation is strictly
+weaker at the target scale and is retained only as a solver-backed diagnostic;
+it does not authorize conditional-floor preprocessing or a larger run.
+
 The effective recourse support is
 
 ```text

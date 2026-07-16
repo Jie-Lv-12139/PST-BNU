@@ -19,6 +19,7 @@ from pst_decomp.matpower_perspective import (
     build_matpower_direct_disjunction_model,
     build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
+    solve_matpower_continuous_perspective_floor,
     solve_matpower_perspective_recourse_cut,
 )
 from pst_decomp.matpower_perspective_solver import (
@@ -411,6 +412,56 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
         )
         model.selector.value = np.asarray((1, 0, 0, 0, 0, 0), dtype=float)
         self.assertTrue(any(constraint.violation() >= 0.9 for constraint in selector_only))
+
+    def test_continuous_perspective_floor_is_global_and_solver_backed(self):
+        result = solve_matpower_continuous_perspective_floor(
+            (self.study,),
+            nominal_probabilities=(1.0,),
+            total_variation_radius=0.0,
+            bounds_by_scenario=(self.bounds,),
+        )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertLessEqual(result.dual_objective_gap, 1e-4)
+        self.assertTrue(math.isfinite(result.floor_value))
+        for device_index in range(len(self.layout.block_sizes)):
+            block = self.layout.block_slice(device_index)
+            self.assertAlmostEqual(
+                sum(result.selector_values[block]),
+                1.0,
+                places=7,
+            )
+        for taps, fixed in self.fixed_cost.items():
+            with self.subTest(taps=taps):
+                self.assertLessEqual(
+                    result.floor_value,
+                    fixed.lower_bound + 1e-5,
+                )
+
+    def test_conditional_continuous_floor_is_valid_for_matching_pure_taps(self):
+        selected_index = self.layout.block_slice(0).start
+        result = solve_matpower_continuous_perspective_floor(
+            (self.study,),
+            nominal_probabilities=(1.0,),
+            total_variation_radius=0.0,
+            bounds_by_scenario=(self.bounds,),
+            fixed_selector_index=selected_index,
+        )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertAlmostEqual(
+            result.selector_values[selected_index],
+            1.0,
+            places=7,
+        )
+        for taps, fixed in self.fixed_cost.items():
+            if taps[0] != -1:
+                continue
+            with self.subTest(taps=taps):
+                self.assertLessEqual(
+                    result.floor_value,
+                    fixed.lower_bound + 1e-5,
+                )
 
     def test_unsupported_angle_interval_keeps_ec_and_skips_at_rows(self):
         positions = {

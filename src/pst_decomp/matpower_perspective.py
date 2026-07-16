@@ -94,6 +94,7 @@ class MatpowerDirectDisjunctionModel:
     x_names: tuple[str, ...]
     constraints: tuple[Any, ...]
     parametric_obbt_cut_count: int
+    objective_constant: float
 
 
 @dataclass(frozen=True)
@@ -120,6 +121,22 @@ class MatpowerMultiScenarioDirectDisjunctionModel:
     constraints: tuple[Any, ...]
     parametric_obbt_cut_count: int
     tv_epigraph: TotalVariationWorstCaseEpigraph
+    objective_constant: float
+
+
+@dataclass(frozen=True)
+class MatpowerContinuousPerspectiveFloor:
+    status: str
+    floor_value: float
+    primal_objective: float
+    dual_objective: float
+    dual_objective_gap: float
+    selector_values: tuple[float, ...]
+    fixed_selector_index: int | None
+    scenario_count: int
+    parametric_obbt_cut_count: int
+    solver_status: str
+    wall_seconds: float
 
 
 @dataclass(frozen=True)
@@ -129,6 +146,7 @@ class _DirectScenarioBlock:
     x_names: tuple[str, ...]
     constraints: tuple[Any, ...]
     parametric_obbt_cut_count: int
+    objective_constant: float
 
 
 @dataclass(frozen=True)
@@ -145,18 +163,40 @@ class _PerspectiveParametricLink:
     y_coefficients: tuple[float, ...]
 
 
+def _make_direct_selector(layout, *, name, integrality):
+    if integrality not in {"binary", "continuous"}:
+        raise ValueError(
+            "selector integrality must be binary or continuous"
+        )
+    selector = cp.Variable(
+        layout.width,
+        boolean=integrality == "binary",
+        name=name,
+    )
+    block_rows = tuple(
+        cp.sum(selector[layout.block_slice(device_index)]) == 1.0
+        for device_index in range(len(layout.block_sizes))
+    )
+    bound_rows = (
+        (selector >= 0.0, selector <= 1.0)
+        if integrality == "continuous" else ()
+    )
+    return selector, block_rows + bound_rows
+
+
 def build_matpower_direct_disjunction_model(
     study: MatpowerPSTCase,
     *,
     bounds: Bounds | None = None,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    selector_integrality: Literal["binary", "continuous"] = "binary",
 ) -> MatpowerDirectDisjunctionModel:
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     layout = study.selector_layout
-    selector = cp.Variable(layout.width, boolean=True, name="matpower_direct_selector")
-    selector_constraints = tuple(
-        cp.sum(selector[layout.block_slice(device_index)]) == 1.0
-        for device_index in range(len(layout.block_sizes))
+    selector, selector_constraints = _make_direct_selector(
+        layout,
+        name="matpower_direct_selector",
+        integrality=selector_integrality,
     )
     block = _build_direct_scenario_block(
         study,
@@ -173,6 +213,7 @@ def build_matpower_direct_disjunction_model(
         x_names=block.x_names,
         constraints=constraints,
         parametric_obbt_cut_count=block.parametric_obbt_cut_count,
+        objective_constant=block.objective_constant,
     )
 
 
@@ -185,6 +226,7 @@ def build_matpower_multiscenario_direct_disjunction_model(
     parametric_obbt_cuts_by_scenario: Sequence[
         Sequence[ParametricOBBTCut]
     ] | None = None,
+    selector_integrality: Literal["binary", "continuous"] = "binary",
 ) -> MatpowerMultiScenarioDirectDisjunctionModel:
     studies = tuple(scenario_studies)
     if not studies:
@@ -212,14 +254,10 @@ def build_matpower_multiscenario_direct_disjunction_model(
     if len(cut_groups) != len(studies):
         raise ValueError("scenario pOBBT cut groups must match the scenario count")
 
-    selector = cp.Variable(
-        layout.width,
-        boolean=True,
+    selector, selector_constraints = _make_direct_selector(
+        layout,
         name="matpower_multiscenario_direct_selector",
-    )
-    selector_constraints = tuple(
-        cp.sum(selector[layout.block_slice(device_index)]) == 1.0
-        for device_index in range(len(layout.block_sizes))
+        integrality=selector_integrality,
     )
     blocks = tuple(
         _build_direct_scenario_block(
@@ -234,6 +272,10 @@ def build_matpower_multiscenario_direct_disjunction_model(
         )
     )
     objectives = tuple(block.objective for block in blocks)
+    objective_constants = {block.objective_constant for block in blocks}
+    if len(objective_constants) != 1:
+        raise ValueError("scenario objective constants must match")
+    objective_constant = next(iter(objective_constants))
     tv_epigraph = build_total_variation_worst_case_epigraph(
         objectives,
         nominal_probabilities=nominal_probabilities,
@@ -258,6 +300,7 @@ def build_matpower_multiscenario_direct_disjunction_model(
             block.parametric_obbt_cut_count for block in blocks
         ),
         tv_epigraph=tv_epigraph,
+        objective_constant=objective_constant,
     )
 
 
@@ -286,7 +329,7 @@ def _build_direct_scenario_block(
         tuple(parametric_obbt_cuts),
         constraints,
     )
-    objective, _constant, _sign = _perspective_objective(
+    objective, objective_constant, _sign = _perspective_objective(
         study,
         variables,
         names,
@@ -299,6 +342,75 @@ def _build_direct_scenario_block(
         x_names=names,
         constraints=tuple(constraints),
         parametric_obbt_cut_count=len(parametric_obbt_cuts),
+        objective_constant=objective_constant,
+    )
+
+
+def solve_matpower_continuous_perspective_floor(
+    scenario_studies: Sequence[MatpowerPSTCase],
+    *,
+    nominal_probabilities: Sequence[float] | None,
+    total_variation_radius: float,
+    bounds_by_scenario: Sequence[Bounds] | None = None,
+    parametric_obbt_cuts_by_scenario: Sequence[
+        Sequence[ParametricOBBTCut]
+    ] | None = None,
+    fixed_selector_index: int | None = None,
+    time_limit_seconds: float | None = None,
+) -> MatpowerContinuousPerspectiveFloor:
+    studies = tuple(scenario_studies)
+    if not studies:
+        raise ValueError("continuous perspective floor requires a scenario")
+    start = time.perf_counter()
+    model = build_matpower_multiscenario_direct_disjunction_model(
+        studies,
+        nominal_probabilities=nominal_probabilities,
+        total_variation_radius=total_variation_radius,
+        bounds_by_scenario=bounds_by_scenario,
+        parametric_obbt_cuts_by_scenario=parametric_obbt_cuts_by_scenario,
+        selector_integrality="continuous",
+    )
+    selector = model.selector
+    constraints = tuple(model.constraints)
+    if fixed_selector_index is not None:
+        if (
+            isinstance(fixed_selector_index, bool)
+            or not isinstance(fixed_selector_index, int)
+            or fixed_selector_index < 0
+            or fixed_selector_index >= int(selector.shape[0])
+        ):
+            raise ValueError("fixed selector index is outside the layout")
+        constraints += (selector[fixed_selector_index] == 1.0,)
+    problem = cp.Problem(model.problem.objective, constraints)
+    primal, dual, gap = solve_perspective_problem(
+        problem,
+        constraints,
+        model.objective_constant,
+        time_limit_seconds=time_limit_seconds,
+    )
+    raw_selector = selector.value
+    if raw_selector is None:
+        raise ValueError("continuous perspective floor returned no selector")
+    selector_values = tuple(
+        float(value) for value in np.asarray(raw_selector).ravel()
+    )
+    floor = float(dual - gap - 1e-8)
+    return MatpowerContinuousPerspectiveFloor(
+        status=(
+            "PASS"
+            if gap <= 1e-4 and math.isfinite(floor)
+            else "SOLVER_WARNING"
+        ),
+        floor_value=floor,
+        primal_objective=primal,
+        dual_objective=dual,
+        dual_objective_gap=gap,
+        selector_values=selector_values,
+        fixed_selector_index=fixed_selector_index,
+        scenario_count=len(studies),
+        parametric_obbt_cut_count=model.parametric_obbt_cut_count,
+        solver_status=str(problem.status),
+        wall_seconds=time.perf_counter() - start,
     )
 
 
