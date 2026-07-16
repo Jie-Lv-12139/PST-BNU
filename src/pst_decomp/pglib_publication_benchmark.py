@@ -44,6 +44,10 @@ from .pglib_truth_reference import (
     validate_precomputed_pglib_truth_audit,
 )
 COMPARATOR_METHODS = ("B0", "B1", "B2", "B3", "B4", "B5", "M")
+LUO_INITIAL_TAP_POLICIES = (
+    "master_selected_only",
+    "zero_tap_then_master",
+)
 
 
 def _json_safe(value):
@@ -468,6 +472,7 @@ def run_pglib_publication_benchmark(
     ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     spatial_continuation_wall_fraction: float | None = 0.25,
+    luo_initial_tap_policy: str = "master_selected_only",
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
     precomputed_truth_audit: PrecomputedPGLibTruthAudit | None = None,
@@ -475,6 +480,11 @@ def run_pglib_publication_benchmark(
     run_configuration: Mapping[str, object] | None = None,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
+    if luo_initial_tap_policy not in LUO_INITIAL_TAP_POLICIES:
+        raise ValueError(
+            "Luo initial tap policy must be master_selected_only or "
+            "zero_tap_then_master"
+        )
     scenario_configuration = _normalise_publication_scenarios(
         study,
         scenario_load_multipliers=scenario_load_multipliers,
@@ -590,6 +600,7 @@ def run_pglib_publication_benchmark(
             "scenario_parallel_stage_policy": (
                 "scenario_preprocessing_and_fixed_tap_oracles"
             ),
+            "luo_initial_tap_policy": luo_initial_tap_policy,
         })
     if "M" in selected_methods:
         configuration.update({
@@ -745,6 +756,7 @@ def run_pglib_publication_benchmark(
             scenario_configuration.total_variation_radius,
             zero_scenario_audit,
             scenario_configuration.load_scenario_set,
+            luo_initial_tap_policy,
         )
         for method in selected_methods
     )
@@ -1047,6 +1059,7 @@ def _run_method(
     total_variation_radius=0.0,
     zero_scenario_audit=None,
     load_scenario_set=None,
+    luo_initial_tap_policy="master_selected_only",
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1150,6 +1163,11 @@ def _run_method(
         "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
         "spatial_continuation_wall_fraction": (
             spatial_continuation_wall_fraction
+        ),
+        "initial_tap_vector": (
+            tuple(0 for _ in study.pst_devices)
+            if luo_initial_tap_policy == "zero_tap_then_master"
+            else None
         ),
     }
     if not _is_deterministic_scenario_arguments(

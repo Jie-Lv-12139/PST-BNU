@@ -193,6 +193,14 @@ class G3CampaignConfig:
             raise ValueError(
                 "G3 spatial continuation fraction must be below one"
             )
+        if _matrix_option_values(
+            self.matrix_arguments,
+            "--luo-initial-tap-policy",
+        ) != ("zero_tap_then_master",):
+            raise ValueError(
+                "formal G3 campaign requires zero_tap_then_master Luo "
+                "initialization"
+            )
         declared_method_wall = 0.0
         if "B2" in self.methods:
             declared_method_wall = max(
@@ -907,6 +915,7 @@ def _audit_resource_protocol(config, method, row, run_configuration, errors):
             "scenario_parallel_stage_policy": (
                 "scenario_preprocessing_and_fixed_tap_oracles"
             ),
+            "luo_initial_tap_policy": "zero_tap_then_master",
         }
         if row.get("primary_solver_threads") != threads:
             errors.append("luo_primary_thread_mismatch")

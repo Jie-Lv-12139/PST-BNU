@@ -31,6 +31,8 @@
     "0.25",
     "--spatial-continuation-wall-fraction",
     "0.25",
+    "--luo-initial-tap-policy",
+    "zero_tap_then_master",
     "--max-spatial-nodes",
     "31"
   ],

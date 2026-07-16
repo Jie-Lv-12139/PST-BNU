@@ -292,6 +292,44 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             "luo_bnu_cglp_b3",
         )
 
+    def test_declared_initial_tap_is_evaluated_before_master_selection(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 100.0
+        template = make_mock_zero_gap_oracle(objective)
+        selected_taps = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            selected_taps.append(tuple(tap_vector))
+            return replace(template, tap_vector=tuple(tap_vector))
+
+        with (
+            patch.object(matpower_luo, "_solve_oracle", side_effect=solve_oracle),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    study.selector_layout.width,
+                    objective,
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                initial_tap_vector=(-1,),
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(selected_taps, [(-1,)])
+        self.assertEqual(result.initial_tap_vector, (-1,))
+        self.assertEqual(
+            result.oracle_policy,
+            "initial_tap_then_master_selected",
+        )
+        self.assertEqual(result.cglp_cut_count, 1)
+        self.assertEqual(result.termination_reason, "gap_tolerance")
+
     def test_proven_ac_infeasibility_adds_no_good_and_continues(self):
         study = build_case5_study(taps=(-1, 0, 1))
         objective = 100.0

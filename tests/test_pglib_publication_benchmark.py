@@ -283,6 +283,49 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             solve_luo.call_args.kwargs["oracle_ac_time_limit_seconds"],
             300.0,
         )
+        self.assertIsNone(solve_luo.call_args.kwargs["initial_tap_vector"])
+
+    def test_luo_zero_tap_seed_policy_threads_one_declared_initial_point(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        sentinel = object()
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=sentinel,
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+        ):
+            row = benchmark_module._run_method(
+                "M",
+                study,
+                None,
+                0.0,
+                None,
+                None,
+                None,
+                False,
+                31,
+                0.9,
+                None,
+                luo_initial_tap_policy="zero_tap_then_master",
+            )
+
+        self.assertIs(row, sentinel)
+        self.assertEqual(
+            solve_luo.call_args.kwargs["initial_tap_vector"],
+            (0,),
+        )
+
+    def test_publication_benchmark_rejects_unknown_luo_seed_policy(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+
+        with self.assertRaisesRegex(ValueError, "Luo initial tap policy"):
+            run_pglib_publication_benchmark(
+                study,
+                methods=("B3",),
+                luo_initial_tap_policy="unknown",
+            )
 
     def test_luo_row_downgrades_and_exposes_obbt_solver_failures(self):
         oracle = SimpleNamespace(

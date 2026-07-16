@@ -3,7 +3,10 @@ from pathlib import Path
 
 from pst_decomp.matpower_publication_study import PLACEMENT_BASELINE_POLICIES
 from pst_decomp.matpower_uncertainty import SpatialLoadGeneratorConfig
-from pst_decomp.pglib_publication_benchmark import COMPARATOR_METHODS
+from pst_decomp.pglib_publication_benchmark import (
+    COMPARATOR_METHODS,
+    LUO_INITIAL_TAP_POLICIES,
+)
 from pst_decomp.pglib_small_case_matrix import (
     parse_float_list,
     parse_integer_list,
@@ -87,6 +90,11 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=0.25,
     )
+    parser.add_argument(
+        "--luo-initial-tap-policy",
+        choices=LUO_INITIAL_TAP_POLICIES,
+        default="master_selected_only",
+    )
     parser.add_argument("--artifact-suffix")
     parser.add_argument("--warm-up", action="store_true")
     return parser
@@ -142,6 +150,7 @@ def main() -> None:
         spatial_continuation_wall_fraction=(
             args.spatial_continuation_wall_fraction
         ),
+        luo_initial_tap_policy=args.luo_initial_tap_policy,
     )
     if args.warm_up:
         print(f"{result.case}: {result.status}")

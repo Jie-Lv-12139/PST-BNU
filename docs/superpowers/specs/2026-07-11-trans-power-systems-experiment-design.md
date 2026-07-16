@@ -624,8 +624,7 @@ recovery phase;
 the other `0.75` returns to the Luo master loop. Formal M artifacts must expose
 a root snapshot/root cut, a real child branch, and a spatial-refinement CGLP
 cut or the run is ineligible. This schedule changes neither the mathematical
-model nor any G3 success threshold. The refreshed plan fingerprints are
-`02c7bf8f...` (case30), `a789f25b...` (case57), and `e6680a53...` (case118).
+model nor any G3 success threshold.
 The first bounded case30 root-first pilot showed that serial construction of
 five independent perspective-root/pOBBT contexts consumed most of the method
 wall before a usable root cut. The formal implementation therefore schedules
@@ -643,6 +642,27 @@ stops recovery after the first audited incumbent. A certified infeasible root
 skips AC recovery and is an exact feasibility certificate. These changes alter
 only valid work scheduling: an AC incumbent updates the UB, while a complete
 dual frontier independently updates the master LB.
+One M-only case30 gate then completed two exact infeasibility exclusions and
+reached a third master point, but the third point began too late to recover a
+finite AC incumbent: wall `300.876 s`, LB `4203.7950255`, 15 scenario calls,
+15 root snapshots, two branching oracles, and no UB or CGLP row. Repeating that
+ordering would not be a justified use of the formal budget. The still-unrun G3
+protocol therefore declares exactly one all-zero initial BNU point before the
+master-selected sequence. The all-zero vector has zero direct cost and an
+independent case30 AC-feasibility precedent; it is sent through the identical
+scenario Kocuk/AC/CGLP path and may contribute only valid lower rows, exact
+no-goods, and an audited incumbent. This is not enumeration: after the single
+declared point, only factorized-master selections are evaluated. No formal run
+or success threshold was discarded or changed. The resulting plan
+fingerprints are `512404a2...db876` (case30),
+`0c290abc...b7d732` (case57), and `dcf215e2...b860b` (case118).
+A 60-second, computation-bounded B0 precheck then evaluated that all-zero
+vector under the exact five G3 scenarios. All five AC solves returned audited
+feasible points; the robust UB is `8266.047715049295`, maximum balance residual
+is `9.290e-13`, and maximum limit violation is zero. The containing one-row
+matrix is intentionally `PARTIAL`, while its B0 row and scenario audit are
+`PASS`. This evidence authorizes one post-change M gate; it does not authorize
+B5 or formal G3 unless M itself returns the declared closure evidence.
 Inspecting the exact 60-run suite plan is
 computation-free:
 

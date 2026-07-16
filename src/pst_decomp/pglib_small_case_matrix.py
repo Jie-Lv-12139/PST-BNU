@@ -628,6 +628,7 @@ def run_named_publication_matrix(
     ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     spatial_continuation_wall_fraction: float | None = 0.25,
+    luo_initial_tap_policy: str = "master_selected_only",
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = tuple(methods)
     if truth_reference_artifact is not None and "B1" not in selected_methods:
@@ -739,6 +740,7 @@ def run_named_publication_matrix(
         spatial_continuation_wall_fraction=(
             spatial_continuation_wall_fraction
         ),
+        luo_initial_tap_policy=luo_initial_tap_policy,
         run_configuration=run_configuration,
     )
 

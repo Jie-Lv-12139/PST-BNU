@@ -2,17 +2,17 @@
   "campaigns": [
     {
       "campaign_id": "g3-case30-tv5-core5-budget300s",
-      "plan_fingerprint": "02c7bf8fa454481be3e82f644e05b726bb25c1f822fcfcead5f537ab07914840",
+      "plan_fingerprint": "512404a227bbb92ebe3d06086077a59c53db96b342ca5f772ef0623a2eddb876",
       "spec_path": "experiments/pglib_case30_g3_campaign.json"
     },
     {
       "campaign_id": "g3-case57-tv5-core5-budget300s",
-      "plan_fingerprint": "a789f25bd569e94d40404a652ca7933a8fa9f68f3459fdc040e3c9e4c34eb59a",
+      "plan_fingerprint": "0c290abcc2c39ab8fc2ac30f2894bed01c8010793e1f6e4660b9147023b7d732",
       "spec_path": "experiments/pglib_case57_g3_campaign.json"
     },
     {
       "campaign_id": "g3-case118-tv5-core5-budget300s",
-      "plan_fingerprint": "e6680a539d9c05e35d5f15f3c08109ab447f70e5b2f7f1b3bc43a72311ac80b9",
+      "plan_fingerprint": "dcf215e221d21ea32a676eb92cbc4ddf6108e15406b220e7c96601c5d7bb860b",
       "spec_path": "experiments/pglib_case118_g3_campaign.json"
     }
   ],

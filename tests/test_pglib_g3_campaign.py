@@ -57,6 +57,8 @@ def _config(**overrides):
             "0.25",
             "--spatial-continuation-wall-fraction",
             "0.25",
+            "--luo-initial-tap-policy",
+            "zero_tap_then_master",
             "--max-spatial-nodes",
             "31",
         ),
@@ -97,6 +99,7 @@ def _artifact(method, *, gap, wall, oracle_calls, scenario_names="[\"a\",\"b\"]"
             "scenario_parallel_stage_policy": (
                 "scenario_preprocessing_and_fixed_tap_oracles"
             ),
+            "luo_initial_tap_policy": "zero_tap_then_master",
             "luo_max_wall_seconds": 300.0,
             "oracle_ac_time_limit_seconds": 300.0,
             "perspective_obbt_wall_fraction": 0.25,

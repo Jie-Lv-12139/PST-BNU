@@ -1024,6 +1024,14 @@ y_{p,k_hat_p} = 1
 y_{p,k} = 0 for k != k_hat_p
 ```
 
+The registered G3 implementation performs one declared all-zero tap recourse
+evaluation before the first master-selected evaluation. This is an initial BNU
+point, not a tap-domain search: it solves the same scenario AC/SOCP recourse,
+passes every accepted dual row through the same CGLP and ambiguity aggregation,
+and uses an audited AC point only as an incumbent upper bound. After this one
+point, every oracle tap is selected by the factorized master. No Cartesian tap
+vector is materialized, and no direct first-stage tap cost is introduced.
+
 The fixed tap enters the PST branch angle relation from the DistFlow patch. In
 the lifted AC/SOCP node model, branch variables include voltage-square terms,
 lifted cosine/sine variables, angle variables, absolute angle-envelope
@@ -1702,6 +1710,13 @@ complete lower row.
 
 Under V1-V7 and E1-E4, the master-selected Kocuk-Luo algorithm terminates after
 finitely many outer iterations with a globally optimal PST tap vector.
+
+An optional single declared initialization point does not alter this result. It
+adds at most one pre-master oracle iteration and only valid cuts, an exact
+no-good, and/or a feasible incumbent. The ordinary master-selected sequence
+then starts from that strengthened master. If the initial point later appears
+as a master optimum, it is handled by the same repeated-point certificate as
+any other selected point; it is not used to enumerate the finite domain.
 
 To see this, consider a selected `y^r`. If an active scenario is globally
 infeasible, the exact no-good removes `y^r`, so it cannot recur. Otherwise E2-E3

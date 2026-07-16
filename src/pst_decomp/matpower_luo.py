@@ -155,6 +155,7 @@ class MatpowerLuoResult:
     final_worst_case_probabilities: tuple[float, ...]
     evaluated_tap_vectors: tuple[tuple[int, ...], ...]
     oracle_policy: str
+    initial_tap_vector: tuple[int, ...] | None
     selector_encoding: str
     selector_binary_count: int
     cartesian_tap_vector_count: int
@@ -415,6 +416,7 @@ def solve_matpower_luo_decomposition(
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     require_branching_certificate: bool = True,
+    initial_tap_vector: Sequence[int] | None = None,
 ) -> MatpowerLuoResult:
     start = time.perf_counter()
     if method not in {"B3", "B4", "B5", "M"}:
@@ -438,6 +440,13 @@ def solve_matpower_luo_decomposition(
     zero_tap = tuple(0 for _ in study.pst_devices)
     if study.tap_cost(zero_tap) != 0.0:
         raise ValueError("PST tap cost must be exactly zero")
+    initial_tap = (
+        None
+        if initial_tap_vector is None
+        else study.validate_tap_vector(initial_tap_vector)
+    )
+    if initial_tap is not None and study.tap_cost(initial_tap) != 0.0:
+        raise ValueError("initial PST tap cost must be exactly zero")
     resolved_scenarios = resolve_matpower_load_scenarios(
         study,
         scenario_load_multipliers=scenario_load_multipliers,
@@ -508,14 +517,17 @@ def solve_matpower_luo_decomposition(
         global_floor,
         excluded_tap_vectors=excluded_tap_vectors,
     )
+    pending_initial_tap = initial_tap
     while True:
         if master.status != "optimal":
             termination_reason = "master_infeasible"
             break
-        current_gap = _relative_gap(incumbent_upper, master.lower_bound)
-        if incumbent_tap is not None and current_gap <= relative_gap_tolerance:
-            termination_reason = "gap_tolerance"
-            break
+        initial_iteration = pending_initial_tap is not None
+        if not initial_iteration:
+            current_gap = _relative_gap(incumbent_upper, master.lower_bound)
+            if incumbent_tap is not None and current_gap <= relative_gap_tolerance:
+                termination_reason = "gap_tolerance"
+                break
         oracle_wall_seconds = None
         if wall_limit is not None:
             oracle_wall_seconds = wall_limit - (time.perf_counter() - start)
@@ -526,14 +538,19 @@ def solve_matpower_luo_decomposition(
             termination_reason = "iteration_limit"
             break
 
-        selected_tap = master.selected_tap_vector
-        previous_lower = selected_lower_bounds.get(selected_tap)
-        if previous_lower is not None:
-            repeated_master_point_count += 1
-            if not _master_lb_improved(master.lower_bound, previous_lower):
-                termination_reason = "repeated_master_point_no_progress"
-                break
-        selected_lower_bounds[selected_tap] = master.lower_bound
+        selected_tap = (
+            pending_initial_tap
+            if initial_iteration else master.selected_tap_vector
+        )
+        pending_initial_tap = None
+        if not initial_iteration:
+            previous_lower = selected_lower_bounds.get(selected_tap)
+            if previous_lower is not None:
+                repeated_master_point_count += 1
+                if not _master_lb_improved(master.lower_bound, previous_lower):
+                    termination_reason = "repeated_master_point_no_progress"
+                    break
+            selected_lower_bounds[selected_tap] = master.lower_bound
         iteration = len(iterations) + 1
         oracle_batch = scenario_executor.solve_batch(
             contexts,
@@ -945,7 +962,11 @@ def solve_matpower_luo_decomposition(
         scenario_count=len(contexts),
         final_worst_case_probabilities=incumbent_probabilities,
         evaluated_tap_vectors=evaluated,
-        oracle_policy="master_selected_tap_only",
+        oracle_policy=(
+            "initial_tap_then_master_selected"
+            if initial_tap is not None else "master_selected_tap_only"
+        ),
+        initial_tap_vector=initial_tap,
         selector_encoding="factorized_per_pst_one_hot",
         selector_binary_count=layout.width,
         cartesian_tap_vector_count=layout.cartesian_point_count,

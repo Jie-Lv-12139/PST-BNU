@@ -2339,3 +2339,40 @@ large run for a valid decomposition.
   pass the full lightweight regression and a bounded solver-backed gate. Only
   then may one newly fingerprinted case30 discrimination pair be considered;
   the registered G3 campaign still requires the original positive gate.
+
+## 2026-07-16 Plan A: Declared Zero-Tap BNU Initialization
+
+- Ran one deliberately M-only case30 diagnostic after the lower-cut/AC
+  decoupling and root-to-AC warm start. It stopped `PARTIAL` at `300.876 s`
+  with LB `4203.795025518763`, no finite UB, two master iterations, three
+  evaluated tap vectors, 15 scenario calls, two exact no-goods, 15 root
+  snapshots, two branching oracles, and four continuation-budget exits. Six
+  leaves were dual-backed, seven were certified infeasible, five remained
+  without dual rows, and no CGLP row was complete. The formal gate failed, so
+  B5 and the 60-run G3 suite were not launched.
+- The trace identifies an ordering problem rather than a reason to repeat the
+  same workload: two master-selected vectors were globally infeasible, leaving
+  the third vector too little wall for AC recovery. The case30 placement pilot
+  already records a physically audited feasible all-zero AC point with zero
+  direct PST cost. A single all-zero recourse evaluation is therefore a
+  predeclared, evidence-based incumbent attempt rather than a blind search.
+- Added an optional initial tap to the exact Luo loop. It is evaluated once
+  before master selection through the same multi-scenario Kocuk root, spatial
+  continuation, AC recovery, BNU/CGLP, and ambiguity aggregation. Valid lower
+  cuts do not depend on AC recovery; an AC-feasible point only updates the UB;
+  a globally infeasible point only adds an exact no-good. All later points are
+  factorized-master selections, so the path does not enumerate the Cartesian
+  tap domain and still charges exactly zero first-stage tap cost.
+- Formal G3 now freezes `zero_tap_then_master`. The unexecuted plan
+  fingerprints are `512404a2...db876` (case30),
+  `0c290abc...b7d732` (case57), and `dcf215e2...b860b` (case118). Status remains
+  `PARTIAL / NOT READY FOR TRANS`; implementation regression and one bounded
+  post-change M gate must pass before any B5 pair or formal campaign begins.
+- The implementation/protocol regression passes `114` tests plus `100`
+  subtests, compilation succeeds, and all three G3 plans reconstruct from the
+  refreshed suite. A separate 60-second B0 feasibility gate used the exact
+  case30 five-scenario distribution and returned five physical `PASS` points.
+  Its robust zero-tap UB is `8266.047715049295`, maximum balance residual is
+  `9.290e-13`, and maximum limit violation is zero. The one-row matrix remains
+  `PARTIAL` by design, but this direct feasibility evidence makes one bounded
+  M-only post-change run a justified next experiment rather than a blind retry.
