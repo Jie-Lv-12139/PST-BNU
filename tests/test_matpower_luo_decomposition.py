@@ -337,6 +337,54 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             "luo_selected_perspective_dual_cut",
         )
 
+    def test_selected_perspective_cut_lifts_cglp_complement_region(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        anchor = tuple(float(value) for value in layout.encode((0,)))
+        perspective = MatpowerPerspectiveRecourseCut(
+            coefficients=(0.0, 0.0, 0.0),
+            constant=20.0,
+            anchor=anchor,
+            primal_objective=20.0,
+            dual_objective=20.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+        )
+        oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            leaf_nodes=(
+                SimpleNamespace(
+                    dual_objective_value=100.0,
+                    dual_objective_gap=0.0,
+                ),
+            ),
+            selected_perspective_cut=perspective,
+            selected_perspective_cut_status="PASS",
+        )
+
+        cglp = matpower_luo._build_scenario_cglp_cut(
+            oracle,
+            layout,
+            (0,),
+            0.0,
+        )
+
+        self.assertTrue(
+            cglp.scenario_cut.node_ids[-1].endswith(
+                "_unvisited_tap_perspective"
+            )
+        )
+        self.assertTrue(
+            matpower_luo._scenario_cglp_supports_master(
+                cglp,
+                oracle,
+                layout.encode((0,)),
+            )
+        )
+        self.assertGreater(cglp.scenario_cut.value(layout.encode((-1,))), 19.99)
+        self.assertGreater(cglp.scenario_cut.value(layout.encode((1,))), 19.99)
+        self.assertGreater(cglp.scenario_cut.value(layout.encode((0,))), 99.99)
+
     def test_declared_initial_tap_is_evaluated_before_master_selection(self):
         study = build_case5_study(taps=(-1, 0, 1))
         objective = 100.0

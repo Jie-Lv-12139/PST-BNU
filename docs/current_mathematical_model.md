@@ -117,11 +117,13 @@ contain Cartesian pure combinations. At every evaluated tap vector, the active
 Luo path therefore solves one additional factorized perspective recourse SOCP
 per scenario at that pure anchor, with all retained global pOBBT rows. Its link
 and pOBBT duals generate a globally valid selected-perspective cut of the same
-affine form. The ambiguity oracle aggregates these rows and installs them next
-to, not instead of, the Kocuk leaf BNU/CGLP cut. This gives one solver-backed
-global row per selected point without materializing any other tap vector;
-local Kocuk/CGLP rows still provide the exact selected-point closure needed by
-the finite Luo argument.
+affine form. This solve is scheduled before the selected tap's Kocuk spatial
+tree, and its elapsed time is debited from the same scenario-oracle wall budget.
+The ambiguity oracle aggregates these rows and installs them next to, not
+instead of, the Kocuk leaf BNU/CGLP cut. This gives one solver-backed global row
+per selected point without materializing any other tap vector; local
+Kocuk/CGLP rows still provide the exact selected-point closure needed by the
+finite Luo argument.
 
 Variable-level parametric OBBT rows retain the globally valid form
 
@@ -183,8 +185,14 @@ complement:  sum_p y_{p,k_p^*} <= |P| - 1.
 ```
 
 The complement is the convex hull of all product-one-hot pure points except the
-selected vector. Thus the selected-leaf BNU rows and a valid complement floor
-enter Luo-Mehrotra's scenario-node CGLP without listing unvisited tap vectors.
+selected vector. If the selected-anchor perspective dual row passes its solver,
+dimension, anchor, dual-gap, and selected-point dominance audits, that globally
+valid affine row is used on the complement. The resulting CGLP combines the
+Kocuk leaf constants at the selected vector with a solver-backed lower surface
+over every unvisited vector. If that row is unavailable, the independent
+scenario floor remains the conservative fallback. Both constructions avoid
+listing unvisited tap vectors, and the global floor remains active in the
+master in either case.
 The effective recourse support is
 
 ```text

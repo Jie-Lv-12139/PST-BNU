@@ -1733,10 +1733,28 @@ def _solve_oracle(
         context.pobbt.cuts if context.pobbt is not None else ()
     )
     root = build_matpower_root_bounds(context.study)
+    selected_cut = None
+    selected_cut_status = "NOT_AVAILABLE"
+    selected_cut_wall = 0.0
+    spatial_wall_seconds = max_wall_seconds
+    if context.perspective is not None:
+        selected_cut, selected_cut_status, selected_cut_wall = (
+            _solve_selected_perspective_cut(
+                context,
+                tap_vector,
+                pobbt_cuts,
+                remaining_wall_seconds=max_wall_seconds,
+            )
+        )
+        if max_wall_seconds is not None:
+            spatial_wall_seconds = max(
+                1e-9,
+                max_wall_seconds - (time.perf_counter() - oracle_start),
+            )
     if method == "B3":
         node_budget = (
-            min(5.0, 0.2 * max_wall_seconds)
-            if max_wall_seconds is not None
+            min(5.0, 0.2 * spatial_wall_seconds)
+            if spatial_wall_seconds is not None
             else None
         )
         node = solve_matpower_kocuk_node(
@@ -1776,21 +1794,9 @@ def _solve_oracle(
         frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
             _frontier_certificate_counts((node,), leaf_nodes)
         )
-        remaining_for_cut = (
-            max_wall_seconds - (time.perf_counter() - oracle_start)
-            if max_wall_seconds is not None
-            else None
-        )
-        selected_cut, selected_cut_status, selected_cut_wall = (
-            (None, "INFEASIBLE", 0.0)
-            if ac.status == "INFEASIBLE"
-            else _solve_selected_perspective_cut(
-                context,
-                tap_vector,
-                pobbt_cuts,
-                remaining_wall_seconds=remaining_for_cut,
-            )
-        )
+        if ac.status == "INFEASIBLE":
+            selected_cut = None
+            selected_cut_status = "INFEASIBLE"
         return _oracle_record(
             context,
             tap_vector,
@@ -1826,7 +1832,7 @@ def _solve_oracle(
         max_nodes=max_spatial_nodes,
         use_kocuk_callback_policy=True,
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
-        max_wall_seconds=max_wall_seconds,
+        max_wall_seconds=spatial_wall_seconds,
         parametric_obbt_cuts=pobbt_cuts,
         ac_solve_options=ac_solve_options,
         continuation_wall_fraction=(
@@ -1838,21 +1844,9 @@ def _solve_oracle(
     frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
         _frontier_certificate_counts(frontier_nodes, dual_leaf_nodes)
     )
-    remaining_for_cut = (
-        max_wall_seconds - (time.perf_counter() - oracle_start)
-        if max_wall_seconds is not None
-        else None
-    )
-    selected_cut, selected_cut_status, selected_cut_wall = (
-        (None, "INFEASIBLE", 0.0)
-        if spatial.ac_result.status == "INFEASIBLE"
-        else _solve_selected_perspective_cut(
-            context,
-            tap_vector,
-            pobbt_cuts,
-            remaining_wall_seconds=remaining_for_cut,
-        )
-    )
+    if spatial.ac_result.status == "INFEASIBLE":
+        selected_cut = None
+        selected_cut_status = "INFEASIBLE"
     return _oracle_record(
         context,
         tap_vector,
@@ -2170,10 +2164,14 @@ def _oracle_supports_cglp(oracle) -> bool:
 def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
     cut = cglp.scenario_cut
     expected_region_count = oracle.leaf_count + 1
-    expected_node_ids = tuple(
+    expected_leaf_ids = tuple(
         f"{oracle.scenario_name}_leaf_{index}"
         for index in range(oracle.leaf_count)
-    ) + (f"{oracle.scenario_name}_unvisited_tap_floor",)
+    )
+    complement_ids = {
+        f"{oracle.scenario_name}_unvisited_tap_floor",
+        f"{oracle.scenario_name}_unvisited_tap_perspective",
+    }
     certificate_node_ids = tuple(
         certificate.node_id for certificate in cglp.certificates
     )
@@ -2183,7 +2181,8 @@ def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
         or cut.leaf_count != expected_region_count
         or len(cut.node_ids) != expected_region_count
         or cut.scenario != oracle.scenario_name
-        or cut.node_ids != expected_node_ids
+        or cut.node_ids[:-1] != expected_leaf_ids
+        or cut.node_ids[-1] not in complement_ids
         or certificate_node_ids != cut.node_ids
         or len(cut.coefficients) != len(y_current)
         or not math.isfinite(cut.constant)
@@ -2214,8 +2213,49 @@ def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
     )
 
 
+def _selected_perspective_complement_node_cut(oracle, layout, tap_vector):
+    cut = oracle.selected_perspective_cut
+    if (
+        cut is None
+        or oracle.selected_perspective_cut_status != "PASS"
+        or len(cut.coefficients) != layout.width
+        or not math.isfinite(oracle.lower_bound)
+    ):
+        return None
+    y_current = layout.encode(tap_vector)
+    value = cut.value(y_current)
+    tolerance = 1e-5 * max(1.0, abs(value), abs(oracle.lower_bound))
+    if (
+        cut.solver_status not in SOLVED_STATUSES
+        or tuple(cut.anchor) != tuple(float(item) for item in y_current)
+        or not math.isfinite(value)
+        or not math.isfinite(cut.constant)
+        or any(not math.isfinite(item) for item in cut.coefficients)
+        or not math.isfinite(cut.dual_objective_gap)
+        or cut.dual_objective_gap > 1e-4
+        or value > oracle.lower_bound + tolerance
+    ):
+        return None
+    return ScenarioNodeCut(
+        leaf_id=f"{oracle.scenario_name}_unvisited_tap_perspective",
+        coefficients=cut.coefficients,
+        constant=cut.constant,
+    )
+
+
 def _build_scenario_cglp_cut(oracle, layout, tap_vector, floor):
     zero = tuple(0.0 for _ in range(layout.width))
+    complement = _selected_perspective_complement_node_cut(
+        oracle,
+        layout,
+        tap_vector,
+    )
+    if complement is None:
+        complement = ScenarioNodeCut(
+            leaf_id=f"{oracle.scenario_name}_unvisited_tap_floor",
+            coefficients=zero,
+            constant=floor,
+        )
     node_cuts = tuple(
         ScenarioNodeCut(
             leaf_id=f"{oracle.scenario_name}_leaf_{index}",
@@ -2223,13 +2263,7 @@ def _build_scenario_cglp_cut(oracle, layout, tap_vector, floor):
             constant=node.dual_objective_value - node.dual_objective_gap - 1e-5,
         )
         for index, node in enumerate(oracle.leaf_nodes)
-    ) + (
-        ScenarioNodeCut(
-            leaf_id=f"{oracle.scenario_name}_unvisited_tap_floor",
-            coefficients=zero,
-            constant=floor,
-        ),
-    )
+    ) + (complement,)
     selected_indices = layout.selected_indices(tap_vector)
     regions = tuple(
         fixed_product_selector_region(layout.block_sizes, selected_indices)

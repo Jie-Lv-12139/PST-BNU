@@ -2398,3 +2398,37 @@ large run for a valid decomposition.
   tap vector is materialized or evaluated. This implementation is not yet
   frozen into formal G3; it must first retain the nonzero case5 closure and
   demonstrate actual LB movement in a bounded gate.
+
+## 2026-07-16 Plan A: Perspective-Complement CGLP Gate
+
+- The selected-perspective implementation retained the real two-scenario
+  case5 closure: the M row passed at nonzero tap `(-2)`, with LB
+  `15005.084596798788`, UB `15005.084630132067`, relative gap
+  `2.2215e-7%`, six selected-perspective oracle rows, three aggregated rows,
+  root and refinement CGLP cuts, audited AC residual `8.55e-12`, and zero limit
+  violation. This established correctness and small-case usefulness before any
+  larger retry.
+- Exactly one five-scenario case30 M gate was then run for `300 s`. It retained
+  finite robust zero-tap UB `8266.047715049306`, strict/integrated `PASS`, 51
+  Kocuk nodes, three CGLP rows, and six selected-perspective oracle rows, but
+  only one complete selected-perspective aggregation. The LB remained exactly
+  `4203.795025518763`, the incumbent remained all-zero, and the gap remained
+  `49.1438%`. The nonzero/LB-movement gate failed, so B5 and formal G3 were not
+  launched.
+- The failure is scheduling and master geometry, not an invitation to extend
+  the wall limit. Perspective rows were attempted after each spatial tree, so
+  later scenarios exhausted their oracle budget before a complete ambiguity
+  bundle existed. Moreover, the Kocuk BNU/CGLP complement still used only the
+  scalar network floor, discarding the global surface already certified by the
+  perspective dual.
+- The next bounded implementation now solves the selected-anchor perspective
+  SOCP before the Kocuk tree and debits it from the same oracle budget. A valid
+  selected-perspective affine row replaces the scalar floor on the unvisited
+  product-simplex region inside the scenario CGLP; the scalar floor remains the
+  fallback. Thus each accepted CGLP lifts the selected Kocuk leaf constants
+  over a global solver-backed complement without enumerating any unvisited tap
+  vector. The focused CGLP test proves strict improvement on every unvisited
+  pure point of a three-tap domain, and the Luo/CGLP regression passes `39`
+  tests plus `76` subtests in `508.94 s`; the wall-budget regression passes all
+  `9` tests. A small solver-backed gate must pass before one final bounded
+  case30 LB-movement diagnostic is eligible.
