@@ -1062,6 +1062,35 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             len(result.oracles),
         )
 
+    def test_spawn_context_preparation_round_trip_preserves_order(self):
+        executor = matpower_luo._ScenarioOracleExecutor(
+            workers=2,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+        )
+        try:
+            contexts = matpower_luo._build_scenario_contexts(
+                build_case5_study(),
+                "B4",
+                (0.9, 1.1),
+                0.9,
+                None,
+                deadline=None,
+                perspective_obbt_wall_fraction=0.25,
+                scenario_executor=executor,
+            )
+        finally:
+            executor.close()
+
+        self.assertEqual(
+            tuple(context.name for context in contexts),
+            ("load_0_0.9", "load_1_1.1"),
+        )
+        self.assertEqual(
+            tuple(context.load_multiplier for context in contexts),
+            (0.9, 1.1),
+        )
+
     def test_m_keeps_b5_equivalent_root_cut_before_spatial_refinement_cut(self):
         study = build_case5_study(taps=(-1, 0, 1))
 

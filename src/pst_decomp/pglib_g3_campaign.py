@@ -904,10 +904,15 @@ def _audit_resource_protocol(config, method, row, run_configuration, errors):
             "scenario_parallel_backend": backend,
             "ac_solver_threads_per_worker": threads,
             "maximum_concurrent_ac_solver_threads": maximum_ac_threads,
+            "scenario_parallel_stage_policy": (
+                "scenario_preprocessing_and_fixed_tap_oracles"
+            ),
         }
         if row.get("primary_solver_threads") != threads:
             errors.append("luo_primary_thread_mismatch")
-        if row.get("parallel_stage") != "fixed_tap_scenario_oracles":
+        if row.get("parallel_stage") != (
+            "scenario_preprocessing_and_fixed_tap_oracles"
+        ):
             errors.append("luo_parallel_stage_mismatch")
         for option, key in (
             ("--luo-max-wall-seconds", "luo_max_wall_seconds"),

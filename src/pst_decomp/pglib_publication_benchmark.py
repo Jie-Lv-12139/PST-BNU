@@ -587,6 +587,9 @@ def run_pglib_publication_benchmark(
                 resource_profile.luo_maximum_concurrent_ac_threads
             ),
             "scenario_parallel_policy": "all_active_scenarios_declared_order",
+            "scenario_parallel_stage_policy": (
+                "scenario_preprocessing_and_fixed_tap_oracles"
+            ),
         })
     if "M" in selected_methods:
         configuration.update({
@@ -1506,7 +1509,7 @@ def _luo_row(result: MatpowerLuoResult):
             "ac_solver_threads_per_worker",
             1,
         ),
-        parallel_stage="fixed_tap_scenario_oracles",
+        parallel_stage="scenario_preprocessing_and_fixed_tap_oracles",
         scenario_parallel_workers_requested=getattr(
             result,
             "scenario_parallel_workers_requested",

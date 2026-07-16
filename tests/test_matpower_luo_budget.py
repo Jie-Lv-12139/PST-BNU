@@ -358,6 +358,71 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             (10.0, 10.0),
         )
 
+    def test_parallel_context_stages_preserve_declared_scenario_order(self):
+        root_barrier = threading.Barrier(2)
+        pobbt_barrier = threading.Barrier(2)
+        floor = SimpleNamespace(floor_value=0.0)
+        pools = {
+            "load_0_0.9": SimpleNamespace(name="first_pool"),
+            "load_1_1.1": SimpleNamespace(name="second_pool"),
+        }
+
+        def prepare(task):
+            root_barrier.wait(timeout=1.0)
+            return luo_module._PreparedScenario(
+                index=task.index,
+                name=task.name,
+                multiplier=task.multiplier,
+                study=f"study_{task.index}",
+                root_bounds={},
+                perspective=floor,
+            )
+
+        def prepare_pobbt(task):
+            self.assertIsNone(task.max_wall_seconds)
+            self.assertIsNotNone(task.wall_deadline)
+            pobbt_barrier.wait(timeout=1.0)
+            return pools[task.prepared.name]
+
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=2,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+        )
+        with (
+            ThreadPoolExecutor(max_workers=2) as pool,
+            patch.object(executor, "_process_pool", return_value=pool),
+            patch.object(luo_module, "_prepare_scenario", side_effect=prepare),
+            patch.object(
+                luo_module,
+                "_prepare_scenario_pobbt",
+                side_effect=prepare_pobbt,
+            ),
+        ):
+            contexts = luo_module._build_scenario_contexts(
+                object(),
+                "M",
+                (0.9, 1.1),
+                0.9,
+                ("cij_0",),
+                deadline=luo_module.time.perf_counter() + 10.0,
+                perspective_obbt_wall_fraction=0.25,
+                scenario_executor=executor,
+            )
+
+        self.assertEqual(
+            tuple(context.name for context in contexts),
+            ("load_0_0.9", "load_1_1.1"),
+        )
+        self.assertEqual(
+            tuple(context.study for context in contexts),
+            ("study_0", "study_1"),
+        )
+        self.assertEqual(
+            tuple(context.pobbt.name for context in contexts),
+            ("first_pool", "second_pool"),
+        )
+
     def test_b3_fixed_ac_receives_per_solve_budget(self):
         node = _dual_node()
         ac = SimpleNamespace(

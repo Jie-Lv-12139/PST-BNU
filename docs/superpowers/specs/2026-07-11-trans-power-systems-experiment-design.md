@@ -189,19 +189,22 @@ global gap closure, and strict rival-tap dominance. Deterministic B0/B1
 artifacts cannot be reused in a nondefault scenario run.
 
 Luo rows must solve every active scenario oracle at every master-selected tap;
-scenario screening is not an allowed acceleration. Scenario oracles may run in
-parallel processes, but their results must be restored to declared scenario
-order before worst-case probability optimization and cut aggregation. Timed
-comparisons declare the worker count and solver threads per worker. The
-one-worker implementation is the sequential reference, and any claimed speedup
-requires identical scenarios, tap/cut/bound outcomes, and repeated paired runs.
+scenario screening is not an allowed acceleration. Scenario-local
+perspective-root/pOBBT preparation and fixed-tap oracles may run in parallel
+processes, but their results must be restored to declared scenario order before
+master-cut construction, worst-case probability optimization, and cut
+aggregation. Scenario pOBBT retains one shared stage deadline rather than a
+per-worker wall allowance. Timed comparisons declare the worker count and
+solver threads per worker. The one-worker implementation is the sequential
+reference, and any claimed speedup requires identical scenarios,
+tap/cut/bound outcomes, and repeated paired runs.
 Every timed B2/B3/B4/B5/M row block must also declare one common core budget
 `C`. B2 uses `C` threads for its extensive-form MISOCP. With `S` active
-scenarios, B2 AC recovery and every Luo scenario batch use
+scenarios, B2 AC recovery and every Luo scenario-local preparation/oracle wave use
 `W=min(C,S)` workers and `floor(C/W)` threads per worker, so no declared stage
 exceeds `C` concurrent solver threads. Manual Luo worker/thread overrides are
-not mixed with this protocol. Supporting serial preprocessing/master/CGLP work
-remains timed and must be reported; it cannot be hidden from method wall time.
+not mixed with this protocol. Remaining parent master/ambiguity/CGLP work stays
+serial, timed, and cannot be hidden from method wall time.
 
 ## Verification Gates
 
@@ -622,6 +625,13 @@ a root snapshot/root cut, a real child branch, and a spatial-refinement CGLP
 cut or the run is ineligible. This schedule changes neither the mathematical
 model nor any G3 success threshold. The refreshed plan fingerprints are
 `02c7bf8f...` (case30), `a789f25b...` (case57), and `e6680a53...` (case118).
+The first bounded case30 root-first pilot showed that serial construction of
+five independent perspective-root/pOBBT contexts consumed most of the method
+wall before a usable root cut. The formal implementation therefore schedules
+that scenario-local preparation on the same five-worker spawn pool and shared
+stage deadline as the declared scenario work. It preserves scenario order,
+the five-core ceiling, all mathematical rows, and every G3 threshold; artifacts
+name the combined parallel stage explicitly.
 Inspecting the exact 60-run suite plan is
 computation-free:
 

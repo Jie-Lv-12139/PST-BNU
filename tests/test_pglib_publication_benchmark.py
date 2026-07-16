@@ -544,7 +544,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 cartesian_tap_vector_count=study.tap_vector_count,
             ),
             primary_solver_threads=2,
-            parallel_stage="fixed_tap_scenario_oracles",
+            parallel_stage="scenario_preprocessing_and_fixed_tap_oracles",
             scenario_parallel_workers_requested=2,
             scenario_parallel_workers_effective=2,
             scenario_parallel_backend="spawn_process",
@@ -597,6 +597,10 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(configuration["direct_misocp_solver_threads"], 5)
         self.assertEqual(configuration["direct_maximum_concurrent_solver_threads"], 5)
         self.assertEqual(configuration["maximum_concurrent_ac_solver_threads"], 4)
+        self.assertEqual(
+            configuration["scenario_parallel_stage_policy"],
+            "scenario_preprocessing_and_fixed_tap_oracles",
+        )
 
     def test_b2_only_never_materializes_truth_and_reports_partial_subset(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

@@ -549,11 +549,15 @@ scenario_oracle_concurrency_ratio
 ```
 
 This is a utilization diagnostic, not a speedup claim. Startup, serialization,
-and master work can make it smaller than one on tiny cases. Scenario pOBBT
-preprocessing remains under the separate shared sequential budget described
-above; only the dominant fixed-tap AC/Kocuk scenario-oracle phase is parallel.
-This scheduling layer changes no first-stage variable, ambiguity set, recourse
-equation, Kocuk node, CGLP row, aggregation rule, or stopping certificate.
+and master work can make it smaller than one on tiny cases. The scenario-local
+perspective-root and pOBBT preparation now uses the same persistent process
+pool before the fixed-tap AC/Kocuk batches. Preparation results are also
+restored to declared scenario order. Scenario pOBBT retains one shared stage
+deadline: concurrent tasks receive the same absolute wave deadline, rather
+than multiplying the declared wall budget by the worker count. Parent master,
+ambiguity, and CGLP work remains serial. This scheduling layer changes no
+first-stage variable, ambiguity set, recourse equation, Kocuk node, CGLP row,
+aggregation rule, or stopping certificate.
 
 ### Stagewise Common-Core Comparison Protocol
 
@@ -568,19 +572,20 @@ W_C H_C <= C.
 
 B2 sets Gurobi `Threads=C` for its one extensive-form MISOCP. Its subsequent
 selected-tap AC recovery uses `W_C` process workers and `H_C` Gurobi threads
-per worker. Every B3-B5/M fixed-tap AC/Kocuk scenario batch uses the same
-`W_C,H_C` allocation. These stages do not overlap, so B2's maximum declared
-concurrent solver-thread count is
+per worker. Every B3-B5/M scenario-local perspective-root/pOBBT preparation
+wave and fixed-tap AC/Kocuk batch uses the same `W_C,H_C` worker ceiling.
+These stages do not overlap, so B2's maximum declared concurrent solver-thread
+count is
 
 ```text
 max(C, W_C H_C) = C,
 ```
 
-and the Luo scenario stage uses at most `W_C H_C <= C`. The protocol covers
-the explicitly multithreaded Gurobi stages; serial parent-process
-CLARABEL/SciPy preprocessing, master, and CGLP work is retained and timed but
-is not multiplied by scenario workers. B2 pOBBT and Luo scenario-pOBBT retain
-their separate shared sequential wall budgets.
+and every Luo scenario wave uses at most `W_C H_C <= C`. Parent-process master,
+ambiguity, and CGLP work is retained and timed but is not multiplied by
+scenario workers. B2 pOBBT retains its own budget; Luo scenario-pOBBT retains
+one shared wall deadline while independent scenario tasks execute under the
+common worker ceiling.
 
 Supplying `comparison_core_budget` is mutually exclusive with manual Luo
 worker/backend/thread overrides. Without it, B2 defaults to one MISOCP thread

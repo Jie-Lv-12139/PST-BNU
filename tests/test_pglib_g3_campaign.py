@@ -94,6 +94,9 @@ def _artifact(method, *, gap, wall, oracle_calls, scenario_names="[\"a\",\"b\"]"
             "scenario_parallel_backend": "spawn_process",
             "ac_solver_threads_per_worker": 2,
             "maximum_concurrent_ac_solver_threads": 4,
+            "scenario_parallel_stage_policy": (
+                "scenario_preprocessing_and_fixed_tap_oracles"
+            ),
             "luo_max_wall_seconds": 300.0,
             "oracle_ac_time_limit_seconds": 300.0,
             "perspective_obbt_wall_fraction": 0.25,
@@ -141,7 +144,8 @@ def _artifact(method, *, gap, wall, oracle_calls, scenario_names="[\"a\",\"b\"]"
             "primary_solver_threads": 4 if method == "B2" else 2,
             "parallel_stage": (
                 "selected_tap_ac_recovery"
-                if method == "B2" else "fixed_tap_scenario_oracles"
+                if method == "B2"
+                else "scenario_preprocessing_and_fixed_tap_oracles"
             ),
             "scenario_parallel_workers_requested": 2,
             "scenario_parallel_workers_effective": 2,

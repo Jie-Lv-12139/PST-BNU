@@ -2276,3 +2276,36 @@ large run for a valid decomposition.
   reconstruction, and diff checks pass. No formal G3 result is claimed yet.
   The next action is a bounded real B5/M pilot; the full suite starts only if
   that pilot shows the intended root-throughput/refinement behavior.
+
+## 2026-07-16 Plan A: Case30 No-Go Pilot And Scenario Preparation Acceleration
+
+- Executed exactly one bounded case30 B5/M discrimination pair under the
+  frozen five-scenario, five-core, zero-cost, `300 s` settings. Both rows were
+  `PARTIAL` at the wall limit with the same LB `4203.7950255`, no finite UB,
+  one master iteration, and ten scenario calls. M recorded ten root snapshots
+  and two continuation-budget exits, but zero root-first CGLP cuts, zero
+  branching oracles, and zero refinement cuts. The predeclared go gate failed,
+  so the 60-run formal G3 suite was not launched.
+- The artifact timing isolated the dominant bottleneck: M spent only
+  `77.774 s` of batch wall in fixed-tap oracles, while five independent
+  perspective-root/pOBBT contexts were built serially inside the same method
+  wall. Most of the budget was therefore gone before the second selected tap
+  could return a complete root cut. Increasing the campaign size or repeating
+  this schedule would only replicate the failure.
+- Parallelized scenario-local perspective-root and pOBBT preparation on the
+  existing persistent spawn pool. Results are restored to declared scenario
+  order, pOBBT retains one shared wave deadline, and the same declared worker
+  and thread ceiling applies. Parent master, ambiguity, and CGLP work remains
+  serial. No variable, constraint, cut, aggregation rule, or stopping
+  certificate changed. Publication rows and the G3 auditor now name the full
+  parallel stage explicitly.
+- The focused Luo-budget, publication, G3, and spawn regression passes `69`
+  tests plus `55` subtests. A solver-backed case5 two-scenario M smoke then
+  returned a `PASS` M row with strict-Luo/integrated-Kocuk-Luo `PASS`, nonzero
+  tap `(-2)`, three root-first cuts, six branching oracles, two refinement
+  cuts, and no worker failure. Its top-level matrix remains `PARTIAL` because
+  it is a single-method smoke, not publication evidence.
+- Overall status remains `PARTIAL / NOT READY FOR TRANS`. The next compute
+  decision is one fresh case30 B5/M pair under the unchanged formal budget.
+  Only a root-cut/branch/refinement row with positive paired performance may
+  unlock the registered G3 campaign.

@@ -202,6 +202,36 @@ class _ScenarioContext:
 
 
 @dataclass(frozen=True)
+class _ScenarioPreparationTask:
+    index: int
+    name: str
+    multiplier: float
+    study: MatpowerPSTCase
+    scenario_study: MatpowerPSTCase | None
+    method: Method
+    core_weight: float
+
+
+@dataclass(frozen=True)
+class _PreparedScenario:
+    index: int
+    name: str
+    multiplier: float
+    study: MatpowerPSTCase
+    root_bounds: dict[str, tuple[float, float]]
+    perspective: MatpowerPerspectiveRootFloor | None
+
+
+@dataclass(frozen=True)
+class _ScenarioPobbtTask:
+    prepared: _PreparedScenario
+    core_weight: float
+    variable_names: tuple[str, ...] | None
+    max_wall_seconds: float | None
+    wall_deadline: float | None
+
+
+@dataclass(frozen=True)
 class _ScenarioOracleTask:
     context: _ScenarioContext
     tap_vector: tuple[int, ...]
@@ -441,10 +471,14 @@ def solve_matpower_luo_decomposition(
             resolved_scenarios.scenario_names[index]
             for index in scenario_indices
         ),
+        scenario_executor=scenario_executor,
     )
     scenario_oracle_batch_wall_seconds = 0.0
     scenario_oracle_work_seconds = 0.0
-    scenario_parallel_workers_effective = 1
+    scenario_parallel_workers_effective = min(
+        scenario_executor.workers,
+        len(contexts),
+    )
     scenario_parallel_worker_failure_count = 0
     perspective_local_copy_count, perspective_anchor_count = _perspective_structure_counts(
         contexts
@@ -1143,6 +1177,7 @@ def _build_scenario_contexts(
     scenario_indices=None,
     scenario_studies=None,
     scenario_names=None,
+    scenario_executor=None,
 ):
     indices = (
         tuple(range(len(multipliers)))
@@ -1160,81 +1195,180 @@ def _build_scenario_contexts(
         or len(frozenset(names)) != len(names)
     ):
         raise ValueError("scenario names must be nonempty, unique, and matched")
-    prepared = ()
-    for position, (index, multiplier) in enumerate(zip(indices, multipliers)):
-        scenario_study = (
-            _scale_loads(study, multiplier)
-            if studies is None else studies[position]
+    preparation_tasks = tuple(
+        _ScenarioPreparationTask(
+            index=index,
+            name=(
+                f"load_{index}_{multiplier:.6g}"
+                if names is None else names[position]
+            ),
+            multiplier=multiplier,
+            study=study,
+            scenario_study=(
+                None if studies is None else studies[position]
+            ),
+            method=method,
+            core_weight=core_weight,
         )
-        scenario_name = (
-            f"load_{index}_{multiplier:.6g}"
-            if names is None else names[position]
+        for position, (index, multiplier) in enumerate(
+            zip(indices, multipliers)
         )
-        root_bounds = build_matpower_root_bounds(scenario_study)
-        perspective = (
-            build_matpower_perspective_root_floor(
-                scenario_study,
-                bounds=root_bounds,
-                core_weight=core_weight,
-            )
-            if method in {"B5", "M"} else None
-        )
-        prepared += ((
-            index,
-            scenario_name,
-            multiplier,
-            scenario_study,
-            root_bounds,
-            perspective,
-        ),)
+    )
+    prepared = _execute_context_tasks_in_order(
+        preparation_tasks,
+        _prepare_scenario,
+        scenario_executor,
+    )
     pobbt_deadline = None
     if method in {"B5", "M"} and deadline is not None:
         current_time = time.perf_counter()
         pobbt_deadline = current_time + max(0.0, deadline - current_time) * (
             perspective_obbt_wall_fraction
         )
-    contexts: tuple[_ScenarioContext, ...] = ()
-    for position, item in enumerate(prepared):
-        (
-            _,
-            scenario_name,
-            multiplier,
-            scenario_study,
-            root_bounds,
-            perspective,
-        ) = item
-        pobbt = (
-            build_matpower_perspective_obbt_pool(
-                scenario_study,
-                bounds=root_bounds,
-                core_weight=core_weight,
-                variable_names=variable_names,
-                max_wall_seconds=(
-                    max(
-                        1e-9,
-                        (pobbt_deadline - time.perf_counter())
-                        / (len(prepared) - position),
-                    )
-                    if pobbt_deadline is not None else None
-                ),
-            )
-            if method in {"B5", "M"} else None
+    pobbt_pools = (
+        _build_scenario_pobbt_pools(
+            prepared,
+            core_weight=core_weight,
+            variable_names=variable_names,
+            deadline=pobbt_deadline,
+            scenario_executor=scenario_executor,
         )
-        contexts += (
-            _ScenarioContext(
-                name=scenario_name,
-                load_multiplier=multiplier,
-                study=scenario_study,
-                floor=(
-                    perspective.floor_value
-                    if perspective is not None
-                    else _network_independent_cost_floor(scenario_study)
-                ),
-                perspective=perspective,
-                pobbt=pobbt,
+        if method in {"B5", "M"}
+        else tuple(None for _ in prepared)
+    )
+    return tuple(
+        _ScenarioContext(
+            name=item.name,
+            load_multiplier=item.multiplier,
+            study=item.study,
+            floor=(
+                item.perspective.floor_value
+                if item.perspective is not None
+                else _network_independent_cost_floor(item.study)
             ),
+            perspective=item.perspective,
+            pobbt=pobbt,
         )
-    return contexts
+        for item, pobbt in zip(prepared, pobbt_pools)
+    )
+
+
+def _prepare_scenario(task: _ScenarioPreparationTask) -> _PreparedScenario:
+    scenario_study = (
+        _scale_loads(task.study, task.multiplier)
+        if task.scenario_study is None else task.scenario_study
+    )
+    root_bounds = build_matpower_root_bounds(scenario_study)
+    perspective = (
+        build_matpower_perspective_root_floor(
+            scenario_study,
+            bounds=root_bounds,
+            core_weight=task.core_weight,
+        )
+        if task.method in {"B5", "M"} else None
+    )
+    return _PreparedScenario(
+        index=task.index,
+        name=task.name,
+        multiplier=task.multiplier,
+        study=scenario_study,
+        root_bounds=root_bounds,
+        perspective=perspective,
+    )
+
+
+def _build_scenario_pobbt_pools(
+    prepared,
+    *,
+    core_weight,
+    variable_names,
+    deadline,
+    scenario_executor,
+):
+    ordered = tuple(prepared)
+    if not ordered:
+        return ()
+    workers = (
+        1
+        if scenario_executor is None
+        else min(scenario_executor.workers, len(ordered))
+    )
+    pools = []
+    for wave_start in range(0, len(ordered), workers):
+        wave = ordered[wave_start:wave_start + workers]
+        task_wall_seconds = None
+        wave_deadline = None
+        if deadline is not None:
+            now = time.perf_counter()
+            remaining_waves = math.ceil(
+                (len(ordered) - wave_start) / workers
+            )
+            task_wall_seconds = max(
+                1e-9,
+                (deadline - now) / remaining_waves,
+            )
+            if workers > 1:
+                wave_deadline = now + task_wall_seconds
+        tasks = tuple(
+            _ScenarioPobbtTask(
+                prepared=item,
+                core_weight=core_weight,
+                variable_names=(
+                    None if variable_names is None else tuple(variable_names)
+                ),
+                max_wall_seconds=(
+                    task_wall_seconds if workers == 1 else None
+                ),
+                wall_deadline=wave_deadline,
+            )
+            for item in wave
+        )
+        pools.extend(
+            _execute_context_tasks_in_order(
+                tasks,
+                _prepare_scenario_pobbt,
+                scenario_executor,
+            )
+        )
+    return tuple(pools)
+
+
+def _prepare_scenario_pobbt(task: _ScenarioPobbtTask):
+    max_wall_seconds = (
+        max(1e-9, task.wall_deadline - time.perf_counter())
+        if task.wall_deadline is not None else None
+    )
+    if task.max_wall_seconds is not None:
+        max_wall_seconds = task.max_wall_seconds
+    return build_matpower_perspective_obbt_pool(
+        task.prepared.study,
+        bounds=task.prepared.root_bounds,
+        core_weight=task.core_weight,
+        variable_names=task.variable_names,
+        max_wall_seconds=max_wall_seconds,
+    )
+
+
+def _execute_context_tasks_in_order(tasks, function, scenario_executor):
+    ordered = tuple(tasks)
+    if not ordered:
+        return ()
+    workers = (
+        1
+        if scenario_executor is None
+        else min(scenario_executor.workers, len(ordered))
+    )
+    if workers == 1:
+        return tuple(function(task) for task in ordered)
+    pool = scenario_executor._process_pool(workers)
+    try:
+        futures = tuple(pool.submit(function, task) for task in ordered)
+        return tuple(future.result() for future in futures)
+    except BaseException:
+        scenario_executor.close()
+        raise
+
+
 def _initial_master_cuts(study, contexts, nominal, radius):
     if not contexts or contexts[0].perspective is None:
         return min(context.floor for context in contexts), ()
