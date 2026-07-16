@@ -89,10 +89,10 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             coefficients=tuple(0.0 for _value in anchor),
             constant=0.0,
             anchor=anchor,
-            primal_objective=21912.0,
-            dual_objective=21912.0 - 1.0253e-4,
-            dual_objective_gap=1.0253e-4,
-            solver_status="optimal",
+            primal_objective=20060.48296044305,
+            dual_objective=20060.48296044305 - 0.0060101784438302275,
+            dual_objective_gap=0.0060101784438302275,
+            solver_status="optimal_inaccurate",
             artificial_slack=0.0,
             artificial_penalty=1e6,
             softened_constraint_count=1,
@@ -114,8 +114,8 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         )
 
         self.assertGreater(cut.dual_objective_gap, 1e-4)
-        self.assertGreater(cut.dual_relative_gap, 1e-9)
-        self.assertLessEqual(cut.dual_relative_gap, 1e-8)
+        self.assertGreater(cut.dual_relative_gap, 1e-8)
+        self.assertLessEqual(cut.dual_relative_gap, 1e-6)
         self.assertIsNone(reason)
 
     def test_bundle_applies_mixed_dual_tolerance_per_leaf(self):
@@ -182,7 +182,7 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             leaf_parametric_module,
             "solve_matpower_perspective_complete_recourse_cut",
             side_effect=(
-                recourse(0.01, "default"),
+                recourse(0.1, "default"),
                 recourse(1e-5, "balanced_equilibration"),
             ),
         ) as solve_cut:

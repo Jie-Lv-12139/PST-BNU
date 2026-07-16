@@ -84,6 +84,14 @@ class MatpowerPerspectiveSolverTests(unittest.TestCase):
         self.assertEqual((primal, dual, gap), (10.0, 9.0, 1.0))
         audit_duals.assert_called_once_with(["constraint"], 10.0)
         self.assertEqual(problem.solve.call_args.kwargs["time_limit"], 2.5)
+        self.assertEqual(
+            problem.solve.call_args.kwargs["reduced_tol_gap_rel"],
+            1e-6,
+        )
+        self.assertEqual(
+            problem.solve.call_args.kwargs["reduced_tol_feas"],
+            1e-6,
+        )
 
     def test_equilibration_profiles_are_forwarded_to_clarabel(self):
         for profile, expected in (

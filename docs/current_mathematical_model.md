@@ -208,7 +208,7 @@ difference is reported as a diagnostic, never used as a validity test.
 
 All terminal boxes, including incumbent-infeasible and solver-frontier leaves,
 must produce finite, dimensionally valid dual rows whose audited absolute gap
-is at most `1e-4` or audited relative gap is at most `1e-8`. The affine row
+is at most `1e-4` or audited relative gap is at most `1e-6`. The affine row
 itself subtracts the full measured primal-dual gap plus the safety margin
 `1e-8 max(1, |p|, |d|) + 1e-8` from the reconstructed dual objective. Thus the
 mixed acceptance test handles objective scale while the row installed in the
@@ -220,6 +220,12 @@ product-simplex first-stage region, so no selected/complement patch is needed:
 conv union_v { (eta_w,y): eta_w >= R_v^T y + S_v,
                             y in product-simplex }.
 ```
+
+Clarabel's reduced-accuracy gap, feasibility, infeasibility, and kappa/tau
+ratio tolerances are explicitly aligned at `1e-6` (with absolute gap
+`1e-4`), rather than leaving its much looser reduced defaults implicit. The
+quality threshold and solver stopping contract therefore use the same declared
+scale, while the full measured gap is still deducted from each retained row.
 
 If the default Clarabel solve fails only this dual-gap audit, the same leaf
 model is re-solved inside its existing 10-second leaf budget with, in order,

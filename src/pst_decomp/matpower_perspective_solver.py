@@ -95,6 +95,11 @@ def solve_perspective_problem(
         "tol_gap_abs": 1e-10,
         "tol_gap_rel": 1e-10,
         "tol_feas": 1e-10,
+        "reduced_tol_gap_abs": 1e-4,
+        "reduced_tol_gap_rel": 1e-6,
+        "reduced_tol_feas": 1e-6,
+        "reduced_tol_infeas_rel": 1e-6,
+        "reduced_tol_ktratio": 1e-6,
         "max_iter": 1000,
     }
     if numerical_profile == "balanced_equilibration":

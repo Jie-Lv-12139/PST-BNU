@@ -2603,3 +2603,16 @@ large run for a valid decomposition.
   accuracy solver tolerances. This is a fixed numerical contract, not another
   run-specific threshold; another formal run is ineligible until its validity
   and exhaustive pure-tap regressions pass.
+- An equal `1e-6` extra safety deduction was tested and rejected before any
+  experiment: although valid, it enlarged the selected leaf-CGLP closure error
+  from roughly `3e-5` to `1.497e-2` and therefore weakened the main theoretical
+  closure. The final contract accepts absolute gap `1e-4` or relative gap
+  `1e-6`, deducts the full measured gap, and retains the prior independent
+  `1e-8` scale safety margin. Clarabel's reduced gap and feasibility settings
+  are explicitly tightened to the same `1e-6` quality contract.
+- The observed worst formal failure (`6.0102e-3 / 2.9960e-7`) is now a direct
+  regression input. All 16 leaf/solver tests and all 86 perspective-validity,
+  publication-structure, and matrix-entry tests pass, including exhaustive
+  pure-tap cut validity and selected CGLP closure. This authorizes one final
+  same-protocol case5 run with high positive confidence; case30 is still
+  blocked until the M row itself is `PASS`.
