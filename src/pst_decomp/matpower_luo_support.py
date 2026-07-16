@@ -153,6 +153,7 @@ def _oracle_has_complete_leaf_certificate(oracle):
         None,
         "NOT_ATTEMPTED",
         "NOT_APPLICABLE_ROOT_VIEW",
+        "NOT_APPLICABLE_RAW_CGLP_FALLBACK",
         "INFEASIBLE",
     }:
         return (

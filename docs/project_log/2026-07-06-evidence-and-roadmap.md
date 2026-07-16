@@ -3066,3 +3066,42 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_m_training-rho0p0-main1950-certreserve500-s1710.json`,
   SHA-256
   `0381b9a6f66341aee5306342319e95fbe34f7fb85a3348ac125617de03da3197`.
+
+## 2026-07-17 Case30 Robust Pilot Cut-Handoff Diagnosis
+
+- The first authorized `rho=0.2` run is an honest negative row. Strict Luo,
+  integrated Kocuk-Luo, and the final four-scenario three-node branching
+  certificate all report `PASS`, but the main loop reaches its 1950-second
+  deadline at LB/UB `6676.502920190882 / 7879.647119755778`, gap `15.2690%`.
+  Its incumbent remains `(1,-1)`, not the AC-screen candidate `(1,0)`, and one
+  non-backing raw spatial leaf is missing a dual. Therefore the algorithm and
+  pilot gates remain `PARTIAL`.
+- This is not evidence that the robust policy cannot switch. The master visits
+  all nine tap vectors, including `(1,0)`, but that oracle receives only
+  `16.10 s` and returns no physical AC incumbent. The next master point repeats
+  `(0,1)` with only `5.21 s`. The expected tap's screen objective
+  `7879.635207298779` remains `0.011912457` below the current incumbent.
+- The large residual gap is localized to the earlier `(0,1)` refinement. Its
+  four raw Kocuk frontiers all have complete coverage, zero missing leaves, and
+  valid dual or infeasibility certificates. Reconstructing their raw
+  selected/complement CGLPs from the committed artifact gives scenario values
+  only `1.01e-5-2.30e-5` below the spatial lower bounds, with zero CGLP
+  multiplier residual. In contrast, the all-leaf CGLPs for the nominal and
+  interpolated scenarios fall to roughly `6663.29/6682.42`; the existing
+  selected-point audit correctly rejects them, but the implementation then
+  drops the otherwise available raw refinement.
+- Added a strict adaptive handoff: attempt the complete leaf-parametric CGLP
+  first; if and only if it fails selected-point closure and the raw spatial
+  frontier independently has complete coverage with zero missing dual leaves
+  and rows, build and audit the raw Kocuk CGLP. An incomplete raw frontier still
+  yields no cut. Fallback master cuts and backing scenarios carry explicit
+  sources and counters. The complete 36-test Luo module passes in `683.934 s`.
+- One bounded rerun is authorized with a 2100-second main phase and the already
+  closed 500-second certificate reserve. The cut fallback should close the
+  `(0,1)` hole, while the extra 150 seconds moves `(1,0)` beyond its 16-second
+  no-incumbent limit. No model, uncertainty, solver tolerance, node limit, or
+  physical parameter changes; another pure wall-time retry is not authorized.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main1950-certreserve500-s1710.json`,
+  SHA-256
+  `91008f350b0d1196ce7fcba841083a41c94191936c4d963a9d9f202674f3db7d`.

@@ -208,6 +208,8 @@ class MatpowerLuoResult:
     missing_dual_leaf_count: int = 0
     root_first_cglp_cut_count: int = 0
     spatial_refinement_cglp_cut_count: int = 0
+    raw_cglp_fallback_master_cut_count: int = 0
+    raw_cglp_fallback_scenario_count: int = 0
     root_snapshot_oracle_count: int = 0
     root_phase_work_seconds: float = 0.0
     branch_phase_work_seconds: float = 0.0
@@ -337,6 +339,13 @@ class _ScenarioOracleBatch:
     work_seconds: float
     effective_workers: int
     worker_failure_count: int
+
+
+@dataclass(frozen=True)
+class _AggregatedLuoCutBundle:
+    cut: MatpowerMasterCut
+    probabilities: tuple[float, ...]
+    backing_oracles: tuple[MatpowerLuoOracle, ...]
 
 
 class _ScenarioOracleExecutor:
@@ -904,7 +913,7 @@ def solve_matpower_luo_decomposition(
                 root_oracles = tuple(
                     view for view in root_views if view is not None
                 )
-        generated_bundles = ()
+        generated_bundles: tuple[_AggregatedLuoCutBundle, ...] = ()
         if root_oracles:
             root_bundle = _build_aggregated_luo_cut(
                 oracles=root_oracles,
@@ -916,7 +925,7 @@ def solve_matpower_luo_decomposition(
                 source="luo_bnu_cglp_m_root_first",
             )
             if root_bundle is not None:
-                generated_bundles += ((root_bundle, root_oracles),)
+                generated_bundles += (root_bundle,)
         final_bundle = _build_aggregated_luo_cut(
             oracles=scenario_oracles,
             contexts=contexts,
@@ -946,7 +955,7 @@ def solve_matpower_luo_decomposition(
             )
         )
         if final_bundle is not None and refinement_is_distinct:
-            generated_bundles += ((final_bundle, scenario_oracles),)
+            generated_bundles += (final_bundle,)
         if not generated_bundles and selected_perspective_bundle is None:
             termination_reason = (
                 "wall_time_limit"
@@ -961,14 +970,14 @@ def solve_matpower_luo_decomposition(
             else ()
         )
         new_cuts = selected_perspective_cuts + tuple(
-            bundle[0][0] for bundle in generated_bundles
+            bundle.cut for bundle in generated_bundles
         )
         cuts += new_cuts
-        for _bundle, backing_oracles in generated_bundles:
-            cglp_backing_oracles += tuple(backing_oracles)
+        for bundle in generated_bundles:
+            cglp_backing_oracles += bundle.backing_oracles
         if generated_bundles:
-            lower_probabilities = generated_bundles[-1][0][1]
-            lower_bound_oracles = generated_bundles[-1][1]
+            lower_probabilities = generated_bundles[-1].probabilities
+            lower_bound_oracles = generated_bundles[-1].backing_oracles
         else:
             assert selected_perspective_bundle is not None
             lower_probabilities = selected_perspective_bundle[1]
@@ -1065,81 +1074,34 @@ def solve_matpower_luo_decomposition(
             )
         else:
             certificate_oracles = ()
-        certificate_ready = bool(certificate_oracles) and all(
-            _oracle_supports_cglp(oracle) for oracle in certificate_oracles
+        certificate_source = (
+            f"luo_bnu_cglp_{method.lower()}_"
+            + (
+                "leaf_parametric_branching_certificate"
+                if certificate_oracles
+                and all(
+                    _oracle_has_complete_leaf_parametric_bundle(oracle)
+                    for oracle in certificate_oracles
+                )
+                else "spatial_branching_certificate"
+            )
         )
+        certificate_bundle = (
+            _build_aggregated_luo_cut(
+                oracles=certificate_oracles,
+                contexts=contexts,
+                layout=layout,
+                selected_tap=incumbent_tap,
+                nominal=nominal,
+                total_variation_radius=total_variation_radius,
+                source=certificate_source,
+            )
+            if certificate_oracles else None
+        )
+        certificate_ready = certificate_bundle is not None
         if certificate_ready:
-            certificate_cglp = tuple(
-                _build_scenario_cglp_cut(
-                    oracle,
-                    layout,
-                    incumbent_tap,
-                    context.floor,
-                )
-                for context, oracle in zip(contexts, certificate_oracles)
-            )
-            certificate_y = layout.encode(incumbent_tap)
-            certificate_ready = all(
-                _scenario_cglp_supports_master(cglp, oracle, certificate_y)
-                for cglp, oracle in zip(certificate_cglp, certificate_oracles)
-            )
-            if certificate_ready:
-                certificate_values = tuple(
-                    item.scenario_cut.value(certificate_y)
-                    for item in certificate_cglp
-                )
-                certificate_probabilities = solve_worst_case_distribution(
-                    certificate_values,
-                    nominal=nominal,
-                    total_variation_radius=total_variation_radius,
-                )
-                certificate_aggregate = aggregate_scenario_cuts(
-                    probabilities=certificate_probabilities,
-                    scenario_cuts=tuple(
-                        item.scenario_cut for item in certificate_cglp
-                    ),
-                )
-                cuts += (
-                    MatpowerMasterCut(
-                        coefficients=certificate_aggregate.coefficients,
-                        constant=certificate_aggregate.constant,
-                        source=(
-                            f"luo_bnu_cglp_{method.lower()}_"
-                            + (
-                                "leaf_parametric_branching_certificate"
-                                if all(
-                                    _oracle_has_complete_leaf_parametric_bundle(
-                                        oracle
-                                    )
-                                    for oracle in certificate_oracles
-                                )
-                                else "spatial_branching_certificate"
-                            )
-                        ),
-                        selected_tap_vector=incumbent_tap,
-                        scenario_names=certificate_aggregate.scenario_names,
-                        probabilities=certificate_aggregate.probabilities,
-                        cglp_certificate_count=sum(
-                            len(item.certificates) for item in certificate_cglp
-                        ),
-                        max_cglp_certificate_residual=max(
-                            (
-                                item.max_certificate_residual
-                                for item in certificate_cglp
-                            ),
-                            default=inf,
-                        ),
-                        raw_dual_row_count=sum(
-                            _oracle_cglp_raw_dual_row_count(oracle)
-                            for oracle in certificate_oracles
-                        ),
-                        missing_dual_row_count=sum(
-                            oracle.missing_dual_row_count
-                            for oracle in certificate_oracles
-                        ),
-                    ),
-                )
-                cglp_backing_oracles += tuple(certificate_oracles)
+            cuts += (certificate_bundle.cut,)
+            cglp_backing_oracles += certificate_bundle.backing_oracles
         oracles += certificate_oracles
         branching_certificate_solved_nodes = min(
             (oracle.spatial_nodes for oracle in certificate_oracles),
@@ -1334,8 +1296,17 @@ def solve_matpower_luo_decomposition(
             in {
                 "luo_bnu_cglp_m_spatial_refinement",
                 "luo_bnu_cglp_m_leaf_parametric_refinement",
+                "luo_bnu_cglp_m_leaf_parametric_raw_fallback_refinement",
             }
             for cut in cglp_cuts
+        ),
+        raw_cglp_fallback_master_cut_count=sum(
+            "raw_fallback" in cut.source for cut in cglp_cuts
+        ),
+        raw_cglp_fallback_scenario_count=sum(
+            oracle.leaf_parametric_status
+            == "NOT_APPLICABLE_RAW_CGLP_FALLBACK"
+            for oracle in cglp_backing_oracles
         ),
         root_snapshot_oracle_count=sum(
             oracle.root_node is not None for oracle in oracles
@@ -2152,10 +2123,8 @@ def _build_aggregated_luo_cut(
     total_variation_radius,
     source,
 ):
-    if not all(_oracle_supports_cglp(oracle) for oracle in oracles):
-        return None
-    scenario_cglp = tuple(
-        _build_scenario_cglp_cut(
+    supported = tuple(
+        _build_supported_scenario_cglp_cut(
             oracle,
             layout,
             selected_tap,
@@ -2163,12 +2132,17 @@ def _build_aggregated_luo_cut(
         )
         for context, oracle in zip(contexts, oracles)
     )
-    y_current = layout.encode(selected_tap)
-    if not all(
-        _scenario_cglp_supports_master(cglp, oracle, y_current)
-        for cglp, oracle in zip(scenario_cglp, oracles)
-    ):
+    if not supported or any(item is None for item in supported):
         return None
+    resolved = tuple(item for item in supported if item is not None)
+    scenario_cglp = tuple(item[0] for item in resolved)
+    backing_oracles = tuple(item[1] for item in resolved)
+    raw_fallback_used = any(item[2] for item in resolved)
+    resolved_source = (
+        _raw_cglp_fallback_source(source)
+        if raw_fallback_used else source
+    )
+    y_current = layout.encode(selected_tap)
     lower_values = tuple(
         cglp.scenario_cut.value(y_current) for cglp in scenario_cglp
     )
@@ -2181,11 +2155,11 @@ def _build_aggregated_luo_cut(
         probabilities=lower_probabilities,
         scenario_cuts=tuple(item.scenario_cut for item in scenario_cglp),
     )
-    return (
-        MatpowerMasterCut(
+    return _AggregatedLuoCutBundle(
+        cut=MatpowerMasterCut(
             coefficients=aggregated.coefficients,
             constant=aggregated.constant,
-            source=source,
+            source=resolved_source,
             selected_tap_vector=selected_tap,
             scenario_names=aggregated.scenario_names,
             probabilities=aggregated.probabilities,
@@ -2198,14 +2172,64 @@ def _build_aggregated_luo_cut(
             ),
             raw_dual_row_count=sum(
                 _oracle_cglp_raw_dual_row_count(oracle)
-                for oracle in oracles
+                for oracle in backing_oracles
             ),
             missing_dual_row_count=sum(
-                oracle.missing_dual_row_count for oracle in oracles
+                oracle.missing_dual_row_count for oracle in backing_oracles
             ),
         ),
-        lower_probabilities,
+        probabilities=lower_probabilities,
+        backing_oracles=backing_oracles,
     )
+
+
+def _build_supported_scenario_cglp_cut(
+    oracle,
+    layout,
+    tap_vector,
+    floor,
+):
+    if not _oracle_supports_cglp(oracle):
+        return None
+    y_current = layout.encode(tap_vector)
+    cglp = _build_scenario_cglp_cut(oracle, layout, tap_vector, floor)
+    if _scenario_cglp_supports_master(cglp, oracle, y_current):
+        return cglp, oracle, False
+    if not _oracle_has_complete_leaf_parametric_bundle(oracle):
+        return None
+    raw_oracle = _raw_cglp_oracle_view(oracle)
+    if raw_oracle is None:
+        return None
+    raw_cglp = _build_scenario_cglp_cut(
+        raw_oracle,
+        layout,
+        tap_vector,
+        floor,
+    )
+    if not _scenario_cglp_supports_master(raw_cglp, raw_oracle, y_current):
+        return None
+    return raw_cglp, raw_oracle, True
+
+
+def _raw_cglp_oracle_view(oracle):
+    candidate = replace(
+        oracle,
+        leaf_parametric_bundle=None,
+        leaf_parametric_status="NOT_APPLICABLE_RAW_CGLP_FALLBACK",
+        leaf_parametric_wall_seconds=0.0,
+    )
+    return candidate if _oracle_supports_cglp(candidate) else None
+
+
+def _raw_cglp_fallback_source(source: str) -> str:
+    if source == "luo_bnu_cglp_m_leaf_parametric_refinement":
+        return "luo_bnu_cglp_m_leaf_parametric_raw_fallback_refinement"
+    if source.endswith("leaf_parametric_branching_certificate"):
+        return source.replace(
+            "leaf_parametric_branching_certificate",
+            "leaf_parametric_raw_fallback_branching_certificate",
+        )
+    return f"{source}_raw_fallback"
 
 
 def _oracle_cglp_raw_dual_row_count(oracle) -> int:

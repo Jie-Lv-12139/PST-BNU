@@ -107,7 +107,7 @@ class MatpowerCongestionStressTests(unittest.TestCase):
     def test_training_default_preserves_main_budget_and_names_reserve(self):
         self.assertEqual(
             DEFAULT_WALL_SECONDS - DEFAULT_CERTIFICATE_RESERVE_SECONDS,
-            1950.0,
+            2100.0,
         )
         self.assertEqual(DEFAULT_CERTIFICATE_RESERVE_SECONDS, 500.0)
         self.assertEqual(
@@ -117,7 +117,7 @@ class MatpowerCongestionStressTests(unittest.TestCase):
                 DEFAULT_CERTIFICATE_RESERVE_SECONDS,
             ).name,
             "pglib_case30_pst2_congestion_stress_m_training-"
-            "rho0p0-main1950-certreserve500-s1710.json",
+            "rho0p0-main2100-certreserve500-s1710.json",
         )
 
 

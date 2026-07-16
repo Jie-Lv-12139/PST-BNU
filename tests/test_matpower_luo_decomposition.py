@@ -220,6 +220,147 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
         )
 
+    def test_unclosed_leaf_cglp_falls_back_to_complete_raw_frontier(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        record = SimpleNamespace(leaf_id=0)
+        leaf_bundle = SimpleNamespace(
+            complete=True,
+            frontier_leaf_count=1,
+            cuts=(record,),
+            max_dual_objective_gap=0.0,
+            max_dual_relative_gap=0.0,
+            dual_audit_pass=True,
+            max_selected_closure_gap=0.0,
+            softened_dual_row_count=999,
+        )
+        oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            leaf_parametric_bundle=leaf_bundle,
+            leaf_parametric_status="PASS",
+        )
+
+        def cglp(value, *, raw):
+            leaf_id = "load_0_1_leaf_0"
+            node_ids = (
+                (leaf_id, "load_0_1_unvisited_tap_floor")
+                if raw else (leaf_id,)
+            )
+            return MatpowerCGLPResult(
+                scenario_cut=ScenarioCut(
+                    scenario="load_0_1",
+                    coefficients=(0.0,) * layout.width,
+                    constant=value,
+                    leaf_count=len(node_ids),
+                    cglp_objective=value,
+                    node_ids=node_ids,
+                ),
+                certificates=tuple(
+                    MatpowerCGLPCertificate(
+                        node_id=node_id,
+                        sigma_multipliers=(),
+                        gamma_multipliers=(),
+                        max_residual=0.0,
+                    )
+                    for node_id in node_ids
+                ),
+                max_certificate_residual=0.0,
+            )
+
+        def build_cglp(oracle_view, *_args):
+            raw = oracle_view.leaf_parametric_bundle is None
+            return cglp(100.0 if raw else 50.0, raw=raw)
+
+        with patch(
+            "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+            side_effect=build_cglp,
+        ):
+            aggregate = matpower_luo._build_aggregated_luo_cut(
+                oracles=(oracle,),
+                contexts=(SimpleNamespace(floor=0.0),),
+                layout=layout,
+                selected_tap=(0,),
+                nominal=(1.0,),
+                total_variation_radius=0.0,
+                source="luo_bnu_cglp_m_leaf_parametric_refinement",
+            )
+
+        self.assertIsNotNone(aggregate)
+        self.assertEqual(
+            aggregate.cut.source,
+            "luo_bnu_cglp_m_leaf_parametric_raw_fallback_refinement",
+        )
+        self.assertAlmostEqual(
+            aggregate.cut.value(layout.encode((0,))),
+            100.0,
+        )
+        self.assertEqual(aggregate.cut.raw_dual_row_count, 1)
+        self.assertEqual(aggregate.probabilities, (1.0,))
+        self.assertEqual(len(aggregate.backing_oracles), 1)
+        raw_backing = aggregate.backing_oracles[0]
+        self.assertIsNone(raw_backing.leaf_parametric_bundle)
+        self.assertEqual(
+            raw_backing.leaf_parametric_status,
+            "NOT_APPLICABLE_RAW_CGLP_FALLBACK",
+        )
+        self.assertIs(oracle.leaf_parametric_bundle, leaf_bundle)
+
+    def test_unclosed_leaf_cglp_rejects_incomplete_raw_frontier(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        leaf_bundle = SimpleNamespace(
+            complete=True,
+            frontier_leaf_count=1,
+            cuts=(SimpleNamespace(leaf_id=0),),
+            max_dual_objective_gap=0.0,
+            max_dual_relative_gap=0.0,
+            dual_audit_pass=True,
+            max_selected_closure_gap=0.0,
+        )
+        oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            leaf_parametric_bundle=leaf_bundle,
+            leaf_parametric_status="PASS",
+            missing_dual_leaf_count=1,
+        )
+        leaf_id = "load_0_1_leaf_0"
+        weak_leaf_cglp = MatpowerCGLPResult(
+            scenario_cut=ScenarioCut(
+                scenario="load_0_1",
+                coefficients=(0.0,) * layout.width,
+                constant=50.0,
+                leaf_count=1,
+                cglp_objective=50.0,
+                node_ids=(leaf_id,),
+            ),
+            certificates=(
+                MatpowerCGLPCertificate(
+                    node_id=leaf_id,
+                    sigma_multipliers=(),
+                    gamma_multipliers=(),
+                    max_residual=0.0,
+                ),
+            ),
+            max_certificate_residual=0.0,
+        )
+
+        with patch(
+            "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+            return_value=weak_leaf_cglp,
+        ) as build_cglp:
+            aggregate = matpower_luo._build_aggregated_luo_cut(
+                oracles=(oracle,),
+                contexts=(SimpleNamespace(floor=0.0),),
+                layout=layout,
+                selected_tap=(0,),
+                nominal=(1.0,),
+                total_variation_radius=0.0,
+                source="luo_bnu_cglp_m_leaf_parametric_refinement",
+            )
+
+        self.assertIsNone(aggregate)
+        self.assertEqual(build_cglp.call_count, 1)
+
     def test_factorized_master_uses_product_blocks_and_additive_tie_break(self):
         study = build_two_pst_case5_study()
         layout = study.selector_layout

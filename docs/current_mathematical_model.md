@@ -279,12 +279,22 @@ best failed reconstruction remains a reported certificate failure and cannot
 enter the CGLP. Refinement solves, accepted refined leaves, and refinement
 solver failures are charged separately in the publication ledger.
 
-An incomplete bundle cannot enter this CGLP. The legacy selected/complement
-row remains a conservative fallback, and publication accounting marks any
-required leaf solver failure, certificate failure, or time limit as `PARTIAL`.
-Optional OBBT strengthening failures only omit the uncertified row. The
-all-leaf path remains an explicit experiment option; its nonzero case5 and
-bounded case30 gates are recorded in the project log.
+An incomplete bundle cannot enter this CGLP. Even a complete leaf-parametric
+bundle is only a candidate: its CGLP must reproduce the selected spatial lower
+bound within the declared closure tolerance. If it does not, the candidate is
+rejected. The implementation may then use the raw Kocuk selected/complement
+CGLP only when that same spatial frontier independently has `coverage=PASS`,
+zero missing dual leaves and rows, and a complete partition into dual-backed or
+certified-infeasible leaves. The raw candidate must pass the identical CGLP
+multiplier, selected-point, dimension, and finite-value audits before insertion;
+otherwise no refinement row is installed. Accepted fallback rows and their
+backing scenario views are labeled and counted explicitly. Thus the fallback
+changes cut construction, not the lower-bound validity or strict Luo gate.
+Publication accounting still marks any required leaf solver failure,
+certificate failure, or time limit as `PARTIAL`. Optional OBBT strengthening
+failures only omit the uncertified row. The all-leaf path remains an explicit
+experiment option; its nonzero case5 and bounded case30 gates are recorded in
+the project log.
 
 The continuous first-stage region is the product-simplex defined by nonnegative
 selectors and one equality per PST block. For selected pure vector `k^*`, the
@@ -2634,6 +2644,27 @@ counts are zero. The artifact's top-level publication status remains
 `PARTIAL_NOT_FORMAL_G4` because the post-hoc pilot scenarios are not formal or
 held-out evidence. This one-run closure authorizes the identical `rho=0.2`
 solver-backed pilot, not a formal G4 claim.
+
+The first authorized `rho=0.2` run is negative and remains `PARTIAL`. Its
+strict Luo, integrated Kocuk-Luo, and four three-node incumbent certificates
+pass, but the 1950-second main phase stops at LB/UB
+`6676.502920190882 / 7879.647119755778`, gap `15.2690%`, with incumbent
+`(1,-1)` rather than the screen candidate `(1,0)`. The trace isolates a cut
+construction gap at visited tap `(0,1)`: all four raw spatial frontiers are
+complete, and their reconstructed selected-point CGLPs lie only
+`1.01e-5-2.30e-5` below the scenario lower bounds with zero multiplier
+residual. The preferred leaf-parametric CGLPs for two scenarios instead fall to
+about `6663/6682` because full-product complete-recourse rows from
+incumbent-infeasible leaves do not close the selected spatial bound. The
+existing audit correctly rejects those rows, but the pre-fix implementation
+then discards the entire refinement instead of using the complete raw frontier.
+
+The strict fallback rule above repairs exactly that handoff. The next bounded
+rerun uses a 2100-second main phase plus the already validated 500-second final
+certificate reserve. The extra 150 seconds also gives the visited `(1,0)`
+oracle more than its prior 16-second no-incumbent limit, so the solver can test
+the predicted `0.0119125` robust policy switch physically. No scenario, radius,
+tap, cost, cut tolerance, node limit, or AC model changes.
 
 ## Remaining Publication Gaps
 

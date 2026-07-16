@@ -38,7 +38,7 @@ REQUIRED_ZERO_FIELDS = (
     "leaf_feasibility_cut_refinement_solver_failure_count",
     "scenario_parallel_worker_failure_count",
 )
-DEFAULT_WALL_SECONDS = 2450.0
+DEFAULT_WALL_SECONDS = 2600.0
 DEFAULT_CERTIFICATE_RESERVE_SECONDS = 500.0
 
 
