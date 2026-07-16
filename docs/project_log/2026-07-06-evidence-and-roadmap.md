@@ -2752,3 +2752,34 @@ large run for a valid decomposition.
   retained bounds. Their failure and timeout counts remain visible without
   alone downgrading the algorithm row. Required leaf recourse, leaf feasibility,
   CGLP, AC, or worker-certificate failures still force `PARTIAL`.
+
+## 2026-07-16 First 1200-Second Case30 Hard-Recourse Run Is Near-Closed Partial
+
+- The authorized `B1+M` run at commit `8596883` terminated normally before the
+  wall limit. B1 passed all nine points and certified nonzero truth `(1,-1)` at
+  `8013.706667091434`. M independently evaluated all nine factorized master
+  points, selected the same tap at `8013.706667091443`, and closed LB/UB to
+  `8013.705921969928 / 8013.706667091443`, a `9.2981e-6%` gap. Its AC balance
+  residual was `7.58e-13`, limit violation zero, and active path used neither
+  exhaustive truth nor a materialized Cartesian selector product.
+- This artifact remains `PARTIAL`. Two all-leaf parametric CGLP rows did enter
+  the master, all 56 global pOBBT rows were retained, all ten required leaf
+  feasibility regions were accepted, and all 27 frontier leaves had zero
+  missing Kocuk duals. However, one leaf-parametric solver failure made strict
+  Luo and integrated Kocuk-Luo `PARTIAL`; numerical proximity is not relabeled
+  as closure.
+- The aggregate counters localize that failure without another heavy run. All
+  15 fixed-tap-infeasible leaves reached the minimum-slack solve; ten had a
+  positive certified margin and remained valid artificial-recourse regions.
+  The other five therefore attempted hard-recourse strengthening. With no
+  feasibility solver/certificate/timeout failure and exactly one recourse
+  solver failure, the sole failure occurred in that post-certificate hard
+  replacement, after an audited complete-recourse row already existed.
+- The theory mainline explicitly permits high-penalty artificial variables to
+  guarantee complete recourse. Therefore the hard replacement is a strength
+  improvement, not a validity prerequisite: on failure, retaining the already
+  audited artificial row over the full product-simplex is mathematically valid
+  and only potentially weaker. The next change must preserve that row, expose
+  the optional hard-strengthening failure separately, and keep genuinely
+  required recourse/feasibility failures strict. One focused regression and one
+  same-protocol rerun are eligible; larger cases remain blocked.
