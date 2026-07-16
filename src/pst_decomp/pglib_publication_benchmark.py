@@ -472,6 +472,8 @@ def run_pglib_publication_benchmark(
     ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     spatial_continuation_wall_fraction: float | None = 0.25,
+    perspective_prepass_max_rounds: int = 0,
+    perspective_prepass_wall_fraction: float = 0.25,
     luo_initial_tap_policy: str = "master_selected_only",
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
@@ -609,6 +611,13 @@ def run_pglib_publication_benchmark(
             ),
             "spatial_continuation_wall_fraction": (
                 spatial_continuation_wall_fraction
+            ),
+        })
+    if perspective_prepass_max_rounds:
+        configuration.update({
+            "perspective_prepass_max_rounds": perspective_prepass_max_rounds,
+            "perspective_prepass_wall_fraction": (
+                perspective_prepass_wall_fraction
             ),
         })
     if resource_profile.declared_core_budget is not None:
@@ -757,6 +766,8 @@ def run_pglib_publication_benchmark(
             zero_scenario_audit,
             scenario_configuration.load_scenario_set,
             luo_initial_tap_policy,
+            perspective_prepass_max_rounds,
+            perspective_prepass_wall_fraction,
         )
         for method in selected_methods
     )
@@ -1060,6 +1071,8 @@ def _run_method(
     zero_scenario_audit=None,
     load_scenario_set=None,
     luo_initial_tap_policy="master_selected_only",
+    perspective_prepass_max_rounds=0,
+    perspective_prepass_wall_fraction=0.25,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1168,6 +1181,10 @@ def _run_method(
             tuple(0 for _ in study.pst_devices)
             if luo_initial_tap_policy == "zero_tap_then_master"
             else None
+        ),
+        "perspective_prepass_max_rounds": perspective_prepass_max_rounds,
+        "perspective_prepass_wall_fraction": (
+            perspective_prepass_wall_fraction
         ),
     }
     if not _is_deterministic_scenario_arguments(
@@ -1437,6 +1454,11 @@ def _luo_row(result: MatpowerLuoResult):
         oracle for oracle in result.oracles
         if oracle.tap_vector == result.best_tap_vector
     )
+    prepass_oracle_calls = getattr(
+        result,
+        "perspective_prepass_oracle_call_count",
+        0,
+    )
     return PGLibPublicationComparatorRow(
         method=result.method,
         status=(
@@ -1456,9 +1478,13 @@ def _luo_row(result: MatpowerLuoResult):
         ac_balance_residual=max((row.ac_balance_residual for row in best), default=float("inf")),
         max_limit_violation=max((row.ac_limit_violation for row in best), default=float("inf")),
         master_iterations=result.master_iteration_count,
-        scenario_oracle_calls=len(result.oracles),
+        scenario_oracle_calls=len(result.oracles) + prepass_oracle_calls,
         unique_tap_vectors_evaluated=len(set(result.evaluated_tap_vectors)),
-        model_solve_count=result.master_iteration_count + len(result.oracles),
+        model_solve_count=(
+            result.master_iteration_count
+            + len(result.oracles)
+            + prepass_oracle_calls
+        ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
         certificate_spatial_nodes=result.certificate_spatial_nodes,
@@ -1491,6 +1517,14 @@ def _luo_row(result: MatpowerLuoResult):
                 "selected_perspective_oracle",
                 getattr(result, "selected_perspective_oracle_cut_count", 0),
             ),
+            (
+                "perspective_prepass_master",
+                getattr(result, "perspective_prepass_master_cut_count", 0),
+            ),
+            (
+                "perspective_prepass_oracle",
+                getattr(result, "perspective_prepass_oracle_cut_count", 0),
+            ),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
         ) + (
@@ -1518,6 +1552,24 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(result, "selected_perspective_time_limit_count", 0),
             ),)
             if getattr(result, "selected_perspective_time_limit_count", 0)
+            else ()
+        ) + (
+            ((
+                "perspective_prepass_solver_failure",
+                getattr(
+                    result,
+                    "perspective_prepass_solver_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(result, "perspective_prepass_solver_failure_count", 0)
+            else ()
+        ) + (
+            ((
+                "perspective_prepass_time_limit",
+                getattr(result, "perspective_prepass_time_limit_count", 0),
+            ),)
+            if getattr(result, "perspective_prepass_time_limit_count", 0)
             else ()
         ) + (
             ((

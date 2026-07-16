@@ -385,6 +385,96 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertGreater(cglp.scenario_cut.value(layout.encode((1,))), 19.99)
         self.assertGreater(cglp.scenario_cut.value(layout.encode((0,))), 99.99)
 
+    def test_perspective_prepass_moves_master_before_full_oracle(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        anchor = tuple(float(value) for value in layout.encode((0,)))
+        perspective = MatpowerPerspectiveRecourseCut(
+            coefficients=(0.0, 100.0, 0.0),
+            constant=0.0,
+            anchor=anchor,
+            primal_objective=100.0,
+            dual_objective=100.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+        )
+        prepass_oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            method="B5",
+            upper_bound=math.inf,
+            coverage_status="PARTIAL",
+            raw_dual_row_count=0,
+            ac_status="NOT_ATTEMPTED",
+            selected_perspective_cut=perspective,
+            selected_perspective_cut_status="PASS",
+        )
+        full_oracle = replace(
+            make_mock_zero_gap_oracle(50.0),
+            method="B5",
+            tap_vector=(-1,),
+        )
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=SimpleNamespace(
+                local_copy_count=0,
+                anchor_count=0,
+            ),
+            pobbt=None,
+        )
+        selected_taps = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            selected_taps.append(tuple(tap_vector))
+            return replace(full_oracle, tap_vector=tuple(tap_vector))
+
+        with (
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "_initial_master_cuts",
+                return_value=(0.0, ()),
+            ),
+            patch.object(
+                matpower_luo,
+                "_solve_perspective_only_oracle",
+                return_value=prepass_oracle,
+            ),
+            patch.object(
+                matpower_luo,
+                "_solve_oracle",
+                side_effect=solve_oracle,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    layout.width,
+                    50.0,
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B5",
+                max_iterations=1,
+                max_wall_seconds=None,
+                require_branching_certificate=False,
+                perspective_prepass_max_rounds=1,
+            )
+
+        self.assertEqual(result.perspective_prepass_tap_vectors, ((0,),))
+        self.assertEqual(result.perspective_prepass_round_count, 1)
+        self.assertEqual(result.perspective_prepass_master_cut_count, 1)
+        self.assertEqual(result.perspective_prepass_oracle_cut_count, 1)
+        self.assertEqual(selected_taps, [(-1,)])
+
     def test_declared_initial_tap_is_evaluated_before_master_selection(self):
         study = build_case5_study(taps=(-1, 0, 1))
         objective = 100.0

@@ -208,6 +208,15 @@ class MatpowerLuoResult:
     selected_perspective_solver_failure_count: int = 0
     selected_perspective_time_limit_count: int = 0
     selected_perspective_work_seconds: float = 0.0
+    perspective_prepass_round_count: int = 0
+    perspective_prepass_master_cut_count: int = 0
+    perspective_prepass_oracle_cut_count: int = 0
+    perspective_prepass_oracle_call_count: int = 0
+    perspective_prepass_solver_failure_count: int = 0
+    perspective_prepass_time_limit_count: int = 0
+    perspective_prepass_batch_wall_seconds: float = 0.0
+    perspective_prepass_work_seconds: float = 0.0
+    perspective_prepass_tap_vectors: tuple[tuple[int, ...], ...] = ()
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -260,6 +269,7 @@ class _ScenarioOracleTask:
     ac_solver_threads: int
     branching_certificate: bool
     continuation_wall_fraction: float | None = None
+    perspective_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -305,10 +315,15 @@ class _ScenarioOracleExecutor:
         max_wall_seconds: float | None,
         continuation_wall_fraction: float | None = None,
         branching_certificate: bool = False,
+        perspective_only: bool = False,
     ) -> _ScenarioOracleBatch:
         ordered_contexts = tuple(contexts)
         if not ordered_contexts:
             raise ValueError("scenario oracle batch must be nonempty")
+        if perspective_only and branching_certificate:
+            raise ValueError(
+                "perspective-only batch cannot be a branching certificate"
+            )
         effective_workers = min(self.workers, len(ordered_contexts))
         effective_backend = (
             "sequential"
@@ -366,6 +381,7 @@ class _ScenarioOracleExecutor:
                         continuation_wall_fraction
                     ),
                     branching_certificate=branching_certificate,
+                    perspective_only=perspective_only,
                 )
                 for context in wave
             )
@@ -427,6 +443,8 @@ def solve_matpower_luo_decomposition(
     ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     spatial_continuation_wall_fraction: float | None = 0.25,
+    perspective_prepass_max_rounds: int = 0,
+    perspective_prepass_wall_fraction: float = 0.25,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -445,6 +463,14 @@ def solve_matpower_luo_decomposition(
     continuation_wall_fraction = _normalise_continuation_wall_fraction(
         spatial_continuation_wall_fraction
     )
+    prepass_round_limit = _normalise_perspective_prepass_rounds(
+        perspective_prepass_max_rounds
+    )
+    prepass_wall_fraction = _normalise_perspective_prepass_wall_fraction(
+        perspective_prepass_wall_fraction
+    )
+    if prepass_round_limit and method not in {"B5", "M"}:
+        raise ValueError("perspective prepass requires method B5 or M")
     scenario_executor = _ScenarioOracleExecutor(
         workers=scenario_parallel_workers,
         backend=scenario_parallel_backend,
@@ -525,6 +551,11 @@ def solve_matpower_luo_decomposition(
     repeated_master_point_count = 0
     selected_lower_bounds: dict[tuple[int, ...], float] = {}
     excluded_tap_vectors: tuple[tuple[int, ...], ...] = ()
+    perspective_prepass_oracles: tuple[MatpowerLuoOracle, ...] = ()
+    perspective_prepass_taps: tuple[tuple[int, ...], ...] = ()
+    perspective_prepass_deadline: float | None = None
+    perspective_prepass_batch_wall_seconds = 0.0
+    perspective_prepass_work_seconds = 0.0
     termination_reason = ""
     master = solve_factorized_master(
         study,
@@ -538,6 +569,89 @@ def solve_matpower_luo_decomposition(
             termination_reason = "master_infeasible"
             break
         initial_iteration = pending_initial_tap is not None
+        if (
+            not initial_iteration
+            and len(perspective_prepass_taps) < prepass_round_limit
+        ):
+            if perspective_prepass_deadline is None:
+                now = time.perf_counter()
+                perspective_prepass_deadline = (
+                    now
+                    + prepass_wall_fraction
+                    * max(0.0, deadline - now)
+                    if deadline is not None
+                    else now
+                    + SELECTED_PERSPECTIVE_CUT_MAX_WALL_SECONDS
+                    * (prepass_round_limit - len(perspective_prepass_taps))
+                )
+            while len(perspective_prepass_taps) < prepass_round_limit:
+                prepass_tap = master.selected_tap_vector
+                if (
+                    prepass_tap in evaluated
+                    or prepass_tap in perspective_prepass_taps
+                ):
+                    break
+                now = time.perf_counter()
+                prepass_residual = perspective_prepass_deadline - now
+                if deadline is not None:
+                    prepass_residual = min(prepass_residual, deadline - now)
+                if prepass_residual <= 0.0:
+                    break
+                prepass_batch = scenario_executor.solve_batch(
+                    contexts,
+                    prepass_tap,
+                    method,
+                    None,
+                    oracle_ac_limit,
+                    max_wall_seconds=prepass_residual,
+                    perspective_only=True,
+                )
+                perspective_prepass_oracles += prepass_batch.oracles
+                perspective_prepass_batch_wall_seconds += (
+                    prepass_batch.wall_seconds
+                )
+                perspective_prepass_work_seconds += prepass_batch.work_seconds
+                scenario_oracle_batch_wall_seconds += prepass_batch.wall_seconds
+                scenario_oracle_work_seconds += prepass_batch.work_seconds
+                scenario_parallel_workers_effective = max(
+                    scenario_parallel_workers_effective,
+                    prepass_batch.effective_workers,
+                )
+                scenario_parallel_worker_failure_count += (
+                    prepass_batch.worker_failure_count
+                )
+                prepass_bundle = _build_aggregated_selected_perspective_cut(
+                    oracles=prepass_batch.oracles,
+                    layout=layout,
+                    selected_tap=prepass_tap,
+                    nominal=nominal,
+                    total_variation_radius=total_variation_radius,
+                    source="luo_perspective_prepass_dual_cut",
+                )
+                if prepass_bundle is None:
+                    break
+                cuts += (prepass_bundle[0],)
+                perspective_prepass_taps += (prepass_tap,)
+                previous_master = master
+                master = solve_factorized_master(
+                    study,
+                    cuts,
+                    global_floor,
+                    excluded_tap_vectors=excluded_tap_vectors,
+                )
+                if master.status != "optimal":
+                    break
+                if (
+                    master.selected_tap_vector == prepass_tap
+                    and not _master_lb_improved(
+                        master.lower_bound,
+                        previous_master.lower_bound,
+                    )
+                ):
+                    break
+            if master.status != "optimal":
+                termination_reason = "master_infeasible"
+                break
         if not initial_iteration:
             current_gap = _relative_gap(incumbent_upper, master.lower_bound)
             if incumbent_tap is not None and current_gap <= relative_gap_tolerance:
@@ -999,8 +1113,13 @@ def solve_matpower_luo_decomposition(
         final_worst_case_probabilities=incumbent_probabilities,
         evaluated_tap_vectors=evaluated,
         oracle_policy=(
-            "initial_tap_then_master_selected"
-            if initial_tap is not None else "master_selected_tap_only"
+            "initial_tap_then_perspective_prepass_then_master_selected"
+            if initial_tap is not None and prepass_round_limit
+            else "perspective_prepass_then_master_selected"
+            if prepass_round_limit
+            else "initial_tap_then_master_selected"
+            if initial_tap is not None
+            else "master_selected_tap_only"
         ),
         initial_tap_vector=initial_tap,
         selector_encoding="factorized_per_pst_one_hot",
@@ -1108,6 +1227,33 @@ def solve_matpower_luo_decomposition(
             oracle.selected_perspective_cut_wall_seconds
             for oracle in oracles
         ),
+        perspective_prepass_round_count=len(perspective_prepass_taps),
+        perspective_prepass_master_cut_count=sum(
+            cut.source == "luo_perspective_prepass_dual_cut"
+            for cut in cuts
+        ),
+        perspective_prepass_oracle_cut_count=sum(
+            oracle.selected_perspective_cut is not None
+            for oracle in perspective_prepass_oracles
+        ),
+        perspective_prepass_oracle_call_count=len(
+            perspective_prepass_oracles
+        ),
+        perspective_prepass_solver_failure_count=sum(
+            oracle.selected_perspective_cut_status
+            in {"SOLVER_FAILURE", "CERTIFICATE_FAILURE"}
+            for oracle in perspective_prepass_oracles
+        ),
+        perspective_prepass_time_limit_count=sum(
+            oracle.selected_perspective_cut_status
+            in {"TIME_LIMIT", "WALL_TIME_LIMIT"}
+            for oracle in perspective_prepass_oracles
+        ),
+        perspective_prepass_batch_wall_seconds=(
+            perspective_prepass_batch_wall_seconds
+        ),
+        perspective_prepass_work_seconds=perspective_prepass_work_seconds,
+        perspective_prepass_tap_vectors=perspective_prepass_taps,
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
@@ -1143,6 +1289,13 @@ def _execute_scenario_oracle_task(task):
                 task.method,
                 status="WALL_TIME_LIMIT",
             )
+    if task.perspective_only:
+        return _solve_perspective_only_oracle(
+            task.context,
+            task.tap_vector,
+            task.method,
+            max_wall_seconds=max_wall_seconds,
+        )
     if task.branching_certificate:
         return _solve_branching_certificate_oracle(
             task.context,
@@ -1241,6 +1394,32 @@ def _normalise_continuation_wall_fraction(value):
     if not math.isfinite(fraction) or not 0.0 < fraction <= 1.0:
         raise ValueError(
             "spatial continuation wall fraction must be finite in (0, 1]"
+        )
+    return fraction
+
+
+def _normalise_perspective_prepass_rounds(value):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(
+            "perspective prepass max rounds must be a nonnegative integer"
+        )
+    return value
+
+
+def _normalise_perspective_prepass_wall_fraction(value):
+    if isinstance(value, bool):
+        raise ValueError(
+            "perspective prepass wall fraction must be finite in (0, 1)"
+        )
+    try:
+        fraction = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "perspective prepass wall fraction must be finite in (0, 1)"
+        ) from exc
+    if not math.isfinite(fraction) or not 0.0 < fraction < 1.0:
+        raise ValueError(
+            "perspective prepass wall fraction must be finite in (0, 1)"
         )
     return fraction
 
@@ -1578,6 +1757,7 @@ def _build_aggregated_selected_perspective_cut(
     selected_tap,
     nominal,
     total_variation_radius,
+    source="luo_selected_perspective_dual_cut",
 ):
     cuts = tuple(oracle.selected_perspective_cut for oracle in oracles)
     if not cuts or any(cut is None for cut in cuts):
@@ -1626,7 +1806,7 @@ def _build_aggregated_selected_perspective_cut(
         MatpowerMasterCut(
             coefficients=aggregate.coefficients,
             constant=aggregate.constant,
-            source="luo_selected_perspective_dual_cut",
+            source=source,
             selected_tap_vector=selected_tap,
             scenario_names=aggregate.scenario_names,
             probabilities=aggregate.probabilities,
@@ -1710,6 +1890,40 @@ def _solve_selected_perspective_cut(
     ):
         return None, "CERTIFICATE_FAILURE", time.perf_counter() - cut_start
     return cut, "PASS", time.perf_counter() - cut_start
+
+
+def _solve_perspective_only_oracle(
+    context,
+    tap_vector,
+    method,
+    *,
+    max_wall_seconds,
+):
+    start = time.perf_counter()
+    pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
+        context.pobbt.cuts if context.pobbt is not None else ()
+    )
+    cut, status, cut_wall = _solve_selected_perspective_cut(
+        context,
+        tap_vector,
+        pobbt_cuts,
+        remaining_wall_seconds=max_wall_seconds,
+    )
+    oracle = _incomplete_scenario_oracle(
+        context,
+        tap_vector,
+        method,
+        status=f"PERSPECTIVE_PREPASS_{status}",
+    )
+    return replace(
+        oracle,
+        lower_bound=(cut.primal_objective if cut is not None else -inf),
+        selected_perspective_cut=cut,
+        selected_perspective_cut_status=status,
+        selected_perspective_cut_wall_seconds=cut_wall,
+        wall_seconds=time.perf_counter() - start,
+        ac_status="NOT_ATTEMPTED",
+    )
 
 
 def _solve_oracle(

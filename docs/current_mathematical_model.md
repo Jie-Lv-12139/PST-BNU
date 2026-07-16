@@ -193,6 +193,19 @@ over every unvisited vector. If that row is unavailable, the independent
 scenario floor remains the conservative fallback. Both constructions avoid
 listing unvisited tap vectors, and the global floor remains active in the
 master in either case.
+
+An optional perspective prepass accelerates this same factorized master without
+changing its variables. After the declared initial full oracle, the current
+master-selected pure vector may be sent only to the factorized perspective+
+pOBBT recourse SOCPs. A complete all-scenario dual bundle is ambiguity-
+aggregated, added to the master, and the master selects the next anchor. The
+prepass stops at its declared round cap, at its fixed fraction of the remaining
+outer wall budget, on an incomplete bundle, or when the selector no longer
+moves. These anchors are master-generated rather than enumerated; they do not
+count as AC/Kocuk evaluations. Every conic call and its parallel work remains
+in the publication ledger. The subsequent selected vector still enters the
+full Kocuk spatial tree and AC recovery, so the strict Luo CGLP and physical UB
+paths are unchanged.
 The effective recourse support is
 
 ```text

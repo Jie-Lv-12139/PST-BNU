@@ -317,6 +317,43 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             (0,),
         )
 
+    def test_luo_perspective_prepass_policy_is_threaded(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        sentinel = object()
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=sentinel,
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+        ):
+            row = benchmark_module._run_method(
+                "M",
+                study,
+                None,
+                0.0,
+                None,
+                None,
+                None,
+                False,
+                31,
+                0.9,
+                None,
+                perspective_prepass_max_rounds=4,
+                perspective_prepass_wall_fraction=0.2,
+            )
+
+        self.assertIs(row, sentinel)
+        self.assertEqual(
+            solve_luo.call_args.kwargs["perspective_prepass_max_rounds"],
+            4,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["perspective_prepass_wall_fraction"],
+            0.2,
+        )
+
     def test_publication_benchmark_rejects_unknown_luo_seed_policy(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
 

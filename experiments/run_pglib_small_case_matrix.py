@@ -91,6 +91,16 @@ def _parser() -> argparse.ArgumentParser:
         default=0.25,
     )
     parser.add_argument(
+        "--perspective-prepass-max-rounds",
+        type=int,
+        default=0,
+    )
+    parser.add_argument(
+        "--perspective-prepass-wall-fraction",
+        type=float,
+        default=0.25,
+    )
+    parser.add_argument(
         "--luo-initial-tap-policy",
         choices=LUO_INITIAL_TAP_POLICIES,
         default="master_selected_only",
@@ -149,6 +159,12 @@ def main() -> None:
         perspective_obbt_wall_fraction=args.perspective_obbt_wall_fraction,
         spatial_continuation_wall_fraction=(
             args.spatial_continuation_wall_fraction
+        ),
+        perspective_prepass_max_rounds=(
+            args.perspective_prepass_max_rounds
+        ),
+        perspective_prepass_wall_fraction=(
+            args.perspective_prepass_wall_fraction
         ),
         luo_initial_tap_policy=args.luo_initial_tap_policy,
     )

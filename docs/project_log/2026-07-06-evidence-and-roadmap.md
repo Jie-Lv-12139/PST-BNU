@@ -2432,3 +2432,24 @@ large run for a valid decomposition.
   tests plus `76` subtests in `508.94 s`; the wall-budget regression passes all
   `9` tests. A small solver-backed gate must pass before one final bounded
   case30 LB-movement diagnostic is eligible.
+- The small gate retained nonzero case5 closure, but the one permitted case30
+  diagnostic again failed the declared gate. It completed 11 of 15 selected-
+  perspective scenario rows and two full ambiguity bundles, while strict and
+  integrated Kocuk-Luo remained `PASS`; nevertheless the LB stayed exactly
+  `4203.795025518763`, the incumbent stayed all-zero, and the gap stayed
+  `49.1438%`. B5 and G3 were therefore not started. This rules out longer Kocuk
+  trees as the next action: with four PST blocks, a selected-point affine lift
+  can still fall below the global floor at vectors that differ in several
+  coordinates.
+- Added a disabled-by-default, budgeted perspective master prepass. After the
+  declared initial full oracle, it repeatedly solves only the globally valid
+  factorized perspective+pOBBT recourse at the current master vector, adds a
+  complete ambiguity-aggregated dual row, and re-solves the same factorized
+  master. It neither lists the Cartesian domain nor labels a prepass anchor as
+  an AC/Kocuk evaluation. A round cap and a fraction of the remaining outer
+  wall reserve bound its cost; incomplete bundles stop the prepass. The final
+  selected vector still receives the complete Kocuk spatial/AC/Luo oracle.
+  Focused tests prove that a prepass row moves the master before the expensive
+  oracle, preserve all existing wall-budget behavior, and expose every extra
+  conic call in publication work/cut ledgers. It remains experimental until a
+  nonzero strict case5 gate and a bounded case30 LB gate pass.
