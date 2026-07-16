@@ -2616,3 +2616,25 @@ large run for a valid decomposition.
   pure-tap cut validity and selected CGLP closure. This authorizes one final
   same-protocol case5 run with high positive confidence; case30 is still
   blocked until the M row itself is `PASS`.
+
+## 2026-07-16 Positive Formal Case5 All-Leaf Gate
+
+- The identical two-scenario protocol at commit `734429c` finally produced a
+  `PASS` M algorithm row. The report's top-level status remains `PARTIAL` only
+  because this diagnostic intentionally omitted the exhaustive B1 truth row;
+  it is not an algorithm failure.
+- The cost-free PST is branch 5 on the case5 cycle, and M selected nonzero tap
+  `(-2)`. UB/LB were `15005.084630132067 / 15005.084596798788`, relative gap
+  `2.2215e-7%`, AC balance residual `8.55e-12`, and maximum limit violation
+  zero. Strict Luo and integrated Kocuk-Luo both reported `PASS`, with no
+  exhaustive truth or materialized Cartesian tap product in the active path.
+- All 43 spatial leaves received accepted all-`y` rows, including 15 artificial
+  complete-recourse leaves. Three leaf-parametric CGLP cuts entered the master;
+  there were zero leaf solver failures, certificate failures, time limits,
+  refinement attempts, and refinement solver failures. The maximum recorded
+  relative dual gap was `5.52e-8`, well inside the declared `1e-6` contract
+  rather than merely touching it.
+- This closes the declared nonzero small-system gate and authorizes exactly one
+  bounded case30 structural LB-movement diagnostic. It does not authorize B5,
+  G3, repeated seeds, or larger cases unless that diagnostic moves the bound
+  and preserves all strict certificate statuses.
