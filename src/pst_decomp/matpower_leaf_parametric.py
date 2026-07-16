@@ -458,6 +458,7 @@ def solve_matpower_leaf_parametric_bundle(
         if recourse_remaining <= 0.0:
             time_limited = True
             break
+        use_complete_recourse = fixed_node_infeasible
         try:
             cut = _solve_leaf_parametric_recourse_cut(
                 study,
@@ -469,19 +470,49 @@ def solve_matpower_leaf_parametric_bundle(
                 cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
                 artificial_penalty=artificial_penalty,
                 time_limit_seconds=recourse_remaining,
+                force_complete_recourse=use_complete_recourse,
             )
         except PerspectiveTimeLimit:
             time_limited = True
             break
-        except PerspectiveUserLimit:
+        except (PerspectiveUserLimit, PerspectiveSolverFailure):
             if deadline is not None and time.perf_counter() >= deadline:
                 time_limited = True
                 break
-            solver_failures += 1
-            continue
-        except PerspectiveSolverFailure:
-            solver_failures += 1
-            continue
+            if use_complete_recourse:
+                solver_failures += 1
+                continue
+            hard_strengthening_attempted += 1
+            hard_strengthening_solver_failures += 1
+            fallback_remaining = recourse_deadline - time.perf_counter()
+            if deadline is not None:
+                fallback_remaining = min(
+                    fallback_remaining,
+                    deadline - time.perf_counter(),
+                )
+            if fallback_remaining <= 0.0:
+                time_limited = True
+                break
+            use_complete_recourse = True
+            try:
+                cut = _solve_leaf_parametric_recourse_cut(
+                    study,
+                    anchor,
+                    leaf=leaf,
+                    bounds=leaf.bounds,
+                    parametric_obbt_cuts=leaf_parametric_obbt_cuts,
+                    cycle_mccormick_cuts=cycle_mccormick,
+                    cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
+                    artificial_penalty=artificial_penalty,
+                    time_limit_seconds=fallback_remaining,
+                    force_complete_recourse=True,
+                )
+            except PerspectiveTimeLimit:
+                time_limited = True
+                break
+            except (PerspectiveUserLimit, PerspectiveSolverFailure):
+                solver_failures += 1
+                continue
 
         selected_value, closure_gap, failure_reason = _audit_leaf_cut(
             study, leaf, cut, anchor
@@ -509,6 +540,7 @@ def solve_matpower_leaf_parametric_bundle(
                         artificial_penalty=artificial_penalty,
                         time_limit_seconds=retry_remaining,
                         numerical_profile=numerical_profile,
+                        force_complete_recourse=use_complete_recourse,
                     )
                 except (
                     PerspectiveSolverFailure,
@@ -916,6 +948,7 @@ def _solve_leaf_parametric_recourse_cut(
     artificial_penalty,
     time_limit_seconds,
     numerical_profile="default",
+    force_complete_recourse=False,
 ):
     common = {
         "bounds": bounds,
@@ -925,7 +958,10 @@ def _solve_leaf_parametric_recourse_cut(
         "time_limit_seconds": time_limit_seconds,
         "numerical_profile": numerical_profile,
     }
-    if leaf.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES:
+    if (
+        force_complete_recourse
+        or leaf.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES
+    ):
         return solve_matpower_perspective_complete_recourse_cut(
             study,
             anchor,

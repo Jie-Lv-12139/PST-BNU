@@ -426,6 +426,66 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             1,
         )
 
+    def test_solved_leaf_hard_failure_falls_back_to_complete_recourse(self):
+        leaf = next(
+            item
+            for item in self.spatial.leaves
+            if item.node.solver_status in SOLVED_STATUSES
+        )
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+        complete_recourse = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=10.0,
+            anchor=anchor,
+            primal_objective=10.0,
+            dual_objective=10.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            artificial_slack=0.0,
+            artificial_penalty=1e6,
+            softened_constraint_count=1,
+        )
+
+        with (
+            patch.object(
+                leaf_parametric_module,
+                "_solve_leaf_parametric_recourse_cut",
+                side_effect=(
+                    PerspectiveSolverFailure("hard recourse failed"),
+                    complete_recourse,
+                ),
+            ) as solve_recourse,
+            patch.object(
+                leaf_parametric_module,
+                "_audit_leaf_cut",
+                return_value=(10.0, 0.0, None),
+            ),
+        ):
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (leaf,),
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertTrue(bundle.complete)
+        self.assertEqual(bundle.solver_failure_count, 0)
+        self.assertEqual(bundle.certificate_failure_count, 0)
+        self.assertIs(bundle.cuts[0].cut, complete_recourse)
+        self.assertEqual(bundle.hard_recourse_strengthening_attempted_count, 1)
+        self.assertEqual(bundle.hard_recourse_strengthening_cut_count, 0)
+        self.assertEqual(
+            bundle.hard_recourse_strengthening_solver_failure_count,
+            1,
+        )
+        self.assertFalse(
+            solve_recourse.call_args_list[0].kwargs["force_complete_recourse"]
+        )
+        self.assertTrue(
+            solve_recourse.call_args_list[1].kwargs["force_complete_recourse"]
+        )
+
     def test_leaf_cglp_closes_selected_spatial_lower_bound(self):
         cut = self.cglp.scenario_cut
         selected_value = cut.value(self.layout.encode(self.taps))
