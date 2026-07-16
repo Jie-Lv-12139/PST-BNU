@@ -591,6 +591,26 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             1,
         )
 
+        hard_strengthening_failure_result = SimpleNamespace(
+            **{
+                **vars(result),
+                "obbt_solver_failure_count": 0,
+                "leaf_hard_recourse_strengthening_attempted_count": 1,
+                "leaf_hard_recourse_strengthening_cut_count": 0,
+                "leaf_hard_recourse_strengthening_solver_failure_count": 1,
+            }
+        )
+        hard_strengthening_failure_row = benchmark_module._luo_row(
+            hard_strengthening_failure_result
+        )
+        self.assertEqual(hard_strengthening_failure_row.status, "PASS")
+        self.assertEqual(
+            hard_strengthening_failure_row.cuts_by_family_dict[
+                "leaf_hard_recourse_strengthening_solver_failure"
+            ],
+            1,
+        )
+
         perspective_result = SimpleNamespace(
             **{
                 **vars(result),

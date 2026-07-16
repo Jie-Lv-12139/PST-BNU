@@ -26,6 +26,7 @@ from pst_decomp.matpower_perspective import (
     MatpowerPerspectiveFeasibilityCut,
     MatpowerPerspectiveRecourseCut,
 )
+from pst_decomp.matpower_perspective_solver import PerspectiveSolverFailure
 from pst_decomp.matpower_spatial_bnb import (
     MatpowerSpatialLeaf,
     solve_matpower_fixed_tap_spatial_bnb,
@@ -347,7 +348,83 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         self.assertIs(bundle.cuts[0].cut, hard)
         self.assertIsNone(bundle.cuts[0].feasibility_cut)
         self.assertEqual(bundle.cuts[0].cut.artificial_penalty, 0.0)
+        self.assertEqual(bundle.hard_recourse_strengthening_attempted_count, 1)
+        self.assertEqual(bundle.hard_recourse_strengthening_cut_count, 1)
+        self.assertEqual(
+            bundle.hard_recourse_strengthening_solver_failure_count,
+            0,
+        )
         solve_hard.assert_called_once()
+
+    def test_failed_hard_strengthening_retains_valid_artificial_row(self):
+        leaf = next(
+            item
+            for item in self.spatial.leaves
+            if item.node.solver_status not in SOLVED_STATUSES
+        )
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+        artificial = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=10.0,
+            anchor=anchor,
+            primal_objective=10.0,
+            dual_objective=10.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            artificial_slack=1e-4,
+            artificial_penalty=1e6,
+            softened_constraint_count=1,
+        )
+        zero_margin = MatpowerPerspectiveFeasibilityCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=0.0,
+            anchor=anchor,
+            primal_slack=0.0,
+            dual_objective=0.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            softened_constraint_count=1,
+        )
+
+        with (
+            patch.object(
+                leaf_parametric_module,
+                "_solve_leaf_parametric_recourse_cut",
+                return_value=artificial,
+            ),
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_feasibility_cut",
+                return_value=zero_margin,
+            ),
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_recourse_cut",
+                side_effect=PerspectiveSolverFailure(
+                    "optional hard strengthening failed"
+                ),
+            ),
+        ):
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (leaf,),
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertTrue(bundle.complete)
+        self.assertEqual(bundle.solver_failure_count, 0)
+        self.assertEqual(bundle.certificate_failure_count, 0)
+        self.assertEqual(bundle.artificial_leaf_count, 1)
+        self.assertIs(bundle.cuts[0].cut, artificial)
+        self.assertIsNone(bundle.cuts[0].feasibility_cut)
+        self.assertEqual(bundle.hard_recourse_strengthening_attempted_count, 1)
+        self.assertEqual(bundle.hard_recourse_strengthening_cut_count, 0)
+        self.assertEqual(
+            bundle.hard_recourse_strengthening_solver_failure_count,
+            1,
+        )
 
     def test_leaf_cglp_closes_selected_spatial_lower_bound(self):
         cut = self.cglp.scenario_cut

@@ -1586,6 +1586,16 @@ def _luo_row(result: MatpowerLuoResult):
                 "leaf_feasibility_cut_refinement_solve_count",
                 0,
             )
+            + getattr(
+                result,
+                "leaf_hard_recourse_strengthening_attempted_count",
+                0,
+            )
+            + getattr(
+                result,
+                "leaf_hard_recourse_strengthening_refinement_solve_count",
+                0,
+            )
         ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
@@ -1703,8 +1713,92 @@ def _luo_row(result: MatpowerLuoResult):
                     0,
                 ),
             ),
+            (
+                "leaf_hard_recourse_strengthening_attempt",
+                getattr(
+                    result,
+                    "leaf_hard_recourse_strengthening_attempted_count",
+                    0,
+                ),
+            ),
+            (
+                "leaf_hard_recourse_strengthening_cut",
+                getattr(
+                    result,
+                    "leaf_hard_recourse_strengthening_cut_count",
+                    0,
+                ),
+            ),
+            (
+                "leaf_hard_recourse_strengthening_refinement_solve",
+                getattr(
+                    result,
+                    "leaf_hard_recourse_strengthening_refinement_solve_count",
+                    0,
+                ),
+            ),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
+        ) + (
+            ((
+                "leaf_hard_recourse_strengthening_solver_failure",
+                getattr(
+                    result,
+                    "leaf_hard_recourse_strengthening_solver_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_hard_recourse_strengthening_solver_failure_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_hard_recourse_strengthening_certificate_failure",
+                getattr(
+                    result,
+                    "leaf_hard_recourse_strengthening_certificate_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_hard_recourse_strengthening_certificate_failure_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_hard_recourse_strengthening_time_limit",
+                getattr(
+                    result,
+                    "leaf_hard_recourse_strengthening_time_limit_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_hard_recourse_strengthening_time_limit_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_hard_recourse_strengthening_refinement_solver_failure",
+                getattr(
+                    result,
+                    "leaf_hard_recourse_strengthening_refinement_solver_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_hard_recourse_strengthening_refinement_solver_failure_count",
+                0,
+            )
+            else ()
         ) + (
             (("feasibility_no_good", result.feasibility_no_good_cut_count),)
             if result.feasibility_no_good_cut_count

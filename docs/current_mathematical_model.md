@@ -216,9 +216,13 @@ phi_v^M(y) >= R_v^T y + S_v
 for every first-stage tap vector. A separate minimum-slack dual then decides
 whether the artificial row may be restricted by a positive-margin leaf
 feasibility region. If that margin is numerically nonpositive, no exclusion is
-valid; the implementation instead solves the hard all-`y` leaf recourse and
-replaces the artificial objective row. Failure of that required hard solve
-makes the bundle incomplete. These are the required Luo node rows. The model
+valid; the implementation attempts the hard all-`y` leaf recourse and replaces
+the artificial objective row only when its dual passes the full audit. This
+hard solve is optional strengthening: on solver, certificate, or time failure,
+the already audited complete-recourse row remains valid on the full
+product-simplex and is retained. The optional failure stays visible in the
+ledger but does not make the bundle incomplete. These are the required Luo node
+rows. The model
 includes the leaf's constant spatial partition box, EC/AT rows, retained cycle
 rows, and global pOBBT rows. It deliberately excludes fixed-`y^k` OBBT bounds:
 those bounds may accelerate the Kocuk search node but are not valid
@@ -1765,8 +1769,9 @@ If the certified value `phi_v^r(y^r)` is positive, `V_v^r` excludes the
 current point from this leaf only. It does not declare `y^r` globally
 infeasible, and it makes no claim that the leaf is infeasible for every `y`.
 If the minimum slack is numerically zero, no exclusion row is installed. In
-that case the implementation must obtain an audited dual from the hard all-`y`
-leaf recourse; otherwise the complete frontier bundle is rejected.
+that case the implementation attempts an audited dual from the hard all-`y`
+leaf recourse to strengthen selected-point closure. If that optional solve
+fails, the complete-recourse dual below remains the valid node row.
 
 Let `g_v^r(y)` be the affine dual lower bound from the penalized
 complete-recourse leaf objective `f_omega(x)+M rho_v`. For every physical leaf
@@ -1786,8 +1791,9 @@ Hence the node epigraph term
 is valid for the physical recourse union. A fixed-tap-solved leaf uses the same
 epigraph construction with the hard-recourse dual and the full product-simplex
 region. A fixed-tap-infeasible leaf without a positive certified minimum-slack
-margin likewise retains the full region, but its artificial objective row is
-replaced by a hard-recourse dual. Every
+margin likewise retains the full region. Its artificial objective row is
+replaced only by a successfully audited hard-recourse dual; otherwise the
+artificial row remains. Every
 positive-margin row must have a solved conic status, finite coefficients, an
 accepted absolute-or-relative dual gap, and a strictly positive certified
 anchor margin. A missing required row makes the all-leaf bundle ineligible

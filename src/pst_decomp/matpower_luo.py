@@ -260,6 +260,13 @@ class MatpowerLuoResult:
     leaf_feasibility_cut_max_dual_objective_gap: float = 0.0
     leaf_feasibility_cut_max_dual_relative_gap: float = 0.0
     leaf_feasibility_cut_min_anchor_margin: float = float("inf")
+    leaf_hard_recourse_strengthening_attempted_count: int = 0
+    leaf_hard_recourse_strengthening_cut_count: int = 0
+    leaf_hard_recourse_strengthening_solver_failure_count: int = 0
+    leaf_hard_recourse_strengthening_certificate_failure_count: int = 0
+    leaf_hard_recourse_strengthening_time_limit_count: int = 0
+    leaf_hard_recourse_strengthening_refinement_solve_count: int = 0
+    leaf_hard_recourse_strengthening_refinement_solver_failure_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -1553,6 +1560,41 @@ def solve_matpower_luo_decomposition(
                 and oracle.leaf_parametric_bundle.feasibility_cut_count > 0
             ),
             default=float("inf"),
+        ),
+        leaf_hard_recourse_strengthening_attempted_count=sum(
+            oracle.leaf_parametric_bundle.hard_recourse_strengthening_attempted_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_hard_recourse_strengthening_cut_count=sum(
+            oracle.leaf_parametric_bundle.hard_recourse_strengthening_cut_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_hard_recourse_strengthening_solver_failure_count=sum(
+            oracle.leaf_parametric_bundle.hard_recourse_strengthening_solver_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_hard_recourse_strengthening_certificate_failure_count=sum(
+            oracle.leaf_parametric_bundle.hard_recourse_strengthening_certificate_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_hard_recourse_strengthening_time_limit_count=sum(
+            oracle.leaf_parametric_bundle.hard_recourse_strengthening_time_limit_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_hard_recourse_strengthening_refinement_solve_count=sum(
+            oracle.leaf_parametric_bundle.hard_recourse_strengthening_refinement_solve_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_hard_recourse_strengthening_refinement_solver_failure_count=sum(
+            oracle.leaf_parametric_bundle.hard_recourse_strengthening_refinement_solver_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
         ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):

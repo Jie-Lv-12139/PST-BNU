@@ -128,6 +128,13 @@ class MatpowerLeafParametricBundle:
     feasibility_cut_time_limit_count: int = 0
     feasibility_cut_refinement_solve_count: int = 0
     feasibility_cut_refinement_solver_failure_count: int = 0
+    hard_recourse_strengthening_attempted_count: int = 0
+    hard_recourse_strengthening_cut_count: int = 0
+    hard_recourse_strengthening_solver_failure_count: int = 0
+    hard_recourse_strengthening_certificate_failure_count: int = 0
+    hard_recourse_strengthening_time_limit_count: int = 0
+    hard_recourse_strengthening_refinement_solve_count: int = 0
+    hard_recourse_strengthening_refinement_solver_failure_count: int = 0
 
     @property
     def complete(self) -> bool:
@@ -385,6 +392,13 @@ def solve_matpower_leaf_parametric_bundle(
     feasibility_time_limits = 0
     feasibility_refinement_solves = 0
     feasibility_refinement_solver_failures = 0
+    hard_strengthening_attempted = 0
+    hard_strengthening_cut_count = 0
+    hard_strengthening_solver_failures = 0
+    hard_strengthening_certificate_failures = 0
+    hard_strengthening_time_limits = 0
+    hard_strengthening_refinement_solves = 0
+    hard_strengthening_refinement_solver_failures = 0
 
     for leaf in frontier:
         remaining = deadline - time.perf_counter() if deadline is not None else None
@@ -663,6 +677,7 @@ def solve_matpower_leaf_parametric_bundle(
                 feasibility_cut_count += 1
             else:
                 feasibility_cut = None
+                hard_strengthening_attempted += 1
                 hard_remaining = leaf_deadline - time.perf_counter()
                 if deadline is not None:
                     hard_remaining = min(
@@ -670,109 +685,103 @@ def solve_matpower_leaf_parametric_bundle(
                         deadline - time.perf_counter(),
                     )
                 if hard_remaining <= 0.0:
-                    time_limited = True
-                    break
-                try:
-                    hard_cut = solve_matpower_perspective_recourse_cut(
-                        study,
-                        anchor,
-                        bounds=leaf.bounds,
-                        parametric_obbt_cuts=leaf_parametric_obbt_cuts,
-                        cycle_mccormick_cuts=cycle_mccormick,
-                        cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
-                        time_limit_seconds=hard_remaining,
-                    )
-                except PerspectiveTimeLimit:
-                    time_limited = True
-                    break
-                except PerspectiveUserLimit:
-                    if time.perf_counter() >= leaf_deadline or (
-                        deadline is not None
-                        and time.perf_counter() >= deadline
-                    ):
-                        time_limited = True
-                        break
-                    solver_failures += 1
-                    continue
-                except PerspectiveSolverFailure:
-                    solver_failures += 1
-                    continue
-                hard_value, hard_closure, hard_reason = _audit_leaf_cut(
-                    study,
-                    leaf,
-                    hard_cut,
-                    anchor,
-                )
-                if hard_reason == "dual_objective_gap":
-                    for numerical_profile in LEAF_DUAL_REFINEMENT_PROFILES:
-                        retry_remaining = leaf_deadline - time.perf_counter()
-                        if deadline is not None:
-                            retry_remaining = min(
-                                retry_remaining,
-                                deadline - time.perf_counter(),
-                            )
-                        if retry_remaining <= 0.0:
-                            break
-                        refinement_solves += 1
-                        try:
-                            candidate = solve_matpower_perspective_recourse_cut(
-                                study,
-                                anchor,
-                                bounds=leaf.bounds,
-                                parametric_obbt_cuts=(
-                                    leaf_parametric_obbt_cuts
-                                ),
-                                cycle_mccormick_cuts=cycle_mccormick,
-                                cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
-                                time_limit_seconds=retry_remaining,
-                                numerical_profile=numerical_profile,
-                            )
-                        except (
-                            PerspectiveSolverFailure,
-                            PerspectiveTimeLimit,
-                            PerspectiveUserLimit,
-                        ):
-                            refinement_solver_failures += 1
-                            continue
-                        candidate_value, candidate_closure, candidate_reason = (
-                            _audit_leaf_cut(
-                                study,
-                                leaf,
-                                candidate,
-                                anchor,
-                            )
+                    hard_strengthening_time_limits += 1
+                else:
+                    hard_cut = None
+                    try:
+                        hard_cut = solve_matpower_perspective_recourse_cut(
+                            study,
+                            anchor,
+                            bounds=leaf.bounds,
+                            parametric_obbt_cuts=leaf_parametric_obbt_cuts,
+                            cycle_mccormick_cuts=cycle_mccormick,
+                            cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
+                            time_limit_seconds=hard_remaining,
                         )
-                        if candidate_reason is None or (
-                            candidate_reason == "dual_objective_gap"
-                            and _dual_gap_violation_score(candidate)
-                            < _dual_gap_violation_score(hard_cut)
+                    except PerspectiveTimeLimit:
+                        hard_strengthening_time_limits += 1
+                    except PerspectiveUserLimit:
+                        if time.perf_counter() >= leaf_deadline or (
+                            deadline is not None
+                            and time.perf_counter() >= deadline
                         ):
-                            hard_cut = candidate
-                            hard_value = candidate_value
-                            hard_closure = candidate_closure
-                            hard_reason = candidate_reason
+                            hard_strengthening_time_limits += 1
+                        else:
+                            hard_strengthening_solver_failures += 1
+                    except PerspectiveSolverFailure:
+                        hard_strengthening_solver_failures += 1
+                    if hard_cut is not None:
+                        hard_value, hard_closure, hard_reason = _audit_leaf_cut(
+                            study,
+                            leaf,
+                            hard_cut,
+                            anchor,
+                        )
+                        if hard_reason == "dual_objective_gap":
+                            for numerical_profile in LEAF_DUAL_REFINEMENT_PROFILES:
+                                retry_remaining = (
+                                    leaf_deadline - time.perf_counter()
+                                )
+                                if deadline is not None:
+                                    retry_remaining = min(
+                                        retry_remaining,
+                                        deadline - time.perf_counter(),
+                                    )
+                                if retry_remaining <= 0.0:
+                                    break
+                                hard_strengthening_refinement_solves += 1
+                                try:
+                                    candidate = (
+                                        solve_matpower_perspective_recourse_cut(
+                                            study,
+                                            anchor,
+                                            bounds=leaf.bounds,
+                                            parametric_obbt_cuts=(
+                                                leaf_parametric_obbt_cuts
+                                            ),
+                                            cycle_mccormick_cuts=cycle_mccormick,
+                                            cycle_sdp_cuts=tuple(
+                                                leaf.cycle_sdp_cuts
+                                            ),
+                                            time_limit_seconds=retry_remaining,
+                                            numerical_profile=numerical_profile,
+                                        )
+                                    )
+                                except (
+                                    PerspectiveSolverFailure,
+                                    PerspectiveTimeLimit,
+                                    PerspectiveUserLimit,
+                                ):
+                                    hard_strengthening_refinement_solver_failures += 1
+                                    continue
+                                (
+                                    candidate_value,
+                                    candidate_closure,
+                                    candidate_reason,
+                                ) = _audit_leaf_cut(
+                                    study,
+                                    leaf,
+                                    candidate,
+                                    anchor,
+                                )
+                                if candidate_reason is None or (
+                                    candidate_reason == "dual_objective_gap"
+                                    and _dual_gap_violation_score(candidate)
+                                    < _dual_gap_violation_score(hard_cut)
+                                ):
+                                    hard_cut = candidate
+                                    hard_value = candidate_value
+                                    hard_closure = candidate_closure
+                                    hard_reason = candidate_reason
+                                if hard_reason is None:
+                                    break
                         if hard_reason is None:
-                            break
-                if hard_reason is not None:
-                    certificate_failures += 1
-                    failures += (
-                        MatpowerLeafParametricFailure(
-                            leaf_id=leaf.leaf_id,
-                            reason=f"hard_recourse_{hard_reason}",
-                            fixed_node_status=leaf.node.solver_status,
-                            primal_objective=hard_cut.primal_objective,
-                            dual_objective_gap=hard_cut.dual_objective_gap,
-                            dual_relative_gap=hard_cut.dual_relative_gap,
-                            artificial_slack=0.0,
-                            selected_closure_gap=hard_closure,
-                            solver_status=hard_cut.solver_status,
-                            numerical_profile=hard_cut.numerical_profile,
-                        ),
-                    )
-                    continue
-                cut = hard_cut
-                selected_value = hard_value
-                closure_gap = hard_closure
+                            cut = hard_cut
+                            selected_value = hard_value
+                            closure_gap = hard_closure
+                            hard_strengthening_cut_count += 1
+                        else:
+                            hard_strengthening_certificate_failures += 1
         records += (
             MatpowerLeafParametricCut(
                 leaf_id=leaf.leaf_id,
@@ -842,6 +851,25 @@ def solve_matpower_leaf_parametric_bundle(
         feasibility_cut_refinement_solve_count=feasibility_refinement_solves,
         feasibility_cut_refinement_solver_failure_count=(
             feasibility_refinement_solver_failures
+        ),
+        hard_recourse_strengthening_attempted_count=(
+            hard_strengthening_attempted
+        ),
+        hard_recourse_strengthening_cut_count=hard_strengthening_cut_count,
+        hard_recourse_strengthening_solver_failure_count=(
+            hard_strengthening_solver_failures
+        ),
+        hard_recourse_strengthening_certificate_failure_count=(
+            hard_strengthening_certificate_failures
+        ),
+        hard_recourse_strengthening_time_limit_count=(
+            hard_strengthening_time_limits
+        ),
+        hard_recourse_strengthening_refinement_solve_count=(
+            hard_strengthening_refinement_solves
+        ),
+        hard_recourse_strengthening_refinement_solver_failure_count=(
+            hard_strengthening_refinement_solver_failures
         ),
     )
 

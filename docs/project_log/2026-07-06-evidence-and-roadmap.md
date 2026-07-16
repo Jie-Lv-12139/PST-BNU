@@ -2783,3 +2783,22 @@ large run for a valid decomposition.
   the optional hard-strengthening failure separately, and keep genuinely
   required recourse/feasibility failures strict. One focused regression and one
   same-protocol rerun are eligible; larger cases remain blocked.
+
+## 2026-07-16 Optional Hard-Recourse Strengthening Fallback
+
+- Implemented the theory-consistent fallback described above. A zero-margin
+  fixed-tap-infeasible leaf still attempts hard all-`y` recourse; a fully audited
+  hard dual replaces the artificial row, while solver, certificate, refinement,
+  or time failure preserves the previously audited complete-recourse row. The
+  latter remains valid on the full product-simplex and is weaker only in cut
+  strength.
+- Required leaf recourse and minimum-slack failures retain the original strict
+  `PARTIAL` behavior. Optional hard-strengthening attempts, accepted cuts,
+  solver/certificate/time failures, and refinements now have separate bundle,
+  Luo-result, and publication-ledger counters and do not alter status by
+  themselves.
+- Fifteen real leaf-parametric tests pass, including a forced hard-solver
+  failure that proves the artificial row and complete bundle survive. All 41
+  publication-structure tests also pass and verify that the optional failure is
+  visible without status laundering. Combined with the preceding all-nine-point
+  numerical closure, this authorizes one identical `B1+M` 1200-second rerun.
