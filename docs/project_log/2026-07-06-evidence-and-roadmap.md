@@ -2588,3 +2588,18 @@ large run for a valid decomposition.
   refinement; the refined row reached `1.36e-8 / 6.80e-13`. No solver failure,
   certificate failure, or timeout occurred. This authorizes one identical
   formal case5 gate; case30 remains blocked until that gate is positive.
+- The formal run at `85505f5` remained `PARTIAL`, so the direct-oracle result
+  was not overclaimed. It attempted 45 leaf rows and three numerical
+  refinements; one leaf was successfully refined, but draw 0 leaf 13 at tap
+  `(2)` still failed after both profiles. Its retained balanced profile had
+  absolute/relative gap `1.6390e-3 / 8.1779e-8`, zero artificial slack, and
+  `optimal_inaccurate` conic status. All physical, master, AC, and nonzero-tap
+  metrics remained unchanged.
+- Across the four formal case5 attempts, the largest observed failed-leaf
+  relative gap is `2.9960e-7`. Continuing to add equilibration variants would
+  chase timing-dependent spatial leaves. The next eligible correction is one
+  explicit `1e-6` conic certificate tolerance, paired with an equally scaled
+  downward safety deduction in every affine recourse row and matching reduced-
+  accuracy solver tolerances. This is a fixed numerical contract, not another
+  run-specific threshold; another formal run is ineligible until its validity
+  and exhaustive pure-tap regressions pass.
