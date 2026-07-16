@@ -630,6 +630,9 @@ def run_named_publication_matrix(
     spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
+    use_leaf_parametric_cuts: bool = False,
+    leaf_parametric_wall_fraction: float = 0.4,
+    leaf_artificial_penalty: float = 1e6,
     luo_initial_tap_policy: str = "master_selected_only",
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = tuple(methods)
@@ -744,6 +747,9 @@ def run_named_publication_matrix(
         ),
         perspective_prepass_max_rounds=perspective_prepass_max_rounds,
         perspective_prepass_wall_fraction=perspective_prepass_wall_fraction,
+        use_leaf_parametric_cuts=use_leaf_parametric_cuts,
+        leaf_parametric_wall_fraction=leaf_parametric_wall_fraction,
+        leaf_artificial_penalty=leaf_artificial_penalty,
         luo_initial_tap_policy=luo_initial_tap_policy,
         run_configuration=run_configuration,
     )

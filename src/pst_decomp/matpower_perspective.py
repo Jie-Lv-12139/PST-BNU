@@ -12,7 +12,12 @@ from scipy.optimize import linprog
 
 from .at_envelopes import compute_at_planes
 from .kocuk_edge import edge_minor_ec_planes
-from .matpower_kocuk import _add_voltage_generator_constraints, build_matpower_root_bounds
+from .matpower_kocuk import (
+    _add_cycle_mccormick_constraints,
+    _add_cycle_sdp_constraints,
+    _add_voltage_generator_constraints,
+    build_matpower_root_bounds,
+)
 from .matpower_kocuk_cost import add_kocuk_quadratic_cost_constraints, build_kocuk_objective
 from .matpower_network import MatpowerPSTCase, branch_admittance
 from .matpower_perspective_anchors import (
@@ -47,6 +52,9 @@ class MatpowerPerspectiveRecourseCut:
     dual_objective: float
     dual_objective_gap: float
     solver_status: str
+    artificial_slack: float = 0.0
+    artificial_penalty: float = 0.0
+    softened_constraint_count: int = 0
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
@@ -425,6 +433,9 @@ class _PerspectiveModel:
     y_anchor: tuple[float, ...]
     objective_constant: float
     objective_sign: float
+    artificial_slack: Any | None = None
+    artificial_penalty: float = 0.0
+    softened_constraint_count: int = 0
 
 
 def build_matpower_perspective_root_floor(
@@ -526,6 +537,8 @@ def solve_matpower_perspective_recourse_cut(
     *,
     bounds: Bounds | None = None,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
     time_limit_seconds: float | None = None,
 ) -> MatpowerPerspectiveRecourseCut:
     model = _build_problem(
@@ -535,7 +548,39 @@ def solve_matpower_perspective_recourse_cut(
         variable_name=None,
         sense="lower",
         parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
     )
+    return _solve_recourse_model_cut(model, time_limit_seconds)
+
+
+def solve_matpower_perspective_complete_recourse_cut(
+    study: MatpowerPSTCase,
+    y_anchor: Sequence[float],
+    *,
+    bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+    artificial_penalty: float = 1e6,
+    time_limit_seconds: float | None = None,
+) -> MatpowerPerspectiveRecourseCut:
+    penalty = _normalise_artificial_penalty(artificial_penalty)
+    model = _build_problem(
+        study,
+        _normalise_anchor(study, y_anchor),
+        bounds or build_matpower_root_bounds(study),
+        variable_name=None,
+        sense="lower",
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
+        artificial_penalty=penalty,
+    )
+    return _solve_recourse_model_cut(model, time_limit_seconds)
+
+
+def _solve_recourse_model_cut(model, time_limit_seconds):
     primal, dual, gap = solve_perspective_problem(
         model.problem,
         model.constraints,
@@ -556,6 +601,13 @@ def solve_matpower_perspective_recourse_cut(
         dual_objective=dual,
         dual_objective_gap=gap,
         solver_status=str(model.problem.status),
+        artificial_slack=(
+            0.0
+            if model.artificial_slack is None
+            else float(model.artificial_slack.value)
+        ),
+        artificial_penalty=model.artificial_penalty,
+        softened_constraint_count=model.softened_constraint_count,
     )
 
 
@@ -708,29 +760,102 @@ def _build_problem(
     variable_name,
     sense,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+    artificial_penalty: float | None = None,
 ) -> _PerspectiveModel:
     layout = study.selector_layout
     names = _x_names(study)
     y = cp.Parameter(layout.width, nonneg=True, value=np.asarray(y_anchor))
     variables = _make_variables(study)
     links, aggregate_links = _local_copy_links(study, bounds, variables, y)
-    constraints: list[Any] = [
+    link_constraints: list[Any] = [
         *(link.lower for link in links),
         *(link.upper for link in links),
         *aggregate_links,
     ]
-    _add_aggregate_constraints(study, bounds, variables, constraints)
+    aggregate_constraints: list[Any] = []
+    _add_aggregate_constraints(
+        study,
+        bounds,
+        variables,
+        aggregate_constraints,
+    )
+    def add_cycle(_row_id, _category, constraint):
+        aggregate_constraints.append(constraint)
+
+    _add_cycle_mccormick_constraints(
+        tuple(cycle_mccormick_cuts),
+        variables,
+        add_cycle,
+    )
+    _add_cycle_sdp_constraints(
+        tuple(cycle_sdp_cuts),
+        variables,
+        add_cycle,
+    )
     x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
+    parametric_constraints: list[Any] = []
     parametric_links = _add_global_parametric_obbt_constraints(
         names,
         y,
         x,
         tuple(parametric_obbt_cuts),
-        constraints,
+        parametric_constraints,
     )
     objective, objective_constant, objective_sign = _perspective_objective(
         study, variables, names, variable_name, sense
     )
+    artificial_slack = None
+    softened_constraint_count = 0
+    if artificial_penalty is None:
+        constraints = (
+            link_constraints
+            + aggregate_constraints
+            + parametric_constraints
+        )
+    else:
+        artificial_slack = cp.Variable(
+            nonneg=True,
+            name="matpower_perspective_complete_recourse_slack",
+        )
+        hard_constraints = list(link_constraints)
+        _add_complete_recourse_hard_domain(
+            study,
+            bounds,
+            variables,
+            hard_constraints,
+        )
+        softened_aggregate = tuple(
+            row
+            for constraint in aggregate_constraints
+            for row in _soften_constraint(constraint, artificial_slack)
+        )
+        softened_parametric: tuple[Any, ...] = ()
+        softened_parametric_links: tuple[_PerspectiveParametricLink, ...] = ()
+        for link in parametric_links:
+            rows = _soften_constraint(link.constraint, artificial_slack)
+            if len(rows) != 1:
+                raise ValueError(
+                    "parametric OBBT row must soften to one inequality"
+                )
+            softened_parametric += rows
+            softened_parametric_links += (
+                _PerspectiveParametricLink(
+                    constraint=rows[0],
+                    y_coefficients=link.y_coefficients,
+                ),
+            )
+        parametric_links = softened_parametric_links
+        constraints = (
+            hard_constraints
+            + list(softened_aggregate)
+            + list(softened_parametric)
+        )
+        objective += artificial_penalty * artificial_slack
+        softened_constraint_count = (
+            len(aggregate_constraints) + len(parametric_constraints)
+        )
     return _PerspectiveModel(
         problem=cp.Problem(cp.Minimize(objective), constraints),
         constraints=tuple(constraints),
@@ -741,7 +866,97 @@ def _build_problem(
         y_anchor=tuple(y_anchor),
         objective_constant=objective_constant,
         objective_sign=objective_sign,
+        artificial_slack=artificial_slack,
+        artificial_penalty=(
+            0.0 if artificial_penalty is None else artificial_penalty
+        ),
+        softened_constraint_count=softened_constraint_count,
     )
+
+
+def _normalise_artificial_penalty(value) -> float:
+    if isinstance(value, bool):
+        raise ValueError("artificial recourse penalty must be finite and positive")
+    try:
+        penalty = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "artificial recourse penalty must be finite and positive"
+        ) from exc
+    if not math.isfinite(penalty) or penalty <= 0.0:
+        raise ValueError("artificial recourse penalty must be finite and positive")
+    return penalty
+
+
+def _soften_constraint(constraint, artificial_slack) -> tuple[Any, ...]:
+    if isinstance(constraint, cp.constraints.zero.Equality):
+        return (
+            constraint.expr <= artificial_slack,
+            -constraint.expr <= artificial_slack,
+        )
+    if isinstance(constraint, cp.constraints.nonpos.Inequality):
+        return (constraint.expr <= artificial_slack,)
+    if isinstance(constraint, cp.constraints.second_order.SOC):
+        return (
+            cp.SOC(
+                constraint.args[0] + artificial_slack,
+                constraint.args[1],
+                axis=constraint.axis,
+            ),
+        )
+    raise ValueError(
+        f"unsupported complete-recourse constraint: {type(constraint).__name__}"
+    )
+
+
+def _add_complete_recourse_hard_domain(
+    study,
+    bounds,
+    variables,
+    constraints,
+) -> None:
+    case = study.network
+    reference_position = tuple(bus.bus_id for bus in case.buses).index(
+        case.reference_bus_id
+    )
+    constraints.append(variables.theta[reference_position] == 0.0)
+    for bus_index, bus in enumerate(case.buses):
+        constraints.extend((
+            variables.v_sq[bus_index] >= bus.vmin**2,
+            variables.v_sq[bus_index] <= bus.vmax**2,
+        ))
+    for generator_index, generator in enumerate(case.generators):
+        if generator.status > 0:
+            constraints.extend((
+                variables.pg[generator_index] >= generator.pmin_mw,
+                variables.pg[generator_index] <= generator.pmax_mw,
+                variables.qg[generator_index] >= generator.qmin_mvar,
+                variables.qg[generator_index] <= generator.qmax_mvar,
+            ))
+        else:
+            constraints.extend((
+                variables.pg[generator_index] == 0.0,
+                variables.qg[generator_index] == 0.0,
+            ))
+    for branch_index, branch in enumerate(case.branches):
+        if branch.status <= 0:
+            constraints.extend((
+                variables.c_var[branch_index] == 0.0,
+                variables.s_var[branch_index] == 0.0,
+            ))
+            continue
+        c_lower, c_upper = bounds[f"cij_{branch_index}"]
+        s_lower, s_upper = bounds[f"sij_{branch_index}"]
+        constraints.extend((
+            variables.c_var[branch_index] >= c_lower,
+            variables.c_var[branch_index] <= c_upper,
+            variables.s_var[branch_index] >= s_lower,
+            variables.s_var[branch_index] <= s_upper,
+        ))
+    constraints.extend((
+        variables.p_quadratic_cost >= 0.0,
+        variables.q_quadratic_cost >= 0.0,
+    ))
 
 
 def _make_variables(study, *, name_suffix: str = ""):

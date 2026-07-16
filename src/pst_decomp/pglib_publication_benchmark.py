@@ -474,6 +474,9 @@ def run_pglib_publication_benchmark(
     spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
+    use_leaf_parametric_cuts: bool = False,
+    leaf_parametric_wall_fraction: float = 0.4,
+    leaf_artificial_penalty: float = 1e6,
     luo_initial_tap_policy: str = "master_selected_only",
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
@@ -619,6 +622,14 @@ def run_pglib_publication_benchmark(
             "perspective_prepass_wall_fraction": (
                 perspective_prepass_wall_fraction
             ),
+        })
+    if use_leaf_parametric_cuts:
+        configuration.update({
+            "use_leaf_parametric_cuts": True,
+            "leaf_parametric_wall_fraction": (
+                leaf_parametric_wall_fraction
+            ),
+            "leaf_artificial_penalty": leaf_artificial_penalty,
         })
     if resource_profile.declared_core_budget is not None:
         configuration.update({
@@ -768,6 +779,9 @@ def run_pglib_publication_benchmark(
             luo_initial_tap_policy,
             perspective_prepass_max_rounds,
             perspective_prepass_wall_fraction,
+            use_leaf_parametric_cuts,
+            leaf_parametric_wall_fraction,
+            leaf_artificial_penalty,
         )
         for method in selected_methods
     )
@@ -1073,6 +1087,9 @@ def _run_method(
     luo_initial_tap_policy="master_selected_only",
     perspective_prepass_max_rounds=0,
     perspective_prepass_wall_fraction=0.25,
+    use_leaf_parametric_cuts=False,
+    leaf_parametric_wall_fraction=0.4,
+    leaf_artificial_penalty=1e6,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1186,6 +1203,11 @@ def _run_method(
         "perspective_prepass_wall_fraction": (
             perspective_prepass_wall_fraction
         ),
+        "use_leaf_parametric_cuts": (
+            use_leaf_parametric_cuts and method in {"B5", "M"}
+        ),
+        "leaf_parametric_wall_fraction": leaf_parametric_wall_fraction,
+        "leaf_artificial_penalty": leaf_artificial_penalty,
     }
     if not _is_deterministic_scenario_arguments(
         scenario_load_multipliers,
@@ -1466,6 +1488,9 @@ def _luo_row(result: MatpowerLuoResult):
             if result.obbt_solver_failure_count
             or result.perspective_obbt_solver_failure_count
             or result.perspective_obbt_time_limit_count
+            or getattr(result, "leaf_parametric_solver_failure_count", 0)
+            or getattr(result, "leaf_parametric_certificate_failure_count", 0)
+            or getattr(result, "leaf_parametric_time_limit_count", 0)
             or getattr(result, "scenario_parallel_worker_failure_count", 0)
             else result.status
         ),
@@ -1484,6 +1509,7 @@ def _luo_row(result: MatpowerLuoResult):
             result.master_iteration_count
             + len(result.oracles)
             + prepass_oracle_calls
+            + getattr(result, "leaf_parametric_attempted_leaf_count", 0)
         ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
@@ -1524,6 +1550,26 @@ def _luo_row(result: MatpowerLuoResult):
             (
                 "perspective_prepass_oracle",
                 getattr(result, "perspective_prepass_oracle_cut_count", 0),
+            ),
+            (
+                "leaf_parametric_master",
+                getattr(result, "leaf_parametric_master_cut_count", 0),
+            ),
+            (
+                "leaf_parametric_oracle",
+                getattr(result, "leaf_parametric_attempted_leaf_count", 0),
+            ),
+            (
+                "leaf_parametric_artificial",
+                getattr(result, "leaf_parametric_artificial_leaf_count", 0),
+            ),
+            (
+                "leaf_parametric_dual_rows",
+                getattr(
+                    result,
+                    "leaf_parametric_softened_dual_row_count",
+                    0,
+                ),
             ),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
@@ -1570,6 +1616,35 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(result, "perspective_prepass_time_limit_count", 0),
             ),)
             if getattr(result, "perspective_prepass_time_limit_count", 0)
+            else ()
+        ) + (
+            ((
+                "leaf_parametric_solver_failure",
+                getattr(result, "leaf_parametric_solver_failure_count", 0),
+            ),)
+            if getattr(result, "leaf_parametric_solver_failure_count", 0)
+            else ()
+        ) + (
+            ((
+                "leaf_parametric_certificate_failure",
+                getattr(
+                    result,
+                    "leaf_parametric_certificate_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_parametric_certificate_failure_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_parametric_time_limit",
+                getattr(result, "leaf_parametric_time_limit_count", 0),
+            ),)
+            if getattr(result, "leaf_parametric_time_limit_count", 0)
             else ()
         ) + (
             ((

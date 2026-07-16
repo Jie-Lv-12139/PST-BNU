@@ -132,20 +132,38 @@ def strict_luo_status(cuts, oracles, final_master):
         return "PARTIAL"
     if any(oracle.coverage_status != "PASS" for oracle in oracles):
         return "PARTIAL"
-    if any(
-        oracle.frontier_leaf_count <= 0
-        or oracle.missing_dual_leaf_count != 0
-        or oracle.leaf_count + oracle.certified_infeasible_leaf_count
-        != oracle.frontier_leaf_count
-        for oracle in oracles
-    ):
+    if any(not _oracle_has_complete_leaf_certificate(oracle) for oracle in oracles):
         return "PARTIAL"
     if any(
-        oracle.raw_dual_row_count <= 0 or oracle.missing_dual_row_count != 0
+        (
+            getattr(oracle, "leaf_parametric_status", None) != "PASS"
+            and oracle.raw_dual_row_count <= 0
+        )
+        or oracle.missing_dual_row_count != 0
         for oracle in oracles
     ):
         return "PARTIAL"
     return "PASS"
+
+
+def _oracle_has_complete_leaf_certificate(oracle):
+    bundle = getattr(oracle, "leaf_parametric_bundle", None)
+    if (
+        getattr(oracle, "leaf_parametric_status", None) == "PASS"
+        and bundle is not None
+        and getattr(bundle, "complete", False)
+    ):
+        return (
+            oracle.frontier_leaf_count > 0
+            and bundle.frontier_leaf_count == oracle.frontier_leaf_count
+            and len(bundle.cuts) == oracle.frontier_leaf_count
+        )
+    return (
+        oracle.frontier_leaf_count > 0
+        and oracle.missing_dual_leaf_count == 0
+        and oracle.leaf_count + oracle.certified_infeasible_leaf_count
+        == oracle.frontier_leaf_count
+    )
 
 
 def integrated_kocuk_luo_status(

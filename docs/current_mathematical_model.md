@@ -43,6 +43,7 @@ second-stage AC/SOCP recourse equations.
 | Luo first-stage master, all-scenario oracle scheduling, scenario cuts, CGLP, ambiguity aggregation, and outer loop | `matpower_luo_master.py`, `matpower_cglp.py`, `luo_mehrotra_decomposition.py`, `matpower_luo.py`, `matpower_luo_support.py` |
 | Kocuk lifted SOCP, EC/AT and cycle separation, OBBT, spatial branching, and terminal box cover | `matpower_socp.py`, `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` |
 | Mainline parameterized perspective and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
+| All-`y` spatial-leaf dual rows, artificial complete recourse, and full-leaf CGLP | `matpower_leaf_parametric.py`, `matpower_perspective.py`, `matpower_cglp.py`, `matpower_luo.py` |
 | PST first-stage selector and tap-dependent second-stage AC/SOCP coefficients | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py`, `matpower_direct_disjunction.py` |
 | Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
 | Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
@@ -174,6 +175,53 @@ publication row is conservatively labeled `PARTIAL` whenever either event is
 present.
 
 ## Product-Simplex BNU/CGLP And Luo Aggregation
+
+The theory-aligned leaf-parametric path uses the complete spatial frontier,
+not only leaves that are feasible at the incumbent tap. For terminal partition
+box `B_v`, it constructs a factorized perspective relaxation
+
+```text
+phi_v^M(y) = min f(x) + M rho_v
+             s.t. hard product-copy links and x in B_v,
+                  g_i(x,y) <= rho_v,
+                  -rho_v <= h_j(x,y) <= rho_v,
+                  ||u_l(x,y)||_2 <= t_l(x,y) + rho_v,
+                  rho_v >= 0.
+```
+
+Every real AC point in `B_v` is feasible with `rho_v=0`, so
+`phi_v^M(y)` is a lower relaxation of that leaf's physical recourse for every
+product-one-hot `y`. The artificial variable guarantees finite recourse even
+when the leaf is infeasible at the incumbent tap. A solver-audited dual at
+`y^k` therefore yields
+
+```text
+phi_v^M(y) >= R_v^T y + S_v
+```
+
+for every first-stage tap vector. This is the required Luo node row. The model
+includes the leaf's constant spatial partition box, EC/AT rows, retained cycle
+rows, and global pOBBT rows. It deliberately excludes fixed-`y^k` OBBT bounds:
+those bounds may accelerate the Kocuk search node but are not valid
+coefficients of an all-`y` CGLP. Their resulting selected-point bound
+difference is reported as a diagnostic, never used as a validity test.
+
+All terminal boxes, including incumbent-infeasible and solver-frontier leaves,
+must produce finite, dimensionally valid dual rows with audited gap at most
+`1e-4`. Only a complete `PASS` bundle enters the full-leaf CGLP. Every leaf
+uses the same product-simplex first-stage region, so no selected/complement
+patch is needed:
+
+```text
+conv union_v { (eta_w,y): eta_w >= R_v^T y + S_v,
+                            y in product-simplex }.
+```
+
+An incomplete bundle cannot enter this CGLP. The legacy selected/complement
+row remains a conservative fallback, and publication accounting marks any
+leaf solver failure, certificate failure, or time limit as `PARTIAL`. The
+feature is disabled by default until its nonzero case5 and bounded case30 gates
+are recorded.
 
 The continuous first-stage region is the product-simplex defined by nonnegative
 selectors and one equality per PST block. For selected pure vector `k^*`, the

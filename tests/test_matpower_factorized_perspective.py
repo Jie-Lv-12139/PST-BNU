@@ -20,6 +20,7 @@ from pst_decomp.matpower_perspective import (
     build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
     solve_matpower_continuous_perspective_floor,
+    solve_matpower_perspective_complete_recourse_cut,
     solve_matpower_perspective_recourse_cut,
 )
 from pst_decomp.matpower_perspective_solver import (
@@ -462,6 +463,77 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
                     result.floor_value,
                     fixed.lower_bound + 1e-5,
                 )
+
+    def test_complete_recourse_cut_is_exact_when_artificial_slack_is_zero(self):
+        anchor = self.layout.encode((0, 0))
+        cut = solve_matpower_perspective_complete_recourse_cut(
+            self.study,
+            anchor,
+            bounds=self.bounds,
+        )
+
+        self.assertLessEqual(cut.dual_objective_gap, 1e-4)
+        self.assertLessEqual(cut.artificial_slack, 1e-8)
+        self.assertEqual(cut.artificial_penalty, 1e6)
+        self.assertGreater(cut.softened_constraint_count, 0)
+        self.assertAlmostEqual(
+            cut.primal_objective,
+            self.fixed_cost[(0, 0)].lower_bound,
+            delta=5e-4,
+        )
+        for taps, fixed in self.fixed_cost.items():
+            with self.subTest(taps=taps):
+                self.assertLessEqual(
+                    cut.value(self.layout.encode(taps)),
+                    fixed.lower_bound + 5e-4,
+                )
+
+    def test_complete_recourse_cut_dualizes_leaf_infeasible_at_anchor(self):
+        leaf_bounds = dict(self.bounds)
+        leaf_bounds.update({
+            "sij_1": (0.0, 0.605),
+            "sij_2": (-0.605, 0.0),
+            "sij_5": (0.0, 0.605),
+        })
+        anchor = self.layout.encode((0, 0))
+        anchor_node = solve_matpower_kocuk_node(
+            self.study,
+            (0, 0),
+            leaf_bounds,
+        )
+        cut = solve_matpower_perspective_complete_recourse_cut(
+            self.study,
+            anchor,
+            bounds=leaf_bounds,
+        )
+
+        self.assertEqual(anchor_node.solver_status, "infeasible")
+        self.assertGreater(cut.artificial_slack, 1e-8)
+        self.assertLessEqual(cut.dual_objective_gap, 1e-4)
+        self.assertTrue(math.isfinite(cut.value(anchor)))
+        for taps in ((-1, 1), (0, 1), (1, 0), (1, 1)):
+            fixed = solve_matpower_kocuk_node(
+                self.study,
+                taps,
+                leaf_bounds,
+            )
+            with self.subTest(taps=taps):
+                self.assertIn(fixed.solver_status, SOLVED_STATUSES)
+                self.assertLessEqual(
+                    cut.value(self.layout.encode(taps)),
+                    fixed.lower_bound + 5e-4,
+                )
+
+    def test_complete_recourse_penalty_must_be_positive_and_finite(self):
+        for invalid in (True, 0.0, -1.0, math.inf, math.nan, "bad"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "finite and positive"):
+                    solve_matpower_perspective_complete_recourse_cut(
+                        self.study,
+                        self.uniform_anchor,
+                        bounds=self.bounds,
+                        artificial_penalty=invalid,
+                    )
 
     def test_unsupported_angle_interval_keeps_ec_and_skips_at_rows(self):
         positions = {

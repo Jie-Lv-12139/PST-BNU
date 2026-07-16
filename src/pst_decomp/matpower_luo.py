@@ -30,6 +30,11 @@ from .matpower_kocuk import (
     build_matpower_root_bounds,
     solve_matpower_kocuk_node,
 )
+from .matpower_leaf_parametric import (
+    MatpowerLeafParametricBundle,
+    solve_matpower_leaf_parametric_bundle,
+    solve_matpower_leaf_parametric_cglp,
+)
 from .matpower_network import MatpowerPSTCase
 from .matpower_luo_master import (
     DEFAULT_MAX_WALL_SECONDS,
@@ -113,6 +118,9 @@ class MatpowerLuoOracle:
     selected_perspective_cut: MatpowerPerspectiveRecourseCut | None = None
     selected_perspective_cut_status: str = "NOT_ATTEMPTED"
     selected_perspective_cut_wall_seconds: float = 0.0
+    leaf_parametric_bundle: MatpowerLeafParametricBundle | None = None
+    leaf_parametric_status: str = "NOT_ATTEMPTED"
+    leaf_parametric_wall_seconds: float = 0.0
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -217,6 +225,16 @@ class MatpowerLuoResult:
     perspective_prepass_batch_wall_seconds: float = 0.0
     perspective_prepass_work_seconds: float = 0.0
     perspective_prepass_tap_vectors: tuple[tuple[int, ...], ...] = ()
+    leaf_parametric_master_cut_count: int = 0
+    leaf_parametric_oracle_count: int = 0
+    leaf_parametric_frontier_leaf_count: int = 0
+    leaf_parametric_attempted_leaf_count: int = 0
+    leaf_parametric_artificial_leaf_count: int = 0
+    leaf_parametric_softened_dual_row_count: int = 0
+    leaf_parametric_solver_failure_count: int = 0
+    leaf_parametric_certificate_failure_count: int = 0
+    leaf_parametric_time_limit_count: int = 0
+    leaf_parametric_work_seconds: float = 0.0
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -270,6 +288,9 @@ class _ScenarioOracleTask:
     branching_certificate: bool
     continuation_wall_fraction: float | None = None
     perspective_only: bool = False
+    use_leaf_parametric_cuts: bool = False
+    leaf_parametric_wall_fraction: float = 0.4
+    leaf_artificial_penalty: float = 1e6
 
 
 @dataclass(frozen=True)
@@ -316,6 +337,9 @@ class _ScenarioOracleExecutor:
         continuation_wall_fraction: float | None = None,
         branching_certificate: bool = False,
         perspective_only: bool = False,
+        use_leaf_parametric_cuts: bool = False,
+        leaf_parametric_wall_fraction: float = 0.4,
+        leaf_artificial_penalty: float = 1e6,
     ) -> _ScenarioOracleBatch:
         ordered_contexts = tuple(contexts)
         if not ordered_contexts:
@@ -382,6 +406,11 @@ class _ScenarioOracleExecutor:
                     ),
                     branching_certificate=branching_certificate,
                     perspective_only=perspective_only,
+                    use_leaf_parametric_cuts=use_leaf_parametric_cuts,
+                    leaf_parametric_wall_fraction=(
+                        leaf_parametric_wall_fraction
+                    ),
+                    leaf_artificial_penalty=leaf_artificial_penalty,
                 )
                 for context in wave
             )
@@ -445,6 +474,9 @@ def solve_matpower_luo_decomposition(
     spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
+    use_leaf_parametric_cuts: bool = False,
+    leaf_parametric_wall_fraction: float = 0.4,
+    leaf_artificial_penalty: float = 1e6,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -471,6 +503,14 @@ def solve_matpower_luo_decomposition(
     )
     if prepass_round_limit and method not in {"B5", "M"}:
         raise ValueError("perspective prepass requires method B5 or M")
+    leaf_parametric_fraction = _normalise_leaf_parametric_wall_fraction(
+        leaf_parametric_wall_fraction
+    )
+    leaf_penalty = _normalise_leaf_artificial_penalty(
+        leaf_artificial_penalty
+    )
+    if use_leaf_parametric_cuts and method not in {"B5", "M"}:
+        raise ValueError("leaf-parametric cuts require method B5 or M")
     scenario_executor = _ScenarioOracleExecutor(
         workers=scenario_parallel_workers,
         backend=scenario_parallel_backend,
@@ -691,6 +731,9 @@ def solve_matpower_luo_decomposition(
             continuation_wall_fraction=(
                 continuation_wall_fraction if method == "M" else None
             ),
+            use_leaf_parametric_cuts=use_leaf_parametric_cuts,
+            leaf_parametric_wall_fraction=leaf_parametric_fraction,
+            leaf_artificial_penalty=leaf_penalty,
         )
         scenario_oracles = oracle_batch.oracles
         scenario_oracle_batch_wall_seconds += oracle_batch.wall_seconds
@@ -806,7 +849,13 @@ def solve_matpower_luo_decomposition(
             nominal=nominal,
             total_variation_radius=total_variation_radius,
             source=(
-                "luo_bnu_cglp_m_spatial_refinement"
+                "luo_bnu_cglp_m_leaf_parametric_refinement"
+                if method == "M"
+                and all(
+                    _oracle_has_complete_leaf_parametric_bundle(oracle)
+                    for oracle in scenario_oracles
+                )
+                else "luo_bnu_cglp_m_spatial_refinement"
                 if method == "M" and root_oracles
                 else f"luo_bnu_cglp_{method.lower()}"
             ),
@@ -918,6 +967,9 @@ def solve_matpower_luo_decomposition(
                 oracle_ac_limit,
                 max_wall_seconds=certificate_wall_seconds,
                 branching_certificate=True,
+                use_leaf_parametric_cuts=use_leaf_parametric_cuts,
+                leaf_parametric_wall_fraction=leaf_parametric_fraction,
+                leaf_artificial_penalty=leaf_penalty,
             )
             certificate_oracles = certificate_batch.oracles
             scenario_oracle_batch_wall_seconds += certificate_batch.wall_seconds
@@ -971,7 +1023,16 @@ def solve_matpower_luo_decomposition(
                         constant=certificate_aggregate.constant,
                         source=(
                             f"luo_bnu_cglp_{method.lower()}_"
-                            "spatial_branching_certificate"
+                            + (
+                                "leaf_parametric_branching_certificate"
+                                if all(
+                                    _oracle_has_complete_leaf_parametric_bundle(
+                                        oracle
+                                    )
+                                    for oracle in certificate_oracles
+                                )
+                                else "spatial_branching_certificate"
+                            )
                         ),
                         selected_tap_vector=incumbent_tap,
                         scenario_names=certificate_aggregate.scenario_names,
@@ -987,7 +1048,7 @@ def solve_matpower_luo_decomposition(
                             default=inf,
                         ),
                         raw_dual_row_count=sum(
-                            oracle.raw_dual_row_count
+                            _oracle_cglp_raw_dual_row_count(oracle)
                             for oracle in certificate_oracles
                         ),
                         missing_dual_row_count=sum(
@@ -1187,7 +1248,11 @@ def solve_matpower_luo_decomposition(
             for cut in cglp_cuts
         ),
         spatial_refinement_cglp_cut_count=sum(
-            cut.source == "luo_bnu_cglp_m_spatial_refinement"
+            cut.source
+            in {
+                "luo_bnu_cglp_m_spatial_refinement",
+                "luo_bnu_cglp_m_leaf_parametric_refinement",
+            }
             for cut in cglp_cuts
         ),
         root_snapshot_oracle_count=sum(
@@ -1254,6 +1319,49 @@ def solve_matpower_luo_decomposition(
         ),
         perspective_prepass_work_seconds=perspective_prepass_work_seconds,
         perspective_prepass_tap_vectors=perspective_prepass_taps,
+        leaf_parametric_master_cut_count=sum(
+            "leaf_parametric" in cut.source for cut in cglp_cuts
+        ),
+        leaf_parametric_oracle_count=sum(
+            oracle.leaf_parametric_bundle is not None for oracle in oracles
+        ),
+        leaf_parametric_frontier_leaf_count=sum(
+            oracle.leaf_parametric_bundle.frontier_leaf_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_attempted_leaf_count=sum(
+            oracle.leaf_parametric_bundle.attempted_leaf_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_artificial_leaf_count=sum(
+            oracle.leaf_parametric_bundle.artificial_leaf_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_softened_dual_row_count=sum(
+            oracle.leaf_parametric_bundle.softened_dual_row_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_solver_failure_count=sum(
+            oracle.leaf_parametric_bundle.solver_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_certificate_failure_count=sum(
+            oracle.leaf_parametric_bundle.certificate_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_time_limit_count=sum(
+            oracle.leaf_parametric_status == "TIME_LIMIT"
+            for oracle in oracles
+        ),
+        leaf_parametric_work_seconds=sum(
+            oracle.leaf_parametric_wall_seconds for oracle in oracles
+        ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
@@ -1305,6 +1413,11 @@ def _execute_scenario_oracle_task(task):
             task.oracle_ac_time_limit_seconds,
             max_wall_seconds=max_wall_seconds,
             ac_solver_threads=task.ac_solver_threads,
+            use_leaf_parametric_cuts=task.use_leaf_parametric_cuts,
+            leaf_parametric_wall_fraction=(
+                task.leaf_parametric_wall_fraction
+            ),
+            leaf_artificial_penalty=task.leaf_artificial_penalty,
         )
     return _solve_oracle(
         task.context,
@@ -1315,6 +1428,9 @@ def _execute_scenario_oracle_task(task):
         max_wall_seconds=max_wall_seconds,
         ac_solver_threads=task.ac_solver_threads,
         continuation_wall_fraction=task.continuation_wall_fraction,
+        use_leaf_parametric_cuts=task.use_leaf_parametric_cuts,
+        leaf_parametric_wall_fraction=task.leaf_parametric_wall_fraction,
+        leaf_artificial_penalty=task.leaf_artificial_penalty,
     )
 
 
@@ -1422,6 +1538,42 @@ def _normalise_perspective_prepass_wall_fraction(value):
             "perspective prepass wall fraction must be finite in (0, 1)"
         )
     return fraction
+
+
+def _normalise_leaf_parametric_wall_fraction(value):
+    if isinstance(value, bool):
+        raise ValueError(
+            "leaf-parametric wall fraction must be finite in (0, 1)"
+        )
+    try:
+        fraction = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "leaf-parametric wall fraction must be finite in (0, 1)"
+        ) from exc
+    if not math.isfinite(fraction) or not 0.0 < fraction < 1.0:
+        raise ValueError(
+            "leaf-parametric wall fraction must be finite in (0, 1)"
+        )
+    return fraction
+
+
+def _normalise_leaf_artificial_penalty(value):
+    if isinstance(value, bool):
+        raise ValueError(
+            "leaf artificial penalty must be finite and positive"
+        )
+    try:
+        penalty = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "leaf artificial penalty must be finite and positive"
+        ) from exc
+    if not math.isfinite(penalty) or penalty <= 0.0:
+        raise ValueError(
+            "leaf artificial penalty must be finite and positive"
+        )
+    return penalty
 
 
 def _build_scenario_contexts(
@@ -1740,7 +1892,8 @@ def _build_aggregated_luo_cut(
                 default=inf,
             ),
             raw_dual_row_count=sum(
-                oracle.raw_dual_row_count for oracle in oracles
+                _oracle_cglp_raw_dual_row_count(oracle)
+                for oracle in oracles
             ),
             missing_dual_row_count=sum(
                 oracle.missing_dual_row_count for oracle in oracles
@@ -1748,6 +1901,12 @@ def _build_aggregated_luo_cut(
         ),
         lower_probabilities,
     )
+
+
+def _oracle_cglp_raw_dual_row_count(oracle) -> int:
+    if _oracle_has_complete_leaf_parametric_bundle(oracle):
+        return oracle.leaf_parametric_bundle.softened_dual_row_count
+    return oracle.raw_dual_row_count
 
 
 def _build_aggregated_selected_perspective_cut(
@@ -1936,6 +2095,9 @@ def _solve_oracle(
     max_wall_seconds=None,
     ac_solver_threads=1,
     continuation_wall_fraction=None,
+    use_leaf_parametric_cuts=False,
+    leaf_parametric_wall_fraction=0.4,
+    leaf_artificial_penalty=1e6,
 ):
     oracle_start = time.perf_counter()
     ac_solve_options = MatpowerACOPFSolveOptions(
@@ -1965,6 +2127,11 @@ def _solve_oracle(
                 1e-9,
                 max_wall_seconds - (time.perf_counter() - oracle_start),
             )
+    if use_leaf_parametric_cuts and spatial_wall_seconds is not None:
+        spatial_wall_seconds = max(
+            1e-9,
+            (1.0 - leaf_parametric_wall_fraction) * spatial_wall_seconds,
+        )
     if method == "B3":
         node_budget = (
             min(5.0, 0.2 * spatial_wall_seconds)
@@ -2058,9 +2225,32 @@ def _solve_oracle(
     frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
         _frontier_certificate_counts(frontier_nodes, dual_leaf_nodes)
     )
+    leaf_bundle = None
+    leaf_status = "NOT_ATTEMPTED"
+    leaf_wall = 0.0
+    if use_leaf_parametric_cuts and spatial.ac_result.status != "INFEASIBLE":
+        remaining = (
+            None
+            if max_wall_seconds is None
+            else max_wall_seconds - (time.perf_counter() - oracle_start)
+        )
+        if remaining is not None and remaining <= 0.0:
+            leaf_status = "TIME_LIMIT"
+        else:
+            leaf_bundle = solve_matpower_leaf_parametric_bundle(
+                context.study,
+                tap_vector,
+                spatial.leaves,
+                parametric_obbt_cuts=pobbt_cuts,
+                artificial_penalty=leaf_artificial_penalty,
+                max_wall_seconds=remaining,
+            )
+            leaf_status = leaf_bundle.status
+            leaf_wall = leaf_bundle.wall_seconds
     if spatial.ac_result.status == "INFEASIBLE":
         selected_cut = None
         selected_cut_status = "INFEASIBLE"
+        leaf_status = "INFEASIBLE"
     return _oracle_record(
         context,
         tap_vector,
@@ -2108,6 +2298,9 @@ def _solve_oracle(
         selected_perspective_cut=selected_cut,
         selected_perspective_cut_status=selected_cut_status,
         selected_perspective_cut_wall_seconds=selected_cut_wall,
+        leaf_parametric_bundle=leaf_bundle,
+        leaf_parametric_status=leaf_status,
+        leaf_parametric_wall_seconds=leaf_wall,
     )
 def _solve_branching_certificate_oracle(
     context,
@@ -2118,6 +2311,9 @@ def _solve_branching_certificate_oracle(
     *,
     max_wall_seconds=None,
     ac_solver_threads=1,
+    use_leaf_parametric_cuts=False,
+    leaf_parametric_wall_fraction=0.4,
+    leaf_artificial_penalty=1e6,
 ):
     oracle_start = time.perf_counter()
     ac_solve_options = MatpowerACOPFSolveOptions(
@@ -2127,6 +2323,14 @@ def _solve_branching_certificate_oracle(
     )
     pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
         context.pobbt.cuts if context.pobbt is not None else ()
+    )
+    spatial_wall_seconds = (
+        max_wall_seconds
+        if not use_leaf_parametric_cuts or max_wall_seconds is None
+        else max(
+            1e-9,
+            (1.0 - leaf_parametric_wall_fraction) * max_wall_seconds,
+        )
     )
     spatial = solve_matpower_fixed_tap_spatial_bnb(
         context.study,
@@ -2138,7 +2342,7 @@ def _solve_branching_certificate_oracle(
         min_solved_nodes=3,
         use_kocuk_callback_policy=True,
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
-        max_wall_seconds=max_wall_seconds,
+        max_wall_seconds=spatial_wall_seconds,
         parametric_obbt_cuts=pobbt_cuts,
         ac_solve_options=ac_solve_options,
     )
@@ -2147,6 +2351,30 @@ def _solve_branching_certificate_oracle(
     frontier_leaf_count, infeasible_leaf_count, missing_dual_leaf_count = (
         _frontier_certificate_counts(frontier_nodes, dual_leaf_nodes)
     )
+    leaf_bundle = None
+    leaf_status = "NOT_ATTEMPTED"
+    leaf_wall = 0.0
+    if use_leaf_parametric_cuts and spatial.ac_result.status != "INFEASIBLE":
+        remaining = (
+            None
+            if max_wall_seconds is None
+            else max_wall_seconds - (time.perf_counter() - oracle_start)
+        )
+        if remaining is not None and remaining <= 0.0:
+            leaf_status = "TIME_LIMIT"
+        else:
+            leaf_bundle = solve_matpower_leaf_parametric_bundle(
+                context.study,
+                tap_vector,
+                spatial.leaves,
+                parametric_obbt_cuts=pobbt_cuts,
+                artificial_penalty=leaf_artificial_penalty,
+                max_wall_seconds=remaining,
+            )
+            leaf_status = leaf_bundle.status
+            leaf_wall = leaf_bundle.wall_seconds
+    elif spatial.ac_result.status == "INFEASIBLE":
+        leaf_status = "INFEASIBLE"
     return _oracle_record(
         context,
         tap_vector,
@@ -2185,6 +2413,9 @@ def _solve_branching_certificate_oracle(
         branch_phase_wall_seconds=getattr(
             spatial, "branch_phase_wall_seconds", 0.0
         ),
+        leaf_parametric_bundle=leaf_bundle,
+        leaf_parametric_status=leaf_status,
+        leaf_parametric_wall_seconds=leaf_wall,
     )
 def _oracle_record(
     context,
@@ -2222,6 +2453,9 @@ def _oracle_record(
     selected_perspective_cut=None,
     selected_perspective_cut_status="NOT_ATTEMPTED",
     selected_perspective_cut_wall_seconds=0.0,
+    leaf_parametric_bundle=None,
+    leaf_parametric_status="NOT_ATTEMPTED",
+    leaf_parametric_wall_seconds=0.0,
 ):
     resolved_frontier_leaf_count = (
         len(leaf_nodes)
@@ -2288,6 +2522,9 @@ def _oracle_record(
         selected_perspective_cut_wall_seconds=(
             selected_perspective_cut_wall_seconds
         ),
+        leaf_parametric_bundle=leaf_parametric_bundle,
+        leaf_parametric_status=leaf_parametric_status,
+        leaf_parametric_wall_seconds=leaf_parametric_wall_seconds,
     )
 
 
@@ -2332,6 +2569,9 @@ def _root_only_oracle_view(
         missing_dual_leaf_count=missing_count,
         branch_phase_wall_seconds=0.0,
         continuation_budget_reached=False,
+        leaf_parametric_bundle=None,
+        leaf_parametric_status="NOT_APPLICABLE_ROOT_VIEW",
+        leaf_parametric_wall_seconds=0.0,
     )
 
 
@@ -2362,6 +2602,12 @@ def _frontier_certificate_counts(nodes, dual_nodes):
 
 
 def _oracle_supports_cglp(oracle) -> bool:
+    if _oracle_has_complete_leaf_parametric_bundle(oracle):
+        return (
+            oracle.coverage_status == "PASS"
+            and oracle.frontier_leaf_count > 0
+            and math.isfinite(oracle.lower_bound)
+        )
     return (
         oracle.coverage_status == "PASS"
         and oracle.frontier_leaf_count > 0
@@ -2375,17 +2621,44 @@ def _oracle_supports_cglp(oracle) -> bool:
     )
 
 
+def _oracle_has_complete_leaf_parametric_bundle(oracle) -> bool:
+    bundle = getattr(oracle, "leaf_parametric_bundle", None)
+    return (
+        bundle is not None
+        and getattr(oracle, "leaf_parametric_status", None) == "PASS"
+        and bundle.complete
+        and bundle.frontier_leaf_count == oracle.frontier_leaf_count
+        and len(bundle.cuts) == oracle.frontier_leaf_count
+        and math.isfinite(bundle.max_dual_objective_gap)
+        and bundle.max_dual_objective_gap <= 1e-4
+        and math.isfinite(bundle.max_selected_closure_gap)
+    )
+
+
 def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
     cut = cglp.scenario_cut
-    expected_region_count = oracle.leaf_count + 1
-    expected_leaf_ids = tuple(
-        f"{oracle.scenario_name}_leaf_{index}"
-        for index in range(oracle.leaf_count)
-    )
-    complement_ids = {
-        f"{oracle.scenario_name}_unvisited_tap_floor",
-        f"{oracle.scenario_name}_unvisited_tap_perspective",
-    }
+    leaf_parametric = _oracle_has_complete_leaf_parametric_bundle(oracle)
+    if leaf_parametric:
+        expected_region_count = oracle.frontier_leaf_count
+        expected_node_ids = tuple(
+            f"{oracle.scenario_name}_leaf_{record.leaf_id}"
+            for record in oracle.leaf_parametric_bundle.cuts
+        )
+    else:
+        expected_region_count = oracle.leaf_count + 1
+        expected_leaf_ids = tuple(
+            f"{oracle.scenario_name}_leaf_{index}"
+            for index in range(oracle.leaf_count)
+        )
+        complement_ids = {
+            f"{oracle.scenario_name}_unvisited_tap_floor",
+            f"{oracle.scenario_name}_unvisited_tap_perspective",
+        }
+        if (
+            cut.node_ids[:-1] != expected_leaf_ids
+            or cut.node_ids[-1] not in complement_ids
+        ):
+            return False
     certificate_node_ids = tuple(
         certificate.node_id for certificate in cglp.certificates
     )
@@ -2395,8 +2668,7 @@ def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
         or cut.leaf_count != expected_region_count
         or len(cut.node_ids) != expected_region_count
         or cut.scenario != oracle.scenario_name
-        or cut.node_ids[:-1] != expected_leaf_ids
-        or cut.node_ids[-1] not in complement_ids
+        or (leaf_parametric and cut.node_ids != expected_node_ids)
         or certificate_node_ids != cut.node_ids
         or len(cut.coefficients) != len(y_current)
         or not math.isfinite(cut.constant)
@@ -2458,6 +2730,13 @@ def _selected_perspective_complement_node_cut(oracle, layout, tap_vector):
 
 
 def _build_scenario_cglp_cut(oracle, layout, tap_vector, floor):
+    if _oracle_has_complete_leaf_parametric_bundle(oracle):
+        return solve_matpower_leaf_parametric_cglp(
+            scenario=oracle.scenario_name,
+            y_current=layout.encode(tap_vector),
+            block_sizes=layout.block_sizes,
+            bundle=oracle.leaf_parametric_bundle,
+        )
     zero = tuple(0.0 for _ in range(layout.width))
     complement = _selected_perspective_complement_node_cut(
         oracle,

@@ -354,6 +354,47 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             0.2,
         )
 
+    def test_luo_leaf_parametric_policy_is_threaded(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        sentinel = object()
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=sentinel,
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+        ):
+            row = benchmark_module._run_method(
+                "M",
+                study,
+                None,
+                0.0,
+                None,
+                None,
+                None,
+                False,
+                31,
+                0.9,
+                None,
+                use_leaf_parametric_cuts=True,
+                leaf_parametric_wall_fraction=0.35,
+                leaf_artificial_penalty=2e6,
+            )
+
+        self.assertIs(row, sentinel)
+        self.assertTrue(
+            solve_luo.call_args.kwargs["use_leaf_parametric_cuts"]
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["leaf_parametric_wall_fraction"],
+            0.35,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["leaf_artificial_penalty"],
+            2e6,
+        )
+
     def test_publication_benchmark_rejects_unknown_luo_seed_policy(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
 

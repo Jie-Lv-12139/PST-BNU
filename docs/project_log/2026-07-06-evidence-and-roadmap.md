@@ -2494,3 +2494,31 @@ large run for a valid decomposition.
   work is the theory-required all-`y` affine dualization of each Kocuk spatial
   leaf, with complete-recourse treatment for leaves infeasible at the current
   tap; pointwise anchor throughput remains ineligible.
+
+## 2026-07-16 All-y Spatial-Leaf Parametric Closure
+
+- Implemented the missing theory object `R_v(y)` for every Kocuk terminal
+  spatial box. The leaf model keeps factorized PST copies, constant partition
+  bounds, EC/AT, retained cycle rows, and global pOBBT rows. A nonnegative,
+  penalized artificial violation variable softens the conic recourse rows, so
+  a finite dual exists even when that leaf is infeasible at the incumbent tap.
+  Any physical leaf solution remains feasible with zero artificial violation,
+  which makes every extracted affine row globally valid for all PST vectors.
+- Fixed-incumbent OBBT bounds are intentionally not copied into the all-`y`
+  model. They remain legitimate Kocuk search accelerators but are not globally
+  parametric. The implementation reports their selected-point closure
+  difference rather than silently treating them as valid master coefficients.
+- A real two-PST case5 tree produced eight terminal leaves, including two
+  incumbent-infeasible leaves. All eight received solver-backed rows; the leaf
+  CGLP closed the selected spatial lower bound within `3.33e-5`, its maximum
+  certificate residual was `5.96e-8`, and exhaustive audit over all nine pure
+  tap vectors confirmed that the CGLP row never exceeded the corresponding
+  union-of-leaf Kocuk lower bound (tolerance `5e-4`).
+- The complete bundle is now threaded through the actual Luo outer loop and
+  publication accounting. A one-iteration integration gate installed one
+  eight-leaf parametric CGLP with certificate residual `7.08e-10`; strict Luo
+  and integrated Kocuk-Luo both reported `PASS`. Solver calls, artificial
+  leaves, softened dual rows, failures, timeouts, and wall work are explicit in
+  result and comparator ledgers. This proves the structural bridge, not the
+  publication-scale result: a nonzero cost-free case5 closure gate is next,
+  and case30 remains blocked until that gate passes.
