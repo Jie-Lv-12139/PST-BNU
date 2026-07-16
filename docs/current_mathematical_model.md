@@ -194,8 +194,9 @@ scenario floor remains the conservative fallback. Both constructions avoid
 listing unvisited tap vectors, and the global floor remains active in the
 master in either case.
 
-An optional perspective prepass accelerates this same factorized master without
-changing its variables. After the declared initial full oracle, the current
+An optional, default-zero-round perspective prepass accelerates this same
+factorized master without changing its variables. After the declared initial
+full oracle, the current
 master-selected pure vector may be sent only to the factorized perspective+
 pOBBT recourse SOCPs. A complete all-scenario dual bundle is ambiguity-
 aggregated, added to the master, and the master selects the next anchor. The

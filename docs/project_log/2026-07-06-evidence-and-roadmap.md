@@ -2453,3 +2453,21 @@ large run for a valid decomposition.
   oracle, preserve all existing wall-budget behavior, and expose every extra
   conic call in publication work/cut ledgers. It remains experimental until a
   nonzero strict case5 gate and a bounded case30 LB gate pass.
+- The solver-backed prepass case5 gate passed: nonzero tap `(-2)`, strict and
+  integrated status `PASS`, LB/UB gap `2.2215e-7%`, AC balance residual
+  `8.55e-12`, zero limit violation, two complete prepass bundles, and `42.55 s`
+  total wall. This authorized one case30 discrimination run, not a campaign.
+- The case30 run completed all six prepass rounds: 30 scenario perspective
+  rows, six ambiguity-aggregated prepass rows, two selected-perspective master
+  rows, two CGLP rows, 50 charged scenario calls, and strict/integrated `PASS`.
+  Nevertheless its LB was `4203.7950254764`, numerically identical to the
+  `4203.795025518763` global floor; the incumbent remained `(0,0,0,0)` and the
+  gap remained `49.1438%`. This rejects the cut-throughput hypothesis. B5 and
+  formal G3 remain blocked, and no longer wall or larger prepass is eligible.
+- The next implementation problem is structural: the globally valid
+  factorized-perspective affine underestimators collectively remain below the
+  scalar floor at some multi-PST combinations. Progress now requires a stronger
+  globally valid parametric second-stage/node relaxation or an equivalent
+  master representation that preserves cross-device information. Repeating
+  Kocuk trees, adding perspective anchors, or scaling the benchmark cannot
+  address that lower-envelope defect.
