@@ -61,17 +61,17 @@ class PGLibG4SuiteTests(unittest.TestCase):
     def test_cross_instance_plan_is_frozen_and_resource_accounted(self):
         self.assertEqual(
             self.plan.fingerprint,
-            "f7c5f27d121caa17b058f4457670874f54aee9c3465315d27f5e74b980b2bd2f",
+            "621d454382a314ecd8de9261575e199d5f4ab5b4dbd7d4e544e563b1ef3593b3",
         )
         self.assertEqual(
             tuple(entry.case_name for entry in self.plan.protocols),
             ("case5", "case14", "case30"),
         )
-        self.assertEqual(self.plan.total_unique_factor_count, 2460)
-        self.assertEqual(self.plan.maximum_oos_ac_request_count, 8400)
+        self.assertEqual(self.plan.total_unique_factor_count, 3420)
+        self.assertEqual(self.plan.maximum_oos_ac_request_count, 11280)
         self.assertEqual(
             self.plan.declared_serial_hard_wall_upper_bound_seconds,
-            153000.0,
+            196200.0,
         )
         self.assertEqual(self.entries["case5"].pst_branch_indices, (5, 2))
         self.assertEqual(self.entries["case14"].pst_branch_indices, (1,))
@@ -81,6 +81,12 @@ class PGLibG4SuiteTests(unittest.TestCase):
             self.entries["case30"].protocol_id,
         )
         self.assertEqual(self.config.required_pass_count, 2)
+        self.assertTrue(
+            all(
+                entry.paired_test_design_power >= 0.8
+                for entry in self.plan.protocols
+            )
+        )
 
     def test_strict_majority_still_requires_case30_anchor(self):
         case5 = self.entries["case5"]

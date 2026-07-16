@@ -17,6 +17,7 @@ from pst_decomp.pglib_g4_protocol import (
     build_g4_protocol_plan,
     g4_command,
     observe_g4_artifact,
+    paired_upper_ci_detection_power,
     validate_g4_registration,
 )
 
@@ -228,18 +229,25 @@ class PGLibG4ProtocolTests(unittest.TestCase):
 
         self.assertEqual(
             self.plan.fingerprint,
-            "94c8dbfcefac2c0febdfe78e8178deb3182eda09ed1e092a80bb59aafc015b99",
+            "8f2db211cdfc2b7153dd80952eeaa8660d74034e5d50363cbd6b967cd6d8308b",
         )
+        self.assertEqual(self.plan.protocol_version, "g4_solver_certified_v2")
         self.assertEqual(self.plan.pst_branch_indices, (0, 17))
         self.assertEqual(self.plan.pst_endpoints, ((1, 2), (12, 15)))
         self.assertTrue(self.plan.pst_on_cycle)
         self.assertEqual(self.plan.tap_cost, 0.0)
-        self.assertEqual(self.plan.unique_factor_count, 820)
+        self.assertEqual(self.plan.unique_factor_count, 1140)
         self.assertEqual(self.plan.calibration_ac_request_count, 1600)
-        self.assertEqual(self.plan.minimum_test_ac_request_count, 800)
-        self.assertEqual(self.plan.maximum_test_ac_request_count, 1200)
-        self.assertEqual(self.plan.maximum_oos_ac_request_count, 2800)
-        self.assertEqual(self.plan.declared_hard_wall_upper_bound_seconds, 51000.0)
+        self.assertEqual(self.plan.minimum_test_ac_request_count, 1440)
+        self.assertEqual(self.plan.maximum_test_ac_request_count, 2160)
+        self.assertEqual(self.plan.maximum_oos_ac_request_count, 3760)
+        self.assertEqual(self.plan.declared_hard_wall_upper_bound_seconds, 65400.0)
+        self.assertEqual(self.plan.paired_test_design_effect_dz, 0.5)
+        self.assertAlmostEqual(
+            self.plan.paired_test_design_power,
+            0.8306650802152632,
+        )
+        self.assertEqual(self.plan.minimum_paired_test_design_power, 0.8)
         self.assertLess(
             self.plan.declared_hard_wall_upper_bound_seconds + 300.0,
             self.plan.config.process_timeout_seconds,
@@ -267,6 +275,16 @@ class PGLibG4ProtocolTests(unittest.TestCase):
             replace(self.plan.config, require_branching_certificate=False)
         with self.assertRaisesRegex(ValueError, "at least 20"):
             replace(self.plan.config, test_batch_count=19)
+        with self.assertRaisesRegex(ValueError, "design-power floor"):
+            replace(self.plan.config, test_batch_count=20)
+        self.assertAlmostEqual(
+            paired_upper_ci_detection_power(
+                20,
+                effect_size_dz=0.5,
+                confidence_level=0.95,
+            ),
+            0.5644828966786233,
+        )
         changed = build_g4_protocol_plan(
             replace(self.plan.config, test_seed=self.plan.config.test_seed + 1),
             project_root=ROOT,
@@ -328,7 +346,7 @@ class PGLibG4ProtocolTests(unittest.TestCase):
                 selected_tap_nonzero=True,
                 training_policy_count=5,
                 calibration_ac_oracle_calls=1600,
-                test_ac_oracle_calls=1200,
+                test_ac_oracle_calls=2160,
             )
 
             def process_side_effect(_command, *, timeout_seconds):

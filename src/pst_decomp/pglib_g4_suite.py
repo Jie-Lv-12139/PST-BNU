@@ -159,6 +159,9 @@ class G4SuitePlanEntry:
     unique_factor_count: int
     maximum_oos_ac_request_count: int
     declared_hard_wall_upper_bound_seconds: float
+    paired_test_design_effect_dz: float
+    paired_test_design_power: float
+    minimum_paired_test_design_power: float
 
     def to_record(self) -> dict[str, object]:
         return {
@@ -255,6 +258,15 @@ def build_g4_suite_plan(
             ),
             declared_hard_wall_upper_bound_seconds=(
                 protocol_plan.declared_hard_wall_upper_bound_seconds
+            ),
+            paired_test_design_effect_dz=(
+                protocol_plan.paired_test_design_effect_dz
+            ),
+            paired_test_design_power=(
+                protocol_plan.paired_test_design_power
+            ),
+            minimum_paired_test_design_power=(
+                protocol_plan.minimum_paired_test_design_power
             ),
         ))
     if len(frozenset(cases)) != len(cases):

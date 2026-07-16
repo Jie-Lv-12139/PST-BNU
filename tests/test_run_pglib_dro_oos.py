@@ -22,7 +22,7 @@ class RunPGLibDROOutOfSampleTests(unittest.TestCase):
         self.assertEqual(args.calibration_batch_count, 20)
         self.assertEqual(args.calibration_scenarios_per_batch, 20)
         self.assertEqual(args.calibration_seed, 2026071201)
-        self.assertEqual(args.test_batch_count, 20)
+        self.assertEqual(args.test_batch_count, 36)
         self.assertEqual(args.test_scenarios_per_batch, 20)
         self.assertEqual(args.test_seed, 2026071301)
         self.assertEqual(args.maximum_mean_cost_increase_fraction, 0.02)

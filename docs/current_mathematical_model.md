@@ -345,6 +345,21 @@ CI = mean(d) +/- t_{1-a/2,R-1} sd(d) / sqrt(R),
 d_z = mean(d) / sd(d).
 ```
 
+Before any formal G4 execution, the number of TEST batches is power-calibrated
+for the same upper-confidence-bound rule. If the true standardized paired
+difference is `-delta`, the rejection probability under the noncentral-t model
+is
+
+```text
+pi(n,delta) = F_nct(-t_{0.975,n-1}; n-1, -delta sqrt(n)).
+```
+
+The frozen design uses `delta=0.5` and requires at least `0.8` power for each
+constituent paired comparison. At `n=20`, `pi=0.5644828967`, which is rejected
+as underpowered. At the selected `n=36`, `pi=0.8306650802`. This is a planning
+calculation for each comparison, not a guarantee that both baselines, the
+cross-instance suite, or a journal decision will be positive.
+
 The OOS AC schedule is independent of the mathematical policy comparison.
 Requests are ordered by `(batch, scenario, policy)` and executed in consecutive
 waves using `W_OOS` spawn-process workers and `H_OOS` Gurobi threads per worker.
@@ -386,13 +401,14 @@ insufficient batches, unresolved AC rows, or uncertified costs say `PARTIAL`.
 No load-shedding variable or penalty has been added to the physical model.
 
 Formal G4 evidence is pre-registered as a three-instance suite rather than a
-mutable command or the first favorable run. The frozen protocols are:
+mutable command or the first favorable run. The frozen protocol version is
+`g4_solver_certified_v2`; its three plans are:
 
 | case | PST cycle branches | tap domains | plan fingerprint |
 | --- | --- | --- | --- |
-| PGLib case5 | `(5,2)` | `(-1,0,1)^2` | `d72ab1d...03e94e` |
-| PGLib case14 | `(1)` | `(-3,-2,-1,0,1,2,3)` | `89b2f28f...b35444` |
-| PGLib case30 | `(0,17)` | `(-1,0,1)^2` | `94c8dbfc...15b99` |
+| PGLib case5 | `(5,2)` | `(-1,0,1)^2` | `3faac22e...f2dda` |
+| PGLib case14 | `(1)` | `(-3,-2,-1,0,1,2,3)` | `307bf3c9...d2e23` |
+| PGLib case30 | `(0,17)` | `(-1,0,1)^2` | `8f2db211...d8308b` |
 
 Every PST is on a cycle and has zero tap cost. The case5 and case14 placement
 references come from existing complete benchmark artifacts, but a strict
@@ -407,16 +423,16 @@ pilot reference.
 All three protocols share exactly one statistical, solver, and resource
 contract: radii `(0,0.05,0.1,0.2)`, `CVaR_0.95`, paired `95%` intervals, fixed
 seeds, required integrated spatial-branching certificates, and separate
-four-worker/one-thread training and OOS stages. Each generated split has `820`
-unique factor rows: `20` TRAIN rows, `20 x 20` CALIBRATION rows, and `20 x 20`
-TEST rows. Each protocol requires `1600` calibration ACOPFs and `800-1200`
-TEST ACOPFs, for at most `2800`; its declared solver-wall sum is `51000 s`
-inside an independent `64800 s` process timeout. The suite therefore freezes
-`2460` unique factor rows, at most `8400` OOS AC requests, and a serial declared
-solver-wall upper bound of `153000 s`.
+four-worker/one-thread training and OOS stages. Each generated split contains
+`20` TRAIN rows, `20 x 20` CALIBRATION rows, and `36 x 20` TEST rows, for
+`1140` unique factor rows. Each protocol requires `1600` calibration ACOPFs
+and `1440-2160` TEST ACOPFs, for at most `3760`; its declared solver-wall sum is
+`65400 s` inside an independent `72000 s` process timeout. The suite therefore
+freezes `3420` unique factor rows, at most `11280` OOS AC requests, and a serial
+declared solver-wall upper bound of `196200 s`.
 
 The suite fingerprint is
-`f7c5f27d121caa17b058f4457670874f54aee9c3465315d27f5e74b980b2bd2f`.
+`621d454382a314ecd8de9261575e199d5f4ab5b4dbd7d4e544e563b1ef3593b3`.
 All three artifacts must be complete and audit-eligible. Only then is suite G4
 `PASS` when at least two protocols pass and the case30 anchor is one of them.
 Two favorable small cases with a negative case30 anchor produce

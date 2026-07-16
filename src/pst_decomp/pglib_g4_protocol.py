@@ -8,6 +8,8 @@ from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import Mapping
 
+from scipy.stats import nct, t as student_t
+
 from .matpower_uncertainty import (
     SpatialLoadGeneratorConfig,
     build_spatial_load_scenario_batches,
@@ -16,10 +18,12 @@ from .matpower_uncertainty import (
 from .pglib_small_case_matrix import build_named_publication_study
 
 
-G4_PROTOCOL_VERSION = "g4_solver_certified_v1"
+G4_PROTOCOL_VERSION = "g4_solver_certified_v2"
 G4_DECISION_RULE = (
     "solver_certified_nonzero_pst_dual_baseline_held_out_paired_95ci"
 )
+G4_PAIRED_TEST_DESIGN_EFFECT_DZ = 0.5
+G4_MINIMUM_PAIRED_TEST_DESIGN_POWER = 0.8
 _SUPPORTED_CASES = frozenset({"case5", "case14", "case30", "case57", "case118"})
 _PROTOCOL_ID = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
 _ARTIFACT_SUFFIX = _PROTOCOL_ID
@@ -151,6 +155,16 @@ class G4ProtocolConfig:
             _positive_integer(value, label)
             if value < 20:
                 raise ValueError(f"formal {label} must be at least 20")
+        paired_power = paired_upper_ci_detection_power(
+            self.test_batch_count,
+            effect_size_dz=G4_PAIRED_TEST_DESIGN_EFFECT_DZ,
+            confidence_level=self.test_confidence_level,
+        )
+        if paired_power < G4_MINIMUM_PAIRED_TEST_DESIGN_POWER:
+            raise ValueError(
+                "formal G4 TEST batches do not meet the paired-test "
+                "design-power floor"
+            )
         for value, label in (
             (self.training_seed, "G4 training seed"),
             (self.calibration_seed, "G4 calibration seed"),
@@ -333,6 +347,9 @@ class G4ProtocolPlan:
     maximum_test_ac_request_count: int
     maximum_oos_ac_request_count: int
     declared_hard_wall_upper_bound_seconds: float
+    paired_test_design_effect_dz: float
+    paired_test_design_power: float
+    minimum_paired_test_design_power: float
     expected_raw_artifact_path: str
     expected_report_path: str
     expected_scenario_manifest_path: str
@@ -371,6 +388,13 @@ class G4ProtocolPlan:
             "maximum_oos_ac_request_count": self.maximum_oos_ac_request_count,
             "declared_hard_wall_upper_bound_seconds": (
                 self.declared_hard_wall_upper_bound_seconds
+            ),
+            "paired_test_design_effect_dz": (
+                self.paired_test_design_effect_dz
+            ),
+            "paired_test_design_power": self.paired_test_design_power,
+            "minimum_paired_test_design_power": (
+                self.minimum_paired_test_design_power
             ),
             "expected_raw_artifact_path": self.expected_raw_artifact_path,
             "expected_report_path": self.expected_report_path,
@@ -546,6 +570,15 @@ def build_g4_protocol_plan(
         "declared_hard_wall_upper_bound_seconds": (
             config.declared_hard_wall_upper_bound_seconds
         ),
+        "paired_test_design_effect_dz": G4_PAIRED_TEST_DESIGN_EFFECT_DZ,
+        "paired_test_design_power": paired_upper_ci_detection_power(
+            config.test_batch_count,
+            effect_size_dz=G4_PAIRED_TEST_DESIGN_EFFECT_DZ,
+            confidence_level=config.test_confidence_level,
+        ),
+        "minimum_paired_test_design_power": (
+            G4_MINIMUM_PAIRED_TEST_DESIGN_POWER
+        ),
         "expected_raw_artifact_path": str(raw_path),
         "expected_report_path": str(report_path),
         "expected_scenario_manifest_path": str(manifest_path),
@@ -582,11 +615,45 @@ def build_g4_protocol_plan(
         declared_hard_wall_upper_bound_seconds=(
             config.declared_hard_wall_upper_bound_seconds
         ),
+        paired_test_design_effect_dz=body[
+            "paired_test_design_effect_dz"
+        ],
+        paired_test_design_power=body["paired_test_design_power"],
+        minimum_paired_test_design_power=body[
+            "minimum_paired_test_design_power"
+        ],
         expected_raw_artifact_path=str(raw_path),
         expected_report_path=str(report_path),
         expected_scenario_manifest_path=str(manifest_path),
         command_template=_g4_command_template(config),
         fingerprint=fingerprint,
+    )
+
+
+def paired_upper_ci_detection_power(
+    batch_count: int,
+    *,
+    effect_size_dz: float,
+    confidence_level: float,
+) -> float:
+    if (
+        isinstance(batch_count, bool)
+        or not isinstance(batch_count, int)
+        or batch_count < 2
+    ):
+        raise ValueError("paired-test power requires at least two batches")
+    if not math.isfinite(effect_size_dz) or effect_size_dz <= 0.0:
+        raise ValueError("paired-test design effect must be positive")
+    if not math.isfinite(confidence_level) or not 0.5 < confidence_level < 1.0:
+        raise ValueError("paired-test confidence level must lie in (0.5,1)")
+    degrees_of_freedom = batch_count - 1
+    alpha = 1.0 - confidence_level
+    critical = float(
+        student_t.ppf(1.0 - alpha / 2.0, degrees_of_freedom)
+    )
+    noncentrality = -effect_size_dz * math.sqrt(batch_count)
+    return float(
+        nct.cdf(-critical, degrees_of_freedom, noncentrality)
     )
 
 

@@ -2161,3 +2161,37 @@ large run for a valid decomposition.
   cross-instance claim protocol only; overall status remains
   `PARTIAL / NOT READY FOR TRANS` until the registered G3 and all three G4 runs
   are executed and audited.
+
+## 2026-07-16 Plan A: Power-Calibrated G4 Protocol V2
+
+- Audited the frozen held-out sample size before spending solver time. Under the
+  exact two-sided `95%` paired upper-confidence-bound rule, a true standardized
+  paired improvement `d_z=-0.5` has noncentral-t detection probability only
+  `0.5644828967` with `20` TEST batches. The prior protocol could therefore
+  turn a real moderate benefit into an expensive inconclusive result.
+- Promoted the protocol to `g4_solver_certified_v2` and made design power an
+  executable invariant. Every formal plan now records effect target `|d_z|=0.5`,
+  computed constituent-test power, and minimum power `0.8`; a configuration
+  below that floor is rejected before scenario construction or any solve.
+  Thirty-six TEST batches give power `0.8306650802`. This is explicitly a
+  constituent-comparison planning calculation, not a guarantee for both
+  baselines, the suite conjunction, or publication acceptance.
+- TRAIN remains `20` scenarios and CALIBRATION remains `20 x 20`; only the
+  untouched held-out TEST split expands to `36 x 20`. Each case now freezes
+  `1140` disjoint factor rows, `1440-2160` TEST AC requests, at most `3760` OOS
+  requests, a `65400 s` declared solver-wall bound, and a `72000 s` hard process
+  timeout. The three-case suite totals are `3420` factor rows, at most `11280`
+  OOS requests, and `196200 s` serial declared solver wall.
+- Because no G4 execution had started, the underpowered V1 registrations were
+  superseded without discarding empirical evidence. V2 fingerprints are
+  `3faac22e...f2dda` for case5, `307bf3c9...d2e23` for case14, and
+  `8f2db211...d8308b` for case30. The cross-instance suite fingerprint is
+  `621d4543...3593b3`; its complete-evidence, strict-majority, and case30-anchor
+  decision rule is unchanged.
+- The formal protocol/suite/default-CLI regression passes `18` tests after the
+  change, and the broader placement/G4/OOS/uncertainty/theory regression passes
+  `78`. Coverage includes direct rejection of the old `20`-batch configuration
+  and exact plan/resource reconstruction. No AC, SOCP, G3, or G4 solver
+  workload was launched. Overall status remains
+  `PARTIAL / NOT READY FOR TRANS`; the next implementation risk to remove
+  before the compute window is loss of a long G4 run after process interruption.

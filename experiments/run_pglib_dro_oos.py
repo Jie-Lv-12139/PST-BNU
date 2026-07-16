@@ -73,7 +73,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--calibration-batch-count", type=int, default=20)
     parser.add_argument("--calibration-scenarios-per-batch", type=int, default=20)
     parser.add_argument("--calibration-seed", type=int, default=2026071201)
-    parser.add_argument("--test-batch-count", type=int, default=20)
+    parser.add_argument("--test-batch-count", type=int, default=36)
     parser.add_argument("--test-scenarios-per-batch", type=int, default=20)
     parser.add_argument("--test-seed", type=int, default=2026071301)
     parser.add_argument("--global-log-sigma", type=float, default=0.03)

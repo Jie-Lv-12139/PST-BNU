@@ -140,7 +140,7 @@ one PST with thirteen taps is too small to demonstrate a decomposition advantage
 - Training uses seed `2026071101`; the `5/20/50/100` rows use prefixes of that
   same stream so scenario-count comparisons have common random numbers.
 - Calibration uses `20` independent batches of `20` scenarios, starting at
-  seed `2026071201` with stride one. Final testing uses another `20 x 20`
+  seed `2026071201` with stride one. Final testing uses another `36 x 20`
   scenarios starting at seed `2026071301`. Factor hashes must be disjoint among
   TRAIN, CALIBRATION, and TEST before any policy solve is accepted.
 - TV radii: `0, 0.05, 0.10, 0.20`; select the headline radius using a held-out
@@ -152,6 +152,11 @@ one PST with thirteen taps is too small to demonstrate a decomposition advantage
   radius and do not support a DRO claim.
 - Final comparisons use paired batch differences, two-sided `95%` Student-t
   confidence intervals, and paired standardized effect `d_z`.
+- The TEST batch count is fixed before execution by the same upper-CI test. For
+  a true paired effect `d_z=-0.5`, the noncentral-t detection probability is
+  `0.5644828967` at `20` batches and `0.8306650802` at `36`; require at least
+  `0.8` constituent-comparison design power. This does not claim guaranteed
+  power for the conjunction of two baselines or for the cross-instance suite.
 - Report nominal expected cost, worst-case expected cost, tail violation rate,
   voltage/thermal violation rate, and load-shedding or infeasibility rate if the
   final physical model includes those quantities.
@@ -646,8 +651,8 @@ dropped from the denominator.
 
 The spatial/OOS G4 suite is registered but not executed at this implementation
 checkpoint. It contains case5, case14, and case30, all under one immutable
-statistical/solver/resource contract. Inspecting the complete suite is
-computation-light and writes no state or result files:
+`g4_solver_certified_v2` statistical/solver/resource contract. Inspecting the
+complete suite is computation-light and writes no state or result files:
 
 ```bash
 env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g4_suite.py \
@@ -656,22 +661,22 @@ env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g4_suite.py \
 ```
 
 The suite fingerprint is
-`f7c5f27d121caa17b058f4457670874f54aee9c3465315d27f5e74b980b2bd2f`.
-Its component fingerprints are `d72ab1d0...03e94e` for case5,
-`89b2f28f...b35444` for case14, and `94c8dbfc...15b99` for case30. The selected
+`621d454382a314ecd8de9261575e199d5f4ab5b4dbd7d4e544e563b1ef3593b3`.
+Its component fingerprints are `3faac22e...f2dda` for case5,
+`307bf3c9...d2e23` for case14, and `8f2db211...d8308b` for case30. The selected
 cycle branches are `(5,2)`, `(1)`, and `(0,17)` respectively. Case5 and case30
 use two zero-cost PSTs with three taps each; case14 uses one zero-cost PST with
 seven taps. Case5/case14 placement is firewalled to identity, zero-tap loading
 scores, selected branches, and a truth-independent globally closed B0 row from
 their existing artifacts; B1/truth fields cannot alter placement.
 
-Every component plan fixes four radii, all `20/20x20/20x20` split seeds and
+Every component plan fixes four radii, all `20/20x20/36x20` split seeds and
 generator parameters, `CVaR_0.95`, paired `95%` confidence, a required spatial
 branching certificate, and four one-thread workers for both training and OOS
-stages. Each contains `820` unique factor rows, `1600` calibration AC requests,
-`800-1200` test requests, and a `64800 s` process timeout around `51000 s` of
-declared solver wall budgets. The full suite contains `2460` factor rows and at
-most `8400` OOS AC requests.
+stages. Each contains `1140` unique factor rows, `1600` calibration AC requests,
+`1440-2160` test requests, and a `72000 s` process timeout around `65400 s` of
+declared solver wall budgets. The full suite contains `3420` factor rows and at
+most `11280` OOS AC requests.
 
 When the resource-enabled machine is available, execute exactly the three
 registered plans in increasing case size, checking the terminal audit state
