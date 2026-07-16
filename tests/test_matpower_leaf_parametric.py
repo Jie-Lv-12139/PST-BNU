@@ -2,16 +2,21 @@ import itertools
 import math
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
+import pst_decomp.matpower_leaf_parametric as leaf_parametric_module
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import solve_matpower_kocuk_node
 from pst_decomp.matpower_leaf_parametric import (
+    MatpowerLeafParametricBundle,
+    MatpowerLeafParametricCut,
     solve_matpower_leaf_parametric_bundle,
     solve_matpower_leaf_parametric_cglp,
 )
 from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_perspective import MatpowerPerspectiveRecourseCut
 from pst_decomp.matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
 
 
@@ -74,7 +79,88 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         )
         self.assertGreater(self.bundle.artificial_leaf_count, 0)
         self.assertLessEqual(self.bundle.max_dual_objective_gap, 1e-4)
+        self.assertTrue(math.isfinite(self.bundle.max_dual_relative_gap))
+        self.assertTrue(self.bundle.dual_audit_pass)
         self.assertLessEqual(self.bundle.max_selected_closure_gap, 0.01)
+
+    def test_large_artificial_objective_uses_scale_aware_dual_audit(self):
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+        cut = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=0.0,
+            anchor=anchor,
+            primal_objective=1e9,
+            dual_objective=1e9 - 2e-4,
+            dual_objective_gap=2e-4,
+            solver_status="optimal",
+            artificial_slack=1.0,
+            artificial_penalty=1e6,
+            softened_constraint_count=1,
+        )
+        leaf = SimpleNamespace(
+            node=SimpleNamespace(
+                solver_status="optimal",
+                tap_vector=self.taps,
+                lower_bound=1e9,
+            )
+        )
+
+        reason = leaf_parametric_module._leaf_cut_certificate_failure_reason(
+            self.study,
+            leaf,
+            cut,
+            selected_value=cut.value(anchor),
+            closure_gap=0.0,
+        )
+
+        self.assertGreater(cut.dual_objective_gap, 1e-4)
+        self.assertLessEqual(cut.dual_relative_gap, 1e-9)
+        self.assertIsNone(reason)
+
+    def test_bundle_applies_mixed_dual_tolerance_per_leaf(self):
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+
+        def record(leaf_id, primal, dual, gap):
+            cut = MatpowerPerspectiveRecourseCut(
+                coefficients=tuple(0.0 for _value in anchor),
+                constant=0.0,
+                anchor=anchor,
+                primal_objective=primal,
+                dual_objective=dual,
+                dual_objective_gap=gap,
+                solver_status="optimal",
+            )
+            return MatpowerLeafParametricCut(
+                leaf_id=leaf_id,
+                termination="unit_test",
+                fixed_node_status="optimal",
+                cut=cut,
+                selected_value=0.0,
+                selected_closure_gap=0.0,
+                artificial_active=False,
+                wall_seconds=0.0,
+            )
+
+        bundle = MatpowerLeafParametricBundle(
+            status="PASS",
+            cuts=(
+                record(1, 1.0, 1.0 - 5e-5, 5e-5),
+                record(2, 1e9, 1e9 - 2e-4, 2e-4),
+            ),
+            frontier_leaf_count=2,
+            attempted_leaf_count=2,
+            artificial_leaf_count=0,
+            max_dual_objective_gap=2e-4,
+            max_selected_closure_gap=0.0,
+            solver_failure_count=0,
+            certificate_failure_count=0,
+            time_limit_reached=False,
+            wall_seconds=0.0,
+        )
+
+        self.assertGreater(bundle.max_dual_objective_gap, 1e-4)
+        self.assertGreater(bundle.max_dual_relative_gap, 1e-9)
+        self.assertTrue(bundle.dual_audit_pass)
 
     def test_leaf_cglp_closes_selected_spatial_lower_bound(self):
         cut = self.cglp.scenario_cut

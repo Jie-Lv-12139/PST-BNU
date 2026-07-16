@@ -455,6 +455,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             dual_backed_leaf_count=1,
             certified_infeasible_leaf_count=0,
             missing_dual_leaf_count=0,
+            leaf_parametric_max_dual_objective_gap=2e-4,
+            leaf_parametric_max_dual_relative_gap=2e-13,
         )
 
         row = benchmark_module._luo_row(result)
@@ -464,6 +466,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(row.leaves, 1)
         self.assertEqual(row.dual_backed_leaves, 1)
         self.assertEqual(row.missing_dual_leaves, 0)
+        self.assertEqual(row.leaf_parametric_max_dual_objective_gap, 2e-4)
+        self.assertEqual(row.leaf_parametric_max_dual_relative_gap, 2e-13)
 
         perspective_result = SimpleNamespace(
             **{

@@ -28,6 +28,8 @@ from .parametric_obbt import ParametricOBBTCut
 
 
 LEAF_CUT_MAX_WALL_SECONDS = 10.0
+LEAF_DUAL_ABSOLUTE_GAP_TOLERANCE = 1e-4
+LEAF_DUAL_RELATIVE_GAP_TOLERANCE = 1e-9
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,7 @@ class MatpowerLeafParametricFailure:
     fixed_node_status: str
     primal_objective: float
     dual_objective_gap: float
+    dual_relative_gap: float
     artificial_slack: float
     selected_closure_gap: float
 
@@ -79,6 +82,20 @@ class MatpowerLeafParametricBundle:
     def softened_dual_row_count(self) -> int:
         return sum(
             record.cut.softened_constraint_count for record in self.cuts
+        )
+
+    @property
+    def max_dual_relative_gap(self) -> float:
+        return max(
+            tuple(record.cut.dual_relative_gap for record in self.cuts)
+            + tuple(failure.dual_relative_gap for failure in self.failures),
+            default=float("inf"),
+        )
+
+    @property
+    def dual_audit_pass(self) -> bool:
+        return bool(self.cuts) and all(
+            _dual_gap_is_acceptable(record.cut) for record in self.cuts
         )
 
 
@@ -164,6 +181,7 @@ def solve_matpower_leaf_parametric_bundle(
                     fixed_node_status=leaf.node.solver_status,
                     primal_objective=cut.primal_objective,
                     dual_objective_gap=cut.dual_objective_gap,
+                    dual_relative_gap=cut.dual_relative_gap,
                     artificial_slack=cut.artificial_slack,
                     selected_closure_gap=closure_gap,
                 ),
@@ -200,7 +218,8 @@ def solve_matpower_leaf_parametric_bundle(
         attempted_leaf_count=attempted,
         artificial_leaf_count=sum(record.artificial_active for record in records),
         max_dual_objective_gap=max(
-            (record.cut.dual_objective_gap for record in records),
+            tuple(record.cut.dual_objective_gap for record in records)
+            + tuple(failure.dual_objective_gap for failure in failures),
             default=float("inf"),
         ),
         max_selected_closure_gap=max(
@@ -268,11 +287,13 @@ def _leaf_cut_certificate_failure_reason(
         not math.isfinite(cut.constant)
         or any(not math.isfinite(value) for value in cut.coefficients)
         or not math.isfinite(cut.primal_objective)
+        or not math.isfinite(cut.dual_objective)
         or not math.isfinite(cut.dual_objective_gap)
+        or not math.isfinite(cut.dual_relative_gap)
         or not math.isfinite(selected_value)
     ):
         return "nonfinite_certificate"
-    if cut.dual_objective_gap > 1e-4:
+    if not _dual_gap_is_acceptable(cut):
         return "dual_objective_gap"
     if selected_value > cut.primal_objective + 1e-6 * max(
         1.0,
@@ -283,3 +304,10 @@ def _leaf_cut_certificate_failure_reason(
     # absent from this all-y relaxation. The closure gap is diagnostic, not a
     # validity condition; only global pOBBT rows may enter the parametric dual.
     return None
+
+
+def _dual_gap_is_acceptable(cut) -> bool:
+    return (
+        cut.dual_objective_gap <= LEAF_DUAL_ABSOLUTE_GAP_TOLERANCE
+        or cut.dual_relative_gap <= LEAF_DUAL_RELATIVE_GAP_TOLERANCE
+    )

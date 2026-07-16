@@ -56,6 +56,17 @@ class MatpowerPerspectiveRecourseCut:
     artificial_penalty: float = 0.0
     softened_constraint_count: int = 0
 
+    @property
+    def dual_relative_gap(self) -> float:
+        scale = max(
+            1.0,
+            abs(self.primal_objective),
+            abs(self.dual_objective),
+        )
+        if not math.isfinite(self.dual_objective_gap) or not math.isfinite(scale):
+            return float("inf")
+        return self.dual_objective_gap / scale
+
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
             raise ValueError("perspective cut y width mismatch")

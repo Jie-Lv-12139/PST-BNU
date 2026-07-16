@@ -235,6 +235,10 @@ class MatpowerLuoResult:
     leaf_parametric_certificate_failure_count: int = 0
     leaf_parametric_time_limit_count: int = 0
     leaf_parametric_work_seconds: float = 0.0
+    leaf_parametric_max_dual_objective_gap: float = float("inf")
+    leaf_parametric_max_dual_relative_gap: float = float("inf")
+
+
 @dataclass(frozen=True)
 class _ScenarioContext:
     name: str
@@ -1361,6 +1365,22 @@ def solve_matpower_luo_decomposition(
         ),
         leaf_parametric_work_seconds=sum(
             oracle.leaf_parametric_wall_seconds for oracle in oracles
+        ),
+        leaf_parametric_max_dual_objective_gap=max(
+            (
+                oracle.leaf_parametric_bundle.max_dual_objective_gap
+                for oracle in oracles
+                if oracle.leaf_parametric_bundle is not None
+            ),
+            default=inf,
+        ),
+        leaf_parametric_max_dual_relative_gap=max(
+            (
+                oracle.leaf_parametric_bundle.max_dual_relative_gap
+                for oracle in oracles
+                if oracle.leaf_parametric_bundle is not None
+            ),
+            default=inf,
         ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
@@ -2630,7 +2650,8 @@ def _oracle_has_complete_leaf_parametric_bundle(oracle) -> bool:
         and bundle.frontier_leaf_count == oracle.frontier_leaf_count
         and len(bundle.cuts) == oracle.frontier_leaf_count
         and math.isfinite(bundle.max_dual_objective_gap)
-        and bundle.max_dual_objective_gap <= 1e-4
+        and math.isfinite(bundle.max_dual_relative_gap)
+        and bundle.dual_audit_pass
         and math.isfinite(bundle.max_selected_closure_gap)
     )
 

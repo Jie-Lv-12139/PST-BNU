@@ -240,6 +240,8 @@ class PGLibPublicationComparatorRow:
     branch_phase_work_seconds: float = 0.0
     spatial_continuation_wall_fraction: float | None = None
     continuation_budget_oracles: int = 0
+    leaf_parametric_max_dual_objective_gap: float | None = None
+    leaf_parametric_max_dual_relative_gap: float | None = None
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -1752,6 +1754,12 @@ def _luo_row(result: MatpowerLuoResult):
         ),
         continuation_budget_oracles=getattr(
             result, "continuation_budget_oracle_count", 0
+        ),
+        leaf_parametric_max_dual_objective_gap=getattr(
+            result, "leaf_parametric_max_dual_objective_gap", None
+        ),
+        leaf_parametric_max_dual_relative_gap=getattr(
+            result, "leaf_parametric_max_dual_relative_gap", None
         ),
     )
 
