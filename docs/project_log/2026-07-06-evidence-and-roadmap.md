@@ -2195,3 +2195,48 @@ large run for a valid decomposition.
   workload was launched. Overall status remains
   `PARTIAL / NOT READY FOR TRANS`; the next implementation risk to remove
   before the compute window is loss of a long G4 run after process interruption.
+
+## 2026-07-16 Plan A: Resumable Formal G4 Protocol V3
+
+- Removed the remaining long-run persistence blocker without changing any
+  mathematical or statistical knob. `MatpowerDROExperimentCheckpoint` now
+  accepts only the exact solver-certified prefix of deterministic/SAA/DRO
+  training policies. The CALIBRATION and TEST layers checkpoint only complete
+  ordered `(batch, scenario, policy)` prefixes. TEST cannot exist before full
+  training and CALIBRATION, and radius selection is recomputed from the frozen
+  CALIBRATION rows rather than loaded as a trusted decision.
+- A resumed OOS evaluation validates case/split/factor hashes, policy and tap
+  identity, AC tolerances, worker/thread contract, row outcomes, and cost-gap
+  certification before skipping any call. Cumulative accepted wall/work/failure
+  counters are preserved. Tests show an interrupted three-batch run executes
+  only the remaining AC calls and is identical to a fresh run in ordered rows,
+  batch metrics, policy summaries, radius choice, and held-out assessments.
+- Added atomic `pglib_g4_checkpoint_v1` envelopes bound to protocol ID and plan
+  fingerprint, including a payload SHA-256. The formal runner now records a
+  sealed checkpoint-file SHA-256 after every attempt, uses independent
+  `attempt-NNN` logs, and permits `--resume` only under the exact frozen plan,
+  Git/input hashes, Python/platform/core environment, and checkpoint path/hash.
+  A timeout remains `PARTIAL`; no retry is automatic. Complete final artifacts
+  can be audited without rerunning if the parent process stopped after output.
+- The accepted restart unit is one training policy or one complete OOS batch.
+  Under the frozen four-worker budgets, an interruption can lose at most the
+  current `1800 s` training policy, a `1200 s` CALIBRATION batch, or a `900 s`
+  TEST batch. Discarded process time remains visible in the attempt ledger and
+  is not folded into the accepted-solve timing as if it never occurred.
+- Promoted the still-unexecuted protocol to `g4_solver_certified_v3`, with the
+  checkpoint version itself inside the plan fingerprint. The registered
+  fingerprints are `1393cc06...30e44` for case5,
+  `97d416b1...fbd64` for case14, and `fe709006...b6d9a` for case30; the suite
+  fingerprint is `db480a53...f79d5f`. Sample sizes, power `0.8306650802`, solver
+  limits, placements, zero tap cost, and the case30 anchor/majority rule are
+  unchanged from V2.
+- The expanded checkpoint, G4 protocol/suite, DRO/OOS, uncertainty, placement,
+  Luo-budget, and theory-mainline regression passes `102` lightweight tests,
+  including interruption/resume equivalence, no duplicate solver calls,
+  plan/environment drift rejection, payload tampering, sealed-file tampering,
+  and incomplete-checkpoint artifact rejection. All three registered plans and
+  the suite reconstruct exactly; Python compilation passes. No AC, SOCP, G3,
+  or G4 solver workload was launched. This closes the
+  resumable execution mechanism, not empirical G4 evidence; overall status
+  remains `PARTIAL / NOT READY FOR TRANS` until the registered G3 and all three
+  formal G4 computations are executed and independently audited.

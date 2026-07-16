@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import asdict, dataclass
-from typing import Callable, Sequence
+from dataclasses import asdict, dataclass, fields, replace
+from typing import Callable, Mapping, Sequence
 
 from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
 from .matpower_luo import MatpowerLuoResult, solve_matpower_luo_decomposition
@@ -11,6 +11,7 @@ from .matpower_network import MatpowerPSTCase
 from .matpower_oos_evaluation import (
     DROBenefitAssessment,
     FixedTapPolicy,
+    OutOfSampleEvaluationCheckpoint,
     OutOfSampleEvaluationResult,
     RadiusCalibrationDecision,
     assess_dro_benefit_on_test,
@@ -62,7 +63,232 @@ class DROTrainingRun:
             and self.solver_status == "PASS"
             and self.strict_luo_status == "PASS"
             and self.integrated_kocuk_luo_status == "PASS"
+            and math.isfinite(self.lower_bound)
+            and math.isfinite(self.relative_gap)
+            and self.lower_bound <= self.upper_bound + 1e-9
+            and self.relative_gap >= 0.0
         )
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            **asdict(self),
+            "tap_vector": (
+                list(self.tap_vector) if self.tap_vector is not None else None
+            ),
+        }
+
+    @classmethod
+    def from_record(cls, record: Mapping[str, object]) -> DROTrainingRun:
+        if (
+            not isinstance(record, Mapping)
+            or set(record) != {field.name for field in fields(cls)}
+        ):
+            raise ValueError("DRO checkpoint training row has an invalid schema")
+        tap_vector = record["tap_vector"]
+        if tap_vector is not None and (
+            not isinstance(tap_vector, list)
+            or any(
+                isinstance(value, bool) or not isinstance(value, int)
+                for value in tap_vector
+            )
+        ):
+            raise ValueError("DRO checkpoint training tap vector is invalid")
+        values = dict(record)
+        values["tap_vector"] = (
+            tuple(tap_vector) if tap_vector is not None else None
+        )
+        try:
+            return cls(**values)
+        except TypeError as exc:
+            raise ValueError(
+                "DRO checkpoint training field types are invalid"
+            ) from exc
+
+
+@dataclass(frozen=True)
+class MatpowerDROExperimentCheckpoint:
+    case_name: str
+    dataset_version: str
+    source_sha256: str
+    pst_branch_indices: tuple[int, ...]
+    tap_domains: tuple[tuple[int, ...], ...]
+    tap_cost: float
+    training_scenario_set_fingerprint: str
+    calibration_batch_fingerprints: tuple[str, ...]
+    test_batch_fingerprints: tuple[str, ...]
+    radius_candidates: tuple[float, ...]
+    maximum_mean_cost_increase_fraction: float
+    cvar_level: float
+    test_confidence_level: float
+    training_runs: tuple[DROTrainingRun, ...]
+    calibration_checkpoint: OutOfSampleEvaluationCheckpoint | None
+    test_checkpoint: OutOfSampleEvaluationCheckpoint | None
+
+    def __post_init__(self) -> None:
+        for value, label in (
+            (self.case_name, "DRO checkpoint case"),
+            (self.dataset_version, "DRO checkpoint dataset version"),
+            (self.source_sha256, "DRO checkpoint source hash"),
+            (
+                self.training_scenario_set_fingerprint,
+                "DRO checkpoint training fingerprint",
+            ),
+        ):
+            if not isinstance(value, str) or not value:
+                raise ValueError(f"{label} must be nonempty")
+        if (
+            not self.pst_branch_indices
+            or len(self.pst_branch_indices) != len(self.tap_domains)
+            or any(
+                isinstance(value, bool) or not isinstance(value, int)
+                for value in self.pst_branch_indices
+            )
+            or any(not domain for domain in self.tap_domains)
+        ):
+            raise ValueError("DRO checkpoint PST identity is invalid")
+        if self.tap_cost != 0.0:
+            raise ValueError("DRO checkpoint PST tap cost must be zero")
+        for values, label in (
+            (
+                self.calibration_batch_fingerprints,
+                "DRO checkpoint calibration fingerprints",
+            ),
+            (self.test_batch_fingerprints, "DRO checkpoint test fingerprints"),
+        ):
+            if (
+                not values
+                or len(frozenset(values)) != len(values)
+                or any(not isinstance(value, str) or not value for value in values)
+            ):
+                raise ValueError(f"{label} are invalid")
+        if (
+            not self.radius_candidates
+            or tuple(sorted(self.radius_candidates)) != self.radius_candidates
+            or len(frozenset(self.radius_candidates))
+            != len(self.radius_candidates)
+        ):
+            raise ValueError("DRO checkpoint radius candidates are invalid")
+        for value, label in (
+            (
+                self.maximum_mean_cost_increase_fraction,
+                "DRO checkpoint mean-cost fraction",
+            ),
+            (self.cvar_level, "DRO checkpoint CVaR level"),
+            (self.test_confidence_level, "DRO checkpoint confidence level"),
+        ):
+            if not math.isfinite(value):
+                raise ValueError(f"{label} must be finite")
+        if self.maximum_mean_cost_increase_fraction < 0.0:
+            raise ValueError("DRO checkpoint mean-cost fraction is negative")
+        if not 0.0 < self.cvar_level < 1.0:
+            raise ValueError("DRO checkpoint CVaR level is invalid")
+        if not 0.0 < self.test_confidence_level < 1.0:
+            raise ValueError("DRO checkpoint confidence level is invalid")
+        names = tuple(run.policy_name for run in self.training_runs)
+        if len(frozenset(names)) != len(names):
+            raise ValueError("DRO checkpoint training policies are duplicated")
+        if (
+            self.calibration_checkpoint is not None
+            and self.calibration_checkpoint.evaluation_role != "CALIBRATION"
+        ):
+            raise ValueError("DRO calibration checkpoint role is invalid")
+        if (
+            self.test_checkpoint is not None
+            and (
+                self.calibration_checkpoint is None
+                or self.test_checkpoint.evaluation_role != "TEST"
+            )
+        ):
+            raise ValueError("DRO test checkpoint ordering or role is invalid")
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            "case_name": self.case_name,
+            "dataset_version": self.dataset_version,
+            "source_sha256": self.source_sha256,
+            "pst_branch_indices": list(self.pst_branch_indices),
+            "tap_domains": [list(domain) for domain in self.tap_domains],
+            "tap_cost": self.tap_cost,
+            "training_scenario_set_fingerprint": (
+                self.training_scenario_set_fingerprint
+            ),
+            "calibration_batch_fingerprints": list(
+                self.calibration_batch_fingerprints
+            ),
+            "test_batch_fingerprints": list(self.test_batch_fingerprints),
+            "radius_candidates": list(self.radius_candidates),
+            "maximum_mean_cost_increase_fraction": (
+                self.maximum_mean_cost_increase_fraction
+            ),
+            "cvar_level": self.cvar_level,
+            "test_confidence_level": self.test_confidence_level,
+            "training_runs": [
+                run.to_record() for run in self.training_runs
+            ],
+            "calibration_checkpoint": (
+                self.calibration_checkpoint.to_record()
+                if self.calibration_checkpoint is not None else None
+            ),
+            "test_checkpoint": (
+                self.test_checkpoint.to_record()
+                if self.test_checkpoint is not None else None
+            ),
+        }
+
+    def to_json(self) -> str:
+        return json.dumps(
+            self.to_record(),
+            allow_nan=False,
+            indent=2,
+            sort_keys=True,
+        ) + "\n"
+
+    @classmethod
+    def from_record(
+        cls,
+        record: Mapping[str, object],
+    ) -> MatpowerDROExperimentCheckpoint:
+        if (
+            not isinstance(record, Mapping)
+            or set(record) != {field.name for field in fields(cls)}
+        ):
+            raise ValueError("DRO experiment checkpoint has an invalid schema")
+        list_fields = (
+            "pst_branch_indices",
+            "tap_domains",
+            "calibration_batch_fingerprints",
+            "test_batch_fingerprints",
+            "radius_candidates",
+            "training_runs",
+        )
+        if any(not isinstance(record[key], list) for key in list_fields):
+            raise ValueError("DRO experiment checkpoint arrays are invalid")
+        values = dict(record)
+        values["pst_branch_indices"] = tuple(record["pst_branch_indices"])
+        values["tap_domains"] = tuple(
+            tuple(domain) for domain in record["tap_domains"]
+        )
+        values["calibration_batch_fingerprints"] = tuple(
+            record["calibration_batch_fingerprints"]
+        )
+        values["test_batch_fingerprints"] = tuple(
+            record["test_batch_fingerprints"]
+        )
+        values["radius_candidates"] = tuple(record["radius_candidates"])
+        values["training_runs"] = tuple(
+            DROTrainingRun.from_record(value)
+            for value in record["training_runs"]
+        )
+        for key in ("calibration_checkpoint", "test_checkpoint"):
+            value = record[key]
+            if value is not None:
+                values[key] = OutOfSampleEvaluationCheckpoint.from_record(value)
+        try:
+            return cls(**values)
+        except TypeError as exc:
+            raise ValueError(
+                "DRO experiment checkpoint field types are invalid"
+            ) from exc
 
 
 @dataclass(frozen=True)
@@ -222,6 +448,11 @@ def run_matpower_dro_experiment(
         solve_matpower_luo_decomposition
     ),
     solve_ac: Callable[..., MatpowerACOPFResult] = solve_fixed_tap_acopf,
+    checkpoint: MatpowerDROExperimentCheckpoint | None = None,
+    progress_callback: Callable[
+        [MatpowerDROExperimentCheckpoint],
+        None,
+    ] | None = None,
 ) -> MatpowerDROExperimentResult:
     radii = _normalise_radius_candidates(radius_candidates)
     validate_load_scenario_set(study, training_scenario_set)
@@ -287,26 +518,55 @@ def run_matpower_dro_experiment(
         "parametric_obbt_variable_names": parametric_obbt_variable_names,
         "require_branching_certificate": require_branching_certificate,
     }
-    deterministic_result = solve_luo(study, **common_solver_kwargs)
-    raw_training = (("deterministic", None, None, deterministic_result),)
-    for radius in radii:
-        policy_name = _radius_policy_name(radius)
-        result = solve_luo(
-            study,
-            load_scenario_set=training_scenario_set,
-            total_variation_radius=radius,
-            **common_solver_kwargs,
-        )
-        raw_training += ((
-            policy_name,
-            radius,
-            training_scenario_set.fingerprint,
-            result,
-        ),)
-    training_runs = tuple(
-        _training_run(name, radius, fingerprint, result)
-        for name, radius, fingerprint, result in raw_training
+    expected_training = _training_policy_specs(
+        radii,
+        training_scenario_set.fingerprint,
     )
+    checkpoint_state = _new_dro_checkpoint(
+        study,
+        training_scenario_set,
+        calibration,
+        tests,
+        radii,
+        maximum_mean_cost_increase_fraction,
+        cvar_level,
+        test_confidence_level,
+    )
+    if checkpoint is not None:
+        _validate_dro_checkpoint(
+            checkpoint,
+            expected=checkpoint_state,
+            expected_training=expected_training,
+            study=study,
+            calibration_batches=calibration,
+            test_batches=tests,
+        )
+        checkpoint_state = checkpoint
+
+    training_runs_list = list(checkpoint_state.training_runs)
+    checkpoint_prefix_open = True
+    for name, radius, fingerprint in expected_training[len(training_runs_list):]:
+        if radius is None:
+            solve_result = solve_luo(study, **common_solver_kwargs)
+        else:
+            solve_result = solve_luo(
+                study,
+                load_scenario_set=training_scenario_set,
+                total_variation_radius=radius,
+                **common_solver_kwargs,
+            )
+        run = _training_run(name, radius, fingerprint, solve_result)
+        training_runs_list.append(run)
+        checkpoint_prefix_open = checkpoint_prefix_open and run.is_solver_certified
+        if checkpoint_prefix_open:
+            _validate_checkpoint_training_run(run, study)
+            checkpoint_state = replace(
+                checkpoint_state,
+                training_runs=tuple(training_runs_list),
+            )
+            if progress_callback is not None:
+                progress_callback(checkpoint_state)
+    training_runs = tuple(training_runs_list)
     base_result = _base_result(
         study,
         training_scenario_set,
@@ -359,6 +619,19 @@ def run_matpower_dro_experiment(
         for run in training_runs
     }
     radius_policy_names = tuple(_radius_policy_name(radius) for radius in radii)
+
+    def calibration_progress(
+        evaluation_checkpoint: OutOfSampleEvaluationCheckpoint,
+    ) -> None:
+        nonlocal checkpoint_state
+        checkpoint_state = replace(
+            checkpoint_state,
+            calibration_checkpoint=evaluation_checkpoint,
+            test_checkpoint=None,
+        )
+        if progress_callback is not None:
+            progress_callback(checkpoint_state)
+
     calibration_evaluation = evaluate_fixed_tap_policies(
         study,
         tuple(policies[name] for name in radius_policy_names),
@@ -372,6 +645,10 @@ def run_matpower_dro_experiment(
         parallel_backend=oos_parallel_backend,
         ac_solver_threads_per_worker=oos_ac_solver_threads_per_worker,
         solve_ac=solve_ac,
+        checkpoint=checkpoint_state.calibration_checkpoint,
+        progress_callback=(
+            calibration_progress if progress_callback is not None else None
+        ),
     )
     if calibration_evaluation.status != "PASS":
         return MatpowerDROExperimentResult(
@@ -398,6 +675,18 @@ def run_matpower_dro_experiment(
     test_policy_names = ["deterministic", _radius_policy_name(0.0)]
     if selected_policy_name not in test_policy_names:
         test_policy_names.append(selected_policy_name)
+
+    def test_progress(
+        evaluation_checkpoint: OutOfSampleEvaluationCheckpoint,
+    ) -> None:
+        nonlocal checkpoint_state
+        checkpoint_state = replace(
+            checkpoint_state,
+            test_checkpoint=evaluation_checkpoint,
+        )
+        if progress_callback is not None:
+            progress_callback(checkpoint_state)
+
     test_evaluation = evaluate_fixed_tap_policies(
         study,
         tuple(policies[name] for name in test_policy_names),
@@ -411,6 +700,10 @@ def run_matpower_dro_experiment(
         parallel_backend=oos_parallel_backend,
         ac_solver_threads_per_worker=oos_ac_solver_threads_per_worker,
         solve_ac=solve_ac,
+        checkpoint=checkpoint_state.test_checkpoint,
+        progress_callback=(
+            test_progress if progress_callback is not None else None
+        ),
     )
     dro_vs_saa = None
     dro_vs_deterministic = None
@@ -546,6 +839,233 @@ def render_matpower_dro_experiment_report(
             f"`{_assessment_status(result.dro_vs_deterministic_assessment)}`",
         ))
     return "\n".join(lines) + "\n"
+
+
+def _training_policy_specs(radii, training_fingerprint):
+    return (
+        ("deterministic", None, None),
+        *(
+            (
+                _radius_policy_name(radius),
+                radius,
+                training_fingerprint,
+            )
+            for radius in radii
+        ),
+    )
+
+
+def _new_dro_checkpoint(
+    study,
+    training_set,
+    calibration_batches,
+    test_batches,
+    radii,
+    maximum_mean_cost_increase_fraction,
+    cvar_level,
+    test_confidence_level,
+):
+    return MatpowerDROExperimentCheckpoint(
+        case_name=study.network.name,
+        dataset_version=study.network.dataset_version,
+        source_sha256=study.network.source_sha256,
+        pst_branch_indices=tuple(
+            device.branch_index for device in study.pst_devices
+        ),
+        tap_domains=tuple(
+            device.tap_values for device in study.pst_devices
+        ),
+        tap_cost=0.0,
+        training_scenario_set_fingerprint=training_set.fingerprint,
+        calibration_batch_fingerprints=tuple(
+            batch.fingerprint for batch in calibration_batches
+        ),
+        test_batch_fingerprints=tuple(
+            batch.fingerprint for batch in test_batches
+        ),
+        radius_candidates=tuple(radii),
+        maximum_mean_cost_increase_fraction=(
+            maximum_mean_cost_increase_fraction
+        ),
+        cvar_level=cvar_level,
+        test_confidence_level=test_confidence_level,
+        training_runs=(),
+        calibration_checkpoint=None,
+        test_checkpoint=None,
+    )
+
+
+def _validate_dro_checkpoint(
+    checkpoint,
+    *,
+    expected,
+    expected_training,
+    study,
+    calibration_batches,
+    test_batches,
+):
+    if not isinstance(checkpoint, MatpowerDROExperimentCheckpoint):
+        raise ValueError("DRO checkpoint has an invalid type")
+    dynamic_fields = {
+        "training_runs",
+        "calibration_checkpoint",
+        "test_checkpoint",
+    }
+    for field in fields(MatpowerDROExperimentCheckpoint):
+        if field.name in dynamic_fields:
+            continue
+        if getattr(checkpoint, field.name) != getattr(expected, field.name):
+            raise ValueError(
+                f"DRO checkpoint identity mismatch: {field.name}"
+            )
+    _validate_training_checkpoint_prefix(
+        checkpoint.training_runs,
+        expected_training,
+        study,
+    )
+    training_complete = (
+        len(checkpoint.training_runs) == len(expected_training)
+    )
+    if checkpoint.calibration_checkpoint is not None and not training_complete:
+        raise ValueError(
+            "DRO calibration checkpoint requires complete training"
+        )
+    if checkpoint.test_checkpoint is not None:
+        if checkpoint.calibration_checkpoint is None:
+            raise ValueError(
+                "DRO test checkpoint requires calibration checkpoint"
+            )
+        calibration_policy_count = len(expected_training) - 1
+        expected_calibration_rows = (
+            len(calibration_batches)
+            * len(calibration_batches[0].scenarios)
+            * calibration_policy_count
+        )
+        if (
+            len(checkpoint.calibration_checkpoint.scenario_rows)
+            != expected_calibration_rows
+        ):
+            raise ValueError(
+                "DRO test checkpoint requires complete calibration"
+            )
+    if checkpoint.calibration_checkpoint is not None and (
+        checkpoint.calibration_checkpoint.batch_fingerprints
+        != tuple(batch.fingerprint for batch in calibration_batches)
+    ):
+        raise ValueError("DRO calibration checkpoint split mismatch")
+    if checkpoint.test_checkpoint is not None and (
+        checkpoint.test_checkpoint.batch_fingerprints
+        != tuple(batch.fingerprint for batch in test_batches)
+    ):
+        raise ValueError("DRO test checkpoint split mismatch")
+
+
+def _validate_training_checkpoint_prefix(runs, expected_training, study):
+    if len(runs) > len(expected_training):
+        raise ValueError("DRO checkpoint has excess training policies")
+    for index, (run, expected_spec) in enumerate(
+        zip(runs, expected_training)
+    ):
+        name, radius, fingerprint = expected_spec
+        if (
+            run.policy_name != name
+            or run.source_total_variation_radius != radius
+            or run.training_scenario_set_fingerprint != fingerprint
+        ):
+            raise ValueError(
+                f"DRO checkpoint training prefix mismatch at index {index}"
+            )
+        try:
+            solver_certified = run.is_solver_certified
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(
+                "DRO checkpoint training row has invalid numeric fields"
+            ) from exc
+        if not solver_certified:
+            raise ValueError(
+                "DRO checkpoint training rows must be solver-certified"
+            )
+        _validate_checkpoint_training_run(run, study)
+
+
+def _validate_checkpoint_training_run(run, study):
+    if (
+        run.tap_vector is None
+        or len(run.tap_vector) != len(study.pst_devices)
+        or any(
+            tap not in device.tap_values
+            for tap, device in zip(run.tap_vector, study.pst_devices)
+        )
+    ):
+        raise ValueError("DRO checkpoint training tap vector is invalid")
+    integer_fields = (
+        (run.master_iterations, "master iterations", 0),
+        (run.scenario_oracle_calls, "scenario oracle calls", 0),
+        (run.spatial_nodes, "spatial nodes", 0),
+        (
+            run.scenario_parallel_workers_requested,
+            "requested workers",
+            1,
+        ),
+        (
+            run.scenario_parallel_workers_effective,
+            "effective workers",
+            1,
+        ),
+        (run.ac_solver_threads_per_worker, "solver threads", 1),
+        (
+            run.scenario_parallel_worker_failure_count,
+            "worker failures",
+            0,
+        ),
+    )
+    for value, label, minimum in integer_fields:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or value < minimum
+        ):
+            raise ValueError(
+                f"DRO checkpoint training {label} is invalid"
+            )
+    if (
+        run.scenario_parallel_workers_effective
+        > run.scenario_parallel_workers_requested
+    ):
+        raise ValueError(
+            "DRO checkpoint training effective workers exceed requested"
+        )
+    if (
+        not isinstance(run.scenario_parallel_backend, str)
+        or run.scenario_parallel_backend not in {
+            "sequential",
+            "spawn_process",
+        }
+    ):
+        raise ValueError("DRO checkpoint training backend is invalid")
+    nonnegative_values = (
+        (run.relative_gap, "relative gap"),
+        (run.wall_seconds, "wall time"),
+        (
+            run.scenario_oracle_batch_wall_seconds,
+            "oracle batch wall time",
+        ),
+        (run.scenario_oracle_work_seconds, "oracle work time"),
+        (
+            run.scenario_oracle_concurrency_ratio,
+            "oracle concurrency ratio",
+        ),
+    )
+    for value, label in nonnegative_values:
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(value)
+            or value < 0.0
+        ):
+            raise ValueError(
+                f"DRO checkpoint training {label} is invalid"
+            )
 
 
 def _normalise_radius_candidates(values):

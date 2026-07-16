@@ -4,17 +4,17 @@
   "minimum_protocol_count": 3,
   "protocols": [
     {
-      "plan_fingerprint": "3faac22eae0b41384c090ad6176ab619737f76a7642ceedb216eb290c21f2dda",
+      "plan_fingerprint": "1393cc062b7fbd543782712788f23dd04e31a0082c53cdd45eddf630e9830e44",
       "protocol_id": "g4-case5-pst2-tap3-tv4-cal20x20-test36x20-core4",
       "registration_path": "experiments/pglib_case5_g4_registration.json"
     },
     {
-      "plan_fingerprint": "307bf3c9ee123dd0c086d33a50e9bedabaf89ef159941ad336d1c08731fd2e23",
+      "plan_fingerprint": "97d416b10895b8b9c6ecddf2a404fa0e8484ce94f5e4d2046b5c5de24aefbd64",
       "protocol_id": "g4-case14-pst1-tap7-tv4-cal20x20-test36x20-core4",
       "registration_path": "experiments/pglib_case14_g4_registration.json"
     },
     {
-      "plan_fingerprint": "8f2db211cdfc2b7153dd80952eeaa8660d74034e5d50363cbd6b967cd6d8308b",
+      "plan_fingerprint": "fe7090062fa5694203d5e0dd8631dbf49f752cb4ac8d9698331995b1291b6d9a",
       "protocol_id": "g4-case30-pst2-tap3-tv4-cal20x20-test36x20-core4",
       "registration_path": "experiments/pglib_case30_g4_registration.json"
     }

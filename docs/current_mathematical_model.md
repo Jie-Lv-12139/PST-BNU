@@ -400,15 +400,42 @@ PST-validation result. Otherwise the artifact says `NO_DRO_BENEFIT`;
 insufficient batches, unresolved AC rows, or uncertified costs say `PARTIAL`.
 No load-shedding variable or penalty has been added to the physical model.
 
+The formal execution is restartable without changing that experiment. A DRO
+checkpoint may contain only a continuous solver-certified prefix of the
+training order `deterministic, rho=0, rho=0.05, rho=0.1, rho=0.2`. CALIBRATION
+and TEST checkpoints may contain only complete ordered batch prefixes in the
+same `(batch, scenario, policy)` order used by the fresh run. A TEST prefix is
+invalid until every training policy and the full CALIBRATION evaluation are
+present. On restart, every cached row is checked against the frozen case, PST
+domains, split and factor hashes, policy/tap identity, tolerances, resource
+contract, AC outcome, and cost-certification rule before any missing solve is
+issued. Radius selection is recomputed from the complete cached CALIBRATION
+rows; no radius decision or TEST-derived choice is trusted from the
+checkpoint.
+
+The `pglib_g4_checkpoint_v1` envelope binds the protocol ID and plan
+fingerprint and hashes the complete checkpoint payload. Writes use atomic file
+replacement. The formal runner also seals the resulting checkpoint-file hash
+after every process attempt. `--resume` is accepted only with the exact frozen
+plan, Git commit, tracked-input hashes, Python/platform/resource environment,
+and checkpoint path/hash. Attempts have separate logs and remain in one
+ledger. Thus completed training policies and completed OOS batches are never
+re-solved. An interruption can discard only the currently running training
+policy (at most its `1800 s` budget) or one OOS batch (at most `1200 s` for
+CALIBRATION and `900 s` for TEST under four workers); discarded attempt time is
+retained in the runner ledger rather than hidden from reported campaign time.
+This is execution persistence only: samples, equations, cuts, solver budgets,
+radius calibration, and held-out inference are unchanged.
+
 Formal G4 evidence is pre-registered as a three-instance suite rather than a
 mutable command or the first favorable run. The frozen protocol version is
-`g4_solver_certified_v2`; its three plans are:
+`g4_solver_certified_v3`; its three plans are:
 
 | case | PST cycle branches | tap domains | plan fingerprint |
 | --- | --- | --- | --- |
-| PGLib case5 | `(5,2)` | `(-1,0,1)^2` | `3faac22e...f2dda` |
-| PGLib case14 | `(1)` | `(-3,-2,-1,0,1,2,3)` | `307bf3c9...d2e23` |
-| PGLib case30 | `(0,17)` | `(-1,0,1)^2` | `8f2db211...d8308b` |
+| PGLib case5 | `(5,2)` | `(-1,0,1)^2` | `1393cc06...30e44` |
+| PGLib case14 | `(1)` | `(-3,-2,-1,0,1,2,3)` | `97d416b1...fbd64` |
+| PGLib case30 | `(0,17)` | `(-1,0,1)^2` | `fe709006...b6d9a` |
 
 Every PST is on a cycle and has zero tap cost. The case5 and case14 placement
 references come from existing complete benchmark artifacts, but a strict
@@ -432,7 +459,7 @@ freezes `3420` unique factor rows, at most `11280` OOS AC requests, and a serial
 declared solver-wall upper bound of `196200 s`.
 
 The suite fingerprint is
-`621d454382a314ecd8de9261575e199d5f4ab5b4dbd7d4e544e563b1ef3593b3`.
+`db480a53a92a7aad91b470f4a518a2309e27561b1d7b340f751be54816f79d5f`.
 All three artifacts must be complete and audit-eligible. Only then is suite G4
 `PASS` when at least two protocols pass and the case30 anchor is one of them.
 Two favorable small cases with a negative case30 anchor produce
@@ -449,6 +476,9 @@ fingerprint into both raw result and scenario manifest. Its post-run auditor
 checks exact case/PST/tap/cost identity, split fingerprints, training Kocuk-Luo
 statuses, branching evidence, OOS resource and cost-certification contracts,
 calibration decision, nonzero selected tap, and both held-out confidence rows.
+It also requires a complete checkpoint contract and exact training,
+CALIBRATION, and TEST checkpoint row counts. A timeout or failed attempt stays
+`PARTIAL` and can be resumed explicitly; it is never relabeled as completed.
 The suite assessor rebuilds and revalidates every registered plan before
 reading the expected artifacts and applies the immutable anchor/majority rule.
 `--plan-only` performs all deterministic input construction and writes nothing.

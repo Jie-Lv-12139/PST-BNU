@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from pst_decomp.matpower_dro_experiment import (
+    MatpowerDROExperimentCheckpoint,
     render_matpower_dro_experiment_report,
     run_matpower_dro_experiment,
 )
@@ -316,6 +317,141 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         self.assertEqual(result.termination_reason, "selected_dro_tap_is_zero")
         record = json.loads(result.to_json())
         self.assertFalse(record["selected_dro_tap_nonzero"])
+
+    def test_solver_certified_training_prefix_resumes_without_reexecution(self):
+        training = build_spatial_load_scenario_set(
+            self.study,
+            role="TRAIN",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=800),
+        )
+        calibration = build_spatial_load_scenario_batches(
+            self.study,
+            role="CALIBRATION",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=810),
+            batch_count=3,
+        )
+        tests = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=820),
+            batch_count=3,
+        )
+        positions = {
+            id(scenario.study): scenario_index
+            for batch in calibration + tests
+            for scenario_index, scenario in enumerate(batch.scenarios)
+        }
+
+        def solve_policy(_study, **kwargs):
+            radius = kwargs.get("total_variation_radius")
+            if radius is None:
+                return _luo_result((-1,))
+            return _luo_result((0,) if radius == 0.0 else (1,))
+
+        def solve_scenario(study, tap_vector, **_kwargs):
+            scenario_index = positions[id(study)]
+            if tuple(tap_vector) in {(-1,), (0,)} and scenario_index == 0:
+                return _ac_result("INFEASIBLE", math.inf)
+            return _ac_result(
+                "OPTIMAL",
+                102.0 if tuple(tap_vector) == (1,) else 100.0,
+            )
+
+        common = {
+            "training_scenario_set": training,
+            "calibration_batches": calibration,
+            "test_batches": tests,
+            "radius_candidates": (0.0, 0.1),
+            "maximum_mean_cost_increase_fraction": 0.05,
+            "minimum_calibration_batch_count": 3,
+            "minimum_test_batch_count": 3,
+            "oos_ac_time_limit_seconds_per_solve": 1.0,
+            "solve_ac": solve_scenario,
+        }
+        full = run_matpower_dro_experiment(
+            self.study,
+            solve_luo=solve_policy,
+            **common,
+        )
+
+        saved = []
+
+        def stop_after_deterministic(value):
+            saved.append(value)
+            raise RuntimeError("synthetic training interruption")
+
+        interrupted_solver = Mock(side_effect=solve_policy)
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "synthetic training interruption",
+        ):
+            run_matpower_dro_experiment(
+                self.study,
+                solve_luo=interrupted_solver,
+                progress_callback=stop_after_deterministic,
+                **common,
+            )
+        self.assertEqual(interrupted_solver.call_count, 1)
+        self.assertEqual(
+            tuple(run.policy_name for run in saved[0].training_runs),
+            ("deterministic",),
+        )
+        restored = MatpowerDROExperimentCheckpoint.from_record(
+            json.loads(saved[0].to_json())
+        )
+
+        resumed_solver = Mock(side_effect=solve_policy)
+        resumed_checkpoints = []
+        resumed = run_matpower_dro_experiment(
+            self.study,
+            solve_luo=resumed_solver,
+            checkpoint=restored,
+            progress_callback=resumed_checkpoints.append,
+            **common,
+        )
+
+        self.assertEqual(resumed_solver.call_count, 2)
+        self.assertTrue(
+            all(
+                "total_variation_radius" in call.kwargs
+                for call in resumed_solver.call_args_list
+            )
+        )
+        self.assertEqual(resumed.status, full.status)
+        self.assertEqual(resumed.training_runs, full.training_runs)
+        self.assertEqual(
+            resumed.calibration_evaluation.scenario_rows,
+            full.calibration_evaluation.scenario_rows,
+        )
+        self.assertEqual(
+            resumed.test_evaluation.scenario_rows,
+            full.test_evaluation.scenario_rows,
+        )
+        self.assertEqual(resumed.radius_decision, full.radius_decision)
+        self.assertEqual(
+            resumed.dro_vs_saa_assessment,
+            full.dro_vs_saa_assessment,
+        )
+        self.assertIsNotNone(resumed_checkpoints[-1].test_checkpoint)
+        self.assertEqual(
+            len(resumed_checkpoints[-1].test_checkpoint.scenario_rows),
+            resumed.test_evaluation.ac_oracle_calls,
+        )
+
+        tampered_record = restored.to_record()
+        tampered_record["training_runs"][0]["policy_name"] = "changed"
+        tampered = MatpowerDROExperimentCheckpoint.from_record(
+            tampered_record
+        )
+        rejected_solver = Mock(side_effect=solve_policy)
+        with self.assertRaisesRegex(ValueError, "training prefix mismatch"):
+            run_matpower_dro_experiment(
+                self.study,
+                solve_luo=rejected_solver,
+                checkpoint=tampered,
+                **common,
+            )
+        rejected_solver.assert_not_called()
 
 
 if __name__ == "__main__":

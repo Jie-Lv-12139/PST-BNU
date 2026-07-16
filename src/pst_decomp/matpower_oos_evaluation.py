@@ -6,7 +6,7 @@ import multiprocessing
 import statistics
 import time
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from typing import Callable, Literal, Mapping, Sequence
 
 from scipy.stats import t as student_t
@@ -212,6 +212,149 @@ class OutOfSampleEvaluationResult:
 
 
 @dataclass(frozen=True)
+class OutOfSampleEvaluationCheckpoint:
+    evaluation_role: EvaluationRole
+    batch_fingerprints: tuple[str, ...]
+    scenarios_per_batch: int
+    cvar_level: float
+    ac_time_limit_seconds_per_solve: float
+    ac_relative_gap_tolerance: float
+    power_balance_tolerance_mva: float
+    limit_violation_tolerance: float
+    parallel_workers_requested: int
+    parallel_workers_effective: int
+    parallel_backend: str
+    ac_solver_threads_per_worker: int
+    policies: tuple[FixedTapPolicy, ...]
+    scenario_rows: tuple[OutOfSampleScenarioRow, ...]
+    evaluation_wall_seconds: float
+    ac_solver_work_seconds: float
+    parallel_worker_failure_count: int
+
+    def __post_init__(self) -> None:
+        if self.evaluation_role not in {"CALIBRATION", "TEST"}:
+            raise ValueError("OOS checkpoint role is invalid")
+        if (
+            not self.batch_fingerprints
+            or len(frozenset(self.batch_fingerprints))
+            != len(self.batch_fingerprints)
+            or any(
+                not isinstance(value, str) or not value
+                for value in self.batch_fingerprints
+            )
+        ):
+            raise ValueError("OOS checkpoint batch fingerprints are invalid")
+        _positive_integer(
+            self.scenarios_per_batch,
+            label="OOS checkpoint scenarios per batch",
+        )
+        for value, label in (
+            (self.cvar_level, "OOS checkpoint CVaR level"),
+            (
+                self.ac_time_limit_seconds_per_solve,
+                "OOS checkpoint AC time limit",
+            ),
+            (
+                self.power_balance_tolerance_mva,
+                "OOS checkpoint balance tolerance",
+            ),
+            (
+                self.limit_violation_tolerance,
+                "OOS checkpoint limit tolerance",
+            ),
+        ):
+            if not math.isfinite(value) or value <= 0.0:
+                raise ValueError(f"{label} must be positive and finite")
+        if not 0.0 < self.cvar_level < 1.0:
+            raise ValueError("OOS checkpoint CVaR level must lie in (0,1)")
+        if (
+            not math.isfinite(self.ac_relative_gap_tolerance)
+            or self.ac_relative_gap_tolerance < 0.0
+        ):
+            raise ValueError("OOS checkpoint AC gap tolerance is invalid")
+        requested = _positive_integer(
+            self.parallel_workers_requested,
+            label="OOS checkpoint requested workers",
+        )
+        effective = _positive_integer(
+            self.parallel_workers_effective,
+            label="OOS checkpoint effective workers",
+        )
+        if effective > requested:
+            raise ValueError("OOS checkpoint effective workers exceed requested")
+        if self.parallel_backend not in {"sequential", "spawn_process"}:
+            raise ValueError("OOS checkpoint backend is invalid")
+        _positive_integer(
+            self.ac_solver_threads_per_worker,
+            label="OOS checkpoint solver threads",
+        )
+        if (
+            not self.policies
+            or len(frozenset(policy.name for policy in self.policies))
+            != len(self.policies)
+        ):
+            raise ValueError("OOS checkpoint policies are invalid")
+        for value, label in (
+            (self.evaluation_wall_seconds, "OOS checkpoint wall time"),
+            (self.ac_solver_work_seconds, "OOS checkpoint solver work"),
+        ):
+            if not math.isfinite(value) or value < 0.0:
+                raise ValueError(f"{label} must be finite and nonnegative")
+        if (
+            isinstance(self.parallel_worker_failure_count, bool)
+            or not isinstance(self.parallel_worker_failure_count, int)
+            or self.parallel_worker_failure_count < 0
+        ):
+            raise ValueError("OOS checkpoint failure count is invalid")
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            **asdict(self),
+            "batch_fingerprints": list(self.batch_fingerprints),
+            "policies": [
+                {**asdict(policy), "tap_vector": list(policy.tap_vector)}
+                for policy in self.policies
+            ],
+            "scenario_rows": [
+                {**asdict(row), "tap_vector": list(row.tap_vector)}
+                for row in self.scenario_rows
+            ],
+        }
+
+    @classmethod
+    def from_record(
+        cls,
+        record: Mapping[str, object],
+    ) -> OutOfSampleEvaluationCheckpoint:
+        if (
+            not isinstance(record, Mapping)
+            or set(record) != {field.name for field in fields(cls)}
+        ):
+            raise ValueError("OOS checkpoint has an invalid schema")
+        batch_fingerprints = record["batch_fingerprints"]
+        policies = record["policies"]
+        scenario_rows = record["scenario_rows"]
+        if (
+            not isinstance(batch_fingerprints, list)
+            or not isinstance(policies, list)
+            or not isinstance(scenario_rows, list)
+        ):
+            raise ValueError("OOS checkpoint arrays are invalid")
+        values = dict(record)
+        values["batch_fingerprints"] = tuple(batch_fingerprints)
+        values["policies"] = tuple(
+            _fixed_tap_policy_from_record(value) for value in policies
+        )
+        values["scenario_rows"] = tuple(
+            _oos_scenario_row_from_record(value) for value in scenario_rows
+        )
+        try:
+            return cls(**values)
+        except TypeError as exc:
+            raise ValueError("OOS checkpoint field types are invalid") from exc
+
+
+@dataclass(frozen=True)
 class PairedBatchComparison:
     metric: PairedMetric
     baseline_policy_name: str
@@ -332,6 +475,11 @@ def evaluate_fixed_tap_policies(
     parallel_backend: OOSParallelBackend = "auto",
     ac_solver_threads_per_worker: int = 1,
     solve_ac: Callable[..., MatpowerACOPFResult] = solve_fixed_tap_acopf,
+    checkpoint: OutOfSampleEvaluationCheckpoint | None = None,
+    progress_callback: Callable[
+        [OutOfSampleEvaluationCheckpoint],
+        None,
+    ] | None = None,
 ) -> OutOfSampleEvaluationResult:
     normalized_policies = tuple(policies)
     batches = tuple(scenario_batches)
@@ -359,16 +507,123 @@ def evaluate_fixed_tap_policies(
         for scenario_index, _scenario in enumerate(batch.scenarios)
         for policy in normalized_policies
     )
-    ac_batch = _solve_oos_ac_batch(
-        requests,
-        time_limit_seconds=ac_time_limit_seconds_per_solve,
-        relative_gap_tolerance=ac_relative_gap_tolerance,
-        parallel_workers=parallel_workers,
-        parallel_backend=parallel_backend,
-        solver_threads_per_worker=ac_solver_threads_per_worker,
-        solve_ac=solve_ac,
+    batch_width = len(normalized_policies) * len(batches[0].scenarios)
+    workers_requested = _positive_integer(
+        parallel_workers,
+        label="OOS AC parallel workers",
     )
-    scenario_rows = tuple(
+    solver_threads = _positive_integer(
+        ac_solver_threads_per_worker,
+        label="OOS AC solver threads per worker",
+    )
+    normalized_backend = _normalise_parallel_backend(
+        parallel_backend,
+        workers_requested,
+    )
+    workers_effective = min(workers_requested, batch_width)
+    effective_backend = (
+        "sequential" if workers_effective == 1 else normalized_backend
+    )
+    _validate_oos_checkpoint(
+        checkpoint,
+        requests=requests,
+        policies=normalized_policies,
+        batches=batches,
+        evaluation_role=evaluation_role,
+        cvar_level=cvar_level,
+        ac_time_limit_seconds_per_solve=ac_time_limit_seconds_per_solve,
+        ac_relative_gap_tolerance=ac_relative_gap_tolerance,
+        power_balance_tolerance_mva=power_balance_tolerance_mva,
+        limit_violation_tolerance=limit_violation_tolerance,
+        workers_requested=workers_requested,
+        workers_effective=workers_effective,
+        backend=effective_backend,
+        solver_threads=solver_threads,
+    )
+    initial_rows = checkpoint.scenario_rows if checkpoint is not None else ()
+    prior_wall_seconds = (
+        checkpoint.evaluation_wall_seconds if checkpoint is not None else 0.0
+    )
+    prior_work_seconds = (
+        checkpoint.ac_solver_work_seconds if checkpoint is not None else 0.0
+    )
+    prior_failure_count = (
+        checkpoint.parallel_worker_failure_count
+        if checkpoint is not None else 0
+    )
+    remaining_requests = requests[len(initial_rows):]
+
+    def emit_progress(partial: _OOSACBatch) -> None:
+        if progress_callback is None or len(partial.records) % batch_width != 0:
+            return
+        completed_rows = initial_rows + tuple(
+            _scenario_row(
+                request.batch_index,
+                request.batch,
+                request.scenario_index,
+                request.policy,
+                record.result,
+                ac_relative_gap_tolerance,
+                power_balance_tolerance_mva,
+                limit_violation_tolerance,
+            )
+            for request, record in zip(
+                remaining_requests[:len(partial.records)],
+                partial.records,
+            )
+        )
+        progress_callback(OutOfSampleEvaluationCheckpoint(
+            evaluation_role=evaluation_role,
+            batch_fingerprints=tuple(batch.fingerprint for batch in batches),
+            scenarios_per_batch=len(batches[0].scenarios),
+            cvar_level=cvar_level,
+            ac_time_limit_seconds_per_solve=(
+                ac_time_limit_seconds_per_solve
+            ),
+            ac_relative_gap_tolerance=ac_relative_gap_tolerance,
+            power_balance_tolerance_mva=power_balance_tolerance_mva,
+            limit_violation_tolerance=limit_violation_tolerance,
+            parallel_workers_requested=workers_requested,
+            parallel_workers_effective=workers_effective,
+            parallel_backend=effective_backend,
+            ac_solver_threads_per_worker=solver_threads,
+            policies=normalized_policies,
+            scenario_rows=completed_rows,
+            evaluation_wall_seconds=(
+                prior_wall_seconds + partial.wall_seconds
+            ),
+            ac_solver_work_seconds=(
+                prior_work_seconds + partial.work_seconds
+            ),
+            parallel_worker_failure_count=(
+                prior_failure_count + partial.worker_failure_count
+            ),
+        ))
+
+    if remaining_requests:
+        ac_batch = _solve_oos_ac_batch(
+            remaining_requests,
+            time_limit_seconds=ac_time_limit_seconds_per_solve,
+            relative_gap_tolerance=ac_relative_gap_tolerance,
+            parallel_workers=workers_effective,
+            parallel_backend=effective_backend,
+            solver_threads_per_worker=solver_threads,
+            solve_ac=solve_ac,
+            progress_interval=batch_width,
+            progress_callback=emit_progress,
+        )
+    else:
+        ac_batch = _OOSACBatch(
+            records=(),
+            wall_seconds=0.0,
+            work_seconds=0.0,
+            workers_requested=workers_requested,
+            workers_effective=workers_effective,
+            backend=effective_backend,
+            solver_threads_per_worker=solver_threads,
+            worker_failure_count=0,
+        )
+    scenario_rows = initial_rows + tuple(
         _scenario_row(
             request.batch_index,
             request.batch,
@@ -379,8 +634,11 @@ def evaluate_fixed_tap_policies(
             power_balance_tolerance_mva,
             limit_violation_tolerance,
         )
-        for request, record in zip(requests, ac_batch.records)
+        for request, record in zip(remaining_requests, ac_batch.records)
     )
+    evaluation_wall_seconds = prior_wall_seconds + ac_batch.wall_seconds
+    ac_solver_work_seconds = prior_work_seconds + ac_batch.work_seconds
+    worker_failure_count = prior_failure_count + ac_batch.worker_failure_count
 
     batch_metrics = tuple(
         _build_batch_metrics(
@@ -443,17 +701,17 @@ def evaluate_fixed_tap_policies(
         power_balance_tolerance_mva=power_balance_tolerance_mva,
         limit_violation_tolerance=limit_violation_tolerance,
         ac_oracle_calls=len(scenario_rows),
-        parallel_workers_requested=ac_batch.workers_requested,
-        parallel_workers_effective=ac_batch.workers_effective,
-        parallel_backend=ac_batch.backend,
-        ac_solver_threads_per_worker=ac_batch.solver_threads_per_worker,
-        evaluation_wall_seconds=ac_batch.wall_seconds,
-        ac_solver_work_seconds=ac_batch.work_seconds,
+        parallel_workers_requested=workers_requested,
+        parallel_workers_effective=workers_effective,
+        parallel_backend=effective_backend,
+        ac_solver_threads_per_worker=solver_threads,
+        evaluation_wall_seconds=evaluation_wall_seconds,
+        ac_solver_work_seconds=ac_solver_work_seconds,
         ac_solver_concurrency_ratio=(
-            ac_batch.work_seconds / ac_batch.wall_seconds
-            if ac_batch.wall_seconds > 0.0 else 0.0
+            ac_solver_work_seconds / evaluation_wall_seconds
+            if evaluation_wall_seconds > 0.0 else 0.0
         ),
-        parallel_worker_failure_count=ac_batch.worker_failure_count,
+        parallel_worker_failure_count=worker_failure_count,
         policies=normalized_policies,
         scenario_rows=scenario_rows,
         batch_metrics=batch_metrics,
@@ -784,6 +1042,147 @@ def _validate_evaluation_inputs(
         raise ValueError("minimum batch count must be a positive integer")
 
 
+def _validate_oos_checkpoint(
+    checkpoint,
+    *,
+    requests,
+    policies,
+    batches,
+    evaluation_role,
+    cvar_level,
+    ac_time_limit_seconds_per_solve,
+    ac_relative_gap_tolerance,
+    power_balance_tolerance_mva,
+    limit_violation_tolerance,
+    workers_requested,
+    workers_effective,
+    backend,
+    solver_threads,
+):
+    if checkpoint is None:
+        return
+    expected_metadata = {
+        "evaluation_role": evaluation_role,
+        "batch_fingerprints": tuple(batch.fingerprint for batch in batches),
+        "scenarios_per_batch": len(batches[0].scenarios),
+        "cvar_level": cvar_level,
+        "ac_time_limit_seconds_per_solve": (
+            ac_time_limit_seconds_per_solve
+        ),
+        "ac_relative_gap_tolerance": ac_relative_gap_tolerance,
+        "power_balance_tolerance_mva": power_balance_tolerance_mva,
+        "limit_violation_tolerance": limit_violation_tolerance,
+        "parallel_workers_requested": workers_requested,
+        "parallel_workers_effective": workers_effective,
+        "parallel_backend": backend,
+        "ac_solver_threads_per_worker": solver_threads,
+        "policies": tuple(policies),
+    }
+    for key, value in expected_metadata.items():
+        if getattr(checkpoint, key) != value:
+            raise ValueError(f"OOS checkpoint identity mismatch: {key}")
+    rows = checkpoint.scenario_rows
+    batch_width = len(policies) * len(batches[0].scenarios)
+    if len(rows) > len(requests) or len(rows) % batch_width != 0:
+        raise ValueError(
+            "OOS checkpoint rows must cover a complete ordered batch prefix"
+        )
+    for request, row in zip(requests, rows):
+        scenario = request.batch.scenarios[request.scenario_index]
+        expected_identity = {
+            "batch_index": request.batch_index,
+            "batch_fingerprint": request.batch.fingerprint,
+            "scenario_index": request.scenario_index,
+            "scenario_name": scenario.name,
+            "scenario_factor_sha256": scenario.factor_sha256,
+            "policy_name": request.policy.name,
+            "tap_vector": request.policy.tap_vector,
+        }
+        if any(
+            getattr(row, key) != value
+            for key, value in expected_identity.items()
+        ):
+            raise ValueError("OOS checkpoint row identity mismatch")
+        _validate_cached_oos_row(
+            row,
+            relative_gap_tolerance=ac_relative_gap_tolerance,
+            balance_tolerance=power_balance_tolerance_mva,
+            limit_tolerance=limit_violation_tolerance,
+        )
+
+
+def _validate_cached_oos_row(
+    row,
+    *,
+    relative_gap_tolerance,
+    balance_tolerance,
+    limit_tolerance,
+):
+    if not isinstance(row.solver_status, str) or not row.solver_status:
+        raise ValueError("OOS checkpoint solver status is invalid")
+    if row.outcome not in {
+        "AC_FEASIBLE",
+        "PROVEN_AC_INFEASIBLE",
+        "UNRESOLVED",
+    }:
+        raise ValueError("OOS checkpoint outcome is invalid")
+    if not isinstance(row.cost_certified, bool):
+        raise ValueError("OOS checkpoint cost flag is invalid")
+    optional_values = (
+        row.objective,
+        row.lower_bound,
+        row.relative_gap,
+        row.max_power_balance_residual_mva,
+        row.max_limit_violation,
+        row.runtime_seconds,
+    )
+    if any(
+        value is not None
+        and (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+        )
+        for value in optional_values
+    ):
+        raise ValueError("OOS checkpoint row contains a non-finite value")
+    if any(
+        value is not None and value < 0.0
+        for value in (
+            row.relative_gap,
+            row.max_power_balance_residual_mva,
+            row.max_limit_violation,
+            row.runtime_seconds,
+        )
+    ):
+        raise ValueError("OOS checkpoint row contains a negative audit value")
+    expected_outcome = (
+        "PROVEN_AC_INFEASIBLE"
+        if row.solver_status == "INFEASIBLE"
+        else "AC_FEASIBLE"
+        if (
+            row.objective is not None
+            and row.max_power_balance_residual_mva is not None
+            and row.max_limit_violation is not None
+            and row.max_power_balance_residual_mva <= balance_tolerance
+            and row.max_limit_violation <= limit_tolerance
+        )
+        else "UNRESOLVED"
+    )
+    if row.outcome != expected_outcome:
+        raise ValueError("OOS checkpoint row outcome is inconsistent")
+    expected_certification = _cost_is_certified(
+        solver_status=row.solver_status,
+        outcome=row.outcome,
+        objective=row.objective,
+        lower_bound=row.lower_bound,
+        relative_gap=row.relative_gap,
+        relative_gap_tolerance=relative_gap_tolerance,
+    )
+    if row.cost_certified is not expected_certification:
+        raise ValueError("OOS checkpoint cost certification is inconsistent")
+
+
 def _solve_oos_ac_batch(
     requests,
     *,
@@ -793,6 +1192,8 @@ def _solve_oos_ac_batch(
     parallel_backend,
     solver_threads_per_worker,
     solve_ac,
+    progress_interval=None,
+    progress_callback=None,
 ):
     ordered_requests = tuple(requests)
     if not ordered_requests:
@@ -809,6 +1210,13 @@ def _solve_oos_ac_batch(
     effective_workers = min(workers, len(ordered_requests))
     effective_backend = "sequential" if effective_workers == 1 else backend
     custom_solver = solve_ac is not solve_fixed_tap_acopf
+    if progress_callback is not None:
+        progress_interval = _positive_integer(
+            progress_interval,
+            label="OOS progress interval",
+        )
+    elif progress_interval is not None:
+        raise ValueError("OOS progress interval requires a callback")
     if custom_solver and effective_backend != "sequential":
         raise ValueError(
             "custom OOS AC solver injection supports sequential execution only"
@@ -831,8 +1239,15 @@ def _solve_oos_ac_batch(
     records: list[_OOSACRecord] = []
     pool: ProcessPoolExecutor | None = None
     try:
-        for wave_start in range(0, len(tasks), effective_workers):
-            wave = tasks[wave_start:wave_start + effective_workers]
+        wave_start = 0
+        while wave_start < len(tasks):
+            wave_end = min(wave_start + effective_workers, len(tasks))
+            if progress_interval is not None:
+                next_boundary = (
+                    wave_start // progress_interval + 1
+                ) * progress_interval
+                wave_end = min(wave_end, next_boundary)
+            wave = tasks[wave_start:wave_end]
             if effective_backend == "sequential":
                 records.extend(
                     _execute_custom_oos_ac_task(task, solve_ac)
@@ -849,6 +1264,29 @@ def _solve_oos_ac_batch(
                     pool.submit(_execute_oos_ac_task, task) for task in wave
                 )
                 records.extend(future.result() for future in futures)
+            wave_start = wave_end
+            if (
+                progress_callback is not None
+                and (
+                    len(records) % progress_interval == 0
+                    or len(records) == len(tasks)
+                )
+            ):
+                progress_callback(_OOSACBatch(
+                    records=tuple(records),
+                    wall_seconds=time.perf_counter() - start,
+                    work_seconds=sum(
+                        record.wall_seconds for record in records
+                    ),
+                    workers_requested=workers,
+                    workers_effective=effective_workers,
+                    backend=effective_backend,
+                    solver_threads_per_worker=threads,
+                    worker_failure_count=sum(
+                        record.worker_error is not None
+                        for record in records
+                    ),
+                ))
     finally:
         if pool is not None:
             pool.shutdown(wait=True, cancel_futures=False)
@@ -916,6 +1354,52 @@ def _normalise_parallel_backend(value, workers):
             "sequential OOS AC backend requires exactly one worker"
         )
     return "spawn_process"
+
+
+def _fixed_tap_policy_from_record(value):
+    expected = {field.name for field in fields(FixedTapPolicy)}
+    if not isinstance(value, Mapping) or set(value) != expected:
+        raise ValueError("OOS checkpoint policy schema is invalid")
+    tap_vector = value["tap_vector"]
+    if (
+        not isinstance(tap_vector, list)
+        or any(
+            isinstance(tap, bool) or not isinstance(tap, int)
+            for tap in tap_vector
+        )
+    ):
+        raise ValueError("OOS checkpoint policy tap vector is invalid")
+    values = dict(value)
+    values["tap_vector"] = tuple(tap_vector)
+    try:
+        return FixedTapPolicy(**values)
+    except TypeError as exc:
+        raise ValueError("OOS checkpoint policy field types are invalid") from exc
+
+
+def _oos_scenario_row_from_record(value):
+    expected = {field.name for field in fields(OutOfSampleScenarioRow)}
+    if not isinstance(value, Mapping) or set(value) != expected:
+        raise ValueError("OOS checkpoint scenario-row schema is invalid")
+    tap_vector = value["tap_vector"]
+    if (
+        not isinstance(tap_vector, list)
+        or any(
+            isinstance(tap, bool) or not isinstance(tap, int)
+            for tap in tap_vector
+        )
+    ):
+        raise ValueError("OOS checkpoint row tap vector is invalid")
+    for key in ("batch_index", "scenario_index"):
+        item = value[key]
+        if isinstance(item, bool) or not isinstance(item, int) or item < 0:
+            raise ValueError(f"OOS checkpoint row {key} is invalid")
+    values = dict(value)
+    values["tap_vector"] = tuple(tap_vector)
+    try:
+        return OutOfSampleScenarioRow(**values)
+    except TypeError as exc:
+        raise ValueError("OOS checkpoint row field types are invalid") from exc
 
 
 def _scenario_row(

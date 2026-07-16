@@ -1,10 +1,16 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from experiments.run_pglib_dro_oos import (
+    PGLIB_G4_CHECKPOINT_VERSION,
     _artifact_suffix,
+    _load_checkpoint_envelope,
     _parser,
     _plan_fingerprint,
     _validate_protocol_metadata,
+    _write_checkpoint_envelope,
 )
 
 
@@ -34,6 +40,8 @@ class RunPGLibDROOutOfSampleTests(unittest.TestCase):
         self.assertEqual(args.oos_ac_solver_threads_per_worker, 1)
         self.assertEqual(args.global_log_sigma, 0.03)
         self.assertEqual(args.local_log_sigma, 0.05)
+        self.assertIsNone(args.checkpoint_path)
+        self.assertFalse(args.resume_from_checkpoint)
 
     def test_artifact_suffix_cannot_escape_results_directory(self):
         self.assertEqual(_artifact_suffix("spatial-tv-dro"), "spatial-tv-dro")
@@ -43,11 +51,62 @@ class RunPGLibDROOutOfSampleTests(unittest.TestCase):
     def test_protocol_metadata_must_be_complete_and_sha256_typed(self):
         fingerprint = "a" * 64
         self.assertEqual(_plan_fingerprint(fingerprint), fingerprint)
-        _validate_protocol_metadata("formal-g4", fingerprint)
+        checkpoint = Path("checkpoint.json")
+        _validate_protocol_metadata(
+            "formal-g4",
+            fingerprint,
+            checkpoint_path=checkpoint,
+        )
         with self.assertRaisesRegex(Exception, "SHA-256"):
             _plan_fingerprint("not-a-hash")
         with self.assertRaisesRegex(ValueError, "supplied together"):
             _validate_protocol_metadata("formal-g4", None)
+        with self.assertRaisesRegex(ValueError, "requires --checkpoint-path"):
+            _validate_protocol_metadata("formal-g4", fingerprint)
+        with self.assertRaisesRegex(ValueError, "resume requires"):
+            _validate_protocol_metadata(
+                None,
+                None,
+                resume_from_checkpoint=True,
+            )
+
+    def test_checkpoint_envelope_is_atomic_and_plan_bound(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "nested" / "checkpoint.json"
+            fingerprint = "a" * 64
+            _write_checkpoint_envelope(
+                path,
+                protocol_id="formal-g4",
+                plan_fingerprint=fingerprint,
+                experiment_checkpoint=None,
+            )
+
+            record = json.loads(path.read_text())
+            self.assertEqual(
+                record["checkpoint_version"],
+                PGLIB_G4_CHECKPOINT_VERSION,
+            )
+            self.assertIsNone(record["experiment_checkpoint_sha256"])
+            self.assertIsNone(_load_checkpoint_envelope(
+                path,
+                protocol_id="formal-g4",
+                plan_fingerprint=fingerprint,
+            ))
+            self.assertFalse(path.with_name("checkpoint.json.tmp").exists())
+            with self.assertRaisesRegex(ValueError, "identity mismatch"):
+                _load_checkpoint_envelope(
+                    path,
+                    protocol_id="formal-g4",
+                    plan_fingerprint="b" * 64,
+                )
+            record["experiment_checkpoint_sha256"] = "0" * 64
+            path.write_text(json.dumps(record))
+            with self.assertRaisesRegex(ValueError, "empty checkpoint hash"):
+                _load_checkpoint_envelope(
+                    path,
+                    protocol_id="formal-g4",
+                    plan_fingerprint=fingerprint,
+                )
 
 
 if __name__ == "__main__":

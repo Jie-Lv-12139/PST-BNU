@@ -18,7 +18,8 @@ from .matpower_uncertainty import (
 from .pglib_small_case_matrix import build_named_publication_study
 
 
-G4_PROTOCOL_VERSION = "g4_solver_certified_v2"
+G4_PROTOCOL_VERSION = "g4_solver_certified_v3"
+G4_CHECKPOINT_VERSION = "pglib_g4_checkpoint_v1"
 G4_DECISION_RULE = (
     "solver_certified_nonzero_pst_dual_baseline_held_out_paired_95ci"
 )
@@ -326,6 +327,7 @@ class G4ProtocolConfig:
 class G4ProtocolPlan:
     config: G4ProtocolConfig
     protocol_version: str
+    checkpoint_version: str
     dataset_case_name: str
     dataset_version: str
     source_sha256: str
@@ -360,6 +362,7 @@ class G4ProtocolPlan:
         return {
             "config": self.config.to_record(),
             "protocol_version": self.protocol_version,
+            "checkpoint_version": self.checkpoint_version,
             "dataset_case_name": self.dataset_case_name,
             "dataset_version": self.dataset_version,
             "source_sha256": self.source_sha256,
@@ -539,6 +542,7 @@ def build_g4_protocol_plan(
     body = {
         "config": config.to_record(),
         "protocol_version": G4_PROTOCOL_VERSION,
+        "checkpoint_version": G4_CHECKPOINT_VERSION,
         "dataset_case_name": study.network.name,
         "dataset_version": study.network.dataset_version,
         "source_sha256": study.network.source_sha256,
@@ -588,6 +592,7 @@ def build_g4_protocol_plan(
     return G4ProtocolPlan(
         config=config,
         protocol_version=G4_PROTOCOL_VERSION,
+        checkpoint_version=G4_CHECKPOINT_VERSION,
         dataset_case_name=study.network.name,
         dataset_version=study.network.dataset_version,
         source_sha256=study.network.source_sha256,
@@ -671,15 +676,24 @@ def g4_command(
     plan: G4ProtocolPlan,
     *,
     python_executable: str,
+    checkpoint_path: str | Path,
+    resume: bool = False,
 ) -> tuple[str, ...]:
-    return tuple(
+    command = tuple(
         python_executable
         if token == "{python_executable}"
         else plan.fingerprint
         if token == "{plan_fingerprint}"
+        else str(checkpoint_path)
+        if token == "{checkpoint_path}"
         else token
         for token in plan.command_template
     )
+    if any(token.startswith("{") and token.endswith("}") for token in command):
+        raise ValueError("G4 command contains an unresolved placeholder")
+    if resume:
+        command += ("--resume-from-checkpoint",)
+    return command
 
 
 def g4_result_paths(
@@ -820,6 +834,10 @@ def observe_g4_artifact(
             expected_policy_names=tuple(expected_test_names),
             errors=errors,
         )
+        if record.get("checkpoint_calibration_row_count") != calibration_calls:
+            errors.append("checkpoint_calibration_row_count_mismatch")
+        if record.get("checkpoint_test_row_count") != test_calls:
+            errors.append("checkpoint_test_row_count_mismatch")
         if not isinstance(radius_decision, dict):
             errors.append("complete_artifact_missing_radius_decision")
     if status == "PASS":
@@ -898,10 +916,19 @@ def _audit_g4_identity(plan, record, errors):
         "oos_ac_solver_threads_per_worker": (
             plan.config.oos_ac_solver_threads_per_worker
         ),
+        "checkpoint_version": G4_CHECKPOINT_VERSION,
+        "checkpoint_plan_fingerprint": plan.fingerprint,
+        "checkpoint_complete": True,
+        "checkpoint_training_policy_count": plan.training_policy_count,
+        "checkpoint_calibration_row_count": (
+            plan.calibration_ac_request_count
+        ),
     }
     for key, value in expected.items():
         if not _same_json_value(record.get(key), value):
             errors.append(f"frozen_identity_mismatch:{key}")
+    if not isinstance(record.get("checkpoint_resume_used"), bool):
+        errors.append("checkpoint_resume_flag_invalid")
 
 
 def _audit_g4_manifest(plan, manifest, errors):
@@ -1262,6 +1289,8 @@ def _g4_command_template(config):
         config.protocol_id,
         "--protocol-plan-fingerprint",
         "{plan_fingerprint}",
+        "--checkpoint-path",
+        "{checkpoint_path}",
     )
     if config.require_branching_certificate:
         command += ("--require-branching-certificate",)

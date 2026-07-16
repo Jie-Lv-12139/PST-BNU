@@ -10,6 +10,7 @@ import pst_decomp.matpower_oos_evaluation as oos_module
 
 from pst_decomp.matpower_oos_evaluation import (
     FixedTapPolicy,
+    OutOfSampleEvaluationCheckpoint,
     assess_dro_benefit_on_test,
     compare_policies_by_paired_batches,
     evaluate_fixed_tap_policies,
@@ -410,6 +411,121 @@ class MatpowerOutOfSampleEvaluationTests(unittest.TestCase):
                     parallel_workers=2,
                     parallel_backend="spawn_process",
                 )
+
+    def test_complete_batch_checkpoint_resumes_without_duplicate_ac_calls(self):
+        batches = build_spatial_load_scenario_batches(
+            self.study,
+            role="TEST",
+            config=SpatialLoadGeneratorConfig(scenario_count=2, seed=995),
+            batch_count=3,
+        )
+        policies = (
+            FixedTapPolicy("saa", (0,), "M", 0.0),
+            FixedTapPolicy("dro", (1,), "M", 0.1),
+        )
+        locations = {
+            id(scenario.study): (batch_index, scenario_index)
+            for batch_index, batch in enumerate(batches)
+            for scenario_index, scenario in enumerate(batch.scenarios)
+        }
+
+        def objective(study, tap_vector):
+            batch_index, scenario_index = locations[id(study)]
+            return (
+                100.0
+                + 10.0 * batch_index
+                + scenario_index
+                + (0.5 if tap_vector == (1,) else 0.0)
+            )
+
+        def full_solver(study, tap_vector, **_kwargs):
+            return _ac_result("OPTIMAL", objective(study, tap_vector))
+
+        full = evaluate_fixed_tap_policies(
+            self.study,
+            policies,
+            batches,
+            evaluation_role="TEST",
+            ac_time_limit_seconds_per_solve=1.0,
+            minimum_batch_count=3,
+            solve_ac=full_solver,
+        )
+
+        interrupted_calls = []
+        saved = []
+
+        def interrupted_solver(study, tap_vector, **_kwargs):
+            interrupted_calls.append((id(study), tuple(tap_vector)))
+            return _ac_result("OPTIMAL", objective(study, tap_vector))
+
+        def stop_after_first_batch(checkpoint):
+            saved.append(checkpoint)
+            raise RuntimeError("synthetic interruption")
+
+        with self.assertRaisesRegex(RuntimeError, "synthetic interruption"):
+            evaluate_fixed_tap_policies(
+                self.study,
+                policies,
+                batches,
+                evaluation_role="TEST",
+                ac_time_limit_seconds_per_solve=1.0,
+                minimum_batch_count=3,
+                solve_ac=interrupted_solver,
+                progress_callback=stop_after_first_batch,
+            )
+
+        self.assertEqual(len(interrupted_calls), 4)
+        self.assertEqual(len(saved[0].scenario_rows), 4)
+        restored = OutOfSampleEvaluationCheckpoint.from_record(
+            json.loads(json.dumps(saved[0].to_record()))
+        )
+        resumed_calls = []
+        resumed_checkpoints = []
+
+        def resumed_solver(study, tap_vector, **_kwargs):
+            resumed_calls.append((id(study), tuple(tap_vector)))
+            return _ac_result("OPTIMAL", objective(study, tap_vector))
+
+        resumed = evaluate_fixed_tap_policies(
+            self.study,
+            policies,
+            batches,
+            evaluation_role="TEST",
+            ac_time_limit_seconds_per_solve=1.0,
+            minimum_batch_count=3,
+            solve_ac=resumed_solver,
+            checkpoint=restored,
+            progress_callback=resumed_checkpoints.append,
+        )
+
+        self.assertEqual(len(resumed_calls), 8)
+        self.assertTrue(all(
+            locations[study_id][0] in {1, 2}
+            for study_id, _tap in resumed_calls
+        ))
+        self.assertEqual(
+            tuple(len(item.scenario_rows) for item in resumed_checkpoints),
+            (8, 12),
+        )
+        self.assertEqual(resumed.scenario_rows, full.scenario_rows)
+        self.assertEqual(resumed.batch_metrics, full.batch_metrics)
+        self.assertEqual(resumed.policy_summaries, full.policy_summaries)
+        self.assertEqual(resumed.ac_oracle_calls, 12)
+
+        changed = restored.to_record()
+        changed["scenario_rows"][0]["scenario_factor_sha256"] = "0" * 64
+        tampered = OutOfSampleEvaluationCheckpoint.from_record(changed)
+        with self.assertRaisesRegex(ValueError, "row identity mismatch"):
+            evaluate_fixed_tap_policies(
+                self.study,
+                policies,
+                batches,
+                evaluation_role="TEST",
+                ac_time_limit_seconds_per_solve=1.0,
+                minimum_batch_count=3,
+                solve_ac=resumed_solver,
+                checkpoint=tampered,
+            )
 
     def test_oos_worker_applies_declared_solver_thread_cap(self):
         task = oos_module._OOSACTask(

@@ -61,7 +61,7 @@ class PGLibG4SuiteTests(unittest.TestCase):
     def test_cross_instance_plan_is_frozen_and_resource_accounted(self):
         self.assertEqual(
             self.plan.fingerprint,
-            "621d454382a314ecd8de9261575e199d5f4ab5b4dbd7d4e544e563b1ef3593b3",
+            "db480a53a92a7aad91b470f4a518a2309e27561b1d7b340f751be54816f79d5f",
         )
         self.assertEqual(
             tuple(entry.case_name for entry in self.plan.protocols),

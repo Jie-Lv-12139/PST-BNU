@@ -651,7 +651,7 @@ dropped from the denominator.
 
 The spatial/OOS G4 suite is registered but not executed at this implementation
 checkpoint. It contains case5, case14, and case30, all under one immutable
-`g4_solver_certified_v2` statistical/solver/resource contract. Inspecting the
+`g4_solver_certified_v3` statistical/solver/resource/restart contract. Inspecting the
 complete suite is computation-light and writes no state or result files:
 
 ```bash
@@ -661,9 +661,9 @@ env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g4_suite.py \
 ```
 
 The suite fingerprint is
-`621d454382a314ecd8de9261575e199d5f4ab5b4dbd7d4e544e563b1ef3593b3`.
-Its component fingerprints are `3faac22e...f2dda` for case5,
-`307bf3c9...d2e23` for case14, and `8f2db211...d8308b` for case30. The selected
+`db480a53a92a7aad91b470f4a518a2309e27561b1d7b340f751be54816f79d5f`.
+Its component fingerprints are `1393cc06...30e44` for case5,
+`97d416b1...fbd64` for case14, and `fe709006...b6d9a` for case30. The selected
 cycle branches are `(5,2)`, `(1)`, and `(0,17)` respectively. Case5 and case30
 use two zero-cost PSTs with three taps each; case14 uses one zero-cost PST with
 seven taps. Case5/case14 placement is firewalled to identity, zero-tap loading
@@ -693,12 +693,27 @@ env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
   --registration experiments/pglib_case30_g4_registration.json
 ```
 
+If and only if one of these registered processes is interrupted or times out,
+resume that same protocol explicitly. The runner rejects a changed plan, Git
+commit, tracked input, Python/platform/resource environment, checkpoint path,
+or sealed checkpoint hash:
+
+```bash
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
+  --registration experiments/pglib_case30_g4_registration.json \
+  --resume
+```
+
 Each runner writes a frozen plan and execution ledger, raw results, a rendered
 report, and a self-contained TRAIN/CALIBRATION/TEST factor manifest, then audits
 all of them against its registration. Changing batch counts, seeds, confidence
 level, branching requirement, or any other formal knob changes the fingerprint
-and cannot enter the suite. After all three runs, perform the cross-instance
-assessment:
+and cannot enter the suite. The `pglib_g4_checkpoint_v1` file accepts only
+solver-certified training prefixes and complete ordered OOS batch prefixes;
+radius calibration is recomputed before TEST. Checkpoints are atomically
+written, payload-hashed, and sealed in per-attempt state. Completed policies and
+batches are not repeated, while discarded partial-attempt wall time remains in
+the attempt ledger. After all three runs, perform the cross-instance assessment:
 
 ```bash
 env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g4_suite.py \

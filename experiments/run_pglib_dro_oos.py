@@ -1,9 +1,11 @@
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
 
 from pst_decomp.matpower_dro_experiment import (
+    MatpowerDROExperimentCheckpoint,
     render_matpower_dro_experiment_report,
     run_matpower_dro_experiment,
 )
@@ -13,6 +15,7 @@ from pst_decomp.matpower_uncertainty import (
     build_spatial_load_scenario_batches,
     build_spatial_load_scenario_set,
 )
+from pst_decomp.pglib_g4_protocol import G4_CHECKPOINT_VERSION
 from pst_decomp.pglib_small_case_matrix import (
     build_named_publication_study,
     parse_float_list,
@@ -22,6 +25,7 @@ from pst_decomp.pglib_small_case_matrix import (
 
 _ARTIFACT_SUFFIX = re.compile(r"[a-z0-9](?:[a-z0-9_-]*[a-z0-9])?")
 _PLAN_FINGERPRINT = re.compile(r"[0-9a-f]{64}")
+PGLIB_G4_CHECKPOINT_VERSION = G4_CHECKPOINT_VERSION
 
 
 def _artifact_suffix(value: str) -> str:
@@ -129,6 +133,8 @@ def _parser() -> argparse.ArgumentParser:
         "--protocol-plan-fingerprint",
         type=_plan_fingerprint,
     )
+    parser.add_argument("--checkpoint-path", type=Path)
+    parser.add_argument("--resume-from-checkpoint", action="store_true")
     return parser
 
 
@@ -137,6 +143,8 @@ def main() -> None:
     _validate_protocol_metadata(
         args.protocol_id,
         args.protocol_plan_fingerprint,
+        checkpoint_path=args.checkpoint_path,
+        resume_from_checkpoint=args.resume_from_checkpoint,
     )
     named = build_named_publication_study(
         args.case,
@@ -188,6 +196,40 @@ def main() -> None:
         for device in named.study.pst_devices
         for name in (f"cij_{device.branch_index}", f"sij_{device.branch_index}")
     )
+    checkpoint_path = args.checkpoint_path
+    latest_checkpoint = None
+    if checkpoint_path is not None:
+        checkpoint_path = checkpoint_path.resolve()
+        if args.resume_from_checkpoint:
+            latest_checkpoint = _load_checkpoint_envelope(
+                checkpoint_path,
+                protocol_id=args.protocol_id,
+                plan_fingerprint=args.protocol_plan_fingerprint,
+            )
+        else:
+            if checkpoint_path.exists():
+                raise RuntimeError(
+                    f"fresh G4 checkpoint already exists: {checkpoint_path}"
+                )
+            _write_checkpoint_envelope(
+                checkpoint_path,
+                protocol_id=args.protocol_id,
+                plan_fingerprint=args.protocol_plan_fingerprint,
+                experiment_checkpoint=None,
+            )
+
+    def persist_checkpoint(
+        value: MatpowerDROExperimentCheckpoint,
+    ) -> None:
+        nonlocal latest_checkpoint
+        latest_checkpoint = value
+        _write_checkpoint_envelope(
+            checkpoint_path,
+            protocol_id=args.protocol_id,
+            plan_fingerprint=args.protocol_plan_fingerprint,
+            experiment_checkpoint=value,
+        )
+
     result = run_matpower_dro_experiment(
         named.study,
         training_scenario_set=training,
@@ -219,6 +261,10 @@ def main() -> None:
         ),
         minimum_calibration_batch_count=args.calibration_batch_count,
         minimum_test_batch_count=args.test_batch_count,
+        checkpoint=latest_checkpoint,
+        progress_callback=(
+            persist_checkpoint if checkpoint_path is not None else None
+        ),
     )
     output_dir = Path("results/experiments")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -232,20 +278,32 @@ def main() -> None:
         raw_record.update({
             "protocol_id": args.protocol_id,
             "protocol_plan_fingerprint": args.protocol_plan_fingerprint,
+            "checkpoint_version": PGLIB_G4_CHECKPOINT_VERSION,
+            "checkpoint_plan_fingerprint": (
+                args.protocol_plan_fingerprint
+            ),
+            "checkpoint_resume_used": args.resume_from_checkpoint,
+            "checkpoint_complete": _checkpoint_is_complete(
+                latest_checkpoint,
+                result,
+            ),
+            "checkpoint_training_policy_count": (
+                len(latest_checkpoint.training_runs)
+                if latest_checkpoint is not None else 0
+            ),
+            "checkpoint_calibration_row_count": (
+                len(latest_checkpoint.calibration_checkpoint.scenario_rows)
+                if latest_checkpoint is not None
+                and latest_checkpoint.calibration_checkpoint is not None
+                else 0
+            ),
+            "checkpoint_test_row_count": (
+                len(latest_checkpoint.test_checkpoint.scenario_rows)
+                if latest_checkpoint is not None
+                and latest_checkpoint.test_checkpoint is not None
+                else 0
+            ),
         })
-    raw_path.write_text(
-        json.dumps(
-            raw_record,
-            allow_nan=False,
-            indent=2,
-            sort_keys=True,
-        ) + "\n",
-        encoding="utf-8",
-    )
-    report_path.write_text(
-        render_matpower_dro_experiment_report(result),
-        encoding="utf-8",
-    )
     manifest_record = {
         "training": training.to_record(),
         "calibration_batches": [
@@ -258,25 +316,168 @@ def main() -> None:
             "protocol_id": args.protocol_id,
             "protocol_plan_fingerprint": args.protocol_plan_fingerprint,
         })
-    manifest_path.write_text(
+    _write_text_atomic(
+        manifest_path,
         json.dumps(
             manifest_record,
             allow_nan=False,
             indent=2,
             sort_keys=True,
         ) + "\n",
-        encoding="utf-8",
+    )
+    _write_text_atomic(
+        report_path,
+        render_matpower_dro_experiment_report(result),
+    )
+    _write_text_atomic(
+        raw_path,
+        json.dumps(
+            raw_record,
+            allow_nan=False,
+            indent=2,
+            sort_keys=True,
+        ) + "\n",
     )
     print(raw_path)
     print(report_path)
     print(manifest_path)
 
 
-def _validate_protocol_metadata(protocol_id, plan_fingerprint):
+def _validate_protocol_metadata(
+    protocol_id,
+    plan_fingerprint,
+    *,
+    checkpoint_path=None,
+    resume_from_checkpoint=False,
+):
     if (protocol_id is None) != (plan_fingerprint is None):
         raise ValueError(
             "protocol id and protocol plan fingerprint must be supplied together"
         )
+    if resume_from_checkpoint and checkpoint_path is None:
+        raise ValueError("checkpoint resume requires --checkpoint-path")
+    if protocol_id is not None and checkpoint_path is None:
+        raise ValueError("formal G4 execution requires --checkpoint-path")
+    if checkpoint_path is not None and protocol_id is None:
+        raise ValueError("G4 checkpointing requires frozen protocol metadata")
+
+
+def _checkpoint_envelope(
+    *,
+    protocol_id,
+    plan_fingerprint,
+    experiment_checkpoint,
+):
+    payload = (
+        experiment_checkpoint.to_record()
+        if experiment_checkpoint is not None else None
+    )
+    return {
+        "checkpoint_version": PGLIB_G4_CHECKPOINT_VERSION,
+        "protocol_id": protocol_id,
+        "protocol_plan_fingerprint": plan_fingerprint,
+        "experiment_checkpoint_sha256": (
+            _record_sha256(payload) if payload is not None else None
+        ),
+        "experiment_checkpoint": payload,
+    }
+
+
+def _write_checkpoint_envelope(
+    path,
+    *,
+    protocol_id,
+    plan_fingerprint,
+    experiment_checkpoint,
+):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = _checkpoint_envelope(
+        protocol_id=protocol_id,
+        plan_fingerprint=plan_fingerprint,
+        experiment_checkpoint=experiment_checkpoint,
+    )
+    temporary = path.with_name(f"{path.name}.tmp")
+    temporary.write_text(
+        json.dumps(
+            record,
+            allow_nan=False,
+            indent=2,
+            sort_keys=True,
+        ) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
+def _load_checkpoint_envelope(path, *, protocol_id, plan_fingerprint):
+    if not path.is_file():
+        raise RuntimeError(f"G4 resume checkpoint is missing: {path}")
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("G4 checkpoint must be readable JSON") from exc
+    expected_keys = {
+        "checkpoint_version",
+        "protocol_id",
+        "protocol_plan_fingerprint",
+        "experiment_checkpoint_sha256",
+        "experiment_checkpoint",
+    }
+    if not isinstance(record, dict) or set(record) != expected_keys:
+        raise ValueError("G4 checkpoint envelope schema is invalid")
+    expected_identity = {
+        "checkpoint_version": PGLIB_G4_CHECKPOINT_VERSION,
+        "protocol_id": protocol_id,
+        "protocol_plan_fingerprint": plan_fingerprint,
+    }
+    for key, value in expected_identity.items():
+        if record.get(key) != value:
+            raise ValueError(f"G4 checkpoint identity mismatch: {key}")
+    payload = record["experiment_checkpoint"]
+    if payload is None:
+        if record["experiment_checkpoint_sha256"] is not None:
+            raise ValueError("G4 empty checkpoint hash is invalid")
+        return None
+    if not isinstance(payload, dict):
+        raise ValueError("G4 experiment checkpoint payload is invalid")
+    if record["experiment_checkpoint_sha256"] != _record_sha256(payload):
+        raise ValueError("G4 experiment checkpoint payload hash is invalid")
+    return MatpowerDROExperimentCheckpoint.from_record(payload)
+
+
+def _checkpoint_is_complete(checkpoint, result):
+    if (
+        checkpoint is None
+        or result.calibration_evaluation is None
+        or result.test_evaluation is None
+        or checkpoint.calibration_checkpoint is None
+        or checkpoint.test_checkpoint is None
+    ):
+        return False
+    return (
+        len(checkpoint.training_runs) == len(result.training_runs)
+        and len(checkpoint.calibration_checkpoint.scenario_rows)
+        == result.calibration_evaluation.ac_oracle_calls
+        and len(checkpoint.test_checkpoint.scenario_rows)
+        == result.test_evaluation.ac_oracle_calls
+    )
+
+
+def _record_sha256(value):
+    return hashlib.sha256(
+        json.dumps(
+            value,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+
+
+def _write_text_atomic(path, value):
+    temporary = path.with_name(f"{path.name}.tmp")
+    temporary.write_text(value, encoding="utf-8")
+    temporary.replace(path)
 
 
 if __name__ == "__main__":
