@@ -213,6 +213,58 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertIn("Cartesian points", report)
         self.assertIn("Trans readiness: PARTIAL", report)
 
+    def test_case30_complete_recourse_m_closes_factorized_kocuk_luo(self):
+        stem = (
+            "pglib_case30_pst2_comparators_"
+            "complete-recourse-2f0d43b-b1-m-core2-1200s"
+        )
+        raw = json.loads((RESULTS / f"{stem}.json").read_text())
+        report = (RESULTS / f"{stem}.md").read_text()
+        rows = {row["method"]: row for row in raw["rows"]}
+        m_row = rows["M"]
+        cuts = m_row["cuts_by_family"]
+
+        self.assertEqual(raw["status"], "PASS")
+        self.assertEqual(tuple(rows), ("B1", "M"))
+        self.assertEqual(raw["truth_tap_vector"], [1, -1])
+        self.assertEqual(raw["direct_tap_cost"], 0.0)
+        self.assertEqual(raw["pst_branch_indices"], [0, 17])
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(rows["B1"]["status"], "PASS")
+        self.assertEqual(rows["B1"]["tap_vector"], [1, -1])
+
+        self.assertEqual(m_row["status"], "PASS")
+        self.assertEqual(m_row["tap_vector"], [1, -1])
+        self.assertEqual(m_row["tap_cost"], 0.0)
+        self.assertEqual(m_row["strict_luo_status"], "PASS")
+        self.assertEqual(m_row["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(m_row["termination_reason"], "gap_tolerance")
+        self.assertLessEqual(m_row["gap_percent"], 1e-4)
+        self.assertLessEqual(m_row["ac_balance_residual"], 1e-6)
+        self.assertLessEqual(m_row["max_limit_violation"], 1e-6)
+        self.assertFalse(m_row["active_path_uses_exhaustive_truth"])
+        self.assertFalse(m_row["active_path_materialized_tap_vectors"])
+        self.assertEqual(m_row["selector_encoding"], "factorized_per_pst_one_hot")
+        self.assertGreater(m_row["branching_oracles"], 0)
+        self.assertEqual(m_row["missing_dual_leaves"], 0)
+        self.assertGreater(cuts["leaf_parametric_master"], 0)
+        self.assertEqual(cuts["leaf_feasibility_cut_required"], 10)
+        self.assertEqual(cuts["leaf_feasibility_cut"], 10)
+        self.assertEqual(cuts["leaf_hard_recourse_strengthening_attempt"], 2)
+        self.assertEqual(cuts["leaf_hard_recourse_strengthening_cut"], 2)
+        for family in (
+            "leaf_parametric_solver_failure",
+            "leaf_parametric_certificate_failure",
+            "leaf_parametric_time_limit",
+            "leaf_feasibility_cut_solver_failure",
+            "leaf_feasibility_cut_certificate_failure",
+            "leaf_feasibility_cut_time_limit",
+            "leaf_hard_recourse_strengthening_solver_failure",
+        ):
+            self.assertEqual(cuts.get(family, 0), 0, family)
+        self.assertIn("Status: PASS", report)
+        self.assertIn("Trans readiness: PARTIAL", report)
+
     def test_case30_budgeted_pilot_is_strict_partial_evidence(self):
         raw = json.loads(
             (RESULTS / "pglib_case30_pst2_comparators_pilot.json").read_text()

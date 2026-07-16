@@ -2802,3 +2802,37 @@ large run for a valid decomposition.
   publication-structure tests also pass and verify that the optional failure is
   visible without status laundering. Combined with the preceding all-nine-point
   numerical closure, this authorizes one identical `B1+M` 1200-second rerun.
+
+## 2026-07-16 Positive Controlled Case30 Kocuk-Luo Closure
+
+- The same `B1+M` protocol at commit `2f0d43b` is `PASS` at the artifact and
+  both method-row levels. B1 again certifies nonzero truth `(1,-1)` with
+  objective `8013.706667091434`. M independently selects `(1,-1)` with zero tap
+  cost, UB `8013.706667091443`, LB `8013.705698956972`, gap
+  `1.2080982e-5%`, AC balance residual `7.58e-13`, and zero limit violation.
+  Strict Luo and integrated Kocuk-Luo both report `PASS`.
+- The active M path uses six factorized one-hot variables, does not materialize
+  the nine-point Cartesian product, and does not read exhaustive truth. It does
+  eventually visit all nine pure points through nine master-selected
+  iterations; this is a finite decomposition closure result, not a claim of
+  sub-enumerative scaling.
+- The solver-backed Kocuk side executes 39 spatial nodes and seven branching
+  oracles. Its 24 terminal leaves split into 12 dual-backed and 12 certified
+  infeasible leaves with zero missing leaves. Fourteen CGLP rows enter the
+  master, including five complete all-leaf parametric rows. All 56 global pOBBT
+  cuts are retained; ten of twelve minimum-slack attempts produce required and
+  accepted feasibility regions, and both zero-margin leaves receive audited
+  hard-recourse strengthenings.
+- All required failure counters are zero: leaf recourse, leaf certificates,
+  leaf timeouts, feasibility solver/certificate/time failures, refinement
+  failures, and scenario-worker failures. Twenty-three fixed-node OBBT failures
+  remain visible as omitted optional strengthening and do not invalidate any
+  retained row.
+- Artifact SHA-256 values are
+  `9e81265d53d3e119d6f73acf1b354e6c1d6fc11612af095a3212e205b16a5b8e`
+  for JSON and
+  `91261a8b2bd83967dcd59ea66c2d1248a70e66fe223329d7181c67237925d42d`
+  for Markdown. This closes the controlled single-scenario two-PST case30
+  correctness/exactness gate. Transactions readiness remains `PARTIAL`: the
+  next main evidence is multi-scenario/DRO scale and repeated comparative
+  performance, not another small exactness rerun.

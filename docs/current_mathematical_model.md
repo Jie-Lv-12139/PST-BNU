@@ -5,7 +5,8 @@ Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
 Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
 one- and two-PST gates, the case14 transfer/exactness gate, the case30
 budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
-anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
+anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, the
+controlled case30 two-PST all-leaf Kocuk-Luo exactness gate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and
 resource-audited held-out G4 experiment pipeline and registered
@@ -2475,6 +2476,34 @@ with the same shared zero-cost first-stage PST selector, solver-backed
 scenario-local Kocuk oracles, Luo aggregation, and a fair shared-selector
 direct comparator.
 
+## Controlled Case30 Factorized Kocuk-Luo Closure
+
+The committed artifact
+`results/experiments/pglib_case30_pst2_comparators_complete-recourse-2f0d43b-b1-m-core2-1200s.json/.md`
+is the first non-ring PGLib gate in which the full factorized path is marked
+`PASS` against an independent B1 reference. The immutable case is PGLib v23.07
+case30 with two cost-free PSTs on cycle branches `(0,17)` and local tap domains
+`(-1,0,1)`. B1 certifies the nonzero truth tap `(1,-1)` at
+`8013.706667091434`. M selects the same tap at `8013.706667091443`, with LB
+`8013.705698956972`, gap `1.2081e-5%`, AC balance residual `7.584e-13`, and
+zero limit violation.
+
+The M row has strict Luo and integrated Kocuk-Luo status `PASS`. It executes
+nine factorized master iterations, seven branching oracles, 39 spatial nodes,
+and a complete 24-leaf frontier with zero missing dual leaves. Fourteen CGLP
+cuts enter the master, including five full-leaf parametric cuts. All 56 global
+pOBBT rows are retained; all ten required minimum-slack feasibility regions and
+both optional hard-recourse strengthenings pass. Required leaf recourse,
+certificate, feasibility, timeout, and worker failure counts are zero. The M
+active path neither imports exhaustive truth nor materializes the Cartesian tap
+product.
+
+On this nine-point instance the factorized master eventually selects all nine
+pure points. This is finite master-driven decomposition, not upfront Cartesian
+enumeration, but it is also not evidence that the visit count scales
+sub-enumeratively. The gate establishes controlled correctness and exactness;
+it does not establish runtime superiority or publication-scale scalability.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -2486,10 +2515,11 @@ The current status is deliberately split:
 The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
-   `(1,-1)`, the corrected case30 B3/B4/B5/M ablation is complete, and the
-   controlled case57 and case118 single-scenario rows are complete. The
-   scenario-consistent B0-B5/M implementation surface is now consolidated;
-   the remaining work is the frozen multi-scenario scale matrix and timed
+   `(1,-1)`, and the controlled two-PST all-leaf M gate now matches it with
+   strict/integrated `PASS`. The corrected case30 B3/B4/B5/M ablation and the
+   controlled case57/case118 single-scenario rows are also complete. The
+   scenario-consistent B0-B5/M implementation surface is consolidated; the
+   remaining work is the frozen multi-scenario scale matrix and timed
    repetitions of the final configuration.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. Current case5 two-PST and case30 four/six-PST

@@ -28,6 +28,7 @@ Status: PASS
 | Demo ring network with PST on ring and nonzero best tap | PASS | `literature/phase_shifter_DistFlow.md` | `results/validation/ring_ac_pst_validation.md` |
 | PST Benders master and second-stage oracle are connected by cuts | PASS | `literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
 | Full Kocuk branch-and-cut and Luo-Mehrotra dual CGLP are connected on PST AC/SOCP | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md` | `results/validation/ring_benders_decomposition.md` |
+| Controlled PGLib case30 factorized Kocuk-Luo closure matches independent nonzero B1 truth | PASS | `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md; literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md; literature/codex_implementation_plan_parametric_obbt_acopf.md` | `results/experiments/pglib_case30_pst2_comparators_complete-recourse-2f0d43b-b1-m-core2-1200s.json` |
 
 ## Closure Evidence
 
@@ -154,6 +155,20 @@ Status: PASS
 - max_residual: `1.591e-12`
 - has_ring_network: `True`
 - pst_on_ring: `True`
+
+## Controlled PGLib Closure Summary
+
+- case: `pglib_opf_case30_ieee`
+- PST branches: `(0,17)`
+- PSTs on cycles: `True`
+- direct tap cost: `0.0`
+- B1 truth tap: `(1,-1)`
+- factorized M tap: `(1,-1)`
+- M LB/UB: `8013.705698956972 / 8013.706667091443`
+- M strict Luo status: `PASS`
+- M integrated Kocuk-Luo status: `PASS`
+- all-leaf parametric master cuts: `5`
+- active path materialized tap product: `False`
 
 ## Interpretation
 
