@@ -24,6 +24,85 @@ from .matpower_uncertainty import (
 )
 
 
+LUO_INITIAL_TAP_POLICIES = frozenset({
+    "master_selected_only",
+    "zero_tap_then_master",
+})
+
+
+@dataclass(frozen=True)
+class DROTrainingSolverConfiguration:
+    method: str
+    max_spatial_nodes: int | None
+    max_wall_seconds: float | None
+    oracle_ac_time_limit_seconds: float
+    scenario_parallel_workers: int
+    scenario_parallel_backend: str
+    ac_solver_threads_per_worker: int
+    perspective_obbt_wall_fraction: float
+    spatial_continuation_wall_fraction: float | None
+    perspective_core_weight: float
+    parametric_obbt_variable_names: tuple[str, ...] | None
+    require_branching_certificate: bool
+    initial_tap_policy: str
+    perspective_prepass_max_rounds: int
+    perspective_prepass_wall_fraction: float
+    use_leaf_parametric_cuts: bool
+    leaf_parametric_wall_fraction: float
+    leaf_artificial_penalty: float
+    leaf_local_parametric_obbt_max_targets: int
+    leaf_local_parametric_obbt_wall_fraction: float
+
+    def __post_init__(self) -> None:
+        if self.method != "M":
+            raise ValueError("DRO training solver method must be M")
+        if self.initial_tap_policy not in LUO_INITIAL_TAP_POLICIES:
+            raise ValueError("DRO Luo initial tap policy is invalid")
+        if (
+            self.parametric_obbt_variable_names is not None
+            and (
+                not self.parametric_obbt_variable_names
+                or any(
+                    not isinstance(value, str) or not value
+                    for value in self.parametric_obbt_variable_names
+                )
+            )
+        ):
+            raise ValueError("DRO pOBBT variable names are invalid")
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            **asdict(self),
+            "parametric_obbt_variable_names": (
+                list(self.parametric_obbt_variable_names)
+                if self.parametric_obbt_variable_names is not None else None
+            ),
+        }
+
+    @classmethod
+    def from_record(
+        cls,
+        record: Mapping[str, object],
+    ) -> DROTrainingSolverConfiguration:
+        if (
+            not isinstance(record, Mapping)
+            or set(record) != {field.name for field in fields(cls)}
+        ):
+            raise ValueError("DRO training solver configuration has an invalid schema")
+        values = dict(record)
+        names = values["parametric_obbt_variable_names"]
+        if names is not None:
+            if not isinstance(names, list):
+                raise ValueError("DRO pOBBT variable names must be an array")
+            values["parametric_obbt_variable_names"] = tuple(names)
+        try:
+            return cls(**values)
+        except TypeError as exc:
+            raise ValueError(
+                "DRO training solver configuration has invalid field types"
+            ) from exc
+
+
 @dataclass(frozen=True)
 class DROTrainingRun:
     policy_name: str
@@ -120,6 +199,7 @@ class MatpowerDROExperimentCheckpoint:
     maximum_mean_cost_increase_fraction: float
     cvar_level: float
     test_confidence_level: float
+    training_solver_configuration: DROTrainingSolverConfiguration
     training_runs: tuple[DROTrainingRun, ...]
     calibration_checkpoint: OutOfSampleEvaluationCheckpoint | None
     test_checkpoint: OutOfSampleEvaluationCheckpoint | None
@@ -222,6 +302,9 @@ class MatpowerDROExperimentCheckpoint:
             ),
             "cvar_level": self.cvar_level,
             "test_confidence_level": self.test_confidence_level,
+            "training_solver_configuration": (
+                self.training_solver_configuration.to_record()
+            ),
             "training_runs": [
                 run.to_record() for run in self.training_runs
             ],
@@ -275,6 +358,11 @@ class MatpowerDROExperimentCheckpoint:
             record["test_batch_fingerprints"]
         )
         values["radius_candidates"] = tuple(record["radius_candidates"])
+        values["training_solver_configuration"] = (
+            DROTrainingSolverConfiguration.from_record(
+                record["training_solver_configuration"]
+            )
+        )
         values["training_runs"] = tuple(
             DROTrainingRun.from_record(value)
             for value in record["training_runs"]
@@ -312,6 +400,7 @@ class MatpowerDROExperimentResult:
     oos_parallel_workers_requested: int
     oos_parallel_backend_requested: str
     oos_ac_solver_threads_per_worker: int
+    training_solver_configuration: DROTrainingSolverConfiguration
     training_runs: tuple[DROTrainingRun, ...]
     calibration_evaluation: OutOfSampleEvaluationResult | None
     radius_decision: RadiusCalibrationDecision | None
@@ -378,6 +467,9 @@ class MatpowerDROExperimentResult:
             "oos_ac_solver_threads_per_worker": (
                 self.oos_ac_solver_threads_per_worker
             ),
+            "training_solver_configuration": (
+                self.training_solver_configuration.to_record()
+            ),
             "training_runs": [asdict(run) for run in self.training_runs],
             "calibration_evaluation": (
                 self.calibration_evaluation.to_record()
@@ -432,9 +524,18 @@ def run_matpower_dro_experiment(
     scenario_parallel_backend: str = "auto",
     ac_solver_threads_per_worker: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
+    spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     require_branching_certificate: bool = False,
+    luo_initial_tap_policy: str = "master_selected_only",
+    perspective_prepass_max_rounds: int = 0,
+    perspective_prepass_wall_fraction: float = 0.25,
+    use_leaf_parametric_cuts: bool = False,
+    leaf_parametric_wall_fraction: float = 0.4,
+    leaf_artificial_penalty: float = 1e6,
+    leaf_local_parametric_obbt_max_targets: int = 0,
+    leaf_local_parametric_obbt_wall_fraction: float = 0.4,
     oos_ac_time_limit_seconds_per_solve: float = 60.0,
     oos_ac_relative_gap_tolerance: float = 1e-6,
     oos_parallel_workers: int = 1,
@@ -505,6 +606,41 @@ def run_matpower_dro_experiment(
         solver_threads_per_worker=oos_ac_solver_threads_per_worker,
     )
 
+    training_solver_configuration = DROTrainingSolverConfiguration(
+        method="M",
+        max_spatial_nodes=max_spatial_nodes,
+        max_wall_seconds=luo_max_wall_seconds,
+        oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
+        scenario_parallel_workers=scenario_parallel_workers,
+        scenario_parallel_backend=scenario_parallel_backend,
+        ac_solver_threads_per_worker=ac_solver_threads_per_worker,
+        perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
+        spatial_continuation_wall_fraction=(
+            spatial_continuation_wall_fraction
+        ),
+        perspective_core_weight=perspective_core_weight,
+        parametric_obbt_variable_names=(
+            tuple(parametric_obbt_variable_names)
+            if parametric_obbt_variable_names is not None else None
+        ),
+        require_branching_certificate=require_branching_certificate,
+        initial_tap_policy=luo_initial_tap_policy,
+        perspective_prepass_max_rounds=perspective_prepass_max_rounds,
+        perspective_prepass_wall_fraction=perspective_prepass_wall_fraction,
+        use_leaf_parametric_cuts=use_leaf_parametric_cuts,
+        leaf_parametric_wall_fraction=leaf_parametric_wall_fraction,
+        leaf_artificial_penalty=leaf_artificial_penalty,
+        leaf_local_parametric_obbt_max_targets=(
+            leaf_local_parametric_obbt_max_targets
+        ),
+        leaf_local_parametric_obbt_wall_fraction=(
+            leaf_local_parametric_obbt_wall_fraction
+        ),
+    )
+    initial_tap_vector = (
+        tuple(0 for _device in study.pst_devices)
+        if luo_initial_tap_policy == "zero_tap_then_master" else None
+    )
     common_solver_kwargs = {
         "method": "M",
         "max_spatial_nodes": max_spatial_nodes,
@@ -514,9 +650,24 @@ def run_matpower_dro_experiment(
         "scenario_parallel_backend": scenario_parallel_backend,
         "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
         "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
+        "spatial_continuation_wall_fraction": (
+            spatial_continuation_wall_fraction
+        ),
         "perspective_core_weight": perspective_core_weight,
         "parametric_obbt_variable_names": parametric_obbt_variable_names,
         "require_branching_certificate": require_branching_certificate,
+        "initial_tap_vector": initial_tap_vector,
+        "perspective_prepass_max_rounds": perspective_prepass_max_rounds,
+        "perspective_prepass_wall_fraction": perspective_prepass_wall_fraction,
+        "use_leaf_parametric_cuts": use_leaf_parametric_cuts,
+        "leaf_parametric_wall_fraction": leaf_parametric_wall_fraction,
+        "leaf_artificial_penalty": leaf_artificial_penalty,
+        "leaf_local_parametric_obbt_max_targets": (
+            leaf_local_parametric_obbt_max_targets
+        ),
+        "leaf_local_parametric_obbt_wall_fraction": (
+            leaf_local_parametric_obbt_wall_fraction
+        ),
     }
     expected_training = _training_policy_specs(
         radii,
@@ -531,6 +682,7 @@ def run_matpower_dro_experiment(
         maximum_mean_cost_increase_fraction,
         cvar_level,
         test_confidence_level,
+        training_solver_configuration,
     )
     if checkpoint is not None:
         _validate_dro_checkpoint(
@@ -581,6 +733,7 @@ def run_matpower_dro_experiment(
         oos_parallel_workers,
         oos_parallel_backend,
         oos_ac_solver_threads_per_worker,
+        training_solver_configuration,
         training_runs,
     )
     if any(not run.has_ac_incumbent for run in training_runs):
@@ -771,6 +924,15 @@ def render_matpower_dro_experiment_report(
         f"- radius candidates: `{result.radius_candidates}`",
         f"- CVaR level: `{result.cvar_level}`",
         f"- held-out confidence level: `{result.test_confidence_level}`",
+        "- training algorithm: "
+        f"`{result.training_solver_configuration.method}/"
+        f"{result.training_solver_configuration.initial_tap_policy}/"
+        "leaf-parametric="
+        f"{result.training_solver_configuration.use_leaf_parametric_cuts}`",
+        "- training spatial nodes/continuation/leaf wall: "
+        f"`{result.training_solver_configuration.max_spatial_nodes}/"
+        f"{result.training_solver_configuration.spatial_continuation_wall_fraction}/"
+        f"{result.training_solver_configuration.leaf_parametric_wall_fraction}`",
         "- OOS requested workers/backend/threads: "
         f"`{result.oos_parallel_workers_requested}/"
         f"{result.oos_parallel_backend_requested}/"
@@ -864,6 +1026,7 @@ def _new_dro_checkpoint(
     maximum_mean_cost_increase_fraction,
     cvar_level,
     test_confidence_level,
+    training_solver_configuration,
 ):
     return MatpowerDROExperimentCheckpoint(
         case_name=study.network.name,
@@ -889,6 +1052,7 @@ def _new_dro_checkpoint(
         ),
         cvar_level=cvar_level,
         test_confidence_level=test_confidence_level,
+        training_solver_configuration=training_solver_configuration,
         training_runs=(),
         calibration_checkpoint=None,
         test_checkpoint=None,
@@ -1170,6 +1334,7 @@ def _base_result(
     oos_parallel_workers,
     oos_parallel_backend,
     oos_ac_solver_threads_per_worker,
+    training_solver_configuration,
     training_runs,
 ):
     return {
@@ -1205,6 +1370,7 @@ def _base_result(
         "oos_ac_solver_threads_per_worker": (
             oos_ac_solver_threads_per_worker
         ),
+        "training_solver_configuration": training_solver_configuration,
         "training_runs": training_runs,
     }
 

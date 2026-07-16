@@ -87,6 +87,49 @@ def _evaluation(plan, role, policy_names):
     }
 
 
+def _training_solver_configuration(plan):
+    return {
+        "method": "M",
+        "max_spatial_nodes": plan.config.max_spatial_nodes,
+        "max_wall_seconds": plan.config.luo_max_wall_seconds,
+        "oracle_ac_time_limit_seconds": (
+            plan.config.oracle_ac_time_limit_seconds
+        ),
+        "scenario_parallel_workers": plan.config.scenario_parallel_workers,
+        "scenario_parallel_backend": plan.config.scenario_parallel_backend,
+        "ac_solver_threads_per_worker": (
+            plan.config.ac_solver_threads_per_worker
+        ),
+        "perspective_obbt_wall_fraction": (
+            plan.config.perspective_obbt_wall_fraction
+        ),
+        "spatial_continuation_wall_fraction": (
+            plan.config.spatial_continuation_wall_fraction
+        ),
+        "perspective_core_weight": 0.9,
+        "parametric_obbt_variable_names": [
+            name
+            for branch_index in plan.pst_branch_indices
+            for name in (f"cij_{branch_index}", f"sij_{branch_index}")
+        ],
+        "require_branching_certificate": True,
+        "initial_tap_policy": "zero_tap_then_master",
+        "perspective_prepass_max_rounds": 0,
+        "perspective_prepass_wall_fraction": 0.25,
+        "use_leaf_parametric_cuts": True,
+        "leaf_parametric_wall_fraction": (
+            plan.config.leaf_parametric_wall_fraction
+        ),
+        "leaf_artificial_penalty": plan.config.leaf_artificial_penalty,
+        "leaf_local_parametric_obbt_max_targets": (
+            plan.config.leaf_local_parametric_obbt_max_targets
+        ),
+        "leaf_local_parametric_obbt_wall_fraction": (
+            plan.config.leaf_local_parametric_obbt_wall_fraction
+        ),
+    }
+
+
 def _passing_artifact(plan):
     radius_names = (
         "saa_rho0",
@@ -183,6 +226,9 @@ def _passing_artifact(plan):
         "oos_ac_solver_threads_per_worker": (
             plan.config.oos_ac_solver_threads_per_worker
         ),
+        "training_solver_configuration": (
+            _training_solver_configuration(plan)
+        ),
         "training_runs": training,
         "calibration_evaluation": _evaluation(plan, "CALIBRATION", radius_names),
         "radius_decision": {
@@ -239,9 +285,9 @@ class PGLibG4ProtocolTests(unittest.TestCase):
 
         self.assertEqual(
             self.plan.fingerprint,
-            "fe7090062fa5694203d5e0dd8631dbf49f752cb4ac8d9698331995b1291b6d9a",
+            "73b3d3966d9049f8536084a479c703f40905487e5f8ed4b32dfed5f7d6931355",
         )
-        self.assertEqual(self.plan.protocol_version, "g4_solver_certified_v3")
+        self.assertEqual(self.plan.protocol_version, "g4_solver_certified_v4")
         self.assertEqual(self.plan.checkpoint_version, G4_CHECKPOINT_VERSION)
         self.assertEqual(self.plan.pst_branch_indices, (0, 17))
         self.assertEqual(self.plan.pst_endpoints, ((1, 2), (12, 15)))
@@ -286,6 +332,12 @@ class PGLibG4ProtocolTests(unittest.TestCase):
         self.assertEqual(parsed.protocol_plan_fingerprint, self.plan.fingerprint)
         self.assertEqual(parsed.radius_candidates, self.plan.config.radius_candidates)
         self.assertTrue(parsed.require_branching_certificate)
+        self.assertTrue(parsed.use_leaf_parametric_cuts)
+        self.assertEqual(parsed.luo_initial_tap_policy, "zero_tap_then_master")
+        self.assertEqual(parsed.max_spatial_nodes, 7)
+        self.assertEqual(parsed.perspective_obbt_wall_fraction, 0.06)
+        self.assertEqual(parsed.spatial_continuation_wall_fraction, 0.5)
+        self.assertEqual(parsed.leaf_parametric_wall_fraction, 0.35)
         self.assertEqual(parsed.checkpoint_path, checkpoint)
         self.assertFalse(parsed.resume_from_checkpoint)
 
@@ -300,6 +352,10 @@ class PGLibG4ProtocolTests(unittest.TestCase):
     def test_weakened_protocol_and_changed_plan_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "branching certificate"):
             replace(self.plan.config, require_branching_certificate=False)
+        with self.assertRaisesRegex(ValueError, "all-leaf"):
+            replace(self.plan.config, use_leaf_parametric_cuts=False)
+        with self.assertRaisesRegex(ValueError, "zero_tap_then_master"):
+            replace(self.plan.config, luo_initial_tap_policy="master_selected_only")
         with self.assertRaisesRegex(ValueError, "at least 20"):
             replace(self.plan.config, test_batch_count=19)
         with self.assertRaisesRegex(ValueError, "design-power floor"):

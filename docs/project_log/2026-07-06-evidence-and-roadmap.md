@@ -2836,3 +2836,42 @@ large run for a valid decomposition.
   correctness/exactness gate. Transactions readiness remains `PARTIAL`: the
   next main evidence is multi-scenario/DRO scale and repeated comparative
   performance, not another small exactness rerun.
+
+## 2026-07-17 G4 Training-Path Audit And Solver Contract V4
+
+- Before launching the newly available heavy compute window, audited the exact
+  command produced by every registered G4 plan. The V3 path still called M
+  without all-leaf parametric cuts and with master-only initialization,
+  31 spatial nodes, `0.5` pOBBT wall share, and a `300 s` AC recovery limit.
+  It therefore did not execute the solver configuration that closed the
+  controlled case30 Kocuk-Luo gate. Starting that campaign would have been a
+  high-cost test of an obsolete path rather than current-algorithm evidence.
+- Threaded the complete training solver contract through the DRO API, CLI,
+  raw result, report, and resumable checkpoint identity. The contract now
+  records zero-tap initialization, spatial continuation, perspective prepass,
+  all-leaf parametric CGLP, complete-recourse penalty, node-local pOBBT target
+  limit, and all wall fractions. Resume under a changed training algorithm is
+  rejected instead of silently reusing an incompatible prefix.
+- Promoted the still-unexecuted formal protocol to
+  `g4_solver_certified_v4` with checkpoint schema
+  `pglib_g4_checkpoint_v2`. All three plans freeze the positive controlled
+  configuration: `zero_tap_then_master`, seven spatial nodes, pOBBT fraction
+  `0.06`, continuation fraction `0.5`, leaf fraction `0.35`, artificial
+  penalty `1e6`, zero leaf-local pOBBT targets, 60-second AC recovery, and a
+  required spatial branching certificate. No scenario, radius, held-out
+  sample, statistical rule, PST placement, tap domain, tap cost, or declared
+  total wall budget changed.
+- New plan fingerprints are `e5b39987...b813d0` (case5),
+  `12b63849...12799a` (case14), and `73b3d396...931355` (case30); the suite
+  fingerprint is `0c1c4462...ac0c2a`. All three registered plan-only
+  reconstructions and the suite plan pass. The focused DRO/OOS/uncertainty/G4
+  regression passes 44 tests. This is execution-path closure, not empirical
+  G4 evidence.
+- The compute go/no-go rule is now explicit. First run a separate-seed,
+  small-batch `PILOT / NOT FORMAL` case5 experiment through the exact V4
+  training path. It must return solver-certified strict/integrated PASS for
+  every training policy, a nonzero selected tap, and a positive held-out risk
+  direction without opening any formal TEST split. Only then is a controlled
+  heavier case30 bridge or a formal registered run eligible. A PARTIAL row,
+  identical SAA/DRO taps with no risk effect, or adverse held-out direction
+  stops escalation rather than triggering a longer retry.

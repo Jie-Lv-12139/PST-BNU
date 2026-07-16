@@ -106,6 +106,11 @@ class MatpowerDROExperimentTests(unittest.TestCase):
             scenario_parallel_workers=2,
             scenario_parallel_backend="spawn_process",
             ac_solver_threads_per_worker=3,
+            spatial_continuation_wall_fraction=0.5,
+            luo_initial_tap_policy="zero_tap_then_master",
+            use_leaf_parametric_cuts=True,
+            leaf_parametric_wall_fraction=0.35,
+            leaf_local_parametric_obbt_max_targets=2,
             solve_luo=solve_luo,
             solve_ac=solve_ac,
         )
@@ -123,6 +128,30 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         self.assertTrue(
             all(call["ac_solver_threads_per_worker"] == 3 for call in solve_calls)
         )
+        self.assertTrue(
+            all(
+                call["spatial_continuation_wall_fraction"] == 0.5
+                for call in solve_calls
+            )
+        )
+        self.assertTrue(
+            all(call["initial_tap_vector"] == (0,) for call in solve_calls)
+        )
+        self.assertTrue(
+            all(call["use_leaf_parametric_cuts"] for call in solve_calls)
+        )
+        self.assertTrue(
+            all(
+                call["leaf_parametric_wall_fraction"] == 0.35
+                for call in solve_calls
+            )
+        )
+        self.assertTrue(
+            all(
+                call["leaf_local_parametric_obbt_max_targets"] == 2
+                for call in solve_calls
+            )
+        )
         self.assertEqual(result.status, "PASS")
         self.assertEqual(result.radius_decision.selected_total_variation_radius, 0.1)
         self.assertEqual(result.dro_vs_saa_assessment.status, "PASS")
@@ -131,6 +160,13 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         self.assertEqual(result.oos_parallel_backend_requested, "auto")
         self.assertEqual(result.test_evaluation.parallel_backend, "sequential")
         self.assertEqual(result.test_evaluation.parallel_workers_effective, 1)
+        self.assertTrue(
+            result.training_solver_configuration.use_leaf_parametric_cuts
+        )
+        self.assertEqual(
+            result.training_solver_configuration.initial_tap_policy,
+            "zero_tap_then_master",
+        )
         self.assertEqual(
             result.termination_reason,
             "held_out_dro_benefit_certified",

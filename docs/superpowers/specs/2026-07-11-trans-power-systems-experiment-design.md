@@ -714,7 +714,7 @@ dropped from the denominator.
 
 The spatial/OOS G4 suite is registered but not executed at this implementation
 checkpoint. It contains case5, case14, and case30, all under one immutable
-`g4_solver_certified_v3` statistical/solver/resource/restart contract. Inspecting the
+`g4_solver_certified_v4` statistical/solver/resource/restart contract. Inspecting the
 complete suite is computation-light and writes no state or result files:
 
 ```bash
@@ -724,9 +724,9 @@ env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g4_suite.py \
 ```
 
 The suite fingerprint is
-`db480a53a92a7aad91b470f4a518a2309e27561b1d7b340f751be54816f79d5f`.
-Its component fingerprints are `1393cc06...30e44` for case5,
-`97d416b1...fbd64` for case14, and `fe709006...b6d9a` for case30. The selected
+`0c1c44626d837d2f48020f0d1d095c8fec6fbf47b4b76fe2015ccf72f3ac0c2a`.
+Its component fingerprints are `e5b39987...b813d0` for case5,
+`12b63849...12799a` for case14, and `73b3d396...931355` for case30. The selected
 cycle branches are `(5,2)`, `(1)`, and `(0,17)` respectively. Case5 and case30
 use two zero-cost PSTs with three taps each; case14 uses one zero-cost PST with
 seven taps. Case5/case14 placement is firewalled to identity, zero-tap loading
@@ -739,7 +739,11 @@ branching certificate, and four one-thread workers for both training and OOS
 stages. Each contains `1140` unique factor rows, `1600` calibration AC requests,
 `1440-2160` test requests, and a `72000 s` process timeout around `65400 s` of
 declared solver wall budgets. The full suite contains `3420` factor rows and at
-most `11280` OOS AC requests.
+most `11280` OOS AC requests. The frozen M path is the controlled-closure
+configuration rather than the obsolete default: `zero_tap_then_master`, seven
+spatial nodes, pOBBT/continuation/leaf wall fractions `0.06/0.5/0.35`,
+all-leaf parametric CGLP, `1e6` complete-recourse penalty, zero leaf-local pOBBT
+targets, and `60 s` AC recovery.
 
 When the resource-enabled machine is available, execute exactly the three
 registered plans in increasing case size, checking the terminal audit state
@@ -771,7 +775,8 @@ Each runner writes a frozen plan and execution ledger, raw results, a rendered
 report, and a self-contained TRAIN/CALIBRATION/TEST factor manifest, then audits
 all of them against its registration. Changing batch counts, seeds, confidence
 level, branching requirement, or any other formal knob changes the fingerprint
-and cannot enter the suite. The `pglib_g4_checkpoint_v1` file accepts only
+and cannot enter the suite. The `pglib_g4_checkpoint_v2` file binds the full
+training solver configuration and accepts only
 solver-certified training prefixes and complete ordered OOS batch prefixes;
 radius calibration is recomputed before TEST. Checkpoints are atomically
 written, payload-hashed, and sealed in per-attempt state. Completed policies and

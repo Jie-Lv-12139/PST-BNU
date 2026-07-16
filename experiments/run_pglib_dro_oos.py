@@ -101,7 +101,40 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=0.5,
     )
+    parser.add_argument(
+        "--spatial-continuation-wall-fraction",
+        type=float,
+        default=0.25,
+    )
     parser.add_argument("--require-branching-certificate", action="store_true")
+    parser.add_argument(
+        "--luo-initial-tap-policy",
+        choices=("master_selected_only", "zero_tap_then_master"),
+        default="master_selected_only",
+    )
+    parser.add_argument("--perspective-prepass-max-rounds", type=int, default=0)
+    parser.add_argument(
+        "--perspective-prepass-wall-fraction",
+        type=float,
+        default=0.25,
+    )
+    parser.add_argument("--use-leaf-parametric-cuts", action="store_true")
+    parser.add_argument(
+        "--leaf-parametric-wall-fraction",
+        type=float,
+        default=0.4,
+    )
+    parser.add_argument("--leaf-artificial-penalty", type=float, default=1e6)
+    parser.add_argument(
+        "--leaf-local-parametric-obbt-max-targets",
+        type=int,
+        default=0,
+    )
+    parser.add_argument(
+        "--leaf-local-parametric-obbt-wall-fraction",
+        type=float,
+        default=0.4,
+    )
     parser.add_argument(
         "--oos-ac-time-limit-seconds-per-solve",
         type=float,
@@ -248,8 +281,25 @@ def main() -> None:
         scenario_parallel_backend=args.scenario_parallel_backend,
         ac_solver_threads_per_worker=args.ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=args.perspective_obbt_wall_fraction,
+        spatial_continuation_wall_fraction=(
+            args.spatial_continuation_wall_fraction
+        ),
         parametric_obbt_variable_names=variable_names,
         require_branching_certificate=args.require_branching_certificate,
+        luo_initial_tap_policy=args.luo_initial_tap_policy,
+        perspective_prepass_max_rounds=args.perspective_prepass_max_rounds,
+        perspective_prepass_wall_fraction=(
+            args.perspective_prepass_wall_fraction
+        ),
+        use_leaf_parametric_cuts=args.use_leaf_parametric_cuts,
+        leaf_parametric_wall_fraction=args.leaf_parametric_wall_fraction,
+        leaf_artificial_penalty=args.leaf_artificial_penalty,
+        leaf_local_parametric_obbt_max_targets=(
+            args.leaf_local_parametric_obbt_max_targets
+        ),
+        leaf_local_parametric_obbt_wall_fraction=(
+            args.leaf_local_parametric_obbt_wall_fraction
+        ),
         oos_ac_time_limit_seconds_per_solve=(
             args.oos_ac_time_limit_seconds_per_solve
         ),

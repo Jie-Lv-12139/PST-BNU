@@ -557,7 +557,8 @@ issued. Radius selection is recomputed from the complete cached CALIBRATION
 rows; no radius decision or TEST-derived choice is trusted from the
 checkpoint.
 
-The `pglib_g4_checkpoint_v1` envelope binds the protocol ID and plan
+The `pglib_g4_checkpoint_v2` envelope binds the protocol ID, exact training
+solver configuration, and plan
 fingerprint and hashes the complete checkpoint payload. Writes use atomic file
 replacement. The formal runner also seals the resulting checkpoint-file hash
 after every process attempt. `--resume` is accepted only with the exact frozen
@@ -573,13 +574,13 @@ radius calibration, and held-out inference are unchanged.
 
 Formal G4 evidence is pre-registered as a three-instance suite rather than a
 mutable command or the first favorable run. The frozen protocol version is
-`g4_solver_certified_v3`; its three plans are:
+`g4_solver_certified_v4`; its three plans are:
 
 | case | PST cycle branches | tap domains | plan fingerprint |
 | --- | --- | --- | --- |
-| PGLib case5 | `(5,2)` | `(-1,0,1)^2` | `1393cc06...30e44` |
-| PGLib case14 | `(1)` | `(-3,-2,-1,0,1,2,3)` | `97d416b1...fbd64` |
-| PGLib case30 | `(0,17)` | `(-1,0,1)^2` | `fe709006...b6d9a` |
+| PGLib case5 | `(5,2)` | `(-1,0,1)^2` | `e5b39987...b813d0` |
+| PGLib case14 | `(1)` | `(-3,-2,-1,0,1,2,3)` | `12b63849...12799a` |
+| PGLib case30 | `(0,17)` | `(-1,0,1)^2` | `73b3d396...931355` |
 
 Every PST is on a cycle and has zero tap cost. The case5 and case14 placement
 references come from existing complete benchmark artifacts, but a strict
@@ -592,9 +593,16 @@ the selected branches. Case30 retains its independently predeclared audited
 pilot reference.
 
 All three protocols share exactly one statistical, solver, and resource
-contract: radii `(0,0.05,0.1,0.2)`, `CVaR_0.95`, paired `95%` intervals, fixed
-seeds, required integrated spatial-branching certificates, and separate
-four-worker/one-thread training and OOS stages. Each generated split contains
+contract. The M training path now freezes the configuration that passed the
+controlled case30 closure: `zero_tap_then_master`, seven spatial nodes,
+all-leaf parametric CGLP, leaf wall fraction `0.35`, continuation fraction
+`0.5`, pOBBT wall fraction `0.06`, zero leaf-local pOBBT targets, and the
+`1e6` complete-recourse penalty. Every artifact records this full solver
+configuration, every checkpoint binds it, and the G4 auditor rejects any
+drift. The statistical contract uses radii `(0,0.05,0.1,0.2)`, `CVaR_0.95`,
+paired `95%` intervals, fixed seeds, required integrated spatial-branching
+certificates, and separate four-worker/one-thread training and OOS stages.
+Each generated split contains
 `20` TRAIN rows, `20 x 20` CALIBRATION rows, and `36 x 20` TEST rows, for
 `1140` unique factor rows. Each protocol requires `1600` calibration ACOPFs
 and `1440-2160` TEST ACOPFs, for at most `3760`; its declared solver-wall sum is
@@ -603,7 +611,7 @@ freezes `3420` unique factor rows, at most `11280` OOS AC requests, and a serial
 declared solver-wall upper bound of `196200 s`.
 
 The suite fingerprint is
-`db480a53a92a7aad91b470f4a518a2309e27561b1d7b340f751be54816f79d5f`.
+`0c1c44626d837d2f48020f0d1d095c8fec6fbf47b4b76fe2015ccf72f3ac0c2a`.
 All three artifacts must be complete and audit-eligible. Only then is suite G4
 `PASS` when at least two protocols pass and the case30 anchor is one of them.
 Two favorable small cases with a negative case30 anchor produce

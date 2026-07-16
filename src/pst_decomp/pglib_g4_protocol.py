@@ -18,8 +18,8 @@ from .matpower_uncertainty import (
 from .pglib_small_case_matrix import build_named_publication_study
 
 
-G4_PROTOCOL_VERSION = "g4_solver_certified_v3"
-G4_CHECKPOINT_VERSION = "pglib_g4_checkpoint_v1"
+G4_PROTOCOL_VERSION = "g4_solver_certified_v4"
+G4_CHECKPOINT_VERSION = "pglib_g4_checkpoint_v2"
 G4_DECISION_RULE = (
     "solver_certified_nonzero_pst_dual_baseline_held_out_paired_95ci"
 )
@@ -68,7 +68,14 @@ class G4ProtocolConfig:
     scenario_parallel_backend: str
     ac_solver_threads_per_worker: int
     perspective_obbt_wall_fraction: float
+    spatial_continuation_wall_fraction: float
     require_branching_certificate: bool
+    luo_initial_tap_policy: str
+    use_leaf_parametric_cuts: bool
+    leaf_parametric_wall_fraction: float
+    leaf_artificial_penalty: float
+    leaf_local_parametric_obbt_max_targets: int
+    leaf_local_parametric_obbt_wall_fraction: float
     oos_ac_time_limit_seconds_per_solve: float
     oos_ac_relative_gap_tolerance: float
     oos_parallel_workers: int
@@ -240,10 +247,42 @@ class G4ProtocolConfig:
             or not 0.0 < self.perspective_obbt_wall_fraction < 1.0
         ):
             raise ValueError("G4 pOBBT wall fraction must lie in (0,1)")
+        if (
+            not math.isfinite(self.spatial_continuation_wall_fraction)
+            or not 0.0 < self.spatial_continuation_wall_fraction < 1.0
+        ):
+            raise ValueError(
+                "G4 spatial continuation wall fraction must lie in (0,1)"
+            )
         if self.require_branching_certificate is not True:
             raise ValueError(
                 "formal G4 training requires the integrated spatial branching certificate"
             )
+        if self.luo_initial_tap_policy != "zero_tap_then_master":
+            raise ValueError(
+                "formal G4 training requires zero_tap_then_master initialization"
+            )
+        if self.use_leaf_parametric_cuts is not True:
+            raise ValueError(
+                "formal G4 training requires all-leaf parametric CGLP cuts"
+            )
+        for value, label in (
+            (self.leaf_parametric_wall_fraction, "G4 leaf-parametric wall fraction"),
+            (
+                self.leaf_local_parametric_obbt_wall_fraction,
+                "G4 leaf-local pOBBT wall fraction",
+            ),
+        ):
+            if not math.isfinite(value) or not 0.0 < value < 1.0:
+                raise ValueError(f"{label} must lie in (0,1)")
+        _positive_finite(
+            self.leaf_artificial_penalty,
+            "G4 leaf artificial penalty",
+        )
+        _nonnegative_integer(
+            self.leaf_local_parametric_obbt_max_targets,
+            "G4 leaf-local pOBBT target limit",
+        )
         if (
             not math.isfinite(self.oos_ac_relative_gap_tolerance)
             or self.oos_ac_relative_gap_tolerance < 0.0
@@ -916,6 +955,56 @@ def _audit_g4_identity(plan, record, errors):
         "oos_ac_solver_threads_per_worker": (
             plan.config.oos_ac_solver_threads_per_worker
         ),
+        "training_solver_configuration": {
+            "method": "M",
+            "max_spatial_nodes": plan.config.max_spatial_nodes,
+            "max_wall_seconds": plan.config.luo_max_wall_seconds,
+            "oracle_ac_time_limit_seconds": (
+                plan.config.oracle_ac_time_limit_seconds
+            ),
+            "scenario_parallel_workers": (
+                plan.config.scenario_parallel_workers
+            ),
+            "scenario_parallel_backend": (
+                plan.config.scenario_parallel_backend
+            ),
+            "ac_solver_threads_per_worker": (
+                plan.config.ac_solver_threads_per_worker
+            ),
+            "perspective_obbt_wall_fraction": (
+                plan.config.perspective_obbt_wall_fraction
+            ),
+            "spatial_continuation_wall_fraction": (
+                plan.config.spatial_continuation_wall_fraction
+            ),
+            "perspective_core_weight": 0.9,
+            "parametric_obbt_variable_names": [
+                name
+                for branch_index in plan.pst_branch_indices
+                for name in (f"cij_{branch_index}", f"sij_{branch_index}")
+            ],
+            "require_branching_certificate": (
+                plan.config.require_branching_certificate
+            ),
+            "initial_tap_policy": plan.config.luo_initial_tap_policy,
+            "perspective_prepass_max_rounds": 0,
+            "perspective_prepass_wall_fraction": 0.25,
+            "use_leaf_parametric_cuts": (
+                plan.config.use_leaf_parametric_cuts
+            ),
+            "leaf_parametric_wall_fraction": (
+                plan.config.leaf_parametric_wall_fraction
+            ),
+            "leaf_artificial_penalty": (
+                plan.config.leaf_artificial_penalty
+            ),
+            "leaf_local_parametric_obbt_max_targets": (
+                plan.config.leaf_local_parametric_obbt_max_targets
+            ),
+            "leaf_local_parametric_obbt_wall_fraction": (
+                plan.config.leaf_local_parametric_obbt_wall_fraction
+            ),
+        },
         "checkpoint_version": G4_CHECKPOINT_VERSION,
         "checkpoint_plan_fingerprint": plan.fingerprint,
         "checkpoint_complete": True,
@@ -1273,6 +1362,18 @@ def _g4_command_template(config):
         str(config.ac_solver_threads_per_worker),
         "--perspective-obbt-wall-fraction",
         _float_token(config.perspective_obbt_wall_fraction),
+        "--spatial-continuation-wall-fraction",
+        _float_token(config.spatial_continuation_wall_fraction),
+        "--luo-initial-tap-policy",
+        config.luo_initial_tap_policy,
+        "--leaf-parametric-wall-fraction",
+        _float_token(config.leaf_parametric_wall_fraction),
+        "--leaf-artificial-penalty",
+        _float_token(config.leaf_artificial_penalty),
+        "--leaf-local-parametric-obbt-max-targets",
+        str(config.leaf_local_parametric_obbt_max_targets),
+        "--leaf-local-parametric-obbt-wall-fraction",
+        _float_token(config.leaf_local_parametric_obbt_wall_fraction),
         "--oos-ac-time-limit-seconds-per-solve",
         _float_token(config.oos_ac_time_limit_seconds_per_solve),
         "--oos-ac-relative-gap-tolerance",
@@ -1294,6 +1395,8 @@ def _g4_command_template(config):
     )
     if config.require_branching_certificate:
         command += ("--require-branching-certificate",)
+    if config.use_leaf_parametric_cuts:
+        command += ("--use-leaf-parametric-cuts",)
     return command
 
 
