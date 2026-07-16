@@ -163,6 +163,51 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         self.assertGreater(bundle.max_dual_relative_gap, 1e-9)
         self.assertTrue(bundle.dual_audit_pass)
 
+    def test_failed_dual_gap_uses_bounded_numerical_refinement(self):
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+
+        def recourse(gap, profile):
+            return MatpowerPerspectiveRecourseCut(
+                coefficients=tuple(0.0 for _value in anchor),
+                constant=0.0,
+                anchor=anchor,
+                primal_objective=20000.0,
+                dual_objective=20000.0 - gap,
+                dual_objective_gap=gap,
+                solver_status="optimal",
+                numerical_profile=profile,
+            )
+
+        with patch.object(
+            leaf_parametric_module,
+            "solve_matpower_perspective_complete_recourse_cut",
+            side_effect=(
+                recourse(0.01, "default"),
+                recourse(1e-5, "balanced_equilibration"),
+            ),
+        ) as solve_cut:
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (self.spatial.leaves[0],),
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertEqual(bundle.refinement_solve_count, 1)
+        self.assertEqual(bundle.refined_leaf_count, 1)
+        self.assertEqual(bundle.refinement_solver_failure_count, 0)
+        self.assertEqual(
+            bundle.cuts[0].cut.numerical_profile,
+            "balanced_equilibration",
+        )
+        self.assertEqual(solve_cut.call_count, 2)
+        self.assertNotIn("numerical_profile", solve_cut.call_args_list[0].kwargs)
+        self.assertEqual(
+            solve_cut.call_args_list[1].kwargs["numerical_profile"],
+            "balanced_equilibration",
+        )
+
     def test_leaf_cglp_closes_selected_spatial_lower_bound(self):
         cut = self.cglp.scenario_cut
         selected_value = cut.value(self.layout.encode(self.taps))

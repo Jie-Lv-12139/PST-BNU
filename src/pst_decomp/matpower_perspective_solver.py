@@ -12,6 +12,11 @@ from .ring_socp_duals import audit_problem_duals
 
 
 SOLVED_STATUSES = frozenset({"optimal", "optimal_inaccurate"})
+PERSPECTIVE_NUMERICAL_PROFILES = frozenset({
+    "default",
+    "balanced_equilibration",
+    "wide_equilibration",
+})
 
 
 class PerspectiveSolverFailure(RuntimeError):
@@ -80,8 +85,11 @@ def solve_perspective_problem(
     objective_constant: float,
     *,
     time_limit_seconds: float | None = None,
+    numerical_profile: str = "default",
 ) -> tuple[float, float, float]:
     time_limit = normalise_perspective_time_limit(time_limit_seconds)
+    if numerical_profile not in PERSPECTIVE_NUMERICAL_PROFILES:
+        raise ValueError("unknown perspective numerical profile")
     solve_options = {
         "solver": "CLARABEL",
         "tol_gap_abs": 1e-10,
@@ -89,6 +97,18 @@ def solve_perspective_problem(
         "tol_feas": 1e-10,
         "max_iter": 1000,
     }
+    if numerical_profile == "balanced_equilibration":
+        solve_options.update({
+            "equilibrate_max_iter": 20,
+            "equilibrate_min_scaling": 1e-6,
+            "equilibrate_max_scaling": 1e6,
+        })
+    elif numerical_profile == "wide_equilibration":
+        solve_options.update({
+            "equilibrate_max_iter": 50,
+            "equilibrate_min_scaling": 1e-8,
+            "equilibrate_max_scaling": 1e8,
+        })
     if time_limit is not None:
         solve_options["time_limit"] = time_limit
     try:

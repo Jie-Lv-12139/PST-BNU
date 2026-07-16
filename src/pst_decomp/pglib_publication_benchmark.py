@@ -195,6 +195,8 @@ class PGLibLeafParametricFailure:
     dual_relative_gap: float
     artificial_slack: float
     selected_closure_gap: float
+    solver_status: str
+    numerical_profile: str
 
 
 @dataclass(frozen=True)
@@ -1509,6 +1511,11 @@ def _luo_row(result: MatpowerLuoResult):
             or getattr(result, "leaf_parametric_solver_failure_count", 0)
             or getattr(result, "leaf_parametric_certificate_failure_count", 0)
             or getattr(result, "leaf_parametric_time_limit_count", 0)
+            or getattr(
+                result,
+                "leaf_parametric_refinement_solver_failure_count",
+                0,
+            )
             or getattr(result, "scenario_parallel_worker_failure_count", 0)
             else result.status
         ),
@@ -1528,6 +1535,7 @@ def _luo_row(result: MatpowerLuoResult):
             + len(result.oracles)
             + prepass_oracle_calls
             + getattr(result, "leaf_parametric_attempted_leaf_count", 0)
+            + getattr(result, "leaf_parametric_refinement_solve_count", 0)
         ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
@@ -1586,6 +1594,22 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(
                     result,
                     "leaf_parametric_softened_dual_row_count",
+                    0,
+                ),
+            ),
+            (
+                "leaf_parametric_refinement_solve",
+                getattr(result, "leaf_parametric_refinement_solve_count", 0),
+            ),
+            (
+                "leaf_parametric_refined_leaf",
+                getattr(result, "leaf_parametric_refined_leaf_count", 0),
+            ),
+            (
+                "leaf_parametric_refinement_solver_failure",
+                getattr(
+                    result,
+                    "leaf_parametric_refinement_solver_failure_count",
                     0,
                 ),
             ),
@@ -1799,6 +1823,8 @@ def _leaf_parametric_failures(result) -> tuple[PGLibLeafParametricFailure, ...]:
                 dual_relative_gap=failure.dual_relative_gap,
                 artificial_slack=failure.artificial_slack,
                 selected_closure_gap=failure.selected_closure_gap,
+                solver_status=failure.solver_status,
+                numerical_profile=failure.numerical_profile,
             ))
     return tuple(records)
 
@@ -2013,13 +2039,14 @@ def render_pglib_publication_benchmark_report(
             "",
             "## Leaf Certificate Failures",
             "",
-            "| Method | Scenario | Tap | Leaf | Reason | Fixed status | Primal | Absolute gap | Relative gap | Artificial slack | Closure gap |",
-            "| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+            "| Method | Scenario | Tap | Leaf | Reason | Fixed status | Dual status | Profile | Primal | Absolute gap | Relative gap | Artificial slack | Closure gap |",
+            "| --- | --- | ---: | ---: | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |",
         ))
         lines.extend(
             f"| {method} | {failure.scenario_name} | {failure.tap_vector} | "
             f"{failure.leaf_id} | {failure.reason} | "
-            f"{failure.fixed_node_status} | "
+            f"{failure.fixed_node_status} | {failure.solver_status} | "
+            f"{failure.numerical_profile} | "
             f"{_finite_text(failure.primal_objective, '.9g')} | "
             f"{_finite_text(failure.dual_objective_gap, '.3e')} | "
             f"{_finite_text(failure.dual_relative_gap, '.3e')} | "

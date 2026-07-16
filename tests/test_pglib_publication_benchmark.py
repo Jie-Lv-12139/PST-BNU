@@ -422,6 +422,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     dual_relative_gap=2e-13,
                     artificial_slack=1.0,
                     selected_closure_gap=0.0,
+                    solver_status="optimal_inaccurate",
+                    numerical_profile="wide_equilibration",
                 ),),
             ),
         )
@@ -470,6 +472,9 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             missing_dual_leaf_count=0,
             leaf_parametric_max_dual_objective_gap=2e-4,
             leaf_parametric_max_dual_relative_gap=2e-13,
+            leaf_parametric_refinement_solve_count=2,
+            leaf_parametric_refined_leaf_count=1,
+            leaf_parametric_refinement_solver_failure_count=0,
         )
 
         row = benchmark_module._luo_row(result)
@@ -481,10 +486,42 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(row.missing_dual_leaves, 0)
         self.assertEqual(row.leaf_parametric_max_dual_objective_gap, 2e-4)
         self.assertEqual(row.leaf_parametric_max_dual_relative_gap, 2e-13)
+        self.assertEqual(
+            row.cuts_by_family_dict["leaf_parametric_refinement_solve"],
+            2,
+        )
+        self.assertEqual(
+            row.cuts_by_family_dict["leaf_parametric_refined_leaf"],
+            1,
+        )
         self.assertEqual(len(row.leaf_parametric_failures), 1)
         self.assertEqual(
             row.to_record()["leaf_parametric_failures"][0]["reason"],
             "dual_objective_gap",
+        )
+        self.assertEqual(
+            row.to_record()["leaf_parametric_failures"][0][
+                "numerical_profile"
+            ],
+            "wide_equilibration",
+        )
+
+        refinement_failure_result = SimpleNamespace(
+            **{
+                **vars(result),
+                "obbt_solver_failure_count": 0,
+                "leaf_parametric_refinement_solver_failure_count": 1,
+            }
+        )
+        refinement_failure_row = benchmark_module._luo_row(
+            refinement_failure_result
+        )
+        self.assertEqual(refinement_failure_row.status, "PARTIAL")
+        self.assertEqual(
+            refinement_failure_row.cuts_by_family_dict[
+                "leaf_parametric_refinement_solver_failure"
+            ],
+            1,
         )
 
         perspective_result = SimpleNamespace(

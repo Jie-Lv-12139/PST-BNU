@@ -30,6 +30,10 @@ from .parametric_obbt import ParametricOBBTCut
 LEAF_CUT_MAX_WALL_SECONDS = 10.0
 LEAF_DUAL_ABSOLUTE_GAP_TOLERANCE = 1e-4
 LEAF_DUAL_RELATIVE_GAP_TOLERANCE = 1e-8
+LEAF_DUAL_REFINEMENT_PROFILES = (
+    "balanced_equilibration",
+    "wide_equilibration",
+)
 
 
 @dataclass(frozen=True)
@@ -54,6 +58,8 @@ class MatpowerLeafParametricFailure:
     dual_relative_gap: float
     artificial_slack: float
     selected_closure_gap: float
+    solver_status: str
+    numerical_profile: str
 
 
 @dataclass(frozen=True)
@@ -70,6 +76,8 @@ class MatpowerLeafParametricBundle:
     time_limit_reached: bool
     wall_seconds: float
     failures: tuple[MatpowerLeafParametricFailure, ...] = ()
+    refinement_solve_count: int = 0
+    refinement_solver_failure_count: int = 0
 
     @property
     def complete(self) -> bool:
@@ -98,6 +106,12 @@ class MatpowerLeafParametricBundle:
             _dual_gap_is_acceptable(record.cut) for record in self.cuts
         )
 
+    @property
+    def refined_leaf_count(self) -> int:
+        return sum(
+            record.cut.numerical_profile != "default" for record in self.cuts
+        )
+
 
 def solve_matpower_leaf_parametric_bundle(
     study: MatpowerPSTCase,
@@ -122,6 +136,8 @@ def solve_matpower_leaf_parametric_bundle(
     certificate_failures = 0
     time_limited = False
     failures: tuple[MatpowerLeafParametricFailure, ...] = ()
+    refinement_solves = 0
+    refinement_solver_failures = 0
 
     for leaf in frontier:
         remaining = deadline - time.perf_counter() if deadline is not None else None
@@ -135,6 +151,7 @@ def solve_matpower_leaf_parametric_bundle(
             if remaining is None
             else min(LEAF_CUT_MAX_WALL_SECONDS, remaining)
         )
+        leaf_deadline = time.perf_counter() + solve_limit
         cycle_mccormick = (
             tuple(leaf.cycle_mccormick_cuts)
             + tuple(leaf.cycle_discretized_mccormick_cuts)
@@ -163,15 +180,53 @@ def solve_matpower_leaf_parametric_bundle(
             solver_failures += 1
             continue
 
-        selected_value = cut.value(anchor)
-        closure_gap = _selected_closure_gap(leaf, cut)
-        failure_reason = _leaf_cut_certificate_failure_reason(
-            study,
-            leaf,
-            cut,
-            selected_value,
-            closure_gap,
+        selected_value, closure_gap, failure_reason = _audit_leaf_cut(
+            study, leaf, cut, anchor
         )
+        if failure_reason == "dual_objective_gap":
+            for numerical_profile in LEAF_DUAL_REFINEMENT_PROFILES:
+                retry_remaining = leaf_deadline - time.perf_counter()
+                if deadline is not None:
+                    retry_remaining = min(
+                        retry_remaining,
+                        deadline - time.perf_counter(),
+                    )
+                if retry_remaining <= 0.0:
+                    break
+                refinement_solves += 1
+                try:
+                    candidate = solve_matpower_perspective_complete_recourse_cut(
+                        study,
+                        anchor,
+                        bounds=leaf.bounds,
+                        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+                        cycle_mccormick_cuts=cycle_mccormick,
+                        cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
+                        artificial_penalty=artificial_penalty,
+                        time_limit_seconds=retry_remaining,
+                        numerical_profile=numerical_profile,
+                    )
+                except (
+                    PerspectiveSolverFailure,
+                    PerspectiveTimeLimit,
+                    PerspectiveUserLimit,
+                ):
+                    refinement_solver_failures += 1
+                    continue
+                candidate_value, candidate_gap, candidate_reason = (
+                    _audit_leaf_cut(study, leaf, candidate, anchor)
+                )
+                if candidate_reason is None or (
+                    candidate_reason == "dual_objective_gap"
+                    and _dual_gap_violation_score(candidate)
+                    < _dual_gap_violation_score(cut)
+                ):
+                    cut = candidate
+                    selected_value = candidate_value
+                    closure_gap = candidate_gap
+                    failure_reason = candidate_reason
+                if failure_reason is None:
+                    break
         if failure_reason is not None:
             certificate_failures += 1
             failures += (
@@ -184,6 +239,8 @@ def solve_matpower_leaf_parametric_bundle(
                     dual_relative_gap=cut.dual_relative_gap,
                     artificial_slack=cut.artificial_slack,
                     selected_closure_gap=closure_gap,
+                    solver_status=cut.solver_status,
+                    numerical_profile=cut.numerical_profile,
                 ),
             )
             continue
@@ -231,6 +288,8 @@ def solve_matpower_leaf_parametric_bundle(
         time_limit_reached=time_limited,
         wall_seconds=time.perf_counter() - start,
         failures=failures,
+        refinement_solve_count=refinement_solves,
+        refinement_solver_failure_count=refinement_solver_failures,
     )
 
 
@@ -257,6 +316,26 @@ def solve_matpower_leaf_parametric_cglp(
         y_current=y_current,
         node_cuts=node_cuts,
         node_regions=tuple(region for _record in bundle.cuts),
+    )
+
+
+def _audit_leaf_cut(study, leaf, cut, anchor):
+    selected_value = cut.value(anchor)
+    closure_gap = _selected_closure_gap(leaf, cut)
+    failure_reason = _leaf_cut_certificate_failure_reason(
+        study,
+        leaf,
+        cut,
+        selected_value,
+        closure_gap,
+    )
+    return selected_value, closure_gap, failure_reason
+
+
+def _dual_gap_violation_score(cut) -> float:
+    return min(
+        cut.dual_objective_gap / LEAF_DUAL_ABSOLUTE_GAP_TOLERANCE,
+        cut.dual_relative_gap / LEAF_DUAL_RELATIVE_GAP_TOLERANCE,
     )
 
 

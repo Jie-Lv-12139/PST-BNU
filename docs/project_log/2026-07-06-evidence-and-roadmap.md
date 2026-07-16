@@ -2561,3 +2561,30 @@ large run for a valid decomposition.
   scale threshold; the next change must improve failed-leaf dual numerics or
   conservatively refine them, not launch case30 or keep raising one global
   tolerance.
+
+## 2026-07-16 Bounded Failed-Leaf Numerical Refinement
+
+- A solver-backend pilot rejected blind replacement. On the same representative
+  physical leaf, Gurobi QCP dual reconstruction had absolute gap `1.00e-3`
+  versus Clarabel's `3.10e-5`, while high-accuracy SCS was inaccurate by
+  hundreds of objective units. Clarabel equilibration was the only positive
+  lever: a widened profile reduced the representative gap to `1.38e-6`.
+- The leaf bundle now retries only a default solve that fails solely the dual-
+  gap audit. Balanced and then wide equilibration reuse the identical all-`y`
+  leaf SOCP, anchor, pOBBT rows, artificial penalty, and acceptance thresholds,
+  all inside the existing 10-second per-leaf budget. The first fully certified
+  row is retained; otherwise the best failed reconstruction remains excluded.
+  Refinement solves, accepted refined leaves, and refinement solver failures
+  are separately charged, and any refinement solver failure keeps the
+  publication row `PARTIAL`.
+- Focused regressions passed: 8 all-leaf tests, 19 perspective-validity tests,
+  8 perspective-solver tests, 37 publication-structure tests, and 30 matrix
+  entry tests. A mocked failing-to-passing leaf proves the bounded retry and
+  accounting path rather than only testing profile options in isolation.
+- Two direct reproductions of the previously failing `tap=(2)` scenario
+  oracles both passed before authorizing another full run. Draw 0 certified all
+  five leaves without retry, with maximum absolute/relative gap
+  `2.60e-5 / 4.79e-10`. Draw 1 certified all five leaves after one balanced
+  refinement; the refined row reached `1.36e-8 / 6.80e-13`. No solver failure,
+  certificate failure, or timeout occurred. This authorizes one identical
+  formal case5 gate; case30 remains blocked until that gate is positive.

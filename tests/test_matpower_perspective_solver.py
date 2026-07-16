@@ -85,6 +85,46 @@ class MatpowerPerspectiveSolverTests(unittest.TestCase):
         audit_duals.assert_called_once_with(["constraint"], 10.0)
         self.assertEqual(problem.solve.call_args.kwargs["time_limit"], 2.5)
 
+    def test_equilibration_profiles_are_forwarded_to_clarabel(self):
+        for profile, expected in (
+            ("balanced_equilibration", (20, 1e-6, 1e6)),
+            ("wide_equilibration", (50, 1e-8, 1e8)),
+        ):
+            problem = SimpleNamespace(
+                solve=Mock(),
+                status="optimal",
+                value=10.0,
+            )
+            audit = SimpleNamespace(dual_objective_value=10.0)
+            with (
+                self.subTest(profile=profile),
+                patch(
+                    "pst_decomp.matpower_perspective_solver.audit_problem_duals",
+                    return_value=audit,
+                ),
+            ):
+                solve_perspective_problem(
+                    problem,
+                    (),
+                    0.0,
+                    numerical_profile=profile,
+                )
+                options = problem.solve.call_args.kwargs
+                self.assertEqual(options["equilibrate_max_iter"], expected[0])
+                self.assertEqual(options["equilibrate_min_scaling"], expected[1])
+                self.assertEqual(options["equilibrate_max_scaling"], expected[2])
+
+    def test_unknown_numerical_profile_is_rejected_before_solve(self):
+        problem = SimpleNamespace(solve=Mock())
+        with self.assertRaisesRegex(ValueError, "numerical profile"):
+            solve_perspective_problem(
+                problem,
+                (),
+                0.0,
+                numerical_profile="unknown",
+            )
+        problem.solve.assert_not_called()
+
     def test_time_limit_must_be_positive_and_finite(self):
         problem = SimpleNamespace(solve=Mock())
         for invalid in (True, 0.0, -1.0, float("inf"), float("nan"), "bad"):

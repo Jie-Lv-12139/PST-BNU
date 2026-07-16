@@ -221,6 +221,15 @@ conv union_v { (eta_w,y): eta_w >= R_v^T y + S_v,
                             y in product-simplex }.
 ```
 
+If the default Clarabel solve fails only this dual-gap audit, the same leaf
+model is re-solved inside its existing 10-second leaf budget with, in order,
+balanced and wide equilibration profiles. The physical formulation, tap
+anchor, partition box, pOBBT rows, and acceptance tolerances do not change.
+The first profile that passes the full certificate is retained; otherwise the
+best failed reconstruction remains a reported certificate failure and cannot
+enter the CGLP. Refinement solves, accepted refined leaves, and refinement
+solver failures are charged separately in the publication ledger.
+
 An incomplete bundle cannot enter this CGLP. The legacy selected/complement
 row remains a conservative fallback, and publication accounting marks any
 leaf solver failure, certificate failure, or time limit as `PARTIAL`. The

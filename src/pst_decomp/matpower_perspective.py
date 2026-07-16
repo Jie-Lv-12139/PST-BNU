@@ -57,6 +57,7 @@ class MatpowerPerspectiveRecourseCut:
     artificial_slack: float = 0.0
     artificial_penalty: float = 0.0
     softened_constraint_count: int = 0
+    numerical_profile: str = "default"
 
     @property
     def dual_scale(self) -> float:
@@ -591,6 +592,7 @@ def solve_matpower_perspective_complete_recourse_cut(
     cycle_sdp_cuts: Sequence[Any] = (),
     artificial_penalty: float = 1e6,
     time_limit_seconds: float | None = None,
+    numerical_profile: str = "default",
 ) -> MatpowerPerspectiveRecourseCut:
     penalty = _normalise_artificial_penalty(artificial_penalty)
     model = _build_problem(
@@ -604,15 +606,25 @@ def solve_matpower_perspective_complete_recourse_cut(
         cycle_sdp_cuts=tuple(cycle_sdp_cuts),
         artificial_penalty=penalty,
     )
-    return _solve_recourse_model_cut(model, time_limit_seconds)
+    return _solve_recourse_model_cut(
+        model,
+        time_limit_seconds,
+        numerical_profile=numerical_profile,
+    )
 
 
-def _solve_recourse_model_cut(model, time_limit_seconds):
+def _solve_recourse_model_cut(
+    model,
+    time_limit_seconds,
+    *,
+    numerical_profile="default",
+):
     primal, dual, gap = solve_perspective_problem(
         model.problem,
         model.constraints,
         model.objective_constant,
         time_limit_seconds=time_limit_seconds,
+        numerical_profile=numerical_profile,
     )
     coefficients = _link_gradient(model)
     certification_margin = (
@@ -640,6 +652,7 @@ def _solve_recourse_model_cut(model, time_limit_seconds):
         ),
         artificial_penalty=model.artificial_penalty,
         softened_constraint_count=model.softened_constraint_count,
+        numerical_profile=numerical_profile,
     )
 
 
