@@ -240,6 +240,13 @@ class MatpowerLuoResult:
     leaf_parametric_refinement_solve_count: int = 0
     leaf_parametric_refined_leaf_count: int = 0
     leaf_parametric_refinement_solver_failure_count: int = 0
+    leaf_local_parametric_obbt_candidate_count: int = 0
+    leaf_local_parametric_obbt_attempted_problem_count: int = 0
+    leaf_local_parametric_obbt_cut_count: int = 0
+    leaf_local_parametric_obbt_solver_failure_count: int = 0
+    leaf_local_parametric_obbt_rejected_cut_count: int = 0
+    leaf_local_parametric_obbt_time_limit_count: int = 0
+    leaf_local_parametric_obbt_work_seconds: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -298,6 +305,8 @@ class _ScenarioOracleTask:
     use_leaf_parametric_cuts: bool = False
     leaf_parametric_wall_fraction: float = 0.4
     leaf_artificial_penalty: float = 1e6
+    leaf_local_parametric_obbt_max_targets: int = 0
+    leaf_local_parametric_obbt_wall_fraction: float = 0.4
 
 
 @dataclass(frozen=True)
@@ -347,6 +356,8 @@ class _ScenarioOracleExecutor:
         use_leaf_parametric_cuts: bool = False,
         leaf_parametric_wall_fraction: float = 0.4,
         leaf_artificial_penalty: float = 1e6,
+        leaf_local_parametric_obbt_max_targets: int = 0,
+        leaf_local_parametric_obbt_wall_fraction: float = 0.4,
     ) -> _ScenarioOracleBatch:
         ordered_contexts = tuple(contexts)
         if not ordered_contexts:
@@ -418,6 +429,12 @@ class _ScenarioOracleExecutor:
                         leaf_parametric_wall_fraction
                     ),
                     leaf_artificial_penalty=leaf_artificial_penalty,
+                    leaf_local_parametric_obbt_max_targets=(
+                        leaf_local_parametric_obbt_max_targets
+                    ),
+                    leaf_local_parametric_obbt_wall_fraction=(
+                        leaf_local_parametric_obbt_wall_fraction
+                    ),
                 )
                 for context in wave
             )
@@ -484,6 +501,8 @@ def solve_matpower_luo_decomposition(
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
+    leaf_local_parametric_obbt_max_targets: int = 0,
+    leaf_local_parametric_obbt_wall_fraction: float = 0.4,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
@@ -515,6 +534,16 @@ def solve_matpower_luo_decomposition(
     )
     leaf_penalty = _normalise_leaf_artificial_penalty(
         leaf_artificial_penalty
+    )
+    leaf_local_pobbt_target_limit = (
+        _normalise_leaf_local_parametric_obbt_target_limit(
+            leaf_local_parametric_obbt_max_targets
+        )
+    )
+    leaf_local_pobbt_wall_fraction = (
+        _normalise_leaf_local_parametric_obbt_wall_fraction(
+            leaf_local_parametric_obbt_wall_fraction
+        )
     )
     if use_leaf_parametric_cuts and method not in {"B5", "M"}:
         raise ValueError("leaf-parametric cuts require method B5 or M")
@@ -741,6 +770,12 @@ def solve_matpower_luo_decomposition(
             use_leaf_parametric_cuts=use_leaf_parametric_cuts,
             leaf_parametric_wall_fraction=leaf_parametric_fraction,
             leaf_artificial_penalty=leaf_penalty,
+            leaf_local_parametric_obbt_max_targets=(
+                leaf_local_pobbt_target_limit
+            ),
+            leaf_local_parametric_obbt_wall_fraction=(
+                leaf_local_pobbt_wall_fraction
+            ),
         )
         scenario_oracles = oracle_batch.oracles
         scenario_oracle_batch_wall_seconds += oracle_batch.wall_seconds
@@ -977,6 +1012,12 @@ def solve_matpower_luo_decomposition(
                 use_leaf_parametric_cuts=use_leaf_parametric_cuts,
                 leaf_parametric_wall_fraction=leaf_parametric_fraction,
                 leaf_artificial_penalty=leaf_penalty,
+                leaf_local_parametric_obbt_max_targets=(
+                    leaf_local_pobbt_target_limit
+                ),
+                leaf_local_parametric_obbt_wall_fraction=(
+                    leaf_local_pobbt_wall_fraction
+                ),
             )
             certificate_oracles = certificate_batch.oracles
             scenario_oracle_batch_wall_seconds += certificate_batch.wall_seconds
@@ -1400,6 +1441,41 @@ def solve_matpower_luo_decomposition(
             if oracle.leaf_parametric_bundle is not None else 0
             for oracle in oracles
         ),
+        leaf_local_parametric_obbt_candidate_count=sum(
+            oracle.leaf_parametric_bundle.local_parametric_obbt_candidate_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_local_parametric_obbt_attempted_problem_count=sum(
+            oracle.leaf_parametric_bundle.local_parametric_obbt_attempted_problem_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_local_parametric_obbt_cut_count=sum(
+            oracle.leaf_parametric_bundle.local_parametric_obbt_cut_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_local_parametric_obbt_solver_failure_count=sum(
+            oracle.leaf_parametric_bundle.local_parametric_obbt_solver_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_local_parametric_obbt_rejected_cut_count=sum(
+            oracle.leaf_parametric_bundle.local_parametric_obbt_rejected_cut_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_local_parametric_obbt_time_limit_count=sum(
+            oracle.leaf_parametric_bundle.local_parametric_obbt_time_limit_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_local_parametric_obbt_work_seconds=sum(
+            oracle.leaf_parametric_bundle.local_parametric_obbt_wall_seconds
+            if oracle.leaf_parametric_bundle is not None else 0.0
+            for oracle in oracles
+        ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
@@ -1456,6 +1532,12 @@ def _execute_scenario_oracle_task(task):
                 task.leaf_parametric_wall_fraction
             ),
             leaf_artificial_penalty=task.leaf_artificial_penalty,
+            leaf_local_parametric_obbt_max_targets=(
+                task.leaf_local_parametric_obbt_max_targets
+            ),
+            leaf_local_parametric_obbt_wall_fraction=(
+                task.leaf_local_parametric_obbt_wall_fraction
+            ),
         )
     return _solve_oracle(
         task.context,
@@ -1469,6 +1551,12 @@ def _execute_scenario_oracle_task(task):
         use_leaf_parametric_cuts=task.use_leaf_parametric_cuts,
         leaf_parametric_wall_fraction=task.leaf_parametric_wall_fraction,
         leaf_artificial_penalty=task.leaf_artificial_penalty,
+        leaf_local_parametric_obbt_max_targets=(
+            task.leaf_local_parametric_obbt_max_targets
+        ),
+        leaf_local_parametric_obbt_wall_fraction=(
+            task.leaf_local_parametric_obbt_wall_fraction
+        ),
     )
 
 
@@ -1592,6 +1680,32 @@ def _normalise_leaf_parametric_wall_fraction(value):
     if not math.isfinite(fraction) or not 0.0 < fraction < 1.0:
         raise ValueError(
             "leaf-parametric wall fraction must be finite in (0, 1)"
+        )
+    return fraction
+
+
+def _normalise_leaf_local_parametric_obbt_target_limit(value):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(
+            "leaf-local parametric OBBT target limit must be a nonnegative integer"
+        )
+    return value
+
+
+def _normalise_leaf_local_parametric_obbt_wall_fraction(value):
+    if isinstance(value, bool):
+        raise ValueError(
+            "leaf-local parametric OBBT wall fraction must be finite in [0, 1)"
+        )
+    try:
+        fraction = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "leaf-local parametric OBBT wall fraction must be finite in [0, 1)"
+        ) from exc
+    if not math.isfinite(fraction) or not 0.0 <= fraction < 1.0:
+        raise ValueError(
+            "leaf-local parametric OBBT wall fraction must be finite in [0, 1)"
         )
     return fraction
 
@@ -2136,6 +2250,8 @@ def _solve_oracle(
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
+    leaf_local_parametric_obbt_max_targets=0,
+    leaf_local_parametric_obbt_wall_fraction=0.4,
 ):
     oracle_start = time.perf_counter()
     ac_solve_options = MatpowerACOPFSolveOptions(
@@ -2282,6 +2398,12 @@ def _solve_oracle(
                 parametric_obbt_cuts=pobbt_cuts,
                 artificial_penalty=leaf_artificial_penalty,
                 max_wall_seconds=remaining,
+                local_parametric_obbt_max_targets=(
+                    leaf_local_parametric_obbt_max_targets
+                ),
+                local_parametric_obbt_wall_fraction=(
+                    leaf_local_parametric_obbt_wall_fraction
+                ),
             )
             leaf_status = leaf_bundle.status
             leaf_wall = leaf_bundle.wall_seconds
@@ -2352,6 +2474,8 @@ def _solve_branching_certificate_oracle(
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
+    leaf_local_parametric_obbt_max_targets=0,
+    leaf_local_parametric_obbt_wall_fraction=0.4,
 ):
     oracle_start = time.perf_counter()
     ac_solve_options = MatpowerACOPFSolveOptions(
@@ -2408,6 +2532,12 @@ def _solve_branching_certificate_oracle(
                 parametric_obbt_cuts=pobbt_cuts,
                 artificial_penalty=leaf_artificial_penalty,
                 max_wall_seconds=remaining,
+                local_parametric_obbt_max_targets=(
+                    leaf_local_parametric_obbt_max_targets
+                ),
+                local_parametric_obbt_wall_fraction=(
+                    leaf_local_parametric_obbt_wall_fraction
+                ),
             )
             leaf_status = leaf_bundle.status
             leaf_wall = leaf_bundle.wall_seconds

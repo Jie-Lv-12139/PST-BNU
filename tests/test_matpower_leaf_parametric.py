@@ -7,17 +7,26 @@ from unittest.mock import patch
 
 import pst_decomp.matpower_leaf_parametric as leaf_parametric_module
 from pst_decomp.matpower_case import load_pglib_case
-from pst_decomp.matpower_kocuk import solve_matpower_kocuk_node
+from pst_decomp.matpower_kocuk import (
+    build_matpower_root_bounds,
+    solve_matpower_kocuk_node,
+)
 from pst_decomp.matpower_leaf_parametric import (
     MatpowerLeafParametricBundle,
     MatpowerLeafParametricCut,
+    select_matpower_leaf_parametric_obbt_targets,
     solve_matpower_leaf_parametric_bundle,
     solve_matpower_leaf_parametric_cglp,
+    solve_matpower_leaf_local_parametric_obbt,
 )
 from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_obbt import solve_matpower_obbt_bounds
 from pst_decomp.matpower_perspective import MatpowerPerspectiveRecourseCut
-from pst_decomp.matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
+from pst_decomp.matpower_spatial_bnb import (
+    MatpowerSpatialLeaf,
+    solve_matpower_fixed_tap_spatial_bnb,
+)
 
 
 CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
@@ -63,6 +72,36 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             y_current=cls.layout.encode(cls.taps),
             block_sizes=cls.layout.block_sizes,
             bundle=cls.bundle,
+        )
+        cls.local_bounds = build_matpower_root_bounds(cls.study)
+        cls.local_fixed_obbt = solve_matpower_obbt_bounds(
+            cls.study,
+            cls.taps,
+            cls.local_bounds,
+            branch_indices=(5,),
+            use_dual_improvement=False,
+            max_wall_seconds=10.0,
+        )
+        cls.local_leaf = MatpowerSpatialLeaf(
+            leaf_id=100,
+            depth=0,
+            bounds=cls.local_bounds,
+            node=solve_matpower_kocuk_node(
+                cls.study,
+                cls.taps,
+                cls.local_bounds,
+            ),
+            termination="local_parametric_obbt_test",
+            fixed_tap_obbt=cls.local_fixed_obbt,
+        )
+        cls.local_parametric_obbt = (
+            solve_matpower_leaf_local_parametric_obbt(
+                cls.study,
+                cls.layout.encode(cls.taps),
+                cls.local_leaf,
+                max_targets=2,
+                max_wall_seconds=8.0,
+            )
         )
 
     def test_bundle_covers_every_spatial_leaf_with_solver_backed_dual(self):
@@ -245,6 +284,83 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                     min(leaf_lower_bounds) + 5e-4,
                 )
 
+    def test_local_parametric_obbt_selects_material_fixed_tap_rows(self):
+        targets = select_matpower_leaf_parametric_obbt_targets(
+            self.local_leaf,
+            max_targets=2,
+        )
+
+        self.assertEqual(len(targets), 2)
+        self.assertTrue(
+            all(target.variable_name == "sij_5" for target in targets)
+        )
+        self.assertGreaterEqual(
+            targets[0].fixed_improvement,
+            targets[1].fixed_improvement,
+        )
+        self.assertEqual(self.local_parametric_obbt.attempted_problem_count, 2)
+        self.assertEqual(self.local_parametric_obbt.solver_failure_count, 0)
+        self.assertEqual(self.local_parametric_obbt.rejected_cut_count, 0)
+        self.assertFalse(self.local_parametric_obbt.time_limit_reached)
+        self.assertEqual(len(self.local_parametric_obbt.cuts), 2)
+
+    def test_local_parametric_obbt_is_valid_for_every_pure_two_pst_vector(self):
+        for taps in itertools.product((-1, 0, 1), repeat=2):
+            y = self.layout.encode(taps)
+            for cut in self.local_parametric_obbt.cuts:
+                variable_family, branch_text = cut.variable_name.rsplit("_", 1)
+                branch_index = int(branch_text)
+                node = solve_matpower_kocuk_node(
+                    self.study,
+                    taps,
+                    self.local_bounds,
+                    objective_variable=(variable_family, branch_index),
+                    objective_sense="min" if cut.sense == "lower" else "max",
+                )
+                target_value = (
+                    node.c_values[branch_index]
+                    if variable_family == "cij"
+                    else node.s_values[branch_index]
+                )
+                with self.subTest(taps=taps, cut=f"{cut.variable_name}:{cut.sense}"):
+                    if cut.sense == "lower":
+                        self.assertLessEqual(
+                            cut.bound_value(y),
+                            target_value + 5e-5,
+                        )
+                    else:
+                        self.assertGreaterEqual(
+                            cut.bound_value(y),
+                            target_value - 5e-5,
+                        )
+
+    def test_leaf_bundle_injects_only_its_node_local_parametric_obbt(self):
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("local pOBBT enumerated tap vectors"),
+        ):
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (self.local_leaf,),
+                max_wall_seconds=15.0,
+                local_parametric_obbt_max_targets=2,
+                local_parametric_obbt_wall_fraction=0.4,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertEqual(bundle.local_parametric_obbt_candidate_count, 2)
+        self.assertEqual(bundle.local_parametric_obbt_attempted_problem_count, 2)
+        self.assertEqual(bundle.local_parametric_obbt_cut_count, 2)
+        self.assertEqual(bundle.local_parametric_obbt_solver_failure_count, 0)
+        self.assertEqual(bundle.local_parametric_obbt_rejected_cut_count, 0)
+        self.assertEqual(bundle.local_parametric_obbt_time_limit_count, 0)
+        self.assertEqual(
+            len(bundle.cuts[0].local_parametric_obbt.cuts),
+            2,
+        )
+
     def test_incomplete_bundle_cannot_enter_cglp(self):
         incomplete = self.bundle.__class__(
             status="TIME_LIMIT",
@@ -295,6 +411,44 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             cut.source == "luo_bnu_cglp_m_leaf_parametric_refinement"
             for cut in result.cuts
         ))
+
+    def test_luo_oracle_threads_leaf_local_parametric_obbt_into_recourse(self):
+        study = MatpowerPSTCase(
+            network=self.study.network,
+            pst_devices=(PSTDevice(5, (-2, 0, 2), 1.0),),
+        )
+        result = solve_matpower_luo_decomposition(
+            study,
+            method="M",
+            max_iterations=1,
+            max_wall_seconds=60.0,
+            max_spatial_nodes=31,
+            require_branching_certificate=False,
+            initial_tap_vector=(-2,),
+            parametric_obbt_variable_names=("cij_5",),
+            perspective_obbt_wall_fraction=0.15,
+            spatial_continuation_wall_fraction=1.0,
+            use_leaf_parametric_cuts=True,
+            leaf_parametric_wall_fraction=0.4,
+            leaf_local_parametric_obbt_max_targets=2,
+            leaf_local_parametric_obbt_wall_fraction=0.4,
+        )
+
+        self.assertEqual(result.strict_luo_status, "PASS")
+        self.assertEqual(result.integrated_kocuk_luo_status, "PASS")
+        self.assertEqual(result.leaf_local_parametric_obbt_candidate_count, 2)
+        self.assertEqual(
+            result.leaf_local_parametric_obbt_attempted_problem_count,
+            2,
+        )
+        self.assertEqual(result.leaf_local_parametric_obbt_cut_count, 2)
+        self.assertEqual(
+            result.leaf_local_parametric_obbt_solver_failure_count,
+            0,
+        )
+        self.assertEqual(result.leaf_local_parametric_obbt_rejected_cut_count, 0)
+        self.assertEqual(result.leaf_local_parametric_obbt_time_limit_count, 0)
+        self.assertTrue(result.oracles[0].leaf_parametric_bundle.complete)
 
 
 if __name__ == "__main__":

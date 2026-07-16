@@ -663,13 +663,27 @@ def solve_matpower_perspective_obbt_cut(
     variable_name: str,
     sense: Literal["lower", "upper"],
     bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+    time_limit_seconds: float | None = None,
 ) -> ParametricOBBTCut:
+    deadline = (
+        None
+        if time_limit_seconds is None
+        else time.perf_counter()
+        + normalise_perspective_time_limit(time_limit_seconds)
+    )
     cut, _gap = _solve_obbt_cut_with_gap(
         study,
         _normalise_anchor(study, y_anchor),
         bounds=bounds or build_matpower_root_bounds(study),
         variable_name=variable_name,
         sense=sense,
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
+        deadline=deadline,
     )
     return cut
 
@@ -681,6 +695,9 @@ def _solve_obbt_cut_with_gap(
     bounds,
     variable_name,
     sense,
+    parametric_obbt_cuts=(),
+    cycle_mccormick_cuts=(),
+    cycle_sdp_cuts=(),
     deadline=None,
 ):
     model = _build_problem(
@@ -689,6 +706,9 @@ def _solve_obbt_cut_with_gap(
         bounds,
         variable_name=variable_name,
         sense=sense,
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
     )
     time_limit_seconds = (
         deadline - time.perf_counter()

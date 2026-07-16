@@ -16,6 +16,7 @@ from .matpower_network import MatpowerPSTCase
 from .matpower_perspective import (
     MatpowerPerspectiveRecourseCut,
     solve_matpower_perspective_complete_recourse_cut,
+    solve_matpower_perspective_obbt_cut,
 )
 from .matpower_perspective_solver import (
     PerspectiveSolverFailure,
@@ -34,6 +35,32 @@ LEAF_DUAL_REFINEMENT_PROFILES = (
     "balanced_equilibration",
     "wide_equilibration",
 )
+LEAF_LOCAL_POBBT_IMPROVEMENT_TOLERANCE = 1e-6
+LEAF_LOCAL_POBBT_MIN_RECOURSE_SECONDS = 0.25
+
+
+@dataclass(frozen=True)
+class MatpowerLeafParametricOBBTTarget:
+    variable_name: str
+    branch_index: int
+    sense: str
+    fixed_bound: float
+    fixed_improvement: float
+
+    @property
+    def label(self) -> str:
+        return f"{self.variable_name}:{self.sense}"
+
+
+@dataclass(frozen=True)
+class MatpowerLeafLocalParametricOBBT:
+    targets: tuple[MatpowerLeafParametricOBBTTarget, ...]
+    cuts: tuple[ParametricOBBTCut, ...]
+    attempted_problem_count: int
+    solver_failure_count: int
+    rejected_cut_count: int
+    time_limit_reached: bool
+    wall_seconds: float
 
 
 @dataclass(frozen=True)
@@ -46,6 +73,7 @@ class MatpowerLeafParametricCut:
     selected_closure_gap: float
     artificial_active: bool
     wall_seconds: float
+    local_parametric_obbt: MatpowerLeafLocalParametricOBBT | None = None
 
 
 @dataclass(frozen=True)
@@ -78,6 +106,13 @@ class MatpowerLeafParametricBundle:
     failures: tuple[MatpowerLeafParametricFailure, ...] = ()
     refinement_solve_count: int = 0
     refinement_solver_failure_count: int = 0
+    local_parametric_obbt_candidate_count: int = 0
+    local_parametric_obbt_attempted_problem_count: int = 0
+    local_parametric_obbt_cut_count: int = 0
+    local_parametric_obbt_solver_failure_count: int = 0
+    local_parametric_obbt_rejected_cut_count: int = 0
+    local_parametric_obbt_time_limit_count: int = 0
+    local_parametric_obbt_wall_seconds: float = 0.0
 
     @property
     def complete(self) -> bool:
@@ -113,6 +148,145 @@ class MatpowerLeafParametricBundle:
         )
 
 
+def select_matpower_leaf_parametric_obbt_targets(
+    leaf: MatpowerSpatialLeaf,
+    *,
+    max_targets: int,
+    improvement_tolerance: float = LEAF_LOCAL_POBBT_IMPROVEMENT_TOLERANCE,
+) -> tuple[MatpowerLeafParametricOBBTTarget, ...]:
+    target_limit = _normalise_local_parametric_obbt_target_limit(max_targets)
+    if target_limit == 0 or leaf.fixed_tap_obbt is None:
+        return ()
+    rows = tuple(
+        row
+        for row in leaf.fixed_tap_obbt.problem_results
+        if row.variable_name in {"cij", "sij"}
+        and row.sense in {"lower", "upper"}
+        and row.solver_status in SOLVED_STATUSES
+        and math.isfinite(row.new_bound)
+        and math.isfinite(row.improvement)
+        and row.improvement > improvement_tolerance
+    )
+    ordered = sorted(
+        rows,
+        key=lambda row: (
+            -float(row.improvement),
+            str(row.variable_name),
+            int(row.variable_index),
+            str(row.sense),
+        ),
+    )
+    return tuple(
+        MatpowerLeafParametricOBBTTarget(
+            variable_name=f"{row.variable_name}_{row.variable_index}",
+            branch_index=int(row.variable_index),
+            sense=str(row.sense),
+            fixed_bound=float(row.new_bound),
+            fixed_improvement=float(row.improvement),
+        )
+        for row in ordered[:target_limit]
+    )
+
+
+def solve_matpower_leaf_local_parametric_obbt(
+    study: MatpowerPSTCase,
+    y_anchor: Sequence[int | float],
+    leaf: MatpowerSpatialLeaf,
+    *,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    max_targets: int = 2,
+    max_wall_seconds: float | None = None,
+) -> MatpowerLeafLocalParametricOBBT:
+    start = time.perf_counter()
+    anchor = tuple(float(value) for value in y_anchor)
+    targets = select_matpower_leaf_parametric_obbt_targets(
+        leaf,
+        max_targets=max_targets,
+    )
+    wall_limit = _normalise_local_parametric_obbt_wall_limit(max_wall_seconds)
+    deadline = start + wall_limit if wall_limit is not None else None
+    if not targets:
+        return MatpowerLeafLocalParametricOBBT(
+            targets=(),
+            cuts=(),
+            attempted_problem_count=0,
+            solver_failure_count=0,
+            rejected_cut_count=0,
+            time_limit_reached=False,
+            wall_seconds=time.perf_counter() - start,
+        )
+    if wall_limit == 0.0:
+        return MatpowerLeafLocalParametricOBBT(
+            targets=targets,
+            cuts=(),
+            attempted_problem_count=0,
+            solver_failure_count=0,
+            rejected_cut_count=0,
+            time_limit_reached=True,
+            wall_seconds=time.perf_counter() - start,
+        )
+
+    cycle_mccormick = (
+        tuple(leaf.cycle_mccormick_cuts)
+        + tuple(leaf.cycle_discretized_mccormick_cuts)
+    )
+    active_parametric_cuts = tuple(parametric_obbt_cuts)
+    generated: tuple[ParametricOBBTCut, ...] = ()
+    attempted = 0
+    solver_failures = 0
+    rejected = 0
+    time_limited = False
+    for target in targets:
+        remaining = deadline - time.perf_counter() if deadline is not None else None
+        if remaining is not None and remaining <= 0.0:
+            time_limited = True
+            break
+        attempted += 1
+        try:
+            cut = solve_matpower_perspective_obbt_cut(
+                study,
+                anchor,
+                variable_name=target.variable_name,
+                sense=target.sense,
+                bounds=leaf.bounds,
+                parametric_obbt_cuts=active_parametric_cuts,
+                cycle_mccormick_cuts=cycle_mccormick,
+                cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
+                time_limit_seconds=remaining,
+            )
+        except PerspectiveTimeLimit:
+            time_limited = True
+            break
+        except PerspectiveUserLimit:
+            if deadline is not None and time.perf_counter() >= deadline:
+                time_limited = True
+                break
+            solver_failures += 1
+            continue
+        except PerspectiveSolverFailure:
+            solver_failures += 1
+            continue
+        if not _leaf_local_parametric_obbt_cut_is_usable(
+            leaf,
+            target,
+            cut,
+            anchor,
+        ):
+            rejected += 1
+            continue
+        generated += (cut,)
+        active_parametric_cuts += (cut,)
+    return MatpowerLeafLocalParametricOBBT(
+        targets=targets,
+        cuts=generated,
+        attempted_problem_count=attempted,
+        solver_failure_count=solver_failures,
+        rejected_cut_count=rejected,
+        time_limit_reached=time_limited,
+        wall_seconds=time.perf_counter() - start,
+    )
+
+
 def solve_matpower_leaf_parametric_bundle(
     study: MatpowerPSTCase,
     tap_vector: Sequence[int],
@@ -121,12 +295,20 @@ def solve_matpower_leaf_parametric_bundle(
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
     artificial_penalty: float = 1e6,
     max_wall_seconds: float | None = None,
+    local_parametric_obbt_max_targets: int = 0,
+    local_parametric_obbt_wall_fraction: float = 0.4,
 ) -> MatpowerLeafParametricBundle:
     taps = study.validate_tap_vector(tap_vector)
     frontier = tuple(leaves)
     if not frontier:
         raise ValueError("leaf-parametric bundle requires a spatial frontier")
     wall_limit = normalise_perspective_time_limit(max_wall_seconds)
+    local_target_limit = _normalise_local_parametric_obbt_target_limit(
+        local_parametric_obbt_max_targets
+    )
+    local_wall_fraction = _normalise_local_parametric_obbt_wall_fraction(
+        local_parametric_obbt_wall_fraction
+    )
     start = time.perf_counter()
     deadline = start + wall_limit if wall_limit is not None else None
     anchor = study.selector_layout.encode(taps)
@@ -138,6 +320,13 @@ def solve_matpower_leaf_parametric_bundle(
     failures: tuple[MatpowerLeafParametricFailure, ...] = ()
     refinement_solves = 0
     refinement_solver_failures = 0
+    local_candidate_count = 0
+    local_attempted = 0
+    local_cut_count = 0
+    local_solver_failures = 0
+    local_rejected = 0
+    local_time_limits = 0
+    local_wall = 0.0
 
     for leaf in frontier:
         remaining = deadline - time.perf_counter() if deadline is not None else None
@@ -156,16 +345,48 @@ def solve_matpower_leaf_parametric_bundle(
             tuple(leaf.cycle_mccormick_cuts)
             + tuple(leaf.cycle_discretized_mccormick_cuts)
         )
+        local_parametric_obbt = None
+        leaf_parametric_obbt_cuts = tuple(parametric_obbt_cuts)
+        if local_target_limit > 0:
+            local_budget = min(
+                solve_limit * local_wall_fraction,
+                max(
+                    0.0,
+                    leaf_deadline
+                    - time.perf_counter()
+                    - LEAF_LOCAL_POBBT_MIN_RECOURSE_SECONDS,
+                ),
+            )
+            local_parametric_obbt = solve_matpower_leaf_local_parametric_obbt(
+                study,
+                anchor,
+                leaf,
+                parametric_obbt_cuts=leaf_parametric_obbt_cuts,
+                max_targets=local_target_limit,
+                max_wall_seconds=local_budget,
+            )
+            local_candidate_count += len(local_parametric_obbt.targets)
+            local_attempted += local_parametric_obbt.attempted_problem_count
+            local_cut_count += len(local_parametric_obbt.cuts)
+            local_solver_failures += local_parametric_obbt.solver_failure_count
+            local_rejected += local_parametric_obbt.rejected_cut_count
+            local_time_limits += local_parametric_obbt.time_limit_reached
+            local_wall += local_parametric_obbt.wall_seconds
+            leaf_parametric_obbt_cuts += local_parametric_obbt.cuts
+        recourse_remaining = leaf_deadline - time.perf_counter()
+        if recourse_remaining <= 0.0:
+            time_limited = True
+            break
         try:
             cut = solve_matpower_perspective_complete_recourse_cut(
                 study,
                 anchor,
                 bounds=leaf.bounds,
-                parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+                parametric_obbt_cuts=leaf_parametric_obbt_cuts,
                 cycle_mccormick_cuts=cycle_mccormick,
                 cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
                 artificial_penalty=artificial_penalty,
-                time_limit_seconds=solve_limit,
+                time_limit_seconds=recourse_remaining,
             )
         except PerspectiveTimeLimit:
             time_limited = True
@@ -199,7 +420,7 @@ def solve_matpower_leaf_parametric_bundle(
                         study,
                         anchor,
                         bounds=leaf.bounds,
-                        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+                        parametric_obbt_cuts=leaf_parametric_obbt_cuts,
                         cycle_mccormick_cuts=cycle_mccormick,
                         cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
                         artificial_penalty=artificial_penalty,
@@ -254,6 +475,7 @@ def solve_matpower_leaf_parametric_bundle(
                 selected_closure_gap=closure_gap,
                 artificial_active=cut.artificial_slack > 1e-8,
                 wall_seconds=time.perf_counter() - leaf_start,
+                local_parametric_obbt=local_parametric_obbt,
             ),
         )
 
@@ -290,6 +512,13 @@ def solve_matpower_leaf_parametric_bundle(
         failures=failures,
         refinement_solve_count=refinement_solves,
         refinement_solver_failure_count=refinement_solver_failures,
+        local_parametric_obbt_candidate_count=local_candidate_count,
+        local_parametric_obbt_attempted_problem_count=local_attempted,
+        local_parametric_obbt_cut_count=local_cut_count,
+        local_parametric_obbt_solver_failure_count=local_solver_failures,
+        local_parametric_obbt_rejected_cut_count=local_rejected,
+        local_parametric_obbt_time_limit_count=local_time_limits,
+        local_parametric_obbt_wall_seconds=local_wall,
     )
 
 
@@ -317,6 +546,80 @@ def solve_matpower_leaf_parametric_cglp(
         node_cuts=node_cuts,
         node_regions=tuple(region for _record in bundle.cuts),
     )
+
+
+def _leaf_local_parametric_obbt_cut_is_usable(
+    leaf,
+    target,
+    cut,
+    anchor,
+) -> bool:
+    if (
+        cut.variable_name != target.variable_name
+        or cut.sense != target.sense
+        or len(cut.bound_coefficients) != len(anchor)
+        or len(cut.r_coefficients) != len(anchor)
+        or not math.isfinite(cut.bound_constant)
+        or not math.isfinite(cut.rhs)
+        or any(not math.isfinite(value) for value in cut.bound_coefficients)
+        or any(not math.isfinite(value) for value in cut.q_coefficients)
+    ):
+        return False
+    value = cut.bound_value(anchor)
+    if not math.isfinite(value):
+        return False
+    # The fixed-tap row ranks targets only; retained valid cycle cuts can make
+    # the all-y local model strictly tighter than that earlier OBBT solve.
+    old_lower, old_upper = leaf.bounds[target.variable_name]
+    if target.sense == "lower":
+        return value > old_lower + LEAF_LOCAL_POBBT_IMPROVEMENT_TOLERANCE
+    return value < old_upper - LEAF_LOCAL_POBBT_IMPROVEMENT_TOLERANCE
+
+
+def _normalise_local_parametric_obbt_target_limit(value) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(
+            "local parametric OBBT target limit must be a nonnegative integer"
+        )
+    return value
+
+
+def _normalise_local_parametric_obbt_wall_fraction(value) -> float:
+    if isinstance(value, bool):
+        raise ValueError(
+            "local parametric OBBT wall fraction must be in [0, 1)"
+        )
+    try:
+        fraction = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "local parametric OBBT wall fraction must be in [0, 1)"
+        ) from exc
+    if not math.isfinite(fraction) or fraction < 0.0 or fraction >= 1.0:
+        raise ValueError(
+            "local parametric OBBT wall fraction must be in [0, 1)"
+        )
+    return fraction
+
+
+def _normalise_local_parametric_obbt_wall_limit(value) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise ValueError(
+            "local parametric OBBT wall limit must be finite and nonnegative"
+        )
+    try:
+        wall_limit = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "local parametric OBBT wall limit must be finite and nonnegative"
+        ) from exc
+    if not math.isfinite(wall_limit) or wall_limit < 0.0:
+        raise ValueError(
+            "local parametric OBBT wall limit must be finite and nonnegative"
+        )
+    return wall_limit
 
 
 def _audit_leaf_cut(study, leaf, cut, anchor):

@@ -633,6 +633,8 @@ def run_named_publication_matrix(
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
+    leaf_local_parametric_obbt_max_targets: int = 0,
+    leaf_local_parametric_obbt_wall_fraction: float = 0.4,
     luo_initial_tap_policy: str = "master_selected_only",
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = tuple(methods)
@@ -750,6 +752,12 @@ def run_named_publication_matrix(
         use_leaf_parametric_cuts=use_leaf_parametric_cuts,
         leaf_parametric_wall_fraction=leaf_parametric_wall_fraction,
         leaf_artificial_penalty=leaf_artificial_penalty,
+        leaf_local_parametric_obbt_max_targets=(
+            leaf_local_parametric_obbt_max_targets
+        ),
+        leaf_local_parametric_obbt_wall_fraction=(
+            leaf_local_parametric_obbt_wall_fraction
+        ),
         luo_initial_tap_policy=luo_initial_tap_policy,
         run_configuration=run_configuration,
     )

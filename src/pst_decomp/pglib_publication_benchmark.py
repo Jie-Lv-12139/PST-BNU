@@ -259,6 +259,7 @@ class PGLibPublicationComparatorRow:
     leaf_parametric_max_dual_objective_gap: float | None = None
     leaf_parametric_max_dual_relative_gap: float | None = None
     leaf_parametric_failures: tuple[PGLibLeafParametricFailure, ...] = ()
+    leaf_local_parametric_obbt_work_seconds: float = 0.0
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -496,6 +497,8 @@ def run_pglib_publication_benchmark(
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
+    leaf_local_parametric_obbt_max_targets: int = 0,
+    leaf_local_parametric_obbt_wall_fraction: float = 0.4,
     luo_initial_tap_policy: str = "master_selected_only",
     placement_evidence=None,
     precomputed_zero_tap_ac: PrecomputedZeroTapAC | None = None,
@@ -649,6 +652,12 @@ def run_pglib_publication_benchmark(
                 leaf_parametric_wall_fraction
             ),
             "leaf_artificial_penalty": leaf_artificial_penalty,
+            "leaf_local_parametric_obbt_max_targets": (
+                leaf_local_parametric_obbt_max_targets
+            ),
+            "leaf_local_parametric_obbt_wall_fraction": (
+                leaf_local_parametric_obbt_wall_fraction
+            ),
         })
     if resource_profile.declared_core_budget is not None:
         configuration.update({
@@ -801,6 +810,8 @@ def run_pglib_publication_benchmark(
             use_leaf_parametric_cuts,
             leaf_parametric_wall_fraction,
             leaf_artificial_penalty,
+            leaf_local_parametric_obbt_max_targets,
+            leaf_local_parametric_obbt_wall_fraction,
         )
         for method in selected_methods
     )
@@ -1109,6 +1120,8 @@ def _run_method(
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
+    leaf_local_parametric_obbt_max_targets=0,
+    leaf_local_parametric_obbt_wall_fraction=0.4,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1227,6 +1240,12 @@ def _run_method(
         ),
         "leaf_parametric_wall_fraction": leaf_parametric_wall_fraction,
         "leaf_artificial_penalty": leaf_artificial_penalty,
+        "leaf_local_parametric_obbt_max_targets": (
+            leaf_local_parametric_obbt_max_targets
+        ),
+        "leaf_local_parametric_obbt_wall_fraction": (
+            leaf_local_parametric_obbt_wall_fraction
+        ),
     }
     if not _is_deterministic_scenario_arguments(
         scenario_load_multipliers,
@@ -1516,6 +1535,21 @@ def _luo_row(result: MatpowerLuoResult):
                 "leaf_parametric_refinement_solver_failure_count",
                 0,
             )
+            or getattr(
+                result,
+                "leaf_local_parametric_obbt_solver_failure_count",
+                0,
+            )
+            or getattr(
+                result,
+                "leaf_local_parametric_obbt_rejected_cut_count",
+                0,
+            )
+            or getattr(
+                result,
+                "leaf_local_parametric_obbt_time_limit_count",
+                0,
+            )
             or getattr(result, "scenario_parallel_worker_failure_count", 0)
             else result.status
         ),
@@ -1536,6 +1570,11 @@ def _luo_row(result: MatpowerLuoResult):
             + prepass_oracle_calls
             + getattr(result, "leaf_parametric_attempted_leaf_count", 0)
             + getattr(result, "leaf_parametric_refinement_solve_count", 0)
+            + getattr(
+                result,
+                "leaf_local_parametric_obbt_attempted_problem_count",
+                0,
+            )
         ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
@@ -1613,6 +1652,26 @@ def _luo_row(result: MatpowerLuoResult):
                     0,
                 ),
             ),
+            (
+                "leaf_local_parametric_obbt_candidate",
+                getattr(
+                    result,
+                    "leaf_local_parametric_obbt_candidate_count",
+                    0,
+                ),
+            ),
+            (
+                "leaf_local_parametric_obbt_attempt",
+                getattr(
+                    result,
+                    "leaf_local_parametric_obbt_attempted_problem_count",
+                    0,
+                ),
+            ),
+            (
+                "leaf_local_parametric_obbt_cut",
+                getattr(result, "leaf_local_parametric_obbt_cut_count", 0),
+            ),
             ("parametric_obbt", result.parametric_obbt_cut_count),
             ("cycle", result.cycle_cut_count),
         ) + (
@@ -1687,6 +1746,51 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(result, "leaf_parametric_time_limit_count", 0),
             ),)
             if getattr(result, "leaf_parametric_time_limit_count", 0)
+            else ()
+        ) + (
+            ((
+                "leaf_local_parametric_obbt_solver_failure",
+                getattr(
+                    result,
+                    "leaf_local_parametric_obbt_solver_failure_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_local_parametric_obbt_solver_failure_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_local_parametric_obbt_rejected",
+                getattr(
+                    result,
+                    "leaf_local_parametric_obbt_rejected_cut_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_local_parametric_obbt_rejected_cut_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
+                "leaf_local_parametric_obbt_time_limit",
+                getattr(
+                    result,
+                    "leaf_local_parametric_obbt_time_limit_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "leaf_local_parametric_obbt_time_limit_count",
+                0,
+            )
             else ()
         ) + (
             ((
@@ -1802,6 +1906,11 @@ def _luo_row(result: MatpowerLuoResult):
             result, "leaf_parametric_max_dual_relative_gap", None
         ),
         leaf_parametric_failures=leaf_failures,
+        leaf_local_parametric_obbt_work_seconds=getattr(
+            result,
+            "leaf_local_parametric_obbt_work_seconds",
+            0.0,
+        ),
     )
 
 

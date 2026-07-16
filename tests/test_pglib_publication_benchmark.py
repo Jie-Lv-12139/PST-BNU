@@ -380,6 +380,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 use_leaf_parametric_cuts=True,
                 leaf_parametric_wall_fraction=0.35,
                 leaf_artificial_penalty=2e6,
+                leaf_local_parametric_obbt_max_targets=2,
+                leaf_local_parametric_obbt_wall_fraction=0.3,
             )
 
         self.assertIs(row, sentinel)
@@ -393,6 +395,18 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             solve_luo.call_args.kwargs["leaf_artificial_penalty"],
             2e6,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs[
+                "leaf_local_parametric_obbt_max_targets"
+            ],
+            2,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs[
+                "leaf_local_parametric_obbt_wall_fraction"
+            ],
+            0.3,
         )
 
     def test_publication_benchmark_rejects_unknown_luo_seed_policy(self):
@@ -475,6 +489,13 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             leaf_parametric_refinement_solve_count=2,
             leaf_parametric_refined_leaf_count=1,
             leaf_parametric_refinement_solver_failure_count=0,
+            leaf_local_parametric_obbt_candidate_count=2,
+            leaf_local_parametric_obbt_attempted_problem_count=2,
+            leaf_local_parametric_obbt_cut_count=2,
+            leaf_local_parametric_obbt_solver_failure_count=0,
+            leaf_local_parametric_obbt_rejected_cut_count=0,
+            leaf_local_parametric_obbt_time_limit_count=0,
+            leaf_local_parametric_obbt_work_seconds=0.25,
         )
 
         row = benchmark_module._luo_row(result)
@@ -494,6 +515,11 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             row.cuts_by_family_dict["leaf_parametric_refined_leaf"],
             1,
         )
+        self.assertEqual(
+            row.cuts_by_family_dict["leaf_local_parametric_obbt_cut"],
+            2,
+        )
+        self.assertEqual(row.leaf_local_parametric_obbt_work_seconds, 0.25)
         self.assertEqual(len(row.leaf_parametric_failures), 1)
         self.assertEqual(
             row.to_record()["leaf_parametric_failures"][0]["reason"],
@@ -520,6 +546,22 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             refinement_failure_row.cuts_by_family_dict[
                 "leaf_parametric_refinement_solver_failure"
+            ],
+            1,
+        )
+
+        local_failure_result = SimpleNamespace(
+            **{
+                **vars(result),
+                "obbt_solver_failure_count": 0,
+                "leaf_local_parametric_obbt_solver_failure_count": 1,
+            }
+        )
+        local_failure_row = benchmark_module._luo_row(local_failure_result)
+        self.assertEqual(local_failure_row.status, "PARTIAL")
+        self.assertEqual(
+            local_failure_row.cuts_by_family_dict[
+                "leaf_local_parametric_obbt_solver_failure"
             ],
             1,
         )

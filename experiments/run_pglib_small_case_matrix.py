@@ -112,6 +112,16 @@ def _parser() -> argparse.ArgumentParser:
         default=1e6,
     )
     parser.add_argument(
+        "--leaf-local-pobbt-max-targets",
+        type=int,
+        default=0,
+    )
+    parser.add_argument(
+        "--leaf-local-pobbt-wall-fraction",
+        type=float,
+        default=0.4,
+    )
+    parser.add_argument(
         "--luo-initial-tap-policy",
         choices=LUO_INITIAL_TAP_POLICIES,
         default="master_selected_only",
@@ -182,6 +192,12 @@ def main() -> None:
             args.leaf_parametric_wall_fraction
         ),
         leaf_artificial_penalty=args.leaf_artificial_penalty,
+        leaf_local_parametric_obbt_max_targets=(
+            args.leaf_local_pobbt_max_targets
+        ),
+        leaf_local_parametric_obbt_wall_fraction=(
+            args.leaf_local_pobbt_wall_fraction
+        ),
         luo_initial_tap_policy=args.luo_initial_tap_policy,
     )
     if args.warm_up:
