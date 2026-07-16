@@ -184,6 +184,20 @@ class _DirectPoolBundle:
         )
 
 @dataclass(frozen=True)
+class PGLibLeafParametricFailure:
+    scenario_name: str
+    tap_vector: tuple[int, ...]
+    leaf_id: int
+    reason: str
+    fixed_node_status: str
+    primal_objective: float
+    dual_objective_gap: float
+    dual_relative_gap: float
+    artificial_slack: float
+    selected_closure_gap: float
+
+
+@dataclass(frozen=True)
 class PGLibPublicationComparatorRow:
     method: str
     status: str
@@ -242,6 +256,7 @@ class PGLibPublicationComparatorRow:
     continuation_budget_oracles: int = 0
     leaf_parametric_max_dual_objective_gap: float | None = None
     leaf_parametric_max_dual_relative_gap: float | None = None
+    leaf_parametric_failures: tuple[PGLibLeafParametricFailure, ...] = ()
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -1483,6 +1498,7 @@ def _luo_row(result: MatpowerLuoResult):
         "perspective_prepass_oracle_call_count",
         0,
     )
+    leaf_failures = _leaf_parametric_failures(result)
     return PGLibPublicationComparatorRow(
         method=result.method,
         status=(
@@ -1761,7 +1777,30 @@ def _luo_row(result: MatpowerLuoResult):
         leaf_parametric_max_dual_relative_gap=getattr(
             result, "leaf_parametric_max_dual_relative_gap", None
         ),
+        leaf_parametric_failures=leaf_failures,
     )
+
+
+def _leaf_parametric_failures(result) -> tuple[PGLibLeafParametricFailure, ...]:
+    records = []
+    for oracle in result.oracles:
+        bundle = getattr(oracle, "leaf_parametric_bundle", None)
+        if bundle is None:
+            continue
+        for failure in bundle.failures:
+            records.append(PGLibLeafParametricFailure(
+                scenario_name=oracle.scenario_name,
+                tap_vector=tuple(oracle.tap_vector),
+                leaf_id=failure.leaf_id,
+                reason=failure.reason,
+                fixed_node_status=failure.fixed_node_status,
+                primal_objective=failure.primal_objective,
+                dual_objective_gap=failure.dual_objective_gap,
+                dual_relative_gap=failure.dual_relative_gap,
+                artificial_slack=failure.artificial_slack,
+                selected_closure_gap=failure.selected_closure_gap,
+            ))
+    return tuple(records)
 
 
 def _benchmark_status(rows, truth, require_nonzero_truth):
@@ -1963,6 +2002,30 @@ def render_pglib_publication_benchmark_report(
             f"{row.scenario_oracle_concurrency_ratio:.3f} | "
             f"{row.scenario_parallel_worker_failure_count} |"
             for row in resource_rows
+        )
+    leaf_failures = tuple(
+        (row.method, failure)
+        for row in result.rows
+        for failure in row.leaf_parametric_failures
+    )
+    if leaf_failures:
+        lines.extend((
+            "",
+            "## Leaf Certificate Failures",
+            "",
+            "| Method | Scenario | Tap | Leaf | Reason | Fixed status | Primal | Absolute gap | Relative gap | Artificial slack | Closure gap |",
+            "| --- | --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |",
+        ))
+        lines.extend(
+            f"| {method} | {failure.scenario_name} | {failure.tap_vector} | "
+            f"{failure.leaf_id} | {failure.reason} | "
+            f"{failure.fixed_node_status} | "
+            f"{_finite_text(failure.primal_objective, '.9g')} | "
+            f"{_finite_text(failure.dual_objective_gap, '.3e')} | "
+            f"{_finite_text(failure.dual_relative_gap, '.3e')} | "
+            f"{_finite_text(failure.artificial_slack, '.3e')} | "
+            f"{_finite_text(failure.selected_closure_gap, '.3e')} |"
+            for method, failure in leaf_failures
         )
     lines.extend(("", "## Interpretation", ""))
     if (

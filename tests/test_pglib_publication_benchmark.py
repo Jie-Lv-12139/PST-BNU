@@ -411,6 +411,19 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             ac_balance_residual=0.0,
             ac_limit_violation=0.0,
             leaf_count=1,
+            scenario_name="scenario_0",
+            leaf_parametric_bundle=SimpleNamespace(
+                failures=(SimpleNamespace(
+                    leaf_id=7,
+                    reason="dual_objective_gap",
+                    fixed_node_status="infeasible",
+                    primal_objective=1e9,
+                    dual_objective_gap=2e-4,
+                    dual_relative_gap=2e-13,
+                    artificial_slack=1.0,
+                    selected_closure_gap=0.0,
+                ),),
+            ),
         )
         result = SimpleNamespace(
             method="B5",
@@ -468,6 +481,11 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(row.missing_dual_leaves, 0)
         self.assertEqual(row.leaf_parametric_max_dual_objective_gap, 2e-4)
         self.assertEqual(row.leaf_parametric_max_dual_relative_gap, 2e-13)
+        self.assertEqual(len(row.leaf_parametric_failures), 1)
+        self.assertEqual(
+            row.to_record()["leaf_parametric_failures"][0]["reason"],
+            "dual_objective_gap",
+        )
 
         perspective_result = SimpleNamespace(
             **{

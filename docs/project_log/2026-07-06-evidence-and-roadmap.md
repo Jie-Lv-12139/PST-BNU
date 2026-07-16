@@ -2522,3 +2522,31 @@ large run for a valid decomposition.
   result and comparator ledgers. This proves the structural bridge, not the
   publication-scale result: a nonzero cost-free case5 closure gate is next,
   and case30 remains blocked until that gate passes.
+
+## 2026-07-16 Formal Case5 Leaf-Parametric Gate Remains Partial
+
+- The first two-scenario, cost-free, nonzero case5 formal run selected tap
+  `(-2)`, closed LB/UB to `2.2215e-7%`, passed strict Luo and integrated
+  Kocuk-Luo, and installed two all-leaf parametric master cuts. It nevertheless
+  remained `PARTIAL`: among 42 attempted leaf dualizations, one certificate
+  failed the absolute `1e-4` dual-gap audit. Fourteen accepted leaves used
+  artificial complete recourse. Wall time was `137.46 s`.
+- The cut already subtracts the full measured primal-dual gap. The audit was
+  therefore corrected to accept each leaf independently when either its
+  absolute gap is at most `1e-4` or its scale-normalized gap is at most `1e-9`;
+  taking separate maxima before the logical OR was explicitly rejected. Seven
+  all-leaf closure tests, 19 perspective tests, 37 publication-structure tests,
+  and 30 matrix-entry tests passed after this change.
+- The identical seeded protocol at commit `da9d9a0` again selected `(-2)`, with
+  zero tap cost, PST branch 5 on a cycle, AC residual `8.55e-12`, zero limit
+  violation, strict/integrated `PASS`, and the same closed LB/UB. It still had
+  one certificate failure among 31 attempted leaf rows and therefore remained
+  `PARTIAL`. The recorded global maxima were absolute gap `1.0253e-4` and
+  relative gap `4.6791e-9`; because those maxima need not belong to the same
+  leaf, they do not justify another tolerance change.
+- Publication artifacts now retain each failed leaf's scenario, tap, leaf id,
+  reason, fixed-node status, primal scale, absolute and relative dual gaps,
+  artificial slack, and selected closure gap. One same-protocol diagnostic
+  reproduction is the next eligible run. Case30 and all larger campaigns stay
+  blocked until the case5 algorithm row has zero leaf solver, certificate, and
+  timeout failures.
