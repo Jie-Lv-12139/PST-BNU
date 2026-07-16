@@ -168,6 +168,24 @@ implementation therefore calls it a wall expiry only when the measured batch
 deadline has also elapsed. An earlier `user_limit` is recorded as a numerical
 solver failure rather than mislabeled as a timeout.
 
+For a required final Kocuk branching certificate under a finite Luo wall limit
+`T`, the implementation may reserve a fraction `kappa in [0,1)`. With solver
+start time `t_0`, the two deadlines are
+
+```text
+D_main  = t_0 + (1-kappa) T,
+D_outer = t_0 + T.
+```
+
+Scenario preparation, global pOBBT, perspective prepasses, and all
+master-selected recourse iterations share `D_main`. Once the main loop stops,
+the incumbent's scenario-wise branching-certificate batch receives the actual
+residual `max(0,D_outer-current_time)`. The default `kappa=0` preserves the
+original scheduler. A positive reserve changes neither the lower-bound model,
+the AC upper-bound recovery, the CGLP aggregation, nor any `PASS` condition; it
+only prevents a numerically closed main loop from consuming the time required
+by its mandatory multi-node spatial certificate.
+
 The JSON cut-family ledger records numerical failures as
 `perspective_obbt_solver_failure` and budget expiry as
 `perspective_obbt_time_limit`. On expiry, every already certified pOBBT row is
@@ -2572,6 +2590,24 @@ the formal G4 plan still uses `1 degree`. It authorizes only two solver-backed
 Kocuk-Luo training pilots on the identical four profiles, first `rho=0` and
 then `rho=0.2` if the first closes. Formal protocol replacement, independent
 splits, and held-out benefit remain downstream gates.
+
+The first `rho=0` M execution closed its factorized Luo master/recourse gap but
+not the integrated certificate gate. It selected `(1,-1)`, matching the AC
+screen, with LB/UB `7876.762877675805 / 7876.764081973764` and relative gap
+`1.52892e-7`. Strict Luo is `PASS`; all required recourse, feasibility,
+missing-dual, timeout, and worker failure counts are zero. The main loop used
+nine master-selected points, 186 spatial nodes, 11 CGLP cuts, and 666 pOBBT
+rows. Because the 1800-second outer budget was also the main-loop deadline, the
+post-loop four-scenario certificate received only about six seconds and solved
+one root node per scenario. Its status, the integrated status, and the artifact
+therefore remain `PARTIAL`.
+
+The controlled rerun uses the same model, scenarios, tap domain, zero cost,
+initial point, workers, and all algorithmic tolerances. Its only change is the
+scheduler above: `T=2100 s` and `kappa=300/2100`, reproducing the successful
+1800-second main budget while reserving 300 seconds for the mandatory final
+certificate. The `rho=0.2` row remains unauthorized until this identical
+`rho=0` rerun returns strict and integrated `PASS`.
 
 ## Remaining Publication Gaps
 

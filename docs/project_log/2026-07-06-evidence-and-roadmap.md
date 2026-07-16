@@ -2960,3 +2960,41 @@ large run for a valid decomposition.
 - The JSON artifact is
   `pglib_case30_pst2_congestion_stress_ac_screen-s1710.json`, SHA-256
   `51969a513cfdacd1fbf8aa0f8e0b6475a3e32664cbd76cda11c153b1710a1650`.
+
+## 2026-07-17 Case30 Rho-Zero Certificate-Budget Diagnosis
+
+- The authorized four-scenario `rho=0` M pilot ran for `1799.60 s` with four
+  workers and one solver thread per worker. It selected the screen-consistent,
+  zero-cost nonzero tap `(1,-1)` and closed LB/UB to
+  `7876.762877675805 / 7876.764081973764`, relative gap `1.52892e-7`, with
+  `termination_reason=gap_tolerance` and strict Luo `PASS`.
+- The main loop is substantive rather than a root or module smoke test: nine
+  factorized master iterations generated 11 main-loop CGLP cuts over 186
+  spatial nodes, 30 branching oracles, 115 terminal leaves, and 666 pOBBT rows.
+  Forty-nine leaves are dual-backed and 66 are certified infeasible; there are
+  zero missing leaves. Every required leaf-recourse, feasibility,
+  certificate, timeout, missing-dual, and worker-failure counter is zero.
+- The row remains honestly `PARTIAL`. The mandatory incumbent certificate was
+  scheduled only after the main loop had consumed nearly all of the common
+  1800-second deadline. Its four parallel scenario oracles received about six
+  seconds, solved only one root node each, and could not meet the unchanged
+  three-node/one-branch coverage gate. Thus
+  `branching_certificate_status=PARTIAL` and
+  `integrated_kocuk_luo_status=PARTIAL`; the numerical gap and strict Luo PASS
+  are not mislabeled as full closure.
+- Added an explicit finite-wall certificate reserve to the integrated solver.
+  For reserve fraction `kappa`, all preparation and master/recourse work stops
+  at `(1-kappa)T`, while the certificate receives the residual to the original
+  outer deadline `T`. Default zero is backward compatible, and no mathematical
+  cut, tolerance, or PASS requirement changed. A clock-controlled regression
+  proves a `0.25` reserve caps the main oracle at 75 seconds and still supplies
+  25 seconds to a genuine three-node certificate. The complete Luo plus
+  congestion-stress test modules pass 38 tests in `600.977 s`.
+- The only authorized rerun uses total wall `2100 s`, explicit certificate
+  reserve `300 s`, and hence the same `1800 s` main budget that already closed
+  the first run. The identical `rho=0.2` heavy row remains blocked until this
+  rerun reaches full strict/integrated `PASS`; no parameter sweep or blind
+  compute escalation is authorized.
+- Diagnostic artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p0-s1710.json`, SHA-256
+  `1fe4f0b5bfce66a45ed37b574773bb3041b356667369e97cb6769d8ed59feaba`.

@@ -970,6 +970,104 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(result.integrated_kocuk_luo_status, "PARTIAL")
         self.assertEqual(result.status, "PARTIAL")
 
+    def test_certificate_reserve_caps_main_phase_and_reaches_certificate(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 1_000_000.0
+        main_oracle = replace(
+            make_mock_zero_gap_oracle(objective),
+            method="B4",
+            obbt_problem_count=1,
+            cycle_cut_count=1,
+            edge_minor_cut_count=1,
+            angle_envelope_count=1,
+        )
+        certificate_oracle = replace(
+            main_oracle,
+            spatial_status="PASS",
+            spatial_nodes=3,
+            spatial_branch_count=1,
+        )
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=None,
+            pobbt=None,
+        )
+        clock = [0.0]
+
+        class RecordingExecutor:
+            workers = 1
+            backend = "sequential"
+            ac_solver_threads_per_worker = 1
+
+            def __init__(self):
+                self.calls = []
+                self.closed = False
+
+            def solve_batch(self, *_args, **kwargs):
+                self.calls.append(kwargs)
+                is_certificate = kwargs.get("branching_certificate", False)
+                clock[0] = 80.0 if is_certificate else 75.0
+                return matpower_luo._ScenarioOracleBatch(
+                    oracles=(
+                        certificate_oracle if is_certificate else main_oracle,
+                    ),
+                    wall_seconds=5.0 if is_certificate else 75.0,
+                    work_seconds=5.0 if is_certificate else 75.0,
+                    effective_workers=1,
+                    worker_failure_count=0,
+                )
+
+            def close(self):
+                self.closed = True
+
+        executor = RecordingExecutor()
+        cglp = make_mock_zero_gap_cglp(
+            study.selector_layout.width,
+            objective,
+        )
+        with (
+            patch(
+                "pst_decomp.matpower_luo._ScenarioOracleExecutor",
+                return_value=executor,
+            ),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch(
+                "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+                return_value=cglp,
+            ),
+            patch(
+                "pst_decomp.matpower_luo.time.perf_counter",
+                side_effect=lambda: clock[0],
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B4",
+                relative_gap_tolerance=0.0,
+                max_wall_seconds=100.0,
+                branching_certificate_wall_fraction=0.25,
+                initial_tap_vector=(0,),
+            )
+
+        self.assertEqual(len(executor.calls), 2)
+        self.assertAlmostEqual(executor.calls[0]["max_wall_seconds"], 75.0)
+        self.assertFalse(executor.calls[0].get("branching_certificate", False))
+        self.assertAlmostEqual(executor.calls[1]["max_wall_seconds"], 25.0)
+        self.assertTrue(executor.calls[1]["branching_certificate"])
+        self.assertTrue(executor.closed)
+        self.assertEqual(result.branching_certificate_status, "PASS")
+        self.assertEqual(result.integrated_kocuk_luo_status, "PASS")
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(result.branching_certificate_solved_nodes, 3)
+        self.assertAlmostEqual(result.branching_certificate_wall_fraction, 0.25)
+        self.assertAlmostEqual(result.wall_seconds, 80.0)
+
     def test_final_certificate_closes_iteration_limited_run_to_pass(self):
         study = build_case5_study(taps=(-1, 0, 1))
         upper_objective = 1_000_000.0
@@ -1207,6 +1305,13 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                     solve_matpower_luo_decomposition(
                         study,
                         spatial_continuation_wall_fraction=invalid,
+                    )
+        for invalid in (-0.01, 1.0, 1.01, math.inf, math.nan, True, None):
+            with self.subTest(branching_certificate_wall_fraction=invalid):
+                with self.assertRaises(ValueError):
+                    solve_matpower_luo_decomposition(
+                        study,
+                        branching_certificate_wall_fraction=invalid,
                     )
         with self.assertRaises(ValueError):
             solve_matpower_luo_decomposition(

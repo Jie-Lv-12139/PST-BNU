@@ -212,6 +212,7 @@ class MatpowerLuoResult:
     root_phase_work_seconds: float = 0.0
     branch_phase_work_seconds: float = 0.0
     spatial_continuation_wall_fraction: float | None = None
+    branching_certificate_wall_fraction: float = 0.0
     continuation_budget_oracle_count: int = 0
     selected_perspective_master_cut_count: int = 0
     selected_perspective_oracle_cut_count: int = 0
@@ -527,6 +528,7 @@ def solve_matpower_luo_decomposition(
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     require_branching_certificate: bool = True,
+    branching_certificate_wall_fraction: float = 0.0,
     initial_tap_vector: Sequence[int] | None = None,
 ) -> MatpowerLuoResult:
     start = time.perf_counter()
@@ -540,6 +542,11 @@ def solve_matpower_luo_decomposition(
     )
     continuation_wall_fraction = _normalise_continuation_wall_fraction(
         spatial_continuation_wall_fraction
+    )
+    certificate_wall_fraction = (
+        _normalise_branching_certificate_wall_fraction(
+            branching_certificate_wall_fraction
+        )
     )
     prepass_round_limit = _normalise_perspective_prepass_rounds(
         perspective_prepass_max_rounds
@@ -572,7 +579,14 @@ def solve_matpower_luo_decomposition(
         backend=scenario_parallel_backend,
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
     )
-    deadline = start + wall_limit if wall_limit is not None else None
+    main_wall_limit = wall_limit
+    if (
+        wall_limit is not None
+        and require_branching_certificate
+        and method in {"B4", "M"}
+    ):
+        main_wall_limit = wall_limit * (1.0 - certificate_wall_fraction)
+    deadline = start + main_wall_limit if main_wall_limit is not None else None
     layout = study.selector_layout
     zero_tap = tuple(0 for _ in study.pst_devices)
     if study.tap_cost(zero_tap) != 0.0:
@@ -754,8 +768,8 @@ def solve_matpower_luo_decomposition(
                 termination_reason = "gap_tolerance"
                 break
         oracle_wall_seconds = None
-        if wall_limit is not None:
-            oracle_wall_seconds = wall_limit - (time.perf_counter() - start)
+        if deadline is not None:
+            oracle_wall_seconds = deadline - time.perf_counter()
             if oracle_wall_seconds <= 0.0:
                 termination_reason = "wall_time_limit"
                 break
@@ -848,7 +862,7 @@ def solve_matpower_luo_decomposition(
             if master.status != "optimal":
                 termination_reason = "master_infeasible"
                 break
-            if wall_limit is not None and time.perf_counter() - start >= wall_limit:
+            if deadline is not None and time.perf_counter() >= deadline:
                 termination_reason = "wall_time_limit"
                 break
             if iteration_limit is not None and len(iterations) >= iteration_limit:
@@ -936,8 +950,8 @@ def solve_matpower_luo_decomposition(
         if not generated_bundles and selected_perspective_bundle is None:
             termination_reason = (
                 "wall_time_limit"
-                if wall_limit is not None
-                and time.perf_counter() - start >= wall_limit
+                if deadline is not None
+                and time.perf_counter() >= deadline
                 else "oracle_incomplete"
             )
             break
@@ -997,7 +1011,7 @@ def solve_matpower_luo_decomposition(
         if gap <= relative_gap_tolerance:
             termination_reason = "gap_tolerance"
             break
-        if wall_limit is not None and time.perf_counter() - start >= wall_limit:
+        if deadline is not None and time.perf_counter() >= deadline:
             termination_reason = "wall_time_limit"
             break
         if iteration_limit is not None and len(iterations) >= iteration_limit:
@@ -1335,6 +1349,7 @@ def solve_matpower_luo_decomposition(
         spatial_continuation_wall_fraction=(
             continuation_wall_fraction if method == "M" else None
         ),
+        branching_certificate_wall_fraction=certificate_wall_fraction,
         continuation_budget_oracle_count=sum(
             oracle.continuation_budget_reached for oracle in oracles
         ),
@@ -1756,6 +1771,24 @@ def _normalise_continuation_wall_fraction(value):
     if not math.isfinite(fraction) or not 0.0 < fraction <= 1.0:
         raise ValueError(
             "spatial continuation wall fraction must be finite in (0, 1]"
+        )
+    return fraction
+
+
+def _normalise_branching_certificate_wall_fraction(value):
+    if isinstance(value, bool):
+        raise ValueError(
+            "branching certificate wall fraction must be finite in [0, 1)"
+        )
+    try:
+        fraction = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            "branching certificate wall fraction must be finite in [0, 1)"
+        ) from exc
+    if not math.isfinite(fraction) or not 0.0 <= fraction < 1.0:
+        raise ValueError(
+            "branching certificate wall fraction must be finite in [0, 1)"
         )
     return fraction
 

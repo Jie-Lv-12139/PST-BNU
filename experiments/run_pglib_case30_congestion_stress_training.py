@@ -38,6 +38,8 @@ REQUIRED_ZERO_FIELDS = (
     "leaf_feasibility_cut_refinement_solver_failure_count",
     "scenario_parallel_worker_failure_count",
 )
+DEFAULT_WALL_SECONDS = 2100.0
+DEFAULT_CERTIFICATE_RESERVE_SECONDS = 300.0
 
 
 def _parse_args() -> argparse.Namespace:
@@ -48,7 +50,16 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
     parser.add_argument("--screen", type=Path, default=DEFAULT_SCREEN)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--wall-seconds", type=float, default=1800.0)
+    parser.add_argument(
+        "--wall-seconds",
+        type=float,
+        default=DEFAULT_WALL_SECONDS,
+    )
+    parser.add_argument(
+        "--certificate-reserve-seconds",
+        type=float,
+        default=DEFAULT_CERTIFICATE_RESERVE_SECONDS,
+    )
     parser.add_argument("--workers", type=int, default=4)
     return parser.parse_args()
 
@@ -57,11 +68,20 @@ def _radius_token(radius: float) -> str:
     return str(radius).replace(".", "p")
 
 
-def _default_output(radius: float) -> Path:
+def _seconds_token(seconds: float) -> str:
+    return (
+        str(int(seconds))
+        if seconds.is_integer()
+        else str(seconds).replace(".", "p")
+    )
+
+
+def _default_output(radius: float, certificate_reserve_seconds: float) -> Path:
     return Path(
         "results/experiments/"
         "pglib_case30_pst2_congestion_stress_m_training-"
-        f"rho{_radius_token(radius)}-s1710.json"
+        f"rho{_radius_token(radius)}-"
+        f"certreserve{_seconds_token(certificate_reserve_seconds)}-s1710.json"
     )
 
 
@@ -158,9 +178,22 @@ def main() -> int:
         raise ValueError("pilot training radius must be exactly 0 or 0.2")
     if not math.isfinite(args.wall_seconds) or args.wall_seconds <= 0.0:
         raise ValueError("training wall limit must be finite and positive")
+    certificate_reserve_seconds = float(args.certificate_reserve_seconds)
+    if (
+        not math.isfinite(certificate_reserve_seconds)
+        or certificate_reserve_seconds < 0.0
+        or certificate_reserve_seconds >= args.wall_seconds
+    ):
+        raise ValueError(
+            "certificate reserve must be finite, nonnegative, and below the "
+            "training wall limit"
+        )
     if isinstance(args.workers, bool) or args.workers <= 0:
         raise ValueError("training workers must be positive")
-    output = args.output or _default_output(radius)
+    output = args.output or _default_output(
+        radius,
+        certificate_reserve_seconds,
+    )
     if output.exists():
         raise FileExistsError(f"refusing to overwrite training artifact: {output}")
 
@@ -205,6 +238,9 @@ def main() -> int:
         "perspective_core_weight": 0.9,
         "parametric_obbt_variable_names": None,
         "require_branching_certificate": True,
+        "branching_certificate_wall_fraction": (
+            certificate_reserve_seconds / args.wall_seconds
+        ),
         "initial_tap_vector": (0, 0),
     }
     result = solve_matpower_luo_decomposition(
@@ -258,6 +294,15 @@ def main() -> int:
         "training_scenario_set": training.to_record(),
         "training_scenario_set_fingerprint": training.fingerprint,
         "solver_configuration": _json_safe(solver_configuration),
+        "wall_budget_schedule": {
+            "outer_wall_seconds": args.wall_seconds,
+            "main_phase_wall_seconds": (
+                args.wall_seconds - certificate_reserve_seconds
+            ),
+            "branching_certificate_reserve_seconds": (
+                certificate_reserve_seconds
+            ),
+        },
         "required_failure_counts": required_failures,
         "selected_tap_physical_status": physical_status,
         "formal_g4_authorized": False,
