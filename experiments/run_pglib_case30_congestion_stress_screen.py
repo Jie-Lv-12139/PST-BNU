@@ -44,6 +44,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--step-deg", type=float, default=1.75)
     parser.add_argument("--time-limit-seconds", type=float, default=10.0)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--resume", action="store_true")
     return parser.parse_args()
 
 
@@ -178,18 +179,87 @@ def main() -> int:
         config=generator_config,
     )
     tap_vectors = study.tap_vectors()
-    tasks = tuple(
+    all_tasks = tuple(
         (scenario_index, scenario, tap, args.time_limit_seconds)
         for scenario_index, scenario in enumerate(scenario_set.scenarios)
         for tap in tap_vectors
     )
+    prior = _load_resume_record(
+        args.output,
+        resume=args.resume,
+        scenario_set_fingerprint=scenario_set.fingerprint,
+        pst_branch_indices=tuple(
+            device.branch_index for device in study.pst_devices
+        ),
+        pst_step_degrees=tuple(
+            device.step_deg for device in study.pst_devices
+        ),
+        tap_domains=tuple(
+            tuple(device.tap_values) for device in study.pst_devices
+        ),
+    )
+    prior_by_key = {
+        (int(row["scenario_index"]), tuple(row["tap_vector"])): row
+        for row in (() if prior is None else prior["ac_rows"])
+    }
+    tasks = tuple(
+        task
+        for task in all_tasks
+        if prior_by_key.get((task[0], task[2]), {}).get("physical_status")
+        != "PASS"
+    )
+    if not tasks:
+        raise ValueError("resume artifact has no unresolved AC rows")
     start = time.perf_counter()
     with ProcessPoolExecutor(
         max_workers=min(args.workers, len(tasks)),
         mp_context=multiprocessing.get_context("spawn"),
     ) as pool:
-        ac_rows = tuple(pool.map(_solve_task, tasks))
-    wall_seconds = time.perf_counter() - start
+        new_rows = tuple(pool.map(_solve_task, tasks))
+    attempt_wall_seconds = time.perf_counter() - start
+    new_by_key = {
+        (int(row["scenario_index"]), tuple(row["tap_vector"])): row
+        for row in new_rows
+    }
+    ac_rows = tuple(
+        new_by_key.get(
+            (task[0], task[2]),
+            prior_by_key.get((task[0], task[2])),
+        )
+        for task in all_tasks
+    )
+    if any(row is None for row in ac_rows):
+        raise RuntimeError("AC screen resume did not cover the full request matrix")
+    prior_wall_seconds = 0.0 if prior is None else float(prior["wall_seconds"])
+    prior_work_seconds = (
+        0.0 if prior is None else float(prior["solver_work_seconds"])
+    )
+    prior_calls = 0 if prior is None else int(prior["ac_oracle_calls"])
+    prior_failures = (
+        0 if prior is None else int(prior["worker_failure_count"])
+    )
+    attempts = _resume_attempts(prior) + ({
+        "attempt_index": len(_resume_attempts(prior)) + 1,
+        "resume": prior is not None,
+        "ac_time_limit_seconds_per_solve": args.time_limit_seconds,
+        "parallel_workers": args.workers,
+        "ac_oracle_calls": len(tasks),
+        "wall_seconds": attempt_wall_seconds,
+        "solver_work_seconds": sum(
+            row["runtime_seconds"] or 0.0 for row in new_rows
+        ),
+        "worker_failure_count": sum(
+            row["worker_error"] is not None for row in new_rows
+        ),
+        "request_keys": [
+            [int(row["scenario_index"]), row["tap_vector"]]
+            for row in new_rows
+        ],
+    },)
+    wall_seconds = prior_wall_seconds + attempt_wall_seconds
+    solver_work_seconds = prior_work_seconds + sum(
+        row["runtime_seconds"] or 0.0 for row in new_rows
+    )
 
     physical_complete = all(
         row["physical_status"] == "PASS" for row in ac_rows
@@ -251,19 +321,18 @@ def main() -> int:
         "scenario_set_fingerprint": scenario_set.fingerprint,
         "radii": list(RADII),
         "full_l1_total_variation_convention": True,
-        "ac_time_limit_seconds_per_solve": args.time_limit_seconds,
+        "latest_ac_time_limit_seconds_per_solve": args.time_limit_seconds,
         "ac_relative_gap_tolerance": 1e-6,
         "physical_tolerance": PHYSICAL_TOLERANCE,
         "parallel_workers": args.workers,
         "ac_solver_threads_per_worker": 1,
-        "ac_oracle_calls": len(tasks),
+        "ac_oracle_calls": prior_calls + len(tasks),
         "wall_seconds": wall_seconds,
-        "solver_work_seconds": sum(
-            row["runtime_seconds"] or 0.0 for row in ac_rows
+        "solver_work_seconds": solver_work_seconds,
+        "worker_failure_count": prior_failures + sum(
+            row["worker_error"] is not None for row in new_rows
         ),
-        "worker_failure_count": sum(
-            row["worker_error"] is not None for row in ac_rows
-        ),
+        "attempts": list(attempts),
         "physical_complete": physical_complete,
         "cost_certification_complete": all(
             row["relative_gap"] is not None and row["relative_gap"] <= 1e-6
@@ -281,10 +350,12 @@ def main() -> int:
         "ac_rows": list(ac_rows),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
+    temporary_output = args.output.with_suffix(args.output.suffix + ".tmp")
+    temporary_output.write_text(
         json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
+    temporary_output.replace(args.output)
     print(json.dumps({
         "output": str(args.output),
         "status": record["status"],
@@ -299,6 +370,62 @@ def main() -> int:
         "wall_seconds": wall_seconds,
     }, indent=2, sort_keys=True, allow_nan=False))
     return 0
+
+
+def _load_resume_record(
+    path,
+    *,
+    resume,
+    scenario_set_fingerprint,
+    pst_branch_indices,
+    pst_step_degrees,
+    tap_domains,
+):
+    if not path.exists():
+        if resume:
+            raise ValueError("resume requires an existing AC screen artifact")
+        return None
+    if not resume:
+        raise FileExistsError(f"refusing to overwrite existing artifact: {path}")
+    prior = json.loads(path.read_text(encoding="utf-8"))
+    expected = {
+        "scenario_set_fingerprint": scenario_set_fingerprint,
+        "pst_branch_indices": list(pst_branch_indices),
+        "pst_step_degrees": list(pst_step_degrees),
+        "tap_domains": [list(domain) for domain in tap_domains],
+    }
+    for key, value in expected.items():
+        if prior.get(key) != value:
+            raise ValueError(f"resume artifact {key} mismatch")
+    if prior.get("formal_g4_authorized") is not False:
+        raise ValueError("resume artifact has incompatible evidence scope")
+    if not isinstance(prior.get("ac_rows"), list):
+        raise ValueError("resume artifact is missing AC rows")
+    return prior
+
+
+def _resume_attempts(prior):
+    if prior is None:
+        return ()
+    recorded = prior.get("attempts")
+    if isinstance(recorded, list):
+        return tuple(recorded)
+    return ({
+        "attempt_index": 1,
+        "resume": False,
+        "ac_time_limit_seconds_per_solve": prior.get(
+            "ac_time_limit_seconds_per_solve"
+        ),
+        "parallel_workers": prior.get("parallel_workers"),
+        "ac_oracle_calls": prior.get("ac_oracle_calls"),
+        "wall_seconds": prior.get("wall_seconds"),
+        "solver_work_seconds": prior.get("solver_work_seconds"),
+        "worker_failure_count": prior.get("worker_failure_count"),
+        "request_keys": [
+            [int(row["scenario_index"]), row["tap_vector"]]
+            for row in prior.get("ac_rows", [])
+        ],
+    },)
 
 
 if __name__ == "__main__":
