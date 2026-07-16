@@ -3005,3 +3005,35 @@ large run for a valid decomposition.
 - Diagnostic artifact:
   `pglib_case30_pst2_congestion_stress_m_training-rho0p0-s1710.json`, SHA-256
   `1fe4f0b5bfce66a45ed37b574773bb3041b356667369e97cb6769d8ed59feaba`.
+
+## 2026-07-17 Case30 Rho-Zero Integrated-Certificate Pass
+
+- The timing-audited `1800+500 s` rerun confirms the scheduler repair. All four
+  incumbent scenario oracles solve exactly three spatial nodes with one branch
+  and complete box coverage. Their individual wall times are
+  `140.88-141.52 s`; each has zero missing dual rows. The final branching
+  certificate and `integrated_kocuk_luo_status` both report `PASS`, while
+  strict Luo remains `PASS` and every required failure counter remains zero.
+- The artifact is nevertheless correctly `PARTIAL`. Early scenario-batch
+  variance leaves the final master point `(1,0)` only `11.13 s` and a repeated
+  attempt only `4.54 s`. The master stops at the unchanged 1800-second deadline
+  with LB/UB `7874.705822322671 / 7876.764081973764`, relative gap
+  `2.61308e-4`, above the `1e-4` gate. It therefore cannot be called a complete
+  algorithm row even though the Kocuk/Luo certificate surface is now closed.
+- The two runs isolate the remaining budget quantitatively. Their first eight
+  selected points are identical. The earlier closed-gap run gives the final
+  `(1,0)` batch `19.93 s` and reaches LB `7876.762877675805`; this run reaches
+  the same point later after a `72 s` increase in iteration two and a `22.7 s`
+  increase in iteration three. This is deadline sensitivity at one final
+  oracle, not a new cut, dual, worker, or physical failure.
+- One decisive rerun is authorized with a 1950-second main budget and the
+  already validated 500-second certificate reserve (`2450 s` outer limit).
+  The additional 150 seconds exceeds the observed timing displacement and is
+  expected to leave about 160 seconds at `(1,0)`, versus the 20 seconds already
+  sufficient for closure. No solver tolerance, node limit, cut family,
+  scenario, PST setting, or physical model changes. The `rho=0.2` row remains
+  blocked until this one-run strict/integrated/numerical gate passes.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p0-certreserve500-s1710.json`,
+  SHA-256
+  `8e3eef41891ad5d66b58bac2418d39e6c6890ebda6beb89797f2cb4d02ae6529`.

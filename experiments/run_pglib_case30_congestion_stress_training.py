@@ -38,7 +38,7 @@ REQUIRED_ZERO_FIELDS = (
     "leaf_feasibility_cut_refinement_solver_failure_count",
     "scenario_parallel_worker_failure_count",
 )
-DEFAULT_WALL_SECONDS = 2300.0
+DEFAULT_WALL_SECONDS = 2450.0
 DEFAULT_CERTIFICATE_RESERVE_SECONDS = 500.0
 
 
@@ -76,11 +76,17 @@ def _seconds_token(seconds: float) -> str:
     )
 
 
-def _default_output(radius: float, certificate_reserve_seconds: float) -> Path:
+def _default_output(
+    radius: float,
+    wall_seconds: float,
+    certificate_reserve_seconds: float,
+) -> Path:
+    main_phase_seconds = wall_seconds - certificate_reserve_seconds
     return Path(
         "results/experiments/"
         "pglib_case30_pst2_congestion_stress_m_training-"
         f"rho{_radius_token(radius)}-"
+        f"main{_seconds_token(main_phase_seconds)}-"
         f"certreserve{_seconds_token(certificate_reserve_seconds)}-s1710.json"
     )
 
@@ -192,6 +198,7 @@ def main() -> int:
         raise ValueError("training workers must be positive")
     output = args.output or _default_output(
         radius,
+        args.wall_seconds,
         certificate_reserve_seconds,
     )
     if output.exists():

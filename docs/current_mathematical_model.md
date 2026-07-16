@@ -2602,17 +2602,33 @@ post-loop four-scenario certificate received only about six seconds and solved
 one root node per scenario. Its status, the integrated status, and the artifact
 therefore remain `PARTIAL`.
 
-The controlled rerun uses the same model, scenarios, tap domain, zero cost,
-initial point, workers, and all algorithmic tolerances. Its only change is the
-scheduler above. A phase-timing audit rejected a preliminary 300-second reserve
-before execution: the fixed `0.35` leaf-parametric share would leave only 195
-seconds for a spatial phase whose same-incumbent measurements require about 240
-seconds for three nodes and at most 312 seconds for seven nodes. The accepted
-schedule is therefore `T=2300 s` and `kappa=500/2300`. It reproduces the
-successful 1800-second main budget, supplies 325 seconds to the certificate's
-spatial phase, and leaves 175 seconds for a leaf phase previously measured at
-4-9 seconds. The `rho=0.2` row remains unauthorized until this identical
-`rho=0` rerun returns strict and integrated `PASS`.
+The controlled second run used the same model, scenarios, tap domain, zero
+cost, initial point, workers, and all algorithmic tolerances. Its only change
+was the scheduler above. A phase-timing audit rejected a preliminary
+300-second reserve before execution: the fixed `0.35` leaf-parametric share
+would leave only 195 seconds for a spatial phase whose same-incumbent
+measurements require about 240 seconds for three nodes and at most 312 seconds
+for seven nodes. The executed schedule was therefore `T=2300 s` and
+`kappa=500/2300`, retaining an 1800-second main budget. The four certificate
+oracles each solved three nodes and one branch with full coverage in about 142
+seconds total, so the branching certificate and integrated Kocuk-Luo status
+are both `PASS`.
+
+That run still remains `PARTIAL` overall because runtime variance moved the
+missing budget to the main loop. Its first eight factorized points equal the
+closed run's first eight points, but the final `(1,0)` oracle received only
+`11.13 s`, followed by a `4.54 s` repeated-point oracle. The resulting LB/UB
+are `7874.705822322671 / 7876.764081973764`, relative gap `2.61308e-4`, above
+the unchanged `1e-4` tolerance. In the earlier closed-gap run, the identical
+final point used `19.93 s` and raised the LB to `7876.762877675805`.
+
+The decisive rerun therefore changes only the main scheduling buffer:
+`T=2450 s`, `D_main-t_0=1950 s`, and a still-conservative 500-second
+certificate reserve. The extra 150 seconds is greater than the observed
+early-batch timing shift and should leave roughly 160 seconds for the final
+point, versus the 20 seconds already sufficient for gap closure. The `rho=0.2`
+row remains unauthorized until one single `rho=0` execution closes both the
+numerical gap and integrated certificate gate.
 
 ## Remaining Publication Gaps
 
