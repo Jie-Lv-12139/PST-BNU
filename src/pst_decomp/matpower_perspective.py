@@ -41,6 +41,8 @@ from .total_variation import (
 
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
+RECOURSE_DUAL_ABSOLUTE_SAFETY = 1e-8
+RECOURSE_DUAL_RELATIVE_SAFETY = 1e-8
 
 
 @dataclass(frozen=True)
@@ -57,15 +59,29 @@ class MatpowerPerspectiveRecourseCut:
     softened_constraint_count: int = 0
 
     @property
-    def dual_relative_gap(self) -> float:
-        scale = max(
+    def dual_scale(self) -> float:
+        return max(
             1.0,
             abs(self.primal_objective),
             abs(self.dual_objective),
         )
-        if not math.isfinite(self.dual_objective_gap) or not math.isfinite(scale):
+
+    @property
+    def dual_relative_gap(self) -> float:
+        if (
+            not math.isfinite(self.dual_objective_gap)
+            or not math.isfinite(self.dual_scale)
+        ):
             return float("inf")
-        return self.dual_objective_gap / scale
+        return self.dual_objective_gap / self.dual_scale
+
+    @property
+    def certification_margin(self) -> float:
+        return (
+            self.dual_objective_gap
+            + RECOURSE_DUAL_RELATIVE_SAFETY * self.dual_scale
+            + RECOURSE_DUAL_ABSOLUTE_SAFETY
+        )
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):
@@ -599,7 +615,12 @@ def _solve_recourse_model_cut(model, time_limit_seconds):
         time_limit_seconds=time_limit_seconds,
     )
     coefficients = _link_gradient(model)
-    certified_dual = dual - gap - 1e-8
+    certification_margin = (
+        gap
+        + RECOURSE_DUAL_RELATIVE_SAFETY * max(1.0, abs(primal), abs(dual))
+        + RECOURSE_DUAL_ABSOLUTE_SAFETY
+    )
+    certified_dual = dual - certification_margin
     constant = certified_dual - sum(
         coefficient * value
         for coefficient, value in zip(coefficients, model.y_anchor)

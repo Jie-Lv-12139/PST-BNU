@@ -208,11 +208,12 @@ difference is reported as a diagnostic, never used as a validity test.
 
 All terminal boxes, including incumbent-infeasible and solver-frontier leaves,
 must produce finite, dimensionally valid dual rows whose audited absolute gap
-is at most `1e-4` or audited relative gap is at most `1e-9`. The affine row
-itself subtracts the full measured primal-dual gap, plus a numerical margin,
-from the reconstructed dual objective. Thus the mixed acceptance test handles
-the artificial-penalty objective scale without weakening cut validity. Only a
-complete `PASS` bundle enters the full-leaf CGLP. Every leaf uses the same
+is at most `1e-4` or audited relative gap is at most `1e-8`. The affine row
+itself subtracts the full measured primal-dual gap plus the safety margin
+`1e-8 max(1, |p|, |d|) + 1e-8` from the reconstructed dual objective. Thus the
+mixed acceptance test handles objective scale while the row installed in the
+master is more conservative than the raw dual reconstruction. Only a complete
+`PASS` bundle enters the full-leaf CGLP. Every leaf uses the same
 product-simplex first-stage region, so no selected/complement patch is needed:
 
 ```text

@@ -83,17 +83,17 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         self.assertTrue(self.bundle.dual_audit_pass)
         self.assertLessEqual(self.bundle.max_selected_closure_gap, 0.01)
 
-    def test_large_artificial_objective_uses_scale_aware_dual_audit(self):
+    def test_scale_aware_dual_audit_accepts_tight_relative_gap(self):
         anchor = tuple(float(value) for value in self.layout.encode(self.taps))
         cut = MatpowerPerspectiveRecourseCut(
             coefficients=tuple(0.0 for _value in anchor),
             constant=0.0,
             anchor=anchor,
-            primal_objective=1e9,
-            dual_objective=1e9 - 2e-4,
-            dual_objective_gap=2e-4,
+            primal_objective=21912.0,
+            dual_objective=21912.0 - 1.0253e-4,
+            dual_objective_gap=1.0253e-4,
             solver_status="optimal",
-            artificial_slack=1.0,
+            artificial_slack=0.0,
             artificial_penalty=1e6,
             softened_constraint_count=1,
         )
@@ -114,7 +114,8 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         )
 
         self.assertGreater(cut.dual_objective_gap, 1e-4)
-        self.assertLessEqual(cut.dual_relative_gap, 1e-9)
+        self.assertGreater(cut.dual_relative_gap, 1e-9)
+        self.assertLessEqual(cut.dual_relative_gap, 1e-8)
         self.assertIsNone(reason)
 
     def test_bundle_applies_mixed_dual_tolerance_per_leaf(self):

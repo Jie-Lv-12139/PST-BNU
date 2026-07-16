@@ -355,7 +355,7 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
 
         self.assertAlmostEqual(
             cut.value(selected_y),
-            cut.dual_objective - cut.dual_objective_gap - 1e-8,
+            cut.dual_objective - cut.certification_margin,
             delta=1e-6,
         )
         for taps in self.audit_taps:
