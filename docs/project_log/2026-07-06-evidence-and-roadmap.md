@@ -2638,3 +2638,26 @@ large run for a valid decomposition.
   bounded case30 structural LB-movement diagnostic. It does not authorize B5,
   G3, repeated seeds, or larger cases unless that diagnostic moves the bound
   and preserves all strict certificate statuses.
+
+## 2026-07-16 Negative Case30 All-y Cut-Strength Gate
+
+- The authorized bounded diagnostic used one nominal case30 scenario, four
+  13-position PSTs, zero tap, at most seven Kocuk nodes, and a 60-second oracle
+  budget. The spatial oracle passed with LB/UB
+  `8208.514738922415 / 8208.515471225459`. Its all-`y` bundle also passed all
+  three leaves, including two artificial leaves, with no failures, timeouts, or
+  refinements and maximum relative dual gap `1.52e-11`.
+- Despite that clean certificate, the leaf CGLP recovered only
+  `6786.950364316839` at the selected zero tap, a `1421.564374605576` loss from
+  the Kocuk spatial LB. Its exact minimum over the four product-simplex blocks
+  was `-38226.1923156109`, which is `41529.82785125432` below the scenario floor
+  `3303.6355356434224`.
+- This is a structural negative gate, not a runtime shortfall. The legal
+  exclusion of fixed-`y` OBBT bounds removes most of the Kocuk node strength on
+  case30, and the resulting affine slopes still collapse at cross-device tap
+  combinations. The 5-scenario/300-second run, B5, and G3 were not launched.
+- The theory plan explicitly permits node-local parameterized OBBT rows inside
+  a constant spatial leaf box. That is now the only eligible implementation
+  target: select the fixed-node OBBT improvements that matter, regenerate them
+  as all-`y` dual rows on the same leaf box, use them only in that leaf's
+  recourse dual, and rerun this strength gate before any heavy matrix.
