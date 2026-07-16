@@ -2123,3 +2123,41 @@ large run for a valid decomposition.
   is not empirical G4 evidence. Overall status remains
   `PARTIAL / NOT READY FOR TRANS`, with the corrected repeated G3 suite and then
   this exact held-out G4 fingerprint still awaiting a compute window.
+
+## 2026-07-16 Plan A: Cross-Instance G4 Claim Gate
+
+- Replaced the single-case G4 evidence target with a frozen case5/case14/case30
+  suite so that one favorable case30 result cannot be presented as a
+  cross-instance DRO claim. Case5 uses two zero-cost PSTs on cycle branches
+  `(5,2)` with three taps, case14 uses one on branch `(1)` with seven taps, and
+  case30 retains two on `(0,17)` with three taps.
+- Added a narrow placement-reference firewall for the existing complete case5
+  and case14 comparator artifacts. The formal G4 builder may consume only case
+  identity, eligible branches, sorted zero-tap loading scores, selected
+  branches, and exactly one truth-independent zero-tap B0 row. B0 must be
+  zero-cost, physically audited, and globally closed to relative gap `1e-6`.
+  B1/truth fields are not used for placement; mutation tests show arbitrary B1
+  and truth values cannot change the selected branches. The prior audited
+  PARTIAL-pilot path remains unchanged for case30.
+- Registered case5 plan fingerprint `d72ab1d0...03e94e` and case14 fingerprint
+  `89b2f28f...b35444`; case30 remains `94c8dbfc...15b99`. All three plans share
+  one statistical, solver, and resource contract. Each freezes `820` disjoint
+  TRAIN/CALIBRATION/TEST factor rows and at most `2800` OOS AC requests under a
+  required spatial-branching certificate and four-core ceiling.
+- Added suite fingerprint `f7c5f27d...0b2bd2f`, covering `2460` unique factor
+  rows, at most `8400` OOS AC requests, and `153000 s` of serial declared solver
+  wall. Suite `PASS` requires all three artifacts complete and eligible, a
+  strict two-of-three positive majority, and a positive case30 anchor. Two
+  positive small cases with negative case30 return `NO_DRO_BENEFIT`; any
+  missing, partial, ineligible, or fingerprint-drifted protocol returns
+  `PARTIAL`.
+- Added the computation-light suite planner/auditor and CLI. Counterexamples
+  cover the anchor rule, missing evidence, partial evidence, failed artifact
+  audits, plan drift, duplicate/unknown protocols, and a changed common
+  statistical contract. The focused placement/G4/OOS/uncertainty/theory
+  regression passes `78` tests, all three registered protocol plans and the
+  suite plan reconstruct successfully, and Python compilation passes. No AC,
+  SOCP, G3, or G4 solver workload was launched. This milestone freezes the
+  cross-instance claim protocol only; overall status remains
+  `PARTIAL / NOT READY FOR TRANS` until the registered G3 and all three G4 runs
+  are executed and audited.

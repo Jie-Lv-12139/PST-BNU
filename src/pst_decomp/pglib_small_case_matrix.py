@@ -232,16 +232,27 @@ def _build_referenced_publication_study(
         ),
     )
     path_text = str(path)
-    information_scope = ";".join((
-        f"placement_reference_artifact={path_text}",
-        f"placement_reference_sha256={reference_sha256}",
-        f"original_pilot_placement_rule={original_rule}",
-        f"original_pilot_provenance={original_scope}",
-    ))
+    if original_rule == "zero_tap_ac_loading_feasible_incumbent_pilot":
+        evidence_rule = "predeclared_from_audited_pilot_artifact"
+        information_scope = ";".join((
+            f"placement_reference_artifact={path_text}",
+            f"placement_reference_sha256={reference_sha256}",
+            f"original_pilot_placement_rule={original_rule}",
+            f"original_pilot_provenance={original_scope}",
+        ))
+    else:
+        evidence_rule = "predeclared_from_zero_tap_firewalled_artifact"
+        information_scope = ";".join((
+            f"placement_reference_artifact={path_text}",
+            f"placement_reference_sha256={reference_sha256}",
+            "reference_information_firewall=identity_placement_scores_and_b0_only",
+            f"original_zero_tap_placement_rule={original_rule}",
+            f"original_zero_tap_placement_scope={original_scope}",
+        ))
     return NamedPublicationStudy(
         study=study,
         placement_evidence=_ReferencedPlacementEvidence(
-            rule="predeclared_from_audited_pilot_artifact",
+            rule=evidence_rule,
             information_scope=information_scope,
             eligible_branch_indices=eligible_pst_branch_indices(network),
             selected_branch_indices=selected,
@@ -337,20 +348,36 @@ def _validate_reference_payload(
     steps = _reference_steps(payload.get("tap_steps_deg"), pst_count)
     rule = payload.get("placement_rule")
     scope = payload.get("placement_information_scope")
-    if rule != "zero_tap_ac_loading_feasible_incumbent_pilot":
-        raise _reference_error("original pilot placement rule is invalid")
-    fields, flags = _reference_scope_fields(scope)
     rows = payload.get("rows")
-    if (
-        payload.get("status") != "PARTIAL"
-        or not isinstance(rows, list)
-        or any(not isinstance(row, dict) for row in rows)
-        or any(row.get("method") == "B1" for row in rows)
-    ):
-        raise _reference_error("pilot artifact must remain PARTIAL and contain no B1 row")
-    _validate_reference_scope_and_b0(fields, flags, rows, pst_count)
-    if payload.get("truth_tap_vector") is not None or payload.get("truth_objective") is not None:
-        raise _reference_error("pilot artifact must not claim B1 truth")
+    if rule == "zero_tap_ac_loading_feasible_incumbent_pilot":
+        fields, flags = _reference_scope_fields(scope)
+        if (
+            payload.get("status") != "PARTIAL"
+            or not isinstance(rows, list)
+            or any(not isinstance(row, dict) for row in rows)
+            or any(row.get("method") == "B1" for row in rows)
+        ):
+            raise _reference_error(
+                "pilot artifact must remain PARTIAL and contain no B1 row"
+            )
+        _validate_reference_scope_and_b0(fields, flags, rows, pst_count)
+        if (
+            payload.get("truth_tap_vector") is not None
+            or payload.get("truth_objective") is not None
+        ):
+            raise _reference_error("pilot artifact must not claim B1 truth")
+    elif rule == "zero_tap_ac_loading" and scope == "zero_tap_ac_only":
+        if (
+            payload.get("status") != "PASS"
+            or not isinstance(rows, list)
+            or any(not isinstance(row, dict) for row in rows)
+        ):
+            raise _reference_error(
+                "zero-tap placement reference must be a complete benchmark artifact"
+            )
+        _validate_complete_reference_b0(rows, pst_count)
+    else:
+        raise _reference_error("placement rule or information scope is invalid")
     return selected, scores, steps, rule, scope
 
 
@@ -451,6 +478,66 @@ def _validate_reference_scope_and_b0(
         or scope_violation != violation
     ):
         raise _reference_error("B0 and placement scope physical audits do not agree")
+
+
+def _validate_complete_reference_b0(
+    rows: list[dict[str, object]],
+    pst_count: int,
+) -> None:
+    b0_rows = tuple(row for row in rows if row.get("method") == "B0")
+    if len(b0_rows) != 1:
+        raise _reference_error(
+            "zero-tap placement reference must contain exactly one B0 row"
+        )
+    b0 = b0_rows[0]
+    taps = _reference_integer_tuple(b0.get("tap_vector"), "B0 tap vector")
+    tap_cost = b0.get("tap_cost")
+    if (
+        b0.get("status") != "PASS"
+        or taps != tuple(0 for _ in range(pst_count))
+        or isinstance(tap_cost, bool)
+        or not isinstance(tap_cost, (int, float))
+        or float(tap_cost) != 0.0
+        or b0.get("active_path_uses_exhaustive_truth") is not False
+    ):
+        raise _reference_error(
+            "complete-reference B0 must be PASS, zero-cost, and truth-independent"
+        )
+    residual = _b0_audit_value(b0, "ac_balance_residual")
+    violation = _b0_audit_value(b0, "max_limit_violation")
+    lower = _b0_finite_value(b0, "lower_bound")
+    upper = _b0_finite_value(b0, "upper_bound")
+    objective = _b0_finite_value(b0, "objective")
+    gap_percent = _b0_audit_value(b0, "gap_percent")
+    if (
+        residual > _REFERENCE_PHYSICAL_TOLERANCE
+        or violation > _REFERENCE_PHYSICAL_TOLERANCE
+        or lower > upper + 1e-6
+        or not math.isclose(objective, upper, rel_tol=1e-9, abs_tol=1e-6)
+    ):
+        raise _reference_error("complete-reference B0 physical or bound audit failed")
+    reconstructed_gap = max(0.0, upper - lower) / max(abs(upper), 1.0)
+    if (
+        reconstructed_gap > 1e-6
+        or not math.isclose(
+            gap_percent,
+            100.0 * reconstructed_gap,
+            rel_tol=1e-7,
+            abs_tol=1e-8,
+        )
+    ):
+        raise _reference_error("complete-reference B0 global gap exceeds 1e-6")
+
+
+def _b0_finite_value(row: dict[str, object], key: str) -> float:
+    value = row.get(key)
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(float(value))
+    ):
+        raise _reference_error(f"B0 {key} must be finite")
+    return float(value)
 
 
 def _reference_scores(

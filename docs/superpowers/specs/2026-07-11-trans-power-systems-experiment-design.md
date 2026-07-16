@@ -282,6 +282,11 @@ remains timed and must be reported; it cannot be hidden from method wall time.
   budgets, expected outputs, and decision rule in a registered SHA-256 plan.
   Raw results and the scenario manifest must carry that plan fingerprint; a
   mismatch is ineligible rather than a new post-hoc protocol.
+- G4 is a predeclared cross-instance claim. All case5, case14, and case30
+  protocols must be complete and eligible. Require a strict two-of-three
+  positive majority and require case30 itself to be positive. Missing or
+  ineligible evidence is `PARTIAL`; two positive small cases with a negative
+  case30 anchor are `NO_DRO_BENEFIT`, not G4 `PASS`.
 
 ### Gate G5: Reproducibility
 
@@ -548,8 +553,8 @@ Current execution state:
   unresolved solves, conditional VaR/CVaR, paired t intervals, and `d_z` and
   applies the frozen G4 decision rule. Unit and mocked end-to-end tests validate
   this contract, but they are not empirical G4 evidence. The publication-scale
-  command has not been executed while another project occupies the heavy
-  compute window;
+  three-protocol suite has not been executed while another project occupies the
+  heavy compute window;
 - Plan A now removes the serial-scenario implementation bottleneck without
   weakening Luo. The paper requires every second-stage scenario problem and
   reports solving scenario programs with 60 cores; its tables attribute about
@@ -639,40 +644,65 @@ A single campaign remains `NOT_COMPLETE_SINGLE_INSTANCE`, irrespective of its
 outcome. Missing or ineligible rows keep the suite `PARTIAL` rather than being
 dropped from the denominator.
 
-The first spatial/OOS G4 protocol is registered but not executed at this
-implementation checkpoint. Inspecting it is computation-light and writes no
-state or result files:
+The spatial/OOS G4 suite is registered but not executed at this implementation
+checkpoint. It contains case5, case14, and case30, all under one immutable
+statistical/solver/resource contract. Inspecting the complete suite is
+computation-light and writes no state or result files:
 
 ```bash
-env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
-  --registration experiments/pglib_case30_g4_registration.json \
+env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g4_suite.py \
+  --suite-spec experiments/pglib_g4_suite.json \
   --plan-only
 ```
 
-The registration locks protocol
-`g4-case30-pst2-tap3-tv4-split20x20-core4` to fingerprint
-`94c8dbfcefac2c0febdfe78e8178deb3182eda09ed1e092a80bb59aafc015b99`.
-The plan fixes case30, two zero-cost PSTs on cycle branches `(0,17)`, three taps,
-four radii, all `20/20x20/20x20` split seeds and generator parameters,
-`CVaR_0.95`, paired `95%` confidence, a required spatial-branching certificate,
-and four one-thread workers for both training and OOS stages. It contains `820`
-unique factor rows, `1600` calibration AC requests, `800-1200` test requests,
-and a `64800 s` hard process timeout around `51000 s` of declared solver wall
-budgets.
+The suite fingerprint is
+`f7c5f27d121caa17b058f4457670874f54aee9c3465315d27f5e74b980b2bd2f`.
+Its component fingerprints are `d72ab1d0...03e94e` for case5,
+`89b2f28f...b35444` for case14, and `94c8dbfc...15b99` for case30. The selected
+cycle branches are `(5,2)`, `(1)`, and `(0,17)` respectively. Case5 and case30
+use two zero-cost PSTs with three taps each; case14 uses one zero-cost PST with
+seven taps. Case5/case14 placement is firewalled to identity, zero-tap loading
+scores, selected branches, and a truth-independent globally closed B0 row from
+their existing artifacts; B1/truth fields cannot alter placement.
 
-When the resource-enabled machine is available, execute exactly the registered
-plan by removing only `--plan-only`:
+Every component plan fixes four radii, all `20/20x20/20x20` split seeds and
+generator parameters, `CVaR_0.95`, paired `95%` confidence, a required spatial
+branching certificate, and four one-thread workers for both training and OOS
+stages. Each contains `820` unique factor rows, `1600` calibration AC requests,
+`800-1200` test requests, and a `64800 s` process timeout around `51000 s` of
+declared solver wall budgets. The full suite contains `2460` factor rows and at
+most `8400` OOS AC requests.
+
+When the resource-enabled machine is available, execute exactly the three
+registered plans in increasing case size, checking the terminal audit state
+before starting the next one:
 
 ```bash
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
+  --registration experiments/pglib_case5_g4_registration.json
+
+env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
+  --registration experiments/pglib_case14_g4_registration.json
+
 env PYTHONPATH=src .venv/bin/python experiments/run_pglib_g4_protocol.py \
   --registration experiments/pglib_case30_g4_registration.json
 ```
 
-The runner writes a frozen plan and execution ledger, raw results, a rendered
+Each runner writes a frozen plan and execution ledger, raw results, a rendered
 report, and a self-contained TRAIN/CALIBRATION/TEST factor manifest, then audits
-all of them against the registration. Changing batch counts, seeds, confidence
+all of them against its registration. Changing batch counts, seeds, confidence
 level, branching requirement, or any other formal knob changes the fingerprint
-and cannot close this G4 protocol.
+and cannot enter the suite. After all three runs, perform the cross-instance
+assessment:
+
+```bash
+env PYTHONPATH=src .venv/bin/python experiments/assess_pglib_g4_suite.py \
+  --suite-spec experiments/pglib_g4_suite.json
+```
+
+The suite is `PASS` only when every component is complete and eligible, at
+least two components pass, and case30 is one of them. No component is silently
+dropped from the denominator.
 
 Current gate ledger:
 
@@ -686,9 +716,10 @@ Current gate ledger:
   case30/case57/case118 suite must now establish or reject the proposed
   decomposition advantage;
 - [ ] G4 DRO benefit: the spatial generator, split firewall, radius calibration,
-  OOS AC evaluation, paired inference, registered plan, one-command runner, and
-  post-run auditor are implemented; no held-out publication-scale result has
-  been executed, so benefit is not yet established;
+  OOS AC evaluation, paired inference, three registered plans, per-protocol
+  runners, post-run auditors, and strict cross-instance suite assessor are
+  implemented; no held-out publication-scale result has been executed, so
+  benefit is not yet established;
 - [ ] G5 publication reproducibility: immutable raw artifacts now include
   case57 and case118, and the G3 repeated-run/statistics/resume harness is
   implemented. Publication-scale repeated G3 rows, held-out G4 results, and the

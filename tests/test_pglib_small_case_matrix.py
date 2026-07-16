@@ -36,6 +36,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         "results/experiments/"
         "pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json"
     )
+    CASE5_COMPLETE_REFERENCE = Path(
+        "results/experiments/pglib_case5_pst2_comparators.json"
+    )
+    CASE14_COMPLETE_REFERENCE = Path(
+        "results/experiments/pglib_case14_comparators.json"
+    )
 
     def test_case_names_resolve_to_versioned_inputs(self):
         self.assertEqual(
@@ -413,6 +419,116 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             expected_sha,
             "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda",
         )
+
+    def test_complete_benchmark_reference_uses_zero_tap_placement_firewall(self):
+        cases = (
+            (
+                "case5",
+                2,
+                (-1, 0, 1),
+                self.CASE5_COMPLETE_REFERENCE,
+                (5, 2),
+            ),
+            (
+                "case14",
+                1,
+                tuple(range(-3, 4)),
+                self.CASE14_COMPLETE_REFERENCE,
+                (1,),
+            ),
+        )
+        for case_name, pst_count, taps, path, branches in cases:
+            with self.subTest(case=case_name):
+                named = build_named_publication_study(
+                    case_name,
+                    pst_count=pst_count,
+                    tap_values=taps,
+                    placement_reference_artifact=path,
+                )
+
+                self.assertEqual(
+                    tuple(
+                        device.branch_index
+                        for device in named.study.pst_devices
+                    ),
+                    branches,
+                )
+                self.assertEqual(
+                    named.placement_evidence.rule,
+                    "predeclared_from_zero_tap_firewalled_artifact",
+                )
+                self.assertIn(
+                    "reference_information_firewall="
+                    "identity_placement_scores_and_b0_only",
+                    named.placement_evidence.information_scope,
+                )
+                self.assertEqual(
+                    named.placement_reference_sha256,
+                    hashlib.sha256(path.read_bytes()).hexdigest(),
+                )
+
+    def test_complete_reference_truth_fields_cannot_change_placement(self):
+        payload = json.loads(
+            self.CASE5_COMPLETE_REFERENCE.read_text(encoding="utf-8")
+        )
+        changed = copy.deepcopy(payload)
+        changed["truth_tap_vector"] = [999, 999]
+        changed["truth_objective"] = -1e99
+        b1 = next(row for row in changed["rows"] if row["method"] == "B1")
+        b1["tap_vector"] = [999, 999]
+        with patch.object(
+            matrix_module,
+            "_read_reference_artifact",
+            return_value=(changed, "a" * 64),
+        ):
+            named = build_named_publication_study(
+                "case5",
+                pst_count=2,
+                tap_values=(-1, 0, 1),
+                placement_reference_artifact=self.CASE5_COMPLETE_REFERENCE,
+            )
+
+        self.assertEqual(
+            tuple(device.branch_index for device in named.study.pst_devices),
+            (5, 2),
+        )
+
+    def test_complete_reference_rejects_nonzero_information_or_open_b0_gap(self):
+        payload = json.loads(
+            self.CASE5_COMPLETE_REFERENCE.read_text(encoding="utf-8")
+        )
+        invalid_payloads = {
+            "scope": {
+                **payload,
+                "placement_information_scope": "truth_tap_used",
+            },
+            "rule": {**payload, "placement_rule": "predeclared_external"},
+        }
+        open_gap = copy.deepcopy(payload)
+        b0 = next(row for row in open_gap["rows"] if row["method"] == "B0")
+        b0["lower_bound"] = 0.0
+        b0["gap_percent"] = 100.0
+        invalid_payloads["b0_gap"] = open_gap
+        truth_path = copy.deepcopy(payload)
+        b0 = next(row for row in truth_path["rows"] if row["method"] == "B0")
+        b0["active_path_uses_exhaustive_truth"] = True
+        invalid_payloads["truth_path"] = truth_path
+
+        for label, invalid in invalid_payloads.items():
+            with self.subTest(label=label), patch.object(
+                matrix_module,
+                "_read_reference_artifact",
+                return_value=(invalid, "a" * 64),
+            ):
+                with self.assertRaisesRegex(ValueError, "placement reference"):
+                    build_named_publication_study(
+                        "case5",
+                        pst_count=2,
+                        tap_values=(-1, 0, 1),
+                        placement_reference_artifact=(
+                            self.CASE5_COMPLETE_REFERENCE
+                        ),
+                    )
 
     def test_reference_rejects_mismatched_shape_identity_and_physics(self):
         payload = json.loads(self.PILOT_REFERENCE.read_text(encoding="utf-8"))

@@ -8,9 +8,9 @@ budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
 anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, plus the implemented spatial TRAIN/CALIBRATION/TEST and
-resource-audited held-out G4 experiment pipeline and registered case30 G4
-protocol (not yet publication-scale executed), and the resource-audited
-all-scenario Luo oracle scheduler with a
+resource-audited held-out G4 experiment pipeline and registered
+case5/case14/case30 G4 suite (not yet publication-scale executed), and the
+resource-audited all-scenario Luo oracle scheduler with a
 stagewise common-core B2/Luo comparison protocol, plus a frozen repeated-run G3
 campaign and paired claim-aligned B2-B5 cross-instance decision rule (not yet
 publication-scale executed)
@@ -49,7 +49,7 @@ second-stage AC/SOCP recourse equations.
 | Common B0-B5/M experiment surface, named cases, artifacts, and CLI | `pglib_publication_benchmark.py`, `pglib_small_case_matrix.py`, `experiments/run_pglib_small_case_matrix.py` |
 | Predeclared G3 repetitions, artifact/resource audits, B2-B5 paired statistics, and claim-aligned cross-instance majority gate | `pglib_g3_campaign.py`, `experiments/run_pglib_g3_campaign.py`, `experiments/assess_pglib_g3_suite.py`, `experiments/pglib_g3_suite.json` |
 | Power-factor-preserving spatial scenarios, immutable split manifests, and common scenario resolution | `matpower_uncertainty.py`, `matpower_direct_disjunction.py`, `matpower_luo.py`, `pglib_publication_benchmark.py` |
-| Fixed-tap OOS AC recourse, paired inference, radius calibration, frozen protocol/auditor, and the held-out G4 driver | `matpower_oos_evaluation.py`, `matpower_dro_experiment.py`, `pglib_g4_protocol.py`, `experiments/run_pglib_dro_oos.py`, `experiments/run_pglib_g4_protocol.py` |
+| Fixed-tap OOS AC recourse, paired inference, radius calibration, frozen protocol/auditor, cross-instance G4 aggregation, and execution drivers | `matpower_oos_evaluation.py`, `matpower_dro_experiment.py`, `pglib_g4_protocol.py`, `pglib_g4_suite.py`, `experiments/run_pglib_dro_oos.py`, `experiments/run_pglib_g4_protocol.py`, `experiments/assess_pglib_g4_suite.py`, `experiments/pglib_g4_suite.json` |
 
 The detailed executable checklist remains in
 `results/validation/theory_mainline_pst_closure.md`; this table identifies the
@@ -385,23 +385,46 @@ PST-validation result. Otherwise the artifact says `NO_DRO_BENEFIT`;
 insufficient batches, unresolved AC rows, or uncertified costs say `PARTIAL`.
 No load-shedding variable or penalty has been added to the physical model.
 
-The first formal G4 execution is pre-registered rather than represented by a
-mutable shell command. Registration
-`experiments/pglib_case30_g4_registration.json` locks protocol
-`g4-case30-pst2-tap3-tv4-split20x20-core4` to plan fingerprint
-`94c8dbfcefac2c0febdfe78e8178deb3182eda09ed1e092a80bb59aafc015b99`.
-It fixes PGLib case30, zero-cost PSTs on cycle branches `(0,17)` with endpoints
-`(1,2)` and `(12,15)`, two first-stage tap domains `(-1,0,1)`, radii
-`(0,0.05,0.1,0.2)`, `CVaR_0.95`, paired `95%` intervals, all seeds, all solver
-limits, the required integrated spatial-branching certificate, and two explicit
-four-worker/one-thread resource stages. The generated split has `820` unique
-factor rows: `20` TRAIN rows, `20 x 20` CALIBRATION rows, and `20 x 20` TEST
-rows. Calibration requires `1600` fixed-tap ACOPFs; TEST requires `800` or
-`1200`, for a declared maximum of `2800`. The sum of declared solver wall
-budgets is `51000 s`, inside the independently enforced `64800 s` process
-timeout.
+Formal G4 evidence is pre-registered as a three-instance suite rather than a
+mutable command or the first favorable run. The frozen protocols are:
 
-The protocol runner regenerates the plan before execution, rejects a
+| case | PST cycle branches | tap domains | plan fingerprint |
+| --- | --- | --- | --- |
+| PGLib case5 | `(5,2)` | `(-1,0,1)^2` | `d72ab1d...03e94e` |
+| PGLib case14 | `(1)` | `(-3,-2,-1,0,1,2,3)` | `89b2f28f...b35444` |
+| PGLib case30 | `(0,17)` | `(-1,0,1)^2` | `94c8dbfc...15b99` |
+
+Every PST is on a cycle and has zero tap cost. The case5 and case14 placement
+references come from existing complete benchmark artifacts, but a strict
+information firewall exposes only case identity, eligible branches, sorted
+zero-tap loading scores, the selected branches, and the B0 row. The B0 row must
+be a truth-independent, zero-tap, zero-cost solver `PASS` with physical audits
+and reconstructed global gap at most `1e-6`. B1 and truth fields are never used
+to choose or alter G4 placement; mutation tests verify that they cannot change
+the selected branches. Case30 retains its independently predeclared audited
+pilot reference.
+
+All three protocols share exactly one statistical, solver, and resource
+contract: radii `(0,0.05,0.1,0.2)`, `CVaR_0.95`, paired `95%` intervals, fixed
+seeds, required integrated spatial-branching certificates, and separate
+four-worker/one-thread training and OOS stages. Each generated split has `820`
+unique factor rows: `20` TRAIN rows, `20 x 20` CALIBRATION rows, and `20 x 20`
+TEST rows. Each protocol requires `1600` calibration ACOPFs and `800-1200`
+TEST ACOPFs, for at most `2800`; its declared solver-wall sum is `51000 s`
+inside an independent `64800 s` process timeout. The suite therefore freezes
+`2460` unique factor rows, at most `8400` OOS AC requests, and a serial declared
+solver-wall upper bound of `153000 s`.
+
+The suite fingerprint is
+`f7c5f27d121caa17b058f4457670874f54aee9c3465315d27f5e74b980b2bd2f`.
+All three artifacts must be complete and audit-eligible. Only then is suite G4
+`PASS` when at least two protocols pass and the case30 anchor is one of them.
+Two favorable small cases with a negative case30 anchor produce
+`NO_DRO_BENEFIT`; any missing, partial, fingerprint-mismatched, or otherwise
+ineligible protocol keeps the suite `PARTIAL`. Thus neither cherry-picking nor
+dropping a difficult instance can close the gate.
+
+Each protocol runner regenerates its plan before execution, rejects a
 registration/fingerprint mismatch, requires every formal input to be Git
 tracked, a clean tracked worktree, and the declared core budget, records
 implementation/input hashes and process peak memory, refuses output collisions,
@@ -410,6 +433,8 @@ fingerprint into both raw result and scenario manifest. Its post-run auditor
 checks exact case/PST/tap/cost identity, split fingerprints, training Kocuk-Luo
 statuses, branching evidence, OOS resource and cost-certification contracts,
 calibration decision, nonzero selected tap, and both held-out confidence rows.
+The suite assessor rebuilds and revalidates every registered plan before
+reading the expected artifacts and applies the immutable anchor/majority rule.
 `--plan-only` performs all deterministic input construction and writes nothing.
 These controls freeze the experiment; they are not empirical G4 evidence.
 
@@ -696,7 +721,8 @@ for such a run rather than silently reused against a different objective. B1
 remains a small-domain external truth comparator; it is not part of the
 non-enumerative algorithmic path. The spatial generator, split validation,
 calibration rule, paired statistics, end-to-end G4 runner, registered plan
-fingerprint, and post-run eligibility audit are implemented; no
+fingerprints, cross-instance suite rule, and post-run eligibility audits are
+implemented; no
 publication-scale spatial/OOS artifact has been executed yet, so G3/G4 benefit
 remains unestablished.
 
@@ -2136,10 +2162,12 @@ The main remaining gates are:
    at least three timed repetitions after warm-up only for the final method set.
 4. **Uncertainty and DRO value.** The documented spatial generator, immutable
    TRAIN/CALIBRATION/TEST manifests, calibrated-radius rule, common-random-
-   number AC evaluation, paired confidence intervals, effect sizes, registered
-   case30 plan, one-command runner, and post-run auditor are implemented.
-   Execute that exact fingerprint and establish or reject the held-out benefit;
-   no G4 result is claimed from plan-only, unit, or mocked integration tests.
+   number AC evaluation, paired confidence intervals, effect sizes, three
+   registered case5/case14/case30 plans, per-protocol runners, post-run audits,
+   and the strict complete-majority/case30-anchor suite assessor are
+   implemented. Execute all three exact fingerprints and establish or reject
+   the held-out benefit; no G4 result is claimed from plan-only, unit, or mocked
+   integration tests.
 5. **Submission evidence.** Complete reproducibility metadata, statistical
    analysis, claim/reference integrity against the manuscript, and independent
    domain/methodology/adversarial review.
