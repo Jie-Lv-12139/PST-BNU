@@ -306,6 +306,53 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         )
         self.assertEqual(result.active_cycle_sdp_cuts, (parent_s,))
 
+    def test_kocuk_cut_loop_reports_optional_cycle_sdp_solver_errors(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        solved = SimpleNamespace(
+            solver_status="optimal",
+            c_values=tuple(1.0 for _ in study.network.branches),
+            s_values=tuple(0.0 for _ in study.network.branches),
+            v_sq=tuple(1.0 for _ in study.network.buses),
+        )
+
+        def report_failure(*_args, diagnostics, **_kwargs):
+            diagnostics.solver_error_count += 2
+            diagnostics.skipped_cycle_count += 1
+            return ()
+
+        with (
+            patch.object(
+                matpower_kocuk_module,
+                "solve_matpower_kocuk_node",
+                return_value=solved,
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_mccormick_cuts",
+                return_value=(),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_discretized_mccormick_cuts",
+                return_value=(),
+            ),
+            patch.object(
+                matpower_kocuk_module,
+                "separate_ring_cycle_sdp_cuts",
+                side_effect=report_failure,
+            ),
+        ):
+            result = solve_matpower_kocuk_root_cut_loop(
+                study,
+                (-2,),
+                bounds,
+                max_cut_rounds=1,
+            )
+
+        self.assertEqual(result.cycle_sdp_solver_error_count, 2)
+        self.assertEqual(result.cycle_sdp_skipped_cycle_count, 1)
+
     def test_spatial_oracle_solves_conic_root_before_ac_recovery(self):
         study = build_case5_study()
         root = build_matpower_root_bounds(study)

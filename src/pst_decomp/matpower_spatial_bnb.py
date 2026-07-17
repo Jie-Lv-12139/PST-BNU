@@ -98,6 +98,10 @@ class MatpowerFixedTapSpatialBNBResult:
     branch_phase_wall_seconds: float = 0.0
     continuation_wall_fraction: float | None = None
     continuation_budget_reached: bool = False
+    cycle_sdp_solver_error_count: int = 0
+    cycle_sdp_skipped_cycle_count: int = 0
+    root_cycle_sdp_solver_error_count: int = 0
+    root_cycle_sdp_skipped_cycle_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -642,7 +646,7 @@ def _coverage(root, leaves) -> SpatialTreeCertificate:
 
 def _metrics_from_solve(
     solve: _NodeSolve,
-) -> tuple[int, int, int, int, int, int, int, int, int, float]:
+) -> tuple[int, int, int, int, int, int, int, int, int, int, int, float]:
     obbt = solve.obbt
     return (
         obbt.problem_count if obbt is not None else 0,
@@ -654,6 +658,8 @@ def _metrics_from_solve(
         solve.node.edge_minor_cut_count,
         solve.node.angle_envelope_count,
         obbt.solver_failure_count if obbt is not None else 0,
+        getattr(solve.loop, "cycle_sdp_solver_error_count", 0),
+        getattr(solve.loop, "cycle_sdp_skipped_cycle_count", 0),
         solve.loop.min_cycle_sdp_eigenvalue,
     )
 
@@ -713,7 +719,7 @@ def _result(
     root_metrics = (
         _metrics_from_solve(root_solve)
         if root_solve is not None
-        else (0, 0, 0, 0, 0, 0, 0, 0, 0, math.inf)
+        else (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, math.inf)
     )
     return MatpowerFixedTapSpatialBNBResult(
         status=status,
@@ -743,7 +749,7 @@ def _result(
         ),
         parametric_obbt_cut_count=parametric_obbt_cut_count,
         obbt_solver_failure_count=metrics[8],
-        min_cycle_sdp_eigenvalue=metrics[9],
+        min_cycle_sdp_eigenvalue=metrics[11],
         cycle_mccormick_cut_count=metrics[3],
         cycle_discretized_mccormick_cut_count=metrics[4],
         cycle_sdp_cut_count=metrics[5],
@@ -761,6 +767,10 @@ def _result(
         ),
         continuation_wall_fraction=continuation_wall_fraction,
         continuation_budget_reached=continuation_budget_reached,
+        cycle_sdp_solver_error_count=metrics[9],
+        cycle_sdp_skipped_cycle_count=metrics[10],
+        root_cycle_sdp_solver_error_count=root_metrics[9],
+        root_cycle_sdp_skipped_cycle_count=root_metrics[10],
     )
 
 

@@ -33,6 +33,7 @@ from .ring_cycle_mccormick import (
 )
 from .ring_cycle_sdp import (
     RingCycleSDPCut,
+    RingCycleSDPSeparationDiagnostics,
     _build_cycle_sdp_separation_workspace,
     separate_ring_cycle_sdp_cuts,
 )
@@ -105,6 +106,8 @@ class MatpowerKocukCutLoopResult:
     active_cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
     active_cycle_discretized_mccormick_cuts: tuple[RingCycleMcCormickCut, ...] = ()
     active_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = ()
+    cycle_sdp_solver_error_count: int = 0
+    cycle_sdp_skipped_cycle_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -279,6 +282,7 @@ def solve_matpower_kocuk_root_cut_loop(
     active_m = initial_cycle_mccormick_cuts
     active_md = initial_cycle_discretized_mccormick_cuts
     active_s = initial_cycle_sdp_cuts
+    cycle_sdp_diagnostics = RingCycleSDPSeparationDiagnostics()
     remaining = _remaining_seconds(deadline)
     if remaining is not None and remaining <= 0.0:
         return MatpowerKocukCutLoopResult(
@@ -373,6 +377,7 @@ def solve_matpower_kocuk_root_cut_loop(
                 cut_id_prefix=f"{cut_id_namespace}_sep_s_round_{round_index}",
                 workspace=cycle_sdp_workspace,
                 required_branch_indices=cycle_branch_indices,
+                diagnostics=cycle_sdp_diagnostics,
             )
             if use_cycle_sdp else ()
         )
@@ -437,6 +442,8 @@ def solve_matpower_kocuk_root_cut_loop(
         active_cycle_mccormick_cuts=active_m,
         active_cycle_discretized_mccormick_cuts=active_md,
         active_cycle_sdp_cuts=active_s,
+        cycle_sdp_solver_error_count=cycle_sdp_diagnostics.solver_error_count,
+        cycle_sdp_skipped_cycle_count=cycle_sdp_diagnostics.skipped_cycle_count,
     )
 
 

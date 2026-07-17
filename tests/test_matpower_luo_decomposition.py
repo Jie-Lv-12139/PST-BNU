@@ -148,6 +148,43 @@ def scaled_study(study: MatpowerPSTCase, multiplier: float) -> MatpowerPSTCase:
 
 
 class MatpowerLuoDecompositionTests(unittest.TestCase):
+    def test_luo_aggregates_optional_cycle_sdp_solver_diagnostics(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        objective = 100.0
+        oracle = replace(
+            make_mock_zero_gap_oracle(objective),
+            cycle_sdp_solver_error_count=2,
+            cycle_sdp_skipped_cycle_count=1,
+        )
+        cglp = make_mock_zero_gap_cglp(study.selector_layout.width, objective)
+
+        with (
+            patch.object(matpower_luo, "_solve_oracle", return_value=oracle),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=cglp,
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                relative_gap_tolerance=0.0,
+                max_iterations=1,
+                max_wall_seconds=None,
+                require_branching_certificate=False,
+            )
+
+        self.assertTrue(result.oracles)
+        self.assertEqual(
+            result.cycle_sdp_solver_error_count,
+            sum(row.cycle_sdp_solver_error_count for row in result.oracles),
+        )
+        self.assertEqual(
+            result.cycle_sdp_skipped_cycle_count,
+            sum(row.cycle_sdp_skipped_cycle_count for row in result.oracles),
+        )
+
     def test_attempted_leaf_bundle_failure_cannot_fall_back_to_raw_strict_status(self):
         oracle = replace(
             make_mock_zero_gap_oracle(100.0),

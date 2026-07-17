@@ -123,6 +123,10 @@ class MatpowerLuoOracle:
     leaf_parametric_bundle: MatpowerLeafParametricBundle | None = None
     leaf_parametric_status: str = "NOT_ATTEMPTED"
     leaf_parametric_wall_seconds: float = 0.0
+    cycle_sdp_solver_error_count: int = 0
+    cycle_sdp_skipped_cycle_count: int = 0
+    root_cycle_sdp_solver_error_count: int = 0
+    root_cycle_sdp_skipped_cycle_count: int = 0
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -270,6 +274,8 @@ class MatpowerLuoResult:
     leaf_hard_recourse_strengthening_time_limit_count: int = 0
     leaf_hard_recourse_strengthening_refinement_solve_count: int = 0
     leaf_hard_recourse_strengthening_refinement_solver_failure_count: int = 0
+    cycle_sdp_solver_error_count: int = 0
+    cycle_sdp_skipped_cycle_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -1194,6 +1200,12 @@ def solve_matpower_luo_decomposition(
         obbt_problem_count=sum(oracle.obbt_problem_count for oracle in oracles),
         obbt_solver_failure_count=sum(
             oracle.obbt_solver_failure_count for oracle in oracles
+        ),
+        cycle_sdp_solver_error_count=sum(
+            oracle.cycle_sdp_solver_error_count for oracle in oracles
+        ),
+        cycle_sdp_skipped_cycle_count=sum(
+            oracle.cycle_sdp_skipped_cycle_count for oracle in oracles
         ),
         branching_certificate_status=branching_certificate_status,
         branching_certificate_solved_nodes=branching_certificate_solved_nodes,
@@ -2608,6 +2620,12 @@ def _solve_oracle(
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
+        cycle_sdp_solver_error_count=getattr(
+            spatial, "cycle_sdp_solver_error_count", 0
+        ),
+        cycle_sdp_skipped_cycle_count=getattr(
+            spatial, "cycle_sdp_skipped_cycle_count", 0
+        ),
         wall_seconds=time.perf_counter() - oracle_start,
         frontier_leaf_count=frontier_leaf_count,
         certified_infeasible_leaf_count=infeasible_leaf_count,
@@ -2619,6 +2637,12 @@ def _solve_oracle(
         root_cycle_cut_count=getattr(spatial, "root_cycle_cut_count", 0),
         root_obbt_solver_failure_count=(
             getattr(spatial, "root_obbt_solver_failure_count", 0)
+        ),
+        root_cycle_sdp_solver_error_count=getattr(
+            spatial, "root_cycle_sdp_solver_error_count", 0
+        ),
+        root_cycle_sdp_skipped_cycle_count=getattr(
+            spatial, "root_cycle_sdp_skipped_cycle_count", 0
         ),
         root_phase_wall_seconds=getattr(
             spatial, "root_phase_wall_seconds", 0.0
@@ -2740,6 +2764,12 @@ def _solve_branching_certificate_oracle(
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
+        cycle_sdp_solver_error_count=getattr(
+            spatial, "cycle_sdp_solver_error_count", 0
+        ),
+        cycle_sdp_skipped_cycle_count=getattr(
+            spatial, "cycle_sdp_skipped_cycle_count", 0
+        ),
         wall_seconds=time.perf_counter() - oracle_start,
         frontier_leaf_count=frontier_leaf_count,
         certified_infeasible_leaf_count=infeasible_leaf_count,
@@ -2751,6 +2781,12 @@ def _solve_branching_certificate_oracle(
         root_cycle_cut_count=getattr(spatial, "root_cycle_cut_count", 0),
         root_obbt_solver_failure_count=(
             getattr(spatial, "root_obbt_solver_failure_count", 0)
+        ),
+        root_cycle_sdp_solver_error_count=getattr(
+            spatial, "root_cycle_sdp_solver_error_count", 0
+        ),
+        root_cycle_sdp_skipped_cycle_count=getattr(
+            spatial, "root_cycle_sdp_skipped_cycle_count", 0
         ),
         root_phase_wall_seconds=getattr(
             spatial, "root_phase_wall_seconds", 0.0
@@ -2795,6 +2831,10 @@ def _oracle_record(
     branch_phase_wall_seconds=0.0,
     continuation_wall_fraction=None,
     continuation_budget_reached=False,
+    cycle_sdp_solver_error_count=0,
+    cycle_sdp_skipped_cycle_count=0,
+    root_cycle_sdp_solver_error_count=0,
+    root_cycle_sdp_skipped_cycle_count=0,
     selected_perspective_cut=None,
     selected_perspective_cut_status="NOT_ATTEMPTED",
     selected_perspective_cut_wall_seconds=0.0,
@@ -2858,6 +2898,10 @@ def _oracle_record(
         root_obbt_problem_count=root_obbt_problem_count,
         root_cycle_cut_count=root_cycle_cut_count,
         root_obbt_solver_failure_count=root_obbt_solver_failure_count,
+        cycle_sdp_solver_error_count=cycle_sdp_solver_error_count,
+        cycle_sdp_skipped_cycle_count=cycle_sdp_skipped_cycle_count,
+        root_cycle_sdp_solver_error_count=root_cycle_sdp_solver_error_count,
+        root_cycle_sdp_skipped_cycle_count=root_cycle_sdp_skipped_cycle_count,
         root_phase_wall_seconds=root_phase_wall_seconds,
         branch_phase_wall_seconds=branch_phase_wall_seconds,
         continuation_wall_fraction=continuation_wall_fraction,
@@ -2908,6 +2952,8 @@ def _root_only_oracle_view(
         parametric_obbt_cut_count=node.parametric_obbt_cut_count,
         leaf_nodes=dual_nodes,
         obbt_solver_failure_count=oracle.root_obbt_solver_failure_count,
+        cycle_sdp_solver_error_count=oracle.root_cycle_sdp_solver_error_count,
+        cycle_sdp_skipped_cycle_count=oracle.root_cycle_sdp_skipped_cycle_count,
         wall_seconds=oracle.root_phase_wall_seconds,
         frontier_leaf_count=frontier_count,
         certified_infeasible_leaf_count=infeasible_count,

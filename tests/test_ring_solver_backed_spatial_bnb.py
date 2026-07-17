@@ -5,7 +5,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import numpy as np
+from cvxpy.error import SolverError
 import pst_decomp.ring_socp_node as ring_socp_node
+import pst_decomp.ring_cycle_sdp as ring_cycle_sdp_module
 
 from pst_decomp.ring_ac_pst import RingACCase, RingBranch, solve_ring_fixed_tap
 from pst_decomp.ring_cycle_mccormick import (
@@ -15,6 +17,7 @@ from pst_decomp.ring_cycle_mccormick import (
 from pst_decomp.ring_benders_cglp import _raw_symbolic_multiplier_node_cut
 from pst_decomp.ring_cycle_ms import separate_ring_cycle_ms_cuts
 from pst_decomp.ring_cycle_sdp import (
+    RingCycleSDPSeparationDiagnostics,
     _build_cycle_sdp_separation_workspace,
     _cycle_sdp_active_dual_matrix,
     _cycle_sdp_dual_matrix,
@@ -129,6 +132,105 @@ class RingSolverBackedSpatialBNBTests(unittest.TestCase):
             atol=1e-7,
             rtol=1e-7,
         )
+
+    def test_cycle_sdp_solver_error_retries_with_scs_and_reports_it(self):
+        case = RingACCase.sample()
+        workspace = _build_cycle_sdp_separation_workspace(case)
+        diagnostics = RingCycleSDPSeparationDiagnostics()
+        c_values = tuple(1.0 for _ in case.branches)
+        s_values = tuple(0.0 for _ in case.branches)
+        v_sq_values = tuple(1.0 for _ in range(case.bus_count))
+
+        with (
+            patch.object(
+                ring_cycle_sdp_module.cp,
+                "installed_solvers",
+                return_value=("CLARABEL", "SCS"),
+            ),
+            patch.object(
+                ring_cycle_sdp_module.cp.Problem,
+                "solve",
+                side_effect=(SolverError("clarabel failed"), None),
+            ) as solve,
+        ):
+            cuts = separate_ring_cycle_sdp_cuts(
+                case,
+                c_values,
+                s_values,
+                v_sq_values,
+                workspace=workspace,
+                diagnostics=diagnostics,
+            )
+
+        self.assertEqual(cuts, ())
+        self.assertEqual(diagnostics.solver_error_count, 1)
+        self.assertEqual(diagnostics.skipped_cycle_count, 0)
+        self.assertEqual(
+            tuple(call.kwargs["solver"] for call in solve.call_args_list),
+            ("CLARABEL", "SCS"),
+        )
+
+    def test_cycle_sdp_all_solver_errors_skip_only_optional_cycle(self):
+        case = RingACCase.sample()
+        workspace = _build_cycle_sdp_separation_workspace(case)
+        diagnostics = RingCycleSDPSeparationDiagnostics()
+        c_values = tuple(1.0 for _ in case.branches)
+        s_values = tuple(0.0 for _ in case.branches)
+        v_sq_values = tuple(1.0 for _ in range(case.bus_count))
+
+        with (
+            patch.object(
+                ring_cycle_sdp_module.cp,
+                "installed_solvers",
+                return_value=("CLARABEL", "SCS"),
+            ),
+            patch.object(
+                ring_cycle_sdp_module.cp.Problem,
+                "solve",
+                side_effect=(
+                    SolverError("clarabel failed"),
+                    SolverError("scs failed"),
+                ),
+            ),
+        ):
+            cuts = separate_ring_cycle_sdp_cuts(
+                case,
+                c_values,
+                s_values,
+                v_sq_values,
+                workspace=workspace,
+                diagnostics=diagnostics,
+            )
+
+        self.assertEqual(cuts, ())
+        self.assertEqual(diagnostics.solver_error_count, 2)
+        self.assertEqual(diagnostics.skipped_cycle_count, 1)
+
+    def test_cycle_sdp_does_not_swallow_non_solver_errors(self):
+        case = RingACCase.sample()
+        workspace = _build_cycle_sdp_separation_workspace(case)
+        values = tuple(1.0 for _ in case.branches)
+
+        with (
+            patch.object(
+                ring_cycle_sdp_module.cp,
+                "installed_solvers",
+                return_value=("CLARABEL", "SCS"),
+            ),
+            patch.object(
+                ring_cycle_sdp_module.cp.Problem,
+                "solve",
+                side_effect=ValueError("model defect"),
+            ),
+            self.assertRaisesRegex(ValueError, "model defect"),
+        ):
+            separate_ring_cycle_sdp_cuts(
+                case,
+                values,
+                tuple(0.0 for _ in case.branches),
+                tuple(1.0 for _ in range(case.bus_count)),
+                workspace=workspace,
+            )
 
     def test_cycle_sdp_active_matrix_is_exact_global_principal_block(self):
         case = build_chorded_mesh_case()

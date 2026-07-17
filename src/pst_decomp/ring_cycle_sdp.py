@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 import cvxpy as cp
 import numpy as np
+from cvxpy.error import SolverError
 
 from .ring_ac_pst import RingACCase
 from .ring_cycle_topology import (
@@ -52,6 +53,12 @@ class RingCycleSDPCut:
             for bus_idx in self.cycle
         )
         return float(sum(coeff * value for coeff, value in zip(self.alpha, z)))
+
+
+@dataclass
+class RingCycleSDPSeparationDiagnostics:
+    solver_error_count: int = 0
+    skipped_cycle_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -217,6 +224,29 @@ def _certified_psd_alpha(
     return alpha, certified_min, diagonal_shift
 
 
+def _solve_cycle_sdp_separation_model(
+    model: _CycleSDPSeparationModel,
+    diagnostics: RingCycleSDPSeparationDiagnostics,
+) -> bool:
+    installed = set(cp.installed_solvers())
+    solvers: tuple[str | None, ...] = tuple(
+        solver for solver in ("CLARABEL", "SCS") if solver in installed
+    ) or (None,)
+    for attempt, solver in enumerate(solvers):
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", UserWarning)
+                model.problem.solve(
+                    solver=solver,
+                    warm_start=attempt == 0,
+                )
+            return True
+        except SolverError:
+            diagnostics.solver_error_count += 1
+    diagnostics.skipped_cycle_count += 1
+    return False
+
+
 def separate_ring_cycle_sdp_cuts(
     case: RingACCase,
     c_values: tuple[float, ...],
@@ -227,8 +257,10 @@ def separate_ring_cycle_sdp_cuts(
     cut_id_prefix: str = "cycle_sdp_sep_ring_0",
     workspace: tuple[_CycleSDPSeparationModel, ...] | None = None,
     required_branch_indices: tuple[int, ...] | None = None,
+    diagnostics: RingCycleSDPSeparationDiagnostics | None = None,
 ) -> tuple[RingCycleSDPCut, ...]:
     cuts: tuple[RingCycleSDPCut, ...] = ()
+    active_diagnostics = diagnostics or RingCycleSDPSeparationDiagnostics()
     cycles = select_ring_cycles_for_branches(case, required_branch_indices)
     active_workspace = (
         _build_cycle_sdp_separation_workspace(case, required_branch_indices)
@@ -244,10 +276,8 @@ def separate_ring_cycle_sdp_cuts(
             continue
 
         model.z_star.value = z_star
-        solver = "CLARABEL" if "CLARABEL" in cp.installed_solvers() else None
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", UserWarning)
-            model.problem.solve(solver=solver, warm_start=True)
+        if not _solve_cycle_sdp_separation_model(model, active_diagnostics):
+            continue
         if (
             model.problem.status not in SOLVED_STATUSES
             or model.problem.value is None

@@ -3139,3 +3139,31 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2100-certreserve500-s1710.json`,
   SHA-256
   `7694532ad1baef2109211d2b3b64e7d5e7a18c8d67c2b83eb30f903447269178`.
+
+## 2026-07-17 Cycle-SDP Failure Containment Before Final Robust Pilot
+
+- The predeclared `2300+300 s` robust pilot was started only after competing
+  heavy jobs had exited. It terminated after about 24 minutes without writing
+  an artifact because CLARABEL raised an uncaught CVXPY `SolverError` in one
+  optional Kocuk SEP(S) cycle-SDP separation call. This is lost compute and not
+  a mathematical result, positive row, or completed pilot.
+- The failure boundary is now narrow and explicit. SEP(S) retries a CLARABEL
+  `SolverError` with SCS; if both SDP solvers raise, only that optional,
+  uncertified support row is skipped. Existing SOCP, EC/AT, cycle-McCormick,
+  pOBBT, retained PSD-certified SDP rows, spatial bounds, and partition leaves
+  are unchanged. Data and modeling exceptions are not swallowed.
+- Two counters, `cycle_sdp_solver_error_count` and
+  `cycle_sdp_skipped_cycle_count`, propagate through the Kocuk cut loop,
+  fixed-tap spatial BNB, scenario oracle, Luo result, and pilot artifact. They
+  are reported as optional-strengthening diagnostics and do not weaken the
+  existing required-zero dual, CGLP, recourse, timeout, or worker gates.
+- Focused tests cover CLARABEL-to-SCS retry, all-solver omission, non-solver
+  exception propagation, Kocuk accounting, and Luo aggregation. The final
+  `rho=0.2` rerun remains the same one authorized `2300+300 s` budget rebalance;
+  no model, physical parameter, tolerance, node limit, scenario, or gate has
+  changed.
+- A clean Kocuk/cycle-SDP/spatial-budget/Luo/stress regression passes all `138`
+  tests and `58` subtests in `607.79 s`. A forced real fallback also raises on
+  CLARABEL, solves the same support problem with SCS, retains one PSD-certified
+  cut with minimum eigenvalue `9.9999999e-9`, and reports one solver error with
+  zero skipped cycles.

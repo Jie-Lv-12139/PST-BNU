@@ -311,6 +311,13 @@ def main() -> int:
             ),
         },
         "required_failure_counts": required_failures,
+        "optional_strengthening_diagnostics": {
+            "cycle_sdp_solver_error_count": result.cycle_sdp_solver_error_count,
+            "cycle_sdp_skipped_cycle_count": result.cycle_sdp_skipped_cycle_count,
+            "gate_semantics": (
+                "REPORTED_NOT_REQUIRED_CYCLE_SDP_ROWS_RETAINED_ONLY_AFTER_PSD_AUDIT"
+            ),
+        },
         "selected_tap_physical_status": physical_status,
         "formal_g4_authorized": False,
         "result": _json_safe(asdict(result)),

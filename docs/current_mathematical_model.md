@@ -1359,6 +1359,16 @@ the selected cycle minors by separating the current lifted
 are injected back into the same SOCP node model, and the reports record
 `cycle_sdp_sep_cuts`, `cycle_sdp_supported_cycle_family`,
 `cycle_sdp_supported_cycle_lengths`, and `max_final_cycle_sdp_sep_violation`.
+The SEP(S) support problem is optional strengthening, not the fixed-tap Kocuk
+node itself. A CVXPY `SolverError` from CLARABEL therefore triggers one SCS
+retry. If every SDP solver raises, only that uncertified support row is omitted;
+the existing convex relaxation, retained certified rows, spatial lower bound,
+and box partition remain valid. Non-solver model or data exceptions still
+propagate. Every retained SDP row passes the explicit PSD eigenvalue repair and
+audit, while `cycle_sdp_solver_error_count` and
+`cycle_sdp_skipped_cycle_count` remain visible from the Kocuk cut loop through
+the spatial result and Luo artifact. These optional counters do not replace or
+relax the required missing-dual, CGLP, leaf-recourse, or worker-failure gates.
 
 When both cycle separators are enabled, the node callback records Kocuk
 SEP(M,S): the same relaxed node point is separated from both `M_C^D` and `S_C`,
