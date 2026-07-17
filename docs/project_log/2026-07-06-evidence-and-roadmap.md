@@ -3318,3 +3318,45 @@ large run for a valid decomposition.
   `162.8 s`. This is a tested algorithmic continuation of the master-selected
   oracle, not another budget sweep. Until that artifact passes, the robust
   physical tap-identity gate remains `PARTIAL`.
+
+## 2026-07-17 Robust Training Pilot Closure
+
+- The authorized final run completed at commit `0a4cb39` under the unchanged
+  `rho=0.2`, `2300+300 s`, four-worker, one-thread configuration. No heavy BNU,
+  pytest, or solver chain overlapped it; one anonymous single-core process near
+  minute 24 exited in under 20 seconds without children. The two already known
+  single-core ADRC jobs remained constant on the 10-core host, so this artifact
+  is used for correctness and closure, not a pristine runtime comparison.
+- The predeclared pilot gate is `PASS`. The factorized master, recovered
+  incumbent, and independent physical screen all select the same nonzero,
+  zero-cost PST vector `(1,0)`. Final LB/UB are
+  `7879.632714869898 / 7879.635207298779`, absolute gap `0.0024924289`,
+  relative gap `3.16313e-7`, with `gap_tolerance` termination. Algorithm,
+  strict Luo, integrated Kocuk-Luo, selected-tap physical status, and tap
+  identity all return `PASS`.
+- The ninth master oracle first produces four complete lower rows and no AC
+  upper rows in `18.32 s`. The new final-master recovery then uses `8.65 s`
+  wall and `24.48 s` summed work. All four rows terminate
+  `SOLUTION_LIMIT_WITH_SOLUTION`; their objective vector exactly equals the
+  independent screen vector, maximum balance residual is `1.106e-12`, and
+  maximum limit violation is zero. The resulting robust UB exactly equals the
+  screen objective `7879.635207298779`.
+- The subsequent certificate targets the updated `(1,0)` incumbent, not the
+  stale runner-up. Every scenario solves three nodes with at least one spatial
+  branch and `PASS` box coverage. The certificate's selected-tap CGLP contains
+  eight multiplier certificates, 4,151 raw dual rows, zero missing rows, and
+  maximum residual `5.85715e-10`; certificate wall is `121.04 s`.
+- The complete run contains nine master iterations, 196 spatial nodes, 18 CGLP
+  cuts, six raw-fallback master cuts, 571 pOBBT rows, and 94,633 raw dual rows;
+  overall maximum CGLP residual is `8.08541e-10`. Every required failure,
+  timeout, missing-dual, and worker count is zero. One optional cycle-SDP
+  solver error is recovered without skipping a cycle; the affected oracle
+  retains complete coverage and zero missing rows.
+- The artifact's outer `status` intentionally remains `PARTIAL` with
+  `publication_status=PARTIAL_NOT_FORMAL_G4`: the training-pilot mathematical
+  and physical gate is closed, but no held-out, repeated-seed, cross-instance,
+  or formal G4 statistical claim has yet been executed.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2300-certreserve300-final-ac-recovery-s1710.json`,
+  SHA-256
+  `a1cbde86cc5e8ccd8791f3d36d914fd83b2fff5671d499c15e2d2ec74eda4d1d`.

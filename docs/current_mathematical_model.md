@@ -2731,6 +2731,35 @@ larger budget, parameter sweep, or model change. It is admissible only with no
 competing heavy process; renewed contention aborts the attempt rather than
 creating another ambiguous wall-time row.
 
+Two subsequent resource-stable static splits, `2300+300 s` and `2400+200 s`,
+both reduce the robust relative gap to about `1.7e-6` and leave the final master
+at `(1,0)`, but still end with the `(1,-1)` incumbent because the terminal AC
+batches receive only `20.44 s` and `35.43 s`. Their certificates then consume
+only `118.92 s` and `92.58 s`, leaving substantial outer time unused. This is
+the empirical boundary motivating the bounded final-master AC recovery defined
+above; further static reserve tuning is not part of the algorithm.
+
+The solver-backed rerun with that recovery closes the robust training pilot.
+The ninth master point is `(1,0)` and initially has four complete Kocuk lower
+rows but no AC incumbent after an `18.32 s` batch. The bounded direct recovery
+uses `8.65 s` wall, returns four physically feasible upper rows with maximum
+balance residual `1.106e-12` and zero limit violation, and exactly reproduces
+the independent screen vector and robust objective `7879.635207298779`. The
+incumbent therefore becomes the nonzero cost-free tap `(1,0)`.
+
+The post-recovery certificate is attached to that updated tap: all four
+scenarios solve three spatial nodes with at least one branch and complete box
+coverage, and the aggregated leaf-parametric certificate cut names selected tap
+`(1,0)`, has eight multiplier certificates, 4,151 raw dual rows, zero missing
+rows, and maximum residual `5.8571e-10`. Final LB/UB are
+`7879.632714869898 / 7879.635207298779`, absolute gap `0.00249243`, relative
+gap `3.16313e-7`. Algorithm, strict Luo, integrated Kocuk-Luo, physical tap
+identity, and the pilot closure gate are `PASS`; all required failure counts are
+zero. One optional cycle-SDP solver retry is reported with zero skipped cycles.
+The enclosing artifact remains `PARTIAL_NOT_FORMAL_G4` by design: this is the
+positive training-pilot gate, not held-out or cross-instance publication
+evidence.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
