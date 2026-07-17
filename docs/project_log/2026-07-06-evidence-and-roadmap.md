@@ -3475,3 +3475,27 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p2-main4700-certreserve500.json`,
   SHA-256
   `6bf861f57eb39c76fcd7418fb879b8e8f7eaea54f1f3516fa7cb18e9b9808e90`.
+
+## 2026-07-17 Finite Terminal-AC Quality Recovery
+
+- Final-master recovery now uses the same relative-gap normalization as the
+  outer Luo loop. A latest scenario row is flagged without tap-direction or
+  answer-specific logic when its AC upper bound is missing/nonphysical, or when
+  `max(0,U_s-L_s)/max(1,abs(U_s))` exceeds the declared outer tolerance.
+- Only flagged scenarios are submitted. Missing-upper recovery keeps the fast
+  first-feasible solve; finite-quality recovery removes `SolutionLimit=1` so
+  the fixed-tap nonconvex AC solver can improve its incumbent within the
+  residual reserve. A recovered row is merged only when it is physical and
+  strictly improves the prior objective. Worse or invalid rows cannot overwrite
+  a valid incumbent.
+- Recovery diagnostics now record the trigger reason, requested scenario
+  indices, and actually improved indices. An end-to-end two-scenario test proves
+  that one finite bad row is selected alone, the improved robust upper bound
+  switches the incumbent to the terminal master tap, and the subsequent spatial
+  branching certificate targets that updated tap. Existing missing-upper,
+  residual-budget, spawn ordering, and invalid-merge behavior remain covered.
+- The two full Luo test modules pass 58 tests; their one spawn-process row is
+  rerun outside the restricted sandbox after the sandbox denies macOS semaphore
+  access. Thirty congestion-stress, DRO, CLI, and G4 protocol tests plus both
+  eight-scenario artifact tests also pass. This authorizes only an exact repeat
+  of the failed `rho=0.2` fingerprint.

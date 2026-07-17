@@ -279,7 +279,10 @@ class MatpowerLuoResult:
     cycle_sdp_solver_error_count: int = 0
     cycle_sdp_skipped_cycle_count: int = 0
     final_master_ac_recovery_status: str = "NOT_ATTEMPTED"
+    final_master_ac_recovery_reason: str = "NOT_APPLICABLE"
     final_master_ac_recovery_tap_vector: tuple[int, ...] | None = None
+    final_master_ac_recovery_requested_scenario_indices: tuple[int, ...] = ()
+    final_master_ac_recovery_improved_scenario_indices: tuple[int, ...] = ()
     final_master_ac_recovery_scenario_statuses: tuple[str, ...] = ()
     final_master_ac_recovery_scenario_upper_bounds: tuple[float, ...] = ()
     final_master_ac_recovery_batch_wall_seconds: float = 0.0
@@ -363,6 +366,7 @@ class _ScenarioACRecoveryTask:
     wall_deadline: float | None
     ac_solver_threads: int
     warm_start: MatpowerACOPFWarmStart | None
+    improve_upper_bound: bool = False
 
 
 @dataclass(frozen=True)
@@ -544,13 +548,21 @@ class _ScenarioOracleExecutor:
         *,
         max_wall_seconds: float,
         warm_starts: Sequence[MatpowerACOPFWarmStart | None],
+        improve_upper_bounds: Sequence[bool] | None = None,
     ) -> _ScenarioACRecoveryBatch:
         ordered_contexts = tuple(contexts)
         ordered_warm_starts = tuple(warm_starts)
+        ordered_improve_upper_bounds = (
+            tuple(False for _ in ordered_contexts)
+            if improve_upper_bounds is None
+            else tuple(improve_upper_bounds)
+        )
         if not ordered_contexts:
             raise ValueError("scenario AC recovery batch must be nonempty")
         if len(ordered_warm_starts) != len(ordered_contexts):
             raise ValueError("scenario AC recovery warm-start width mismatch")
+        if len(ordered_improve_upper_bounds) != len(ordered_contexts):
+            raise ValueError("scenario AC recovery quality-flag width mismatch")
         effective_workers = min(self.workers, len(ordered_contexts))
         effective_backend = (
             "sequential" if effective_workers == 1 else self.backend
@@ -563,6 +575,9 @@ class _ScenarioOracleExecutor:
                 wave_start:wave_start + effective_workers
             ]
             wave_warm_starts = ordered_warm_starts[
+                wave_start:wave_start + effective_workers
+            ]
+            wave_improve_upper_bounds = ordered_improve_upper_bounds[
                 wave_start:wave_start + effective_workers
             ]
             wave_start_time = time.perf_counter()
@@ -594,10 +609,12 @@ class _ScenarioOracleExecutor:
                     wall_deadline=wave_start_time + task_wall_seconds,
                     ac_solver_threads=self.ac_solver_threads_per_worker,
                     warm_start=warm_start,
+                    improve_upper_bound=improve_upper_bound,
                 )
-                for context, warm_start in zip(
+                for context, warm_start, improve_upper_bound in zip(
                     wave_contexts,
                     wave_warm_starts,
+                    wave_improve_upper_bounds,
                 )
             )
             if effective_backend == "sequential":
@@ -1157,7 +1174,10 @@ def solve_matpower_luo_decomposition(
             termination_reason = "iteration_limit"
             break
     final_master_ac_recovery_status = "NOT_NEEDED"
+    final_master_ac_recovery_reason = "NOT_APPLICABLE"
     final_master_ac_recovery_tap = None
+    final_master_ac_recovery_requested_indices: tuple[int, ...] = ()
+    final_master_ac_recovery_improved_indices: tuple[int, ...] = ()
     final_master_ac_recovery_statuses: tuple[str, ...] = ()
     final_master_ac_recovery_upper_bounds: tuple[float, ...] = ()
     final_master_ac_recovery_batch_wall_seconds = 0.0
@@ -1173,15 +1193,40 @@ def solve_matpower_luo_decomposition(
         and recovery_tap in evaluated
         else ()
     )
-    recovery_needed = (
-        len(recovery_indices) == len(contexts)
-        and any(
-            not math.isfinite(oracles[index].upper_bound)
-            for index in recovery_indices
+    recovery_requests = (
+        _final_master_ac_recovery_requests(
+            recovery_indices,
+            oracles,
+            relative_gap_tolerance,
         )
+        if len(recovery_indices) == len(contexts)
+        else ()
     )
-    if recovery_needed:
+    if recovery_requests:
         final_master_ac_recovery_tap = recovery_tap
+        final_master_ac_recovery_requested_indices = tuple(
+            scenario_index for scenario_index, _mode in recovery_requests
+        )
+        recovery_modes = tuple(
+            mode for _scenario_index, mode in recovery_requests
+        )
+        final_master_ac_recovery_reason = (
+            recovery_modes[0]
+            if len(set(recovery_modes)) == 1
+            else "MIXED_MISSING_AND_LOW_QUALITY_UPPER_BOUNDS"
+        )
+        requested_contexts = tuple(
+            contexts[scenario_index]
+            for scenario_index in final_master_ac_recovery_requested_indices
+        )
+        requested_oracle_indices = tuple(
+            recovery_indices[scenario_index]
+            for scenario_index in final_master_ac_recovery_requested_indices
+        )
+        improve_upper_bounds = tuple(
+            mode == "LOW_QUALITY_FINITE_UPPER_BOUND"
+            for mode in recovery_modes
+        )
         remaining_outer_wall = (
             wall_limit - (time.perf_counter() - start)
             if wall_limit is not None else 0.0
@@ -1200,14 +1245,18 @@ def solve_matpower_luo_decomposition(
                     context.study,
                 )
                 if oracles[index].root_node is not None else None
-                for context, index in zip(contexts, recovery_indices)
+                for context, index in zip(
+                    requested_contexts,
+                    requested_oracle_indices,
+                )
             )
             recovery_batch = scenario_executor.solve_ac_recovery_batch(
-                contexts,
+                requested_contexts,
                 recovery_tap,
                 oracle_ac_limit,
                 max_wall_seconds=recovery_wall_seconds,
                 warm_starts=warm_starts,
+                improve_upper_bounds=improve_upper_bounds,
             )
             final_master_ac_recovery_batch_wall_seconds = (
                 recovery_batch.wall_seconds
@@ -1224,22 +1273,47 @@ def solve_matpower_luo_decomposition(
             final_master_ac_recovery_statuses = tuple(
                 result.ac_result.status for result in recovery_batch.results
             )
+            prior_requested_upper_bounds = tuple(
+                oracles[index].upper_bound
+                for index in requested_oracle_indices
+            )
             oracles = _merge_final_master_ac_recovery(
                 oracles,
-                recovery_indices,
+                requested_oracle_indices,
                 recovery_batch.results,
+            )
+            final_master_ac_recovery_improved_indices = tuple(
+                scenario_index
+                for scenario_index, oracle_index, prior_upper in zip(
+                    final_master_ac_recovery_requested_indices,
+                    requested_oracle_indices,
+                    prior_requested_upper_bounds,
+                )
+                if oracles[oracle_index].upper_bound < prior_upper
             )
             final_master_ac_recovery_upper_bounds = tuple(
                 oracles[index].upper_bound for index in recovery_indices
             )
-            finite_recovery = all(
+            physical_recovery = all(
                 _oracle_has_physical_ac_upper_bound(oracles[index])
                 for index in recovery_indices
             )
-            final_master_ac_recovery_status = (
-                "PASS" if finite_recovery else "PARTIAL"
+            requests_resolved = all(
+                _oracle_has_physical_ac_upper_bound(
+                    oracles[recovery_indices[scenario_index]]
+                )
+                and (
+                    mode == "MISSING_UPPER_BOUND"
+                    or _oracle_ac_upper_relative_gap(
+                        oracles[recovery_indices[scenario_index]]
+                    ) <= relative_gap_tolerance
+                )
+                for scenario_index, mode in recovery_requests
             )
-            if finite_recovery:
+            final_master_ac_recovery_status = (
+                "PASS" if requests_resolved else "PARTIAL"
+            )
+            if physical_recovery:
                 recovery_probabilities = solve_worst_case_distribution(
                     final_master_ac_recovery_upper_bounds,
                     nominal=nominal,
@@ -1434,8 +1508,17 @@ def solve_matpower_luo_decomposition(
         final_master_ac_recovery_status=(
             final_master_ac_recovery_status
         ),
+        final_master_ac_recovery_reason=(
+            final_master_ac_recovery_reason
+        ),
         final_master_ac_recovery_tap_vector=(
             final_master_ac_recovery_tap
+        ),
+        final_master_ac_recovery_requested_scenario_indices=(
+            final_master_ac_recovery_requested_indices
+        ),
+        final_master_ac_recovery_improved_scenario_indices=(
+            final_master_ac_recovery_improved_indices
         ),
         final_master_ac_recovery_scenario_statuses=(
             final_master_ac_recovery_statuses
@@ -1943,7 +2026,7 @@ def _execute_scenario_ac_recovery_task(task):
             ),
             solve_options=MatpowerACOPFSolveOptions(
                 feasibility_focus=True,
-                solution_limit=1,
+                solution_limit=None if task.improve_upper_bound else 1,
                 threads=task.ac_solver_threads,
             ),
             warm_start=task.warm_start,
@@ -2614,6 +2697,37 @@ def _latest_scenario_oracle_indices(contexts, tap_vector, oracles):
     return tuple(indices)
 
 
+def _final_master_ac_recovery_requests(
+    indices,
+    oracles,
+    relative_gap_tolerance,
+):
+    requests = []
+    for scenario_index, oracle_index in enumerate(indices):
+        oracle = oracles[oracle_index]
+        if not _oracle_has_physical_ac_upper_bound(oracle):
+            requests.append((scenario_index, "MISSING_UPPER_BOUND"))
+        elif (
+            math.isfinite(oracle.lower_bound)
+            and _oracle_ac_upper_relative_gap(oracle)
+            > relative_gap_tolerance
+        ):
+            requests.append((scenario_index, "LOW_QUALITY_FINITE_UPPER_BOUND"))
+    return tuple(requests)
+
+
+def _oracle_ac_upper_relative_gap(oracle):
+    if not (
+        math.isfinite(oracle.lower_bound)
+        and math.isfinite(oracle.upper_bound)
+    ):
+        return inf
+    return max(0.0, oracle.upper_bound - oracle.lower_bound) / max(
+        1.0,
+        abs(oracle.upper_bound),
+    )
+
+
 def _merge_final_master_ac_recovery(oracles, indices, recovery_results):
     if len(indices) != len(recovery_results):
         raise ValueError("final-master AC recovery width mismatch")
@@ -2621,6 +2735,8 @@ def _merge_final_master_ac_recovery(oracles, indices, recovery_results):
     for index, recovery in zip(indices, recovery_results):
         ac = recovery.ac_result
         if not _ac_result_is_physical_upper_bound(ac):
+            continue
+        if ac.objective >= merged[index].upper_bound:
             continue
         merged[index] = replace(
             merged[index],

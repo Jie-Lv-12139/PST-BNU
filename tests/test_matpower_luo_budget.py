@@ -317,6 +317,35 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         self.assertEqual(options.solution_limit, 1)
         self.assertEqual(options.threads, 2)
 
+    def test_final_master_ac_quality_recovery_does_not_stop_at_first_solution(self):
+        task = luo_module._ScenarioACRecoveryTask(
+            context=_context(),
+            tap_vector=(1,),
+            oracle_ac_time_limit_seconds=17.0,
+            wall_deadline=10.0,
+            ac_solver_threads=2,
+            warm_start=None,
+            improve_upper_bound=True,
+        )
+        with (
+            patch.object(
+                luo_module.time,
+                "perf_counter",
+                side_effect=(4.0, 5.0),
+            ),
+            patch.object(
+                luo_module,
+                "solve_fixed_tap_acopf",
+                return_value=SimpleNamespace(status="OPTIMAL", objective=99.0),
+            ) as solve_ac,
+        ):
+            luo_module._execute_scenario_ac_recovery_task(task)
+
+        options = solve_ac.call_args.kwargs["solve_options"]
+        self.assertTrue(options.feasibility_focus)
+        self.assertIsNone(options.solution_limit)
+        self.assertEqual(options.threads, 2)
+
     def test_parallel_final_master_ac_recovery_preserves_scenario_order(self):
         contexts = (_context("slow_first"), _context("fast_second"))
         second_finished = threading.Event()
@@ -330,7 +359,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 scenario_name=task.context.name,
                 ac_result=SimpleNamespace(
                     status="OPTIMAL",
-                    objective=1.0,
+                    objective=2.0 if task.improve_upper_bound else 1.0,
                 ),
                 wall_seconds=1.0,
             )
@@ -355,6 +384,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 5.0,
                 max_wall_seconds=10.0,
                 warm_starts=(None, None),
+                improve_upper_bounds=(True, False),
             )
 
         self.assertEqual(
@@ -363,6 +393,10 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         )
         self.assertEqual(batch.effective_workers, 2)
         self.assertEqual(batch.work_seconds, 2.0)
+        self.assertEqual(
+            tuple(result.ac_result.objective for result in batch.results),
+            (2.0, 1.0),
+        )
 
     def test_invalid_ac_recovery_cannot_replace_a_scenario_upper_bound(self):
         original = luo_module._incomplete_scenario_oracle(
@@ -390,6 +424,73 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
 
         self.assertIs(merged[0], original)
         self.assertTrue(math.isinf(merged[0].upper_bound))
+
+    def test_worse_physical_ac_recovery_cannot_replace_an_existing_upper_bound(self):
+        original = replace(
+            luo_module._incomplete_scenario_oracle(
+                _context(),
+                (1,),
+                "M",
+                status="WALL_TIME_LIMIT",
+            ),
+            upper_bound=99.0,
+            ac_status="OPTIMAL",
+            ac_balance_residual=0.0,
+            ac_limit_violation=0.0,
+        )
+        worse = luo_module._ScenarioACRecoveryResult(
+            scenario_name="nominal",
+            ac_result=SimpleNamespace(
+                status="TIME_LIMIT_WITH_SOLUTION",
+                objective=100.0,
+                max_power_balance_residual_mva=0.0,
+                max_limit_violation=0.0,
+            ),
+            wall_seconds=1.0,
+        )
+
+        merged = luo_module._merge_final_master_ac_recovery(
+            (original,),
+            (0,),
+            (worse,),
+        )
+
+        self.assertIs(merged[0], original)
+        self.assertEqual(merged[0].upper_bound, 99.0)
+
+    def test_final_master_recovery_request_is_direction_independent(self):
+        good = SimpleNamespace(
+            lower_bound=100.0,
+            upper_bound=100.001,
+            ac_balance_residual=0.0,
+            ac_limit_violation=0.0,
+        )
+        poor = SimpleNamespace(
+            lower_bound=100.0,
+            upper_bound=120.0,
+            ac_balance_residual=0.0,
+            ac_limit_violation=0.0,
+        )
+        missing = SimpleNamespace(
+            lower_bound=100.0,
+            upper_bound=math.inf,
+            ac_balance_residual=math.inf,
+            ac_limit_violation=math.inf,
+        )
+
+        requests = luo_module._final_master_ac_recovery_requests(
+            (0, 1, 2),
+            (good, poor, missing),
+            1e-4,
+        )
+
+        self.assertEqual(
+            requests,
+            (
+                (1, "LOW_QUALITY_FINITE_UPPER_BOUND"),
+                (2, "MISSING_UPPER_BOUND"),
+            ),
+        )
 
     def test_context_reserves_outer_wall_time_after_perspective_floor(self):
         scenario_study = object()
