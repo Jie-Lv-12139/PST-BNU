@@ -178,13 +178,27 @@ D_outer = t_0 + T.
 ```
 
 Scenario preparation, global pOBBT, perspective prepasses, and all
-master-selected recourse iterations share `D_main`. Once the main loop stops,
-the incumbent's scenario-wise branching-certificate batch receives the actual
-residual `max(0,D_outer-current_time)`. The default `kappa=0` preserves the
-original scheduler. A positive reserve changes neither the lower-bound model,
-the AC upper-bound recovery, the CGLP aggregation, nor any `PASS` condition; it
-only prevents a numerically closed main loop from consuming the time required
-by its mandatory multi-node spatial certificate.
+master-selected recourse iterations share `D_main`. If the terminal master tap
+has already been evaluated and has complete scenario lower rows but one or more
+missing AC upper rows, the solver first applies one bounded final-master AC
+recovery batch at that same tap. It reuses the recorded Kocuk root warm starts
+and receives at most
+
+```text
+Delta_AC,final = min(T_AC, 0.25 max(0,D_outer-current_time)).
+```
+
+This batch does not enumerate another tap, generate a cut, or alter any lower
+bound. A recovered row replaces the missing upper row only when its objective
+is finite and both its AC balance residual and limit violation are at most
+`1e-6`. The resulting robust feasible objective may update the incumbent.
+The incumbent's scenario-wise branching-certificate batch then receives the
+actual remaining outer residual and therefore certifies the updated incumbent,
+not the stale pre-recovery tap. The default `kappa=0` preserves the original
+scheduler because no reserved residual normally remains after `D_main`.
+A positive reserve changes only this bounded primal-recovery/certificate
+schedule; it changes no AC/SOCP equation, lower-bound row, CGLP aggregation, tap
+cost, or `PASS` tolerance.
 
 The JSON cut-family ledger records numerical failures as
 `perspective_obbt_solver_failure` and budget expiry as

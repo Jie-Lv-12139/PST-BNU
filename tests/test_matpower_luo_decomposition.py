@@ -1246,6 +1246,196 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertAlmostEqual(result.branching_certificate_wall_fraction, 0.25)
         self.assertAlmostEqual(result.wall_seconds, 80.0)
 
+    def test_final_master_ac_recovery_updates_incumbent_before_certificate(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        first_oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            method="B4",
+            tap_vector=(0,),
+        )
+        terminal_oracle = replace(
+            first_oracle,
+            tap_vector=(1,),
+            lower_bound=99.9,
+            upper_bound=math.inf,
+            ac_status="WALL_TIME_LIMIT_NO_SOLUTION",
+            ac_balance_residual=math.inf,
+            ac_limit_violation=math.inf,
+        )
+        certificate_oracle = replace(
+            terminal_oracle,
+            upper_bound=99.95,
+            ac_status="OPTIMAL",
+            ac_balance_residual=0.0,
+            ac_limit_violation=0.0,
+            spatial_status="PASS",
+            spatial_nodes=3,
+            spatial_branch_count=1,
+        )
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=None,
+            pobbt=None,
+        )
+
+        def master(tap, lower_bound, active_cut_count):
+            return MatpowerMasterSolution(
+                status="optimal",
+                selected_tap_vector=tap,
+                y=study.selector_layout.encode(tap),
+                eta=lower_bound,
+                lower_bound=lower_bound,
+                active_cut_count=active_cut_count,
+                max_cut_violation=0.0,
+            )
+
+        masters = (
+            master((0,), 0.0, 0),
+            master((1,), 50.0, 1),
+            master((1,), 99.9, 2),
+            master((1,), 99.9, 3),
+        )
+        recovered_ac = SimpleNamespace(
+            status="OPTIMAL",
+            objective=99.95,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+        )
+        clock = [0.0]
+
+        class RecordingExecutor:
+            workers = 1
+            backend = "sequential"
+            ac_solver_threads_per_worker = 1
+
+            def __init__(self):
+                self.main_calls = 0
+                self.certificate_taps = []
+                self.recovery_taps = []
+                self.recovery_wall_seconds = []
+                self.closed = False
+
+            def solve_batch(self, _contexts, tap, *_args, **kwargs):
+                if kwargs.get("branching_certificate", False):
+                    self.certificate_taps.append(tap)
+                    clock[0] = 60.0
+                    oracle = certificate_oracle
+                    wall = 5.0
+                else:
+                    oracle = (first_oracle, terminal_oracle)[self.main_calls]
+                    self.main_calls += 1
+                    clock[0] = (10.0, 50.0)[self.main_calls - 1]
+                    wall = (10.0, 40.0)[self.main_calls - 1]
+                return matpower_luo._ScenarioOracleBatch(
+                    oracles=(oracle,),
+                    wall_seconds=wall,
+                    work_seconds=wall,
+                    effective_workers=1,
+                    worker_failure_count=0,
+                )
+
+            def solve_ac_recovery_batch(
+                self,
+                _contexts,
+                tap,
+                _ac_limit,
+                *,
+                max_wall_seconds,
+                warm_starts,
+            ):
+                self.recovery_taps.append(tap)
+                self.recovery_wall_seconds.append(max_wall_seconds)
+                self.assert_warm_starts = tuple(warm_starts)
+                clock[0] = 55.0
+                return matpower_luo._ScenarioACRecoveryBatch(
+                    results=(
+                        matpower_luo._ScenarioACRecoveryResult(
+                            scenario_name="load_0_1",
+                            ac_result=recovered_ac,
+                            wall_seconds=5.0,
+                        ),
+                    ),
+                    wall_seconds=5.0,
+                    work_seconds=5.0,
+                    effective_workers=1,
+                )
+
+            def close(self):
+                self.closed = True
+
+        executor = RecordingExecutor()
+
+        def scenario_cglp(oracle, _layout, _tap, _floor):
+            return make_mock_zero_gap_cglp(
+                study.selector_layout.width,
+                oracle.lower_bound,
+            )
+
+        with (
+            patch.object(
+                matpower_luo,
+                "_ScenarioOracleExecutor",
+                return_value=executor,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "solve_factorized_master",
+                side_effect=masters,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                side_effect=scenario_cglp,
+            ),
+            patch.object(matpower_luo, "_strict_luo_status", return_value="PASS"),
+            patch.object(matpower_luo, "_integrated_status", return_value="PASS"),
+            patch.object(
+                matpower_luo.time,
+                "perf_counter",
+                side_effect=lambda: clock[0],
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B4",
+                relative_gap_tolerance=0.01,
+                max_wall_seconds=100.0,
+                branching_certificate_wall_fraction=0.5,
+                initial_tap_vector=(0,),
+            )
+
+        self.assertEqual(executor.main_calls, 2)
+        self.assertEqual(executor.recovery_taps, [(1,)])
+        self.assertEqual(executor.certificate_taps, [(1,)])
+        self.assertAlmostEqual(executor.recovery_wall_seconds[0], 12.5)
+        self.assertTrue(executor.closed)
+        self.assertEqual(result.best_tap_vector, (1,))
+        self.assertAlmostEqual(result.upper_bound, 99.95)
+        self.assertEqual(result.final_master_ac_recovery_status, "PASS")
+        self.assertEqual(result.final_master_ac_recovery_tap_vector, (1,))
+        self.assertEqual(
+            result.final_master_ac_recovery_scenario_upper_bounds,
+            (99.95,),
+        )
+        recovered_main_oracle = next(
+            oracle
+            for oracle in result.oracles
+            if oracle.tap_vector == (1,) and oracle.spatial_nodes == 1
+        )
+        self.assertAlmostEqual(recovered_main_oracle.lower_bound, 99.9)
+        self.assertAlmostEqual(recovered_main_oracle.upper_bound, 99.95)
+        self.assertEqual(recovered_main_oracle.ac_status, "OPTIMAL")
+        self.assertEqual(result.branching_certificate_status, "PASS")
+        self.assertEqual(result.status, "PASS")
+
     def test_final_certificate_closes_iteration_limited_run_to_pass(self):
         study = build_case5_study(taps=(-1, 0, 1))
         upper_objective = 1_000_000.0
@@ -1696,6 +1886,13 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 perspective_obbt_wall_fraction=0.25,
                 scenario_executor=executor,
             )
+            recovery = executor.solve_ac_recovery_batch(
+                contexts,
+                (0,),
+                10.0,
+                max_wall_seconds=20.0,
+                warm_starts=(None, None),
+            )
         finally:
             executor.close()
 
@@ -1706,6 +1903,16 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(
             tuple(context.load_multiplier for context in contexts),
             (0.9, 1.1),
+        )
+        self.assertEqual(
+            tuple(result.scenario_name for result in recovery.results),
+            ("load_0_0.9", "load_1_1.1"),
+        )
+        self.assertTrue(
+            all(
+                result.ac_result.tap_vector == (0,)
+                for result in recovery.results
+            )
         )
 
     def test_m_keeps_b5_equivalent_root_cut_before_spatial_refinement_cut(self):

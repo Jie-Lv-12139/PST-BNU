@@ -3287,3 +3287,34 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2400-certreserve200-s1710.json`,
   SHA-256
   `ae213469fa07cb4f4b985afbd8bd76cbeece3f02ffd855ab07b63bcb8f2dfac0`.
+
+## 2026-07-17 Final-Master AC Recovery Implementation
+
+- The Luo solver now detects only the narrow terminal state seen in both
+  robust pilots: the final master tap differs from the incumbent, has already
+  been evaluated by every scenario Kocuk oracle, and retains one or more
+  nonfinite AC upper rows. It does not inspect or enumerate any other tap.
+- Before the final branching certificate, one parallel direct-AC batch is run
+  at that master-selected tap using the existing scenario root warm starts. Its
+  budget is capped by both the declared per-AC limit and 25% of the remaining
+  outer wall. A row replaces the missing primal row only with finite objective,
+  balance residual at most `1e-6`, and limit violation at most `1e-6`.
+  Existing lower rows, CGLP cuts, final master LB, and ambiguity model are
+  unchanged.
+- A complete recovered scenario vector is aggregated over the same full-L1 TV
+  ambiguity set and may improve the incumbent UB. The mandatory multi-node
+  Kocuk certificate is then solved for that updated incumbent. This ordering
+  prevents a successful recovery from inheriting a certificate for the stale
+  runner-up tap.
+- Focused tests cover residual wall debit, parallel scenario ordering, rejection
+  of a physically invalid recovery row, recovery-driven incumbent replacement,
+  and certificate targeting. The complete Luo budget/decomposition regression
+  passes all `54` tests in `597.52 s`. A separate real two-process case5 spawn
+  test serializes the new AC tasks, solves both rows, preserves scenario order,
+  and passes in `0.931 s`.
+- One solver-backed case30 rerun is authorized at the original `2300+300 s`
+  split. The final direct AC batch can use at most 60 seconds, leaving at least
+  240 seconds for a certificate whose largest completed historical runtime is
+  `162.8 s`. This is a tested algorithmic continuation of the master-selected
+  oracle, not another budget sweep. Until that artifact passes, the robust
+  physical tap-identity gate remains `PARTIAL`.

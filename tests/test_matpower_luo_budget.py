@@ -283,6 +283,114 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         self.assertEqual(oracle.spatial_status, "WALL_TIME_LIMIT")
         self.assertEqual(oracle.coverage_status, "PARTIAL")
 
+    def test_final_master_ac_recovery_uses_only_residual_task_budget(self):
+        warm_start = SimpleNamespace(name="root_warm_start")
+        ac_result = SimpleNamespace(status="OPTIMAL", objective=99.0)
+        task = luo_module._ScenarioACRecoveryTask(
+            context=_context(),
+            tap_vector=(1,),
+            oracle_ac_time_limit_seconds=17.0,
+            wall_deadline=10.0,
+            ac_solver_threads=2,
+            warm_start=warm_start,
+        )
+        with (
+            patch.object(
+                luo_module.time,
+                "perf_counter",
+                side_effect=(4.0, 5.0),
+            ),
+            patch.object(
+                luo_module,
+                "solve_fixed_tap_acopf",
+                return_value=ac_result,
+            ) as solve_ac,
+        ):
+            recovered = luo_module._execute_scenario_ac_recovery_task(task)
+
+        self.assertIs(recovered.ac_result, ac_result)
+        self.assertEqual(recovered.wall_seconds, 1.0)
+        self.assertEqual(solve_ac.call_args.kwargs["time_limit_seconds"], 6.0)
+        self.assertIs(solve_ac.call_args.kwargs["warm_start"], warm_start)
+        options = solve_ac.call_args.kwargs["solve_options"]
+        self.assertTrue(options.feasibility_focus)
+        self.assertEqual(options.solution_limit, 1)
+        self.assertEqual(options.threads, 2)
+
+    def test_parallel_final_master_ac_recovery_preserves_scenario_order(self):
+        contexts = (_context("slow_first"), _context("fast_second"))
+        second_finished = threading.Event()
+
+        def execute(task):
+            if task.context.name == "slow_first":
+                self.assertTrue(second_finished.wait(timeout=1.0))
+            else:
+                second_finished.set()
+            return luo_module._ScenarioACRecoveryResult(
+                scenario_name=task.context.name,
+                ac_result=SimpleNamespace(
+                    status="OPTIMAL",
+                    objective=1.0,
+                ),
+                wall_seconds=1.0,
+            )
+
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=2,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+        )
+        with (
+            ThreadPoolExecutor(max_workers=2) as pool,
+            patch.object(executor, "_process_pool", return_value=pool),
+            patch.object(
+                luo_module,
+                "_execute_scenario_ac_recovery_task",
+                side_effect=execute,
+            ),
+        ):
+            batch = executor.solve_ac_recovery_batch(
+                contexts,
+                (1,),
+                5.0,
+                max_wall_seconds=10.0,
+                warm_starts=(None, None),
+            )
+
+        self.assertEqual(
+            tuple(result.scenario_name for result in batch.results),
+            ("slow_first", "fast_second"),
+        )
+        self.assertEqual(batch.effective_workers, 2)
+        self.assertEqual(batch.work_seconds, 2.0)
+
+    def test_invalid_ac_recovery_cannot_replace_a_scenario_upper_bound(self):
+        original = luo_module._incomplete_scenario_oracle(
+            _context(),
+            (1,),
+            "M",
+            status="WALL_TIME_LIMIT",
+        )
+        invalid = luo_module._ScenarioACRecoveryResult(
+            scenario_name="nominal",
+            ac_result=SimpleNamespace(
+                status="SOLUTION_LIMIT_WITH_SOLUTION",
+                objective=99.0,
+                max_power_balance_residual_mva=1e-3,
+                max_limit_violation=0.0,
+            ),
+            wall_seconds=1.0,
+        )
+
+        merged = luo_module._merge_final_master_ac_recovery(
+            (original,),
+            (0,),
+            (invalid,),
+        )
+
+        self.assertIs(merged[0], original)
+        self.assertTrue(math.isinf(merged[0].upper_bound))
+
     def test_context_reserves_outer_wall_time_after_perspective_floor(self):
         scenario_study = object()
         floor = SimpleNamespace(floor_value=0.0)
