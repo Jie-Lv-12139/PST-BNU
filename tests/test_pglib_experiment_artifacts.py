@@ -534,6 +534,55 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertEqual(result["final_master_ac_recovery_status"], "NOT_NEEDED")
         json.dumps(raw, allow_nan=False)
 
+    def test_case30_eight_scenario_rho02_exposes_one_bad_terminal_ac_row(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_congestion_stress_distribution_m_training-"
+                "n8-s2026071911-rho0p2-main4700-certreserve500.json"
+            ).read_text()
+        )
+        result = raw["result"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["publication_status"], "PARTIAL_NOT_FORMAL_G4")
+        self.assertEqual(raw["pilot_closure_gate"], "PARTIAL")
+        self.assertTrue(raw["distribution_training_preflight"])
+        self.assertEqual(raw["distribution_training_preflight_gate"], "PARTIAL")
+        self.assertFalse(raw["formal_g4_authorized"])
+        self.assertEqual(raw["total_variation_radius"], 0.2)
+        self.assertEqual(raw["expected_screen_tap_vector"], [1, 0])
+        self.assertFalse(raw["tap_matches_screen_incumbent"])
+        self.assertEqual(raw["selected_tap_physical_status"], "PASS")
+        self.assertTrue(
+            all(value == 0 for value in raw["required_failure_counts"].values())
+        )
+
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["strict_luo_status"], "PASS")
+        self.assertEqual(result["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(result["branching_certificate_status"], "PASS")
+        self.assertEqual(result["best_tap_vector"], [1, -1])
+        self.assertEqual(result["final_master"]["selected_tap_vector"], [1, 0])
+        self.assertEqual(result["termination_reason"], "gap_tolerance")
+        self.assertLessEqual(result["relative_gap"], 1e-4)
+        self.assertEqual(result["final_master_ac_recovery_status"], "NOT_NEEDED")
+
+        terminal = result["iterations"][-1]
+        scenario_gaps = [
+            upper - lower
+            for lower, upper in zip(
+                terminal["scenario_lower_bounds"],
+                terminal["scenario_upper_bounds"],
+            )
+        ]
+        self.assertGreater(scenario_gaps[4], 50.0)
+        self.assertLess(
+            max(gap for index, gap in enumerate(scenario_gaps) if index != 4),
+            0.01,
+        )
+        json.dumps(raw, allow_nan=False)
+
     def test_case30_congestion_stress_rho0_diagnoses_certificate_starvation(self):
         raw = json.loads(
             (

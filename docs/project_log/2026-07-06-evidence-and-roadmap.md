@@ -3449,3 +3449,29 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p0-main4700-certreserve500.json`,
   SHA-256
   `2d07f79ef7329a9ec3504401211def5638540d8e840cdd501ab1762c7bfe905d`.
+
+## 2026-07-17 Eight-Scenario Distribution Training: Rho 0.2 Diagnostic
+
+- The matching `rho=0.2` run uses the identical eight-scenario fingerprint,
+  four-worker execution, and `4700+500 s` schedule. It closes with algorithm,
+  strict Luo, integrated Kocuk-Luo, physical selected-tap coverage, and final
+  branching certificate all `PASS`; all required failure counts are zero.
+- The policy preflight remains `PARTIAL`. The terminal master selects the
+  expected `(1,0)` tap with LB `7879.911171565711`, but the incumbent remains
+  `(1,-1)` with UB `7879.926437432068`. The relative outer gap is nevertheless
+  only `1.937e-6`, so this is not a lower-bound or master-cut failure.
+- The cause is isolated to terminal scenario index 4. At `(1,0)`, its Kocuk
+  lower bound is `7871.706122`, while the local AC feasible incumbent is
+  `7928.756160`, a gap above 57. The other seven terminal AC gaps are below
+  `0.0015`. Existing final-master recovery runs only for nonfinite AC upper
+  bounds, so it records `NOT_NEEDED` and cannot replace this finite but visibly
+  poor incumbent.
+- No 20-scenario or formal run is authorized. The next action is a narrow,
+  direction-independent extension: retry terminal-master rows whose relative
+  AC upper/lower gap exceeds the declared outer tolerance, retain a recovered
+  row only when it is physical and strictly improves the incumbent, then rerun
+  this exact `rho=0.2` fingerprint.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p2-main4700-certreserve500.json`,
+  SHA-256
+  `6bf861f57eb39c76fcd7418fb879b8e8f7eaea54f1f3516fa7cb18e9b9808e90`.
