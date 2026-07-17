@@ -3256,3 +3256,34 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2300-certreserve300-s1710.json`,
   SHA-256
   `3ac504d6a83b8de08a2ea946240e0495da3acbf5880b0250211d41590f69e61a`.
+
+## 2026-07-17 2400+200 Budget Reallocation Boundary
+
+- The predeclared same-total-budget `2400+200 s` run completed without heavy
+  external overlap. Algorithm, strict Luo, integrated Kocuk-Luo, the incumbent
+  branching certificate, and every required-zero diagnostic again return
+  `PASS`. LB/UB are `7879.633478394882 / 7879.647119755778`, with relative gap
+  `1.7312147e-6` and gap-tolerance termination after `2477.82 s`.
+- The exact physical tap gate remains `PARTIAL` for the same narrow reason. The
+  final master again selects `(1,0)`, but its batch receives only `35.43 s` and
+  all four AC upper bounds remain null, so `(1,-1)` stays incumbent. The added
+  main budget was mostly absorbed by normal early-iteration runtime variation;
+  for example iterations four through eight were collectively slower than in
+  the 2300-second run.
+- The certificate then needs only `92.58 s`, leaving about `122 s` of the outer
+  budget unused. A third reserve split is not authorized: repeated static
+  reallocation cannot ensure that stochastic early runtimes leave time at the
+  final master point and would now be blind parameter chasing.
+- The next implementation target is algorithmic and narrow. When the terminal
+  master tap has complete dual-backed Kocuk lower rows but no AC upper rows, the
+  solver will use a bounded part of the reserved outer budget for a parallel
+  direct AC recovery at that one master-selected tap, using its existing root
+  warm starts, before running the branching certificate on the resulting
+  incumbent. This is continuation of the same Luo iteration, not tap
+  enumeration, and it changes no model, cut, lower bound, scenario, or physical
+  assumption. A new heavy run is allowed only after focused recovery-order,
+  incumbent-update, and certificate-target tests pass.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2400-certreserve200-s1710.json`,
+  SHA-256
+  `ae213469fa07cb4f4b985afbd8bd76cbeece3f02ffd855ab07b63bcb8f2dfac0`.
