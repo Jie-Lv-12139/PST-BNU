@@ -2695,6 +2695,28 @@ construction, while increasing `D_main-t_0` from 2100 to 2300 seconds. This
 budget rebalance is expected to move `(1,0)` from an 11-second failed recovery
 to roughly 210 seconds without changing any mathematical or physical setting.
 
+The first executed `2300+300 s` attempt is retained as a contended
+`PARTIAL` policy row, not as the intended clean budget test. The solver itself
+closes its declared epsilon problem: algorithm, strict Luo, integrated
+Kocuk-Luo, and the four three-node incumbent certificates are `PASS`; LB/UB are
+`7879.270247198604 / 7879.647119755778`, relative gap `4.78286e-5`, all required
+failure and missing-dual counts are zero, and the final factorized master selects
+`(1,0)`. However, the physical incumbent remains `(1,-1)`. The `(1,0)` batch
+receives only `12.81 s`, spends about `10.7 s` in each Kocuk root, and returns no
+AC upper bound in any scenario. Hence an objective epsilon of `1e-4` is not an
+exact tap-identity certificate when the AC-screen margin is only `0.0119125`.
+
+This run was externally contended rather than a clean test of the rebalance. A
+separate heavy process started after launch and overlapped the first 25 minutes;
+the four scenario workers visibly fell from about one CPU core each to roughly
+one fifth of a core. The first two batch walls rose from the prior clean
+`348.81+515.49 s` baseline to `503.47+602.29 s`, consuming about `241.46 s`
+extra, more than the 200 seconds moved into the main phase. One identical clean
+rerun is therefore a controlled repeat of the predeclared configuration, not a
+larger budget, parameter sweep, or model change. It is admissible only with no
+competing heavy process; renewed contention aborts the attempt rather than
+creating another ambiguous wall-time row.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:

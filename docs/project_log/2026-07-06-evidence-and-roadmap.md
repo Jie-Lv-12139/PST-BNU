@@ -3167,3 +3167,37 @@ large run for a valid decomposition.
   CLARABEL, solves the same support problem with SCS, retains one PSD-certified
   cut with minimum eigenvalue `9.9999999e-9`, and reports one solver error with
   zero skipped cycles.
+
+## 2026-07-17 Contended 2300+300 Robust Pilot Audit
+
+- The repaired `rho=0.2` run completes normally at commit `e4eaafb`; the prior
+  cycle-SDP crash does not recur. It executes nine distinct factorized master
+  points, 188 main spatial nodes plus 12 certificate nodes, 17 CGLP cuts, six
+  raw-fallback master cuts backed by 21 scenario views, 820 pOBBT rows, and
+  93,419 raw dual rows. Maximum CGLP residual is `1.18598e-9`; all required,
+  missing-dual, worker, cycle-SDP error, and cycle-SDP omission counts are zero.
+- Algorithm, strict Luo, integrated Kocuk-Luo, and the four three-node incumbent
+  certificates all return `PASS`. LB/UB are
+  `7879.270247198604 / 7879.647119755778`, absolute gap `0.3768725572`, relative
+  gap `4.78286e-5`, and termination is the declared `1e-4` gap tolerance.
+- The policy gate remains honestly `PARTIAL`. The final master selects the
+  screen candidate `(1,0)`, but the incumbent remains `(1,-1)`. All four
+  `(1,0)` Kocuk roots are dual-backed with complete coverage, but their common
+  batch receives only `12.81 s`; about `10.7 s` is spent at each root and every
+  AC recovery returns `WALL_TIME_LIMIT_NO_SOLUTION`. Thus no physical UB exists
+  for the master candidate, and a `0.3769` epsilon gap cannot identify the tap
+  across a screen margin of only `0.0119125`.
+- This is not the intended clean test of the 200-second budget rebalance. A
+  separate `run_bnu.py` process launched about two minutes after this run and
+  overlapped its first 25 minutes. During overlap, the four scenario workers
+  fell from roughly `99%` to `19-28%` CPU each. Iterations one and two took
+  `503.47+602.29 s`, versus `348.81+515.49 s` in the preceding uncontended
+  2100-second run: about `241.46 s` extra, already more than the added main
+  budget. The process then exited and all workers returned to roughly `99%`.
+- The artifact is intentionally named
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2300-certreserve300-contended-s1710.json`,
+  SHA-256
+  `54874955ba024f64ac1156e2a1a0e5d480103fe28b563a079eadd7f5ba42fd15`.
+  One identical no-contention rerun is authorized. It changes no model, radius,
+  scenario, tap, tolerance, node limit, solver setting, or total budget; renewed
+  heavy contention aborts it instead of producing another policy claim.
