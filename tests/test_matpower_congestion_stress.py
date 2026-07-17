@@ -2,6 +2,13 @@ import unittest
 from dataclasses import replace
 
 from experiments.run_pglib_case30_congestion_stress_screen import _radius_rows
+from experiments.run_pglib_case30_congestion_stress_oos_design_screen import (
+    _empirical_cvar,
+    _paired_interval,
+    _paired_quality_keys,
+    _prefer_lower_physical_row,
+    _source_taps,
+)
 from experiments.run_pglib_case30_congestion_stress_training import (
     DEFAULT_CERTIFICATE_RESERVE_SECONDS,
     DEFAULT_WALL_SECONDS,
@@ -9,8 +16,12 @@ from experiments.run_pglib_case30_congestion_stress_training import (
     _load_and_validate_screen,
 )
 from pst_decomp.matpower_congestion_stress import (
+    CONGESTION_STRESS_DISTRIBUTION_GENERATOR,
     CONGESTION_STRESS_GENERATOR,
+    CongestionStressDistributionConfig,
     CongestionStressGeneratorConfig,
+    build_congestion_stress_distribution_batches,
+    build_congestion_stress_distribution_scenario_set,
     build_congestion_stress_scenario_set,
 )
 from pst_decomp.matpower_network import PSTDevice
@@ -73,6 +84,162 @@ class MatpowerCongestionStressTests(unittest.TestCase):
                 accepted_profile_a_index=4,
                 accepted_profile_b_index=4,
             )
+
+    def test_distribution_is_balanced_unique_and_split_reproducible(self):
+        config = CongestionStressDistributionConfig(
+            scenario_count=20,
+            seed=2026071811,
+        )
+        first = build_congestion_stress_distribution_scenario_set(
+            self.study,
+            role="TRAIN",
+            config=config,
+        )
+        second = build_congestion_stress_distribution_scenario_set(
+            self.study,
+            role="TRAIN",
+            config=config,
+        )
+        held_out = build_congestion_stress_distribution_scenario_set(
+            self.study,
+            role="TEST",
+            config=replace(config, seed=config.seed + 1000),
+        )
+
+        self.assertEqual(
+            first.generator_name,
+            CONGESTION_STRESS_DISTRIBUTION_GENERATOR,
+        )
+        self.assertEqual(first.fingerprint, second.fingerprint)
+        self.assertNotEqual(first.fingerprint, held_out.fingerprint)
+        self.assertEqual(len(first.scenarios), 20)
+        self.assertEqual(
+            len({scenario.factor_sha256 for scenario in first.scenarios}),
+            20,
+        )
+        self.assertFalse(
+            {scenario.factor_sha256 for scenario in first.scenarios}
+            & {scenario.factor_sha256 for scenario in held_out.scenarios}
+        )
+        for regime in (
+            "nominal",
+            "profile_a",
+            "profile_a_interpolated",
+            "profile_b",
+        ):
+            self.assertEqual(
+                sum(name.endswith(regime) for name in first.scenario_names),
+                5,
+            )
+        base_total = self.study.network.total_load_mw
+        for scenario in first.scenarios + held_out.scenarios:
+            self.assertAlmostEqual(
+                scenario.study.network.total_load_mw,
+                base_total,
+            )
+            for bus, factor in zip(
+                self.study.network.buses,
+                scenario.bus_load_multipliers,
+            ):
+                if bus.pd_mw > 0.0:
+                    self.assertGreaterEqual(factor, 0.8 - 1e-12)
+                    self.assertLessEqual(factor, 1.2 + 1e-12)
+                else:
+                    self.assertEqual(factor, 1.0)
+
+    def test_distribution_batches_have_disjoint_factor_rows(self):
+        batches = build_congestion_stress_distribution_batches(
+            self.study,
+            role="CALIBRATION",
+            config=CongestionStressDistributionConfig(
+                scenario_count=4,
+                seed=2026071911,
+            ),
+            batch_count=3,
+        )
+
+        self.assertEqual(len({batch.fingerprint for batch in batches}), 3)
+        hashes = [
+            {scenario.factor_sha256 for scenario in batch.scenarios}
+            for batch in batches
+        ]
+        self.assertFalse(hashes[0] & hashes[1])
+        self.assertFalse(hashes[0] & hashes[2])
+        self.assertFalse(hashes[1] & hashes[2])
+
+    def test_distribution_rejects_non_stratified_width(self):
+        with self.assertRaisesRegex(ValueError, "multiple of four"):
+            CongestionStressDistributionConfig(
+                scenario_count=18,
+                seed=1,
+            )
+
+    def test_design_screen_statistics_and_source_policies_are_fixed(self):
+        self.assertAlmostEqual(_empirical_cvar((1.0, 2.0, 3.0, 4.0)), 4.0)
+        interval = _paired_interval((-0.2, -0.1, -0.3, -0.2))
+        self.assertLess(interval["mean_candidate_minus_baseline"], 0.0)
+        self.assertLess(interval["confidence_interval_upper"], 0.0)
+
+        nominal_tap, robust_tap, hashes = _source_taps()
+
+        self.assertEqual(nominal_tap, (1, -1))
+        self.assertEqual(robust_tap, (1, 0))
+        self.assertEqual(len(hashes), 3)
+
+    def test_design_screen_quality_retry_is_direction_independent(self):
+        rows = (
+            {
+                "batch_index": 0,
+                "scenario_index": 0,
+                "tap_vector": [1, -1],
+                "objective": 100.0,
+                "physical_status": "PASS",
+            },
+            {
+                "batch_index": 0,
+                "scenario_index": 0,
+                "tap_vector": [1, 0],
+                "objective": 110.0,
+                "physical_status": "PASS",
+            },
+            {
+                "batch_index": 0,
+                "scenario_index": 1,
+                "tap_vector": [1, -1],
+                "objective": 110.0,
+                "physical_status": "PASS",
+            },
+            {
+                "batch_index": 0,
+                "scenario_index": 1,
+                "tap_vector": [1, 0],
+                "objective": 100.0,
+                "physical_status": "PASS",
+            },
+        )
+
+        flagged, maximum = _paired_quality_keys(
+            rows,
+            ((1, -1), (1, 0)),
+            1.0,
+        )
+
+        self.assertEqual(flagged, {(0, 0), (0, 1)})
+        self.assertEqual(maximum, 10.0)
+        self.assertEqual(
+            _prefer_lower_physical_row(
+                rows[0],
+                {**rows[0], "objective": 99.0},
+            )["objective"],
+            99.0,
+        )
+        self.assertEqual(
+            _prefer_lower_physical_row(
+                rows[0],
+                {**rows[0], "objective": 101.0},
+            )["objective"],
+            100.0,
+        )
 
     def test_radius_rows_execute_and_detect_a_positive_radius_switch(self):
         taps = ((-1, 0), (1, 0))

@@ -3360,3 +3360,52 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2300-certreserve300-final-ac-recovery-s1710.json`,
   SHA-256
   `a1cbde86cc5e8ccd8791f3d36d914fd83b2fff5671d499c15e2d2ec74eda4d1d`.
+
+## 2026-07-17 Formal-G4 Readiness Audit And Stress OOS Design Screen
+
+- The positive four-scenario training closure does not authorize the old frozen
+  G4 suite. The audit found four material mismatches: the old case30 plan uses
+  a `1 degree` PST step rather than the validated `1.75 degrees`; it samples the
+  generic graph-smoothed distribution rather than the mechanism-positive stress
+  distribution; its DRO driver does not pass a branching-certificate reserve;
+  and its OOS gate requires global nonconvex AC cost closure, whereas the
+  case30 feasible incumbents retain large global gaps. In addition, the robust
+  `(1,0)` tap coincides with the nominal deterministic tap, making the old rule
+  of strict improvement over both SAA and deterministic logically impossible.
+  Launching those fingerprints would therefore be blind compute.
+- Added a split-capable stress distribution. Each 20-row set contains exactly
+  five independently jittered samples around each of the four fixed pilot
+  anchors. A sample is the `0.95/0.05` convex mix of its anchor and an
+  independent bounded total-preserving profile. Every factor stays in
+  `[0.8,1.2]`, total active load is unchanged, `Pd/Qd` share one bus factor,
+  and separate seeds produce disjoint hashes. The anchor provenance explicitly
+  records that this is a post-pilot operational stress distribution rather than
+  an unconditional forecast-error model.
+- A one-batch resource probe first established the numerical schedule. With
+  `10 s` per fixed-tap AC solve, 37 of 40 rows were feasible; the three remaining
+  rows all closed under a `30 s` retry. The candidate `(1,0)` reduced the batch
+  `CVaR_0.95` by `0.08159` while increasing mean cost by only
+  `3.87e-6`, so the predeclared 12-by-20 design split was authorized.
+- The full design split completes 480 final physical rows. Thirty unresolved
+  first-pass rows close under the same longer retry. Two feasible but visibly
+  poor local incumbents initially create opposite 60-70 unit policy outliers.
+  A direction-independent quality rule flags any same-scenario adjacent-tap
+  difference above `1.0`, recomputes both taps, and keeps the lower physical
+  incumbent for each tap. Four extra solves remove both flags; the final maximum
+  pair difference is `0.351172`, maximum balance residual is `1.876e-12`, limit
+  violation and worker failures are zero.
+- The final screen is strongly positive for protocol redesign. All 12 batches
+  favor `(1,0)` over SAA `(1,-1)` in conditional `CVaR_0.95`; the paired mean
+  difference is `-0.083116`, 95% CI `[-0.088230,-0.078002]`, and paired
+  `d_z=-10.326`. Pooled mean cost rises only `3.546e-6`, far below the 2% cap.
+  The artifact remains honestly `PARTIAL`: none of the time-limited AC costs is
+  globally certified, this is a design-CALIBRATION split, and
+  `formal_g4_authorized=false`. Artifact:
+  `pglib_case30_pst2_congestion_stress_oos_design_screen-cal12x20-s2026071811.json`,
+  SHA-256
+  `76d201d81aaaeb371bcbf6018f01c5c5456bf9434effa48a3a08b461af9c44e4`.
+- The next heavy gate is not the 20-scenario formal run. First pass the
+  branching-certificate reserve through the DRO execution surface, then run one
+  eight-scenario solver-backed M pair at `rho=0` and `rho=0.2` on a fresh TRAIN
+  seed. Only exact tap recovery plus algorithm/strict/integrated/certificate
+  `PASS` authorizes formal protocol replacement and publication-scale compute.

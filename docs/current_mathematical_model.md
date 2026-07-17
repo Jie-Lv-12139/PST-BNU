@@ -10,8 +10,9 @@ controlled case30 two-PST all-leaf Kocuk-Luo exactness gate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, the independent four-scenario case5 Kocuk-Luo/AC truth gate,
 plus the implemented spatial TRAIN/CALIBRATION/TEST and
-resource-audited held-out G4 experiment pipeline and registered
-case5/case14/case30 G4 suite (not yet publication-scale executed), and the
+resource-audited held-out G4 experiment pipeline and the previously registered
+case5/case14/case30 G4 suite (not executed and now blocked pending protocol
+replacement), and the
 resource-audited all-scenario Luo oracle scheduler with a
 stagewise common-core B2/Luo comparison protocol, plus a frozen repeated-run G3
 campaign and paired claim-aligned B2-B5 cross-instance decision rule (not yet
@@ -2760,6 +2761,54 @@ The enclosing artifact remains `PARTIAL_NOT_FORMAL_G4` by design: this is the
 positive training-pilot gate, not held-out or cross-instance publication
 evidence.
 
+## Congestion-Stress Distribution And Design-Split OOS Screen
+
+The four pilot profiles are now fixed anchors rather than reused as formal
+CALIBRATION or TEST rows. For regime `r` in nominal, profile A, interpolated A,
+and profile B, let `a_r` denote its bus-factor vector. An independent bounded
+total-preserving draw `z_omega` is mixed with its anchor as
+
+```text
+x_omega = (1 - epsilon) a_r + epsilon z_omega,
+epsilon = 0.05.
+```
+
+Both vectors lie in `[0.8,1.2]` and satisfy
+`sum_i Pd_i x_i = sum_i Pd_i`, so their convex mixture has the same bounds and
+exact active-load total. The same bus factor multiplies `Pd` and `Qd`. Each
+20-row set is exactly stratified with five independently jittered rows per
+regime; distinct seeds define disjoint TRAIN, design-CALIBRATION, and future
+formal TEST rows. This distribution is explicitly anchored by the post-pilot
+stress design and is not presented as an unconditional model of ordinary load
+forecast error.
+
+Before any larger Kocuk-Luo solve, an independent 12-by-20 design split compares
+the already solver-backed `rho=0` tap `(1,-1)` with the `rho=0.2` tap `(1,0)`.
+All 480 final fixed-tap AC rows are physically feasible, with maximum balance
+residual `1.876e-12`, zero limit violation, and zero worker failures. Thirty
+initially unresolved rows are retried with a longer wall limit. Two additional
+scenarios trigger a direction-independent numerical-quality rule because the
+two adjacent taps initially differ by more than `1.0`; both taps are recomputed
+and the lower feasible incumbent for each tap is retained. The final maximum
+paired difference is `0.3512`, and no scenario remains flagged.
+
+The candidate increases pooled mean cost by only `3.546e-6`, below the declared
+`2%` cap. Its batch `CVaR_0.95` is lower in all 12 batches; the paired mean
+difference is `-0.083116` and its 95% confidence interval is
+`[-0.088230,-0.078002]`. This is a positive protocol-design screen, not formal
+G4 evidence: the rows are time-limited feasible AC incumbents and none closes
+the nonconvex global gap.
+
+The screen also exposes a structural defect in the old G4 decision rule. The
+robust tap `(1,0)` coincides with the nominal deterministic tap, so strict
+improvement over both SAA and deterministic baselines is mathematically
+impossible even when DRO strictly improves tail risk over SAA. A replacement
+protocol must make SAA the primary superiority comparison and treat an
+identical deterministic decision as policy identity/noninferiority, while still
+requiring a nonzero zero-cost tap, physical AC feasibility, disjoint formal
+splits, and solver-backed Kocuk-Luo training. The old frozen G4 suite is not
+authorized for execution.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -2768,6 +2817,7 @@ The current status is deliberately split:
 - factorized Kocuk-Luo correctness/architecture closure: `PASS`;
 - four-scenario Kocuk-Luo/independent-AC exactness closure: `PASS`;
 - case30 physical radius-separation screen: `PARTIAL / POSITIVE_CANDIDATE`;
+- independent case30 OOS design screen: `PARTIAL / POSITIVE_FOR_REDESIGN`;
 - scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
 
 The main remaining gates are:
@@ -2789,14 +2839,15 @@ The main remaining gates are:
    case118 transfer is complete and rejects a bus-count-only crossover. Add
    scenario-count scaling, fixed-budget anytime LB/UB records, peak memory, and
    at least three timed repetitions after warm-up only for the final method set.
-4. **Uncertainty and DRO value.** The documented spatial generator, immutable
-   TRAIN/CALIBRATION/TEST manifests, calibrated-radius rule, common-random-
-   number AC evaluation, paired confidence intervals, effect sizes, three
-   registered case5/case14/case30 plans, per-protocol runners, post-run audits,
-   and the strict complete-majority/case30-anchor suite assessor are
-   implemented. Execute all three exact fingerprints and establish or reject
-   the held-out benefit; no G4 result is claimed from plan-only, unit, or mocked
-   integration tests.
+4. **Uncertainty and DRO value.** The generic spatial G4 implementation exists,
+   but its registered plans are blocked: they use the wrong case30 PST step and
+   uncertainty mechanism, do not reserve certificate/recovery wall time, demand
+   globally closed OOS AC costs that the case30 pilot does not attain, and
+   require strict improvement over a deterministic policy that can be identical
+   to the DRO policy. Freeze a replacement only after the positive stress-
+   distribution design screen is followed by an eight-scenario solver-backed M
+   training gate. Then execute genuinely disjoint formal CALIBRATION/TEST rows;
+   no G4 claim is made from the current design split.
 5. **Submission evidence.** Complete reproducibility metadata, statistical
    analysis, claim/reference integrity against the manuscript, and independent
    domain/methodology/adversarial review.

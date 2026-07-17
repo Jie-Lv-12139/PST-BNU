@@ -396,6 +396,77 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         )
         json.dumps(raw, allow_nan=False)
 
+    def test_case30_congestion_stress_oos_design_screen_is_positive_but_partial(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_congestion_stress_oos_design_screen-"
+                "cal12x20-s2026071811.json"
+            ).read_text()
+        )
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(
+            raw["go_gate"],
+            "PASS_FOR_FORMAL_PROTOCOL_REDESIGN",
+        )
+        self.assertFalse(raw["formal_g4_authorized"])
+        self.assertFalse(raw["global_cost_certification_complete"])
+        self.assertTrue(raw["physical_complete"])
+        self.assertEqual(raw["pst_branch_indices"], [0, 17])
+        self.assertEqual(raw["pst_step_degrees"], [1.75, 1.75])
+        self.assertEqual(raw["tap_cost"], 0.0)
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(raw["baseline_policy"]["tap_vector"], [1, -1])
+        self.assertEqual(raw["candidate_policy"]["tap_vector"], [1, 0])
+        self.assertEqual(raw["batch_count"], 12)
+        self.assertEqual(raw["scenarios_per_batch"], 20)
+        self.assertEqual(len(raw["ordered_factor_hashes"]), 240)
+        self.assertEqual(len(set(raw["ordered_factor_hashes"])), 240)
+        self.assertEqual(raw["ac_oracle_calls"], 514)
+        self.assertEqual(raw["retry_ac_oracle_calls"], 30)
+        self.assertEqual(raw["paired_quality_retry_ac_oracle_calls"], 4)
+        self.assertEqual(
+            [attempt["attempt_index"] for attempt in raw["attempts"]],
+            [1, 2, 3],
+        )
+        self.assertEqual(
+            [attempt["attempt_kind"] for attempt in raw["attempts"]],
+            ["initial", "physical_retry", "paired_quality_retry"],
+        )
+        self.assertEqual(
+            raw["paired_quality_flagged_scenario_count_before_retry"],
+            2,
+        )
+        self.assertEqual(
+            raw["paired_quality_flagged_scenario_count_after_retry"],
+            0,
+        )
+        self.assertLessEqual(
+            raw["maximum_paired_objective_difference_after_retry"],
+            raw["paired_objective_consistency_threshold"],
+        )
+        self.assertLessEqual(
+            raw["candidate_mean_cost_increase_fraction"],
+            raw["maximum_mean_cost_increase_fraction"],
+        )
+        comparison = raw["paired_conditional_cvar_0p95_comparison"]
+        self.assertLess(comparison["mean_candidate_minus_baseline"], 0.0)
+        self.assertLess(comparison["confidence_interval_upper"], 0.0)
+        self.assertTrue(
+            all(
+                row["candidate_minus_baseline_conditional_cvar_0p95"] < 0.0
+                for row in raw["batch_rows"]
+            )
+        )
+        self.assertLessEqual(
+            raw["maximum_power_balance_residual_mva"],
+            1e-6,
+        )
+        self.assertLessEqual(raw["maximum_limit_violation"], 1e-6)
+        self.assertEqual(raw["worker_failure_count"], 0)
+        json.dumps(raw, allow_nan=False)
+
     def test_case30_congestion_stress_rho0_diagnoses_certificate_starvation(self):
         raw = json.loads(
             (
