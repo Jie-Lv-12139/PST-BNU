@@ -3499,3 +3499,30 @@ large run for a valid decomposition.
   access. Thirty congestion-stress, DRO, CLI, and G4 protocol tests plus both
   eight-scenario artifact tests also pass. This authorizes only an exact repeat
   of the failed `rho=0.2` fingerprint.
+
+## 2026-07-17 Rho 0.2 Quality-Recovery Repeat
+
+- A direct 60-second probe on terminal scenario index 4 and tap `(1,0)` returns
+  physical objective `7871.707523`, only about `1.8e-7` relatively above the
+  Kocuk lower bound. Balance residual is `8.18e-13` and limit violation is zero,
+  providing a positive mechanism check before the full repeat.
+- The exact eight-scenario repeat confirms the mechanism. Final recovery flags
+  only scenario 4, improves its objective from `7928.756160` to `7871.707523`,
+  and switches both incumbent and final master to expected nonzero zero-cost tap
+  `(1,0)`. LB/UB are `7879.911524 / 7879.912745`, relative gap is `1.550e-7`,
+  strict Luo is `PASS`, and every selected-tap AC row is physical.
+- Integrated status remains `PARTIAL`, so this is not closure. The certificate
+  starts its own first-solution AC solve and again records `7928.756160` for
+  scenario 4. Its spatial tree reaches seven nodes with complete box coverage
+  but cannot close that artificial upper/lower gap; the other seven certificate
+  scenarios pass. This isolates objective-bound reuse between recovery and the
+  final certificate as the remaining certificate defect.
+- One main-loop oracle at discarded tap `(-1,1)` reports one missing-dual leaf,
+  but only its complete root-first CGLP enters the master. No active cut uses the
+  incomplete refinement, `missing_dual_row_count=0`, and strict Luo is `PASS`.
+  This is a nonbinding all-oracle diagnostic, not a cut-backing dual failure;
+  the gate currently conflates the two and therefore also remains conservative.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p2-main4700-certreserve500-quality-recovery.json`,
+  SHA-256
+  `db483b1e5822d7823004adc4035c9cd440667c5f2e03ebdd2c260b6d8d82a32e`.

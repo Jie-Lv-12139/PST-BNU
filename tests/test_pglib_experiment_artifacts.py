@@ -583,6 +583,74 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         )
         json.dumps(raw, allow_nan=False)
 
+    def test_case30_rho02_quality_recovery_switches_tap_but_not_certificate(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_congestion_stress_distribution_m_training-"
+                "n8-s2026071911-rho0p2-main4700-certreserve500-"
+                "quality-recovery.json"
+            ).read_text()
+        )
+        result = raw["result"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["publication_status"], "PARTIAL_NOT_FORMAL_G4")
+        self.assertEqual(raw["pilot_closure_gate"], "PARTIAL")
+        self.assertEqual(raw["distribution_training_preflight_gate"], "PARTIAL")
+        self.assertFalse(raw["formal_g4_authorized"])
+        self.assertEqual(raw["expected_screen_tap_vector"], [1, 0])
+        self.assertTrue(raw["tap_matches_screen_incumbent"])
+        self.assertEqual(raw["selected_tap_physical_status"], "PASS")
+
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["strict_luo_status"], "PASS")
+        self.assertEqual(result["integrated_kocuk_luo_status"], "PARTIAL")
+        self.assertEqual(result["branching_certificate_status"], "PARTIAL")
+        self.assertEqual(result["best_tap_vector"], [1, 0])
+        self.assertEqual(result["final_master"]["selected_tap_vector"], [1, 0])
+        self.assertEqual(result["termination_reason"], "gap_tolerance")
+        self.assertLessEqual(result["relative_gap"], 1e-4)
+        self.assertEqual(result["final_master_ac_recovery_status"], "PASS")
+        self.assertEqual(
+            result["final_master_ac_recovery_reason"],
+            "LOW_QUALITY_FINITE_UPPER_BOUND",
+        )
+        self.assertEqual(
+            result["final_master_ac_recovery_requested_scenario_indices"],
+            [4],
+        )
+        self.assertEqual(
+            result["final_master_ac_recovery_improved_scenario_indices"],
+            [4],
+        )
+        self.assertAlmostEqual(
+            result["final_master_ac_recovery_scenario_upper_bounds"][4],
+            7871.707523148211,
+        )
+
+        certificate = result["oracles"][-8:]
+        self.assertEqual(
+            sum(oracle["spatial_status"] == "PASS" for oracle in certificate),
+            7,
+        )
+        self.assertEqual(certificate[4]["spatial_status"], "NODE_LIMIT_OR_STALLED")
+        self.assertEqual(certificate[4]["spatial_nodes"], 7)
+        self.assertEqual(certificate[4]["coverage_status"], "PASS")
+        self.assertGreater(
+            certificate[4]["upper_bound"] - certificate[4]["lower_bound"],
+            50.0,
+        )
+        self.assertEqual(raw["required_failure_counts"]["missing_dual_leaf_count"], 1)
+        self.assertTrue(
+            all(
+                value == 0
+                for key, value in raw["required_failure_counts"].items()
+                if key != "missing_dual_leaf_count"
+            )
+        )
+        json.dumps(raw, allow_nan=False)
+
     def test_case30_congestion_stress_rho0_diagnoses_certificate_starvation(self):
         raw = json.loads(
             (

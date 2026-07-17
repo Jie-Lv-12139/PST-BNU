@@ -2830,6 +2830,20 @@ and strictly cheaper. The recovery is `PASS` only after every requested row is
 physical and every quality row meets the same tolerance. This authorizes one
 repeat of the exact eight-scenario `rho=0.2` fingerprint, not a larger run.
 
+That exact repeat confirms the recovery and policy switch but remains partial.
+The recovered scenario-4 AC objective is `7871.707523`, so the robust incumbent
+becomes the expected `(1,0)` tap with LB/UB
+`7879.911524 / 7879.912745` and relative gap `1.550e-7`. Strict Luo and all
+physical rows pass. The branching certificate, however, independently reruns
+its fixed-tap AC solve with a first-solution stop, rediscovers the same poor
+`7928.756160` incumbent, and reaches its seven-node limit in that scenario;
+seven other certificate scenarios pass. One additional missing-dual leaf occurs
+in an unused refinement at discarded tap `(-1,1)`; no cut is backed by that
+leaf and strict Luo remains `PASS`. The run is therefore a precise diagnostic,
+not a completed training gate. The next patch must reuse known physical AC
+upper objectives in the certificate and distinguish cut-backing dual
+completeness from nonbinding oracle diagnostics before another exact repeat.
+
 The screen also exposes a structural defect in the old G4 decision rule. The
 robust tap `(1,0)` coincides with the nominal deterministic tap, so strict
 improvement over both SAA and deterministic baselines is mathematically
