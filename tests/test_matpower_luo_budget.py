@@ -146,6 +146,45 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         self.assertEqual(batch.effective_workers, 1)
         self.assertEqual(batch.worker_failure_count, 0)
 
+    def test_certificate_ac_objective_ceilings_are_width_and_scope_checked(self):
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="auto",
+            ac_solver_threads_per_worker=1,
+        )
+        with self.assertRaisesRegex(ValueError, "ceiling width mismatch"):
+            executor.solve_batch(
+                (_context(),),
+                (0,),
+                "M",
+                3,
+                5.0,
+                max_wall_seconds=1.0,
+                branching_certificate=True,
+                branching_certificate_ac_objective_ceilings=(),
+            )
+        with self.assertRaisesRegex(ValueError, "reserved"):
+            executor.solve_batch(
+                (_context(),),
+                (0,),
+                "M",
+                3,
+                5.0,
+                max_wall_seconds=1.0,
+                branching_certificate_ac_objective_ceilings=(100.0,),
+            )
+        with self.assertRaisesRegex(ValueError, "must be finite"):
+            executor.solve_batch(
+                (_context(),),
+                (0,),
+                "M",
+                3,
+                5.0,
+                max_wall_seconds=1.0,
+                branching_certificate=True,
+                branching_certificate_ac_objective_ceilings=(math.inf,),
+            )
+
     def test_expired_oracle_batch_preserves_declared_scenario_width(self):
         contexts = (_context("first"), _context("second"))
         executor = luo_module._ScenarioOracleExecutor(
@@ -715,6 +754,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 23.0,
                 max_wall_seconds=11.0,
                 ac_solver_threads=3,
+                ac_objective_ceiling=99.5,
             )
 
         self.assertEqual(solve_spatial.call_count, 2)
@@ -743,6 +783,13 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 for call in solve_spatial.call_args_list
             ],
             [1, 1],
+        )
+        self.assertEqual(
+            [
+                call.kwargs["ac_solve_options"].objective_ceiling
+                for call in solve_spatial.call_args_list
+            ],
+            [None, 99.5],
         )
 
 

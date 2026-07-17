@@ -138,6 +138,12 @@ class MatpowerWallBudgetTests(unittest.TestCase):
     def test_spatial_deadline_takes_precedence_over_postsolve_gap(self):
         study = build_case5_study()
         root = build_matpower_root_bounds(study)
+        warm_start = spatial_module.MatpowerACOPFWarmStart(
+            pg_mw=(1.0,),
+            qg_mvar=(0.0,),
+            vm=(1.0,),
+            va_deg=(0.0,),
+        )
         ac = SimpleNamespace(
             objective=100.0,
             max_power_balance_residual_mva=0.0,
@@ -173,7 +179,11 @@ class MatpowerWallBudgetTests(unittest.TestCase):
                 "perf_counter",
                 side_effect=(0.0, 0.1, 0.2, 1.1, 1.2, 1.3),
             ),
-            patch.object(spatial_module, "solve_fixed_tap_acopf", return_value=ac),
+            patch.object(
+                spatial_module,
+                "solve_fixed_tap_acopf",
+                return_value=ac,
+            ) as solve_ac,
             patch.object(spatial_module, "_solve_node", return_value=solve),
         ):
             result = solve_matpower_fixed_tap_spatial_bnb(
@@ -181,8 +191,10 @@ class MatpowerWallBudgetTests(unittest.TestCase):
                 (-2,),
                 root_bounds=root,
                 max_wall_seconds=1.0,
+                ac_warm_start=warm_start,
             )
 
+        self.assertIs(solve_ac.call_args.kwargs["warm_start"], warm_start)
         self.assertEqual(result.status, "TIME_LIMIT")
         self.assertTrue(result.time_limit_reached)
         self.assertEqual(result.coverage.status, "PASS")

@@ -132,6 +132,7 @@ def solve_matpower_fixed_tap_spatial_bnb(
     cut_tolerance: float = 1e-7,
     ac_time_limit_seconds: float = 300.0,
     ac_solve_options: MatpowerACOPFSolveOptions | None = None,
+    ac_warm_start: MatpowerACOPFWarmStart | None = None,
     solver_name: str = "CLARABEL",
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     max_wall_seconds: float | None = None,
@@ -141,6 +142,11 @@ def solve_matpower_fixed_tap_spatial_bnb(
         raise ValueError("spatial tolerances must be nonnegative")
     if min_solved_nodes < 1:
         raise ValueError("min_solved_nodes must be positive")
+    if ac_warm_start is not None and not isinstance(
+        ac_warm_start,
+        MatpowerACOPFWarmStart,
+    ):
+        raise ValueError("AC warm start must use MatpowerACOPFWarmStart")
     wall_limit = _normalise_wall_limit(max_wall_seconds)
     continuation_fraction = _normalise_continuation_wall_fraction(
         continuation_wall_fraction
@@ -211,7 +217,11 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 remaining,
             ),
             solve_options=ac_solve_options,
-            warm_start=_ac_warm_start(root_solve.node, study),
+            warm_start=(
+                ac_warm_start
+                if ac_warm_start is not None
+                else _ac_warm_start(root_solve.node, study)
+            ),
         )
     upper_bound = ac_result.objective
     root_phase_wall_seconds = time.perf_counter() - start

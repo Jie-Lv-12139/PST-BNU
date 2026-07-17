@@ -2844,6 +2844,24 @@ not a completed training gate. The next patch must reuse known physical AC
 upper objectives in the certificate and distinguish cut-backing dual
 completeness from nonbinding oracle diagnostics before another exact repeat.
 
+The certificate handoff now retains the full physical AC primal point returned
+by terminal recovery. Only recovered scenarios receive that primal warm start
+and a numerically relaxed objective ceiling equal to the known feasible upper
+bound plus `max(1e-6,1e-8 max(1,abs(U_s)))`; all other certificate scenarios
+keep their prior behavior. This is a valid incumbent handoff, not a lower-bound
+change. On the isolated failed scenario, the complete certificate solve closes
+with three nodes, one spatial branch, `PASS` box coverage, relative gap
+`1.657e-7`, and zero missing leaves under the original seven-node cap.
+
+Dual completeness is also separated by mathematical role. The strict Luo gate
+already checks every oracle that backs an active CGLP cut, including complete
+frontier coverage, zero missing dual rows, and a valid leaf bundle or raw dual
+fallback. The training gate now requires
+`cut_backing_missing_dual_leaf_count=0`; missing leaves from optional,
+nonbinding refinements remain visible under an all-oracle diagnostic but cannot
+invalidate an otherwise unused path. No incomplete row is allowed into the
+master. These two changes authorize one further exact `rho=0.2` repeat.
+
 The screen also exposes a structural defect in the old G4 decision rule. The
 robust tap `(1,0)` coincides with the nominal deterministic tap, so strict
 improvement over both SAA and deterministic baselines is mathematically

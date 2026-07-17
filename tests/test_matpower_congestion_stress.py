@@ -13,6 +13,7 @@ from experiments.run_pglib_case30_congestion_stress_training import (
     DEFAULT_CERTIFICATE_RESERVE_SECONDS,
     DEFAULT_DESIGN_SCREEN_SHA256,
     DEFAULT_WALL_SECONDS,
+    REQUIRED_ZERO_FIELDS,
     _default_output,
     _default_distribution_output,
     _load_and_validate_screen,
@@ -280,6 +281,11 @@ class MatpowerCongestionStressTests(unittest.TestCase):
             2100.0,
         )
         self.assertEqual(DEFAULT_CERTIFICATE_RESERVE_SECONDS, 500.0)
+        self.assertIn(
+            "cut_backing_missing_dual_leaf_count",
+            REQUIRED_ZERO_FIELDS,
+        )
+        self.assertNotIn("missing_dual_leaf_count", REQUIRED_ZERO_FIELDS)
         self.assertEqual(
             _default_output(
                 0.0,

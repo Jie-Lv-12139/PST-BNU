@@ -1303,6 +1303,10 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             objective=99.95,
             max_power_balance_residual_mva=0.0,
             max_limit_violation=0.0,
+            pg_mw=(1.0,),
+            qg_mvar=(0.0,),
+            vm=(1.0,),
+            va_deg=(0.0,),
         )
         clock = [0.0]
 
@@ -1525,6 +1529,10 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             objective=99.993,
             max_power_balance_residual_mva=0.0,
             max_limit_violation=0.0,
+            pg_mw=(1.0,),
+            qg_mvar=(0.0,),
+            vm=(1.0,),
+            va_deg=(0.0,),
         )
         clock = [0.0]
 
@@ -1536,6 +1544,8 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             def __init__(self):
                 self.main_calls = 0
                 self.certificate_taps = []
+                self.certificate_ac_ceilings = []
+                self.certificate_ac_warm_starts = []
                 self.recovery_context_names = []
                 self.recovery_improve_flags = []
                 self.closed = False
@@ -1543,6 +1553,20 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             def solve_batch(self, _contexts, tap, *_args, **kwargs):
                 if kwargs.get("branching_certificate", False):
                     self.certificate_taps.append(tap)
+                    self.certificate_ac_ceilings.append(
+                        tuple(
+                            kwargs[
+                                "branching_certificate_ac_objective_ceilings"
+                            ]
+                        )
+                    )
+                    self.certificate_ac_warm_starts.append(
+                        tuple(
+                            kwargs[
+                                "branching_certificate_ac_warm_starts"
+                            ]
+                        )
+                    )
                     clock[0] = 60.0
                     batch_oracles = certificate_oracles
                     wall = 5.0
@@ -1648,6 +1672,17 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(executor.recovery_context_names, [("load_1_1",)])
         self.assertEqual(executor.recovery_improve_flags, [(True,)])
         self.assertEqual(executor.certificate_taps, [(1,)])
+        self.assertEqual(len(executor.certificate_ac_ceilings), 1)
+        self.assertIsNone(executor.certificate_ac_ceilings[0][0])
+        quality_ceiling = executor.certificate_ac_ceilings[0][1]
+        self.assertGreater(quality_ceiling, 99.993)
+        self.assertLessEqual(quality_ceiling - 99.993, 1.01e-6)
+        self.assertEqual(len(executor.certificate_ac_warm_starts), 1)
+        self.assertIsNone(executor.certificate_ac_warm_starts[0][0])
+        self.assertIsInstance(
+            executor.certificate_ac_warm_starts[0][1],
+            matpower_luo.MatpowerACOPFWarmStart,
+        )
         self.assertAlmostEqual(executor.assert_recovery_wall_seconds, 12.5)
         self.assertTrue(executor.closed)
         self.assertEqual(result.best_tap_vector, (1,))
@@ -1670,6 +1705,12 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             (99.992, 99.993),
         )
         self.assertEqual(result.branching_certificate_status, "PASS")
+        self.assertEqual(
+            result.branching_certificate_ac_objective_ceiling_count,
+            1,
+        )
+        self.assertEqual(result.branching_certificate_ac_warm_start_count, 1)
+        self.assertEqual(result.cut_backing_missing_dual_leaf_count, 0)
         self.assertEqual(result.status, "PASS")
 
     def test_final_certificate_closes_iteration_limited_run_to_pass(self):

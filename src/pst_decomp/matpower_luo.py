@@ -278,6 +278,9 @@ class MatpowerLuoResult:
     leaf_hard_recourse_strengthening_refinement_solver_failure_count: int = 0
     cycle_sdp_solver_error_count: int = 0
     cycle_sdp_skipped_cycle_count: int = 0
+    cut_backing_missing_dual_leaf_count: int = 0
+    branching_certificate_ac_objective_ceiling_count: int = 0
+    branching_certificate_ac_warm_start_count: int = 0
     final_master_ac_recovery_status: str = "NOT_ATTEMPTED"
     final_master_ac_recovery_reason: str = "NOT_APPLICABLE"
     final_master_ac_recovery_tap_vector: tuple[int, ...] | None = None
@@ -347,6 +350,8 @@ class _ScenarioOracleTask:
     leaf_artificial_penalty: float = 1e6
     leaf_local_parametric_obbt_max_targets: int = 0
     leaf_local_parametric_obbt_wall_fraction: float = 0.4
+    branching_certificate_ac_objective_ceiling: float | None = None
+    branching_certificate_ac_warm_start: MatpowerACOPFWarmStart | None = None
 
 
 @dataclass(frozen=True)
@@ -431,13 +436,66 @@ class _ScenarioOracleExecutor:
         leaf_artificial_penalty: float = 1e6,
         leaf_local_parametric_obbt_max_targets: int = 0,
         leaf_local_parametric_obbt_wall_fraction: float = 0.4,
+        branching_certificate_ac_objective_ceilings: (
+            Sequence[float | None] | None
+        ) = None,
+        branching_certificate_ac_warm_starts: (
+            Sequence[MatpowerACOPFWarmStart | None] | None
+        ) = None,
     ) -> _ScenarioOracleBatch:
         ordered_contexts = tuple(contexts)
+        ordered_certificate_ceilings = (
+            tuple(None for _ in ordered_contexts)
+            if branching_certificate_ac_objective_ceilings is None
+            else tuple(branching_certificate_ac_objective_ceilings)
+        )
+        ordered_certificate_warm_starts = (
+            tuple(None for _ in ordered_contexts)
+            if branching_certificate_ac_warm_starts is None
+            else tuple(branching_certificate_ac_warm_starts)
+        )
         if not ordered_contexts:
             raise ValueError("scenario oracle batch must be nonempty")
         if perspective_only and branching_certificate:
             raise ValueError(
                 "perspective-only batch cannot be a branching certificate"
+            )
+        if len(ordered_certificate_ceilings) != len(ordered_contexts):
+            raise ValueError(
+                "branching-certificate AC ceiling width mismatch"
+            )
+        if len(ordered_certificate_warm_starts) != len(ordered_contexts):
+            raise ValueError(
+                "branching-certificate AC warm-start width mismatch"
+            )
+        if not branching_certificate and any(
+            ceiling is not None for ceiling in ordered_certificate_ceilings
+        ):
+            raise ValueError(
+                "AC objective ceilings are reserved for branching certificates"
+            )
+        if not branching_certificate and any(
+            warm_start is not None
+            for warm_start in ordered_certificate_warm_starts
+        ):
+            raise ValueError(
+                "AC warm starts are reserved for branching certificates"
+            )
+        if any(
+            ceiling is not None
+            and not math.isfinite(ceiling)
+            for ceiling in ordered_certificate_ceilings
+        ):
+            raise ValueError(
+                "branching-certificate AC ceilings must be finite"
+            )
+        if any(
+            warm_start is not None
+            and not isinstance(warm_start, MatpowerACOPFWarmStart)
+            for warm_start in ordered_certificate_warm_starts
+        ):
+            raise ValueError(
+                "branching-certificate AC warm starts have the wrong type"
             )
         effective_workers = min(self.workers, len(ordered_contexts))
         effective_backend = (
@@ -452,6 +510,12 @@ class _ScenarioOracleExecutor:
         results: list[MatpowerLuoOracle] = []
         for wave_start in range(0, len(ordered_contexts), effective_workers):
             wave = ordered_contexts[
+                wave_start:wave_start + effective_workers
+            ]
+            wave_certificate_ceilings = ordered_certificate_ceilings[
+                wave_start:wave_start + effective_workers
+            ]
+            wave_certificate_warm_starts = ordered_certificate_warm_starts[
                 wave_start:wave_start + effective_workers
             ]
             wave_start_time = time.perf_counter()
@@ -508,8 +572,18 @@ class _ScenarioOracleExecutor:
                     leaf_local_parametric_obbt_wall_fraction=(
                         leaf_local_parametric_obbt_wall_fraction
                     ),
+                    branching_certificate_ac_objective_ceiling=(
+                        certificate_ceiling
+                    ),
+                    branching_certificate_ac_warm_start=(
+                        certificate_warm_start
+                    ),
                 )
-                for context in wave
+                for context, certificate_ceiling, certificate_warm_start in zip(
+                    wave,
+                    wave_certificate_ceilings,
+                    wave_certificate_warm_starts,
+                )
             )
             if effective_backend == "sequential":
                 results.extend(
@@ -1182,6 +1256,10 @@ def solve_matpower_luo_decomposition(
     final_master_ac_recovery_upper_bounds: tuple[float, ...] = ()
     final_master_ac_recovery_batch_wall_seconds = 0.0
     final_master_ac_recovery_work_seconds = 0.0
+    final_master_ac_recovery_warm_starts: dict[
+        int,
+        MatpowerACOPFWarmStart,
+    ] = {}
     recovery_tap = (
         master.selected_tap_vector
         if master.status == "optimal" else None
@@ -1291,6 +1369,20 @@ def solve_matpower_luo_decomposition(
                 )
                 if oracles[oracle_index].upper_bound < prior_upper
             )
+            for scenario_index, recovery_result in zip(
+                final_master_ac_recovery_requested_indices,
+                recovery_batch.results,
+            ):
+                if (
+                    scenario_index
+                    not in final_master_ac_recovery_improved_indices
+                ):
+                    continue
+                warm_start = _ac_result_warm_start(recovery_result.ac_result)
+                if warm_start is not None:
+                    final_master_ac_recovery_warm_starts[
+                        scenario_index
+                    ] = warm_start
             final_master_ac_recovery_upper_bounds = tuple(
                 oracles[index].upper_bound for index in recovery_indices
             )
@@ -1334,6 +1426,8 @@ def solve_matpower_luo_decomposition(
     main_loop_cglp_cut_count = sum(cut.source.startswith("luo_bnu_cglp") for cut in cuts)
     branching_certificate_status = "NOT_APPLICABLE"
     branching_certificate_solved_nodes = 0
+    branching_certificate_ac_objective_ceiling_count = 0
+    branching_certificate_ac_warm_start_count = 0
     certificate_runtime_seconds = 0.0
     if (
         require_branching_certificate
@@ -1346,6 +1440,42 @@ def solve_matpower_luo_decomposition(
             wall_limit - (certificate_start - start)
             if wall_limit is not None
             else None
+        )
+        certificate_incumbent_indices = _latest_scenario_oracle_indices(
+            contexts,
+            incumbent_tap,
+            oracles,
+        )
+        certificate_ac_warm_starts = tuple(
+            (
+                final_master_ac_recovery_warm_starts.get(scenario_index)
+                if incumbent_tap == recovery_tap else None
+            )
+            for scenario_index in range(len(contexts))
+        )
+        certificate_ac_objective_ceilings = (
+            tuple(
+                (
+                    _branching_certificate_ac_objective_ceiling(
+                        oracles[index]
+                    )
+                    if warm_start is not None else None
+                )
+                for index, warm_start in zip(
+                    certificate_incumbent_indices,
+                    certificate_ac_warm_starts,
+                )
+            )
+            if len(certificate_incumbent_indices) == len(contexts)
+            else tuple(None for _ in contexts)
+        )
+        branching_certificate_ac_objective_ceiling_count = sum(
+            ceiling is not None
+            for ceiling in certificate_ac_objective_ceilings
+        )
+        branching_certificate_ac_warm_start_count = sum(
+            warm_start is not None
+            for warm_start in certificate_ac_warm_starts
         )
         if certificate_wall_seconds is None or certificate_wall_seconds > 0.0:
             certificate_batch = scenario_executor.solve_batch(
@@ -1364,6 +1494,12 @@ def solve_matpower_luo_decomposition(
                 ),
                 leaf_local_parametric_obbt_wall_fraction=(
                     leaf_local_pobbt_wall_fraction
+                ),
+                branching_certificate_ac_objective_ceilings=(
+                    certificate_ac_objective_ceilings
+                ),
+                branching_certificate_ac_warm_starts=(
+                    certificate_ac_warm_starts
                 ),
             )
             certificate_oracles = certificate_batch.oracles
@@ -1449,6 +1585,9 @@ def solve_matpower_luo_decomposition(
         for oracle in cglp_backing_oracles
         if oracle.ac_status != "INFEASIBLE"
     )
+    cut_backing_missing_dual_leaf_count = sum(
+        oracle.missing_dual_leaf_count for oracle in recourse_oracles
+    )
     strict_luo = _strict_luo_status(cuts, recourse_oracles, final_master)
     integrated = _integrated_status(
         method,
@@ -1504,6 +1643,15 @@ def solve_matpower_luo_decomposition(
         ),
         cycle_sdp_skipped_cycle_count=sum(
             oracle.cycle_sdp_skipped_cycle_count for oracle in oracles
+        ),
+        cut_backing_missing_dual_leaf_count=(
+            cut_backing_missing_dual_leaf_count
+        ),
+        branching_certificate_ac_objective_ceiling_count=(
+            branching_certificate_ac_objective_ceiling_count
+        ),
+        branching_certificate_ac_warm_start_count=(
+            branching_certificate_ac_warm_start_count
         ),
         final_master_ac_recovery_status=(
             final_master_ac_recovery_status
@@ -1980,6 +2128,12 @@ def _execute_scenario_oracle_task(task):
             ),
             leaf_local_parametric_obbt_wall_fraction=(
                 task.leaf_local_parametric_obbt_wall_fraction
+            ),
+            ac_objective_ceiling=(
+                task.branching_certificate_ac_objective_ceiling
+            ),
+            ac_warm_start=(
+                task.branching_certificate_ac_warm_start
             ),
         )
     return _solve_oracle(
@@ -2728,6 +2882,27 @@ def _oracle_ac_upper_relative_gap(oracle):
     )
 
 
+def _branching_certificate_ac_objective_ceiling(oracle):
+    if not _oracle_has_physical_ac_upper_bound(oracle):
+        return None
+    margin = max(
+        1e-6,
+        1e-8 * max(1.0, abs(oracle.upper_bound)),
+    )
+    return oracle.upper_bound + margin
+
+
+def _ac_result_warm_start(ac_result):
+    if not _ac_result_is_physical_upper_bound(ac_result):
+        return None
+    return MatpowerACOPFWarmStart(
+        pg_mw=tuple(ac_result.pg_mw),
+        qg_mvar=tuple(ac_result.qg_mvar),
+        vm=tuple(ac_result.vm),
+        va_deg=tuple(ac_result.va_deg),
+    )
+
+
 def _merge_final_master_ac_recovery(oracles, indices, recovery_results):
     if len(indices) != len(recovery_results):
         raise ValueError("final-master AC recovery width mismatch")
@@ -3122,10 +3297,13 @@ def _solve_branching_certificate_oracle(
     leaf_artificial_penalty=1e6,
     leaf_local_parametric_obbt_max_targets=0,
     leaf_local_parametric_obbt_wall_fraction=0.4,
+    ac_objective_ceiling=None,
+    ac_warm_start=None,
 ):
     oracle_start = time.perf_counter()
     ac_solve_options = MatpowerACOPFSolveOptions(
         feasibility_focus=True,
+        objective_ceiling=ac_objective_ceiling,
         solution_limit=1,
         threads=ac_solver_threads,
     )
@@ -3153,6 +3331,7 @@ def _solve_branching_certificate_oracle(
         max_wall_seconds=spatial_wall_seconds,
         parametric_obbt_cuts=pobbt_cuts,
         ac_solve_options=ac_solve_options,
+        ac_warm_start=ac_warm_start,
     )
     frontier_nodes = tuple(leaf.node for leaf in spatial.leaves)
     dual_leaf_nodes = _dual_backed_nodes(frontier_nodes)

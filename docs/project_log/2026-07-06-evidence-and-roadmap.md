@@ -3526,3 +3526,34 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p2-main4700-certreserve500-quality-recovery.json`,
   SHA-256
   `db483b1e5822d7823004adc4035c9cd440667c5f2e03ebdd2c260b6d8d82a32e`.
+
+## 2026-07-17 Certificate Incumbent Handoff
+
+- A ceiling-only probe is negative: imposing the recovered objective ceiling
+  without its primal point finds no feasible solution in 60 seconds. This rules
+  out a blind objective-bound patch and confirms that the recovered AC state,
+  not only its scalar objective, must cross the recovery/certificate boundary.
+- Terminal recovery now converts every strictly improved physical AC result to
+  a `MatpowerACOPFWarmStart`. The matching certificate scenario receives both
+  that primal point and a ceiling equal to its known upper bound plus a small
+  numerical margin. Other scenarios receive neither, so established certificate
+  behavior is unchanged. The spatial solver accepts an explicit AC warm start
+  and otherwise retains its existing Kocuk-root warm-start fallback.
+- The two-stage AC probe succeeds exactly as intended: quality recovery obtains
+  `7871.707523`; the certificate AC solve accepts the same point in `0.00034 s`
+  with `SOLUTION_LIMIT_WITH_SOLUTION`, balance residual `7.40e-13`, and zero
+  limit violation. A complete scenario-4 spatial certificate then passes at
+  three nodes and one branch under the original seven-node cap, with box
+  coverage `PASS`, LB/UB `7871.706218 / 7871.707523`, relative gap `1.657e-7`,
+  and zero missing leaves. Increasing the node cap is unnecessary.
+- The training gate's dual count is corrected by mathematical ownership. It now
+  requires zero missing leaves among cut-backing oracles, which are exactly the
+  oracles audited by strict Luo. All-oracle missing leaves remain reported as
+  nonbinding diagnostics. Missing dual rows remain a hard zero requirement, and
+  no incomplete optional refinement can enter the master.
+- Ninety-eight focused Luo, wall-budget, stress-distribution, DRO, CLI, and G4
+  tests pass. The single spawn-context row is denied only by the restricted
+  sandbox's macOS semaphore policy and passes unchanged outside that sandbox.
+- With the failed AC, full spatial certificate, and gate semantics each tested
+  on the exact offending rows, one final repeat of the same eight-scenario
+  `rho=0.2` fingerprint is authorized. No larger experiment is authorized.

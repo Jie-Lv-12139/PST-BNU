@@ -37,7 +37,7 @@ DEFAULT_DESIGN_SCREEN_SHA256 = (
 )
 REQUIRED_ZERO_FIELDS = (
     "missing_dual_row_count",
-    "missing_dual_leaf_count",
+    "cut_backing_missing_dual_leaf_count",
     "leaf_parametric_solver_failure_count",
     "leaf_parametric_certificate_failure_count",
     "leaf_parametric_time_limit_count",
@@ -427,6 +427,15 @@ def main() -> int:
             "cycle_sdp_skipped_cycle_count": result.cycle_sdp_skipped_cycle_count,
             "gate_semantics": (
                 "REPORTED_NOT_REQUIRED_CYCLE_SDP_ROWS_RETAINED_ONLY_AFTER_PSD_AUDIT"
+            ),
+        },
+        "nonbinding_oracle_diagnostics": {
+            "all_oracle_missing_dual_leaf_count": (
+                result.missing_dual_leaf_count
+            ),
+            "gate_semantics": (
+                "REPORTED_NOT_REQUIRED_ONLY_CUT_BACKING_ORACLES_ENTER_"
+                "STRICT_LUO_DUAL_COMPLETENESS_GATE"
             ),
         },
         "selected_tap_physical_status": physical_status,
