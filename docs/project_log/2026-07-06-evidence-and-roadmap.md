@@ -3218,3 +3218,41 @@ large run for a valid decomposition.
   completed contended row and these two aborted clean attempts. No further
   automatic restart is allowed until the separate `10_reabiliy` experiment
   chain is explicitly paused for the full PST window.
+
+## 2026-07-17 Resource-Stable 2300+300 Robust Pilot
+
+- After the separate BNU chain ended, the identical `rho=0.2`, `2300+300 s`
+  pilot completed at commit `f0d2472`. Two pre-existing single-core Python
+  jobs in the unrelated `22 ADRC` workspace remained constant on the 10-core
+  host; the PST run used four one-thread scenario workers. One unrelated
+  single-process pytest appeared near minute 38 and exited in under one minute
+  without spawning a solver. Total active CPU demand never exceeded seven
+  cores. The row is valid correctness evidence, but it is not used as an
+  uncontended runtime-comparison claim.
+- Algorithm, strict Luo, integrated Kocuk-Luo, and the incumbent branching
+  certificate all return `PASS`. All required failure, missing-dual, worker,
+  cycle-SDP error, and cycle-SDP omission counts are zero. The run closes at
+  LB/UB `7879.633535764025 / 7879.647119755778`, absolute gap
+  `0.013583991753`, relative gap `1.7239340e-6`, and the declared gap-tolerance
+  termination after `2411.83 s`.
+- The physical tap-identity gate remains honestly `PARTIAL`. The ninth and
+  final factorized master point is the screened optimum `(1,0)`, and all four
+  solver-backed scenario lower bounds are finite. Its parallel batch receives
+  only `20.44 s`, however, so all four AC upper bounds are null and the physical
+  incumbent stays at the runner-up `(1,-1)`. The latter is itself AC-feasible
+  and nonzero, but its objective is `0.011912457` above the screened `(1,0)`
+  solution, so it cannot satisfy the predeclared exact tap-identity gate.
+- This isolates the remaining issue to wall-budget scheduling, not a missing K
+  or Luo mathematical module. The three-node branching certificate uses only
+  `118.92 s`, leaving about `188 s` of the 300-second reserve unused. Earlier
+  completed certificate measurements peaked at `162.8 s`, while a preceding
+  tap obtained finite AC upper bounds from a `56.61 s` batch. One same-total-
+  budget rerun is therefore authorized at `2400+200 s`: it gives the final
+  master candidate roughly 100 additional seconds while retaining about 23%
+  reserve over the largest measured certificate runtime. No model, scenario,
+  tap domain, physical parameter, tolerance, node limit, or total wall budget
+  changes.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_m_training-rho0p2-main2300-certreserve300-s1710.json`,
+  SHA-256
+  `3ac504d6a83b8de08a2ea946240e0495da3acbf5880b0250211d41590f69e61a`.
