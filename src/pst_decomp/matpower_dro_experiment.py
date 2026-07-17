@@ -44,6 +44,7 @@ class DROTrainingSolverConfiguration:
     perspective_core_weight: float
     parametric_obbt_variable_names: tuple[str, ...] | None
     require_branching_certificate: bool
+    branching_certificate_wall_fraction: float
     initial_tap_policy: str
     perspective_prepass_max_rounds: int
     perspective_prepass_wall_fraction: float
@@ -58,6 +59,13 @@ class DROTrainingSolverConfiguration:
             raise ValueError("DRO training solver method must be M")
         if self.initial_tap_policy not in LUO_INITIAL_TAP_POLICIES:
             raise ValueError("DRO Luo initial tap policy is invalid")
+        if (
+            not math.isfinite(self.branching_certificate_wall_fraction)
+            or not 0.0 <= self.branching_certificate_wall_fraction < 1.0
+        ):
+            raise ValueError(
+                "DRO branching-certificate wall fraction must lie in [0,1)"
+            )
         if (
             self.parametric_obbt_variable_names is not None
             and (
@@ -528,6 +536,7 @@ def run_matpower_dro_experiment(
     perspective_core_weight: float = 0.9,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     require_branching_certificate: bool = False,
+    branching_certificate_wall_fraction: float = 0.0,
     luo_initial_tap_policy: str = "master_selected_only",
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
@@ -624,6 +633,9 @@ def run_matpower_dro_experiment(
             if parametric_obbt_variable_names is not None else None
         ),
         require_branching_certificate=require_branching_certificate,
+        branching_certificate_wall_fraction=(
+            branching_certificate_wall_fraction
+        ),
         initial_tap_policy=luo_initial_tap_policy,
         perspective_prepass_max_rounds=perspective_prepass_max_rounds,
         perspective_prepass_wall_fraction=perspective_prepass_wall_fraction,
@@ -656,6 +668,9 @@ def run_matpower_dro_experiment(
         "perspective_core_weight": perspective_core_weight,
         "parametric_obbt_variable_names": parametric_obbt_variable_names,
         "require_branching_certificate": require_branching_certificate,
+        "branching_certificate_wall_fraction": (
+            branching_certificate_wall_fraction
+        ),
         "initial_tap_vector": initial_tap_vector,
         "perspective_prepass_max_rounds": perspective_prepass_max_rounds,
         "perspective_prepass_wall_fraction": perspective_prepass_wall_fraction,

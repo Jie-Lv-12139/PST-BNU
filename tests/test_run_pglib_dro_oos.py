@@ -40,6 +40,7 @@ class RunPGLibDROOutOfSampleTests(unittest.TestCase):
         self.assertEqual(args.oos_ac_solver_threads_per_worker, 1)
         self.assertEqual(args.global_log_sigma, 0.03)
         self.assertEqual(args.local_log_sigma, 0.05)
+        self.assertEqual(args.branching_certificate_wall_fraction, 0.0)
         self.assertIsNone(args.checkpoint_path)
         self.assertFalse(args.resume_from_checkpoint)
 

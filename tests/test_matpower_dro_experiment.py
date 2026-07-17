@@ -107,6 +107,7 @@ class MatpowerDROExperimentTests(unittest.TestCase):
             scenario_parallel_backend="spawn_process",
             ac_solver_threads_per_worker=3,
             spatial_continuation_wall_fraction=0.5,
+            branching_certificate_wall_fraction=0.2,
             luo_initial_tap_policy="zero_tap_then_master",
             use_leaf_parametric_cuts=True,
             leaf_parametric_wall_fraction=0.35,
@@ -131,6 +132,12 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         self.assertTrue(
             all(
                 call["spatial_continuation_wall_fraction"] == 0.5
+                for call in solve_calls
+            )
+        )
+        self.assertTrue(
+            all(
+                call["branching_certificate_wall_fraction"] == 0.2
                 for call in solve_calls
             )
         )
@@ -166,6 +173,10 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         self.assertEqual(
             result.training_solver_configuration.initial_tap_policy,
             "zero_tap_then_master",
+        )
+        self.assertEqual(
+            result.training_solver_configuration.branching_certificate_wall_fraction,
+            0.2,
         )
         self.assertEqual(
             result.termination_reason,
@@ -234,6 +245,16 @@ class MatpowerDROExperimentTests(unittest.TestCase):
                 test_batches=tests,
                 oos_parallel_workers=2,
                 oos_parallel_backend="sequential",
+                solve_luo=solve_luo,
+            )
+
+        with self.assertRaisesRegex(ValueError, "certificate wall fraction"):
+            run_matpower_dro_experiment(
+                self.study,
+                training_scenario_set=training,
+                calibration_batches=calibration,
+                test_batches=tests,
+                branching_certificate_wall_fraction=1.0,
                 solve_luo=solve_luo,
             )
 

@@ -10,7 +10,9 @@ from dataclasses import asdict, replace
 from pathlib import Path
 
 from pst_decomp.matpower_congestion_stress import (
+    CongestionStressDistributionConfig,
     CongestionStressGeneratorConfig,
+    build_congestion_stress_distribution_scenario_set,
     build_congestion_stress_scenario_set,
 )
 from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
@@ -24,6 +26,14 @@ DEFAULT_REFERENCE = Path(
 DEFAULT_SCREEN = Path(
     "results/experiments/"
     "pglib_case30_pst2_congestion_stress_ac_screen-s1710.json"
+)
+DEFAULT_DESIGN_SCREEN = Path(
+    "results/experiments/"
+    "pglib_case30_pst2_congestion_stress_oos_design_screen-"
+    "cal12x20-s2026071811.json"
+)
+DEFAULT_DESIGN_SCREEN_SHA256 = (
+    "76d201d81aaaeb371bcbf6018f01c5c5456bf9434effa48a3a08b461af9c44e4"
 )
 REQUIRED_ZERO_FIELDS = (
     "missing_dual_row_count",
@@ -49,6 +59,13 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--radius", type=float, required=True)
     parser.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
     parser.add_argument("--screen", type=Path, default=DEFAULT_SCREEN)
+    parser.add_argument(
+        "--design-screen",
+        type=Path,
+        default=DEFAULT_DESIGN_SCREEN,
+    )
+    parser.add_argument("--distribution-scenario-count", type=int)
+    parser.add_argument("--distribution-seed", type=int, default=2026071911)
     parser.add_argument("--output", type=Path)
     parser.add_argument(
         "--wall-seconds",
@@ -91,6 +108,23 @@ def _default_output(
     )
 
 
+def _default_distribution_output(
+    radius: float,
+    scenario_count: int,
+    seed: int,
+    wall_seconds: float,
+    certificate_reserve_seconds: float,
+) -> Path:
+    main_phase_seconds = wall_seconds - certificate_reserve_seconds
+    return Path(
+        "results/experiments/"
+        "pglib_case30_pst2_congestion_stress_distribution_m_training-"
+        f"n{scenario_count}-s{seed}-rho{_radius_token(radius)}-"
+        f"main{_seconds_token(main_phase_seconds)}-"
+        f"certreserve{_seconds_token(certificate_reserve_seconds)}.json"
+    )
+
+
 def _load_and_validate_screen(path: Path, *, radius: float) -> dict[str, object]:
     path = Path(path)
     if not path.is_file():
@@ -127,6 +161,50 @@ def _load_and_validate_screen(path: Path, *, radius: float) -> dict[str, object]
         "record": screen,
         "sha256": hashlib.sha256(raw).hexdigest(),
         "expected_tap_vector": tuple(radius_row["best_tap_vector"]),
+    }
+
+
+def _load_and_validate_design_screen(
+    path: Path,
+    *,
+    radius: float,
+) -> dict[str, object]:
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError("congestion-stress OOS design screen is missing")
+    raw = path.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    if sha256 != DEFAULT_DESIGN_SCREEN_SHA256:
+        raise ValueError("congestion-stress OOS design screen hash mismatch")
+    screen = json.loads(raw.decode("utf-8"))
+    required = {
+        "status": "PARTIAL",
+        "go_gate": "PASS_FOR_FORMAL_PROTOCOL_REDESIGN",
+        "formal_g4_authorized": False,
+        "physical_complete": True,
+        "global_cost_certification_complete": False,
+        "pst_branch_indices": [0, 17],
+        "pst_step_degrees": [1.75, 1.75],
+        "tap_cost": 0.0,
+        "pst_on_cycle": True,
+    }
+    for key, value in required.items():
+        if screen.get(key) != value:
+            raise ValueError(
+                f"congestion-stress OOS design screen {key} mismatch"
+            )
+    policy_key = "baseline_policy" if radius == 0.0 else "candidate_policy"
+    expected_name = "saa_rho0" if radius == 0.0 else "dro_rho0p2"
+    policy = screen.get(policy_key, {})
+    if policy.get("name") != expected_name:
+        raise ValueError("congestion-stress design policy name mismatch")
+    tap = tuple(policy.get("tap_vector", ()))
+    if len(tap) != 2 or not any(int(value) != 0 for value in tap):
+        raise ValueError("congestion-stress design policy tap must be nonzero")
+    return {
+        "record": screen,
+        "sha256": sha256,
+        "expected_tap_vector": tap,
     }
 
 
@@ -196,15 +274,37 @@ def main() -> int:
         )
     if isinstance(args.workers, bool) or args.workers <= 0:
         raise ValueError("training workers must be positive")
-    output = args.output or _default_output(
-        radius,
-        args.wall_seconds,
-        certificate_reserve_seconds,
-    )
+    distribution_count = args.distribution_scenario_count
+    if distribution_count is not None:
+        distribution_config = CongestionStressDistributionConfig(
+            scenario_count=distribution_count,
+            seed=args.distribution_seed,
+        )
+        output = args.output or _default_distribution_output(
+            radius,
+            distribution_count,
+            args.distribution_seed,
+            args.wall_seconds,
+            certificate_reserve_seconds,
+        )
+    else:
+        distribution_config = None
+        output = args.output or _default_output(
+            radius,
+            args.wall_seconds,
+            certificate_reserve_seconds,
+        )
     if output.exists():
         raise FileExistsError(f"refusing to overwrite training artifact: {output}")
 
-    screen = _load_and_validate_screen(args.screen, radius=radius)
+    screen_path = (
+        args.design_screen if distribution_config is not None else args.screen
+    )
+    screen = (
+        _load_and_validate_design_screen(screen_path, radius=radius)
+        if distribution_config is not None
+        else _load_and_validate_screen(screen_path, radius=radius)
+    )
     named = build_named_publication_study(
         "case30",
         pst_count=2,
@@ -218,12 +318,19 @@ def main() -> int:
             for device in named.study.pst_devices
         ),
     )
-    training = build_congestion_stress_scenario_set(
-        study,
-        role="TRAIN",
-        config=CongestionStressGeneratorConfig(),
-    )
-    _validate_training_factors(training, screen)
+    if distribution_config is None:
+        training = build_congestion_stress_scenario_set(
+            study,
+            role="TRAIN",
+            config=CongestionStressGeneratorConfig(),
+        )
+        _validate_training_factors(training, screen)
+    else:
+        training = build_congestion_stress_distribution_scenario_set(
+            study,
+            role="TRAIN",
+            config=distribution_config,
+        )
     solver_configuration = {
         "method": "M",
         "relative_gap_tolerance": 1e-4,
@@ -284,7 +391,7 @@ def main() -> int:
             "NOT_FORMAL_G4_OR_HELD_OUT_EVIDENCE"
         ),
         "git_commit": _git_commit(),
-        "screen_reference_path": str(args.screen),
+        "screen_reference_path": str(screen_path),
         "screen_reference_sha256": screen["sha256"],
         "expected_screen_tap_vector": list(expected_tap),
         "tap_matches_screen_incumbent": result.best_tap_vector == expected_tap,
@@ -300,6 +407,10 @@ def main() -> int:
         "full_l1_total_variation_convention": True,
         "training_scenario_set": training.to_record(),
         "training_scenario_set_fingerprint": training.fingerprint,
+        "distribution_training_preflight": distribution_config is not None,
+        "distribution_training_preflight_gate": (
+            "PASS" if pilot_pass else "PARTIAL"
+        ) if distribution_config is not None else None,
         "solver_configuration": _json_safe(solver_configuration),
         "wall_budget_schedule": {
             "outer_wall_seconds": args.wall_seconds,

@@ -3409,3 +3409,11 @@ large run for a valid decomposition.
   eight-scenario solver-backed M pair at `rho=0` and `rho=0.2` on a fresh TRAIN
   seed. Only exact tap recovery plus algorithm/strict/integrated/certificate
   `PASS` authorizes formal protocol replacement and publication-scale compute.
+- The reserve is now part of `DROTrainingSolverConfiguration`, checkpoint
+  identity, `run_matpower_dro_experiment`, and the DRO CLI, and is passed
+  unchanged to the Luo solver. The legacy frozen G4 command still resolves to
+  zero reserve and remains blocked rather than being silently reinterpreted.
+  The congestion-stress training runner now has an explicit distribution
+  preflight mode bound to the committed design-screen hash; its default legacy
+  four-anchor behavior and artifacts are unchanged. Thirty focused
+  congestion/DRO/G4 tests pass before any eight-scenario solve is launched.

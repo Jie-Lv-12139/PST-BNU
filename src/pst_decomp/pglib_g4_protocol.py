@@ -986,6 +986,7 @@ def _audit_g4_identity(plan, record, errors):
             "require_branching_certificate": (
                 plan.config.require_branching_certificate
             ),
+            "branching_certificate_wall_fraction": 0.0,
             "initial_tap_policy": plan.config.luo_initial_tap_policy,
             "perspective_prepass_max_rounds": 0,
             "perspective_prepass_wall_fraction": 0.25,

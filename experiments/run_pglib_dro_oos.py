@@ -108,6 +108,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--require-branching-certificate", action="store_true")
     parser.add_argument(
+        "--branching-certificate-wall-fraction",
+        type=float,
+        default=0.0,
+    )
+    parser.add_argument(
         "--luo-initial-tap-policy",
         choices=("master_selected_only", "zero_tap_then_master"),
         default="master_selected_only",
@@ -286,6 +291,9 @@ def main() -> None:
         ),
         parametric_obbt_variable_names=variable_names,
         require_branching_certificate=args.require_branching_certificate,
+        branching_certificate_wall_fraction=(
+            args.branching_certificate_wall_fraction
+        ),
         luo_initial_tap_policy=args.luo_initial_tap_policy,
         perspective_prepass_max_rounds=args.perspective_prepass_max_rounds,
         perspective_prepass_wall_fraction=(

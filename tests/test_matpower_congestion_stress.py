@@ -11,9 +11,12 @@ from experiments.run_pglib_case30_congestion_stress_oos_design_screen import (
 )
 from experiments.run_pglib_case30_congestion_stress_training import (
     DEFAULT_CERTIFICATE_RESERVE_SECONDS,
+    DEFAULT_DESIGN_SCREEN_SHA256,
     DEFAULT_WALL_SECONDS,
     _default_output,
+    _default_distribution_output,
     _load_and_validate_screen,
+    _load_and_validate_design_screen,
 )
 from pst_decomp.matpower_congestion_stress import (
     CONGESTION_STRESS_DISTRIBUTION_GENERATOR,
@@ -285,6 +288,39 @@ class MatpowerCongestionStressTests(unittest.TestCase):
             ).name,
             "pglib_case30_pst2_congestion_stress_m_training-"
             "rho0p0-main2100-certreserve500-s1710.json",
+        )
+
+    def test_distribution_training_preflight_is_bound_to_design_screen(self):
+        nominal = _load_and_validate_design_screen(
+            (
+                "results/experiments/"
+                "pglib_case30_pst2_congestion_stress_oos_design_screen-"
+                "cal12x20-s2026071811.json"
+            ),
+            radius=0.0,
+        )
+        robust = _load_and_validate_design_screen(
+            (
+                "results/experiments/"
+                "pglib_case30_pst2_congestion_stress_oos_design_screen-"
+                "cal12x20-s2026071811.json"
+            ),
+            radius=0.2,
+        )
+
+        self.assertEqual(nominal["expected_tap_vector"], (1, -1))
+        self.assertEqual(robust["expected_tap_vector"], (1, 0))
+        self.assertEqual(nominal["sha256"], DEFAULT_DESIGN_SCREEN_SHA256)
+        self.assertEqual(
+            _default_distribution_output(
+                0.2,
+                8,
+                2026071911,
+                5200.0,
+                500.0,
+            ).name,
+            "pglib_case30_pst2_congestion_stress_distribution_m_training-"
+            "n8-s2026071911-rho0p2-main4700-certreserve500.json",
         )
 
 

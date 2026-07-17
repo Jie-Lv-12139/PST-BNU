@@ -2807,7 +2807,10 @@ protocol must make SAA the primary superiority comparison and treat an
 identical deterministic decision as policy identity/noninferiority, while still
 requiring a nonzero zero-cost tap, physical AC feasibility, disjoint formal
 splits, and solver-backed Kocuk-Luo training. The old frozen G4 suite is not
-authorized for execution.
+authorized for execution. The general DRO training configuration and CLI now
+carry `branching_certificate_wall_fraction` into Luo and bind it into checkpoint
+identity. The legacy registered command still has value zero; no old plan is
+silently changed or treated as executable evidence.
 
 ## Remaining Publication Gaps
 
@@ -2841,7 +2844,7 @@ The main remaining gates are:
    at least three timed repetitions after warm-up only for the final method set.
 4. **Uncertainty and DRO value.** The generic spatial G4 implementation exists,
    but its registered plans are blocked: they use the wrong case30 PST step and
-   uncertainty mechanism, do not reserve certificate/recovery wall time, demand
+   uncertainty mechanism, still resolve certificate/recovery reserve to zero, demand
    globally closed OOS AC costs that the case30 pilot does not attain, and
    require strict improvement over a deterministic policy that can be identical
    to the DRO policy. Freeze a replacement only after the positive stress-

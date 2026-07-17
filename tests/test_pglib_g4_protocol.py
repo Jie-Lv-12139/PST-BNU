@@ -113,6 +113,7 @@ def _training_solver_configuration(plan):
             for name in (f"cij_{branch_index}", f"sij_{branch_index}")
         ],
         "require_branching_certificate": True,
+        "branching_certificate_wall_fraction": 0.0,
         "initial_tap_policy": "zero_tap_then_master",
         "perspective_prepass_max_rounds": 0,
         "perspective_prepass_wall_fraction": 0.25,
@@ -332,6 +333,7 @@ class PGLibG4ProtocolTests(unittest.TestCase):
         self.assertEqual(parsed.protocol_plan_fingerprint, self.plan.fingerprint)
         self.assertEqual(parsed.radius_candidates, self.plan.config.radius_candidates)
         self.assertTrue(parsed.require_branching_certificate)
+        self.assertEqual(parsed.branching_certificate_wall_fraction, 0.0)
         self.assertTrue(parsed.use_leaf_parametric_cuts)
         self.assertEqual(parsed.luo_initial_tap_policy, "zero_tap_then_master")
         self.assertEqual(parsed.max_spatial_nodes, 7)
