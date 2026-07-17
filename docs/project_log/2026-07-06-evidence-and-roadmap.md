@@ -3209,3 +3209,12 @@ large run for a valid decomposition.
   exited, and no JSON or temporary artifact was written. This aborted compute
   has no numerical or publication interpretation. The one authorized clean
   repeat remains pending a genuinely quiescent heavy-compute window.
+- After that direct probe ended, the machine remained clear for two minutes and
+  the same repeat was restarted at commit `6e8feaf`. About 6.4 minutes later a
+  new four-thread `equalwall360` BNU run appeared; it was detected after roughly
+  73 seconds. The PST run was again interrupted with exit code `130`, all four
+  workers exited, and no output artifact exists. Three externally launched
+  heavy jobs have now overlapped the robust pilot sequence, including the one
+  completed contended row and these two aborted clean attempts. No further
+  automatic restart is allowed until the separate `10_reabiliy` experiment
+  chain is explicitly paused for the full PST window.
