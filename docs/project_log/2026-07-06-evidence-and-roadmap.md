@@ -3417,3 +3417,35 @@ large run for a valid decomposition.
   preflight mode bound to the committed design-screen hash; its default legacy
   four-anchor behavior and artifacts are unchanged. Thirty focused
   congestion/DRO/G4 tests pass before any eight-scenario solve is launched.
+
+## 2026-07-17 Eight-Scenario Distribution Training: Rho Zero
+
+- The first authorized eight-scenario M gate uses fresh TRAIN seed
+  `2026071911`, exactly two independently jittered rows per fixed stress regime,
+  four spawn workers with one solver thread each, and a `4700+500 s` main/
+  certificate schedule. No other heavy Python, BNU, pytest, or solver workload
+  overlaps it.
+- The run closes in one attempt after `4880.28 s`. It selects the expected
+  nonzero zero-cost tap `(1,-1)` with final master at the same point, LB/UB
+  `7877.047928194493 / 7877.0491322429025`, absolute gap `0.00120405`, relative
+  gap `1.52855e-7`, and `gap_tolerance` termination. The selected tap has a
+  physical AC row in every scenario.
+- Algorithm, strict Luo, integrated Kocuk-Luo, and the final branching
+  certificate all report `PASS`. The run executes nine master iterations, 414
+  main spatial nodes plus 24 certificate nodes, 19 CGLP cuts, 1,618 pOBBT rows,
+  and 209,001 raw dual rows. The minimum certificate tree has three nodes; with
+  eight scenarios, all certificate trees contribute exactly 24 nodes. Maximum
+  CGLP residual is `3.069e-9`.
+- Every required leaf recourse, feasibility, certificate, timeout,
+  missing-dual, and worker failure count is zero. One optional cycle-SDP solver
+  error is recovered with zero skipped cycles. The preflight gate is `PASS`, but
+  the enclosing artifact remains `PARTIAL_NOT_FORMAL_G4` and
+  `formal_g4_authorized=false` because this is a solver-scale TRAIN gate, not a
+  frozen formal split.
+- This exact closure authorizes the matching `rho=0.2` row under the same
+  eight-scenario fingerprint and `4700+500 s` schedule. No 20-scenario or formal
+  G4 run is yet authorized.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p0-main4700-certreserve500.json`,
+  SHA-256
+  `2d07f79ef7329a9ec3504401211def5638540d8e840cdd501ab1762c7bfe905d`.

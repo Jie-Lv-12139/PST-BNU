@@ -467,6 +467,73 @@ class PGLibExperimentArtifactTests(unittest.TestCase):
         self.assertEqual(raw["worker_failure_count"], 0)
         json.dumps(raw, allow_nan=False)
 
+    def test_case30_eight_scenario_rho0_training_preflight_closes(self):
+        raw = json.loads(
+            (
+                RESULTS
+                / "pglib_case30_pst2_congestion_stress_distribution_m_training-"
+                "n8-s2026071911-rho0p0-main4700-certreserve500.json"
+            ).read_text()
+        )
+        result = raw["result"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["publication_status"], "PARTIAL_NOT_FORMAL_G4")
+        self.assertEqual(raw["pilot_closure_gate"], "PASS")
+        self.assertTrue(raw["distribution_training_preflight"])
+        self.assertEqual(raw["distribution_training_preflight_gate"], "PASS")
+        self.assertFalse(raw["formal_g4_authorized"])
+        self.assertEqual(raw["total_variation_radius"], 0.0)
+        self.assertEqual(raw["expected_screen_tap_vector"], [1, -1])
+        self.assertTrue(raw["tap_matches_screen_incumbent"])
+        self.assertEqual(raw["selected_tap_physical_status"], "PASS")
+        self.assertEqual(len(raw["training_scenario_set"]["scenarios"]), 8)
+        self.assertEqual(
+            raw["training_scenario_set"]["generator_name"],
+            "stratified_congestion_stress_jitter_v1",
+        )
+        self.assertEqual(
+            raw["wall_budget_schedule"],
+            {
+                "outer_wall_seconds": 5200.0,
+                "main_phase_wall_seconds": 4700.0,
+                "branching_certificate_reserve_seconds": 500.0,
+            },
+        )
+        self.assertTrue(
+            all(value == 0 for value in raw["required_failure_counts"].values())
+        )
+        self.assertEqual(
+            raw["optional_strengthening_diagnostics"][
+                "cycle_sdp_solver_error_count"
+            ],
+            1,
+        )
+        self.assertEqual(
+            raw["optional_strengthening_diagnostics"][
+                "cycle_sdp_skipped_cycle_count"
+            ],
+            0,
+        )
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["strict_luo_status"], "PASS")
+        self.assertEqual(result["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(result["branching_certificate_status"], "PASS")
+        self.assertEqual(result["branching_certificate_solved_nodes"], 3)
+        self.assertEqual(result["certificate_spatial_nodes"], 24)
+        self.assertEqual(result["best_tap_vector"], [1, -1])
+        self.assertEqual(result["final_master"]["selected_tap_vector"], [1, -1])
+        self.assertEqual(result["termination_reason"], "gap_tolerance")
+        self.assertLessEqual(result["relative_gap"], 1e-4)
+        self.assertEqual(result["master_iteration_count"], 9)
+        self.assertEqual(result["scenario_count"], 8)
+        self.assertGreater(result["main_loop_spatial_nodes"], 0)
+        self.assertGreater(result["parametric_obbt_cut_count"], 0)
+        self.assertGreater(result["raw_dual_row_count"], 0)
+        self.assertLessEqual(result["max_cglp_certificate_residual"], 1e-7)
+        self.assertEqual(result["final_master_ac_recovery_status"], "NOT_NEEDED")
+        json.dumps(raw, allow_nan=False)
+
     def test_case30_congestion_stress_rho0_diagnoses_certificate_starvation(self):
         raw = json.loads(
             (

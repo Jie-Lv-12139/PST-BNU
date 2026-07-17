@@ -2799,6 +2799,17 @@ difference is `-0.083116` and its 95% confidence interval is
 G4 evidence: the rows are time-limited feasible AC incumbents and none closes
 the nonconvex global gap.
 
+The first solver-scale check uses eight fresh TRAIN rows, exactly two per
+regime, at `rho=0`. Under a `4700+500 s` main/certificate schedule, the
+factorized M solver selects `(1,-1)` with LB/UB
+`7877.047928194493 / 7877.0491322429025` and relative gap `1.529e-7`. Algorithm,
+strict Luo, integrated Kocuk-Luo, physical AC coverage, and the branching
+certificate are all `PASS`. Nine master iterations generate 414 main spatial
+nodes, 24 certificate nodes, 19 CGLP cuts, 1,618 pOBBT rows, and 209,001 raw
+dual rows; maximum CGLP residual is `3.069e-9`, and every required failure count
+is zero. This closes the eight-scenario radius-zero training preflight only and
+authorizes the matching `rho=0.2` row, not a formal G4 execution.
+
 The screen also exposes a structural defect in the old G4 decision rule. The
 robust tap `(1,0)` coincides with the nominal deterministic tap, so strict
 improvement over both SAA and deterministic baselines is mathematically
