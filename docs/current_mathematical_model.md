@@ -2862,6 +2862,21 @@ nonbinding refinements remain visible under an all-oracle diagnostic but cannot
 invalidate an otherwise unused path. No incomplete row is allowed into the
 master. These two changes authorize one further exact `rho=0.2` repeat.
 
+The final exact repeat closes that training gate. It selects expected nonzero
+zero-cost tap `(1,0)` in both incumbent and final master, with LB/UB
+`7879.911426 / 7879.912745`, absolute gap `0.001319`, and relative gap
+`1.674e-7`. Algorithm, strict Luo, integrated Kocuk-Luo, physical selected-tap
+coverage, and branching certificate are all `PASS`. Nine master iterations use
+426 main spatial nodes; the final certificate uses exactly 24 nodes, three per
+scenario with at least one branch and complete box coverage. The run records 18
+CGLP cuts, 1,780 pOBBT rows, 205,650 raw dual rows, zero missing dual rows, zero
+cut-backing missing leaves, zero required failures, and maximum CGLP residual
+`1.298e-9`. The one all-oracle missing leaf remains confined to the unused
+discarded-tap refinement described above. Thus both eight-scenario TRAIN rows,
+`rho=0` and `rho=0.2`, pass; the artifact remains
+`PARTIAL_NOT_FORMAL_G4` because no replacement formal CALIBRATION/TEST protocol
+has yet been frozen or executed.
+
 The screen also exposes a structural defect in the old G4 decision rule. The
 robust tap `(1,0)` coincides with the nominal deterministic tap, so strict
 improvement over both SAA and deterministic baselines is mathematically
@@ -2912,12 +2927,11 @@ The main remaining gates are:
    require strict improvement over a deterministic policy that can be identical
    to the DRO policy. Freeze a replacement only after the positive stress-
    distribution design screen is followed by an eight-scenario solver-backed M
-   training gate. The radius-zero half passes; the radius-0.2 half has isolated
-   one finite but low-quality terminal AC incumbent and remains partial. The
-   direction-independent terminal recovery rule is implemented and tested; now
-   repeat only that fingerprint before any larger solve. Afterwards execute
-   genuinely disjoint formal CALIBRATION/TEST rows; no G4 claim is made from the
-   current design split.
+   training gate. Both the radius-zero and radius-0.2 halves now pass with their
+   expected distinct nonzero taps, strict/integrated closure, physical AC rows,
+   and complete spatial branching certificates. Freeze the replacement protocol
+   and then execute genuinely disjoint formal CALIBRATION/TEST rows; no G4 claim
+   is made from the current design or TRAIN splits.
 5. **Submission evidence.** Complete reproducibility metadata, statistical
    analysis, claim/reference integrity against the manuscript, and independent
    domain/methodology/adversarial review.

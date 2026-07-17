@@ -3557,3 +3557,35 @@ large run for a valid decomposition.
 - With the failed AC, full spatial certificate, and gate semantics each tested
   on the exact offending rows, one final repeat of the same eight-scenario
   `rho=0.2` fingerprint is authorized. No larger experiment is authorized.
+
+## 2026-07-17 Eight-Scenario Robust Training Closure
+
+- The final exact repeat passes the complete training gate in `4943.24 s`.
+  Incumbent and final master both select expected nonzero zero-cost tap `(1,0)`.
+  LB/UB are `7879.911426088642 / 7879.912745033903`, absolute gap is
+  `0.00131895`, relative gap is `1.674e-7`, and termination is `gap_tolerance`.
+- Final recovery flags only scenario 4, improves its physical AC objective to
+  `7871.707523148211`, and records `PASS`. Exactly one recovery warm start and
+  objective ceiling enter the certificate. Scenario 4 then passes at three
+  nodes rather than stalling at seven; all eight certificate trees use three
+  nodes, at least one branch, complete box coverage, zero missing leaves/rows,
+  physical AC residuals below `1e-12`, and zero limit violation.
+- Algorithm, strict Luo, integrated Kocuk-Luo, branching certificate, physical
+  tap coverage, and distribution training preflight all report `PASS`. The run
+  contains nine master iterations, 426 main plus 24 certificate spatial nodes,
+  18 CGLP cuts, 1,780 pOBBT rows, and 205,650 raw dual rows. Maximum CGLP
+  certificate residual is `1.298e-9`; every hard failure count is zero.
+- One missing-dual leaf remains in the already identified unused refinement at
+  discarded tap `(-1,1)`. It backs no cut, while cut-backing missing leaves and
+  all missing dual rows are zero. It remains explicitly reported as a
+  nonbinding diagnostic rather than being erased.
+- This closes the paired eight-scenario TRAIN preflight: `rho=0` selects
+  `(1,-1)` and `rho=0.2` selects `(1,0)`, both with full Kocuk-Luo and final
+  spatial-certificate closure. The artifact still has top-level
+  `PARTIAL_NOT_FORMAL_G4` and `formal_g4_authorized=false`; the next gate is to
+  freeze the replacement formal protocol before any larger CALIBRATION/TEST
+  execution.
+- Artifact:
+  `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p2-main4700-certreserve500-incumbent-handoff.json`,
+  SHA-256
+  `0f1479c4f46d8e42a0111a613f8d5dafd082731e4a2f5c42fe0c6da37c019c7c`.
