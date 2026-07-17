@@ -3201,3 +3201,11 @@ large run for a valid decomposition.
   One identical no-contention rerun is authorized. It changes no model, radius,
   scenario, tap, tolerance, node limit, solver setting, or total budget; renewed
   heavy contention aborts it instead of producing another policy claim.
+- The first clean-repeat attempt followed that rule. It started at commit
+  `88270ef` with no competing heavy process. After about 12 minutes a separate
+  four-thread `run_bnu.py` direct probe started; it was detected within roughly
+  49 seconds while using multiple CPU cores and substantial memory. The PST run
+  was interrupted immediately with exit code `130`; its parent and four workers
+  exited, and no JSON or temporary artifact was written. This aborted compute
+  has no numerical or publication interpretation. The one authorized clean
+  repeat remains pending a genuinely quiescent heavy-compute window.
