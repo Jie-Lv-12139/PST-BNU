@@ -480,14 +480,16 @@ inherited-leaf SOCP solves, zero selection failures, and zero failed reference
 rounds. Algorithm, strict Luo, and integrated Kocuk-Luo statuses are `PASS`;
 the active path evaluates `2/9` tap vectors, uses two pure separator references,
 and never materializes the Cartesian domain. The union of full-oracle and pure-
-reference taps falls from `8/9` before fractional re-anchoring to `3/9`. This
-bounded run had the separate final branching-certificate request disabled, so
-it is evidence of minimal main-loop closure, not the all-certificate
-publication gate.
+reference taps falls from `8/9` before fractional re-anchoring to `3/9`. A
+final rerun with a 20% certificate reserve also reports branching certificate
+`PASS` on three solved nodes, maximum AC balance residual `7.989e-12`, and zero
+limit violation. Thus the minimal algorithmic/strict/integrated/branching/AC
+chain is closed; it is still not the publication-scale transfer gate.
 
-The required pre-screened 4-PST x 3-tap or 3-PST x 5-tap <=30% gate, its final
-branching certificate, and the registered baseline/Pareto/fractional/full
-ablation remain unexecuted. The conservative pure-touch fraction is `3/9 =
+The required pre-screened 4-PST x 3-tap or 3-PST x 5-tap <=30% gate, that
+formal instance's final branching certificate, and the registered baseline/
+Pareto/fractional/full ablation remain unexecuted. The conservative pure-touch
+fraction is `3/9 =
 33.3%`, just above the declared 30% threshold, and this tiny domain cannot
 establish asymptotic non-enumerative behavior. The hybrid-master alternative is
 therefore still deferred, not silently introduced.

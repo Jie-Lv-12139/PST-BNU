@@ -3811,8 +3811,13 @@ large run for a valid decomposition.
   oracles, 13 reference master cuts including seven fractional cuts, 55
   inherited-leaf SOCP solves, zero selection failures, and zero failed rounds.
   Full-oracle plus pure-reference coverage falls from `8/9` to `3/9`.
+- A final `220 s` bounded rerun reserves 20% for the branching certificate and
+  preserves the same tap, bounds, cuts, solves, and zero-failure counts. The
+  three-node final branching certificate is `PASS`; maximum AC balance
+  residual is `7.989e-12` and limit violation is zero. Algorithm, strict Luo,
+  integrated Kocuk-Luo, branching, and AC checks therefore all close on the
+  minimal system.
 - This is a substantive transfer improvement but remains `PARTIAL` for the
   declared scale claim: `3/9 = 33.3%` is just above the conservative 30% pure-
-  touch threshold, the final branching certificate was disabled in this
-  diagnostic, and no 4-PST x 3-tap or 3-PST x 5-tap gate or registered ablation
-  has run. No hybrid master has been introduced.
+  touch threshold, and no 4-PST x 3-tap or 3-PST x 5-tap gate or registered
+  ablation has run. No hybrid master has been introduced.

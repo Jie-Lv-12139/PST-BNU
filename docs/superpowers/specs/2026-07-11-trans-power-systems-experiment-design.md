@@ -884,10 +884,11 @@ are reduced to two by the additive fractional family. The run creates 13
 master cuts, including seven fractional re-anchor cuts, with zero selection or
 round failures; strict Luo and integrated Kocuk-Luo pass. The union of full-
 oracle and pure-reference taps falls from `8/9` to `3/9`. This is minimal main-
-loop closure, but `33.3%` remains just above the declared 30% threshold, and
-the separate final branching-certificate request was disabled. No 4x3 or 3x5
-formal gate has run. Therefore the method is still not called non-enumerative
-scalable closure.
+loop closure. A certificate-reserved rerun also passes the final three-node
+branching certificate and AC checks with maximum balance residual `7.989e-12`
+and zero limit violation. Nevertheless, `33.3%` remains just above the
+declared 30% threshold, and no 4x3 or 3x5 formal gate has run. Therefore the
+method is still not called non-enumerative scalable closure.
 
 ## Publication Readiness Interpretation
 
