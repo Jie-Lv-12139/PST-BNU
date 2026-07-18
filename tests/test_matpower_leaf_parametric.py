@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pst_decomp.matpower_leaf_parametric as leaf_parametric_module
+from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import (
     build_matpower_root_bounds,
@@ -17,6 +18,7 @@ from pst_decomp.matpower_leaf_parametric import (
     select_matpower_leaf_parametric_obbt_targets,
     solve_matpower_leaf_parametric_bundle,
     solve_matpower_leaf_parametric_cglp,
+    solve_matpower_leaf_partition_reference_pool,
     solve_matpower_leaf_local_parametric_obbt,
 )
 from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
@@ -151,6 +153,61 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         self.assertTrue(math.isfinite(self.bundle.max_dual_relative_gap))
         self.assertTrue(self.bundle.dual_audit_pass)
         self.assertLessEqual(self.bundle.max_selected_closure_gap, 0.01)
+
+    def test_inherited_partition_reference_cglp_is_global_and_non_enumerative(self):
+        reference_taps = (1, -1)
+        reference = self.layout.encode(reference_taps)
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("partition separator enumerated taps"),
+        ):
+            pool = solve_matpower_leaf_partition_reference_pool(
+                self.study,
+                self.bundle,
+                (("current_mp", reference),),
+                scenario="case5_partition_transfer",
+                max_wall_seconds=20.0,
+            )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(
+            pool.attempted_leaf_solve_count,
+            len(self.spatial.leaves),
+        )
+        row = pool.rows[0]
+        self.assertEqual(row.status, "PASS")
+        self.assertIsNotNone(row.cglp)
+        self.assertIsNotNone(row.selected_cglp)
+        self.assertEqual(row.selected_row_count, len(self.spatial.leaves))
+        self.assertLessEqual(row.cglp.max_certificate_residual, 1e-7)
+        self.assertLessEqual(row.selected_cglp.max_certificate_residual, 1e-7)
+        self.assertGreater(
+            row.cglp.scenario_cut.value(reference),
+            solve_matpower_kocuk_node(
+                self.study,
+                reference_taps,
+                build_matpower_root_bounds(self.study),
+            ).lower_bound,
+        )
+        for taps in itertools.product((-1, 0, 1), repeat=2):
+            ac = solve_fixed_tap_acopf(
+                self.study,
+                taps,
+                time_limit_seconds=10.0,
+            )
+            with self.subTest(taps=taps):
+                self.assertEqual(ac.status, "OPTIMAL")
+                self.assertLessEqual(
+                    row.cglp.scenario_cut.value(self.layout.encode(taps)),
+                    ac.objective + 1e-3,
+                )
+                self.assertLessEqual(
+                    row.selected_cglp.scenario_cut.value(
+                        self.layout.encode(taps)
+                    ),
+                    ac.objective + 1e-3,
+                )
 
     def test_scale_aware_dual_audit_accepts_tight_relative_gap(self):
         anchor = tuple(float(value) for value in self.layout.encode(self.taps))

@@ -3697,3 +3697,53 @@ large run for a valid decomposition.
   `47a0918c6356e030e4a73394e875f1adc6e3005987fe00a002a02b7b897db4be`.
   This authorizes only the matching `rho=0.2` run on the same 12-row
   fingerprint and budget schedule.
+
+## 2026-07-18 Native SOCP Cut Transfer
+
+- The scale blocker is now stated narrowly: valid root/anchor cuts do not
+  transfer enough lower-bound strength across PST combinations. A two-PST
+  three-tap M diagnostic can visit 9/9 combinations, while the prior four-PST
+  13-tap CGLP screen lifts only 1/28,561 combinations above the global floor.
+  pOBBT row count is not treated as evidence of master strength.
+- The chosen response preserves the Kocuk-Luo model. A new CLARABEL canonical
+  dual selector reconstructs the affine parameter RHS, freezes the CVXPY/
+  CLARABEL matrix-sign contract, resolves the native dual face, minimizes a
+  block-gauge-centered coefficient Linf norm, and maximizes support at a
+  declared reference. Stationarity, cone membership, anchor face, source dual,
+  and a conservative numerical margin are audited. The baseline cut remains in
+  every returned bundle.
+- Root optimal-face Pareto rows are valid and can improve an unvisited reference
+  by more than `2.23e5` in the minimal case5 diagnostic, but a root-only prepass
+  still visits 9/9 taps because the root SOCP itself lies below the AC incumbent.
+  This rules out claiming root Pareto selection alone as the scale mechanism.
+- The implemented transfer mechanism reuses the completed Kocuk spatial leaf
+  boxes. At each current master point it resolves the same parameterized
+  complete-recourse SOCP in every inherited leaf, builds baseline and native
+  selected all-`y` rows, and applies the ordinary Luo CGLP and ambiguity LP.
+  It performs no AC solve, new spatial branch, or Cartesian tap generation.
+- On the direct eight-leaf case5 partition, reference `(1,-1)` gives baseline/
+  selected CGLP values `15021.8013477342 / 15021.801243005228`; all eight native
+  rows pass. The existing test checks both CGLPs against all nine independent
+  fixed-tap AC objectives while patching `tap_vectors()` to fail. Separate unit
+  tests prove baseline retention, native KKT residuals, fractional-product-
+  simplex validity, factorized M control flow, and the cut-transfer matrix.
+- A real M integration run used one reference round after the `(0,0)` oracle.
+  It solved eight inherited leaves in `2.1764 s`, installed one baseline
+  partition-reference CGLP, and moved the master reference from `(1,-1)` to
+  `(1,1)`. The one-round cap then allowed a second full oracle. Two native rows
+  failed on that different inherited tree, and the run ended
+  `PARTIAL / iteration_limit` with two of nine taps evaluated, LB/UB
+  `14819.0219653 / 17551.8909208`. Strict and integrated structural checks pass,
+  but this is not objective closure and is not a positive scale result.
+- Experiment APIs now expose `partition_reference_max_rounds` through the
+  publication matrix and DRO training paths. Result and publication ledgers
+  distinguish reference rounds, master cuts, inherited-leaf SOCP solves,
+  selection failures, and wall time; a failed enabled reference round forces
+  overall `PARTIAL` even when a valid baseline cut is retained.
+- Status remains `PARTIAL`. The next authorized run is one pre-screened nonzero
+  4-PST x 3-tap or 3-PST x 5-tap gate with enough reference rounds to screen
+  successive master points. It must match independent B1, pass every strict/
+  integrated/AC/certificate audit, visit at most 30% of combinations, and carry
+  the baseline/Pareto/inherited-partition transfer matrix. Hybrid MISOCP master
+  embedding is deferred and must not be introduced unless this pure path fails
+  the declared gate.

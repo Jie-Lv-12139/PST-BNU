@@ -48,6 +48,7 @@ class DROTrainingSolverConfiguration:
     initial_tap_policy: str
     perspective_prepass_max_rounds: int
     perspective_prepass_wall_fraction: float
+    partition_reference_max_rounds: int
     use_leaf_parametric_cuts: bool
     leaf_parametric_wall_fraction: float
     leaf_artificial_penalty: float
@@ -59,6 +60,21 @@ class DROTrainingSolverConfiguration:
             raise ValueError("DRO training solver method must be M")
         if self.initial_tap_policy not in LUO_INITIAL_TAP_POLICIES:
             raise ValueError("DRO Luo initial tap policy is invalid")
+        if (
+            isinstance(self.partition_reference_max_rounds, bool)
+            or not isinstance(self.partition_reference_max_rounds, int)
+            or self.partition_reference_max_rounds < 0
+        ):
+            raise ValueError(
+                "DRO partition reference rounds must be a nonnegative integer"
+            )
+        if (
+            self.partition_reference_max_rounds
+            and not self.use_leaf_parametric_cuts
+        ):
+            raise ValueError(
+                "DRO partition reference cuts require leaf-parametric cuts"
+            )
         if (
             not math.isfinite(self.branching_certificate_wall_fraction)
             or not 0.0 <= self.branching_certificate_wall_fraction < 1.0
@@ -79,8 +95,11 @@ class DROTrainingSolverConfiguration:
             raise ValueError("DRO pOBBT variable names are invalid")
 
     def to_record(self) -> dict[str, object]:
+        record = asdict(self)
+        if self.partition_reference_max_rounds == 0:
+            record.pop("partition_reference_max_rounds")
         return {
-            **asdict(self),
+            **record,
             "parametric_obbt_variable_names": (
                 list(self.parametric_obbt_variable_names)
                 if self.parametric_obbt_variable_names is not None else None
@@ -92,12 +111,18 @@ class DROTrainingSolverConfiguration:
         cls,
         record: Mapping[str, object],
     ) -> DROTrainingSolverConfiguration:
+        expected = {field.name for field in fields(cls)}
+        legacy = expected - {"partition_reference_max_rounds"}
         if (
             not isinstance(record, Mapping)
-            or set(record) != {field.name for field in fields(cls)}
+            or frozenset(record) not in {
+                frozenset(expected),
+                frozenset(legacy),
+            }
         ):
             raise ValueError("DRO training solver configuration has an invalid schema")
         values = dict(record)
+        values.setdefault("partition_reference_max_rounds", 0)
         names = values["parametric_obbt_variable_names"]
         if names is not None:
             if not isinstance(names, list):
@@ -540,6 +565,7 @@ def run_matpower_dro_experiment(
     luo_initial_tap_policy: str = "master_selected_only",
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
+    partition_reference_max_rounds: int = 0,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -639,6 +665,7 @@ def run_matpower_dro_experiment(
         initial_tap_policy=luo_initial_tap_policy,
         perspective_prepass_max_rounds=perspective_prepass_max_rounds,
         perspective_prepass_wall_fraction=perspective_prepass_wall_fraction,
+        partition_reference_max_rounds=partition_reference_max_rounds,
         use_leaf_parametric_cuts=use_leaf_parametric_cuts,
         leaf_parametric_wall_fraction=leaf_parametric_wall_fraction,
         leaf_artificial_penalty=leaf_artificial_penalty,
@@ -674,6 +701,7 @@ def run_matpower_dro_experiment(
         "initial_tap_vector": initial_tap_vector,
         "perspective_prepass_max_rounds": perspective_prepass_max_rounds,
         "perspective_prepass_wall_fraction": perspective_prepass_wall_fraction,
+        "partition_reference_max_rounds": partition_reference_max_rounds,
         "use_leaf_parametric_cuts": use_leaf_parametric_cuts,
         "leaf_parametric_wall_fraction": leaf_parametric_wall_fraction,
         "leaf_artificial_penalty": leaf_artificial_penalty,
@@ -943,7 +971,9 @@ def render_matpower_dro_experiment_report(
         f"`{result.training_solver_configuration.method}/"
         f"{result.training_solver_configuration.initial_tap_policy}/"
         "leaf-parametric="
-        f"{result.training_solver_configuration.use_leaf_parametric_cuts}`",
+        f"{result.training_solver_configuration.use_leaf_parametric_cuts}/"
+        "partition-reference-rounds="
+        f"{result.training_solver_configuration.partition_reference_max_rounds}`",
         "- training spatial nodes/continuation/leaf wall: "
         f"`{result.training_solver_configuration.max_spatial_nodes}/"
         f"{result.training_solver_configuration.spatial_continuation_wall_fraction}/"

@@ -45,8 +45,8 @@ second-stage AC/SOCP recourse equations.
 | --- | --- |
 | Luo first-stage master, all-scenario oracle scheduling, scenario cuts, CGLP, ambiguity aggregation, and outer loop | `matpower_luo_master.py`, `matpower_cglp.py`, `luo_mehrotra_decomposition.py`, `matpower_luo.py`, `matpower_luo_support.py` |
 | Kocuk lifted SOCP, EC/AT and cycle separation, OBBT, spatial branching, and terminal box cover | `matpower_socp.py`, `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` |
-| Mainline parameterized perspective and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
-| All-`y` spatial-leaf hard/complete recourse dual rows, feasibility regions, and full-leaf CGLP | `matpower_leaf_parametric.py`, `matpower_perspective.py`, `matpower_cglp.py`, `matpower_luo.py` |
+| Mainline parameterized perspective, native canonical-SOCP dual-face selection, and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_dual_selection.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
+| All-`y` spatial-leaf hard/complete recourse dual rows, inherited-partition reference separation, feasibility regions, full-leaf CGLP, and transfer matrix | `matpower_leaf_parametric.py`, `matpower_cut_transfer.py`, `matpower_perspective.py`, `matpower_cglp.py`, `matpower_luo.py` |
 | PST first-stage selector and tap-dependent second-stage AC/SOCP coefficients | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py`, `matpower_direct_disjunction.py` |
 | Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
 | Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
@@ -343,6 +343,98 @@ count as AC/Kocuk evaluations. Every conic call and its parallel work remains
 in the publication ledger. The subsequent selected vector still enters the
 full Kocuk spatial tree and AC recovery, so the strict Luo CGLP and physical UB
 paths are unchanged.
+
+### Native SOCP Dual-Face And Inherited-Partition Separation
+
+The active strengthening path remains inside the Kocuk-Luo mathematics; it
+does not add a direct-disjunction or hybrid MISOCP master. Write one
+parameterized leaf SOCP in CLARABEL canonical form as
+
+```text
+phi_v(y) = min  c^T x + d_0 + d^T y
+           s.t. A x + s = b_0 + B y,  s in K.
+```
+
+Its dual affine support is
+
+```text
+g_z(y) = d_0 + d^T y - (b_0 + B y)^T z
+A^T z + c = 0,  z in K*.
+```
+
+`matpower_perspective_dual_selection.py` extracts `A,b_0,B,c,d_0,d`
+directly from the CVXPY CLARABEL canonical parameter program. It checks the
+canonical sign convention against the actual solver matrices, resolves the
+source canonical SOCP, and rejects unsupported selector-dependent matrices or
+cone families. At anchor `y^a`, the selector keeps the native dual-feasible
+optimal face
+
+```text
+g_z(y^a) in [min{primal, source dual}-tau, primal+tau].
+```
+
+Because every PST selector block sums to one, dual coefficients have a block
+gauge. The implementation centers each block without changing its affine value
+on the product-simplex. A first conic solve minimizes the centered coefficient
+`L_inf` norm. Its optimum scales the regularizer in a second conic solve whose
+primary term maximizes `g_z(y^ref)`. Stationarity, dual-cone membership, anchor
+support, source-canonical support, and the final conservative margin are all
+audited. The original solver dual row is always retained; a selected row can
+only be added beside it.
+
+Optimal-face selection at the original root/leaf anchor is globally valid but
+is not by itself the transfer mechanism. On the two-PST three-tap case5 gate,
+root selected rows greatly improve individual unvisited values yet still leave
+the outer loop at 9/9 full tap visits. The active pure-theory separator instead
+reuses a completed Kocuk continuous partition. Its terminal boxes `B_v` cover
+the continuous root domain and do not depend on the first-stage tap selector.
+For the current master point `y^r`, it resolves, for every inherited leaf,
+
+```text
+phi_v^M(y^r) = min {f(x)+M rho_v : x in B_v,
+                    complete-recourse SOCP, cycle rows, global/local pOBBT}.
+```
+
+Both the baseline native dual and, when certified, the min-Linf/reference dual
+produce all-`y` leaf rows. The existing leaf feasibility regions are unchanged.
+The ordinary Luo CGLP is then resolved over the same inherited partition,
+separately for the baseline and selected row families. Scenario cuts are
+aggregated by the same worst-case probability LP and both master rows are kept:
+
+```text
+eta >= sum_w pi_w^base g_w^base,r(y)
+eta >= sum_w pi_w^sel  g_w^sel,r(y).
+```
+
+This reference round performs no new spatial branch, no AC solve, and no
+Cartesian tap generation. It only resolves the already required parameterized
+SOCP recourse on inherited Kocuk leaves and reruns the Luo CGLP. The master may
+screen several successive master-selected references before requesting another
+full Kocuk/AC oracle. Attempted references, leaf solves, selected-row failures,
+CGLP certificates, and wall time are separate result fields. If any requested
+native selection or reference round is incomplete, the algorithm may retain a
+valid baseline cut, but the enabled enhanced-method row is reported `PARTIAL`.
+
+The explicit diagnostic matrix in `matpower_cut_transfer.py` compares, at only
+caller-declared target taps, the initial master envelope, source baseline,
+source Pareto, inherited-partition baseline, inherited-partition Pareto, and an
+independent B1 truth objective. It never calls `tap_vectors()` and marks the
+matrix `PASS` only when every declared family and truth row is present and all
+cut values are valid.
+
+Minimal case5 evidence is positive for the mechanism but not yet a scale
+closure. An eight-leaf partition inherited from `(0,0)` gives reference value
+`15021.8013477342` at `(1,-1)` for the baseline CGLP and
+`15021.801243005228` for the native selected CGLP, with all eight selected rows
+certified. The independent small-domain audit checks both CGLPs against all
+nine fixed-tap AC objectives and prohibits Cartesian generation inside the
+separator. In one direct M integration diagnostic, one reference round moved
+the master from `(1,-1)` to `(1,1)`, but two selected leaf rows failed on that
+different inherited tree and a second full oracle was still required. The run
+ended `PARTIAL / iteration_limit`; it is not evidence of scalable closure.
+The required 4-PST x 3-tap or 3-PST x 5-tap <=30% gate and the baseline/Pareto/
+full ablation remain unexecuted. The hybrid-master alternative is therefore
+deferred, not silently introduced.
 
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and
@@ -2089,6 +2181,7 @@ partial-tree cut to be tight. If the inequality is not met, the result remains
 | lifted SOCP, EC/AT/SEP, OBBT, best-bound spatial tree, and root-box cover | Kocuk Sects. 3.8 and 4, Algorithms 1-2 | `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` | finite valid node LB, AC UB, complete retained frontier |
 | leaf dual rows, fixed/complement BNU regions, and scenario CGLP | Luo-Mehrotra Props. 2.1-2.3 | `matpower_cglp.py`, `matpower_luo.py` | fallback construction retains every frontier region; identities/counts and finite numerical certificates pass before insertion |
 | all-`y` leaf rows and parametric minimum-slack regions | Luo-Mehrotra node epigraph CGLP plus local mainline Sects. 9.4-9.7 | `matpower_perspective.py`, `matpower_leaf_parametric.py`, `matpower_cglp.py` | artificial rows remain lower bounds; a separate conic dual proves each leaf-local `phi_v(y)<=0` region, positive rows exclude only that leaf, and selected-point closure is audited |
+| native optimal-face dual selection and inherited-partition reference cuts | Luo-Mehrotra node CGLP plus conic weak duality on the existing Kocuk partition | `matpower_perspective_dual_selection.py`, `matpower_leaf_parametric.py`, `matpower_luo.py`, `matpower_cut_transfer.py` | baseline retained; canonical stationarity/cone/face audits pass; no AC, spatial branch, or Cartesian generation in a reference round |
 | finite-support ambiguity maximization and fixed-probability aggregation | Luo-Mehrotra Prop. 2.4 | `luo_mehrotra_decomposition.py`, `matpower_luo_support.py`, `total_variation.py`, `matpower_luo.py` | feasible probability row from the declared full-L1 set |
 | physical UB and exact infeasibility no-good extension | Luo complete-recourse assumption plus the stated extended-value extension | `matpower_acopf.py`, `matpower_luo.py` | AC residual/limit audit; no-good only on global `INFEASIBLE` |
 | exact finite outer convergence versus partial-tree anytime scope | Luo-Mehrotra Theorem 2.1 and Remark 2.3; local mainline Sect. 9.10 | `matpower_luo_master.py`, `matpower_luo.py`, `matpower_luo_support.py` | final master re-solve plus physical incumbent; `PASS` only at gap tolerance |

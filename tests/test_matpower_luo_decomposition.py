@@ -18,6 +18,10 @@ from pst_decomp.matpower_luo import (
     solve_factorized_master,
     solve_matpower_luo_decomposition,
 )
+from pst_decomp.matpower_leaf_parametric import (
+    MatpowerLeafParametricBundle,
+    MatpowerLeafParametricCut,
+)
 from pst_decomp.luo_mehrotra_decomposition import ScenarioCut
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 from pst_decomp.matpower_perspective import MatpowerPerspectiveRecourseCut
@@ -130,6 +134,41 @@ def make_mock_zero_gap_cglp(
     )
 
 
+def make_complete_mock_leaf_bundle(width: int) -> MatpowerLeafParametricBundle:
+    dual_cut = MatpowerPerspectiveRecourseCut(
+        coefficients=(0.0,) * width,
+        constant=0.0,
+        anchor=(0.0,) * width,
+        primal_objective=0.0,
+        dual_objective=0.0,
+        dual_objective_gap=0.0,
+        solver_status="optimal",
+    )
+    record = MatpowerLeafParametricCut(
+        leaf_id=0,
+        termination="frontier",
+        fixed_node_status="optimal",
+        cut=dual_cut,
+        selected_value=0.0,
+        selected_closure_gap=0.0,
+        artificial_active=False,
+        wall_seconds=0.0,
+    )
+    return MatpowerLeafParametricBundle(
+        status="PASS",
+        cuts=(record,),
+        frontier_leaf_count=1,
+        attempted_leaf_count=1,
+        artificial_leaf_count=0,
+        max_dual_objective_gap=0.0,
+        max_selected_closure_gap=0.0,
+        solver_failure_count=0,
+        certificate_failure_count=0,
+        time_limit_reached=False,
+        wall_seconds=0.0,
+    )
+
+
 def scaled_study(study: MatpowerPSTCase, multiplier: float) -> MatpowerPSTCase:
     return replace(
         study,
@@ -148,6 +187,235 @@ def scaled_study(study: MatpowerPSTCase, multiplier: float) -> MatpowerPSTCase:
 
 
 class MatpowerLuoDecompositionTests(unittest.TestCase):
+    def test_partition_reference_round_limit_requires_pure_m_leaf_path(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        with self.assertRaisesRegex(ValueError, "nonnegative integer"):
+            solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                partition_reference_max_rounds=True,
+            )
+        with self.assertRaisesRegex(ValueError, "require method M"):
+            solve_matpower_luo_decomposition(
+                study,
+                method="B5",
+                partition_reference_max_rounds=1,
+            )
+        with self.assertRaisesRegex(ValueError, "require leaf-parametric"):
+            solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                partition_reference_max_rounds=1,
+            )
+
+    def test_partition_reference_round_retains_baseline_and_native_cut(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
+        oracle = replace(
+            make_mock_zero_gap_oracle(10.0),
+            method="M",
+            leaf_parametric_bundle=leaf_bundle,
+            leaf_parametric_status="PASS",
+        )
+        context = SimpleNamespace(
+            name=oracle.scenario_name,
+            study=study,
+            pobbt=SimpleNamespace(cuts=("pobbt",)),
+        )
+        certificate = MatpowerCGLPCertificate(
+            node_id="load_0_1_leaf_0",
+            sigma_multipliers=(),
+            gamma_multipliers=(),
+            max_residual=0.0,
+        )
+
+        def cglp(coefficients, constant):
+            scenario_cut = ScenarioCut(
+                scenario="load_0_1",
+                coefficients=coefficients,
+                constant=constant,
+                leaf_count=1,
+                cglp_objective=constant,
+                node_ids=(certificate.node_id,),
+            )
+            return MatpowerCGLPResult(
+                scenario_cut=scenario_cut,
+                certificates=(certificate,),
+                max_certificate_residual=0.0,
+            )
+
+        row = SimpleNamespace(
+            status="PASS",
+            cglp=cglp((0.0, 5.0, 0.0), 10.0),
+            selected_cglp=cglp((1.0, 6.0, 2.0), 20.0),
+            leaf_baseline_cuts=(object(), object()),
+            selected_row_count=2,
+        )
+        pool = SimpleNamespace(
+            status="PASS",
+            rows=(row,),
+            attempted_leaf_solve_count=2,
+            selection_failure_count=0,
+        )
+
+        with (
+            patch.object(
+                matpower_luo,
+                "solve_matpower_leaf_partition_reference_pool",
+                return_value=pool,
+            ) as solve_pool,
+            patch.object(
+                MatpowerPSTCase,
+                "tap_vectors",
+                side_effect=AssertionError("partition separator enumerated taps"),
+            ),
+        ):
+            result = matpower_luo._build_partition_reference_round(
+                contexts=(context,),
+                oracles=(oracle,),
+                reference_tap=(0,),
+                nominal=(1.0,),
+                total_variation_radius=0.0,
+                artificial_penalty=1e6,
+                deadline=None,
+            )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(result.leaf_solve_count, 2)
+        self.assertEqual(len(result.cuts), 2)
+        self.assertEqual(
+            tuple(cut.source for cut in result.cuts),
+            (
+                "luo_bnu_cglp_m_partition_reference_baseline",
+                "luo_bnu_cglp_m_partition_reference_native_pareto",
+            ),
+        )
+        y_reference = layout.encode((0,))
+        self.assertAlmostEqual(result.cuts[0].value(y_reference), 15.0)
+        self.assertAlmostEqual(result.cuts[1].value(y_reference), 26.0)
+        self.assertEqual(result.cuts[0].raw_dual_row_count, 2)
+        self.assertEqual(result.cuts[1].raw_dual_row_count, 2)
+        self.assertEqual(
+            solve_pool.call_args.kwargs["parametric_obbt_cuts"],
+            ("pobbt",),
+        )
+
+    def test_partition_reference_cut_closes_master_before_second_oracle(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
+        oracle_template = replace(
+            make_mock_zero_gap_oracle(0.0),
+            method="M",
+            lower_bound=0.0,
+            upper_bound=100.0,
+            obbt_problem_count=1,
+            cycle_cut_count=1,
+            edge_minor_cut_count=1,
+            angle_envelope_count=1,
+            parametric_obbt_cut_count=1,
+            leaf_parametric_bundle=leaf_bundle,
+            leaf_parametric_status="PASS",
+        )
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=None,
+            pobbt=None,
+        )
+        leaf_id = "load_0_1_leaf_0"
+        scenario_cglp = MatpowerCGLPResult(
+            scenario_cut=ScenarioCut(
+                scenario="load_0_1",
+                coefficients=(0.0,) * layout.width,
+                constant=0.0,
+                leaf_count=1,
+                cglp_objective=0.0,
+                node_ids=(leaf_id,),
+            ),
+            certificates=(MatpowerCGLPCertificate(
+                node_id=leaf_id,
+                sigma_multipliers=(),
+                gamma_multipliers=(),
+                max_residual=0.0,
+            ),),
+            max_certificate_residual=0.0,
+        )
+        transfer_cut = MatpowerMasterCut(
+            coefficients=(0.0,) * layout.width,
+            constant=100.0,
+            source="luo_bnu_cglp_m_partition_reference_baseline",
+            selected_tap_vector=(0,),
+            scenario_names=("load_0_1",),
+            probabilities=(1.0,),
+            cglp_certificate_count=1,
+            max_cglp_certificate_residual=0.0,
+            raw_dual_row_count=1,
+            missing_dual_row_count=0,
+        )
+        selected_taps = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            selected_taps.append(tuple(tap_vector))
+            return replace(oracle_template, tap_vector=tuple(tap_vector))
+
+        with (
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "_initial_master_cuts",
+                return_value=(0.0, ()),
+            ),
+            patch.object(matpower_luo, "_solve_oracle", side_effect=solve_oracle),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=scenario_cglp,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_partition_reference_round",
+                return_value=matpower_luo._PartitionReferenceRound(
+                    status="PARTIAL",
+                    cuts=(transfer_cut,),
+                    leaf_solve_count=1,
+                    selection_failure_count=0,
+                    wall_seconds=0.01,
+                ),
+            ) as build_round,
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                relative_gap_tolerance=0.0,
+                max_iterations=2,
+                max_wall_seconds=None,
+                require_branching_certificate=False,
+                use_leaf_parametric_cuts=True,
+                partition_reference_max_rounds=1,
+            )
+
+        self.assertEqual(selected_taps, [(0,)])
+        self.assertEqual(build_round.call_count, 1)
+        self.assertEqual(result.evaluated_tap_vectors, ((0,),))
+        self.assertEqual(result.partition_reference_tap_vectors, ((0,),))
+        self.assertEqual(result.partition_reference_round_count, 1)
+        self.assertEqual(result.partition_reference_master_cut_count, 1)
+        self.assertEqual(result.partition_reference_leaf_solve_count, 1)
+        self.assertEqual(result.partition_reference_failure_count, 1)
+        self.assertEqual(result.strict_luo_status, "PASS")
+        self.assertEqual(result.integrated_kocuk_luo_status, "PASS")
+        self.assertEqual(result.status, "PARTIAL")
+        self.assertEqual(result.lower_bound, 100.0)
+        self.assertEqual(result.upper_bound, 100.0)
+
     def test_luo_aggregates_optional_cycle_sdp_solver_diagnostics(self):
         study = build_case5_study(taps=(-1, 0, 1))
         objective = 100.0

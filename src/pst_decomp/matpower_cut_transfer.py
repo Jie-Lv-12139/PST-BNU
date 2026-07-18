@@ -1,0 +1,220 @@
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Sequence
+
+from .matpower_luo_master import MatpowerMasterCut
+from .matpower_network import MatpowerPSTCase
+
+
+@dataclass(frozen=True)
+class MatpowerCutTransferEntry:
+    target_tap_vector: tuple[int, ...]
+    initial_master_value: float
+    source_baseline_value: float
+    source_pareto_value: float | None
+    partition_baseline_value: float | None
+    partition_pareto_value: float | None
+    source_pareto_lift: float | None
+    partition_baseline_lift: float | None
+    partition_pareto_lift: float | None
+    truth_objective: float | None
+    max_truth_violation: float | None
+
+
+@dataclass(frozen=True)
+class MatpowerCutTransferMatrix:
+    status: str
+    source_tap_vector: tuple[int, ...]
+    entries: tuple[MatpowerCutTransferEntry, ...]
+    truth_complete: bool
+    selected_cut_complete: bool
+    max_truth_violation: float
+
+
+def build_matpower_cut_transfer_matrix(
+    study: MatpowerPSTCase,
+    source_tap_vector: Sequence[int],
+    target_tap_vectors: Sequence[Sequence[int]],
+    *,
+    source_baseline_cut,
+    global_floor: float,
+    source_pareto_cuts: Sequence[tuple[Sequence[int], object]] = (),
+    partition_reference_pool=None,
+    initial_master_cuts: Sequence[MatpowerMasterCut] = (),
+    truth_objectives: Sequence[tuple[Sequence[int], float]] = (),
+    validity_tolerance: float = 1e-6,
+) -> MatpowerCutTransferMatrix:
+    """Build an explicit diagnostic matrix without generating tap products."""
+    source_tap = study.validate_tap_vector(source_tap_vector)
+    targets = tuple(
+        study.validate_tap_vector(target) for target in target_tap_vectors
+    )
+    if not targets or len(frozenset(targets)) != len(targets):
+        raise ValueError("cut-transfer targets must be nonempty and unique")
+    tolerance = float(validity_tolerance)
+    if not math.isfinite(tolerance) or tolerance < 0.0:
+        raise ValueError("cut-transfer validity tolerance must be nonnegative")
+    floor = float(global_floor)
+    if not math.isfinite(floor):
+        raise ValueError("cut-transfer global floor must be finite")
+    width = study.selector_layout.width
+    _validate_cut_width(source_baseline_cut, width)
+    master_cuts = tuple(initial_master_cuts)
+    for cut in master_cuts:
+        _validate_cut_width(cut, width)
+
+    source_pareto = _cut_map(study, source_pareto_cuts, width, "source Pareto")
+    truth = _truth_map(study, truth_objectives)
+    partition_rows = _partition_row_map(study, partition_reference_pool, width)
+    entries = ()
+    violations = ()
+    selected_complete = True
+    for target in targets:
+        y_target = study.selector_layout.encode(target)
+        initial_value = max(
+            (cut.value(y_target) for cut in master_cuts),
+            default=floor,
+        )
+        baseline_value = float(source_baseline_cut.value(y_target))
+        source_selected_cut = source_pareto.get(target)
+        source_selected_value = (
+            float(source_selected_cut.value(y_target))
+            if source_selected_cut is not None else None
+        )
+        partition_row = partition_rows.get(target)
+        partition_baseline_value = (
+            float(partition_row.cglp.scenario_cut.value(y_target))
+            if partition_row is not None and partition_row.cglp is not None
+            else None
+        )
+        partition_selected_value = (
+            float(partition_row.selected_cglp.scenario_cut.value(y_target))
+            if partition_row is not None
+            and partition_row.selected_cglp is not None
+            else None
+        )
+        selected_complete = selected_complete and all(
+            value is not None
+            for value in (
+                source_selected_value,
+                partition_baseline_value,
+                partition_selected_value,
+            )
+        )
+        truth_value = truth.get(target)
+        row_values = tuple(
+            value
+            for value in (
+                baseline_value,
+                source_selected_value,
+                partition_baseline_value,
+                partition_selected_value,
+            )
+            if value is not None
+        )
+        row_violation = (
+            max((value - truth_value for value in row_values), default=-math.inf)
+            if truth_value is not None else None
+        )
+        if row_violation is not None:
+            violations += (max(0.0, row_violation),)
+        entries += (
+            MatpowerCutTransferEntry(
+                target_tap_vector=target,
+                initial_master_value=initial_value,
+                source_baseline_value=baseline_value,
+                source_pareto_value=source_selected_value,
+                partition_baseline_value=partition_baseline_value,
+                partition_pareto_value=partition_selected_value,
+                source_pareto_lift=_difference(
+                    source_selected_value,
+                    baseline_value,
+                ),
+                partition_baseline_lift=_difference(
+                    partition_baseline_value,
+                    initial_value,
+                ),
+                partition_pareto_lift=_difference(
+                    partition_selected_value,
+                    initial_value,
+                ),
+                truth_objective=truth_value,
+                max_truth_violation=(
+                    max(0.0, row_violation)
+                    if row_violation is not None else None
+                ),
+            ),
+        )
+
+    truth_complete = frozenset(truth) >= frozenset(targets)
+    max_violation = max(violations, default=math.inf)
+    status = (
+        "PASS"
+        if truth_complete
+        and selected_complete
+        and max_violation <= tolerance
+        else "PARTIAL"
+    )
+    return MatpowerCutTransferMatrix(
+        status=status,
+        source_tap_vector=source_tap,
+        entries=entries,
+        truth_complete=truth_complete,
+        selected_cut_complete=selected_complete,
+        max_truth_violation=max_violation,
+    )
+
+
+def _cut_map(study, rows, width, label):
+    result = {}
+    for tap_vector, cut in rows:
+        tap = study.validate_tap_vector(tap_vector)
+        if tap in result:
+            raise ValueError(f"{label} taps must be unique")
+        _validate_cut_width(cut, width)
+        result[tap] = cut
+    return result
+
+
+def _truth_map(study, rows):
+    result = {}
+    for tap_vector, objective in rows:
+        tap = study.validate_tap_vector(tap_vector)
+        value = float(objective)
+        if tap in result or not math.isfinite(value):
+            raise ValueError("cut-transfer truth rows must be unique and finite")
+        result[tap] = value
+    return result
+
+
+def _partition_row_map(study, pool, width):
+    if pool is None:
+        return {}
+    result = {}
+    for row in pool.rows:
+        tap = study.selector_layout.decode(row.y_reference)
+        if tap in result:
+            raise ValueError("partition reference taps must be unique")
+        if row.cglp is not None:
+            _validate_cut_width(row.cglp.scenario_cut, width)
+        if row.selected_cglp is not None:
+            _validate_cut_width(row.selected_cglp.scenario_cut, width)
+        result[tap] = row
+    return result
+
+
+def _validate_cut_width(cut, width):
+    coefficients = tuple(cut.coefficients)
+    if len(coefficients) != width:
+        raise ValueError("cut-transfer row width must match the selector")
+    if (
+        not math.isfinite(float(cut.constant))
+        or any(not math.isfinite(float(value)) for value in coefficients)
+    ):
+        raise ValueError("cut-transfer rows must be finite")
+
+
+def _difference(value, baseline):
+    return None if value is None else float(value - baseline)

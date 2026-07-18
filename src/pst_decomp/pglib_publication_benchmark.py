@@ -497,6 +497,7 @@ def run_pglib_publication_benchmark(
     spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
+    partition_reference_max_rounds: int = 0,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -514,6 +515,18 @@ def run_pglib_publication_benchmark(
         raise ValueError(
             "Luo initial tap policy must be master_selected_only or "
             "zero_tap_then_master"
+        )
+    if (
+        isinstance(partition_reference_max_rounds, bool)
+        or not isinstance(partition_reference_max_rounds, int)
+        or partition_reference_max_rounds < 0
+    ):
+        raise ValueError(
+            "partition reference max rounds must be a nonnegative integer"
+        )
+    if partition_reference_max_rounds and not use_leaf_parametric_cuts:
+        raise ValueError(
+            "partition reference cuts require leaf-parametric cuts"
         )
     scenario_configuration = _normalise_publication_scenarios(
         study,
@@ -648,6 +661,10 @@ def run_pglib_publication_benchmark(
                 perspective_prepass_wall_fraction
             ),
         })
+    if partition_reference_max_rounds:
+        configuration["partition_reference_max_rounds"] = (
+            partition_reference_max_rounds
+        )
     if use_leaf_parametric_cuts:
         configuration.update({
             "use_leaf_parametric_cuts": "true",
@@ -810,6 +827,7 @@ def run_pglib_publication_benchmark(
             luo_initial_tap_policy,
             perspective_prepass_max_rounds,
             perspective_prepass_wall_fraction,
+            partition_reference_max_rounds,
             use_leaf_parametric_cuts,
             leaf_parametric_wall_fraction,
             leaf_artificial_penalty,
@@ -1120,6 +1138,7 @@ def _run_method(
     luo_initial_tap_policy="master_selected_only",
     perspective_prepass_max_rounds=0,
     perspective_prepass_wall_fraction=0.25,
+    partition_reference_max_rounds=0,
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
@@ -1237,6 +1256,9 @@ def _run_method(
         "perspective_prepass_max_rounds": perspective_prepass_max_rounds,
         "perspective_prepass_wall_fraction": (
             perspective_prepass_wall_fraction
+        ),
+        "partition_reference_max_rounds": (
+            partition_reference_max_rounds if method == "M" else 0
         ),
         "use_leaf_parametric_cuts": (
             use_leaf_parametric_cuts and method in {"B5", "M"}
@@ -1555,6 +1577,7 @@ def _luo_row(result: MatpowerLuoResult):
                 "leaf_feasibility_cut_refinement_solver_failure_count",
                 0,
             )
+            or getattr(result, "partition_reference_failure_count", 0)
             or getattr(result, "scenario_parallel_worker_failure_count", 0)
             else result.status
         ),
@@ -1596,6 +1619,7 @@ def _luo_row(result: MatpowerLuoResult):
                 "leaf_hard_recourse_strengthening_refinement_solve_count",
                 0,
             )
+            + getattr(result, "partition_reference_leaf_solve_count", 0)
         ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
@@ -1636,6 +1660,26 @@ def _luo_row(result: MatpowerLuoResult):
             (
                 "perspective_prepass_oracle",
                 getattr(result, "perspective_prepass_oracle_cut_count", 0),
+            ),
+            (
+                "partition_reference_round",
+                getattr(result, "partition_reference_round_count", 0),
+            ),
+            (
+                "partition_reference_master",
+                getattr(result, "partition_reference_master_cut_count", 0),
+            ),
+            (
+                "partition_reference_leaf_solve",
+                getattr(result, "partition_reference_leaf_solve_count", 0),
+            ),
+            (
+                "partition_reference_selection_failure",
+                getattr(
+                    result,
+                    "partition_reference_selection_failure_count",
+                    0,
+                ),
             ),
             (
                 "leaf_parametric_master",

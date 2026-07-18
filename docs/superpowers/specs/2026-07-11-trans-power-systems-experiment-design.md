@@ -813,6 +813,63 @@ Current gate ledger:
   implemented. Publication-scale repeated G3 rows, held-out G4 results, and the
   complete manuscript evidence package remain open.
 
+## 2026-07-18 Pure Cut-Transfer Gate
+
+The immediate algorithmic priority is cross-tap lower-bound transfer, not more
+scenario counts or repeated small-domain timing. The accepted implementation
+path is restricted to the existing Kocuk-Luo theory:
+
+1. recover native canonical-SOCP duals on an audited optimal face;
+2. retain every baseline dual row;
+3. reuse completed Kocuk continuous leaf partitions at current master points;
+4. rerun the ordinary Luo CGLP and ambiguity aggregation;
+5. request a new full Kocuk/AC oracle only after these reference cuts fail to
+   close or move the master.
+
+No direct-disjunction/perspective MISOCP block is embedded in the master in this
+phase. The hybrid proposal is deferred unless the pure conic-dual path is shown
+insufficient by the declared gate, not by an isolated weak-cut example.
+
+The executable controls are `partition_reference_max_rounds` on M together
+with `use_leaf_parametric_cuts=true`. Publication and DRO entry points thread
+the same control. A reference round is not an oracle visit: it creates no AC
+solve and no spatial branch, but every inherited-leaf SOCP solve is counted in
+model-work and wall ledgers. The baseline and native selected CGLP rows have
+distinct source labels and the baseline is never replaced.
+
+The first formal transfer instance must be pre-screened, before method timing,
+to have a nonzero B1-optimal tap and must use either 4 PST x 3 taps or 3 PST x 5
+taps with every PST on a network cycle. B1 may materialize the Cartesian domain
+only as the independent truth audit. M, its separator, references, floors, and
+stopping logic may not call `tap_vectors()`.
+
+The gate is `PASS` only if all of the following hold in one immutable artifact:
+
+- M and independent B1 select the same nonzero tap and agree in objective to
+  the declared global tolerance;
+- strict Luo, integrated Kocuk-Luo, final branching certificate, and selected-
+  tap AC balance/limit checks all pass;
+- all enabled native dual selections and inherited-partition CGLPs pass their
+  stationarity, cone, face, dual-gap, and multiplier-residual audits;
+- full Kocuk/AC oracle visits are at most 30% of the complete tap-vector count;
+- oracle calls fall materially relative to the baseline M row under the same
+  budgets;
+- the cut-transfer matrix reports the initial envelope, source baseline,
+  source Pareto, inherited-partition baseline, inherited-partition Pareto, and
+  B1 truth at every declared diagnostic target;
+- ablation shows that native dual selection and inherited-partition reference
+  separation lift unvisited master bounds. The deferred hybrid row is labeled
+  `NOT_RUN_THEORY_PURITY`, not silently folded into the full method.
+
+Current status is `PARTIAL`. Native dual-face and inherited-partition code,
+factorized M integration, counters, publication/DRO threading, and a no-
+Cartesian matrix builder are implemented. The minimal case5 validity test
+passes against all nine independent AC objectives. A direct M diagnostic used
+one inherited reference round and moved the master, but it still required a
+second full oracle and ended at the iteration limit; two selected rows failed
+on that particular inherited tree. No 4x3 or 3x5 formal gate has run. Therefore
+the method is not yet called non-enumerative scalable closure.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting

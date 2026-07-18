@@ -100,6 +100,11 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=0.25,
     )
+    parser.add_argument(
+        "--partition-reference-max-rounds",
+        type=int,
+        default=0,
+    )
     parser.add_argument("--use-leaf-parametric-cuts", action="store_true")
     parser.add_argument(
         "--leaf-parametric-wall-fraction",
@@ -186,6 +191,9 @@ def main() -> None:
         ),
         perspective_prepass_wall_fraction=(
             args.perspective_prepass_wall_fraction
+        ),
+        partition_reference_max_rounds=(
+            args.partition_reference_max_rounds
         ),
         use_leaf_parametric_cuts=args.use_leaf_parametric_cuts,
         leaf_parametric_wall_fraction=(

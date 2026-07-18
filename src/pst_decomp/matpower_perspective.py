@@ -31,6 +31,10 @@ from .matpower_perspective_solver import (
     run_perspective_batch,
     solve_perspective_problem,
 )
+from .matpower_perspective_dual_selection import (
+    MatpowerConicReferenceSelection,
+    select_conic_kkt_reference_cut,
+)
 from .matpower_semantics import supported_angle_interval
 from .parametric_obbt import ParametricOBBTCut
 from .spatial_branching import Bounds
@@ -58,6 +62,12 @@ class MatpowerPerspectiveRecourseCut:
     artificial_penalty: float = 0.0
     softened_constraint_count: int = 0
     numerical_profile: str = "default"
+    selection_mode: str = "baseline"
+    reference_id: str | None = None
+    reference_improvement: float | None = None
+    stationarity_residual: float | None = None
+    cone_residual: float | None = None
+    explicit_certification_margin: float | None = None
 
     @property
     def dual_scale(self) -> float:
@@ -78,6 +88,8 @@ class MatpowerPerspectiveRecourseCut:
 
     @property
     def certification_margin(self) -> float:
+        if self.explicit_certification_margin is not None:
+            return self.explicit_certification_margin
         return (
             self.dual_objective_gap
             + RECOURSE_DUAL_RELATIVE_SAFETY * self.dual_scale
@@ -90,6 +102,25 @@ class MatpowerPerspectiveRecourseCut:
         return float(
             self.constant
             + sum(coefficient * float(value) for coefficient, value in zip(self.coefficients, y))
+        )
+
+
+@dataclass(frozen=True)
+class MatpowerPerspectiveReferenceCutBundle:
+    baseline_cut: MatpowerPerspectiveRecourseCut
+    selected_cut: MatpowerPerspectiveRecourseCut | None
+    selection: MatpowerConicReferenceSelection
+
+    @property
+    def status(self) -> str:
+        return self.selection.status
+
+    @property
+    def cuts(self) -> tuple[MatpowerPerspectiveRecourseCut, ...]:
+        return (
+            (self.baseline_cut,)
+            if self.selected_cut is None
+            else (self.baseline_cut, self.selected_cut)
         )
 
 
@@ -493,6 +524,7 @@ class _PerspectiveModel:
     variables: _PerspectiveVariables
     x_names: tuple[str, ...]
     y_anchor: tuple[float, ...]
+    selector_parameter: cp.Parameter
     objective_constant: float
     objective_sign: float
     selector_block_sizes: tuple[int, ...]
@@ -619,6 +651,170 @@ def solve_matpower_perspective_recourse_cut(
         model,
         time_limit_seconds,
         numerical_profile=numerical_profile,
+    )
+
+
+def solve_matpower_perspective_reference_cut(
+    study: MatpowerPSTCase,
+    y_anchor: Sequence[float],
+    y_reference: Sequence[float],
+    *,
+    reference_id: str,
+    bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+    objective_tolerance: float = 1e-5,
+    feasibility_tolerance: float = 1e-7,
+    reference_linf_weight: float = 1e-6,
+    artificial_penalty: float | None = None,
+    time_limit_seconds: float | None = None,
+    numerical_profile: str = "default",
+) -> MatpowerPerspectiveReferenceCutBundle:
+    """Return the baseline row and an optimal-face reference row.
+
+    The baseline is intentionally never replaced.  Reference selection only
+    chooses another dual feasible representative of the same anchor SOCP.
+    """
+    return solve_matpower_perspective_reference_cuts(
+        study,
+        y_anchor,
+        ((reference_id, y_reference),),
+        bounds=bounds,
+        parametric_obbt_cuts=parametric_obbt_cuts,
+        cycle_mccormick_cuts=cycle_mccormick_cuts,
+        cycle_sdp_cuts=cycle_sdp_cuts,
+        objective_tolerance=objective_tolerance,
+        feasibility_tolerance=feasibility_tolerance,
+        reference_linf_weight=reference_linf_weight,
+        artificial_penalty=artificial_penalty,
+        time_limit_seconds=time_limit_seconds,
+        numerical_profile=numerical_profile,
+    )[0]
+
+
+def solve_matpower_perspective_reference_cuts(
+    study: MatpowerPSTCase,
+    y_anchor: Sequence[float],
+    reference_points: Sequence[tuple[str, Sequence[float]]],
+    *,
+    bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+    objective_tolerance: float = 1e-5,
+    feasibility_tolerance: float = 1e-7,
+    reference_linf_weight: float = 1e-6,
+    artificial_penalty: float | None = None,
+    time_limit_seconds: float | None = None,
+    numerical_profile: str = "default",
+) -> tuple[MatpowerPerspectiveReferenceCutBundle, ...]:
+    """Select several reference rows after one baseline SOCP solve."""
+    points = tuple(
+        (reference_id, _normalise_anchor(study, reference))
+        for reference_id, reference in reference_points
+    )
+    if not points:
+        raise ValueError("reference cut pool requires at least one point")
+    reference_ids = tuple(reference_id for reference_id, _point in points)
+    if (
+        any(not isinstance(reference_id, str) or not reference_id.strip()
+            for reference_id in reference_ids)
+        or len(frozenset(reference_ids)) != len(reference_ids)
+    ):
+        raise ValueError("reference ids must be unique nonempty strings")
+
+    start = time.perf_counter()
+    wall_limit = normalise_perspective_time_limit(time_limit_seconds)
+    deadline = None if wall_limit is None else start + wall_limit
+    anchor = _normalise_anchor(study, y_anchor)
+    penalty = (
+        None
+        if artificial_penalty is None
+        else _normalise_artificial_penalty(artificial_penalty)
+    )
+    model = _build_problem(
+        study,
+        anchor,
+        bounds or build_matpower_root_bounds(study),
+        variable_name=None,
+        sense="lower",
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
+        artificial_penalty=penalty,
+    )
+    baseline_cut = _solve_recourse_model_cut(
+        model,
+        _remaining_perspective_time(deadline),
+        numerical_profile=numerical_profile,
+    )
+    bundles: tuple[MatpowerPerspectiveReferenceCutBundle, ...] = ()
+    for reference_id, reference in points:
+        selection = select_conic_kkt_reference_cut(
+            model.problem,
+            model.selector_parameter,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=model.selector_block_sizes,
+            baseline_coefficients=baseline_cut.coefficients,
+            baseline_constant=baseline_cut.constant,
+            primal_objective=baseline_cut.primal_objective,
+            source_dual_objective=baseline_cut.dual_objective,
+            reference_id=reference_id,
+            objective_tolerance=objective_tolerance,
+            feasibility_tolerance=feasibility_tolerance,
+            reference_linf_weight=reference_linf_weight,
+            time_limit_seconds=_remaining_perspective_time(deadline),
+        )
+        selected_cut = _selected_reference_recourse_cut(
+            baseline_cut,
+            selection,
+            anchor=anchor,
+            numerical_profile=numerical_profile,
+        )
+        bundles += (
+            MatpowerPerspectiveReferenceCutBundle(
+                baseline_cut=baseline_cut,
+                selected_cut=selected_cut,
+                selection=selection,
+            ),
+        )
+    return bundles
+
+
+def _selected_reference_recourse_cut(
+    baseline_cut,
+    selection,
+    *,
+    anchor,
+    numerical_profile,
+):
+    if not selection.success:
+        return None
+    assert selection.coefficients is not None
+    assert selection.constant is not None
+    assert selection.raw_anchor_support is not None
+    assert selection.original_dual_gap is not None
+    assert selection.certification_margin is not None
+    return MatpowerPerspectiveRecourseCut(
+        coefficients=selection.coefficients,
+        constant=selection.constant,
+        anchor=anchor,
+        primal_objective=baseline_cut.primal_objective,
+        dual_objective=selection.raw_anchor_support,
+        dual_objective_gap=selection.original_dual_gap,
+        solver_status=selection.solver_status,
+        artificial_slack=baseline_cut.artificial_slack,
+        artificial_penalty=baseline_cut.artificial_penalty,
+        softened_constraint_count=baseline_cut.softened_constraint_count,
+        numerical_profile=numerical_profile,
+        selection_mode="kkt_optimal_face_reference",
+        reference_id=selection.reference_id,
+        reference_improvement=selection.reference_improvement,
+        stationarity_residual=selection.stationarity_residual,
+        cone_residual=selection.cone_residual,
+        explicit_certification_margin=selection.certification_margin,
     )
 
 
@@ -1046,6 +1242,7 @@ def _build_problem(
         variables=variables,
         x_names=names,
         y_anchor=tuple(y_anchor),
+        selector_parameter=y,
         objective_constant=objective_constant,
         objective_sign=objective_sign,
         selector_block_sizes=layout.block_sizes,
@@ -1069,6 +1266,17 @@ def _normalise_artificial_penalty(value) -> float:
     if not math.isfinite(penalty) or penalty <= 0.0:
         raise ValueError("artificial recourse penalty must be finite and positive")
     return penalty
+
+
+def _remaining_perspective_time(deadline: float | None) -> float | None:
+    if deadline is None:
+        return None
+    remaining = deadline - time.perf_counter()
+    if remaining <= 0.0:
+        raise PerspectiveTimeLimit(
+            "perspective reference-cut wall budget expired"
+        )
+    return remaining
 
 
 def _soften_constraint(constraint, artificial_slack) -> tuple[Any, ...]:

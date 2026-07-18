@@ -1,0 +1,120 @@
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from pst_decomp.luo_mehrotra_decomposition import ScenarioCut
+from pst_decomp.matpower_case import load_pglib_case
+from pst_decomp.matpower_cglp import MatpowerCGLPCertificate, MatpowerCGLPResult
+from pst_decomp.matpower_cut_transfer import build_matpower_cut_transfer_matrix
+from pst_decomp.matpower_luo_master import MatpowerMasterCut
+from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+
+
+CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
+
+
+def cut(constant):
+    return ScenarioCut(
+        scenario="case5",
+        coefficients=(0.0, 0.0, 0.0),
+        constant=float(constant),
+        leaf_count=1,
+        cglp_objective=float(constant),
+        node_ids=("leaf_0",),
+    )
+
+
+def cglp(constant):
+    return MatpowerCGLPResult(
+        scenario_cut=cut(constant),
+        certificates=(MatpowerCGLPCertificate(
+            node_id="leaf_0",
+            sigma_multipliers=(),
+            gamma_multipliers=(),
+            max_residual=0.0,
+        ),),
+        max_certificate_residual=0.0,
+    )
+
+
+class MatpowerCutTransferTests(unittest.TestCase):
+    def setUp(self):
+        self.study = MatpowerPSTCase(
+            network=load_pglib_case(CASE_PATH),
+            pst_devices=(PSTDevice(5, (-1, 0, 1), 1.0),),
+        )
+        self.targets = ((-1,), (0,), (1,))
+
+    def test_matrix_compares_all_pure_cut_families_without_enumerating(self):
+        rows = tuple(
+            SimpleNamespace(
+                y_reference=self.study.selector_layout.encode(target),
+                cglp=cglp(3.0),
+                selected_cglp=cglp(4.0),
+            )
+            for target in self.targets
+        )
+        pool = SimpleNamespace(rows=rows)
+        master = MatpowerMasterCut(
+            coefficients=(0.0, 0.0, 0.0),
+            constant=0.5,
+            source="initial",
+            selected_tap_vector=None,
+            scenario_names=("case5",),
+            probabilities=(1.0,),
+            cglp_certificate_count=0,
+            max_cglp_certificate_residual=0.0,
+            raw_dual_row_count=0,
+            missing_dual_row_count=0,
+        )
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("cut-transfer audit enumerated taps"),
+        ):
+            matrix = build_matpower_cut_transfer_matrix(
+                self.study,
+                (0,),
+                self.targets,
+                source_baseline_cut=cut(1.0),
+                source_pareto_cuts=tuple(
+                    (target, cut(2.0)) for target in self.targets
+                ),
+                partition_reference_pool=pool,
+                initial_master_cuts=(master,),
+                global_floor=0.0,
+                truth_objectives=tuple(
+                    (target, 10.0) for target in self.targets
+                ),
+            )
+
+        self.assertEqual(matrix.status, "PASS")
+        self.assertTrue(matrix.truth_complete)
+        self.assertTrue(matrix.selected_cut_complete)
+        self.assertEqual(matrix.max_truth_violation, 0.0)
+        self.assertEqual(len(matrix.entries), 3)
+        self.assertTrue(all(row.source_pareto_lift == 1.0 for row in matrix.entries))
+        self.assertTrue(
+            all(row.partition_baseline_lift == 2.5 for row in matrix.entries)
+        )
+        self.assertTrue(
+            all(row.partition_pareto_lift == 3.5 for row in matrix.entries)
+        )
+
+    def test_missing_selected_family_keeps_matrix_partial(self):
+        matrix = build_matpower_cut_transfer_matrix(
+            self.study,
+            (0,),
+            self.targets,
+            source_baseline_cut=cut(1.0),
+            truth_objectives=tuple((target, 10.0) for target in self.targets),
+            global_floor=0.0,
+        )
+
+        self.assertEqual(matrix.status, "PARTIAL")
+        self.assertFalse(matrix.selected_cut_complete)
+
+
+if __name__ == "__main__":
+    unittest.main()

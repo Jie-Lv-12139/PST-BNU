@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from pst_decomp.matpower_dro_experiment import (
+    DROTrainingSolverConfiguration,
     MatpowerDROExperimentCheckpoint,
     render_matpower_dro_experiment_report,
     run_matpower_dro_experiment,
@@ -109,6 +110,7 @@ class MatpowerDROExperimentTests(unittest.TestCase):
             spatial_continuation_wall_fraction=0.5,
             branching_certificate_wall_fraction=0.2,
             luo_initial_tap_policy="zero_tap_then_master",
+            partition_reference_max_rounds=3,
             use_leaf_parametric_cuts=True,
             leaf_parametric_wall_fraction=0.35,
             leaf_local_parametric_obbt_max_targets=2,
@@ -149,6 +151,12 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         )
         self.assertTrue(
             all(
+                call["partition_reference_max_rounds"] == 3
+                for call in solve_calls
+            )
+        )
+        self.assertTrue(
+            all(
                 call["leaf_parametric_wall_fraction"] == 0.35
                 for call in solve_calls
             )
@@ -169,6 +177,16 @@ class MatpowerDROExperimentTests(unittest.TestCase):
         self.assertEqual(result.test_evaluation.parallel_workers_effective, 1)
         self.assertTrue(
             result.training_solver_configuration.use_leaf_parametric_cuts
+        )
+        self.assertEqual(
+            result.training_solver_configuration.partition_reference_max_rounds,
+            3,
+        )
+        solver_record = result.training_solver_configuration.to_record()
+        self.assertEqual(solver_record["partition_reference_max_rounds"], 3)
+        self.assertEqual(
+            DROTrainingSolverConfiguration.from_record(solver_record),
+            result.training_solver_configuration,
         )
         self.assertEqual(
             result.training_solver_configuration.initial_tap_policy,

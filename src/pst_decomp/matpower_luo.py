@@ -35,6 +35,7 @@ from .matpower_leaf_parametric import (
     MatpowerLeafParametricBundle,
     solve_matpower_leaf_parametric_bundle,
     solve_matpower_leaf_parametric_cglp,
+    solve_matpower_leaf_partition_reference_pool,
 )
 from .matpower_network import MatpowerPSTCase
 from .matpower_luo_master import (
@@ -236,6 +237,13 @@ class MatpowerLuoResult:
     perspective_prepass_batch_wall_seconds: float = 0.0
     perspective_prepass_work_seconds: float = 0.0
     perspective_prepass_tap_vectors: tuple[tuple[int, ...], ...] = ()
+    partition_reference_round_count: int = 0
+    partition_reference_master_cut_count: int = 0
+    partition_reference_leaf_solve_count: int = 0
+    partition_reference_failure_count: int = 0
+    partition_reference_selection_failure_count: int = 0
+    partition_reference_wall_seconds: float = 0.0
+    partition_reference_tap_vectors: tuple[tuple[int, ...], ...] = ()
     leaf_parametric_master_cut_count: int = 0
     leaf_parametric_oracle_count: int = 0
     leaf_parametric_frontier_leaf_count: int = 0
@@ -397,6 +405,15 @@ class _AggregatedLuoCutBundle:
     cut: MatpowerMasterCut
     probabilities: tuple[float, ...]
     backing_oracles: tuple[MatpowerLuoOracle, ...]
+
+
+@dataclass(frozen=True)
+class _PartitionReferenceRound:
+    status: str
+    cuts: tuple[MatpowerMasterCut, ...]
+    leaf_solve_count: int
+    selection_failure_count: int
+    wall_seconds: float
 
 
 class _ScenarioOracleExecutor:
@@ -752,6 +769,7 @@ def solve_matpower_luo_decomposition(
     spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
+    partition_reference_max_rounds: int = 0,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -787,8 +805,13 @@ def solve_matpower_luo_decomposition(
     prepass_wall_fraction = _normalise_perspective_prepass_wall_fraction(
         perspective_prepass_wall_fraction
     )
+    partition_round_limit = _normalise_partition_reference_rounds(
+        partition_reference_max_rounds
+    )
     if prepass_round_limit and method not in {"B5", "M"}:
         raise ValueError("perspective prepass requires method B5 or M")
+    if partition_round_limit and method != "M":
+        raise ValueError("partition reference cuts require method M")
     leaf_parametric_fraction = _normalise_leaf_parametric_wall_fraction(
         leaf_parametric_wall_fraction
     )
@@ -807,6 +830,10 @@ def solve_matpower_luo_decomposition(
     )
     if use_leaf_parametric_cuts and method not in {"B5", "M"}:
         raise ValueError("leaf-parametric cuts require method B5 or M")
+    if partition_round_limit and not use_leaf_parametric_cuts:
+        raise ValueError(
+            "partition reference cuts require leaf-parametric cuts"
+        )
     scenario_executor = _ScenarioOracleExecutor(
         workers=scenario_parallel_workers,
         backend=scenario_parallel_backend,
@@ -899,6 +926,16 @@ def solve_matpower_luo_decomposition(
     perspective_prepass_deadline: float | None = None
     perspective_prepass_batch_wall_seconds = 0.0
     perspective_prepass_work_seconds = 0.0
+    partition_oracle_sets: tuple[tuple[MatpowerLuoOracle, ...], ...] = ()
+    partition_reference_keys: set[
+        tuple[tuple[tuple[int, ...], ...], tuple[int, ...]]
+    ] = set()
+    partition_reference_taps: tuple[tuple[int, ...], ...] = ()
+    partition_reference_cuts: tuple[MatpowerMasterCut, ...] = ()
+    partition_reference_leaf_solves = 0
+    partition_reference_failures = 0
+    partition_reference_selection_failures = 0
+    partition_reference_wall_seconds = 0.0
     termination_reason = ""
     master = solve_factorized_master(
         study,
@@ -986,6 +1023,73 @@ def solve_matpower_luo_decomposition(
                     break
                 if (
                     master.selected_tap_vector == prepass_tap
+                    and not _master_lb_improved(
+                        master.lower_bound,
+                        previous_master.lower_bound,
+                    )
+                ):
+                    break
+            if master.status != "optimal":
+                termination_reason = "master_infeasible"
+                break
+        if (
+            not initial_iteration
+            and partition_round_limit
+            and partition_oracle_sets
+            and (
+                iteration_limit is None
+                or len(iterations) < iteration_limit
+            )
+        ):
+            source_oracles = partition_oracle_sets[-1]
+            source_signature = tuple(
+                oracle.tap_vector for oracle in source_oracles
+            )
+            while len(partition_reference_taps) < partition_round_limit:
+                reference_tap = master.selected_tap_vector
+                reference_key = (source_signature, reference_tap)
+                if reference_key in partition_reference_keys:
+                    break
+                if deadline is not None and time.perf_counter() >= deadline:
+                    break
+                partition_round = _build_partition_reference_round(
+                    contexts=contexts,
+                    oracles=source_oracles,
+                    reference_tap=reference_tap,
+                    nominal=nominal,
+                    total_variation_radius=total_variation_radius,
+                    artificial_penalty=leaf_penalty,
+                    deadline=deadline,
+                )
+                partition_reference_keys.add(reference_key)
+                partition_reference_taps += (reference_tap,)
+                partition_reference_leaf_solves += (
+                    partition_round.leaf_solve_count
+                )
+                partition_reference_failures += (
+                    partition_round.status != "PASS"
+                )
+                partition_reference_selection_failures += (
+                    partition_round.selection_failure_count
+                )
+                partition_reference_wall_seconds += (
+                    partition_round.wall_seconds
+                )
+                if not partition_round.cuts:
+                    break
+                previous_master = master
+                cuts += partition_round.cuts
+                partition_reference_cuts += partition_round.cuts
+                master = solve_factorized_master(
+                    study,
+                    cuts,
+                    global_floor,
+                    excluded_tap_vectors=excluded_tap_vectors,
+                )
+                if master.status != "optimal":
+                    break
+                if (
+                    master.selected_tap_vector == reference_tap
                     and not _master_lb_improved(
                         master.lower_bound,
                         previous_master.lower_bound,
@@ -1102,6 +1206,14 @@ def solve_matpower_luo_decomposition(
                 termination_reason = "iteration_limit"
                 break
             continue
+        if (
+            partition_round_limit
+            and all(
+                _oracle_has_complete_leaf_parametric_bundle(oracle)
+                for oracle in scenario_oracles
+            )
+        ):
+            partition_oracle_sets += (scenario_oracles,)
         finite_upper = all(math.isfinite(value) for value in scenario_upper)
         upper_probabilities: tuple[float, ...] = ()
         if finite_upper:
@@ -1606,9 +1718,23 @@ def solve_matpower_luo_decomposition(
         and relative_gap <= relative_gap_tolerance
         and strict_luo == "PASS"
         and (method == "B3" or integrated == "PASS")
+        and partition_reference_failures == 0
     )
     cglp_cuts = tuple(cut for cut in cuts if cut.source.startswith("luo_bnu_cglp"))
     certificate_oracles = oracles[len(main_loop_oracles):]
+    base_oracle_policy = (
+        "initial_tap_then_perspective_prepass_then_master_selected"
+        if initial_tap is not None and prepass_round_limit
+        else "perspective_prepass_then_master_selected"
+        if prepass_round_limit
+        else "initial_tap_then_master_selected"
+        if initial_tap is not None
+        else "master_selected_tap_only"
+    )
+    oracle_policy = (
+        f"{base_oracle_policy}_with_inherited_partition_reference_screening"
+        if partition_round_limit else base_oracle_policy
+    )
     scenario_executor.close()
     return MatpowerLuoResult(
         status="PASS" if success else "PARTIAL",
@@ -1706,15 +1832,7 @@ def solve_matpower_luo_decomposition(
         scenario_count=len(contexts),
         final_worst_case_probabilities=incumbent_probabilities,
         evaluated_tap_vectors=evaluated,
-        oracle_policy=(
-            "initial_tap_then_perspective_prepass_then_master_selected"
-            if initial_tap is not None and prepass_round_limit
-            else "perspective_prepass_then_master_selected"
-            if prepass_round_limit
-            else "initial_tap_then_master_selected"
-            if initial_tap is not None
-            else "master_selected_tap_only"
-        ),
+        oracle_policy=oracle_policy,
         initial_tap_vector=initial_tap,
         selector_encoding="factorized_per_pst_one_hot",
         selector_binary_count=layout.width,
@@ -1862,6 +1980,19 @@ def solve_matpower_luo_decomposition(
         ),
         perspective_prepass_work_seconds=perspective_prepass_work_seconds,
         perspective_prepass_tap_vectors=perspective_prepass_taps,
+        partition_reference_round_count=len(partition_reference_taps),
+        partition_reference_master_cut_count=len(partition_reference_cuts),
+        partition_reference_leaf_solve_count=(
+            partition_reference_leaf_solves
+        ),
+        partition_reference_failure_count=partition_reference_failures,
+        partition_reference_selection_failure_count=(
+            partition_reference_selection_failures
+        ),
+        partition_reference_wall_seconds=(
+            partition_reference_wall_seconds
+        ),
+        partition_reference_tap_vectors=partition_reference_taps,
         leaf_parametric_master_cut_count=sum(
             "leaf_parametric" in cut.source for cut in cglp_cuts
         ),
@@ -2313,6 +2444,14 @@ def _normalise_perspective_prepass_rounds(value):
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         raise ValueError(
             "perspective prepass max rounds must be a nonnegative integer"
+        )
+    return value
+
+
+def _normalise_partition_reference_rounds(value):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(
+            "partition reference max rounds must be a nonnegative integer"
         )
     return value
 
@@ -2781,6 +2920,218 @@ def _oracle_cglp_raw_dual_row_count(oracle) -> int:
     if _oracle_has_complete_leaf_parametric_bundle(oracle):
         return oracle.leaf_parametric_bundle.softened_dual_row_count
     return oracle.raw_dual_row_count
+
+
+def _build_partition_reference_round(
+    *,
+    contexts,
+    oracles,
+    reference_tap,
+    nominal,
+    total_variation_radius,
+    artificial_penalty,
+    deadline,
+):
+    """Separate the current master point over inherited Kocuk leaves."""
+    start = time.perf_counter()
+    if not contexts or len(contexts) != len(oracles):
+        return _PartitionReferenceRound(
+            status="PARTIAL",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+        )
+    layout = contexts[0].study.selector_layout
+    try:
+        normalized_tap = contexts[0].study.validate_tap_vector(reference_tap)
+    except ValueError:
+        return _PartitionReferenceRound(
+            status="PARTIAL",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+        )
+    if any(
+        context.study.selector_layout.block_sizes != layout.block_sizes
+        or oracle.scenario_name != context.name
+        or not _oracle_has_complete_leaf_parametric_bundle(oracle)
+        for context, oracle in zip(contexts, oracles)
+    ):
+        return _PartitionReferenceRound(
+            status="PARTIAL",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+        )
+
+    y_reference = tuple(float(value) for value in layout.encode(normalized_tap))
+    pools = ()
+    leaf_solve_count = 0
+    selection_failure_count = 0
+    for index, (context, oracle) in enumerate(zip(contexts, oracles)):
+        remaining = (
+            deadline - time.perf_counter() if deadline is not None else None
+        )
+        if remaining is not None and remaining <= 0.0:
+            return _PartitionReferenceRound(
+                status="TIME_LIMIT",
+                cuts=(),
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=selection_failure_count,
+                wall_seconds=time.perf_counter() - start,
+            )
+        scenario_wall = (
+            remaining / (len(contexts) - index)
+            if remaining is not None else None
+        )
+        try:
+            pool = solve_matpower_leaf_partition_reference_pool(
+                context.study,
+                oracle.leaf_parametric_bundle,
+                (("current_master", y_reference),),
+                scenario=context.name,
+                parametric_obbt_cuts=(
+                    context.pobbt.cuts if context.pobbt is not None else ()
+                ),
+                artificial_penalty=artificial_penalty,
+                max_wall_seconds=scenario_wall,
+            )
+        except ValueError:
+            return _PartitionReferenceRound(
+                status="PARTIAL",
+                cuts=(),
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=selection_failure_count,
+                wall_seconds=time.perf_counter() - start,
+            )
+        pools += (pool,)
+        leaf_solve_count += pool.attempted_leaf_solve_count
+        selection_failure_count += pool.selection_failure_count
+        if (
+            pool.status != "PASS"
+            or len(pool.rows) != 1
+            or pool.rows[0].status != "PASS"
+            or pool.rows[0].cglp is None
+        ):
+            return _PartitionReferenceRound(
+                status=pool.status,
+                cuts=(),
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=selection_failure_count,
+                wall_seconds=time.perf_counter() - start,
+            )
+
+    baseline_cglps = tuple(pool.rows[0].cglp for pool in pools)
+    baseline_cut = _aggregate_partition_reference_cglps(
+        cglps=baseline_cglps,
+        rows=tuple(pool.rows[0] for pool in pools),
+        y_reference=y_reference,
+        reference_tap=normalized_tap,
+        nominal=nominal,
+        total_variation_radius=total_variation_radius,
+        source="luo_bnu_cglp_m_partition_reference_baseline",
+        selected=False,
+    )
+    if baseline_cut is None:
+        return _PartitionReferenceRound(
+            status="PARTIAL",
+            cuts=(),
+            leaf_solve_count=leaf_solve_count,
+            selection_failure_count=selection_failure_count,
+            wall_seconds=time.perf_counter() - start,
+        )
+
+    selected_cglps = tuple(pool.rows[0].selected_cglp for pool in pools)
+    selected_cut = _aggregate_partition_reference_cglps(
+        cglps=selected_cglps,
+        rows=tuple(pool.rows[0] for pool in pools),
+        y_reference=y_reference,
+        reference_tap=normalized_tap,
+        nominal=nominal,
+        total_variation_radius=total_variation_radius,
+        source="luo_bnu_cglp_m_partition_reference_native_pareto",
+        selected=True,
+    )
+    cuts = (baseline_cut,) + (
+        (selected_cut,) if selected_cut is not None else ()
+    )
+    return _PartitionReferenceRound(
+        status="PASS" if selected_cut is not None else "PARTIAL",
+        cuts=cuts,
+        leaf_solve_count=leaf_solve_count,
+        selection_failure_count=selection_failure_count,
+        wall_seconds=time.perf_counter() - start,
+    )
+
+
+def _aggregate_partition_reference_cglps(
+    *,
+    cglps,
+    rows,
+    y_reference,
+    reference_tap,
+    nominal,
+    total_variation_radius,
+    source,
+    selected,
+):
+    if (
+        not cglps
+        or len(cglps) != len(rows)
+        or len(cglps) != len(nominal)
+        or any(cglp is None for cglp in cglps)
+    ):
+        return None
+    resolved = tuple(cglp for cglp in cglps if cglp is not None)
+    if any(
+        not cglp.certificates
+        or not math.isfinite(cglp.max_certificate_residual)
+        or cglp.max_certificate_residual > 1e-7
+        or len(cglp.scenario_cut.coefficients) != len(y_reference)
+        or not math.isfinite(cglp.scenario_cut.constant)
+        or any(
+            not math.isfinite(coefficient)
+            for coefficient in cglp.scenario_cut.coefficients
+        )
+        or not math.isfinite(cglp.scenario_cut.value(y_reference))
+        for cglp in resolved
+    ):
+        return None
+    values = tuple(
+        cglp.scenario_cut.value(y_reference) for cglp in resolved
+    )
+    probabilities = solve_worst_case_distribution(
+        values,
+        nominal=nominal,
+        total_variation_radius=total_variation_radius,
+    )
+    aggregate = aggregate_scenario_cuts(
+        probabilities=probabilities,
+        scenario_cuts=tuple(cglp.scenario_cut for cglp in resolved),
+    )
+    raw_row_count = sum(
+        row.selected_row_count if selected else len(row.leaf_baseline_cuts)
+        for row in rows
+    )
+    return MatpowerMasterCut(
+        coefficients=aggregate.coefficients,
+        constant=aggregate.constant,
+        source=source,
+        selected_tap_vector=reference_tap,
+        scenario_names=aggregate.scenario_names,
+        probabilities=aggregate.probabilities,
+        cglp_certificate_count=sum(
+            len(cglp.certificates) for cglp in resolved
+        ),
+        max_cglp_certificate_residual=max(
+            cglp.max_certificate_residual for cglp in resolved
+        ),
+        raw_dual_row_count=raw_row_count,
+        missing_dual_row_count=0,
+    )
 
 
 def _build_aggregated_selected_perspective_cut(
