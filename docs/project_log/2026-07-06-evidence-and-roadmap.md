@@ -3655,3 +3655,32 @@ large run for a valid decomposition.
 - This closes the case30 stress-DRO held-out value gate. It materially improves
   the paper package but does not by itself close cross-case transfer,
   scenario-count sensitivity, method ablation, or repeated timing.
+
+## 2026-07-18 Twelve-Scenario TRAIN Scale Gate
+
+- A fresh TRAIN seed `2026080111` gives 12 balanced stress draws, three per
+  regime. The all-nine-tap AC pre-screen solves 108 rows at 30 seconds and then
+  recomputes `(1,-1)` and `(1,0)` on all 12 scenarios at 60 seconds. All rows
+  are physical; maximum balance residual is `1.636e-12`, limit violation and
+  worker failures are zero. At the only trained radii, `rho=0` selects
+  `(1,-1)` with margin `0.025124` and `rho=0.2` selects `(1,0)` with margin
+  `0.016717`. Screen SHA-256:
+  `7ae8401167c8f80e6fc5ef2d41a9fccefe5132e73d2ae8f2901552ce33db1a83`.
+- The first `rho=0` solver-backed run uses a `7400+800 s` main/certificate
+  schedule. It selects expected `(1,-1)`, reaches gap tolerance with LB/UB
+  `7876.6799807 / 7876.6815002` and relative gap `1.929e-7`, and reports
+  algorithm, strict Luo, integrated Kocuk-Luo, physical selected-tap coverage,
+  and branching certificate all `PASS`.
+- The wrapper alone remains `PARTIAL` because its old derived counter reports
+  one cut-backing raw-dual missing leaf. The offending discarded tap `(-1,1)`
+  oracle has a complete four-region leaf-parametric bundle with status `PASS`;
+  its active refinement cut has 27 CGLP certificates, zero missing dual rows,
+  and the run-wide strict Luo gate passes. Thus this is a diagnostic ownership
+  mismatch, not permission to ignore an incomplete cut.
+- The counter now mirrors `_oracle_supports_cglp`: a raw missing leaf contributes
+  only when no complete parametric bundle covers the frontier. The all-oracle
+  raw count remains visible. Sixty-nine Luo/budget/artifact tests plus 53
+  subtests pass, including explicit covered-versus-uncovered cases. One exact
+  `rho=0` rerun is authorized; `rho=0.2` remains blocked until that wrapper gate
+  also passes. Diagnostic artifact SHA-256:
+  `047022b78bd1ec2fc09adbde0d1b1d9bcee05b49472cf8fb3b86bf10455fc94e`.

@@ -395,8 +395,40 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 source="luo_bnu_cglp_m_leaf_parametric_refinement",
             )
 
-        self.assertIsNone(aggregate)
-        self.assertEqual(build_cglp.call_count, 1)
+            self.assertIsNone(aggregate)
+            self.assertEqual(build_cglp.call_count, 1)
+
+    def test_complete_parametric_bundle_covers_raw_dual_leaf_gap(self):
+        bundle = SimpleNamespace(
+            complete=True,
+            frontier_leaf_count=2,
+            cuts=(SimpleNamespace(leaf_id=0), SimpleNamespace(leaf_id=1)),
+            max_dual_objective_gap=0.0,
+            max_dual_relative_gap=0.0,
+            dual_audit_pass=True,
+            max_selected_closure_gap=0.0,
+        )
+        covered = replace(
+            make_mock_zero_gap_oracle(100.0),
+            frontier_leaf_count=2,
+            missing_dual_leaf_count=1,
+            leaf_parametric_bundle=bundle,
+            leaf_parametric_status="PASS",
+        )
+        uncovered = replace(
+            covered,
+            leaf_parametric_bundle=None,
+            leaf_parametric_status="NOT_APPLICABLE_RAW_CGLP_FALLBACK",
+        )
+
+        self.assertEqual(
+            matpower_luo._uncovered_missing_dual_leaf_count(covered),
+            0,
+        )
+        self.assertEqual(
+            matpower_luo._uncovered_missing_dual_leaf_count(uncovered),
+            1,
+        )
 
     def test_factorized_master_uses_product_blocks_and_additive_tie_break(self):
         study = build_two_pst_case5_study()

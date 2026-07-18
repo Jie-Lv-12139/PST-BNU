@@ -524,8 +524,8 @@ def main() -> int:
                 result.missing_dual_leaf_count
             ),
             "gate_semantics": (
-                "REPORTED_NOT_REQUIRED_ONLY_CUT_BACKING_ORACLES_ENTER_"
-                "STRICT_LUO_DUAL_COMPLETENESS_GATE"
+                "RAW_GAPS_REPORTED_HARD_GATE_COUNTS_ONLY_CUT_BACKING_"
+                "LEAVES_WITHOUT_COMPLETE_PARAMETRIC_BUNDLE_COVERAGE"
             ),
         },
         "selected_tap_physical_status": physical_status,

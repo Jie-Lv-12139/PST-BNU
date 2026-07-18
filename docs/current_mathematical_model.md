@@ -2862,6 +2862,18 @@ nonbinding refinements remain visible under an all-oracle diagnostic but cannot
 invalidate an otherwise unused path. No incomplete row is allowed into the
 master. These two changes authorize one further exact `rho=0.2` repeat.
 
+For larger scenario sets, a cut-backing oracle can have a raw conic-dual gap on
+one frontier leaf while a separate complete leaf-parametric bundle covers every
+frontier region with audited conic duals. Such an oracle satisfies the same
+`_oracle_supports_cglp` predicate used by strict Luo; counting its superseded
+raw gap as an uncovered cut-backing gap is inconsistent. The derived
+`cut_backing_missing_dual_leaf_count` therefore counts a raw missing leaf only
+when no complete parameterized bundle covers that oracle. The unrestricted
+all-oracle raw count remains reported. This changes no relaxation, cut,
+coefficient, bound, or acceptance tolerance; it aligns the wrapper diagnostic
+with the already enforced mathematical disjunction: complete parametric bundle
+or complete raw-dual frontier.
+
 The final exact repeat closes that training gate. It selects expected nonzero
 zero-cost tap `(1,0)` in both incumbent and final master, with LB/UB
 `7879.911426 / 7879.912745`, absolute gap `0.001319`, and relative gap

@@ -1586,7 +1586,8 @@ def solve_matpower_luo_decomposition(
         if oracle.ac_status != "INFEASIBLE"
     )
     cut_backing_missing_dual_leaf_count = sum(
-        oracle.missing_dual_leaf_count for oracle in recourse_oracles
+        _uncovered_missing_dual_leaf_count(oracle)
+        for oracle in recourse_oracles
     )
     strict_luo = _strict_luo_status(cuts, recourse_oracles, final_master)
     integrated = _integrated_status(
@@ -3649,6 +3650,13 @@ def _oracle_has_complete_leaf_parametric_bundle(oracle) -> bool:
         and bundle.dual_audit_pass
         and math.isfinite(bundle.max_selected_closure_gap)
     )
+
+
+def _uncovered_missing_dual_leaf_count(oracle) -> int:
+    """Count raw-dual gaps only when no complete parametric bundle covers them."""
+    if _oracle_has_complete_leaf_parametric_bundle(oracle):
+        return 0
+    return int(oracle.missing_dual_leaf_count)
 
 
 def _scenario_cglp_supports_master(cglp, oracle, y_current) -> bool:
