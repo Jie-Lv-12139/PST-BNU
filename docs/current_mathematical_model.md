@@ -2951,6 +2951,37 @@ This protocol can establish held-out stress-distribution DRO benefit; it does
 not by itself close the remaining cross-case scaling, ablation, and repeated-
 timing publication gaps.
 
+The frozen execution now returns `PASS` without resume or protocol mutation.
+CALIBRATION completes all 400 scenario-policy pairs plus quality retries in 866
+AC calls. Every batch favors DRO in `CVaR_0.95`; the paired difference has mean
+`-0.08988295`, 95% CI `[-0.09497397,-0.08479193]`, and
+`d_z=-8.26288`. The pooled mean-cost increase fraction is `3.4590e-6`, maximum
+same-scenario pair difference is `0.35416`, maximum balance residual is
+`1.7531e-12`, and limit violations and worker failures are zero. CAL therefore
+authorizes TEST under the frozen rule.
+
+The untouched TEST split then completes 720 scenario-policy pairs plus quality
+retries in 1,598 AC calls. All 36 batch tail differences are negative, ranging
+from `-0.106409` to `-0.062995`. Their paired mean is `-0.08501666`, 95% CI is
+`[-0.08842715,-0.08160617]`, and `d_z=-8.43441`. The pooled mean-cost increase
+fraction is `3.5275e-6`, maximum pair difference is `0.35520`, maximum balance
+residual is `1.9228e-12`, and all 1,440 final rows are physical with zero limit
+violations and worker failures. Thirty-five TEST batches close their terminal
+tail set in one round and one batch in two rounds; every final tail member has
+the frozen 60-second symmetric treatment. No row closes the global nonconvex
+AC cost gap, so the formal claim remains exactly the preregistered physical-
+incumbent operational comparison.
+
+The final raw artifact is
+`results/experiments/pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111.json`
+with SHA-256
+`8f910c4969135228e66564174eaec333d2fc4024e785c12b54cc83b11e95e283`.
+Its full 2,240-row checkpoint has SHA-256
+`c9d7fa35cff482fff05e197f21805d65f2ea6334d2da2e3506af2c4c21625697`;
+an independent test reconstructs both CAL and TEST summaries exactly from those
+rows. This closes the case30 stress-distribution held-out DRO-value gate, not
+the entire TPWRS submission program.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -2960,6 +2991,8 @@ The current status is deliberately split:
 - four-scenario Kocuk-Luo/independent-AC exactness closure: `PASS`;
 - case30 physical radius-separation screen: `PARTIAL / POSITIVE_CANDIDATE`;
 - independent case30 OOS design screen: `PARTIAL / POSITIVE_FOR_REDESIGN`;
+- frozen case30 stress-DRO CALIBRATION/held-out TEST: `PASS` within the declared
+  physical-AC-incumbent scope;
 - scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
 
 The main remaining gates are:
@@ -2992,9 +3025,12 @@ The main remaining gates are:
    expected distinct nonzero taps, strict/integrated closure, physical AC rows,
    and complete spatial branching certificates. Freeze the replacement protocol
    and then execute genuinely disjoint formal CALIBRATION/TEST rows. The
-   replacement protocol is now frozen and plan-audited; its `20x20`
-   CALIBRATION gate and conditional `36x20` held-out TEST remain to execute. No
-   G4 claim is made from the current design or TRAIN splits.
+   replacement protocol is now frozen, plan-audited, and executed. Its `20x20`
+   CALIBRATION and `36x20` held-out TEST both pass with all 56 batch tail
+   differences negative and the TEST paired 95% upper endpoint at `-0.08161`.
+   This closes one case30 stress-distribution value claim; distributional
+   transfer/sensitivity remains part of the submission evidence rather than a
+   reason to reinterpret the blocked G4 plans.
 5. **Submission evidence.** Complete reproducibility metadata, statistical
    analysis, claim/reference integrity against the manuscript, and independent
    domain/methodology/adversarial review.

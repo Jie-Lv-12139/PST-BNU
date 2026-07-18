@@ -3621,3 +3621,37 @@ large run for a valid decomposition.
   protocol/quality tests and 30 existing congestion/DRO/G4 tests pass. Frozen
   plan fingerprint:
   `c7589a343e7ffb87c3558659ff51528bccd99d3f1a941423ba7da820e3592435`.
+
+## 2026-07-18 Formal CALIBRATION And Held-Out TEST
+
+- The frozen run starts from clean commit `ae89018`, uses no resume, and does
+  not inspect TEST before CAL closes. CAL completes all 20 by 20 batches with
+  physical and tail-quality status `PASS`, zero worker failures, and 866 total
+  AC calls. All 20 batch `CVaR_0.95` differences favor DRO.
+- CAL candidate-minus-SAA tail difference is `-0.08988295` on average with 95%
+  CI `[-0.09497397,-0.08479193]` and `d_z=-8.26288`. Mean cost rises by only
+  fraction `3.4590e-6`; maximum paired objective difference is `0.35416`,
+  maximum balance residual is `1.7531e-12`, and limit violation is zero. This
+  satisfies every frozen condition and alone authorizes TEST.
+- The untouched 36 by 20 TEST then closes all 1,440 final AC rows and 1,598
+  calls with zero worker failures. All 36 batch tail differences are negative.
+  The paired mean is `-0.08501666`, 95% CI
+  `[-0.08842715,-0.08160617]`, and `d_z=-8.43441`; mean-cost increase fraction
+  is `3.5275e-6`. Maximum balance residual is `1.9228e-12`, limit violation is
+  zero, and the final maximum paired difference is `0.35520`.
+- Every final empirical tail row receives the symmetric 60-second quality
+  treatment. Thirty-five TEST batches stabilize in one terminal round and one
+  in two. The checkpoint recomputes exactly to the stored CAL/TEST summaries.
+  Zero rows are globally cost-certified, so the result is correctly scoped as
+  formal held-out physical-incumbent evidence rather than global nonconvex
+  ACOPF optimality.
+- Raw artifact:
+  `pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111.json`, SHA-256
+  `8f910c4969135228e66564174eaec333d2fc4024e785c12b54cc83b11e95e283`.
+  Full checkpoint SHA-256:
+  `c9d7fa35cff482fff05e197f21805d65f2ea6334d2da2e3506af2c4c21625697`.
+  Scenario-manifest SHA-256:
+  `3da28e832e927bff802362176bc1b7d0f2b6b12634534f279f2c99592405d46d`.
+- This closes the case30 stress-DRO held-out value gate. It materially improves
+  the paper package but does not by itself close cross-case transfer,
+  scenario-count sensitivity, method ablation, or repeated timing.
