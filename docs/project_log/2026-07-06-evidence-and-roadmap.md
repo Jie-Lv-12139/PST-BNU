@@ -3865,3 +3865,47 @@ large run for a valid decomposition.
   <=30% coverage/oracle reduction, B1 match, matched-family matrix, strict/
   integrated/final branching/AC certificates, and formal ablation before the
   method can be called scalable.
+
+## 2026-07-19 Native Dual-Feasible Core Transfer
+
+- The prior source-optimal Pareto family was valid but remained weak away from
+  its anchor. Tests over the real inherited case5 leaves showed that changing
+  the normalized Linf weight did not remove this restriction. The main issue
+  was therefore the source-optimal-face constraint, not pOBBT quantity, solver
+  status handling, or a missing hybrid master.
+- The active selector now keeps every source baseline row and adds a second row
+  from the same native parameterized SOCP dual-feasible set. The new row keeps
+  stationarity, dual-cone membership, and the source weak-duality upper cap but
+  releases the source-support lower face, then maximizes support at the analytic
+  product-simplex core with a normalized Linf tie term. Since the selector
+  enters only the canonical RHS/objective offset, this dual feasible set is
+  common to all `y`; the resulting affine row is globally valid. No second-
+  stage physics, Kocuk partition, Luo CGLP, or first-stage master model changes.
+- The original source-optimal selector and certified minimum-Linf baseline are
+  retained for diagnostics. Any failed secondary objective is recorded as a
+  fallback rather than hidden. The full partition round requires zero fallback,
+  zero selection failure, and zero CGLP failure. The active source pool uses
+  only one fractional core reference and no pure current-master reference
+  sweep. The additive `1 + sum_p K_p` core/block-face re-anchor family remains
+  unchanged.
+- The regenerated matched-source artifact
+  `pglib_case5_pst2_matched_cut_transfer_matrix.{json,md}` is `PASS`. It freezes
+  the first `(0,0)` source master, contains one partition baseline, one native
+  dual-feasible core row, and seven additive rows. The core row lifts `4/7`
+  unvisited pure taps; fractional/full lift `7/7` by `58.958` to `2391.419`.
+  All rows are below nine independent fixed-tap AC objectives, with maximum
+  truth violation `0` and failures/selection failures/fallbacks `0/0/0`.
+- The real M path terminates at gap tolerance after two of nine full Kocuk/AC
+  oracles. It selects `(-1,1)`, exactly matching independent B1, with LB/UB/truth
+  `15004.650461628215 / 15004.650508221739 / 15004.650508221732` and relative
+  gap `3.105e-9`. Algorithm, strict Luo, and integrated Kocuk-Luo are all
+  `PASS`; the active path does not materialize the Cartesian tap domain. Hybrid
+  remains `NOT_RUN_THEORY_PURITY`.
+- The earlier minimal four-mode ablation artifact is retained as historical
+  source-face evidence and is not relabeled as the current selector ablation.
+  Repeating it would add about eleven minutes of small-case evidence without
+  addressing the scale blocker, so this node prioritizes the matched-source
+  proof. A current-selector ablation and the pre-screened 4-PST x 3-tap or
+  3-PST x 5-tap gate are still required. Until that gate matches B1, passes all
+  strict/integrated/branching/AC certificates, and stays at or below 30% full
+  and combined pure-tap coverage, status remains `PARTIAL / NOT SCALABLE`.

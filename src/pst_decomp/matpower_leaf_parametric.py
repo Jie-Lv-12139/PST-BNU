@@ -22,6 +22,9 @@ from .matpower_perspective import (
     solve_matpower_perspective_reference_cuts,
     solve_matpower_perspective_recourse_cut,
 )
+from .matpower_perspective_dual_selection import (
+    ConicReferenceSelectionOrder,
+)
 from .matpower_perspective_solver import (
     PerspectiveSolverFailure,
     PerspectiveTimeLimit,
@@ -88,6 +91,7 @@ class MatpowerLeafParametricCut:
     feasibility_cut: MatpowerPerspectiveFeasibilityCut | None = None
     reference_cuts: tuple[MatpowerPerspectiveRecourseCut, ...] = ()
     reference_selection_failures: tuple[str, ...] = ()
+    reference_selection_fallbacks: tuple[str, ...] = ()
     partition_bounds: tuple[tuple[str, tuple[float, float]], ...] = ()
     cycle_mccormick_cuts: tuple[object, ...] = ()
     cycle_sdp_cuts: tuple[object, ...] = ()
@@ -147,6 +151,8 @@ class MatpowerLeafSourceReferenceCut:
     wall_seconds: float
     failure_reason: str | None = None
     selection_failure_reasons: tuple[str, ...] = ()
+    selection_fallback_count: int = 0
+    selection_fallback_reasons: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -158,6 +164,7 @@ class MatpowerLeafSourceReferencePool:
     selection_failure_count: int
     time_limit_reached: bool
     wall_seconds: float
+    selection_fallback_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -1079,9 +1086,13 @@ def strengthen_matpower_leaf_parametric_bundle(
     reference_points: Sequence[tuple[str, Sequence[float]]],
     *,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    reference_selection_order: ConicReferenceSelectionOrder = (
+        "linf_then_reference"
+    ),
+    reference_linf_weight: float = 1e-6,
     max_wall_seconds: float | None = None,
 ) -> MatpowerLeafParametricBundle:
-    """Add native-SOCP optimal-face rows without replacing baseline rows."""
+    """Add native-SOCP dual rows without replacing baseline rows."""
     if not bundle.complete:
         raise ValueError(
             "leaf reference selection requires a complete PASS bundle"
@@ -1118,6 +1129,8 @@ def strengthen_matpower_leaf_parametric_bundle(
         points,
         descriptors,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        reference_selection_order=reference_selection_order,
+        reference_linf_weight=reference_linf_weight,
         max_wall_seconds=max_wall_seconds,
     )
 
@@ -1129,14 +1142,19 @@ def strengthen_matpower_leaf_partition_bundle(
     reference_points: Sequence[tuple[str, Sequence[float]]],
     *,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    reference_selection_order: ConicReferenceSelectionOrder = (
+        "linf_then_reference"
+    ),
+    reference_linf_weight: float = 1e-6,
     max_wall_seconds: float | None = None,
 ) -> MatpowerLeafParametricBundle:
-    """Select optimal-face rows on an inherited Kocuk source anchor.
+    """Select native dual rows on an inherited Kocuk source partition.
 
     Unlike partition re-anchoring, this keeps every leaf SOCP fixed at the
-    tap where the spatial tree was certified.  Reference points affect only
-    which dual optimum is selected, so the resulting affine rows remain
-    globally valid and can transfer strength away from the source tap.
+    tap where the spatial tree was certified.  Depending on the requested
+    selection order, the new dual may stay source-optimal or trade source
+    tightness for reference support.  The retained baseline closes the source;
+    every selected dual remains globally valid on the product-simplex.
     """
     if not bundle.complete:
         raise ValueError(
@@ -1165,6 +1183,8 @@ def strengthen_matpower_leaf_partition_bundle(
         points,
         descriptors,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        reference_selection_order=reference_selection_order,
+        reference_linf_weight=reference_linf_weight,
         max_wall_seconds=max_wall_seconds,
     )
 
@@ -1177,6 +1197,8 @@ def _strengthen_matpower_leaf_parametric_records(
     descriptors,
     *,
     parametric_obbt_cuts,
+    reference_selection_order,
+    reference_linf_weight,
     max_wall_seconds,
 ):
     wall_limit = normalise_perspective_time_limit(max_wall_seconds)
@@ -1207,6 +1229,8 @@ def _strengthen_matpower_leaf_parametric_records(
                 parametric_obbt_cuts=active_pobbt,
                 cycle_mccormick_cuts=cycle_mccormick,
                 cycle_sdp_cuts=cycle_sdp,
+                selection_order=reference_selection_order,
+                reference_linf_weight=reference_linf_weight,
                 artificial_penalty=(
                     record.cut.artificial_penalty
                     if record.cut.artificial_penalty > 0.0 else None
@@ -1241,6 +1265,13 @@ def _strengthen_matpower_leaf_parametric_records(
             for result in selections
             if result.selected_cut is None
         )
+        fallbacks = tuple(
+            f"{result.selection.reference_id}:"
+            f"{result.selection.secondary_objective_fallback_reason}"
+            for result in selections
+            if result.selected_cut is not None
+            and result.selection.secondary_objective_fallback
+        )
         selected_count += len(selected)
         failure_count += len(failures)
         records += (
@@ -1248,6 +1279,7 @@ def _strengthen_matpower_leaf_parametric_records(
                 record,
                 reference_cuts=selected,
                 reference_selection_failures=failures,
+                reference_selection_fallbacks=fallbacks,
             ),
         )
 
@@ -1314,17 +1346,24 @@ def solve_matpower_leaf_source_reference_pool(
     bundle: MatpowerLeafParametricBundle,
     selection_references: Sequence[tuple[str, Sequence[float]]],
     *,
-    y_separation: Sequence[float],
+    y_separation: Sequence[float] | None,
     scenario: str,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    separation_references: Sequence[tuple[str, Sequence[float]]] = (),
+    reference_selection_order: ConicReferenceSelectionOrder = (
+        "reference_dual_feasible"
+    ),
+    reference_linf_weight: float = 1e-6,
     max_wall_seconds: float | None = None,
 ) -> MatpowerLeafSourceReferencePool:
-    """Build Pareto CGLPs from the original spatial-tree anchor.
+    """Build native-dual reference CGLPs on an inherited spatial partition.
 
     The leaf SOCPs stay anchored at ``tap_vector`` while their native conic
-    duals are selected against one or more product-simplex references.  Each
-    selected row family is then combined over the inherited Kocuk partition
-    by the ordinary Luo CGLP at ``y_separation``.
+    dual feasible sets are exposed against product-simplex references.  The
+    baseline source rows remain in the master, so a transfer row may either
+    stay on the source-optimal face or trade source tightness for reference
+    support.  Each selected family is combined over the inherited Kocuk
+    partition by the ordinary Luo CGLP at its separation point.
     """
     if not bundle.complete:
         raise ValueError(
@@ -1346,7 +1385,30 @@ def solve_matpower_leaf_source_reference_pool(
         or len(frozenset(reference_ids)) != len(reference_ids)
     ):
         raise ValueError("source-reference ids must be unique and nonempty")
-    separation = tuple(float(value) for value in y_separation)
+    separations = tuple(separation_references)
+    if separations and y_separation is not None:
+        raise ValueError(
+            "source-reference separations and common separation are exclusive"
+        )
+    separation_by_id = {
+        reference_id: tuple(float(value) for value in point)
+        for reference_id, point in separations
+    }
+    if separation_by_id:
+        if (
+            len(separation_by_id) != len(separations)
+            or frozenset(separation_by_id) != frozenset(reference_ids)
+        ):
+            raise ValueError(
+                "source-reference separations must match reference ids"
+            )
+        common_separation = None
+    else:
+        if y_separation is None:
+            raise ValueError(
+                "source-reference pool requires a separation point"
+            )
+        common_separation = tuple(float(value) for value in y_separation)
     start = time.perf_counter()
     strengthened = strengthen_matpower_leaf_partition_bundle(
         study,
@@ -1354,12 +1416,17 @@ def solve_matpower_leaf_source_reference_pool(
         bundle,
         points,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        reference_selection_order=reference_selection_order,
+        reference_linf_weight=reference_linf_weight,
         max_wall_seconds=max_wall_seconds,
     )
     rows: tuple[MatpowerLeafSourceReferenceCut, ...] = ()
     for reference_id, selection_reference in points:
+        separation = separation_by_id.get(reference_id, common_separation)
+        assert separation is not None
         row_start = time.perf_counter()
         failure_reasons: tuple[str, ...] = ()
+        fallback_reasons: tuple[str, ...] = ()
         selected_row_count = 0
         for record in strengthened.cuts:
             matching = tuple(
@@ -1377,6 +1444,13 @@ def solve_matpower_leaf_source_reference_pool(
             )
             failure_reasons += recorded or (
                 f"leaf_{record.leaf_id}:selection_unavailable",
+            )
+            continue
+        for record in strengthened.cuts:
+            fallback_reasons += tuple(
+                reason
+                for reason in record.reference_selection_fallbacks
+                if reason.startswith(f"{reference_id}:")
             )
 
         cglp = None
@@ -1399,7 +1473,11 @@ def solve_matpower_leaf_source_reference_pool(
                 reference_id=reference_id,
                 y_selection_reference=selection_reference,
                 y_separation=separation,
-                status="PASS" if failure_reason is None else "PARTIAL",
+                status=(
+                    "PASS"
+                    if failure_reason is None and not fallback_reasons
+                    else "PARTIAL"
+                ),
                 cglp=cglp,
                 selected_row_count=selected_row_count,
                 selection_failure_count=(
@@ -1408,6 +1486,8 @@ def solve_matpower_leaf_source_reference_pool(
                 wall_seconds=time.perf_counter() - row_start,
                 failure_reason=failure_reason,
                 selection_failure_reasons=failure_reasons,
+                selection_fallback_count=len(fallback_reasons),
+                selection_fallback_reasons=fallback_reasons,
             ),
         )
 
@@ -1433,6 +1513,9 @@ def solve_matpower_leaf_source_reference_pool(
         ),
         time_limit_reached=time_limited,
         wall_seconds=time.perf_counter() - start,
+        selection_fallback_count=sum(
+            row.selection_fallback_count for row in rows
+        ),
     )
 
 

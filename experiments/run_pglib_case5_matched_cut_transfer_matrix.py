@@ -27,7 +27,6 @@ def main() -> None:
         tap_values=(-1, 0, 1),
         placement_reference_artifact=REFERENCE,
     ).study
-    targets = study.tap_vectors()
     result = solve_matpower_luo_decomposition(
         study,
         method="M",
@@ -52,6 +51,7 @@ def main() -> None:
         leaf_parametric_wall_fraction=0.4,
         leaf_artificial_penalty=1e6,
     )
+    targets = study.tap_vectors()
     expected_fractional = 1 + sum(study.selector_layout.block_sizes)
     family_diagnostics = {
         "status": result.status,
@@ -61,8 +61,11 @@ def main() -> None:
         "selection_failures": (
             result.partition_reference_selection_failure_count
         ),
+        "selection_fallbacks": (
+            result.partition_reference_selection_fallback_count
+        ),
         "baseline_cuts": result.partition_baseline_master_cut_count,
-        "pareto_cuts": result.partition_pareto_master_cut_count,
+        "dual_core_cuts": result.partition_pareto_master_cut_count,
         "fractional_cuts": (
             result.partition_fractional_reanchor_master_cut_count
         ),
@@ -75,8 +78,9 @@ def main() -> None:
         result.status != "PASS"
         or result.partition_reference_failure_count != 0
         or result.partition_reference_selection_failure_count != 0
+        or result.partition_reference_selection_fallback_count != 0
         or result.partition_baseline_master_cut_count < 1
-        or result.partition_pareto_master_cut_count < 2
+        or result.partition_pareto_master_cut_count < 1
         or result.partition_fractional_reanchor_master_cut_count
         != expected_fractional
     ):

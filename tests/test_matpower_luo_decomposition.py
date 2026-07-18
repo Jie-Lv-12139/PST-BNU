@@ -328,7 +328,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 partition_transfer_mode="pareto",
             )
 
-    def test_partition_reference_round_retains_baseline_and_source_pareto_families(self):
+    def test_partition_reference_round_retains_baseline_and_dual_core(self):
         study = build_case5_study(taps=(-1, 0, 1))
         layout = study.selector_layout
         leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
@@ -394,6 +394,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             ),
             source_anchor_leaf_solve_count=2,
             selection_failure_count=0,
+            selection_fallback_count=0,
         )
 
         with (
@@ -425,22 +426,24 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
 
         self.assertEqual(result.status, "PASS")
         self.assertEqual(result.leaf_solve_count, 4)
-        self.assertEqual(len(result.cuts), 3)
+        self.assertEqual(result.selection_fallback_count, 0)
+        self.assertEqual(len(result.cuts), 2)
         self.assertEqual(
             tuple(cut.source for cut in result.cuts),
             (
                 "luo_bnu_cglp_m_partition_reference_baseline",
-                "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
-                "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
+                "luo_bnu_cglp_m_partition_dual_feasible_core_reference",
             ),
         )
         y_reference = layout.encode((0,))
         self.assertAlmostEqual(result.cuts[0].value(y_reference), 15.0)
-        self.assertAlmostEqual(result.cuts[1].value(y_reference), 26.0)
-        self.assertAlmostEqual(result.cuts[2].value(y_reference), 37.0)
+        self.assertAlmostEqual(result.cuts[1].value(y_reference), 37.0)
+        self.assertAlmostEqual(
+            result.cuts[1].value((1.0 / 3.0,) * 3),
+            34.0,
+        )
         self.assertEqual(result.cuts[0].raw_dual_row_count, 2)
         self.assertEqual(result.cuts[1].raw_dual_row_count, 2)
-        self.assertEqual(result.cuts[2].raw_dual_row_count, 2)
         self.assertEqual(
             solve_pool.call_args.kwargs["parametric_obbt_cuts"],
             ("pobbt",),
@@ -452,6 +455,13 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(
             solve_source_pool.call_args.args[1],
             oracle.tap_vector,
+        )
+        self.assertEqual(
+            solve_source_pool.call_args.args[3],
+            (("product_simplex_core", (1.0 / 3.0,) * 3),),
+        )
+        self.assertIsNone(
+            solve_source_pool.call_args.kwargs["y_separation"]
         )
 
         with (
@@ -474,7 +484,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 total_variation_radius=0.0,
                 artificial_penalty=1e6,
                 deadline=None,
-                include_source_pareto=False,
+                include_source_reference=False,
             )
 
         self.assertEqual(baseline_only.status, "PASS")

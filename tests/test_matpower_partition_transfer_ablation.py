@@ -147,6 +147,7 @@ class MatpowerPartitionTransferAblationTests(unittest.TestCase):
                 partition_reference_leaf_solve_count=10,
                 partition_reference_failure_count=0,
                 partition_reference_selection_failure_count=0,
+                partition_reference_selection_fallback_count=0,
                 active_path_materialized_tap_vectors=False,
                 active_path_uses_exhaustive_truth=False,
                 wall_seconds=1.0,
@@ -185,6 +186,10 @@ class MatpowerPartitionTransferAblationTests(unittest.TestCase):
         self.assertEqual(row_map["pareto"].partition_fractional_cut_count, 0)
         self.assertEqual(row_map["fractional"].partition_pareto_cut_count, 0)
         self.assertEqual(row_map["full"].combined_pure_tap_count, 2)
+        self.assertEqual(
+            row_map["full"].partition_reference_selection_fallback_count,
+            0,
+        )
         self.assertTrue(all(target.full_lift == 2.0 for target in result.targets))
 
         record = json.loads(result.to_json())

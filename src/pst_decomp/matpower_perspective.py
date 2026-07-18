@@ -32,6 +32,7 @@ from .matpower_perspective_solver import (
     solve_perspective_problem,
 )
 from .matpower_perspective_dual_selection import (
+    ConicReferenceSelectionOrder,
     MatpowerConicReferenceSelection,
     select_conic_kkt_reference_cut,
 )
@@ -667,14 +668,16 @@ def solve_matpower_perspective_reference_cut(
     objective_tolerance: float = 1e-5,
     feasibility_tolerance: float = 1e-7,
     reference_linf_weight: float = 1e-6,
+    selection_order: ConicReferenceSelectionOrder = "linf_then_reference",
     artificial_penalty: float | None = None,
     time_limit_seconds: float | None = None,
     numerical_profile: str = "default",
 ) -> MatpowerPerspectiveReferenceCutBundle:
-    """Return the baseline row and an optimal-face reference row.
+    """Return the baseline row and a native-dual reference row.
 
-    The baseline is intentionally never replaced.  Reference selection only
-    chooses another dual feasible representative of the same anchor SOCP.
+    The baseline is intentionally never replaced.  The requested selector may
+    stay on its optimal face or use the common dual-feasible set to maximize
+    support away from the source.
     """
     return solve_matpower_perspective_reference_cuts(
         study,
@@ -687,6 +690,7 @@ def solve_matpower_perspective_reference_cut(
         objective_tolerance=objective_tolerance,
         feasibility_tolerance=feasibility_tolerance,
         reference_linf_weight=reference_linf_weight,
+        selection_order=selection_order,
         artificial_penalty=artificial_penalty,
         time_limit_seconds=time_limit_seconds,
         numerical_profile=numerical_profile,
@@ -705,11 +709,12 @@ def solve_matpower_perspective_reference_cuts(
     objective_tolerance: float = 1e-5,
     feasibility_tolerance: float = 1e-7,
     reference_linf_weight: float = 1e-6,
+    selection_order: ConicReferenceSelectionOrder = "linf_then_reference",
     artificial_penalty: float | None = None,
     time_limit_seconds: float | None = None,
     numerical_profile: str = "default",
 ) -> tuple[MatpowerPerspectiveReferenceCutBundle, ...]:
-    """Select several reference rows after one baseline SOCP solve."""
+    """Select native-dual reference rows after one baseline SOCP solve."""
     points = tuple(
         (reference_id, _normalise_anchor(study, reference))
         for reference_id, reference in reference_points
@@ -765,6 +770,7 @@ def solve_matpower_perspective_reference_cuts(
             objective_tolerance=objective_tolerance,
             feasibility_tolerance=feasibility_tolerance,
             reference_linf_weight=reference_linf_weight,
+            selection_order=selection_order,
             time_limit_seconds=_remaining_perspective_time(deadline),
         )
         selected_cut = _selected_reference_recourse_cut(
@@ -809,7 +815,17 @@ def _selected_reference_recourse_cut(
         artificial_penalty=baseline_cut.artificial_penalty,
         softened_constraint_count=baseline_cut.softened_constraint_count,
         numerical_profile=numerical_profile,
-        selection_mode="kkt_optimal_face_reference",
+        selection_mode=(
+            "kkt_optimal_face_min_linf_fallback"
+            if selection.secondary_objective_fallback
+            else "kkt_dual_feasible_reference_weighted"
+            if selection.selection_order == "reference_dual_feasible"
+            else "kkt_optimal_face_reference_weighted"
+            if selection.selection_order == "reference_weighted"
+            else "kkt_optimal_face_reference_first_epsilon_pareto"
+            if selection.selection_order == "reference_then_linf"
+            else "kkt_optimal_face_reference"
+        ),
         reference_id=selection.reference_id,
         reference_improvement=selection.reference_improvement,
         stationarity_residual=selection.stationarity_residual,

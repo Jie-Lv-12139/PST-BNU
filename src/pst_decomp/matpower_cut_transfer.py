@@ -64,9 +64,14 @@ class MatpowerMatchedCutFamilyTransferEntry:
 @dataclass(frozen=True)
 class MatpowerMatchedCutFamilyTransferMatrix:
     status: str
+    algorithm_status: str
+    termination_reason: str
+    strict_luo_status: str
+    integrated_kocuk_luo_status: str
     unvisited_strength_status: str
     pareto_contribution_status: str
     hybrid_status: str
+    reference_family: str
     case: str
     dataset_version: str
     source_sha256: str
@@ -74,6 +79,13 @@ class MatpowerMatchedCutFamilyTransferMatrix:
     tap_domains: tuple[tuple[int, ...], ...]
     tap_cost: float
     source_tap_vector: tuple[int, ...]
+    best_tap_vector: tuple[int, ...]
+    truth_best_tap_vector: tuple[int, ...]
+    truth_best_objective: float
+    lower_bound: float
+    upper_bound: float
+    relative_gap: float
+    matches_independent_truth: bool
     entries: tuple[MatpowerMatchedCutFamilyTransferEntry, ...]
     base_cut_count: int
     partition_baseline_cut_count: int
@@ -84,6 +96,11 @@ class MatpowerMatchedCutFamilyTransferMatrix:
     fractional_positive_unvisited_count: int
     full_positive_unvisited_count: int
     max_truth_violation: float
+    full_oracle_distinct_tap_count: int
+    full_oracle_fraction: float
+    partition_reference_failure_count: int
+    partition_reference_selection_failure_count: int
+    partition_reference_selection_fallback_count: int
     active_path_materialized_tap_vectors: bool
     active_path_uses_exhaustive_truth: bool
 
@@ -91,6 +108,8 @@ class MatpowerMatchedCutFamilyTransferMatrix:
         return {
             **asdict(self),
             "source_tap_vector": list(self.source_tap_vector),
+            "best_tap_vector": list(self.best_tap_vector),
+            "truth_best_tap_vector": list(self.truth_best_tap_vector),
             "pst_branch_indices": list(self.pst_branch_indices),
             "tap_domains": [list(domain) for domain in self.tap_domains],
             "entries": [
@@ -387,7 +406,10 @@ def build_matpower_matched_cut_family_transfer_matrix(
         if cut.source == "luo_bnu_cglp_m_partition_reference_baseline"
     )
     pareto_cuts = tuple(
-        cut for cut in cuts if "partition_source_anchor" in cut.source
+        cut
+        for cut in cuts
+        if "partition_source_anchor" in cut.source
+        or "partition_dual_feasible_core_reference" in cut.source
     )
     fractional_cuts = tuple(
         cut
@@ -478,13 +500,31 @@ def build_matpower_matched_cut_family_transfer_matrix(
     full_positive = sum(entry.full_lift > strength for entry in unvisited)
     family_complete = (
         len(baseline_cuts) > 0
-        and len(pareto_cuts) >= 2
+        and len(pareto_cuts) >= 1
         and len(fractional_cuts) == (
             1 + sum(study.selector_layout.block_sizes)
             if len(study.selector_layout.block_sizes) > 1 else 1
         )
     )
     max_violation = max(violations, default=math.inf)
+    truth_best_entry = min(entries, key=lambda entry: entry.truth_objective)
+    truth_best_tap = truth_best_entry.target_tap_vector
+    truth_best_objective = truth_best_entry.truth_objective
+    best_tap = study.validate_tap_vector(full_result.best_tap_vector)
+    matches_truth = (
+        truth[best_tap] <= truth_best_objective + validity
+        and abs(float(full_result.upper_bound) - truth_best_objective)
+        <= validity
+    )
+    full_oracle_count = len(frozenset(full_result.evaluated_tap_vectors))
+    full_oracle_fraction = full_oracle_count / len(targets)
+    reference_failures = int(full_result.partition_reference_failure_count)
+    selection_failures = int(
+        full_result.partition_reference_selection_failure_count
+    )
+    selection_fallbacks = int(
+        full_result.partition_reference_selection_fallback_count
+    )
     certificate_status = (
         "PASS"
         if getattr(full_result, "status", None) == "PASS"
@@ -492,6 +532,10 @@ def build_matpower_matched_cut_family_transfer_matrix(
         and getattr(full_result, "integrated_kocuk_luo_status", None) == "PASS"
         and family_complete
         and max_violation <= validity
+        and matches_truth
+        and reference_failures == 0
+        and selection_failures == 0
+        and selection_fallbacks == 0
         and not full_result.active_path_materialized_tap_vectors
         and not full_result.active_path_uses_exhaustive_truth
         else "PARTIAL"
@@ -510,9 +554,16 @@ def build_matpower_matched_cut_family_transfer_matrix(
     )
     return MatpowerMatchedCutFamilyTransferMatrix(
         status=certificate_status,
+        algorithm_status=full_result.status,
+        termination_reason=full_result.termination_reason,
+        strict_luo_status=full_result.strict_luo_status,
+        integrated_kocuk_luo_status=(
+            full_result.integrated_kocuk_luo_status
+        ),
         unvisited_strength_status=strength_status,
         pareto_contribution_status=pareto_status,
         hybrid_status="NOT_RUN_THEORY_PURITY",
+        reference_family="NATIVE_SOCP_DUAL_FEASIBLE_CORE",
         case=study.network.name,
         dataset_version=study.network.dataset_version,
         source_sha256=study.network.source_sha256,
@@ -524,6 +575,13 @@ def build_matpower_matched_cut_family_transfer_matrix(
         ),
         tap_cost=study.tap_cost(source_tap),
         source_tap_vector=source_tap,
+        best_tap_vector=best_tap,
+        truth_best_tap_vector=truth_best_tap,
+        truth_best_objective=truth_best_objective,
+        lower_bound=float(full_result.lower_bound),
+        upper_bound=float(full_result.upper_bound),
+        relative_gap=float(full_result.relative_gap),
+        matches_independent_truth=matches_truth,
         entries=entries,
         base_cut_count=len(base_cuts),
         partition_baseline_cut_count=len(baseline_cuts),
@@ -534,6 +592,11 @@ def build_matpower_matched_cut_family_transfer_matrix(
         fractional_positive_unvisited_count=fractional_positive,
         full_positive_unvisited_count=full_positive,
         max_truth_violation=max_violation,
+        full_oracle_distinct_tap_count=full_oracle_count,
+        full_oracle_fraction=full_oracle_fraction,
+        partition_reference_failure_count=reference_failures,
+        partition_reference_selection_failure_count=selection_failures,
+        partition_reference_selection_fallback_count=selection_fallbacks,
         active_path_materialized_tap_vectors=(
             full_result.active_path_materialized_tap_vectors
         ),
@@ -551,15 +614,28 @@ def render_matpower_matched_cut_family_transfer_matrix(
         "",
         f"Certificate status: {matrix.status}",
         f"Unvisited strength status: {matrix.unvisited_strength_status}",
-        f"Pareto contribution: {matrix.pareto_contribution_status}",
+        "Native dual-core contribution: "
+        f"{matrix.pareto_contribution_status}",
         f"Hybrid: {matrix.hybrid_status}",
+        f"Reference family: `{matrix.reference_family}`",
         f"Case: `{matrix.case}`",
         f"PST branches: `{matrix.pst_branch_indices}`",
         f"Source tap: `{matrix.source_tap_vector}`",
+        f"Selected/truth tap: `{matrix.best_tap_vector}` / "
+        f"`{matrix.truth_best_tap_vector}`",
+        f"LB/UB/truth: `{matrix.lower_bound:.9f}` / "
+        f"`{matrix.upper_bound:.9f}` / `{matrix.truth_best_objective:.9f}`",
+        f"Full-oracle visits: `{matrix.full_oracle_distinct_tap_count}/"
+        f"{len(matrix.entries)}` "
+        f"(`{100.0 * matrix.full_oracle_fraction:.1f}%`)",
+        "Reference failures/selection failures/fallbacks: "
+        f"`{matrix.partition_reference_failure_count}/"
+        f"{matrix.partition_reference_selection_failure_count}/"
+        f"{matrix.partition_reference_selection_fallback_count}`",
         f"Maximum truth violation: `{matrix.max_truth_violation:.3e}`",
         "",
-        "| Target | Base | Partition baseline | Pareto | Fractional | Full | "
-        "Partition lift | Pareto lift | Fractional lift | Full lift | Truth | "
+        "| Target | Base | Partition baseline | Dual core | Fractional | Full | "
+        "Partition lift | Dual-core lift | Fractional lift | Full lift | Truth | "
         "Touched |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
@@ -577,7 +653,8 @@ def render_matpower_matched_cut_family_transfer_matrix(
         )
     lines.extend((
         "",
-        f"Unvisited targets: `{matrix.unvisited_target_count}`; positive Pareto/"
+        f"Unvisited targets: `{matrix.unvisited_target_count}`; positive "
+        "dual-core/"
         f"fractional/full lifts: `{matrix.pareto_positive_unvisited_count}/"
         f"{matrix.fractional_positive_unvisited_count}/"
         f"{matrix.full_positive_unvisited_count}`.",

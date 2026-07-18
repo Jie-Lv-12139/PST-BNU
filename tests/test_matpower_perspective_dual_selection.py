@@ -5,6 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import cvxpy as cp
 import pst_decomp.matpower_perspective_dual_selection as dual_selection
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import (
@@ -32,6 +33,139 @@ def build_two_pst_case5_study() -> MatpowerPSTCase:
 
 
 class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
+    def test_dual_feasible_reference_can_leave_the_source_optimal_face(self):
+        selector = cp.Parameter(2, name="selector_transfer")
+        x = cp.Variable(name="x_transfer")
+        constraints = (x >= selector[0], x >= selector[1])
+        problem = cp.Problem(cp.Minimize(x), constraints)
+        anchor = (1.0, 0.0)
+        reference = (0.0, 1.0)
+        selector.value = list(anchor)
+        problem.solve(solver=cp.CLARABEL)
+        baseline = tuple(
+            float(constraint.dual_value) for constraint in constraints
+        )
+
+        source_face = dual_selection.select_conic_kkt_reference_cut(
+            problem,
+            selector,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=(2,),
+            baseline_coefficients=baseline,
+            baseline_constant=0.0,
+            primal_objective=float(problem.value),
+            source_dual_objective=float(problem.value),
+            reference_id="source_face",
+            selection_order="reference_weighted",
+        )
+        transfer = dual_selection.select_conic_kkt_reference_cut(
+            problem,
+            selector,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=(2,),
+            baseline_coefficients=baseline,
+            baseline_constant=0.0,
+            primal_objective=float(problem.value),
+            source_dual_objective=float(problem.value),
+            reference_id="dual_feasible",
+            selection_order="reference_dual_feasible",
+        )
+
+        self.assertTrue(source_face.success)
+        self.assertTrue(transfer.success)
+        self.assertFalse(transfer.secondary_objective_fallback)
+        self.assertLess(source_face.raw_reference_support, 1e-4)
+        self.assertAlmostEqual(
+            transfer.raw_reference_support,
+            1.0,
+            delta=2e-5,
+        )
+        self.assertLess(transfer.raw_anchor_support, 1e-4)
+
+    def test_reference_first_pareto_is_not_confined_to_min_linf_face(self):
+        selector = cp.Parameter(2, name="selector")
+        x = cp.Variable(name="x")
+        constraints = (x >= selector[0], x >= selector[1])
+        problem = cp.Problem(cp.Minimize(x), constraints)
+        anchor = (0.5, 0.5)
+        reference = (1.0, 0.0)
+        selector.value = list(anchor)
+        problem.solve(solver=cp.CLARABEL)
+        baseline = tuple(
+            float(constraint.dual_value) for constraint in constraints
+        )
+
+        stable = dual_selection.select_conic_kkt_reference_cut(
+            problem,
+            selector,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=(2,),
+            baseline_coefficients=baseline,
+            baseline_constant=0.0,
+            primal_objective=float(problem.value),
+            source_dual_objective=float(problem.value),
+            reference_id="stable",
+            selection_order="linf_then_reference",
+        )
+        pareto = dual_selection.select_conic_kkt_reference_cut(
+            problem,
+            selector,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=(2,),
+            baseline_coefficients=baseline,
+            baseline_constant=0.0,
+            primal_objective=float(problem.value),
+            source_dual_objective=float(problem.value),
+            reference_id="pareto",
+            selection_order="reference_then_linf",
+        )
+        weighted = dual_selection.select_conic_kkt_reference_cut(
+            problem,
+            selector,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=(2,),
+            baseline_coefficients=baseline,
+            baseline_constant=0.0,
+            primal_objective=float(problem.value),
+            source_dual_objective=float(problem.value),
+            reference_id="weighted",
+            selection_order="reference_weighted",
+        )
+
+        self.assertTrue(stable.success)
+        self.assertTrue(pareto.success)
+        self.assertEqual(pareto.selection_order, "reference_then_linf")
+        self.assertIsNone(pareto.min_linf_cap)
+        self.assertGreater(
+            pareto.certified_reference_support
+            - stable.certified_reference_support,
+            0.4,
+        )
+        self.assertAlmostEqual(
+            pareto.raw_reference_support,
+            1.0,
+            delta=2e-5,
+        )
+        self.assertLessEqual(pareto.reference_optimality_shortfall, 1e-6)
+        self.assertTrue(weighted.success)
+        self.assertEqual(weighted.selection_order, "reference_weighted")
+        self.assertFalse(weighted.secondary_objective_fallback)
+        self.assertGreater(
+            weighted.certified_reference_support
+            - stable.certified_reference_support,
+            0.4,
+        )
+        self.assertAlmostEqual(
+            weighted.raw_reference_support,
+            1.0,
+            delta=2e-5,
+        )
+
     @classmethod
     def setUpClass(cls):
         cls.study = build_two_pst_case5_study()

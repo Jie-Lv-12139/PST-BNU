@@ -53,6 +53,7 @@ class MatpowerPartitionTransferAblationRow:
     partition_reference_leaf_solve_count: int
     partition_reference_failure_count: int
     partition_reference_selection_failure_count: int
+    partition_reference_selection_fallback_count: int
     active_path_materialized_tap_vectors: bool
     active_path_uses_exhaustive_truth: bool
     wall_seconds: float
@@ -327,6 +328,12 @@ def run_matpower_partition_transfer_ablation(
         and not row.active_path_uses_exhaustive_truth
         for row in rows
     )
+    no_reference_failures = all(
+        row.partition_reference_failure_count == 0
+        and row.partition_reference_selection_failure_count == 0
+        and row.partition_reference_selection_fallback_count == 0
+        for row in rows
+    )
     full_row = row_map["full"]
     oracle_fraction_pass = (
         full_row.full_oracle_distinct_tap_count / study.tap_vector_count
@@ -345,6 +352,7 @@ def run_matpower_partition_transfer_ablation(
         and integrated_pass
         and family_status == "PASS"
         and no_enumeration
+        and no_reference_failures
         and oracle_fraction_pass
         and oracle_reduction_pass
         and combined_fraction_pass
@@ -396,8 +404,10 @@ def render_matpower_partition_transfer_ablation(
         f"`{result.truth_reference.truth_objective:.12f}`",
         "",
         "| Mode | Status | Tap | LB | UB | Gap | Oracle calls | Full oracle | Pure ref | "
-        "Combined | Baseline | Pareto | Fractional | Leaf solves | Wall s |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "Combined | Baseline | Pareto | Fractional | Sel fail/fallback | "
+        "Leaf solves | Wall s |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
+        "---:|---:|---:|",
     ]
     for row in result.rows:
         lines.append(
@@ -412,6 +422,8 @@ def render_matpower_partition_transfer_ablation(
             f"{row.partition_baseline_cut_count} | "
             f"{row.partition_pareto_cut_count} | "
             f"{row.partition_fractional_cut_count} | "
+            f"{row.partition_reference_selection_failure_count}/"
+            f"{row.partition_reference_selection_fallback_count} | "
             f"{row.partition_reference_leaf_solve_count} | "
             f"{row.wall_seconds:.3f} |"
         )
@@ -499,6 +511,11 @@ def _ablation_row(study, mode, result, targets):
         partition_reference_selection_failure_count=(
             result.partition_reference_selection_failure_count
         ),
+        partition_reference_selection_fallback_count=int(getattr(
+            result,
+            "partition_reference_selection_fallback_count",
+            0,
+        )),
         active_path_materialized_tap_vectors=(
             result.active_path_materialized_tap_vectors
         ),

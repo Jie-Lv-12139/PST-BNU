@@ -232,6 +232,7 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                 ),
                 y_separation=reference,
                 scenario="case5_source_pareto",
+                reference_selection_order="reference_weighted",
                 max_wall_seconds=30.0,
             )
 
@@ -245,6 +246,7 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             2 * len(self.spatial.leaves),
         )
         self.assertEqual(pool.selection_failure_count, 0)
+        self.assertEqual(pool.selection_fallback_count, 0)
         self.assertEqual(
             tuple(row.reference_id for row in pool.rows),
             ("current_mp", "simplex_core"),
@@ -271,6 +273,44 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                         ),
                         ac.objective + 1e-3,
                     )
+
+    def test_dual_feasible_core_reference_transfers_without_reanchoring(self):
+        core = tuple(
+            1.0 / size
+            for size in self.layout.block_sizes
+            for _index in range(size)
+        )
+        pool = solve_matpower_leaf_source_reference_pool(
+            self.study,
+            self.taps,
+            self.bundle,
+            (("product_simplex_core", core),),
+            y_separation=None,
+            separation_references=(("product_simplex_core", core),),
+            scenario="case5_dual_feasible_core",
+            max_wall_seconds=30.0,
+        )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(pool.selection_failure_count, 0)
+        self.assertEqual(pool.selection_fallback_count, 0)
+        self.assertEqual(len(pool.rows), 1)
+        row = pool.rows[0]
+        self.assertEqual(row.status, "PASS")
+        self.assertIsNotNone(row.cglp)
+        for taps in itertools.product((-1, 0, 1), repeat=2):
+            ac = solve_fixed_tap_acopf(
+                self.study,
+                taps,
+                time_limit_seconds=10.0,
+            )
+            with self.subTest(taps=taps):
+                self.assertEqual(ac.status, "OPTIMAL")
+                value = row.cglp.scenario_cut.value(
+                    self.layout.encode(taps)
+                )
+                self.assertGreater(value, 1.4e4)
+                self.assertLessEqual(value, ac.objective + 1e-3)
 
     def test_scale_aware_dual_audit_accepts_tight_relative_gap(self):
         anchor = tuple(float(value) for value in self.layout.encode(self.taps))

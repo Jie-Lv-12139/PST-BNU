@@ -60,7 +60,7 @@ class PGLibPartitionTransferArtifactTests(unittest.TestCase):
         self.assertEqual(rows["full"]["partition_pareto_cut_count"], 2)
         self.assertEqual(rows["full"]["partition_fractional_cut_count"], 7)
 
-    def test_matched_matrix_proves_fractional_full_unvisited_strength(self):
+    def test_matched_matrix_proves_native_dual_and_fractional_strength(self):
         raw = self.matrix
         unvisited = [
             entry for entry in raw["entries"]
@@ -71,19 +71,23 @@ class PGLibPartitionTransferArtifactTests(unittest.TestCase):
         self.assertEqual(raw["unvisited_strength_status"], "PASS")
         self.assertEqual(
             raw["pareto_contribution_status"],
-            "NO_MEASURABLE_UNVISITED_LIFT",
+            "PASS",
         )
         self.assertEqual(raw["hybrid_status"], "NOT_RUN_THEORY_PURITY")
+        self.assertEqual(
+            raw["reference_family"],
+            "NATIVE_SOCP_DUAL_FEASIBLE_CORE",
+        )
         self.assertEqual(raw["partition_baseline_cut_count"], 1)
-        self.assertEqual(raw["pareto_cut_count"], 2)
+        self.assertEqual(raw["pareto_cut_count"], 1)
         self.assertEqual(raw["fractional_cut_count"], 7)
         self.assertEqual(raw["unvisited_target_count"], 7)
-        self.assertEqual(raw["pareto_positive_unvisited_count"], 0)
+        self.assertGreaterEqual(raw["pareto_positive_unvisited_count"], 1)
         self.assertEqual(raw["fractional_positive_unvisited_count"], 7)
         self.assertEqual(raw["full_positive_unvisited_count"], 7)
         self.assertEqual(raw["max_truth_violation"], 0.0)
         self.assertEqual(len(unvisited), 7)
-        self.assertTrue(all(entry["pareto_lift"] == 0.0 for entry in unvisited))
+        self.assertTrue(any(entry["pareto_lift"] > 0.0 for entry in unvisited))
         self.assertTrue(all(
             entry["fractional_lift"] > 0.0
             and entry["full_lift"] > 0.0
@@ -92,6 +96,21 @@ class PGLibPartitionTransferArtifactTests(unittest.TestCase):
         ))
         self.assertFalse(raw["active_path_materialized_tap_vectors"])
         self.assertFalse(raw["active_path_uses_exhaustive_truth"])
+        self.assertEqual(raw["algorithm_status"], "PASS")
+        self.assertEqual(raw["strict_luo_status"], "PASS")
+        self.assertEqual(raw["integrated_kocuk_luo_status"], "PASS")
+        self.assertTrue(raw["matches_independent_truth"])
+        self.assertEqual(raw["best_tap_vector"], [-1, 1])
+        self.assertEqual(raw["truth_best_tap_vector"], [-1, 1])
+        self.assertEqual(raw["full_oracle_distinct_tap_count"], 2)
+        self.assertAlmostEqual(raw["full_oracle_fraction"], 2.0 / 9.0)
+        self.assertEqual(raw["partition_reference_failure_count"], 0)
+        self.assertEqual(
+            raw["partition_reference_selection_failure_count"], 0
+        )
+        self.assertEqual(
+            raw["partition_reference_selection_fallback_count"], 0
+        )
 
     def test_artifacts_share_the_same_case_and_zero_cost_physics(self):
         self.assertEqual(self.ablation["case"], self.matrix["case"])

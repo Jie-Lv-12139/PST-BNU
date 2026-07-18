@@ -192,8 +192,13 @@ class MatpowerCutTransferTests(unittest.TestCase):
     def test_matched_full_run_matrix_proves_unvisited_family_lift(self):
         full_result = SimpleNamespace(
             status="PASS",
+            termination_reason="gap_tolerance",
             strict_luo_status="PASS",
             integrated_kocuk_luo_status="PASS",
+            best_tap_vector=(0,),
+            lower_bound=10.0,
+            upper_bound=10.0,
+            relative_gap=0.0,
             partition_transfer_mode="full",
             cuts=(
                 master_cut("luo_bnu_cglp_m_leaf_parametric_refinement", 1.0),
@@ -202,12 +207,8 @@ class MatpowerCutTransferTests(unittest.TestCase):
                     2.0,
                 ),
                 master_cut(
-                    "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
+                    "luo_bnu_cglp_m_partition_dual_feasible_core_reference",
                     3.0,
-                ),
-                master_cut(
-                    "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
-                    2.5,
                 ),
                 master_cut(
                     "luo_bnu_cglp_m_partition_core_reanchored_baseline",
@@ -216,6 +217,9 @@ class MatpowerCutTransferTests(unittest.TestCase):
             ),
             evaluated_tap_vectors=((0,),),
             partition_reference_tap_vectors=((0,),),
+            partition_reference_failure_count=0,
+            partition_reference_selection_failure_count=0,
+            partition_reference_selection_fallback_count=0,
             active_path_materialized_tap_vectors=False,
             active_path_uses_exhaustive_truth=False,
         )
@@ -230,7 +234,8 @@ class MatpowerCutTransferTests(unittest.TestCase):
                 full_result,
                 self.targets,
                 truth_objectives=tuple(
-                    (target, 10.0) for target in self.targets
+                    (target, 10.0 if target == (0,) else 11.0)
+                    for target in self.targets
                 ),
             )
 
@@ -242,6 +247,11 @@ class MatpowerCutTransferTests(unittest.TestCase):
         self.assertEqual(matrix.fractional_positive_unvisited_count, 2)
         self.assertEqual(matrix.full_positive_unvisited_count, 2)
         self.assertEqual(matrix.max_truth_violation, 0.0)
+        self.assertTrue(matrix.matches_independent_truth)
+        self.assertEqual(matrix.best_tap_vector, (0,))
+        self.assertEqual(matrix.truth_best_tap_vector, (0,))
+        self.assertEqual(matrix.full_oracle_distinct_tap_count, 1)
+        self.assertAlmostEqual(matrix.full_oracle_fraction, 1.0 / 3.0)
         self.assertTrue(all(
             entry.partition_baseline_lift == 1.0
             and entry.pareto_lift == 2.0

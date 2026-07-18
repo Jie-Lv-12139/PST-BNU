@@ -254,6 +254,7 @@ class MatpowerLuoResult:
     partition_reference_leaf_solve_count: int = 0
     partition_reference_failure_count: int = 0
     partition_reference_selection_failure_count: int = 0
+    partition_reference_selection_fallback_count: int = 0
     partition_reference_wall_seconds: float = 0.0
     partition_reference_tap_vectors: tuple[tuple[int, ...], ...] = ()
     partition_reference_distinct_tap_count: int = 0
@@ -429,6 +430,7 @@ class _PartitionReferenceRound:
     leaf_solve_count: int
     selection_failure_count: int
     wall_seconds: float
+    selection_fallback_count: int = 0
 
 
 class _ScenarioOracleExecutor:
@@ -965,6 +967,7 @@ def solve_matpower_luo_decomposition(
     partition_reference_leaf_solves = 0
     partition_reference_failures = 0
     partition_reference_selection_failures = 0
+    partition_reference_selection_fallbacks = 0
     partition_reference_wall_seconds = 0.0
     termination_reason = ""
     master = solve_factorized_master(
@@ -1091,7 +1094,7 @@ def solve_matpower_luo_decomposition(
                     total_variation_radius=total_variation_radius,
                     artificial_penalty=leaf_penalty,
                     deadline=deadline,
-                    include_source_pareto=(
+                    include_source_reference=(
                         transfer_mode in {"pareto", "full"}
                     ),
                 )
@@ -1105,6 +1108,9 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reference_selection_failures += (
                     partition_round.selection_failure_count
+                )
+                partition_reference_selection_fallbacks += (
+                    partition_round.selection_fallback_count
                 )
                 partition_reference_wall_seconds += (
                     partition_round.wall_seconds
@@ -1276,6 +1282,9 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reference_selection_failures += (
                     fractional_round.selection_failure_count
+                )
+                partition_reference_selection_fallbacks += (
+                    fractional_round.selection_fallback_count
                 )
                 partition_reference_wall_seconds += (
                     fractional_round.wall_seconds
@@ -2072,6 +2081,7 @@ def solve_matpower_luo_decomposition(
         ),
         partition_pareto_master_cut_count=sum(
             "partition_source_anchor" in cut.source
+            or "partition_dual_feasible_core_reference" in cut.source
             for cut in partition_reference_cuts
         ),
         partition_fractional_reanchor_master_cut_count=sum(
@@ -2088,6 +2098,9 @@ def solve_matpower_luo_decomposition(
         partition_reference_failure_count=partition_reference_failures,
         partition_reference_selection_failure_count=(
             partition_reference_selection_failures
+        ),
+        partition_reference_selection_fallback_count=(
+            partition_reference_selection_fallbacks
         ),
         partition_reference_wall_seconds=(
             partition_reference_wall_seconds
@@ -3179,7 +3192,7 @@ def _build_partition_reference_round(
     total_variation_radius,
     artificial_penalty,
     deadline,
-    include_source_pareto=True,
+    include_source_reference=True,
 ):
     """Separate the current master point over inherited Kocuk leaves."""
     start = time.perf_counter()
@@ -3222,6 +3235,7 @@ def _build_partition_reference_round(
     source_pools = ()
     leaf_solve_count = 0
     selection_failure_count = 0
+    selection_fallback_count = 0
     for index, (context, oracle) in enumerate(zip(contexts, oracles)):
         remaining = (
             deadline - time.perf_counter() if deadline is not None else None
@@ -3233,6 +3247,7 @@ def _build_partition_reference_round(
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
+                selection_fallback_count=selection_fallback_count,
             )
         scenario_wall = (
             remaining / (len(contexts) - index)
@@ -3258,6 +3273,7 @@ def _build_partition_reference_round(
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
+                selection_fallback_count=selection_fallback_count,
             )
         reanchored_pools += (reanchored_pool,)
         leaf_solve_count += reanchored_pool.attempted_leaf_solve_count
@@ -3273,9 +3289,10 @@ def _build_partition_reference_round(
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
+                selection_fallback_count=selection_fallback_count,
             )
 
-        if include_source_pareto:
+        if include_source_reference:
             remaining = (
                 deadline - time.perf_counter()
                 if deadline is not None else None
@@ -3284,7 +3301,7 @@ def _build_partition_reference_round(
                 source_pools += (None,)
                 selection_failure_count += len(
                     oracle.leaf_parametric_bundle.cuts
-                ) * 2
+                )
                 continue
             scenario_wall = (
                 remaining / (len(contexts) - index)
@@ -3295,11 +3312,11 @@ def _build_partition_reference_round(
                     context.study,
                     oracle.tap_vector,
                     oracle.leaf_parametric_bundle,
-                    (
-                        ("current_master", y_reference),
+                    (("product_simplex_core", y_core),),
+                    y_separation=None,
+                    separation_references=(
                         ("product_simplex_core", y_core),
                     ),
-                    y_separation=y_reference,
                     scenario=context.name,
                     parametric_obbt_cuts=(
                         context.pobbt.cuts if context.pobbt is not None else ()
@@ -3312,10 +3329,13 @@ def _build_partition_reference_round(
             if source_pool is None:
                 selection_failure_count += len(
                     oracle.leaf_parametric_bundle.cuts
-                ) * 2
+                )
                 continue
             leaf_solve_count += source_pool.source_anchor_leaf_solve_count
             selection_failure_count += source_pool.selection_failure_count
+            selection_fallback_count += int(
+                getattr(source_pool, "selection_fallback_count", 0)
+            )
 
     baseline_cglps = tuple(pool.rows[0].cglp for pool in reanchored_pools)
     baseline_cut = _aggregate_partition_reference_cglps(
@@ -3337,21 +3357,19 @@ def _build_partition_reference_round(
             leaf_solve_count=leaf_solve_count,
             selection_failure_count=selection_failure_count,
             wall_seconds=time.perf_counter() - start,
+            selection_fallback_count=selection_fallback_count,
         )
 
     cuts = (baseline_cut,)
     family_sources = (
         (
-            "current_master",
-            "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
-        ),
-        (
             "product_simplex_core",
-            "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
+            "luo_bnu_cglp_m_partition_dual_feasible_core_reference",
+            y_core,
         ),
-    ) if include_source_pareto else ()
+    ) if include_source_reference else ()
     complete_family_count = 0
-    for reference_id, source in family_sources:
+    for reference_id, source, separation_point in family_sources:
         rows = tuple(
             next(
                 (
@@ -3375,8 +3393,8 @@ def _build_partition_reference_round(
             raw_row_counts=tuple(
                 row.selected_row_count for row in resolved_rows
             ),
-            y_reference=y_reference,
-            reference_tap=normalized_tap,
+            y_reference=separation_point,
+            reference_tap=None,
             nominal=nominal,
             total_variation_radius=total_variation_radius,
             source=source,
@@ -3389,12 +3407,14 @@ def _build_partition_reference_round(
             "PASS"
             if complete_family_count == len(family_sources)
             and selection_failure_count == 0
+            and selection_fallback_count == 0
             else "PARTIAL"
         ),
         cuts=cuts,
         leaf_solve_count=leaf_solve_count,
         selection_failure_count=selection_failure_count,
         wall_seconds=time.perf_counter() - start,
+        selection_fallback_count=selection_fallback_count,
     )
 
 
