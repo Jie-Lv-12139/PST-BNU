@@ -16,7 +16,9 @@ from pst_decomp.matpower_acopf import (
     solve_fixed_tap_acopf,
 )
 from pst_decomp.matpower_congestion_stress import (
+    CongestionStressDistributionConfig,
     CongestionStressGeneratorConfig,
+    build_congestion_stress_distribution_scenario_set,
     build_congestion_stress_scenario_set,
 )
 from pst_decomp.matpower_network import PSTDevice
@@ -44,6 +46,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--step-deg", type=float, default=1.75)
     parser.add_argument("--time-limit-seconds", type=float, default=10.0)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--distribution-scenario-count", type=int)
+    parser.add_argument("--distribution-seed", type=int, default=2026080111)
     parser.add_argument("--resume", action="store_true")
     return parser.parse_args()
 
@@ -172,12 +176,34 @@ def main() -> int:
             for device in named.study.pst_devices
         ),
     )
-    generator_config = CongestionStressGeneratorConfig()
-    scenario_set = build_congestion_stress_scenario_set(
-        study,
-        role="CALIBRATION",
-        config=generator_config,
-    )
+    if args.distribution_scenario_count is None:
+        generator_config = CongestionStressGeneratorConfig()
+        scenario_set = build_congestion_stress_scenario_set(
+            study,
+            role="CALIBRATION",
+            config=generator_config,
+        )
+        output = args.output
+        distribution_preflight = False
+    else:
+        generator_config = CongestionStressDistributionConfig(
+            scenario_count=args.distribution_scenario_count,
+            seed=args.distribution_seed,
+        )
+        scenario_set = build_congestion_stress_distribution_scenario_set(
+            study,
+            role="TRAIN",
+            config=generator_config,
+        )
+        output = args.output
+        if output == DEFAULT_OUTPUT:
+            output = Path(
+                "results/experiments/"
+                "pglib_case30_pst2_congestion_stress_distribution_ac_screen-"
+                f"n{args.distribution_scenario_count}-"
+                f"s{args.distribution_seed}.json"
+            )
+        distribution_preflight = True
     tap_vectors = study.tap_vectors()
     all_tasks = tuple(
         (scenario_index, scenario, tap, args.time_limit_seconds)
@@ -185,7 +211,7 @@ def main() -> int:
         for tap in tap_vectors
     )
     prior = _load_resume_record(
-        args.output,
+        output,
         resume=args.resume,
         scenario_set_fingerprint=scenario_set.fingerprint,
         pst_branch_indices=tuple(
@@ -305,6 +331,9 @@ def main() -> int:
         "status": "PARTIAL",
         "screen_result": "POSITIVE_CANDIDATE" if go else "NO_GO",
         "evidence_scope": (
+            "DISTRIBUTION_TRAINING_SCALE_TIME_LIMITED_AC_INCUMBENT_SCREEN_"
+            "NOT_GLOBAL_AC_OR_KOCUK_LUO_EVIDENCE"
+            if distribution_preflight else
             "PILOT_TIME_LIMITED_AC_INCUMBENT_CONGESTION_STRESS_SCREEN_"
             "NOT_GLOBAL_AC_OR_KOCUK_LUO_EVIDENCE"
         ),
@@ -317,6 +346,7 @@ def main() -> int:
         "tap_cost": 0.0,
         "pst_on_cycle": True,
         "generator_configuration": generator_config.to_record(),
+        "distribution_training_scale_preflight": distribution_preflight,
         "scenario_set": scenario_set.to_record(),
         "scenario_set_fingerprint": scenario_set.fingerprint,
         "radii": list(RADII),
@@ -349,15 +379,15 @@ def main() -> int:
         "radius_rows": list(radius_rows),
         "ac_rows": list(ac_rows),
     }
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    temporary_output = args.output.with_suffix(args.output.suffix + ".tmp")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temporary_output = output.with_suffix(output.suffix + ".tmp")
     temporary_output.write_text(
         json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    temporary_output.replace(args.output)
+    temporary_output.replace(output)
     print(json.dumps({
-        "output": str(args.output),
+        "output": str(output),
         "status": record["status"],
         "go_gate": record["go_gate"],
         "physical_complete": physical_complete,
