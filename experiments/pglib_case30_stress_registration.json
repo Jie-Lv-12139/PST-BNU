@@ -1,0 +1,5 @@
+{
+  "plan_fingerprint": "c7589a343e7ffb87c3558659ff51528bccd99d3f1a941423ba7da820e3592435",
+  "protocol_id": "case30-stress-dro-v1",
+  "spec_path": "experiments/pglib_case30_stress_protocol.json"
+}

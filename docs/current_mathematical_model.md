@@ -2890,6 +2890,67 @@ carry `branching_certificate_wall_fraction` into Luo and bind it into checkpoint
 identity. The legacy registered command still has value zero; no old plan is
 silently changed or treated as executable evidence.
 
+## Frozen Case30 Stress-DRO Formal Protocol
+
+The replacement protocol is frozen separately from G4 as
+`case30_stress_dro_formal_v1`; it does not reinterpret any old registration.
+Its first-stage policies are immutable inputs from the common eight-scenario
+TRAIN set: SAA at `rho=0` selects `(1,-1)` and TV-DRO at `rho=0.2` selects
+`(1,0)`. Both source artifacts already pass the full solver-backed Luo master,
+scenario AC/SOCP recourse, Kocuk spatial tree, leaf-dual/CGLP aggregation,
+parameterized OBBT, selected-tap physical coverage, and final branching
+certificate gates. The nominal exhaustive physical screen selects `(1,0)`, so
+the deterministic comparator is the same physical policy as DRO and is reported
+by exact policy identity rather than by duplicating identical AC solves.
+
+Let `b=1,...,B` index independent common-random-number batches and let each
+batch contain `n=20` stress draws. For policy `pi`, define
+
+```text
+m_b(pi) = (1/n) sum_j C_bj(pi),
+r_b(pi) = empirical-CVaR_0.95({C_bj(pi)}_j),
+d_b = r_b(DRO) - r_b(SAA).
+```
+
+The CALIBRATION split uses `B_CAL=20` batches beginning at seed `2026072111`.
+It authorizes TEST only if every final row is physically feasible, every frozen
+quality audit closes, the pooled mean-cost increase is at most `2%`, and both
+the sample mean and the upper endpoint of the two-sided paired 95% Student-
+`t` interval for `d_b` are strictly negative. A nonpositive CAL outcome stops
+the run; it cannot spend TEST data in an attempt to rescue the hypothesis.
+
+The held-out TEST uses `B_TEST=36` batches beginning at seed `2026073111` and
+the identical rule. At the preregistered standardized paired effect
+`|d_z|=0.5`, 36 batches give design power `0.830665`, above the frozen `0.8`
+floor. TRAIN, the earlier 12-by-20 design screen, formal CALIBRATION, and TEST
+factor hashes are generated and checked pairwise disjoint before execution.
+The complete formal split has 1,120 unique factor rows and 2,240 mandatory
+first-pass fixed-tap AC requests.
+
+Because the nonconvex fixed-tap ACOPFs do not normally close their global gaps
+within the practical OOS wall limit, the estimand is explicitly the cost of a
+frozen, symmetric feasible-incumbent protocol rather than the unknown global AC
+optimum. Each policy receives the same 10-second first pass. Nonphysical rows
+receive a 30-second retry; any same-scenario policy difference above `1.0`
+triggers a direction-independent 30-second recomputation of both policies.
+Finally, both policies are always recomputed for the union of their current
+empirical `CVaR_0.95` tails at 60 seconds. Tail membership and gross-pair flags
+are iterated for at most three frozen rounds, and the gate passes only when all
+final tail/flag members have received the 60-second symmetric treatment and no
+flag remains. Lower physical incumbents may replace earlier rows; invalid or
+worse retries cannot do so. Global AC cost certification is reported but is not
+misrepresented as part of this empirical decision rule.
+
+The protocol specification, source hashes, exact split fingerprints, resource
+budget, checkpoint schema, decision rule, expected output paths, and plan hash
+`c7589a343e7ffb87c3558659ff51528bccd99d3f1a941423ba7da820e3592435`
+are bound by `experiments/pglib_case30_stress_protocol.json` and
+`experiments/pglib_case30_stress_registration.json`. Execution is atomic at the
+batch level and resumable only under the same plan fingerprint and git commit.
+This protocol can establish held-out stress-distribution DRO benefit; it does
+not by itself close the remaining cross-case scaling, ablation, and repeated-
+timing publication gaps.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -2930,8 +2991,10 @@ The main remaining gates are:
    training gate. Both the radius-zero and radius-0.2 halves now pass with their
    expected distinct nonzero taps, strict/integrated closure, physical AC rows,
    and complete spatial branching certificates. Freeze the replacement protocol
-   and then execute genuinely disjoint formal CALIBRATION/TEST rows; no G4 claim
-   is made from the current design or TRAIN splits.
+   and then execute genuinely disjoint formal CALIBRATION/TEST rows. The
+   replacement protocol is now frozen and plan-audited; its `20x20`
+   CALIBRATION gate and conditional `36x20` held-out TEST remain to execute. No
+   G4 claim is made from the current design or TRAIN splits.
 5. **Submission evidence.** Complete reproducibility metadata, statistical
    analysis, claim/reference integrity against the manuscript, and independent
    domain/methodology/adversarial review.

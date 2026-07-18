@@ -3589,3 +3589,35 @@ large run for a valid decomposition.
   `pglib_case30_pst2_congestion_stress_distribution_m_training-n8-s2026071911-rho0p2-main4700-certreserve500-incumbent-handoff.json`,
   SHA-256
   `0f1479c4f46d8e42a0111a613f8d5dafd082731e4a2f5c42fe0c6da37c019c7c`.
+
+## 2026-07-18 Replacement Formal Protocol Freeze
+
+- The old G4 registrations remain immutable and blocked. A separate
+  `case30_stress_dro_formal_v1` protocol now binds the exact case30 network,
+  cycle branches `(0,17)`, zero direct tap cost, three-position domains,
+  `1.75 degree` PST steps, the committed physical/design screens, and the two
+  fully closed eight-scenario Kocuk-Luo TRAIN artifacts by SHA-256.
+- The fixed policies are SAA `(1,-1)` at `rho=0` and DRO `(1,0)` at `rho=0.2`.
+  The exhaustive nominal physical screen also selects `(1,0)`, so deterministic
+  versus DRO is an exact policy-identity statement rather than an impossible
+  strict-superiority test or a second set of duplicate AC solves.
+- Formal CALIBRATION is frozen at 20 independent batches by 20 scenarios from
+  seed `2026072111`. Only physical/quality completion, mean-cost increase at
+  most `2%`, and a strictly negative mean and paired 95% upper CI for batch
+  `CVaR_0.95(DRO)-CVaR_0.95(SAA)` authorize TEST. A failed CAL gate terminates
+  without consuming TEST.
+- Held-out TEST is frozen at 36 by 20 from seed `2026073111`. Its paired design
+  power is `0.830665` at `|d_z|=0.5`. The plan proves 1,120 formal factor hashes
+  are unique and disjoint from the eight TRAIN rows and all 240 prior design
+  rows. Mandatory first-pass work is 800 CAL plus 1,440 TEST AC solves.
+- The OOS quality protocol is symmetric and predeclared: 10-second first pass,
+  30-second physical/gross-pair retry, and 60-second recomputation of both
+  policies on the union of their current empirical CVaR tails. Tail membership
+  and any absolute pair difference above `1.0` iterate for at most three rounds;
+  only lower physical incumbents survive. This supports a feasible-incumbent
+  operational-cost claim, not a false global nonconvex AC-optimality claim.
+- Batch-atomic checkpoints bind the plan fingerprint and git commit. The
+  executor automatically advances to TEST only after positive CAL. Seven new
+  protocol/quality tests and 30 existing congestion/DRO/G4 tests pass. Frozen
+  plan fingerprint:
+  `c7589a343e7ffb87c3558659ff51528bccd99d3f1a941423ba7da820e3592435`.
