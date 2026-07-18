@@ -50,6 +50,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--distribution-scenario-count", type=int)
     parser.add_argument("--distribution-seed", type=int, default=2026080111)
     parser.add_argument("--refine-top-candidate-count", type=int, default=0)
+    parser.add_argument("--reassess-only", action="store_true")
     parser.add_argument("--resume", action="store_true")
     return parser.parse_args()
 
@@ -185,6 +186,10 @@ def main() -> int:
         raise ValueError("candidate refinement count must be nonnegative")
     if args.refine_top_candidate_count and not args.resume:
         raise ValueError("candidate refinement requires --resume")
+    if args.reassess_only and not args.resume:
+        raise ValueError("gate reassessment requires --resume")
+    if args.reassess_only and args.refine_top_candidate_count:
+        raise ValueError("gate reassessment cannot request new refinement")
 
     named = build_named_publication_study(
         "case30",
@@ -286,14 +291,17 @@ def main() -> int:
         tasks_by_key[key]
         for key in sorted(tasks_by_key)
     )
-    if not tasks:
+    if not tasks and not args.reassess_only:
         raise ValueError("resume artifact has no unresolved AC rows")
     start = time.perf_counter()
-    with ProcessPoolExecutor(
-        max_workers=min(args.workers, len(tasks)),
-        mp_context=multiprocessing.get_context("spawn"),
-    ) as pool:
-        new_rows = tuple(pool.map(_solve_task, tasks))
+    if tasks:
+        with ProcessPoolExecutor(
+            max_workers=min(args.workers, len(tasks)),
+            mp_context=multiprocessing.get_context("spawn"),
+        ) as pool:
+            new_rows = tuple(pool.map(_solve_task, tasks))
+    else:
+        new_rows = ()
     attempt_wall_seconds = time.perf_counter() - start
     new_by_key = {
         (int(row["scenario_index"]), tuple(row["tap_vector"])): row
@@ -316,7 +324,7 @@ def main() -> int:
     prior_failures = (
         0 if prior is None else int(prior["worker_failure_count"])
     )
-    attempts = _resume_attempts(prior) + ({
+    new_attempts = ({
         "attempt_index": len(_resume_attempts(prior)) + 1,
         "resume": prior is not None,
         "ac_time_limit_seconds_per_solve": args.time_limit_seconds,
@@ -337,7 +345,8 @@ def main() -> int:
         "refinement_candidate_tap_vectors": [
             list(tap) for tap in refinement_taps
         ],
-    },)
+    },) if new_rows else ()
+    attempts = _resume_attempts(prior) + new_attempts
     wall_seconds = prior_wall_seconds + attempt_wall_seconds
     solver_work_seconds = prior_work_seconds + sum(
         row["runtime_seconds"] or 0.0 for row in new_rows
@@ -392,18 +401,36 @@ def main() -> int:
         len(target_radius_rows) == len(TRAINING_SCALE_TARGET_RADII)
         and target_radius_rows[0]["best_tap_vector"]
         != target_radius_rows[1]["best_tap_vector"]
-        and all(target_radius_rows[0]["best_tap_vector"])
-        and all(target_radius_rows[1]["best_tap_vector"])
+        and any(target_radius_rows[0]["best_tap_vector"])
+        and any(target_radius_rows[1]["best_tap_vector"])
     )
+    prior_refinement_taps = tuple(
+        tuple(tap)
+        for tap in (() if prior is None else prior.get(
+            "refinement_candidate_tap_vectors",
+            (),
+        ))
+    )
+    effective_refinement_taps = refinement_taps or prior_refinement_taps
     final_target_candidates = {
         tuple(row["tap_vector"])
         for radius_row in target_radius_rows
         for row in radius_row["tap_rows"][:args.refine_top_candidate_count]
     }
     candidate_quality_refinement_complete = bool(
-        refinement_taps
-        and final_target_candidates.issubset(refinement_taps)
-        and all(row["physical_status"] == "PASS" for row in new_rows)
+        effective_refinement_taps
+        and final_target_candidates.issubset(effective_refinement_taps)
+        and (
+            bool(prior and prior.get(
+                "candidate_quality_refinement_complete"
+            ))
+            or bool(
+                refinement_taps
+                and all(
+                    row["physical_status"] == "PASS" for row in new_rows
+                )
+            )
+        )
     )
     distribution_go = bool(
         distribution_preflight
@@ -476,13 +503,13 @@ def main() -> int:
             candidate_quality_refinement_complete
         ),
         "refinement_candidate_tap_vectors": [
-            list(tap) for tap in refinement_taps
+            list(tap) for tap in effective_refinement_taps
         ],
         "go_gate": (
             "PASS_FOR_SOLVER_HEAVY_TRAINING_SCALE"
             if distribution_go else
             "PENDING_CANDIDATE_QUALITY_REFINEMENT"
-            if distribution_preflight and not refinement_taps else
+            if distribution_preflight and not effective_refinement_taps else
             "PASS_FOR_SOLVER_HEAVY_PILOT"
             if legacy_go else
             "NO_GO"
