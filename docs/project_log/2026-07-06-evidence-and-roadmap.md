@@ -3684,3 +3684,16 @@ large run for a valid decomposition.
   `rho=0` rerun is authorized; `rho=0.2` remains blocked until that wrapper gate
   also passes. Diagnostic artifact SHA-256:
   `047022b78bd1ec2fc09adbde0d1b1d9bcee05b49472cf8fb3b86bf10455fc94e`.
+- The exact rerun passes the complete wrapper without exception. It selects
+  `(1,-1)`, closes LB/UB at `7876.6801983 / 7876.6815002` with relative gap
+  `1.653e-7`, and records algorithm, strict Luo, integrated Kocuk-Luo,
+  selected-tap physical coverage, and branching certificate all `PASS`. Nine
+  master iterations use 668 spatial nodes, 18 CGLP cuts, 2,489 pOBBT rows, and
+  299,094 raw dual rows; all hard failure counts, missing dual rows, uncovered
+  cut-backing leaves, and worker failures are zero. Wall is `7782.56 s`.
+- Passing artifact:
+  `pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p0-main7400-certreserve800-covered-parametric-accounting.json`,
+  SHA-256
+  `47a0918c6356e030e4a73394e875f1adc6e3005987fe00a002a02b7b897db4be`.
+  This authorizes only the matching `rho=0.2` run on the same 12-row
+  fingerprint and budget schedule.

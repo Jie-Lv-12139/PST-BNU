@@ -2994,6 +2994,19 @@ an independent test reconstructs both CAL and TEST summaries exactly from those
 rows. This closes the case30 stress-distribution held-out DRO-value gate, not
 the entire TPWRS submission program.
 
+The first scenario-count sensitivity layer raises TRAIN support from 8 to 12
+fresh balanced stress rows at seed `2026080111`. An all-nine-tap physical screen
+plus 60-second finalist refinement again selects SAA `(1,-1)` and DRO `(1,0)`.
+The exact `rho=0` solver-backed rerun closes at `(1,-1)` with LB/UB
+`7876.6801983 / 7876.6815002`, relative gap `1.653e-7`, and
+`gap_tolerance` termination. Algorithm, strict Luo, integrated Kocuk-Luo,
+selected-tap physical coverage, all 12 final spatial branching certificates,
+and the wrapper gate are `PASS`. Nine master iterations use 668 spatial nodes,
+18 CGLP cuts, 2,489 parameterized OBBT rows, and 299,094 raw dual rows; missing
+dual rows, uncovered cut-backing leaves, required failures, and worker failures
+are zero. The `rho=0.2` half on this identical fingerprint is the remaining
+condition for calling the 12-row sensitivity pair closed.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -3005,6 +3018,7 @@ The current status is deliberately split:
 - independent case30 OOS design screen: `PARTIAL / POSITIVE_FOR_REDESIGN`;
 - frozen case30 stress-DRO CALIBRATION/held-out TEST: `PASS` within the declared
   physical-AC-incumbent scope;
+- 12-scenario TRAIN sensitivity, `rho=0`: `PASS`; matching `rho=0.2`: pending;
 - scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
 
 The main remaining gates are:
