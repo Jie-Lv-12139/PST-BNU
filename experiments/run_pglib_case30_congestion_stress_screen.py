@@ -33,6 +33,7 @@ DEFAULT_OUTPUT = Path(
     "pglib_case30_pst2_congestion_stress_ac_screen-s1710.json"
 )
 RADII = (0.0, 0.05, 0.1, 0.2)
+TRAINING_SCALE_TARGET_RADII = (0.0, 0.2)
 PHYSICAL_TOLERANCE = 1e-6
 MINIMUM_SCREEN_MARGIN = 5e-3
 
@@ -48,6 +49,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--distribution-scenario-count", type=int)
     parser.add_argument("--distribution-seed", type=int, default=2026080111)
+    parser.add_argument("--refine-top-candidate-count", type=int, default=0)
     parser.add_argument("--resume", action="store_true")
     return parser.parse_args()
 
@@ -115,6 +117,20 @@ def _finite_or_none(value):
     return number if math.isfinite(number) else None
 
 
+def _prefer_lower_physical(current, candidate):
+    if candidate is None:
+        return current
+    if current is None or current.get("physical_status") != "PASS":
+        return candidate
+    if candidate.get("physical_status") != "PASS":
+        return current
+    return (
+        candidate
+        if float(candidate["objective"]) < float(current["objective"])
+        else current
+    )
+
+
 def _radius_rows(ac_rows, tap_vectors, scenario_count, nominal_probabilities):
     matrix = {
         tap: {
@@ -162,6 +178,13 @@ def main() -> int:
         raise ValueError("AC time limit must be finite and positive")
     if isinstance(args.workers, bool) or args.workers <= 0:
         raise ValueError("worker count must be positive")
+    if (
+        isinstance(args.refine_top_candidate_count, bool)
+        or args.refine_top_candidate_count < 0
+    ):
+        raise ValueError("candidate refinement count must be nonnegative")
+    if args.refine_top_candidate_count and not args.resume:
+        raise ValueError("candidate refinement requires --resume")
 
     named = build_named_publication_study(
         "case30",
@@ -228,11 +251,40 @@ def main() -> int:
         (int(row["scenario_index"]), tuple(row["tap_vector"])): row
         for row in (() if prior is None else prior["ac_rows"])
     }
-    tasks = tuple(
+    unresolved_tasks = tuple(
         task
         for task in all_tasks
         if prior_by_key.get((task[0], task[2]), {}).get("physical_status")
         != "PASS"
+    )
+    refinement_taps = ()
+    if args.refine_top_candidate_count:
+        prior_radius_rows = _radius_rows(
+            prior["ac_rows"],
+            tap_vectors,
+            len(scenario_set.scenarios),
+            scenario_set.nominal_probabilities,
+        )
+        refinement_taps = tuple(sorted({
+            tuple(row["tap_vector"])
+            for radius_row in prior_radius_rows
+            if radius_row["radius"] in TRAINING_SCALE_TARGET_RADII
+            for row in radius_row["tap_rows"][
+                :args.refine_top_candidate_count
+            ]
+        }))
+    refinement_tasks = tuple(
+        (scenario_index, scenario, tap, args.time_limit_seconds)
+        for scenario_index, scenario in enumerate(scenario_set.scenarios)
+        for tap in refinement_taps
+    )
+    tasks_by_key = {
+        (task[0], task[2]): task
+        for task in (*unresolved_tasks, *refinement_tasks)
+    }
+    tasks = tuple(
+        tasks_by_key[key]
+        for key in sorted(tasks_by_key)
     )
     if not tasks:
         raise ValueError("resume artifact has no unresolved AC rows")
@@ -248,9 +300,9 @@ def main() -> int:
         for row in new_rows
     }
     ac_rows = tuple(
-        new_by_key.get(
-            (task[0], task[2]),
+        _prefer_lower_physical(
             prior_by_key.get((task[0], task[2])),
+            new_by_key.get((task[0], task[2])),
         )
         for task in all_tasks
     )
@@ -280,6 +332,10 @@ def main() -> int:
         "request_keys": [
             [int(row["scenario_index"]), row["tap_vector"]]
             for row in new_rows
+        ],
+        "candidate_quality_refinement": bool(refinement_taps),
+        "refinement_candidate_tap_vectors": [
+            list(tap) for tap in refinement_taps
         ],
     },)
     wall_seconds = prior_wall_seconds + attempt_wall_seconds
@@ -325,7 +381,45 @@ def main() -> int:
     margins_pass = bool(radius_rows) and min(
         row["runner_up_margin"] for row in radius_rows
     ) >= MINIMUM_SCREEN_MARGIN
-    go = physical_complete and winner_diversity and radius_switch and margins_pass
+    target_radius_rows = tuple(
+        row for row in radius_rows
+        if row["radius"] in TRAINING_SCALE_TARGET_RADII
+    )
+    target_margin_pass = bool(target_radius_rows) and min(
+        row["runner_up_margin"] for row in target_radius_rows
+    ) >= MINIMUM_SCREEN_MARGIN
+    target_separation = (
+        len(target_radius_rows) == len(TRAINING_SCALE_TARGET_RADII)
+        and target_radius_rows[0]["best_tap_vector"]
+        != target_radius_rows[1]["best_tap_vector"]
+        and all(target_radius_rows[0]["best_tap_vector"])
+        and all(target_radius_rows[1]["best_tap_vector"])
+    )
+    final_target_candidates = {
+        tuple(row["tap_vector"])
+        for radius_row in target_radius_rows
+        for row in radius_row["tap_rows"][:args.refine_top_candidate_count]
+    }
+    candidate_quality_refinement_complete = bool(
+        refinement_taps
+        and final_target_candidates.issubset(refinement_taps)
+        and all(row["physical_status"] == "PASS" for row in new_rows)
+    )
+    distribution_go = bool(
+        distribution_preflight
+        and physical_complete
+        and winner_diversity
+        and target_separation
+        and target_margin_pass
+        and candidate_quality_refinement_complete
+    )
+    legacy_go = (
+        physical_complete
+        and winner_diversity
+        and radius_switch
+        and margins_pass
+    )
+    go = distribution_go if distribution_preflight else legacy_go
 
     record = {
         "status": "PARTIAL",
@@ -374,7 +468,25 @@ def main() -> int:
         "positive_radius_nonzero_tap_separation": radius_switch,
         "minimum_radius_winner_margin_required": MINIMUM_SCREEN_MARGIN,
         "radius_winner_margins_pass": margins_pass,
-        "go_gate": "PASS_FOR_SOLVER_HEAVY_PILOT" if go else "NO_GO",
+        "training_scale_target_radii": list(TRAINING_SCALE_TARGET_RADII),
+        "training_scale_target_radius_rows": list(target_radius_rows),
+        "training_scale_target_radius_separation": target_separation,
+        "training_scale_target_radius_margins_pass": target_margin_pass,
+        "candidate_quality_refinement_complete": (
+            candidate_quality_refinement_complete
+        ),
+        "refinement_candidate_tap_vectors": [
+            list(tap) for tap in refinement_taps
+        ],
+        "go_gate": (
+            "PASS_FOR_SOLVER_HEAVY_TRAINING_SCALE"
+            if distribution_go else
+            "PENDING_CANDIDATE_QUALITY_REFINEMENT"
+            if distribution_preflight and not refinement_taps else
+            "PASS_FOR_SOLVER_HEAVY_PILOT"
+            if legacy_go else
+            "NO_GO"
+        ),
         "formal_g4_authorized": False,
         "radius_rows": list(radius_rows),
         "ac_rows": list(ac_rows),
@@ -393,6 +505,10 @@ def main() -> int:
         "physical_complete": physical_complete,
         "scenario_winner_diversity": winner_diversity,
         "positive_radius_nonzero_tap_separation": radius_switch,
+        "training_scale_target_radius_separation": target_separation,
+        "candidate_quality_refinement_complete": (
+            candidate_quality_refinement_complete
+        ),
         "radius_best_taps": [
             [row["radius"], row["best_tap_vector"], row["runner_up_margin"]]
             for row in radius_rows
