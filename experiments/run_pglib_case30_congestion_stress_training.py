@@ -64,6 +64,8 @@ def _parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_DESIGN_SCREEN,
     )
+    parser.add_argument("--scale-screen", type=Path)
+    parser.add_argument("--scale-screen-sha256")
     parser.add_argument("--distribution-scenario-count", type=int)
     parser.add_argument("--distribution-seed", type=int, default=2026071911)
     parser.add_argument("--output", type=Path)
@@ -208,6 +210,73 @@ def _load_and_validate_design_screen(
     }
 
 
+def _load_and_validate_scale_screen(
+    path: Path,
+    *,
+    expected_sha256: str,
+    radius: float,
+    scenario_count: int,
+    seed: int,
+) -> dict[str, object]:
+    path = Path(path)
+    if not path.is_file():
+        raise ValueError("congestion-stress scale screen is missing")
+    raw = path.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    if sha256 != expected_sha256:
+        raise ValueError("congestion-stress scale screen hash mismatch")
+    screen = json.loads(raw.decode("utf-8"))
+    required = {
+        "status": "PARTIAL",
+        "screen_result": "POSITIVE_CANDIDATE",
+        "go_gate": "PASS_FOR_SOLVER_HEAVY_TRAINING_SCALE",
+        "physical_complete": True,
+        "candidate_quality_refinement_complete": True,
+        "training_scale_target_radius_separation": True,
+        "training_scale_target_radius_margins_pass": True,
+        "distribution_training_scale_preflight": True,
+        "formal_g4_authorized": False,
+        "pst_branch_indices": [0, 17],
+        "pst_step_degrees": [1.75, 1.75],
+        "tap_cost": 0.0,
+        "pst_on_cycle": True,
+        "worker_failure_count": 0,
+    }
+    for key, value in required.items():
+        if screen.get(key) != value:
+            raise ValueError(
+                f"congestion-stress scale screen {key} mismatch"
+            )
+    generator = screen.get("generator_configuration", {})
+    if (
+        generator.get("scenario_count") != scenario_count
+        or generator.get("seed") != seed
+    ):
+        raise ValueError("congestion-stress scale screen distribution mismatch")
+    radius_row = next(
+        (
+            row
+            for row in screen.get("training_scale_target_radius_rows", ())
+            if abs(float(row["radius"]) - radius) <= 1e-12
+        ),
+        None,
+    )
+    if radius_row is None:
+        raise ValueError("requested radius is absent from the scale screen")
+    tap = tuple(radius_row.get("best_tap_vector", ()))
+    if len(tap) != 2 or not any(int(value) != 0 for value in tap):
+        raise ValueError("scale-screen winner must be a nonzero two-PST tap")
+    fingerprint = screen.get("scenario_set_fingerprint")
+    if not isinstance(fingerprint, str) or not fingerprint:
+        raise ValueError("scale-screen scenario fingerprint is missing")
+    return {
+        "record": screen,
+        "sha256": sha256,
+        "expected_tap_vector": tap,
+        "training_scenario_set_fingerprint": fingerprint,
+    }
+
+
 def _validate_training_factors(training, screen) -> None:
     screen_scenarios = screen["record"]["scenario_set"]["scenarios"]
     screen_hashes = tuple(row["factor_sha256"] for row in screen_scenarios)
@@ -297,14 +366,25 @@ def main() -> int:
     if output.exists():
         raise FileExistsError(f"refusing to overwrite training artifact: {output}")
 
-    screen_path = (
-        args.design_screen if distribution_config is not None else args.screen
-    )
-    screen = (
-        _load_and_validate_design_screen(screen_path, radius=radius)
-        if distribution_config is not None
-        else _load_and_validate_screen(screen_path, radius=radius)
-    )
+    if distribution_config is None:
+        screen_path = args.screen
+        screen = _load_and_validate_screen(screen_path, radius=radius)
+    elif args.scale_screen is not None:
+        if not args.scale_screen_sha256:
+            raise ValueError("scale screen requires its frozen SHA-256")
+        screen_path = args.scale_screen
+        screen = _load_and_validate_scale_screen(
+            screen_path,
+            expected_sha256=args.scale_screen_sha256,
+            radius=radius,
+            scenario_count=distribution_count,
+            seed=args.distribution_seed,
+        )
+    else:
+        if args.scale_screen_sha256 is not None:
+            raise ValueError("scale-screen SHA-256 requires --scale-screen")
+        screen_path = args.design_screen
+        screen = _load_and_validate_design_screen(screen_path, radius=radius)
     named = build_named_publication_study(
         "case30",
         pst_count=2,
@@ -331,6 +411,16 @@ def main() -> int:
             role="TRAIN",
             config=distribution_config,
         )
+        expected_fingerprint = screen.get(
+            "training_scenario_set_fingerprint"
+        )
+        if (
+            expected_fingerprint is not None
+            and training.fingerprint != expected_fingerprint
+        ):
+            raise ValueError(
+                "training set does not reproduce the frozen scale screen"
+            )
     solver_configuration = {
         "method": "M",
         "relative_gap_tolerance": 1e-4,
