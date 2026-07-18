@@ -935,7 +935,7 @@ def solve_matpower_luo_decomposition(
     partition_reference_keys: set[
         tuple[tuple[tuple[int, ...], ...], tuple[int, ...]]
     ] = set()
-    partition_core_reanchor_signatures: set[
+    partition_fractional_preconditioned_signatures: set[
         tuple[tuple[int, ...], ...]
     ] = set()
     partition_reference_taps: tuple[tuple[int, ...], ...] = ()
@@ -1068,10 +1068,6 @@ def solve_matpower_luo_decomposition(
                     total_variation_radius=total_variation_radius,
                     artificial_penalty=leaf_penalty,
                     deadline=deadline,
-                    include_core_reanchor=(
-                        source_signature
-                        not in partition_core_reanchor_signatures
-                    ),
                 )
                 partition_reference_keys.add(reference_key)
                 partition_reference_taps += (reference_tap,)
@@ -1092,12 +1088,6 @@ def solve_matpower_luo_decomposition(
                 previous_master = master
                 cuts += partition_round.cuts
                 partition_reference_cuts += partition_round.cuts
-                if any(
-                    cut.source
-                    == "luo_bnu_cglp_m_partition_core_reanchored_baseline"
-                    for cut in partition_round.cuts
-                ):
-                    partition_core_reanchor_signatures.add(source_signature)
                 master = solve_factorized_master(
                     study,
                     cuts,
@@ -1224,6 +1214,7 @@ def solve_matpower_luo_decomposition(
                 termination_reason = "iteration_limit"
                 break
             continue
+        fractional_preconditioner_cuts: tuple[MatpowerMasterCut, ...] = ()
         if (
             partition_round_limit
             and all(
@@ -1232,6 +1223,34 @@ def solve_matpower_luo_decomposition(
             )
         ):
             partition_oracle_sets += (scenario_oracles,)
+            source_signature = tuple(
+                oracle.tap_vector for oracle in scenario_oracles
+            )
+            if not partition_fractional_preconditioned_signatures:
+                fractional_round = _build_partition_fractional_preconditioner(
+                    contexts=contexts,
+                    oracles=scenario_oracles,
+                    nominal=nominal,
+                    total_variation_radius=total_variation_radius,
+                    artificial_penalty=leaf_penalty,
+                    deadline=deadline,
+                )
+                partition_fractional_preconditioned_signatures.add(
+                    source_signature
+                )
+                partition_reference_leaf_solves += (
+                    fractional_round.leaf_solve_count
+                )
+                partition_reference_failures += (
+                    fractional_round.status != "PASS"
+                )
+                partition_reference_selection_failures += (
+                    fractional_round.selection_failure_count
+                )
+                partition_reference_wall_seconds += (
+                    fractional_round.wall_seconds
+                )
+                fractional_preconditioner_cuts = fractional_round.cuts
         finite_upper = all(math.isfinite(value) for value in scenario_upper)
         upper_probabilities: tuple[float, ...] = ()
         if finite_upper:
@@ -1310,7 +1329,11 @@ def solve_matpower_luo_decomposition(
         )
         if final_bundle is not None and refinement_is_distinct:
             generated_bundles += (final_bundle,)
-        if not generated_bundles and selected_perspective_bundle is None:
+        if (
+            not generated_bundles
+            and selected_perspective_bundle is None
+            and not fractional_preconditioner_cuts
+        ):
             termination_reason = (
                 "wall_time_limit"
                 if deadline is not None
@@ -1323,18 +1346,24 @@ def solve_matpower_luo_decomposition(
             if selected_perspective_bundle is not None
             else ()
         )
-        new_cuts = selected_perspective_cuts + tuple(
-            bundle.cut for bundle in generated_bundles
+        new_cuts = (
+            selected_perspective_cuts
+            + tuple(bundle.cut for bundle in generated_bundles)
+            + fractional_preconditioner_cuts
         )
         cuts += new_cuts
+        partition_reference_cuts += fractional_preconditioner_cuts
         for bundle in generated_bundles:
             cglp_backing_oracles += bundle.backing_oracles
         if generated_bundles:
             lower_probabilities = generated_bundles[-1].probabilities
             lower_bound_oracles = generated_bundles[-1].backing_oracles
-        else:
+        elif selected_perspective_bundle is not None:
             assert selected_perspective_bundle is not None
             lower_probabilities = selected_perspective_bundle[1]
+            lower_bound_oracles = scenario_oracles
+        else:
+            lower_probabilities = ()
             lower_bound_oracles = scenario_oracles
 
         updated_master = solve_factorized_master(
@@ -2958,6 +2987,135 @@ def _oracle_cglp_raw_dual_row_count(oracle) -> int:
     return oracle.raw_dual_row_count
 
 
+def _build_partition_fractional_preconditioner(
+    *,
+    contexts,
+    oracles,
+    nominal,
+    total_variation_radius,
+    artificial_penalty,
+    deadline,
+):
+    """Build additive-size fractional cuts before another pure reference."""
+    start = time.perf_counter()
+    if not contexts or len(contexts) != len(oracles):
+        return _PartitionReferenceRound(
+            status="PARTIAL",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+        )
+    layout = contexts[0].study.selector_layout
+    references = (
+        (
+            (
+                "product_simplex_core",
+                _product_simplex_core(layout.block_sizes),
+            ),
+        )
+        + _product_simplex_block_face_references(layout.block_sizes)
+    )
+    if any(
+        context.study.selector_layout.block_sizes != layout.block_sizes
+        or oracle.scenario_name != context.name
+        or not _oracle_has_complete_leaf_parametric_bundle(oracle)
+        for context, oracle in zip(contexts, oracles)
+    ):
+        return _PartitionReferenceRound(
+            status="PARTIAL",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+        )
+
+    pools = ()
+    leaf_solve_count = 0
+    for index, (context, oracle) in enumerate(zip(contexts, oracles)):
+        remaining = (
+            deadline - time.perf_counter() if deadline is not None else None
+        )
+        if remaining is not None and remaining <= 0.0:
+            return _PartitionReferenceRound(
+                status="TIME_LIMIT",
+                cuts=(),
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=0,
+                wall_seconds=time.perf_counter() - start,
+            )
+        scenario_wall = (
+            remaining / (len(contexts) - index)
+            if remaining is not None else None
+        )
+        try:
+            pool = solve_matpower_leaf_partition_reference_pool(
+                context.study,
+                oracle.leaf_parametric_bundle,
+                references,
+                scenario=context.name,
+                parametric_obbt_cuts=(
+                    context.pobbt.cuts if context.pobbt is not None else ()
+                ),
+                artificial_penalty=artificial_penalty,
+                select_optimal_face=False,
+                max_wall_seconds=scenario_wall,
+            )
+        except ValueError:
+            return _PartitionReferenceRound(
+                status="PARTIAL",
+                cuts=(),
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=0,
+                wall_seconds=time.perf_counter() - start,
+            )
+        pools += (pool,)
+        leaf_solve_count += pool.attempted_leaf_solve_count
+        if (
+            pool.status != "PASS"
+            or len(pool.rows) != len(references)
+            or any(row.status != "PASS" or row.cglp is None for row in pool.rows)
+        ):
+            return _PartitionReferenceRound(
+                status=pool.status,
+                cuts=(),
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=0,
+                wall_seconds=time.perf_counter() - start,
+            )
+
+    cuts = ()
+    for row_index, (reference_id, point) in enumerate(references):
+        cut = _aggregate_partition_reference_cglps(
+            cglps=tuple(pool.rows[row_index].cglp for pool in pools),
+            raw_row_counts=tuple(
+                len(pool.rows[row_index].leaf_baseline_cuts)
+                for pool in pools
+            ),
+            y_reference=point,
+            reference_tap=None,
+            nominal=nominal,
+            total_variation_radius=total_variation_radius,
+            source=_fractional_reanchor_cut_source(reference_id),
+        )
+        if cut is None:
+            return _PartitionReferenceRound(
+                status="PARTIAL",
+                cuts=cuts,
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=0,
+                wall_seconds=time.perf_counter() - start,
+            )
+        cuts += (cut,)
+    return _PartitionReferenceRound(
+        status="PASS",
+        cuts=cuts,
+        leaf_solve_count=leaf_solve_count,
+        selection_failure_count=0,
+        wall_seconds=time.perf_counter() - start,
+    )
+
+
 def _build_partition_reference_round(
     *,
     contexts,
@@ -2967,7 +3125,6 @@ def _build_partition_reference_round(
     total_variation_radius,
     artificial_penalty,
     deadline,
-    include_core_reanchor=True,
 ):
     """Separate the current master point over inherited Kocuk leaves."""
     start = time.perf_counter()
@@ -3006,11 +3163,6 @@ def _build_partition_reference_round(
 
     y_reference = tuple(float(value) for value in layout.encode(normalized_tap))
     y_core = _product_simplex_core(layout.block_sizes)
-    fractional_reanchors = (
-        (("product_simplex_core", y_core),)
-        + _product_simplex_block_face_references(layout.block_sizes)
-        if include_core_reanchor else ()
-    )
     reanchored_pools = ()
     source_pools = ()
     leaf_solve_count = 0
@@ -3035,7 +3187,7 @@ def _build_partition_reference_round(
             reanchored_pool = solve_matpower_leaf_partition_reference_pool(
                 context.study,
                 oracle.leaf_parametric_bundle,
-                (("current_master", y_reference),) + fractional_reanchors,
+                (("current_master", y_reference),),
                 scenario=context.name,
                 parametric_obbt_cuts=(
                     context.pobbt.cuts if context.pobbt is not None else ()
@@ -3056,14 +3208,9 @@ def _build_partition_reference_round(
         leaf_solve_count += reanchored_pool.attempted_leaf_solve_count
         if (
             reanchored_pool.status != "PASS"
-            or len(reanchored_pool.rows)
-            != 1 + len(fractional_reanchors)
+            or len(reanchored_pool.rows) != 1
             or reanchored_pool.rows[0].status != "PASS"
             or reanchored_pool.rows[0].cglp is None
-            or any(
-                row.status != "PASS" or row.cglp is None
-                for row in reanchored_pool.rows[1:]
-            )
         ):
             return _PartitionReferenceRound(
                 status=reanchored_pool.status,
@@ -3136,33 +3283,6 @@ def _build_partition_reference_round(
         )
 
     cuts = (baseline_cut,)
-    for row_index, (reference_id, _point) in enumerate(
-        fractional_reanchors,
-        start=1,
-    ):
-        fractional_cut = _aggregate_partition_reference_cglps(
-            cglps=tuple(
-                pool.rows[row_index].cglp for pool in reanchored_pools
-            ),
-            raw_row_counts=tuple(
-                len(pool.rows[row_index].leaf_baseline_cuts)
-                for pool in reanchored_pools
-            ),
-            y_reference=y_reference,
-            reference_tap=normalized_tap,
-            nominal=nominal,
-            total_variation_radius=total_variation_radius,
-            source=_fractional_reanchor_cut_source(reference_id),
-        )
-        if fractional_cut is None:
-            return _PartitionReferenceRound(
-                status="PARTIAL",
-                cuts=cuts,
-                leaf_solve_count=leaf_solve_count,
-                selection_failure_count=selection_failure_count,
-                wall_seconds=time.perf_counter() - start,
-            )
-        cuts += (fractional_cut,)
     family_sources = (
         (
             "current_master",

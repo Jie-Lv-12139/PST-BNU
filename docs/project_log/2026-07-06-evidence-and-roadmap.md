@@ -3792,25 +3792,26 @@ large run for a valid decomposition.
 ## 2026-07-19 Additive Fractional Reanchoring
 
 - The remaining minimal-case weakness was successive screening at six pure
-  master references. A pure product-simplex extension now re-anchors each
-  inherited complete-recourse leaf once at the analytic core and at every
-  single-block face: block `p` is fixed to level `k`, while all other PST blocks
-  remain uniform. The family size is `1 + sum_p K_p`; it never constructs the
-  `prod_p K_p` domain and contains no complete pure tap vector for multi-PST
-  cases. The resulting leaf rows pass through the unchanged Luo CGLP and
-  ambiguity aggregation.
+  master references. A pure product-simplex extension now re-anchors each leaf
+  of the first complete inherited Kocuk partition at the analytic core and at
+  every single-block face before another pure reference is requested: block
+  `p` is fixed to level `k`, while all other PST blocks remain uniform. The
+  family size is `1 + sum_p K_p`; it never constructs the `prod_p K_p` domain
+  and contains no complete pure tap vector for multi-PST cases. The resulting
+  native SOCP dual rows pass through the unchanged Luo CGLP and ambiguity
+  aggregation.
 - On the direct two-PST case5 partition, six block-face CGLPs produce a lower-
   bound envelope from `14961.075` to `15002.195` over all nine pure taps. They
-  require no pure AC or spatial solve. The active implementation installs the
-  core and block-face families only once per inherited partition, retains the
-  current-point baseline and both source-anchor Pareto families, and reports
-  the fractional-cut and combined pure-touch counts explicitly.
+  require no pure AC or spatial solve. The active implementation installs this
+  additive family once from the first complete partition, retains the current-
+  point baseline and both source-anchor Pareto families, and reports the
+  fractional-cut and combined pure-touch counts explicitly.
 - The same bounded real M run still selects independent truth `(-1,1)` with
   LB/UB `15004.650478549454 / 15004.650508221739` and relative gap
-  `1.97754e-9`, while reference rounds fall from six to two. It uses two full
-  oracles, 13 reference master cuts including seven fractional cuts, 55
+  `1.97754e-9`, while reference rounds fall from six to one. It uses two full
+  oracles, 10 reference master cuts including seven fractional cuts, 45
   inherited-leaf SOCP solves, zero selection failures, and zero failed rounds.
-  Full-oracle plus pure-reference coverage falls from `8/9` to `3/9`.
+  Full-oracle plus pure-reference coverage falls from `8/9` to `2/9`.
 - A final `220 s` bounded rerun reserves 20% for the branching certificate and
   preserves the same tap, bounds, cuts, solves, and zero-failure counts. The
   three-node final branching certificate is `PASS`; maximum AC balance
@@ -3818,6 +3819,6 @@ large run for a valid decomposition.
   integrated Kocuk-Luo, branching, and AC checks therefore all close on the
   minimal system.
 - This is a substantive transfer improvement but remains `PARTIAL` for the
-  declared scale claim: `3/9 = 33.3%` is just above the conservative 30% pure-
-  touch threshold, and no 4-PST x 3-tap or 3-PST x 5-tap gate or registered
-  ablation has run. No hybrid master has been introduced.
+  declared scale claim. The minimal conservative pure-touch fraction is now
+  `2/9 = 22.2%`, below the 30% threshold, but no 4-PST x 3-tap or 3-PST x 5-tap
+  gate or registered ablation has run. No hybrid master has been introduced.

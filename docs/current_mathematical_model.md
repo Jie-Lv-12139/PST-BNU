@@ -427,8 +427,9 @@ keeps four mathematically distinct families:
 
 The fractional re-anchor set has `1 + sum_p K_p` points rather than
 `prod_p K_p`, contains no pure tap combination when at least two PSTs are
-present, and is generated directly from selector block sizes. It is solved only
-once for each inherited spatial partition; later rounds reuse its master rows.
+present, and is generated directly from selector block sizes. It is solved
+once on the first complete inherited spatial partition, before requesting any
+additional pure reference; later rounds retain its master rows.
 All four families produce globally valid all-`y` leaf rows, while the leaf
 feasibility regions remain unchanged. The ordinary Luo CGLP is resolved over the same
 inherited partition for each row family at the current separation point.
@@ -472,15 +473,15 @@ combination. Every row is checked against the nine independent fixed-tap AC
 objectives while `tap_vectors()` is prohibited inside the separator.
 
 The corrected real M run starts at `(0,0)`, permits at most three full oracles
-and twelve inherited-partition reference rounds, and actually stops after two
-reference rounds and two full oracles. It selects the independent AC truth
+and twelve inherited-partition reference rounds, and actually stops after one
+reference round and two full oracles. It selects the independent AC truth
 `(-1,1)` with LB/UB `15004.650478549454 / 15004.650508221739`, relative gap
-`1.978e-9`, 13 reference master cuts, seven fractional re-anchor cuts, 55
+`1.978e-9`, 10 reference master cuts, seven fractional re-anchor cuts, 45
 inherited-leaf SOCP solves, zero selection failures, and zero failed reference
 rounds. Algorithm, strict Luo, and integrated Kocuk-Luo statuses are `PASS`;
-the active path evaluates `2/9` tap vectors, uses two pure separator references,
+the active path evaluates `2/9` tap vectors, uses one pure separator reference,
 and never materializes the Cartesian domain. The union of full-oracle and pure-
-reference taps falls from `8/9` before fractional re-anchoring to `3/9`. A
+reference taps falls from `8/9` before fractional re-anchoring to `2/9`. A
 final rerun with a 20% certificate reserve also reports branching certificate
 `PASS` on three solved nodes, maximum AC balance residual `7.989e-12`, and zero
 limit violation. Thus the minimal algorithmic/strict/integrated/branching/AC
@@ -488,11 +489,11 @@ chain is closed; it is still not the publication-scale transfer gate.
 
 The required pre-screened 4-PST x 3-tap or 3-PST x 5-tap <=30% gate, that
 formal instance's final branching certificate, and the registered baseline/
-Pareto/fractional/full ablation remain unexecuted. The conservative pure-touch
-fraction is `3/9 =
-33.3%`, just above the declared 30% threshold, and this tiny domain cannot
-establish asymptotic non-enumerative behavior. The hybrid-master alternative is
-therefore still deferred, not silently introduced.
+Pareto/fractional/full ablation remain unexecuted. The minimal conservative
+pure-touch fraction is now `2/9 = 22.2%`, below the declared 30% threshold,
+but this tiny domain cannot establish asymptotic non-enumerative behavior. The
+hybrid-master alternative is therefore still deferred, not silently
+introduced.
 
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and

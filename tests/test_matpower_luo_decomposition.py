@@ -208,6 +208,95 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 )
                 self.assertEqual(one_hot_blocks, 1)
 
+    def test_fractional_preconditioner_runs_before_any_pure_reference(self):
+        study = build_two_pst_case5_study()
+        layout = study.selector_layout
+        leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
+        oracle = replace(
+            make_mock_zero_gap_oracle(10.0),
+            tap_vector=(0, 0),
+            method="M",
+            leaf_parametric_bundle=leaf_bundle,
+            leaf_parametric_status="PASS",
+        )
+        context = SimpleNamespace(
+            name=oracle.scenario_name,
+            study=study,
+            pobbt=None,
+        )
+
+        def solve_pool(_study, _bundle, references, **_kwargs):
+            rows = ()
+            for index, (reference_id, point) in enumerate(references):
+                scenario_cut = ScenarioCut(
+                    scenario=oracle.scenario_name,
+                    coefficients=(0.0,) * layout.width,
+                    constant=float(index),
+                    leaf_count=1,
+                    cglp_objective=float(index),
+                    node_ids=(f"leaf_{index}",),
+                )
+                rows += (SimpleNamespace(
+                    reference_id=reference_id,
+                    y_reference=point,
+                    status="PASS",
+                    cglp=MatpowerCGLPResult(
+                        scenario_cut=scenario_cut,
+                        certificates=(MatpowerCGLPCertificate(
+                            node_id=f"leaf_{index}",
+                            sigma_multipliers=(),
+                            gamma_multipliers=(),
+                            max_residual=0.0,
+                        ),),
+                        max_certificate_residual=0.0,
+                    ),
+                    leaf_baseline_cuts=(object(), object()),
+                ),)
+            return SimpleNamespace(
+                status="PASS",
+                rows=rows,
+                attempted_leaf_solve_count=2 * len(references),
+            )
+
+        with (
+            patch.object(
+                matpower_luo,
+                "solve_matpower_leaf_partition_reference_pool",
+                side_effect=solve_pool,
+            ) as mocked_pool,
+            patch.object(
+                MatpowerPSTCase,
+                "tap_vectors",
+                side_effect=AssertionError(
+                    "fractional preconditioner enumerated taps"
+                ),
+            ),
+        ):
+            result = matpower_luo._build_partition_fractional_preconditioner(
+                contexts=(context,),
+                oracles=(oracle,),
+                nominal=(1.0,),
+                total_variation_radius=0.0,
+                artificial_penalty=1e6,
+                deadline=None,
+            )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(len(result.cuts), 7)
+        self.assertEqual(result.leaf_solve_count, 14)
+        self.assertTrue(all(
+            cut.selected_tap_vector is None for cut in result.cuts
+        ))
+        references = mocked_pool.call_args.args[2]
+        self.assertEqual(len(references), 7)
+        self.assertEqual(references[0][0], "product_simplex_core")
+        for _reference_id, point in references:
+            pure_blocks = sum(
+                sorted(point[start:stop]) == [0.0, 0.0, 1.0]
+                for start, stop in ((0, 3), (3, 6))
+            )
+            self.assertLess(pure_blocks, 2)
+
     def test_partition_reference_round_limit_requires_pure_m_leaf_path(self):
         study = build_case5_study(taps=(-1, 0, 1))
         with self.assertRaisesRegex(ValueError, "nonnegative integer"):
@@ -271,15 +360,10 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             cglp=cglp((0.0, 5.0, 0.0), 10.0),
             leaf_baseline_cuts=(object(), object()),
         )
-        core_row = SimpleNamespace(
-            status="PASS",
-            cglp=cglp((0.5, 5.5, 1.0), 12.0),
-            leaf_baseline_cuts=(object(), object()),
-        )
         reanchored_pool = SimpleNamespace(
             status="PASS",
-            rows=(row, core_row),
-            attempted_leaf_solve_count=4,
+            rows=(row,),
+            attempted_leaf_solve_count=2,
             selection_failure_count=0,
         )
         source_pool = SimpleNamespace(
@@ -330,26 +414,23 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
 
         self.assertEqual(result.status, "PASS")
-        self.assertEqual(result.leaf_solve_count, 6)
-        self.assertEqual(len(result.cuts), 4)
+        self.assertEqual(result.leaf_solve_count, 4)
+        self.assertEqual(len(result.cuts), 3)
         self.assertEqual(
             tuple(cut.source for cut in result.cuts),
             (
                 "luo_bnu_cglp_m_partition_reference_baseline",
-                "luo_bnu_cglp_m_partition_core_reanchored_baseline",
                 "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
                 "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
             ),
         )
         y_reference = layout.encode((0,))
         self.assertAlmostEqual(result.cuts[0].value(y_reference), 15.0)
-        self.assertAlmostEqual(result.cuts[1].value(y_reference), 17.5)
-        self.assertAlmostEqual(result.cuts[2].value(y_reference), 26.0)
-        self.assertAlmostEqual(result.cuts[3].value(y_reference), 37.0)
+        self.assertAlmostEqual(result.cuts[1].value(y_reference), 26.0)
+        self.assertAlmostEqual(result.cuts[2].value(y_reference), 37.0)
         self.assertEqual(result.cuts[0].raw_dual_row_count, 2)
         self.assertEqual(result.cuts[1].raw_dual_row_count, 2)
         self.assertEqual(result.cuts[2].raw_dual_row_count, 2)
-        self.assertEqual(result.cuts[3].raw_dual_row_count, 2)
         self.assertEqual(
             solve_pool.call_args.kwargs["parametric_obbt_cuts"],
             ("pobbt",),
@@ -357,7 +438,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertFalse(
             solve_pool.call_args.kwargs["select_optimal_face"]
         )
-        self.assertEqual(len(solve_pool.call_args.args[2]), 2)
+        self.assertEqual(len(solve_pool.call_args.args[2]), 1)
         self.assertEqual(
             solve_source_pool.call_args.args[1],
             oracle.tap_vector,
@@ -419,10 +500,31 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             missing_dual_row_count=0,
         )
         selected_taps = []
+        transfer_events = []
 
         def solve_oracle(_context, tap_vector, *_args, **_kwargs):
             selected_taps.append(tuple(tap_vector))
             return replace(oracle_template, tap_vector=tuple(tap_vector))
+
+        def build_fractional_round(**_kwargs):
+            transfer_events.append("fractional_preconditioner")
+            return matpower_luo._PartitionReferenceRound(
+                status="PASS",
+                cuts=(),
+                leaf_solve_count=0,
+                selection_failure_count=0,
+                wall_seconds=0.0,
+            )
+
+        def build_reference_round(**_kwargs):
+            transfer_events.append("pure_reference")
+            return matpower_luo._PartitionReferenceRound(
+                status="PARTIAL",
+                cuts=(transfer_cut,),
+                leaf_solve_count=1,
+                selection_failure_count=0,
+                wall_seconds=0.01,
+            )
 
         with (
             patch.object(
@@ -444,14 +546,13 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             patch.object(
                 matpower_luo,
                 "_build_partition_reference_round",
-                return_value=matpower_luo._PartitionReferenceRound(
-                    status="PARTIAL",
-                    cuts=(transfer_cut,),
-                    leaf_solve_count=1,
-                    selection_failure_count=0,
-                    wall_seconds=0.01,
-                ),
+                side_effect=build_reference_round,
             ) as build_round,
+            patch.object(
+                matpower_luo,
+                "_build_partition_fractional_preconditioner",
+                side_effect=build_fractional_round,
+            ),
         ):
             result = solve_matpower_luo_decomposition(
                 study,
@@ -465,6 +566,10 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
 
         self.assertEqual(selected_taps, [(0,)])
+        self.assertEqual(
+            transfer_events,
+            ["fractional_preconditioner", "pure_reference"],
+        )
         self.assertEqual(build_round.call_count, 1)
         self.assertEqual(result.evaluated_tap_vectors, ((0,),))
         self.assertEqual(result.partition_reference_tap_vectors, ((0,),))

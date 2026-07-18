@@ -834,8 +834,9 @@ The executable controls are `partition_reference_max_rounds` on M together
 with `use_leaf_parametric_cuts=true`. Publication and DRO entry points thread
 the same control. Each round keeps a current-point complete-recourse baseline
 and adds native Pareto families selected on the original Kocuk anchor face
-toward the current master point and the analytic product-simplex core. Once per
-inherited partition it also re-anchors baseline leaf SOCPs at the core and at
+toward the current master point and the analytic product-simplex core. Before
+another pure reference is requested, the first complete inherited partition
+also re-anchors baseline leaf SOCPs at the core and at
 all single-block faces: one PST block is one-hot and every other block remains
 at its core. This family has `1 + sum_p K_p` points, not `prod_p K_p`, and no
 complete pure tap point for a multi-PST case. The second native solve is
@@ -880,14 +881,15 @@ factorized M integration, counters, publication/DRO threading, and the extended
 no-Cartesian matrix builder are implemented. The corrected minimal case5 run
 matches independent B1 at nonzero tap `(-1,1)`, closes LB/UB to relative gap
 `1.978e-9`, and uses two of nine full Kocuk/AC oracles. Six reference rounds
-are reduced to two by the additive fractional family. The run creates 13
-master cuts, including seven fractional re-anchor cuts, with zero selection or
-round failures; strict Luo and integrated Kocuk-Luo pass. The union of full-
-oracle and pure-reference taps falls from `8/9` to `3/9`. This is minimal main-
-loop closure. A certificate-reserved rerun also passes the final three-node
-branching certificate and AC checks with maximum balance residual `7.989e-12`
-and zero limit violation. Nevertheless, `33.3%` remains just above the
-declared 30% threshold, and no 4x3 or 3x5 formal gate has run. Therefore the
+are reduced to one by the pre-master additive fractional family. The run
+creates 10 master cuts, including seven fractional re-anchor cuts, with zero
+selection or round failures; strict Luo and integrated Kocuk-Luo pass. The
+union of full-oracle and pure-reference taps falls from `8/9` to `2/9`. This is
+minimal main-loop closure. A certificate-reserved rerun also passes the final
+three-node branching certificate and AC checks with maximum balance residual
+`7.989e-12`
+and zero limit violation. The minimal pure-touch fraction is `22.2%`, below the
+declared 30% threshold. Nevertheless, no 4x3 or 3x5 formal gate has run, so the
 method is still not called non-enumerative scalable closure.
 
 ## Publication Readiness Interpretation
