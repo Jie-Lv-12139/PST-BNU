@@ -378,6 +378,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 0.9,
                 None,
                 partition_reference_max_rounds=3,
+                partition_transfer_mode="pareto",
                 use_leaf_parametric_cuts=True,
                 leaf_parametric_wall_fraction=0.35,
                 leaf_artificial_penalty=2e6,
@@ -392,6 +393,10 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             solve_luo.call_args.kwargs["partition_reference_max_rounds"],
             3,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["partition_transfer_mode"],
+            "pareto",
         )
         self.assertEqual(
             solve_luo.call_args.kwargs["leaf_parametric_wall_fraction"],

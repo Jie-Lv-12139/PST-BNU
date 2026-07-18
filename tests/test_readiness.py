@@ -60,6 +60,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertNotIn("PGLib case14 exactness comparator gate", blocking)
         self.assertNotIn("PGLib two-PST correctness gate", blocking)
         self.assertIn("PGLib case30 budgeted pilot", blocking)
+        self.assertIn("Pure partition-transfer ablation", blocking)
         self.assertIn("Baseline, scalability, and ablation benchmark", blocking)
         self.assertIn("Manuscript claim/reference integrity gate", blocking)
 
@@ -142,6 +143,7 @@ class TransReadinessTests(unittest.TestCase):
         self.assertIn("PGLib case14 exactness comparator gate", requirements)
         self.assertIn("PGLib two-PST correctness gate", requirements)
         self.assertIn("PGLib case30 budgeted pilot", requirements)
+        self.assertIn("Pure partition-transfer ablation", requirements)
         self.assertIn("Manuscript claim/reference integrity gate", requirements)
         self.assertTrue(all(spec.evidence_path for spec in READINESS_SPECS))
         ring_spec = next(

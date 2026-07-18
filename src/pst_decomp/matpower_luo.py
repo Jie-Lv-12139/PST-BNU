@@ -78,6 +78,13 @@ from .matpower_uncertainty import (
 from .parametric_obbt import ParametricOBBTCut
 Method = Literal["B3", "B4", "B5", "M"]
 ScenarioParallelBackend = Literal["auto", "sequential", "spawn_process"]
+PartitionTransferMode = Literal["baseline", "pareto", "fractional", "full"]
+PARTITION_TRANSFER_MODES: tuple[PartitionTransferMode, ...] = (
+    "baseline",
+    "pareto",
+    "fractional",
+    "full",
+)
 SELECTED_PERSPECTIVE_CUT_MAX_WALL_SECONDS = 10.0
 LEAF_CGLP_SELECTED_ABSOLUTE_TOLERANCE = 1e-4
 LEAF_CGLP_SELECTED_RELATIVE_TOLERANCE = 2e-6
@@ -239,7 +246,10 @@ class MatpowerLuoResult:
     perspective_prepass_work_seconds: float = 0.0
     perspective_prepass_tap_vectors: tuple[tuple[int, ...], ...] = ()
     partition_reference_round_count: int = 0
+    partition_transfer_mode: str = "not_applicable"
     partition_reference_master_cut_count: int = 0
+    partition_baseline_master_cut_count: int = 0
+    partition_pareto_master_cut_count: int = 0
     partition_fractional_reanchor_master_cut_count: int = 0
     partition_reference_leaf_solve_count: int = 0
     partition_reference_failure_count: int = 0
@@ -775,6 +785,7 @@ def solve_matpower_luo_decomposition(
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
     partition_reference_max_rounds: int = 0,
+    partition_transfer_mode: PartitionTransferMode = "full",
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -813,10 +824,21 @@ def solve_matpower_luo_decomposition(
     partition_round_limit = _normalise_partition_reference_rounds(
         partition_reference_max_rounds
     )
+    transfer_mode = _normalise_partition_transfer_mode(
+        partition_transfer_mode
+    )
     if prepass_round_limit and method not in {"B5", "M"}:
         raise ValueError("perspective prepass requires method B5 or M")
     if partition_round_limit and method != "M":
         raise ValueError("partition reference cuts require method M")
+    if (
+        transfer_mode in {"pareto", "fractional"}
+        and not partition_round_limit
+    ):
+        raise ValueError(
+            "nondefault partition transfer mode requires partition reference "
+            "rounds"
+        )
     leaf_parametric_fraction = _normalise_leaf_parametric_wall_fraction(
         leaf_parametric_wall_fraction
     )
@@ -1043,6 +1065,7 @@ def solve_matpower_luo_decomposition(
         if (
             not initial_iteration
             and partition_round_limit
+            and transfer_mode != "baseline"
             and partition_oracle_sets
             and (
                 iteration_limit is None
@@ -1068,6 +1091,9 @@ def solve_matpower_luo_decomposition(
                     total_variation_radius=total_variation_radius,
                     artificial_penalty=leaf_penalty,
                     deadline=deadline,
+                    include_source_pareto=(
+                        transfer_mode in {"pareto", "full"}
+                    ),
                 )
                 partition_reference_keys.add(reference_key)
                 partition_reference_taps += (reference_tap,)
@@ -1217,6 +1243,7 @@ def solve_matpower_luo_decomposition(
         fractional_preconditioner_cuts: tuple[MatpowerMasterCut, ...] = ()
         if (
             partition_round_limit
+            and transfer_mode != "baseline"
             and all(
                 _oracle_has_complete_leaf_parametric_bundle(oracle)
                 for oracle in scenario_oracles
@@ -1226,7 +1253,10 @@ def solve_matpower_luo_decomposition(
             source_signature = tuple(
                 oracle.tap_vector for oracle in scenario_oracles
             )
-            if not partition_fractional_preconditioned_signatures:
+            if (
+                transfer_mode in {"fractional", "full"}
+                and not partition_fractional_preconditioned_signatures
+            ):
                 fractional_round = _build_partition_fractional_preconditioner(
                     contexts=contexts,
                     oracles=scenario_oracles,
@@ -1779,8 +1809,10 @@ def solve_matpower_luo_decomposition(
         else "master_selected_tap_only"
     )
     oracle_policy = (
-        f"{base_oracle_policy}_with_inherited_partition_reference_screening"
-        if partition_round_limit else base_oracle_policy
+        f"{base_oracle_policy}_with_inherited_partition_"
+        f"reference_screening_{transfer_mode}"
+        if partition_round_limit and transfer_mode != "baseline"
+        else base_oracle_policy
     )
     scenario_executor.close()
     return MatpowerLuoResult(
@@ -2028,7 +2060,20 @@ def solve_matpower_luo_decomposition(
         perspective_prepass_work_seconds=perspective_prepass_work_seconds,
         perspective_prepass_tap_vectors=perspective_prepass_taps,
         partition_reference_round_count=len(partition_reference_taps),
+        partition_transfer_mode=(
+            transfer_mode
+            if partition_round_limit or transfer_mode == "baseline"
+            else "not_applicable"
+        ),
         partition_reference_master_cut_count=len(partition_reference_cuts),
+        partition_baseline_master_cut_count=sum(
+            cut.source == "luo_bnu_cglp_m_partition_reference_baseline"
+            for cut in partition_reference_cuts
+        ),
+        partition_pareto_master_cut_count=sum(
+            "partition_source_anchor" in cut.source
+            for cut in partition_reference_cuts
+        ),
         partition_fractional_reanchor_master_cut_count=sum(
             "reanchored_baseline" in cut.source
             and (
@@ -2517,6 +2562,15 @@ def _normalise_partition_reference_rounds(value):
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         raise ValueError(
             "partition reference max rounds must be a nonnegative integer"
+        )
+    return value
+
+
+def _normalise_partition_transfer_mode(value):
+    if value not in PARTITION_TRANSFER_MODES:
+        raise ValueError(
+            "partition transfer mode must be baseline, pareto, fractional, "
+            "or full"
         )
     return value
 
@@ -3125,6 +3179,7 @@ def _build_partition_reference_round(
     total_variation_radius,
     artificial_penalty,
     deadline,
+    include_source_pareto=True,
 ):
     """Separate the current master point over inherited Kocuk leaves."""
     start = time.perf_counter()
@@ -3220,45 +3275,47 @@ def _build_partition_reference_round(
                 wall_seconds=time.perf_counter() - start,
             )
 
-        remaining = (
-            deadline - time.perf_counter() if deadline is not None else None
-        )
-        if remaining is not None and remaining <= 0.0:
-            source_pools += (None,)
-            selection_failure_count += len(
-                oracle.leaf_parametric_bundle.cuts
-            ) * 2
-            continue
-        scenario_wall = (
-            remaining / (len(contexts) - index)
-            if remaining is not None else None
-        )
-        try:
-            source_pool = solve_matpower_leaf_source_reference_pool(
-                context.study,
-                oracle.tap_vector,
-                oracle.leaf_parametric_bundle,
-                (
-                    ("current_master", y_reference),
-                    ("product_simplex_core", y_core),
-                ),
-                y_separation=y_reference,
-                scenario=context.name,
-                parametric_obbt_cuts=(
-                    context.pobbt.cuts if context.pobbt is not None else ()
-                ),
-                max_wall_seconds=scenario_wall,
+        if include_source_pareto:
+            remaining = (
+                deadline - time.perf_counter()
+                if deadline is not None else None
             )
-        except ValueError:
-            source_pool = None
-        source_pools += (source_pool,)
-        if source_pool is None:
-            selection_failure_count += len(
-                oracle.leaf_parametric_bundle.cuts
-            ) * 2
-            continue
-        leaf_solve_count += source_pool.source_anchor_leaf_solve_count
-        selection_failure_count += source_pool.selection_failure_count
+            if remaining is not None and remaining <= 0.0:
+                source_pools += (None,)
+                selection_failure_count += len(
+                    oracle.leaf_parametric_bundle.cuts
+                ) * 2
+                continue
+            scenario_wall = (
+                remaining / (len(contexts) - index)
+                if remaining is not None else None
+            )
+            try:
+                source_pool = solve_matpower_leaf_source_reference_pool(
+                    context.study,
+                    oracle.tap_vector,
+                    oracle.leaf_parametric_bundle,
+                    (
+                        ("current_master", y_reference),
+                        ("product_simplex_core", y_core),
+                    ),
+                    y_separation=y_reference,
+                    scenario=context.name,
+                    parametric_obbt_cuts=(
+                        context.pobbt.cuts if context.pobbt is not None else ()
+                    ),
+                    max_wall_seconds=scenario_wall,
+                )
+            except ValueError:
+                source_pool = None
+            source_pools += (source_pool,)
+            if source_pool is None:
+                selection_failure_count += len(
+                    oracle.leaf_parametric_bundle.cuts
+                ) * 2
+                continue
+            leaf_solve_count += source_pool.source_anchor_leaf_solve_count
+            selection_failure_count += source_pool.selection_failure_count
 
     baseline_cglps = tuple(pool.rows[0].cglp for pool in reanchored_pools)
     baseline_cut = _aggregate_partition_reference_cglps(
@@ -3292,7 +3349,7 @@ def _build_partition_reference_round(
             "product_simplex_core",
             "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
         ),
-    )
+    ) if include_source_pareto else ()
     complete_family_count = 0
     for reference_id, source in family_sources:
         rows = tuple(

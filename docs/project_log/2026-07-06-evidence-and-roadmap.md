@@ -3819,6 +3819,49 @@ large run for a valid decomposition.
   integrated Kocuk-Luo, branching, and AC checks therefore all close on the
   minimal system.
 - This is a substantive transfer improvement but remains `PARTIAL` for the
-  declared scale claim. The minimal conservative pure-touch fraction is now
-  `2/9 = 22.2%`, below the 30% threshold, but no 4-PST x 3-tap or 3-PST x 5-tap
-  gate or registered ablation has run. No hybrid master has been introduced.
+  declared scale claim. At this node the minimal conservative pure-touch
+  fraction was `2/9 = 22.2%`, but no 4-PST x 3-tap or 3-PST x 5-tap gate or
+  registered ablation had run. The next section supersedes the ablation status;
+  no hybrid master has been introduced.
+
+## 2026-07-19 Registered Pure Transfer Ablation
+
+- Added the solver-level `partition_transfer_mode` contract and threaded it
+  through publication/small-case entry points. The four immutable rows are:
+  original M `baseline` with no cross-tap partition transfer; `pareto` with the
+  current-point baseline and original-anchor selected duals; `fractional` with
+  the baseline and additive core/block-face re-anchors; and `full` with all
+  families. They share the same `(0,0)` start, 420-second/12-iteration limit,
+  Kocuk/Luo settings, and external B1 truth.
+- The first draft incorrectly called repeated current-point re-anchoring the
+  baseline. That row touched `9/9` through pure references and was rejected as
+  an invalid comparator. The corrected baseline disables all inherited-
+  partition transfer and closes only after nine full Kocuk/AC oracle calls in
+  `330.731 s`.
+- The immutable artifact
+  `pglib_case5_pst2_partition_transfer_ablation.{json,md}` is `PASS`. All four
+  rows select nonzero B1 truth `(-1,1)`, share LB/UB
+  `15004.650461628215 / 15004.650508221739` and relative gap `3.105e-9`, and
+  pass strict Luo and integrated Kocuk-Luo. Pareto needs two full oracles plus
+  six pure references (`7/9`, `112.113 s`). Fractional and full need two full
+  oracles plus one pure reference (`2/9`, `101.552/108.035 s`). Full therefore
+  reduces full oracle calls from nine to two and conservative pure coverage
+  from 100% to 22.2% without a Cartesian active path.
+- The matched-source artifact
+  `pglib_case5_pst2_matched_cut_transfer_matrix.{json,md}` excludes later-oracle
+  rows from the source master and compares one partition baseline, two Pareto
+  rows, and seven fractional rows against the same `(0,0)` cut pool. Both
+  certificate and unvisited-strength statuses are `PASS`: fractional/full lift
+  all `7/7` unvisited taps by `58.958` to `2256.805`, and all rows have zero
+  violation against nine independent fixed-tap AC objectives.
+- The Pareto family has no measurable marginal lift on these seven unvisited
+  points (`0/7`). This negative ablation is retained rather than tuned away.
+  The minimal gain is attributed to native SOCP core/block-face re-anchoring;
+  Pareto remains solver-backed and available for the formal scale test but is
+  not credited by the current evidence. Hybrid remains
+  `NOT_RUN_THEORY_PURITY`.
+- This closes the registered minimal ablation, not the publication-scale claim.
+  A pre-screened 4-PST x 3-tap or 3-PST x 5-tap artifact must reproduce the
+  <=30% coverage/oracle reduction, B1 match, matched-family matrix, strict/
+  integrated/final branching/AC certificates, and formal ablation before the
+  method can be called scalable.

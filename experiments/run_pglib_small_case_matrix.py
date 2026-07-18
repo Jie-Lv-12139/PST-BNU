@@ -7,6 +7,7 @@ from pst_decomp.pglib_publication_benchmark import (
     COMPARATOR_METHODS,
     LUO_INITIAL_TAP_POLICIES,
 )
+from pst_decomp.matpower_luo import PARTITION_TRANSFER_MODES
 from pst_decomp.pglib_small_case_matrix import (
     parse_float_list,
     parse_integer_list,
@@ -105,6 +106,11 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
         default=0,
     )
+    parser.add_argument(
+        "--partition-transfer-mode",
+        choices=PARTITION_TRANSFER_MODES,
+        default="full",
+    )
     parser.add_argument("--use-leaf-parametric-cuts", action="store_true")
     parser.add_argument(
         "--leaf-parametric-wall-fraction",
@@ -195,6 +201,7 @@ def main() -> None:
         partition_reference_max_rounds=(
             args.partition_reference_max_rounds
         ),
+        partition_transfer_mode=args.partition_transfer_mode,
         use_leaf_parametric_cuts=args.use_leaf_parametric_cuts,
         leaf_parametric_wall_fraction=(
             args.leaf_parametric_wall_fraction

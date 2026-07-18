@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import json
 import math
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Sequence
 
 from .matpower_luo_master import MatpowerMasterCut
@@ -41,6 +42,73 @@ class MatpowerCutTransferMatrix:
     max_truth_violation: float
     source_reference_family_complete: bool = False
     fractional_reanchor_family_complete: bool = False
+
+
+@dataclass(frozen=True)
+class MatpowerMatchedCutFamilyTransferEntry:
+    target_tap_vector: tuple[int, ...]
+    base_master_value: float
+    partition_baseline_value: float
+    pareto_envelope_value: float
+    fractional_envelope_value: float
+    full_envelope_value: float
+    partition_baseline_lift: float
+    pareto_lift: float
+    fractional_lift: float
+    full_lift: float
+    truth_objective: float
+    max_truth_violation: float
+    touched_by_full_method: bool
+
+
+@dataclass(frozen=True)
+class MatpowerMatchedCutFamilyTransferMatrix:
+    status: str
+    unvisited_strength_status: str
+    pareto_contribution_status: str
+    hybrid_status: str
+    case: str
+    dataset_version: str
+    source_sha256: str
+    pst_branch_indices: tuple[int, ...]
+    tap_domains: tuple[tuple[int, ...], ...]
+    tap_cost: float
+    source_tap_vector: tuple[int, ...]
+    entries: tuple[MatpowerMatchedCutFamilyTransferEntry, ...]
+    base_cut_count: int
+    partition_baseline_cut_count: int
+    pareto_cut_count: int
+    fractional_cut_count: int
+    unvisited_target_count: int
+    pareto_positive_unvisited_count: int
+    fractional_positive_unvisited_count: int
+    full_positive_unvisited_count: int
+    max_truth_violation: float
+    active_path_materialized_tap_vectors: bool
+    active_path_uses_exhaustive_truth: bool
+
+    def to_record(self) -> dict[str, object]:
+        return {
+            **asdict(self),
+            "source_tap_vector": list(self.source_tap_vector),
+            "pst_branch_indices": list(self.pst_branch_indices),
+            "tap_domains": [list(domain) for domain in self.tap_domains],
+            "entries": [
+                {
+                    **asdict(entry),
+                    "target_tap_vector": list(entry.target_tap_vector),
+                }
+                for entry in self.entries
+            ],
+        }
+
+    def to_json(self) -> str:
+        return json.dumps(
+            self.to_record(),
+            allow_nan=False,
+            indent=2,
+            sort_keys=True,
+        ) + "\n"
 
 
 def build_matpower_cut_transfer_matrix(
@@ -272,6 +340,250 @@ def build_matpower_cut_transfer_matrix(
             fractional_reanchor_complete
         ),
     )
+
+
+def build_matpower_matched_cut_family_transfer_matrix(
+    study: MatpowerPSTCase,
+    full_result,
+    target_tap_vectors: Sequence[Sequence[int]],
+    *,
+    truth_objectives: Sequence[tuple[Sequence[int], float]],
+    validity_tolerance: float = 1e-4,
+    strength_tolerance: float = 1e-6,
+) -> MatpowerMatchedCutFamilyTransferMatrix:
+    """Compare nested transfer families from one immutable full-method run."""
+    targets = tuple(
+        study.validate_tap_vector(target) for target in target_tap_vectors
+    )
+    if (
+        not targets
+        or len(frozenset(targets)) != len(targets)
+        or len(targets) != study.tap_vector_count
+    ):
+        raise ValueError(
+            "matched cut-family targets must equal the unique full B1 domain"
+        )
+    validity = float(validity_tolerance)
+    strength = float(strength_tolerance)
+    if (
+        not math.isfinite(validity)
+        or validity < 0.0
+        or not math.isfinite(strength)
+        or strength < 0.0
+    ):
+        raise ValueError("matched cut-family tolerances must be nonnegative")
+    truth = _truth_map(study, truth_objectives)
+    if frozenset(truth) != frozenset(targets):
+        raise ValueError("matched cut-family truth must cover the full domain")
+    if getattr(full_result, "partition_transfer_mode", None) != "full":
+        raise ValueError("matched cut-family matrix requires a full-mode result")
+    width = study.selector_layout.width
+    cuts = tuple(full_result.cuts)
+    for cut in cuts:
+        _validate_cut_width(cut, width)
+    baseline_cuts = tuple(
+        cut
+        for cut in cuts
+        if cut.source == "luo_bnu_cglp_m_partition_reference_baseline"
+    )
+    pareto_cuts = tuple(
+        cut for cut in cuts if "partition_source_anchor" in cut.source
+    )
+    fractional_cuts = tuple(
+        cut
+        for cut in cuts
+        if "reanchored_baseline" in cut.source
+        and (
+            "partition_core" in cut.source
+            or "partition_block_face" in cut.source
+        )
+    )
+    source_tap = (
+        tuple(full_result.evaluated_tap_vectors[0])
+        if full_result.evaluated_tap_vectors else ()
+    )
+    if not source_tap:
+        raise ValueError("matched cut-family matrix requires a source oracle")
+    transfer_ids = frozenset(
+        id(cut) for cut in baseline_cuts + pareto_cuts + fractional_cuts
+    )
+    base_cuts = tuple(
+        cut
+        for cut in cuts
+        if id(cut) not in transfer_ids
+        and (
+            cut.selected_tap_vector is None
+            or tuple(cut.selected_tap_vector) == source_tap
+        )
+    )
+    if not base_cuts:
+        raise ValueError("matched cut-family matrix requires base master cuts")
+    touched = frozenset(full_result.evaluated_tap_vectors) | frozenset(
+        full_result.partition_reference_tap_vectors
+    )
+    entries = ()
+    violations = ()
+    for target in targets:
+        y_target = study.selector_layout.encode(target)
+        base_value = max(cut.value(y_target) for cut in base_cuts)
+        baseline_value = max(
+            (base_value,)
+            + tuple(cut.value(y_target) for cut in baseline_cuts)
+        )
+        pareto_value = max(
+            (base_value,)
+            + tuple(cut.value(y_target) for cut in pareto_cuts)
+        )
+        fractional_value = max(
+            (base_value,)
+            + tuple(cut.value(y_target) for cut in fractional_cuts)
+        )
+        full_value = max(
+            baseline_value,
+            pareto_value,
+            fractional_value,
+        )
+        truth_value = truth[target]
+        violation = max(
+            0.0,
+            max(
+                base_value,
+                baseline_value,
+                pareto_value,
+                fractional_value,
+                full_value,
+            ) - truth_value,
+        )
+        violations += (violation,)
+        entries += (MatpowerMatchedCutFamilyTransferEntry(
+            target_tap_vector=target,
+            base_master_value=base_value,
+            partition_baseline_value=baseline_value,
+            pareto_envelope_value=pareto_value,
+            fractional_envelope_value=fractional_value,
+            full_envelope_value=full_value,
+            partition_baseline_lift=baseline_value - base_value,
+            pareto_lift=pareto_value - base_value,
+            fractional_lift=fractional_value - base_value,
+            full_lift=full_value - base_value,
+            truth_objective=truth_value,
+            max_truth_violation=violation,
+            touched_by_full_method=target in touched,
+        ),)
+    unvisited = tuple(entry for entry in entries if not entry.touched_by_full_method)
+    pareto_positive = sum(entry.pareto_lift > strength for entry in unvisited)
+    fractional_positive = sum(
+        entry.fractional_lift > strength for entry in unvisited
+    )
+    full_positive = sum(entry.full_lift > strength for entry in unvisited)
+    family_complete = (
+        len(baseline_cuts) > 0
+        and len(pareto_cuts) >= 2
+        and len(fractional_cuts) == (
+            1 + sum(study.selector_layout.block_sizes)
+            if len(study.selector_layout.block_sizes) > 1 else 1
+        )
+    )
+    max_violation = max(violations, default=math.inf)
+    certificate_status = (
+        "PASS"
+        if getattr(full_result, "status", None) == "PASS"
+        and getattr(full_result, "strict_luo_status", None) == "PASS"
+        and getattr(full_result, "integrated_kocuk_luo_status", None) == "PASS"
+        and family_complete
+        and max_violation <= validity
+        and not full_result.active_path_materialized_tap_vectors
+        and not full_result.active_path_uses_exhaustive_truth
+        else "PARTIAL"
+    )
+    strength_status = (
+        "PASS"
+        if unvisited
+        and fractional_positive == len(unvisited)
+        and full_positive == len(unvisited)
+        else "PARTIAL"
+    )
+    pareto_status = (
+        "PASS"
+        if pareto_positive > 0
+        else "NO_MEASURABLE_UNVISITED_LIFT"
+    )
+    return MatpowerMatchedCutFamilyTransferMatrix(
+        status=certificate_status,
+        unvisited_strength_status=strength_status,
+        pareto_contribution_status=pareto_status,
+        hybrid_status="NOT_RUN_THEORY_PURITY",
+        case=study.network.name,
+        dataset_version=study.network.dataset_version,
+        source_sha256=study.network.source_sha256,
+        pst_branch_indices=tuple(
+            device.branch_index for device in study.pst_devices
+        ),
+        tap_domains=tuple(
+            tuple(device.tap_values) for device in study.pst_devices
+        ),
+        tap_cost=study.tap_cost(source_tap),
+        source_tap_vector=source_tap,
+        entries=entries,
+        base_cut_count=len(base_cuts),
+        partition_baseline_cut_count=len(baseline_cuts),
+        pareto_cut_count=len(pareto_cuts),
+        fractional_cut_count=len(fractional_cuts),
+        unvisited_target_count=len(unvisited),
+        pareto_positive_unvisited_count=pareto_positive,
+        fractional_positive_unvisited_count=fractional_positive,
+        full_positive_unvisited_count=full_positive,
+        max_truth_violation=max_violation,
+        active_path_materialized_tap_vectors=(
+            full_result.active_path_materialized_tap_vectors
+        ),
+        active_path_uses_exhaustive_truth=(
+            full_result.active_path_uses_exhaustive_truth
+        ),
+    )
+
+
+def render_matpower_matched_cut_family_transfer_matrix(
+    matrix: MatpowerMatchedCutFamilyTransferMatrix,
+) -> str:
+    lines = [
+        "# Matched PST Cut-Family Transfer Matrix",
+        "",
+        f"Certificate status: {matrix.status}",
+        f"Unvisited strength status: {matrix.unvisited_strength_status}",
+        f"Pareto contribution: {matrix.pareto_contribution_status}",
+        f"Hybrid: {matrix.hybrid_status}",
+        f"Case: `{matrix.case}`",
+        f"PST branches: `{matrix.pst_branch_indices}`",
+        f"Source tap: `{matrix.source_tap_vector}`",
+        f"Maximum truth violation: `{matrix.max_truth_violation:.3e}`",
+        "",
+        "| Target | Base | Partition baseline | Pareto | Fractional | Full | "
+        "Partition lift | Pareto lift | Fractional lift | Full lift | Truth | "
+        "Touched |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+    ]
+    for entry in matrix.entries:
+        lines.append(
+            f"| `{entry.target_tap_vector}` | {entry.base_master_value:.6f} | "
+            f"{entry.partition_baseline_value:.6f} | "
+            f"{entry.pareto_envelope_value:.6f} | "
+            f"{entry.fractional_envelope_value:.6f} | "
+            f"{entry.full_envelope_value:.6f} | "
+            f"{entry.partition_baseline_lift:.6f} | "
+            f"{entry.pareto_lift:.6f} | "
+            f"{entry.fractional_lift:.6f} | {entry.full_lift:.6f} | "
+            f"{entry.truth_objective:.6f} | {entry.touched_by_full_method} |"
+        )
+    lines.extend((
+        "",
+        f"Unvisited targets: `{matrix.unvisited_target_count}`; positive Pareto/"
+        f"fractional/full lifts: `{matrix.pareto_positive_unvisited_count}/"
+        f"{matrix.fractional_positive_unvisited_count}/"
+        f"{matrix.full_positive_unvisited_count}`.",
+        "",
+    ))
+    return "\n".join(lines)
 
 
 def _cut_map(study, rows, width, label):

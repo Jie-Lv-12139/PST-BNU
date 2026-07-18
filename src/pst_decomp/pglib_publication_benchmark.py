@@ -12,7 +12,11 @@ from .matpower_direct_disjunction import (
     MatpowerDirectDisjunctionResult,
     solve_matpower_direct_disjunction,
 )
-from .matpower_luo import MatpowerLuoResult, solve_matpower_luo_decomposition
+from .matpower_luo import (
+    PARTITION_TRANSFER_MODES,
+    MatpowerLuoResult,
+    solve_matpower_luo_decomposition,
+)
 from .matpower_luo_support import (
     ambiguity_support_indices,
     normalise_total_variation_radius,
@@ -263,6 +267,10 @@ class PGLibPublicationComparatorRow:
     leaf_feasibility_cut_max_dual_objective_gap: float | None = None
     leaf_feasibility_cut_max_dual_relative_gap: float | None = None
     leaf_feasibility_cut_min_anchor_margin: float | None = None
+    partition_transfer_mode: str = "not_applicable"
+    partition_reference_distinct_taps: int = 0
+    full_oracle_and_reference_distinct_taps: int = 0
+    full_oracle_and_reference_tap_fraction: float = 0.0
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -498,6 +506,7 @@ def run_pglib_publication_benchmark(
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
     partition_reference_max_rounds: int = 0,
+    partition_transfer_mode: str = "full",
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -527,6 +536,19 @@ def run_pglib_publication_benchmark(
     if partition_reference_max_rounds and not use_leaf_parametric_cuts:
         raise ValueError(
             "partition reference cuts require leaf-parametric cuts"
+        )
+    if partition_transfer_mode not in PARTITION_TRANSFER_MODES:
+        raise ValueError(
+            "partition transfer mode must be baseline, pareto, fractional, "
+            "or full"
+        )
+    if (
+        partition_transfer_mode in {"pareto", "fractional"}
+        and not partition_reference_max_rounds
+    ):
+        raise ValueError(
+            "nondefault partition transfer mode requires partition reference "
+            "rounds"
         )
     scenario_configuration = _normalise_publication_scenarios(
         study,
@@ -665,6 +687,8 @@ def run_pglib_publication_benchmark(
         configuration["partition_reference_max_rounds"] = (
             partition_reference_max_rounds
         )
+    if partition_reference_max_rounds or partition_transfer_mode == "baseline":
+        configuration["partition_transfer_mode"] = partition_transfer_mode
     if use_leaf_parametric_cuts:
         configuration.update({
             "use_leaf_parametric_cuts": "true",
@@ -828,6 +852,7 @@ def run_pglib_publication_benchmark(
             perspective_prepass_max_rounds,
             perspective_prepass_wall_fraction,
             partition_reference_max_rounds,
+            partition_transfer_mode,
             use_leaf_parametric_cuts,
             leaf_parametric_wall_fraction,
             leaf_artificial_penalty,
@@ -1139,6 +1164,7 @@ def _run_method(
     perspective_prepass_max_rounds=0,
     perspective_prepass_wall_fraction=0.25,
     partition_reference_max_rounds=0,
+    partition_transfer_mode="full",
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
@@ -1259,6 +1285,9 @@ def _run_method(
         ),
         "partition_reference_max_rounds": (
             partition_reference_max_rounds if method == "M" else 0
+        ),
+        "partition_transfer_mode": (
+            partition_transfer_mode if method == "M" else "full"
         ),
         "use_leaf_parametric_cuts": (
             use_leaf_parametric_cuts and method in {"B5", "M"}
@@ -1668,6 +1697,14 @@ def _luo_row(result: MatpowerLuoResult):
             (
                 "partition_reference_master",
                 getattr(result, "partition_reference_master_cut_count", 0),
+            ),
+            (
+                "partition_baseline_master",
+                getattr(result, "partition_baseline_master_cut_count", 0),
+            ),
+            (
+                "partition_pareto_master",
+                getattr(result, "partition_pareto_master_cut_count", 0),
             ),
             (
                 "partition_fractional_reanchor_master",
@@ -2170,6 +2207,27 @@ def _luo_row(result: MatpowerLuoResult):
             result,
             "leaf_feasibility_cut_min_anchor_margin",
             None,
+        ),
+        partition_transfer_mode=getattr(
+            result,
+            "partition_transfer_mode",
+            "not_applicable",
+        ),
+        partition_reference_distinct_taps=getattr(
+            result,
+            "partition_reference_distinct_tap_count",
+            0,
+        ),
+        full_oracle_and_reference_distinct_taps=getattr(
+            result,
+            "full_oracle_and_reference_distinct_tap_count",
+            len(set(result.evaluated_tap_vectors)),
+        ),
+        full_oracle_and_reference_tap_fraction=getattr(
+            result,
+            "full_oracle_and_reference_tap_fraction",
+            len(set(result.evaluated_tap_vectors))
+            / result.cartesian_tap_vector_count,
         ),
     )
 

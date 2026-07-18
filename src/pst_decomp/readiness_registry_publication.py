@@ -116,6 +116,20 @@ PUBLICATION_SPECS: tuple[EvidenceSpec, ...] = (
         "nonnegative PSD eigenvalue certificate.",
     ),
     EvidenceSpec(
+        "Pure partition-transfer ablation",
+        "partial",
+        True,
+        "results/experiments/pglib_case5_pst2_partition_transfer_ablation.md",
+        "The registered minimal 2-PST x 3-tap ablation isolates baseline, "
+        "Pareto, fractional, and full native-SOCP transfer. Full transfer "
+        "reduces fixed-tap oracle calls from 9 to 2 and conservative tap-vector "
+        "touch from 9/9 to 2/9 while matching independent B1. The companion "
+        "matched transfer matrix attributes positive lift on all seven unvisited "
+        "targets to fractional core/block-face reanchoring, records no measurable "
+        "Pareto lift, and has zero AC-truth violation. The formal 4-PST x 3-tap "
+        "or 3-PST x 5-tap gate remains unrun.",
+    ),
+    EvidenceSpec(
         "Baseline, scalability, and ablation benchmark",
         "partial",
         True,

@@ -1,0 +1,205 @@
+{
+  "active_path_materialized_tap_vectors": false,
+  "active_path_uses_exhaustive_truth": false,
+  "base_cut_count": 10,
+  "case": "pglib_opf_case5_pjm",
+  "dataset_version": "v23.07",
+  "entries": [
+    {
+      "base_master_value": 14819.042708522038,
+      "fractional_envelope_value": 16560.969223594104,
+      "fractional_lift": 1741.9265150720657,
+      "full_envelope_value": 16560.969223594104,
+      "full_lift": 1741.9265150720657,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14819.042708522038,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 14819.042708522038,
+      "target_tap_vector": [
+        -1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 17551.890920833725
+    },
+    {
+      "base_master_value": 14999.30729173831,
+      "fractional_envelope_value": 15279.678616820029,
+      "fractional_lift": 280.37132508171817,
+      "full_envelope_value": 15279.678616820029,
+      "full_lift": 280.37132508171817,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14999.30729173831,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 14999.30729173831,
+      "target_tap_vector": [
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 15364.675343349123
+    },
+    {
+      "base_master_value": 14819.021965268746,
+      "fractional_envelope_value": 14819.021965268746,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 14999.715947414863,
+      "full_lift": 180.69398214611647,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14819.021965268746,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 180.69398214611647,
+      "partition_baseline_value": 14999.715947414863,
+      "target_tap_vector": [
+        -1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 15004.650508221732
+    },
+    {
+      "base_master_value": 14998.935094407807,
+      "fractional_envelope_value": 17161.273791326832,
+      "fractional_lift": 2162.338696919025,
+      "full_envelope_value": 17161.273791326832,
+      "full_lift": 2162.338696919025,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14998.935094407807,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 14998.935094407807,
+      "target_tap_vector": [
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 19111.896303655863
+    },
+    {
+      "base_master_value": 16990.306898481587,
+      "fractional_envelope_value": 16990.306898481587,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 16990.306898481587,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 16990.306898481587,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 16990.306898481587,
+      "target_tap_vector": [
+        0,
+        0
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 17551.890920833725
+    },
+    {
+      "base_master_value": 14998.687950347003,
+      "fractional_envelope_value": 15057.646343453855,
+      "fractional_lift": 58.95839310685187,
+      "full_envelope_value": 15057.646343453855,
+      "full_lift": 58.95839310685187,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14998.687950347003,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 14998.687950347003,
+      "target_tap_vector": [
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 15364.67534334912
+    },
+    {
+      "base_master_value": 14769.85494904711,
+      "fractional_envelope_value": 17026.659938154207,
+      "fractional_lift": 2256.804989107097,
+      "full_envelope_value": 17026.659938154207,
+      "full_lift": 2256.804989107097,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14769.85494904711,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 14769.85494904711,
+      "target_tap_vector": [
+        1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 20652.072274847145
+    },
+    {
+      "base_master_value": 14999.031358447706,
+      "fractional_envelope_value": 16974.536965726187,
+      "fractional_lift": 1975.505607278481,
+      "full_envelope_value": 16974.536965726187,
+      "full_lift": 1975.505607278481,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14999.031358447706,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 14999.031358447706,
+      "target_tap_vector": [
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 19111.89630365585
+    },
+    {
+      "base_master_value": 14769.907509148512,
+      "fractional_envelope_value": 15416.636561072055,
+      "fractional_lift": 646.729051923543,
+      "full_envelope_value": 15416.636561072055,
+      "full_lift": 646.729051923543,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 14769.907509148512,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 14769.907509148512,
+      "target_tap_vector": [
+        1,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 17551.890920833717
+    }
+  ],
+  "fractional_cut_count": 7,
+  "fractional_positive_unvisited_count": 7,
+  "full_positive_unvisited_count": 7,
+  "hybrid_status": "NOT_RUN_THEORY_PURITY",
+  "max_truth_violation": 0.0,
+  "pareto_contribution_status": "NO_MEASURABLE_UNVISITED_LIFT",
+  "pareto_cut_count": 2,
+  "pareto_positive_unvisited_count": 0,
+  "partition_baseline_cut_count": 1,
+  "pst_branch_indices": [
+    5,
+    2
+  ],
+  "source_sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f",
+  "source_tap_vector": [
+    0,
+    0
+  ],
+  "status": "PASS",
+  "tap_cost": 0.0,
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "unvisited_strength_status": "PASS",
+  "unvisited_target_count": 7
+}

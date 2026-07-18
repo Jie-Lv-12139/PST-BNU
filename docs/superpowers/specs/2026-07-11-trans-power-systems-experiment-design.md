@@ -830,9 +830,13 @@ No direct-disjunction/perspective MISOCP block is embedded in the master in this
 phase. The hybrid proposal is deferred unless the pure conic-dual path is shown
 insufficient by the declared gate, not by an isolated weak-cut example.
 
-The executable controls are `partition_reference_max_rounds` on M together
-with `use_leaf_parametric_cuts=true`. Publication and DRO entry points thread
-the same control. Each round keeps a current-point complete-recourse baseline
+The executable controls are `partition_reference_max_rounds`,
+`partition_transfer_mode`, and `use_leaf_parametric_cuts=true` on M. The
+registered modes are `baseline` (no cross-tap partition transfer), `pareto`
+(current-point baseline plus original-anchor selected rows), `fractional`
+(current-point baseline plus core/block-face re-anchors), and `full` (all three
+families). Publication entry points and the common small-case CLI thread the
+same control. Each enabled round keeps a current-point complete-recourse baseline
 and adds native Pareto families selected on the original Kocuk anchor face
 toward the current master point and the analytic product-simplex core. Before
 another pure reference is requested, the first complete inherited partition
@@ -872,9 +876,10 @@ The gate is `PASS` only if all of the following hold in one immutable artifact:
   current-point re-anchored baseline, fractional core/block-face re-anchor
   envelope, their full envelope, and B1 truth at every declared diagnostic
   target;
-- ablation shows that native dual selection and inherited-partition reference
-  separation lift unvisited master bounds. The deferred hybrid row is labeled
-  `NOT_RUN_THEORY_PURITY`, not silently folded into the full method.
+- ablation reports each native family separately and shows that the full method
+  lifts unvisited master bounds. A family with no marginal lift must be reported
+  as such and cannot be credited in the manuscript. The deferred hybrid row is
+  labeled `NOT_RUN_THEORY_PURITY`, not silently folded into the full method.
 
 Current status is `PARTIAL`. Native dual-face and inherited-partition code,
 factorized M integration, counters, publication/DRO threading, and the extended
@@ -891,6 +896,19 @@ three-node branching certificate and AC checks with maximum balance residual
 and zero limit violation. The minimal pure-touch fraction is `22.2%`, below the
 declared 30% threshold. Nevertheless, no 4x3 or 3x5 formal gate has run, so the
 method is still not called non-enumerative scalable closure.
+
+The registered minimal ablation is now executable and immutable. With identical
+420-second/12-iteration limits, original M baseline visits `9/9` full oracle
+taps (`330.731 s`); Pareto uses two full oracles but six pure references, so the
+combined coverage is `7/9` (`112.113 s`); fractional and full both use two full
+oracles plus one pure reference, or `2/9 = 22.2%` (`101.552 s` and `108.035 s`).
+Every row matches B1 at `(-1,1)` and passes strict Luo and integrated Kocuk-Luo.
+The matched-source matrix is valid against nine independent AC objectives with
+zero maximum violation. Fractional/full lift all seven unvisited taps by
+`58.958` to `2256.805`; Pareto contributes `0/7` measurable lifts. Thus the
+minimal transfer result is positive but is credited to the additive native
+SOCP re-anchor family, not to Pareto selection. The formal 4x3 or 3x5 ablation
+and certificate gate remain unrun, so overall status stays `PARTIAL`.
 
 ## Publication Readiness Interpretation
 

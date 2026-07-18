@@ -317,6 +317,16 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 method="M",
                 partition_reference_max_rounds=1,
             )
+        with self.assertRaisesRegex(ValueError, "partition transfer mode"):
+            solve_matpower_luo_decomposition(
+                study,
+                partition_transfer_mode="hybrid",
+            )
+        with self.assertRaisesRegex(ValueError, "requires partition reference"):
+            solve_matpower_luo_decomposition(
+                study,
+                partition_transfer_mode="pareto",
+            )
 
     def test_partition_reference_round_retains_baseline_and_source_pareto_families(self):
         study = build_case5_study(taps=(-1, 0, 1))
@@ -442,6 +452,37 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(
             solve_source_pool.call_args.args[1],
             oracle.tap_vector,
+        )
+
+        with (
+            patch.object(
+                matpower_luo,
+                "solve_matpower_leaf_partition_reference_pool",
+                return_value=reanchored_pool,
+            ),
+            patch.object(
+                matpower_luo,
+                "solve_matpower_leaf_source_reference_pool",
+                side_effect=AssertionError("baseline mode selected Pareto rows"),
+            ),
+        ):
+            baseline_only = matpower_luo._build_partition_reference_round(
+                contexts=(context,),
+                oracles=(oracle,),
+                reference_tap=(0,),
+                nominal=(1.0,),
+                total_variation_radius=0.0,
+                artificial_penalty=1e6,
+                deadline=None,
+                include_source_pareto=False,
+            )
+
+        self.assertEqual(baseline_only.status, "PASS")
+        self.assertEqual(baseline_only.leaf_solve_count, 2)
+        self.assertEqual(len(baseline_only.cuts), 1)
+        self.assertEqual(
+            baseline_only.cuts[0].source,
+            "luo_bnu_cglp_m_partition_reference_baseline",
         )
 
     def test_partition_reference_cut_closes_master_before_second_oracle(self):
@@ -584,6 +625,13 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             1.0 / 3.0,
         )
         self.assertEqual(result.partition_reference_master_cut_count, 1)
+        self.assertEqual(result.partition_transfer_mode, "full")
+        self.assertEqual(result.partition_baseline_master_cut_count, 1)
+        self.assertEqual(result.partition_pareto_master_cut_count, 0)
+        self.assertEqual(
+            result.partition_fractional_reanchor_master_cut_count,
+            0,
+        )
         self.assertEqual(result.partition_reference_leaf_solve_count, 1)
         self.assertEqual(result.partition_reference_failure_count, 1)
         self.assertEqual(result.strict_luo_status, "PASS")

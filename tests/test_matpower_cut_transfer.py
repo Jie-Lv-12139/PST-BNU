@@ -6,7 +6,11 @@ from unittest.mock import patch
 from pst_decomp.luo_mehrotra_decomposition import ScenarioCut
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_cglp import MatpowerCGLPCertificate, MatpowerCGLPResult
-from pst_decomp.matpower_cut_transfer import build_matpower_cut_transfer_matrix
+from pst_decomp.matpower_cut_transfer import (
+    build_matpower_cut_transfer_matrix,
+    build_matpower_matched_cut_family_transfer_matrix,
+    render_matpower_matched_cut_family_transfer_matrix,
+)
 from pst_decomp.matpower_luo_master import MatpowerMasterCut
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 
@@ -35,6 +39,21 @@ def cglp(constant):
             max_residual=0.0,
         ),),
         max_certificate_residual=0.0,
+    )
+
+
+def master_cut(source, constant):
+    return MatpowerMasterCut(
+        coefficients=(0.0, 0.0, 0.0),
+        constant=float(constant),
+        source=source,
+        selected_tap_vector=None,
+        scenario_names=("case5",),
+        probabilities=(1.0,),
+        cglp_certificate_count=1,
+        max_cglp_certificate_residual=0.0,
+        raw_dual_row_count=1,
+        missing_dual_row_count=0,
     )
 
 
@@ -169,6 +188,71 @@ class MatpowerCutTransferTests(unittest.TestCase):
             and row.full_transfer_lift == 4.5
             for row in matrix.entries
         ))
+
+    def test_matched_full_run_matrix_proves_unvisited_family_lift(self):
+        full_result = SimpleNamespace(
+            status="PASS",
+            strict_luo_status="PASS",
+            integrated_kocuk_luo_status="PASS",
+            partition_transfer_mode="full",
+            cuts=(
+                master_cut("luo_bnu_cglp_m_leaf_parametric_refinement", 1.0),
+                master_cut(
+                    "luo_bnu_cglp_m_partition_reference_baseline",
+                    2.0,
+                ),
+                master_cut(
+                    "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
+                    3.0,
+                ),
+                master_cut(
+                    "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
+                    2.5,
+                ),
+                master_cut(
+                    "luo_bnu_cglp_m_partition_core_reanchored_baseline",
+                    4.0,
+                ),
+            ),
+            evaluated_tap_vectors=((0,),),
+            partition_reference_tap_vectors=((0,),),
+            active_path_materialized_tap_vectors=False,
+            active_path_uses_exhaustive_truth=False,
+        )
+
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("matched transfer matrix enumerated taps"),
+        ):
+            matrix = build_matpower_matched_cut_family_transfer_matrix(
+                self.study,
+                full_result,
+                self.targets,
+                truth_objectives=tuple(
+                    (target, 10.0) for target in self.targets
+                ),
+            )
+
+        self.assertEqual(matrix.status, "PASS")
+        self.assertEqual(matrix.unvisited_strength_status, "PASS")
+        self.assertEqual(matrix.pareto_contribution_status, "PASS")
+        self.assertEqual(matrix.unvisited_target_count, 2)
+        self.assertEqual(matrix.pareto_positive_unvisited_count, 2)
+        self.assertEqual(matrix.fractional_positive_unvisited_count, 2)
+        self.assertEqual(matrix.full_positive_unvisited_count, 2)
+        self.assertEqual(matrix.max_truth_violation, 0.0)
+        self.assertTrue(all(
+            entry.partition_baseline_lift == 1.0
+            and entry.pareto_lift == 2.0
+            and entry.fractional_lift == 3.0
+            and entry.full_lift == 3.0
+            for entry in matrix.entries
+        ))
+        self.assertIn("Unvisited strength status: PASS", (
+            render_matpower_matched_cut_family_transfer_matrix(matrix)
+        ))
+        self.assertIn('"unvisited_strength_status": "PASS"', matrix.to_json())
 
 
 if __name__ == "__main__":
