@@ -134,6 +134,12 @@ class MatpowerCutTransferTests(unittest.TestCase):
                 cglp=cglp(4.0),
             ),
         ))
+        fractional_pool = SimpleNamespace(rows=(
+            SimpleNamespace(
+                reference_id="product_simplex_core",
+                cglp=cglp(5.0),
+            ),
+        ))
         matrix = build_matpower_cut_transfer_matrix(
             self.study,
             (0,),
@@ -141,6 +147,7 @@ class MatpowerCutTransferTests(unittest.TestCase):
             source_baseline_cut=cut(1.0),
             partition_reference_pool=partition_pool,
             source_reference_pool=source_pool,
+            fractional_reanchor_pool=fractional_pool,
             truth_objectives=tuple(
                 (target, 10.0) for target in self.targets
             ),
@@ -150,13 +157,16 @@ class MatpowerCutTransferTests(unittest.TestCase):
         self.assertEqual(matrix.status, "PASS")
         self.assertTrue(matrix.selected_cut_complete)
         self.assertTrue(matrix.source_reference_family_complete)
+        self.assertTrue(matrix.fractional_reanchor_family_complete)
         self.assertTrue(all(
             row.source_current_pareto_value == 2.0
             and row.source_core_pareto_value == 4.0
             and row.source_reference_envelope_value == 4.0
-            and row.full_transfer_value == 4.0
+            and row.fractional_reanchor_envelope_value == 5.0
+            and row.full_transfer_value == 5.0
             and row.source_reference_lift == 3.0
-            and row.full_transfer_lift == 3.5
+            and row.fractional_reanchor_lift == 4.5
+            and row.full_transfer_lift == 4.5
             for row in matrix.entries
         ))
 

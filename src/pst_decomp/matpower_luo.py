@@ -240,6 +240,7 @@ class MatpowerLuoResult:
     perspective_prepass_tap_vectors: tuple[tuple[int, ...], ...] = ()
     partition_reference_round_count: int = 0
     partition_reference_master_cut_count: int = 0
+    partition_fractional_reanchor_master_cut_count: int = 0
     partition_reference_leaf_solve_count: int = 0
     partition_reference_failure_count: int = 0
     partition_reference_selection_failure_count: int = 0
@@ -934,6 +935,9 @@ def solve_matpower_luo_decomposition(
     partition_reference_keys: set[
         tuple[tuple[tuple[int, ...], ...], tuple[int, ...]]
     ] = set()
+    partition_core_reanchor_signatures: set[
+        tuple[tuple[int, ...], ...]
+    ] = set()
     partition_reference_taps: tuple[tuple[int, ...], ...] = ()
     partition_reference_cuts: tuple[MatpowerMasterCut, ...] = ()
     partition_reference_leaf_solves = 0
@@ -1064,6 +1068,10 @@ def solve_matpower_luo_decomposition(
                     total_variation_radius=total_variation_radius,
                     artificial_penalty=leaf_penalty,
                     deadline=deadline,
+                    include_core_reanchor=(
+                        source_signature
+                        not in partition_core_reanchor_signatures
+                    ),
                 )
                 partition_reference_keys.add(reference_key)
                 partition_reference_taps += (reference_tap,)
@@ -1084,6 +1092,12 @@ def solve_matpower_luo_decomposition(
                 previous_master = master
                 cuts += partition_round.cuts
                 partition_reference_cuts += partition_round.cuts
+                if any(
+                    cut.source
+                    == "luo_bnu_cglp_m_partition_core_reanchored_baseline"
+                    for cut in partition_round.cuts
+                ):
+                    partition_core_reanchor_signatures.add(source_signature)
                 master = solve_factorized_master(
                     study,
                     cuts,
@@ -1986,6 +2000,14 @@ def solve_matpower_luo_decomposition(
         perspective_prepass_tap_vectors=perspective_prepass_taps,
         partition_reference_round_count=len(partition_reference_taps),
         partition_reference_master_cut_count=len(partition_reference_cuts),
+        partition_fractional_reanchor_master_cut_count=sum(
+            "reanchored_baseline" in cut.source
+            and (
+                "partition_core" in cut.source
+                or "partition_block_face" in cut.source
+            )
+            for cut in partition_reference_cuts
+        ),
         partition_reference_leaf_solve_count=(
             partition_reference_leaf_solves
         ),
@@ -2945,6 +2967,7 @@ def _build_partition_reference_round(
     total_variation_radius,
     artificial_penalty,
     deadline,
+    include_core_reanchor=True,
 ):
     """Separate the current master point over inherited Kocuk leaves."""
     start = time.perf_counter()
@@ -2983,6 +3006,11 @@ def _build_partition_reference_round(
 
     y_reference = tuple(float(value) for value in layout.encode(normalized_tap))
     y_core = _product_simplex_core(layout.block_sizes)
+    fractional_reanchors = (
+        (("product_simplex_core", y_core),)
+        + _product_simplex_block_face_references(layout.block_sizes)
+        if include_core_reanchor else ()
+    )
     reanchored_pools = ()
     source_pools = ()
     leaf_solve_count = 0
@@ -3007,7 +3035,7 @@ def _build_partition_reference_round(
             reanchored_pool = solve_matpower_leaf_partition_reference_pool(
                 context.study,
                 oracle.leaf_parametric_bundle,
-                (("current_master", y_reference),),
+                (("current_master", y_reference),) + fractional_reanchors,
                 scenario=context.name,
                 parametric_obbt_cuts=(
                     context.pobbt.cuts if context.pobbt is not None else ()
@@ -3028,9 +3056,14 @@ def _build_partition_reference_round(
         leaf_solve_count += reanchored_pool.attempted_leaf_solve_count
         if (
             reanchored_pool.status != "PASS"
-            or len(reanchored_pool.rows) != 1
+            or len(reanchored_pool.rows)
+            != 1 + len(fractional_reanchors)
             or reanchored_pool.rows[0].status != "PASS"
             or reanchored_pool.rows[0].cglp is None
+            or any(
+                row.status != "PASS" or row.cglp is None
+                for row in reanchored_pool.rows[1:]
+            )
         ):
             return _PartitionReferenceRound(
                 status=reanchored_pool.status,
@@ -3103,6 +3136,33 @@ def _build_partition_reference_round(
         )
 
     cuts = (baseline_cut,)
+    for row_index, (reference_id, _point) in enumerate(
+        fractional_reanchors,
+        start=1,
+    ):
+        fractional_cut = _aggregate_partition_reference_cglps(
+            cglps=tuple(
+                pool.rows[row_index].cglp for pool in reanchored_pools
+            ),
+            raw_row_counts=tuple(
+                len(pool.rows[row_index].leaf_baseline_cuts)
+                for pool in reanchored_pools
+            ),
+            y_reference=y_reference,
+            reference_tap=normalized_tap,
+            nominal=nominal,
+            total_variation_radius=total_variation_radius,
+            source=_fractional_reanchor_cut_source(reference_id),
+        )
+        if fractional_cut is None:
+            return _PartitionReferenceRound(
+                status="PARTIAL",
+                cuts=cuts,
+                leaf_solve_count=leaf_solve_count,
+                selection_failure_count=selection_failure_count,
+                wall_seconds=time.perf_counter() - start,
+            )
+        cuts += (fractional_cut,)
     family_sources = (
         (
             "current_master",
@@ -3232,6 +3292,39 @@ def _product_simplex_core(block_sizes):
         1.0 / size
         for size in sizes
         for _index in range(size)
+    )
+
+
+def _product_simplex_block_face_references(block_sizes):
+    sizes = tuple(int(size) for size in block_sizes)
+    core = list(_product_simplex_core(sizes))
+    if len(sizes) <= 1:
+        return ()
+    references = ()
+    offset = 0
+    for block_index, size in enumerate(sizes):
+        for level_index in range(size):
+            point = list(core)
+            point[offset : offset + size] = tuple(
+                1.0 if index == level_index else 0.0
+                for index in range(size)
+            )
+            references += (
+                (
+                    f"block_{block_index}_level_{level_index}",
+                    tuple(point),
+                ),
+            )
+        offset += size
+    return references
+
+
+def _fractional_reanchor_cut_source(reference_id):
+    if reference_id == "product_simplex_core":
+        return "luo_bnu_cglp_m_partition_core_reanchored_baseline"
+    return (
+        "luo_bnu_cglp_m_partition_block_face_reanchored_baseline_"
+        f"{reference_id}"
     )
 
 

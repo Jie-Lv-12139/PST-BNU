@@ -3788,3 +3788,31 @@ large run for a valid decomposition.
   full-oracle and all-pure-reference coverage at or below 30%, match B1, pass
   every final certificate, and complete the registered ablation before any
   non-enumerative claim.
+
+## 2026-07-19 Additive Fractional Reanchoring
+
+- The remaining minimal-case weakness was successive screening at six pure
+  master references. A pure product-simplex extension now re-anchors each
+  inherited complete-recourse leaf once at the analytic core and at every
+  single-block face: block `p` is fixed to level `k`, while all other PST blocks
+  remain uniform. The family size is `1 + sum_p K_p`; it never constructs the
+  `prod_p K_p` domain and contains no complete pure tap vector for multi-PST
+  cases. The resulting leaf rows pass through the unchanged Luo CGLP and
+  ambiguity aggregation.
+- On the direct two-PST case5 partition, six block-face CGLPs produce a lower-
+  bound envelope from `14961.075` to `15002.195` over all nine pure taps. They
+  require no pure AC or spatial solve. The active implementation installs the
+  core and block-face families only once per inherited partition, retains the
+  current-point baseline and both source-anchor Pareto families, and reports
+  the fractional-cut and combined pure-touch counts explicitly.
+- The same bounded real M run still selects independent truth `(-1,1)` with
+  LB/UB `15004.650478549454 / 15004.650508221739` and relative gap
+  `1.97754e-9`, while reference rounds fall from six to two. It uses two full
+  oracles, 13 reference master cuts including seven fractional cuts, 55
+  inherited-leaf SOCP solves, zero selection failures, and zero failed rounds.
+  Full-oracle plus pure-reference coverage falls from `8/9` to `3/9`.
+- This is a substantive transfer improvement but remains `PARTIAL` for the
+  declared scale claim: `3/9 = 33.3%` is just above the conservative 30% pure-
+  touch threshold, the final branching certificate was disabled in this
+  diagnostic, and no 4-PST x 3-tap or 3-PST x 5-tap gate or registered ablation
+  has run. No hybrid master has been introduced.

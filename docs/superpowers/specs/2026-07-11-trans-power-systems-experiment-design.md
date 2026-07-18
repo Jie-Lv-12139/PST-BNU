@@ -834,14 +834,17 @@ The executable controls are `partition_reference_max_rounds` on M together
 with `use_leaf_parametric_cuts=true`. Publication and DRO entry points thread
 the same control. Each round keeps a current-point complete-recourse baseline
 and adds native Pareto families selected on the original Kocuk anchor face
-toward the current master point and the analytic product-simplex core. The
-second native solve is constrained to the certified one-percent neighborhood
-of the minimum coefficient Linf norm; a nonstandard solver status is usable
-only when primal residual, dual residual, and objective gap certify it. A
-reference round creates no AC solve and no spatial branch, but every inherited-
-leaf SOCP solve and every distinct pure reference is reported. Baseline and
-selected CGLP rows have distinct source labels and the baseline is never
-replaced.
+toward the current master point and the analytic product-simplex core. Once per
+inherited partition it also re-anchors baseline leaf SOCPs at the core and at
+all single-block faces: one PST block is one-hot and every other block remains
+at its core. This family has `1 + sum_p K_p` points, not `prod_p K_p`, and no
+complete pure tap point for a multi-PST case. The second native solve is
+constrained to the certified one-percent neighborhood of the minimum
+coefficient Linf norm; a nonstandard solver status is usable only when primal
+residual, dual residual, and objective gap certify it. A reference round
+creates no AC solve and no spatial branch, but every inherited-leaf SOCP solve,
+fractional re-anchor, and distinct pure reference is reported. Baseline and
+selected CGLP rows have distinct source labels and no baseline is replaced.
 
 The first formal transfer instance must be pre-screened, before method timing,
 to have a nonzero B1-optimal tap and must use either 4 PST x 3 taps or 3 PST x 5
@@ -859,14 +862,15 @@ The gate is `PASS` only if all of the following hold in one immutable artifact:
   stationarity, cone, face, dual-gap, and multiplier-residual audits;
 - full Kocuk/AC oracle visits are at most 30% of the complete tap-vector count;
 - the union of full-oracle taps and pure master reference taps is also at most
-  30%; fractional core points are reported separately and cannot hide pure-
-  point screening that approaches enumeration;
+  30%; fractional core/block-face points and their solver calls are reported
+  separately and cannot hide pure-point screening that approaches enumeration;
 - oracle calls fall materially relative to the baseline M row under the same
   budgets;
 - the cut-transfer matrix reports the initial envelope, source baseline,
   original-anchor current-reference Pareto, original-anchor core Pareto,
-  re-anchored partition baseline, their full envelope, and B1 truth at every
-  declared diagnostic target;
+  current-point re-anchored baseline, fractional core/block-face re-anchor
+  envelope, their full envelope, and B1 truth at every declared diagnostic
+  target;
 - ablation shows that native dual selection and inherited-partition reference
   separation lift unvisited master bounds. The deferred hybrid row is labeled
   `NOT_RUN_THEORY_PURITY`, not silently folded into the full method.
@@ -876,12 +880,14 @@ factorized M integration, counters, publication/DRO threading, and the extended
 no-Cartesian matrix builder are implemented. The corrected minimal case5 run
 matches independent B1 at nonzero tap `(-1,1)`, closes LB/UB to relative gap
 `1.978e-9`, and uses two of nine full Kocuk/AC oracles. Six reference rounds
-create 18 master cuts with zero selection or round failures; strict Luo and
-integrated Kocuk-Luo pass. This is minimal main-loop closure, but the union of
-its full-oracle and pure reference taps touches eight of nine tiny-domain
-points, and its separate final branching-certificate request was disabled. No
-4x3 or 3x5 formal gate has run. Therefore the method is still not called
-non-enumerative scalable closure.
+are reduced to two by the additive fractional family. The run creates 13
+master cuts, including seven fractional re-anchor cuts, with zero selection or
+round failures; strict Luo and integrated Kocuk-Luo pass. The union of full-
+oracle and pure-reference taps falls from `8/9` to `3/9`. This is minimal main-
+loop closure, but `33.3%` remains just above the declared 30% threshold, and
+the separate final branching-certificate request was disabled. No 4x3 or 3x5
+formal gate has run. Therefore the method is still not called non-enumerative
+scalable closure.
 
 ## Publication Readiness Interpretation
 

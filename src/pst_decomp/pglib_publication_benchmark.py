@@ -1670,6 +1670,14 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(result, "partition_reference_master_cut_count", 0),
             ),
             (
+                "partition_fractional_reanchor_master",
+                getattr(
+                    result,
+                    "partition_fractional_reanchor_master_cut_count",
+                    0,
+                ),
+            ),
+            (
                 "partition_reference_leaf_solve",
                 getattr(result, "partition_reference_leaf_solve_count", 0),
             ),

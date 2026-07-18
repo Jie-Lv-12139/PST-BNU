@@ -187,6 +187,27 @@ def scaled_study(study: MatpowerPSTCase, multiplier: float) -> MatpowerPSTCase:
 
 
 class MatpowerLuoDecompositionTests(unittest.TestCase):
+    def test_block_face_reanchors_scale_additively_not_cartesian(self):
+        references = matpower_luo._product_simplex_block_face_references(
+            (3, 3, 5),
+        )
+        self.assertEqual(len(references), 11)
+        self.assertEqual(
+            len({reference_id for reference_id, _point in references}),
+            11,
+        )
+        for reference_id, point in references:
+            with self.subTest(reference_id=reference_id):
+                self.assertAlmostEqual(sum(point[:3]), 1.0)
+                self.assertAlmostEqual(sum(point[3:6]), 1.0)
+                self.assertAlmostEqual(sum(point[6:]), 1.0)
+                one_hot_blocks = sum(
+                    sorted(point[start:stop]) == [0.0] * (stop - start - 1)
+                    + [1.0]
+                    for start, stop in ((0, 3), (3, 6), (6, 11))
+                )
+                self.assertEqual(one_hot_blocks, 1)
+
     def test_partition_reference_round_limit_requires_pure_m_leaf_path(self):
         study = build_case5_study(taps=(-1, 0, 1))
         with self.assertRaisesRegex(ValueError, "nonnegative integer"):
@@ -250,10 +271,15 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             cglp=cglp((0.0, 5.0, 0.0), 10.0),
             leaf_baseline_cuts=(object(), object()),
         )
+        core_row = SimpleNamespace(
+            status="PASS",
+            cglp=cglp((0.5, 5.5, 1.0), 12.0),
+            leaf_baseline_cuts=(object(), object()),
+        )
         reanchored_pool = SimpleNamespace(
             status="PASS",
-            rows=(row,),
-            attempted_leaf_solve_count=2,
+            rows=(row, core_row),
+            attempted_leaf_solve_count=4,
             selection_failure_count=0,
         )
         source_pool = SimpleNamespace(
@@ -304,23 +330,26 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
 
         self.assertEqual(result.status, "PASS")
-        self.assertEqual(result.leaf_solve_count, 4)
-        self.assertEqual(len(result.cuts), 3)
+        self.assertEqual(result.leaf_solve_count, 6)
+        self.assertEqual(len(result.cuts), 4)
         self.assertEqual(
             tuple(cut.source for cut in result.cuts),
             (
                 "luo_bnu_cglp_m_partition_reference_baseline",
+                "luo_bnu_cglp_m_partition_core_reanchored_baseline",
                 "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
                 "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
             ),
         )
         y_reference = layout.encode((0,))
         self.assertAlmostEqual(result.cuts[0].value(y_reference), 15.0)
-        self.assertAlmostEqual(result.cuts[1].value(y_reference), 26.0)
-        self.assertAlmostEqual(result.cuts[2].value(y_reference), 37.0)
+        self.assertAlmostEqual(result.cuts[1].value(y_reference), 17.5)
+        self.assertAlmostEqual(result.cuts[2].value(y_reference), 26.0)
+        self.assertAlmostEqual(result.cuts[3].value(y_reference), 37.0)
         self.assertEqual(result.cuts[0].raw_dual_row_count, 2)
         self.assertEqual(result.cuts[1].raw_dual_row_count, 2)
         self.assertEqual(result.cuts[2].raw_dual_row_count, 2)
+        self.assertEqual(result.cuts[3].raw_dual_row_count, 2)
         self.assertEqual(
             solve_pool.call_args.kwargs["parametric_obbt_cuts"],
             ("pobbt",),
@@ -328,6 +357,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertFalse(
             solve_pool.call_args.kwargs["select_optimal_face"]
         )
+        self.assertEqual(len(solve_pool.call_args.args[2]), 2)
         self.assertEqual(
             solve_source_pool.call_args.args[1],
             oracle.tap_vector,

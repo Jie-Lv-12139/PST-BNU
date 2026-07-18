@@ -27,6 +27,8 @@ class MatpowerCutTransferEntry:
     full_transfer_value: float | None = None
     source_reference_lift: float | None = None
     full_transfer_lift: float | None = None
+    fractional_reanchor_envelope_value: float | None = None
+    fractional_reanchor_lift: float | None = None
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,7 @@ class MatpowerCutTransferMatrix:
     selected_cut_complete: bool
     max_truth_violation: float
     source_reference_family_complete: bool = False
+    fractional_reanchor_family_complete: bool = False
 
 
 def build_matpower_cut_transfer_matrix(
@@ -50,6 +53,7 @@ def build_matpower_cut_transfer_matrix(
     source_pareto_cuts: Sequence[tuple[Sequence[int], object]] = (),
     partition_reference_pool=None,
     source_reference_pool=None,
+    fractional_reanchor_pool=None,
     initial_master_cuts: Sequence[MatpowerMasterCut] = (),
     truth_objectives: Sequence[tuple[Sequence[int], float]] = (),
     validity_tolerance: float = 1e-6,
@@ -85,9 +89,29 @@ def build_matpower_cut_transfer_matrix(
     source_reference_complete = (
         source_current_cut is not None and source_core_cut is not None
     )
+    fractional_reanchor_rows = _source_reference_row_map(
+        fractional_reanchor_pool,
+        width,
+    )
+    expected_fractional_ids = {"product_simplex_core"}
+    if len(study.selector_layout.block_sizes) > 1:
+        expected_fractional_ids.update(
+            f"block_{block_index}_level_{level_index}"
+            for block_index, size in enumerate(
+                study.selector_layout.block_sizes
+            )
+            for level_index in range(size)
+        )
+    fractional_reanchor_complete = (
+        fractional_reanchor_pool is not None
+        and expected_fractional_ids <= frozenset(fractional_reanchor_rows)
+    )
     entries = ()
     violations = ()
-    selected_complete = True
+    selected_complete = (
+        fractional_reanchor_pool is None
+        or fractional_reanchor_complete
+    )
     for target in targets:
         y_target = study.selector_layout.encode(target)
         initial_value = max(
@@ -112,6 +136,10 @@ def build_matpower_cut_transfer_matrix(
             source_current_value,
             source_core_value,
         )
+        fractional_reanchor_envelope = _finite_max(*(
+            cut.value(y_target)
+            for cut in fractional_reanchor_rows.values()
+        ))
         partition_row = partition_rows.get(target)
         partition_baseline_value = (
             float(partition_row.cglp.scenario_cut.value(y_target))
@@ -140,6 +168,10 @@ def build_matpower_cut_transfer_matrix(
                     source_current_value,
                     source_core_value,
                     partition_baseline_value,
+                    (
+                        fractional_reanchor_envelope
+                        if fractional_reanchor_pool is not None else 0.0
+                    ),
                 )
             )
         full_transfer_value = _finite_max(
@@ -148,6 +180,7 @@ def build_matpower_cut_transfer_matrix(
             source_selected_value,
             source_current_value,
             source_core_value,
+            fractional_reanchor_envelope,
             partition_baseline_value,
             partition_selected_value,
         )
@@ -161,6 +194,7 @@ def build_matpower_cut_transfer_matrix(
                 partition_selected_value,
                 source_current_value,
                 source_core_value,
+                fractional_reanchor_envelope,
             )
             if value is not None
         )
@@ -207,6 +241,13 @@ def build_matpower_cut_transfer_matrix(
                     full_transfer_value,
                     initial_value,
                 ),
+                fractional_reanchor_envelope_value=(
+                    fractional_reanchor_envelope
+                ),
+                fractional_reanchor_lift=_difference(
+                    fractional_reanchor_envelope,
+                    initial_value,
+                ),
             ),
         )
 
@@ -227,6 +268,9 @@ def build_matpower_cut_transfer_matrix(
         selected_cut_complete=selected_complete,
         max_truth_violation=max_violation,
         source_reference_family_complete=source_reference_complete,
+        fractional_reanchor_family_complete=(
+            fractional_reanchor_complete
+        ),
     )
 
 
