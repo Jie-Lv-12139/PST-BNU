@@ -12,6 +12,8 @@ from scipy import sparse
 
 
 CLARABEL_SOLVED_STATUSES = frozenset({"Solved", "AlmostSolved"})
+LEXICOGRAPHIC_LINF_RELATIVE_TOLERANCE = 1e-2
+LEXICOGRAPHIC_LINF_ABSOLUTE_TOLERANCE = 1e-6
 
 
 @dataclass(frozen=True)
@@ -24,8 +26,13 @@ class MatpowerConicReferenceSelection:
     coefficients: tuple[float, ...] | None = None
     constant: float | None = None
     solver_status: str = "NOT_SOLVED"
+    solver_raw_status: str = "NOT_SOLVED"
+    selector_objective_gap: float | None = None
+    selector_primal_residual: float | None = None
+    selector_dual_residual: float | None = None
     min_linf_solver_status: str = "NOT_SOLVED"
     min_linf_value: float | None = None
+    min_linf_cap: float | None = None
     selected_linf_value: float | None = None
     raw_anchor_support: float | None = None
     certified_anchor_support: float | None = None
@@ -108,8 +115,9 @@ def select_conic_kkt_reference_cut(
 
     The returned affine row is obtained only from a dual feasible point of the
     same parameterized SOCP.  The first solve minimizes the block-gauge-fixed
-    coefficient Linf norm.  The second maximizes support at ``y_reference``
-    over the same anchor optimal face, with the Linf term as a tie breaker.
+    coefficient Linf norm.  The second fixes that norm within a numerical
+    lexicographic tolerance and maximizes support at ``y_reference`` over the
+    same anchor optimal face, with the Linf term as a tie breaker.
     The caller must retain the baseline row alongside the selected row.
     """
     start = time.perf_counter()
@@ -185,7 +193,13 @@ def select_conic_kkt_reference_cut(
         )
 
     source_status = str(source_solution.status)
-    if source_status not in CLARABEL_SOLVED_STATUSES:
+    source_z = np.asarray(source_solution.z, dtype=float).ravel()
+    if not _clarabel_solution_is_certified(
+        source_solution,
+        source_z,
+        expected_size=canonical.row_count,
+        feasibility_tolerance=feasibility_tol,
+    ):
         return _failure(
             reference_id=reference_id,
             baseline_anchor=baseline_anchor,
@@ -197,7 +211,6 @@ def select_conic_kkt_reference_cut(
             row_count=canonical.row_count,
             column_count=canonical.column_count,
         )
-    source_z = np.asarray(source_solution.z, dtype=float).ravel()
     source_canonical_support = _canonical_support(
         canonical,
         anchor,
@@ -260,10 +273,13 @@ def select_conic_kkt_reference_cut(
         if min_linf_vector.size == canonical.row_count + 1
         else None
     )
-    if (
-        min_linf_status_raw not in CLARABEL_SOLVED_STATUSES
-        or min_linf_value is None
-    ):
+    min_linf_certified = _clarabel_solution_is_certified(
+        min_linf_solution,
+        min_linf_vector,
+        expected_size=canonical.row_count + 1,
+        feasibility_tolerance=feasibility_tol,
+    )
+    if min_linf_value is None or not min_linf_certified:
         return _failure(
             reference_id=reference_id,
             baseline_anchor=baseline_anchor,
@@ -278,17 +294,21 @@ def select_conic_kkt_reference_cut(
             row_count=canonical.row_count,
             column_count=canonical.column_count,
         )
+    if min_linf_status_raw not in CLARABEL_SOLVED_STATUSES:
+        min_linf_status = "optimal_inaccurate"
 
+    min_linf_cap = _lexicographic_linf_cap(min_linf_value)
+    reference_selector = _with_linf_cap(selector, min_linf_cap)
     reference_objective = _reference_objective(
         canonical,
-        selector,
+        reference_selector,
         reference,
         min_linf_value=min_linf_value,
         reference_linf_weight=linf_weight,
     )
     try:
         reference_solution = _solve_conic_lp(
-            selector,
+            reference_selector,
             reference_objective,
             deadline=deadline,
             feasibility_tolerance=feasibility_tol,
@@ -309,13 +329,21 @@ def select_conic_kkt_reference_cut(
             column_count=canonical.column_count,
         )
     selector_status_raw = str(reference_solution.status)
-    selector_status = _public_solver_status(selector_status_raw)
     selected_vector = np.asarray(reference_solution.x, dtype=float).ravel()
-    if (
-        selector_status_raw not in CLARABEL_SOLVED_STATUSES
-        or selected_vector.size != canonical.row_count + 1
-        or not np.all(np.isfinite(selected_vector))
-    ):
+    selector_certified = _clarabel_solution_is_certified(
+        reference_solution,
+        selected_vector,
+        expected_size=canonical.row_count + 1,
+        feasibility_tolerance=feasibility_tol,
+    )
+    selector_status = (
+        _public_solver_status(selector_status_raw)
+        if selector_status_raw in CLARABEL_SOLVED_STATUSES
+        else "optimal_inaccurate"
+        if selector_certified
+        else _public_solver_status(selector_status_raw)
+    )
+    if not selector_certified:
         return _failure(
             reference_id=reference_id,
             baseline_anchor=baseline_anchor,
@@ -395,6 +423,13 @@ def select_conic_kkt_reference_cut(
     )
     improvement = certified_reference - baseline_reference
     selected_linf = max((abs(value) for value in coefficients), default=0.0)
+    selector_objective_gap = _clarabel_objective_gap(reference_solution)
+    selector_primal_residual = _finite_scalar(
+        getattr(reference_solution, "r_prim", None)
+    )
+    selector_dual_residual = _finite_scalar(
+        getattr(reference_solution, "r_dual", None)
+    )
     audit_limit = max(1e-7, 10.0 * feasibility_tol)
     source_tolerance = max(
         1e-5,
@@ -420,6 +455,10 @@ def select_conic_kkt_reference_cut(
         failure_reason = "stationarity_residual"
     elif cone_relative > audit_limit:
         failure_reason = "dual_cone_residual"
+    elif selected_linf > min_linf_cap + _linf_cap_audit_tolerance(
+        min_linf_cap
+    ):
+        failure_reason = "lexicographic_linf_cap_violation"
     elif face_shortfall > max(source_tolerance, certification_margin):
         failure_reason = "anchor_face_support_shortfall"
     elif raw_anchor_support > primal + source_tolerance:
@@ -437,8 +476,13 @@ def select_conic_kkt_reference_cut(
         ),
         constant=(certified_constant if failure_reason is None else None),
         solver_status=selector_status,
+        solver_raw_status=selector_status_raw,
+        selector_objective_gap=selector_objective_gap,
+        selector_primal_residual=selector_primal_residual,
+        selector_dual_residual=selector_dual_residual,
         min_linf_solver_status=min_linf_status,
         min_linf_value=min_linf_value,
+        min_linf_cap=min_linf_cap,
         selected_linf_value=selected_linf,
         raw_anchor_support=raw_anchor_support,
         certified_anchor_support=certified_anchor,
@@ -746,6 +790,38 @@ def _reference_objective(
     return objective
 
 
+def _lexicographic_linf_cap(min_linf_value):
+    value = float(min_linf_value)
+    return value + max(
+        LEXICOGRAPHIC_LINF_ABSOLUTE_TOLERANCE,
+        LEXICOGRAPHIC_LINF_RELATIVE_TOLERANCE
+        * max(1.0, abs(value)),
+    )
+
+
+def _linf_cap_audit_tolerance(cap):
+    return max(1e-7, 1e-7 * max(1.0, abs(float(cap))))
+
+
+def _with_linf_cap(selector, cap):
+    width = int(selector.matrix.shape[1])
+    row = sparse.lil_matrix((1, width))
+    row[0, -1] = 1.0 / selector.coefficient_scale
+    return _DualSelectorProgram(
+        matrix=sparse.vstack((selector.matrix, row.tocsc()), format="csc"),
+        rhs=np.r_[
+            selector.rhs,
+            float(cap) / selector.coefficient_scale,
+        ],
+        cones=selector.cones + (clarabel.NonnegativeConeT(1),),
+        phase_one_objective=selector.phase_one_objective,
+        dual_scales=selector.dual_scales,
+        stationarity_scales=selector.stationarity_scales,
+        objective_scale=selector.objective_scale,
+        coefficient_scale=selector.coefficient_scale,
+    )
+
+
 def _solve_conic_lp(
     selector,
     objective,
@@ -989,6 +1065,59 @@ def _public_solver_status(status):
     if status == "AlmostSolved":
         return "optimal_inaccurate"
     return str(status).lower()
+
+
+def _clarabel_solution_is_certified(
+    solution,
+    vector,
+    *,
+    expected_size,
+    feasibility_tolerance,
+):
+    values = np.asarray(vector, dtype=float).ravel()
+    if values.size != int(expected_size) or not np.all(np.isfinite(values)):
+        return False
+    status = str(solution.status)
+    if status in CLARABEL_SOLVED_STATUSES:
+        return True
+    objective_gap = _clarabel_objective_gap(solution)
+    primal_residual = _finite_scalar(getattr(solution, "r_prim", None))
+    dual_residual = _finite_scalar(getattr(solution, "r_dual", None))
+    primal_objective = _finite_scalar(getattr(solution, "obj_val", None))
+    dual_objective = _finite_scalar(
+        getattr(solution, "obj_val_dual", None)
+    )
+    if None in (
+        objective_gap,
+        primal_residual,
+        dual_residual,
+        primal_objective,
+        dual_objective,
+    ):
+        return False
+    residual_limit = max(1e-8, 10.0 * float(feasibility_tolerance))
+    objective_scale = max(
+        1.0,
+        abs(float(primal_objective)),
+        abs(float(dual_objective)),
+    )
+    gap_limit = max(
+        1e-8,
+        10.0 * float(feasibility_tolerance) * objective_scale,
+    )
+    return (
+        float(objective_gap) <= gap_limit
+        and abs(float(primal_residual)) <= residual_limit
+        and abs(float(dual_residual)) <= residual_limit
+    )
+
+
+def _clarabel_objective_gap(solution):
+    primal = _finite_scalar(getattr(solution, "obj_val", None))
+    dual = _finite_scalar(getattr(solution, "obj_val_dual", None))
+    if primal is None or dual is None:
+        return None
+    return abs(primal - dual)
 
 
 def _sparse_max_abs(matrix):

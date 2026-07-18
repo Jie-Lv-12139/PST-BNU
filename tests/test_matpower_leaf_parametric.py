@@ -19,6 +19,7 @@ from pst_decomp.matpower_leaf_parametric import (
     solve_matpower_leaf_parametric_bundle,
     solve_matpower_leaf_parametric_cglp,
     solve_matpower_leaf_partition_reference_pool,
+    solve_matpower_leaf_source_reference_pool,
     solve_matpower_leaf_local_parametric_obbt,
 )
 from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
@@ -208,6 +209,68 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                     ),
                     ac.objective + 1e-3,
                 )
+
+    def test_source_anchor_pareto_pool_uses_current_and_simplex_core(self):
+        reference = self.layout.encode((1, -1))
+        core = tuple(
+            1.0 / size
+            for size in self.layout.block_sizes
+            for _index in range(size)
+        )
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError("source Pareto pool enumerated taps"),
+        ):
+            pool = solve_matpower_leaf_source_reference_pool(
+                self.study,
+                self.taps,
+                self.bundle,
+                (
+                    ("current_mp", reference),
+                    ("simplex_core", core),
+                ),
+                y_separation=reference,
+                scenario="case5_source_pareto",
+                max_wall_seconds=30.0,
+            )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(
+            pool.source_anchor_leaf_solve_count,
+            len(self.spatial.leaves),
+        )
+        self.assertEqual(
+            pool.selection_attempted_count,
+            2 * len(self.spatial.leaves),
+        )
+        self.assertEqual(pool.selection_failure_count, 0)
+        self.assertEqual(
+            tuple(row.reference_id for row in pool.rows),
+            ("current_mp", "simplex_core"),
+        )
+        self.assertTrue(all(row.status == "PASS" for row in pool.rows))
+        self.assertTrue(all(row.cglp is not None for row in pool.rows))
+        current_row = pool.rows[0]
+        self.assertGreater(
+            current_row.cglp.scenario_cut.value(reference),
+            self.cglp.scenario_cut.value(reference) + 1e3,
+        )
+        for taps in itertools.product((-1, 0, 1), repeat=2):
+            ac = solve_fixed_tap_acopf(
+                self.study,
+                taps,
+                time_limit_seconds=10.0,
+            )
+            with self.subTest(taps=taps):
+                self.assertEqual(ac.status, "OPTIMAL")
+                for row in pool.rows:
+                    self.assertLessEqual(
+                        row.cglp.scenario_cut.value(
+                            self.layout.encode(taps)
+                        ),
+                        ac.objective + 1e-3,
+                    )
 
     def test_scale_aware_dual_audit_accepts_tight_relative_gap(self):
         anchor = tuple(float(value) for value in self.layout.encode(self.taps))

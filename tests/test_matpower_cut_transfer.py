@@ -115,6 +115,51 @@ class MatpowerCutTransferTests(unittest.TestCase):
         self.assertEqual(matrix.status, "PARTIAL")
         self.assertFalse(matrix.selected_cut_complete)
 
+    def test_matrix_audits_source_current_and_core_pareto_envelope(self):
+        partition_pool = SimpleNamespace(rows=tuple(
+            SimpleNamespace(
+                y_reference=self.study.selector_layout.encode(target),
+                cglp=cglp(3.0),
+                selected_cglp=None,
+            )
+            for target in self.targets
+        ))
+        source_pool = SimpleNamespace(rows=(
+            SimpleNamespace(
+                reference_id="current_master",
+                cglp=cglp(2.0),
+            ),
+            SimpleNamespace(
+                reference_id="product_simplex_core",
+                cglp=cglp(4.0),
+            ),
+        ))
+        matrix = build_matpower_cut_transfer_matrix(
+            self.study,
+            (0,),
+            self.targets,
+            source_baseline_cut=cut(1.0),
+            partition_reference_pool=partition_pool,
+            source_reference_pool=source_pool,
+            truth_objectives=tuple(
+                (target, 10.0) for target in self.targets
+            ),
+            global_floor=0.5,
+        )
+
+        self.assertEqual(matrix.status, "PASS")
+        self.assertTrue(matrix.selected_cut_complete)
+        self.assertTrue(matrix.source_reference_family_complete)
+        self.assertTrue(all(
+            row.source_current_pareto_value == 2.0
+            and row.source_core_pareto_value == 4.0
+            and row.source_reference_envelope_value == 4.0
+            and row.full_transfer_value == 4.0
+            and row.source_reference_lift == 3.0
+            and row.full_transfer_lift == 3.5
+            for row in matrix.entries
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()

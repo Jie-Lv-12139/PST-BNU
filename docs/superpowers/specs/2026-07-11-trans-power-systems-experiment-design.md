@@ -832,10 +832,16 @@ insufficient by the declared gate, not by an isolated weak-cut example.
 
 The executable controls are `partition_reference_max_rounds` on M together
 with `use_leaf_parametric_cuts=true`. Publication and DRO entry points thread
-the same control. A reference round is not an oracle visit: it creates no AC
-solve and no spatial branch, but every inherited-leaf SOCP solve is counted in
-model-work and wall ledgers. The baseline and native selected CGLP rows have
-distinct source labels and the baseline is never replaced.
+the same control. Each round keeps a current-point complete-recourse baseline
+and adds native Pareto families selected on the original Kocuk anchor face
+toward the current master point and the analytic product-simplex core. The
+second native solve is constrained to the certified one-percent neighborhood
+of the minimum coefficient Linf norm; a nonstandard solver status is usable
+only when primal residual, dual residual, and objective gap certify it. A
+reference round creates no AC solve and no spatial branch, but every inherited-
+leaf SOCP solve and every distinct pure reference is reported. Baseline and
+selected CGLP rows have distinct source labels and the baseline is never
+replaced.
 
 The first formal transfer instance must be pre-screened, before method timing,
 to have a nonzero B1-optimal tap and must use either 4 PST x 3 taps or 3 PST x 5
@@ -852,23 +858,30 @@ The gate is `PASS` only if all of the following hold in one immutable artifact:
 - all enabled native dual selections and inherited-partition CGLPs pass their
   stationarity, cone, face, dual-gap, and multiplier-residual audits;
 - full Kocuk/AC oracle visits are at most 30% of the complete tap-vector count;
+- the union of full-oracle taps and pure master reference taps is also at most
+  30%; fractional core points are reported separately and cannot hide pure-
+  point screening that approaches enumeration;
 - oracle calls fall materially relative to the baseline M row under the same
   budgets;
 - the cut-transfer matrix reports the initial envelope, source baseline,
-  source Pareto, inherited-partition baseline, inherited-partition Pareto, and
-  B1 truth at every declared diagnostic target;
+  original-anchor current-reference Pareto, original-anchor core Pareto,
+  re-anchored partition baseline, their full envelope, and B1 truth at every
+  declared diagnostic target;
 - ablation shows that native dual selection and inherited-partition reference
   separation lift unvisited master bounds. The deferred hybrid row is labeled
   `NOT_RUN_THEORY_PURITY`, not silently folded into the full method.
 
 Current status is `PARTIAL`. Native dual-face and inherited-partition code,
-factorized M integration, counters, publication/DRO threading, and a no-
-Cartesian matrix builder are implemented. The minimal case5 validity test
-passes against all nine independent AC objectives. A direct M diagnostic used
-one inherited reference round and moved the master, but it still required a
-second full oracle and ended at the iteration limit; two selected rows failed
-on that particular inherited tree. No 4x3 or 3x5 formal gate has run. Therefore
-the method is not yet called non-enumerative scalable closure.
+factorized M integration, counters, publication/DRO threading, and the extended
+no-Cartesian matrix builder are implemented. The corrected minimal case5 run
+matches independent B1 at nonzero tap `(-1,1)`, closes LB/UB to relative gap
+`1.978e-9`, and uses two of nine full Kocuk/AC oracles. Six reference rounds
+create 18 master cuts with zero selection or round failures; strict Luo and
+integrated Kocuk-Luo pass. This is minimal main-loop closure, but the union of
+its full-oracle and pure reference taps touches eight of nine tiny-domain
+points, and its separate final branching-certificate request was disabled. No
+4x3 or 3x5 formal gate has run. Therefore the method is still not called
+non-enumerative scalable closure.
 
 ## Publication Readiness Interpretation
 

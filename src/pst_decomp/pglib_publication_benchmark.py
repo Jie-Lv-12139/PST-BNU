@@ -1674,6 +1674,18 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(result, "partition_reference_leaf_solve_count", 0),
             ),
             (
+                "partition_reference_distinct_tap",
+                getattr(result, "partition_reference_distinct_tap_count", 0),
+            ),
+            (
+                "full_oracle_and_reference_distinct_tap",
+                getattr(
+                    result,
+                    "full_oracle_and_reference_distinct_tap_count",
+                    len(set(result.evaluated_tap_vectors)),
+                ),
+            ),
+            (
                 "partition_reference_selection_failure",
                 getattr(
                     result,

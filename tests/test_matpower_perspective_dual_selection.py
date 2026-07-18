@@ -2,8 +2,10 @@ import itertools
 import math
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
+import pst_decomp.matpower_perspective_dual_selection as dual_selection
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import (
     build_matpower_root_bounds,
@@ -88,6 +90,14 @@ class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
             {"optimal", "optimal_inaccurate"},
         )
         self.assertTrue(math.isfinite(selection.min_linf_value))
+        self.assertTrue(math.isfinite(selection.min_linf_cap))
+        self.assertLessEqual(
+            selection.selected_linf_value,
+            selection.min_linf_cap + 1e-4,
+        )
+        self.assertLessEqual(selection.selector_objective_gap, 1e-5)
+        self.assertLessEqual(selection.selector_primal_residual, 1e-6)
+        self.assertLessEqual(selection.selector_dual_residual, 1e-6)
         self.assertLess(selection.stationarity_residual, 1e-6)
         self.assertLess(selection.cone_residual, 1e-6)
         self.assertAlmostEqual(
@@ -126,6 +136,38 @@ class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
         self.assertLessEqual(
             selected,
             self.uniform_recourse.primal_objective + 5e-4,
+        )
+
+    def test_insufficient_progress_is_accepted_only_with_solver_certificate(self):
+        certified = SimpleNamespace(
+            status="InsufficientProgress",
+            obj_val=-0.9779919906803614,
+            obj_val_dual=-0.9779919894333602,
+            r_prim=1.55e-11,
+            r_dual=6.34e-14,
+        )
+        self.assertTrue(
+            dual_selection._clarabel_solution_is_certified(
+                certified,
+                (1.0, 2.0),
+                expected_size=2,
+                feasibility_tolerance=1e-7,
+            )
+        )
+        uncertified = SimpleNamespace(
+            status="InsufficientProgress",
+            obj_val=0.0,
+            obj_val_dual=1e-2,
+            r_prim=1e-2,
+            r_dual=1e-2,
+        )
+        self.assertFalse(
+            dual_selection._clarabel_solution_is_certified(
+                uncertified,
+                (1.0, 2.0),
+                expected_size=2,
+                feasibility_tolerance=1e-7,
+            )
         )
 
 

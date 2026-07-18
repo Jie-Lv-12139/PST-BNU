@@ -21,6 +21,12 @@ class MatpowerCutTransferEntry:
     partition_pareto_lift: float | None
     truth_objective: float | None
     max_truth_violation: float | None
+    source_current_pareto_value: float | None = None
+    source_core_pareto_value: float | None = None
+    source_reference_envelope_value: float | None = None
+    full_transfer_value: float | None = None
+    source_reference_lift: float | None = None
+    full_transfer_lift: float | None = None
 
 
 @dataclass(frozen=True)
@@ -31,6 +37,7 @@ class MatpowerCutTransferMatrix:
     truth_complete: bool
     selected_cut_complete: bool
     max_truth_violation: float
+    source_reference_family_complete: bool = False
 
 
 def build_matpower_cut_transfer_matrix(
@@ -42,6 +49,7 @@ def build_matpower_cut_transfer_matrix(
     global_floor: float,
     source_pareto_cuts: Sequence[tuple[Sequence[int], object]] = (),
     partition_reference_pool=None,
+    source_reference_pool=None,
     initial_master_cuts: Sequence[MatpowerMasterCut] = (),
     truth_objectives: Sequence[tuple[Sequence[int], float]] = (),
     validity_tolerance: float = 1e-6,
@@ -68,6 +76,15 @@ def build_matpower_cut_transfer_matrix(
     source_pareto = _cut_map(study, source_pareto_cuts, width, "source Pareto")
     truth = _truth_map(study, truth_objectives)
     partition_rows = _partition_row_map(study, partition_reference_pool, width)
+    source_reference_rows = _source_reference_row_map(
+        source_reference_pool,
+        width,
+    )
+    source_current_cut = source_reference_rows.get("current_master")
+    source_core_cut = source_reference_rows.get("product_simplex_core")
+    source_reference_complete = (
+        source_current_cut is not None and source_core_cut is not None
+    )
     entries = ()
     violations = ()
     selected_complete = True
@@ -83,6 +100,18 @@ def build_matpower_cut_transfer_matrix(
             float(source_selected_cut.value(y_target))
             if source_selected_cut is not None else None
         )
+        source_current_value = (
+            float(source_current_cut.value(y_target))
+            if source_current_cut is not None else None
+        )
+        source_core_value = (
+            float(source_core_cut.value(y_target))
+            if source_core_cut is not None else None
+        )
+        source_reference_envelope = _finite_max(
+            source_current_value,
+            source_core_value,
+        )
         partition_row = partition_rows.get(target)
         partition_baseline_value = (
             float(partition_row.cglp.scenario_cut.value(y_target))
@@ -95,13 +124,32 @@ def build_matpower_cut_transfer_matrix(
             and partition_row.selected_cglp is not None
             else None
         )
-        selected_complete = selected_complete and all(
-            value is not None
-            for value in (
-                source_selected_value,
-                partition_baseline_value,
-                partition_selected_value,
+        if source_reference_pool is None:
+            selected_complete = selected_complete and all(
+                value is not None
+                for value in (
+                    source_selected_value,
+                    partition_baseline_value,
+                    partition_selected_value,
+                )
             )
+        else:
+            selected_complete = selected_complete and all(
+                value is not None
+                for value in (
+                    source_current_value,
+                    source_core_value,
+                    partition_baseline_value,
+                )
+            )
+        full_transfer_value = _finite_max(
+            initial_value,
+            baseline_value,
+            source_selected_value,
+            source_current_value,
+            source_core_value,
+            partition_baseline_value,
+            partition_selected_value,
         )
         truth_value = truth.get(target)
         row_values = tuple(
@@ -111,6 +159,8 @@ def build_matpower_cut_transfer_matrix(
                 source_selected_value,
                 partition_baseline_value,
                 partition_selected_value,
+                source_current_value,
+                source_core_value,
             )
             if value is not None
         )
@@ -145,6 +195,18 @@ def build_matpower_cut_transfer_matrix(
                     max(0.0, row_violation)
                     if row_violation is not None else None
                 ),
+                source_current_pareto_value=source_current_value,
+                source_core_pareto_value=source_core_value,
+                source_reference_envelope_value=source_reference_envelope,
+                full_transfer_value=full_transfer_value,
+                source_reference_lift=_difference(
+                    source_reference_envelope,
+                    baseline_value,
+                ),
+                full_transfer_lift=_difference(
+                    full_transfer_value,
+                    initial_value,
+                ),
             ),
         )
 
@@ -164,6 +226,7 @@ def build_matpower_cut_transfer_matrix(
         truth_complete=truth_complete,
         selected_cut_complete=selected_complete,
         max_truth_violation=max_violation,
+        source_reference_family_complete=source_reference_complete,
     )
 
 
@@ -205,6 +268,20 @@ def _partition_row_map(study, pool, width):
     return result
 
 
+def _source_reference_row_map(pool, width):
+    if pool is None:
+        return {}
+    result = {}
+    for row in pool.rows:
+        if row.reference_id in result:
+            raise ValueError("source-reference ids must be unique")
+        if row.cglp is None:
+            continue
+        _validate_cut_width(row.cglp.scenario_cut, width)
+        result[row.reference_id] = row.cglp.scenario_cut
+    return result
+
+
 def _validate_cut_width(cut, width):
     coefficients = tuple(cut.coefficients)
     if len(coefficients) != width:
@@ -218,3 +295,8 @@ def _validate_cut_width(cut, width):
 
 def _difference(value, baseline):
     return None if value is None else float(value - baseline)
+
+
+def _finite_max(*values):
+    resolved = tuple(float(value) for value in values if value is not None)
+    return max(resolved) if resolved else None

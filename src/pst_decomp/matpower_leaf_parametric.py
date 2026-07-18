@@ -136,6 +136,31 @@ class MatpowerLeafPartitionReferencePool:
 
 
 @dataclass(frozen=True)
+class MatpowerLeafSourceReferenceCut:
+    reference_id: str
+    y_selection_reference: tuple[float, ...]
+    y_separation: tuple[float, ...]
+    status: str
+    cglp: MatpowerCGLPResult | None
+    selected_row_count: int
+    selection_failure_count: int
+    wall_seconds: float
+    failure_reason: str | None = None
+    selection_failure_reasons: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class MatpowerLeafSourceReferencePool:
+    status: str
+    rows: tuple[MatpowerLeafSourceReferenceCut, ...]
+    source_anchor_leaf_solve_count: int
+    selection_attempted_count: int
+    selection_failure_count: int
+    time_limit_reached: bool
+    wall_seconds: float
+
+
+@dataclass(frozen=True)
 class MatpowerLeafParametricBundle:
     status: str
     cuts: tuple[MatpowerLeafParametricCut, ...]
@@ -1074,6 +1099,86 @@ def strengthen_matpower_leaf_parametric_bundle(
         != frozenset(record.leaf_id for record in bundle.cuts)
     ):
         raise ValueError("leaf reference frontier does not match the bundle")
+    descriptors = tuple(
+        (
+            record,
+            dict(leaves_by_id[record.leaf_id].bounds),
+            tuple(leaves_by_id[record.leaf_id].cycle_mccormick_cuts)
+            + tuple(
+                leaves_by_id[record.leaf_id].cycle_discretized_mccormick_cuts
+            ),
+            tuple(leaves_by_id[record.leaf_id].cycle_sdp_cuts),
+        )
+        for record in bundle.cuts
+    )
+    return _strengthen_matpower_leaf_parametric_records(
+        study,
+        anchor,
+        bundle,
+        points,
+        descriptors,
+        parametric_obbt_cuts=parametric_obbt_cuts,
+        max_wall_seconds=max_wall_seconds,
+    )
+
+
+def strengthen_matpower_leaf_partition_bundle(
+    study: MatpowerPSTCase,
+    tap_vector: Sequence[int],
+    bundle: MatpowerLeafParametricBundle,
+    reference_points: Sequence[tuple[str, Sequence[float]]],
+    *,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    max_wall_seconds: float | None = None,
+) -> MatpowerLeafParametricBundle:
+    """Select optimal-face rows on an inherited Kocuk source anchor.
+
+    Unlike partition re-anchoring, this keeps every leaf SOCP fixed at the
+    tap where the spatial tree was certified.  Reference points affect only
+    which dual optimum is selected, so the resulting affine rows remain
+    globally valid and can transfer strength away from the source tap.
+    """
+    if not bundle.complete:
+        raise ValueError(
+            "leaf source-reference selection requires a complete PASS bundle"
+        )
+    points = tuple(reference_points)
+    if not points:
+        return bundle
+    taps = study.validate_tap_vector(tap_vector)
+    anchor = study.selector_layout.encode(taps)
+    if any(not record.partition_bounds for record in bundle.cuts):
+        raise ValueError("leaf partition descriptors are missing")
+    descriptors = tuple(
+        (
+            record,
+            dict(record.partition_bounds),
+            tuple(record.cycle_mccormick_cuts),
+            tuple(record.cycle_sdp_cuts),
+        )
+        for record in bundle.cuts
+    )
+    return _strengthen_matpower_leaf_parametric_records(
+        study,
+        anchor,
+        bundle,
+        points,
+        descriptors,
+        parametric_obbt_cuts=parametric_obbt_cuts,
+        max_wall_seconds=max_wall_seconds,
+    )
+
+
+def _strengthen_matpower_leaf_parametric_records(
+    study,
+    anchor,
+    bundle,
+    points,
+    descriptors,
+    *,
+    parametric_obbt_cuts,
+    max_wall_seconds,
+):
     wall_limit = normalise_perspective_time_limit(max_wall_seconds)
     start = time.perf_counter()
     deadline = None if wall_limit is None else start + wall_limit
@@ -1083,17 +1188,12 @@ def strengthen_matpower_leaf_parametric_bundle(
     time_limit_count = 0
     records: tuple[MatpowerLeafParametricCut, ...] = ()
 
-    for record in bundle.cuts:
-        leaf = leaves_by_id[record.leaf_id]
+    for record, bounds, cycle_mccormick, cycle_sdp in descriptors:
         remaining = deadline - time.perf_counter() if deadline is not None else None
         if remaining is not None and remaining <= 0.0:
             time_limit_count += 1
             records += (record,)
             continue
-        cycle_mccormick = (
-            tuple(leaf.cycle_mccormick_cuts)
-            + tuple(leaf.cycle_discretized_mccormick_cuts)
-        )
         active_pobbt = tuple(parametric_obbt_cuts)
         if record.local_parametric_obbt is not None:
             active_pobbt += record.local_parametric_obbt.cuts
@@ -1103,10 +1203,10 @@ def strengthen_matpower_leaf_parametric_bundle(
                 study,
                 anchor,
                 points,
-                bounds=leaf.bounds,
+                bounds=bounds,
                 parametric_obbt_cuts=active_pobbt,
                 cycle_mccormick_cuts=cycle_mccormick,
-                cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
+                cycle_sdp_cuts=cycle_sdp,
                 artificial_penalty=(
                     record.cut.artificial_penalty
                     if record.cut.artificial_penalty > 0.0 else None
@@ -1208,6 +1308,134 @@ def solve_matpower_leaf_parametric_reference_cglp(
     )
 
 
+def solve_matpower_leaf_source_reference_pool(
+    study: MatpowerPSTCase,
+    tap_vector: Sequence[int],
+    bundle: MatpowerLeafParametricBundle,
+    selection_references: Sequence[tuple[str, Sequence[float]]],
+    *,
+    y_separation: Sequence[float],
+    scenario: str,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    max_wall_seconds: float | None = None,
+) -> MatpowerLeafSourceReferencePool:
+    """Build Pareto CGLPs from the original spatial-tree anchor.
+
+    The leaf SOCPs stay anchored at ``tap_vector`` while their native conic
+    duals are selected against one or more product-simplex references.  Each
+    selected row family is then combined over the inherited Kocuk partition
+    by the ordinary Luo CGLP at ``y_separation``.
+    """
+    if not bundle.complete:
+        raise ValueError(
+            "leaf source-reference pool requires a complete PASS bundle"
+        )
+    points = tuple(
+        (
+            reference_id,
+            tuple(float(value) for value in reference),
+        )
+        for reference_id, reference in selection_references
+    )
+    if not points:
+        raise ValueError("source-reference pool requires a reference point")
+    reference_ids = tuple(reference_id for reference_id, _point in points)
+    if (
+        any(not isinstance(reference_id, str) or not reference_id.strip()
+            for reference_id in reference_ids)
+        or len(frozenset(reference_ids)) != len(reference_ids)
+    ):
+        raise ValueError("source-reference ids must be unique and nonempty")
+    separation = tuple(float(value) for value in y_separation)
+    start = time.perf_counter()
+    strengthened = strengthen_matpower_leaf_partition_bundle(
+        study,
+        tap_vector,
+        bundle,
+        points,
+        parametric_obbt_cuts=parametric_obbt_cuts,
+        max_wall_seconds=max_wall_seconds,
+    )
+    rows: tuple[MatpowerLeafSourceReferenceCut, ...] = ()
+    for reference_id, selection_reference in points:
+        row_start = time.perf_counter()
+        failure_reasons: tuple[str, ...] = ()
+        selected_row_count = 0
+        for record in strengthened.cuts:
+            matching = tuple(
+                cut
+                for cut in record.reference_cuts
+                if cut.reference_id == reference_id
+            )
+            if len(matching) == 1:
+                selected_row_count += 1
+                continue
+            recorded = tuple(
+                reason
+                for reason in record.reference_selection_failures
+                if reason.startswith(f"{reference_id}:")
+            )
+            failure_reasons += recorded or (
+                f"leaf_{record.leaf_id}:selection_unavailable",
+            )
+
+        cglp = None
+        failure_reason = None
+        if selected_row_count != len(strengthened.cuts):
+            failure_reason = "SELECTION_FAILURE"
+        else:
+            try:
+                cglp = solve_matpower_leaf_parametric_reference_cglp(
+                    scenario=scenario,
+                    y_reference=separation,
+                    reference_id=reference_id,
+                    block_sizes=study.selector_layout.block_sizes,
+                    bundle=strengthened,
+                )
+            except ValueError:
+                failure_reason = "CGLP_FAILURE"
+        rows += (
+            MatpowerLeafSourceReferenceCut(
+                reference_id=reference_id,
+                y_selection_reference=selection_reference,
+                y_separation=separation,
+                status="PASS" if failure_reason is None else "PARTIAL",
+                cglp=cglp,
+                selected_row_count=selected_row_count,
+                selection_failure_count=(
+                    len(strengthened.cuts) - selected_row_count
+                ),
+                wall_seconds=time.perf_counter() - row_start,
+                failure_reason=failure_reason,
+                selection_failure_reasons=failure_reasons,
+            ),
+        )
+
+    time_limited = strengthened.reference_selection_time_limit_count > 0
+    status = (
+        "TIME_LIMIT"
+        if time_limited
+        else "PASS"
+        if all(row.status == "PASS" for row in rows)
+        else "PARTIAL"
+    )
+    return MatpowerLeafSourceReferencePool(
+        status=status,
+        rows=rows,
+        source_anchor_leaf_solve_count=(
+            strengthened.reference_selection_attempted_count // len(points)
+        ),
+        selection_attempted_count=(
+            strengthened.reference_selection_attempted_count
+        ),
+        selection_failure_count=sum(
+            row.selection_failure_count for row in rows
+        ),
+        time_limit_reached=time_limited,
+        wall_seconds=time.perf_counter() - start,
+    )
+
+
 def solve_matpower_leaf_partition_reference_pool(
     study: MatpowerPSTCase,
     bundle: MatpowerLeafParametricBundle,
@@ -1216,6 +1444,7 @@ def solve_matpower_leaf_partition_reference_pool(
     scenario: str,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
     artificial_penalty: float = 1e6,
+    select_optimal_face: bool = True,
     max_wall_seconds: float | None = None,
 ) -> MatpowerLeafPartitionReferencePool:
     """Separate inherited Kocuk partitions at master reference points.
@@ -1278,17 +1507,36 @@ def solve_matpower_leaf_partition_reference_pool(
                 active_pobbt += record.local_parametric_obbt.cuts
             attempted += 1
             try:
-                reference_bundle = solve_matpower_perspective_reference_cuts(
-                    study,
-                    reference,
-                    ((reference_id, reference),),
-                    bounds=dict(record.partition_bounds),
-                    parametric_obbt_cuts=active_pobbt,
-                    cycle_mccormick_cuts=record.cycle_mccormick_cuts,
-                    cycle_sdp_cuts=record.cycle_sdp_cuts,
-                    artificial_penalty=artificial_penalty,
-                    time_limit_seconds=remaining,
-                )[0]
+                if select_optimal_face:
+                    reference_bundle = (
+                        solve_matpower_perspective_reference_cuts(
+                            study,
+                            reference,
+                            ((reference_id, reference),),
+                            bounds=dict(record.partition_bounds),
+                            parametric_obbt_cuts=active_pobbt,
+                            cycle_mccormick_cuts=record.cycle_mccormick_cuts,
+                            cycle_sdp_cuts=record.cycle_sdp_cuts,
+                            artificial_penalty=artificial_penalty,
+                            time_limit_seconds=remaining,
+                        )[0]
+                    )
+                    baseline_cut = reference_bundle.baseline_cut
+                    selected_cut = reference_bundle.selected_cut
+                else:
+                    baseline_cut = (
+                        solve_matpower_perspective_complete_recourse_cut(
+                            study,
+                            reference,
+                            bounds=dict(record.partition_bounds),
+                            parametric_obbt_cuts=active_pobbt,
+                            cycle_mccormick_cuts=record.cycle_mccormick_cuts,
+                            cycle_sdp_cuts=record.cycle_sdp_cuts,
+                            artificial_penalty=artificial_penalty,
+                            time_limit_seconds=remaining,
+                        )
+                    )
+                    selected_cut = None
             except PerspectiveTimeLimit:
                 time_limited = True
                 failure_reason = "TIME_LIMIT"
@@ -1297,7 +1545,6 @@ def solve_matpower_leaf_partition_reference_pool(
                 baseline_failures += 1
                 failure_reason = "BASELINE_SOLVER_FAILURE"
                 break
-            baseline_cut = reference_bundle.baseline_cut
             baseline_value = baseline_cut.value(reference)
             baseline_tolerance = 1e-6 * max(
                 1.0,
@@ -1314,8 +1561,7 @@ def solve_matpower_leaf_partition_reference_pool(
                 baseline_failures += 1
                 failure_reason = "BASELINE_CERTIFICATE_FAILURE"
                 break
-            selected_cut = reference_bundle.selected_cut
-            if selected_cut is None:
+            if select_optimal_face and selected_cut is None:
                 selection_failures += 1
                 selection_failure_reasons += (
                     f"leaf_{record.leaf_id}:"
@@ -1349,7 +1595,7 @@ def solve_matpower_leaf_partition_reference_pool(
                 )
             except ValueError:
                 failure_reason = "CGLP_FAILURE"
-            if cglp is not None and all(
+            if select_optimal_face and cglp is not None and all(
                 cut is not None for cut in leaf_selected
             ):
                 selected_node_cuts = tuple(
@@ -1382,8 +1628,9 @@ def solve_matpower_leaf_partition_reference_pool(
                 selected_row_count=sum(
                     cut is not None for cut in leaf_selected
                 ),
-                selection_failure_count=sum(
-                    cut is None for cut in leaf_selected
+                selection_failure_count=(
+                    sum(cut is None for cut in leaf_selected)
+                    if select_optimal_face else 0
                 ),
                 wall_seconds=time.perf_counter() - row_start,
                 failure_reason=failure_reason,

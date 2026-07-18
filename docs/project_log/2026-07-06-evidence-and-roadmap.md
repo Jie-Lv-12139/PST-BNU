@@ -3747,3 +3747,44 @@ large run for a valid decomposition.
   the baseline/Pareto/inherited-partition transfer matrix. Hybrid MISOCP master
   embedding is deferred and must not be introduced unless this pure path fails
   the declared gate.
+
+## 2026-07-19 Source-Anchor Pareto Correction
+
+- The first inherited-partition implementation re-anchored every leaf SOCP at
+  the current master point and then selected a reference dual at that same
+  point. The baseline CGLP was useful, but the optimal-face selection was
+  nearly degenerate: on the direct case5 partition its baseline/selected values
+  were `15021.8013477342 / 15021.8012430052`. The active formulation now keeps
+  that re-anchored complete-recourse baseline but moves Pareto selection back
+  to the original Kocuk source anchor. Two native families target the current
+  master point and the analytic product-simplex core.
+- The dual selector is now lexicographic. Phase one minimizes the centered
+  coefficient Linf norm; phase two maximizes reference support under an
+  explicit one-percent near-minimum Linf cap. This removes the unbounded-ray
+  failure caused by using only a tiny Linf penalty. CLARABEL
+  `InsufficientProgress` is accepted only when its primal residual, dual
+  residual, and primal-dual objective gap pass explicit numerical certificates.
+  One previously rejected selector had residuals `1.55e-11 / 6.33e-14` and
+  objective gap `1.25e-9`; all independent KKT, cone, face, cap, and margin
+  audits still apply after recovery.
+- On the eight-leaf case5 source partition, current/core selection now returns
+  all rows with zero failures and remains valid against all nine independent AC
+  objectives while `tap_vectors()` is patched to fail. The cut-transfer matrix
+  now records both source-anchor families, their envelope, the re-anchored
+  partition baseline, and the full transfer envelope rather than treating the
+  old same-point selected row as the active Pareto family.
+- A real one-scenario case5 M run starts at `(0,0)`, uses zero tap cost, and
+  stops at gap tolerance after two full Kocuk/AC oracles and six inherited-
+  partition reference rounds. It selects independent B1 truth `(-1,1)` with
+  LB/UB `15004.650478549454 / 15004.650508221739` and relative gap
+  `1.97754e-9`. The run installs 18 reference master cuts, performs 60 inherited
+  leaf SOCP solves, and has zero selection and reference-round failures;
+  algorithm, strict Luo, and integrated Kocuk-Luo statuses are `PASS`.
+- This is minimal main-loop closure, not the formal transfer gate. Only `2/9`
+  taps receive full oracles, but full-oracle plus pure reference points touch
+  `8/9` of the tiny domain, and the separate final branching certificate was
+  disabled for this bounded diagnostic. Status remains `PARTIAL / NOT
+  SCALABLE`: the pre-screened 4-PST x 3-tap or 3-PST x 5-tap gate must keep both
+  full-oracle and all-pure-reference coverage at or below 30%, match B1, pass
+  every final certificate, and complete the registered ablation before any
+  non-enumerative claim.

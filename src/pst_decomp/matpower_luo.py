@@ -36,6 +36,7 @@ from .matpower_leaf_parametric import (
     solve_matpower_leaf_parametric_bundle,
     solve_matpower_leaf_parametric_cglp,
     solve_matpower_leaf_partition_reference_pool,
+    solve_matpower_leaf_source_reference_pool,
 )
 from .matpower_network import MatpowerPSTCase
 from .matpower_luo_master import (
@@ -244,6 +245,9 @@ class MatpowerLuoResult:
     partition_reference_selection_failure_count: int = 0
     partition_reference_wall_seconds: float = 0.0
     partition_reference_tap_vectors: tuple[tuple[int, ...], ...] = ()
+    partition_reference_distinct_tap_count: int = 0
+    full_oracle_and_reference_distinct_tap_count: int = 0
+    full_oracle_and_reference_tap_fraction: float = 0.0
     leaf_parametric_master_cut_count: int = 0
     leaf_parametric_oracle_count: int = 0
     leaf_parametric_frontier_leaf_count: int = 0
@@ -1993,6 +1997,16 @@ def solve_matpower_luo_decomposition(
             partition_reference_wall_seconds
         ),
         partition_reference_tap_vectors=partition_reference_taps,
+        partition_reference_distinct_tap_count=len(
+            frozenset(partition_reference_taps)
+        ),
+        full_oracle_and_reference_distinct_tap_count=len(
+            frozenset(evaluated) | frozenset(partition_reference_taps)
+        ),
+        full_oracle_and_reference_tap_fraction=(
+            len(frozenset(evaluated) | frozenset(partition_reference_taps))
+            / math.prod(layout.block_sizes)
+        ),
         leaf_parametric_master_cut_count=sum(
             "leaf_parametric" in cut.source for cut in cglp_cuts
         ),
@@ -2968,7 +2982,9 @@ def _build_partition_reference_round(
         )
 
     y_reference = tuple(float(value) for value in layout.encode(normalized_tap))
-    pools = ()
+    y_core = _product_simplex_core(layout.block_sizes)
+    reanchored_pools = ()
+    source_pools = ()
     leaf_solve_count = 0
     selection_failure_count = 0
     for index, (context, oracle) in enumerate(zip(contexts, oracles)):
@@ -2988,7 +3004,7 @@ def _build_partition_reference_round(
             if remaining is not None else None
         )
         try:
-            pool = solve_matpower_leaf_partition_reference_pool(
+            reanchored_pool = solve_matpower_leaf_partition_reference_pool(
                 context.study,
                 oracle.leaf_parametric_bundle,
                 (("current_master", y_reference),),
@@ -2997,6 +3013,7 @@ def _build_partition_reference_round(
                     context.pobbt.cuts if context.pobbt is not None else ()
                 ),
                 artificial_penalty=artificial_penalty,
+                select_optimal_face=False,
                 max_wall_seconds=scenario_wall,
             )
         except ValueError:
@@ -3007,33 +3024,74 @@ def _build_partition_reference_round(
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
             )
-        pools += (pool,)
-        leaf_solve_count += pool.attempted_leaf_solve_count
-        selection_failure_count += pool.selection_failure_count
+        reanchored_pools += (reanchored_pool,)
+        leaf_solve_count += reanchored_pool.attempted_leaf_solve_count
         if (
-            pool.status != "PASS"
-            or len(pool.rows) != 1
-            or pool.rows[0].status != "PASS"
-            or pool.rows[0].cglp is None
+            reanchored_pool.status != "PASS"
+            or len(reanchored_pool.rows) != 1
+            or reanchored_pool.rows[0].status != "PASS"
+            or reanchored_pool.rows[0].cglp is None
         ):
             return _PartitionReferenceRound(
-                status=pool.status,
+                status=reanchored_pool.status,
                 cuts=(),
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
             )
 
-    baseline_cglps = tuple(pool.rows[0].cglp for pool in pools)
+        remaining = (
+            deadline - time.perf_counter() if deadline is not None else None
+        )
+        if remaining is not None and remaining <= 0.0:
+            source_pools += (None,)
+            selection_failure_count += len(
+                oracle.leaf_parametric_bundle.cuts
+            ) * 2
+            continue
+        scenario_wall = (
+            remaining / (len(contexts) - index)
+            if remaining is not None else None
+        )
+        try:
+            source_pool = solve_matpower_leaf_source_reference_pool(
+                context.study,
+                oracle.tap_vector,
+                oracle.leaf_parametric_bundle,
+                (
+                    ("current_master", y_reference),
+                    ("product_simplex_core", y_core),
+                ),
+                y_separation=y_reference,
+                scenario=context.name,
+                parametric_obbt_cuts=(
+                    context.pobbt.cuts if context.pobbt is not None else ()
+                ),
+                max_wall_seconds=scenario_wall,
+            )
+        except ValueError:
+            source_pool = None
+        source_pools += (source_pool,)
+        if source_pool is None:
+            selection_failure_count += len(
+                oracle.leaf_parametric_bundle.cuts
+            ) * 2
+            continue
+        leaf_solve_count += source_pool.source_anchor_leaf_solve_count
+        selection_failure_count += source_pool.selection_failure_count
+
+    baseline_cglps = tuple(pool.rows[0].cglp for pool in reanchored_pools)
     baseline_cut = _aggregate_partition_reference_cglps(
         cglps=baseline_cglps,
-        rows=tuple(pool.rows[0] for pool in pools),
+        raw_row_counts=tuple(
+            len(pool.rows[0].leaf_baseline_cuts)
+            for pool in reanchored_pools
+        ),
         y_reference=y_reference,
         reference_tap=normalized_tap,
         nominal=nominal,
         total_variation_radius=total_variation_radius,
         source="luo_bnu_cglp_m_partition_reference_baseline",
-        selected=False,
     )
     if baseline_cut is None:
         return _PartitionReferenceRound(
@@ -3044,22 +3102,58 @@ def _build_partition_reference_round(
             wall_seconds=time.perf_counter() - start,
         )
 
-    selected_cglps = tuple(pool.rows[0].selected_cglp for pool in pools)
-    selected_cut = _aggregate_partition_reference_cglps(
-        cglps=selected_cglps,
-        rows=tuple(pool.rows[0] for pool in pools),
-        y_reference=y_reference,
-        reference_tap=normalized_tap,
-        nominal=nominal,
-        total_variation_radius=total_variation_radius,
-        source="luo_bnu_cglp_m_partition_reference_native_pareto",
-        selected=True,
+    cuts = (baseline_cut,)
+    family_sources = (
+        (
+            "current_master",
+            "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
+        ),
+        (
+            "product_simplex_core",
+            "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
+        ),
     )
-    cuts = (baseline_cut,) + (
-        (selected_cut,) if selected_cut is not None else ()
-    )
+    complete_family_count = 0
+    for reference_id, source in family_sources:
+        rows = tuple(
+            next(
+                (
+                    row
+                    for row in pool.rows
+                    if row.reference_id == reference_id
+                ),
+                None,
+            )
+            if pool is not None else None
+            for pool in source_pools
+        )
+        if (
+            len(rows) != len(contexts)
+            or any(row is None or row.status != "PASS" for row in rows)
+        ):
+            continue
+        resolved_rows = tuple(row for row in rows if row is not None)
+        selected_cut = _aggregate_partition_reference_cglps(
+            cglps=tuple(row.cglp for row in resolved_rows),
+            raw_row_counts=tuple(
+                row.selected_row_count for row in resolved_rows
+            ),
+            y_reference=y_reference,
+            reference_tap=normalized_tap,
+            nominal=nominal,
+            total_variation_radius=total_variation_radius,
+            source=source,
+        )
+        if selected_cut is not None:
+            cuts += (selected_cut,)
+            complete_family_count += 1
     return _PartitionReferenceRound(
-        status="PASS" if selected_cut is not None else "PARTIAL",
+        status=(
+            "PASS"
+            if complete_family_count == len(family_sources)
+            and selection_failure_count == 0
+            else "PARTIAL"
+        ),
         cuts=cuts,
         leaf_solve_count=leaf_solve_count,
         selection_failure_count=selection_failure_count,
@@ -3070,17 +3164,16 @@ def _build_partition_reference_round(
 def _aggregate_partition_reference_cglps(
     *,
     cglps,
-    rows,
+    raw_row_counts,
     y_reference,
     reference_tap,
     nominal,
     total_variation_radius,
     source,
-    selected,
 ):
     if (
         not cglps
-        or len(cglps) != len(rows)
+        or len(cglps) != len(raw_row_counts)
         or len(cglps) != len(nominal)
         or any(cglp is None for cglp in cglps)
     ):
@@ -3112,10 +3205,7 @@ def _aggregate_partition_reference_cglps(
         probabilities=probabilities,
         scenario_cuts=tuple(cglp.scenario_cut for cglp in resolved),
     )
-    raw_row_count = sum(
-        row.selected_row_count if selected else len(row.leaf_baseline_cuts)
-        for row in rows
-    )
+    raw_row_count = sum(int(count) for count in raw_row_counts)
     return MatpowerMasterCut(
         coefficients=aggregate.coefficients,
         constant=aggregate.constant,
@@ -3131,6 +3221,17 @@ def _aggregate_partition_reference_cglps(
         ),
         raw_dual_row_count=raw_row_count,
         missing_dual_row_count=0,
+    )
+
+
+def _product_simplex_core(block_sizes):
+    sizes = tuple(int(size) for size in block_sizes)
+    if not sizes or any(size <= 0 for size in sizes):
+        raise ValueError("product-simplex block sizes must be positive")
+    return tuple(
+        1.0 / size
+        for size in sizes
+        for _index in range(size)
     )
 
 

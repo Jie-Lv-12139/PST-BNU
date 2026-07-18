@@ -208,7 +208,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 partition_reference_max_rounds=1,
             )
 
-    def test_partition_reference_round_retains_baseline_and_native_cut(self):
+    def test_partition_reference_round_retains_baseline_and_source_pareto_families(self):
         study = build_case5_study(taps=(-1, 0, 1))
         layout = study.selector_layout
         leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
@@ -248,14 +248,31 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         row = SimpleNamespace(
             status="PASS",
             cglp=cglp((0.0, 5.0, 0.0), 10.0),
-            selected_cglp=cglp((1.0, 6.0, 2.0), 20.0),
             leaf_baseline_cuts=(object(), object()),
-            selected_row_count=2,
         )
-        pool = SimpleNamespace(
+        reanchored_pool = SimpleNamespace(
             status="PASS",
             rows=(row,),
             attempted_leaf_solve_count=2,
+            selection_failure_count=0,
+        )
+        source_pool = SimpleNamespace(
+            status="PASS",
+            rows=(
+                SimpleNamespace(
+                    reference_id="current_master",
+                    status="PASS",
+                    cglp=cglp((1.0, 6.0, 2.0), 20.0),
+                    selected_row_count=2,
+                ),
+                SimpleNamespace(
+                    reference_id="product_simplex_core",
+                    status="PASS",
+                    cglp=cglp((2.0, 7.0, 3.0), 30.0),
+                    selected_row_count=2,
+                ),
+            ),
+            source_anchor_leaf_solve_count=2,
             selection_failure_count=0,
         )
 
@@ -263,8 +280,13 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             patch.object(
                 matpower_luo,
                 "solve_matpower_leaf_partition_reference_pool",
-                return_value=pool,
+                return_value=reanchored_pool,
             ) as solve_pool,
+            patch.object(
+                matpower_luo,
+                "solve_matpower_leaf_source_reference_pool",
+                return_value=source_pool,
+            ) as solve_source_pool,
             patch.object(
                 MatpowerPSTCase,
                 "tap_vectors",
@@ -282,23 +304,33 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
 
         self.assertEqual(result.status, "PASS")
-        self.assertEqual(result.leaf_solve_count, 2)
-        self.assertEqual(len(result.cuts), 2)
+        self.assertEqual(result.leaf_solve_count, 4)
+        self.assertEqual(len(result.cuts), 3)
         self.assertEqual(
             tuple(cut.source for cut in result.cuts),
             (
                 "luo_bnu_cglp_m_partition_reference_baseline",
-                "luo_bnu_cglp_m_partition_reference_native_pareto",
+                "luo_bnu_cglp_m_partition_source_anchor_current_pareto",
+                "luo_bnu_cglp_m_partition_source_anchor_core_pareto",
             ),
         )
         y_reference = layout.encode((0,))
         self.assertAlmostEqual(result.cuts[0].value(y_reference), 15.0)
         self.assertAlmostEqual(result.cuts[1].value(y_reference), 26.0)
+        self.assertAlmostEqual(result.cuts[2].value(y_reference), 37.0)
         self.assertEqual(result.cuts[0].raw_dual_row_count, 2)
         self.assertEqual(result.cuts[1].raw_dual_row_count, 2)
+        self.assertEqual(result.cuts[2].raw_dual_row_count, 2)
         self.assertEqual(
             solve_pool.call_args.kwargs["parametric_obbt_cuts"],
             ("pobbt",),
+        )
+        self.assertFalse(
+            solve_pool.call_args.kwargs["select_optimal_face"]
+        )
+        self.assertEqual(
+            solve_source_pool.call_args.args[1],
+            oracle.tap_vector,
         )
 
     def test_partition_reference_cut_closes_master_before_second_oracle(self):
@@ -407,6 +439,15 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(result.evaluated_tap_vectors, ((0,),))
         self.assertEqual(result.partition_reference_tap_vectors, ((0,),))
         self.assertEqual(result.partition_reference_round_count, 1)
+        self.assertEqual(result.partition_reference_distinct_tap_count, 1)
+        self.assertEqual(
+            result.full_oracle_and_reference_distinct_tap_count,
+            1,
+        )
+        self.assertAlmostEqual(
+            result.full_oracle_and_reference_tap_fraction,
+            1.0 / 3.0,
+        )
         self.assertEqual(result.partition_reference_master_cut_count, 1)
         self.assertEqual(result.partition_reference_leaf_solve_count, 1)
         self.assertEqual(result.partition_reference_failure_count, 1)
