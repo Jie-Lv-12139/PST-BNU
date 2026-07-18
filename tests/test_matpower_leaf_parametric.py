@@ -486,6 +486,122 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             solve_recourse.call_args_list[1].kwargs["force_complete_recourse"]
         )
 
+    def test_complete_recourse_failure_uses_numerical_recovery(self):
+        leaf = next(
+            item
+            for item in self.spatial.leaves
+            if item.node.solver_status not in SOLVED_STATUSES
+        )
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+        recovered = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=10.0,
+            anchor=anchor,
+            primal_objective=10.0,
+            dual_objective=10.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            numerical_profile="wide_equilibration",
+        )
+
+        with (
+            patch.object(
+                leaf_parametric_module,
+                "_solve_leaf_parametric_recourse_cut",
+                side_effect=(
+                    PerspectiveSolverFailure("default complete recourse failed"),
+                    recovered,
+                ),
+            ) as solve_recourse,
+            patch.object(
+                leaf_parametric_module,
+                "_audit_leaf_cut",
+                return_value=(10.0, 0.0, None),
+            ),
+        ):
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (leaf,),
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertTrue(bundle.complete)
+        self.assertEqual(bundle.solver_failure_count, 0)
+        self.assertEqual(bundle.solver_recovery_solve_count, 1)
+        self.assertEqual(bundle.solver_recovery_failed_attempt_count, 0)
+        self.assertEqual(bundle.solver_recovered_leaf_count, 1)
+        self.assertEqual(solve_recourse.call_count, 2)
+        self.assertTrue(
+            solve_recourse.call_args_list[1].kwargs["force_complete_recourse"]
+        )
+        self.assertEqual(
+            solve_recourse.call_args_list[1].kwargs["numerical_profile"],
+            "wide_equilibration",
+        )
+
+    def test_hard_and_complete_failures_use_numerical_recovery(self):
+        leaf = next(
+            item
+            for item in self.spatial.leaves
+            if item.node.solver_status in SOLVED_STATUSES
+        )
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+        recovered = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=10.0,
+            anchor=anchor,
+            primal_objective=10.0,
+            dual_objective=10.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            numerical_profile="wide_equilibration",
+        )
+
+        with (
+            patch.object(
+                leaf_parametric_module,
+                "_solve_leaf_parametric_recourse_cut",
+                side_effect=(
+                    PerspectiveSolverFailure("hard recourse failed"),
+                    PerspectiveSolverFailure("complete recourse failed"),
+                    recovered,
+                ),
+            ) as solve_recourse,
+            patch.object(
+                leaf_parametric_module,
+                "_audit_leaf_cut",
+                return_value=(10.0, 0.0, None),
+            ),
+        ):
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (leaf,),
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertTrue(bundle.complete)
+        self.assertEqual(bundle.solver_failure_count, 0)
+        self.assertEqual(bundle.hard_recourse_strengthening_attempted_count, 1)
+        self.assertEqual(
+            bundle.hard_recourse_strengthening_solver_failure_count,
+            1,
+        )
+        self.assertEqual(bundle.solver_recovery_solve_count, 1)
+        self.assertEqual(bundle.solver_recovery_failed_attempt_count, 0)
+        self.assertEqual(bundle.solver_recovered_leaf_count, 1)
+        self.assertEqual(solve_recourse.call_count, 3)
+        self.assertEqual(
+            solve_recourse.call_args_list[2].kwargs["numerical_profile"],
+            "wide_equilibration",
+        )
+        self.assertTrue(
+            solve_recourse.call_args_list[2].kwargs["force_complete_recourse"]
+        )
+
     def test_leaf_cglp_closes_selected_spatial_lower_bound(self):
         cut = self.cglp.scenario_cut
         selected_value = cut.value(self.layout.encode(self.taps))

@@ -38,6 +38,10 @@ LEAF_DUAL_REFINEMENT_PROFILES = (
     "balanced_equilibration",
     "wide_equilibration",
 )
+LEAF_SOLVER_RECOVERY_PROFILES = (
+    "wide_equilibration",
+    "balanced_equilibration",
+)
 LEAF_LOCAL_POBBT_IMPROVEMENT_TOLERANCE = 1e-6
 LEAF_LOCAL_POBBT_MIN_RECOURSE_SECONDS = 0.25
 LEAF_FEASIBILITY_CUT_WALL_FRACTION = 0.5
@@ -135,6 +139,9 @@ class MatpowerLeafParametricBundle:
     hard_recourse_strengthening_time_limit_count: int = 0
     hard_recourse_strengthening_refinement_solve_count: int = 0
     hard_recourse_strengthening_refinement_solver_failure_count: int = 0
+    solver_recovery_solve_count: int = 0
+    solver_recovery_failed_attempt_count: int = 0
+    solver_recovered_leaf_count: int = 0
 
     @property
     def complete(self) -> bool:
@@ -399,6 +406,9 @@ def solve_matpower_leaf_parametric_bundle(
     hard_strengthening_time_limits = 0
     hard_strengthening_refinement_solves = 0
     hard_strengthening_refinement_solver_failures = 0
+    solver_recovery_solves = 0
+    solver_recovery_failed_attempts = 0
+    solver_recovered_leaves = 0
 
     for leaf in frontier:
         remaining = deadline - time.perf_counter() if deadline is not None else None
@@ -480,39 +490,88 @@ def solve_matpower_leaf_parametric_bundle(
                 time_limited = True
                 break
             if use_complete_recourse:
-                solver_failures += 1
-                continue
-            hard_strengthening_attempted += 1
-            hard_strengthening_solver_failures += 1
-            fallback_remaining = recourse_deadline - time.perf_counter()
-            if deadline is not None:
-                fallback_remaining = min(
-                    fallback_remaining,
-                    deadline - time.perf_counter(),
-                )
-            if fallback_remaining <= 0.0:
-                time_limited = True
-                break
-            use_complete_recourse = True
-            try:
-                cut = _solve_leaf_parametric_recourse_cut(
+                (
+                    cut,
+                    recovery_solves,
+                    recovery_failures,
+                    recovery_time_limited,
+                ) = _recover_leaf_parametric_recourse_cut(
                     study,
                     anchor,
                     leaf=leaf,
-                    bounds=leaf.bounds,
                     parametric_obbt_cuts=leaf_parametric_obbt_cuts,
                     cycle_mccormick_cuts=cycle_mccormick,
                     cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
                     artificial_penalty=artificial_penalty,
-                    time_limit_seconds=fallback_remaining,
+                    deadline=recourse_deadline,
+                    outer_deadline=deadline,
                     force_complete_recourse=True,
                 )
-            except PerspectiveTimeLimit:
-                time_limited = True
-                break
-            except (PerspectiveUserLimit, PerspectiveSolverFailure):
-                solver_failures += 1
-                continue
+                solver_recovery_solves += recovery_solves
+                solver_recovery_failed_attempts += recovery_failures
+                if cut is None:
+                    if recovery_time_limited:
+                        time_limited = True
+                        break
+                    solver_failures += 1
+                    continue
+                solver_recovered_leaves += 1
+            else:
+                hard_strengthening_attempted += 1
+                hard_strengthening_solver_failures += 1
+                fallback_remaining = recourse_deadline - time.perf_counter()
+                if deadline is not None:
+                    fallback_remaining = min(
+                        fallback_remaining,
+                        deadline - time.perf_counter(),
+                    )
+                if fallback_remaining <= 0.0:
+                    time_limited = True
+                    break
+                use_complete_recourse = True
+                try:
+                    cut = _solve_leaf_parametric_recourse_cut(
+                        study,
+                        anchor,
+                        leaf=leaf,
+                        bounds=leaf.bounds,
+                        parametric_obbt_cuts=leaf_parametric_obbt_cuts,
+                        cycle_mccormick_cuts=cycle_mccormick,
+                        cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
+                        artificial_penalty=artificial_penalty,
+                        time_limit_seconds=fallback_remaining,
+                        force_complete_recourse=True,
+                    )
+                except PerspectiveTimeLimit:
+                    time_limited = True
+                    break
+                except (PerspectiveUserLimit, PerspectiveSolverFailure):
+                    (
+                        cut,
+                        recovery_solves,
+                        recovery_failures,
+                        recovery_time_limited,
+                    ) = _recover_leaf_parametric_recourse_cut(
+                        study,
+                        anchor,
+                        leaf=leaf,
+                        parametric_obbt_cuts=leaf_parametric_obbt_cuts,
+                        cycle_mccormick_cuts=cycle_mccormick,
+                        cycle_sdp_cuts=tuple(leaf.cycle_sdp_cuts),
+                        artificial_penalty=artificial_penalty,
+                        deadline=recourse_deadline,
+                        outer_deadline=deadline,
+                        force_complete_recourse=True,
+                    )
+                    solver_recovery_solves += recovery_solves
+                    solver_recovery_failed_attempts += recovery_failures
+                    if cut is None:
+                        if recovery_time_limited:
+                            time_limited = True
+                            break
+                        solver_failures += 1
+                        continue
+                    solver_recovered_leaves += 1
 
         selected_value, closure_gap, failure_reason = _audit_leaf_cut(
             study, leaf, cut, anchor
@@ -903,6 +962,9 @@ def solve_matpower_leaf_parametric_bundle(
         hard_recourse_strengthening_refinement_solver_failure_count=(
             hard_strengthening_refinement_solver_failures
         ),
+        solver_recovery_solve_count=solver_recovery_solves,
+        solver_recovery_failed_attempt_count=solver_recovery_failed_attempts,
+        solver_recovered_leaf_count=solver_recovered_leaves,
     )
 
 
@@ -973,6 +1035,51 @@ def _solve_leaf_parametric_recourse_cut(
         anchor,
         **common,
     )
+
+
+def _recover_leaf_parametric_recourse_cut(
+    study,
+    anchor,
+    *,
+    leaf,
+    parametric_obbt_cuts,
+    cycle_mccormick_cuts,
+    cycle_sdp_cuts,
+    artificial_penalty,
+    deadline,
+    outer_deadline,
+    force_complete_recourse,
+):
+    attempts = 0
+    failures = 0
+    for numerical_profile in LEAF_SOLVER_RECOVERY_PROFILES:
+        remaining = deadline - time.perf_counter()
+        if outer_deadline is not None:
+            remaining = min(remaining, outer_deadline - time.perf_counter())
+        if remaining <= 0.0:
+            return None, attempts, failures, True
+        attempts += 1
+        try:
+            cut = _solve_leaf_parametric_recourse_cut(
+                study,
+                anchor,
+                leaf=leaf,
+                bounds=leaf.bounds,
+                parametric_obbt_cuts=parametric_obbt_cuts,
+                cycle_mccormick_cuts=cycle_mccormick_cuts,
+                cycle_sdp_cuts=cycle_sdp_cuts,
+                artificial_penalty=artificial_penalty,
+                time_limit_seconds=remaining,
+                numerical_profile=numerical_profile,
+                force_complete_recourse=force_complete_recourse,
+            )
+        except PerspectiveTimeLimit:
+            return None, attempts, failures, True
+        except (PerspectiveUserLimit, PerspectiveSolverFailure):
+            failures += 1
+            continue
+        return cut, attempts, failures, False
+    return None, attempts, failures, False
 
 
 def _leaf_parametric_first_stage_region(

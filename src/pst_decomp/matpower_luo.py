@@ -251,6 +251,9 @@ class MatpowerLuoResult:
     leaf_parametric_refinement_solve_count: int = 0
     leaf_parametric_refined_leaf_count: int = 0
     leaf_parametric_refinement_solver_failure_count: int = 0
+    leaf_parametric_solver_recovery_solve_count: int = 0
+    leaf_parametric_solver_recovery_failed_attempt_count: int = 0
+    leaf_parametric_solver_recovered_leaf_count: int = 0
     leaf_local_parametric_obbt_candidate_count: int = 0
     leaf_local_parametric_obbt_attempted_problem_count: int = 0
     leaf_local_parametric_obbt_cut_count: int = 0
@@ -1930,6 +1933,21 @@ def solve_matpower_luo_decomposition(
         ),
         leaf_parametric_refinement_solver_failure_count=sum(
             oracle.leaf_parametric_bundle.refinement_solver_failure_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_solver_recovery_solve_count=sum(
+            oracle.leaf_parametric_bundle.solver_recovery_solve_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_solver_recovery_failed_attempt_count=sum(
+            oracle.leaf_parametric_bundle.solver_recovery_failed_attempt_count
+            if oracle.leaf_parametric_bundle is not None else 0
+            for oracle in oracles
+        ),
+        leaf_parametric_solver_recovered_leaf_count=sum(
+            oracle.leaf_parametric_bundle.solver_recovered_leaf_count
             if oracle.leaf_parametric_bundle is not None else 0
             for oracle in oracles
         ),
