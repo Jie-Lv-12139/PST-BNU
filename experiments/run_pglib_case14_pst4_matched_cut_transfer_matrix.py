@@ -27,6 +27,12 @@ def main() -> None:
     parser.add_argument("--reference-rounds", type=int, default=12)
     parser.add_argument("--ac-threads", type=int, default=4)
     parser.add_argument(
+        "--obbt-solver-name",
+        choices=("CLARABEL", "GUROBI_NATIVE"),
+        default="GUROBI_NATIVE",
+    )
+    parser.add_argument("--obbt-solver-threads", type=int, default=1)
+    parser.add_argument(
         "--require-branching-certificate",
         action=argparse.BooleanOptionalAction,
         default=False,
@@ -103,6 +109,8 @@ def main() -> None:
         scenario_parallel_workers=1,
         scenario_parallel_backend="sequential",
         ac_solver_threads_per_worker=args.ac_threads,
+        obbt_solver_name=args.obbt_solver_name,
+        obbt_solver_threads=args.obbt_solver_threads,
     )
     fractional_order = (
         min(
@@ -163,6 +171,12 @@ def main() -> None:
         ),
         "perspective_obbt_time_limits": (
             result.perspective_obbt_time_limit_count
+        ),
+        "obbt_solver_name": result.obbt_solver_name,
+        "obbt_solver_threads": result.obbt_solver_threads,
+        "obbt_model_build_count": result.obbt_model_build_count,
+        "obbt_native_reoptimizations": (
+            result.obbt_native_reoptimization_count
         ),
         "branching_certificate_status": (
             result.branching_certificate_status
