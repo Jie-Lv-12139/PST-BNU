@@ -1585,6 +1585,22 @@ solves and final leaf dual certificates also remain on the audited SOCP path.
 Thus the implementation is not claimed to be globally CVXPY-free, and raw
 Gurobi QCP duals are not substituted for Luo cut certificates.
 
+The same parameterization is used for exact inherited-partition re-anchors.
+For each completed Kocuk leaf `v`, the implementation builds one DPP-compliant
+complete-recourse SOCP `P_v(y)` and updates only its selector parameter for all
+fractional references. Hence `N_v N_r` mathematical recourse optimizations are
+still solved and audited, while the number of canonical model builds falls
+from `N_v N_r` to `N_v`. Their leaf dual rows are aggregated by the unchanged
+CGLP; model reuse neither drops a reference nor replaces a Luo cut.
+
+CLARABEL can exceptionally reject a long-lived parameterized solve even when
+the identical freshly canonicalized SOCP is numerically acceptable. Such a
+pOBBT task is retried once as that exact fresh problem, under the original
+deadline and tolerances, and is accepted only after the original primal-dual
+audit passes. Recovery attempts, recovered rows, and terminal failures are
+reported separately. An unrecovered task keeps the pool incomplete; recovery
+is not a relaxed solve or a substitute cut.
+
 Main-loop spatial accuracy is matched conservatively to the requested outer
 accuracy. Unless explicitly overridden,
 

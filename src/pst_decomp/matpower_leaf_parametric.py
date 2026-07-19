@@ -16,7 +16,9 @@ from .matpower_network import MatpowerPSTCase
 from .matpower_perspective import (
     MatpowerPerspectiveFeasibilityCut,
     MatpowerPerspectiveRecourseCut,
+    build_matpower_perspective_complete_recourse_workspace,
     solve_matpower_perspective_complete_recourse_cut,
+    solve_matpower_perspective_complete_recourse_workspace,
     solve_matpower_perspective_feasibility_cut,
     solve_matpower_perspective_obbt_cut,
     solve_matpower_perspective_reference_cuts,
@@ -137,6 +139,8 @@ class MatpowerLeafPartitionReferencePool:
     selection_failure_count: int
     time_limit_reached: bool
     wall_seconds: float
+    model_build_count: int = 0
+    reoptimization_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -1582,6 +1586,9 @@ def solve_matpower_leaf_partition_reference_pool(
     selection_failures = 0
     time_limited = False
     base_region = product_simplex_region(study.selector_layout.block_sizes)
+    reusable_workspaces = [None] * len(bundle.cuts)
+    model_build_count = 0
+    reoptimization_count = 0
 
     for reference_id, reference in points:
         row_start = time.perf_counter()
@@ -1589,7 +1596,7 @@ def solve_matpower_leaf_partition_reference_pool(
         leaf_selected: tuple[MatpowerPerspectiveRecourseCut | None, ...] = ()
         selection_failure_reasons: tuple[str, ...] = ()
         failure_reason = None
-        for record in bundle.cuts:
+        for record_index, record in enumerate(bundle.cuts):
             remaining = (
                 deadline - time.perf_counter()
                 if deadline is not None else None
@@ -1604,6 +1611,7 @@ def solve_matpower_leaf_partition_reference_pool(
             attempted += 1
             try:
                 if select_optimal_face:
+                    model_build_count += 1
                     reference_bundle = (
                         solve_matpower_perspective_reference_cuts(
                             study,
@@ -1620,15 +1628,26 @@ def solve_matpower_leaf_partition_reference_pool(
                     baseline_cut = reference_bundle.baseline_cut
                     selected_cut = reference_bundle.selected_cut
                 else:
+                    workspace = reusable_workspaces[record_index]
+                    if workspace is None:
+                        workspace = (
+                            build_matpower_perspective_complete_recourse_workspace(
+                                study,
+                                reference,
+                                bounds=dict(record.partition_bounds),
+                                parametric_obbt_cuts=active_pobbt,
+                                cycle_mccormick_cuts=record.cycle_mccormick_cuts,
+                                cycle_sdp_cuts=record.cycle_sdp_cuts,
+                                artificial_penalty=artificial_penalty,
+                            )
+                        )
+                        reusable_workspaces[record_index] = workspace
+                        model_build_count += 1
+                    reoptimization_count += 1
                     baseline_cut = (
-                        solve_matpower_perspective_complete_recourse_cut(
-                            study,
+                        solve_matpower_perspective_complete_recourse_workspace(
+                            workspace,
                             reference,
-                            bounds=dict(record.partition_bounds),
-                            parametric_obbt_cuts=active_pobbt,
-                            cycle_mccormick_cuts=record.cycle_mccormick_cuts,
-                            cycle_sdp_cuts=record.cycle_sdp_cuts,
-                            artificial_penalty=artificial_penalty,
                             time_limit_seconds=remaining,
                         )
                     )
@@ -1752,6 +1771,8 @@ def solve_matpower_leaf_partition_reference_pool(
         selection_failure_count=selection_failures,
         time_limit_reached=time_limited,
         wall_seconds=time.perf_counter() - start,
+        model_build_count=model_build_count,
+        reoptimization_count=reoptimization_count,
     )
 
 

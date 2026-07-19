@@ -50,6 +50,7 @@ REQUIRED_ZERO_FIELDS = (
     "leaf_feasibility_cut_time_limit_count",
     "leaf_feasibility_cut_refinement_solver_failure_count",
     "scenario_parallel_worker_failure_count",
+    "perspective_obbt_solver_recovery_failure_count",
     "partition_reference_failure_count",
     "partition_reference_selection_failure_count",
     "partition_reference_selection_fallback_count",

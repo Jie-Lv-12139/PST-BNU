@@ -210,6 +210,73 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                     ac.objective + 1e-3,
                 )
 
+    def test_fractional_partition_pool_reuses_one_socp_model_per_leaf(self):
+        core = tuple(
+            1.0 / size
+            for size in self.layout.block_sizes
+            for _index in range(size)
+        )
+        first_face = (0.8, 0.1, 0.1) + core[3:]
+        second_face = core[:3] + (0.1, 0.8, 0.1)
+        references = (
+            ("core", core),
+            ("first_face", first_face),
+            ("second_face", second_face),
+        )
+        with (
+            patch.object(
+                MatpowerPSTCase,
+                "tap_vectors",
+                side_effect=AssertionError(
+                    "fractional partition separator enumerated taps"
+                ),
+            ),
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_complete_recourse_cut",
+                side_effect=AssertionError(
+                    "fractional partition separator rebuilt the SOCP"
+                ),
+            ),
+        ):
+            pool = solve_matpower_leaf_partition_reference_pool(
+                self.study,
+                self.bundle,
+                references,
+                scenario="case5_fractional_partition_reuse",
+                select_optimal_face=False,
+                max_wall_seconds=20.0,
+            )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(len(pool.rows), len(references))
+        self.assertEqual(pool.model_build_count, len(self.spatial.leaves))
+        self.assertEqual(
+            pool.reoptimization_count,
+            len(references) * len(self.spatial.leaves),
+        )
+        self.assertEqual(
+            pool.attempted_leaf_solve_count,
+            pool.reoptimization_count,
+        )
+        self.assertTrue(all(row.cglp is not None for row in pool.rows))
+        self.assertTrue(all(row.selected_cglp is None for row in pool.rows))
+        for taps in itertools.product((-1, 0, 1), repeat=2):
+            ac = solve_fixed_tap_acopf(
+                self.study,
+                taps,
+                time_limit_seconds=10.0,
+            )
+            with self.subTest(taps=taps):
+                self.assertEqual(ac.status, "OPTIMAL")
+                for row in pool.rows:
+                    self.assertLessEqual(
+                        row.cglp.scenario_cut.value(
+                            self.layout.encode(taps)
+                        ),
+                        ac.objective + 1e-3,
+                    )
+
     def test_source_anchor_pareto_pool_uses_current_and_simplex_core(self):
         reference = self.layout.encode((1, -1))
         core = tuple(

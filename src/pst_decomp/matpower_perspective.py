@@ -25,6 +25,7 @@ from .matpower_perspective_anchors import (
     normalise_perspective_anchor as _normalise_anchor,
 )
 from .matpower_perspective_solver import (
+    PerspectiveSolverFailure,
     PerspectiveTimeLimit,
     PerspectiveUserLimit,
     normalise_perspective_time_limit,
@@ -188,6 +189,9 @@ class MatpowerPerspectiveOBBTPool:
     wall_seconds: float
     model_build_count: int = 0
     reoptimization_count: int = 0
+    solver_recovery_attempt_count: int = 0
+    solver_recovered_cut_count: int = 0
+    solver_recovery_failure_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -544,6 +548,12 @@ class _ReusablePerspectiveOBBTProblem:
     objective_parameter: cp.Parameter
 
 
+@dataclass(frozen=True)
+class MatpowerPerspectiveCompleteRecourseWorkspace:
+    study: MatpowerPSTCase
+    model: _PerspectiveModel
+
+
 def build_matpower_perspective_root_floor(
     study: MatpowerPSTCase,
     *,
@@ -633,6 +643,43 @@ def build_matpower_perspective_obbt_pool(
             model_build_count=1,
             reoptimization_count=0,
         )
+    recovery_attempt_count = 0
+    recovered_cut_count = 0
+    recovery_failure_count = 0
+
+    def solve_task(task, deadline):
+        nonlocal recovery_attempt_count
+        nonlocal recovered_cut_count
+        nonlocal recovery_failure_count
+        try:
+            return _solve_reusable_obbt_cut_with_gap(
+                workspace,
+                task[0],
+                variable_name=task[1],
+                sense=task[2],
+                deadline=deadline,
+            )
+        except PerspectiveTimeLimit:
+            raise
+        except PerspectiveSolverFailure:
+            recovery_attempt_count += 1
+            try:
+                result = _solve_obbt_cut_with_gap(
+                    study,
+                    task[0],
+                    bounds=spatial_bounds,
+                    variable_name=task[1],
+                    sense=task[2],
+                    deadline=deadline,
+                )
+            except PerspectiveTimeLimit:
+                raise
+            except PerspectiveSolverFailure:
+                recovery_failure_count += 1
+                raise
+            recovered_cut_count += 1
+            return result
+
     batch = run_perspective_batch(
         (
             (anchor, variable_name, sense)
@@ -640,13 +687,7 @@ def build_matpower_perspective_obbt_pool(
             for variable_name in names
             for sense in ("lower", "upper")
         ),
-        lambda task, deadline: _solve_reusable_obbt_cut_with_gap(
-            workspace,
-            task[0],
-            variable_name=task[1],
-            sense=task[2],
-            deadline=deadline,
-        ),
+        solve_task,
         max_wall_seconds=remaining,
     )
     cuts = tuple(value[0] for value in batch.solved)
@@ -668,8 +709,11 @@ def build_matpower_perspective_obbt_pool(
         solver_failure_count=batch.solver_failure_count,
         time_limit_reached=batch.time_limit_reached,
         wall_seconds=time.perf_counter() - start,
-        model_build_count=1,
+        model_build_count=1 + recovery_attempt_count,
         reoptimization_count=batch.attempted_problem_count,
+        solver_recovery_attempt_count=recovery_attempt_count,
+        solver_recovered_cut_count=recovered_cut_count,
+        solver_recovery_failure_count=recovery_failure_count,
     )
 
 
@@ -906,6 +950,55 @@ def solve_matpower_perspective_complete_recourse_cut(
     )
     return _solve_recourse_model_cut(
         model,
+        time_limit_seconds,
+        numerical_profile=numerical_profile,
+    )
+
+
+def build_matpower_perspective_complete_recourse_workspace(
+    study: MatpowerPSTCase,
+    y_anchor: Sequence[float],
+    *,
+    bounds: Bounds | None = None,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+    artificial_penalty: float = 1e6,
+) -> MatpowerPerspectiveCompleteRecourseWorkspace:
+    penalty = _normalise_artificial_penalty(artificial_penalty)
+    model = _build_problem(
+        study,
+        _normalise_anchor(study, y_anchor),
+        bounds or build_matpower_root_bounds(study),
+        variable_name=None,
+        sense="lower",
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
+        artificial_penalty=penalty,
+    )
+    if not model.problem.is_dpp():
+        raise ValueError(
+            "reusable complete-recourse perspective model must satisfy DPP"
+        )
+    return MatpowerPerspectiveCompleteRecourseWorkspace(
+        study=study,
+        model=model,
+    )
+
+
+def solve_matpower_perspective_complete_recourse_workspace(
+    workspace: MatpowerPerspectiveCompleteRecourseWorkspace,
+    y_anchor: Sequence[float],
+    *,
+    time_limit_seconds: float | None = None,
+    numerical_profile: str = "default",
+) -> MatpowerPerspectiveRecourseCut:
+    anchor = _normalise_anchor(workspace.study, y_anchor)
+    workspace.model.selector_parameter.value = np.asarray(anchor)
+    current_model = replace(workspace.model, y_anchor=anchor)
+    return _solve_recourse_model_cut(
+        current_model,
         time_limit_seconds,
         numerical_profile=numerical_profile,
     )

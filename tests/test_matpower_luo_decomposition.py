@@ -581,7 +581,16 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             study=study,
             floor=0.0,
             perspective=None,
-            pobbt=None,
+            pobbt=SimpleNamespace(
+                cuts=(),
+                solver_failure_count=0,
+                time_limit_reached=False,
+                model_build_count=4,
+                reoptimization_count=10,
+                solver_recovery_attempt_count=3,
+                solver_recovered_cut_count=3,
+                solver_recovery_failure_count=0,
+            ),
         )
         leaf_id = "load_0_1_leaf_0"
         scenario_cglp = MatpowerCGLPResult(
@@ -628,6 +637,8 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 leaf_solve_count=0,
                 selection_failure_count=0,
                 wall_seconds=0.0,
+                reanchor_model_build_count=2,
+                reanchor_reoptimization_count=4,
             )
 
         def build_reference_round(**_kwargs):
@@ -638,6 +649,8 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 leaf_solve_count=1,
                 selection_failure_count=0,
                 wall_seconds=0.01,
+                reanchor_model_build_count=3,
+                reanchor_reoptimization_count=5,
             )
 
         with (
@@ -706,6 +719,22 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             0,
         )
         self.assertEqual(result.partition_reference_leaf_solve_count, 1)
+        self.assertEqual(result.partition_reanchor_model_build_count, 5)
+        self.assertEqual(result.partition_reanchor_reoptimization_count, 9)
+        self.assertEqual(result.perspective_obbt_model_build_count, 4)
+        self.assertEqual(result.perspective_obbt_reoptimization_count, 10)
+        self.assertEqual(
+            result.perspective_obbt_solver_recovery_attempt_count,
+            3,
+        )
+        self.assertEqual(
+            result.perspective_obbt_solver_recovered_cut_count,
+            3,
+        )
+        self.assertEqual(
+            result.perspective_obbt_solver_recovery_failure_count,
+            0,
+        )
         self.assertEqual(result.partition_reference_failure_count, 1)
         self.assertEqual(result.strict_luo_status, "PASS")
         self.assertEqual(result.integrated_kocuk_luo_status, "PASS")

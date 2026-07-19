@@ -4182,3 +4182,32 @@ large run for a valid decomposition.
   This is a validated performance milestone, not case30 decomposition closure:
   no unchanged 8,200-second rerun has been made, full-loop repeated timing is
   still pending, and the project remains `PARTIAL / NOT READY FOR TRANS`.
+
+## 2026-07-19 Fractional Re-Anchor Workspace Recovery
+
+- The failed case30 run built a fresh complete-recourse SOCP for every
+  reference-leaf pair. Its first source batch contained 42 inherited leaves,
+  so seven fractional references implied 294 exact recourse optimizations;
+  only 67 finished before the old fractional round became `PARTIAL`.
+- The mathematical family is unchanged, but each inherited leaf now owns one
+  DPP-compliant complete-recourse workspace. Every reference-leaf optimization,
+  dual audit, and CGLP aggregation remains present. On case5, 28 exact solves
+  fall from 28 model builds and `4.254 s` to four builds, 28 re-optimizations,
+  and `1.164 s` (`3.65x`), while all resulting CGLP rows remain below the
+  independent AC values at all nine tap vectors.
+- A frozen case30 failure scenario exposed three numerical failures among
+  1,148 reused pOBBT tasks. Re-solving only the identical failed SOCPs freshly
+  recovers all three under the same certificate audit: the pool is `PASS` with
+  1,148 rows, four total builds, 1,148 re-optimizations, zero terminal failures,
+  and maximum dual gap `9.728e-5` in `77.112 s`.
+- The complete single-scenario transfer gate is positive. The pOBBT pool,
+  one-node Kocuk tree, leaf-parametric certificate, and seven-reference
+  re-anchor pool all pass in `124.260 s`. Kocuk closes at LB/UB
+  `8208.401992064 / 8208.403229113` with relative gap `1.507e-7`; the AC point
+  has balance residual `6.508e-13` and zero limit violation. The re-anchor pool
+  performs seven solves with one model build and seven re-optimizations.
+- This repairs the solver-completeness mechanism that failed in the old run
+  and sharply reduces its spatial work, but it is not yet a 12-scenario outer
+  decomposition result. The project remains `PARTIAL / NOT READY FOR TRANS`.
+  The next admissible experiment is one iteration-capped frozen 12-scenario
+  full-loop gate, not an unchanged long rerun or a scenario/tap sweep.

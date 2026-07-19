@@ -23,6 +23,7 @@ from pst_decomp.matpower_obbt import (
 from pst_decomp.parametric_obbt import ParametricOBBTCut
 from pst_decomp import matpower_obbt as matpower_obbt_module
 from pst_decomp import matpower_kocuk as matpower_kocuk_module
+from pst_decomp import matpower_perspective as matpower_perspective_module
 from pst_decomp import matpower_spatial_bnb as matpower_spatial_bnb_module
 from pst_decomp.matpower_perspective import (
     build_matpower_perspective_obbt_pool,
@@ -30,6 +31,7 @@ from pst_decomp.matpower_perspective import (
     solve_matpower_perspective_obbt_cut,
 )
 from pst_decomp.matpower_socp import solve_fixed_tap_socp_relaxation
+from pst_decomp.matpower_perspective_solver import PerspectiveSolverFailure
 from pst_decomp.matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
 from pst_decomp.ring_cycle_topology import select_ring_cycles
 
@@ -1307,6 +1309,44 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             all(row.category == "parametric_obbt" for row in parametric_rows)
         )
         self.assertEqual(node.missing_dual_constraint_count, 0)
+
+    def test_reused_pobbt_recovers_one_failed_task_with_fresh_socp(self):
+        study = build_two_pst_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        original = (
+            matpower_perspective_module._solve_reusable_obbt_cut_with_gap
+        )
+        call_count = 0
+
+        def fail_once(*args, **kwargs):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                raise PerspectiveSolverFailure("test reusable solver failure")
+            return original(*args, **kwargs)
+
+        with patch.object(
+            matpower_perspective_module,
+            "_solve_reusable_obbt_cut_with_gap",
+            side_effect=fail_once,
+        ):
+            pool = build_matpower_perspective_obbt_pool(
+                study,
+                bounds=bounds,
+                core_weight=0.9,
+                variable_names=("cij_5",),
+            )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(pool.solver_failure_count, 0)
+        self.assertEqual(pool.solver_recovery_attempt_count, 1)
+        self.assertEqual(pool.solver_recovered_cut_count, 1)
+        self.assertEqual(pool.solver_recovery_failure_count, 0)
+        self.assertEqual(pool.model_build_count, 2)
+        self.assertEqual(
+            pool.reoptimization_count,
+            pool.attempted_problem_count,
+        )
 
     def test_reused_perspective_obbt_cuts_are_valid_at_every_two_pst_tap(self):
         study = build_two_pst_case5_study()
