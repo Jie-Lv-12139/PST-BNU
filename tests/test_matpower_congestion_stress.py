@@ -292,6 +292,10 @@ class MatpowerCongestionStressTests(unittest.TestCase):
             "partition_reference_failure_count",
             REQUIRED_ZERO_FIELDS,
         )
+        self.assertIn(
+            "partition_reanchor_solver_recovery_failure_count",
+            REQUIRED_ZERO_FIELDS,
+        )
         self.assertEqual(
             _default_output(
                 0.0,
@@ -306,6 +310,7 @@ class MatpowerCongestionStressTests(unittest.TestCase):
         with patch("sys.argv", ("runner", "--radius", "0.2")):
             defaults = _parse_args()
         self.assertEqual(defaults.perspective_anchor_interaction_order, 1)
+        self.assertEqual(defaults.perspective_obbt_wall_fraction, 0.06)
         self.assertIsNone(defaults.fractional_reanchor_interaction_order)
         self.assertEqual(defaults.partition_reference_max_rounds, 0)
         self.assertEqual(defaults.partition_transfer_mode, "full")
@@ -317,6 +322,8 @@ class MatpowerCongestionStressTests(unittest.TestCase):
             "0.2",
             "--perspective-anchor-interaction-order",
             "1",
+            "--perspective-obbt-wall-fraction",
+            "0.2",
             "--fractional-reanchor-interaction-order",
             "1",
             "--partition-reference-max-rounds",
@@ -328,6 +335,7 @@ class MatpowerCongestionStressTests(unittest.TestCase):
         )):
             configured = _parse_args()
         self.assertEqual(configured.perspective_anchor_interaction_order, 1)
+        self.assertEqual(configured.perspective_obbt_wall_fraction, 0.2)
         self.assertEqual(configured.fractional_reanchor_interaction_order, 1)
         self.assertEqual(configured.partition_reference_max_rounds, 1)
         self.assertEqual(configured.partition_transfer_mode, "fractional")

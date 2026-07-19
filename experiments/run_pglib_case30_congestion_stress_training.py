@@ -54,6 +54,7 @@ REQUIRED_ZERO_FIELDS = (
     "partition_reference_failure_count",
     "partition_reference_selection_failure_count",
     "partition_reference_selection_fallback_count",
+    "partition_reanchor_solver_recovery_failure_count",
 )
 DEFAULT_WALL_SECONDS = 2600.0
 DEFAULT_CERTIFICATE_RESERVE_SECONDS = 500.0
@@ -97,6 +98,11 @@ def _parse_args() -> argparse.Namespace:
         "--perspective-anchor-interaction-order",
         type=int,
         default=1,
+    )
+    parser.add_argument(
+        "--perspective-obbt-wall-fraction",
+        type=float,
+        default=0.06,
     )
     parser.add_argument(
         "--fractional-reanchor-interaction-order",
@@ -472,7 +478,9 @@ def main() -> int:
         "obbt_solver_name": args.obbt_solver_name,
         "obbt_solver_threads": args.obbt_solver_threads,
         "main_oracle_relative_gap_tolerance": 1e-4,
-        "perspective_obbt_wall_fraction": 0.06,
+        "perspective_obbt_wall_fraction": (
+            args.perspective_obbt_wall_fraction
+        ),
         "spatial_continuation_wall_fraction": 0.5,
         "perspective_prepass_max_rounds": 0,
         "perspective_prepass_wall_fraction": 0.25,

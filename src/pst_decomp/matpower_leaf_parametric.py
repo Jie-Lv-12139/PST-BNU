@@ -141,6 +141,9 @@ class MatpowerLeafPartitionReferencePool:
     wall_seconds: float
     model_build_count: int = 0
     reoptimization_count: int = 0
+    solver_recovery_attempt_count: int = 0
+    solver_recovered_cut_count: int = 0
+    solver_recovery_failure_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -1589,6 +1592,9 @@ def solve_matpower_leaf_partition_reference_pool(
     reusable_workspaces = [None] * len(bundle.cuts)
     model_build_count = 0
     reoptimization_count = 0
+    solver_recovery_attempt_count = 0
+    solver_recovered_cut_count = 0
+    solver_recovery_failure_count = 0
 
     for reference_id, reference in points:
         row_start = time.perf_counter()
@@ -1644,13 +1650,51 @@ def solve_matpower_leaf_partition_reference_pool(
                         reusable_workspaces[record_index] = workspace
                         model_build_count += 1
                     reoptimization_count += 1
-                    baseline_cut = (
-                        solve_matpower_perspective_complete_recourse_workspace(
-                            workspace,
-                            reference,
-                            time_limit_seconds=remaining,
+                    try:
+                        baseline_cut = (
+                            solve_matpower_perspective_complete_recourse_workspace(
+                                workspace,
+                                reference,
+                                time_limit_seconds=remaining,
+                            )
                         )
-                    )
+                    except PerspectiveTimeLimit:
+                        raise
+                    except (PerspectiveUserLimit, PerspectiveSolverFailure):
+                        solver_recovery_attempt_count += 1
+                        recovery_remaining = (
+                            deadline - time.perf_counter()
+                            if deadline is not None else None
+                        )
+                        if (
+                            recovery_remaining is not None
+                            and recovery_remaining <= 0.0
+                        ):
+                            raise PerspectiveTimeLimit(
+                                "partition re-anchor wall budget expired"
+                            )
+                        model_build_count += 1
+                        try:
+                            baseline_cut = (
+                                solve_matpower_perspective_complete_recourse_cut(
+                                    study,
+                                    reference,
+                                    bounds=dict(record.partition_bounds),
+                                    parametric_obbt_cuts=active_pobbt,
+                                    cycle_mccormick_cuts=(
+                                        record.cycle_mccormick_cuts
+                                    ),
+                                    cycle_sdp_cuts=record.cycle_sdp_cuts,
+                                    artificial_penalty=artificial_penalty,
+                                    time_limit_seconds=recovery_remaining,
+                                )
+                            )
+                        except PerspectiveTimeLimit:
+                            raise
+                        except (PerspectiveUserLimit, PerspectiveSolverFailure):
+                            solver_recovery_failure_count += 1
+                            raise
+                        solver_recovered_cut_count += 1
                     selected_cut = None
             except PerspectiveTimeLimit:
                 time_limited = True
@@ -1773,6 +1817,9 @@ def solve_matpower_leaf_partition_reference_pool(
         wall_seconds=time.perf_counter() - start,
         model_build_count=model_build_count,
         reoptimization_count=reoptimization_count,
+        solver_recovery_attempt_count=solver_recovery_attempt_count,
+        solver_recovered_cut_count=solver_recovered_cut_count,
+        solver_recovery_failure_count=solver_recovery_failure_count,
     )
 
 

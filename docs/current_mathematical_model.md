@@ -1595,11 +1595,11 @@ CGLP; model reuse neither drops a reference nor replaces a Luo cut.
 
 CLARABEL can exceptionally reject a long-lived parameterized solve even when
 the identical freshly canonicalized SOCP is numerically acceptable. Such a
-pOBBT task is retried once as that exact fresh problem, under the original
-deadline and tolerances, and is accepted only after the original primal-dual
-audit passes. Recovery attempts, recovered rows, and terminal failures are
-reported separately. An unrecovered task keeps the pool incomplete; recovery
-is not a relaxed solve or a substitute cut.
+pOBBT or inherited-partition re-anchor task is retried once as that exact fresh
+problem, under the original deadline and tolerances, and is accepted only after
+the original primal-dual audit passes. Recovery attempts, recovered rows, and
+terminal failures are reported separately. An unrecovered task keeps the pool
+incomplete; recovery is not a relaxed solve or a substitute cut.
 
 Main-loop spatial accuracy is matched conservatively to the requested outer
 accuracy. Unless explicitly overridden,

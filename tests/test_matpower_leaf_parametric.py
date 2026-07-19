@@ -277,6 +277,51 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                         ac.objective + 1e-3,
                     )
 
+    def test_fractional_partition_pool_recovers_one_reused_solver_failure(self):
+        core = tuple(
+            1.0 / size
+            for size in self.layout.block_sizes
+            for _index in range(size)
+        )
+        original_solve = (
+            leaf_parametric_module.solve_matpower_perspective_complete_recourse_workspace
+        )
+        call_count = 0
+
+        def fail_first_reoptimization(*args, **kwargs):
+            nonlocal call_count
+            call_count += 1
+            if call_count == 1:
+                raise PerspectiveSolverFailure("injected reusable failure")
+            return original_solve(*args, **kwargs)
+
+        with patch.object(
+            leaf_parametric_module,
+            "solve_matpower_perspective_complete_recourse_workspace",
+            side_effect=fail_first_reoptimization,
+        ):
+            pool = solve_matpower_leaf_partition_reference_pool(
+                self.study,
+                self.bundle,
+                (("core", core),),
+                scenario="case5_fractional_partition_recovery",
+                select_optimal_face=False,
+                max_wall_seconds=20.0,
+            )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(pool.solver_recovery_attempt_count, 1)
+        self.assertEqual(pool.solver_recovered_cut_count, 1)
+        self.assertEqual(pool.solver_recovery_failure_count, 0)
+        self.assertEqual(
+            pool.model_build_count,
+            len(self.spatial.leaves) + 1,
+        )
+        self.assertEqual(
+            pool.reoptimization_count,
+            len(self.spatial.leaves),
+        )
+
     def test_source_anchor_pareto_pool_uses_current_and_simplex_core(self):
         reference = self.layout.encode((1, -1))
         core = tuple(

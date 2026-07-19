@@ -277,6 +277,9 @@ class MatpowerLuoResult:
     partition_reference_wall_seconds: float = 0.0
     partition_reanchor_model_build_count: int = 0
     partition_reanchor_reoptimization_count: int = 0
+    partition_reanchor_solver_recovery_attempt_count: int = 0
+    partition_reanchor_solver_recovered_cut_count: int = 0
+    partition_reanchor_solver_recovery_failure_count: int = 0
     partition_fractional_reanchor_interaction_order: int = 1
     partition_reference_tap_vectors: tuple[tuple[int, ...], ...] = ()
     partition_reference_distinct_tap_count: int = 0
@@ -463,6 +466,9 @@ class _PartitionReferenceRound:
     selection_fallback_reasons: tuple[str, ...] = ()
     reanchor_model_build_count: int = 0
     reanchor_reoptimization_count: int = 0
+    reanchor_solver_recovery_attempt_count: int = 0
+    reanchor_solver_recovered_cut_count: int = 0
+    reanchor_solver_recovery_failure_count: int = 0
 
 
 class _ScenarioOracleExecutor:
@@ -1055,6 +1061,9 @@ def solve_matpower_luo_decomposition(
     partition_reference_wall_seconds = 0.0
     partition_reanchor_model_builds = 0
     partition_reanchor_reoptimizations = 0
+    partition_reanchor_solver_recovery_attempts = 0
+    partition_reanchor_solver_recovered_cuts = 0
+    partition_reanchor_solver_recovery_failures = 0
     termination_reason = ""
     master = solve_factorized_master(
         study,
@@ -1215,6 +1224,15 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reanchor_reoptimizations += (
                     partition_round.reanchor_reoptimization_count
+                )
+                partition_reanchor_solver_recovery_attempts += (
+                    partition_round.reanchor_solver_recovery_attempt_count
+                )
+                partition_reanchor_solver_recovered_cuts += (
+                    partition_round.reanchor_solver_recovered_cut_count
+                )
+                partition_reanchor_solver_recovery_failures += (
+                    partition_round.reanchor_solver_recovery_failure_count
                 )
                 if not partition_round.cuts:
                     break
@@ -1410,6 +1428,15 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reanchor_reoptimizations += (
                     fractional_round.reanchor_reoptimization_count
+                )
+                partition_reanchor_solver_recovery_attempts += (
+                    fractional_round.reanchor_solver_recovery_attempt_count
+                )
+                partition_reanchor_solver_recovered_cuts += (
+                    fractional_round.reanchor_solver_recovered_cut_count
+                )
+                partition_reanchor_solver_recovery_failures += (
+                    fractional_round.reanchor_solver_recovery_failure_count
                 )
                 fractional_preconditioner_cuts = fractional_round.cuts
         finite_upper = all(math.isfinite(value) for value in scenario_upper)
@@ -2290,6 +2317,15 @@ def solve_matpower_luo_decomposition(
         ),
         partition_reanchor_reoptimization_count=(
             partition_reanchor_reoptimizations
+        ),
+        partition_reanchor_solver_recovery_attempt_count=(
+            partition_reanchor_solver_recovery_attempts
+        ),
+        partition_reanchor_solver_recovered_cut_count=(
+            partition_reanchor_solver_recovered_cuts
+        ),
+        partition_reanchor_solver_recovery_failure_count=(
+            partition_reanchor_solver_recovery_failures
         ),
         partition_fractional_reanchor_interaction_order=(
             fractional_reanchor_order
@@ -3371,6 +3407,9 @@ def _build_partition_fractional_preconditioner(
     leaf_solve_count = 0
     reanchor_model_build_count = 0
     reanchor_reoptimization_count = 0
+    reanchor_solver_recovery_attempt_count = 0
+    reanchor_solver_recovered_cut_count = 0
+    reanchor_solver_recovery_failure_count = 0
     for index, (context, oracle) in enumerate(zip(contexts, oracles)):
         remaining = (
             deadline - time.perf_counter() if deadline is not None else None
@@ -3386,6 +3425,15 @@ def _build_partition_fractional_preconditioner(
                 reanchor_model_build_count=reanchor_model_build_count,
                 reanchor_reoptimization_count=(
                     reanchor_reoptimization_count
+                ),
+                reanchor_solver_recovery_attempt_count=(
+                    reanchor_solver_recovery_attempt_count
+                ),
+                reanchor_solver_recovered_cut_count=(
+                    reanchor_solver_recovered_cut_count
+                ),
+                reanchor_solver_recovery_failure_count=(
+                    reanchor_solver_recovery_failure_count
                 ),
             )
         scenario_wall = (
@@ -3417,6 +3465,15 @@ def _build_partition_fractional_preconditioner(
                 reanchor_reoptimization_count=(
                     reanchor_reoptimization_count
                 ),
+                reanchor_solver_recovery_attempt_count=(
+                    reanchor_solver_recovery_attempt_count
+                ),
+                reanchor_solver_recovered_cut_count=(
+                    reanchor_solver_recovered_cut_count
+                ),
+                reanchor_solver_recovery_failure_count=(
+                    reanchor_solver_recovery_failure_count
+                ),
             )
         pools += (pool,)
         leaf_solve_count += pool.attempted_leaf_solve_count
@@ -3426,11 +3483,34 @@ def _build_partition_fractional_preconditioner(
             "reoptimization_count",
             0,
         )
+        reanchor_solver_recovery_attempt_count += getattr(
+            pool,
+            "solver_recovery_attempt_count",
+            0,
+        )
+        reanchor_solver_recovered_cut_count += getattr(
+            pool,
+            "solver_recovered_cut_count",
+            0,
+        )
+        reanchor_solver_recovery_failure_count += getattr(
+            pool,
+            "solver_recovery_failure_count",
+            0,
+        )
         if (
             pool.status != "PASS"
             or len(pool.rows) != len(references)
             or any(row.status != "PASS" or row.cglp is None for row in pool.rows)
         ):
+            pool_failure = next(
+                (
+                    row.failure_reason or "CGLP_FAILURE"
+                    for row in pool.rows
+                    if row.status != "PASS" or row.cglp is None
+                ),
+                "missing_reference_row",
+            )
             return _PartitionReferenceRound(
                 status=pool.status,
                 cuts=(),
@@ -3438,11 +3518,21 @@ def _build_partition_fractional_preconditioner(
                 selection_failure_count=0,
                 wall_seconds=time.perf_counter() - start,
                 failure_reasons=(
-                    f"fractional_reanchor_{pool.status}",
+                    "fractional_reanchor_"
+                    f"{pool.status}:{context.name}:{pool_failure}",
                 ),
                 reanchor_model_build_count=reanchor_model_build_count,
                 reanchor_reoptimization_count=(
                     reanchor_reoptimization_count
+                ),
+                reanchor_solver_recovery_attempt_count=(
+                    reanchor_solver_recovery_attempt_count
+                ),
+                reanchor_solver_recovered_cut_count=(
+                    reanchor_solver_recovered_cut_count
+                ),
+                reanchor_solver_recovery_failure_count=(
+                    reanchor_solver_recovery_failure_count
                 ),
             )
 
@@ -3474,6 +3564,15 @@ def _build_partition_fractional_preconditioner(
                 reanchor_reoptimization_count=(
                     reanchor_reoptimization_count
                 ),
+                reanchor_solver_recovery_attempt_count=(
+                    reanchor_solver_recovery_attempt_count
+                ),
+                reanchor_solver_recovered_cut_count=(
+                    reanchor_solver_recovered_cut_count
+                ),
+                reanchor_solver_recovery_failure_count=(
+                    reanchor_solver_recovery_failure_count
+                ),
             )
         cuts += (cut,)
     return _PartitionReferenceRound(
@@ -3484,6 +3583,15 @@ def _build_partition_fractional_preconditioner(
         wall_seconds=time.perf_counter() - start,
         reanchor_model_build_count=reanchor_model_build_count,
         reanchor_reoptimization_count=reanchor_reoptimization_count,
+        reanchor_solver_recovery_attempt_count=(
+            reanchor_solver_recovery_attempt_count
+        ),
+        reanchor_solver_recovered_cut_count=(
+            reanchor_solver_recovered_cut_count
+        ),
+        reanchor_solver_recovery_failure_count=(
+            reanchor_solver_recovery_failure_count
+        ),
     )
 
 
@@ -3545,6 +3653,9 @@ def _build_partition_reference_round(
     selection_fallback_count = 0
     reanchor_model_build_count = 0
     reanchor_reoptimization_count = 0
+    reanchor_solver_recovery_attempt_count = 0
+    reanchor_solver_recovered_cut_count = 0
+    reanchor_solver_recovery_failure_count = 0
     failure_reasons: tuple[str, ...] = ()
     selection_failure_reasons: tuple[str, ...] = ()
     selection_fallback_reasons: tuple[str, ...] = ()
@@ -3566,6 +3677,15 @@ def _build_partition_reference_round(
                 reanchor_model_build_count=reanchor_model_build_count,
                 reanchor_reoptimization_count=(
                     reanchor_reoptimization_count
+                ),
+                reanchor_solver_recovery_attempt_count=(
+                    reanchor_solver_recovery_attempt_count
+                ),
+                reanchor_solver_recovered_cut_count=(
+                    reanchor_solver_recovered_cut_count
+                ),
+                reanchor_solver_recovery_failure_count=(
+                    reanchor_solver_recovery_failure_count
                 ),
             )
         scenario_wall = (
@@ -3602,6 +3722,15 @@ def _build_partition_reference_round(
                 reanchor_reoptimization_count=(
                     reanchor_reoptimization_count
                 ),
+                reanchor_solver_recovery_attempt_count=(
+                    reanchor_solver_recovery_attempt_count
+                ),
+                reanchor_solver_recovered_cut_count=(
+                    reanchor_solver_recovered_cut_count
+                ),
+                reanchor_solver_recovery_failure_count=(
+                    reanchor_solver_recovery_failure_count
+                ),
             )
         reanchored_pools += (reanchored_pool,)
         leaf_solve_count += reanchored_pool.attempted_leaf_solve_count
@@ -3612,6 +3741,21 @@ def _build_partition_reference_round(
         )
         reanchor_reoptimization_count += (
             getattr(reanchored_pool, "reoptimization_count", 0)
+        )
+        reanchor_solver_recovery_attempt_count += getattr(
+            reanchored_pool,
+            "solver_recovery_attempt_count",
+            0,
+        )
+        reanchor_solver_recovered_cut_count += getattr(
+            reanchored_pool,
+            "solver_recovered_cut_count",
+            0,
+        )
+        reanchor_solver_recovery_failure_count += getattr(
+            reanchored_pool,
+            "solver_recovery_failure_count",
+            0,
         )
         if (
             reanchored_pool.status != "PASS"
@@ -3636,6 +3780,15 @@ def _build_partition_reference_round(
                 reanchor_model_build_count=reanchor_model_build_count,
                 reanchor_reoptimization_count=(
                     reanchor_reoptimization_count
+                ),
+                reanchor_solver_recovery_attempt_count=(
+                    reanchor_solver_recovery_attempt_count
+                ),
+                reanchor_solver_recovered_cut_count=(
+                    reanchor_solver_recovered_cut_count
+                ),
+                reanchor_solver_recovery_failure_count=(
+                    reanchor_solver_recovery_failure_count
                 ),
             )
 
@@ -3729,6 +3882,15 @@ def _build_partition_reference_round(
             selection_fallback_reasons=selection_fallback_reasons,
             reanchor_model_build_count=reanchor_model_build_count,
             reanchor_reoptimization_count=reanchor_reoptimization_count,
+            reanchor_solver_recovery_attempt_count=(
+                reanchor_solver_recovery_attempt_count
+            ),
+            reanchor_solver_recovered_cut_count=(
+                reanchor_solver_recovered_cut_count
+            ),
+            reanchor_solver_recovery_failure_count=(
+                reanchor_solver_recovery_failure_count
+            ),
         )
 
     cuts = (baseline_cut,)
@@ -3801,6 +3963,15 @@ def _build_partition_reference_round(
         selection_fallback_reasons=selection_fallback_reasons,
         reanchor_model_build_count=reanchor_model_build_count,
         reanchor_reoptimization_count=reanchor_reoptimization_count,
+        reanchor_solver_recovery_attempt_count=(
+            reanchor_solver_recovery_attempt_count
+        ),
+        reanchor_solver_recovered_cut_count=(
+            reanchor_solver_recovered_cut_count
+        ),
+        reanchor_solver_recovery_failure_count=(
+            reanchor_solver_recovery_failure_count
+        ),
     )
 
 

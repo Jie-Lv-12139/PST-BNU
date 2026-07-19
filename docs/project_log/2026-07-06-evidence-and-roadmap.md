@@ -4211,3 +4211,35 @@ large run for a valid decomposition.
   decomposition result. The project remains `PARTIAL / NOT READY FOR TRANS`.
   The next admissible experiment is one iteration-capped frozen 12-scenario
   full-loop gate, not an unchanged long rerun or a scenario/tap sweep.
+
+## 2026-07-20 Frozen 12-Scenario Two-Iteration Gate
+
+- The preregistered two-iteration gate ran the frozen 12-scenario distribution
+  at seed `2026080111`, radius `0.2`, four workers, native Gurobi ordinary OBBT,
+  fractional pure-theory transfer, and an independent final branching
+  certificate. It stopped only at the configured iteration limit after
+  `572.418 s`; strict Luo, integrated Kocuk-Luo, the branching certificate, and
+  selected-tap AC physics all pass.
+- The active path evaluated `(0,0)` and then `(1,-1)` out of nine tap vectors;
+  the final master next selected the still-unevaluated `(-1,1)`. The master LB
+  rose from `6086.976310` to `6131.859944`, while the AC UB improved from
+  `8216.815387` to `7879.689286`. This is direct cross-tap movement without a
+  Cartesian-product oracle in the bounded run, but it is not a closure or
+  scalability claim.
+- Native OBBT completed 6,672 targets using 60 model builds and 6,672 objective
+  re-optimizations over 60 spatial nodes. All 36 leaf-parametric bundles pass.
+  Scenario-oracle wall/work were `257.832 / 983.692 s`, confirming useful
+  four-worker concurrency.
+- The gate remains `PARTIAL`. Its fixed 6% pOBBT allowance was only 270 seconds,
+  or about 90 seconds per parallel wave. All 12 scenario pools hit that cap:
+  10,342 pOBBT tasks completed, two ended as terminal solver failures near the
+  deadline, and no complete seven-reference fractional family was admitted.
+  The fractional round stopped after 33 re-optimizations and contributed zero
+  master cuts; one ordinary partition baseline row remained valid.
+- The raw 47 MB artifact remains local with SHA-256
+  `7825a669f037bf7032825a1bd6c8f96130a0a74c5872040a661b292af52329bf`;
+  only its compact summary is committed. Before the uncapped run, inherited-
+  partition workspaces receive the same exact fresh-SOCP recovery already
+  validated for pOBBT. The uncapped gate must allocate a sufficient pOBBT
+  fraction and still requires zero terminal recovery, timeout, and partition
+  failures. No result here is labeled closure complete.
