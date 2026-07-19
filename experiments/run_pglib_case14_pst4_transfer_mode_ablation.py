@@ -17,7 +17,7 @@ TRUTH = Path(
 FORMAL_FULL = Path(
     "results/experiments/"
     "pglib_case14_pst4_matched_cut_transfer_matrix_"
-    "order2-face3-i19-r6-certificate-core4-3600s.json"
+    "order2-face3-i19-r6-certificate-core4-native-current-3600s.json"
 )
 MODES = ("baseline", "pareto", "fractional")
 
@@ -31,6 +31,12 @@ def main() -> None:
     parser.add_argument("--max-wall-seconds", type=float, default=3600.0)
     parser.add_argument("--reference-rounds", type=int, default=6)
     parser.add_argument("--ac-threads", type=int, default=4)
+    parser.add_argument(
+        "--obbt-solver-name",
+        choices=("CLARABEL", "GUROBI_NATIVE"),
+        default="GUROBI_NATIVE",
+    )
+    parser.add_argument("--obbt-solver-threads", type=int, default=1)
     parser.add_argument("--minimum-reduction-fraction", type=float, default=0.2)
     parser.add_argument("--artifact-suffix")
     args = parser.parse_args()
@@ -97,6 +103,8 @@ def main() -> None:
         scenario_parallel_workers=1,
         scenario_parallel_backend="sequential",
         ac_solver_threads_per_worker=args.ac_threads,
+        obbt_solver_name=args.obbt_solver_name,
+        obbt_solver_threads=args.obbt_solver_threads,
     )
 
     evaluated_taps = tuple(
@@ -221,6 +229,12 @@ def main() -> None:
         ),
         "perspective_obbt_time_limit_count": (
             result.perspective_obbt_time_limit_count
+        ),
+        "obbt_solver_name": result.obbt_solver_name,
+        "obbt_solver_threads": result.obbt_solver_threads,
+        "obbt_model_build_count": result.obbt_model_build_count,
+        "obbt_native_reoptimization_count": (
+            result.obbt_native_reoptimization_count
         ),
         "fractional_reanchor_interaction_order": (
             result.partition_fractional_reanchor_interaction_order

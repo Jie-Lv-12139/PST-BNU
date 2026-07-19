@@ -4358,3 +4358,31 @@ large run for a valid decomposition.
   Its compact summary is committed. The repository's independent case14
   four-PST truth and matched-transfer artifacts are the next scale audit; no
   additional scenario or small-domain sweep is authorized from this result.
+
+## 2026-07-20 Current-Code Case14 Four-PST Closure
+
+- The current solver stack reproduces the preregistered case14 `4 PST x 3 tap`
+  gate over 81 possible first-stage vectors. All PST branches are on the meshed
+  network, tap cost is zero, and the active Luo path never materializes or uses
+  the Cartesian truth table. Independent B1 truth is used only after the solve
+  to audit all cut-family values.
+- The full method returns `PASS` at nonzero tap `(-1,-1,1,1)`, matching the B1
+  objective `2176.139429978`. LB/UB are
+  `2176.139426900 / 2176.139429977`, relative gap `1.414e-9`. Strict Luo,
+  integrated Kocuk-Luo, three-node branching certificate, and selected-tap AC
+  all pass; AC balance residual is `6.763e-11` with zero limit violation.
+- The complete pure-theory hierarchy is active: 67 order-two perspective
+  anchors, 1,072 pOBBT rows, six partition baselines, 12 native dual-feasible
+  current/core rows, and all 175 order-three exact fractional re-anchors. There
+  are zero pOBBT, reference, selection, fallback, or truth-validity failures.
+  Hybrid engineering rows remain explicitly `NOT_RUN_THEORY_PURITY`.
+- The algorithm calls full oracles at 19 distinct taps (`23.46%`). Including
+  six pure references gives 24 distinct touches (`29.63%`), satisfying the
+  preregistered 30% limit. Of the 57 untouched taps, the fractional envelope
+  raises all 57 master lower bounds; the native dual-core family raises three.
+  Maximum violation against independent B1 truth is zero.
+- Native Gurobi ordinary OBBT performs 1,680 objective re-optimizations using
+  26 persistent models and four threads. Total wall time is `230.672 s`, versus
+  `2223.260 s` for the earlier certified CLARABEL realization, a `9.64x`
+  current-code reproduction. The committed JSON SHA-256 is
+  `65f3d0ddce308278b3d4c3fafe2202f0d2b3a01601b1ecfe41c1751aa41d1663`.
