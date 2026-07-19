@@ -87,6 +87,12 @@ def _parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument(
+        "--obbt-solver-name",
+        choices=("CLARABEL", "GUROBI_NATIVE"),
+        default="GUROBI_NATIVE",
+    )
+    parser.add_argument("--obbt-solver-threads", type=int, default=1)
+    parser.add_argument(
         "--perspective-anchor-interaction-order",
         type=int,
         default=1,
@@ -454,6 +460,9 @@ def main() -> int:
         "scenario_parallel_workers": args.workers,
         "scenario_parallel_backend": "spawn_process",
         "ac_solver_threads_per_worker": 1,
+        "obbt_solver_name": args.obbt_solver_name,
+        "obbt_solver_threads": args.obbt_solver_threads,
+        "main_oracle_relative_gap_tolerance": 1e-4,
         "perspective_obbt_wall_fraction": 0.06,
         "spatial_continuation_wall_fraction": 0.5,
         "perspective_prepass_max_rounds": 0,

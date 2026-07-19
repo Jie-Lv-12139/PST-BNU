@@ -115,6 +115,8 @@ class MatpowerLuoOracle:
     ac_limit_violation: float
     leaf_nodes: tuple[MatpowerKocukNodeResult, ...]
     obbt_solver_failure_count: int = 0
+    obbt_model_build_count: int = 0
+    obbt_native_reoptimization_count: int = 0
     ac_status: str = "UNKNOWN"
     wall_seconds: float = 0.0
     worker_error: str | None = None
@@ -125,6 +127,8 @@ class MatpowerLuoOracle:
     root_obbt_problem_count: int = 0
     root_cycle_cut_count: int = 0
     root_obbt_solver_failure_count: int = 0
+    root_obbt_model_build_count: int = 0
+    root_obbt_native_reoptimization_count: int = 0
     root_phase_wall_seconds: float = 0.0
     branch_phase_wall_seconds: float = 0.0
     continuation_wall_fraction: float | None = None
@@ -206,8 +210,15 @@ class MatpowerLuoResult:
     oracles: tuple[MatpowerLuoOracle, ...]
     perspective_anchor_interaction_order: int = 1
     obbt_solver_failure_count: int = 0
+    obbt_solver_name: str = "CLARABEL"
+    obbt_solver_threads: int = 1
+    obbt_model_build_count: int = 0
+    obbt_native_reoptimization_count: int = 0
+    main_oracle_relative_gap_tolerance: float = 1e-7
     perspective_obbt_solver_failure_count: int = 0
     perspective_obbt_time_limit_count: int = 0
+    perspective_obbt_model_build_count: int = 0
+    perspective_obbt_reoptimization_count: int = 0
     feasibility_no_good_cut_count: int = 0
     scenario_definition_kind: str = "uniform_scalar"
     scenario_set_fingerprint: str | None = None
@@ -378,6 +389,9 @@ class _ScenarioOracleTask:
     wall_deadline: float | None
     ac_solver_threads: int
     branching_certificate: bool
+    obbt_solver_name: str = "CLARABEL"
+    obbt_solver_threads: int = 1
+    main_oracle_relative_gap_tolerance: float = 1e-7
     continuation_wall_fraction: float | None = None
     perspective_only: bool = False
     use_leaf_parametric_cuts: bool = False
@@ -451,12 +465,24 @@ class _ScenarioOracleExecutor:
         workers: int,
         backend: ScenarioParallelBackend,
         ac_solver_threads_per_worker: int,
+        obbt_solver_name: str = "CLARABEL",
+        obbt_solver_threads: int = 1,
+        main_oracle_relative_gap_tolerance: float = 1e-7,
     ) -> None:
         self.workers = _normalise_parallel_worker_count(workers)
         self.backend = _normalise_parallel_backend(backend, self.workers)
         self.ac_solver_threads_per_worker = _normalise_parallel_worker_count(
             ac_solver_threads_per_worker,
             label="AC solver threads per worker",
+        )
+        self.obbt_solver_name = _normalise_obbt_solver_name(obbt_solver_name)
+        self.obbt_solver_threads = _normalise_parallel_worker_count(
+            obbt_solver_threads,
+            label="OBBT solver threads",
+        )
+        self.main_oracle_relative_gap_tolerance = _normalise_gap_tolerance(
+            main_oracle_relative_gap_tolerance,
+            label="main oracle relative gap tolerance",
         )
         self._pool: ProcessPoolExecutor | None = None
         self._pool_workers = 0
@@ -604,6 +630,11 @@ class _ScenarioOracleExecutor:
                         if task_wall_seconds is not None else None
                     ),
                     ac_solver_threads=self.ac_solver_threads_per_worker,
+                    obbt_solver_name=self.obbt_solver_name,
+                    obbt_solver_threads=self.obbt_solver_threads,
+                    main_oracle_relative_gap_tolerance=(
+                        self.main_oracle_relative_gap_tolerance
+                    ),
                     continuation_wall_fraction=(
                         continuation_wall_fraction
                     ),
@@ -778,6 +809,8 @@ class _ScenarioOracleExecutor:
             )
             self._pool_workers = effective_workers
         return self._pool
+
+
 def solve_matpower_luo_decomposition(
     study: MatpowerPSTCase,
     *,
@@ -793,6 +826,9 @@ def solve_matpower_luo_decomposition(
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: ScenarioParallelBackend = "auto",
     ac_solver_threads_per_worker: int = 1,
+    obbt_solver_name: str = "CLARABEL",
+    obbt_solver_threads: int = 1,
+    main_oracle_relative_gap_tolerance: float | None = None,
     perspective_obbt_wall_fraction: float = 0.5,
     spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_prepass_max_rounds: int = 0,
@@ -817,6 +853,23 @@ def solve_matpower_luo_decomposition(
     if method not in {"B3", "B4", "B5", "M"}:
         raise ValueError("method must be B3, B4, B5, or M")
     iteration_limit = _normalise_iteration_limit(max_iterations)
+    relative_gap_tolerance = _normalise_gap_tolerance(
+        relative_gap_tolerance,
+        label="relative gap tolerance",
+    )
+    main_oracle_gap_tolerance = (
+        max(1e-7, relative_gap_tolerance)
+        if main_oracle_relative_gap_tolerance is None
+        else _normalise_gap_tolerance(
+            main_oracle_relative_gap_tolerance,
+            label="main oracle relative gap tolerance",
+        )
+    )
+    wall_limit = _normalise_wall_limit(max_wall_seconds)
+    oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
+    pobbt_wall_fraction = _normalise_pobbt_wall_fraction(
+        perspective_obbt_wall_fraction
+    )
     anchor_interaction_order = _normalise_perspective_anchor_interaction_order(
         study.selector_layout,
         perspective_anchor_interaction_order,
@@ -825,11 +878,6 @@ def solve_matpower_luo_decomposition(
         study.selector_layout,
         fractional_reanchor_interaction_order,
         default_order=anchor_interaction_order,
-    )
-    wall_limit = _normalise_wall_limit(max_wall_seconds)
-    oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
-    pobbt_wall_fraction = _normalise_pobbt_wall_fraction(
-        perspective_obbt_wall_fraction
     )
     continuation_wall_fraction = _normalise_continuation_wall_fraction(
         spatial_continuation_wall_fraction
@@ -889,6 +937,9 @@ def solve_matpower_luo_decomposition(
         workers=scenario_parallel_workers,
         backend=scenario_parallel_backend,
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
+        obbt_solver_name=obbt_solver_name,
+        obbt_solver_threads=obbt_solver_threads,
+        main_oracle_relative_gap_tolerance=main_oracle_gap_tolerance,
     )
     main_wall_limit = wall_limit
     if (
@@ -1907,6 +1958,29 @@ def solve_matpower_luo_decomposition(
         obbt_solver_failure_count=sum(
             oracle.obbt_solver_failure_count for oracle in oracles
         ),
+        obbt_solver_name=getattr(
+            scenario_executor,
+            "obbt_solver_name",
+            _normalise_obbt_solver_name(obbt_solver_name),
+        ),
+        obbt_solver_threads=getattr(
+            scenario_executor,
+            "obbt_solver_threads",
+            obbt_solver_threads,
+        ),
+        obbt_model_build_count=sum(
+            oracle.obbt_model_build_count for oracle in oracles
+        ),
+        obbt_native_reoptimization_count=sum(
+            oracle.obbt_native_reoptimization_count for oracle in oracles
+        ),
+        main_oracle_relative_gap_tolerance=(
+            getattr(
+                scenario_executor,
+                "main_oracle_relative_gap_tolerance",
+                main_oracle_gap_tolerance,
+            )
+        ),
         cycle_sdp_solver_error_count=sum(
             oracle.cycle_sdp_solver_error_count for oracle in oracles
         ),
@@ -1993,6 +2067,16 @@ def solve_matpower_luo_decomposition(
         perspective_obbt_time_limit_count=sum(
             bool(context.pobbt.time_limit_reached)
             if context.pobbt is not None else False
+            for context in contexts
+        ),
+        perspective_obbt_model_build_count=sum(
+            getattr(context.pobbt, "model_build_count", 0)
+            if context.pobbt is not None else 0
+            for context in contexts
+        ),
+        perspective_obbt_reoptimization_count=sum(
+            getattr(context.pobbt, "reoptimization_count", 0)
+            if context.pobbt is not None else 0
             for context in contexts
         ),
         feasibility_no_good_cut_count=len(excluded_tap_vectors),
@@ -2410,6 +2494,30 @@ def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"
     return value
 
 
+def _normalise_gap_tolerance(value, *, label):
+    if isinstance(value, bool):
+        raise ValueError(f"{label} must be finite and nonnegative")
+    try:
+        tolerance = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(
+            f"{label} must be finite and nonnegative"
+        ) from exc
+    if not math.isfinite(tolerance) or tolerance < 0.0:
+        raise ValueError(f"{label} must be finite and nonnegative")
+    return tolerance
+
+
+def _normalise_obbt_solver_name(value):
+    if value == "GUROBI_REUSE":
+        return "GUROBI_NATIVE"
+    if value not in {"CLARABEL", "GUROBI_NATIVE"}:
+        raise ValueError(
+            "OBBT solver must be CLARABEL or GUROBI_NATIVE"
+        )
+    return value
+
+
 def _normalise_parallel_backend(value, workers):
     if value not in {"auto", "sequential", "spawn_process"}:
         raise ValueError(
@@ -2454,6 +2562,8 @@ def _execute_scenario_oracle_task(task):
             task.oracle_ac_time_limit_seconds,
             max_wall_seconds=max_wall_seconds,
             ac_solver_threads=task.ac_solver_threads,
+            obbt_solver_name=task.obbt_solver_name,
+            obbt_solver_threads=task.obbt_solver_threads,
             use_leaf_parametric_cuts=task.use_leaf_parametric_cuts,
             leaf_parametric_wall_fraction=(
                 task.leaf_parametric_wall_fraction
@@ -2480,6 +2590,11 @@ def _execute_scenario_oracle_task(task):
         task.oracle_ac_time_limit_seconds,
         max_wall_seconds=max_wall_seconds,
         ac_solver_threads=task.ac_solver_threads,
+        obbt_solver_name=task.obbt_solver_name,
+        obbt_solver_threads=task.obbt_solver_threads,
+        relative_gap_tolerance=(
+            task.main_oracle_relative_gap_tolerance
+        ),
         continuation_wall_fraction=task.continuation_wall_fraction,
         use_leaf_parametric_cuts=task.use_leaf_parametric_cuts,
         leaf_parametric_wall_fraction=task.leaf_parametric_wall_fraction,
@@ -4021,6 +4136,9 @@ def _solve_oracle(
     *,
     max_wall_seconds=None,
     ac_solver_threads=1,
+    obbt_solver_name="CLARABEL",
+    obbt_solver_threads=1,
+    relative_gap_tolerance=1e-7,
     continuation_wall_fraction=None,
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
@@ -4138,11 +4256,13 @@ def _solve_oracle(
         context.study,
         tap_vector,
         root_bounds=root,
-        relative_gap_tolerance=1e-7,
+        relative_gap_tolerance=relative_gap_tolerance,
         max_nodes=max_spatial_nodes,
         use_kocuk_callback_policy=True,
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         max_wall_seconds=spatial_wall_seconds,
+        obbt_solver_name=obbt_solver_name,
+        obbt_solver_threads=obbt_solver_threads,
         parametric_obbt_cuts=pobbt_cuts,
         ac_solve_options=ac_solve_options,
         continuation_wall_fraction=(
@@ -4206,6 +4326,12 @@ def _solve_oracle(
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
+        obbt_model_build_count=getattr(
+            spatial, "obbt_model_build_count", 0
+        ),
+        obbt_native_reoptimization_count=getattr(
+            spatial, "obbt_native_reoptimization_count", 0
+        ),
         cycle_sdp_solver_error_count=getattr(
             spatial, "cycle_sdp_solver_error_count", 0
         ),
@@ -4223,6 +4349,12 @@ def _solve_oracle(
         root_cycle_cut_count=getattr(spatial, "root_cycle_cut_count", 0),
         root_obbt_solver_failure_count=(
             getattr(spatial, "root_obbt_solver_failure_count", 0)
+        ),
+        root_obbt_model_build_count=getattr(
+            spatial, "root_obbt_model_build_count", 0
+        ),
+        root_obbt_native_reoptimization_count=getattr(
+            spatial, "root_obbt_native_reoptimization_count", 0
         ),
         root_cycle_sdp_solver_error_count=getattr(
             spatial, "root_cycle_sdp_solver_error_count", 0
@@ -4258,6 +4390,8 @@ def _solve_branching_certificate_oracle(
     *,
     max_wall_seconds=None,
     ac_solver_threads=1,
+    obbt_solver_name="CLARABEL",
+    obbt_solver_threads=1,
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
@@ -4295,6 +4429,8 @@ def _solve_branching_certificate_oracle(
         use_kocuk_callback_policy=True,
         ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         max_wall_seconds=spatial_wall_seconds,
+        obbt_solver_name=obbt_solver_name,
+        obbt_solver_threads=obbt_solver_threads,
         parametric_obbt_cuts=pobbt_cuts,
         ac_solve_options=ac_solve_options,
         ac_warm_start=ac_warm_start,
@@ -4354,6 +4490,12 @@ def _solve_branching_certificate_oracle(
         spatial.ac_result.max_power_balance_residual_mva,
         spatial.ac_result.max_limit_violation,
         obbt_solver_failure_count=spatial.obbt_solver_failure_count,
+        obbt_model_build_count=getattr(
+            spatial, "obbt_model_build_count", 0
+        ),
+        obbt_native_reoptimization_count=getattr(
+            spatial, "obbt_native_reoptimization_count", 0
+        ),
         cycle_sdp_solver_error_count=getattr(
             spatial, "cycle_sdp_solver_error_count", 0
         ),
@@ -4371,6 +4513,12 @@ def _solve_branching_certificate_oracle(
         root_cycle_cut_count=getattr(spatial, "root_cycle_cut_count", 0),
         root_obbt_solver_failure_count=(
             getattr(spatial, "root_obbt_solver_failure_count", 0)
+        ),
+        root_obbt_model_build_count=getattr(
+            spatial, "root_obbt_model_build_count", 0
+        ),
+        root_obbt_native_reoptimization_count=getattr(
+            spatial, "root_obbt_native_reoptimization_count", 0
         ),
         root_cycle_sdp_solver_error_count=getattr(
             spatial, "root_cycle_sdp_solver_error_count", 0
@@ -4408,6 +4556,8 @@ def _oracle_record(
     ac_balance_residual,
     ac_limit_violation,
     obbt_solver_failure_count=0,
+    obbt_model_build_count=0,
+    obbt_native_reoptimization_count=0,
     wall_seconds=0.0,
     worker_error=None,
     frontier_leaf_count=None,
@@ -4417,6 +4567,8 @@ def _oracle_record(
     root_obbt_problem_count=0,
     root_cycle_cut_count=0,
     root_obbt_solver_failure_count=0,
+    root_obbt_model_build_count=0,
+    root_obbt_native_reoptimization_count=0,
     root_phase_wall_seconds=0.0,
     branch_phase_wall_seconds=0.0,
     continuation_wall_fraction=None,
@@ -4478,6 +4630,8 @@ def _oracle_record(
         ac_limit_violation=ac_limit_violation,
         leaf_nodes=leaf_nodes,
         obbt_solver_failure_count=obbt_solver_failure_count,
+        obbt_model_build_count=obbt_model_build_count,
+        obbt_native_reoptimization_count=obbt_native_reoptimization_count,
         ac_status=ac_status,
         wall_seconds=wall_seconds,
         worker_error=worker_error,
@@ -4488,6 +4642,10 @@ def _oracle_record(
         root_obbt_problem_count=root_obbt_problem_count,
         root_cycle_cut_count=root_cycle_cut_count,
         root_obbt_solver_failure_count=root_obbt_solver_failure_count,
+        root_obbt_model_build_count=root_obbt_model_build_count,
+        root_obbt_native_reoptimization_count=(
+            root_obbt_native_reoptimization_count
+        ),
         cycle_sdp_solver_error_count=cycle_sdp_solver_error_count,
         cycle_sdp_skipped_cycle_count=cycle_sdp_skipped_cycle_count,
         root_cycle_sdp_solver_error_count=root_cycle_sdp_solver_error_count,
@@ -4542,6 +4700,10 @@ def _root_only_oracle_view(
         parametric_obbt_cut_count=node.parametric_obbt_cut_count,
         leaf_nodes=dual_nodes,
         obbt_solver_failure_count=oracle.root_obbt_solver_failure_count,
+        obbt_model_build_count=oracle.root_obbt_model_build_count,
+        obbt_native_reoptimization_count=(
+            oracle.root_obbt_native_reoptimization_count
+        ),
         cycle_sdp_solver_error_count=oracle.root_cycle_sdp_solver_error_count,
         cycle_sdp_skipped_cycle_count=oracle.root_cycle_sdp_skipped_cycle_count,
         wall_seconds=oracle.root_phase_wall_seconds,

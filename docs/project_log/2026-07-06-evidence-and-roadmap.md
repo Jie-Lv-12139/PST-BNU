@@ -4133,3 +4133,52 @@ large run for a valid decomposition.
   `2dc468bf5ae7baa967371791930cda5891d25f3b7c64045b1fab957a668a5e36`.
   The registered no-retry rule remains binding: no unchanged rerun, added wall
   time, scenario sweep, or hybrid patch is authorized from this result.
+
+## 2026-07-19 Native Gurobi OBBT And Reusable SOCP Workspaces
+
+- Profiling the negative case30 run identified model construction, not the
+  tiny factorized master, as the primary solver overhead. That run attempted
+  16,798 ordinary OBBT targets and generated 2,477 pOBBT rows. The accelerated
+  path therefore leaves the Luo/Kocuk mathematics unchanged and changes two
+  realizations: ordinary fixed-tap OBBT is one native Gurobi convex-QCP model
+  per spatial node with objective re-optimization, while each scenario pOBBT
+  pool is one DPP-compliant CLARABEL SOCP with parameter updates.
+- `GUROBI_NATIVE` does not call the CVXPY Kocuk-node builder for ordinary OBBT.
+  It retains the same voltage/generator bounds, fixed-tap branch coefficients,
+  edge SOCs, thermal limits, EC rows, AT envelopes, evaluated pOBBT rows, and
+  power balances. Only cost epigraphs that do not restrict the c/s projection
+  are eliminated. Every update uses an outward-displaced global Gurobi
+  objective bound. The case30 runner uses four scenario workers and one Gurobi
+  thread per worker, avoiding nested 16-thread oversubscription.
+- Dual-producing pOBBT, Luo recourse, and Kocuk leaf-certificate solves remain
+  on the audited CLARABEL SOCP path. A case30 root audit through CVXPY/Gurobi
+  had an approximately `8.83e-2` primal-dual discrepancy and no acceptable
+  complete dual, versus approximately `2.21e-6` for CLARABEL. Replacing those
+  rows with raw Gurobi QCP duals would therefore weaken the proof chain and is
+  explicitly rejected. The reusable pOBBT workspace preserves the existing
+  strict dual audit rather than treating the number of generated rows as cut
+  validity evidence.
+- Focused performance gates are positive. On case5, 24 ordinary OBBT targets
+  fall from `2.206 s` and 24 builds to `0.040 s`, one build, and 24 native
+  re-optimizations. On a selected case30 16-target gate they fall from
+  `9.895 s` to `0.275 s`. Reusable pOBBT pools give `6.06x` on case5 and
+  `6.16x` on case30, each with one build, complete dual audits, and no failed
+  cut.
+- A bounded integrated case30 root gate uses the frozen 12-scenario seed
+  `2026080111`, its maximum-aggregate-load scenario, screened tap `(1,0)`, one
+  spatial node, eight cut rounds, a 300-second outer cap, and a 30-second AC
+  cap. Native Gurobi completes all 164 OBBT targets with one build and 164
+  re-optimizations in `39.495 s`; status, spatial coverage, leaf dual, and AC
+  physics all pass, with LB/UB `7885.961751511 / 7885.962844190`, relative gap
+  `1.386e-7`, maximum dual gap `1.642e-8`, AC balance residual `1.231e-12`, and
+  zero limit violation. The CLARABEL control takes `112.280 s` and reaches 120
+  OBBT targets/builds under the identical fixed OBBT sub-budget; it also passes
+  with the same UB and LB `7885.961864537`. The native path therefore reduces
+  root wall time by `64.8%` (`2.84x`) while completing 36.7% more OBBT targets.
+- Main-phase spatial tolerance now defaults to
+  `max(1e-7, outer_relative_gap_tolerance)` rather than an unconditional
+  `1e-7`; the final branching certificate remains independently strict at
+  `1e-6`. Seventy-two focused Kocuk/Luo/wall-budget/congestion tests pass.
+  This is a validated performance milestone, not case30 decomposition closure:
+  no unchanged 8,200-second rerun has been made, full-loop repeated timing is
+  still pending, and the project remains `PARTIAL / NOT READY FOR TRANS`.

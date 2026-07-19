@@ -186,6 +186,8 @@ class MatpowerPerspectiveOBBTPool:
     solver_failure_count: int
     time_limit_reached: bool
     wall_seconds: float
+    model_build_count: int = 0
+    reoptimization_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -529,9 +531,17 @@ class _PerspectiveModel:
     objective_constant: float
     objective_sign: float
     selector_block_sizes: tuple[int, ...]
+    objective_parameter: cp.Parameter | None = None
     artificial_slack: Any | None = None
     artificial_penalty: float = 0.0
     softened_constraint_count: int = 0
+
+
+@dataclass(frozen=True)
+class _ReusablePerspectiveOBBTProblem:
+    study: MatpowerPSTCase
+    model: _PerspectiveModel
+    objective_parameter: cp.Parameter
 
 
 def build_matpower_perspective_root_floor(
@@ -598,6 +608,31 @@ def build_matpower_perspective_obbt_pool(
         core_weight,
         anchor_interaction_order,
     )
+    start = time.perf_counter()
+    deadline = start + wall_limit if wall_limit is not None else None
+    workspace = _build_reusable_obbt_problem(
+        study,
+        anchors[0],
+        spatial_bounds,
+    )
+    remaining = (
+        deadline - time.perf_counter()
+        if deadline is not None else None
+    )
+    if remaining is not None and remaining <= 0.0:
+        return MatpowerPerspectiveOBBTPool(
+            status="TIME_LIMIT",
+            variable_names=names,
+            cuts=(),
+            anchor_count=len(anchors),
+            max_dual_objective_gap=float("inf"),
+            attempted_problem_count=0,
+            solver_failure_count=0,
+            time_limit_reached=True,
+            wall_seconds=time.perf_counter() - start,
+            model_build_count=1,
+            reoptimization_count=0,
+        )
     batch = run_perspective_batch(
         (
             (anchor, variable_name, sense)
@@ -605,15 +640,14 @@ def build_matpower_perspective_obbt_pool(
             for variable_name in names
             for sense in ("lower", "upper")
         ),
-        lambda task, deadline: _solve_obbt_cut_with_gap(
-            study,
+        lambda task, deadline: _solve_reusable_obbt_cut_with_gap(
+            workspace,
             task[0],
-            bounds=spatial_bounds,
             variable_name=task[1],
             sense=task[2],
             deadline=deadline,
         ),
-        max_wall_seconds=wall_limit,
+        max_wall_seconds=remaining,
     )
     cuts = tuple(value[0] for value in batch.solved)
     gaps = tuple(value[1] for value in batch.solved)
@@ -633,7 +667,9 @@ def build_matpower_perspective_obbt_pool(
         attempted_problem_count=batch.attempted_problem_count,
         solver_failure_count=batch.solver_failure_count,
         time_limit_reached=batch.time_limit_reached,
-        wall_seconds=batch.wall_seconds,
+        wall_seconds=time.perf_counter() - start,
+        model_build_count=1,
+        reoptimization_count=batch.attempted_problem_count,
     )
 
 
@@ -1049,6 +1085,89 @@ def _solve_obbt_cut_with_gap(
         cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
         cycle_sdp_cuts=tuple(cycle_sdp_cuts),
     )
+    return _solve_built_obbt_cut_with_gap(
+        model,
+        variable_name=variable_name,
+        sense=sense,
+        deadline=deadline,
+    )
+
+
+def _build_reusable_obbt_problem(
+    study: MatpowerPSTCase,
+    initial_anchor: Sequence[float],
+    bounds: Bounds,
+    *,
+    parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
+    cycle_mccormick_cuts: Sequence[Any] = (),
+    cycle_sdp_cuts: Sequence[Any] = (),
+) -> _ReusablePerspectiveOBBTProblem:
+    names = _x_names(study)
+    objective_parameter = cp.Parameter(
+        len(names),
+        value=np.zeros(len(names)),
+        name="matpower_perspective_obbt_objective",
+    )
+    model = _build_problem(
+        study,
+        _normalise_anchor(study, initial_anchor),
+        bounds,
+        variable_name=None,
+        sense="lower",
+        parametric_obbt_cuts=tuple(parametric_obbt_cuts),
+        cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
+        cycle_sdp_cuts=tuple(cycle_sdp_cuts),
+        objective_parameter=objective_parameter,
+    )
+    if not model.problem.is_dpp():
+        raise ValueError("reusable perspective OBBT model must satisfy DPP")
+    return _ReusablePerspectiveOBBTProblem(
+        study=study,
+        model=model,
+        objective_parameter=objective_parameter,
+    )
+
+
+def _solve_reusable_obbt_cut_with_gap(
+    workspace: _ReusablePerspectiveOBBTProblem,
+    y_anchor: Sequence[float],
+    *,
+    variable_name: str,
+    sense: Literal["lower", "upper"],
+    deadline: float | None,
+):
+    anchor = _normalise_anchor(workspace.study, y_anchor)
+    try:
+        variable_index = workspace.model.x_names.index(variable_name)
+    except ValueError as exc:
+        raise ValueError(
+            f"unknown perspective variable: {variable_name}"
+        ) from exc
+    sign = 1.0 if sense == "lower" else -1.0
+    objective = np.zeros(len(workspace.model.x_names))
+    objective[variable_index] = sign
+    workspace.model.selector_parameter.value = np.asarray(anchor)
+    workspace.objective_parameter.value = objective
+    current_model = replace(
+        workspace.model,
+        y_anchor=anchor,
+        objective_sign=sign,
+    )
+    return _solve_built_obbt_cut_with_gap(
+        current_model,
+        variable_name=variable_name,
+        sense=sense,
+        deadline=deadline,
+    )
+
+
+def _solve_built_obbt_cut_with_gap(
+    model: _PerspectiveModel,
+    *,
+    variable_name: str,
+    sense: Literal["lower", "upper"],
+    deadline: float | None,
+):
     time_limit_seconds = (
         deadline - time.perf_counter()
         if deadline is not None else None
@@ -1167,6 +1286,7 @@ def _build_problem(
     cycle_mccormick_cuts: Sequence[Any] = (),
     cycle_sdp_cuts: Sequence[Any] = (),
     artificial_penalty: float | None = None,
+    objective_parameter: cp.Parameter | None = None,
 ) -> _PerspectiveModel:
     layout = study.selector_layout
     names = _x_names(study)
@@ -1207,9 +1327,16 @@ def _build_problem(
         tuple(parametric_obbt_cuts),
         parametric_constraints,
     )
-    objective, objective_constant, objective_sign = _perspective_objective(
-        study, variables, names, variable_name, sense
-    )
+    if objective_parameter is None:
+        objective, objective_constant, objective_sign = _perspective_objective(
+            study, variables, names, variable_name, sense
+        )
+    else:
+        if tuple(objective_parameter.shape) != (len(names),):
+            raise ValueError("perspective objective parameter width mismatch")
+        objective = cp.sum(cp.multiply(objective_parameter, x))
+        objective_constant = 0.0
+        objective_sign = 1.0
     artificial_slack = None
     softened_constraint_count = 0
     if artificial_penalty is None:
@@ -1272,6 +1399,7 @@ def _build_problem(
         objective_constant=objective_constant,
         objective_sign=objective_sign,
         selector_block_sizes=layout.block_sizes,
+        objective_parameter=objective_parameter,
         artificial_slack=artificial_slack,
         artificial_penalty=(
             0.0 if artificial_penalty is None else artificial_penalty

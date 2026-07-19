@@ -58,6 +58,19 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             signature.parameters["ac_solver_threads_per_worker"].default,
             1,
         )
+        self.assertEqual(
+            signature.parameters["obbt_solver_name"].default,
+            "CLARABEL",
+        )
+        self.assertEqual(
+            signature.parameters["obbt_solver_threads"].default,
+            1,
+        )
+        self.assertIsNone(
+            signature.parameters[
+                "main_oracle_relative_gap_tolerance"
+            ].default
+        )
         for invalid in (None, True, 0.0, -1.0, math.inf, -math.inf, math.nan, "bad"):
             with self.subTest(invalid=invalid):
                 with self.assertRaisesRegex(ValueError, "oracle AC time limit"):
@@ -72,6 +85,49 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                         object(),
                         perspective_obbt_wall_fraction=invalid,
                     )
+
+    def test_executor_threads_native_obbt_and_exploratory_gap_into_task(self):
+        context = _context("scenario_0")
+        captured = []
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="auto",
+            ac_solver_threads_per_worker=1,
+            obbt_solver_name="GUROBI_NATIVE",
+            obbt_solver_threads=2,
+            main_oracle_relative_gap_tolerance=1e-4,
+        )
+
+        def execute(task):
+            captured.append(task)
+            return luo_module._incomplete_scenario_oracle(
+                task.context,
+                task.tap_vector,
+                task.method,
+                status="TEST",
+            )
+
+        with patch.object(
+            luo_module,
+            "_execute_scenario_oracle_task",
+            side_effect=execute,
+        ):
+            executor.solve_batch(
+                (context,),
+                (0,),
+                "M",
+                3,
+                1.0,
+                max_wall_seconds=1.0,
+            )
+
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(captured[0].obbt_solver_name, "GUROBI_NATIVE")
+        self.assertEqual(captured[0].obbt_solver_threads, 2)
+        self.assertEqual(
+            captured[0].main_oracle_relative_gap_tolerance,
+            1e-4,
+        )
 
     def test_parallel_resource_contract_validation(self):
         for invalid in (None, True, False, 0, -1, 1.5, "2"):

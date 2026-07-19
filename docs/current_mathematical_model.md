@@ -44,7 +44,7 @@ second-stage AC/SOCP recourse equations.
 | theory item | active code modules |
 | --- | --- |
 | Luo first-stage master, all-scenario oracle scheduling, scenario cuts, CGLP, ambiguity aggregation, and outer loop | `matpower_luo_master.py`, `matpower_cglp.py`, `luo_mehrotra_decomposition.py`, `matpower_luo.py`, `matpower_luo_support.py` |
-| Kocuk lifted SOCP, EC/AT and cycle separation, OBBT, spatial branching, and terminal box cover | `matpower_socp.py`, `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` |
+| Kocuk lifted SOCP, EC/AT and cycle separation, OBBT, spatial branching, and terminal box cover | `matpower_socp.py`, `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_native_obbt.py`, `matpower_spatial_bnb.py` |
 | Mainline parameterized perspective, native canonical-SOCP dual-face selection, and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_dual_selection.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
 | All-`y` spatial-leaf hard/complete recourse dual rows, inherited-partition reference separation, feasibility regions, full-leaf CGLP, transfer matrix, and registered ablation | `matpower_leaf_parametric.py`, `matpower_cut_transfer.py`, `matpower_partition_transfer_ablation.py`, `matpower_perspective.py`, `matpower_cglp.py`, `matpower_luo.py` |
 | PST first-stage selector and tap-dependent second-stage AC/SOCP coefficients | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py`, `matpower_direct_disjunction.py` |
@@ -1542,9 +1542,67 @@ with the tightened box. Reports expose `obbt_dual_improvement`,
 dual update is below the numerical threshold, it is reported as
 `KOCUK_DUAL_BASED_OBBT_NO_IMPROVEMENT`, not as closure evidence.
 
+### Solver Realization Of OBBT
+
+The accelerated ordinary OBBT path changes the solver realization, not the
+Kocuk feasible set. For fixed tap `y`, spatial box `B`, and the retained
+parameterized rows `R y + Q x >= s`, let `F_K(y,B)` denote the same lifted
+SOCP/EC/AT feasible region used by the fixed-tap node. For every target
+`x_j in {c_ij,s_ij}`, ordinary OBBT computes
+
+```text
+l_j^+ = max{l_j, inf{x_j : x in F_K(y,B)}}
+u_j^+ = min{u_j, sup{x_j : x in F_K(y,B)}}.
+```
+
+`GUROBI_NATIVE` constructs `F_K(y,B)` directly as one continuous convex QCP,
+without CVXPY, and then changes only the linear objective for all lower/upper
+targets. One model is built per spatial node and is re-optimized for every
+target. Convex edge SOCs use the radius/difference representation, thermal
+limits use convex quadratic rows, and all voltage, generator, power-balance,
+EC, AT, and evaluated pOBBT rows are unchanged. The quadratic generation-cost
+epigraph variables are omitted only in this c/s projection: each such epigraph
+is unbounded above and appears in neither the OBBT objective nor another
+physical constraint, so existentially eliminating it leaves the projection
+onto `(v,pg,qg,c,s,theta)` exactly unchanged.
+
+The bound update uses Gurobi's global `ObjBound`, displaced outward by an
+absolute-plus-relative numerical margin. A primal incumbent is never used as
+a lower bound for minimization or an upper bound for maximization. Under a
+wall limit, a finite outward-displaced objective bound remains a valid partial
+OBBT update; otherwise that target is left at its incoming box bound. A native
+solver failure falls back visibly to the existing CLARABEL formulation rather
+than silently accepting an uncertified number.
+
+The dual-producing layers remain distinct. Ordinary OBBT needs valid objective
+bounds but no selector derivative, so native Gurobi is sufficient. Perspective
+pOBBT and Luo/Kocuk leaf rows need complete, audited conic duals to form global
+`y`-affine cuts. They therefore retain the CLARABEL canonical SOCP path. The
+pOBBT pool now builds one DPP-compliant parameterized SOCP per scenario and
+changes its selector and objective parameters across all anchor/variable/sense
+solves; it does not rebuild one CVXPY model per cut. Kocuk generation-cost node
+solves and final leaf dual certificates also remain on the audited SOCP path.
+Thus the implementation is not claimed to be globally CVXPY-free, and raw
+Gurobi QCP duals are not substituted for Luo cut certificates.
+
+Main-loop spatial accuracy is matched conservatively to the requested outer
+accuracy. Unless explicitly overridden,
+
+```text
+epsilon_main = max(1e-7, epsilon_outer),
+```
+
+instead of the former unconditional `1e-7` solve at every master iteration.
+The independent final branching certificate still uses `1e-6`. Every partial
+tree lower bound and every accepted cut remains solver-backed and valid; the
+looser main-phase tolerance can weaken progress but cannot raise a lower bound
+invalidly. No hybrid master, heuristic cut, or additional physical assumption
+is introduced by these solver controls.
+
 The oracle exposes `KOCUK_RING_ALL_IMPLEMENTED_CALLBACK_POLICY`, a
 single solver-backed callback profile that enables the implemented Kocuk
-components together: optimization-based OBBT, dual-based OBBT row reuse,
+components together: optimization-based OBBT, dual-based OBBT row reuse when
+the selected OBBT backend supplies audited box duals,
 dynamic AT-envelope callbacks, discretized SEP(M_C^D), SEP(S), and the
 combined SEP(M_D,S) cycle callback before spatial branching. The current ring
 validation report runs this policy directly on the nonzero-tap ring demo. The

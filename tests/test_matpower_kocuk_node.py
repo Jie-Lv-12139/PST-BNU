@@ -20,6 +20,7 @@ from pst_decomp.matpower_obbt import (
     MatpowerOBBTResult,
     solve_matpower_obbt_bounds,
 )
+from pst_decomp.parametric_obbt import ParametricOBBTCut
 from pst_decomp import matpower_obbt as matpower_obbt_module
 from pst_decomp import matpower_kocuk as matpower_kocuk_module
 from pst_decomp import matpower_spatial_bnb as matpower_spatial_bnb_module
@@ -158,6 +159,91 @@ class MatpowerKocukNodeTests(unittest.TestCase):
                 for call in solve_node.call_args_list
             },
             {0, 2},
+        )
+
+    def test_native_gurobi_obbt_reuses_one_model_without_cvxpy_solves(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        clarabel = solve_matpower_obbt_bounds(
+            study,
+            (-2,),
+            bounds,
+            branch_indices=(0, 2),
+            use_dual_improvement=False,
+        )
+
+        with patch.object(
+            matpower_obbt_module,
+            "solve_matpower_kocuk_node",
+            side_effect=AssertionError("native OBBT used the CVXPY fallback"),
+        ):
+            native = solve_matpower_obbt_bounds(
+                study,
+                (-2,),
+                bounds,
+                branch_indices=(0, 2),
+                use_dual_improvement=False,
+                solver_name="GUROBI_NATIVE",
+            )
+
+        self.assertEqual(native.solver_name, "GUROBI_NATIVE")
+        self.assertEqual(native.model_build_count, 1)
+        self.assertEqual(native.native_reoptimization_count, 8)
+        self.assertEqual(native.problem_count, 8)
+        self.assertEqual(native.solver_failure_count, 0)
+        self.assertFalse(native.time_limit_reached)
+        for branch_index in (0, 2):
+            for variable_name in ("cij", "sij"):
+                key = f"{variable_name}_{branch_index}"
+                native_lower, native_upper = native.bounds[key]
+                clarabel_lower, clarabel_upper = clarabel.bounds[key]
+                self.assertAlmostEqual(
+                    native_lower,
+                    clarabel_lower,
+                    delta=1e-5,
+                )
+                self.assertAlmostEqual(
+                    native_upper,
+                    clarabel_upper,
+                    delta=1e-5,
+                )
+                self.assertGreaterEqual(native_lower, bounds[key][0] - 1e-12)
+                self.assertLessEqual(native_upper, bounds[key][1] + 1e-12)
+
+    def test_native_gurobi_obbt_embeds_parametric_bound_rows(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        selector_width = study.selector_layout.width
+        imposed_lower = bounds["cij_0"][0] + 0.2
+        cut = ParametricOBBTCut(
+            sense="lower",
+            variable_name="cij_0",
+            variable_index=0,
+            bound_coefficients=(0.0,) * selector_width,
+            bound_constant=imposed_lower,
+            r_coefficients=(0.0,) * selector_width,
+            q_coefficients=(),
+            rhs=0.0,
+            dual=(),
+            source_dual_status="test_fixture",
+        )
+
+        result = solve_matpower_obbt_bounds(
+            study,
+            (-2,),
+            bounds,
+            branch_indices=(0,),
+            parametric_obbt_cuts=(cut,),
+            use_dual_improvement=False,
+            solver_name="GUROBI_NATIVE",
+        )
+
+        self.assertEqual(result.solver_name, "GUROBI_NATIVE")
+        self.assertEqual(result.model_build_count, 1)
+        self.assertEqual(result.native_reoptimization_count, 4)
+        self.assertGreaterEqual(
+            result.bounds["cij_0"][0],
+            imposed_lower - 1e-5,
         )
 
     def test_kocuk_cut_loop_stops_before_next_round_at_wall_deadline(self):
@@ -1200,6 +1286,11 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         )
 
         self.assertEqual(pool.status, "PASS")
+        self.assertEqual(pool.model_build_count, 1)
+        self.assertEqual(
+            pool.reoptimization_count,
+            pool.attempted_problem_count,
+        )
         self.assertEqual(study.selector_layout.width, 6)
         self.assertTrue(pool.cuts)
         self.assertTrue(
@@ -1216,6 +1307,45 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             all(row.category == "parametric_obbt" for row in parametric_rows)
         )
         self.assertEqual(node.missing_dual_constraint_count, 0)
+
+    def test_reused_perspective_obbt_cuts_are_valid_at_every_two_pst_tap(self):
+        study = build_two_pst_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        pool = build_matpower_perspective_obbt_pool(
+            study,
+            bounds=bounds,
+            core_weight=0.9,
+            variable_names=("cij_5",),
+        )
+        lower_cuts = tuple(cut for cut in pool.cuts if cut.sense == "lower")
+        upper_cuts = tuple(cut for cut in pool.cuts if cut.sense == "upper")
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(pool.model_build_count, 1)
+        for tap_vector in study.tap_vectors():
+            selector = study.selector_layout.encode(tap_vector)
+            lower_node = solve_matpower_kocuk_node(
+                study,
+                tap_vector,
+                bounds,
+                objective_variable=("cij", 5),
+                objective_sense="min",
+            )
+            upper_node = solve_matpower_kocuk_node(
+                study,
+                tap_vector,
+                bounds,
+                objective_variable=("cij", 5),
+                objective_sense="max",
+            )
+            self.assertLessEqual(
+                max(cut.bound_value(selector) for cut in lower_cuts),
+                lower_node.c_values[5] + 1e-4,
+            )
+            self.assertGreaterEqual(
+                min(cut.bound_value(selector) for cut in upper_cuts),
+                upper_node.c_values[5] - 1e-4,
+            )
 
 
 if __name__ == "__main__":

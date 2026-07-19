@@ -83,6 +83,8 @@ class MatpowerFixedTapSpatialBNBResult:
     max_dual_objective_gap: float
     parametric_obbt_cut_count: int
     obbt_solver_failure_count: int = 0
+    obbt_model_build_count: int = 0
+    obbt_native_reoptimization_count: int = 0
     min_cycle_sdp_eigenvalue: float = float("inf")
     cycle_mccormick_cut_count: int = 0
     cycle_discretized_mccormick_cut_count: int = 0
@@ -94,6 +96,8 @@ class MatpowerFixedTapSpatialBNBResult:
     root_obbt_problem_count: int = 0
     root_cycle_cut_count: int = 0
     root_obbt_solver_failure_count: int = 0
+    root_obbt_model_build_count: int = 0
+    root_obbt_native_reoptimization_count: int = 0
     root_phase_wall_seconds: float = 0.0
     branch_phase_wall_seconds: float = 0.0
     continuation_wall_fraction: float | None = None
@@ -134,6 +138,8 @@ def solve_matpower_fixed_tap_spatial_bnb(
     ac_solve_options: MatpowerACOPFSolveOptions | None = None,
     ac_warm_start: MatpowerACOPFWarmStart | None = None,
     solver_name: str = "CLARABEL",
+    obbt_solver_name: str = "CLARABEL",
+    obbt_solver_threads: int = 1,
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     max_wall_seconds: float | None = None,
     continuation_wall_fraction: float | None = None,
@@ -190,6 +196,8 @@ def solve_matpower_fixed_tap_spatial_bnb(
         max_cut_rounds=max_cut_rounds,
         cut_tolerance=cut_tolerance,
         solver_name=solver_name,
+        obbt_solver_name=obbt_solver_name,
+        obbt_solver_threads=obbt_solver_threads,
         parametric_obbt_cuts=parametric_obbt_cuts,
         obbt_branch_indices=None,
         cycle_branch_indices=None,
@@ -372,6 +380,8 @@ def solve_matpower_fixed_tap_spatial_bnb(
                 max_cut_rounds=max_cut_rounds,
                 cut_tolerance=cut_tolerance,
                 solver_name=solver_name,
+                obbt_solver_name=obbt_solver_name,
+                obbt_solver_threads=obbt_solver_threads,
                 parametric_obbt_cuts=parametric_obbt_cuts,
                 obbt_branch_indices=local_obbt_branch_indices,
                 cycle_branch_indices=(
@@ -516,6 +526,8 @@ def _solve_node(
     max_cut_rounds,
     cut_tolerance,
     solver_name,
+    obbt_solver_name,
+    obbt_solver_threads,
     parametric_obbt_cuts,
     obbt_branch_indices,
     cycle_branch_indices,
@@ -544,6 +556,8 @@ def _solve_node(
             parametric_obbt_cuts=parametric_obbt_cuts,
             branch_indices=obbt_branch_indices,
             max_wall_seconds=obbt_budget,
+            solver_name=obbt_solver_name,
+            solver_threads=obbt_solver_threads,
         )
         solve_bounds = obbt.bounds
     remaining = _remaining_seconds(deadline)
@@ -656,7 +670,9 @@ def _coverage(root, leaves) -> SpatialTreeCertificate:
 
 def _metrics_from_solve(
     solve: _NodeSolve,
-) -> tuple[int, int, int, int, int, int, int, int, int, int, int, float]:
+) -> tuple[
+    int, int, int, int, int, int, int, int, int, int, int, int, int, float
+]:
     obbt = solve.obbt
     return (
         obbt.problem_count if obbt is not None else 0,
@@ -670,6 +686,8 @@ def _metrics_from_solve(
         obbt.solver_failure_count if obbt is not None else 0,
         getattr(solve.loop, "cycle_sdp_solver_error_count", 0),
         getattr(solve.loop, "cycle_sdp_skipped_cycle_count", 0),
+        obbt.model_build_count if obbt is not None else 0,
+        obbt.native_reoptimization_count if obbt is not None else 0,
         solve.loop.min_cycle_sdp_eigenvalue,
     )
 
@@ -729,7 +747,7 @@ def _result(
     root_metrics = (
         _metrics_from_solve(root_solve)
         if root_solve is not None
-        else (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, math.inf)
+        else (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, math.inf)
     )
     return MatpowerFixedTapSpatialBNBResult(
         status=status,
@@ -759,7 +777,9 @@ def _result(
         ),
         parametric_obbt_cut_count=parametric_obbt_cut_count,
         obbt_solver_failure_count=metrics[8],
-        min_cycle_sdp_eigenvalue=metrics[11],
+        obbt_model_build_count=metrics[11],
+        obbt_native_reoptimization_count=metrics[12],
+        min_cycle_sdp_eigenvalue=metrics[13],
         cycle_mccormick_cut_count=metrics[3],
         cycle_discretized_mccormick_cut_count=metrics[4],
         cycle_sdp_cut_count=metrics[5],
@@ -770,6 +790,8 @@ def _result(
         root_obbt_problem_count=root_metrics[0],
         root_cycle_cut_count=sum(root_metrics[3:6]),
         root_obbt_solver_failure_count=root_metrics[8],
+        root_obbt_model_build_count=root_metrics[11],
+        root_obbt_native_reoptimization_count=root_metrics[12],
         root_phase_wall_seconds=root_phase_wall_seconds,
         branch_phase_wall_seconds=max(
             0.0,

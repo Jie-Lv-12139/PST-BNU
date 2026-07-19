@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import math
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 from typing import Literal
 
+import cvxpy as cp
+import gurobipy as gp
 from cvxpy.error import SolverError
+from gurobipy import GRB
 
 from .matpower_kocuk import (
     MatpowerDualInventoryRow,
@@ -14,6 +17,7 @@ from .matpower_kocuk import (
     SOLVED_STATUSES,
     solve_matpower_kocuk_node,
 )
+from .matpower_native_obbt import build_native_gurobi_obbt_model
 from .matpower_network import MatpowerPSTCase
 from .parametric_obbt import ParametricOBBTCut
 from .spatial_branching import Bounds
@@ -51,6 +55,9 @@ class MatpowerOBBTResult:
     problem_results: tuple[MatpowerOBBTBoundResult, ...]
     dual_results: tuple[MatpowerDualOBBTResult, ...]
     time_limit_reached: bool = False
+    solver_name: str = "CLARABEL"
+    model_build_count: int = 0
+    native_reoptimization_count: int = 0
 
     @property
     def problem_count(self) -> int:
@@ -98,6 +105,47 @@ def solve_matpower_obbt_bounds(
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     branch_indices: tuple[int, ...] | None = None,
     max_wall_seconds: float | None = None,
+    solver_name: str = "CLARABEL",
+    solver_threads: int = 1,
+) -> MatpowerOBBTResult:
+    if solver_name in {"GUROBI_NATIVE", "GUROBI_REUSE"}:
+        return _solve_matpower_obbt_bounds_gurobi_native_reuse(
+            study,
+            tap_vector,
+            bounds,
+            improvement_tolerance=improvement_tolerance,
+            use_dual_improvement=use_dual_improvement,
+            parametric_obbt_cuts=parametric_obbt_cuts,
+            branch_indices=branch_indices,
+            max_wall_seconds=max_wall_seconds,
+            solver_threads=solver_threads,
+        )
+    if solver_name not in cp.installed_solvers():
+        raise ValueError(f"OBBT solver is not installed: {solver_name}")
+    return _solve_matpower_obbt_bounds_rebuild(
+        study,
+        tap_vector,
+        bounds,
+        improvement_tolerance=improvement_tolerance,
+        use_dual_improvement=use_dual_improvement,
+        parametric_obbt_cuts=parametric_obbt_cuts,
+        branch_indices=branch_indices,
+        max_wall_seconds=max_wall_seconds,
+        solver_name=solver_name,
+    )
+
+
+def _solve_matpower_obbt_bounds_rebuild(
+    study: MatpowerPSTCase,
+    tap_vector: tuple[int, ...],
+    bounds: Bounds,
+    *,
+    improvement_tolerance: float,
+    use_dual_improvement: bool,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...],
+    branch_indices: tuple[int, ...] | None,
+    max_wall_seconds: float | None,
+    solver_name: str,
 ) -> MatpowerOBBTResult:
     if improvement_tolerance < 0.0:
         raise ValueError("OBBT improvement tolerance must be nonnegative")
@@ -129,6 +177,7 @@ def solve_matpower_obbt_bounds(
                 objective_sense="min" if sense == "lower" else "max",
                 parametric_obbt_cuts=parametric_obbt_cuts,
                 time_limit_seconds=remaining,
+                solver_name=solver_name,
             )
         except SolverError:
             candidate_bounds, row = _apply_candidate(
@@ -191,7 +240,269 @@ def solve_matpower_obbt_bounds(
         problem_results=problem_results,
         dual_results=dual_results,
         time_limit_reached=time_limit_reached,
+        solver_name=solver_name,
+        model_build_count=len(problem_results),
     )
+
+
+def _solve_matpower_obbt_bounds_gurobi_native_reuse(
+    study: MatpowerPSTCase,
+    tap_vector: tuple[int, ...],
+    bounds: Bounds,
+    *,
+    improvement_tolerance: float,
+    use_dual_improvement: bool,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...],
+    branch_indices: tuple[int, ...] | None,
+    max_wall_seconds: float | None,
+    solver_threads: int,
+) -> MatpowerOBBTResult:
+    if improvement_tolerance < 0.0:
+        raise ValueError("OBBT improvement tolerance must be nonnegative")
+    if (
+        isinstance(solver_threads, bool)
+        or not isinstance(solver_threads, int)
+        or solver_threads <= 0
+    ):
+        raise ValueError("OBBT solver threads must be a positive integer")
+    wall_limit = _normalise_wall_limit(max_wall_seconds)
+    deadline = (
+        time.perf_counter() + wall_limit
+        if wall_limit is not None else None
+    )
+    taps = study.validate_tap_vector(tap_vector)
+    candidate_bounds: Bounds = dict(bounds)
+    target_branch_indices = _target_branch_indices(study, branch_indices)
+    targets = tuple(
+        (variable_name, variable_index, sense)
+        for variable_name in ("cij", "sij")
+        for variable_index in target_branch_indices
+        for sense in ("lower", "upper")
+    )
+    if not targets:
+        return MatpowerOBBTResult(
+            status="KOCUK_OBBT_NO_IMPROVEMENT",
+            bounds=candidate_bounds,
+            problem_results=(),
+            dual_results=(),
+            solver_name="GUROBI_NATIVE",
+        )
+
+    try:
+        remaining = _remaining_seconds(deadline)
+        if remaining is not None and remaining <= 0.0:
+            return MatpowerOBBTResult(
+                status="KOCUK_OBBT_TIME_LIMIT",
+                bounds=candidate_bounds,
+                problem_results=(),
+                dual_results=(),
+                time_limit_reached=True,
+                solver_name="GUROBI_NATIVE",
+            )
+        native = build_native_gurobi_obbt_model(
+            study,
+            taps,
+            bounds,
+            parametric_obbt_cuts=parametric_obbt_cuts,
+            solver_threads=solver_threads,
+            time_limit_seconds=remaining,
+        )
+    except gp.GurobiError:
+        remaining = _remaining_seconds(deadline)
+        if remaining is not None and remaining <= 0.0:
+            return MatpowerOBBTResult(
+                status="KOCUK_OBBT_TIME_LIMIT",
+                bounds=candidate_bounds,
+                problem_results=(),
+                dual_results=(),
+                time_limit_reached=True,
+                solver_name="GUROBI_NATIVE",
+                model_build_count=1,
+            )
+        fallback = _solve_matpower_obbt_bounds_rebuild(
+            study,
+            taps,
+            bounds,
+            improvement_tolerance=improvement_tolerance,
+            use_dual_improvement=use_dual_improvement,
+            parametric_obbt_cuts=parametric_obbt_cuts,
+            branch_indices=branch_indices,
+            max_wall_seconds=remaining,
+            solver_name="CLARABEL",
+        )
+        return replace(
+            fallback,
+            solver_name="GUROBI_NATIVE_TO_CLARABEL_FALLBACK",
+            model_build_count=fallback.model_build_count + 1,
+        )
+
+    native_model = native.model
+    problem_results: tuple[MatpowerOBBTBoundResult, ...] = ()
+    fallback_records: tuple[_SolveRecord, ...] = ()
+    time_limit_reached = False
+    native_reoptimizations = 0
+    fallback_model_builds = 0
+    for variable_name, variable_index, sense in targets:
+        remaining = _remaining_seconds(deadline)
+        if remaining is not None and remaining <= 0.0:
+            time_limit_reached = True
+            break
+        variable_array = (
+            native.c_variables
+            if variable_name == "cij" else native.s_variables
+        )
+        native_model.setObjective(
+            variable_array[variable_index],
+            GRB.MINIMIZE if sense == "lower" else GRB.MAXIMIZE,
+        )
+        if remaining is not None:
+            native_model.Params.TimeLimit = max(1e-6, remaining)
+        try:
+            native_model.optimize()
+            native_reoptimizations += 1
+            if native_model.Status == GRB.NUMERIC:
+                native_model.Params.BarHomogeneous = 1
+                native_model.reset(0)
+                native_model.optimize()
+                native_reoptimizations += 1
+            status = _gurobi_obbt_status(native_model.Status)
+            candidate = _safe_native_objective_bound(
+                native_model,
+                sense,
+            )
+            if status == "time_limit" and isfinite(candidate):
+                status = "time_limit_bound"
+        except gp.GurobiError:
+            status = "solver_error"
+            candidate = float("nan")
+
+        if status == "solver_error":
+            remaining = _remaining_seconds(deadline)
+            if remaining is not None and remaining <= 0.0:
+                status = "time_limit"
+                time_limit_reached = True
+                node = None
+            else:
+                fallback_model_builds += 1
+                try:
+                    node = solve_matpower_kocuk_node(
+                        study,
+                        taps,
+                        bounds,
+                        objective_variable=(variable_name, variable_index),
+                        objective_sense=(
+                            "min" if sense == "lower" else "max"
+                        ),
+                        parametric_obbt_cuts=parametric_obbt_cuts,
+                        time_limit_seconds=remaining,
+                        solver_name="CLARABEL",
+                    )
+                except SolverError:
+                    node = None
+            if node is not None:
+                status = node.solver_status
+                candidate = _target_value(
+                    node,
+                    variable_name,
+                    variable_index,
+                )
+                if status in SOLVED_STATUSES and isfinite(candidate):
+                    fallback_records += (
+                        _SolveRecord(
+                            variable_name,
+                            variable_index,
+                            sense,
+                            node,
+                        ),
+                    )
+
+        candidate_bounds, row = _apply_candidate(
+            candidate_bounds,
+            variable_name,
+            variable_index,
+            sense,
+            candidate,
+            status,
+            improvement_tolerance,
+        )
+        problem_results += (row,)
+        if _is_time_limit_status(status):
+            time_limit_reached = True
+            break
+
+    tightened = candidate_bounds
+    dual_results: tuple[MatpowerDualOBBTResult, ...] = ()
+    if use_dual_improvement:
+        for record in fallback_records:
+            tightened, dual_row = _apply_dual_candidate(
+                record,
+                bounds,
+                tightened,
+                improvement_tolerance,
+            )
+            dual_results += (dual_row,)
+    solver_failed = any(
+        result.solver_status == "solver_error"
+        for result in problem_results
+    )
+    improved = any(
+        result.improvement > 0.0 for result in problem_results
+    )
+    dual_improved = any(
+        result.improvement > 0.0 for result in dual_results
+    )
+    return MatpowerOBBTResult(
+        status=(
+            "KOCUK_OBBT_TIME_LIMIT"
+            if time_limit_reached
+            else "KOCUK_OBBT_PARTIAL_SOLVER_FAILURE"
+            if solver_failed
+            else "KOCUK_OBBT_WITH_DUAL_IMPROVEMENT"
+            if dual_improved
+            else "KOCUK_OBBT_TIGHTENED"
+            if improved
+            else "KOCUK_OBBT_NO_IMPROVEMENT"
+        ),
+        bounds=tightened,
+        problem_results=problem_results,
+        dual_results=dual_results,
+        time_limit_reached=time_limit_reached,
+        solver_name="GUROBI_NATIVE",
+        model_build_count=1 + fallback_model_builds,
+        native_reoptimization_count=native_reoptimizations,
+    )
+
+
+def _gurobi_obbt_status(status_code: int) -> str:
+    if status_code == GRB.OPTIMAL:
+        return "optimal"
+    if status_code in {
+        GRB.TIME_LIMIT,
+        GRB.ITERATION_LIMIT,
+        GRB.NODE_LIMIT,
+    }:
+        return "time_limit"
+    if status_code in {GRB.INFEASIBLE, GRB.INF_OR_UNBD}:
+        return "infeasible"
+    return "solver_error"
+
+
+def _safe_native_objective_bound(native_model: gp.Model, sense: str) -> float:
+    if native_model.Status not in {
+        GRB.OPTIMAL,
+        GRB.TIME_LIMIT,
+        GRB.ITERATION_LIMIT,
+        GRB.NODE_LIMIT,
+    }:
+        return float("nan")
+    try:
+        value = float(native_model.ObjBound)
+    except (AttributeError, gp.GurobiError):
+        return float("nan")
+    if not isfinite(value):
+        return float("nan")
+    safety = 1e-7 + 1e-8 * max(1.0, abs(value))
+    return value - safety if sense == "lower" else value + safety
 
 
 def _target_branch_indices(
@@ -235,7 +546,12 @@ def _remaining_seconds(deadline: float | None) -> float | None:
 
 
 def _is_time_limit_status(status: str) -> bool:
-    return str(status).lower() in {"user_limit", "time_limit", "timelimit"}
+    return str(status).lower() in {
+        "user_limit",
+        "time_limit",
+        "time_limit_bound",
+        "timelimit",
+    }
 
 
 def _target_value(node, variable_name: str, variable_index: int) -> float:
@@ -255,7 +571,8 @@ def _apply_candidate(
     key = f"{variable_name}_{variable_index}"
     lower, upper = bounds[key]
     old = lower if sense == "lower" else upper
-    if solver_status not in SOLVED_STATUSES or not isfinite(candidate):
+    valid_bound_statuses = SOLVED_STATUSES | {"time_limit_bound"}
+    if solver_status not in valid_bound_statuses or not isfinite(candidate):
         return bounds, MatpowerOBBTBoundResult(
             variable_name, variable_index, sense, solver_status,
             old, old, old, 0.0,
