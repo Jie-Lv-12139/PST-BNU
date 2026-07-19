@@ -4108,3 +4108,28 @@ large run for a valid decomposition.
   gate. The run is authorized only once at the frozen budget; failure remains
   `PARTIAL` and does not trigger an automatic retry. Sixteen congestion-stress
   and scale-screen tests pass after the runner change.
+
+## 2026-07-19 Case30 Pure-Transfer Recovery Negative Result
+
+- The one authorized fixed-budget run returns `PARTIAL` after `7873.606 s`.
+  It selects `(1,-1)` rather than the hash-sealed screen tap `(1,0)`, with
+  LB/UB `7170.905458994 / 7879.689286398` and an `8.995073%` relative gap.
+  It visits all nine tap vectors, so its full-oracle/reference coverage is
+  `9/9 = 100%` and it supplies no non-enumerative scale evidence.
+- The mathematical validity chain does not fail. Strict Luo, integrated
+  Kocuk-Luo, and the final three-node spatial branching certificate are
+  `PASS`; the selected tap is AC physical with maximum balance residual
+  `1.602e-12` and zero limit violation. The expected `(1,0)` tap is reached
+  late, when all 12 scenario AC rows return `WALL_TIME_LIMIT_NO_SOLUTION`.
+- Transfer strength is the binding failure. One partition round performs 67
+  leaf solves in `80.712 s` and retains its baseline cut, but the exact all-
+  scenario fractional family accepts zero master cuts and reports
+  `fractional_reanchor_PARTIAL`. There are 2,477 pOBBT rows, 10 pOBBT failures,
+  12 pOBBT time limits, and 12 leaf-parametric time limits. These counters force
+  `PARTIAL`; cut validity is not promoted into a scalability claim.
+- The compact committed evidence is
+  `pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main7400-certreserve800-fractional-face1-r1-summary.{json,md}`.
+  The 109,815,380-byte raw JSON remains local and untracked with SHA-256
+  `2dc468bf5ae7baa967371791930cda5891d25f3b7c64045b1fab957a668a5e36`.
+  The registered no-retry rule remains binding: no unchanged rerun, added wall
+  time, scenario sweep, or hybrid patch is authorized from this result.

@@ -3225,14 +3225,20 @@ dual rows, uncovered cut-backing leaves, required failures, and worker failures
 are zero. The `rho=0.2` half on this identical fingerprint is the remaining
 condition for calling the 12-row sensitivity pair closed.
 
-The predeclared `rho=0.2` recovery does not increase that run's `8200 s`
-budget. It activates one pure fractional inherited-partition round, with
-perspective and exact re-anchor order one. For the two three-level PST blocks
-the exact family has seven strictly fractional points. The runner now threads
-these controls and hard-gates partition reference, dual-selection, and fallback
-failures together with the existing leaf-parametric, strict Luo, integrated,
-spatial-certificate, expected-tap, and physical-AC checks. No hybrid row or
-new physical assumption is introduced.
+The predeclared `rho=0.2` recovery kept that run's `8200 s` budget and activated
+one pure fractional inherited-partition round, with perspective and exact
+re-anchor order one. For the two three-level PST blocks the exact family has
+seven strictly fractional points. The executed row is `PARTIAL`: it selects
+`(1,-1)` instead of the screened `(1,0)`, leaves LB/UB
+`7170.905458994 / 7879.689286398` and an `8.995073%` gap, and touches all
+`9/9` pure taps. Strict Luo, integrated Kocuk-Luo, the three-node final spatial
+certificate, and selected-tap AC physics pass, with `1.602e-12` maximum balance
+residual and zero limit violation. However, 67 partition leaf solves produce
+zero accepted fractional master cuts; the all-scenario round reports
+`fractional_reanchor_PARTIAL`, with 12 leaf-parametric time limits. Thus the
+validity chain remains intact but exact all-scenario fractional transfer does
+not scale under this fixed budget. No hybrid row or new physical assumption is
+introduced, and the registered no-retry rule forbids an unchanged rerun.
 
 ## Remaining Publication Gaps
 
@@ -3245,7 +3251,8 @@ The current status is deliberately split:
 - independent case30 OOS design screen: `PARTIAL / POSITIVE_FOR_REDESIGN`;
 - frozen case30 stress-DRO CALIBRATION/held-out TEST: `PASS` within the declared
   physical-AC-incumbent scope;
-- 12-scenario TRAIN sensitivity, `rho=0`: `PASS`; matching `rho=0.2`: pending;
+- 12-scenario TRAIN sensitivity, `rho=0`: `PASS`; matching `rho=0.2` pure-
+  transfer recovery: `PARTIAL / NEGATIVE_FIXED_BUDGET`;
 - scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
 
 The main remaining gates are:
@@ -3264,14 +3271,17 @@ The main remaining gates are:
    two-PST and case30 four/six-PST evidence remains negative, case57 activates a
    strict spatial tree without improving the root-only gap, and direct B2 is
    stronger and faster under the controlled budget on case57 and single-
-   scenario case118. The repeated multi-scenario suite must determine whether
-   the case14 gain persists beyond the exact small-case tier.
+   scenario case118. The 12-scenario case30 recovery also visits all `9/9`
+   taps and accepts no exact fractional re-anchor. The repeated multi-scenario
+   suite must therefore use a theoretically justified transfer revision before
+   testing whether the case14 gain persists beyond the exact small-case tier.
 3. **Scale and ablation.** The case30 and case57 four-PST 13-tap paths now run;
    case118 transfer is complete and rejects a bus-count-only crossover. The
    case14 baseline/Pareto/fractional/full pure-family ablation is complete and
-   credits order-three fractional re-anchors, not hybrid machinery. Add
-   scenario-count scaling, fixed-budget anytime LB/UB records, peak memory, and
-   at least three timed repetitions after warm-up only for the final method set.
+   credits order-three fractional re-anchors, not hybrid machinery. The first
+   12-scenario case30 fixed-budget transfer row is negative and must not be
+   repeated unchanged. Add further scenario-count scaling, peak memory, and
+   timed repetitions only after the final pure transfer formulation is frozen.
 4. **Uncertainty and DRO value.** The generic spatial G4 implementation exists,
    but its registered plans are blocked: they use the wrong case30 PST step and
    uncertainty mechanism, still resolve certificate/recovery reserve to zero, demand

@@ -21,6 +21,13 @@ ARTIFACT = (
     "pglib_case30_pst2_congestion_stress_distribution_ac_screen-"
     "n12-s2026080111.json"
 )
+TRANSFER_RECOVERY_SUMMARY = (
+    ROOT
+    / "results/experiments/"
+    "pglib_case30_pst2_congestion_stress_distribution_m_training-"
+    "n12-s2026080111-rho0p2-main7400-certreserve800-"
+    "fractional-face1-r1-summary.json"
+)
 EXPECTED_SHA256 = (
     "7ae8401167c8f80e6fc5ef2d41a9fccefe5132e73d2ae8f2901552ce33db1a83"
 )
@@ -116,6 +123,38 @@ class Case30StressScaleScreenArtifactTests(unittest.TestCase):
                 radius=0.0,
                 scenario_count=12,
                 seed=2026080111,
+            )
+
+    def test_pure_transfer_recovery_is_frozen_as_negative(self):
+        summary = json.loads(
+            TRANSFER_RECOVERY_SUMMARY.read_text(encoding="utf-8")
+        )
+        self.assertEqual(summary["status"], "PARTIAL")
+        self.assertEqual(summary["retry_status"], "NOT_AUTHORIZED")
+        self.assertEqual(summary["expected_screen_tap_vector"], [1, 0])
+        self.assertEqual(summary["best_tap_vector"], [1, -1])
+        self.assertEqual(summary["strict_luo_status"], "PASS")
+        self.assertEqual(summary["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(summary["branching_certificate_status"], "PASS")
+        self.assertEqual(
+            summary["full_oracle_and_reference_tap_fraction"],
+            1.0,
+        )
+        self.assertEqual(
+            summary["partition_fractional_reanchor_master_cut_count"],
+            0,
+        )
+        self.assertEqual(summary["partition_reference_failure_count"], 1)
+        self.assertEqual(
+            summary["partition_reference_failure_reasons"],
+            ["fractional_reanchor_PARTIAL"],
+        )
+        self.assertGreater(summary["relative_gap"], 0.08)
+        raw_path = ROOT / summary["raw_artifact_path"]
+        if raw_path.is_file():
+            self.assertEqual(
+                hashlib.sha256(raw_path.read_bytes()).hexdigest(),
+                summary["raw_artifact_sha256"],
             )
 
 

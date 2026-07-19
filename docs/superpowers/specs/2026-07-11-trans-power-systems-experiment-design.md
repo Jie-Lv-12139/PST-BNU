@@ -987,6 +987,19 @@ certificate, selected-tap AC coverage, leaf-parametric failures, and all new
 partition-reference failure/fallback counters pass in the same artifact.
 No extra wall time or automatic retry is authorized.
 
+The frozen run is now complete and is negative. It returns `PARTIAL` after
+`7873.606 s`, selects `(1,-1)` rather than the screened `(1,0)`, and leaves
+LB/UB `7170.905458994 / 7879.689286398`, or an `8.995073%` gap. Strict Luo,
+integrated Kocuk-Luo, the three-node final spatial certificate, and selected-
+tap AC physics all pass; the AC balance residual is `1.602e-12` with zero
+limit violation. The failure is transfer strength and budget allocation, not
+cut validity: the all-scenario exact fractional round performs 67 leaf solves
+but accepts `0/7` fractional master cuts, records
+`fractional_reanchor_PARTIAL`, and the main path touches all `9/9` tap vectors.
+The expected tap is reached only after all 12 scenario AC solves exhaust their
+budgets. This row therefore does not close the 12-scenario sensitivity pair or
+support a non-enumerative scaling claim. The no-retry rule remains binding.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting
