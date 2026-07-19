@@ -1600,6 +1600,12 @@ is unbounded above and appears in neither the OBBT objective nor another
 physical constraint, so existentially eliminating it leaves the projection
 onto `(v,pg,qg,c,s,theta)` exactly unchanged.
 
+The common publication matrix and G3 command surface exposes this choice as
+`obbt_solver_name` and `obbt_solver_threads`; its executable CLI defaults to
+`GUROBI_NATIVE` and one thread per scenario worker. Both values are written to
+the immutable run configuration, so a timed artifact cannot silently fall back
+to the CVXPY rebuild path or oversubscribe a declared core budget.
+
 The bound update uses Gurobi's global `ObjBound`, displaced outward by an
 absolute-plus-relative numerical margin. A primal incumbent is never used as
 a lower bound for minimization or an upper bound for maximization. Under a

@@ -82,6 +82,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--ac-solver-threads-per-worker", type=int, default=1)
     parser.add_argument(
+        "--obbt-solver-name",
+        choices=("CLARABEL", "GUROBI_NATIVE"),
+        default="GUROBI_NATIVE",
+    )
+    parser.add_argument("--obbt-solver-threads", type=int, default=1)
+    parser.add_argument(
         "--perspective-obbt-wall-fraction",
         type=float,
         default=0.5,
@@ -197,6 +203,8 @@ def main() -> None:
         scenario_parallel_workers=args.scenario_parallel_workers,
         scenario_parallel_backend=args.scenario_parallel_backend,
         ac_solver_threads_per_worker=args.ac_solver_threads_per_worker,
+        obbt_solver_name=args.obbt_solver_name,
+        obbt_solver_threads=args.obbt_solver_threads,
         perspective_obbt_wall_fraction=args.perspective_obbt_wall_fraction,
         perspective_anchor_interaction_order=(
             args.perspective_anchor_interaction_order

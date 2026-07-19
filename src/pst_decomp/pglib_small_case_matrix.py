@@ -626,6 +626,8 @@ def run_named_publication_matrix(
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: str = "auto",
     ac_solver_threads_per_worker: int = 1,
+    obbt_solver_name: str = "CLARABEL",
+    obbt_solver_threads: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     perspective_anchor_interaction_order: int = 1,
     fractional_reanchor_interaction_order: int | None = None,
@@ -713,6 +715,8 @@ def run_named_publication_matrix(
         scenario_parallel_workers=scenario_parallel_workers,
         scenario_parallel_backend=scenario_parallel_backend,
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
+        obbt_solver_name=obbt_solver_name,
+        obbt_solver_threads=obbt_solver_threads,
         perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
         perspective_anchor_interaction_order=(
             perspective_anchor_interaction_order
@@ -753,6 +757,8 @@ def run_named_publication_matrix(
         scenario_parallel_workers=scenario_parallel_workers,
         scenario_parallel_backend=scenario_parallel_backend,
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
+        obbt_solver_name=obbt_solver_name,
+        obbt_solver_threads=obbt_solver_threads,
         perspective_obbt_wall_fraction=perspective_obbt_wall_fraction,
         perspective_anchor_interaction_order=(
             perspective_anchor_interaction_order
@@ -817,6 +823,8 @@ def _referenced_run_configuration(
     scenario_parallel_workers: int,
     scenario_parallel_backend: str,
     ac_solver_threads_per_worker: int,
+    obbt_solver_name: str,
+    obbt_solver_threads: int,
     perspective_obbt_wall_fraction: float,
     perspective_anchor_interaction_order: int,
     fractional_reanchor_interaction_order: int | None,
@@ -897,6 +905,8 @@ def _referenced_run_configuration(
             "luo_max_wall_seconds": luo_max_wall_seconds,
             "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
             "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
+            "obbt_solver_name": obbt_solver_name,
+            "obbt_solver_threads": obbt_solver_threads,
             "perspective_anchor_interaction_order": (
                 perspective_anchor_interaction_order
             ),

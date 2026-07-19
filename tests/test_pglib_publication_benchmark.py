@@ -285,6 +285,40 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         )
         self.assertIsNone(solve_luo.call_args.kwargs["initial_tap_vector"])
 
+    def test_luo_native_obbt_solver_is_threaded_without_cvxpy_wrapper(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        sentinel = object()
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=sentinel,
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+        ):
+            row = benchmark_module._run_method(
+                "M",
+                study,
+                None,
+                0.0,
+                None,
+                None,
+                None,
+                False,
+                31,
+                0.9,
+                None,
+                obbt_solver_name="GUROBI_NATIVE",
+                obbt_solver_threads=4,
+            )
+
+        self.assertIs(row, sentinel)
+        self.assertEqual(
+            solve_luo.call_args.kwargs["obbt_solver_name"],
+            "GUROBI_NATIVE",
+        )
+        self.assertEqual(solve_luo.call_args.kwargs["obbt_solver_threads"], 4)
+
     def test_luo_zero_tap_seed_policy_threads_one_declared_initial_point(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         sentinel = object()

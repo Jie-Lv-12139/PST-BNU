@@ -132,6 +132,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertIsNone(defaults.truth_reference_artifact)
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
+        self.assertEqual(defaults.obbt_solver_name, "GUROBI_NATIVE")
+        self.assertEqual(defaults.obbt_solver_threads, 1)
         self.assertEqual(defaults.perspective_obbt_wall_fraction, 0.5)
         self.assertEqual(defaults.perspective_anchor_interaction_order, 1)
         self.assertIsNone(defaults.fractional_reanchor_interaction_order)
@@ -805,6 +807,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "scenario_parallel_workers": 1,
                 "scenario_parallel_backend": "auto",
                 "ac_solver_threads_per_worker": 1,
+                "obbt_solver_name": "CLARABEL",
+                "obbt_solver_threads": 1,
                 "perspective_obbt_wall_fraction": 0.25,
                 "perspective_anchor_interaction_order": 1,
                 "max_spatial_nodes_requested": 7,
@@ -1137,6 +1141,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "scenario_parallel_workers": 1,
                 "scenario_parallel_backend": "auto",
                 "ac_solver_threads_per_worker": 1,
+                "obbt_solver_name": "CLARABEL",
+                "obbt_solver_threads": 1,
                 "perspective_obbt_wall_fraction": 0.5,
                 "perspective_anchor_interaction_order": 1,
                 "max_spatial_nodes_requested": 7,

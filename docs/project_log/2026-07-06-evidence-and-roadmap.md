@@ -4409,3 +4409,18 @@ large run for a valid decomposition.
   JSON SHA-256 values are `2bca6ebd...785de` (baseline),
   `2574ff77...e843` (Pareto), `28216a5d...d51` (fractional), and
   `8c6a9d35...fe32` (aggregate).
+
+## 2026-07-20 Native OBBT On The Publication Entry Point
+
+- The case14 diagnostic already used native Gurobi OBBT, but the common
+  publication/G3 entry point did not expose that setting and therefore retained
+  the CLARABEL rebuild default. The common API and CLI now thread
+  `obbt_solver_name` and `obbt_solver_threads` into every Luo method; the CLI
+  defaults to `GUROBI_NATIVE` with one thread per scenario worker.
+- The immutable run configuration records both values. Ordinary OBBT therefore
+  bypasses CVXPY and reuses one Gurobi convex-QCP model per spatial node in
+  future publication runs. Dual-producing pOBBT, Kocuk leaf rows, and Luo CGLP
+  rows deliberately remain on the audited CLARABEL SOCP path: the existing
+  Gurobi QCP-dual audit gap is too large to preserve the strict cut certificate.
+- This is solver plumbing only; no feasible set, master cut, tap cost, physical
+  assumption, stopping gate, or certificate tolerance changes.

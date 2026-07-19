@@ -507,6 +507,8 @@ def run_pglib_publication_benchmark(
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: str = "auto",
     ac_solver_threads_per_worker: int = 1,
+    obbt_solver_name: str = "CLARABEL",
+    obbt_solver_threads: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     spatial_continuation_wall_fraction: float | None = 0.25,
     perspective_prepass_max_rounds: int = 0,
@@ -679,6 +681,8 @@ def run_pglib_publication_benchmark(
                 "scenario_preprocessing_and_fixed_tap_oracles"
             ),
             "luo_initial_tap_policy": luo_initial_tap_policy,
+            "obbt_solver_name": obbt_solver_name,
+            "obbt_solver_threads": obbt_solver_threads,
         })
     if "M" in selected_methods:
         configuration.update({
@@ -857,6 +861,8 @@ def run_pglib_publication_benchmark(
             resource_profile.luo_workers,
             resource_profile.luo_backend,
             resource_profile.luo_ac_threads_per_worker,
+            obbt_solver_name,
+            obbt_solver_threads,
             resource_profile.direct_misocp_threads,
             resource_profile.direct_ac_workers,
             resource_profile.direct_ac_backend,
@@ -1182,6 +1188,8 @@ def _run_method(
     scenario_parallel_workers=1,
     scenario_parallel_backend="auto",
     ac_solver_threads_per_worker=1,
+    obbt_solver_name="CLARABEL",
+    obbt_solver_threads=1,
     direct_misocp_solver_threads=1,
     direct_ac_parallel_workers=1,
     direct_ac_parallel_backend="auto",
@@ -1318,6 +1326,8 @@ def _run_method(
         "scenario_parallel_workers": scenario_parallel_workers,
         "scenario_parallel_backend": scenario_parallel_backend,
         "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
+        "obbt_solver_name": obbt_solver_name,
+        "obbt_solver_threads": obbt_solver_threads,
         "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
         "spatial_continuation_wall_fraction": (
             spatial_continuation_wall_fraction
