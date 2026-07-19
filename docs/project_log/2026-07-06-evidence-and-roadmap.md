@@ -4424,3 +4424,28 @@ large run for a valid decomposition.
   Gurobi QCP-dual audit gap is too large to preserve the strict cut certificate.
 - This is solver plumbing only; no feasible set, master cut, tap cost, physical
   assumption, stopping gate, or certificate tolerance changes.
+
+## 2026-07-20 Case14 Three-Scenario Transfer Pilot
+
+- A two-tap AC risk screen first checks the frozen case14 four-PST placement
+  under load multipliers `(0.98,1.00,1.02)`, nominal probabilities
+  `(0.25,0.50,0.25)`, and full-L1 radius `0.1`. The known nonzero tap
+  `(-1,-1,1,1)` is physical and improves every scenario; its robust AC value is
+  `2180.813754`, versus `2182.762792` at zero tap.
+- The authorized M-only run then closes in `386.077 s` at the same nonzero tap,
+  with LB/UB `2180.813739151 / 2180.813754347` and relative gap `6.968e-9`.
+  Strict Luo and integrated Kocuk-Luo are `PASS`; all three scenario workers
+  complete, with 19 distinct full-oracle taps, 57 scenario oracles, 3,216
+  pOBBT rows, six partition rounds, 12 Pareto cuts, and 175 exact fractional
+  cuts. Native ordinary OBBT performs 4,560 objectives.
+- Full-oracle plus pure-reference coverage is `25/81 = 30.86%`, one point above
+  the original single-scenario 30% scale gate. The comparator wrapper remains
+  `PARTIAL` because this pilot intentionally omitted B1 truth and the final
+  branching certificate; it is positive evidence for multi-scenario transfer,
+  not yet a complete publication row. Raw JSON SHA-256 is
+  `0311130a0039c30caaa7a2be0da91dc645110b7835aa7563e5d8596cbcc1da51`.
+- To close the independent truth audit without serially solving 243 nonconvex
+  AC models, robust B1 now supports an ordered spawn-process pool for its
+  mathematically independent per-tap-scenario tasks. Shared-total B0 budgets and
+  injected test solvers remain sequential; the parallel path changes only the
+  schedule and records its resource metadata.
