@@ -1601,6 +1601,14 @@ the original primal-dual audit passes. Recovery attempts, recovered rows, and
 terminal failures are reported separately. An unrecovered task keeps the pool
 incomplete; recovery is not a relaxed solve or a substitute cut.
 
+If the default fresh pOBBT solve still fails numerically, the same SOCP is
+retried under the bounded CLARABEL equilibration profiles already used by the
+leaf-certificate path. Likewise, a solved partition re-anchor whose dual gap
+fails the unchanged certificate threshold is re-optimized at the same anchor
+under those profiles. No profile changes the feasible set, objective, selector
+reference, or audit threshold. A row enters the CGLP only after the ordinary
+certificate passes; otherwise the entire reference family remains incomplete.
+
 Main-loop spatial accuracy is matched conservatively to the requested outer
 accuracy. Unless explicitly overridden,
 

@@ -4243,3 +4243,34 @@ large run for a valid decomposition.
   validated for pOBBT. The uncapped gate must allocate a sufficient pOBBT
   fraction and still requires zero terminal recovery, timeout, and partition
   failures. No result here is labeled closure complete.
+
+## 2026-07-20 Uncapped Case30 Near-Closure Negative Certificate Result
+
+- The first uncapped accelerated run used the frozen 12 scenarios, radius
+  `0.2`, a 20% pOBBT allocation, four workers, and no iteration cap. It reached
+  the expected nonzero tap `(1,0)` and terminated by the requested gap after
+  eight master iterations and `1187.438 s`. LB/UB are
+  `7879.670530239 / 7879.672569590`, only `2.039e-3` apart, with relative gap
+  `2.588e-7`. Strict Luo and every selected-tap AC check pass.
+- This is still `PARTIAL`, not closure. Three of 13,776 pOBBT tasks remained
+  failed after the one-shot fresh retry. The first fractional family failed a
+  dual-gap certificate at scenario draw 0 after 19 total partition solves and
+  admitted zero fractional cuts. Consequently the active path evaluated eight
+  of nine taps, and its one pure reference covered the ninth: behavior remained
+  enumeration-like despite the numerically closed objective.
+- The independent branching certificate solved at least three nodes in every
+  scenario and produced a valid aggregate row, but one scenario did not close
+  its seven-node spatial tree inside its per-wave certificate wall share. Its
+  status and therefore integrated Kocuk-Luo remained `PARTIAL`; complete leaf
+  coverage, dual rows, and AC physics were nevertheless present.
+- Native Gurobi ordinary OBBT performed 18,520 target optimizations using 134
+  persistent node models. Scenario oracle wall/work were
+  `787.834 / 2972.932 s`. These timings justify one corrected run, not an
+  unchanged retry: pOBBT fresh recovery now advances through the existing
+  bounded equilibration profiles, partition dual-gap failures use the same
+  exact numerical refinement, and the certificate receives a larger reserved
+  wall share. Acceptance still requires zero terminal pOBBT/partition failures,
+  a passing branching certificate, and materially fewer visited tap vectors.
+- The 159 MB raw artifact remains local with SHA-256
+  `3a752a75c6b6dbfb2ef6ed35fc57a0a1a35fe6683a15cbace88d5528fe2e98da`;
+  only its compact negative-result summary is committed.

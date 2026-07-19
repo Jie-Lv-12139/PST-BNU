@@ -144,6 +144,8 @@ class MatpowerLeafPartitionReferencePool:
     solver_recovery_attempt_count: int = 0
     solver_recovered_cut_count: int = 0
     solver_recovery_failure_count: int = 0
+    refinement_solve_count: int = 0
+    refined_cut_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -1595,6 +1597,8 @@ def solve_matpower_leaf_partition_reference_pool(
     solver_recovery_attempt_count = 0
     solver_recovered_cut_count = 0
     solver_recovery_failure_count = 0
+    refinement_solve_count = 0
+    refined_cut_count = 0
 
     for reference_id, reference in points:
         row_start = time.perf_counter()
@@ -1704,21 +1708,56 @@ def solve_matpower_leaf_partition_reference_pool(
                 baseline_failures += 1
                 failure_reason = "BASELINE_SOLVER_FAILURE"
                 break
-            baseline_value = baseline_cut.value(reference)
-            baseline_tolerance = 1e-6 * max(
-                1.0,
-                abs(baseline_value),
-                abs(baseline_cut.primal_objective),
+            certificate_reason = _partition_reference_cut_failure_reason(
+                baseline_cut,
+                reference,
             )
-            if (
-                baseline_cut.solver_status not in SOLVED_STATUSES
-                or not _dual_gap_is_acceptable(baseline_cut)
-                or not math.isfinite(baseline_value)
-                or baseline_value
-                > baseline_cut.primal_objective + baseline_tolerance
-            ):
+            if certificate_reason is not None and not select_optimal_face:
+                for numerical_profile in LEAF_DUAL_REFINEMENT_PROFILES:
+                    retry_remaining = (
+                        deadline - time.perf_counter()
+                        if deadline is not None else None
+                    )
+                    if (
+                        retry_remaining is not None
+                        and retry_remaining <= 0.0
+                    ):
+                        time_limited = True
+                        failure_reason = "TIME_LIMIT"
+                        break
+                    refinement_solve_count += 1
+                    reoptimization_count += 1
+                    try:
+                        candidate = (
+                            solve_matpower_perspective_complete_recourse_workspace(
+                                workspace,
+                                reference,
+                                time_limit_seconds=retry_remaining,
+                                numerical_profile=numerical_profile,
+                            )
+                        )
+                    except PerspectiveTimeLimit:
+                        time_limited = True
+                        failure_reason = "TIME_LIMIT"
+                        break
+                    except (PerspectiveUserLimit, PerspectiveSolverFailure):
+                        continue
+                    candidate_reason = _partition_reference_cut_failure_reason(
+                        candidate,
+                        reference,
+                    )
+                    if candidate_reason is None:
+                        baseline_cut = candidate
+                        certificate_reason = None
+                        refined_cut_count += 1
+                        break
+                if time_limited:
+                    break
+            if certificate_reason is not None:
                 baseline_failures += 1
-                failure_reason = "BASELINE_CERTIFICATE_FAILURE"
+                failure_reason = (
+                    f"BASELINE_CERTIFICATE_FAILURE:{certificate_reason}"
+                )
                 break
             if select_optimal_face and selected_cut is None:
                 selection_failures += 1
@@ -1820,6 +1859,8 @@ def solve_matpower_leaf_partition_reference_pool(
         solver_recovery_attempt_count=solver_recovery_attempt_count,
         solver_recovered_cut_count=solver_recovered_cut_count,
         solver_recovery_failure_count=solver_recovery_failure_count,
+        refinement_solve_count=refinement_solve_count,
+        refined_cut_count=refined_cut_count,
     )
 
 
@@ -2060,6 +2101,34 @@ def _leaf_cut_certificate_failure_reason(
     # Fixed-y OBBT bounds may strengthen the search node but are deliberately
     # absent from this all-y relaxation. The closure gap is diagnostic, not a
     # validity condition; only global pOBBT rows may enter the parametric dual.
+    return None
+
+
+def _partition_reference_cut_failure_reason(cut, reference) -> str | None:
+    anchor = tuple(float(value) for value in reference)
+    if cut.solver_status not in SOLVED_STATUSES:
+        return "solver_status"
+    if len(cut.coefficients) != len(anchor) or tuple(cut.anchor) != anchor:
+        return "anchor_mismatch"
+    anchor_value = cut.value(anchor)
+    if (
+        not math.isfinite(cut.constant)
+        or any(not math.isfinite(value) for value in cut.coefficients)
+        or not math.isfinite(cut.primal_objective)
+        or not math.isfinite(cut.dual_objective)
+        or not math.isfinite(cut.dual_objective_gap)
+        or not math.isfinite(cut.dual_relative_gap)
+        or not math.isfinite(anchor_value)
+    ):
+        return "nonfinite_certificate"
+    if not _dual_gap_is_acceptable(cut):
+        return "dual_objective_gap"
+    if anchor_value > cut.primal_objective + 1e-6 * max(
+        1.0,
+        abs(anchor_value),
+        abs(cut.primal_objective),
+    ):
+        return "anchor_dual_dominance"
     return None
 
 

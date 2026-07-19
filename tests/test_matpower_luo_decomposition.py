@@ -641,6 +641,8 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 reanchor_reoptimization_count=4,
                 reanchor_solver_recovery_attempt_count=1,
                 reanchor_solver_recovered_cut_count=1,
+                reanchor_refinement_solve_count=2,
+                reanchor_refined_cut_count=1,
             )
 
         def build_reference_round(**_kwargs):
@@ -656,6 +658,8 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 reanchor_solver_recovery_attempt_count=2,
                 reanchor_solver_recovered_cut_count=1,
                 reanchor_solver_recovery_failure_count=1,
+                reanchor_refinement_solve_count=3,
+                reanchor_refined_cut_count=2,
             )
 
         with (
@@ -738,6 +742,8 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             result.partition_reanchor_solver_recovery_failure_count,
             1,
         )
+        self.assertEqual(result.partition_reanchor_refinement_solve_count, 5)
+        self.assertEqual(result.partition_reanchor_refined_cut_count, 3)
         self.assertEqual(result.perspective_obbt_model_build_count, 4)
         self.assertEqual(result.perspective_obbt_reoptimization_count, 10)
         self.assertEqual(

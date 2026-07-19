@@ -49,6 +49,11 @@ from .total_variation import (
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
 RECOURSE_DUAL_ABSOLUTE_SAFETY = 1e-8
 RECOURSE_DUAL_RELATIVE_SAFETY = 1e-8
+PERSPECTIVE_SOLVER_RECOVERY_PROFILES = (
+    "default",
+    "balanced_equilibration",
+    "wide_equilibration",
+)
 
 
 @dataclass(frozen=True)
@@ -662,23 +667,32 @@ def build_matpower_perspective_obbt_pool(
         except PerspectiveTimeLimit:
             raise
         except PerspectiveSolverFailure:
-            recovery_attempt_count += 1
-            try:
-                result = _solve_obbt_cut_with_gap(
-                    study,
-                    task[0],
-                    bounds=spatial_bounds,
-                    variable_name=task[1],
-                    sense=task[2],
-                    deadline=deadline,
+            last_failure = None
+            for numerical_profile in PERSPECTIVE_SOLVER_RECOVERY_PROFILES:
+                recovery_attempt_count += 1
+                try:
+                    result = _solve_obbt_cut_with_gap(
+                        study,
+                        task[0],
+                        bounds=spatial_bounds,
+                        variable_name=task[1],
+                        sense=task[2],
+                        deadline=deadline,
+                        numerical_profile=numerical_profile,
+                    )
+                except PerspectiveTimeLimit:
+                    raise
+                except PerspectiveSolverFailure as exc:
+                    last_failure = exc
+                    continue
+                recovered_cut_count += 1
+                return result
+            recovery_failure_count += 1
+            if last_failure is None:
+                raise PerspectiveSolverFailure(
+                    "perspective OBBT recovery exhausted"
                 )
-            except PerspectiveTimeLimit:
-                raise
-            except PerspectiveSolverFailure:
-                recovery_failure_count += 1
-                raise
-            recovered_cut_count += 1
-            return result
+            raise last_failure
 
     batch = run_perspective_batch(
         (
@@ -1167,6 +1181,7 @@ def _solve_obbt_cut_with_gap(
     cycle_mccormick_cuts=(),
     cycle_sdp_cuts=(),
     deadline=None,
+    numerical_profile="default",
 ):
     model = _build_problem(
         study,
@@ -1183,6 +1198,7 @@ def _solve_obbt_cut_with_gap(
         variable_name=variable_name,
         sense=sense,
         deadline=deadline,
+        numerical_profile=numerical_profile,
     )
 
 
@@ -1260,6 +1276,7 @@ def _solve_built_obbt_cut_with_gap(
     variable_name: str,
     sense: Literal["lower", "upper"],
     deadline: float | None,
+    numerical_profile: str = "default",
 ):
     time_limit_seconds = (
         deadline - time.perf_counter()
@@ -1273,6 +1290,7 @@ def _solve_built_obbt_cut_with_gap(
             model.constraints,
             model.objective_constant,
             time_limit_seconds=time_limit_seconds,
+            numerical_profile=numerical_profile,
         )
     except PerspectiveUserLimit as exc:
         if deadline is not None and time.perf_counter() >= deadline:
@@ -1320,7 +1338,10 @@ def _solve_built_obbt_cut_with_gap(
             q_coefficients=tuple(float(value) for value in q_coefficients),
             rhs=float(rhs),
             dual=dual_values,
-            source_dual_status=f"matpower_perspective:{model.problem.status}:gap={gap:.17g}",
+            source_dual_status=(
+                f"matpower_perspective:{model.problem.status}:"
+                f"profile={numerical_profile}:gap={gap:.17g}"
+            ),
         ),
         gap,
     )

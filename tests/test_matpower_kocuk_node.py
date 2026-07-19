@@ -1348,6 +1348,58 @@ class MatpowerKocukNodeTests(unittest.TestCase):
             pool.attempted_problem_count,
         )
 
+    def test_pobbt_recovery_advances_to_equilibrated_fresh_socp(self):
+        study = build_two_pst_case5_study()
+        bounds = build_matpower_root_bounds(study)
+        original_reused = (
+            matpower_perspective_module._solve_reusable_obbt_cut_with_gap
+        )
+        original_fresh = matpower_perspective_module._solve_obbt_cut_with_gap
+        reused_calls = 0
+        recovery_profiles = []
+
+        def fail_one_reused_task(*args, **kwargs):
+            nonlocal reused_calls
+            reused_calls += 1
+            if reused_calls == 1:
+                raise PerspectiveSolverFailure("test reusable solver failure")
+            return original_reused(*args, **kwargs)
+
+        def fail_first_fresh_profile(*args, **kwargs):
+            recovery_profiles.append(kwargs["numerical_profile"])
+            if len(recovery_profiles) == 1:
+                raise PerspectiveSolverFailure("test fresh default failure")
+            return original_fresh(*args, **kwargs)
+
+        with (
+            patch.object(
+                matpower_perspective_module,
+                "_solve_reusable_obbt_cut_with_gap",
+                side_effect=fail_one_reused_task,
+            ),
+            patch.object(
+                matpower_perspective_module,
+                "_solve_obbt_cut_with_gap",
+                side_effect=fail_first_fresh_profile,
+            ),
+        ):
+            pool = build_matpower_perspective_obbt_pool(
+                study,
+                bounds=bounds,
+                core_weight=0.9,
+                variable_names=("cij_5",),
+            )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(
+            recovery_profiles,
+            ["default", "balanced_equilibration"],
+        )
+        self.assertEqual(pool.solver_recovery_attempt_count, 2)
+        self.assertEqual(pool.solver_recovered_cut_count, 1)
+        self.assertEqual(pool.solver_recovery_failure_count, 0)
+        self.assertEqual(pool.model_build_count, 3)
+
     def test_reused_perspective_obbt_cuts_are_valid_at_every_two_pst_tap(self):
         study = build_two_pst_case5_study()
         bounds = build_matpower_root_bounds(study)
