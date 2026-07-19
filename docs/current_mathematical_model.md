@@ -551,17 +551,25 @@ It remains `PASS` with LB/UB/truth `2176.139414209218 /
 `19/81` full and `24/81` combined taps, a three-node Kocuk certificate with an
 actual spatial branch, AC residual `6.763e-11`, and zero limit violation. The
 artifact cannot pass if either certificate is absent. Publication status is
-still broader than this one case gate. The frozen pure-family ablation now
-passes: baseline and native current/core Pareto both remain uncertified after
-24 full oracles, while fractional-only and full close after 19. Baseline thus
-needs at least 25 calls, proving a conservative `24%` oracle reduction against
-the declared `20%` gate. Pareto raises the 24-oracle LB by `7.025598` and lifts
-`2/57` matched unvisited taps, but adds no conditional envelope or oracle-count
-gain once the order-three fractional family is present. The latter lifts
-`57/57` unvisited taps with median `12.413936` and is therefore the credited
-source of scale closure. The recommended main family is the retained baseline
-plus order-three exact fractional re-anchors; current/core rows remain an
-honestly reported secondary ablation. The hybrid master remains deferred.
+still broader than this one case gate. The current native-OBBT realization
+independently reproduces the same gate with LB/UB
+`2176.139426899938 / 2176.139429976730`, relative gap `1.414e-9`, identical
+`19/81` full and `24/81` combined taps, and wall time `230.672 s` instead of
+`2223.260 s`. Its 1,680 ordinary OBBT objectives use 26 persistent native
+Gurobi models; all conic-dual layers remain on their audited SOCP path.
+
+The current-code pure-family ablation passes: baseline and native current/core
+Pareto both remain uncertified after 24 full oracles, at respective LBs
+`2153.797242097` and `2160.822839757`, while fractional-only and full close
+after 19 at LB `2176.139426900`. Baseline thus needs at least 25 calls, proving
+a conservative `24%` oracle reduction against the declared `20%` gate. Pareto
+raises the 24-oracle LB by `7.025598` and lifts `3/57` matched unvisited taps,
+but adds no conditional envelope or oracle-count gain once the order-three
+fractional family is present. The latter lifts `57/57` unvisited taps with
+median `12.413936` and is therefore the credited source of scale closure. The
+recommended main family is the retained baseline plus order-three exact
+fractional re-anchors; current/core rows remain an honestly reported secondary
+ablation. The hybrid master remains `NOT_RUN_THEORY_PURITY`.
 
 Both hierarchy orders are threaded through the common publication benchmark
 and CLI, not only the case14 diagnostic runner. The same perspective order is

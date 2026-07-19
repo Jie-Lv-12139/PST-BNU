@@ -10,19 +10,19 @@ ROOT = Path("results/experiments")
 ARTIFACTS = {
     "baseline": ROOT / (
         "pglib_case14_pst4_transfer_mode_ablation_"
-        "baseline-order2-i24-core4-3600s.json"
+        "baseline-order2-i24-core4-native-current-900s.json"
     ),
     "pareto": ROOT / (
         "pglib_case14_pst4_transfer_mode_ablation_"
-        "pareto-order2-i24-r6-core4-3600s.json"
+        "pareto-order2-i24-r6-core4-native-current-900s.json"
     ),
     "fractional": ROOT / (
         "pglib_case14_pst4_transfer_mode_ablation_"
-        "fractional-order2-face3-i24-r6-core4-3600s.json"
+        "fractional-order2-face3-i24-r6-core4-native-current-900s.json"
     ),
     "full": ROOT / (
         "pglib_case14_pst4_matched_cut_transfer_matrix_"
-        "order2-face3-i19-r6-certificate-core4-3600s.json"
+        "order2-face3-i19-r6-certificate-core4-native-current-3600s.json"
     ),
     "order2": ROOT / (
         "pglib_case14_pst4_matched_cut_transfer_matrix_"

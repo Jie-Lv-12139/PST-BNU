@@ -4386,3 +4386,26 @@ large run for a valid decomposition.
   `2223.260 s` for the earlier certified CLARABEL realization, a `9.64x`
   current-code reproduction. The committed JSON SHA-256 is
   `65f3d0ddce308278b3d4c3fafe2202f0d2b3a01601b1ecfe41c1751aa41d1663`.
+
+## 2026-07-20 Current-Code Case14 Pure-Transfer Ablation
+
+- The frozen current-code ablation reruns baseline, native current/core Pareto,
+  exact fractional re-anchor, and the full method with the same order-two
+  perspective pool, initial tap, zero tap cost, native Gurobi OBBT, four
+  threads, and independent B1 truth. The hybrid master remains deliberately
+  `NOT_RUN_THEORY_PURITY`.
+- Baseline and Pareto remain uncertified after 24 full oracles, with LBs
+  `2153.797242097` and `2160.822839757`. Therefore baseline needs at least 25
+  calls. Fractional-only and full both close at 19 calls with LB/UB
+  `2176.139426900 / 2176.139429977`; this proves a conservative `24%` oracle
+  reduction against the declared `20%` gate.
+- Pareto is not empty: it raises the 24-oracle LB by `7.025598` and lifts
+  `3/57` matched unvisited taps. It has no measurable conditional lift once
+  exact order-three fractional rows are present. Fractional transfer lifts all
+  `57/57` unvisited taps, with median lift `12.413935`, and is the family
+  credited for scale closure.
+- The aggregate status is `PASS_CASE14_PST4_PURE_TRANSFER_GATE`; it explicitly
+  retains `TPWRS readiness = PARTIAL_REQUIRES_BROADER_EXPERIMENT_PROGRAM`.
+  JSON SHA-256 values are `2bca6ebd...785de` (baseline),
+  `2574ff77...e843` (Pareto), `28216a5d...d51` (fractional), and
+  `8c6a9d35...fe32` (aggregate).
