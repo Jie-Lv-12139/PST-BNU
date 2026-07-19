@@ -4052,3 +4052,33 @@ large run for a valid decomposition.
 - This clears the integrated Kocuk-Luo/AC/30% closure gate. Overall TPWRS
   status remains `PARTIAL / NOT READY` until the formal family ablation proves
   the oracle reduction against baseline under the declared matched protocol.
+
+## 2026-07-19 Case14 Pure-Family Ablation Closure
+
+- The final ablation uses the same frozen case14 identity, four zero-cost
+  cycle PSTs, order-two 67-anchor/1072-row pOBBT pool, B1 truth, `1e-8` gap
+  tolerance, four-core resource cap, and 3600-second wall budget. Baseline,
+  native current/core Pareto, and order-three fractional-only are isolated in
+  separate solver runs; formal full is the immutable certificate-enabled row.
+  Hybrid remains `NOT_RUN_THEORY_PURITY` and is not silently credited.
+- Baseline and Pareto both finish all 24 declared oracle iterations at the B1
+  tap but cannot certify it. Baseline LB/gap are `2153.797242097 / 1.026689%`;
+  Pareto LB/gap are `2160.822839757 / 0.703842%`. Their strict Luo, integrated
+  Kocuk-Luo, selected-tap AC, 67-anchor/1072-pOBBT, mode isolation, and
+  no-Cartesian evidence checks pass with zero strengthening failure.
+- Since baseline is still open after 24 calls, it needs at least 25 versus 19
+  for full. The conservative oracle-reduction lower bound is therefore `24%`,
+  above the predeclared `20%` materiality threshold. This comparison does not
+  rely on a baseline timeout; all 24 iterations completed in `1394.138 s`.
+- Fractional-only closes at the same 19 calls, tap, LB/UB, and `7.246e-9` gap as
+  full. On the formal matched matrix it lifts all `57/57` unvisited taps, with
+  minimum/median/maximum lifts `1.704593 / 12.413936 / 41.212309`. Pareto has
+  measurable standalone strength: it raises the 24-call dynamic LB by
+  `7.025598` and lifts `2/57` unvisited taps, but adds no conditional envelope
+  or oracle-count gain over the fractional family. This null marginal result
+  is retained rather than promoted into a paper claim.
+- `pglib_case14_pst4_pure_transfer_ablation.{json,md}` is `PASS` and recommends
+  `BASELINE_PLUS_ORDER3_EXACT_FRACTIONAL_REANCHOR` as the main scalable family.
+  The declared case14 pure Kocuk-Luo transfer gate is now complete. Overall
+  TPWRS readiness remains `PARTIAL`: standard-case breadth, runtime scaling,
+  comparator statistics, and manuscript-level evidence still require work.

@@ -543,9 +543,17 @@ It remains `PASS` with LB/UB/truth `2176.139414209218 /
 `19/81` full and `24/81` combined taps, a three-node Kocuk certificate with an
 actual spatial branch, AC residual `6.763e-11`, and zero limit violation. The
 artifact cannot pass if either certificate is absent. Publication status is
-still `PARTIAL` only because the same-source baseline/current-core/order-two/
-order-three ablation and oracle-reduction comparison are pending. The hybrid
-master remains deferred.
+still broader than this one case gate. The frozen pure-family ablation now
+passes: baseline and native current/core Pareto both remain uncertified after
+24 full oracles, while fractional-only and full close after 19. Baseline thus
+needs at least 25 calls, proving a conservative `24%` oracle reduction against
+the declared `20%` gate. Pareto raises the 24-oracle LB by `7.025598` and lifts
+`2/57` matched unvisited taps, but adds no conditional envelope or oracle-count
+gain once the order-three fractional family is present. The latter lifts
+`57/57` unvisited taps with median `12.413936` and is therefore the credited
+source of scale closure. The recommended main family is the retained baseline
+plus order-three exact fractional re-anchors; current/core rows remain an
+honestly reported secondary ablation. The hybrid master remains deferred.
 
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and

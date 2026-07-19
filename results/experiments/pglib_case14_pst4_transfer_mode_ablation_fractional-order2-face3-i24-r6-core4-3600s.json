@@ -1,0 +1,1061 @@
+{
+  "active_path_materialized_tap_vectors": false,
+  "active_path_uses_exhaustive_truth": false,
+  "algorithm_status": "PASS",
+  "best_tap_vector": [
+    -1,
+    -1,
+    1,
+    1
+  ],
+  "case": "pglib_opf_case14_ieee",
+  "claim_scope": "CASE14_PST4_PURE_TRANSFER_MODE_ABLATION",
+  "combined_pure_tap_count": 24,
+  "dataset_version": "v23.07",
+  "evaluated_tap_vectors": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      1
+    ],
+    [
+      1,
+      -1,
+      1,
+      1
+    ],
+    [
+      -1,
+      1,
+      -1,
+      1
+    ],
+    [
+      -1,
+      1,
+      1,
+      -1
+    ],
+    [
+      1,
+      -1,
+      1,
+      -1
+    ],
+    [
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      -1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      -1
+    ],
+    [
+      1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      0,
+      -1,
+      1,
+      1
+    ],
+    [
+      -1,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1,
+      1
+    ],
+    [
+      -1,
+      -1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      -1,
+      0,
+      0,
+      1
+    ],
+    [
+      -1,
+      -1,
+      1,
+      1
+    ]
+  ],
+  "formal_full_combined_touch_count": 24,
+  "formal_full_oracle_count": 19,
+  "formal_full_reference_path": "results/experiments/pglib_case14_pst4_matched_cut_transfer_matrix_order2-face3-i19-r6-certificate-core4-3600s.json",
+  "formal_full_reference_sha256": "1299d29fb4dfd47eefa002518aa3232c095322945e30c9c3e901189a80d9bcde",
+  "formal_full_status": "PASS",
+  "fractional_reanchor_interaction_order": 3,
+  "full_oracle_distinct_tap_count": 19,
+  "full_oracle_fraction": 0.2345679012345679,
+  "integrated_kocuk_luo_status": "PASS",
+  "lower_bound": 2176.1394142092176,
+  "matches_independent_truth": true,
+  "max_iterations": 24,
+  "max_wall_seconds": 3600.0,
+  "minimum_oracle_calls_to_close": 19,
+  "minimum_reduction_fraction": 0.2,
+  "mode": "fractional",
+  "mode_cut_isolation_status": "PASS",
+  "oracle_reduction_lower_bound_fraction": 0.0,
+  "oracle_reduction_pass": false,
+  "parametric_obbt_cut_count": 1072,
+  "partition_baseline_cut_count": 6,
+  "partition_fractional_cut_count": 175,
+  "partition_pareto_cut_count": 0,
+  "partition_reference_failure_count": 0,
+  "partition_reference_round_count": 6,
+  "partition_reference_selection_failure_count": 0,
+  "partition_reference_selection_fallback_count": 0,
+  "perspective_anchor_count": 67,
+  "perspective_anchor_interaction_order": 2,
+  "perspective_obbt_solver_failure_count": 0,
+  "perspective_obbt_time_limit_count": 0,
+  "pst_branch_indices": [
+    1,
+    2,
+    0,
+    3
+  ],
+  "pure_reference_distinct_tap_count": 6,
+  "pure_reference_tap_vectors": [
+    [
+      -1,
+      -1,
+      1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      1,
+      1
+    ],
+    [
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      -1,
+      1,
+      -1,
+      -1
+    ],
+    [
+      1,
+      -1,
+      -1,
+      1
+    ]
+  ],
+  "relative_gap": 7.245635290183836e-09,
+  "selected_tap_ac_balance_residual": 6.762629915417967e-11,
+  "selected_tap_ac_limit_violation": 0.0,
+  "selected_tap_ac_status": "PASS",
+  "source_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+  "status": "PASS",
+  "strict_luo_status": "PASS",
+  "tap_cost": 0.0,
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "termination_reason": "gap_tolerance",
+  "transfer_envelope": [
+    {
+      "master_value": 2178.4613551746506,
+      "tap_vector": [
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "truth_objective": 2178.4688648599135
+    },
+    {
+      "master_value": 2176.9592048629856,
+      "tap_vector": [
+        -1,
+        -1,
+        -1,
+        0
+      ],
+      "truth_objective": 2177.4715360322534
+    },
+    {
+      "master_value": 2177.0527243904894,
+      "tap_vector": [
+        -1,
+        -1,
+        -1,
+        1
+      ],
+      "truth_objective": 2177.0527419097393
+    },
+    {
+      "master_value": 2176.7375619513596,
+      "tap_vector": [
+        -1,
+        -1,
+        0,
+        -1
+      ],
+      "truth_objective": 2177.534340433671
+    },
+    {
+      "master_value": 2176.1860286245756,
+      "tap_vector": [
+        -1,
+        -1,
+        0,
+        0
+      ],
+      "truth_objective": 2176.677747875537
+    },
+    {
+      "master_value": 2176.399478972674,
+      "tap_vector": [
+        -1,
+        -1,
+        0,
+        1
+      ],
+      "truth_objective": 2176.399494213125
+    },
+    {
+      "master_value": 2176.9850047028262,
+      "tap_vector": [
+        -1,
+        -1,
+        1,
+        -1
+      ],
+      "truth_objective": 2176.9933416090375
+    },
+    {
+      "master_value": 2176.2773258515963,
+      "tap_vector": [
+        -1,
+        -1,
+        1,
+        0
+      ],
+      "truth_objective": 2176.2773419733912
+    },
+    {
+      "master_value": 2176.1394142092176,
+      "tap_vector": [
+        -1,
+        -1,
+        1,
+        1
+      ],
+      "truth_objective": 2176.139429978297
+    },
+    {
+      "master_value": 2178.6476294375934,
+      "tap_vector": [
+        -1,
+        0,
+        -1,
+        -1
+      ],
+      "truth_objective": 2179.2455639765312
+    },
+    {
+      "master_value": 2177.5698708379937,
+      "tap_vector": [
+        -1,
+        0,
+        -1,
+        0
+      ],
+      "truth_objective": 2178.080428260144
+    },
+    {
+      "master_value": 2176.8197353119726,
+      "tap_vector": [
+        -1,
+        0,
+        -1,
+        1
+      ],
+      "truth_objective": 2177.493846831097
+    },
+    {
+      "master_value": 2177.7908662006216,
+      "tap_vector": [
+        -1,
+        0,
+        0,
+        -1
+      ],
+      "truth_objective": 2178.3747836386187
+    },
+    {
+      "master_value": 2176.843030894973,
+      "tap_vector": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "truth_objective": 2177.350396165158
+    },
+    {
+      "master_value": 2176.9043497302837,
+      "tap_vector": [
+        -1,
+        0,
+        0,
+        1
+      ],
+      "truth_objective": 2176.9043703744387
+    },
+    {
+      "master_value": 2177.312638405512,
+      "tap_vector": [
+        -1,
+        0,
+        1,
+        -1
+      ],
+      "truth_objective": 2177.8974617889285
+    },
+    {
+      "master_value": 2176.448278473271,
+      "tap_vector": [
+        -1,
+        0,
+        1,
+        0
+      ],
+      "truth_objective": 2177.013687794858
+    },
+    {
+      "master_value": 2176.708012177467,
+      "tap_vector": [
+        -1,
+        0,
+        1,
+        1
+      ],
+      "truth_objective": 2176.708027423865
+    },
+    {
+      "master_value": 2180.3445090903415,
+      "tap_vector": [
+        -1,
+        1,
+        -1,
+        -1
+      ],
+      "truth_objective": 2180.3778941859655
+    },
+    {
+      "master_value": 2178.520939523256,
+      "tap_vector": [
+        -1,
+        1,
+        -1,
+        0
+      ],
+      "truth_objective": 2179.0449443410876
+    },
+    {
+      "master_value": 2178.290443353533,
+      "tap_vector": [
+        -1,
+        1,
+        -1,
+        1
+      ],
+      "truth_objective": 2178.2904638321916
+    },
+    {
+      "master_value": 2178.769643836193,
+      "tap_vector": [
+        -1,
+        1,
+        0,
+        -1
+      ],
+      "truth_objective": 2179.570776711167
+    },
+    {
+      "master_value": 2177.808929685118,
+      "tap_vector": [
+        -1,
+        1,
+        0,
+        0
+      ],
+      "truth_objective": 2178.378585280335
+    },
+    {
+      "master_value": 2176.582396479386,
+      "tap_vector": [
+        -1,
+        1,
+        0,
+        1
+      ],
+      "truth_objective": 2177.7646738063013
+    },
+    {
+      "master_value": 2179.1570065119404,
+      "tap_vector": [
+        -1,
+        1,
+        1,
+        -1
+      ],
+      "truth_objective": 2179.1570208725147
+    },
+    {
+      "master_value": 2177.4272530575154,
+      "tap_vector": [
+        -1,
+        1,
+        1,
+        0
+      ],
+      "truth_objective": 2178.105461665884
+    },
+    {
+      "master_value": 2177.631916640645,
+      "tap_vector": [
+        -1,
+        1,
+        1,
+        1
+      ],
+      "truth_objective": 2177.631937579202
+    },
+    {
+      "master_value": 2179.25668285183,
+      "tap_vector": [
+        0,
+        -1,
+        -1,
+        -1
+      ],
+      "truth_objective": 2179.7972161838247
+    },
+    {
+      "master_value": 2178.1390501710603,
+      "tap_vector": [
+        0,
+        -1,
+        -1,
+        0
+      ],
+      "truth_objective": 2178.6590407062617
+    },
+    {
+      "master_value": 2177.557427662185,
+      "tap_vector": [
+        0,
+        -1,
+        -1,
+        1
+      ],
+      "truth_objective": 2178.0995403423985
+    },
+    {
+      "master_value": 2177.932765197147,
+      "tap_vector": [
+        0,
+        -1,
+        0,
+        -1
+      ],
+      "truth_objective": 2178.4688648599163
+    },
+    {
+      "master_value": 2176.9697781832765,
+      "tap_vector": [
+        0,
+        -1,
+        0,
+        0
+      ],
+      "truth_objective": 2177.4715360322507
+    },
+    {
+      "master_value": 2176.496895535796,
+      "tap_vector": [
+        0,
+        -1,
+        0,
+        1
+      ],
+      "truth_objective": 2177.0527419097407
+    },
+    {
+      "master_value": 2176.9842019663756,
+      "tap_vector": [
+        0,
+        -1,
+        1,
+        -1
+      ],
+      "truth_objective": 2177.5343404336604
+    },
+    {
+      "master_value": 2176.181454056916,
+      "tap_vector": [
+        0,
+        -1,
+        1,
+        0
+      ],
+      "truth_objective": 2176.6777478755416
+    },
+    {
+      "master_value": 2176.3994906061725,
+      "tap_vector": [
+        0,
+        -1,
+        1,
+        1
+      ],
+      "truth_objective": 2176.3994942131244
+    },
+    {
+      "master_value": 2179.9704719995443,
+      "tap_vector": [
+        0,
+        0,
+        -1,
+        -1
+      ],
+      "truth_objective": 2180.510118861405
+    },
+    {
+      "master_value": 2178.6840435194736,
+      "tap_vector": [
+        0,
+        0,
+        -1,
+        0
+      ],
+      "truth_objective": 2179.204133105229
+    },
+    {
+      "master_value": 2177.9152576913366,
+      "tap_vector": [
+        0,
+        0,
+        -1,
+        1
+      ],
+      "truth_objective": 2178.476838831535
+    },
+    {
+      "master_value": 2178.7094127039377,
+      "tap_vector": [
+        0,
+        0,
+        0,
+        -1
+      ],
+      "truth_objective": 2179.245563976529
+    },
+    {
+      "master_value": 2178.080413011117,
+      "tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "truth_objective": 2178.080428260151
+    },
+    {
+      "master_value": 2176.8687686839935,
+      "tap_vector": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "truth_objective": 2177.49384683109
+    },
+    {
+      "master_value": 2177.825387726762,
+      "tap_vector": [
+        0,
+        0,
+        1,
+        -1
+      ],
+      "truth_objective": 2178.3747836386233
+    },
+    {
+      "master_value": 2176.8382484043404,
+      "tap_vector": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "truth_objective": 2177.3503961651554
+    },
+    {
+      "master_value": 2176.9043550257484,
+      "tap_vector": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "truth_objective": 2176.9043703744405
+    },
+    {
+      "master_value": 2181.03877369101,
+      "tap_vector": [
+        0,
+        1,
+        -1,
+        -1
+      ],
+      "truth_objective": 2181.578704144478
+    },
+    {
+      "master_value": 2179.58423151652,
+      "tap_vector": [
+        0,
+        1,
+        -1,
+        0
+      ],
+      "truth_objective": 2180.1049026566407
+    },
+    {
+      "master_value": 2178.581381761942,
+      "tap_vector": [
+        0,
+        1,
+        -1,
+        1
+      ],
+      "truth_objective": 2179.209704477528
+    },
+    {
+      "master_value": 2179.840616162204,
+      "tap_vector": [
+        0,
+        1,
+        0,
+        -1
+      ],
+      "truth_objective": 2180.377894187538
+    },
+    {
+      "master_value": 2178.5299640380886,
+      "tap_vector": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "truth_objective": 2179.044944341083
+    },
+    {
+      "master_value": 2177.5478155530786,
+      "tap_vector": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "truth_objective": 2178.2904638306227
+    },
+    {
+      "master_value": 2179.0220362967984,
+      "tap_vector": [
+        0,
+        1,
+        1,
+        -1
+      ],
+      "truth_objective": 2179.570776711169
+    },
+    {
+      "master_value": 2177.8039351552034,
+      "tap_vector": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "truth_objective": 2178.378585278763
+    },
+    {
+      "master_value": 2177.764655098134,
+      "tap_vector": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "truth_objective": 2177.764673806304
+    },
+    {
+      "master_value": 2181.519577993341,
+      "tap_vector": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "truth_objective": 2181.5196009835126
+    },
+    {
+      "master_value": 2179.7156864378085,
+      "tap_vector": [
+        1,
+        -1,
+        -1,
+        0
+      ],
+      "truth_objective": 2180.240501374967
+    },
+    {
+      "master_value": 2179.4764390940104,
+      "tap_vector": [
+        1,
+        -1,
+        -1,
+        1
+      ],
+      "truth_objective": 2179.540161952494
+    },
+    {
+      "master_value": 2178.970803381717,
+      "tap_vector": [
+        1,
+        -1,
+        0,
+        -1
+      ],
+      "truth_objective": 2179.797216182259
+    },
+    {
+      "master_value": 2178.14877403207,
+      "tap_vector": [
+        1,
+        -1,
+        0,
+        0
+      ],
+      "truth_objective": 2178.659040706259
+    },
+    {
+      "master_value": 2177.285075240332,
+      "tap_vector": [
+        1,
+        -1,
+        0,
+        1
+      ],
+      "truth_objective": 2178.099540342393
+    },
+    {
+      "master_value": 2178.4688460885104,
+      "tap_vector": [
+        1,
+        -1,
+        1,
+        -1
+      ],
+      "truth_objective": 2178.468864859912
+    },
+    {
+      "master_value": 2176.958493953934,
+      "tap_vector": [
+        1,
+        -1,
+        1,
+        0
+      ],
+      "truth_objective": 2177.471536030682
+    },
+    {
+      "master_value": 2177.0527235556333,
+      "tap_vector": [
+        1,
+        -1,
+        1,
+        1
+      ],
+      "truth_objective": 2177.0527419097402
+    },
+    {
+      "master_value": 2181.568878251675,
+      "tap_vector": [
+        1,
+        0,
+        -1,
+        -1
+      ],
+      "truth_objective": 2182.16866960825
+    },
+    {
+      "master_value": 2180.1951112137663,
+      "tap_vector": [
+        1,
+        0,
+        -1,
+        0
+      ],
+      "truth_objective": 2180.7217649117274
+    },
+    {
+      "master_value": 2179.253200705802,
+      "tap_vector": [
+        1,
+        0,
+        -1,
+        1
+      ],
+      "truth_objective": 2179.853633548934
+    },
+    {
+      "master_value": 2179.92162085844,
+      "tap_vector": [
+        1,
+        0,
+        0,
+        -1
+      ],
+      "truth_objective": 2180.5101188614008
+    },
+    {
+      "master_value": 2178.692972830878,
+      "tap_vector": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "truth_objective": 2179.204133105234
+    },
+    {
+      "master_value": 2177.8769441968398,
+      "tap_vector": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "truth_objective": 2178.4768388315424
+    },
+    {
+      "master_value": 2178.6467084745163,
+      "tap_vector": [
+        1,
+        0,
+        1,
+        -1
+      ],
+      "truth_objective": 2179.2455639765362
+    },
+    {
+      "master_value": 2177.569259055469,
+      "tap_vector": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "truth_objective": 2178.0804282601453
+    },
+    {
+      "master_value": 2176.819750374466,
+      "tap_vector": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "truth_objective": 2177.49384682952
+    },
+    {
+      "master_value": 2183.173418993603,
+      "tap_vector": [
+        1,
+        1,
+        -1,
+        -1
+      ],
+      "truth_objective": 2183.1734426643884
+    },
+    {
+      "master_value": 2181.0290482282867,
+      "tap_vector": [
+        1,
+        1,
+        -1,
+        0
+      ],
+      "truth_objective": 2181.558729201714
+    },
+    {
+      "master_value": 2180.522681309376,
+      "tap_vector": [
+        1,
+        1,
+        -1,
+        1
+      ],
+      "truth_objective": 2180.5226976741496
+    },
+    {
+      "master_value": 2180.7480544017944,
+      "tap_vector": [
+        1,
+        1,
+        0,
+        -1
+      ],
+      "truth_objective": 2181.578704144476
+    },
+    {
+      "master_value": 2179.592113514064,
+      "tap_vector": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "truth_objective": 2180.104902656642
+    },
+    {
+      "master_value": 2178.3044052896557,
+      "tap_vector": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "truth_objective": 2179.2097044775287
+    },
+    {
+      "master_value": 2180.377869285199,
+      "tap_vector": [
+        1,
+        1,
+        1,
+        -1
+      ],
+      "truth_objective": 2180.3778941859655
+    },
+    {
+      "master_value": 2178.520124008451,
+      "tap_vector": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "truth_objective": 2179.0449443410885
+    },
+    {
+      "master_value": 2178.2067019952983,
+      "tap_vector": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "truth_objective": 2178.290463832199
+    }
+  ],
+  "truth_best_objective": 2176.139429978297,
+  "truth_best_tap_vector": [
+    -1,
+    -1,
+    1,
+    1
+  ],
+  "truth_reference_path": "results/experiments/pglib_case14_pst4_comparators_transfer-pst4-tap3-b1-prescreen.json",
+  "truth_reference_sha256": "6c9477f761f530e437067b85c46eb554959e693c76c1195ed4ebcad6eb716f1f",
+  "upper_bound": 2176.1394299767303,
+  "wall_seconds": 1711.8732553329319
+}

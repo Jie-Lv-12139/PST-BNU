@@ -948,6 +948,20 @@ forces the top-level matrix to `PARTIAL`. Publication status remains `PARTIAL`
 until the formal same-source ablation and baseline-oracle reduction comparison
 are frozen.
 
+That final pure-family ablation is now `PASS`. With the same case, order-two
+perspective/pOBBT pool, zero tap cost, tolerance, and 3600-second budget,
+baseline and native current/core Pareto each complete 24 full oracles without
+closing; their LBs are `2153.797242097` and `2160.822839757`. Baseline therefore
+requires at least 25 calls versus 19 for formal full, a conservative `24%`
+reduction above the declared `20%` threshold. Fractional-only closes in the
+same 19 calls as full. The matched matrix shows Pareto standalone lift on
+`2/57` unvisited taps and a dynamic LB lift of `7.025598`, but no conditional
+gain after fractional rows are active. Order-three fractional rows lift
+`57/57` unvisited taps with median `12.413936`; they receive the scale credit.
+Hybrid remains `NOT_RUN_THEORY_PURITY`. Thus the case14 4-PST x 3-tap pure
+transfer gate is complete; the larger TPWRS experiment program remains
+`PARTIAL` and must not inherit a paper-readiness claim from this single gate.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting
