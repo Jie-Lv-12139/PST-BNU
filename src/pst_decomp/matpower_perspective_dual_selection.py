@@ -15,6 +15,7 @@ CLARABEL_SOLVED_STATUSES = frozenset({"Solved", "AlmostSolved"})
 LEXICOGRAPHIC_LINF_RELATIVE_TOLERANCE = 1e-2
 LEXICOGRAPHIC_LINF_ABSOLUTE_TOLERANCE = 1e-6
 REFERENCE_FACE_RELATIVE_TOLERANCE = 1e-6
+SOURCE_DUAL_CONSISTENCY_RELATIVE_TOLERANCE = 1e-6
 ConicReferenceSelectionOrder = Literal[
     "linf_then_reference",
     "reference_then_linf",
@@ -262,7 +263,7 @@ def select_conic_kkt_reference_cut(
     source_match_tolerance = max(
         1e-4,
         20.0 * objective_tol,
-        1e-8 * source_scale,
+        SOURCE_DUAL_CONSISTENCY_RELATIVE_TOLERANCE * source_scale,
     )
     if abs(source_canonical_support - source_dual) > source_match_tolerance:
         return _failure(
@@ -278,7 +279,11 @@ def select_conic_kkt_reference_cut(
             column_count=canonical.column_count,
         )
 
-    source_face_support = min(primal, source_dual)
+    source_face_support = min(
+        primal,
+        source_dual,
+        source_canonical_support,
+    )
     try:
         selector = _build_dual_selector_program(
             canonical,

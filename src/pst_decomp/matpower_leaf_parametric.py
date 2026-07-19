@@ -1261,7 +1261,7 @@ def _strengthen_matpower_leaf_parametric_records(
         )
         failures = tuple(
             f"{result.selection.reference_id}:"
-            f"{result.selection.failure_reason or 'selection_failure'}"
+            f"{_reference_selection_failure_detail(result.selection)}"
             for result in selections
             if result.selected_cut is None
         )
@@ -1291,6 +1291,19 @@ def _strengthen_matpower_leaf_parametric_records(
         reference_selection_failure_count=failure_count,
         reference_selection_time_limit_count=time_limit_count,
         reference_selection_wall_seconds=time.perf_counter() - start,
+    )
+
+
+def _reference_selection_failure_detail(selection) -> str:
+    reason = selection.failure_reason or "selection_failure"
+    canonical = selection.source_canonical_support
+    source_dual = selection.source_dual_objective
+    if reason != "canonical_source_dual_mismatch" or canonical is None:
+        return reason
+    return (
+        f"{reason}[canonical={canonical:.12g},"
+        f"audited={source_dual:.12g},"
+        f"gap={abs(canonical - source_dual):.12g}]"
     )
 
 

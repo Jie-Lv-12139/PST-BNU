@@ -208,6 +208,35 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 )
                 self.assertEqual(one_hot_blocks, 1)
 
+    def test_second_order_block_faces_remain_fractional_not_cartesian(self):
+        references = matpower_luo._product_simplex_block_face_references(
+            (3, 3, 3, 3),
+            max_interaction_order=2,
+        )
+        self.assertEqual(len(references), 66)
+        self.assertEqual(
+            len({reference_id for reference_id, _point in references}),
+            66,
+        )
+        pairwise_count = 0
+        for reference_id, point in references:
+            with self.subTest(reference_id=reference_id):
+                one_hot_blocks = sum(
+                    sorted(point[start : start + 3]) == [0.0, 0.0, 1.0]
+                    for start in (0, 3, 6, 9)
+                )
+                self.assertIn(one_hot_blocks, {1, 2})
+                self.assertLess(one_hot_blocks, 4)
+                pairwise_count += one_hot_blocks == 2
+        self.assertEqual(pairwise_count, 54)
+
+    def test_block_faces_reject_a_full_product_interaction(self):
+        with self.assertRaisesRegex(ValueError, "fractional selector block"):
+            matpower_luo._product_simplex_block_face_references(
+                (3, 3),
+                max_interaction_order=2,
+            )
+
     def test_fractional_preconditioner_runs_before_any_pure_reference(self):
         study = build_two_pst_case5_study()
         layout = study.selector_layout
@@ -427,23 +456,26 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(result.status, "PASS")
         self.assertEqual(result.leaf_solve_count, 4)
         self.assertEqual(result.selection_fallback_count, 0)
-        self.assertEqual(len(result.cuts), 2)
+        self.assertEqual(len(result.cuts), 3)
         self.assertEqual(
             tuple(cut.source for cut in result.cuts),
             (
                 "luo_bnu_cglp_m_partition_reference_baseline",
+                "luo_bnu_cglp_m_partition_dual_feasible_current_reference",
                 "luo_bnu_cglp_m_partition_dual_feasible_core_reference",
             ),
         )
         y_reference = layout.encode((0,))
         self.assertAlmostEqual(result.cuts[0].value(y_reference), 15.0)
-        self.assertAlmostEqual(result.cuts[1].value(y_reference), 37.0)
+        self.assertAlmostEqual(result.cuts[1].value(y_reference), 26.0)
+        self.assertAlmostEqual(result.cuts[2].value(y_reference), 37.0)
         self.assertAlmostEqual(
-            result.cuts[1].value((1.0 / 3.0,) * 3),
+            result.cuts[2].value((1.0 / 3.0,) * 3),
             34.0,
         )
         self.assertEqual(result.cuts[0].raw_dual_row_count, 2)
         self.assertEqual(result.cuts[1].raw_dual_row_count, 2)
+        self.assertEqual(result.cuts[2].raw_dual_row_count, 2)
         self.assertEqual(
             solve_pool.call_args.kwargs["parametric_obbt_cuts"],
             ("pobbt",),
@@ -458,10 +490,20 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         )
         self.assertEqual(
             solve_source_pool.call_args.args[3],
-            (("product_simplex_core", (1.0 / 3.0,) * 3),),
+            (
+                ("current_master", y_reference),
+                ("product_simplex_core", (1.0 / 3.0,) * 3),
+            ),
         )
         self.assertIsNone(
             solve_source_pool.call_args.kwargs["y_separation"]
+        )
+        self.assertEqual(
+            solve_source_pool.call_args.kwargs["separation_references"],
+            (
+                ("current_master", y_reference),
+                ("product_simplex_core", (1.0 / 3.0,) * 3),
+            ),
         )
 
         with (

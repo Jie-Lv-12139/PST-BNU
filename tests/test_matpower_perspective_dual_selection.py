@@ -33,6 +33,53 @@ def build_two_pst_case5_study() -> MatpowerPSTCase:
 
 
 class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
+    def test_source_dual_consistency_uses_solver_scale_tolerance(self):
+        selector = cp.Parameter(2, name="selector_scaled_consistency")
+        x = cp.Variable(name="x_scaled_consistency")
+        constraints = (x >= selector[0], x >= selector[1])
+        problem = cp.Problem(cp.Minimize(2000.0 * x), constraints)
+        anchor = (1.0, 0.0)
+        reference = (0.0, 1.0)
+        selector.value = list(anchor)
+        problem.solve(solver=cp.CLARABEL)
+        baseline = tuple(
+            float(constraint.dual_value) for constraint in constraints
+        )
+
+        recovered = dual_selection.select_conic_kkt_reference_cut(
+            problem,
+            selector,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=(2,),
+            baseline_coefficients=baseline,
+            baseline_constant=0.0,
+            primal_objective=float(problem.value),
+            source_dual_objective=float(problem.value) + 1e-3,
+            reference_id="solver_scale_recovery",
+            selection_order="reference_dual_feasible",
+        )
+        rejected = dual_selection.select_conic_kkt_reference_cut(
+            problem,
+            selector,
+            y_anchor=anchor,
+            y_reference=reference,
+            block_sizes=(2,),
+            baseline_coefficients=baseline,
+            baseline_constant=0.0,
+            primal_objective=float(problem.value),
+            source_dual_objective=float(problem.value) + 1e-2,
+            reference_id="outside_solver_scale",
+            selection_order="reference_dual_feasible",
+        )
+
+        self.assertTrue(recovered.success)
+        self.assertFalse(rejected.success)
+        self.assertEqual(
+            rejected.failure_reason,
+            "canonical_source_dual_mismatch",
+        )
+
     def test_dual_feasible_reference_can_leave_the_source_optimal_face(self):
         selector = cp.Parameter(2, name="selector_transfer")
         x = cp.Variable(name="x_transfer")

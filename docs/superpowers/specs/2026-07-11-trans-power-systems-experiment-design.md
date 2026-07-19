@@ -833,29 +833,31 @@ insufficient by the declared gate, not by an isolated weak-cut example.
 The executable controls are `partition_reference_max_rounds`,
 `partition_transfer_mode`, and `use_leaf_parametric_cuts=true` on M. The
 registered compatibility modes are `baseline` (no cross-tap partition
-transfer), `pareto` (current-point baseline plus a native dual-feasible core
-reference), `fractional` (current-point baseline plus core/block-face
-re-anchors), and `full` (all three families). Publication entry points and the
-common small-case CLI thread the same control.
+transfer), `pareto` (current-point baseline plus native dual-feasible current
+and core references), `fractional` (current-point baseline plus bounded-order
+core/block-face re-anchors), and `full` (all three families). Publication entry
+points and the common small-case CLI thread the same control.
 
 Each enabled round retains the complete-recourse source baseline. Its added
-native core row uses the same parameterized SOCP dual feasible set but releases
-the source-optimal lower face while retaining stationarity, cone feasibility,
-and the source weak-duality upper cap. It maximizes support at the analytic
-product-simplex core with a normalized Linf tie term. Because `y` enters only
-the canonical RHS/objective offset, every accepted dual defines a globally
-valid all-`y` row; no hybrid master envelope is introduced. A failed secondary
-reference objective is explicitly counted as a fallback and prevents an
-enhanced round from passing.
+native rows use the same parameterized SOCP dual feasible set but release the
+source-optimal lower face while retaining stationarity, cone feasibility, and
+the source weak-duality upper cap. They maximize support at the current master
+point and analytic product-simplex core with a normalized Linf tie term.
+Because `y` enters only the canonical RHS/objective offset, every accepted dual
+defines a globally valid all-`y` row; no hybrid master envelope is introduced.
+A failed secondary reference objective is explicitly counted as a fallback and
+prevents an enhanced round from passing.
 
 The first complete inherited partition also re-anchors baseline leaf SOCPs at
-the core and all single-block faces: one PST block is one-hot and every other
-block remains at its core. This family has `1 + sum_p K_p` points, not
-`prod_p K_p`, and no complete pure tap point for a multi-PST case. A reference
-round creates no AC solve, no new spatial branch, and no pure current-master
-reference sweep. Every inherited-leaf SOCP solve, additive re-anchor, dual
-selection failure/fallback, and distinct pure reference is reported. Baseline
-and selected CGLP rows have distinct source labels and no baseline is replaced.
+factorized faces up to declared order `r_f`. Every block in a subset `S` is
+one-hot and every block outside `S` remains uniform. The family size is
+`1 + sum_{s=1}^{r_f} sum_{|S|=s} prod_{p in S} K_p`, with `r_f <= P-1` so at
+least one block remains fractional and no complete pure tap is generated. A
+reference round creates no AC solve or new spatial branch, and at most one pure
+current-master reference is spent per new Kocuk source partition. Every
+inherited-leaf SOCP solve, fractional re-anchor, dual selection
+failure/fallback, and distinct pure reference is reported. Baseline and
+selected CGLP rows have distinct source labels and no baseline is replaced.
 
 The first formal transfer instance must be pre-screened, before method timing,
 to have a nonzero B1-optimal tap and must use either 4 PST x 3 taps or 3 PST x 5
@@ -879,9 +881,9 @@ The gate is `PASS` only if all of the following hold in one immutable artifact:
 - oracle calls fall materially relative to the baseline M row under the same
   budgets;
 - the cut-transfer matrix reports the initial envelope, source baseline,
-  native dual-feasible core reference, current-point re-anchored baseline,
-  fractional core/block-face envelope, their full envelope, and B1 truth at
-  every declared diagnostic target;
+  native dual-feasible current/core references, current-point re-anchored
+  baseline, bounded-order fractional core/block-face envelope, their full
+  envelope, and B1 truth at every declared diagnostic target;
 - ablation reports each native family separately and shows that the full method
   lifts unvisited master bounds. A family with no marginal lift must be reported
   as such and cannot be credited in the manuscript. The deferred hybrid row is
@@ -911,8 +913,17 @@ truth points and certifies the unique nonzero vector `(-1,-1,1,1)` at
 `2176.139429978297`, with lower bound `2176.1394139893723`, relative gap
 `7.347e-9`, and all physical audits passing. The earlier case5 four-PST
 candidate is ineligible because its cycle-rank-two topology creates equivalent
-optimal tap vectors. The case14 M row, <=30% tests, final certificate, matched
-matrix, and scale ablation have not run; the method is not yet called scalable
+optimal tap vectors. The first-order case14 M preflight is a negative scale
+result: 45 full oracles plus 12 references touch `57/81` points and still leave
+a `0.636667%` gap. The order-two pure SOCP hierarchy instead completes 67
+fractional perspective anchors and 1072 pOBBT rows without failure. Under a
+990-second, three-thread gate it finds the B1 tap at oracle 12 and finishes with
+the exact B1/AC UB, `18/81` full oracles, and `24/81 = 29.6%` combined pure
+touches. Strict Luo, integrated Kocuk-Luo, no-Cartesian, pOBBT, and matched
+truth-validity checks pass. The run remains `PARTIAL`: LB
+`2153.909300006` leaves a `1.02154%` global gap and no final branching
+certificate was attempted. The next registered pure step is the order-two
+exact fractional re-anchor family; the method is not yet called scalable
 non-enumerative closure.
 
 ## Publication Readiness Interpretation

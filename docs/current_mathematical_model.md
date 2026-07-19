@@ -108,15 +108,19 @@ vector. At a pure product-one-hot point, the selected local copy equals the
 shared branch state, every other copy is zero, and the recourse is exactly the
 existing fixed-tap SOCP model. Fractional points remain a valid relaxation.
 
-Perspective cores are additive: one product-uniform anchor plus one locally
-biased anchor for each PST tap, for a total of `1 + sum_p |T_p|`; no anchor
-cross-product is formed. Solver duals yield scenario recourse cuts
+Perspective anchors form a bounded-order factorized hierarchy. Order one is
+the former additive set: one product-uniform anchor plus one locally biased
+anchor for each PST tap. Order `r` additionally biases all selected levels in
+each block subset of size at most `r`, for
+`1 + sum_{s=1}^r sum_{|S|=s} prod_{p in S}|T_p|` anchors. Every biased weight
+is strictly below one, so even higher-order anchors remain fractional and no
+Cartesian pure tap vector is formed. Solver duals yield scenario recourse cuts
 
 ```text
 Q_w(y) >= alpha_w + sum_p sum_k beta_{w,p,k} y_{p,k}.
 ```
 
-The additive anchor set supplies the initial master floor, but it does not
+The factorized anchor set supplies the initial master floor, but it does not
 contain Cartesian pure combinations. At every evaluated tap vector, the active
 Luo path therefore solves one additional factorized perspective recourse SOCP
 per scenario at that pure anchor, with all retained global pOBBT rows. Its link
@@ -377,6 +381,21 @@ a globally valid all-`y` lower row `g_z(y) <= Q_v(y)` for that inherited leaf.
 The source solve supplies a tight baseline `z_v^a` at `y^a`; that row is never
 replaced.
 
+The perspective-root and parameterized OBBT hierarchy is indexed by an
+interaction order `r`. It contains the product-simplex core and every anchor
+that assigns weight `rho in (1/K_p,1)` to one selected level in each block of a
+set `S`, `1 <= |S| <= r`, while all blocks outside `S` remain uniform. Hence
+
+```text
+N_anchor(r) = 1 + sum_{s=1}^r sum_{S: |S|=s} prod_{p in S} K_p.
+```
+
+All anchors are strictly fractional because `rho < 1`; no pure tap vector is
+generated. For each requested continuous variable and each lower/upper sense,
+the same native SOCP dual construction supplies a globally valid affine pOBBT
+row. The case14 order-two configuration has `N_anchor(2)=67` and 1072 pOBBT
+rows for eight variables and two senses.
+
 The earlier Magnanti-Wong-style selector stayed on the source-optimal face,
 
 ```text
@@ -389,71 +408,85 @@ where `alpha_bar` is the block-gauge-centered coefficient vector. This is
 valid, but on the real case5 leaves the source face is too restrictive: changing
 the Linf weight does not generate useful broad transfer.
 
-The active pure-theory transfer row releases only the source-support lower
+The active pure-theory transfer rows release only the source-support lower
 face while retaining native SOCP stationarity, cone feasibility, and the
 source weak-duality upper cap:
 
 ```text
-max  g_z(y^c) - eps ||alpha_bar(z)||_inf
+max  g_z(y^ref) - eps ||alpha_bar(z)||_inf
 s.t. z in D,
      g_z(y^a) <= Q_v(y^a)+tau.
 ```
 
-Here `y^c` is the analytic product-simplex core. This is not a hybrid master or
-an external envelope: it is a dual solve of the same parameterized leaf SOCP.
-It may trade tightness at `y^a` for support at `y^c`, while the retained
+The reference set contains the current master point `y^r` and the analytic
+product-simplex core `y^c`. This is not a hybrid master or an external
+envelope: both rows are dual solves of the same parameterized leaf SOCP. They
+may trade tightness at `y^a` for support at their references, while the retained
 baseline preserves source closure. The master receives
-`max{g_{z_v^a}(y),g_{z_v^c}(y)}` through separate valid rows. With zero tie
-weight, exact strong conic duality recovers the best leaf lower row at `y^c`;
-the implemented normalized tie weight gives its certified near-maximal form
-without a new AC solve or spatial branch.
+`max{g_{z_v^a}(y),g_{z_v^r}(y),g_{z_v^c}(y)}` through separate valid rows.
+With zero tie weight, exact strong conic duality recovers the best leaf lower
+row at its reference; the implemented normalized tie weight gives a certified
+near-maximal form without a new AC solve or spatial branch.
 
 Before reference optimization, a native conic phase computes a numerically
 stable minimum-Linf representative and scaling. The reference objective then
 uses a small normalized Linf tie term. If the secondary reference solve cannot
 be certified, the implementation may return the certified minimum-Linf row,
-but records an explicit fallback. An enhanced partition round is `PASS` only
-when fallback count, selection-failure count, and CGLP-failure count are all
-zero. Every accepted row is independently audited for canonical-source
-agreement, stationarity, dual-cone membership, source weak duality, finite
-coefficients, and a conservative downward certification margin.
+but records an explicit fallback. Canonical and constraint-audited source duals
+must agree within `max(2e-4,1e-6*scale)`; the lower canonical, audited, and
+primal support defines the numerical source face. A larger difference fails
+the selection. An enhanced partition round is `PASS` only when fallback count,
+selection-failure count, and CGLP-failure count are all zero. Every accepted row
+is independently audited for stationarity, dual-cone membership, source weak
+duality, finite coefficients, and a conservative downward certification
+margin.
 
 The separator reuses a completed Kocuk continuous partition whose leaf boxes
 `B_v` cover the root domain and are independent of the first-stage tap. It now
 keeps three active mathematical families:
 
 1. a complete-recourse baseline re-anchored at the current master point `y^r`;
-2. one native dual-feasible core-reference row selected from each original
-   Kocuk leaf dual set and combined over the inherited partition;
-3. complete-recourse baselines re-anchored once at `y^c` and at every
-   single-block face `y^(p,k)`, where block `p` is one-hot and all other PST
-   blocks remain at their core.
+2. native dual-feasible current-master and core-reference rows selected from
+   each original Kocuk leaf dual set and combined over the inherited partition;
+3. complete-recourse baselines re-anchored at the core and at factorized block
+   faces of order at most `r_f`: every block in `S` is one-hot and every block
+   outside `S` remains uniform.
 
-The additive re-anchor family has `1 + sum_p K_p` points, not
-`prod_p K_p`, and contains no complete pure tap when at least two PSTs are
-present. All leaf rows retain the same cycle constraints and global/local
+The exact fractional re-anchor family has
+
+```text
+N_face(r_f) = 1 + sum_{s=1}^{r_f} sum_{S: |S|=s} prod_{p in S} K_p,
+r_f <= P-1.
+```
+
+The `P-1` cap leaves at least one selector block fractional, so no complete
+pure tap or Cartesian domain is generated. Order one recovers the former
+`1 + sum_p K_p` family; the formal case14 diagnostic uses order two and 67
+rows. All leaf rows retain the same cycle constraints and global/local
 parameterized OBBT rows. The ordinary Luo CGLP and the same ambiguity
 aggregation produce separate master inequalities:
 
 ```text
 eta >= sum_w pi_w^base g_w^base,r(y)
+eta >= sum_w pi_w^dual-current g_w^a->r(y)
 eta >= sum_w pi_w^dual-core g_w^a->c(y)
 eta >= sum_w pi_w^core g_w^core(y)
-eta >= sum_w pi_w^(p,k) g_w^(p,k)(y),  for every p,k.
+eta >= sum_w pi_w^(S,k_S) g_w^(S,k_S)(y),
+       for 1 <= |S| <= r_f and every k_S.
 ```
 
 No reference round creates an AC solve, a new Kocuk spatial branch, or a
-Cartesian tap product. The active source-dual route uses only the fractional
-core reference; it no longer screens successive pure current-master points.
+Cartesian tap product. At most one pure current-master reference is used per
+new Kocuk source partition; the core and block-face references are fractional.
 The compatibility mode name `pareto` denotes the baseline plus this
-core-reference-maximal native dual family; reports identify the row source
+dual-feasible current/core family; reports identify each row source
 explicitly so it is not confused with the older source-face selector:
 
 ```text
 baseline   = original master-selected M oracles, no partition transfer;
-pareto     = current-point baseline + native dual-feasible core reference;
-fractional = current-point baseline + additive core/block-face re-anchors;
-full       = baseline + dual-feasible core + additive re-anchors.
+pareto     = baseline + native dual-feasible current/core references;
+fractional = baseline + bounded-order core/block-face re-anchors;
+full       = baseline + both native dual and fractional families.
 ```
 
 The current matched-source artifact freezes one successful `full` run at its
@@ -474,23 +507,28 @@ never materializes the Cartesian domain, and matches independent B1 truth.
 The earlier certificate-reserved minimal run also passed the final three-node
 branching and AC balance/limit checks.
 
-This closes the native-dual transfer mechanism only on the minimal system. The
-older four-mode minimal ablation artifact predates the dual-feasible-core
-selector and remains historical evidence for the source-face diagnosis; it is
-not relabeled as the current ablation. A formal pre-screen has now frozen the
-PGLib case14 4-PST x 3-tap candidate on branches `(1,2,0,3)`, all on cycles and
-all with zero direct tap cost. Independent B1 certifies the unique nonzero tap
-`(-1,-1,1,1)`, objective `2176.139429978297`, lower bound
+The older four-mode minimal ablation artifact predates the current/core
+dual-feasible selector and remains historical evidence for the source-face
+diagnosis; it is not relabeled. The formal scale candidate is PGLib case14 with
+four zero-cost PSTs on cycle branches `(1,2,0,3)`. Independent B1 certifies the
+unique nonzero tap `(-1,-1,1,1)`, objective `2176.139429978297`, lower bound
 `2176.1394139893723`, and relative gap `7.347e-9`; all 81 AC rows are physical.
-The rejected case5 four-PST candidate is retained as a structural negative:
-cycle rank two leaves three equivalent optimal tap vectors, so strict tap
-identity is impossible there. Deterministic B1 AC solves now inherit and report
-the declared solver-thread budget; the case14 audit used four threads.
+The rejected case5 four-PST candidate remains a structural negative because its
+cycle-rank-two topology yields three equivalent optimal controls.
 
-The case14 M run, current-selector ablation, <=30% full-oracle and combined
-pure-touch tests, final branching certificate, and scale-level matched transfer
-matrix remain unexecuted. Publication-scale and scalable non-enumerative status
-are therefore still `PARTIAL`. The hybrid-master alternative remains deferred.
+With order-two fractional perspective anchors, 1072 pOBBT rows, six pure
+references, and an 18-oracle cap, case14 M finds the B1 tap at oracle 12 and
+returns AC UB `2176.139429976732`. It uses `18/81` full oracles and `24/81`
+combined full/reference taps, passes strict Luo and integrated Kocuk-Luo, has
+zero pOBBT failure/time limit and zero matched-matrix truth violation, and does
+not materialize the Cartesian domain. The result is nevertheless `PARTIAL`:
+its LB is `2153.909300006`, a `1.02154%` gap, and the final branching
+certificate has not run. The bounded-order exact fractional re-anchor family
+is therefore raised to order two as the next solver-backed cut-strength step.
+Until that run closes the master, passes all native-dual rows and final spatial/
+AC certificates, and is ablated against the same B1 truth, scalable
+non-enumerative closure and publication readiness are not claimed. The hybrid
+master remains deferred.
 
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and
@@ -2237,7 +2275,7 @@ partial-tree cut to be tight. If the inequality is not met, the result remains
 | lifted SOCP, EC/AT/SEP, OBBT, best-bound spatial tree, and root-box cover | Kocuk Sects. 3.8 and 4, Algorithms 1-2 | `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` | finite valid node LB, AC UB, complete retained frontier |
 | leaf dual rows, fixed/complement BNU regions, and scenario CGLP | Luo-Mehrotra Props. 2.1-2.3 | `matpower_cglp.py`, `matpower_luo.py` | fallback construction retains every frontier region; identities/counts and finite numerical certificates pass before insertion |
 | all-`y` leaf rows and parametric minimum-slack regions | Luo-Mehrotra node epigraph CGLP plus local mainline Sects. 9.4-9.7 | `matpower_perspective.py`, `matpower_leaf_parametric.py`, `matpower_cglp.py` | artificial rows remain lower bounds; a separate conic dual proves each leaf-local `phi_v(y)<=0` region, positive rows exclude only that leaf, and selected-point closure is audited |
-| native SOCP dual-feasible core selection and inherited-partition reference cuts | Luo-Mehrotra node CGLP plus conic weak/strong duality on the existing Kocuk partition | `matpower_perspective_dual_selection.py`, `matpower_leaf_parametric.py`, `matpower_luo.py`, `matpower_cut_transfer.py`, `matpower_partition_transfer_ablation.py` | source baseline retained; common dual-feasible set certified; zero selection fallback/failure; matched source-master matrix has core lift on 4/7 and full lift on 7/7 unvisited minimal targets with zero AC-truth violation; no AC, spatial branch, pure-current reference sweep, or Cartesian generation in a reference round |
+| native SOCP dual-feasible current/core selection and bounded-order inherited-partition re-anchors | Luo-Mehrotra node CGLP plus conic weak/strong duality on the existing Kocuk partition | `matpower_perspective_dual_selection.py`, `matpower_leaf_parametric.py`, `matpower_luo.py`, `matpower_cut_transfer.py`, `matpower_partition_transfer_ablation.py` | source baseline retained; common dual-feasible set certified; at most one pure reference per source partition; fractional hierarchy capped below full block order; case14 order-two pOBBT finds B1 truth within the 30% touch gate but global LB closure remains PARTIAL; no hybrid master, AC solve, new spatial branch, or Cartesian generation in a reference round |
 | finite-support ambiguity maximization and fixed-probability aggregation | Luo-Mehrotra Prop. 2.4 | `luo_mehrotra_decomposition.py`, `matpower_luo_support.py`, `total_variation.py`, `matpower_luo.py` | feasible probability row from the declared full-L1 set |
 | physical UB and exact infeasibility no-good extension | Luo complete-recourse assumption plus the stated extended-value extension | `matpower_acopf.py`, `matpower_luo.py` | AC residual/limit audit; no-good only on global `INFEASIBLE` |
 | exact finite outer convergence versus partial-tree anytime scope | Luo-Mehrotra Theorem 2.1 and Remark 2.3; local mainline Sect. 9.10 | `matpower_luo_master.py`, `matpower_luo.py`, `matpower_luo_support.py` | final master re-solve plus physical incumbent; `PASS` only at gap tolerance |

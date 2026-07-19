@@ -1,4 +1,5 @@
 from __future__ import annotations
+import itertools
 import multiprocessing
 import math
 import time
@@ -203,6 +204,7 @@ class MatpowerLuoResult:
     cuts: tuple[MatpowerMasterCut, ...]
     iterations: tuple[MatpowerLuoIteration, ...]
     oracles: tuple[MatpowerLuoOracle, ...]
+    perspective_anchor_interaction_order: int = 1
     obbt_solver_failure_count: int = 0
     perspective_obbt_solver_failure_count: int = 0
     perspective_obbt_time_limit_count: int = 0
@@ -255,7 +257,11 @@ class MatpowerLuoResult:
     partition_reference_failure_count: int = 0
     partition_reference_selection_failure_count: int = 0
     partition_reference_selection_fallback_count: int = 0
+    partition_reference_failure_reasons: tuple[str, ...] = ()
+    partition_reference_selection_failure_reasons: tuple[str, ...] = ()
+    partition_reference_selection_fallback_reasons: tuple[str, ...] = ()
     partition_reference_wall_seconds: float = 0.0
+    partition_fractional_reanchor_interaction_order: int = 1
     partition_reference_tap_vectors: tuple[tuple[int, ...], ...] = ()
     partition_reference_distinct_tap_count: int = 0
     full_oracle_and_reference_distinct_tap_count: int = 0
@@ -338,6 +344,7 @@ class _ScenarioPreparationTask:
     scenario_study: MatpowerPSTCase | None
     method: Method
     core_weight: float
+    anchor_interaction_order: int
 
 
 @dataclass(frozen=True)
@@ -354,6 +361,7 @@ class _PreparedScenario:
 class _ScenarioPobbtTask:
     prepared: _PreparedScenario
     core_weight: float
+    anchor_interaction_order: int
     variable_names: tuple[str, ...] | None
     max_wall_seconds: float | None
     wall_deadline: float | None
@@ -431,6 +439,9 @@ class _PartitionReferenceRound:
     selection_failure_count: int
     wall_seconds: float
     selection_fallback_count: int = 0
+    failure_reasons: tuple[str, ...] = ()
+    selection_failure_reasons: tuple[str, ...] = ()
+    selection_fallback_reasons: tuple[str, ...] = ()
 
 
 class _ScenarioOracleExecutor:
@@ -795,6 +806,7 @@ def solve_matpower_luo_decomposition(
     leaf_local_parametric_obbt_wall_fraction: float = 0.4,
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
+    perspective_anchor_interaction_order: int = 1,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     require_branching_certificate: bool = True,
     branching_certificate_wall_fraction: float = 0.0,
@@ -804,6 +816,17 @@ def solve_matpower_luo_decomposition(
     if method not in {"B3", "B4", "B5", "M"}:
         raise ValueError("method must be B3, B4, B5, or M")
     iteration_limit = _normalise_iteration_limit(max_iterations)
+    anchor_interaction_order = _normalise_perspective_anchor_interaction_order(
+        study.selector_layout,
+        perspective_anchor_interaction_order,
+    )
+    fractional_reanchor_interaction_order = min(
+        anchor_interaction_order,
+        max(
+            1,
+            sum(size > 1 for size in study.selector_layout.block_sizes) - 1,
+        ),
+    )
     wall_limit = _normalise_wall_limit(max_wall_seconds)
     oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
     pobbt_wall_fraction = _normalise_pobbt_wall_fraction(
@@ -912,6 +935,7 @@ def solve_matpower_luo_decomposition(
         parametric_obbt_variable_names,
         deadline=deadline,
         perspective_obbt_wall_fraction=pobbt_wall_fraction,
+        perspective_anchor_interaction_order=anchor_interaction_order,
         scenario_indices=scenario_indices,
         scenario_studies=tuple(
             resolved_scenarios.studies[index]
@@ -968,6 +992,9 @@ def solve_matpower_luo_decomposition(
     partition_reference_failures = 0
     partition_reference_selection_failures = 0
     partition_reference_selection_fallbacks = 0
+    partition_reference_failure_reasons: tuple[str, ...] = ()
+    partition_reference_selection_failure_reasons: tuple[str, ...] = ()
+    partition_reference_selection_fallback_reasons: tuple[str, ...] = ()
     partition_reference_wall_seconds = 0.0
     termination_reason = ""
     master = solve_factorized_master(
@@ -1112,6 +1139,15 @@ def solve_matpower_luo_decomposition(
                 partition_reference_selection_fallbacks += (
                     partition_round.selection_fallback_count
                 )
+                partition_reference_failure_reasons += (
+                    partition_round.failure_reasons
+                )
+                partition_reference_selection_failure_reasons += (
+                    partition_round.selection_failure_reasons
+                )
+                partition_reference_selection_fallback_reasons += (
+                    partition_round.selection_fallback_reasons
+                )
                 partition_reference_wall_seconds += (
                     partition_round.wall_seconds
                 )
@@ -1136,6 +1172,9 @@ def solve_matpower_luo_decomposition(
                     )
                 ):
                     break
+                # Spend at most one pure reference on each Kocuk partition.
+                # Further rounds require a new full oracle and a new dual face.
+                break
             if master.status != "optimal":
                 termination_reason = "master_infeasible"
                 break
@@ -1270,6 +1309,9 @@ def solve_matpower_luo_decomposition(
                     total_variation_radius=total_variation_radius,
                     artificial_penalty=leaf_penalty,
                     deadline=deadline,
+                    max_interaction_order=(
+                        fractional_reanchor_interaction_order
+                    ),
                 )
                 partition_fractional_preconditioned_signatures.add(
                     source_signature
@@ -1285,6 +1327,15 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reference_selection_fallbacks += (
                     fractional_round.selection_fallback_count
+                )
+                partition_reference_failure_reasons += (
+                    fractional_round.failure_reasons
+                )
+                partition_reference_selection_failure_reasons += (
+                    fractional_round.selection_failure_reasons
+                )
+                partition_reference_selection_fallback_reasons += (
+                    fractional_round.selection_fallback_reasons
                 )
                 partition_reference_wall_seconds += (
                     fractional_round.wall_seconds
@@ -1840,6 +1891,7 @@ def solve_matpower_luo_decomposition(
         perspective_master_cut_count=len(perspective_cuts),
         perspective_local_copy_count=perspective_local_copy_count,
         perspective_anchor_count=perspective_anchor_count,
+        perspective_anchor_interaction_order=anchor_interaction_order,
         parametric_obbt_cut_count=sum(
             len(context.pobbt.cuts) if context.pobbt is not None else 0
             for context in contexts
@@ -2081,7 +2133,7 @@ def solve_matpower_luo_decomposition(
         ),
         partition_pareto_master_cut_count=sum(
             "partition_source_anchor" in cut.source
-            or "partition_dual_feasible_core_reference" in cut.source
+            or "partition_dual_feasible_" in cut.source
             for cut in partition_reference_cuts
         ),
         partition_fractional_reanchor_master_cut_count=sum(
@@ -2102,8 +2154,20 @@ def solve_matpower_luo_decomposition(
         partition_reference_selection_fallback_count=(
             partition_reference_selection_fallbacks
         ),
+        partition_reference_failure_reasons=(
+            partition_reference_failure_reasons
+        ),
+        partition_reference_selection_failure_reasons=(
+            partition_reference_selection_failure_reasons
+        ),
+        partition_reference_selection_fallback_reasons=(
+            partition_reference_selection_fallback_reasons
+        ),
         partition_reference_wall_seconds=(
             partition_reference_wall_seconds
+        ),
+        partition_fractional_reanchor_interaction_order=(
+            fractional_reanchor_interaction_order
         ),
         partition_reference_tap_vectors=partition_reference_taps,
         partition_reference_distinct_tap_count=len(
@@ -2525,6 +2589,19 @@ def _normalise_pobbt_wall_fraction(value):
     return fraction
 
 
+def _normalise_perspective_anchor_interaction_order(layout, value):
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(
+            "perspective anchor interaction order must be a positive integer"
+        )
+    nontrivial_block_count = sum(size > 1 for size in layout.block_sizes)
+    if value > max(1, nontrivial_block_count):
+        raise ValueError(
+            "perspective anchor interaction order exceeds nontrivial selector blocks"
+        )
+    return value
+
+
 def _normalise_continuation_wall_fraction(value):
     if value is None:
         return None
@@ -2677,6 +2754,7 @@ def _build_scenario_contexts(
     *,
     deadline,
     perspective_obbt_wall_fraction,
+    perspective_anchor_interaction_order=1,
     scenario_indices=None,
     scenario_studies=None,
     scenario_names=None,
@@ -2712,6 +2790,7 @@ def _build_scenario_contexts(
             ),
             method=method,
             core_weight=core_weight,
+            anchor_interaction_order=perspective_anchor_interaction_order,
         )
         for position, (index, multiplier) in enumerate(
             zip(indices, multipliers)
@@ -2732,6 +2811,7 @@ def _build_scenario_contexts(
         _build_scenario_pobbt_pools(
             prepared,
             core_weight=core_weight,
+            anchor_interaction_order=perspective_anchor_interaction_order,
             variable_names=variable_names,
             deadline=pobbt_deadline,
             scenario_executor=scenario_executor,
@@ -2767,6 +2847,7 @@ def _prepare_scenario(task: _ScenarioPreparationTask) -> _PreparedScenario:
             scenario_study,
             bounds=root_bounds,
             core_weight=task.core_weight,
+            anchor_interaction_order=task.anchor_interaction_order,
         )
         if task.method in {"B5", "M"} else None
     )
@@ -2784,6 +2865,7 @@ def _build_scenario_pobbt_pools(
     prepared,
     *,
     core_weight,
+    anchor_interaction_order,
     variable_names,
     deadline,
     scenario_executor,
@@ -2816,6 +2898,7 @@ def _build_scenario_pobbt_pools(
             _ScenarioPobbtTask(
                 prepared=item,
                 core_weight=core_weight,
+                anchor_interaction_order=anchor_interaction_order,
                 variable_names=(
                     None if variable_names is None else tuple(variable_names)
                 ),
@@ -2847,6 +2930,7 @@ def _prepare_scenario_pobbt(task: _ScenarioPobbtTask):
         task.prepared.study,
         bounds=task.prepared.root_bounds,
         core_weight=task.core_weight,
+        anchor_interaction_order=task.anchor_interaction_order,
         variable_names=task.variable_names,
         max_wall_seconds=max_wall_seconds,
     )
@@ -3062,8 +3146,9 @@ def _build_partition_fractional_preconditioner(
     total_variation_radius,
     artificial_penalty,
     deadline,
+    max_interaction_order=1,
 ):
-    """Build additive-size fractional cuts before another pure reference."""
+    """Build bounded-order fractional cuts before another pure reference."""
     start = time.perf_counter()
     if not contexts or len(contexts) != len(oracles):
         return _PartitionReferenceRound(
@@ -3072,6 +3157,7 @@ def _build_partition_fractional_preconditioner(
             leaf_solve_count=0,
             selection_failure_count=0,
             wall_seconds=time.perf_counter() - start,
+            failure_reasons=("scenario_oracle_width_mismatch",),
         )
     layout = contexts[0].study.selector_layout
     references = (
@@ -3081,7 +3167,10 @@ def _build_partition_fractional_preconditioner(
                 _product_simplex_core(layout.block_sizes),
             ),
         )
-        + _product_simplex_block_face_references(layout.block_sizes)
+        + _product_simplex_block_face_references(
+            layout.block_sizes,
+            max_interaction_order=max_interaction_order,
+        )
     )
     if any(
         context.study.selector_layout.block_sizes != layout.block_sizes
@@ -3095,6 +3184,7 @@ def _build_partition_fractional_preconditioner(
             leaf_solve_count=0,
             selection_failure_count=0,
             wall_seconds=time.perf_counter() - start,
+            failure_reasons=("incomplete_fractional_source_bundle",),
         )
 
     pools = ()
@@ -3110,6 +3200,7 @@ def _build_partition_fractional_preconditioner(
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=0,
                 wall_seconds=time.perf_counter() - start,
+                failure_reasons=("fractional_reanchor_time_limit",),
             )
         scenario_wall = (
             remaining / (len(contexts) - index)
@@ -3128,13 +3219,14 @@ def _build_partition_fractional_preconditioner(
                 select_optimal_face=False,
                 max_wall_seconds=scenario_wall,
             )
-        except ValueError:
+        except ValueError as exc:
             return _PartitionReferenceRound(
                 status="PARTIAL",
                 cuts=(),
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=0,
                 wall_seconds=time.perf_counter() - start,
+                failure_reasons=(f"fractional_reanchor_value_error:{exc}",),
             )
         pools += (pool,)
         leaf_solve_count += pool.attempted_leaf_solve_count
@@ -3149,6 +3241,9 @@ def _build_partition_fractional_preconditioner(
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=0,
                 wall_seconds=time.perf_counter() - start,
+                failure_reasons=(
+                    f"fractional_reanchor_{pool.status}",
+                ),
             )
 
     cuts = ()
@@ -3172,6 +3267,9 @@ def _build_partition_fractional_preconditioner(
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=0,
                 wall_seconds=time.perf_counter() - start,
+                failure_reasons=(
+                    f"fractional_reanchor_cglp_failure:{reference_id}",
+                ),
             )
         cuts += (cut,)
     return _PartitionReferenceRound(
@@ -3203,6 +3301,7 @@ def _build_partition_reference_round(
             leaf_solve_count=0,
             selection_failure_count=0,
             wall_seconds=time.perf_counter() - start,
+            failure_reasons=("scenario_oracle_width_mismatch",),
         )
     layout = contexts[0].study.selector_layout
     try:
@@ -3214,6 +3313,7 @@ def _build_partition_reference_round(
             leaf_solve_count=0,
             selection_failure_count=0,
             wall_seconds=time.perf_counter() - start,
+            failure_reasons=("invalid_reference_tap",),
         )
     if any(
         context.study.selector_layout.block_sizes != layout.block_sizes
@@ -3227,6 +3327,7 @@ def _build_partition_reference_round(
             leaf_solve_count=0,
             selection_failure_count=0,
             wall_seconds=time.perf_counter() - start,
+            failure_reasons=("incomplete_source_partition_bundle",),
         )
 
     y_reference = tuple(float(value) for value in layout.encode(normalized_tap))
@@ -3236,6 +3337,9 @@ def _build_partition_reference_round(
     leaf_solve_count = 0
     selection_failure_count = 0
     selection_fallback_count = 0
+    failure_reasons: tuple[str, ...] = ()
+    selection_failure_reasons: tuple[str, ...] = ()
+    selection_fallback_reasons: tuple[str, ...] = ()
     for index, (context, oracle) in enumerate(zip(contexts, oracles)):
         remaining = (
             deadline - time.perf_counter() if deadline is not None else None
@@ -3248,6 +3352,9 @@ def _build_partition_reference_round(
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
                 selection_fallback_count=selection_fallback_count,
+                failure_reasons=failure_reasons + ("round_time_limit",),
+                selection_failure_reasons=selection_failure_reasons,
+                selection_fallback_reasons=selection_fallback_reasons,
             )
         scenario_wall = (
             remaining / (len(contexts) - index)
@@ -3266,7 +3373,7 @@ def _build_partition_reference_round(
                 select_optimal_face=False,
                 max_wall_seconds=scenario_wall,
             )
-        except ValueError:
+        except ValueError as exc:
             return _PartitionReferenceRound(
                 status="PARTIAL",
                 cuts=(),
@@ -3274,6 +3381,11 @@ def _build_partition_reference_round(
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
                 selection_fallback_count=selection_fallback_count,
+                failure_reasons=failure_reasons + (
+                    f"reanchor_value_error:{exc}",
+                ),
+                selection_failure_reasons=selection_failure_reasons,
+                selection_fallback_reasons=selection_fallback_reasons,
             )
         reanchored_pools += (reanchored_pool,)
         leaf_solve_count += reanchored_pool.attempted_leaf_solve_count
@@ -3290,6 +3402,13 @@ def _build_partition_reference_round(
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
                 selection_fallback_count=selection_fallback_count,
+                failure_reasons=failure_reasons + (
+                    "reanchor_"
+                    f"{reanchored_pool.status}:"
+                    f"{reanchored_pool.rows[0].failure_reason if reanchored_pool.rows else 'missing_row'}",
+                ),
+                selection_failure_reasons=selection_failure_reasons,
+                selection_fallback_reasons=selection_fallback_reasons,
             )
 
         if include_source_reference:
@@ -3302,6 +3421,7 @@ def _build_partition_reference_round(
                 selection_failure_count += len(
                     oracle.leaf_parametric_bundle.cuts
                 )
+                selection_failure_reasons += ("source_reference_time_limit",)
                 continue
             scenario_wall = (
                 remaining / (len(contexts) - index)
@@ -3312,9 +3432,13 @@ def _build_partition_reference_round(
                     context.study,
                     oracle.tap_vector,
                     oracle.leaf_parametric_bundle,
-                    (("product_simplex_core", y_core),),
+                    (
+                        ("current_master", y_reference),
+                        ("product_simplex_core", y_core),
+                    ),
                     y_separation=None,
                     separation_references=(
+                        ("current_master", y_reference),
                         ("product_simplex_core", y_core),
                     ),
                     scenario=context.name,
@@ -3323,18 +3447,32 @@ def _build_partition_reference_round(
                     ),
                     max_wall_seconds=scenario_wall,
                 )
-            except ValueError:
+            except ValueError as exc:
                 source_pool = None
+                failure_reasons += (f"source_reference_value_error:{exc}",)
             source_pools += (source_pool,)
             if source_pool is None:
                 selection_failure_count += len(
                     oracle.leaf_parametric_bundle.cuts
+                )
+                selection_failure_reasons += (
+                    "source_reference_pool_unavailable",
                 )
                 continue
             leaf_solve_count += source_pool.source_anchor_leaf_solve_count
             selection_failure_count += source_pool.selection_failure_count
             selection_fallback_count += int(
                 getattr(source_pool, "selection_fallback_count", 0)
+            )
+            selection_failure_reasons += tuple(
+                reason
+                for row in source_pool.rows
+                for reason in getattr(row, "selection_failure_reasons", ())
+            )
+            selection_fallback_reasons += tuple(
+                reason
+                for row in source_pool.rows
+                for reason in getattr(row, "selection_fallback_reasons", ())
             )
 
     baseline_cglps = tuple(pool.rows[0].cglp for pool in reanchored_pools)
@@ -3358,10 +3496,18 @@ def _build_partition_reference_round(
             selection_failure_count=selection_failure_count,
             wall_seconds=time.perf_counter() - start,
             selection_fallback_count=selection_fallback_count,
+            failure_reasons=failure_reasons + ("baseline_cglp_failure",),
+            selection_failure_reasons=selection_failure_reasons,
+            selection_fallback_reasons=selection_fallback_reasons,
         )
 
     cuts = (baseline_cut,)
     family_sources = (
+        (
+            "current_master",
+            "luo_bnu_cglp_m_partition_dual_feasible_current_reference",
+            y_reference,
+        ),
         (
             "product_simplex_core",
             "luo_bnu_cglp_m_partition_dual_feasible_core_reference",
@@ -3386,6 +3532,9 @@ def _build_partition_reference_round(
             len(rows) != len(contexts)
             or any(row is None or row.status != "PASS" for row in rows)
         ):
+            failure_reasons += (
+                f"incomplete_reference_family:{reference_id}",
+            )
             continue
         resolved_rows = tuple(row for row in rows if row is not None)
         selected_cut = _aggregate_partition_reference_cglps(
@@ -3402,6 +3551,8 @@ def _build_partition_reference_round(
         if selected_cut is not None:
             cuts += (selected_cut,)
             complete_family_count += 1
+        else:
+            failure_reasons += (f"incomplete_reference_family:{reference_id}",)
     return _PartitionReferenceRound(
         status=(
             "PASS"
@@ -3415,6 +3566,9 @@ def _build_partition_reference_round(
         selection_failure_count=selection_failure_count,
         wall_seconds=time.perf_counter() - start,
         selection_fallback_count=selection_fallback_count,
+        failure_reasons=failure_reasons,
+        selection_failure_reasons=selection_failure_reasons,
+        selection_fallback_reasons=selection_fallback_reasons,
     )
 
 
@@ -3492,27 +3646,55 @@ def _product_simplex_core(block_sizes):
     )
 
 
-def _product_simplex_block_face_references(block_sizes):
+def _product_simplex_block_face_references(
+    block_sizes,
+    *,
+    max_interaction_order=1,
+):
     sizes = tuple(int(size) for size in block_sizes)
+    if (
+        isinstance(max_interaction_order, bool)
+        or not isinstance(max_interaction_order, int)
+        or max_interaction_order <= 0
+    ):
+        raise ValueError("block-face interaction order must be positive")
+    nontrivial_indices = tuple(
+        index for index, size in enumerate(sizes) if size > 1
+    )
+    if max_interaction_order > max(1, len(nontrivial_indices) - 1):
+        raise ValueError(
+            "block-face interaction order must leave a fractional selector block"
+        )
     core = list(_product_simplex_core(sizes))
-    if len(sizes) <= 1:
+    if len(nontrivial_indices) <= 1:
         return ()
     references = ()
-    offset = 0
-    for block_index, size in enumerate(sizes):
-        for level_index in range(size):
-            point = list(core)
-            point[offset : offset + size] = tuple(
-                1.0 if index == level_index else 0.0
-                for index in range(size)
-            )
-            references += (
-                (
-                    f"block_{block_index}_level_{level_index}",
-                    tuple(point),
-                ),
-            )
-        offset += size
+    offsets = tuple(
+        sum(sizes[:block_index]) for block_index in range(len(sizes))
+    )
+    for order in range(1, max_interaction_order + 1):
+        for block_indices in itertools.combinations(nontrivial_indices, order):
+            level_ranges = tuple(range(sizes[index]) for index in block_indices)
+            for selected_levels in itertools.product(*level_ranges):
+                point = list(core)
+                labels = ()
+                for block_index, level_index in zip(
+                    block_indices,
+                    selected_levels,
+                ):
+                    offset = offsets[block_index]
+                    size = sizes[block_index]
+                    point[offset : offset + size] = tuple(
+                        1.0 if index == level_index else 0.0
+                        for index in range(size)
+                    )
+                    labels += (f"block_{block_index}_level_{level_index}",)
+                reference_id = (
+                    labels[0]
+                    if len(labels) == 1
+                    else "blocks_" + "__".join(labels)
+                )
+                references += ((reference_id, tuple(point)),)
     return references
 
 

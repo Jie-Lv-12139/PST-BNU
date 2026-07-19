@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import itertools
 import math
 from dataclasses import asdict, dataclass
 from typing import Sequence
@@ -98,9 +99,30 @@ class MatpowerMatchedCutFamilyTransferMatrix:
     max_truth_violation: float
     full_oracle_distinct_tap_count: int
     full_oracle_fraction: float
+    evaluated_tap_vectors: tuple[tuple[int, ...], ...]
+    partition_reference_tap_vectors: tuple[tuple[int, ...], ...]
+    iteration_tap_vectors: tuple[tuple[int, ...], ...]
+    iteration_lower_bounds: tuple[float, ...]
+    iteration_upper_bounds: tuple[float, ...]
+    partition_reference_round_count: int
+    partition_reference_distinct_tap_count: int
+    full_oracle_and_reference_distinct_tap_count: int
+    full_oracle_and_reference_tap_fraction: float
+    perspective_anchor_interaction_order: int
+    fractional_reanchor_interaction_order: int
+    perspective_anchor_count: int
+    parametric_obbt_cut_count: int
+    perspective_obbt_solver_failure_count: int
+    perspective_obbt_time_limit_count: int
+    wall_seconds: float
+    max_combined_touch_fraction: float | None
+    require_nonzero_truth_best: bool
     partition_reference_failure_count: int
     partition_reference_selection_failure_count: int
     partition_reference_selection_fallback_count: int
+    partition_reference_failure_reasons: tuple[str, ...]
+    partition_reference_selection_failure_reasons: tuple[str, ...]
+    partition_reference_selection_fallback_reasons: tuple[str, ...]
     active_path_materialized_tap_vectors: bool
     active_path_uses_exhaustive_truth: bool
 
@@ -369,6 +391,8 @@ def build_matpower_matched_cut_family_transfer_matrix(
     truth_objectives: Sequence[tuple[Sequence[int], float]],
     validity_tolerance: float = 1e-4,
     strength_tolerance: float = 1e-6,
+    max_combined_touch_fraction: float | None = None,
+    require_nonzero_truth_best: bool = False,
 ) -> MatpowerMatchedCutFamilyTransferMatrix:
     """Compare nested transfer families from one immutable full-method run."""
     targets = tuple(
@@ -391,6 +415,16 @@ def build_matpower_matched_cut_family_transfer_matrix(
         or strength < 0.0
     ):
         raise ValueError("matched cut-family tolerances must be nonnegative")
+    if max_combined_touch_fraction is None:
+        touch_limit = None
+    else:
+        touch_limit = float(max_combined_touch_fraction)
+        if not math.isfinite(touch_limit) or not 0.0 < touch_limit <= 1.0:
+            raise ValueError(
+                "matched cut-family touch fraction must be in (0, 1]"
+            )
+    if not isinstance(require_nonzero_truth_best, bool):
+        raise ValueError("nonzero truth-best requirement must be boolean")
     truth = _truth_map(study, truth_objectives)
     if frozenset(truth) != frozenset(targets):
         raise ValueError("matched cut-family truth must cover the full domain")
@@ -409,7 +443,7 @@ def build_matpower_matched_cut_family_transfer_matrix(
         cut
         for cut in cuts
         if "partition_source_anchor" in cut.source
-        or "partition_dual_feasible_core_reference" in cut.source
+        or "partition_dual_feasible_" in cut.source
     )
     fractional_cuts = tuple(
         cut
@@ -498,13 +532,21 @@ def build_matpower_matched_cut_family_transfer_matrix(
         entry.fractional_lift > strength for entry in unvisited
     )
     full_positive = sum(entry.full_lift > strength for entry in unvisited)
+    fractional_reanchor_order = int(
+        getattr(
+            full_result,
+            "partition_fractional_reanchor_interaction_order",
+            1,
+        )
+    )
+    expected_fractional_cut_count = _factorized_fractional_reference_count(
+        study.selector_layout.block_sizes,
+        fractional_reanchor_order,
+    )
     family_complete = (
         len(baseline_cuts) > 0
         and len(pareto_cuts) >= 1
-        and len(fractional_cuts) == (
-            1 + sum(study.selector_layout.block_sizes)
-            if len(study.selector_layout.block_sizes) > 1 else 1
-        )
+        and len(fractional_cuts) == expected_fractional_cut_count
     )
     max_violation = max(violations, default=math.inf)
     truth_best_entry = min(entries, key=lambda entry: entry.truth_objective)
@@ -518,12 +560,94 @@ def build_matpower_matched_cut_family_transfer_matrix(
     )
     full_oracle_count = len(frozenset(full_result.evaluated_tap_vectors))
     full_oracle_fraction = full_oracle_count / len(targets)
+    evaluated_taps = tuple(
+        tuple(tap) for tap in full_result.evaluated_tap_vectors
+    )
+    reference_taps = tuple(
+        tuple(tap) for tap in full_result.partition_reference_tap_vectors
+    )
+    result_iterations = tuple(getattr(full_result, "iterations", ()))
+    iteration_taps = tuple(
+        tuple(iteration.selected_tap_vector)
+        for iteration in result_iterations
+    )
+    iteration_lower_bounds = tuple(
+        float(iteration.master_lower_bound)
+        for iteration in result_iterations
+    )
+    iteration_upper_bounds = tuple(
+        float(iteration.incumbent_upper_bound)
+        for iteration in result_iterations
+    )
+    reference_round_count = int(
+        getattr(full_result, "partition_reference_round_count", 0)
+    )
+    reference_distinct_count = int(
+        getattr(
+            full_result,
+            "partition_reference_distinct_tap_count",
+            len(frozenset(full_result.partition_reference_tap_vectors)),
+        )
+    )
+    combined_distinct_count = int(
+        getattr(
+            full_result,
+            "full_oracle_and_reference_distinct_tap_count",
+            len(touched),
+        )
+    )
+    combined_tap_fraction = float(
+        getattr(
+            full_result,
+            "full_oracle_and_reference_tap_fraction",
+            combined_distinct_count / len(targets),
+        )
+    )
+    anchor_interaction_order = int(
+        getattr(full_result, "perspective_anchor_interaction_order", 1)
+    )
+    perspective_anchor_count = int(
+        getattr(full_result, "perspective_anchor_count", 0)
+    )
+    parametric_obbt_cut_count = int(
+        getattr(full_result, "parametric_obbt_cut_count", 0)
+    )
+    perspective_obbt_failures = int(
+        getattr(full_result, "perspective_obbt_solver_failure_count", 0)
+    )
+    perspective_obbt_time_limits = int(
+        getattr(full_result, "perspective_obbt_time_limit_count", 0)
+    )
+    touch_gate_passed = (
+        touch_limit is None or combined_tap_fraction <= touch_limit + 1e-12
+    )
+    nonzero_gate_passed = (
+        not require_nonzero_truth_best
+        or any(value != 0 for value in truth_best_tap)
+    )
     reference_failures = int(full_result.partition_reference_failure_count)
     selection_failures = int(
         full_result.partition_reference_selection_failure_count
     )
     selection_fallbacks = int(
         full_result.partition_reference_selection_fallback_count
+    )
+    reference_failure_reasons = tuple(
+        getattr(full_result, "partition_reference_failure_reasons", ())
+    )
+    selection_failure_reasons = tuple(
+        getattr(
+            full_result,
+            "partition_reference_selection_failure_reasons",
+            (),
+        )
+    )
+    selection_fallback_reasons = tuple(
+        getattr(
+            full_result,
+            "partition_reference_selection_fallback_reasons",
+            (),
+        )
     )
     certificate_status = (
         "PASS"
@@ -536,6 +660,11 @@ def build_matpower_matched_cut_family_transfer_matrix(
         and reference_failures == 0
         and selection_failures == 0
         and selection_fallbacks == 0
+        and perspective_obbt_failures == 0
+        and perspective_obbt_time_limits == 0
+        and touch_gate_passed
+        and abs(study.tap_cost(source_tap)) <= validity
+        and nonzero_gate_passed
         and not full_result.active_path_materialized_tap_vectors
         and not full_result.active_path_uses_exhaustive_truth
         else "PARTIAL"
@@ -563,7 +692,7 @@ def build_matpower_matched_cut_family_transfer_matrix(
         unvisited_strength_status=strength_status,
         pareto_contribution_status=pareto_status,
         hybrid_status="NOT_RUN_THEORY_PURITY",
-        reference_family="NATIVE_SOCP_DUAL_FEASIBLE_CORE",
+        reference_family="NATIVE_SOCP_DUAL_FEASIBLE_CURRENT_AND_CORE",
         case=study.network.name,
         dataset_version=study.network.dataset_version,
         source_sha256=study.network.source_sha256,
@@ -594,9 +723,36 @@ def build_matpower_matched_cut_family_transfer_matrix(
         max_truth_violation=max_violation,
         full_oracle_distinct_tap_count=full_oracle_count,
         full_oracle_fraction=full_oracle_fraction,
+        evaluated_tap_vectors=evaluated_taps,
+        partition_reference_tap_vectors=reference_taps,
+        iteration_tap_vectors=iteration_taps,
+        iteration_lower_bounds=iteration_lower_bounds,
+        iteration_upper_bounds=iteration_upper_bounds,
+        partition_reference_round_count=reference_round_count,
+        partition_reference_distinct_tap_count=reference_distinct_count,
+        full_oracle_and_reference_distinct_tap_count=combined_distinct_count,
+        full_oracle_and_reference_tap_fraction=combined_tap_fraction,
+        perspective_anchor_interaction_order=anchor_interaction_order,
+        fractional_reanchor_interaction_order=(
+            fractional_reanchor_order
+        ),
+        perspective_anchor_count=perspective_anchor_count,
+        parametric_obbt_cut_count=parametric_obbt_cut_count,
+        perspective_obbt_solver_failure_count=perspective_obbt_failures,
+        perspective_obbt_time_limit_count=perspective_obbt_time_limits,
+        wall_seconds=float(getattr(full_result, "wall_seconds", 0.0)),
+        max_combined_touch_fraction=touch_limit,
+        require_nonzero_truth_best=require_nonzero_truth_best,
         partition_reference_failure_count=reference_failures,
         partition_reference_selection_failure_count=selection_failures,
         partition_reference_selection_fallback_count=selection_fallbacks,
+        partition_reference_failure_reasons=reference_failure_reasons,
+        partition_reference_selection_failure_reasons=(
+            selection_failure_reasons
+        ),
+        partition_reference_selection_fallback_reasons=(
+            selection_fallback_reasons
+        ),
         active_path_materialized_tap_vectors=(
             full_result.active_path_materialized_tap_vectors
         ),
@@ -628,10 +784,37 @@ def render_matpower_matched_cut_family_transfer_matrix(
         f"Full-oracle visits: `{matrix.full_oracle_distinct_tap_count}/"
         f"{len(matrix.entries)}` "
         f"(`{100.0 * matrix.full_oracle_fraction:.1f}%`)",
+        "Full-oracle plus reference touches: "
+        f"`{matrix.full_oracle_and_reference_distinct_tap_count}/"
+        f"{len(matrix.entries)}` "
+        f"(`{100.0 * matrix.full_oracle_and_reference_tap_fraction:.1f}%`)",
+        "Reference rounds/distinct taps: "
+        f"`{matrix.partition_reference_round_count}/"
+        f"{matrix.partition_reference_distinct_tap_count}`",
+        f"Oracle taps: `{matrix.evaluated_tap_vectors}`",
+        f"Reference taps: `{matrix.partition_reference_tap_vectors}`",
+        "Perspective anchor order/count; pOBBT cuts/failures/time limits: "
+        f"`{matrix.perspective_anchor_interaction_order}/"
+        f"{matrix.perspective_anchor_count}; "
+        f"{matrix.parametric_obbt_cut_count}/"
+        f"{matrix.perspective_obbt_solver_failure_count}/"
+        f"{matrix.perspective_obbt_time_limit_count}`",
+        "Fractional reanchor order/count: "
+        f"`{matrix.fractional_reanchor_interaction_order}/"
+        f"{matrix.fractional_cut_count}`",
+        f"Algorithm wall time: `{matrix.wall_seconds:.3f}s`",
+        "Scale/nonzero gates: "
+        f"`{matrix.max_combined_touch_fraction}/"
+        f"{matrix.require_nonzero_truth_best}`",
         "Reference failures/selection failures/fallbacks: "
         f"`{matrix.partition_reference_failure_count}/"
         f"{matrix.partition_reference_selection_failure_count}/"
         f"{matrix.partition_reference_selection_fallback_count}`",
+        "Reference failure reasons: "
+        f"`{matrix.partition_reference_failure_reasons}`",
+        "Selection failure/fallback reasons: "
+        f"`{matrix.partition_reference_selection_failure_reasons}` / "
+        f"`{matrix.partition_reference_selection_fallback_reasons}`",
         f"Maximum truth violation: `{matrix.max_truth_violation:.3e}`",
         "",
         "| Target | Base | Partition baseline | Dual core | Fractional | Full | "
@@ -728,6 +911,24 @@ def _validate_cut_width(cut, width):
 
 def _difference(value, baseline):
     return None if value is None else float(value - baseline)
+
+
+def _factorized_fractional_reference_count(block_sizes, max_order):
+    sizes = tuple(int(size) for size in block_sizes)
+    order = int(max_order)
+    nontrivial = tuple(index for index, size in enumerate(sizes) if size > 1)
+    if len(nontrivial) <= 1:
+        return 1
+    if order <= 0 or order > max(1, len(nontrivial) - 1):
+        raise ValueError("fractional reference interaction order is invalid")
+    return 1 + sum(
+        math.prod(sizes[index] for index in block_indices)
+        for interaction_order in range(1, order + 1)
+        for block_indices in itertools.combinations(
+            nontrivial,
+            interaction_order,
+        )
+    )
 
 
 def _finite_max(*values):

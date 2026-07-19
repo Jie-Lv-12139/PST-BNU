@@ -539,10 +539,15 @@ def build_matpower_perspective_root_floor(
     *,
     bounds: Bounds | None = None,
     core_weight: float = 0.9,
+    anchor_interaction_order: int = 1,
 ) -> MatpowerPerspectiveRootFloor:
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     layout = study.selector_layout
-    anchors = _factorized_anchors(layout, core_weight)
+    anchors = _factorized_anchors(
+        layout,
+        core_weight,
+        anchor_interaction_order,
+    )
     cuts = tuple(
         solve_matpower_perspective_recourse_cut(
             study,
@@ -576,6 +581,7 @@ def build_matpower_perspective_obbt_pool(
     *,
     bounds: Bounds | None = None,
     core_weight: float = 0.9,
+    anchor_interaction_order: int = 1,
     variable_names: Sequence[str] | None = None,
     max_wall_seconds: float | None = None,
 ) -> MatpowerPerspectiveOBBTPool:
@@ -587,7 +593,11 @@ def build_matpower_perspective_obbt_pool(
         ) from exc
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     names = tuple(variable_names or _default_obbt_names(study))
-    anchors = _factorized_anchors(study.selector_layout, core_weight)
+    anchors = _factorized_anchors(
+        study.selector_layout,
+        core_weight,
+        anchor_interaction_order,
+    )
     batch = run_perspective_batch(
         (
             (anchor, variable_name, sense)

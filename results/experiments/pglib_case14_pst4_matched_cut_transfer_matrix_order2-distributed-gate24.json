@@ -1,0 +1,1716 @@
+{
+  "active_path_materialized_tap_vectors": false,
+  "active_path_uses_exhaustive_truth": false,
+  "algorithm_status": "PARTIAL",
+  "base_cut_count": 69,
+  "best_tap_vector": [
+    1,
+    -1,
+    1,
+    1
+  ],
+  "case": "pglib_opf_case14_ieee",
+  "dataset_version": "v23.07",
+  "entries": [
+    {
+      "base_master_value": 2148.3980463117196,
+      "fractional_envelope_value": 2148.3980463117196,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2148.3980463117196,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2148.3980463117196,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2148.3980463117196,
+      "target_tap_vector": [
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2178.4688648599135
+    },
+    {
+      "base_master_value": 2173.794408817525,
+      "fractional_envelope_value": 2173.794408817525,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.794408817525,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.794408817525,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.794408817525,
+      "target_tap_vector": [
+        -1,
+        -1,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.4715360322534
+    },
+    {
+      "base_master_value": 2149.8668556689813,
+      "fractional_envelope_value": 2149.8668556689813,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2149.8668556689813,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2149.8668556689813,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2149.8668556689813,
+      "target_tap_vector": [
+        -1,
+        -1,
+        -1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2177.0527419097393
+    },
+    {
+      "base_master_value": 2173.8184089976976,
+      "fractional_envelope_value": 2173.8184089976976,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.8184089976976,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.8184089976976,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.8184089976976,
+      "target_tap_vector": [
+        -1,
+        -1,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.534340433671
+    },
+    {
+      "base_master_value": 2174.48143547072,
+      "fractional_envelope_value": 2174.48143547072,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.48143547072,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.48143547072,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.48143547072,
+      "target_tap_vector": [
+        -1,
+        -1,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2176.677747875537
+    },
+    {
+      "base_master_value": 2173.8781420253235,
+      "fractional_envelope_value": 2173.8781420253235,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.8781420253235,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.8781420253235,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.8781420253235,
+      "target_tap_vector": [
+        -1,
+        -1,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2176.399494213125
+    },
+    {
+      "base_master_value": 2148.806786472586,
+      "fractional_envelope_value": 2148.806786472586,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2176.9778707760684,
+      "full_lift": 28.17108430348253,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2176.977858749375,
+      "pareto_lift": 28.171072276789346,
+      "partition_baseline_lift": 28.17108430348253,
+      "partition_baseline_value": 2176.9778707760684,
+      "target_tap_vector": [
+        -1,
+        -1,
+        1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2176.9933416090375
+    },
+    {
+      "base_master_value": 2174.161887604031,
+      "fractional_envelope_value": 2174.161887604031,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.161887604031,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.161887604031,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.161887604031,
+      "target_tap_vector": [
+        -1,
+        -1,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2176.2773419733912
+    },
+    {
+      "base_master_value": 2150.344600702472,
+      "fractional_envelope_value": 2150.344600702472,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2175.901179557522,
+      "full_lift": 25.556578855050248,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2175.901053451576,
+      "pareto_lift": 25.55645274910421,
+      "partition_baseline_lift": 25.556578855050248,
+      "partition_baseline_value": 2175.901179557522,
+      "target_tap_vector": [
+        -1,
+        -1,
+        1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2176.139429978297
+    },
+    {
+      "base_master_value": 2173.6041738426065,
+      "fractional_envelope_value": 2173.6041738426065,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.6041738426065,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.6041738426065,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.6041738426065,
+      "target_tap_vector": [
+        -1,
+        0,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.2455639765312
+    },
+    {
+      "base_master_value": 2174.252896973111,
+      "fractional_envelope_value": 2174.252896973111,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.252896973111,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.252896973111,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.252896973111,
+      "target_tap_vector": [
+        -1,
+        0,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.080428260144
+    },
+    {
+      "base_master_value": 2173.6429325123395,
+      "fractional_envelope_value": 2173.6429325123395,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.6429325123395,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.6429325123395,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.6429325123395,
+      "target_tap_vector": [
+        -1,
+        0,
+        -1,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.493846831097
+    },
+    {
+      "base_master_value": 2174.3214363363863,
+      "fractional_envelope_value": 2174.3214363363863,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.3214363363863,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.3214363363863,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.3214363363863,
+      "target_tap_vector": [
+        -1,
+        0,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.3747836386187
+    },
+    {
+      "base_master_value": 2174.62167934697,
+      "fractional_envelope_value": 2175.5247384245877,
+      "fractional_lift": 0.9030590776178542,
+      "full_envelope_value": 2175.5247384245877,
+      "full_lift": 0.9030590776178542,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.62167934697,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.62167934697,
+      "target_tap_vector": [
+        -1,
+        0,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.350396165158
+    },
+    {
+      "base_master_value": 2174.337727685757,
+      "fractional_envelope_value": 2174.337727685757,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.337727685757,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.337727685757,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.337727685757,
+      "target_tap_vector": [
+        -1,
+        0,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2176.9043703744387
+    },
+    {
+      "base_master_value": 2173.9815627223347,
+      "fractional_envelope_value": 2173.9815627223347,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.9815627223347,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.9815627223347,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.9815627223347,
+      "target_tap_vector": [
+        -1,
+        0,
+        1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.8974617889285
+    },
+    {
+      "base_master_value": 2174.527030762281,
+      "fractional_envelope_value": 2174.527030762281,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.527030762281,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.527030762281,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.527030762281,
+      "target_tap_vector": [
+        -1,
+        0,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.013687794858
+    },
+    {
+      "base_master_value": 2174.033394988317,
+      "fractional_envelope_value": 2174.033394988317,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.033394988317,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.033394988317,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.033394988317,
+      "target_tap_vector": [
+        -1,
+        0,
+        1,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2176.708027423865
+    },
+    {
+      "base_master_value": 2160.3980684158264,
+      "fractional_envelope_value": 2160.3980684158264,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2160.3980684158264,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2160.3980684158264,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2160.3980684158264,
+      "target_tap_vector": [
+        -1,
+        1,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.3778941859655
+    },
+    {
+      "base_master_value": 2173.8057843935635,
+      "fractional_envelope_value": 2173.8057843935635,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.8057843935635,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.8057843935635,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.8057843935635,
+      "target_tap_vector": [
+        -1,
+        1,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.0449443410876
+    },
+    {
+      "base_master_value": 2160.4016403935493,
+      "fractional_envelope_value": 2160.4016403935493,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2160.4016403935493,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2160.4016403935493,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2160.4016403935493,
+      "target_tap_vector": [
+        -1,
+        1,
+        -1,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.2904638321916
+    },
+    {
+      "base_master_value": 2173.8499679416173,
+      "fractional_envelope_value": 2173.8499679416173,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.8499679416173,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.8499679416173,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.8499679416173,
+      "target_tap_vector": [
+        -1,
+        1,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.570776711167
+    },
+    {
+      "base_master_value": 2174.484779558844,
+      "fractional_envelope_value": 2174.484779558844,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.484779558844,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.484779558844,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.484779558844,
+      "target_tap_vector": [
+        -1,
+        1,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.378585280335
+    },
+    {
+      "base_master_value": 2173.9003324528717,
+      "fractional_envelope_value": 2173.9003324528717,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2173.9003324528717,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2173.9003324528717,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2173.9003324528717,
+      "target_tap_vector": [
+        -1,
+        1,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.7646738063013
+    },
+    {
+      "base_master_value": 2160.822839757251,
+      "fractional_envelope_value": 2160.822839757251,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2160.822839757251,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2160.822839757251,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2160.822839757251,
+      "target_tap_vector": [
+        -1,
+        1,
+        1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.1570208725147
+    },
+    {
+      "base_master_value": 2174.1761037200968,
+      "fractional_envelope_value": 2174.1761037200968,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.1761037200968,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.1761037200968,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.1761037200968,
+      "target_tap_vector": [
+        -1,
+        1,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.105461665884
+    },
+    {
+      "base_master_value": 2160.8395303673246,
+      "fractional_envelope_value": 2160.8395303673246,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2160.8395303673246,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2160.8395303673246,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2160.8395303673246,
+      "target_tap_vector": [
+        -1,
+        1,
+        1,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.631937579202
+    },
+    {
+      "base_master_value": 2138.0443740218343,
+      "fractional_envelope_value": 2138.0443740218343,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2156.7458693741464,
+      "full_lift": 18.701495352312122,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2156.7458693741464,
+      "pareto_lift": 18.701495352312122,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2138.0443740218343,
+      "target_tap_vector": [
+        0,
+        -1,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.7972161838247
+    },
+    {
+      "base_master_value": 2163.439889990335,
+      "fractional_envelope_value": 2163.439889990335,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.439889990335,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.439889990335,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.439889990335,
+      "target_tap_vector": [
+        0,
+        -1,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.6590407062617
+    },
+    {
+      "base_master_value": 2139.5123368417912,
+      "fractional_envelope_value": 2139.5123368417912,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2139.5123368417912,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2139.5123368417912,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2139.5123368417912,
+      "target_tap_vector": [
+        0,
+        -1,
+        -1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2178.0995403423985
+    },
+    {
+      "base_master_value": 2163.5442474404463,
+      "fractional_envelope_value": 2163.5442474404463,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.5442474404463,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.5442474404463,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.5442474404463,
+      "target_tap_vector": [
+        0,
+        -1,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.4688648599163
+    },
+    {
+      "base_master_value": 2174.4776880642503,
+      "fractional_envelope_value": 2175.6803977411264,
+      "fractional_lift": 1.2027096768761112,
+      "full_envelope_value": 2175.6803977411264,
+      "full_lift": 1.2027096768761112,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.4776880642503,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.4776880642503,
+      "target_tap_vector": [
+        0,
+        -1,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.4715360322507
+    },
+    {
+      "base_master_value": 2163.5595198499664,
+      "fractional_envelope_value": 2163.5595198499664,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.5595198499664,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.5595198499664,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.5595198499664,
+      "target_tap_vector": [
+        0,
+        -1,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.0527419097407
+    },
+    {
+      "base_master_value": 2138.413260879165,
+      "fractional_envelope_value": 2138.413260879165,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2177.522159256474,
+      "full_lift": 39.10889837730883,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2138.413260879165,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 39.10889837730883,
+      "partition_baseline_value": 2177.522159256474,
+      "target_tap_vector": [
+        0,
+        -1,
+        1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2177.5343404336604
+    },
+    {
+      "base_master_value": 2163.7675182352486,
+      "fractional_envelope_value": 2163.7675182352486,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.7675182352486,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.7675182352486,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.7675182352486,
+      "target_tap_vector": [
+        0,
+        -1,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2176.6777478755416
+    },
+    {
+      "base_master_value": 2139.950231333689,
+      "fractional_envelope_value": 2139.950231333689,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2176.283888885648,
+      "full_lift": 36.33365755195928,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2176.283888885648,
+      "pareto_lift": 36.33365755195928,
+      "partition_baseline_lift": 36.33365258962249,
+      "partition_baseline_value": 2176.2838839233114,
+      "target_tap_vector": [
+        0,
+        -1,
+        1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2176.3994942131244
+    },
+    {
+      "base_master_value": 2163.250501552721,
+      "fractional_envelope_value": 2163.250501552721,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.250501552721,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.250501552721,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.250501552721,
+      "target_tap_vector": [
+        0,
+        0,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.510118861405
+    },
+    {
+      "base_master_value": 2174.252894993653,
+      "fractional_envelope_value": 2177.618291161936,
+      "fractional_lift": 3.3653961682830413,
+      "full_envelope_value": 2177.618291161936,
+      "full_lift": 3.3653961682830413,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.252894993653,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.252894993653,
+      "target_tap_vector": [
+        0,
+        0,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.204133105229
+    },
+    {
+      "base_master_value": 2163.2437412118347,
+      "fractional_envelope_value": 2163.2437412118347,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.2437412118347,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.2437412118347,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.2437412118347,
+      "target_tap_vector": [
+        0,
+        0,
+        -1,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.476838831535
+    },
+    {
+      "base_master_value": 2174.3198596015245,
+      "fractional_envelope_value": 2177.287540327463,
+      "fractional_lift": 2.9676807259384077,
+      "full_envelope_value": 2177.287540327463,
+      "full_lift": 2.9676807259384077,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.3198596015245,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.3198596015245,
+      "target_tap_vector": [
+        0,
+        0,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.245563976529
+    },
+    {
+      "base_master_value": 2178.080413011117,
+      "fractional_envelope_value": 2178.080413011117,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2178.080413011117,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2178.080413011117,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2178.080413011117,
+      "target_tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2178.080428260151
+    },
+    {
+      "base_master_value": 2174.3308247339473,
+      "fractional_envelope_value": 2175.4588818135917,
+      "fractional_lift": 1.1280570796443499,
+      "full_envelope_value": 2175.4588818135917,
+      "full_lift": 1.1280570796443499,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.3308247339473,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.3308247339473,
+      "target_tap_vector": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.49384683109
+    },
+    {
+      "base_master_value": 2163.588037128914,
+      "fractional_envelope_value": 2163.588037128914,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.588037128914,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.588037128914,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.588037128914,
+      "target_tap_vector": [
+        0,
+        0,
+        1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.3747836386233
+    },
+    {
+      "base_master_value": 2174.5134404227174,
+      "fractional_envelope_value": 2175.7585015776313,
+      "fractional_lift": 1.2450611549138557,
+      "full_envelope_value": 2175.7585015776313,
+      "full_lift": 1.2450611549138557,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.5134404227174,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.5134404227174,
+      "target_tap_vector": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.3503961651554
+    },
+    {
+      "base_master_value": 2163.59452919976,
+      "fractional_envelope_value": 2163.59452919976,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.59452919976,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.59452919976,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.59452919976,
+      "target_tap_vector": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2176.9043703744405
+    },
+    {
+      "base_master_value": 2150.0443961259407,
+      "fractional_envelope_value": 2150.0443961259407,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2150.0443961259407,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2150.0443961259407,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2150.0443961259407,
+      "target_tap_vector": [
+        0,
+        1,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2181.578704144478
+    },
+    {
+      "base_master_value": 2163.4305607323563,
+      "fractional_envelope_value": 2164.5437711717163,
+      "fractional_lift": 1.1132104393600457,
+      "full_envelope_value": 2164.5437711717163,
+      "full_lift": 1.1132104393600457,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.4305607323563,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.4305607323563,
+      "target_tap_vector": [
+        0,
+        1,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.1049026566407
+    },
+    {
+      "base_master_value": 2150.0024490930446,
+      "fractional_envelope_value": 2150.0024490930446,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2179.1974597623816,
+      "full_lift": 29.19501066933708,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2150.0024490930446,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 29.19501066933708,
+      "partition_baseline_value": 2179.1974597623816,
+      "target_tap_vector": [
+        0,
+        1,
+        -1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2179.209704477528
+    },
+    {
+      "base_master_value": 2163.5541467530993,
+      "fractional_envelope_value": 2164.360529174563,
+      "fractional_lift": 0.8063824214636952,
+      "full_envelope_value": 2164.360529174563,
+      "full_lift": 0.8063824214636952,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.5541467530993,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.5541467530993,
+      "target_tap_vector": [
+        0,
+        1,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.377894187538
+    },
+    {
+      "base_master_value": 2174.4787247811773,
+      "fractional_envelope_value": 2177.212421870253,
+      "fractional_lift": 2.7336970890755765,
+      "full_envelope_value": 2177.212421870253,
+      "full_lift": 2.7336970890755765,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.4787247811773,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.4787247811773,
+      "target_tap_vector": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.044944341083
+    },
+    {
+      "base_master_value": 2163.5601056573223,
+      "fractional_envelope_value": 2163.5601056573223,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.5601056573223,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.5601056573223,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.5601056573223,
+      "target_tap_vector": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.2904638306227
+    },
+    {
+      "base_master_value": 2150.4293141638304,
+      "fractional_envelope_value": 2150.4293141638304,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2179.5621648438864,
+      "full_lift": 29.13285068005598,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2179.562138644544,
+      "pareto_lift": 29.13282448071368,
+      "partition_baseline_lift": 29.13285068005598,
+      "partition_baseline_value": 2179.5621648438864,
+      "target_tap_vector": [
+        0,
+        1,
+        1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2179.570776711169
+    },
+    {
+      "base_master_value": 2163.7610534186133,
+      "fractional_envelope_value": 2163.7610534186133,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2163.7610534186133,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2163.7610534186133,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2163.7610534186133,
+      "target_tap_vector": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.378585278763
+    },
+    {
+      "base_master_value": 2150.4006645787676,
+      "fractional_envelope_value": 2150.4006645787676,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2150.4006645787676,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2150.4006645787676,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2150.4006645787676,
+      "target_tap_vector": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2177.764673806304
+    },
+    {
+      "base_master_value": 2128.3369582054033,
+      "fractional_envelope_value": 2128.3369582054033,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2181.5106050026084,
+      "full_lift": 53.17364679720504,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2181.5076598302594,
+      "pareto_lift": 53.170701624856065,
+      "partition_baseline_lift": 53.17364679720504,
+      "partition_baseline_value": 2181.5106050026084,
+      "target_tap_vector": [
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2181.5196009835126
+    },
+    {
+      "base_master_value": 2153.730034956996,
+      "fractional_envelope_value": 2153.730034956996,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2154.64553919655,
+      "full_lift": 0.9155042395541386,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2154.64553919655,
+      "pareto_lift": 0.9155042395541386,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2153.730034956996,
+      "target_tap_vector": [
+        1,
+        -1,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.240501374967
+    },
+    {
+      "base_master_value": 2129.802481808452,
+      "fractional_envelope_value": 2129.802481808452,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2179.4764390940104,
+      "full_lift": 49.67395728555857,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2179.476408818114,
+      "pareto_lift": 49.67392700966229,
+      "partition_baseline_lift": 49.67395728555857,
+      "partition_baseline_value": 2179.4764390940104,
+      "target_tap_vector": [
+        1,
+        -1,
+        -1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2179.540161952494
+    },
+    {
+      "base_master_value": 2153.9093000057433,
+      "fractional_envelope_value": 2153.9093000057433,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2153.9093000057433,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2153.9093000057433,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2153.9093000057433,
+      "target_tap_vector": [
+        1,
+        -1,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.797216182259
+    },
+    {
+      "base_master_value": 2174.4438445115484,
+      "fractional_envelope_value": 2174.4438445115484,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.4438445115484,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.4438445115484,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.4438445115484,
+      "target_tap_vector": [
+        1,
+        -1,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.659040706259
+    },
+    {
+      "base_master_value": 2153.879745871631,
+      "fractional_envelope_value": 2153.879745871631,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2153.879745871631,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2153.879745871631,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2153.879745871631,
+      "target_tap_vector": [
+        1,
+        -1,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.099540342393
+    },
+    {
+      "base_master_value": 2128.661645048254,
+      "fractional_envelope_value": 2128.661645048254,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2128.661645048254,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2128.661645048254,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2128.661645048254,
+      "target_tap_vector": [
+        1,
+        -1,
+        1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2178.468864859912
+    },
+    {
+      "base_master_value": 2154.0134785320874,
+      "fractional_envelope_value": 2154.0134785320874,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2154.0134785320874,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2154.0134785320874,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2154.0134785320874,
+      "target_tap_vector": [
+        1,
+        -1,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2177.471536030682
+    },
+    {
+      "base_master_value": 2130.1961916305277,
+      "fractional_envelope_value": 2130.1961916305277,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2135.119949796544,
+      "full_lift": 4.923758166016341,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2135.119949796544,
+      "pareto_lift": 4.923758166016341,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2130.1961916305277,
+      "target_tap_vector": [
+        1,
+        -1,
+        1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2177.0527419097402
+    },
+    {
+      "base_master_value": 2153.5430857362903,
+      "fractional_envelope_value": 2153.5430857362903,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2165.431506617419,
+      "full_lift": 11.888420881128695,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2165.431506617419,
+      "pareto_lift": 11.888420881128695,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2153.5430857362903,
+      "target_tap_vector": [
+        1,
+        0,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2182.16866960825
+    },
+    {
+      "base_master_value": 2174.240736235895,
+      "fractional_envelope_value": 2174.240736235895,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.240736235895,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.240736235895,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.240736235895,
+      "target_tap_vector": [
+        1,
+        0,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.7217649117274
+    },
+    {
+      "base_master_value": 2153.4904759626847,
+      "fractional_envelope_value": 2153.4904759626847,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2153.4904759626847,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2153.4904759626847,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2153.4904759626847,
+      "target_tap_vector": [
+        1,
+        0,
+        -1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2179.853633548934
+    },
+    {
+      "base_master_value": 2174.291045974053,
+      "fractional_envelope_value": 2174.291045974053,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.291045974053,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.291045974053,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.291045974053,
+      "target_tap_vector": [
+        1,
+        0,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.5101188614008
+    },
+    {
+      "base_master_value": 2174.5920087277855,
+      "fractional_envelope_value": 2177.3476033178467,
+      "fractional_lift": 2.755594590061264,
+      "full_envelope_value": 2177.3476033178467,
+      "full_lift": 2.755594590061264,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.5920087277855,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.5920087277855,
+      "target_tap_vector": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.204133105234
+    },
+    {
+      "base_master_value": 2174.2961459927806,
+      "fractional_envelope_value": 2174.2961459927806,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.2961459927806,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.2961459927806,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.2961459927806,
+      "target_tap_vector": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.4768388315424
+    },
+    {
+      "base_master_value": 2153.8364212980027,
+      "fractional_envelope_value": 2153.8364212980027,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2153.8364212980027,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2153.8364212980027,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2153.8364212980027,
+      "target_tap_vector": [
+        1,
+        0,
+        1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2179.2455639765362
+    },
+    {
+      "base_master_value": 2174.478675520463,
+      "fractional_envelope_value": 2174.478675520463,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.478675520463,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.478675520463,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.478675520463,
+      "target_tap_vector": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2178.0804282601453
+    },
+    {
+      "base_master_value": 2153.797242096976,
+      "fractional_envelope_value": 2153.797242096976,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2177.37734657087,
+      "full_lift": 23.580104473894153,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2177.3773418980354,
+      "pareto_lift": 23.580099801059532,
+      "partition_baseline_lift": 23.580104473894153,
+      "partition_baseline_value": 2177.37734657087,
+      "target_tap_vector": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2177.49384682952
+    },
+    {
+      "base_master_value": 2140.33698030951,
+      "fractional_envelope_value": 2140.33698030951,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2183.163816025795,
+      "full_lift": 42.82683571628468,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2140.33698030951,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 42.82683571628468,
+      "partition_baseline_value": 2183.163816025795,
+      "target_tap_vector": [
+        1,
+        1,
+        -1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2183.1734426643884
+    },
+    {
+      "base_master_value": 2160.9673860774683,
+      "fractional_envelope_value": 2160.9673860774683,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2160.9673860774683,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2160.9673860774683,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2160.9673860774683,
+      "target_tap_vector": [
+        1,
+        1,
+        -1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2181.558729201714
+    },
+    {
+      "base_master_value": 2140.2491838438946,
+      "fractional_envelope_value": 2140.2491838438946,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2140.2491838438946,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2140.2491838438946,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2140.2491838438946,
+      "target_tap_vector": [
+        1,
+        1,
+        -1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2180.5226976741496
+    },
+    {
+      "base_master_value": 2161.1232509791857,
+      "fractional_envelope_value": 2161.1232509791857,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2161.1232509791857,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2161.1232509791857,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2161.1232509791857,
+      "target_tap_vector": [
+        1,
+        1,
+        0,
+        -1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2181.578704144476
+    },
+    {
+      "base_master_value": 2174.442412976367,
+      "fractional_envelope_value": 2174.442412976367,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2174.442412976367,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2174.442412976367,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2174.442412976367,
+      "target_tap_vector": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2180.104902656642
+    },
+    {
+      "base_master_value": 2161.093153184824,
+      "fractional_envelope_value": 2161.093153184824,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2161.093153184824,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2161.093153184824,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2161.093153184824,
+      "target_tap_vector": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.2097044775287
+    },
+    {
+      "base_master_value": 2140.6776983329187,
+      "fractional_envelope_value": 2140.6776983329187,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2180.3689811780914,
+      "full_lift": 39.691282845172736,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2180.368811810557,
+      "pareto_lift": 39.69111347763828,
+      "partition_baseline_lift": 39.691282845172736,
+      "partition_baseline_value": 2180.3689811780914,
+      "target_tap_vector": [
+        1,
+        1,
+        1,
+        -1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2180.3778941859655
+    },
+    {
+      "base_master_value": 2161.252778979243,
+      "fractional_envelope_value": 2161.252778979243,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2161.252778979243,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2161.252778979243,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2161.252778979243,
+      "target_tap_vector": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "touched_by_full_method": false,
+      "truth_objective": 2179.0449443410885
+    },
+    {
+      "base_master_value": 2140.603377475983,
+      "fractional_envelope_value": 2140.603377475983,
+      "fractional_lift": 0.0,
+      "full_envelope_value": 2140.603377475983,
+      "full_lift": 0.0,
+      "max_truth_violation": 0.0,
+      "pareto_envelope_value": 2140.603377475983,
+      "pareto_lift": 0.0,
+      "partition_baseline_lift": 0.0,
+      "partition_baseline_value": 2140.603377475983,
+      "target_tap_vector": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "touched_by_full_method": true,
+      "truth_objective": 2178.290463832199
+    }
+  ],
+  "fractional_cut_count": 13,
+  "fractional_positive_unvisited_count": 10,
+  "full_oracle_and_reference_distinct_tap_count": 23,
+  "full_oracle_and_reference_tap_fraction": 0.2839506172839506,
+  "full_oracle_distinct_tap_count": 12,
+  "full_oracle_fraction": 0.14814814814814814,
+  "full_positive_unvisited_count": 13,
+  "hybrid_status": "NOT_RUN_THEORY_PURITY",
+  "integrated_kocuk_luo_status": "PASS",
+  "lower_bound": 2153.879745871631,
+  "matches_independent_truth": false,
+  "max_combined_touch_fraction": 0.3,
+  "max_truth_violation": 0.0,
+  "parametric_obbt_cut_count": 1072,
+  "pareto_contribution_status": "PASS",
+  "pareto_cut_count": 16,
+  "pareto_positive_unvisited_count": 3,
+  "partition_baseline_cut_count": 11,
+  "partition_reference_distinct_tap_count": 11,
+  "partition_reference_failure_count": 3,
+  "partition_reference_round_count": 11,
+  "partition_reference_selection_failure_count": 6,
+  "partition_reference_selection_fallback_count": 0,
+  "perspective_anchor_count": 67,
+  "perspective_anchor_interaction_order": 2,
+  "perspective_obbt_solver_failure_count": 0,
+  "perspective_obbt_time_limit_count": 0,
+  "pst_branch_indices": [
+    1,
+    2,
+    0,
+    3
+  ],
+  "reference_family": "NATIVE_SOCP_DUAL_FEASIBLE_CURRENT_AND_CORE",
+  "relative_gap": 0.010644205163457104,
+  "require_nonzero_truth_best": true,
+  "source_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+  "source_tap_vector": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "status": "PARTIAL",
+  "strict_luo_status": "PASS",
+  "tap_cost": 0.0,
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "termination_reason": "iteration_limit",
+  "truth_best_objective": 2176.139429978297,
+  "truth_best_tap_vector": [
+    -1,
+    -1,
+    1,
+    1
+  ],
+  "unvisited_strength_status": "PARTIAL",
+  "unvisited_target_count": 58,
+  "upper_bound": 2177.052741908168,
+  "wall_seconds": 807.5773222909775
+}

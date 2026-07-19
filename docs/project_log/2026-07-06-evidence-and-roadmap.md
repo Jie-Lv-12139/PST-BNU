@@ -3948,3 +3948,51 @@ large run for a valid decomposition.
   B0/B1-only wrapper as a complete algorithm artifact. It does not yet
   establish the <=30% scale gate, final branching closure, transfer ablation,
   or scalable status.
+
+## 2026-07-19 Case14 Pure-Transfer Scale Diagnostics
+
+- The first bounded case14 M preflight kept the first-order perspective/pOBBT
+  family and spent 45 full Kocuk/AC oracles plus 12 pure reference points. It
+  ended `PARTIAL / wall_time_limit` at `(-1,-1,1,0)` with LB/UB
+  `2162.421707448 / 2176.277341972`, relative gap `0.636667%`, and combined
+  coverage `57/81 = 70.37%`. Strict Luo and integrated Kocuk-Luo passed, but
+  this was behaviorally too close to enumeration and is retained as a negative
+  scale result.
+- A matched B1 transfer matrix isolated the problem. With only the original
+  native core row, no dual lift occurred on 78 unvisited taps; current-master
+  and core references improved a few targets, but first-order fractional
+  re-anchors still left a median unvisited truth gap of about `23.96`. One pure
+  reference is now spent per inherited Kocuk partition rather than sweeping one
+  source tree, so reference points are distributed across new dual faces.
+- The pure parameterized-SOCP hierarchy was raised from first to second order.
+  For four three-level PST blocks this means 67 strictly fractional perspective
+  anchors and `67 x 8 x 2 = 1072` pOBBT auxiliaries, not 81 pure tap vectors.
+  All 1072 rows completed with zero pOBBT solver failure or time limit. At the
+  12-oracle diagnostic, the unvisited median truth gap fell from `23.96` to
+  `5.72` and the maximum fell from `38.53` to `25.89`; maximum B1 truth
+  violation remained zero. This is a positive cut-strength result, not global
+  closure.
+- The resource-capped `990 s`, three-thread run reallocates the 30% gate to at
+  most 18 full oracles and six pure references. It evaluates independent B1
+  truth `(-1,-1,1,1)` at oracle 12 and finishes with exactly the same tap and
+  AC objective: UB `2176.139429976732` versus truth `2176.139429978297`.
+  Full-oracle coverage is `18/81 = 22.2%`; combined full/reference coverage is
+  `24/81 = 29.6%`. Strict Luo, integrated Kocuk-Luo, no-Cartesian, pOBBT, AC
+  validity, and matched-cut truth-violation checks pass.
+- The same run is still `PARTIAL`. Its LB is only `2153.909300006`, leaving a
+  `1.02154%` gap; final spatial branching certification was not run. Two source
+  partitions also exposed canonical-versus-audited dual differences of
+  `2.96e-4` and `1.87e-3`, only `1.4e-7` and `8.6e-7` relative to the recourse
+  scale. The selector now uses the declared `1e-6` SOCP consistency scale and
+  the lower canonical source support; stationarity, cone, weak-duality, and
+  downward certification-margin audits remain unchanged.
+- The next pure-theory strengthening extends the first inherited partition's
+  exact fractional re-anchors from core plus single-block faces to all faces up
+  to interaction order two. Its size is
+  `1 + sum_p K_p + sum_{p<q} K_p K_q = 67` here. The implementation caps the
+  order below the number of nontrivial PST blocks, so every point retains at
+  least one fractional block and cannot become a pure Cartesian tap. These rows
+  still come from the same complete-recourse leaf SOCPs, ordinary Luo CGLP, and
+  ambiguity aggregation; no hybrid master or engineering no-good patch has
+  been added. A heavy closure rerun is pending, so scalable closure and TPWRS
+  readiness remain `PARTIAL`.
