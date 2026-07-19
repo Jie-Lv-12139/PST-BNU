@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import math
+import multiprocessing
 import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from typing import Literal, Sequence
 
 from .luo_mehrotra_decomposition import solve_worst_case_distribution
 from .matpower_acopf import (
     MatpowerACOPFResult,
+    MatpowerACOPFSolveOptions,
     build_unsolved_matpower_acopf_result,
     solve_fixed_tap_acopf,
 )
@@ -26,6 +29,15 @@ from .pglib_truth_audit import (
 
 AuditKind = Literal["BASELINE", "TRUTH"]
 BudgetPolicy = Literal["SHARED_TOTAL", "PER_TAP_SCENARIO"]
+RobustACParallelBackend = Literal["auto", "sequential", "spawn_process"]
+
+
+@dataclass(frozen=True)
+class _RobustACParallelTask:
+    study: MatpowerPSTCase
+    tap_vector: tuple[int, ...]
+    time_limit_seconds: float
+    solver_threads: int
 
 
 @dataclass(frozen=True)
@@ -116,6 +128,11 @@ class PGLibRobustACAudit:
     termination_reason: str
     tap_rows: tuple[PGLibRobustACTapRow, ...]
     results_by_tap: tuple[tuple[MatpowerACOPFResult, ...], ...] = ()
+    parallel_workers_requested: int = 1
+    parallel_workers_effective: int = 1
+    parallel_backend: str = "sequential"
+    solver_threads_per_worker: int = 1
+    work_seconds: float = 0.0
 
     @property
     def coverage_status(self) -> str:
@@ -236,6 +253,11 @@ class PGLibRobustACAudit:
             "wall_seconds": self.wall_seconds,
             "ac_oracle_calls": self.ac_oracle_calls,
             "budget_policy": self.budget_policy,
+            "parallel_workers_requested": self.parallel_workers_requested,
+            "parallel_workers_effective": self.parallel_workers_effective,
+            "parallel_backend": self.parallel_backend,
+            "solver_threads_per_worker": self.solver_threads_per_worker,
+            "work_seconds": self.work_seconds,
             "termination_reason": self.termination_reason,
             "tap_rows": [row.to_record() for row in self.tap_rows],
         }
@@ -357,6 +379,9 @@ def run_pglib_robust_ac_audit(
     physical_tolerance: float = 1e-6,
     tap_separation_tolerance: float = 1e-6,
     solve_ac=None,
+    parallel_workers: int = 1,
+    parallel_backend: RobustACParallelBackend = "auto",
+    solver_threads_per_worker: int = 1,
 ) -> PGLibRobustACAudit:
     studies = tuple(scenario_studies)
     try:
@@ -407,29 +432,73 @@ def run_pglib_robust_ac_audit(
         raise ValueError("robust AC time limit must be finite and positive") from exc
     if not math.isfinite(ac_limit) or ac_limit <= 0.0:
         raise ValueError("robust AC time limit must be finite and positive")
+    workers = _positive_integer(parallel_workers, "robust AC parallel workers")
+    solver_threads = _positive_integer(
+        solver_threads_per_worker,
+        "robust AC solver threads per worker",
+    )
+    backend = _normalise_parallel_backend(parallel_backend, workers)
+    if workers > 1 and budget_policy != "PER_TAP_SCENARIO":
+        raise ValueError(
+            "parallel robust AC requires per-tap-scenario budgeting"
+        )
+    if workers > 1 and solve_ac is not None:
+        raise ValueError(
+            "parallel robust AC does not accept an injected solver"
+        )
     solver = solve_ac or solve_fixed_tap_acopf
     start = time.perf_counter()
     deadline = start + ac_limit if budget_policy == "SHARED_TOTAL" else None
     total_calls = len(taps) * len(studies)
-    completed_calls = 0
-    oracle_calls = 0
-    results: list[tuple[MatpowerACOPFResult, ...]] = []
-    for tap in taps:
-        group: list[MatpowerACOPFResult] = []
-        for study in studies:
-            call_budget = ac_limit
-            if deadline is not None:
-                remaining = deadline - time.perf_counter()
-                calls_left = total_calls - completed_calls
-                if remaining <= 0.0:
-                    group.append(build_unsolved_matpower_acopf_result(study, tap))
-                    completed_calls += 1
-                    continue
-                call_budget = remaining / calls_left
-            group.append(solver(study, tap, time_limit_seconds=call_budget))
-            oracle_calls += 1
-            completed_calls += 1
-        results.append(tuple(group))
+    effective_workers = min(workers, total_calls)
+    effective_backend = (
+        "sequential" if effective_workers == 1 else backend
+    )
+    if effective_backend == "spawn_process":
+        tasks = tuple(
+            _RobustACParallelTask(
+                study=study,
+                tap_vector=tap,
+                time_limit_seconds=ac_limit,
+                solver_threads=solver_threads,
+            )
+            for tap in taps
+            for study in studies
+        )
+        with ProcessPoolExecutor(
+            max_workers=effective_workers,
+            mp_context=multiprocessing.get_context("spawn"),
+        ) as pool:
+            flat_results = tuple(pool.map(_solve_parallel_ac_task, tasks))
+        results = [
+            flat_results[index:index + len(studies)]
+            for index in range(0, len(flat_results), len(studies))
+        ]
+        oracle_calls = len(flat_results)
+    else:
+        completed_calls = 0
+        oracle_calls = 0
+        results = []
+        for tap in taps:
+            group: list[MatpowerACOPFResult] = []
+            for study in studies:
+                call_budget = ac_limit
+                if deadline is not None:
+                    remaining = deadline - time.perf_counter()
+                    calls_left = total_calls - completed_calls
+                    if remaining <= 0.0:
+                        group.append(
+                            build_unsolved_matpower_acopf_result(study, tap)
+                        )
+                        completed_calls += 1
+                        continue
+                    call_budget = remaining / calls_left
+                group.append(
+                    solver(study, tap, time_limit_seconds=call_budget)
+                )
+                oracle_calls += 1
+                completed_calls += 1
+            results.append(tuple(group))
     audit = build_pglib_robust_ac_audit(
         results,
         scenario_names=names,
@@ -446,7 +515,50 @@ def run_pglib_robust_ac_audit(
         audit,
         wall_seconds=time.perf_counter() - start,
         ac_oracle_calls=oracle_calls,
+        parallel_workers_requested=workers,
+        parallel_workers_effective=effective_workers,
+        parallel_backend=effective_backend,
+        solver_threads_per_worker=solver_threads,
+        work_seconds=sum(
+            result.runtime_seconds
+            for group in results
+            for result in group
+        ),
     )
+
+
+def _solve_parallel_ac_task(
+    task: _RobustACParallelTask,
+) -> MatpowerACOPFResult:
+    return solve_fixed_tap_acopf(
+        task.study,
+        task.tap_vector,
+        time_limit_seconds=task.time_limit_seconds,
+        solve_options=MatpowerACOPFSolveOptions(
+            threads=task.solver_threads,
+        ),
+    )
+
+
+def _positive_integer(value, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{label} must be a positive integer")
+    return value
+
+
+def _normalise_parallel_backend(value, workers: int) -> str:
+    if value not in {"auto", "sequential", "spawn_process"}:
+        raise ValueError(
+            "robust AC parallel backend must be auto, sequential, or "
+            "spawn_process"
+        )
+    if workers == 1:
+        return "sequential"
+    if value == "sequential":
+        raise ValueError(
+            "sequential robust AC backend requires exactly one worker"
+        )
+    return "spawn_process"
 
 
 def render_pglib_robust_ac_audit(

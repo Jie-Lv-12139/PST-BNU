@@ -499,6 +499,9 @@ def run_pglib_publication_benchmark(
     direct_pobbt_time_limit_seconds: float | None = None,
     baseline_ac_time_limit_seconds: float = 300.0,
     truth_ac_time_limit_seconds: float = 300.0,
+    truth_ac_parallel_workers: int = 1,
+    truth_ac_parallel_backend: str = "auto",
+    truth_ac_solver_threads_per_worker: int = 1,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
     comparison_core_budget: int | None = None,
@@ -590,6 +593,9 @@ def run_pglib_publication_benchmark(
         and precomputed_truth_audit is not None
         and (
             truth_ac_time_limit_seconds != 300.0
+            or truth_ac_parallel_workers != 1
+            or truth_ac_parallel_backend != "auto"
+            or truth_ac_solver_threads_per_worker != 1
             or truth_global_gap_tolerance != 1e-6
         )
     ):
@@ -650,6 +656,13 @@ def run_pglib_publication_benchmark(
             truth_ac_time_limit_seconds
         )
         configuration["truth_ac_time_limit_scope"] = "per_tap_scenario"
+        configuration["truth_ac_parallel_workers"] = truth_ac_parallel_workers
+        configuration["truth_ac_parallel_backend"] = (
+            truth_ac_parallel_backend
+        )
+        configuration["truth_ac_solver_threads_per_worker"] = (
+            truth_ac_solver_threads_per_worker
+        )
         configuration["truth_global_gap_tolerance"] = float(
             truth_global_gap_tolerance
         )
@@ -780,6 +793,11 @@ def run_pglib_publication_benchmark(
                 ac_time_limit_seconds=truth_ac_time_limit_seconds,
                 budget_policy="PER_TAP_SCENARIO",
                 global_gap_tolerance=truth_global_gap_tolerance,
+                parallel_workers=truth_ac_parallel_workers,
+                parallel_backend=truth_ac_parallel_backend,
+                solver_threads_per_worker=(
+                    truth_ac_solver_threads_per_worker
+                ),
             )
         elif precomputed_truth_audit is None:
             truth_audit = run_pglib_ac_truth_audit(
@@ -1500,6 +1518,26 @@ def _robust_ac_row(
         perspective_anchor_count=0,
         termination_reason=audit.termination_reason,
         repeated_master_point_count=0,
+        primary_solver_threads=audit.solver_threads_per_worker,
+        parallel_stage=(
+            "tap_scenario_ac_truth_audit"
+            if exhaustive else "scenario_ac_baseline"
+        ),
+        scenario_parallel_workers_requested=(
+            audit.parallel_workers_requested
+        ),
+        scenario_parallel_workers_effective=(
+            audit.parallel_workers_effective
+        ),
+        scenario_parallel_backend=audit.parallel_backend,
+        ac_solver_threads_per_worker=audit.solver_threads_per_worker,
+        scenario_oracle_batch_wall_seconds=audit.wall_seconds,
+        scenario_oracle_work_seconds=audit.work_seconds,
+        scenario_oracle_concurrency_ratio=(
+            audit.work_seconds / audit.wall_seconds
+            if audit.wall_seconds > 0.0 else 1.0
+        ),
+        scenario_parallel_worker_failure_count=0,
     )
 
 

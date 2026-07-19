@@ -125,6 +125,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertIsNone(defaults.direct_pobbt_time_limit_seconds)
         self.assertEqual(defaults.baseline_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.truth_ac_time_limit_seconds, 300.0)
+        self.assertEqual(defaults.truth_ac_parallel_workers, 1)
+        self.assertEqual(defaults.truth_ac_parallel_backend, "auto")
+        self.assertEqual(defaults.truth_ac_solver_threads_per_worker, 1)
         self.assertEqual(defaults.truth_global_gap_tolerance, 1e-6)
         self.assertFalse(defaults.record_truth_tap_audit)
         self.assertIsNone(defaults.comparison_core_budget)
@@ -1036,6 +1039,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "placement_reference_artifact": str(self.PILOT_REFERENCE),
                 "placement_reference_sha256": "a" * 64,
                 "truth_ac_time_limit_seconds": 19.0,
+                "truth_ac_parallel_workers": 1,
+                "truth_ac_parallel_backend": "auto",
+                "truth_ac_solver_threads_per_worker": 1,
                 "truth_global_gap_tolerance": 1e-4,
                 "record_truth_tap_audit": "true",
             },

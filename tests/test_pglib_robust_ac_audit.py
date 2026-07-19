@@ -213,6 +213,96 @@ class PGLibRobustACAuditTests(unittest.TestCase):
         self.assertEqual(audit.best_feasible_tap_vector, (0,))
         self.assertEqual(audit.certified_truth_tap_vector, (0,))
 
+    def test_parallel_truth_preserves_tap_major_order_and_records_resources(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        scenarios = (
+            scale_matpower_loads(study, 0.98),
+            scale_matpower_loads(study, 1.02),
+        )
+
+        class InlinePool:
+            def __init__(self, *, max_workers, mp_context):
+                self.max_workers = max_workers
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def map(self, function, tasks):
+                return tuple(function(task) for task in tasks)
+
+        def solve_task(task):
+            scenario_offset = (
+                0.1 if task.study.network.buses[0].pd_mw
+                < study.network.buses[0].pd_mw else 0.2
+            )
+            return _ac_result(
+                task.tap_vector,
+                10.0 + abs(task.tap_vector[0]) + scenario_offset,
+            )
+
+        with (
+            patch.object(audit_module, "ProcessPoolExecutor", InlinePool),
+            patch.object(
+                audit_module,
+                "_solve_parallel_ac_task",
+                side_effect=solve_task,
+            ),
+        ):
+            audit = run_pglib_robust_ac_audit(
+                scenarios,
+                tap_vectors=((-1,), (0,), (1,)),
+                scenario_names=("low", "high"),
+                scenario_load_multipliers=(0.98, 1.02),
+                nominal_probabilities=(0.5, 0.5),
+                total_variation_radius=0.2,
+                audit_kind="TRUTH",
+                ac_time_limit_seconds=7.0,
+                budget_policy="PER_TAP_SCENARIO",
+                parallel_workers=4,
+                parallel_backend="spawn_process",
+                solver_threads_per_worker=1,
+            )
+
+        self.assertEqual(
+            tuple(row.tap_vector for row in audit.tap_rows),
+            ((-1,), (0,), (1,)),
+        )
+        self.assertEqual(audit.parallel_workers_requested, 4)
+        self.assertEqual(audit.parallel_workers_effective, 4)
+        self.assertEqual(audit.parallel_backend, "spawn_process")
+        self.assertEqual(audit.solver_threads_per_worker, 1)
+        self.assertEqual(audit.ac_oracle_calls, 6)
+
+    def test_parallel_truth_rejects_shared_budget_and_injected_solver(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        scenarios = (study,)
+        common = {
+            "scenario_studies": scenarios,
+            "tap_vectors": ((0,),),
+            "scenario_names": ("nominal",),
+            "scenario_load_multipliers": (1.0,),
+            "nominal_probabilities": (1.0,),
+            "total_variation_radius": 0.2,
+            "ac_time_limit_seconds": 7.0,
+            "parallel_workers": 2,
+        }
+        with self.assertRaisesRegex(ValueError, "per-tap-scenario"):
+            run_pglib_robust_ac_audit(
+                **common,
+                audit_kind="BASELINE",
+                budget_policy="SHARED_TOTAL",
+            )
+        with self.assertRaisesRegex(ValueError, "injected solver"):
+            run_pglib_robust_ac_audit(
+                **common,
+                audit_kind="TRUTH",
+                budget_policy="PER_TAP_SCENARIO",
+                solve_ac=lambda *_args, **_kwargs: None,
+            )
+
     def test_expired_shared_budget_records_unsolved_rows_without_oracle_calls(self):
         study = build_case5_publication_study(tap_values=(-1, 0, 1))
         scenarios = (

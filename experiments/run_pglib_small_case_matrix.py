@@ -69,6 +69,17 @@ def _parser() -> argparse.ArgumentParser:
         default=300.0,
     )
     parser.add_argument("--truth-ac-time-limit-seconds", type=float, default=300.0)
+    parser.add_argument("--truth-ac-parallel-workers", type=int, default=1)
+    parser.add_argument(
+        "--truth-ac-parallel-backend",
+        choices=("auto", "sequential", "spawn_process"),
+        default="auto",
+    )
+    parser.add_argument(
+        "--truth-ac-solver-threads-per-worker",
+        type=int,
+        default=1,
+    )
     parser.add_argument("--truth-global-gap-tolerance", type=float, default=1e-6)
     parser.add_argument("--record-truth-tap-audit", action="store_true")
     parser.add_argument("--comparison-core-budget", type=int)
@@ -195,6 +206,11 @@ def main() -> None:
         direct_pobbt_time_limit_seconds=args.direct_pobbt_time_limit_seconds,
         baseline_ac_time_limit_seconds=args.baseline_ac_time_limit_seconds,
         truth_ac_time_limit_seconds=args.truth_ac_time_limit_seconds,
+        truth_ac_parallel_workers=args.truth_ac_parallel_workers,
+        truth_ac_parallel_backend=args.truth_ac_parallel_backend,
+        truth_ac_solver_threads_per_worker=(
+            args.truth_ac_solver_threads_per_worker
+        ),
         truth_global_gap_tolerance=args.truth_global_gap_tolerance,
         record_truth_tap_audit=args.record_truth_tap_audit,
         comparison_core_budget=args.comparison_core_budget,

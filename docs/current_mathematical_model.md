@@ -1606,6 +1606,13 @@ The common publication matrix and G3 command surface exposes this choice as
 the immutable run configuration, so a timed artifact cannot silently fall back
 to the CVXPY rebuild path or oversubscribe a declared core budget.
 
+Independent robust B1 truth uses the same fixed-tap nonconvex AC model at every
+tap-scenario pair. Under the per-tap-scenario budget these solves are mutually
+independent, so the publication entry point may distribute them over a declared
+spawn-process pool. Tap-major result ordering, individual solver gaps, physical
+audits, and the robust objective/identity test are unchanged; worker count,
+backend, threads per worker, wall time, and summed solver work are recorded.
+
 The bound update uses Gurobi's global `ObjBound`, displaced outward by an
 absolute-plus-relative numerical margin. A primal incumbent is never used as
 a lower bound for minimization or an upper bound for maximization. Under a

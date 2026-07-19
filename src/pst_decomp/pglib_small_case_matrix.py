@@ -616,6 +616,9 @@ def run_named_publication_matrix(
     direct_pobbt_time_limit_seconds: float | None = None,
     baseline_ac_time_limit_seconds: float = 300.0,
     truth_ac_time_limit_seconds: float = 300.0,
+    truth_ac_parallel_workers: int = 1,
+    truth_ac_parallel_backend: str = "auto",
+    truth_ac_solver_threads_per_worker: int = 1,
     truth_global_gap_tolerance: float = 1e-6,
     record_truth_tap_audit: bool = False,
     comparison_core_budget: int | None = None,
@@ -648,6 +651,9 @@ def run_named_publication_matrix(
         raise ValueError("truth reference artifact requires the B1 comparator")
     if truth_reference_artifact is not None and (
         truth_ac_time_limit_seconds != 300.0
+        or truth_ac_parallel_workers != 1
+        or truth_ac_parallel_backend != "auto"
+        or truth_ac_solver_threads_per_worker != 1
         or truth_global_gap_tolerance != 1e-6
     ):
         raise ValueError(
@@ -707,6 +713,11 @@ def run_named_publication_matrix(
         direct_ac_time_limit_seconds=direct_ac_time_limit_seconds,
         direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
+        truth_ac_parallel_workers=truth_ac_parallel_workers,
+        truth_ac_parallel_backend=truth_ac_parallel_backend,
+        truth_ac_solver_threads_per_worker=(
+            truth_ac_solver_threads_per_worker
+        ),
         truth_global_gap_tolerance=truth_global_gap_tolerance,
         record_truth_tap_audit=record_truth_tap_audit,
         comparison_core_budget=comparison_core_budget,
@@ -749,6 +760,11 @@ def run_named_publication_matrix(
         direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         baseline_ac_time_limit_seconds=baseline_ac_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
+        truth_ac_parallel_workers=truth_ac_parallel_workers,
+        truth_ac_parallel_backend=truth_ac_parallel_backend,
+        truth_ac_solver_threads_per_worker=(
+            truth_ac_solver_threads_per_worker
+        ),
         truth_global_gap_tolerance=truth_global_gap_tolerance,
         record_truth_tap_audit=record_truth_tap_audit,
         comparison_core_budget=comparison_core_budget,
@@ -815,6 +831,9 @@ def _referenced_run_configuration(
     direct_ac_time_limit_seconds: float,
     direct_pobbt_time_limit_seconds: float | None,
     truth_ac_time_limit_seconds: float,
+    truth_ac_parallel_workers: int,
+    truth_ac_parallel_backend: str,
+    truth_ac_solver_threads_per_worker: int,
     truth_global_gap_tolerance: float,
     record_truth_tap_audit: bool,
     comparison_core_budget: int | None,
@@ -880,11 +899,19 @@ def _referenced_run_configuration(
     if truth_reference is None and "B1" in methods and (
         record_truth_tap_audit
         or truth_ac_time_limit_seconds != 300.0
+        or truth_ac_parallel_workers != 1
+        or truth_ac_parallel_backend != "auto"
+        or truth_ac_solver_threads_per_worker != 1
         or truth_global_gap_tolerance != 1e-6
     ):
         configuration = {
             **configuration,
             "truth_ac_time_limit_seconds": truth_ac_time_limit_seconds,
+            "truth_ac_parallel_workers": truth_ac_parallel_workers,
+            "truth_ac_parallel_backend": truth_ac_parallel_backend,
+            "truth_ac_solver_threads_per_worker": (
+                truth_ac_solver_threads_per_worker
+            ),
             "truth_global_gap_tolerance": truth_global_gap_tolerance,
             "record_truth_tap_audit": str(record_truth_tap_audit).lower(),
         }

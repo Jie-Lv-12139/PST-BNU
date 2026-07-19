@@ -1766,6 +1766,9 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 nominal_probabilities=(0.5, 0.5),
                 total_variation_radius=0.4,
                 truth_ac_time_limit_seconds=7.0,
+                truth_ac_parallel_workers=4,
+                truth_ac_parallel_backend="spawn_process",
+                truth_ac_solver_threads_per_worker=1,
                 record_truth_tap_audit=True,
             )
 
@@ -1781,6 +1784,15 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             run_robust.call_args.kwargs["budget_policy"],
             "PER_TAP_SCENARIO",
         )
+        self.assertEqual(run_robust.call_args.kwargs["parallel_workers"], 4)
+        self.assertEqual(
+            run_robust.call_args.kwargs["parallel_backend"],
+            "spawn_process",
+        )
+        self.assertEqual(
+            run_robust.call_args.kwargs["solver_threads_per_worker"],
+            1,
+        )
         configuration = result.run_configuration_dict
         self.assertEqual(configuration["truth_ac_time_limit_seconds"], 7.0)
         self.assertEqual(
@@ -1793,6 +1805,11 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             1e-6,
         )
         self.assertEqual(configuration["record_truth_tap_audit"], "true")
+        self.assertEqual(configuration["truth_ac_parallel_workers"], 4)
+        self.assertEqual(
+            configuration["truth_ac_parallel_backend"],
+            "spawn_process",
+        )
         record = json.loads(result.to_json())
         self.assertEqual(record["truth_tap_audit"]["audit_kind"], "TRUTH")
         self.assertIn(
