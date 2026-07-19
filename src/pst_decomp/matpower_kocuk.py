@@ -44,6 +44,10 @@ from .spatial_branching import Bounds
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
 CERTIFIED_INFEASIBLE_STATUSES = {"infeasible"}
 CERTIFIED_NODE_STATUSES = SOLVED_STATUSES | CERTIFIED_INFEASIBLE_STATUSES
+KOCUK_DUAL_ABSOLUTE_GAP_TOLERANCE = 1e-4
+KOCUK_DUAL_RELATIVE_GAP_TOLERANCE = 1e-6
+KOCUK_DUAL_RELATIVE_SAFETY = 1e-8
+KOCUK_DUAL_ABSOLUTE_SAFETY = 1e-8
 
 
 @dataclass(frozen=True)
@@ -89,6 +93,8 @@ class MatpowerKocukNodeResult:
     native_lower_bound: float = float("-inf")
     native_bound_available: bool = False
     native_solver_status_code: int = -1
+    lower_bound_source: str = "unavailable"
+    lower_bound_safety_margin: float = float("inf")
 
 
 @dataclass(frozen=True)
@@ -832,9 +838,6 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         model,
         solver_name,
     )
-    lower_bound = (
-        native_lower_bound if native_bound_available else primal_objective
-    )
     inventory = _dual_inventory(model.specs)
     raw_audit = audit_problem_duals(list(model.constraints), primal_objective)
     dual_objective = raw_audit.dual_objective_value + model.objective_constant
@@ -843,18 +846,34 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         if isfinite(primal_objective)
         else float("inf")
     )
+    dual_scale = max(1.0, abs(primal_objective), abs(dual_objective))
     missing_duals = sum(1 for row in inventory if row.dual_entry_count <= 0)
     dual_available = (
         status in SOLVED_STATUSES
         and missing_duals == 0
-        and dual_gap <= 1e-4
+        and (
+            dual_gap <= KOCUK_DUAL_ABSOLUTE_GAP_TOLERANCE
+            or dual_gap / dual_scale <= KOCUK_DUAL_RELATIVE_GAP_TOLERANCE
+        )
+    )
+    lower_bound, lower_bound_source, lower_bound_safety_margin = (
+        _certified_node_lower_bound(
+            primal_objective=primal_objective,
+            dual_objective=dual_objective,
+            dual_gap=dual_gap,
+            dual_available=dual_available,
+            solver_status=status,
+            native_lower_bound=native_lower_bound,
+            native_bound_available=native_bound_available,
+        )
     )
     if not values_available:
         return _empty_result(
             taps, solver_name, status, lower_bound, model, inventory,
             dual_objective, dual_gap, missing_duals, primal_objective,
             native_lower_bound, native_bound_available,
-            native_solver_status_code,
+            native_solver_status_code, lower_bound_source,
+            lower_bound_safety_margin,
         )
     pg = _values(variables.pg)
     qg = _values(variables.qg)
@@ -895,6 +914,8 @@ def _build_result(study, taps, model: _NodeModel, solver_name: str) -> MatpowerK
         native_lower_bound=native_lower_bound,
         native_bound_available=native_bound_available,
         native_solver_status_code=native_solver_status_code,
+        lower_bound_source=lower_bound_source,
+        lower_bound_safety_margin=lower_bound_safety_margin,
     )
 
 
@@ -910,6 +931,40 @@ def _native_solver_bound(
     if raw_bound is None or not isfinite(float(raw_bound)):
         return float("-inf"), False, status_code
     return float(raw_bound), True, status_code
+
+
+def _certified_node_lower_bound(
+    *,
+    primal_objective: float,
+    dual_objective: float,
+    dual_gap: float,
+    dual_available: bool,
+    solver_status: str,
+    native_lower_bound: float,
+    native_bound_available: bool,
+) -> tuple[float, str, float]:
+    if solver_status in CERTIFIED_INFEASIBLE_STATUSES:
+        return float("inf"), "certified_infeasible", 0.0
+    if native_bound_available:
+        return native_lower_bound, "native_solver_bound", 0.0
+    if not (
+        dual_available
+        and isfinite(primal_objective)
+        and isfinite(dual_objective)
+        and isfinite(dual_gap)
+    ):
+        return float("-inf"), "unavailable", float("inf")
+    scale = max(1.0, abs(primal_objective), abs(dual_objective))
+    safety_margin = (
+        dual_gap
+        + KOCUK_DUAL_RELATIVE_SAFETY * scale
+        + KOCUK_DUAL_ABSOLUTE_SAFETY
+    )
+    return (
+        dual_objective - safety_margin,
+        "audited_conic_dual",
+        safety_margin,
+    )
 
 
 def _dual_inventory(specs) -> tuple[MatpowerDualInventoryRow, ...]:
@@ -975,6 +1030,7 @@ def _empty_result(
     taps, solver_name, status, lower_bound, model, inventory,
     dual_objective, dual_gap, missing_duals, primal_objective,
     native_lower_bound, native_bound_available, native_solver_status_code,
+    lower_bound_source, lower_bound_safety_margin,
 ) -> MatpowerKocukNodeResult:
     return MatpowerKocukNodeResult(
         tap_vector=taps,
@@ -1008,4 +1064,6 @@ def _empty_result(
         native_lower_bound=native_lower_bound,
         native_bound_available=native_bound_available,
         native_solver_status_code=native_solver_status_code,
+        lower_bound_source=lower_bound_source,
+        lower_bound_safety_margin=lower_bound_safety_margin,
     )

@@ -656,9 +656,11 @@ def _global_lower_bound(leaves) -> float:
 def _gap_closed(upper_bound, lower_bound, tolerance) -> bool:
     if not math.isfinite(upper_bound) or not math.isfinite(lower_bound):
         return False
-    if lower_bound > upper_bound + 1e-4:
+    scale = max(abs(upper_bound), 1.0)
+    allowed_numerical_inversion = max(1e-4, tolerance * scale)
+    if lower_bound > upper_bound + allowed_numerical_inversion:
         return False
-    return max(0.0, upper_bound - lower_bound) / max(abs(upper_bound), 1.0) <= tolerance
+    return max(0.0, upper_bound - lower_bound) / scale <= tolerance
 
 
 def _coverage(root, leaves) -> SpatialTreeCertificate:

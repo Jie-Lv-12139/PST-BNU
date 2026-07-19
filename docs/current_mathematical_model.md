@@ -1523,6 +1523,24 @@ The dynamic AT envelope cut loop solves the relaxed node, separates violated
 arctangent-envelope cuts, re-solves the node, and records `cut_solves`,
 `separated_cuts`, and `max_final_cut_violation`.
 
+A minimization-node primal objective is not itself a mathematical lower bound.
+The Kocuk tree therefore uses the following audited source hierarchy. A finite
+native Gurobi `ObjBound` is retained directly. Otherwise a solved CLARABEL node
+must have a dual value for every modeled row and must satisfy absolute gap at
+most `1e-4` or relative gap at most `1e-6`; its tree bound is
+
+```text
+q_LB = q_dual - |q_primal-q_dual|
+       - 1e-8 max(1,|q_primal|,|q_dual|) - 1e-8.
+```
+
+No primal fallback is allowed. A node without either source has lower bound
+`-inf`, while a solver-certified infeasible node represents an empty box and
+has lower bound `+inf`. The AC upper bound and conic lower bound may invert only
+inside the declared relative tree-gap tolerance (with an absolute floor of
+`1e-4`); a larger inversion remains a certificate failure. The result records
+the lower-bound source and deducted margin for every leaf.
+
 The Kocuk optimization-based OBBT slice solves the bound-tightening SOCP
 subproblems from Sect. 3.8.1 for each ring branch variable
 `c_ij` and `s_ij`, using the same fixed-tap lifted SOCP constraint system as
@@ -1605,9 +1623,12 @@ If the default fresh pOBBT solve still fails numerically, the same SOCP is
 retried under the bounded CLARABEL equilibration profiles already used by the
 leaf-certificate path. Likewise, a solved partition re-anchor whose dual gap
 fails the unchanged certificate threshold is re-optimized at the same anchor
-under those profiles. No profile changes the feasible set, objective, selector
-reference, or audit threshold. A row enters the CGLP only after the ordinary
-certificate passes; otherwise the entire reference family remains incomplete.
+under those profiles. If a reused re-anchor still fails, the same finite
+profile ladder is repeated on a freshly canonicalized copy of that identical
+SOCP. This is model-state recovery, not a new cut family. No profile changes
+the feasible set, objective, selector reference, or audit threshold. A row
+enters the CGLP only after the ordinary certificate passes; otherwise the
+entire reference family remains incomplete.
 
 Main-loop spatial accuracy is matched conservatively to the requested outer
 accuracy. Unless explicitly overridden,

@@ -1753,6 +1753,62 @@ def solve_matpower_leaf_partition_reference_pool(
                         break
                 if time_limited:
                     break
+                if certificate_reason is not None:
+                    for numerical_profile in (
+                        "default",
+                        *LEAF_DUAL_REFINEMENT_PROFILES,
+                    ):
+                        retry_remaining = (
+                            deadline - time.perf_counter()
+                            if deadline is not None else None
+                        )
+                        if (
+                            retry_remaining is not None
+                            and retry_remaining <= 0.0
+                        ):
+                            time_limited = True
+                            failure_reason = "TIME_LIMIT"
+                            break
+                        refinement_solve_count += 1
+                        model_build_count += 1
+                        try:
+                            candidate = (
+                                solve_matpower_perspective_complete_recourse_cut(
+                                    study,
+                                    reference,
+                                    bounds=dict(record.partition_bounds),
+                                    parametric_obbt_cuts=active_pobbt,
+                                    cycle_mccormick_cuts=(
+                                        record.cycle_mccormick_cuts
+                                    ),
+                                    cycle_sdp_cuts=record.cycle_sdp_cuts,
+                                    artificial_penalty=artificial_penalty,
+                                    time_limit_seconds=retry_remaining,
+                                    numerical_profile=numerical_profile,
+                                )
+                            )
+                        except PerspectiveTimeLimit:
+                            time_limited = True
+                            failure_reason = "TIME_LIMIT"
+                            break
+                        except (
+                            PerspectiveUserLimit,
+                            PerspectiveSolverFailure,
+                        ):
+                            continue
+                        candidate_reason = (
+                            _partition_reference_cut_failure_reason(
+                                candidate,
+                                reference,
+                            )
+                        )
+                        if candidate_reason is None:
+                            baseline_cut = candidate
+                            certificate_reason = None
+                            refined_cut_count += 1
+                            break
+                    if time_limited:
+                        break
             if certificate_reason is not None:
                 baseline_failures += 1
                 failure_reason = (

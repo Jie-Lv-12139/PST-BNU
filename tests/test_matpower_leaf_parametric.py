@@ -364,6 +364,68 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             len(self.spatial.leaves) + 1,
         )
 
+    def test_fractional_partition_pool_rebuilds_after_reused_dual_gap(self):
+        core = tuple(
+            1.0 / size
+            for size in self.layout.block_sizes
+            for _index in range(size)
+        )
+        original_reused_solve = (
+            leaf_parametric_module.solve_matpower_perspective_complete_recourse_workspace
+        )
+        original_fresh_solve = (
+            leaf_parametric_module.solve_matpower_perspective_complete_recourse_cut
+        )
+        reused_call_count = 0
+
+        def keep_first_leaf_dual_gap_bad(*args, **kwargs):
+            nonlocal reused_call_count
+            reused_call_count += 1
+            cut = original_reused_solve(*args, **kwargs)
+            if reused_call_count <= 1 + len(
+                leaf_parametric_module.LEAF_DUAL_REFINEMENT_PROFILES
+            ):
+                return replace(cut, dual_objective_gap=1e3)
+            return cut
+
+        with (
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_complete_recourse_workspace",
+                side_effect=keep_first_leaf_dual_gap_bad,
+            ),
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_complete_recourse_cut",
+                wraps=original_fresh_solve,
+            ) as fresh_solve,
+        ):
+            pool = solve_matpower_leaf_partition_reference_pool(
+                self.study,
+                self.bundle,
+                (("core", core),),
+                scenario="case5_fractional_partition_fresh_refinement",
+                select_optimal_face=False,
+                max_wall_seconds=20.0,
+            )
+
+        self.assertEqual(pool.status, "PASS")
+        self.assertEqual(
+            pool.refinement_solve_count,
+            len(leaf_parametric_module.LEAF_DUAL_REFINEMENT_PROFILES) + 1,
+        )
+        self.assertEqual(pool.refined_cut_count, 1)
+        self.assertEqual(fresh_solve.call_count, 1)
+        self.assertEqual(
+            pool.model_build_count,
+            len(self.spatial.leaves) + 1,
+        )
+        self.assertEqual(
+            pool.reoptimization_count,
+            len(self.spatial.leaves)
+            + len(leaf_parametric_module.LEAF_DUAL_REFINEMENT_PROFILES),
+        )
+
     def test_source_anchor_pareto_pool_uses_current_and_simplex_core(self):
         reference = self.layout.encode((1, -1))
         core = tuple(

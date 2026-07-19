@@ -923,6 +923,8 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertTrue(node.native_bound_available)
         self.assertTrue(math.isfinite(node.native_lower_bound))
         self.assertEqual(node.lower_bound, node.native_lower_bound)
+        self.assertEqual(node.lower_bound_source, "native_solver_bound")
+        self.assertEqual(node.lower_bound_safety_margin, 0.0)
         self.assertLessEqual(node.native_lower_bound, node.primal_objective_value)
 
     def test_plain_node_matches_independent_socp_and_exports_complete_duals(self):
@@ -940,6 +942,10 @@ class MatpowerKocukNodeTests(unittest.TestCase):
 
         self.assertIn(node.solver_status, {"optimal", "optimal_inaccurate"})
         self.assertAlmostEqual(node.lower_bound, independent.lower_bound, delta=1e-3)
+        self.assertEqual(node.lower_bound_source, "audited_conic_dual")
+        self.assertGreater(node.lower_bound_safety_margin, node.dual_objective_gap)
+        self.assertLess(node.lower_bound, node.dual_objective_value)
+        self.assertLess(node.lower_bound, node.primal_objective_value)
         self.assertTrue(node.dual_available)
         self.assertGreater(node.dual_constraint_count, 0)
         self.assertGreater(node.dual_soc_constraint_count, 0)
@@ -947,6 +953,37 @@ class MatpowerKocukNodeTests(unittest.TestCase):
         self.assertEqual(node.constraint_inventory_count, node.dual_constraint_count)
         self.assertEqual(node.missing_dual_constraint_count, 0)
         self.assertLessEqual(node.max_constraint_violation, 1e-5)
+
+    def test_spatial_gap_accepts_only_tolerance_scaled_numerical_inversion(self):
+        upper_bound = 7860.155326098511
+
+        self.assertTrue(matpower_spatial_bnb_module._gap_closed(
+            upper_bound,
+            upper_bound + 6.1e-4,
+            1e-6,
+        ))
+        self.assertFalse(matpower_spatial_bnb_module._gap_closed(
+            upper_bound,
+            upper_bound + 1e-2,
+            1e-6,
+        ))
+
+    def test_certified_infeasible_node_has_empty_set_lower_bound(self):
+        lower_bound, source, margin = (
+            matpower_kocuk_module._certified_node_lower_bound(
+                primal_objective=math.inf,
+                dual_objective=-math.inf,
+                dual_gap=math.inf,
+                dual_available=False,
+                solver_status="infeasible",
+                native_lower_bound=-math.inf,
+                native_bound_available=False,
+            )
+        )
+
+        self.assertEqual(lower_bound, math.inf)
+        self.assertEqual(source, "certified_infeasible")
+        self.assertEqual(margin, 0.0)
 
     def test_kocuk_edge_and_angle_rows_strengthen_valid_lower_bound(self):
         study = build_case5_study()

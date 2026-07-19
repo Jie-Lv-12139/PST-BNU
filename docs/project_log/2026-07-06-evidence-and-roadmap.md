@@ -4274,3 +4274,36 @@ large run for a valid decomposition.
 - The 159 MB raw artifact remains local with SHA-256
   `3a752a75c6b6dbfb2ef6ed35fc57a0a1a35fe6683a15cbace88d5528fe2e98da`;
   only its compact negative-result summary is committed.
+
+## 2026-07-20 Profile-Ladder Run And Bound-Certificate Correction
+
+- The corrected profile-ladder run again reaches the screened nonzero tap
+  `(1,0)` after eight master iterations, with LB/UB
+  `7879.670470880 / 7879.672569590`, relative gap `2.663e-7`, and wall time
+  `1230.741 s`. Strict Luo and AC physics pass. All 13,776 pOBBT
+  re-optimizations now complete: 37 exact recovery attempts recover 34 rows,
+  with zero terminal pOBBT failures or time limits.
+- The run remains `PARTIAL`. One fractional partition row at draw 10 still
+  fails its dual-gap certificate after 14 reused numerical refinements, so no
+  fractional re-anchor family enters the master. The active path again uses
+  eight full tap oracles plus one pure reference, covering all `9/9` vectors;
+  it is therefore enumeration-like and provides no scalability claim.
+- The final certificate isolates a separate numerical issue at draw 9: one
+  CLARABEL leaf reported SOCP primal/dual values near `7860.155936`, while the
+  physically audited AC incumbent was `7860.155326`. The discrepancy is only
+  `7.75e-8` relative, but the old implementation incorrectly stored the conic
+  primal objective as a minimization lower bound and then applied a fixed
+  `1e-4` inversion check.
+- The correction is theoretical rather than a relaxed gate. Kocuk nodes now
+  use native Gurobi `ObjBound` or a complete audited conic dual reduced by the
+  full primal-dual gap and explicit safety margin; there is no primal fallback.
+  Certified-infeasible boxes carry `+inf`, missing-bound boxes carry `-inf`,
+  and LB/UB inversion is accepted only inside the declared relative spatial
+  tolerance. A reused partition row that still fails the unchanged audit is
+  rebuilt only as the identical complete-recourse SOCP under a finite profile
+  ladder.
+- The 166,365,175-byte raw run remains local and untracked with SHA-256
+  `80585489805d52e18030dbef444b6e95886b1f4c7761c4c8597272bf03087bd3`.
+  The next experiment is one corrected frozen rerun. Acceptance still requires
+  all strict/integrated/branching/physical gates, the screened optimum and
+  value, zero required failures, and no more than 30% full tap-oracle visits.
