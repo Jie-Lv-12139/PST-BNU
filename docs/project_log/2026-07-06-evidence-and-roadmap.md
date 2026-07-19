@@ -4330,3 +4330,31 @@ large run for a valid decomposition.
   observed relative gap is `1.738e-9`, versus `1.361e-6` before scaling. Small-
   case tests independently retain valid cuts at all nine pure taps for both
   zero and positive artificial slack.
+
+## 2026-07-20 Frozen Case30 Pilot Closure
+
+- The first full rerun after exact slack scaling returns algorithm `PASS` and
+  pilot closure `PASS` in `929.246 s`. It matches the sealed nonzero screen tap
+  `(1,0)`, with LB/UB `7879.670470880 / 7879.672569590` and relative gap
+  `2.663e-7`. Strict Luo, integrated Kocuk-Luo, the independent branching
+  certificate, selected-tap AC physics, and every required zero-failure counter
+  pass.
+- The full seven-reference fractional family now enters the master: one
+  partition baseline plus seven exact fractional re-anchor cuts are retained
+  after 96 inherited-leaf solves. There are zero re-anchor refinements,
+  failures, selection fallbacks, or time limits. The master closes in four
+  iterations instead of eight, with 86 rather than 134 spatial nodes.
+- Full oracle/reference coverage falls from `9/9` to `4/9 = 44.44%`; the full
+  oracle path is `(0,0)`, `(1,1)`, `(1,0)`, `(1,-1)`. This is direct evidence
+  that exact fractional transfer changes the master trajectory and halves full
+  oracle calls. It is still above the preregistered 30% scalability threshold,
+  so this row is labeled a complete two-PST pilot, not the four-PST scale gate.
+- Native Gurobi ordinary OBBT performs 10,648 objective re-optimizations using
+  86 persistent node models. All 13,776 pOBBT tasks complete with 49 builds and
+  zero terminal failures. Scenario-oracle wall/work are
+  `458.894 / 1700.233 s`, retaining effective four-worker concurrency.
+- The 92,816,313-byte raw JSON remains local and untracked with SHA-256
+  `f2025a29da0cc6e517bdc772c70e9ff3d1605b0fbc086946ad02363ce8bf1241`.
+  Its compact summary is committed. The repository's independent case14
+  four-PST truth and matched-transfer artifacts are the next scale audit; no
+  additional scenario or small-domain sweep is authorized from this result.
