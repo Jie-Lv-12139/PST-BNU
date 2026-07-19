@@ -195,6 +195,9 @@ class MatpowerCutTransferTests(unittest.TestCase):
             termination_reason="gap_tolerance",
             strict_luo_status="PASS",
             integrated_kocuk_luo_status="PASS",
+            branching_certificate_status="PASS",
+            branching_certificate_solved_nodes=3,
+            certificate_runtime_seconds=0.25,
             best_tap_vector=(0,),
             lower_bound=10.0,
             upper_bound=10.0,
@@ -220,6 +223,14 @@ class MatpowerCutTransferTests(unittest.TestCase):
             partition_reference_failure_count=0,
             partition_reference_selection_failure_count=0,
             partition_reference_selection_fallback_count=0,
+            scenario_count=1,
+            oracles=(SimpleNamespace(
+                scenario_name="nominal",
+                tap_vector=(0,),
+                upper_bound=10.0,
+                ac_balance_residual=1e-9,
+                ac_limit_violation=0.0,
+            ),),
             active_path_materialized_tap_vectors=False,
             active_path_uses_exhaustive_truth=False,
         )
@@ -237,11 +248,17 @@ class MatpowerCutTransferTests(unittest.TestCase):
                     (target, 10.0 if target == (0,) else 11.0)
                     for target in self.targets
                 ),
+                require_branching_certificate=True,
+                require_selected_tap_ac_checks=True,
             )
 
         self.assertEqual(matrix.status, "PASS")
         self.assertEqual(matrix.unvisited_strength_status, "PASS")
         self.assertEqual(matrix.pareto_contribution_status, "PASS")
+        self.assertEqual(matrix.branching_certificate_status, "PASS")
+        self.assertEqual(matrix.branching_certificate_solved_nodes, 3)
+        self.assertEqual(matrix.selected_tap_ac_status, "PASS")
+        self.assertEqual(matrix.selected_tap_ac_balance_residual, 1e-9)
         self.assertEqual(matrix.unvisited_target_count, 2)
         self.assertEqual(matrix.pareto_positive_unvisited_count, 2)
         self.assertEqual(matrix.fractional_positive_unvisited_count, 2)
@@ -263,6 +280,36 @@ class MatpowerCutTransferTests(unittest.TestCase):
             render_matpower_matched_cut_family_transfer_matrix(matrix)
         ))
         self.assertIn('"unvisited_strength_status": "PASS"', matrix.to_json())
+
+        full_result.branching_certificate_status = "PARTIAL"
+        missing_certificate = build_matpower_matched_cut_family_transfer_matrix(
+            self.study,
+            full_result,
+            self.targets,
+            truth_objectives=tuple(
+                (target, 10.0 if target == (0,) else 11.0)
+                for target in self.targets
+            ),
+            require_branching_certificate=True,
+            require_selected_tap_ac_checks=True,
+        )
+        self.assertEqual(missing_certificate.status, "PARTIAL")
+
+        full_result.branching_certificate_status = "PASS"
+        full_result.oracles = ()
+        missing_ac = build_matpower_matched_cut_family_transfer_matrix(
+            self.study,
+            full_result,
+            self.targets,
+            truth_objectives=tuple(
+                (target, 10.0 if target == (0,) else 11.0)
+                for target in self.targets
+            ),
+            require_branching_certificate=True,
+            require_selected_tap_ac_checks=True,
+        )
+        self.assertEqual(missing_ac.status, "PARTIAL")
+        self.assertEqual(missing_ac.selected_tap_ac_status, "NOT_AUDITED")
 
 
 if __name__ == "__main__":

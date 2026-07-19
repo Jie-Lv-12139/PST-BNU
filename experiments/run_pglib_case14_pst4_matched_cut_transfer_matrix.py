@@ -27,6 +27,16 @@ def main() -> None:
     parser.add_argument("--reference-rounds", type=int, default=12)
     parser.add_argument("--ac-threads", type=int, default=4)
     parser.add_argument(
+        "--require-branching-certificate",
+        action=argparse.BooleanOptionalAction,
+        default=False,
+    )
+    parser.add_argument(
+        "--branching-certificate-wall-fraction",
+        type=float,
+        default=0.25,
+    )
+    parser.add_argument(
         "--artifact-suffix",
         default="order2-distributed-gate24",
     )
@@ -80,7 +90,10 @@ def main() -> None:
                 f"sij_{device.branch_index}",
             )
         ),
-        require_branching_certificate=False,
+        require_branching_certificate=args.require_branching_certificate,
+        branching_certificate_wall_fraction=(
+            args.branching_certificate_wall_fraction
+        ),
         initial_tap_vector=(0, 0, 0, 0),
         partition_reference_max_rounds=args.reference_rounds,
         partition_transfer_mode="full",
@@ -151,6 +164,15 @@ def main() -> None:
         "perspective_obbt_time_limits": (
             result.perspective_obbt_time_limit_count
         ),
+        "branching_certificate_status": (
+            result.branching_certificate_status
+        ),
+        "branching_certificate_solved_nodes": (
+            result.branching_certificate_solved_nodes
+        ),
+        "branching_certificate_runtime_seconds": (
+            result.certificate_runtime_seconds
+        ),
         "full_oracle_and_reference_distinct_taps": (
             result.full_oracle_and_reference_distinct_tap_count
         ),
@@ -167,6 +189,8 @@ def main() -> None:
         truth_objectives=truth_rows,
         max_combined_touch_fraction=0.3,
         require_nonzero_truth_best=True,
+        require_branching_certificate=args.require_branching_certificate,
+        require_selected_tap_ac_checks=True,
     )
     raw_output.parent.mkdir(parents=True, exist_ok=True)
     raw_output.write_text(matrix.to_json(), encoding="utf-8")

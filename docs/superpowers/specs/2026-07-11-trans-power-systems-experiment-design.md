@@ -934,9 +934,19 @@ dual, pOBBT, exact re-anchor, CGLP, strict Luo, integrated Kocuk-Luo,
 independent-truth, unvisited-strength, and no-Cartesian checks pass with zero
 reported failure/fallback and zero maximum truth violation. This clears the
 declared non-enumerative master-closure sub-gate. Overall status remains
-`PARTIAL`: this diagnostic deliberately disabled the final branching
-certificate, and the formal same-source ablation and baseline-oracle reduction
-comparison remain to be frozen in the publication artifact.
+`PARTIAL` at this intermediate point because the diagnostic deliberately
+disabled the final branching certificate.
+
+The certificate-enabled rerun is now the formal closure artifact. It remains
+`PASS` at the same truth tap with LB/UB/truth `2176.139414209218 /
+2176.139429976730 / 2176.139429978297`, relative gap `7.246e-9`, `19/81`
+full oracles, and `24/81` combined touches. Its final Kocuk certificate solves
+three nodes with at least one spatial branch and `PASS` coverage; the selected-
+tap AC audit has maximum balance residual `6.763e-11` and zero limit
+violation. Both are hard fields in the same JSON and either missing status
+forces the top-level matrix to `PARTIAL`. Publication status remains `PARTIAL`
+until the formal same-source ablation and baseline-oracle reduction comparison
+are frozen.
 
 ## Publication Readiness Interpretation
 

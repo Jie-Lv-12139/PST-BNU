@@ -69,6 +69,14 @@ class MatpowerMatchedCutFamilyTransferMatrix:
     termination_reason: str
     strict_luo_status: str
     integrated_kocuk_luo_status: str
+    branching_certificate_required: bool
+    branching_certificate_status: str
+    branching_certificate_solved_nodes: int
+    branching_certificate_runtime_seconds: float
+    selected_tap_ac_checks_required: bool
+    selected_tap_ac_status: str
+    selected_tap_ac_balance_residual: float | None
+    selected_tap_ac_limit_violation: float | None
     unvisited_strength_status: str
     pareto_contribution_status: str
     hybrid_status: str
@@ -393,6 +401,8 @@ def build_matpower_matched_cut_family_transfer_matrix(
     strength_tolerance: float = 1e-6,
     max_combined_touch_fraction: float | None = None,
     require_nonzero_truth_best: bool = False,
+    require_branching_certificate: bool = False,
+    require_selected_tap_ac_checks: bool = False,
 ) -> MatpowerMatchedCutFamilyTransferMatrix:
     """Compare nested transfer families from one immutable full-method run."""
     targets = tuple(
@@ -425,6 +435,10 @@ def build_matpower_matched_cut_family_transfer_matrix(
             )
     if not isinstance(require_nonzero_truth_best, bool):
         raise ValueError("nonzero truth-best requirement must be boolean")
+    if not isinstance(require_branching_certificate, bool):
+        raise ValueError("branching-certificate requirement must be boolean")
+    if not isinstance(require_selected_tap_ac_checks, bool):
+        raise ValueError("selected-tap AC-check requirement must be boolean")
     truth = _truth_map(study, truth_objectives)
     if frozenset(truth) != frozenset(targets):
         raise ValueError("matched cut-family truth must cover the full domain")
@@ -625,6 +639,18 @@ def build_matpower_matched_cut_family_transfer_matrix(
         not require_nonzero_truth_best
         or any(value != 0 for value in truth_best_tap)
     )
+    branching_status = str(
+        getattr(full_result, "branching_certificate_status", "NOT_APPLICABLE")
+    )
+    branching_gate_passed = (
+        not require_branching_certificate or branching_status == "PASS"
+    )
+    selected_ac_status, selected_ac_residual, selected_ac_violation = (
+        _selected_tap_ac_audit(full_result, best_tap)
+    )
+    selected_ac_gate_passed = (
+        not require_selected_tap_ac_checks or selected_ac_status == "PASS"
+    )
     reference_failures = int(full_result.partition_reference_failure_count)
     selection_failures = int(
         full_result.partition_reference_selection_failure_count
@@ -665,6 +691,8 @@ def build_matpower_matched_cut_family_transfer_matrix(
         and touch_gate_passed
         and abs(study.tap_cost(source_tap)) <= validity
         and nonzero_gate_passed
+        and branching_gate_passed
+        and selected_ac_gate_passed
         and not full_result.active_path_materialized_tap_vectors
         and not full_result.active_path_uses_exhaustive_truth
         else "PARTIAL"
@@ -689,6 +717,18 @@ def build_matpower_matched_cut_family_transfer_matrix(
         integrated_kocuk_luo_status=(
             full_result.integrated_kocuk_luo_status
         ),
+        branching_certificate_required=require_branching_certificate,
+        branching_certificate_status=branching_status,
+        branching_certificate_solved_nodes=int(
+            getattr(full_result, "branching_certificate_solved_nodes", 0)
+        ),
+        branching_certificate_runtime_seconds=float(
+            getattr(full_result, "certificate_runtime_seconds", 0.0)
+        ),
+        selected_tap_ac_checks_required=require_selected_tap_ac_checks,
+        selected_tap_ac_status=selected_ac_status,
+        selected_tap_ac_balance_residual=selected_ac_residual,
+        selected_tap_ac_limit_violation=selected_ac_violation,
         unvisited_strength_status=strength_status,
         pareto_contribution_status=pareto_status,
         hybrid_status="NOT_RUN_THEORY_PURITY",
@@ -762,6 +802,46 @@ def build_matpower_matched_cut_family_transfer_matrix(
     )
 
 
+def _selected_tap_ac_audit(full_result, best_tap):
+    selected_oracles = tuple(
+        oracle
+        for oracle in getattr(full_result, "oracles", ())
+        if tuple(getattr(oracle, "tap_vector", ())) == tuple(best_tap)
+    )
+    if not selected_oracles:
+        return "NOT_AUDITED", None, None
+    physical_oracles = tuple(
+        oracle
+        for oracle in selected_oracles
+        if math.isfinite(float(getattr(oracle, "upper_bound", math.inf)))
+        and float(getattr(oracle, "ac_balance_residual", math.inf)) <= 1e-6
+        and float(getattr(oracle, "ac_limit_violation", math.inf)) <= 1e-6
+    )
+    required_scenarios = max(1, int(getattr(full_result, "scenario_count", 1)))
+    physical_scenarios = frozenset(
+        str(getattr(oracle, "scenario_name", "scenario_0"))
+        for oracle in physical_oracles
+    )
+    reported_oracles = physical_oracles or selected_oracles
+    residuals = tuple(
+        float(getattr(oracle, "ac_balance_residual", math.inf))
+        for oracle in reported_oracles
+    )
+    violations = tuple(
+        float(getattr(oracle, "ac_limit_violation", math.inf))
+        for oracle in reported_oracles
+    )
+    finite_residuals = tuple(value for value in residuals if math.isfinite(value))
+    finite_violations = tuple(
+        value for value in violations if math.isfinite(value)
+    )
+    return (
+        "PASS" if len(physical_scenarios) >= required_scenarios else "PARTIAL",
+        max(finite_residuals) if finite_residuals else None,
+        max(finite_violations) if finite_violations else None,
+    )
+
+
 def render_matpower_matched_cut_family_transfer_matrix(
     matrix: MatpowerMatchedCutFamilyTransferMatrix,
 ) -> str:
@@ -769,6 +849,15 @@ def render_matpower_matched_cut_family_transfer_matrix(
         "# Matched PST Cut-Family Transfer Matrix",
         "",
         f"Certificate status: {matrix.status}",
+        "Spatial branching certificate required/status/nodes: "
+        f"`{matrix.branching_certificate_required}/"
+        f"{matrix.branching_certificate_status}/"
+        f"{matrix.branching_certificate_solved_nodes}`",
+        "Selected-tap AC required/status/residual/violation: "
+        f"`{matrix.selected_tap_ac_checks_required}/"
+        f"{matrix.selected_tap_ac_status}/"
+        f"{matrix.selected_tap_ac_balance_residual}/"
+        f"{matrix.selected_tap_ac_limit_violation}`",
         f"Unvisited strength status: {matrix.unvisited_strength_status}",
         "Native dual-core contribution: "
         f"{matrix.pareto_contribution_status}",

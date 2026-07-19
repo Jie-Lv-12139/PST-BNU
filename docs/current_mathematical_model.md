@@ -536,10 +536,16 @@ fractional CGLP rows, native-dual selections, and inherited-partition CGLPs
 complete with zero failure, time limit, or fallback. Strict Luo, integrated
 Kocuk-Luo, independent-truth identity, unvisited-family strength, and
 no-Cartesian gates pass with maximum truth violation zero. This is a genuine
-non-enumerative master closure, not a completed publication gate: the run
-deliberately disabled the final spatial branching certificate, and the formal
-same-source baseline/current-core/order-two/order-three ablation is still
-pending. The hybrid master remains deferred.
+non-enumerative master closure. The formal rerun also requires the final
+spatial certificate and selected-tap AC audit in the same immutable matrix.
+It remains `PASS` with LB/UB/truth `2176.139414209218 /
+2176.139429976730 / 2176.139429978297`, relative gap `7.246e-9`, the same
+`19/81` full and `24/81` combined taps, a three-node Kocuk certificate with an
+actual spatial branch, AC residual `6.763e-11`, and zero limit violation. The
+artifact cannot pass if either certificate is absent. Publication status is
+still `PARTIAL` only because the same-source baseline/current-core/order-two/
+order-three ablation and oracle-reduction comparison are pending. The hybrid
+master remains deferred.
 
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and

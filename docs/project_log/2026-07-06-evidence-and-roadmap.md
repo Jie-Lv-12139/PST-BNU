@@ -4030,3 +4030,25 @@ large run for a valid decomposition.
   a same-source baseline/current-core/order-two/order-three ablation that
   measures oracle reduction. No additional scenario or tap-domain sweep is
   authorized before those two major closure items.
+
+## 2026-07-19 Case14 Integrated Final Certificate
+
+- The matched-matrix schema now records and gates the final Kocuk spatial
+  certificate and selected-tap AC audit. A run requesting those checks cannot
+  report top-level `PASS` unless `branching_certificate_status=PASS` and every
+  scenario has a physical selected-tap AC upper bound with residual and limit
+  violation at most `1e-6`. Missing checks force `PARTIAL` in tests.
+- The certificate-enabled order-two-perspective/order-three-reanchor run passes
+  in one immutable artifact. It selects B1 truth `(-1,-1,1,1)` with LB/UB/truth
+  `2176.139414209218 / 2176.139429976730 / 2176.139429978297`, relative gap
+  `7.246e-9`, `19/81` full oracles, and `24/81 = 29.6296%` combined full/pure-
+  reference taps. Strict Luo, integrated Kocuk-Luo, all cut audits, unvisited
+  strength, no-Cartesian, and truth validity remain `PASS`.
+- The final spatial certificate solves three Kocuk nodes, executes at least one
+  branch, passes box coverage, and takes `86.474 s`. The selected-tap AC audit
+  reports maximum balance residual `6.763e-11` and zero limit violation. Total
+  four-core wall time is `2223.260 s`; all reference, selection, fallback,
+  pOBBT failure, and pOBBT time-limit counters remain zero.
+- This clears the integrated Kocuk-Luo/AC/30% closure gate. Overall TPWRS
+  status remains `PARTIAL / NOT READY` until the formal family ablation proves
+  the oracle reduction against baseline under the declared matched protocol.
