@@ -964,6 +964,29 @@ Hybrid remains `NOT_RUN_THEORY_PURITY`. Thus the case14 4-PST x 3-tap pure
 transfer gate is complete; the larger TPWRS experiment program remains
 `PARTIAL` and must not inherit a paper-readiness claim from this single gate.
 
+## 2026-07-19 Case30 12-Scenario Pure-Transfer Recovery
+
+Before opening a new PST domain, the next heavy run reuses the frozen case30
+12-scenario TRAIN fingerprint `0cb03171...b98b4` and its hash-sealed physical
+screen. The `rho=0.2` no-transfer diagnostics already select the prescreened
+nonzero tap `(1,0)` with a sub-`1e-6` numerical gap and physical AC rows, but
+either lose strict leaf-parametric completeness or exhaust the final spatial
+certificate reserve. This is a solver-allocation failure, not a negative
+physical signal.
+
+The registered recovery changes only the pure transfer family. It keeps the
+same `8200 s` outer budget, `7400 s` main budget, `800 s` certificate reserve,
+four scenario workers, seven-node Kocuk cap, and all physical/failure gates.
+It enables one inherited-partition round with
+`partition_transfer_mode=fractional`, perspective order one, and exact
+fractional re-anchor order one.
+For two three-level PSTs this is exactly seven strictly fractional references;
+it is not a tap enumeration and adds no hybrid master. The row passes only if
+the expected tap, algorithm, strict Luo, integrated Kocuk-Luo, final spatial
+certificate, selected-tap AC coverage, leaf-parametric failures, and all new
+partition-reference failure/fallback counters pass in the same artifact.
+No extra wall time or automatic retry is authorized.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting

@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from unittest.mock import patch
 
 from experiments.run_pglib_case30_congestion_stress_screen import _radius_rows
 from experiments.run_pglib_case30_congestion_stress_oos_design_screen import (
@@ -14,6 +15,7 @@ from experiments.run_pglib_case30_congestion_stress_training import (
     DEFAULT_DESIGN_SCREEN_SHA256,
     DEFAULT_WALL_SECONDS,
     REQUIRED_ZERO_FIELDS,
+    _parse_args,
     _default_output,
     _default_distribution_output,
     _load_and_validate_screen,
@@ -286,6 +288,10 @@ class MatpowerCongestionStressTests(unittest.TestCase):
             REQUIRED_ZERO_FIELDS,
         )
         self.assertNotIn("missing_dual_leaf_count", REQUIRED_ZERO_FIELDS)
+        self.assertIn(
+            "partition_reference_failure_count",
+            REQUIRED_ZERO_FIELDS,
+        )
         self.assertEqual(
             _default_output(
                 0.0,
@@ -295,6 +301,33 @@ class MatpowerCongestionStressTests(unittest.TestCase):
             "pglib_case30_pst2_congestion_stress_m_training-"
             "rho0p0-main2100-certreserve500-s1710.json",
         )
+
+    def test_training_parser_threads_pure_transfer_controls(self):
+        with patch("sys.argv", ("runner", "--radius", "0.2")):
+            defaults = _parse_args()
+        self.assertEqual(defaults.perspective_anchor_interaction_order, 1)
+        self.assertIsNone(defaults.fractional_reanchor_interaction_order)
+        self.assertEqual(defaults.partition_reference_max_rounds, 0)
+        self.assertEqual(defaults.partition_transfer_mode, "full")
+
+        with patch("sys.argv", (
+            "runner",
+            "--radius",
+            "0.2",
+            "--perspective-anchor-interaction-order",
+            "1",
+            "--fractional-reanchor-interaction-order",
+            "1",
+            "--partition-reference-max-rounds",
+            "1",
+            "--partition-transfer-mode",
+            "fractional",
+        )):
+            configured = _parse_args()
+        self.assertEqual(configured.perspective_anchor_interaction_order, 1)
+        self.assertEqual(configured.fractional_reanchor_interaction_order, 1)
+        self.assertEqual(configured.partition_reference_max_rounds, 1)
+        self.assertEqual(configured.partition_transfer_mode, "fractional")
 
     def test_distribution_training_preflight_is_bound_to_design_screen(self):
         nominal = _load_and_validate_design_screen(

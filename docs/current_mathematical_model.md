@@ -3225,6 +3225,15 @@ dual rows, uncovered cut-backing leaves, required failures, and worker failures
 are zero. The `rho=0.2` half on this identical fingerprint is the remaining
 condition for calling the 12-row sensitivity pair closed.
 
+The predeclared `rho=0.2` recovery does not increase that run's `8200 s`
+budget. It activates one pure fractional inherited-partition round, with
+perspective and exact re-anchor order one. For the two three-level PST blocks
+the exact family has seven strictly fractional points. The runner now threads
+these controls and hard-gates partition reference, dual-selection, and fallback
+failures together with the existing leaf-parametric, strict Luo, integrated,
+spatial-certificate, expected-tap, and physical-AC checks. No hybrid row or
+new physical assumption is introduced.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:

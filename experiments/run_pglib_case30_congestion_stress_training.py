@@ -15,7 +15,10 @@ from pst_decomp.matpower_congestion_stress import (
     build_congestion_stress_distribution_scenario_set,
     build_congestion_stress_scenario_set,
 )
-from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
+from pst_decomp.matpower_luo import (
+    PARTITION_TRANSFER_MODES,
+    solve_matpower_luo_decomposition,
+)
 from pst_decomp.matpower_network import PSTDevice
 from pst_decomp.pglib_small_case_matrix import build_named_publication_study
 
@@ -47,6 +50,9 @@ REQUIRED_ZERO_FIELDS = (
     "leaf_feasibility_cut_time_limit_count",
     "leaf_feasibility_cut_refinement_solver_failure_count",
     "scenario_parallel_worker_failure_count",
+    "partition_reference_failure_count",
+    "partition_reference_selection_failure_count",
+    "partition_reference_selection_fallback_count",
 )
 DEFAULT_WALL_SECONDS = 2600.0
 DEFAULT_CERTIFICATE_RESERVE_SECONDS = 500.0
@@ -80,6 +86,25 @@ def _parse_args() -> argparse.Namespace:
         default=DEFAULT_CERTIFICATE_RESERVE_SECONDS,
     )
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument(
+        "--perspective-anchor-interaction-order",
+        type=int,
+        default=1,
+    )
+    parser.add_argument(
+        "--fractional-reanchor-interaction-order",
+        type=int,
+    )
+    parser.add_argument(
+        "--partition-reference-max-rounds",
+        type=int,
+        default=0,
+    )
+    parser.add_argument(
+        "--partition-transfer-mode",
+        choices=PARTITION_TRANSFER_MODES,
+        default="full",
+    )
     return parser.parse_args()
 
 
@@ -440,7 +465,17 @@ def main() -> int:
         "leaf_local_parametric_obbt_wall_fraction": 0.4,
         "max_spatial_nodes": 7,
         "perspective_core_weight": 0.9,
+        "perspective_anchor_interaction_order": (
+            args.perspective_anchor_interaction_order
+        ),
+        "fractional_reanchor_interaction_order": (
+            args.fractional_reanchor_interaction_order
+        ),
         "parametric_obbt_variable_names": None,
+        "partition_reference_max_rounds": (
+            args.partition_reference_max_rounds
+        ),
+        "partition_transfer_mode": args.partition_transfer_mode,
         "require_branching_certificate": True,
         "branching_certificate_wall_fraction": (
             certificate_reserve_seconds / args.wall_seconds

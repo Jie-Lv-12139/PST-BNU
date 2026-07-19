@@ -4088,3 +4088,23 @@ large run for a valid decomposition.
   order for B2 and M plus an M-only exact fractional re-anchor order; both are
   recorded in run metadata. Seventy-one publication/matrix tests plus 76
   subtests pass after this integration.
+
+## 2026-07-19 Case30 Rho-0.2 Pure-Transfer Recovery Registration
+
+- The next heavy row is selected from existing positive evidence rather than a
+  new tap-domain search. On the frozen 12-scenario case30 TRAIN set, prior
+  `rho=0.2` diagnostics already select the prescreened nonzero tap `(1,0)`,
+  retain physical AC rows, and reach a sub-`1e-6` numerical gap. Their only
+  blockers are leaf-parametric completeness or an exhausted final certificate
+  reserve.
+- The recovery keeps the identical `8200 s` outer budget, `7400 s` main phase,
+  `800 s` final certificate reserve, four workers, and seven-node Kocuk limit.
+  It adds exactly one `fractional` partition-reference round with order-one
+  perspective and order-one exact re-anchors. Two three-level PST blocks give
+  seven strictly fractional references; there is no pure-tap product, hybrid
+  master, no-good cut, or added wall time.
+- The case30 training runner now exposes and records these hierarchy controls.
+  Partition reference, selection, and fallback counters join the hard-zero
+  gate. The run is authorized only once at the frozen budget; failure remains
+  `PARTIAL` and does not trigger an automatic retry. Sixteen congestion-stress
+  and scale-screen tests pass after the runner change.
