@@ -112,6 +112,11 @@ def _parse_args() -> argparse.Namespace:
         choices=PARTITION_TRANSFER_MODES,
         default="full",
     )
+    parser.add_argument(
+        "--max-iterations",
+        type=int,
+        help="Optional outer-iteration cap for a preregistered diagnostic gate.",
+    )
     return parser.parse_args()
 
 
@@ -375,6 +380,8 @@ def main() -> int:
         )
     if isinstance(args.workers, bool) or args.workers <= 0:
         raise ValueError("training workers must be positive")
+    if args.max_iterations is not None and args.max_iterations <= 0:
+        raise ValueError("training iteration cap must be positive")
     distribution_count = args.distribution_scenario_count
     if distribution_count is not None:
         distribution_config = CongestionStressDistributionConfig(
@@ -455,6 +462,7 @@ def main() -> int:
             )
     solver_configuration = {
         "method": "M",
+        "max_iterations": args.max_iterations,
         "relative_gap_tolerance": 1e-4,
         "max_wall_seconds": args.wall_seconds,
         "oracle_ac_time_limit_seconds": 60.0,

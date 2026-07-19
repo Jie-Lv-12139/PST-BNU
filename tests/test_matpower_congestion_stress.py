@@ -309,6 +309,7 @@ class MatpowerCongestionStressTests(unittest.TestCase):
         self.assertIsNone(defaults.fractional_reanchor_interaction_order)
         self.assertEqual(defaults.partition_reference_max_rounds, 0)
         self.assertEqual(defaults.partition_transfer_mode, "full")
+        self.assertIsNone(defaults.max_iterations)
 
         with patch("sys.argv", (
             "runner",
@@ -322,12 +323,15 @@ class MatpowerCongestionStressTests(unittest.TestCase):
             "1",
             "--partition-transfer-mode",
             "fractional",
+            "--max-iterations",
+            "2",
         )):
             configured = _parse_args()
         self.assertEqual(configured.perspective_anchor_interaction_order, 1)
         self.assertEqual(configured.fractional_reanchor_interaction_order, 1)
         self.assertEqual(configured.partition_reference_max_rounds, 1)
         self.assertEqual(configured.partition_transfer_mode, "fractional")
+        self.assertEqual(configured.max_iterations, 2)
 
     def test_distribution_training_preflight_is_bound_to_design_screen(self):
         nominal = _load_and_validate_design_screen(
