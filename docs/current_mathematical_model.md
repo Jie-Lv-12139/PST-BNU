@@ -555,6 +555,12 @@ source of scale closure. The recommended main family is the retained baseline
 plus order-three exact fractional re-anchors; current/core rows remain an
 honestly reported secondary ablation. The hybrid master remains deferred.
 
+Both hierarchy orders are threaded through the common publication benchmark
+and CLI, not only the case14 diagnostic runner. The same perspective order is
+also sent to the direct B2 pOBBT pool, so future method comparisons cannot give
+M a stronger root hierarchy while silently leaving B2 at order one. The
+resolved orders are stored in immutable run configuration metadata.
+
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and
 solves all active scenario recourse models together:
@@ -2300,7 +2306,7 @@ partial-tree cut to be tight. If the inequality is not met, the result remains
 | lifted SOCP, EC/AT/SEP, OBBT, best-bound spatial tree, and root-box cover | Kocuk Sects. 3.8 and 4, Algorithms 1-2 | `matpower_kocuk.py`, `matpower_cycle.py`, `matpower_obbt.py`, `matpower_spatial_bnb.py` | finite valid node LB, AC UB, complete retained frontier |
 | leaf dual rows, fixed/complement BNU regions, and scenario CGLP | Luo-Mehrotra Props. 2.1-2.3 | `matpower_cglp.py`, `matpower_luo.py` | fallback construction retains every frontier region; identities/counts and finite numerical certificates pass before insertion |
 | all-`y` leaf rows and parametric minimum-slack regions | Luo-Mehrotra node epigraph CGLP plus local mainline Sects. 9.4-9.7 | `matpower_perspective.py`, `matpower_leaf_parametric.py`, `matpower_cglp.py` | artificial rows remain lower bounds; a separate conic dual proves each leaf-local `phi_v(y)<=0` region, positive rows exclude only that leaf, and selected-point closure is audited |
-| native SOCP dual-feasible current/core selection and bounded-order inherited-partition re-anchors | Luo-Mehrotra node CGLP plus conic weak/strong duality on the existing Kocuk partition | `matpower_perspective_dual_selection.py`, `matpower_leaf_parametric.py`, `matpower_luo.py`, `matpower_cut_transfer.py`, `matpower_partition_transfer_ablation.py` | source baseline retained; common dual-feasible set certified; at most one pure reference per source partition; fractional hierarchy capped below full block order; case14 order-two pOBBT finds B1 truth within the 30% touch gate but global LB closure remains PARTIAL; no hybrid master, AC solve, new spatial branch, or Cartesian generation in a reference round |
+| native SOCP dual-feasible current/core selection and bounded-order inherited-partition re-anchors | Luo-Mehrotra node CGLP plus conic weak/strong duality on the existing Kocuk partition | `matpower_perspective_dual_selection.py`, `matpower_leaf_parametric.py`, `matpower_luo.py`, `matpower_cut_transfer.py`, `matpower_partition_transfer_ablation.py` | source baseline retained; common dual-feasible set certified; at most one pure reference per source partition; hierarchy capped below full block order; case14 order-two pOBBT plus order-three exact re-anchors closes at B1 truth with 19/81 full and 24/81 combined taps, final spatial/AC certificates PASS, and a 24% baseline oracle-reduction lower bound; no hybrid master, AC solve, new spatial branch, or Cartesian generation in a reference round |
 | finite-support ambiguity maximization and fixed-probability aggregation | Luo-Mehrotra Prop. 2.4 | `luo_mehrotra_decomposition.py`, `matpower_luo_support.py`, `total_variation.py`, `matpower_luo.py` | feasible probability row from the declared full-L1 set |
 | physical UB and exact infeasibility no-good extension | Luo complete-recourse assumption plus the stated extended-value extension | `matpower_acopf.py`, `matpower_luo.py` | AC residual/limit audit; no-good only on global `INFEASIBLE` |
 | exact finite outer convergence versus partial-tree anytime scope | Luo-Mehrotra Theorem 2.1 and Remark 2.3; local mainline Sect. 9.10 | `matpower_luo_master.py`, `matpower_luo.py`, `matpower_luo_support.py` | final master re-solve plus physical incumbent; `PASS` only at gap tolerance |
@@ -3243,13 +3249,18 @@ The main remaining gates are:
    remaining work is the frozen multi-scenario scale matrix and timed
    repetitions of the final configuration.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
-   nontrivial multi-PST instances. Current case5 two-PST and case30 four/six-PST
-   evidence is explicitly negative, case14 supplies no branching benefit, and
-   case57 activates a strict spatial tree without improving the root-only gap,
-   while direct B2 is stronger and faster under the controlled budget on both
-   case57 and single-scenario case118.
+   nontrivial multi-PST instances. The case14 four-PST pure-transfer gate now
+   supplies one positive result: full closes in 19 calls while baseline remains
+   open after 24, with a certified `24%` reduction lower bound. Earlier case5
+   two-PST and case30 four/six-PST evidence remains negative, case57 activates a
+   strict spatial tree without improving the root-only gap, and direct B2 is
+   stronger and faster under the controlled budget on case57 and single-
+   scenario case118. The repeated multi-scenario suite must determine whether
+   the case14 gain persists beyond the exact small-case tier.
 3. **Scale and ablation.** The case30 and case57 four-PST 13-tap paths now run;
-   case118 transfer is complete and rejects a bus-count-only crossover. Add
+   case118 transfer is complete and rejects a bus-count-only crossover. The
+   case14 baseline/Pareto/fractional/full pure-family ablation is complete and
+   credits order-three fractional re-anchors, not hybrid machinery. Add
    scenario-count scaling, fixed-budget anytime LB/UB records, peak memory, and
    at least three timed repetitions after warm-up only for the final method set.
 4. **Uncertainty and DRO value.** The generic spatial G4 implementation exists,

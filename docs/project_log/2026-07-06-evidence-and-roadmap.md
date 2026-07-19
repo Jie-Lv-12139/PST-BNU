@@ -4082,3 +4082,9 @@ large run for a valid decomposition.
   The declared case14 pure Kocuk-Luo transfer gate is now complete. Overall
   TPWRS readiness remains `PARTIAL`: standard-case breadth, runtime scaling,
   comparator statistics, and manuscript-level evidence still require work.
+- The order controls are now threaded through the shared publication CLI,
+  named-case wrapper, benchmark configuration, M solver call, and direct B2
+  pOBBT builder. Future campaigns can predeclare the same perspective anchor
+  order for B2 and M plus an M-only exact fractional re-anchor order; both are
+  recorded in run metadata. Seventy-one publication/matrix tests plus 76
+  subtests pass after this integration.

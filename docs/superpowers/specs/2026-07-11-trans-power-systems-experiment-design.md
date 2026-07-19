@@ -798,11 +798,12 @@ Current gate ledger:
   paths;
 - [x] G2 exact small-case agreement for case5 two-PST and case14 factorized
   artifacts;
-- [ ] G3 algorithmic benefit: case57 now supplies larger-network strict
-  branching evidence, but its comparison is negative; single-scenario case118
-  also rejects a bus-scale crossover. The frozen repeated multi-scenario
-  case30/case57/case118 suite must now establish or reject the proposed
-  decomposition advantage;
+- [ ] G3 algorithmic benefit: the new case14 four-PST pure-transfer gate is
+  positive, with a certified `24%` oracle-reduction lower bound and complete
+  strict/integrated/spatial/AC closure. Case57 still supplies negative larger-
+  network branching evidence and single-scenario case118 rejects a bus-scale
+  crossover. The frozen repeated multi-scenario case30/case57/case118 suite
+  must establish whether the case14 transfer advantage persists at scale;
 - [ ] G4 DRO benefit: the spatial generator, split firewall, radius calibration,
   OOS AC evaluation, paired inference, three registered plans, per-protocol
   runners, post-run auditors, and strict cross-instance suite assessor are
@@ -830,7 +831,8 @@ No direct-disjunction/perspective MISOCP block is embedded in the master in this
 phase. The hybrid proposal is deferred unless the pure conic-dual path is shown
 insufficient by the declared gate, not by an isolated weak-cut example.
 
-The executable controls are `partition_reference_max_rounds`,
+The executable controls are `perspective_anchor_interaction_order`,
+`fractional_reanchor_interaction_order`, `partition_reference_max_rounds`,
 `partition_transfer_mode`, and `use_leaf_parametric_cuts=true` on M. The
 registered compatibility modes are `baseline` (no cross-tap partition
 transfer), `pareto` (current-point baseline plus native dual-feasible current

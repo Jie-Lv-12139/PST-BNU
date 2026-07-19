@@ -87,6 +87,15 @@ def _parser() -> argparse.ArgumentParser:
         default=0.5,
     )
     parser.add_argument(
+        "--perspective-anchor-interaction-order",
+        type=int,
+        default=1,
+    )
+    parser.add_argument(
+        "--fractional-reanchor-interaction-order",
+        type=int,
+    )
+    parser.add_argument(
         "--spatial-continuation-wall-fraction",
         type=float,
         default=0.25,
@@ -189,6 +198,12 @@ def main() -> None:
         scenario_parallel_backend=args.scenario_parallel_backend,
         ac_solver_threads_per_worker=args.ac_solver_threads_per_worker,
         perspective_obbt_wall_fraction=args.perspective_obbt_wall_fraction,
+        perspective_anchor_interaction_order=(
+            args.perspective_anchor_interaction_order
+        ),
+        fractional_reanchor_interaction_order=(
+            args.fractional_reanchor_interaction_order
+        ),
         spatial_continuation_wall_fraction=(
             args.spatial_continuation_wall_fraction
         ),

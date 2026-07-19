@@ -490,6 +490,8 @@ def run_pglib_publication_benchmark(
     require_branching_certificate: bool = False,
     max_spatial_nodes: int | None = 31,
     perspective_core_weight: float = 0.9,
+    perspective_anchor_interaction_order: int = 1,
+    fractional_reanchor_interaction_order: int | None = None,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
@@ -655,6 +657,13 @@ def run_pglib_publication_benchmark(
         ).lower()
     if direct_pobbt_limit is not None:
         configuration["direct_pobbt_time_limit_seconds"] = direct_pobbt_limit
+    if any(
+        method in {"B2", "B3", "B4", "B5", "M"}
+        for method in selected_methods
+    ):
+        configuration["perspective_anchor_interaction_order"] = (
+            perspective_anchor_interaction_order
+        )
     if any(method in {"B3", "B4", "B5", "M"} for method in selected_methods):
         configuration.update({
             "scenario_parallel_workers": resource_profile.luo_workers,
@@ -678,6 +687,9 @@ def run_pglib_publication_benchmark(
             ),
             "spatial_continuation_wall_fraction": (
                 spatial_continuation_wall_fraction
+            ),
+            "fractional_reanchor_interaction_order": (
+                fractional_reanchor_interaction_order
             ),
         })
     if perspective_prepass_max_rounds:
@@ -819,6 +831,9 @@ def run_pglib_publication_benchmark(
         direct_pool_bundle = _build_direct_pool_bundle(
             scenario_configuration,
             core_weight=perspective_core_weight,
+            anchor_interaction_order=(
+                perspective_anchor_interaction_order
+            ),
             variable_names=parametric_obbt_variable_names,
             max_wall_seconds=direct_pobbt_limit,
         )
@@ -869,6 +884,12 @@ def run_pglib_publication_benchmark(
                 resource_profile.luo_ac_threads_per_worker
                 if precomputed_truth_audit is None
                 else 1
+            ),
+            perspective_anchor_interaction_order=(
+                perspective_anchor_interaction_order
+            ),
+            fractional_reanchor_interaction_order=(
+                fractional_reanchor_interaction_order
             ),
         )
         for method in selected_methods
@@ -1007,6 +1028,7 @@ def _build_direct_pool_bundle(
     configuration: _PublicationScenarioConfiguration,
     *,
     core_weight: float,
+    anchor_interaction_order: int,
     variable_names: Sequence[str] | None,
     max_wall_seconds: float | None,
 ) -> _DirectPoolBundle:
@@ -1033,6 +1055,7 @@ def _build_direct_pool_bundle(
         pools[scenario_index] = build_matpower_perspective_obbt_pool(
             scenario_study,
             core_weight=core_weight,
+            anchor_interaction_order=anchor_interaction_order,
             variable_names=variable_names,
             max_wall_seconds=scenario_budget,
         )
@@ -1183,6 +1206,8 @@ def _run_method(
     leaf_local_parametric_obbt_max_targets=0,
     leaf_local_parametric_obbt_wall_fraction=0.4,
     truth_ac_solver_threads=1,
+    perspective_anchor_interaction_order=1,
+    fractional_reanchor_interaction_order=None,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1277,6 +1302,13 @@ def _run_method(
         "relative_gap_tolerance": 1e-3 if method == "B3" else 1e-6,
         "max_spatial_nodes": max_spatial_nodes,
         "perspective_core_weight": core_weight,
+        "perspective_anchor_interaction_order": (
+            perspective_anchor_interaction_order
+        ),
+        "fractional_reanchor_interaction_order": (
+            fractional_reanchor_interaction_order
+            if method == "M" else None
+        ),
         "parametric_obbt_variable_names": variable_names,
         "require_branching_certificate": (
             require_certificate if method in {"B4", "M"} else False

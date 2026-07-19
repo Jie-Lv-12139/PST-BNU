@@ -133,6 +133,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.perspective_obbt_wall_fraction, 0.5)
+        self.assertEqual(defaults.perspective_anchor_interaction_order, 1)
+        self.assertIsNone(defaults.fractional_reanchor_interaction_order)
         self.assertEqual(defaults.scenario_load_multipliers, (1.0,))
         self.assertIsNone(defaults.nominal_probabilities)
         self.assertEqual(defaults.total_variation_radius, 0.0)
@@ -194,6 +196,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "17",
             "--perspective-obbt-wall-fraction",
             "0.25",
+            "--perspective-anchor-interaction-order",
+            "2",
+            "--fractional-reanchor-interaction-order",
+            "3",
             "--truth-ac-time-limit-seconds",
             "19",
             "--truth-global-gap-tolerance",
@@ -207,6 +213,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(referenced.luo_max_wall_seconds, 43.0)
         self.assertEqual(referenced.oracle_ac_time_limit_seconds, 17.0)
         self.assertEqual(referenced.perspective_obbt_wall_fraction, 0.25)
+        self.assertEqual(referenced.perspective_anchor_interaction_order, 2)
+        self.assertEqual(referenced.fractional_reanchor_interaction_order, 3)
         self.assertEqual(referenced.truth_ac_time_limit_seconds, 19.0)
         self.assertEqual(referenced.truth_global_gap_tolerance, 1e-4)
         self.assertTrue(referenced.record_truth_tap_audit)
@@ -798,6 +806,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "scenario_parallel_backend": "auto",
                 "ac_solver_threads_per_worker": 1,
                 "perspective_obbt_wall_fraction": 0.25,
+                "perspective_anchor_interaction_order": 1,
                 "max_spatial_nodes_requested": 7,
                 "effective_main_loop_max_spatial_nodes_by_method": '{"B5":1}',
             },
@@ -1129,6 +1138,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "scenario_parallel_backend": "auto",
                 "ac_solver_threads_per_worker": 1,
                 "perspective_obbt_wall_fraction": 0.5,
+                "perspective_anchor_interaction_order": 1,
                 "max_spatial_nodes_requested": 7,
                 "effective_main_loop_max_spatial_nodes_by_method": '{"B5":1}',
             },
@@ -1237,6 +1247,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "5",
             "--perspective-obbt-wall-fraction",
             "0.25",
+            "--perspective-anchor-interaction-order",
+            "2",
+            "--fractional-reanchor-interaction-order",
+            "3",
             "--scenario-load-multipliers",
             "0.95,1.05",
             "--nominal-probabilities",
@@ -1281,6 +1295,18 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(
             run_matrix.call_args.kwargs["perspective_obbt_wall_fraction"],
             0.25,
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs[
+                "perspective_anchor_interaction_order"
+            ],
+            2,
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs[
+                "fractional_reanchor_interaction_order"
+            ],
+            3,
         )
         self.assertEqual(
             run_matrix.call_args.kwargs["scenario_load_multipliers"],

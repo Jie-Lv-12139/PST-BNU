@@ -384,6 +384,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 leaf_artificial_penalty=2e6,
                 leaf_local_parametric_obbt_max_targets=2,
                 leaf_local_parametric_obbt_wall_fraction=0.3,
+                perspective_anchor_interaction_order=2,
+                fractional_reanchor_interaction_order=3,
             )
 
         self.assertIs(row, sentinel)
@@ -417,6 +419,18 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 "leaf_local_parametric_obbt_wall_fraction"
             ],
             0.3,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs[
+                "perspective_anchor_interaction_order"
+            ],
+            2,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs[
+                "fractional_reanchor_interaction_order"
+            ],
+            3,
         )
 
     def test_publication_benchmark_rejects_unknown_luo_seed_policy(self):
@@ -1819,10 +1833,13 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 nominal_probabilities=(0.5, 0.5),
                 total_variation_radius=0.2,
                 direct_pobbt_time_limit_seconds=12.0,
+                perspective_anchor_interaction_order=2,
             )
 
         self.assertEqual(build_pool.call_count, 2)
         first_call, second_call = build_pool.call_args_list
+        self.assertEqual(first_call.kwargs["anchor_interaction_order"], 2)
+        self.assertEqual(second_call.kwargs["anchor_interaction_order"], 2)
         self.assertEqual(first_call.kwargs["max_wall_seconds"], 6.0)
         self.assertEqual(second_call.kwargs["max_wall_seconds"], 10.0)
         self.assertAlmostEqual(
@@ -2027,6 +2044,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 "direct_maximum_concurrent_solver_threads": 1,
                 "direct_misocp_solver_threads": 1,
                 "direct_time_limit_seconds": 300.0,
+                "perspective_anchor_interaction_order": 1,
             },
         )
         self.assertIn("## Run Configuration", default_report)
