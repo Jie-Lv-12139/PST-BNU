@@ -298,6 +298,14 @@ best failed reconstruction remains a reported certificate failure and cannot
 enter the CGLP. Refinement solves, accepted refined leaves, and refinement
 solver failures are charged separately in the publication ledger.
 
+The complete-recourse slack uses an exact diagonal variable scaling. For
+penalty `M`, the implementation substitutes `a_hat=sqrt(M) a`, so the softened
+rows contain `a_hat/sqrt(M)` and the objective contains `sqrt(M) a_hat`.
+Eliminating `a_hat` recovers exactly `M a`; the feasible set, lexicographic
+penalty, dual affine row, and reported physical slack are unchanged. This
+balances the `M=1e6` coefficient between constraints and objective instead of
+placing the full factor in one objective coefficient.
+
 An incomplete bundle cannot enter this CGLP. Even a complete leaf-parametric
 bundle is only a candidate: its CGLP must reproduce the selected spatial lower
 bound within the declared closure tolerance. If it does not, the candidate is

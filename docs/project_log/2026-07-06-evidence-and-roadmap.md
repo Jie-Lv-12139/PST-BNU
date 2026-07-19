@@ -4307,3 +4307,26 @@ large run for a valid decomposition.
   The next experiment is one corrected frozen rerun. Acceptance still requires
   all strict/integrated/branching/physical gates, the screened optimum and
   value, zero required failures, and no more than 30% full tap-oracle visits.
+
+## 2026-07-20 Exact Complete-Recourse Slack Scaling
+
+- The bound-corrected frozen rerun makes strict Luo, integrated Kocuk-Luo,
+  branching, and AC physics all pass at `(1,0)`, but remains `PARTIAL` because
+  draw 10 rejects the fractional family on one complete-recourse dual gap. All
+  other required failure counters are zero. The run still covers all nine taps
+  through eight full oracles and one pure reference.
+- A one-scenario replay isolates the failure without another full run. Several
+  zero-slack fractional rows stop at relative gaps `1.10e-6` to `1.36e-6` under
+  every existing equilibration profile. More aggressive interior-point step,
+  presolve, direct-factorization, and regularization settings do not improve
+  the gap; relaxing the `1e-6` audit is rejected.
+- The source is the one-sided `1e6` artificial-recourse objective coefficient.
+  The exact substitution `a_hat=sqrt(M) a` balances the same factor between the
+  softened rows and objective. It changes no physical or first-stage variable,
+  feasible point, objective value, penalty, dual selector derivative, or audit
+  tolerance.
+- Under the frozen draw-10 pOBBT pool and inherited leaf, all seven fractional
+  rows then pass on their default solves with zero refinement. The maximum
+  observed relative gap is `1.738e-9`, versus `1.361e-6` before scaling. Small-
+  case tests independently retain valid cuts at all nine pure taps for both
+  zero and positive artificial slack.

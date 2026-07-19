@@ -488,6 +488,47 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
                     fixed.lower_bound + 5e-4,
                 )
 
+    def test_complete_recourse_slack_scaling_preserves_penalty_value(self):
+        leaf_bounds = dict(self.bounds)
+        leaf_bounds.update({
+            "sij_1": (0.0, 0.605),
+            "sij_2": (-0.605, 0.0),
+            "sij_5": (0.0, 0.605),
+        })
+        anchor = self.layout.encode((0, 0))
+        penalty = 1e6
+
+        model = matpower_perspective._build_problem(
+            self.study,
+            anchor,
+            leaf_bounds,
+            variable_name=None,
+            sense="lower",
+            artificial_penalty=penalty,
+        )
+        cut = matpower_perspective._solve_recourse_model_cut(
+            model,
+            10.0,
+        )
+        scaled_slack = float(
+            np.asarray(model.artificial_slack.variables()[0].value)
+        )
+
+        self.assertGreater(cut.artificial_slack, 1e-8)
+        self.assertEqual(cut.artificial_penalty, penalty)
+        self.assertAlmostEqual(
+            scaled_slack / math.sqrt(penalty),
+            cut.artificial_slack,
+            delta=1e-12,
+        )
+        self.assertAlmostEqual(
+            math.sqrt(penalty) * scaled_slack,
+            penalty * cut.artificial_slack,
+            delta=1e-8,
+        )
+        self.assertLessEqual(cut.dual_objective_gap, 1e-4)
+        self.assertTrue(math.isfinite(cut.primal_objective))
+
     def test_complete_recourse_cut_dualizes_leaf_infeasible_at_anchor(self):
         leaf_bounds = dict(self.bounds)
         leaf_bounds.update({

@@ -1460,10 +1460,12 @@ def _build_problem(
             + parametric_constraints
         )
     else:
-        artificial_slack = cp.Variable(
+        artificial_slack_scale = math.sqrt(artificial_penalty)
+        scaled_artificial_slack = cp.Variable(
             nonneg=True,
-            name="matpower_perspective_complete_recourse_slack",
+            name="matpower_perspective_scaled_complete_recourse_slack",
         )
+        artificial_slack = scaled_artificial_slack / artificial_slack_scale
         hard_constraints = list(link_constraints)
         _add_complete_recourse_hard_domain(
             study,
@@ -1497,7 +1499,9 @@ def _build_problem(
             + list(softened_aggregate)
             + list(softened_parametric)
         )
-        objective += artificial_penalty * artificial_slack
+        objective += (
+            artificial_penalty / artificial_slack_scale
+        ) * scaled_artificial_slack
         softened_constraint_count = (
             len(aggregate_constraints) + len(parametric_constraints)
         )
