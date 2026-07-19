@@ -1229,6 +1229,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 truth_ac_time_limit_seconds=17.0,
                 truth_global_gap_tolerance=1e-6,
                 record_truth_tap_audit=True,
+                comparison_core_budget=4,
             )
 
         row, = result.rows
@@ -1236,6 +1237,12 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertTrue(
             all(
                 call.kwargs["time_limit_seconds"] == 17.0
+                for call in solve_ac.call_args_list
+            )
+        )
+        self.assertTrue(
+            all(
+                call.kwargs["solve_options"].threads == 4
                 for call in solve_ac.call_args_list
             )
         )
@@ -1248,6 +1255,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(row.lower_bound, 70.0)
         self.assertEqual(row.gap_percent, 12.5)
         self.assertEqual(row.termination_reason, "global_gap_open")
+        self.assertEqual(row.primary_solver_threads, 4)
+        self.assertEqual(row.ac_solver_threads_per_worker, 4)
         record = json.loads(result.to_json())
         self.assertEqual(record["truth_tap_audit"]["status"], "PARTIAL")
         self.assertEqual(len(record["truth_tap_audit"]["tap_rows"]), 3)

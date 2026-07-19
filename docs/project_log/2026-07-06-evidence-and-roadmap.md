@@ -3909,3 +3909,42 @@ large run for a valid decomposition.
   3-PST x 5-tap gate are still required. Until that gate matches B1, passes all
   strict/integrated/branching/AC certificates, and stays at or below 30% full
   and combined pure-tap coverage, status remains `PARTIAL / NOT SCALABLE`.
+
+## 2026-07-19 Formal 4-PST x 3-Tap Truth Pre-Screen
+
+- The first low-cost candidate, case5 with four PSTs on branches
+  `(5,2,0,1)`, was rejected before any M run. Its network cycle rank is two,
+  so four phase-shift decisions are not identifiable in independent cycle
+  space. The exhaustive AC audit confirms the structural issue: all `81/81`
+  tap rows are physical and the best value is nonzero, but three tap vectors
+  survive the strict identity test. The artifact remains honestly `PARTIAL`;
+  numerical retuning is not used to disguise equivalent controls.
+- The replacement candidate is immutable PGLib v23.07 case14, whose cycle rank
+  is seven. Zero-tap loading selects four cycle branches `(1,2,0,3)`, with
+  endpoints `(1-5,2-3,1-2,2-4)`, and every tap domain is `(-1,0,1)` with zero
+  direct tap cost. The independent B1 audit materializes all 81 combinations
+  only for truth certification.
+- The case14 B1 audit is `PASS`: all 81 AC rows pass physical checks, 70 are
+  globally optimal within their solve limits and 11 retain bound-certifying
+  time-limit incumbents. It certifies the unique nonzero tap
+  `(-1,-1,1,1)` with truth `2176.139429978297`, global lower bound
+  `2176.1394139893723`, relative gap `7.347e-9`, and winner-dominance margin
+  `0.13789657`. Maximum balance residual is `6.783e-11` and maximum limit
+  violation is zero.
+- The B1 path exposed a resource-contract omission: the exhaustive AC solves
+  did not inherit the declared comparison core budget and Gurobi auto-selected
+  nearly all host cores. Deterministic B1 now passes an explicit AC solve option
+  derived from the common resource profile and reports the actual thread cap.
+  Sixty truth-audit/publication tests plus 37 subtests pass; the rerun measured
+  about `399%` process CPU under a declared four-core budget.
+- Evidence artifacts are
+  `pglib_case5_pst4_comparators_transfer-pst4-tap3-b1-prescreen.{json,md}` and
+  `pglib_case14_pst4_comparators_transfer-pst4-tap3-b1-prescreen.{json,md}`.
+  The case14 benchmark wrapper is intentionally `PARTIAL` because this
+  pre-screen contains B0/B1 but no algorithm row; its embedded B1 truth audit
+  is `PASS`. This authorizes one bounded case14 M preflight compared against
+  the frozen B1 evidence; placement is recomputed by the same predeclared
+  zero-tap-only rule because strict reference loaders do not accept a
+  B0/B1-only wrapper as a complete algorithm artifact. It does not yet
+  establish the <=30% scale gate, final branching closure, transfer ablation,
+  or scalable status.

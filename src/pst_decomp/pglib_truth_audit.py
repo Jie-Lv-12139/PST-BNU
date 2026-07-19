@@ -5,7 +5,7 @@ import time
 from dataclasses import asdict, dataclass, replace
 from typing import Sequence
 
-from .matpower_acopf import MatpowerACOPFResult
+from .matpower_acopf import MatpowerACOPFResult, MatpowerACOPFSolveOptions
 from .matpower_network import MatpowerPSTCase
 
 
@@ -519,6 +519,7 @@ def run_pglib_ac_truth_audit(
     physical_tolerance: float = 1e-6,
     tap_separation_tolerance: float = 1e-6,
     solve_ac=None,
+    solve_options: MatpowerACOPFSolveOptions | None = None,
 ) -> PGLibACTruthAudit:
     if time_limit_seconds <= 0.0:
         raise ValueError("truth-audit AC time limit must be positive")
@@ -527,10 +528,10 @@ def run_pglib_ac_truth_audit(
 
         solve_ac = solve_fixed_tap_acopf
     start = time.perf_counter()
-    results = tuple(
-        solve_ac(study, taps, time_limit_seconds=time_limit_seconds)
-        for taps in study.tap_vectors()
-    )
+    solve_kwargs = {"time_limit_seconds": time_limit_seconds}
+    if solve_options is not None:
+        solve_kwargs["solve_options"] = solve_options
+    results = tuple(solve_ac(study, taps, **solve_kwargs) for taps in study.tap_vectors())
     audit = build_pglib_ac_truth_audit(
         results,
         global_gap_tolerance=global_gap_tolerance,

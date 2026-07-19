@@ -903,9 +903,17 @@ objectives with zero maximum violation. The native dual-feasible core row lifts
 `4/7` unvisited taps; additive/full lift all seven by `58.958` to `2391.419`.
 The active path uses `2/9 = 22.2%` full oracles and does not materialize the
 Cartesian domain. The older four-mode minimal ablation predates this selector
-and is historical, so a current-selector ablation is still required. No 4x3 or
-3x5 formal gate has run; the method is not yet called scalable non-enumerative
-closure.
+and is historical, so a current-selector ablation is still required.
+
+The formal pre-screen is now frozen on PGLib case14 with four zero-cost PSTs on
+cycle branches `(1,2,0,3)` and three taps each. Independent B1 covers all 81
+truth points and certifies the unique nonzero vector `(-1,-1,1,1)` at
+`2176.139429978297`, with lower bound `2176.1394139893723`, relative gap
+`7.347e-9`, and all physical audits passing. The earlier case5 four-PST
+candidate is ineligible because its cycle-rank-two topology creates equivalent
+optimal tap vectors. The case14 M row, <=30% tests, final certificate, matched
+matrix, and scale ablation have not run; the method is not yet called scalable
+non-enumerative closure.
 
 ## Publication Readiness Interpretation
 

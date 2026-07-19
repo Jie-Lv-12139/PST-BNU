@@ -7,7 +7,11 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, replace
 from typing import Sequence
 
-from .matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
+from .matpower_acopf import (
+    MatpowerACOPFResult,
+    MatpowerACOPFSolveOptions,
+    solve_fixed_tap_acopf,
+)
 from .matpower_direct_disjunction import (
     MatpowerDirectDisjunctionResult,
     solve_matpower_direct_disjunction,
@@ -767,6 +771,9 @@ def run_pglib_publication_benchmark(
                 time_limit_seconds=truth_ac_time_limit_seconds,
                 global_gap_tolerance=truth_global_gap_tolerance,
                 solve_ac=solve_fixed_tap_acopf,
+                solve_options=MatpowerACOPFSolveOptions(
+                    threads=resource_profile.luo_ac_threads_per_worker,
+                ),
             )
             if not record_truth_tap_audit and truth_ac_time_limit_seconds == 300.0 \
                     and truth_global_gap_tolerance == 1e-6:
@@ -858,6 +865,11 @@ def run_pglib_publication_benchmark(
             leaf_artificial_penalty,
             leaf_local_parametric_obbt_max_targets,
             leaf_local_parametric_obbt_wall_fraction,
+            truth_ac_solver_threads=(
+                resource_profile.luo_ac_threads_per_worker
+                if precomputed_truth_audit is None
+                else 1
+            ),
         )
         for method in selected_methods
     )
@@ -1170,6 +1182,7 @@ def _run_method(
     leaf_artificial_penalty=1e6,
     leaf_local_parametric_obbt_max_targets=0,
     leaf_local_parametric_obbt_wall_fraction=0.4,
+    truth_ac_solver_threads=1,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1206,6 +1219,9 @@ def _run_method(
                 oracle_calls=len(truth_audit.tap_rows),
                 cartesian_tap_vector_count=study.tap_vector_count,
             ),
+            primary_solver_threads=truth_ac_solver_threads,
+            parallel_stage="sequential_fixed_tap_truth_audit",
+            ac_solver_threads_per_worker=truth_ac_solver_threads,
             **values,
         )
     if method == "B2":

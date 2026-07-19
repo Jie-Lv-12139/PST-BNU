@@ -477,11 +477,20 @@ branching and AC balance/limit checks.
 This closes the native-dual transfer mechanism only on the minimal system. The
 older four-mode minimal ablation artifact predates the dual-feasible-core
 selector and remains historical evidence for the source-face diagnosis; it is
-not relabeled as the current ablation. The current ablation and the required
-pre-screened 4-PST x 3-tap or 3-PST x 5-tap <=30% gate, final branching
-certificate, and scale-level baseline/reference/fractional/full comparison
-remain unexecuted. Publication-scale and scalable non-enumerative status are
-therefore still `PARTIAL`. The hybrid-master alternative remains deferred.
+not relabeled as the current ablation. A formal pre-screen has now frozen the
+PGLib case14 4-PST x 3-tap candidate on branches `(1,2,0,3)`, all on cycles and
+all with zero direct tap cost. Independent B1 certifies the unique nonzero tap
+`(-1,-1,1,1)`, objective `2176.139429978297`, lower bound
+`2176.1394139893723`, and relative gap `7.347e-9`; all 81 AC rows are physical.
+The rejected case5 four-PST candidate is retained as a structural negative:
+cycle rank two leaves three equivalent optimal tap vectors, so strict tap
+identity is impossible there. Deterministic B1 AC solves now inherit and report
+the declared solver-thread budget; the case14 audit used four threads.
+
+The case14 M run, current-selector ablation, <=30% full-oracle and combined
+pure-touch tests, final branching certificate, and scale-level matched transfer
+matrix remain unexecuted. Publication-scale and scalable non-enumerative status
+are therefore still `PARTIAL`. The hybrid-master alternative remains deferred.
 
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and
