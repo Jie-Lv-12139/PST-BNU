@@ -3996,3 +3996,37 @@ large run for a valid decomposition.
   ambiguity aggregation; no hybrid master or engineering no-good patch has
   been added. A heavy closure rerun is pending, so scalable closure and TPWRS
   readiness remain `PARTIAL`.
+
+## 2026-07-19 Case14 Pure Master Closure
+
+- The exact fractional re-anchor order is now declared independently of the
+  perspective/pOBBT anchor order. It is still capped at `P-1`, so every exact
+  reference retains at least one fractional selector block. The case14 closure
+  keeps the 67 order-two perspective anchors and 1072 pOBBT rows while raising
+  exact re-anchors from order two (67 rows) to order three (175 rows). No pure
+  Cartesian tap, hybrid master, no-good cut, or extra AC reference is added.
+- The order-two 18-oracle run improves LB from `2153.909300006` to
+  `2165.596904103`, reducing the gap from `1.02154%` to `0.48446%`. The
+  order-three 18-oracle run reaches LB `2176.133795342`; all 175 fractional
+  rows complete, unvisited-strength passes, and the next master point is the
+  independent B1 winner. It remains `PARTIAL / iteration_limit` because that
+  winner has not yet been promoted from reference to full oracle.
+- The predeclared one-step extension to 19 full oracles closes exactly as
+  predicted. M selects unique nonzero truth `(-1,-1,1,1)` with LB/UB/truth
+  `2176.139414713177 / 2176.139429976730 / 2176.139429978297`, relative gap
+  `7.014e-9`, and termination `PASS / gap_tolerance`. It uses `19/81 = 23.46%`
+  full oracles and `24/81 = 29.6296%` combined full/pure-reference taps; the
+  truth tap was already a reference, so the nineteenth oracle does not raise
+  combined coverage.
+- Strict Luo, integrated Kocuk-Luo, matched B1 identity/objective, all 67
+  perspective anchors, all 1072 pOBBT rows, all 175 exact fractional CGLP rows,
+  no-Cartesian control flow, and unvisited-family strength pass. Reference,
+  selection, fallback, pOBBT failure, pOBBT time-limit, and truth-violation
+  counters are all zero. This is the first solver-backed non-enumerative master
+  closure on the formal 4-PST x 3-tap scale gate.
+- Overall status remains `PARTIAL / NOT READY FOR TRANS`. This run intentionally
+  set `require_branching_certificate=false`; the final Kocuk spatial branching
+  certificate must be integrated into the same immutable artifact, followed by
+  a same-source baseline/current-core/order-two/order-three ablation that
+  measures oracle reduction. No additional scenario or tap-domain sweep is
+  authorized before those two major closure items.

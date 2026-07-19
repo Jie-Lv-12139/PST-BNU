@@ -461,10 +461,13 @@ r_f <= P-1.
 
 The `P-1` cap leaves at least one selector block fractional, so no complete
 pure tap or Cartesian domain is generated. Order one recovers the former
-`1 + sum_p K_p` family; the formal case14 diagnostic uses order two and 67
-rows. All leaf rows retain the same cycle constraints and global/local
-parameterized OBBT rows. The ordinary Luo CGLP and the same ambiguity
-aggregation produce separate master inequalities:
+`1 + sum_p K_p` family. The perspective/pOBBT anchor order and exact
+fractional re-anchor order are declared separately: case14 keeps 67 order-two
+perspective anchors and raises only the exact re-anchor family to the maximum
+strictly fractional order three, giving 175 rows. All leaf rows retain the
+same cycle constraints and global/local parameterized OBBT rows. The ordinary
+Luo CGLP and the same ambiguity aggregation produce separate master
+inequalities:
 
 ```text
 eta >= sum_w pi_w^base g_w^base,r(y)
@@ -517,18 +520,26 @@ The rejected case5 four-PST candidate remains a structural negative because its
 cycle-rank-two topology yields three equivalent optimal controls.
 
 With order-two fractional perspective anchors, 1072 pOBBT rows, six pure
-references, and an 18-oracle cap, case14 M finds the B1 tap at oracle 12 and
-returns AC UB `2176.139429976732`. It uses `18/81` full oracles and `24/81`
-combined full/reference taps, passes strict Luo and integrated Kocuk-Luo, has
-zero pOBBT failure/time limit and zero matched-matrix truth violation, and does
-not materialize the Cartesian domain. The result is nevertheless `PARTIAL`:
-its LB is `2153.909300006`, a `1.02154%` gap, and the final branching
-certificate has not run. The bounded-order exact fractional re-anchor family
-is therefore raised to order two as the next solver-backed cut-strength step.
-Until that run closes the master, passes all native-dual rows and final spatial/
-AC certificates, and is ablated against the same B1 truth, scalable
-non-enumerative closure and publication readiness are not claimed. The hybrid
-master remains deferred.
+references, and an 18-oracle cap, the first case14 scale run finds the B1 tap
+at oracle 12 and returns AC UB `2176.139429976732`, but its order-one exact
+re-anchor LB is only `2153.909300006`. Raising exact re-anchors to order two
+improves the LB to `2165.596904103`; raising them to the maximum strictly
+fractional order three improves the 18-oracle LB to `2176.133795342` and makes
+the B1 tap the next master-selected oracle.
+
+The otherwise identical 19-oracle order-three run is the first scale master
+closure. It selects the unique B1 tap `(-1,-1,1,1)` and reports LB/UB/truth
+`2176.139414713177 / 2176.139429976730 / 2176.139429978297`, relative gap
+`7.014e-9`, `19/81` full oracles, and `24/81 = 29.6296%` combined full/pure-
+reference touches. All 67 perspective anchors, 1072 pOBBT rows, 175 exact
+fractional CGLP rows, native-dual selections, and inherited-partition CGLPs
+complete with zero failure, time limit, or fallback. Strict Luo, integrated
+Kocuk-Luo, independent-truth identity, unvisited-family strength, and
+no-Cartesian gates pass with maximum truth violation zero. This is a genuine
+non-enumerative master closure, not a completed publication gate: the run
+deliberately disabled the final spatial branching certificate, and the formal
+same-source baseline/current-core/order-two/order-three ablation is still
+pending. The hybrid master remains deferred.
 
 The code also exposes a diagnostic continuous perspective floor. It replaces
 the binary product-one-hot selector by its product-simplex relaxation and

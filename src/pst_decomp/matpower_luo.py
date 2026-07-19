@@ -807,6 +807,7 @@ def solve_matpower_luo_decomposition(
     max_spatial_nodes: int | None = 255,
     perspective_core_weight: float = 0.9,
     perspective_anchor_interaction_order: int = 1,
+    fractional_reanchor_interaction_order: int | None = None,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     require_branching_certificate: bool = True,
     branching_certificate_wall_fraction: float = 0.0,
@@ -820,12 +821,10 @@ def solve_matpower_luo_decomposition(
         study.selector_layout,
         perspective_anchor_interaction_order,
     )
-    fractional_reanchor_interaction_order = min(
-        anchor_interaction_order,
-        max(
-            1,
-            sum(size > 1 for size in study.selector_layout.block_sizes) - 1,
-        ),
+    fractional_reanchor_order = _normalise_fractional_reanchor_interaction_order(
+        study.selector_layout,
+        fractional_reanchor_interaction_order,
+        default_order=anchor_interaction_order,
     )
     wall_limit = _normalise_wall_limit(max_wall_seconds)
     oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
@@ -1310,7 +1309,7 @@ def solve_matpower_luo_decomposition(
                     artificial_penalty=leaf_penalty,
                     deadline=deadline,
                     max_interaction_order=(
-                        fractional_reanchor_interaction_order
+                        fractional_reanchor_order
                     ),
                 )
                 partition_fractional_preconditioned_signatures.add(
@@ -2167,7 +2166,7 @@ def solve_matpower_luo_decomposition(
             partition_reference_wall_seconds
         ),
         partition_fractional_reanchor_interaction_order=(
-            fractional_reanchor_interaction_order
+            fractional_reanchor_order
         ),
         partition_reference_tap_vectors=partition_reference_taps,
         partition_reference_distinct_tap_count=len(
@@ -2600,6 +2599,30 @@ def _normalise_perspective_anchor_interaction_order(layout, value):
             "perspective anchor interaction order exceeds nontrivial selector blocks"
         )
     return value
+
+
+def _normalise_fractional_reanchor_interaction_order(
+    layout,
+    value,
+    *,
+    default_order,
+):
+    nontrivial_block_count = sum(size > 1 for size in layout.block_sizes)
+    maximum = max(1, nontrivial_block_count - 1)
+    resolved = min(int(default_order), maximum) if value is None else value
+    if (
+        isinstance(resolved, bool)
+        or not isinstance(resolved, int)
+        or resolved <= 0
+    ):
+        raise ValueError(
+            "fractional reanchor interaction order must be a positive integer"
+        )
+    if resolved > maximum:
+        raise ValueError(
+            "fractional reanchor interaction order must leave a fractional selector block"
+        )
+    return resolved
 
 
 def _normalise_continuation_wall_fraction(value):

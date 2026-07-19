@@ -23,7 +23,11 @@ from pst_decomp.matpower_leaf_parametric import (
     MatpowerLeafParametricCut,
 )
 from pst_decomp.luo_mehrotra_decomposition import ScenarioCut
-from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_network import (
+    MatpowerPSTCase,
+    PSTDevice,
+    PSTSelectorLayout,
+)
 from pst_decomp.matpower_perspective import MatpowerPerspectiveRecourseCut
 from pst_decomp.matpower_uncertainty import (
     build_load_scenario_set_from_bus_factors,
@@ -235,6 +239,23 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             matpower_luo._product_simplex_block_face_references(
                 (3, 3),
                 max_interaction_order=2,
+            )
+
+    def test_fractional_reanchor_order_is_decoupled_but_never_full(self):
+        layout = PSTSelectorLayout(((-1, 0, 1),) * 4)
+        self.assertEqual(
+            matpower_luo._normalise_fractional_reanchor_interaction_order(
+                layout,
+                3,
+                default_order=2,
+            ),
+            3,
+        )
+        with self.assertRaisesRegex(ValueError, "fractional selector block"):
+            matpower_luo._normalise_fractional_reanchor_interaction_order(
+                layout,
+                4,
+                default_order=2,
             )
 
     def test_fractional_preconditioner_runs_before_any_pure_reference(self):

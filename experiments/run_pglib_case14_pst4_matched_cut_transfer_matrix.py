@@ -21,6 +21,7 @@ TRUTH = Path(
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--anchor-order", type=int, default=2)
+    parser.add_argument("--fractional-reanchor-order", type=int)
     parser.add_argument("--max-iterations", type=int, default=12)
     parser.add_argument("--max-wall-seconds", type=float, default=900.0)
     parser.add_argument("--reference-rounds", type=int, default=12)
@@ -67,6 +68,9 @@ def main() -> None:
         max_spatial_nodes=127,
         perspective_obbt_wall_fraction=0.5,
         perspective_anchor_interaction_order=args.anchor_order,
+        fractional_reanchor_interaction_order=(
+            args.fractional_reanchor_order
+        ),
         spatial_continuation_wall_fraction=0.25,
         parametric_obbt_variable_names=tuple(
             name
@@ -87,9 +91,13 @@ def main() -> None:
         scenario_parallel_backend="sequential",
         ac_solver_threads_per_worker=args.ac_threads,
     )
-    fractional_order = min(
-        args.anchor_order,
-        len(study.selector_layout.block_sizes) - 1,
+    fractional_order = (
+        min(
+            args.anchor_order,
+            len(study.selector_layout.block_sizes) - 1,
+        )
+        if args.fractional_reanchor_order is None
+        else args.fractional_reanchor_order
     )
     expected_fractional = 1 + sum(
         math.prod(

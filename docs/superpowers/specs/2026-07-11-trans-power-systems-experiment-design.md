@@ -849,8 +849,9 @@ A failed secondary reference objective is explicitly counted as a fallback and
 prevents an enhanced round from passing.
 
 The first complete inherited partition also re-anchors baseline leaf SOCPs at
-factorized faces up to declared order `r_f`. Every block in a subset `S` is
-one-hot and every block outside `S` remains uniform. The family size is
+factorized faces up to declared order `r_f`, independently of the perspective/
+pOBBT anchor order. Every block in a subset `S` is one-hot and every block
+outside `S` remains uniform. The family size is
 `1 + sum_{s=1}^{r_f} sum_{|S|=s} prod_{p in S} K_p`, with `r_f <= P-1` so at
 least one block remains fractional and no complete pure tap is generated. A
 reference round creates no AC solve or new spatial branch, and at most one pure
@@ -889,7 +890,7 @@ The gate is `PASS` only if all of the following hold in one immutable artifact:
   as such and cannot be credited in the manuscript. The deferred hybrid row is
   labeled `NOT_RUN_THEORY_PURITY`, not silently folded into the full method.
 
-Current status is `PARTIAL`. Native dual-feasible and inherited-partition code,
+Current publication status is `PARTIAL`. Native dual-feasible and inherited-partition code,
 factorized M integration, counters, publication/DRO threading, and the extended
 no-Cartesian matrix builder are implemented. The corrected minimal case5 run
 matches independent B1 at nonzero tap `(-1,1)`, with LB/UB/truth
@@ -907,7 +908,7 @@ The active path uses `2/9 = 22.2%` full oracles and does not materialize the
 Cartesian domain. The older four-mode minimal ablation predates this selector
 and is historical, so a current-selector ablation is still required.
 
-The formal pre-screen is now frozen on PGLib case14 with four zero-cost PSTs on
+The formal pre-screen is frozen on PGLib case14 with four zero-cost PSTs on
 cycle branches `(1,2,0,3)` and three taps each. Independent B1 covers all 81
 truth points and certifies the unique nonzero vector `(-1,-1,1,1)` at
 `2176.139429978297`, with lower bound `2176.1394139893723`, relative gap
@@ -919,12 +920,23 @@ a `0.636667%` gap. The order-two pure SOCP hierarchy instead completes 67
 fractional perspective anchors and 1072 pOBBT rows without failure. Under a
 990-second, three-thread gate it finds the B1 tap at oracle 12 and finishes with
 the exact B1/AC UB, `18/81` full oracles, and `24/81 = 29.6%` combined pure
-touches. Strict Luo, integrated Kocuk-Luo, no-Cartesian, pOBBT, and matched
-truth-validity checks pass. The run remains `PARTIAL`: LB
-`2153.909300006` leaves a `1.02154%` global gap and no final branching
-certificate was attempted. The next registered pure step is the order-two
-exact fractional re-anchor family; the method is not yet called scalable
-non-enumerative closure.
+touches, but its order-one exact re-anchor LB `2153.909300006` leaves a
+`1.02154%` gap. Order-two exact re-anchors improve the 18-oracle LB to
+`2165.596904103`. The maximum strictly fractional order-three family has 175
+rows; at 18 oracles it reaches LB `2176.133795342` and makes the B1 tap the
+next master point.
+
+The identical order-three run with a 19-oracle cap closes at gap tolerance. It
+selects `(-1,-1,1,1)` with LB/UB/truth `2176.139414713177 /
+2176.139429976730 / 2176.139429978297`, relative gap `7.014e-9`, `19/81`
+full oracles, and the same `24/81 = 29.6296%` combined touch count. All native
+dual, pOBBT, exact re-anchor, CGLP, strict Luo, integrated Kocuk-Luo,
+independent-truth, unvisited-strength, and no-Cartesian checks pass with zero
+reported failure/fallback and zero maximum truth violation. This clears the
+declared non-enumerative master-closure sub-gate. Overall status remains
+`PARTIAL`: this diagnostic deliberately disabled the final branching
+certificate, and the formal same-source ablation and baseline-oracle reduction
+comparison remain to be frozen in the publication artifact.
 
 ## Publication Readiness Interpretation
 
