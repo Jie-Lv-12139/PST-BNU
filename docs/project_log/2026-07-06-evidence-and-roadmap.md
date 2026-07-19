@@ -4449,3 +4449,29 @@ large run for a valid decomposition.
   mathematically independent per-tap-scenario tasks. Shared-total B0 budgets and
   injected test solvers remain sequential; the parallel path changes only the
   schedule and records its resource metadata.
+
+## 2026-07-20 Case14 Three-Scenario B1 Truth Closure
+
+- The first exhaustive 81-tap by three-scenario audit used four concurrent
+  one-thread Gurobi models. It covered all 243 AC problems and recovered the
+  expected nonzero incumbent `(-1,-1,1,1)` at `2180.813754347`, but only
+  eliminated 17 rival taps: LB was `2150.378856511`, so the audit is correctly
+  `PARTIAL`. Wall/work were `5186.099/20595.849 s`, with concurrency `3.971`.
+- Two targeted screens then showed that Gurobi's internal nonconvex spatial B&B
+  needs multiple threads: representative problems that exhausted 90 s with one
+  thread closed to approximately `1e-8` gap in `10.1` and `17.3 s` with four
+  threads. The rerun therefore used two concurrent models with four threads
+  each, not more one-thread workers.
+- The rerun is a strict B1 `PASS`: all 81 taps and 243 scenario AC models are
+  covered; LB/UB are `2180.813736602 / 2180.813754348`, relative gap
+  `8.137e-9`, all 80 rivals are eliminated, and winner dominance margin is
+  `0.139872`. Wall/work are `3221.213/6416.270 s`; the certified tap remains
+  `(-1,-1,1,1)`. JSON SHA-256 is
+  `59ec1b3bbeeddc109d10de07f9ba8dca1199c6882d1af3094251930f59b16c89`;
+  the failed one-thread-topology audit is retained as `PARTIAL` with SHA-256
+  `6ba9aec90bf5b490395c8f26caf00a6a43e0c0ef6915a733f4f59e0e56312f1e`.
+- A strict robust truth reference now reconstructs every scenario row and
+  worst-case distribution, checks the B1 row and full Cartesian coverage, and
+  matches all network/PST/scenario/ambiguity provenance. This permits the
+  frozen PASS truth to be reused by the combined M certificate run without
+  recomputing the 243 nonconvex AC models.

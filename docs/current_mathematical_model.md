@@ -1612,6 +1612,13 @@ independent, so the publication entry point may distribute them over a declared
 spawn-process pool. Tap-major result ordering, individual solver gaps, physical
 audits, and the robust objective/identity test are unchanged; worker count,
 backend, threads per worker, wall time, and summed solver work are recorded.
+Once such an audit passes, it may be frozen and reused by a later comparator
+run. The loader reconstructs every scenario result, recomputes every robust tap
+row and the full-L1 worst-case aggregation, checks exact Cartesian coverage and
+the PASS B1 row, and then matches network, PST, tap-domain, scenario, probability,
+and ambiguity-radius provenance before bypassing live AC enumeration. A
+benchmark-level `PARTIAL` caused solely by a B1-only method set is not confused
+with a partial truth audit: the embedded audit itself must be a strict PASS.
 
 The bound update uses Gurobi's global `ObjBound`, displaced outward by an
 absolute-plus-relative numerical margin. A primal incumbent is never used as

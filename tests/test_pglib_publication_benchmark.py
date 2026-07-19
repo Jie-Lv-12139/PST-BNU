@@ -219,6 +219,55 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             audit=audit,
         )
 
+    @classmethod
+    def _precomputed_robust_truth(cls, study):
+        base = cls._zero_ac_result(study)
+        groups = tuple(
+            tuple(
+                replace(
+                    base,
+                    tap_vector=(tap,),
+                    objective=objective,
+                    lower_bound=objective,
+                    relative_gap=0.0,
+                    runtime_seconds=2.0,
+                )
+                for objective in objectives
+            )
+            for tap, objectives in (
+                (-2, (110.0, 120.0)),
+                (0, (100.0, 110.0)),
+                (2, (90.0, 100.0)),
+            )
+        )
+        audit = build_pglib_robust_ac_audit(
+            groups,
+            scenario_names=("load_0_0.95", "load_1_1.05"),
+            scenario_load_multipliers=(0.95, 1.05),
+            nominal_probabilities=(0.5, 0.5),
+            total_variation_radius=0.2,
+            audit_kind="TRUTH",
+        )
+        network = study.network
+        device = study.pst_devices[0]
+        return benchmark_module.PrecomputedPGLibTruthAudit(
+            artifact_path="strict-robust-truth.json",
+            artifact_sha256="b" * 64,
+            claim_scope="STRICT_ROBUST_B1_AC_TRUTH_CLOSURE",
+            network_name=network.name,
+            dataset_version=network.dataset_version,
+            source_sha256=network.source_sha256,
+            pst_branch_indices=(device.branch_index,),
+            tap_domains=(device.tap_values,),
+            tap_steps_deg=(device.step_deg,),
+            tap_cost=0.0,
+            audit=audit,
+            scenario_names=audit.scenario_names,
+            scenario_load_multipliers=audit.scenario_load_multipliers,
+            nominal_probabilities=audit.nominal_probabilities,
+            total_variation_radius=audit.total_variation_radius,
+        )
+
     @staticmethod
     def _two_pst_study():
         base = build_case5_publication_study(tap_values=(-1, 0, 1))
@@ -1160,6 +1209,41 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(row.scenario_oracle_calls, 3)
         self.assertEqual(row.wall_seconds, 9.0)
         self.assertIs(result.truth_tap_audit, reference.audit)
+
+    def test_precomputed_robust_b1_bypasses_live_scenario_enumeration(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        reference = self._precomputed_robust_truth(study)
+        with patch.object(
+            benchmark_module,
+            "run_pglib_robust_ac_audit",
+            side_effect=AssertionError("precomputed robust B1 repeated AC"),
+        ) as exhaustive_truth:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                total_variation_radius=0.2,
+                precomputed_truth_audit=reference,
+                record_truth_tap_audit=True,
+            )
+
+        exhaustive_truth.assert_not_called()
+        row, = result.rows
+        self.assertEqual(result.truth_tap_vector, (2,))
+        self.assertEqual(row.status, "PASS")
+        self.assertEqual(row.scenario_oracle_calls, 6)
+        self.assertIs(result.truth_tap_audit, reference.audit)
+
+        with self.assertRaisesRegex(ValueError, "ambiguity radius"):
+            run_pglib_publication_benchmark(
+                study,
+                methods=("B1",),
+                scenario_load_multipliers=(0.95, 1.05),
+                nominal_probabilities=(0.5, 0.5),
+                total_variation_radius=0.1,
+                precomputed_truth_audit=reference,
+            )
 
     def test_precomputed_b1_rejects_wrong_identity_domain_and_claim(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

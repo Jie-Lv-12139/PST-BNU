@@ -578,7 +578,12 @@ def run_pglib_publication_benchmark(
     uses_deterministic_reference = (
         "B0" in selected_methods and precomputed_zero_tap_ac is not None
     ) or (
-        "B1" in selected_methods and precomputed_truth_audit is not None
+        "B1" in selected_methods
+        and precomputed_truth_audit is not None
+        and isinstance(
+            getattr(precomputed_truth_audit, "audit", None),
+            PGLibACTruthAudit,
+        )
     )
     if (
         not scenario_configuration.is_deterministic_default
@@ -777,7 +782,24 @@ def run_pglib_publication_benchmark(
     truth_audit: PGLibACTruthAudit | PGLibRobustACAudit | None = None
     truth: MatpowerACOPFResult | _CertifiedTruthPoint | None = None
     if "B1" in selected_methods:
-        if not scenario_configuration.is_deterministic_default:
+        if precomputed_truth_audit is not None:
+            truth_audit = validate_precomputed_pglib_truth_audit(
+                study,
+                precomputed_truth_audit,
+                scenario_names=(
+                    scenario_configuration.active_scenario_names
+                ),
+                scenario_load_multipliers=(
+                    scenario_configuration.active_multipliers
+                ),
+                nominal_probabilities=(
+                    scenario_configuration.active_nominal
+                ),
+                total_variation_radius=(
+                    scenario_configuration.total_variation_radius
+                ),
+            )
+        elif not scenario_configuration.is_deterministic_default:
             truth_audit = run_pglib_robust_ac_audit(
                 scenario_configuration.active_studies,
                 tap_vectors=tuple(study.tap_vectors()),
@@ -799,7 +821,7 @@ def run_pglib_publication_benchmark(
                     truth_ac_solver_threads_per_worker
                 ),
             )
-        elif precomputed_truth_audit is None:
+        else:
             truth_audit = run_pglib_ac_truth_audit(
                 study,
                 time_limit_seconds=truth_ac_time_limit_seconds,
@@ -815,11 +837,6 @@ def run_pglib_publication_benchmark(
                     truth_audit,
                     termination_reason="NOT_APPLICABLE",
                 )
-        else:
-            truth_audit = validate_precomputed_pglib_truth_audit(
-                study,
-                precomputed_truth_audit,
-            )
         if truth_audit.certified_truth_tap_vector is not None:
             if isinstance(truth_audit, PGLibRobustACAudit):
                 if (

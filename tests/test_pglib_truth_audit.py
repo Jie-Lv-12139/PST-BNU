@@ -1,6 +1,7 @@
 import copy
 import json
 import math
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -78,6 +79,42 @@ class PGLibTruthAuditTests(unittest.TestCase):
             8013.706667091434,
         )
         self.assertEqual(len(reference.audit.results), 9)
+
+    def test_robust_b1_reference_loader_reconstructs_frozen_truth(self):
+        path = Path(
+            "results/experiments/"
+            "pglib_case14_pst4_comparators_"
+            "transfer-multiscenario3-b1-truth-core8.json"
+        )
+
+        reference = load_precomputed_pglib_truth_audit(path)
+
+        self.assertEqual(
+            reference.claim_scope,
+            "STRICT_ROBUST_B1_AC_TRUTH_CLOSURE",
+        )
+        self.assertEqual(reference.audit.status, "PASS")
+        self.assertEqual(
+            reference.audit.certified_truth_tap_vector,
+            (-1, -1, 1, 1),
+        )
+        self.assertAlmostEqual(
+            reference.audit.certified_truth_objective,
+            2180.813754348476,
+        )
+        self.assertEqual(reference.scenario_load_multipliers, (0.98, 1.0, 1.02))
+        self.assertEqual(reference.nominal_probabilities, (0.25, 0.5, 0.25))
+        self.assertEqual(reference.total_variation_radius, 0.1)
+
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["truth_tap_audit"]["tap_rows"][0]["scenario_rows"][0][
+            "lower_bound"
+        ] -= 1.0
+        with tempfile.TemporaryDirectory() as directory:
+            tampered = Path(directory) / "tampered-robust-truth.json"
+            tampered.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "internally inconsistent"):
+                load_precomputed_pglib_truth_audit(tampered)
 
     def test_scheme_a_reference_rejects_tampered_bound_arithmetic(self):
         path = Path(
