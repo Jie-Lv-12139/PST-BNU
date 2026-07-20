@@ -78,11 +78,11 @@ scenarios and ambiguity set; no relaxation objective is substituted.
 
 ## Solver and budget ownership
 
-M receives 7200 seconds, a 1% breadth target, four cores, up to 31 spatial
-nodes, mandatory branching coverage, leaf-parametric cuts, and 300 seconds per
-scenario AC recovery. Gurobi is permitted only for ordinary OBBT and original
-AC recovery. Kocuk spatial nodes, leaf-parametric SOCP duals, and CGLP/Luo use
-Clarabel.
+M receives 7200 seconds total, a 1% breadth target, four cores, up to 31 spatial
+nodes, mandatory branching coverage with 25% of the wall budget reserved for
+the final certificate, leaf-parametric cuts, and 300 seconds per scenario AC
+recovery. Gurobi is permitted only for ordinary OBBT and original AC recovery.
+Kocuk spatial nodes, leaf-parametric SOCP duals, and CGLP/Luo use Clarabel.
 
 The independent shared-selector B2 comparator uses the same 26 factorized
 binaries, zero-tap AC initialization only, Gurobi ordinary OBBT/MIQCP/original
@@ -122,4 +122,3 @@ definitions, permitted zero-tap placement fields, and a Boolean screen gate. It
 must not read screen or comparator taps, objectives, bounds, AC points, cuts,
 or warm starts. The comparator must not read any M tap, objective, bound, AC
 point, cut, or warm start. Neither path may read exhaustive truth.
-

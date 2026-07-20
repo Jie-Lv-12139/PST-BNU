@@ -134,6 +134,7 @@
     "oracle_ac_time_limit_seconds": 300.0,
     "max_spatial_nodes": 31,
     "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.25,
     "comparison_core_budget": 4,
     "scenario_parallel_workers": 4,
     "ac_solver_threads_per_worker": 1,

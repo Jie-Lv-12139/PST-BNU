@@ -64,6 +64,7 @@ def test_factorized_non_enumeration_and_firewall_are_frozen():
     assert method["analytical_cartesian_count"] == 169
     assert not method["materialize_cartesian_product"]
     assert not method["read_exhaustive_truth"]
+    assert method["branching_certificate_wall_fraction"] == 0.25
     assert access["warning_fraction"] == 0.3
     assert access["hard_near_enumeration_distinct_taps"] == 84
     assert firewall["main_method_may_read"][-1] == "boolean_prescreen_go_no_go"
