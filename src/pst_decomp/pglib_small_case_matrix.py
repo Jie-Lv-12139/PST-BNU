@@ -613,6 +613,7 @@ def run_named_publication_matrix(
     placement_time_limit_seconds: float = 300.0,
     direct_time_limit_seconds: float = 300.0,
     direct_ac_time_limit_seconds: float = 60.0,
+    direct_relative_gap_tolerance: float = 1e-6,
     direct_pobbt_time_limit_seconds: float | None = None,
     baseline_ac_time_limit_seconds: float = 300.0,
     truth_ac_time_limit_seconds: float = 300.0,
@@ -712,6 +713,7 @@ def run_named_publication_matrix(
         require_branching_certificate=require_branching_certificate,
         direct_time_limit_seconds=direct_time_limit_seconds,
         direct_ac_time_limit_seconds=direct_ac_time_limit_seconds,
+        direct_relative_gap_tolerance=direct_relative_gap_tolerance,
         direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
         truth_ac_parallel_workers=truth_ac_parallel_workers,
@@ -759,6 +761,7 @@ def run_named_publication_matrix(
         precomputed_truth_audit=truth_reference,
         direct_time_limit_seconds=direct_time_limit_seconds,
         direct_ac_time_limit_seconds=direct_ac_time_limit_seconds,
+        direct_relative_gap_tolerance=direct_relative_gap_tolerance,
         direct_pobbt_time_limit_seconds=direct_pobbt_time_limit_seconds,
         baseline_ac_time_limit_seconds=baseline_ac_time_limit_seconds,
         truth_ac_time_limit_seconds=truth_ac_time_limit_seconds,
@@ -832,6 +835,7 @@ def _referenced_run_configuration(
     require_branching_certificate: bool,
     direct_time_limit_seconds: float,
     direct_ac_time_limit_seconds: float,
+    direct_relative_gap_tolerance: float,
     direct_pobbt_time_limit_seconds: float | None,
     truth_ac_time_limit_seconds: float,
     truth_ac_parallel_workers: int,
@@ -894,6 +898,7 @@ def _referenced_run_configuration(
             **configuration,
             "direct_time_limit_seconds": direct_time_limit_seconds,
             "direct_ac_time_limit_seconds": direct_ac_time_limit_seconds,
+            "direct_relative_gap_tolerance": direct_relative_gap_tolerance,
         }
         if direct_pobbt_time_limit_seconds is not None:
             configuration = {

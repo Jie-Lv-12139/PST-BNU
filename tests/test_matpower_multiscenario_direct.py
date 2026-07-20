@@ -166,6 +166,7 @@ class MatpowerMultiScenarioDirectStructureTests(unittest.TestCase):
             config=SpatialLoadGeneratorConfig(scenario_count=2, seed=37),
         )
         selector = self.study.selector_layout.encode((0,))
+        solve_kwargs = {}
 
         class FakeProblem:
             status = "optimal"
@@ -174,7 +175,8 @@ class MatpowerMultiScenarioDirectStructureTests(unittest.TestCase):
                 extra_stats=SimpleNamespace(ObjBound=9.0)
             )
 
-            def solve(self, **_kwargs):
+            def solve(self, **kwargs):
+                solve_kwargs.update(kwargs)
                 return None
 
         model = SimpleNamespace(
@@ -240,6 +242,12 @@ class MatpowerMultiScenarioDirectStructureTests(unittest.TestCase):
             scenario_set.fingerprint,
         )
         self.assertEqual(result.status, "PASS")
+        self.assertEqual(solve_kwargs["MIPGap"], 1e-6)
+        self.assertEqual(solve_kwargs["MIQCPMethod"], 1)
+        self.assertEqual(solve_kwargs["MIPFocus"], 1)
+        self.assertEqual(solve_kwargs["FeasibilityTol"], 1e-8)
+        self.assertEqual(solve_kwargs["IntFeasTol"], 1e-8)
+        self.assertEqual(solve_kwargs["OptimalityTol"], 1e-8)
 
 
 class MatpowerMultiScenarioDirectSolverTests(unittest.TestCase):

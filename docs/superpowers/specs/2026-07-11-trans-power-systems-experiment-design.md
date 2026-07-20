@@ -1207,6 +1207,18 @@ materialization, and certified-interval overlap with M. Exact tap equality and
 objective equality are recorded outcomes, not acceptance assumptions. No B1
 truth or global nonconvex robust optimum is claimed from B2.
 
+The first B2 launch is a numerical diagnostic only: after pOBBT, Gurobi's
+default node-QCP algorithm returns `Numeric error` and no incumbent. A matched
+no-pOBBT reproduction confirms a finite root bound but zero integer solutions;
+there is no evidence of physical or conic infeasibility. Generic tighter
+barrier and numeric-focus variants fail the same way. Gurobi's solver-backed
+MIQCP outer-approximation mode (`MIQCPMethod=1`) resolves the isolated failure,
+finding an integer incumbent and `0.5793%` bound gap on the same model in about
+five seconds. The direct gap is now an explicit parameter and is frozen at
+`0.01`; `MIPFocus=1` prioritizes a comparator incumbent. One rerun with the
+original pOBBT/MISOCP/AC wall budgets is authorized. These are B2 solver-policy
+changes only and do not modify the Kocuk--Luo method or its evidence.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting

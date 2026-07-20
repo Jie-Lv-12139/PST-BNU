@@ -122,6 +122,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.placement_time_limit_seconds, 300.0)
         self.assertEqual(defaults.direct_time_limit_seconds, 300.0)
         self.assertEqual(defaults.direct_ac_time_limit_seconds, 60.0)
+        self.assertEqual(defaults.direct_relative_gap_tolerance, 1e-6)
         self.assertIsNone(defaults.direct_pobbt_time_limit_seconds)
         self.assertEqual(defaults.baseline_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.truth_ac_time_limit_seconds, 300.0)
@@ -164,6 +165,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "19",
             "--direct-ac-time-limit-seconds",
             "7",
+            "--direct-relative-gap-tolerance",
+            "0.01",
             "--direct-pobbt-time-limit-seconds",
             "13",
             "--baseline-ac-time-limit-seconds",
@@ -181,6 +184,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(pilot.placement_time_limit_seconds, 47.0)
         self.assertEqual(pilot.direct_time_limit_seconds, 19.0)
         self.assertEqual(pilot.direct_ac_time_limit_seconds, 7.0)
+        self.assertEqual(pilot.direct_relative_gap_tolerance, 0.01)
         self.assertEqual(pilot.direct_pobbt_time_limit_seconds, 13.0)
         self.assertEqual(pilot.baseline_ac_time_limit_seconds, 11.0)
         self.assertEqual(pilot.scenario_load_multipliers, (0.95, 1.05))
@@ -733,6 +737,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     run_benchmark.call_args.kwargs[
+                        "direct_relative_gap_tolerance"
+                    ],
+                    kwargs.get("direct_relative_gap_tolerance", 1e-6),
+                )
+                self.assertEqual(
+                    run_benchmark.call_args.kwargs[
                         "direct_pobbt_time_limit_seconds"
                     ],
                     kwargs.get("direct_pobbt_time_limit_seconds"),
@@ -1001,6 +1011,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "placement_reference_sha256": "a" * 64,
                 "direct_time_limit_seconds": 19.0,
                 "direct_ac_time_limit_seconds": 60.0,
+                "direct_relative_gap_tolerance": 1e-6,
                 "direct_pobbt_time_limit_seconds": 13.0,
                 "comparison_core_budget": 5,
                 "comparison_resource_policy": (

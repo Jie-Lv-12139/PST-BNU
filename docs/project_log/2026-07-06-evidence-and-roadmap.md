@@ -4989,3 +4989,29 @@ large run for a valid decomposition.
   with the identical uncertainty definition and no M tap, bound, cut, or AC
   warm start. It may support interval/objective agreement at the declared
   publication precision; exact tap agreement is tested rather than assumed.
+
+## 2026-07-20 Case57 Robust B2 Numerical Isolation
+
+- The first B2 invocation completes its scenario pOBBT preparation but CVXPY's
+  default Gurobi MIQCP path raises `SolverError` before returning an incumbent.
+  No artifact or scientific result is produced. A 120-second no-pOBBT
+  reproduction exposes the native status: the QCP barrier reaches a root bound
+  near `37410`, then all 161 discrete nodes end in `Numeric error` with zero
+  integer solutions. This is a solver algorithm failure, not infeasibility.
+- Two unsuccessful diagnostics test tighter barrier convergence and generic
+  numeric focus; both retain the same failure and are not promoted. The
+  decisive isolated change is Gurobi `MIQCPMethod=1`, its solver-backed outer-
+  approximation algorithm. On the identical no-pOBBT model it finds an integer
+  incumbent and valid bound in `5.03 s`, stopping at `0.5793%` under the
+  requested `1%` gap. This establishes a high-confidence basis for one B2
+  rerun rather than another blind attempt.
+- The direct comparator now exposes its own relative-gap tolerance end to end
+  instead of silently forcing `min(requested,1e-9)`. Gurobi receives the
+  declared value, `MIQCPMethod=1`, and `MIPFocus=1`; feasibility, integrality,
+  and optimality tolerances remain `1e-8`. The selected discrete tap is still
+  recovered and audited in the original nonconvex AC equations, so the OA
+  MISOCP incumbent is not treated as physical truth.
+- This correction is confined to independent B2. It does not alter the M
+  master, Kocuk spatial tree, Clarabel dual leaves, CGLP, Luo aggregation,
+  pOBBT mathematics, tap cost, uncertainty set, or any certificate tolerance.
+  The rerun remains fully firewalled from M.

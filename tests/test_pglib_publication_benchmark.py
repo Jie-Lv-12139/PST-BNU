@@ -1537,6 +1537,44 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     ac_expected,
                 )
 
+    def test_direct_requested_gap_is_threaded_to_solver_and_artifact(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        with patch.object(
+            benchmark_module,
+            "solve_matpower_direct_disjunction",
+            return_value=self._direct_result(),
+        ) as direct_solve:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                direct_use_pobbt=False,
+                direct_relative_gap_tolerance=0.01,
+            )
+
+        self.assertEqual(
+            direct_solve.call_args.kwargs["relative_gap_tolerance"],
+            0.01,
+        )
+        self.assertEqual(
+            result.run_configuration_dict["direct_relative_gap_tolerance"],
+            0.01,
+        )
+
+    def test_invalid_direct_requested_gap_is_rejected(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        for value in (True, -1e-3, float("inf"), 1.1):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "direct relative gap tolerance",
+                ):
+                    run_pglib_publication_benchmark(
+                        study,
+                        methods=("B2",),
+                        direct_use_pobbt=False,
+                        direct_relative_gap_tolerance=value,
+                    )
+
     def test_multiscenario_configuration_is_shared_by_b2_and_luo(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         ac_rows = tuple(
@@ -2197,6 +2235,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 "direct_ac_time_limit_seconds": 60.0,
                 "direct_maximum_concurrent_solver_threads": 1,
                 "direct_misocp_solver_threads": 1,
+                "direct_relative_gap_tolerance": 1e-6,
                 "direct_time_limit_seconds": 300.0,
                 "perspective_anchor_interaction_order": 1,
             },

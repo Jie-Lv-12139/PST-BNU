@@ -496,6 +496,7 @@ def run_pglib_publication_benchmark(
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
     direct_ac_time_limit_seconds: float = 60.0,
+    direct_relative_gap_tolerance: float = 1e-6,
     direct_pobbt_time_limit_seconds: float | None = None,
     baseline_ac_time_limit_seconds: float = 300.0,
     truth_ac_time_limit_seconds: float = 300.0,
@@ -540,6 +541,14 @@ def run_pglib_publication_benchmark(
     ):
         raise ValueError("Luo relative gap tolerance must be in (0, 1]")
     luo_gap_tolerance = float(luo_relative_gap_tolerance)
+    if (
+        isinstance(direct_relative_gap_tolerance, bool)
+        or not isinstance(direct_relative_gap_tolerance, (int, float))
+        or not math.isfinite(float(direct_relative_gap_tolerance))
+        or not 0.0 <= float(direct_relative_gap_tolerance) <= 1.0
+    ):
+        raise ValueError("direct relative gap tolerance must be in [0, 1]")
+    direct_gap_tolerance = float(direct_relative_gap_tolerance)
     if luo_initial_tap_policy not in LUO_INITIAL_TAP_POLICIES:
         raise ValueError(
             "Luo initial tap policy must be master_selected_only or "
@@ -641,6 +650,7 @@ def run_pglib_publication_benchmark(
             direct_time_limit_seconds
         )
         configuration["direct_ac_time_limit_seconds"] = effective_direct_ac_limit
+        configuration["direct_relative_gap_tolerance"] = direct_gap_tolerance
         configuration.update({
             "direct_misocp_solver_threads": (
                 resource_profile.direct_misocp_threads
@@ -946,6 +956,7 @@ def run_pglib_publication_benchmark(
                 fractional_reanchor_interaction_order
             ),
             luo_relative_gap_tolerance=luo_gap_tolerance,
+            direct_relative_gap_tolerance=direct_gap_tolerance,
         )
         for method in selected_methods
     )
@@ -1266,6 +1277,7 @@ def _run_method(
     perspective_anchor_interaction_order=1,
     fractional_reanchor_interaction_order=None,
     luo_relative_gap_tolerance=1e-6,
+    direct_relative_gap_tolerance=1e-6,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1316,6 +1328,7 @@ def _run_method(
         direct_kwargs = {
             "time_limit_seconds": direct_time_limit_seconds,
             "ac_time_limit_seconds": direct_ac_time_limit_seconds,
+            "relative_gap_tolerance": direct_relative_gap_tolerance,
             "misocp_solver_threads": direct_misocp_solver_threads,
             "ac_parallel_workers": direct_ac_parallel_workers,
             "ac_parallel_backend": direct_ac_parallel_backend,
