@@ -4475,3 +4475,77 @@ large run for a valid decomposition.
   matches all network/PST/scenario/ambiguity provenance. This permits the
   frozen PASS truth to be reused by the combined M certificate run without
   recomputing the 243 nonconvex AC models.
+
+## 2026-07-20 Case14 Three-Scenario Combined Certificate
+
+- The combined B1+M run reuses the sealed robust truth and returns top-level
+  mathematical status `PASS`. B1 and M select the same nonzero zero-cost tap
+  `(-1,-1,1,1)`. Their robust objectives are `2180.813754348` and
+  `2180.813754347`, respectively; M closes at LB `2180.813739151` with relative
+  gap `6.968e-9`.
+- Strict Luo and integrated Kocuk-Luo are both `PASS`. The main loop uses 57
+  scenario root oracles, and the independent final certificate solves nine
+  spatial nodes, three per scenario, with complete coverage and one aggregated
+  certificate CGLP row. Selected-tap AC physics pass in every scenario.
+- The method uses 19 distinct full-oracle taps plus six distinct pure reference
+  taps, or `25/81 = 30.86%`. This is one tap above the preregistered `30%`
+  nonenumerative scale threshold. Therefore the mathematical closure is `PASS`,
+  while the stronger publication-scale access claim remains `PARTIAL`; the run
+  is not relabeled as a scalable nonenumerative closure.
+- The committed raw/report pair is
+  `pglib_case14_pst4_comparators_transfer-multiscenario3-combined-certificate-core4`
+  with JSON SHA-256
+  `b352e178f64c080decfcfa2ef5984d53a966a5232ce205948bcb5c8cdb15a8f9`.
+
+## 2026-07-20 Solver Architecture Freeze And Validation Handoff
+
+- An uncommitted diagnostic briefly tested direct native-Gurobi Kocuk child
+  nodes and adaptive early oracle gaps. Although the branch phase became
+  shorter, one numerical child left the final leaf-dual certificate incomplete
+  and total wall time did not improve. That path is rejected rather than
+  repaired into the publication method; all associated source and test changes
+  were reverted before this freeze.
+- The frozen integrated method uses native Gurobi only for ordinary OBBT model
+  reuse. Kocuk root/child SOCP nodes, spatial branching, leaf-parameterized
+  dual cuts, BNU/CGLP, and Luo aggregation remain on CLARABEL. B1 truth and B2
+  may still use Gurobi as independent reference/comparator solvers. No physical
+  equation, cut family, main gap tolerance, or certificate gate changes.
+- Focused regression confirms one native OBBT model serves eight objective
+  reoptimizations without entering the CVXPY fallback, and the pOBBT/Luo entry
+  point still threads the native solver only into ordinary OBBT. The strict
+  spatial/decomposition regression passes `50` tests plus `108` subtests. The
+  next phase is case validation under this fixed architecture, not further
+  solver work.
+- Validation proceeds by information gain: first a bounded nonzero/physical
+  pre-screen on a new meshed case and a three-level four-PST domain; only a
+  positive screen authorizes the full M certificate. Independent truth is run
+  only after the method closes. Case118 is attempted only after case57 shows
+  that the same frozen configuration is viable. Repetitions begin only for
+  closed rows, avoiding blind full-matrix compute.
+
+## 2026-07-20 Frozen-Architecture Case Validation Preflights
+
+- Case57 uses four cycle PSTs and domain `{-1,0,1}^4`. The prior B3 screen gives
+  a physical positive candidate `(-1,0,0,0)` at `37582.439985`, below zero-tap
+  `37589.338289`. The frozen M preflight is nevertheless `PARTIAL`: in 601.5 s
+  it completes only the zero-tap oracle, with LB/UB
+  `37371.747891 / 37589.338289` and `0.5789%` gap. That oracle's strict Luo and
+  integrated Kocuk-Luo gates pass, but 185 inherited-leaf solves finish no
+  complete reference round. A longer unchanged run and case118 are not
+  authorized.
+- Case30 uses the same four-PST three-level structure. Its prior B2 screen has
+  physical nonzero candidate `(0,0,1,1)` at `8185.821276`, below zero-tap
+  `8208.515471`. The frozen M preflight has much better throughput: 15 full
+  oracles, six reference taps, all 193 transfer cuts, 1,072 pOBBT rows, and 209
+  CGLP rows in 601.0 s. It finds physical nonzero incumbent `(1,-1,-1,1)` at
+  `7991.709389`, with strict and integrated status `PASS`.
+- Case30 still remains `PARTIAL`: LB is `7190.157421`, leaving `10.0298%` gap,
+  and no final branching certificate or B1 truth is run. Combined access is
+  already `21/81`; with six references charged, only three further full
+  oracles fit the 30% gate. The preflight therefore does not justify a longer
+  unchanged retry that is unlikely to close in three iterations.
+- The consolidated artifact
+  `results/experiments/frozen_solver_case_validation_matrix_v1.json/.md`
+  records the two exact case14 closures and both bounded negative scale rows.
+  Overall broader-case closure remains `PARTIAL`; this is a validation result,
+  not a trigger to reopen the frozen solver architecture.

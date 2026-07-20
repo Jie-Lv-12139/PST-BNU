@@ -1639,6 +1639,24 @@ solves and final leaf dual certificates also remain on the audited SOCP path.
 Thus the implementation is not claimed to be globally CVXPY-free, and raw
 Gurobi QCP duals are not substituted for Luo cut certificates.
 
+### Frozen Solver Boundary
+
+The publication solver architecture is frozen at this boundary. Native Gurobi
+is used inside the integrated Kocuk-Luo method only for ordinary OBBT: one
+convex-QCP model is built for each spatial node and reused across all `c/s`
+lower- and upper-bound objectives. Kocuk root and child node relaxations, the
+complete spatial tree, leaf-parameterized SOCP dual rows, BNU/CGLP, and Luo
+scenario aggregation continue to use the already audited CLARABEL path. The
+frozen path does not expose a hybrid Gurobi spatial-node mode and does not
+replace the declared main-oracle gap by an adaptive schedule.
+
+Gurobi remains independently admissible for the B1 nonconvex AC truth audit and
+the B2 direct-disjunction comparator; those are comparator/reference solvers,
+not sources of Kocuk-Luo leaf-dual rows. This boundary changes no feasible set,
+cut family, aggregation rule, tolerance, zero tap cost, or PST physics. Further
+solver migration is outside the current experiment phase; subsequent changes
+are restricted to case data, frozen resource budgets, and validation metadata.
+
 The same parameterization is used for exact inherited-partition re-anchors.
 For each completed Kocuk leaf `v`, the implementation builds one DPP-compliant
 complete-recourse SOCP `P_v(y)` and updates only its selector parameter for all
