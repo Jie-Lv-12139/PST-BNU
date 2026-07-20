@@ -132,6 +132,21 @@ materialization to fail. This comparison does not alter the frozen rule that
 Kocuk spatial nodes, leaf-parametric SOCP duals, BNU/CGLP, and Luo aggregation
 remain on the audited Clarabel path.
 
+The formal deterministic comparator uses the primary case14 four-PST,
+three-level model and begins from the zero-tap AC point, not from the proposed
+tap. With 12 selector binaries, four threads, and Gurobi 13.0.2, it discovers
+`(-1,-1,1,1)` and terminates `OPTIMAL` after 470,182 spatial nodes. Its
+solver-backed interval is `[2176.1374676887244, 2176.139429978306]`, with
+relative gap `9.0173e-7`; the objective agrees with M/B1 within `1e-11` and the
+AC audit gives `7.0225e-13` MVA maximum balance residual and zero limit
+violation. Direct-solver time is `275.748 s`; total process wall including the
+independent `7.960 s` zero-tap AC initialization is `283.746 s`. The artifact
+is `pglib_case14_pst4_direct_discrete_acopf_comparator_zero_start_v1.json`,
+SHA-256 `f76fb3738433991b0853609c1bb28244241007dc5edce639c6ba226f58c0d7cb`.
+This closes the deterministic mutually supported global-solver comparison; it
+does not claim a direct extensive-form solution of the three-scenario DRO
+model.
+
 ## Factorized Perspective Recourse And pOBBT
 
 The network state `x` remains shared. For PST `p` on branch `(i_p,j_p)`, only
@@ -3467,6 +3482,8 @@ The current status is deliberately split:
 - four-scenario Kocuk-Luo/independent-AC exactness closure: `PASS`;
 - case14 three-scenario, nonzero-radius Kocuk-Luo/B1 closure: `PASS`;
 - frozen case14 three-scenario reproducibility (`n=3`): `PASS`;
+- zero-start exact discrete-PST nonconvex MIQCP comparison on the primary
+  deterministic model: `PASS`;
 - case30 physical radius-separation screen: `PARTIAL / POSITIVE_CANDIDATE`;
 - independent case30 OOS design screen: `PARTIAL / POSITIVE_FOR_REDESIGN`;
 - frozen case30 stress-DRO CALIBRATION/held-out TEST: `PASS` within the declared
@@ -3481,10 +3498,12 @@ The main remaining gates are:
    `(1,-1)`, and the controlled two-PST all-leaf M gate now matches it with
    strict/integrated `PASS`. The corrected case30 B3/B4/B5/M ablation and the
    controlled case57/case118 single-scenario rows are also complete. The
-   scenario-consistent B0-B5/M implementation surface is consolidated; the
-   remaining work is a positive wider-domain or additional-network row and a
-   mutually supported global discrete-AC comparison. The frozen case14
-   three-scenario row and its three timed repetitions are complete.
+   scenario-consistent B0-B5/M implementation surface is consolidated. The
+   zero-start exact nonconvex MIQCP now supplies the mutually supported global
+   discrete-AC comparison on the primary deterministic model. The remaining
+   computational gap is a positive wider-domain or additional-network row.
+   The frozen case14 three-scenario row and its three timed repetitions are
+   complete.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. The case14 four-PST pure-transfer gate now
    supplies one positive result: full closes in 19 calls while baseline remains

@@ -71,7 +71,36 @@ Artifact:
 - Independent B1 wall time: 1579.806 s. This is a positive within-instance time result, not a broad scaling claim.
 - Artifact SHA-256: `65f3d0ddce308278b3d4c3fafe2202f0d2b3a01601b1ecfe41c1751aa41d1663`.
 
-### E2 -- Transfer ablation: PASS
+### E2 -- Zero-start direct global discrete-AC comparison: PASS
+
+Primary artifact:
+
+`results/experiments/pglib_case14_pst4_direct_discrete_acopf_comparator_zero_start_v1.json`
+
+- The comparator uses exactly the primary deterministic case14 AC equations,
+  four PST branches, three levels, and zero tap cost.
+- It has 12 local selector binaries and does not materialize the 81 complete
+  tap vectors.
+- Its only primal initialization is the zero tap `(0,0,0,0)`, objective
+  `2178.080428260`; the M/B1 optimum is not supplied as a warm start.
+- Gurobi 13.0.2 terminates `OPTIMAL` at `(-1,-1,1,1)`, objective
+  `2176.139429978306`, lower bound `2176.137467688724`, and relative gap
+  `9.0173e-7` after 470,182 nodes.
+- Direct runtime is `275.748 s`; total process wall including the zero-tap
+  initialization is `283.746 s` on four Apple M4 cores.
+- The objective agrees with M/B1 within `1e-11`; maximum AC balance residual is
+  `7.0225e-13` MVA and maximum limit violation is zero.
+- The tracked worktree is clean at commit `5179a5c`; all declared global,
+  physical, nonzero-tap, zero-cost, and no-Cartesian-materialization checks pass.
+- Artifact SHA-256:
+  `f76fb3738433991b0853609c1bb28244241007dc5edce639c6ba226f58c0d7cb`.
+
+This is a direct global MINLP/MIQCP solver comparison, not an implementation of
+the Aigner algorithm and not a source of cuts for the proposed method. Its
+scope is the mutually supported deterministic model, not the robust extensive
+form.
+
+### E3 -- Transfer ablation: PASS
 
 Artifact:
 
@@ -86,7 +115,7 @@ Artifact:
 
 The order-three fractional family lifts 57/57 unvisited tap vectors, with median lift 12.413935. The native current/core Pareto family lifts 3/57 standalone points and has no measurable marginal effect after fractional reanchoring. Therefore the paper credits inherited-partition fractional reanchoring, not Pareto selection, for closure.
 
-### E3 -- Nonzero-radius three-scenario certificate and repeatability: PASS
+### E4 -- Nonzero-radius three-scenario certificate and repeatability: PASS
 
 Artifacts:
 
@@ -103,7 +132,7 @@ Artifacts:
 
 The historical 30% value is a descriptive scale target, not a mathematical correctness condition. The one-tap excess is reported rather than used to relabel this complete certificate as a failure.
 
-### E4 -- Deterministic correctness transfer: PASS, but enumerative behavior
+### E5 -- Deterministic correctness transfer: PASS, but enumerative behavior
 
 Artifact:
 
@@ -115,7 +144,7 @@ Artifact:
 - Strict Luo and integrated Kocuk--Luo: PASS.
 - The method visits 9/9 tap vectors. This supports correctness, not scalability or nonenumerative behavior.
 
-### E5 -- Four-scenario diagnostic: not publication evidence
+### E6 -- Four-scenario diagnostic: not publication evidence
 
 Artifact:
 
@@ -127,7 +156,7 @@ Artifact:
 - Strict Luo and integrated Kocuk--Luo: PASS.
 - Total-variation radius is zero, so this verifies finite-scenario aggregation but is not substantive DRO evidence.
 
-### E6 -- Twelve-scenario TV stress pilot: PARTIAL
+### E7 -- Twelve-scenario TV stress pilot: PARTIAL
 
 Artifact:
 
@@ -139,7 +168,7 @@ Artifact:
 - Publication status is explicitly `PARTIAL_NOT_FORMAL_G4`.
 - It may be mentioned only as a preliminary stress pilot and cannot support a global or scalability claim.
 
-### E7 -- Held-out physical policy value: PASS in limited scope
+### E8 -- Held-out physical policy value: PASS in limited scope
 
 Artifact:
 
@@ -154,7 +183,7 @@ Artifact:
 
 This supports a narrowly stated operating-policy value claim. It does not certify globally optimal out-of-sample AC costs and is kept separate from the Kocuk--Luo training certificate.
 
-### E8 -- Wider-domain boundary validation: PARTIAL
+### E9 -- Wider-domain boundary validation: PARTIAL
 
 Artifact:
 
@@ -167,9 +196,12 @@ Artifact:
 ## Submission blockers
 
 1. Add at least one positive wider-domain or additional-network row that closes all certificates without near-enumerative behavior. The 30% value is a target, not a rigid cutoff; raw access and work must be convincing.
-2. Add a direct comparison with at least one modern global discrete-AC method or global MINLP solver on a mutually supported model.
-3. Freeze hardware, software, solver versions, numerical tolerances, seeds, and public artifact hashes; report work-normalized and wall-clock metrics separately.
-4. Integrate the held-out physical policy result with an explicit non-global OOS cost disclaimer and complete the power-system interpretation.
-5. Replace all author/funding/repository placeholders and perform a final IEEE reference and claim-integrity audit.
+2. Freeze hardware, software, solver versions, numerical tolerances, seeds, and public artifact hashes; report work-normalized and wall-clock metrics separately.
+3. Integrate the held-out physical policy result with an explicit non-global OOS cost disclaimer and complete the power-system interpretation.
+4. Replace all author/funding/repository placeholders and perform a final IEEE reference and claim-integrity audit.
+
+Resolved blocker: the zero-start direct Gurobi nonconvex MIQCP now supplies a
+mutually supported global discrete-AC comparison without changing the proposed
+solver architecture.
 
 Until these blockers are addressed, the correct status is **theory-complete foundation with deterministic and nonzero-radius primary certificates, repeated-run evidence, and a limited-scope held-out policy result**, not a submission-ready computational study.

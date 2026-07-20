@@ -4641,3 +4641,31 @@ large run for a valid decomposition.
   already narrow global-bound trajectory authorizes one reproducible formal
   run after the comparator code is committed; it does not authorize unrelated
   large-case experiments.
+
+## 2026-07-20 Zero-Start Global Comparator Closure
+
+- Comparator code and tests were frozen at commit `5179a5c` before the formal
+  run. The tracked worktree is clean in the artifact; Gurobi is version 13.0.2
+  on Apple M4, with four threads and seed zero.
+- A first certificate initialized from the known M/B1 tap closes in `196.566 s`
+  at relative gap `9.5073e-7`. Because that validates the lower bound but gives
+  the direct solver the desired primal point, it is retained only as supporting
+  evidence (`807a4a7e...13eb60`).
+- The primary run instead initializes at `(0,0,0,0)`, whose independent AC
+  objective is `2178.080428260`. The direct MIQCP then discovers the nonzero tap
+  `(-1,-1,1,1)` without reading the M/B1 tap as a warm start and terminates
+  Gurobi `OPTIMAL` after 470,182 nodes.
+- The zero-start LB/UB are `2176.137467689 / 2176.139429978`, relative gap
+  `9.0173e-7`. Its objective agrees with the proposed and exhaustive objectives
+  within `1e-11`; maximum AC balance residual is `7.0225e-13` MVA and limit
+  violation is zero. Direct runtime is `275.748 s`; total process wall including
+  the `7.960 s` zero-tap initialization is `283.746 s`.
+- All declared checks pass: global solver certificate, lower-bound order,
+  expected tap and objective, nonzero zero-cost tap, no Cartesian
+  materialization, and AC physics. Primary artifact SHA-256 is
+  `f76fb3738433991b0853609c1bb28244241007dc5edce639c6ba226f58c0d7cb`.
+- This closes the manuscript's deterministic mutually supported global
+  discrete-AC comparator blocker. It does not solve the robust extensive form
+  directly and does not change any Kocuk--Luo solver component. The remaining
+  high-value computational blocker is a positive wider-domain or additional-
+  network M certificate.
