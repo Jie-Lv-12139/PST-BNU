@@ -1,8 +1,8 @@
 # TPWRS Reproducibility Manifest
 
 Status: **PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA**
-Evidence freeze commit: `402c9feab28868c86f639417108f3097916dea83`
-Manifest JSON SHA-256: `1a5c7855b9f244ee510bba57624cc5f990c9f48908dc3c3b1a72070c12445855`
+Evidence freeze commit: `f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`
+Manifest JSON SHA-256: `78359bfa89c4fbd0b43c626489dd5dc56c1818ce2735760d02123eb2ad15c80e`
 
 ## Environment
 
@@ -32,6 +32,11 @@ Manifest JSON SHA-256: `1a5c7855b9f244ee510bba57624cc5f990c9f48908dc3c3b1a72070c
 | E11e | SUPPORTING_MATCHED_ABLATION_ROW | PARTIAL | PASS | case57 matched no-transfer baseline row |
 | E11f | SUPPORTING_MATCHED_ABLATION_ROW | PARTIAL | PASS | case57 matched native Pareto transfer row |
 | E11g | SUPPORTING_MATCHED_ABLATION_ROW | PARTIAL | PASS | case57 matched exact fractional transfer row |
+| E11h | ROBUST_THEORY_CLOSURE_PASS_PARTIAL_STRICT_COMPARATOR | PASS_M_CLOSURE_AND_REQUESTED_EPSILON_COMPARATOR_INTERVAL__PARTIAL_STRICT_B2_AC_STATUS | PASS | case57 three-scenario one-degree M closure and B2 interval aggregate |
+| E11i | ROBUST_M_EPSILON_GLOBAL_PASS | PARTIAL | PASS | case57 three-scenario requested-epsilon Kocuk-Luo M source row |
+| E11j | ROBUST_B2_INTERVAL_PASS_STRICT_STATUS_PARTIAL | PARTIAL | PASS | case57 independent robust requested-epsilon B2 interval source row |
+| E11k | SUPPORTING_PHYSICAL_PRESCREEN | PASS_PHYSICAL_PRESCREEN | PASS | firewalled zero-feasible physical compute-authorization screen |
+| E11l | SUPPORTING_PARTIAL_SOLVER_BUDGET_BOUNDARY | PARTIAL | PASS | case57 first-run AC-recovery budget boundary |
 | E12 | PHYSICAL_INTERPRETATION_PASS | PASS_PHYSICAL_INTERPRETATION | PASS | zero-versus-selected fixed-tap AC loss and loop-flow interpretation |
 
 ## Claim Boundary

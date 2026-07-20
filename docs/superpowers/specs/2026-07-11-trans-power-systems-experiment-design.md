@@ -1054,14 +1054,16 @@ toward 1--5 and 2--3. Maximum loading rises from `64.8076%` to `73.0514%` but
 remains feasible, so the result is interpreted as loss/cost reduction rather
 than peak-loading relief. All original-AC and cycle-placement checks pass.
 
-The technical reproducibility manifest is also complete and hash sealed at
-commit `402c9feab28868c86f639417108f3097916dea83`. It records the Apple M4
+The technical reproducibility manifest is also complete and is now superseded
+by the case57 robust-theory freeze at commit
+`f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`. It records the Apple M4
 hardware/four-core budget, operating system, exact Python/Gurobi/CVXPY/
 Clarabel/SciPy versions, package pins, seeds, tolerances, input hashes, solver
 ownership boundary, and hashes of every paper evidence file. Its status is
 `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`;
-only user-supplied author/affiliation/funding fields and a public URL remain at
-the release-metadata layer.
+only user-supplied author/affiliation/funding fields, a public URL, and the
+separate realistic far-tap physical protocol remain outside this technical
+freeze.
 
 ### 2026-07-20 case57 requested-epsilon additional-network result
 
@@ -1218,6 +1220,48 @@ five seconds. The direct gap is now an explicit parameter and is frozen at
 `0.01`; `MIPFocus=1` prioritizes a comparator incumbent. One rerun with the
 original pOBBT/MISOCP/AC wall budgets is authorized. These are B2 solver-policy
 changes only and do not modify the Kocuk--Luo method or its evidence.
+
+The authorized B2 rerun completes in `859.491 s`. Its single factorized
+shared-selector MISOCP uses 12 binaries and no Cartesian materialization,
+selects nonzero `(0,-1,-1,1)`, and returns solver LB/original-AC robust UB
+`37617.225759567 / 37678.118897885`, gap `0.161614%`. The selected tap passes
+all three physical recourse audits with maximum balance residual
+`5.5735e-11` and zero limit violation. Its interval overlaps M's
+`[37460.154498136,37682.229531378]`; feasible robust objectives differ by
+`4.110633`, or `0.01091%`, while taps differ.
+
+This is a positive requested-epsilon physical comparator interval, not a
+strict B2 row. At least one scenario recovery supplies a valid physical
+incumbent without the exact solver status required by the strict comparator
+gate, so B2 remains `PARTIAL`. There is no B1 truth and no exact-tap or unique-
+optimum claim. The consolidated artifact therefore has status
+`PASS_M_CLOSURE_AND_REQUESTED_EPSILON_COMPARATOR_INTERVAL__PARTIAL_STRICT_B2_AC_STATUS`.
+It records M strict/integrated/final/AC `PASS`, B2 interval/AC/no-Cartesian
+`PASS`, different taps, and the explicit forbidden claims.
+
+### 2026-07-20 current-stage freeze and physical-scope correction
+
+The case57 three-scenario experiment sequence is complete and frozen. No more
+one-degree scenario expansion, small-domain repetition, or strict-B2 status
+repair is authorized in this stage. The deterministic and three-scenario
+`{-1,0,1}` case57 results remain useful evidence for the complete mathematical
+connection, pure dual-transfer mechanism, solver-backed spatial closure, and
+nonenumerative behavior. Their claim scope is exactly
+`ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY`; they are not representative far-tap PST
+evidence.
+
+The physical correction is a separate task and protocol. It must use 13 tap
+positions indexed `-6,...,6`, `2.5` degrees per step, and range `[-15,15]`
+degrees, with zero direct tap cost. Before optimization, it must preregister a
+load/congestion-stress construction that keeps zero tap AC feasible and does
+not leak optimizer-selected taps or points into M. The accepted solution must
+be a materially far nonzero tap, improve clearly over zero, and have an
+improvement larger than the final certified objective gap. Strict Luo,
+integrated Kocuk--Luo, final spatial branching/coverage, original AC physics,
+and nonenumeration certificates must all be `PASS`; the independent comparator
+interval must agree at the declared precision. Any failure remains `PARTIAL`.
+This next stage is intentionally opened in another task so that the frozen
+one-degree theory evidence cannot be silently reinterpreted as physical proof.
 
 ## Publication Readiness Interpretation
 

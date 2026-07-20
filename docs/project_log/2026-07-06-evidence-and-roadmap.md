@@ -5015,3 +5015,50 @@ large run for a valid decomposition.
   master, Kocuk spatial tree, Clarabel dual leaves, CGLP, Luo aggregation,
   pOBBT mathematics, tap cost, uncertainty set, or any certificate tolerance.
   The rerun remains fully firewalled from M.
+
+## 2026-07-20 Case57 Robust Comparator Interval And Stage Freeze
+
+- The isolated B2 rerun uses Gurobi's solver-backed MIQCP outer-approximation
+  path with the preregistered `1%` direct gap. It completes one factorized
+  shared-selector MISOCP plus three fixed-tap AC audits in `859.491 s`, with 12
+  binaries and no materialized Cartesian tap vectors.
+- B2 selects nonzero zero-cost tap `(0,-1,-1,1)`, returns LB/physical robust UB
+  `37617.225759567 / 37678.118897885`, and closes its requested interval to
+  `0.161614%`. Maximum AC balance residual is `5.5735e-11`; limit violation is
+  zero. It uses three scenario AC calls under the four-core resource ceiling.
+- M and B2 intervals overlap on
+  `[37617.225759567,37678.118897885]`. Their feasible robust objectives differ
+  by `4.110633`, or `0.01091%`; taps differ. This supports objective-interval
+  agreement at the declared precision, not exact tap identity or uniqueness.
+- The B2 row remains strictly `PARTIAL`: at least one scenario recovery returns
+  a valid physical incumbent without the exact `OPTIMAL` status required by
+  the comparator gate. No B1 truth exists. The result must not be called strict
+  B2 closure even though the solver bound, requested gap, and AC physics pass.
+- The consolidated artifact
+  `pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json/.md` has
+  status
+  `PASS_M_CLOSURE_AND_REQUESTED_EPSILON_COMPARATOR_INTERVAL__PARTIAL_STRICT_B2_AC_STATUS`.
+  It freezes M's `0.589336%` strict/integrated/final/AC closure with `1/81`
+  access together with B2's overlapping `0.161614%` physical interval. Its
+  JSON SHA-256 is `38a256b2...4bee9`; the B2 source JSON SHA-256 is
+  `269981f0...16b93`.
+- The raw evidence is committed at
+  `f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`. No further one-degree case57
+  expansion or repetition is authorized in this task. The entire
+  `{-1,0,1}`, one-degree layer is frozen as
+  `ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY`: it proves the mathematical connection
+  and nonenumerative execution, not representative far-tap physical value.
+- The physical-scope correction is moved to a separate task: 13 positions,
+  `2.5` degrees per step, `[-15,15]` degrees, zero tap cost, and a preregistered
+  load/congestion stress that preserves zero-tap feasibility. A positive row
+  requires a materially far nonzero optimum, benefit over zero larger than the
+  certified objective gap, and strict Luo, integrated Kocuk--Luo, final spatial
+  coverage/branching, original-AC, independent-comparator, and nonenumeration
+  certificates all `PASS`. Otherwise it remains `PARTIAL`.
+- The refreshed technical reproducibility manifest freezes evidence commit
+  `f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`, verifies 24 evidence files and
+  five support files, and adds a semantic gate that accepts M closure while
+  requiring strict B2 and realistic far-tap claims to remain withheld. Its
+  JSON/Markdown SHA-256 values are
+  `78359bfa...15c80e / 87023bdc...fcdc3`; all hashes, environment checks, and
+  declared semantic checks pass.

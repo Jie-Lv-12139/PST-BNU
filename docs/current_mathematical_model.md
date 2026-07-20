@@ -1,12 +1,13 @@
 # Current Mathematical Model
 
-Status: IMPLEMENTED CORE AND CASE57 1%-EPSILON GATES PASS; PUBLICATION PROGRAM PARTIAL
+Status: IMPLEMENTED CORE AND CASE57 1%-EPSILON M GATES PASS; STRICT ROBUST B2 AND PUBLICATION PROGRAM PARTIAL
 
 Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
 one- and two-PST gates, the case14 transfer/exactness gate, the case30
 budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
-anytime diagnostics, the case57 four-PST three-tap requested-epsilon
-Kocuk-Luo certificate, the strict case30 Scheme-A B1 truth certificate, the
+anytime diagnostics, the case57 four-PST three-tap deterministic and
+three-scenario requested-epsilon Kocuk-Luo certificates, the strict case30
+Scheme-A B1 truth certificate, the
 controlled case30 two-PST all-leaf Kocuk-Luo exactness gate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, the independent four-scenario case5 Kocuk-Luo/AC truth gate,
@@ -3026,6 +3027,51 @@ in 19 full oracles while Pareto remains open after 24. The implemented full
 method therefore retains both pure dual families without a hybrid master and
 without claiming either family universally dominates.
 
+### Case57 three-scenario one-degree theory-closure result
+
+The same factorized case57 selector is coupled to three second-stage recourse
+blocks with load multipliers `(0.98,1.00,1.02)`, nominal probabilities
+`(0.25,0.50,0.25)`, and a full-L1 total-variation radius of `0.1`. The four
+PSTs remain on cycle branches `(7,6,10,8)`, have zero first-stage cost, and use
+the one-degree three-level domain `{-1,0,1}^4`. A two-candidate original-AC
+screen established zero-tap feasibility and authorized computation, but its
+tap, objectives, bounds, and AC points were firewalled from M.
+
+The frozen 3,600-second run is an informative `PARTIAL` boundary: it produces
+valid LB `37506.445597784`, strict Luo `PASS`, 55 spatial nodes, 198 CGLP rows,
+and 25,967 leaf-dual rows, but no all-scenario AC incumbent under the 60-second
+recovery cap. The isolated recovery changes only the AC cap to `300 s` and the
+outer wall to `7200 s`. It closes in `2157.915 s` at nonzero tap
+`(0,1,1,-1)`, with solver-backed LB/AC-feasible robust UB
+`37460.154498136 / 37682.229531378` and relative gap `0.589336%`. Strict Luo,
+integrated Kocuk--Luo, all original-AC checks, and the final nine-node covering
+certificate with three branching oracles pass. Missing dual leaves and leaf
+failures are zero. M evaluates one complete tap vector and no distinct pure
+reference, hence combined access is `1/81 = 1.2346%`; neither Cartesian truth
+nor Cartesian materialization is used.
+
+The independent shared-selector B2 comparator uses one factorized
+direct-disjunction MISOCP, 12 binaries, reused pOBBT, and Gurobi's solver-backed
+MIQCP outer-approximation mode. It selects `(0,-1,-1,1)` and returns LB/physical
+AC UB `37617.225759567 / 37678.118897885`, a `0.161614%` interval. Its AC
+residual is `5.5735e-11` and limit violation is zero. The B2 and M certified
+intervals overlap and their feasible robust objectives differ by `0.01091%`,
+but their taps differ. B2 remains `PARTIAL` under the strict comparator label
+because not every scenario recovery returned the required exact `OPTIMAL`
+status. Thus the closed claim is M's requested-epsilon solver-backed
+Kocuk--Luo chain plus an independent requested-epsilon physical comparator
+interval, not B1 truth, strict B2 closure, exact tap identity, or uniqueness.
+
+This entire one-degree case57 layer is frozen as
+`ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY`. It demonstrates the mathematical
+connection and nonenumerative execution, but it is not physically
+representative far-tap PST evidence. The physical correction is deliberately
+outside this stage: a separate task must use 13 positions, `2.5` degrees per
+step, range `[-15,15]` degrees, a preregistered zero-feasible load/congestion
+stress, a materially superior far tap whose benefit exceeds the certified
+gap, and strict Luo, integrated Kocuk--Luo, AC, and nonenumeration certificates
+all marked `PASS`.
+
 That single-scenario scale crossover has now been executed on official PGLib
 v23.07 `case118` (118 buses, 186 branches, cycle rank 69, source SHA-256
 `b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78`).
@@ -3540,8 +3586,9 @@ uniform across every experiment:
    and original-AC certificate passes at the declared tolerance. The primary
    deterministic and three-scenario case14 rows retain tight tolerances; the
    additional-network case57 row declares `epsilon=0.01` and passes the same
-   certificate chain. The declared epsilon governs the outer and final spatial
-   objective gaps, not AC residuals or dual/CGLP validity.
+   certificate chain. The case57 three-scenario row also closes that full M
+   chain at `0.589336%`. The declared epsilon governs the outer and final
+   spatial objective gaps, not AC residuals or dual/CGLP validity.
 2. A **publication extension benchmark** may be positive at a solver-backed
    lower-to-AC-feasible gap of at most `1%`. It must still have a valid lower
    bound, a nonzero zero-cost AC-feasible tap, strict Luo cut validity, a
@@ -3590,6 +3637,13 @@ independent MIQCP has a `0.496092%` gap at a different tap. Consequently this
 row establishes objective-level epsilon closure and low-access execution on a
 second network, while explicitly withholding exact-tap agreement.
 
+Its three-scenario TV-DRO counterpart closes the same mandatory M chain at
+`0.589336%` after one of 81 complete taps and a nine-node final spatial cover.
+The independent factorized B2 interval overlaps M at `0.161614%` but retains a
+strict `PARTIAL` status because of its per-scenario AC solver-status rule. Both
+rows are one-degree algorithmic evidence only; they do not establish the
+physical value of a realistic far PST position.
+
 ## Physical Interpretation and Technical Reproducibility
 
 The primary case14 fixed-tap audit compares only the zero tap and the selected
@@ -3605,8 +3659,15 @@ therefore loss and generation-cost reduction, not congestion or peak-loading
 relief. Original-AC residual, limit, cycle-placement, zero-cost/nonzero-tap,
 and generation-loss-identity checks all pass.
 
+The case57 `{-1,0,1}` experiments use one degree per level to isolate the
+solver-backed decomposition. They are not claimed as a representative PST
+operating range or as evidence that a far physical tap is valuable. That claim
+requires the separate 13-position, `2.5`-degree, `+/-15`-degree protocol stated
+above; zero-tap feasibility and benefit larger than the certified objective
+gap are mandatory there.
+
 The hash-sealed technical manifest freezes commit
-`402c9feab28868c86f639417108f3097916dea83`, Apple M4 hardware and a four-core
+`f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`, Apple M4 hardware and a four-core
 budget, macOS 26.5.2, Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel
 0.11.1, SciPy 1.18.0, exact package pins, seeds, tolerances, input hashes, and
 all manuscript-evidence hashes. Its status is
@@ -3635,13 +3696,18 @@ The current status is deliberately split:
   epsilon-global M closure for that row: `PARTIAL`;
 - case57 four-PST, 81-vector requested-epsilon M closure: `PASS` at
   `0.557467%`; exact-tap agreement with the independent comparator: `PARTIAL`;
+- case57 three-scenario, 81-vector requested-epsilon M closure: `PASS` at
+  `0.589336%` with `1/81` access; requested-epsilon B2 interval: `PASS`;
+  strict B2 AC-status label: `PARTIAL`;
 - case57 matched pure-transfer ablation: `PASS`; Pareto/full complete-oracle
   reduction `33.333%`; combined-touch reduction: `NO`;
 - primary fixed-tap power-system interpretation: `PASS`;
 - hash-sealed technical reproducibility package: `PASS`; public-release
   metadata: `PARTIAL`;
 - broad multi-network speed advantage and final TPWRS reviewer readiness:
-  `PARTIAL`.
+  `PARTIAL`;
+- realistic 13-position, `2.5`-degree, `+/-15`-degree far-tap physical-value
+  evidence: `NOT RUN`; all current one-degree rows are theory-closure evidence.
 
 The main remaining gates are:
 
@@ -3658,6 +3724,9 @@ The main remaining gates are:
    complete requested-epsilon M closure on a second network and an independent
    overlapping MIQCP interval, while withholding exact-tap identity. The frozen
    case14 three-scenario row and its three timed repetitions are complete.
+   The case57 three-scenario row now adds strict/integrated M closure and an
+   overlapping independent B2 interval without B1 enumeration. The B2 row's
+   strict AC-status label remains partial and is not promoted.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. The case14 four-PST pure-transfer gate now
    supplies one positive result: full closes in 19 calls while baseline remains
@@ -3684,6 +3753,8 @@ The main remaining gates are:
    both are `PARTIAL_WIDER_DOMAIN_SCALING`. The positive case57 three-level row
    resolves the immediate additional-network blocker, but it does not establish
    broad large-network speed superiority.
+   The one-degree case57 rows are frozen at this algorithmic scope and will not
+   be enlarged or repeated to substitute for the separate realistic-tap test.
 4. **Uncertainty and DRO value.** The generic spatial G4 implementation exists,
    but its registered plans are blocked: they use the wrong case30 PST step and
    uncertainty mechanism, still resolve certificate/recovery reserve to zero, demand
@@ -3701,6 +3772,11 @@ The main remaining gates are:
    This closes one case30 stress-distribution value claim; distributional
    transfer/sensitivity remains part of the submission evidence rather than a
    reason to reinterpret the blocked G4 plans.
+   Separately, realistic PST evidence now requires a preregistered 13-position
+   (`2.5` degrees per step, `+/-15` degrees) zero-feasible congestion-stress
+   case with a far-tap gain larger than the certified gap and every strict M,
+   AC, and nonenumeration certificate passing. That work belongs to the next
+   task; it is not inferred from the frozen one-degree theory rows.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final

@@ -8,8 +8,8 @@ STEM = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1"
 RAW = STEM.with_suffix(".json")
 REPORT = STEM.with_suffix(".md")
 EXPECTED_SHA256 = {
-    RAW: "1a5c7855b9f244ee510bba57624cc5f990c9f48908dc3c3b1a72070c12445855",
-    REPORT: "c804674e2316ae8f3be8fc4be267cdd2dbad4048ad7d79ae0e8344458611fb2c",
+    RAW: "78359bfa89c4fbd0b43c626489dd5dc56c1818ce2735760d02123eb2ad15c80e",
+    REPORT: "87023bdccd4c5e2d6b09d7445801883ff739c6e2f01150091c1c972c6f7fcdc3",
 }
 
 
@@ -34,7 +34,7 @@ def test_manifest_is_hash_sealed_and_passes_the_technical_gate():
 def test_manifest_rechecks_every_frozen_source_hash():
     record = _load()
     rows = record["evidence_files"] + record["support_files"]
-    assert len(record["evidence_files"]) == 19
+    assert len(record["evidence_files"]) == 24
     assert len(record["support_files"]) == 5
     for row in rows:
         path = ROOT / row["path"]
@@ -60,6 +60,13 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     assert tiers["E11e"] == "SUPPORTING_MATCHED_ABLATION_ROW"
     assert tiers["E11f"] == "SUPPORTING_MATCHED_ABLATION_ROW"
     assert tiers["E11g"] == "SUPPORTING_MATCHED_ABLATION_ROW"
+    assert tiers["E11h"] == (
+        "ROBUST_THEORY_CLOSURE_PASS_PARTIAL_STRICT_COMPARATOR"
+    )
+    assert tiers["E11i"] == "ROBUST_M_EPSILON_GLOBAL_PASS"
+    assert tiers["E11j"] == "ROBUST_B2_INTERVAL_PASS_STRICT_STATUS_PARTIAL"
+    assert tiers["E11k"] == "SUPPORTING_PHYSICAL_PRESCREEN"
+    assert tiers["E11l"] == "SUPPORTING_PARTIAL_SOLVER_BUDGET_BOUNDARY"
     assert record["solver_architecture"]["kocuk_spatial_nodes"] == (
         "CVXPY_CLARABEL"
     )
@@ -81,6 +88,18 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     assert case57_ablation["full_method_full_oracles"] == 2
     assert case57_ablation["combined_taps_all_modes"] == 3
     assert case57_ablation["credited_family"] == "NATIVE_CURRENT_CORE_PARETO"
+    case57_robust = record["paper_metrics"]["case57_robust_three_scenario"]
+    assert case57_robust["claim_scope"] == (
+        "ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY"
+    )
+    assert case57_robust["m_method"]["strict_luo_status"] == "PASS"
+    assert case57_robust["m_method"]["integrated_kocuk_luo_status"] == "PASS"
+    assert case57_robust["m_method"][
+        "full_oracle_and_reference_distinct_taps"
+    ] == 1
+    assert case57_robust["comparison"]["certified_intervals_overlap"]
+    assert not case57_robust["strict_b2_row_pass"]
+    assert not case57_robust["b1_truth_available"]
 
 
 def test_manifest_records_reproducible_seeds_without_claiming_public_release():
@@ -91,6 +110,9 @@ def test_manifest_records_reproducible_seeds_without_claiming_public_release():
     assert record["random_seeds"]["stress_held_out_test"] == 2026073111
     assert record["claim_boundary"]["technical_evidence_package"] == "PASS"
     assert record["claim_boundary"]["public_repository_url"] is None
+    assert record["claim_boundary"]["realistic_far_tap_physical_evidence"] == (
+        "PENDING_SEPARATE_13_POSITION_PROTOCOL"
+    )
     assert not record["claim_boundary"]["submission_ready"]
     assert not record["paper_metrics"]["held_out_policy"][
         "global_cost_certification_complete"

@@ -310,6 +310,44 @@ Artifacts:
   `1bb64cdddc81e9e8c669eeb98cee0579a2bc19000595555582188c56999bd180`,
   and `a83f6c13e18f8edd88051b81e225639d6103f81274ab5f54863919b2441195b3`.
 
+### E11h -- Case57 three-scenario one-degree theory closure: M PASS; strict B2 PARTIAL
+
+Artifacts:
+
+- `results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json`
+- `results/experiments/pglib_case57_pst4_comparators_case57-multiscenario3-rho0p1-eps1pct-full-ac300-cert7200s-core4-recovery-v1.json`
+- `results/experiments/pglib_case57_pst4_comparators_case57-multiscenario3-rho0p1-b2-oa-gap1pct-pobbt1800-misocp1800-ac300-core4-v1.json`
+- the preregistered physical screen and first 60-second-AC `PARTIAL` M boundary
+  referenced and hash-checked by the aggregate.
+
+- The four zero-cost PSTs remain on case57 cycle branches `(7,6,10,8)` with
+  one-degree domain `{-1,0,1}^4`. Three recourse scenarios use load multipliers
+  `(0.98,1.00,1.02)`, nominal probabilities `(0.25,0.50,0.25)`, and full-L1
+  TV radius `0.1`.
+- M selects `(0,1,1,-1)` and closes LB/AC robust UB
+  `37460.154498136 / 37682.229531378`, gap `0.589336%`. Strict Luo,
+  integrated Kocuk--Luo, all three original-AC checks, and the final nine-node
+  certificate with three branching oracles pass. Missing leaves and leaf
+  failures are zero; full and combined access are both `1/81`.
+- Independent factorized B2 selects `(0,-1,-1,1)` and returns LB/physical UB
+  `37617.225759567 / 37678.118897885`, gap `0.161614%`, AC residual
+  `5.5735e-11`, and zero violation. Its interval overlaps M and its feasible
+  objective differs by `0.01091%`; the taps differ.
+- B2 remains `PARTIAL` because not every scenario recovery has the exact
+  solver status required by the strict comparator gate. There is no B1 truth,
+  exact-tap, uniqueness, or strict-B2 claim.
+- Aggregate status is
+  `PASS_M_CLOSURE_AND_REQUESTED_EPSILON_COMPARATOR_INTERVAL__PARTIAL_STRICT_B2_AC_STATUS`.
+  Aggregate/M/B2 JSON SHA-256 values are
+  `38a256b25c0bd647a30ff799b8b2d3cec8ee6c6d30c76630b36dd3720ea4bee9`,
+  `8008cd6dfa055d627f7f2dd63eded841ec47ebb9a6d65ac3f3dd2403378e98f9`,
+  and `269981f0c76f039568cf28055a504947b2a365b309a951fa82293ec8e2216b93`.
+- Claim scope is `ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY`. These rows are not
+  representative far-tap physical evidence. That evidence requires the
+  separate 13-position, `2.5`-degree-per-step, `+/-15`-degree protocol with
+  zero-tap feasibility, far-tap benefit larger than the certified gap, and all
+  strict M/AC/nonenumeration certificates passing.
+
 ### E12 -- Primary-case physical interpretation: PASS
 
 Artifacts:
@@ -340,16 +378,16 @@ Artifacts:
 
 - Status is
   `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`.
-- The manifest freezes commit `402c9feab28868c86f639417108f3097916dea83`,
+- The manifest freezes commit `f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`,
   Apple M4 hardware with a four-core experiment budget, macOS 26.5.2,
   Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel 0.11.1, and SciPy
   1.18.0.
 - It verifies exact package pins, solver ownership boundaries, seeds,
-  tolerances, five source/protocol inputs, and 19 manuscript evidence files,
-  including the case57 requested-epsilon M/direct pair and matched ablation.
+  tolerances, five source/protocol inputs, and all frozen manuscript evidence
+  files, including the deterministic and robust case57 M/comparator records.
 - JSON/Markdown SHA-256 values are
-  `1a5c7855b9f244ee510bba57624cc5f990c9f48908dc3c3b1a72070c12445855`
-  and `c804674e2316ae8f3be8fc4be267cdd2dbad4048ad7d79ae0e8344458611fb2c`.
+  `78359bfa89c4fbd0b43c626489dd5dc56c1818ce2735760d02123eb2ad15c80e`
+  and `87023bdccd4c5e2d6b09d7445801883ff739c6e2f01150091c1c972c6f7fcdc3`.
 - Public repository URL and author/affiliation/funding metadata remain user
   inputs and therefore keep the release layer partial.
 
@@ -358,6 +396,9 @@ Artifacts:
 1. Replace author, affiliation, funding, and public-repository placeholders.
 2. Complete the final IEEE reference/claim-integrity audit and independent
    power-system, methodology, and adversarial reviewer checks.
+3. Complete the separate preregistered 13-position, `2.5`-degree-per-step,
+   `+/-15`-degree physical experiment with zero-tap feasibility, far-tap gain
+   larger than the certified gap, and all strict M/AC/nonenumeration gates.
 
 Resolved blocker: the zero-start direct Gurobi nonconvex MIQCP now supplies a
 mutually supported global discrete-AC comparison without changing the proposed

@@ -15,7 +15,7 @@ import gurobipy as gp
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1.json"
-EVIDENCE_FREEZE_COMMIT = "402c9feab28868c86f639417108f3097916dea83"
+EVIDENCE_FREEZE_COMMIT = "f4c8b7d98816dc4ef79809c0d7d710bb40f1562a"
 
 
 @dataclass(frozen=True)
@@ -170,6 +170,48 @@ FROZEN_FILES = (
         "SUPPORTING_MATCHED_ABLATION_ROW",
     ),
     FrozenFile(
+        "E11h",
+        "results/experiments/"
+        "pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json",
+        "38a256b25c0bd647a30ff799b8b2d3cec8ee6c6d30c76630b36dd3720ea4bee9",
+        "case57 three-scenario one-degree M closure and B2 interval aggregate",
+        "ROBUST_THEORY_CLOSURE_PASS_PARTIAL_STRICT_COMPARATOR",
+    ),
+    FrozenFile(
+        "E11i",
+        "results/experiments/pglib_case57_pst4_comparators_"
+        "case57-multiscenario3-rho0p1-eps1pct-full-ac300-cert7200s-"
+        "core4-recovery-v1.json",
+        "8008cd6dfa055d627f7f2dd63eded841ec47ebb9a6d65ac3f3dd2403378e98f9",
+        "case57 three-scenario requested-epsilon Kocuk-Luo M source row",
+        "ROBUST_M_EPSILON_GLOBAL_PASS",
+    ),
+    FrozenFile(
+        "E11j",
+        "results/experiments/pglib_case57_pst4_comparators_"
+        "case57-multiscenario3-rho0p1-b2-oa-gap1pct-pobbt1800-misocp1800-"
+        "ac300-core4-v1.json",
+        "269981f0c76f039568cf28055a504947b2a365b309a951fa82293ec8e2216b93",
+        "case57 independent robust requested-epsilon B2 interval source row",
+        "ROBUST_B2_INTERVAL_PASS_STRICT_STATUS_PARTIAL",
+    ),
+    FrozenFile(
+        "E11k",
+        "results/experiments/"
+        "pglib_case57_pst4_multiscenario3_two_candidate_ac_screen_v1.json",
+        "f24b628804c071a87f626d84624f1ce2cfc88426f4d2a175de3a119849b231a2",
+        "firewalled zero-feasible physical compute-authorization screen",
+        "SUPPORTING_PHYSICAL_PRESCREEN",
+    ),
+    FrozenFile(
+        "E11l",
+        "results/experiments/pglib_case57_pst4_comparators_"
+        "case57-multiscenario3-rho0p1-eps1pct-full-cert3600s-core4-v1.json",
+        "27a517bc4816f17edf9b96c506f52d3435a87bc2e8ad5b532f7c8c1a8bc9f37d",
+        "case57 first-run AC-recovery budget boundary",
+        "SUPPORTING_PARTIAL_SOLVER_BUDGET_BOUNDARY",
+    ),
+    FrozenFile(
         "E12",
         "results/experiments/pglib_case14_pst4_physical_interpretation_v1.json",
         "6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b",
@@ -238,6 +280,7 @@ def main() -> None:
     case57_m = evidence_payloads["E11b"]
     case57_direct = evidence_payloads["E11c"]
     case57_ablation = evidence_payloads["E11d"]
+    case57_robust = evidence_payloads["E11h"]
     physical = evidence_payloads["E12"]
     stress_protocol = support_payloads["S4"]
 
@@ -264,6 +307,9 @@ def main() -> None:
         ),
         "case57_transfer_ablation_pass": _case57_transfer_ablation_pass(
             case57_ablation,
+        ),
+        "case57_robust_theory_closure_pass": (
+            _case57_robust_theory_closure_pass(case57_robust)
         ),
         "physical_interpretation_pass": (
             physical["status"] == "PASS_PHYSICAL_INTERPRETATION"
@@ -302,11 +348,15 @@ def main() -> None:
             ),
             "public_repository_url": None,
             "author_affiliation_and_funding_metadata": "PENDING_USER",
+            "realistic_far_tap_physical_evidence": (
+                "PENDING_SEPARATE_13_POSITION_PROTOCOL"
+            ),
             "submission_ready": False,
             "reason": (
                 "all technical evidence, inputs, versions, seeds, tolerances, "
-                "and hashes are frozen; public release and author metadata are "
-                "administrative submission inputs not inferred by code"
+                "and hashes are frozen; one-degree case57 rows are theory-only; "
+                "realistic far-tap evidence and public release metadata remain "
+                "outside this freeze"
             ),
         },
         "hardware": {
@@ -374,6 +424,12 @@ def main() -> None:
             "case57_direct_miqcp_gap_tolerance": case57_direct[
                 "configuration"
             ]["relative_gap_tolerance"],
+            "case57_robust_outer_and_spatial_relative_gap_tolerance": 0.01,
+            "case57_robust_direct_relative_gap_tolerance": 0.01,
+            "case57_robust_ac_recovery_seconds": 300.0,
+            "case57_robust_claim_scope": (
+                "ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY"
+            ),
             "held_out_initial_retry_tail_ac_seconds": [
                 stress_protocol["initial_ac_time_limit_seconds"],
                 stress_protocol["retry_ac_time_limit_seconds"],
@@ -472,6 +528,22 @@ def main() -> None:
                     ]
                 ),
             },
+            "case57_robust_three_scenario": {
+                "status": case57_robust["status"],
+                "claim_scope": case57_robust["claim_scope"],
+                "physical_publication_status": case57_robust[
+                    "physical_publication_status"
+                ],
+                "m_method": case57_robust["m"],
+                "b2_interval": case57_robust["b2"],
+                "comparison": case57_robust["comparison"],
+                "strict_b2_row_pass": case57_robust["checks"][
+                    "strict_b2_row_pass"
+                ],
+                "b1_truth_available": case57_robust["checks"][
+                    "b1_truth_available"
+                ],
+            },
             "held_out_policy": {
                 "saa_tap": held_out["policies"]["saa_rho0"]["tap_vector"],
                 "dro_tap": held_out["policies"]["dro_rho0p2"]["tap_vector"],
@@ -501,6 +573,9 @@ def main() -> None:
             "case57_transfer_ablation_aggregate": (
                 "experiments/"
                 "build_pglib_case57_pst4_pure_transfer_ablation.py"
+            ),
+            "case57_robust_closure_aggregate": (
+                "experiments/build_pglib_case57_multiscenario3_closure.py"
             ),
             "direct_global_comparator": (
                 "experiments/run_discrete_acopf_comparator.py"
@@ -679,6 +754,48 @@ def _case57_epsilon_pass(m_record, direct_record):
         and direct["tap_vector"] != method["tap_vector"]
         and intervals_overlap
         and objective_difference / abs(direct["objective"]) < 0.001
+    )
+
+
+def _case57_robust_theory_closure_pass(row):
+    m = row["m"]
+    b2 = row["b2"]
+    checks = row["checks"]
+    return (
+        row["status"]
+        == (
+            "PASS_M_CLOSURE_AND_REQUESTED_EPSILON_COMPARATOR_INTERVAL__"
+            "PARTIAL_STRICT_B2_AC_STATUS"
+        )
+        and row["claim_scope"] == "ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY"
+        and row["physical_publication_status"]
+        == "NOT_FAR_TAP_PHYSICAL_EVIDENCE"
+        and row["tap_cost"] == 0.0
+        and row["pst_on_cycle"]
+        and checks["m_algorithm_closure_pass"]
+        and checks["b2_requested_epsilon_physical_interval_pass"]
+        and checks["certified_intervals_overlap"]
+        and checks["no_cartesian_materialization"]
+        and checks["no_exhaustive_truth_use"]
+        and not checks["strict_b2_row_pass"]
+        and not checks["b1_truth_available"]
+        and m["status"] == "PASS"
+        and m["strict_luo_status"] == "PASS"
+        and m["integrated_kocuk_luo_status"] == "PASS"
+        and m["gap_percent"] <= 1.0
+        and m["certificate_spatial_nodes"] >= 9
+        and m["branching_oracles"] >= 3
+        and m["missing_dual_leaves"] == 0
+        and not m["leaf_parametric_failures"]
+        and m["ac_balance_residual"] <= 1e-6
+        and m["max_limit_violation"] <= 1e-6
+        and m["full_oracle_and_reference_distinct_taps"] == 1
+        and b2["status"] == "PARTIAL"
+        and b2["gap_percent"] <= 1.0
+        and b2["ac_balance_residual"] <= 1e-6
+        and b2["max_limit_violation"] <= 1e-6
+        and row["comparison"]["objective_difference_below_0p1_percent"]
+        and not row["comparison"]["tap_vectors_match"]
     )
 
 
