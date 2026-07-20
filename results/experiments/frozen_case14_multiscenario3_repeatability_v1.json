@@ -1,0 +1,82 @@
+{
+  "protocol": "frozen_case14_multiscenario3_repeatability_v1",
+  "verification_status": "VERIFIED",
+  "status": "PASS_REPRODUCIBILITY_N3",
+  "sample_count": 3,
+  "run_configuration_sha256": "6b6765a0b901b5b6166d786b79cfa38ee1d0f6aeb4682ccd10f3a3b989d8f868",
+  "solver_architecture": {
+    "ordinary_obbt": "GUROBI_NATIVE_ONE_MODEL_PER_SPATIAL_NODE",
+    "kocuk_spatial_nodes": "CLARABEL",
+    "leaf_parametric_dual_rows": "CLARABEL",
+    "bnu_cglp": "CLARABEL",
+    "luo_aggregation": "CLARABEL"
+  },
+  "sources": [
+    {
+      "repeat": 1,
+      "artifact": "results/experiments/pglib_case14_pst4_comparators_transfer-multiscenario3-combined-certificate-core4.json",
+      "sha256": "b352e178f64c080decfcfa2ef5984d53a966a5232ce205948bcb5c8cdb15a8f9",
+      "m_wall_seconds": 385.58738766703755
+    },
+    {
+      "repeat": 2,
+      "artifact": "results/experiments/pglib_case14_pst4_comparators_validation-case14-multiscenario3-frozen-repeat2-core4.json",
+      "sha256": "3272c5ab3d9a7aa0d116cb9485a6abb4c83afef54d0f90d0f974442a49c7f0ca",
+      "m_wall_seconds": 362.28339766699355
+    },
+    {
+      "repeat": 3,
+      "artifact": "results/experiments/pglib_case14_pst4_comparators_validation-case14-multiscenario3-frozen-repeat3-core4.json",
+      "sha256": "05d2fb81f87df0a13fb6a4f26ad48701a9503b7bf3d27d62c99ce57e544c15f0",
+      "m_wall_seconds": 344.29898574994877
+    }
+  ],
+  "identical_algorithm_outputs": {
+    "status": "PASS",
+    "selected_tap_vector": [-1, -1, 1, 1],
+    "objective": 2180.8137543469065,
+    "lower_bound": 2180.813739151421,
+    "upper_bound": 2180.8137543469065,
+    "relative_gap": 6.967805238977469e-9,
+    "master_iteration_count": 19,
+    "scenario_oracle_call_count": 60,
+    "full_oracle_distinct_tap_count": 19,
+    "combined_full_oracle_and_reference_tap_count": 25,
+    "spatial_node_count": 66,
+    "main_loop_spatial_node_count": 57,
+    "certificate_spatial_node_count": 9,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "termination_reason": "gap_tolerance",
+    "maximum_ac_balance_residual_mva": 6.768146480400172e-11,
+    "maximum_ac_limit_violation": 0.0
+  },
+  "timing_seconds": {
+    "values": [385.58738766703755, 362.28339766699355, 344.29898574994877],
+    "mean": 364.056590361327,
+    "median": 362.28339766699355,
+    "minimum": 344.29898574994877,
+    "maximum": 385.58738766703755,
+    "sample_standard_deviation": 20.701236496045,
+    "coefficient_of_variation": 0.056862688505,
+    "range_fraction_of_median": 0.113967137835
+  },
+  "checks": {
+    "all_top_level_pass": true,
+    "all_m_rows_pass": true,
+    "all_match_frozen_b1_tap_and_objective": true,
+    "all_strict_luo_pass": true,
+    "all_integrated_kocuk_luo_pass": true,
+    "all_final_branching_certificates_pass": true,
+    "all_physical_ac_checks_pass": true,
+    "all_algorithmic_counts_identical": true,
+    "all_run_configurations_identical": true
+  },
+  "claim_boundary": {
+    "mathematical_reproducibility": "PASS",
+    "runtime_reproducibility": "PASS_DESCRIPTIVE_N3",
+    "combined_access_fraction": 0.30864197530864196,
+    "thirty_percent_access_gate": "PARTIAL_ONE_TAP_ABOVE_LIMIT",
+    "tpwrs_readiness": "PARTIAL_REQUIRES_BROADER_CASE_EVIDENCE"
+  }
+}

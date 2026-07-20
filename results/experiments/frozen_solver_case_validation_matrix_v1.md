@@ -36,6 +36,8 @@ large-network all-leaf transfer cost as the limiting stage, not ordinary OBBT.
 
 Neither preflight authorizes a longer unchanged retry or an independent B1
 truth sweep. Case118 is also withheld because the preregistered progression
-requires a viable case57 row first. The next experiment class is consolidation
-and timed repetition of already closed rows, not another solver migration or a
-blind scale run.
+requires a viable case57 row first. Three identical end-to-end repetitions of
+the closed case14 three-scenario row subsequently pass; see
+`frozen_case14_multiscenario3_repeatability_v1.json/.md`. The next experiment
+class is manuscript evidence and comparator consolidation, not another solver
+migration or a blind scale run.

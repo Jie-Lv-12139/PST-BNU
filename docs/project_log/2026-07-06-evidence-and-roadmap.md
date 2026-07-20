@@ -4549,3 +4549,23 @@ large run for a valid decomposition.
   records the two exact case14 closures and both bounded negative scale rows.
   Overall broader-case closure remains `PARTIAL`; this is a validation result,
   not a trigger to reopen the frozen solver architecture.
+
+## 2026-07-20 Frozen Case14 Three-Scenario Repeatability
+
+- Three end-to-end runs share the identical configuration hash
+  `6b6765a0...d8f868`. Each independently executes the M master/oracle loop,
+  all leaf/CGLP work, selected-tap AC checks, and the final nine-node spatial
+  certificate; only the sealed independent B1 truth table is reused.
+- All three are exactly identical in every algorithmic output: nonzero tap
+  `(-1,-1,1,1)`, LB/UB `2180.813739151 / 2180.813754347`, relative gap
+  `6.968e-9`, 19 master iterations, 60 scenario oracles, 66 total spatial
+  nodes, 25 combined tap touches, strict Luo `PASS`, integrated Kocuk-Luo
+  `PASS`, and physical AC `PASS`.
+- M wall times are `385.587`, `362.283`, and `344.299 s`. Median is
+  `362.283 s`, mean `364.057 s`, sample standard deviation `20.701 s`, and
+  coefficient of variation `5.69%`. These are descriptive `n=3` reproducibility
+  statistics, not a significance claim.
+- The repeatability artifact is
+  `results/experiments/frozen_case14_multiscenario3_repeatability_v1.json/.md`.
+  Reproducibility is `PASS`, while the separate `25/81 = 30.86%` access gate
+  and broader-case TPWRS readiness remain `PARTIAL`.

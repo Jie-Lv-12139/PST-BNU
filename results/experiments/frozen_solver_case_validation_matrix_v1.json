@@ -128,6 +128,8 @@
     "case57_unchanged_full_run_authorized": false,
     "case118_run_authorized": false,
     "reason": "The bounded preflights do not support a high-probability full closure under the unchanged frozen configuration. No independent B1 truth or longer unchanged retry is launched.",
-    "next_experiment_class": "CONSOLIDATE_CLOSED_ROWS_AND_TIMED_REPETITIONS"
+    "closed_case14_repeatability_status": "PASS_REPRODUCIBILITY_N3",
+    "closed_case14_repeatability_artifact": "results/experiments/frozen_case14_multiscenario3_repeatability_v1.json",
+    "next_experiment_class": "MANUSCRIPT_EVIDENCE_AND_COMPARATOR_CONSOLIDATION"
   }
 }
