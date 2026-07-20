@@ -1,0 +1,226 @@
+{
+  "all_certificate_chains_pass": true,
+  "artifact_references": {
+    "baseline": {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-ablation-baseline-matched-cert1200s-core4.json",
+      "sha256": "ed2a96103a8a73de147acb2d25d63c190724d71bbc03c2e3f9ae069074bb5f32"
+    },
+    "case14_ablation": {
+      "path": "results/experiments/pglib_case14_pst4_pure_transfer_ablation.json",
+      "sha256": "8c6a9d3521ce1bdfe83babc50b4083183dc46b3a6fd37d6ea739bd967695fe32"
+    },
+    "direct": {
+      "path": "results/experiments/pglib_case57_pst4_direct_discrete_acopf_comparator_b3start_gap0p5_v1.json",
+      "sha256": "b243d3a547fbd369f40db771de4b8f6a0538bfde95b5bb5081c3b0f923b8bc1e"
+    },
+    "fractional": {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-ablation-fractional-matched-cert1200s-core4.json",
+      "sha256": "a83f6c13e18f8edd88051b81e225639d6103f81274ab5f54863919b2441195b3"
+    },
+    "full": {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json",
+      "sha256": "87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2"
+    },
+    "pareto": {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-ablation-pareto-matched-cert1200s-core4.json",
+      "sha256": "1bb64cdddc81e9e8c669eeb98cee0579a2bc19000595555582188c56999bd180"
+    }
+  },
+  "baseline_full_oracle_count": 3,
+  "case": "pglib_opf_case57_ieee",
+  "case14_credited_family": "ORDER3_EXACT_FRACTIONAL_REANCHOR",
+  "case57_credited_family": "NATIVE_CURRENT_CORE_PARETO",
+  "claim_scope": "CASE57_PST4_REQUESTED_EPSILON_TRANSFER_ABLATION",
+  "combined_distinct_tap_count_all_modes": 3,
+  "combined_touch_reduction_status": "NO_REDUCTION_ALL_MODES_TOUCH_3",
+  "common_solution_pass": true,
+  "cross_network_family_complementarity_status": "PASS",
+  "cut_family_isolation_pass": true,
+  "dataset_version": "v23.07",
+  "declared_relative_gap_tolerance": 0.01,
+  "forbidden_claims": [
+    "reduction in total distinct tap touches on case57",
+    "fractional reanchoring is the source of the case57 reduction",
+    "exact tap identity or uniqueness on case57",
+    "broad runtime or large-network superiority"
+  ],
+  "fractional_full_oracle_count": 3,
+  "fractional_wall_reduction_fraction": -0.11091780616730573,
+  "full_method_full_oracle_count": 2,
+  "full_method_full_oracle_reduction_fraction": 0.33333333333333337,
+  "full_method_wall_reduction_fraction": 0.07455946882887732,
+  "hybrid_status": "NOT_RUN_THEORY_PURITY",
+  "identity_pass": true,
+  "independent_comparator_pass": true,
+  "matched_configuration_pass": true,
+  "pareto_full_oracle_count": 2,
+  "pareto_full_oracle_reduction_fraction": 0.33333333333333337,
+  "pareto_wall_reduction_fraction": 0.0841973261396578,
+  "permitted_interpretation": "On case57, native Pareto transfer replaces one of three full AC/Kocuk tap oracles while preserving the same requested-epsilon certificate; together with case14, the two pure cut families show complementary network-dependent value.",
+  "pst_branch_indices": [
+    7,
+    6,
+    10,
+    8
+  ],
+  "pst_endpoints": [
+    [
+      8,
+      9
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      9,
+      12
+    ],
+    [
+      9,
+      10
+    ]
+  ],
+  "pst_on_cycle": true,
+  "publication_scale_status": "PASS_CASE57_PST4_MATCHED_PURE_TRANSFER_ABLATION",
+  "rows": [
+    {
+      "ac_balance_residual": 5.564996834643113e-11,
+      "algorithm_status": "PASS",
+      "certificate_spatial_nodes": 3,
+      "combined_distinct_tap_count": 3,
+      "full_oracle_distinct_tap_count": 3,
+      "integrated_kocuk_luo_status": "PASS",
+      "lower_bound": 37390.91356012621,
+      "master_iterations": 3,
+      "max_limit_violation": 0.0,
+      "mode": "baseline",
+      "partition_baseline_cut_count": 0,
+      "partition_fractional_cut_count": 0,
+      "partition_pareto_cut_count": 0,
+      "reference_distinct_tap_count": 0,
+      "relative_gap_fraction": 0.005574671037871918,
+      "strict_luo_status": "PASS",
+      "tap_vector": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "termination_reason": "gap_tolerance",
+      "upper_bound": 37600.52411290724,
+      "wall_seconds": 914.0714372500079,
+      "wrapper_status": "PARTIAL_M_ONLY_NO_B1_ROW"
+    },
+    {
+      "ac_balance_residual": 5.564996834643113e-11,
+      "algorithm_status": "PASS",
+      "certificate_spatial_nodes": 3,
+      "combined_distinct_tap_count": 3,
+      "full_oracle_distinct_tap_count": 2,
+      "integrated_kocuk_luo_status": "PASS",
+      "lower_bound": 37390.91356012621,
+      "master_iterations": 2,
+      "max_limit_violation": 0.0,
+      "mode": "pareto",
+      "partition_baseline_cut_count": 1,
+      "partition_fractional_cut_count": 0,
+      "partition_pareto_cut_count": 2,
+      "reference_distinct_tap_count": 1,
+      "relative_gap_fraction": 0.005574671037871918,
+      "strict_luo_status": "PASS",
+      "tap_vector": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "termination_reason": "gap_tolerance",
+      "upper_bound": 37600.52411290724,
+      "wall_seconds": 837.1090663329232,
+      "wrapper_status": "PARTIAL_M_ONLY_NO_B1_ROW"
+    },
+    {
+      "ac_balance_residual": 5.564996834643113e-11,
+      "algorithm_status": "PASS",
+      "certificate_spatial_nodes": 3,
+      "combined_distinct_tap_count": 3,
+      "full_oracle_distinct_tap_count": 3,
+      "integrated_kocuk_luo_status": "PASS",
+      "lower_bound": 37390.91356012621,
+      "master_iterations": 3,
+      "max_limit_violation": 0.0,
+      "mode": "fractional",
+      "partition_baseline_cut_count": 2,
+      "partition_fractional_cut_count": 175,
+      "partition_pareto_cut_count": 0,
+      "reference_distinct_tap_count": 2,
+      "relative_gap_fraction": 0.005574671037871918,
+      "strict_luo_status": "PASS",
+      "tap_vector": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "termination_reason": "gap_tolerance",
+      "upper_bound": 37600.52411290724,
+      "wall_seconds": 1015.4582357499748,
+      "wrapper_status": "PARTIAL_M_ONLY_NO_B1_ROW"
+    },
+    {
+      "ac_balance_residual": 5.564996834643113e-11,
+      "algorithm_status": "PASS",
+      "certificate_spatial_nodes": 3,
+      "combined_distinct_tap_count": 3,
+      "full_oracle_distinct_tap_count": 2,
+      "integrated_kocuk_luo_status": "PASS",
+      "lower_bound": 37390.91356012621,
+      "master_iterations": 2,
+      "max_limit_violation": 0.0,
+      "mode": "full",
+      "partition_baseline_cut_count": 1,
+      "partition_fractional_cut_count": 175,
+      "partition_pareto_cut_count": 2,
+      "reference_distinct_tap_count": 1,
+      "relative_gap_fraction": 0.005574671037871918,
+      "strict_luo_status": "PASS",
+      "tap_vector": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "termination_reason": "gap_tolerance",
+      "upper_bound": 37600.52411290724,
+      "wall_seconds": 845.9187564169988,
+      "wrapper_status": "PARTIAL_M_ONLY_NO_B1_ROW"
+    }
+  ],
+  "source_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+  "status": "PASS",
+  "tap_cost": 0.0,
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "tpwrs_readiness": "PARTIAL_NO_BROAD_RUNTIME_SUPERIORITY_CLAIM"
+}

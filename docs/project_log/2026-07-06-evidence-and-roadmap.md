@@ -4816,3 +4816,51 @@ large run for a valid decomposition.
   the PGLib case57 input, and passes every hash, semantic, environment, and
   solver-boundary check. JSON/Markdown SHA-256 values are
   `7e6750a3...fac1cc6 / 18cb6cf1...ad2fc1`.
+
+## 2026-07-20 Case57 Matched Pure-Transfer Ablation
+
+- The next heavy experiment targets the causal reviewer question exposed by
+  the positive case57 row: whether its two full tap oracles result from
+  inherited-partition transfer or merely from an easy instance. No case118
+  escalation or new relaxation is introduced. The four rows retain the same
+  case57 network, placement hash, four cycle PSTs, `{-1,0,1}^4` domain, zero
+  tap cost, `epsilon=0.01`, 1,200-second cap, 31-node spatial setting,
+  order-two perspective pool, reused four-thread Gurobi OBBT, and Clarabel
+  leaf/CGLP/Luo path.
+- An initial baseline diagnostic accidentally left ordinary OBBT at one thread.
+  It is excluded from evidence. The formal baseline was rerun with the full
+  row's four-thread OBBT setting; only transfer mode and its required reference
+  rounds differ among the matched rows.
+- Baseline, Pareto-only, fractional-only, and full all select `(0,1,1,1)` and
+  return the identical LB/AC UB `37390.913560126 / 37600.524112907`, relative
+  gap `0.557467%`. Every row passes strict Luo, integrated Kocuk-Luo, a final
+  branching certificate, complete leaf accounting, and original-AC physics.
+- Baseline uses three distinct full tap oracles in `914.071 s`. Pareto-only
+  uses two in `837.109 s`; fractional-only uses three in `1015.458 s`; full
+  uses two in `845.919 s`. Pareto and full therefore reduce expensive full
+  oracle calls by `33.333%`; their observed wall reductions are `8.420%` and
+  `7.456%`, respectively.
+- Every mode still has three combined distinct tap touches. This is evidence
+  that a fractional selector reference and its inherited leaf duals can
+  replace one complete AC/Kocuk oracle, not evidence of fewer total touches.
+  It must not be reported as a `3 -> 2` total-access reduction.
+- Family isolation is exact: baseline has no cross-tap partition cuts;
+  Pareto-only has one inherited baseline and two native current/core Pareto
+  cuts; fractional-only has two inherited baselines and 175 exact fractional
+  cuts; full has one baseline, two Pareto, and 175 fractional cuts. Thus
+  case57 credits the native Pareto family, not fractional reanchoring.
+- The cross-network interpretation is complementary rather than universal:
+  case14 requires order-three fractional reanchoring to close in 19 full
+  oracles while Pareto remains open after 24, whereas case57 Pareto closes in
+  two and fractional-only needs three. Retaining both pure dual families is
+  therefore empirically justified without a hybrid master.
+- The aggregate artifact is
+  `pglib_case57_pst4_pure_transfer_ablation_v1.json/.md`, status
+  `PASS_CASE57_PST4_MATCHED_PURE_TRANSFER_ABLATION`. Aggregate JSON/Markdown
+  SHA-256 values are `511892c0...fc58032 / 71ca821a...975d5a`; matched
+  baseline/Pareto/fractional JSON hashes are
+  `ed2a9610...bb5f32 / 1bb64cdd...bd180 / a83f6c13...1195b3`.
+- The independent case57 MIQCP interval remains the comparator boundary. Its
+  tap differs from M, so this ablation supports requested-epsilon objective
+  closure and transfer-family attribution, not exact tap identity, uniqueness,
+  or broad runtime superiority.
