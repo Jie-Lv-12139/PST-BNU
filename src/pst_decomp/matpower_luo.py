@@ -63,6 +63,7 @@ from .matpower_perspective import (
     MatpowerPerspectiveOBBTPool,
     MatpowerPerspectiveRecourseCut,
     MatpowerPerspectiveRootFloor,
+    PERSPECTIVE_SOLVER_RECOVERY_PROFILES,
     build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
     solve_matpower_perspective_recourse_cut,
@@ -249,6 +250,7 @@ class MatpowerLuoResult:
     continuation_budget_oracle_count: int = 0
     selected_perspective_master_cut_count: int = 0
     selected_perspective_oracle_cut_count: int = 0
+    selected_perspective_solver_recovered_cut_count: int = 0
     selected_perspective_solver_failure_count: int = 0
     selected_perspective_time_limit_count: int = 0
     selected_perspective_work_seconds: float = 0.0
@@ -2241,6 +2243,11 @@ def solve_matpower_luo_decomposition(
         ),
         selected_perspective_oracle_cut_count=sum(
             oracle.selected_perspective_cut is not None
+            for oracle in oracles
+        ),
+        selected_perspective_solver_recovered_cut_count=sum(
+            oracle.selected_perspective_cut is not None
+            and oracle.selected_perspective_cut.numerical_profile != "default"
             for oracle in oracles
         ),
         selected_perspective_solver_failure_count=sum(
@@ -4399,31 +4406,45 @@ def _solve_selected_perspective_cut(
             remaining_wall_seconds,
         )
     )
-    cut_start = time.perf_counter()
-    try:
-        cut = solve_matpower_perspective_recourse_cut(
-            context.study,
-            context.study.selector_layout.encode(tap_vector),
-            bounds=build_matpower_root_bounds(context.study),
-            parametric_obbt_cuts=pobbt_cuts,
-            time_limit_seconds=cut_limit,
-        )
-    except PerspectiveTimeLimit:
-        return None, "TIME_LIMIT", time.perf_counter() - cut_start
-    except PerspectiveSolverFailure:
-        return None, "SOLVER_FAILURE", time.perf_counter() - cut_start
     y = context.study.selector_layout.encode(tap_vector)
-    value = cut.value(y)
-    tolerance = 1e-6 * max(1.0, abs(cut.primal_objective), abs(value))
-    if (
-        cut.solver_status not in SOLVED_STATUSES
-        or not math.isfinite(value)
-        or not math.isfinite(cut.dual_objective_gap)
-        or cut.dual_objective_gap > 1e-4
-        or value > cut.primal_objective + tolerance
-    ):
-        return None, "CERTIFICATE_FAILURE", time.perf_counter() - cut_start
-    return cut, "PASS", time.perf_counter() - cut_start
+    bounds = build_matpower_root_bounds(context.study)
+    cut_start = time.perf_counter()
+    deadline = cut_start + cut_limit
+    last_status = "SOLVER_FAILURE"
+    for numerical_profile in PERSPECTIVE_SOLVER_RECOVERY_PROFILES:
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0.0:
+            return None, "TIME_LIMIT", time.perf_counter() - cut_start
+        try:
+            cut = solve_matpower_perspective_recourse_cut(
+                context.study,
+                y,
+                bounds=bounds,
+                parametric_obbt_cuts=pobbt_cuts,
+                time_limit_seconds=remaining,
+                numerical_profile=numerical_profile,
+            )
+        except PerspectiveTimeLimit:
+            return None, "TIME_LIMIT", time.perf_counter() - cut_start
+        except PerspectiveSolverFailure:
+            last_status = "SOLVER_FAILURE"
+            continue
+        value = cut.value(y)
+        tolerance = 1e-6 * max(
+            1.0,
+            abs(cut.primal_objective),
+            abs(value),
+        )
+        if (
+            cut.solver_status in SOLVED_STATUSES
+            and math.isfinite(value)
+            and math.isfinite(cut.dual_objective_gap)
+            and cut.dual_objective_gap <= 1e-4
+            and value <= cut.primal_objective + tolerance
+        ):
+            return cut, "PASS", time.perf_counter() - cut_start
+        last_status = "CERTIFICATE_FAILURE"
+    return None, last_status, time.perf_counter() - cut_start
 
 
 def _solve_perspective_only_oracle(

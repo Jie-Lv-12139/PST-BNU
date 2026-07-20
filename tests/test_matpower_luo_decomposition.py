@@ -1237,6 +1237,47 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             "luo_selected_perspective_dual_cut",
         )
 
+    def test_selected_perspective_cut_recovers_with_balanced_profile(self):
+        study = build_case5_study()
+        context = SimpleNamespace(study=study)
+        failed = SimpleNamespace(
+            solver_status="optimal",
+            primal_objective=100.0,
+            dual_objective_gap=1.0,
+            numerical_profile="default",
+            value=lambda _y: 99.0,
+        )
+        recovered = SimpleNamespace(
+            solver_status="optimal",
+            primal_objective=100.0,
+            dual_objective_gap=1e-6,
+            numerical_profile="balanced_equilibration",
+            value=lambda _y: 99.0,
+        )
+        with patch.object(
+            matpower_luo,
+            "solve_matpower_perspective_recourse_cut",
+            side_effect=(failed, recovered),
+        ) as solve_cut:
+            cut, status, _wall = matpower_luo._solve_selected_perspective_cut(
+                context,
+                (0,),
+                (),
+                remaining_wall_seconds=10.0,
+            )
+
+        self.assertIs(cut, recovered)
+        self.assertEqual(status, "PASS")
+        self.assertEqual(solve_cut.call_count, 2)
+        self.assertEqual(
+            solve_cut.call_args_list[0].kwargs["numerical_profile"],
+            "default",
+        )
+        self.assertEqual(
+            solve_cut.call_args_list[1].kwargs["numerical_profile"],
+            "balanced_equilibration",
+        )
+
     def test_selected_perspective_cut_lifts_cglp_complement_region(self):
         study = build_case5_study(taps=(-1, 0, 1))
         layout = study.selector_layout

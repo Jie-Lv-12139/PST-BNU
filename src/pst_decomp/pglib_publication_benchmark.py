@@ -2023,6 +2023,21 @@ def _luo_row(result: MatpowerLuoResult):
             else ()
         ) + (
             ((
+                "selected_perspective_solver_recovered_cut",
+                getattr(
+                    result,
+                    "selected_perspective_solver_recovered_cut_count",
+                    0,
+                ),
+            ),)
+            if getattr(
+                result,
+                "selected_perspective_solver_recovered_cut_count",
+                0,
+            )
+            else ()
+        ) + (
+            ((
                 "selected_perspective_solver_failure",
                 getattr(
                     result,
