@@ -810,6 +810,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 23.0,
                 max_wall_seconds=11.0,
                 ac_solver_threads=3,
+                relative_gap_tolerance=0.01,
                 ac_objective_ceiling=99.5,
             )
 
@@ -821,6 +822,13 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         self.assertEqual(
             [call.kwargs["max_wall_seconds"] for call in solve_spatial.call_args_list],
             [7.0, 11.0],
+        )
+        self.assertEqual(
+            [
+                call.kwargs["relative_gap_tolerance"]
+                for call in solve_spatial.call_args_list
+            ],
+            [1e-7, 0.01],
         )
         self.assertEqual(
             [
@@ -846,6 +854,33 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
                 for call in solve_spatial.call_args_list
             ],
             [None, 99.5],
+        )
+
+    def test_declared_epsilon_reaches_branching_certificate_task(self):
+        task = luo_module._ScenarioOracleTask(
+            context=_context(),
+            tap_vector=(0,),
+            method="M",
+            max_spatial_nodes=31,
+            oracle_ac_time_limit_seconds=5.0,
+            max_wall_seconds=None,
+            wall_deadline=None,
+            ac_solver_threads=1,
+            branching_certificate=True,
+            main_oracle_relative_gap_tolerance=0.01,
+        )
+        sentinel = object()
+        with patch.object(
+            luo_module,
+            "_solve_branching_certificate_oracle",
+            return_value=sentinel,
+        ) as solve_certificate:
+            result = luo_module._execute_scenario_oracle_task(task)
+
+        self.assertIs(result, sentinel)
+        self.assertEqual(
+            solve_certificate.call_args.kwargs["relative_gap_tolerance"],
+            0.01,
         )
 
 

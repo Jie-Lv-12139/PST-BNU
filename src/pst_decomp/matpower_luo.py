@@ -2673,6 +2673,9 @@ def _execute_scenario_oracle_task(task):
             ac_solver_threads=task.ac_solver_threads,
             obbt_solver_name=task.obbt_solver_name,
             obbt_solver_threads=task.obbt_solver_threads,
+            relative_gap_tolerance=(
+                task.main_oracle_relative_gap_tolerance
+            ),
             use_leaf_parametric_cuts=task.use_leaf_parametric_cuts,
             leaf_parametric_wall_fraction=(
                 task.leaf_parametric_wall_fraction
@@ -4746,6 +4749,7 @@ def _solve_branching_certificate_oracle(
     ac_solver_threads=1,
     obbt_solver_name="CLARABEL",
     obbt_solver_threads=1,
+    relative_gap_tolerance=1e-6,
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
@@ -4776,7 +4780,7 @@ def _solve_branching_certificate_oracle(
         context.study,
         tap_vector,
         root_bounds=build_matpower_root_bounds(context.study),
-        relative_gap_tolerance=1e-6,
+        relative_gap_tolerance=relative_gap_tolerance,
         angle_tolerance=1e-12,
         max_nodes=max(3, max_spatial_nodes or 3),
         min_solved_nodes=3,
