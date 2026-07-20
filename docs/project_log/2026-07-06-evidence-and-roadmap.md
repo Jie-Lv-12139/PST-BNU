@@ -4613,3 +4613,31 @@ large run for a valid decomposition.
   both five-level rows at `PARTIAL_WIDER_DOMAIN_SCALING`: the three-PST row
   closes near enumeration, while the four-PST row has low access but an open
   global gap.
+
+## 2026-07-20 Direct Global Discrete-AC Comparator Pilot
+
+- The next experiment is chosen by manuscript evidence value rather than bus
+  count. The dominant blocker is a mutually supported global discrete-AC
+  comparator, so no additional case57/case118 or unchanged five-level M run is
+  started.
+- `matpower_discrete_acopf.py` adds an independent exact one-hot rectangular-
+  voltage MIQCP. Binary-voltage product graphs activate one constant-angle AC
+  branch quadratic per local PST level. It uses only `sum_p |T_p|` selector
+  binaries, does not materialize the Cartesian tap product, and obtains its
+  lower bound from Gurobi's nonconvex spatial solver. This comparator neither
+  generates nor strengthens any M cut; the frozen Clarabel Kocuk/leaf/Luo path
+  is unchanged.
+- On PGLib case5 with one three-level PST, the direct model is globally optimal
+  at nonzero tap `(-1)`, objective `15364.675343349`, and matches all three
+  independent fixed-tap AC solves. Its fixed-nonzero-selector objective also
+  matches the existing exact AC model within `1e-11`. Tests prohibit a call to
+  `tap_vectors()` during this solve.
+- A bounded case14 four-PST pilot starts from the already declared M/B1 tap
+  `(-1,-1,1,1)`. Fixing those four selectors reproduces the existing AC
+  objective `2176.139429978` within `4e-12` and passes the physical audit. With
+  selectors free, four threads and a `120 s` limit, the direct MIQCP returns the
+  same tap and objective, a solver lower bound `2176.040105578`, and relative
+  gap `4.56425e-5` after 168,410 nodes. This is `PARTIAL`, but the positive and
+  already narrow global-bound trajectory authorizes one reproducible formal
+  run after the comparator code is committed; it does not authorize unrelated
+  large-case experiments.

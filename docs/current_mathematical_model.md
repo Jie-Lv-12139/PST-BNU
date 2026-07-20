@@ -48,6 +48,7 @@ second-stage AC/SOCP recourse equations.
 | Mainline parameterized perspective, native canonical-SOCP dual-face selection, and pOBBT rows `R y + Q x >= s` | `parametric_obbt.py`, `matpower_perspective.py`, `matpower_perspective_dual_selection.py`, `matpower_perspective_anchors.py`, `matpower_perspective_solver.py` |
 | All-`y` spatial-leaf hard/complete recourse dual rows, inherited-partition reference separation, feasibility regions, full-leaf CGLP, transfer matrix, and registered ablation | `matpower_leaf_parametric.py`, `matpower_cut_transfer.py`, `matpower_partition_transfer_ablation.py`, `matpower_perspective.py`, `matpower_cglp.py`, `matpower_luo.py` |
 | PST first-stage selector and tap-dependent second-stage AC/SOCP coefficients | `matpower_network.py`, `matpower_socp.py`, `matpower_acopf.py`, `matpower_direct_disjunction.py` |
+| Independent exact discrete-PST AC comparator, used only for mutually supported global-solver validation | `matpower_discrete_acopf.py`, `experiments/run_discrete_acopf_comparator.py` |
 | Ring terminal closure for raw dual rows, BNU/CGLP, Kocuk spatial BNB, and strict Luo connection | `ring_socp_node.py`, `ring_socp_duals.py`, `ring_spatial_bnb.py`, `ring_benders_cglp.py`, `ring_benders_decomposition.py` |
 | Deterministic and robust B0/B1 global-AC reference certificates | `pglib_truth_audit.py`, `pglib_robust_ac_audit.py`, `pglib_truth_reference.py` |
 | Common B0-B5/M experiment surface, named cases, artifacts, and CLI | `pglib_publication_benchmark.py`, `pglib_small_case_matrix.py`, `experiments/run_pglib_small_case_matrix.py` |
@@ -88,6 +89,48 @@ This applies to deterministic and robust exhaustive truth and narrowly scoped
 small-domain audit tests. B2-B5/M
 construct neither variables, cuts, floors, anchors, nor stopping limits from
 that product.
+
+## Independent Direct Discrete-AC Comparator
+
+The publication comparison path now also has an independent, exact nonconvex
+MIQCP formulation. It is not part of M and exports no cut, dual row, bound, or
+incumbent to the Kocuk--Luo algorithm. For each PST `p`, local tap `k`, and
+rectangular endpoint-voltage component `x` with finite bounds `[l,u]`, it uses
+
+```text
+x_{p,k} = y_{p,k} x
+l y_{p,k} <= x_{p,k} <= u y_{p,k}
+x-u(1-y_{p,k}) <= x_{p,k} <= x-l(1-y_{p,k}).
+```
+
+Because `y` is binary, these four linear rows are the exact binary-continuous
+product graph. For a PST branch, the exact rectangular AC branch-flow
+quadratics are written separately at each constant tap angle and summed:
+
+```text
+P_ij = sum_k P_ij,k(e_i,p,k, f_i,p,k, e_j,p,k, f_j,p,k),
+Q_ij = sum_k Q_ij,k(e_i,p,k, f_i,p,k, e_j,p,k, f_j,p,k).
+```
+
+At a one-hot solution, all inactive local voltages are zero and the selected
+quadratic is exactly the existing fixed-tap AC equation. Thus no trigonometric
+approximation and no complete tap-vector disjunction is introduced. The model
+has `sum_p |T_p|` binaries and never calls `tap_vectors()`; its Cartesian count
+is reported only as a denominator. Gurobi `NonConvex=2` supplies the incumbent,
+global `ObjBound`, and spatial MIQCP termination status. The returned voltage
+and generation point is independently re-audited through the fixed-tap AC
+physics.
+
+This comparator has a deliberately narrow role. A `PASS` requires Gurobi
+`OPTIMAL`, the requested global gap, a finite ordered lower bound, the AC
+physical audit, zero tap cost, a nonzero selected tap, and agreement with the
+declared reference tap/objective when supplied. A time-limited incumbent is
+reported as `PARTIAL` even if it agrees with M. Fixed-selector tests establish
+objective/physics equivalence with `solve_fixed_tap_acopf`; a case5 test also
+matches the independent B1 optimum while monkey-patching Cartesian tap
+materialization to fail. This comparison does not alter the frozen rule that
+Kocuk spatial nodes, leaf-parametric SOCP duals, BNU/CGLP, and Luo aggregation
+remain on the audited Clarabel path.
 
 ## Factorized Perspective Recourse And pOBBT
 
