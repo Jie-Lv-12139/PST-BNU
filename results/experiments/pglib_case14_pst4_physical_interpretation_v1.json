@@ -1,0 +1,243 @@
+{
+  "baseline": {
+    "active_generator_count": 1,
+    "branch_active_loss_mw": 15.977136995180274,
+    "generation_minus_load_mw": 15.977136995180445,
+    "lower_bound": 2178.0802372923345,
+    "max_limit_violation": 0.0,
+    "max_power_balance_residual_mva": 7.320402150583821e-13,
+    "maximum_loading_branch_index": 1,
+    "maximum_loading_ratio": 0.6480755657102952,
+    "maximum_voltage_pu": 1.0599999999955583,
+    "minimum_voltage_pu": 1.006656260977241,
+    "objective": 2178.080428260151,
+    "pst_branches": [
+      {
+        "branch_index": 1,
+        "from_active_power_mw": 82.58274463937502,
+        "from_apparent_power_mva": 82.95367241091779,
+        "from_bus": 1,
+        "loading_ratio": 0.6480755657102952,
+        "phase_shift_deg": 0.0,
+        "to_active_power_mw": -79.24925821024794,
+        "to_apparent_power_mva": 79.2519463603873,
+        "to_bus": 5
+      },
+      {
+        "branch_index": 2,
+        "from_active_power_mw": 72.53057063047896,
+        "from_apparent_power_mva": 72.53884098900801,
+        "from_bus": 2,
+        "loading_ratio": 0.5002678688897104,
+        "phase_shift_deg": 0.0,
+        "to_active_power_mw": -70.21092799854131,
+        "to_apparent_power_mva": 70.49428753685513,
+        "to_bus": 3
+      },
+      {
+        "branch_index": 0,
+        "from_active_power_mw": 192.39439235573758,
+        "from_apparent_power_mva": 192.50430915967803,
+        "from_bus": 1,
+        "loading_ratio": 0.4078481126264365,
+        "phase_shift_deg": 0.0,
+        "to_active_power_mw": -186.00773368705208,
+        "to_apparent_power_mva": 187.10386785222806,
+        "to_bus": 2
+      },
+      {
+        "branch_index": 3,
+        "from_active_power_mw": 53.51605924447027,
+        "from_apparent_power_mva": 53.558306558838694,
+        "from_bus": 2,
+        "loading_ratio": 0.33897662379011834,
+        "phase_shift_deg": 0.0,
+        "to_active_power_mw": -51.954779075680506,
+        "to_apparent_power_mva": 52.06125364121436,
+        "to_bus": 4
+      }
+    ],
+    "relative_gap": 8.767711891118435e-08,
+    "runtime_seconds": 7.69863486289978,
+    "tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "total_generation_mw": 274.97713699518044,
+    "total_load_mw": 259.0
+  },
+  "checks": {
+    "all_psts_on_cycles": true,
+    "both_fixed_tap_solves_optimal": true,
+    "frozen_objectives_reproduced": true,
+    "generation_loss_identity_pass": true,
+    "nonzero_zero_cost_selected_tap": true,
+    "objective_and_loss_both_decrease": true,
+    "original_ac_physics_pass": true,
+    "selected_peak_loading_remains_within_rating": true,
+    "single_dispatching_generator_in_both_points": true
+  },
+  "claim_scope": "fixed-tap original-AC postprocessing of the frozen primary tap; not a new tap search, lower-bound certificate, or master cut",
+  "command": "experiments/run_case14_physical_interpretation.py",
+  "comparison": {
+    "baseline_tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "branch_active_loss_change_fraction": -0.01533729832904716,
+    "branch_active_loss_change_mw": -0.245046116539136,
+    "maximum_loading_change": 0.0824379485004273,
+    "objective_change": -1.940998281854263,
+    "objective_change_fraction": -0.0008911508760972298,
+    "pst_from_active_power_changes_mw": [
+      10.642476144771663,
+      3.8790055536377963,
+      -10.887522261310835,
+      -10.973643808808127
+    ],
+    "selected_tap_vector": [
+      -1,
+      -1,
+      1,
+      1
+    ]
+  },
+  "configuration": {
+    "baseline_tap": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "case_path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "gurobi_seed": 0,
+    "objective_match_tolerance": 1e-06,
+    "physical_tolerance": 1e-06,
+    "pst_branch_indices": [
+      1,
+      2,
+      0,
+      3
+    ],
+    "relative_gap_tolerance": 1e-07,
+    "selected_tap": [
+      -1,
+      -1,
+      1,
+      1
+    ],
+    "step_deg": 1.0,
+    "tap_cost": 0.0,
+    "tap_values": [
+      -1,
+      0,
+      1
+    ],
+    "threads": 4,
+    "time_limit_seconds_per_tap": 120.0
+  },
+  "environment": {
+    "declared_threads": 4,
+    "gurobi": [
+      13,
+      0,
+      2
+    ],
+    "machine": "arm64",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.7"
+  },
+  "generated_at_utc": "2026-07-20T06:19:10.450071+00:00",
+  "git_commit_used_for_run": "c12486b09de1fe12216d9aa892bc751eb506cdbd",
+  "interpretation": {
+    "boundary": "The maximum branch loading rises but remains below its rating; the primary benefit is loss and generation-cost reduction, not peak-loading relief.",
+    "mechanism": "The selected phase shifts reroute loop flow from branches 1-2 and 2-4 toward branches 1-5 and 2-3. With one generator dispatching, the lower required generation equals the lower network active loss."
+  },
+  "network": {
+    "branch_count": 20,
+    "bus_count": 14,
+    "cycle_rank": 7,
+    "dataset_version": "v23.07",
+    "name": "pglib_opf_case14_ieee",
+    "pst_branches_on_cycles": true,
+    "source_path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "source_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+  },
+  "process_wall_seconds": 18.249776541953906,
+  "schema_version": "case14_pst4_physical_interpretation_v1",
+  "selected": {
+    "active_generator_count": 1,
+    "branch_active_loss_mw": 15.732090878641138,
+    "generation_minus_load_mw": 15.732090878641088,
+    "lower_bound": 2176.1392752930146,
+    "max_limit_violation": 0.0,
+    "max_power_balance_residual_mva": 3.205945797365762e-13,
+    "maximum_loading_branch_index": 1,
+    "maximum_loading_ratio": 0.7305135142107225,
+    "maximum_voltage_pu": 1.0599999999954661,
+    "minimum_voltage_pu": 1.0071829090192908,
+    "objective": 2176.139429978297,
+    "pst_branches": [
+      {
+        "branch_index": 1,
+        "from_active_power_mw": 93.22522078414669,
+        "from_apparent_power_mva": 93.50572981897248,
+        "from_bus": 1,
+        "loading_ratio": 0.7305135142107225,
+        "phase_shift_deg": -1.0,
+        "to_active_power_mw": -88.9979500429804,
+        "to_apparent_power_mva": 89.13501358125721,
+        "to_bus": 5
+      },
+      {
+        "branch_index": 2,
+        "from_active_power_mw": 76.40957618411676,
+        "from_apparent_power_mva": 76.4232321688333,
+        "from_bus": 2,
+        "loading_ratio": 0.5270567735781606,
+        "phase_shift_deg": -1.0,
+        "to_active_power_mw": -73.83827611898529,
+        "to_apparent_power_mva": 74.24065816005448,
+        "to_bus": 3
+      },
+      {
+        "branch_index": 0,
+        "from_active_power_mw": 181.50687009442674,
+        "from_apparent_power_mva": 181.57766968795028,
+        "from_bus": 1,
+        "loading_ratio": 0.38469845272870823,
+        "phase_shift_deg": 1.0,
+        "to_active_power_mw": -175.82375408975633,
+        "to_apparent_power_mva": 176.60922274107838,
+        "to_bus": 2
+      },
+      {
+        "branch_index": 3,
+        "from_active_power_mw": 42.54241543566214,
+        "from_apparent_power_mva": 42.54728039555569,
+        "from_bus": 2,
+        "loading_ratio": 0.269286584781998,
+        "phase_shift_deg": 1.0,
+        "to_active_power_mw": -41.553556294585555,
+        "to_apparent_power_mva": 41.57037253947848,
+        "to_bus": 4
+      }
+    ],
+    "relative_gap": 7.108243163905027e-08,
+    "runtime_seconds": 10.539823055267334,
+    "tap_vector": [
+      -1,
+      -1,
+      1,
+      1
+    ],
+    "total_generation_mw": 274.7320908786411,
+    "total_load_mw": 259.0
+  },
+  "status": "PASS_PHYSICAL_INTERPRETATION",
+  "tracked_worktree_clean": true
+}

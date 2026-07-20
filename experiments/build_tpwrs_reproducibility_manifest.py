@@ -1,0 +1,563 @@
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import importlib.metadata
+import json
+import os
+import platform
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+import gurobipy as gp
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1.json"
+EVIDENCE_FREEZE_COMMIT = "c12486b09de1fe12216d9aa892bc751eb506cdbd"
+
+
+@dataclass(frozen=True)
+class FrozenFile:
+    evidence_id: str
+    path: str
+    sha256: str
+    role: str
+    claim_tier: str
+
+
+FROZEN_FILES = (
+    FrozenFile(
+        "E1",
+        "results/experiments/pglib_case14_pst4_matched_cut_transfer_matrix_"
+        "order2-face3-i19-r6-certificate-core4-native-current-3600s.json",
+        "65f3d0ddce308278b3d4c3fafe2202f0d2b3a01601b1ecfe41c1751aa41d1663",
+        "primary deterministic four-PST Kocuk-Luo certificate",
+        "CORE_EPSILON_GLOBAL_PASS",
+    ),
+    FrozenFile(
+        "E2",
+        "results/experiments/"
+        "pglib_case14_pst4_direct_discrete_acopf_comparator_zero_start_v1.json",
+        "f76fb3738433991b0853609c1bb28244241007dc5edce639c6ba226f58c0d7cb",
+        "zero-start independent global discrete-AC comparator",
+        "CORE_COMPARATOR_PASS",
+    ),
+    FrozenFile(
+        "E3",
+        "results/experiments/pglib_case14_pst4_pure_transfer_ablation.json",
+        "8c6a9d3521ce1bdfe83babc50b4083183dc46b3a6fd37d6ea739bd967695fe32",
+        "baseline, Pareto, fractional, and full transfer ablation",
+        "MECHANISM_PASS",
+    ),
+    FrozenFile(
+        "E4a",
+        "results/experiments/pglib_case14_pst4_comparators_"
+        "transfer-multiscenario3-combined-certificate-core4.json",
+        "b352e178f64c080decfcfa2ef5984d53a966a5232ce205948bcb5c8cdb15a8f9",
+        "three-scenario nonzero-radius Kocuk-Luo certificate",
+        "CORE_EPSILON_GLOBAL_PASS",
+    ),
+    FrozenFile(
+        "E4b",
+        "results/experiments/frozen_case14_multiscenario3_repeatability_v1.json",
+        "46cc0602fb9fb2c0ec12f2a00631d16da1c0621c94eec7239bdf979c90bc1c2b",
+        "three-run deterministic repeatability aggregate",
+        "REPRODUCIBILITY_PASS_N3",
+    ),
+    FrozenFile(
+        "E5",
+        "results/experiments/pglib_case30_pst2_comparators_"
+        "complete-recourse-2f0d43b-b1-m-core2-1200s.json",
+        "9e81265d53d3e119d6f73acf1b354e6c1d6fc11612af095a3212e205b16a5b8e",
+        "case30 two-PST exactness but enumerative boundary",
+        "CORRECTNESS_PASS_ENUMERATIVE",
+    ),
+    FrozenFile(
+        "E8a",
+        "results/experiments/"
+        "pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111.json",
+        "8f910c4969135228e66564174eaec333d2fc4024e785c12b54cc83b11e95e283",
+        "formal disjoint calibration and held-out policy result",
+        "PHYSICAL_POLICY_PASS_LIMITED_SCOPE",
+    ),
+    FrozenFile(
+        "E8b",
+        "results/experiments/"
+        "pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111_checkpoint.json",
+        "c9d7fa35cff482fff05e197f21805d65f2ea6334d2da2e3506af2c4c21625697",
+        "held-out row-level AC audit checkpoint",
+        "SUPPORTING_RAW_ROWS",
+    ),
+    FrozenFile(
+        "E8c",
+        "results/experiments/"
+        "pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111_scenario_manifest.json",
+        "3da28e832e927bff802362176bc1b7d0f2b6b12634534f279f2c99592405d46d",
+        "held-out scenario-factor manifest",
+        "SUPPORTING_SPLIT_FIREWALL",
+    ),
+    FrozenFile(
+        "E9",
+        "results/experiments/frozen_case14_wider_tap_validation_v1.json",
+        "10dbc9bb53d7ab6bacdab52152272faa612e359198536c9ea8f8feee13370317",
+        "five-level wider-domain boundary aggregate",
+        "PARTIAL_BOUNDARY_EVIDENCE",
+    ),
+    FrozenFile(
+        "E10",
+        "results/experiments/frozen_case14_pst5_one_percent_validation_v1.json",
+        "5b66716cd7785e4d3c4d265010d6c664fd57bee1161f4d0e13a25d71543f2c75",
+        "five-PST one-percent publication benchmark",
+        "BENCHMARK_PASS_PARTIAL_EPSILON_GLOBAL",
+    ),
+    FrozenFile(
+        "E11",
+        "results/experiments/frozen_solver_case_validation_matrix_v1.json",
+        "fae05dcf899ac17a2503c0a63d69eb1ce057d1c6dd033da50a4368d052b6c03f",
+        "case14, case30, and case57 positive/negative boundary matrix",
+        "PARTIAL_BROADER_CASE_CLOSURE",
+    ),
+    FrozenFile(
+        "E12",
+        "results/experiments/pglib_case14_pst4_physical_interpretation_v1.json",
+        "6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b",
+        "zero-versus-selected fixed-tap AC loss and loop-flow interpretation",
+        "PHYSICAL_INTERPRETATION_PASS",
+    ),
+)
+
+SUPPORT_FILES = (
+    FrozenFile(
+        "S1",
+        "requirements-conic.txt",
+        "4aabc66f07275516f3c689381e0e6bbfa914f18fceeb779213bfb5d4e2e3f50f",
+        "exact Python dependency pins",
+        "SOFTWARE_INPUT",
+    ),
+    FrozenFile(
+        "S2",
+        "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+        "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+        "PGLib-OPF v23.07 case14 input",
+        "DATA_INPUT",
+    ),
+    FrozenFile(
+        "S3",
+        "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+        "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+        "PGLib-OPF v23.07 case30 input",
+        "DATA_INPUT",
+    ),
+    FrozenFile(
+        "S4",
+        "experiments/pglib_case30_stress_protocol.json",
+        "0ee987e2f403c0047c919c3f15e46116431bce02f0e96dea2455669b91ce65c4",
+        "preregistered case30 stress protocol",
+        "PROTOCOL_INPUT",
+    ),
+)
+
+
+def main() -> None:
+    evidence_rows, evidence_payloads = _load_frozen_files(FROZEN_FILES)
+    support_rows, support_payloads = _load_frozen_files(SUPPORT_FILES)
+    requirements = _parse_requirements(ROOT / "requirements-conic.txt")
+    installed = {
+        name: importlib.metadata.version(name) for name in requirements
+    }
+    software_pins_match = installed == requirements
+
+    primary = evidence_payloads["E1"]
+    direct = evidence_payloads["E2"]
+    ablation = evidence_payloads["E3"]
+    robust = evidence_payloads["E4a"]
+    repeatability = evidence_payloads["E4b"]
+    held_out = evidence_payloads["E8a"]
+    wider = evidence_payloads["E9"]
+    five_pst = evidence_payloads["E10"]
+    broader = evidence_payloads["E11"]
+    physical = evidence_payloads["E12"]
+    stress_protocol = support_payloads["S4"]
+
+    semantic_checks = {
+        "primary_all_certificates_pass": _primary_pass(primary),
+        "direct_global_comparator_pass": _direct_pass(direct),
+        "pure_transfer_ablation_pass": _ablation_pass(ablation),
+        "robust_certificate_pass": _robust_pass(robust),
+        "repeatability_n3_pass": _repeatability_pass(repeatability),
+        "held_out_limited_scope_pass": _held_out_pass(held_out),
+        "wider_boundary_remains_partial": (
+            wider["status"] == "PARTIAL_WIDER_DOMAIN_SCALING"
+        ),
+        "five_pst_tiered_status_exact": five_pst["status"] == (
+            "PASS_PUBLICATION_BENCHMARK_AT_1PCT__"
+            "PARTIAL_EPSILON_GLOBAL_M_CLOSURE"
+        ),
+        "broader_case_boundary_remains_partial": (
+            broader["status"] == "PARTIAL_BROADER_CASE_CLOSURE"
+        ),
+        "physical_interpretation_pass": (
+            physical["status"] == "PASS_PHYSICAL_INTERPRETATION"
+            and all(physical["checks"].values())
+        ),
+    }
+    environment_checks = {
+        "python_version_matches_runs": platform.python_version() == "3.12.7",
+        "arm64_machine": platform.machine() == "arm64",
+        "logical_cpu_count_matches": os.cpu_count() == 10,
+        "gurobi_version_matches_runs": list(gp.gurobi.version()) == [13, 0, 2],
+        "dependency_pins_match": software_pins_match,
+        "freeze_commit_exists": _git_commit_exists(EVIDENCE_FREEZE_COMMIT),
+    }
+    hashes_pass = all(
+        row["hash_verified"] for row in evidence_rows + support_rows
+    )
+    technical_pass = (
+        hashes_pass
+        and all(semantic_checks.values())
+        and all(environment_checks.values())
+    )
+    record = {
+        "schema_version": "tpwrs_reproducibility_manifest_v1",
+        "status": (
+            "PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__"
+            "PARTIAL_PUBLIC_RELEASE_METADATA"
+            if technical_pass
+            else "PARTIAL_TECHNICAL_REPRODUCIBILITY_PACKAGE"
+        ),
+        "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "evidence_freeze_commit": EVIDENCE_FREEZE_COMMIT,
+        "claim_boundary": {
+            "technical_evidence_package": (
+                "PASS" if technical_pass else "PARTIAL"
+            ),
+            "public_repository_url": None,
+            "author_affiliation_and_funding_metadata": "PENDING_USER",
+            "submission_ready": False,
+            "reason": (
+                "all technical evidence, inputs, versions, seeds, tolerances, "
+                "and hashes are frozen; public release and author metadata are "
+                "administrative submission inputs not inferred by code"
+            ),
+        },
+        "hardware": {
+            "model": "MacBook Air (Mac16,12)",
+            "processor": "Apple M4",
+            "cpu_cores": 10,
+            "performance_cores": 4,
+            "efficiency_cores": 6,
+            "memory_gib": 24,
+            "declared_experiment_core_budget": 4,
+            "architecture": "arm64",
+            "operating_system": "macOS 26.5.2",
+            "record_scope": (
+                "non-identifying fields from system_profiler on 2026-07-20"
+            ),
+        },
+        "software": {
+            "python": platform.python_version(),
+            "platform": platform.platform(),
+            "gurobi": ".".join(str(value) for value in gp.gurobi.version()),
+            "requirements_file": "requirements-conic.txt",
+            "requirements_sha256": SUPPORT_FILES[0].sha256,
+            "required_versions": requirements,
+            "installed_versions_at_freeze": installed,
+            "all_dependency_pins_match": software_pins_match,
+        },
+        "solver_architecture": {
+            "factorized_master_and_cglp": "SCIPY_MILP_LP",
+            "kocuk_spatial_nodes": "CVXPY_CLARABEL",
+            "leaf_parametric_dual_rows": "CVXPY_CLARABEL",
+            "luo_aggregation": "CLARABEL_PATH_AND_EXACT_TV_LP",
+            "ordinary_obbt": "GUROBI_NATIVE_REUSED_CONVEX_QCP",
+            "fixed_tap_ac_and_global_comparator": "GUROBI_NONCONVEX_QCP_MIQCP",
+            "frozen_boundary": (
+                "Gurobi accelerates ordinary OBBT and independent comparators; "
+                "it does not replace Clarabel spatial or leaf-dual paths"
+            ),
+        },
+        "random_seeds": {
+            "direct_miqcp": direct["configuration"]["gurobi_seed"],
+            "stress_training": stress_protocol["training_seed"],
+            "stress_calibration": stress_protocol["calibration_seed"],
+            "stress_held_out_test": stress_protocol["test_seed"],
+            "case14_three_scenario": (
+                "deterministic load multipliers; no random draw"
+            ),
+        },
+        "numerical_protocol": {
+            "primary_outer_relative_gap_tolerance": 1e-8,
+            "primary_fixed_tap_ac_time_limit_seconds": 60.0,
+            "primary_spatial_node_cap": 127,
+            "primary_max_master_iterations": 19,
+            "primary_max_wall_seconds": 3600.0,
+            "primary_perspective_order": 2,
+            "primary_fractional_reanchor_order": 3,
+            "primary_reference_rounds": 6,
+            "original_ac_physical_tolerance": 1e-6,
+            "primary_direct_miqcp_gap_tolerance": direct["configuration"][
+                "relative_gap_tolerance"
+            ],
+            "five_pst_extension_benchmark_gap_threshold": five_pst["criterion"][
+                "benchmark_gap_threshold_fraction"
+            ],
+            "held_out_initial_retry_tail_ac_seconds": [
+                stress_protocol["initial_ac_time_limit_seconds"],
+                stress_protocol["retry_ac_time_limit_seconds"],
+                stress_protocol["tail_ac_time_limit_seconds"],
+            ],
+            "held_out_confidence_level": stress_protocol["confidence_level"],
+            "held_out_cvar_level": stress_protocol["cvar_level"],
+            "held_out_global_cost_certification_required": False,
+        },
+        "evidence_files": evidence_rows,
+        "support_files": support_rows,
+        "semantic_checks": semantic_checks,
+        "environment_checks": environment_checks,
+        "all_file_hashes_verified": hashes_pass,
+        "paper_metrics": {
+            "primary": {
+                "tap": primary["best_tap_vector"],
+                "lower_bound": primary["lower_bound"],
+                "upper_bound": primary["upper_bound"],
+                "relative_gap": primary["relative_gap"],
+                "full_oracle_taps": primary["full_oracle_distinct_tap_count"],
+                "combined_taps": primary[
+                    "full_oracle_and_reference_distinct_tap_count"
+                ],
+                "wall_seconds": primary["wall_seconds"],
+            },
+            "robust_three_scenario": repeatability["identical_algorithm_outputs"],
+            "five_pst": {
+                "status": five_pst["status"],
+                "m_method": five_pst["m_method"],
+                "direct_miqcp": five_pst["independent_direct_miqcp"],
+            },
+            "held_out_policy": {
+                "saa_tap": held_out["policies"]["saa_rho0"]["tap_vector"],
+                "dro_tap": held_out["policies"]["dro_rho0p2"]["tap_vector"],
+                "test_batch_count": held_out["test_summary"]["batch_count"],
+                "scenarios_per_batch": held_out["test_summary"][
+                    "scenarios_per_batch"
+                ],
+                "paired_cvar": held_out["test_summary"][
+                    "paired_conditional_cvar_comparison"
+                ],
+                "mean_cost_increase_fraction": held_out["test_summary"][
+                    "candidate_mean_cost_increase_fraction"
+                ],
+                "global_cost_certification_complete": held_out["test_summary"][
+                    "global_cost_certification_complete"
+                ],
+            },
+            "physical_interpretation": physical["comparison"],
+        },
+        "reproduction_entrypoints": {
+            "primary": (
+                "experiments/run_pglib_case14_pst4_matched_cut_transfer_matrix.py"
+            ),
+            "transfer_ablation": (
+                "experiments/run_pglib_case14_pst4_transfer_mode_ablation.py"
+            ),
+            "direct_global_comparator": (
+                "experiments/run_discrete_acopf_comparator.py"
+            ),
+            "held_out_protocol": (
+                "experiments/run_pglib_case30_stress_protocol.py"
+            ),
+            "physical_interpretation": (
+                "experiments/run_case14_physical_interpretation.py"
+            ),
+        },
+    }
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT.write_text(
+        json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
+    )
+    digest = hashlib.sha256(OUTPUT.read_bytes()).hexdigest()
+    OUTPUT.with_suffix(".md").write_text(
+        _render(record, digest),
+        encoding="utf-8",
+    )
+    print(json.dumps({
+        "status": record["status"],
+        "evidence_file_count": len(evidence_rows),
+        "support_file_count": len(support_rows),
+        "json": str(OUTPUT),
+        "sha256": digest,
+    }))
+
+
+def _load_frozen_files(specs):
+    rows = []
+    payloads = {}
+    for spec in specs:
+        path = ROOT / spec.path
+        raw = path.read_bytes()
+        actual = hashlib.sha256(raw).hexdigest()
+        payload = json.loads(raw.decode("utf-8")) if path.suffix == ".json" else None
+        rows.append({
+            "evidence_id": spec.evidence_id,
+            "path": spec.path,
+            "sha256": actual,
+            "expected_sha256": spec.sha256,
+            "hash_verified": actual == spec.sha256,
+            "role": spec.role,
+            "claim_tier": spec.claim_tier,
+            "reported_status": (
+                None
+                if payload is None
+                else payload.get(
+                    "status",
+                    payload.get(
+                        "claim_status",
+                        payload.get("execution_status", "HASHED_SUPPORT"),
+                    ),
+                )
+            ),
+        })
+        if payload is not None:
+            payloads[spec.evidence_id] = payload
+    return rows, payloads
+
+
+def _parse_requirements(path):
+    rows = {}
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, version = line.split("==", 1)
+        rows[name] = version
+    return rows
+
+
+def _primary_pass(row):
+    return (
+        row["status"] == "PASS"
+        and row["algorithm_status"] == "PASS"
+        and row["strict_luo_status"] == "PASS"
+        and row["integrated_kocuk_luo_status"] == "PASS"
+        and row["branching_certificate_status"] == "PASS"
+        and row["selected_tap_ac_status"] == "PASS"
+        and row["matches_independent_truth"]
+        and any(row["best_tap_vector"])
+        and row["tap_cost"] == 0.0
+        and not row["active_path_materialized_tap_vectors"]
+        and not row["active_path_uses_exhaustive_truth"]
+    )
+
+
+def _direct_pass(row):
+    return (
+        row["claim_status"] == "PASS_GLOBAL_DISCRETE_AC_COMPARATOR"
+        and row["configuration"]["warm_start_tap"] == [0, 0, 0, 0]
+        and all(row["checks"].values())
+    )
+
+
+def _ablation_pass(row):
+    return (
+        row["status"] == "PASS"
+        and row["hybrid_status"] == "NOT_RUN_THEORY_PURITY"
+        and row["fractional_positive_unvisited_count"]
+        == row["unvisited_target_count"]
+        and row["baseline_oracle_reduction_status"] == "PASS"
+    )
+
+
+def _robust_pass(row):
+    method = next(item for item in row["rows"] if item["method"] == "M")
+    return (
+        row["status"] == "PASS"
+        and method["status"] == "PASS"
+        and method["strict_luo_status"] == "PASS"
+        and method["integrated_kocuk_luo_status"] == "PASS"
+        and method["certificate_spatial_nodes"] >= 9
+        and method["ac_balance_residual"] <= 1e-6
+        and method["max_limit_violation"] <= 1e-6
+        and method["tap_vector"] == row["truth_tap_vector"]
+        and abs(method["objective"] - row["truth_objective"]) <= 1e-6
+        and not method["active_path_materialized_tap_vectors"]
+        and not method["active_path_uses_exhaustive_truth"]
+    )
+
+
+def _repeatability_pass(row):
+    return (
+        row["status"] == "PASS_REPRODUCIBILITY_N3"
+        and row["sample_count"] == 3
+        and all(row["checks"].values())
+    )
+
+
+def _held_out_pass(row):
+    summary = row["test_summary"]
+    comparison = summary["paired_conditional_cvar_comparison"]
+    return (
+        row["status"] == "PASS"
+        and summary["status"] == "PASS"
+        and summary["physical_complete"]
+        and summary["quality_complete"]
+        and not summary["global_cost_certification_complete"]
+        and comparison["confidence_interval_upper"] < 0.0
+    )
+
+
+def _git_commit_exists(commit):
+    return subprocess.run(
+        ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
+        cwd=ROOT,
+        capture_output=True,
+    ).returncode == 0
+
+
+def _render(record, digest):
+    lines = [
+        "# TPWRS Reproducibility Manifest",
+        "",
+        f"Status: **{record['status']}**",
+        f"Evidence freeze commit: `{record['evidence_freeze_commit']}`",
+        f"Manifest JSON SHA-256: `{digest}`",
+        "",
+        "## Environment",
+        "",
+        f"- Hardware: {record['hardware']['model']}, "
+        f"{record['hardware']['processor']}, {record['hardware']['cpu_cores']} "
+        f"cores, {record['hardware']['memory_gib']} GiB; experiments use at most "
+        f"{record['hardware']['declared_experiment_core_budget']} cores.",
+        f"- OS/Python: {record['hardware']['operating_system']} / "
+        f"{record['software']['python']}.",
+        f"- Gurobi/CVXPY/Clarabel/SciPy: {record['software']['gurobi']} / "
+        f"{record['software']['required_versions']['cvxpy']} / "
+        f"{record['software']['required_versions']['clarabel']} / "
+        f"{record['software']['required_versions']['scipy']}.",
+        "",
+        "## Frozen Evidence",
+        "",
+        "| ID | Tier | Status | SHA-256 verified | Role |",
+        "|---|---|---|---|---|",
+    ]
+    for row in record["evidence_files"]:
+        lines.append(
+            f"| {row['evidence_id']} | {row['claim_tier']} | "
+            f"{row['reported_status']} | "
+            f"{'PASS' if row['hash_verified'] else 'FAIL'} | {row['role']} |"
+        )
+    lines.extend((
+        "",
+        "## Claim Boundary",
+        "",
+        "The technical package is frozen and hash verified. The public repository "
+        "URL and author, affiliation, and funding metadata remain pending user "
+        "inputs, so this record does not label the manuscript submission ready.",
+        "",
+    ))
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    main()

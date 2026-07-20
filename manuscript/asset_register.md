@@ -4,11 +4,11 @@
 
 - Working title: **Globally Certified Two-Stage Discrete Phase-Shifting Transformer Optimization with Nonconvex AC Recourse**
 - Intended venue: **IEEE Transactions on Power Systems**
-- Manuscript status: **FOUNDATION DRAFT -- NOT YET SUBMISSION READY**
+- Manuscript status: **TECHNICAL EVIDENCE PACKAGE FROZEN -- FINAL INTEGRITY AND RELEASE WORK PENDING**
 - Language and format: English, IEEE journal LaTeX, numbered IEEE references
 - Physical convention: every PST tap has exactly zero first-stage cost
 - Only physical specialization relative to the mathematical mainline: the PST tap is a first-stage one-hot decision and its exact tap-dependent admittance enters every second-stage AC recourse model
-- Author names, affiliations, funding, solver versions, processor model, and public artifact URL remain placeholders
+- Author names, affiliations, funding, and public artifact URL remain placeholders; solver versions, processor model, tolerances, seeds, and evidence hashes are frozen
 
 ## Defensible central claim
 
@@ -41,6 +41,8 @@ The nearest prior art that must be confronted directly is Aigner et al. (globall
 | Worst-distribution aggregation | Scenario cuts aggregated using the exact ambiguity oracle | `src/pst_decomp/total_variation.py`, `src/pst_decomp/matpower_luo.py` | `tests/test_luo_mehrotra_decomposition.py`, `tests/test_matpower_multiscenario_direct.py` |
 | Strict outer loop | Master, scenario AC/SOCP recourse, cuts, lower/upper bounds, termination | `src/pst_decomp/matpower_luo_master.py`, `src/pst_decomp/matpower_luo.py` | `tests/test_matpower_luo_decomposition.py`, formal certificates |
 | Inherited partition transfer | Re-solve the same selector-affine leaf SOCPs at current/core/fractional references | `src/pst_decomp/matpower_luo.py`, `src/pst_decomp/matpower_cut_transfer.py` | `tests/test_matpower_cut_transfer.py`, `tests/test_case14_pure_transfer_ablation.py` |
+| Fixed-tap physical interpretation | Reconstruct branch flows, active losses, loading, and generation balance from original-AC solutions | `src/pst_decomp/matpower_physical_interpretation.py`, `experiments/run_case14_physical_interpretation.py` | `tests/test_matpower_physical_interpretation.py`, `tests/test_case14_physical_interpretation_artifact.py` |
+| Reproducibility freeze | Hash-check environment, solver boundary, inputs, configurations, and paper evidence | `experiments/build_tpwrs_reproducibility_manifest.py` | `tests/test_tpwrs_reproducibility_manifest.py` |
 | Evidence integrity | PASS/PARTIAL semantics and prevention of claim inflation | `src/pst_decomp/claim_integrity.py`, `src/pst_decomp/readiness_registry.py` | `tests/test_claim_integrity.py`, `tests/test_readiness.py` |
 
 ## Evidence hierarchy
@@ -226,11 +228,67 @@ The one-percent tier is for breadth evidence only. It does not weaken the
 strict primary certificate or permit this row to be called a complete Kocuk--
 Luo closure.
 
+### E11 -- Broader-case validation matrix: PARTIAL boundary evidence
+
+Artifact:
+
+`results/experiments/frozen_solver_case_validation_matrix_v1.json`
+
+- The matrix retains the positive case14 core rows together with bounded
+  negative case30/case57 scale preflights.
+- Case30 four-PST reaches a nonzero AC-feasible incumbent but leaves a
+  `10.0298%` gap; case57 completes only one full oracle and leaves a `0.5789%`
+  gap under its fixed budget.
+- These rows delimit the supported scale claim and are not averaged away or
+  promoted into broad-network superiority.
+
+### E12 -- Primary-case physical interpretation: PASS
+
+Artifacts:
+
+- `results/experiments/pglib_case14_pst4_physical_interpretation_v1.json`
+- `results/experiments/pglib_case14_pst4_physical_interpretation_v1.md`
+
+- Independent fixed-tap AC solves reproduce zero and selected objectives
+  `2178.080428260 / 2176.139429978`.
+- The selected zero-cost tap reduces total branch active loss from
+  `15.977136995` to `15.732090879 MW`, a `0.245046117 MW` or `1.5337%`
+  reduction.
+- PST-branch flow changes show loop-flow transfer from branches 1--2 and 2--4
+  toward 1--5 and 2--3. Maximum loading rises from `64.8076%` to `73.0514%`
+  but remains feasible, so the benefit is loss reduction rather than peak-load
+  relief.
+- Original-AC residuals, limits, cycle placement, zero-cost nonzero tap, and
+  the generation-loss identity all pass.
+- JSON SHA-256:
+  `6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b`.
+
+### E13 -- Technical reproducibility package: PASS; release metadata PARTIAL
+
+Artifacts:
+
+- `results/experiments/tpwrs_reproducibility_manifest_v1.json`
+- `results/experiments/tpwrs_reproducibility_manifest_v1.md`
+
+- Status is
+  `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`.
+- The manifest freezes commit `c12486b09de1fe12216d9aa892bc751eb506cdbd`,
+  Apple M4 hardware with a four-core experiment budget, macOS 26.5.2,
+  Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel 0.11.1, and SciPy
+  1.18.0.
+- It verifies exact package pins, solver ownership boundaries, seeds,
+  tolerances, source inputs, and SHA-256 values for all manuscript evidence.
+- JSON/Markdown SHA-256 values are
+  `edc08f69a206a454dec64ac5b671085f52adb5842873ae2befc44667e8beddfb`
+  and `81f43cf9021d8541a168a292727e3f4a69731196f9a52cd585c0b41cbd47c79e`.
+- Public repository URL and author/affiliation/funding metadata remain user
+  inputs and therefore keep the release layer partial.
+
 ## Submission blockers
 
-1. Freeze hardware, software, solver versions, numerical tolerances, seeds, and public artifact hashes; report work-normalized and wall-clock metrics separately.
-2. Integrate the held-out physical policy result with an explicit non-global OOS cost disclaimer and complete the power-system interpretation.
-3. Replace all author/funding/repository placeholders and perform a final IEEE reference and claim-integrity audit.
+1. Replace author, affiliation, funding, and public-repository placeholders.
+2. Complete the final IEEE reference/claim-integrity audit and independent
+   power-system, methodology, and adversarial reviewer checks.
 
 Resolved blocker: the zero-start direct Gurobi nonconvex MIQCP now supplies a
 mutually supported global discrete-AC comparison without changing the proposed
@@ -242,4 +300,17 @@ solver agreement. Its epsilon-global M status remains explicitly `PARTIAL`;
 an additional-network positive row would strengthen the paper but is no longer
 obtained by forcing every extension below `1e-6`.
 
-Until these blockers are addressed, the correct status is **theory-complete foundation with deterministic and nonzero-radius primary certificates, repeated-run evidence, and a limited-scope held-out policy result**, not a submission-ready computational study.
+Resolved: the fixed-tap physical audit now explains the nonzero tap through
+loop-flow rerouting and a `1.5337%` active-loss reduction, while explicitly
+showing that peak loading does not improve.
+
+Resolved at the technical-package layer: the hash-sealed reproducibility
+manifest freezes the hardware/software environment, solver architecture,
+seeds, tolerances, source hashes, and evidence hashes. Public release metadata
+remains separate and pending.
+
+Until the remaining integrity/release blockers are addressed, the correct
+status is **theory-complete technical evidence package with deterministic and
+nonzero-radius primary certificates, repeated-run evidence, a one-percent
+extension benchmark, and a limited-scope held-out policy result**, not yet a
+submission-ready manuscript.

@@ -3514,6 +3514,38 @@ differ by `1.573e-9`. The consolidated artifact
 `frozen_case14_pst5_one_percent_validation_v1.json/.md` therefore has status
 `PASS_PUBLICATION_BENCHMARK_AT_1PCT__PARTIAL_EPSILON_GLOBAL_M_CLOSURE`.
 
+The `1%` publication tier is an objective-certificate tolerance, not a relaxed
+physics or cut-validity tolerance. The lower bound must remain globally valid,
+the upper bound must remain feasible for the original AC equations, and every
+claimed strict Luo row must still pass its dual/CGLP checks. The primary
+theorem-bearing rows retain their much tighter numerical certificates. No
+further case14 five-PST run is authorized merely to replace `0.424477%` by
+additional decimal closure.
+
+## Physical Interpretation and Technical Reproducibility
+
+The primary case14 fixed-tap audit compares only the zero tap and the selected
+tap `(-1,-1,1,1)` in the original AC model; it performs no tap search and feeds
+no information back to M. It reproduces objectives
+`2178.080428260 / 2176.139429978` and reduces total branch active loss from
+`15.977136995` to `15.732090879 MW`, i.e., by `0.245046117 MW` or `1.5337%`.
+The PST-branch from-end active-flow changes are `+10.642476`, `+3.879006`,
+`-10.887522`, and `-10.973644 MW`, showing loop-flow transfer from branches
+1--2 and 2--4 toward 1--5 and 2--3. Maximum branch loading rises from
+`64.8076%` to `73.0514%` but remains feasible. The correct physical reading is
+therefore loss and generation-cost reduction, not congestion or peak-loading
+relief. Original-AC residual, limit, cycle-placement, zero-cost/nonzero-tap,
+and generation-loss-identity checks all pass.
+
+The hash-sealed technical manifest freezes commit
+`c12486b09de1fe12216d9aa892bc751eb506cdbd`, Apple M4 hardware and a four-core
+budget, macOS 26.5.2, Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel
+0.11.1, SciPy 1.18.0, exact package pins, seeds, tolerances, input hashes, and
+all manuscript-evidence hashes. Its status is
+`PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`:
+the technical layer is complete, while author/affiliation/funding fields and a
+public repository URL remain external user inputs.
+
 ## Remaining Publication Gaps
 
 The current status is deliberately split:
@@ -3533,7 +3565,11 @@ The current status is deliberately split:
   transfer recovery: `PARTIAL / NEGATIVE_FIXED_BUDGET`;
 - five-PST, 243-vector extension benchmark at the one-percent tier: `PASS`;
   epsilon-global M closure for that row: `PARTIAL`;
-- broad multi-network speed advantage and final TPWRS packaging: `PARTIAL`.
+- primary fixed-tap power-system interpretation: `PASS`;
+- hash-sealed technical reproducibility package: `PASS`; public-release
+  metadata: `PARTIAL`;
+- broad multi-network speed advantage and final TPWRS reviewer readiness:
+  `PARTIAL`.
 
 The main remaining gates are:
 
@@ -3587,9 +3623,14 @@ The main remaining gates are:
    This closes one case30 stress-distribution value claim; distributional
    transfer/sensitivity remains part of the submission evidence rather than a
    reason to reinterpret the blocked G4 plans.
-5. **Submission evidence.** Complete reproducibility metadata, statistical
-   analysis, claim/reference integrity against the manuscript, and independent
-   domain/methodology/adversarial review.
+5. **Submission evidence.** Technical reproducibility metadata, source/evidence
+   hashes, physical interpretation, and the held-out statistical analysis are
+   complete in their declared scopes. Remaining work is the final
+   claim/reference-integrity audit, independent power-system/methodology/
+   adversarial review, and user-supplied author/affiliation/funding/public-URL
+   metadata. Additional heavy runs are justified only if those reviews expose
+   a concrete evidence gap; they are not justified merely to drive every
+   extension below `1e-6`.
 
 Until those gates close, the correct publication status is
 `PARTIAL / NOT READY FOR TRANS SUBMISSION`.

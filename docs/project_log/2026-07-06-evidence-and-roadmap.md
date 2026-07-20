@@ -4710,3 +4710,39 @@ large run for a valid decomposition.
   `frozen_case14_pst5_one_percent_validation_v1.json/.md`. No further run is
   authorized for this case: extra decimal closure would not materially improve
   the paper claim.
+
+## 2026-07-20 Objective-Gap Publication Policy Freeze
+
+- The publication precision policy is now explicit. Core theorem-bearing small
+  cases retain tight epsilon-global closure and every strict Luo, integrated
+  Kocuk--Luo, spatial-cover, final-branching, and original-AC certificate.
+- Breadth and extension rows may be positive at a solver-backed lower-bound to
+  AC-feasible-upper-bound gap of at most `1%`. This threshold does not relax AC
+  residuals, engineering limits, cut validity, or `PASS/PARTIAL` semantics.
+- The five-PST `0.424477%` row already clears this publication tier. It will not
+  be rerun simply to approach `1e-6`; further heavy computation is authorized
+  only when it supplies a new evidence dimension or answers a concrete reviewer
+  objection.
+
+## 2026-07-20 Physical Interpretation And Reproducibility Freeze
+
+- A two-point original-AC audit compares zero tap with the primary selected tap
+  `(-1,-1,1,1)` without searching the tap domain or feeding information to M.
+  Objectives are `2178.080428260 / 2176.139429978` and total active losses are
+  `15.977136995 / 15.732090879 MW`, a `0.245046117 MW` (`1.5337%`) reduction.
+- PST-branch active-flow changes are `+10.642476`, `+3.879006`, `-10.887522`,
+  and `-10.973644 MW`: the taps reroute loop flow from branches 1--2 and 2--4
+  toward 1--5 and 2--3. Maximum loading rises from `64.8076%` to `73.0514%`
+  but remains feasible, so the mechanism is loss/cost reduction rather than
+  peak-loading relief. Artifact status is `PASS_PHYSICAL_INTERPRETATION`, JSON
+  SHA-256 `6e9538cf...922f95b`.
+- The technical reproducibility manifest freezes commit
+  `c12486b09de1fe12216d9aa892bc751eb506cdbd`, Apple M4 hardware and four-core
+  budget, macOS 26.5.2, Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel
+  0.11.1, SciPy 1.18.0, exact package pins, seeds, tolerances, source hashes,
+  solver ownership, and every manuscript-evidence hash.
+- Manifest status is
+  `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`.
+  The remaining release inputs are author/affiliation/funding fields and a
+  public repository URL; the remaining technical editorial work is the final
+  reference/claim-integrity and independent reviewer audit.

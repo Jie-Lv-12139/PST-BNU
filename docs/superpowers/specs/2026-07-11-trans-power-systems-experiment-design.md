@@ -802,17 +802,19 @@ Current gate ledger:
   positive, with a certified `24%` oracle-reduction lower bound and complete
   strict/integrated/spatial/AC closure. Case57 still supplies negative larger-
   network branching evidence and single-scenario case118 rejects a bus-scale
-  crossover. The frozen repeated multi-scenario case30/case57/case118 suite
-  must establish whether the case14 transfer advantage persists at scale;
-- [ ] G4 DRO benefit: the spatial generator, split firewall, radius calibration,
-  OOS AC evaluation, paired inference, three registered plans, per-protocol
-  runners, post-run auditors, and strict cross-instance suite assessor are
-  implemented; no held-out publication-scale result has been executed, so
-  benefit is not yet established;
-- [ ] G5 publication reproducibility: immutable raw artifacts now include
-  case57 and case118, and the G3 repeated-run/statistics/resume harness is
-  implemented. Publication-scale repeated G3 rows, held-out G4 results, and the
-  complete manuscript evidence package remain open.
+  crossover. The original transactions-level requirement of three complete
+  instances and a strict positive majority therefore remains open;
+- [ ] G4 DRO benefit: a replacement case30 stress-distribution protocol now has
+  solver-backed training and disjoint CALIBRATION/TEST execution. Its held-out
+  paired conditional-CVaR sign passes in the explicitly limited physical-AC-
+  incumbent scope, but the effect is operationally modest and OOS costs are not
+  globally certified. The original strict cross-instance G4 definition above
+  therefore remains `PARTIAL`, not retroactively passed;
+- [ ] G5 publication reproducibility: the hash-sealed technical package now
+  freezes the software/hardware environment, solver boundary, seeds,
+  tolerances, source inputs, and evidence hashes and passes its technical gate.
+  Author/affiliation/funding fields, a public repository URL, and final
+  reference/claim/reviewer audits remain open release requirements.
 
 ## 2026-07-18 Pure Cut-Transfer Gate
 
@@ -1035,6 +1037,31 @@ final M closure partial. A post-M zero-start direct MIQCP independently selects
 the same tap and objective with global gap `9.9991e-5`. This row therefore
 passes the one-percent publication tier but cannot be cited as a completed
 epsilon-global M certificate. No same-case retry for extra decimals is planned.
+
+The one-percent rule applies only to the valid lower-bound/AC-feasible-upper-
+bound objective gap. It does not relax the `1e-6` AC residual gate, engineering
+limits, dual-row validity, CGLP residuals, or truthful `PASS/PARTIAL` status.
+Small theorem-bearing cases retain their tighter certificates. This separation
+is now the frozen publication policy: compute is not spent merely to drive
+every breadth row below `1e-6`.
+
+### 2026-07-20 physical-interpretation and reproducibility amendment
+
+The primary case14 fixed-tap audit is complete. Relative to zero tap, the
+selected `(-1,-1,1,1)` setting reduces total branch active loss by
+`0.245046117 MW` (`1.5337%`) and reroutes loop flow from branches 1--2 and 2--4
+toward 1--5 and 2--3. Maximum loading rises from `64.8076%` to `73.0514%` but
+remains feasible, so the result is interpreted as loss/cost reduction rather
+than peak-loading relief. All original-AC and cycle-placement checks pass.
+
+The technical reproducibility manifest is also complete and hash sealed at
+commit `c12486b09de1fe12216d9aa892bc751eb506cdbd`. It records the Apple M4
+hardware/four-core budget, operating system, exact Python/Gurobi/CVXPY/
+Clarabel/SciPy versions, package pins, seeds, tolerances, input hashes, solver
+ownership boundary, and hashes of every paper evidence file. Its status is
+`PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`;
+only user-supplied author/affiliation/funding fields and a public URL remain at
+the release-metadata layer.
 
 ## Publication Readiness Interpretation
 
