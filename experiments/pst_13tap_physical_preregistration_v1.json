@@ -1,0 +1,223 @@
+{
+  "schema_version": "pst_13tap_physical_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_PHYSICAL_PATCH_OR_NEW_COMPUTATION",
+  "claim_scope": "THIRTEEN_POSITION_PHYSICAL_EVIDENCE_ONLY",
+  "frozen_parent_branch": "codex/cut-transfer",
+  "frozen_parent_commit": "9cf552c17ed24a78e487d29331c72a974c2be1a4",
+  "frozen_original_evidence_commit": "f4c8b7d98816dc4ef79809c0d7d710bb40f1562a",
+  "one_degree_evidence_policy": "ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY_DO_NOT_REINTERPRET",
+  "network": {
+    "case": "pglib_opf_case30_ieee",
+    "dataset_version": "v23.07",
+    "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+    "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+    "modification_policy": "none"
+  },
+  "pst": {
+    "count": 2,
+    "branch_indices": [0, 17],
+    "endpoints": [[1, 2], [12, 15]],
+    "placement_rule": "first_two_zero_tap_ac_loading_scores_from_firewalled_reference",
+    "placement_reference": {
+      "path": "results/experiments/pglib_case30_pst2_comparators_pilot.json",
+      "sha256": "4b7575278c053c04f71e3f4ccee522144af3401ee4fa3b49e835887a970af135",
+      "permitted_fields": [
+        "case",
+        "dataset_version",
+        "source_sha256",
+        "pst_count",
+        "pst_branch_indices",
+        "pst_endpoints",
+        "pst_on_cycle",
+        "placement_rule",
+        "placement_information_scope",
+        "placement_scores"
+      ],
+      "forbidden_fields": [
+        "rows",
+        "truth_tap_vector",
+        "truth_objective",
+        "cuts",
+        "warm_start"
+      ]
+    },
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [-15.0, 15.0],
+    "stage": "first_stage_discrete",
+    "direct_tap_cost": 0.0,
+    "recourse_rule": "selected_indices_enter_every_second_stage_ac_and_socp_model_unchanged"
+  },
+  "pressure": {
+    "generator": "dc_preselected_congestion_stress_v1",
+    "source_module": "src/pst_decomp/matpower_congestion_stress.py",
+    "source_module_sha256": "88a250d79a64c60f35f1f76bfeb93a75883edf9cbdd57d6ae9507a4586312833",
+    "seed": 2026071710,
+    "raw_draw_count": 5000,
+    "minimum_multiplier": 0.8,
+    "maximum_multiplier": 1.2,
+    "accepted_profile_a_index": 4,
+    "accepted_profile_b_index": 1466,
+    "interpolation_weight": 0.95,
+    "load_total_rule": "exact_active_load_preservation",
+    "selection_scope": "frozen_prior_dc_preselection_not_new_optimizer_feedback"
+  },
+  "scenarios": {
+    "role": "INTEGRATION",
+    "names": [
+      "congestion_nominal",
+      "congestion_profile_a",
+      "congestion_profile_a_interpolated",
+      "congestion_profile_b"
+    ],
+    "factor_sha256": [
+      "388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6",
+      "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+      "2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e",
+      "1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a"
+    ],
+    "nominal_probabilities": [0.25, 0.25, 0.25, 0.25],
+    "ambiguity_set": {
+      "kind": "total_variation_full_l1_ball",
+      "radius": 0.1,
+      "definition": "p>=0,sum(p)=1,||p-p0||_1<=0.1"
+    }
+  },
+  "prescreen": {
+    "purpose": "cheap_go_no_go_only",
+    "zero_tap": [0, 0],
+    "sentinel_taps": [
+      [-6, 0],
+      [-4, 0],
+      [4, 0],
+      [6, 0],
+      [0, -6],
+      [0, -4],
+      [0, 4],
+      [0, 6],
+      [-6, 6],
+      [-4, 4],
+      [4, -4],
+      [6, -6]
+    ],
+    "per_scenario_ac_time_limit_seconds": 20.0,
+    "workers": 4,
+    "solver_threads_per_worker": 1,
+    "relative_gap_tolerance": 0.01,
+    "physical_tolerance": 1e-6,
+    "go_gate": {
+      "zero_tap_all_scenarios_ac_pass": true,
+      "far_sentinel_all_scenarios_ac_pass": true,
+      "robust_objective_improvement_relative_minimum": 0.01,
+      "robust_objective_improvement_absolute_minimum": 100.0,
+      "worker_failures": 0
+    },
+    "information_release_to_main_method": "boolean_go_no_go_and_protocol_hashes_only"
+  },
+  "far_tap_criterion": {
+    "definition": "max_abs_selected_tap_index_at_least_4",
+    "minimum_max_abs_index": 4,
+    "minimum_absolute_angle_degrees": 10.0,
+    "frozen_before_optimization": true
+  },
+  "main_method": {
+    "label": "M",
+    "architecture": "pure_factorized_kocuk_luo",
+    "forbidden_architectures": ["hybrid_master", "engineering_surrogate"],
+    "selector_binary_count": 26,
+    "analytical_cartesian_count": 169,
+    "materialize_cartesian_product": false,
+    "read_exhaustive_truth": false,
+    "initial_tap_policy": "master_selected_only",
+    "luo_wall_seconds": 7200.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_spatial_and_leaf_dual_and_cglp_solver": "CLARABEL",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "partition_transfer_mode": "full"
+  },
+  "independent_comparator": {
+    "label": "B2_SHARED_FACTORIZED_SELECTOR",
+    "solver": "GUROBI",
+    "reads_main_method_artifacts": false,
+    "initialization": "zero_tap_ac_only",
+    "selector_binary_count": 26,
+    "materialize_cartesian_product": false,
+    "read_exhaustive_truth": false,
+    "pobbt_time_limit_seconds": 1800.0,
+    "misocp_time_limit_seconds": 3600.0,
+    "ac_recovery_time_limit_seconds_per_scenario": 300.0,
+    "relative_gap_tolerance": 0.01,
+    "threads": 4
+  },
+  "access_accounting": {
+    "report_full_oracle_access": true,
+    "report_reference_access": true,
+    "report_combined_access": true,
+    "warning_fraction": 0.3,
+    "hard_near_enumeration_fraction": 0.5,
+    "hard_near_enumeration_distinct_taps": 84,
+    "prescreen_access_reported_separately": true,
+    "pass_requires_no_cartesian_materialization": true,
+    "pass_requires_no_exhaustive_truth": true,
+    "pass_requires_no_systematic_cartesian_scan": true
+  },
+  "acceptance_gates": {
+    "zero_tap_all_scenarios_original_ac_pass": true,
+    "selected_tap_far": true,
+    "selected_vs_zero_relative_benefit_minimum": 0.01,
+    "selected_vs_zero_absolute_benefit_strictly_exceeds_final_ub_lb_gap": true,
+    "main_row_status": "PASS",
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_coverage_certificate_status": "PASS",
+    "missing_dual_leaves": 0,
+    "leaf_parametric_failures": 0,
+    "scenario_parallel_worker_failures": 0,
+    "all_selected_tap_scenarios_original_ac_pass": true,
+    "comparator_certified_interval_overlaps_main_interval": true,
+    "comparator_all_scenarios_original_ac_pass": true,
+    "nonenumeration_certificate_status": "PASS",
+    "failure_label": "PARTIAL"
+  },
+  "firewall": {
+    "main_method_may_read": [
+      "this_preregistration",
+      "network_file",
+      "pressure_generator_parameters",
+      "scenario_factor_rows",
+      "placement_reference_permitted_fields",
+      "boolean_prescreen_go_no_go"
+    ],
+    "main_method_must_not_read": [
+      "prescreen_selected_or_best_tap",
+      "prescreen_objectives_or_bounds",
+      "prescreen_ac_points",
+      "prescreen_cuts",
+      "prescreen_warm_starts",
+      "comparator_tap",
+      "comparator_objectives_or_bounds",
+      "comparator_ac_points",
+      "any_exhaustive_truth"
+    ],
+    "comparator_must_not_read": [
+      "main_method_tap",
+      "main_method_objectives_or_bounds",
+      "main_method_ac_points",
+      "main_method_cuts",
+      "main_method_warm_starts"
+    ]
+  },
+  "solver_ownership": {
+    "gurobi": ["ordinary_obbt", "independent_factorized_selector_comparator", "original_ac_recovery"],
+    "clarabel": ["kocuk_spatial_nodes", "leaf_parametric_socp_duals", "cglp_luo"]
+  }
+}
