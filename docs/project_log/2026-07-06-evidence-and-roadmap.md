@@ -4870,3 +4870,55 @@ large run for a valid decomposition.
   Its JSON/Markdown SHA-256 values are
   `1a5c7855...2445855 / c804674e...611fb2c`; every hash, semantic,
   environment, and solver-boundary check passes.
+
+## 2026-07-20 Case57 Three-Scenario Compute Authorization
+
+- The next experiment adds a genuinely new evidence dimension instead of more
+  bus-count escalation: three-scenario TV-DRO recourse on case57 with four
+  zero-cost cycle PSTs, `{-1,0,1}^4`, load multipliers
+  `(0.98,1.00,1.02)`, nominal probabilities `(0.25,0.50,0.25)`, and full-L1
+  TV radius `0.1`. Case118 remains unauthorized because it would answer a
+  weaker reviewer question at much lower expected success probability.
+- Before spending the heavy budget, a fixed three-tap original-AC screen checks
+  only zero tap and the two taps already frozen by independent deterministic
+  artifacts. It does not search the 81-vector domain. Zero tap is physically
+  feasible with robust AC objective `37677.658232420`. The independent direct-
+  MIQCP tap `(-1,0,0,0)` is feasible in every scenario and improves the three
+  scenario objectives by `6.982178 / 6.898304 / 6.814066`, giving robust
+  improvement `6.889807`. This is sufficient evidence that a nonzero robust
+  physical signal exists.
+- The deterministic M tap `(0,1,1,1)` is deliberately reported
+  `INCOMPLETE`: its nominal AC solve did not find a feasible point within the
+  60-second cap, while its two completed scenarios are both worse than zero.
+  The aggregate audit is therefore `PARTIAL`; only the compute-authorization
+  decision is `PASS_PHYSICAL_PRESCREEN`. No robust optimum, closure, or tap
+  uniqueness is claimed.
+- The artifact firewall is binding: no screened tap, objective, bound, or AC
+  point may initialize, warm-start, bound, or cut the M run. The heavy method
+  starts from `master_selected_only`; the screen authorizes compute and nothing
+  else.
+- The first screen invocation completed all solver work but rejected nonfinite
+  values during strict JSON serialization. A second invocation wrote JSON but
+  its Markdown renderer rejected the honest null from the incomplete solve.
+  Both failures were isolated to serialization; the solver result was not
+  changed or selectively rerun. Recursive finite-value conversion and null-safe
+  rendering now preserve the incomplete row explicitly.
+- The screen artifact is
+  `pglib_case57_pst4_multiscenario3_two_candidate_ac_screen_v1.json/.md`, with
+  JSON/Markdown SHA-256 values
+  `f24b6288...9b231a2 / 0e2e2336...56b26dc`. Status is
+  `PASS_PHYSICAL_PRESCREEN`; the complete Kocuk--Luo run remains pending.
+- The frozen heavy protocol uses M only, three scenario workers under a four-
+  core cap, one Gurobi thread per reused ordinary-OBBT model, Clarabel for all
+  Kocuk spatial nodes, leaf duals, CGLP, and Luo aggregation, 31 spatial nodes,
+  a 3,600-second Luo budget, 60 seconds per AC oracle, and declared outer/final
+  relative gap `1%`. It retains the pure full-transfer families, order-two
+  perspective anchors, order-three fractional reanchors, six reference rounds,
+  and leaf-parametric cuts. No hybrid master is introduced.
+- A positive row requires a nonzero tap, strict Luo `PASS`, integrated
+  Kocuk--Luo `PASS`, at least nine final spatial nodes across the three
+  scenarios, a branching certificate, zero missing leaves and leaf failures,
+  original-AC residual and limit violation at most `1e-6`, and a valid
+  LB/AC-UB gap at most `1%`. Cartesian truth information is forbidden.
+  Full-oracle and combined access are reported transparently; `30%/40%` remain
+  scale targets rather than mathematical-validity gates.

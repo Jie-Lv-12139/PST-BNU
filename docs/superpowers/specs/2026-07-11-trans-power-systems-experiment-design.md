@@ -1119,6 +1119,52 @@ retains both pure dual families because their value is network-dependent. No
 hybrid master, universal family dominance, exact case57 tap identity, or broad
 runtime-superiority claim is introduced.
 
+### 2026-07-20 case57 three-scenario TV-DRO preregistration
+
+The highest-value next reviewer question is whether the same pure Kocuk--Luo
+path closes when case57 has genuinely coupled second-stage uncertainty, not
+whether a larger deterministic network can be made to time out. The immutable
+case is PGLib v23.07 case57 with placement artifact
+`pglib_case57_pst4_comparators_validation-case57-pst4-tap3-unit-placement60s`,
+cycle branches `(7,6,10,8)`, four zero-cost PSTs, and factorized domain
+`{-1,0,1}^4`. The scenarios use common load multipliers
+`(0.98,1.00,1.02)`, probabilities `(0.25,0.50,0.25)`, and full-L1 TV radius
+`0.1`, matching the existing case14 robust definition.
+
+A frozen physical screen examines only zero tap and the two taps already fixed
+by deterministic M and independent direct-MIQCP evidence. It does not inspect
+the remaining domain and cannot supply any tap, AC point, objective, lower
+bound, cut, or warm start to M. The direct-MIQCP tap `(-1,0,0,0)` is original-
+AC feasible in all three scenarios and improves every scenario over zero; the
+robust improvement is `6.889807`. The screen therefore authorizes one heavy M
+run. Its `PASS_PHYSICAL_PRESCREEN` label is not global robust truth, Kocuk--Luo
+closure, or tap uniqueness.
+
+The heavy row is frozen as follows:
+
+- method `M` only and initialization `master_selected_only`;
+- `31` spatial nodes with branching required;
+- four-core comparison budget, three scenario workers, and one Gurobi thread
+  per reused ordinary-OBBT model;
+- `3600 s` Luo wall, `60 s` per original-AC oracle, and outer/final relative
+  gap tolerance `0.01`;
+- Gurobi-native reused ordinary OBBT with wall fraction `0.25`;
+- pure full partition transfer, six reference rounds, order-two perspective
+  anchors, order-three fractional reanchors, continuation fraction `0.25`;
+- Clarabel Kocuk spatial nodes, leaf-parametric SOCP duals, CGLP, and Luo
+  aggregation, with leaf fraction `0.4` and artificial penalty `10^6`.
+
+The row passes only if it selects a nonzero tap, strict Luo and integrated
+Kocuk--Luo both pass, the final covering certificate contains at least nine
+spatial nodes and genuine branching, no dual leaf is missing, no leaf solve
+fails, every scenario passes original-AC balance and engineering limits at
+`1e-6`, and the solver-backed LB/AC-feasible-UB gap is at most `1%`. Active-path
+Cartesian materialization and truth-audit information are forbidden. Distinct
+full-oracle taps, pure references, combined touches, calls, work, and wall are
+reported. `30%` full access and `40%` combined access remain desirable scale
+targets, not correctness thresholds. A failed row is labeled `PARTIAL`; no
+unchanged retry is permitted without an isolated solver or certificate cause.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting
