@@ -1,0 +1,147 @@
+{
+  "b2": {
+    "ac_balance_residual": 5.5734976269312663e-11,
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false,
+    "cartesian_tap_vector_count": 81,
+    "gap_percent": 0.16161406168805303,
+    "lower_bound": 37617.225759566776,
+    "max_limit_violation": 0.0,
+    "scenario_oracle_calls": 3,
+    "selector_binary_count": 12,
+    "status": "PARTIAL",
+    "tap_vector": [
+      0,
+      -1,
+      -1,
+      1
+    ],
+    "termination_reason": "optimal",
+    "upper_bound": 37678.1188978853,
+    "wall_seconds": 859.4909469168633
+  },
+  "case": "pglib_opf_case57_ieee",
+  "checks": {
+    "b1_truth_available": false,
+    "b2_requested_epsilon_physical_interval_pass": true,
+    "both_taps_nonzero": true,
+    "certified_intervals_overlap": true,
+    "exact_tap_match": false,
+    "m_algorithm_closure_pass": true,
+    "no_cartesian_materialization": true,
+    "no_exhaustive_truth_use": true,
+    "pst_on_cycle": true,
+    "strict_b2_row_pass": false,
+    "zero_tap_cost": true
+  },
+  "claim_scope": "ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY",
+  "comparison": {
+    "certified_intervals_overlap": true,
+    "objective_absolute_difference": 4.110633492673514,
+    "objective_difference_below_0p1_percent": true,
+    "objective_relative_difference": 0.00010909869210334237,
+    "overlap_lower_bound": 37617.225759566776,
+    "overlap_upper_bound": 37678.1188978853,
+    "tap_vectors_match": false
+  },
+  "forbidden_claims": [
+    "physical representativeness of the one-degree three-level taps",
+    "far-tap economic or congestion significance",
+    "exact robust global optimum or tap uniqueness",
+    "strict B2 AC-recovery PASS",
+    "thirteen-position 2.5-degree PST validation"
+  ],
+  "m": {
+    "ac_balance_residual": 5.5855608537998444e-11,
+    "branching_oracles": 3,
+    "certificate_spatial_nodes": 9,
+    "full_oracle_and_reference_distinct_taps": 1,
+    "full_oracle_and_reference_tap_fraction": 0.012345679012345678,
+    "gap_percent": 0.5893362362154709,
+    "integrated_kocuk_luo_status": "PASS",
+    "leaf_parametric_failures": [],
+    "lower_bound": 37460.15449813568,
+    "max_limit_violation": 0.0,
+    "missing_dual_leaves": 0,
+    "status": "PASS",
+    "strict_luo_status": "PASS",
+    "tap_vector": [
+      0,
+      1,
+      1,
+      -1
+    ],
+    "unique_tap_vectors_evaluated": 1,
+    "upper_bound": 37682.229531377976,
+    "wall_seconds": 2157.9145400419366
+  },
+  "next_stage_boundary": "A separate task must preregister a zero-feasible congestion-stress case with 13 positions, 2.5 degrees per step, range plus or minus 15 degrees, and far-tap benefit larger than the certified gap.",
+  "nominal_probabilities": [
+    0.25,
+    0.5,
+    0.25
+  ],
+  "physical_publication_status": "NOT_FAR_TAP_PHYSICAL_EVIDENCE",
+  "provenance": {
+    "first_partial_m": {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-multiscenario3-rho0p1-eps1pct-full-cert3600s-core4-v1.json",
+      "sha256": "27a517bc4816f17edf9b96c506f52d3435a87bc2e8ad5b532f7c8c1a8bc9f37d"
+    },
+    "independent_b2": {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-multiscenario3-rho0p1-b2-oa-gap1pct-pobbt1800-misocp1800-ac300-core4-v1.json",
+      "sha256": "269981f0c76f039568cf28055a504947b2a365b309a951fa82293ec8e2216b93"
+    },
+    "physical_screen": {
+      "path": "results/experiments/pglib_case57_pst4_multiscenario3_two_candidate_ac_screen_v1.json",
+      "sha256": "f24b628804c071a87f626d84624f1ce2cfc88426f4d2a175de3a119849b231a2"
+    },
+    "recovered_m": {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-multiscenario3-rho0p1-eps1pct-full-ac300-cert7200s-core4-recovery-v1.json",
+      "sha256": "8008cd6dfa055d627f7f2dd63eded841ec47ebb9a6d65ac3f3dd2403378e98f9"
+    }
+  },
+  "pst_branch_indices": [
+    7,
+    6,
+    10,
+    8
+  ],
+  "pst_on_cycle": true,
+  "scenario_load_multipliers": [
+    0.98,
+    1.0,
+    1.02
+  ],
+  "schema_version": "case57_multiscenario3_requested_epsilon_closure_v1",
+  "status": "PASS_M_CLOSURE_AND_REQUESTED_EPSILON_COMPARATOR_INTERVAL__PARTIAL_STRICT_B2_AC_STATUS",
+  "tap_cost": 0.0,
+  "tap_domains": [
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ],
+    [
+      -1,
+      0,
+      1
+    ]
+  ],
+  "tap_steps_deg": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "total_variation_radius": 0.1
+}
