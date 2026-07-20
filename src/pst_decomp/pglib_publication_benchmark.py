@@ -516,6 +516,7 @@ def run_pglib_publication_benchmark(
     obbt_solver_threads: int = 1,
     perspective_obbt_wall_fraction: float = 0.5,
     spatial_continuation_wall_fraction: float | None = 0.25,
+    branching_certificate_wall_fraction: float = 0.0,
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
     partition_reference_max_rounds: int = 0,
@@ -732,6 +733,9 @@ def run_pglib_publication_benchmark(
             ),
             "spatial_continuation_wall_fraction": (
                 spatial_continuation_wall_fraction
+            ),
+            "branching_certificate_wall_fraction": (
+                branching_certificate_wall_fraction
             ),
             "fractional_reanchor_interaction_order": (
                 fractional_reanchor_interaction_order
@@ -957,6 +961,9 @@ def run_pglib_publication_benchmark(
             ),
             luo_relative_gap_tolerance=luo_gap_tolerance,
             direct_relative_gap_tolerance=direct_gap_tolerance,
+            branching_certificate_wall_fraction=(
+                branching_certificate_wall_fraction
+            ),
         )
         for method in selected_methods
     )
@@ -1278,6 +1285,7 @@ def _run_method(
     fractional_reanchor_interaction_order=None,
     luo_relative_gap_tolerance=1e-6,
     direct_relative_gap_tolerance=1e-6,
+    branching_certificate_wall_fraction=0.0,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1396,6 +1404,9 @@ def _run_method(
         "perspective_obbt_wall_fraction": perspective_obbt_wall_fraction,
         "spatial_continuation_wall_fraction": (
             spatial_continuation_wall_fraction
+        ),
+        "branching_certificate_wall_fraction": (
+            branching_certificate_wall_fraction
         ),
         "initial_tap_vector": (
             tuple(0 for _ in study.pst_devices)
