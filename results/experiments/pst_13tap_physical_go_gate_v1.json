@@ -1,0 +1,7 @@
+{
+  "authorization": "GO",
+  "preregistration_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+  "prescreen_artifact_sha256": "965b725424841dff82466f64ed1b3585d3325afcc02ae251147206aa204602e7",
+  "scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+  "schema_version": "pst_13tap_physical_go_gate_v1"
+}
