@@ -1165,6 +1165,26 @@ reported. `30%` full access and `40%` combined access remain desirable scale
 targets, not correctness thresholds. A failed row is labeled `PARTIAL`; no
 unchanged retry is permitted without an isolated solver or certificate cause.
 
+The first run is now frozen as a negative result. At `3602.693 s`, M has valid
+LB `37506.445597784` but no finite all-scenario AC incumbent. It evaluates seven
+full taps, touches eight distinct full-or-reference taps, executes 55 spatial
+nodes with six branching oracles, and generates 198 CGLP plus 25,967 leaf-dual
+rows. Strict Luo passes, but integrated status is partial and no final
+certificate or AC claim exists. This is not a cut-strength or enumeration
+failure: `8/81` combined access is `9.8765%`, and the LB is already within
+`0.4544%` of the separately screened zero-tap AC objective. The isolated
+failure is upper-bound recovery under the `60 s` per-scenario cap.
+
+Exactly one recovery run is permitted. It preserves every model, cut family,
+solver-ownership boundary, initialization rule, tolerance, placement, and
+scenario parameter. Only the per-scenario AC recovery cap changes from `60` to
+`300 s` and the outer wall from `3600` to `7200 s`, preventing late AC and leaf
+recovery from consuming the entire certificate window. The screened nonzero
+tap remains behind the firewall and is not supplied to the algorithm. The
+original acceptance gates remain unchanged. Failure is `PARTIAL` and ends this
+same-protocol sequence; success then requires an independent direct robust
+comparator before manuscript promotion.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting

@@ -4922,3 +4922,39 @@ large run for a valid decomposition.
   LB/AC-UB gap at most `1%`. Cartesian truth information is forbidden.
   Full-oracle and combined access are reported transparently; `30%/40%` remain
   scale targets rather than mathematical-validity gates.
+
+## 2026-07-20 Case57 Three-Scenario First M Result And Recovery Gate
+
+- The frozen 3,600-second M run completed as `PARTIAL`, not closure. It reaches
+  solver-backed LB `37506.445597784` after seven master iterations and 55
+  Kocuk spatial nodes. Strict Luo is `PASS`, all 38 frontier leaves are either
+  dual backed or certified infeasible, and no scenario worker fails.
+- The run evaluates seven full tap vectors and six pure partition references;
+  overlap leaves eight combined distinct taps, `8/81 = 9.8765%`. It installs
+  3,216 pOBBT rows, 175 fractional-reanchor rows, six Pareto rows, 198 CGLP
+  rows, and 25,967 leaf-parametric dual rows. Thus the factorized transfer path
+  is active and strongly nonenumerative; cut generation is not the immediate
+  blocker.
+- No evaluated tap obtains finite original-AC upper bounds in all three
+  scenarios under the 60-second recovery cap. Consequently M has no incumbent
+  tap or UB, integrated Kocuk--Luo is `PARTIAL`, the final certificate is not
+  attempted, and no objective gap or physical claim exists. Three late leaf
+  bundles also reach their wall limits. Artifact JSON/Markdown SHA-256 values
+  are `27a517bc...bc9f37d / 00f89026...3943bb`.
+- This isolates the next action to incumbent recovery rather than more cut
+  engineering: the valid LB is already only `0.4544%` below the independently
+  screened zero-tap robust AC objective. A finite physical incumbent would put
+  the outer requested gap below `1%`; the missing link is AC recovery, not a
+  weak lower bound.
+- One solver-resource recovery run is authorized. It changes only the outer
+  wall from `3600` to `7200 s` and the per-scenario original-AC recovery cap
+  from `60` to `300 s`. It retains `master_selected_only`, the exact scenario
+  definition, placement, zero tap cost, pure transfer families, Gurobi reused
+  OBBT, Clarabel Kocuk/leaf/CGLP/Luo ownership, 31-node spatial setting, and
+  every mathematical and physical tolerance. No screened tap or AC point is
+  supplied. This is an isolated solver-recovery test, not an unchanged retry.
+- The recovery result is positive only under the original preregistered gates:
+  nonzero tap, finite physical UB, gap at most `1%`, strict and integrated
+  `PASS`, at least nine final spatial nodes with branching, zero missing leaves
+  and leaf failures, and all original-AC checks at `1e-6`. Otherwise it remains
+  `PARTIAL`, and no third unchanged M run is authorized.
