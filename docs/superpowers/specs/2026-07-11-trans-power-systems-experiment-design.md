@@ -1185,6 +1185,28 @@ original acceptance gates remain unchanged. Failure is `PARTIAL` and ends this
 same-protocol sequence; success then requires an independent direct robust
 comparator before manuscript promotion.
 
+The recovery row passes. M independently selects `(0,1,1,-1)` in its first
+master iteration and closes LB/AC-UB `37460.154498136 / 37682.229531378`, gap
+`0.589336%`, in `2157.915 s`. Strict Luo, integrated Kocuk--Luo, all three
+scenario AC checks, and the nine-node final branching certificate pass. There
+are no missing leaves, leaf failures, worker failures, Cartesian points, or
+truth inputs. Full and combined access are both `1/81`. The result therefore
+passes the registered M algorithm gate. The benchmark container remains
+`PARTIAL` solely because no B1 row is co-located; it must not be relabeled as a
+truth-comparison pass.
+
+The final independent gate uses B2's existing factorized shared-selector,
+three-scenario direct-disjunction formulation. It receives the same placement,
+tap domain, scenario multipliers, nominal probabilities, and TV radius, but no
+M-selected tap or warm start. The direct pOBBT stage has a shared `1800 s`
+budget, the Gurobi direct MISOCP has `1800 s`, and selected-tap original-AC
+recovery has a shared `300 s` budget under the same four-core ceiling. A
+positive comparator row requires a nonzero tap, finite original-AC robust UB,
+valid solver LB, gap at most `1%`, AC residual/limit at `1e-6`, no Cartesian
+materialization, and certified-interval overlap with M. Exact tap equality and
+objective equality are recorded outcomes, not acceptance assumptions. No B1
+truth or global nonconvex robust optimum is claimed from B2.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting

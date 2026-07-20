@@ -4958,3 +4958,34 @@ large run for a valid decomposition.
   `PASS`, at least nine final spatial nodes with branching, zero missing leaves
   and leaf failures, and all original-AC checks at `1e-6`. Otherwise it remains
   `PARTIAL`, and no third unchanged M run is authorized.
+
+## 2026-07-20 Case57 Three-Scenario M Closure
+
+- The isolated recovery succeeds in `2157.915 s`, well before the expanded
+  outer wall. M selects the nonzero zero-cost tap `(0,1,1,-1)` and returns
+  solver-backed LB/AC UB `37460.154498136 / 37682.229531378`, relative gap
+  `0.589336%`. Termination is the declared `1%` gap, not wall time.
+- The full mathematical chain passes: strict Luo `PASS`, integrated
+  Kocuk--Luo `PASS`, three branching oracles in the final nine-node covering
+  certificate, one certificate CGLP cut, zero missing leaves, zero leaf-
+  parametric failures, and original-AC residual/limit
+  `5.586e-11 / 0` across the selected tap's three recourse scenarios.
+- The active algorithm evaluates exactly one full tap and no distinct pure
+  reference, so combined access is `1/81 = 1.2346%`. It does not materialize
+  the Cartesian domain or use truth information. The 3,216 pOBBT and 175 exact
+  fractional-reanchor rows lift the first master point enough that one complete
+  three-scenario oracle plus final certification closes the requested gap.
+- The artifact's outer status is mechanically `PARTIAL` because this comparator
+  runner assigns top-level `PASS` only when a B1 truth row is present in the
+  same artifact. The M row itself is `PASS` under every preregistered closure
+  gate. This distinction must be retained in the paper and manifest until an
+  independent comparator is added.
+- JSON/Markdown SHA-256 values are
+  `8008cd6d...8e98f9 / 6128bb01...20c800`. The failed 60-second run remains
+  frozen as a negative solver-budget boundary; it is not overwritten or
+  excluded.
+- No further M rerun is authorized. The next high-value computation is an
+  independent shared-selector three-scenario B2 direct-disjunction comparator
+  with the identical uncertainty definition and no M tap, bound, cut, or AC
+  warm start. It may support interval/objective agreement at the declared
+  publication precision; exact tap agreement is tested rather than assumed.
