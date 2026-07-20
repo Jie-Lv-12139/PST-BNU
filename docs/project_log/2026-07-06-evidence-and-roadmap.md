@@ -5062,3 +5062,31 @@ large run for a valid decomposition.
   JSON/Markdown SHA-256 values are
   `78359bfa...15c80e / 87023bdc...fcdc3`; all hashes, environment checks, and
   declared semantic checks pass.
+
+## 2026-07-20 Preregistered 13-Position Physical M Result: Partial
+
+- This is a distinct Git-branch physical-evidence protocol, not a continuation
+  or reinterpretation of the frozen one-degree theory rows. It uses PGLib
+  v23.07 case30, two predeclared PSTs on cycle branches `(0,17)`, thirteen
+  zero-cost positions per PST, `2.5` degrees per step, and range `[-15,15]`
+  degrees. The sealed prescreen establishes the authorized zero-feasible
+  congestion-stress setting without disclosing prescreen tap/objective data to
+  M.
+- The firewalled M experiment completes naturally as `PARTIAL_M_PHYSICAL`.
+  It selects far tap `(4,3)`, produces an original-AC-feasible selected point
+  in every one of the four scenarios (maximum residual `3.2745e-11`, zero limit
+  violation), and passes its explicit three-node spatial-branching certificate.
+  These are subchecks only, not a closure label.
+- Mandatory closure gates fail: the M interval is
+  `[6061.622813745491, 6832.6777518021]` with `11.284813%` gap; strict Luo and
+  integrated Kocuk--Luo are `PARTIAL` after wall-time termination; and the M
+  path reaches `100/169 = 59.1716%` full-tap access, above the preregistered
+  near-enumeration limit of fewer than `84/169`. The run also logs one
+  perspective-OBBT solver failure and time limits in five leaf-parametric,
+  five leaf-feasibility, and seven hard-recourse-strengthening routines.
+- The independent B2 comparator and finalizer are deliberately not launched.
+  They cannot retroactively correct the failed M strict/gap/nonenumeration
+  gates, and this preregistration authorizes neither a tuned retry nor a
+  post-hoc gate change. Raw M artifacts and the execution log are retained;
+  this branch is frozen at `PARTIAL / NOT COMPLETE` and supports no realistic
+  far-tap-value or scalable nonenumerative-closure claim.

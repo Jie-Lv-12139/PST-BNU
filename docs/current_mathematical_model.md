@@ -3707,7 +3707,12 @@ The current status is deliberately split:
 - broad multi-network speed advantage and final TPWRS reviewer readiness:
   `PARTIAL`;
 - realistic 13-position, `2.5`-degree, `+/-15`-degree far-tap physical-value
-  evidence: `NOT RUN`; all current one-degree rows are theory-closure evidence.
+  evidence: `PARTIAL_M_PHYSICAL`; the preregistered case30 M run selected far
+  `(4,3)` and passes its selected-tap AC and spatial-branching subchecks, but
+  stops at `11.284813%`, has strict/integrated status `PARTIAL`, and touches
+  `100/169` vectors. B2/finalization were deliberately not run, so no physical
+  far-tap-value or nonenumerative-closure claim is made. All current one-degree
+  rows remain theory-closure evidence only.
 
 The main remaining gates are:
 
@@ -3772,11 +3777,14 @@ The main remaining gates are:
    This closes one case30 stress-distribution value claim; distributional
    transfer/sensitivity remains part of the submission evidence rather than a
    reason to reinterpret the blocked G4 plans.
-   Separately, realistic PST evidence now requires a preregistered 13-position
-   (`2.5` degrees per step, `+/-15` degrees) zero-feasible congestion-stress
-   case with a far-tap gain larger than the certified gap and every strict M,
-   AC, and nonenumeration certificate passing. That work belongs to the next
-   task; it is not inferred from the frozen one-degree theory rows.
+   Separately, the preregistered realistic-PST attempt uses 13 positions
+   (`2.5` degrees per step, `+/-15` degrees) and a zero-feasible
+   congestion-stress case. Its M-only result selects far `(4,3)` and has a
+   valid original-AC point, but the `11.284813%` interval, `PARTIAL` strict and
+   integrated statuses, and `100/169` access fail mandatory gates. The
+   firewalled B2 comparator is consequently not launched; it could not repair
+   those M failures. This protocol is frozen as `PARTIAL / NOT COMPLETE`, and
+   it is not inferred from the frozen one-degree theory rows.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final
