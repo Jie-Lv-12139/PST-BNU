@@ -8,8 +8,8 @@ STEM = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1"
 RAW = STEM.with_suffix(".json")
 REPORT = STEM.with_suffix(".md")
 EXPECTED_SHA256 = {
-    RAW: "edc08f69a206a454dec64ac5b671085f52adb5842873ae2befc44667e8beddfb",
-    REPORT: "81f43cf9021d8541a168a292727e3f4a69731196f9a52cd585c0b41cbd47c79e",
+    RAW: "7e6750a3024bd3f522bfd18e2201d02c84fde55a9e0d6e798de4db1c1fac1cc6",
+    REPORT: "18cb6cf176cdfa0b8f08f5b53d7b48b1b75bbe7247277b836b96919eb8ad2fc1",
 }
 
 
@@ -34,8 +34,8 @@ def test_manifest_is_hash_sealed_and_passes_the_technical_gate():
 def test_manifest_rechecks_every_frozen_source_hash():
     record = _load()
     rows = record["evidence_files"] + record["support_files"]
-    assert len(record["evidence_files"]) == 13
-    assert len(record["support_files"]) == 4
+    assert len(record["evidence_files"]) == 15
+    assert len(record["support_files"]) == 5
     for row in rows:
         path = ROOT / row["path"]
         assert path.is_file(), row["evidence_id"]
@@ -54,6 +54,8 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     assert tiers["E9"] == "PARTIAL_BOUNDARY_EVIDENCE"
     assert tiers["E10"] == "BENCHMARK_PASS_PARTIAL_EPSILON_GLOBAL"
     assert tiers["E11"] == "PARTIAL_BROADER_CASE_CLOSURE"
+    assert tiers["E11b"] == "ADDITIONAL_NETWORK_EPSILON_GLOBAL_PASS"
+    assert tiers["E11c"] == "ADDITIONAL_NETWORK_COMPARATOR_PASS"
     assert record["solver_architecture"]["kocuk_spatial_nodes"] == (
         "CVXPY_CLARABEL"
     )
@@ -63,6 +65,11 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     assert record["numerical_protocol"][
         "five_pst_extension_benchmark_gap_threshold"
     ] == 0.01
+    assert record["numerical_protocol"][
+        "case57_outer_and_spatial_relative_gap_tolerance"
+    ] == 0.01
+    assert record["paper_metrics"]["case57"]["certified_intervals_overlap"]
+    assert not record["paper_metrics"]["case57"]["exact_tap_agreement"]
 
 
 def test_manifest_records_reproducible_seeds_without_claiming_public_release():

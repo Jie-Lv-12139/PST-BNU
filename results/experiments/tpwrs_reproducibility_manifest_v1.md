@@ -1,8 +1,8 @@
 # TPWRS Reproducibility Manifest
 
 Status: **PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA**
-Evidence freeze commit: `c12486b09de1fe12216d9aa892bc751eb506cdbd`
-Manifest JSON SHA-256: `edc08f69a206a454dec64ac5b671085f52adb5842873ae2befc44667e8beddfb`
+Evidence freeze commit: `919badf38b0b7e2972d9df05f02cc5891c9812a9`
+Manifest JSON SHA-256: `7e6750a3024bd3f522bfd18e2201d02c84fde55a9e0d6e798de4db1c1fac1cc6`
 
 ## Environment
 
@@ -26,6 +26,8 @@ Manifest JSON SHA-256: `edc08f69a206a454dec64ac5b671085f52adb5842873ae2befc44667
 | E9 | PARTIAL_BOUNDARY_EVIDENCE | PARTIAL_WIDER_DOMAIN_SCALING | PASS | five-level wider-domain boundary aggregate |
 | E10 | BENCHMARK_PASS_PARTIAL_EPSILON_GLOBAL | PASS_PUBLICATION_BENCHMARK_AT_1PCT__PARTIAL_EPSILON_GLOBAL_M_CLOSURE | PASS | five-PST one-percent publication benchmark |
 | E11 | PARTIAL_BROADER_CASE_CLOSURE | PARTIAL_BROADER_CASE_CLOSURE | PASS | case14, case30, and case57 positive/negative boundary matrix |
+| E11b | ADDITIONAL_NETWORK_EPSILON_GLOBAL_PASS | PARTIAL | PASS | case57 four-PST complete requested-epsilon Kocuk-Luo certificate |
+| E11c | ADDITIONAL_NETWORK_COMPARATOR_PASS | PASS_GLOBAL_DISCRETE_AC_COMPARATOR | PASS | case57 independent nonconvex discrete-AC comparator |
 | E12 | PHYSICAL_INTERPRETATION_PASS | PASS_PHYSICAL_INTERPRETATION | PASS | zero-versus-selected fixed-tap AC loss and loop-flow interpretation |
 
 ## Claim Boundary

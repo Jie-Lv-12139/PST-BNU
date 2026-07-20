@@ -23,7 +23,8 @@ class TheoryMainlineClosureTests(unittest.TestCase):
 
         self.assertEqual(
             top_level_statuses[0],
-            "Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL",
+            "Status: IMPLEMENTED CORE AND CASE57 1%-EPSILON GATES PASS; "
+            "PUBLICATION PROGRAM PARTIAL",
         )
         self.assertEqual(publication_readiness, ["Publication Readiness: PARTIAL"])
         self.assertIn("`Status: COMPLETE`", text)

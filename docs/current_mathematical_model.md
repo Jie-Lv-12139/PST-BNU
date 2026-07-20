@@ -1,11 +1,12 @@
 # Current Mathematical Model
 
-Status: IMPLEMENTED SMALL-CASE GATES PASS; PUBLICATION PROGRAM PARTIAL
+Status: IMPLEMENTED CORE AND CASE57 1%-EPSILON GATES PASS; PUBLICATION PROGRAM PARTIAL
 
 Scope: active `RingACCase` closure plus the factorized PGLib/MATPOWER case5
 one- and two-PST gates, the case14 transfer/exactness gate, the case30
 budgeted B0+B2/B5 runs, four/six-PST three-tap scaling, four-PST 13-tap
-anytime diagnostics, the strict case30 Scheme-A B1 truth certificate, the
+anytime diagnostics, the case57 four-PST three-tap requested-epsilon
+Kocuk-Luo certificate, the strict case30 Scheme-A B1 truth certificate, the
 controlled case30 two-PST all-leaf Kocuk-Luo exactness gate, and the
 shared-selector two-scenario case5 TV-DRO implementation and robust B0/B1
 truth gates, the independent four-scenario case5 Kocuk-Luo/AC truth gate,
@@ -168,7 +169,8 @@ existing fixed-tap SOCP model. Fractional points remain a valid relaxation.
 
 Perspective anchors form a bounded-order factorized hierarchy. Order one is
 the former additive set: one product-uniform anchor plus one locally biased
-anchor for each PST tap. Order `r` additionally biases all selected levels in
+anchor for each PST tap, hence `1 + sum_p |T_p|` anchors. Order `r`
+additionally biases all selected levels in
 each block subset of size at most `r`, for
 `1 + sum_{s=1}^r sum_{|S|=s} prod_{p in S}|T_p|` anchors. Every biased weight
 is strictly below one, so even higher-order anchors remain fractional and no
@@ -1711,7 +1713,9 @@ replace the declared main-oracle gap by an adaptive schedule.
 Gurobi remains independently admissible for the B1 nonconvex AC truth audit and
 the B2 direct-disjunction comparator; those are comparator/reference solvers,
 not sources of Kocuk-Luo leaf-dual rows. This boundary changes no feasible set,
-cut family, aggregation rule, tolerance, zero tap cost, or PST physics. Further
+cut family, aggregation rule, zero tap cost, or PST physics. The declared outer
+epsilon is threaded consistently to both main and final spatial optimality
+gaps; AC, conic-dual, CGLP, and coverage tolerances remain independent. Further
 solver migration is outside the current experiment phase; subsequent changes
 are restricted to case data, frozen resource budgets, and validation metadata.
 
@@ -2965,9 +2969,37 @@ downgrade a complete row. B2 is
 strictly better than both B5 and M in UB, LB, gap, and wall time on this case.
 An earlier diagnostic applied the same nominal `225 s` limit independently to
 MISOCP and AC and consumed `422.434 s`; it is retained as an overshoot pilot and
-is ineligible for the fixed-budget table. Thus case57 currently gives negative
-decomposition and negative spatial-branching benefit. The next decisive test is
-the predeclared larger-network crossover, not more case57 tree tuning.
+is ineligible for the fixed-budget table. Thus the 13-position case57 row gives
+negative decomposition and negative spatial-branching benefit under its fixed
+budget. It remains a boundary row, not the final three-level publication result
+below.
+
+The later publication case keeps the same case57 network and cycle branches but
+uses the standard three-level domain `{-1,0,1}^4`, four one-degree zero-cost
+PSTs, and declared outer epsilon `0.01`. The factorized M path does not
+materialize the 81-vector Cartesian product. It selects nonzero `(0,1,1,1)`
+with solver-backed LB/AC-feasible UB
+`37390.91356012621 / 37600.52411290724`, relative gap `0.557467%`, and
+termination `gap_tolerance`. Only two distinct full-oracle taps are evaluated;
+one additional integer reference gives `3/81 = 3.7037%` combined access.
+
+This row is a complete requested-epsilon M certificate: strict Luo and
+integrated Kocuk-Luo are `PASS`, the final independent spatial certificate
+branches and closes in three nodes, missing dual leaves and leaf-parametric
+failures are zero, and selected-tap AC balance/limit metrics are
+`5.565e-11 / 0`. Ordinary OBBT uses the frozen reused Gurobi model; Kocuk
+nodes, leaf duals, CGLP, and Luo aggregation remain on Clarabel. The benchmark
+wrapper itself remains `PARTIAL` only because this M-only artifact contains no
+B1 truth row; that wrapper status is not used to erase the internal M PASS.
+
+An independent one-hot voltage-disaggregation nonconvex MIQCP starts from the
+prior B3 candidate, not the M output. It returns nonzero `(-1,0,0,0)`,
+LB/UB `37395.996618253084 / 37582.43998483017`, and relative gap
+`0.496092%`, with physical AC residual `5.560e-11` and zero violation. Its tap
+differs from M's tap. The two solver-backed intervals overlap and the feasible
+objectives differ by `0.04812%`; therefore the permitted claim is additional-
+network requested-epsilon objective closure, not exact tap identity or a
+unique optimum.
 
 That single-scenario scale crossover has now been executed on official PGLib
 v23.07 `case118` (118 buses, 186 branches, cycle rank 69, source SHA-256
@@ -3478,10 +3510,13 @@ introduced, and the registered no-retry rule forbids an unchanged rerun.
 The numerical stopping standard is now explicitly claim-dependent rather than
 uniform across every experiment:
 
-1. A **core epsilon-global closure** supports the theorem-to-code claim only
+1. A **requested-epsilon M closure** supports the theorem-to-code claim only
    when every mandatory strict Luo, integrated Kocuk--Luo, covering spatial,
-   and original-AC certificate passes at the declared tight tolerance. The
-   primary deterministic and three-scenario case14 rows retain this standard.
+   and original-AC certificate passes at the declared tolerance. The primary
+   deterministic and three-scenario case14 rows retain tight tolerances; the
+   additional-network case57 row declares `epsilon=0.01` and passes the same
+   certificate chain. The declared epsilon governs the outer and final spatial
+   objective gaps, not AC residuals or dual/CGLP validity.
 2. A **publication extension benchmark** may be positive at a solver-backed
    lower-to-AC-feasible gap of at most `1%`. It must still have a valid lower
    bound, a nonzero zero-cost AC-feasible tap, strict Luo cut validity, a
@@ -3522,6 +3557,14 @@ theorem-bearing rows retain their much tighter numerical certificates. No
 further case14 five-PST run is authorized merely to replace `0.424477%` by
 additional decimal closure.
 
+The case57 four-PST three-level row is the first breadth experiment to pass the
+stronger requested-epsilon M label itself. Its `0.557467%` M gap, strict Luo,
+integrated Kocuk-Luo, final three-node spatial certificate, and original-AC
+checks all pass after two full tap oracles and three combined touches. The
+independent MIQCP has a `0.496092%` gap at a different tap. Consequently this
+row establishes objective-level epsilon closure and low-access execution on a
+second network, while explicitly withholding exact-tap agreement.
+
 ## Physical Interpretation and Technical Reproducibility
 
 The primary case14 fixed-tap audit compares only the zero tap and the selected
@@ -3538,7 +3581,7 @@ relief. Original-AC residual, limit, cycle-placement, zero-cost/nonzero-tap,
 and generation-loss-identity checks all pass.
 
 The hash-sealed technical manifest freezes commit
-`c12486b09de1fe12216d9aa892bc751eb506cdbd`, Apple M4 hardware and a four-core
+`919badf38b0b7e2972d9df05f02cc5891c9812a9`, Apple M4 hardware and a four-core
 budget, macOS 26.5.2, Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel
 0.11.1, SciPy 1.18.0, exact package pins, seeds, tolerances, input hashes, and
 all manuscript-evidence hashes. Its status is
@@ -3565,6 +3608,8 @@ The current status is deliberately split:
   transfer recovery: `PARTIAL / NEGATIVE_FIXED_BUDGET`;
 - five-PST, 243-vector extension benchmark at the one-percent tier: `PASS`;
   epsilon-global M closure for that row: `PARTIAL`;
+- case57 four-PST, 81-vector requested-epsilon M closure: `PASS` at
+  `0.557467%`; exact-tap agreement with the independent comparator: `PARTIAL`;
 - primary fixed-tap power-system interpretation: `PASS`;
 - hash-sealed technical reproducibility package: `PASS`; public-release
   metadata: `PARTIAL`;
@@ -3582,18 +3627,19 @@ The main remaining gates are:
    discrete-AC comparison on the primary deterministic model. The remaining
    five-PST row now supplies a positive 243-vector extension benchmark at
    `0.4245%`, independently matched by the zero-start MIQCP. It remains partial
-   only under the stricter epsilon-global M label. A positive additional-
-   network row would strengthen breadth but is no longer required to claim
-   that every reported extension must close to `1e-6`. The frozen case14
-   three-scenario row and its three timed repetitions are complete.
+   under the integrated M label. The new case57 three-level row supplies
+   complete requested-epsilon M closure on a second network and an independent
+   overlapping MIQCP interval, while withholding exact-tap identity. The frozen
+   case14 three-scenario row and its three timed repetitions are complete.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. The case14 four-PST pure-transfer gate now
    supplies one positive result: full closes in 19 calls while baseline remains
    open after 24, with a certified `24%` reduction lower bound. Earlier case5
-   two-PST and case30 four/six-PST evidence remains negative, case57 activates a
-   strict spatial tree without improving the root-only gap, and direct B2 is
-   stronger and faster under the controlled budget on case57 and single-
-   scenario case118. The 12-scenario case30 recovery also visits all `9/9`
+   two-PST and case30 four/six-PST evidence remains negative. The case57
+   13-position row remains negative, whereas its standard three-level row now
+   closes with `3/81` combined access; direct B2 remains stronger under the old
+   13-position controlled budget. Single-scenario case118 remains negative.
+   The 12-scenario case30 recovery also visits all `9/9`
    taps and accepts no exact fractional re-anchor. The frozen three-scenario
    case14 method reproduces the same 19-iteration closure three times, but this
    remains one network and does not establish broad algorithmic benefit.
@@ -3604,8 +3650,9 @@ The main remaining gates are:
    12-scenario case30 fixed-budget transfer row is negative and must not be
    repeated unchanged. Case14 `3 PST x 5 taps` closes only after `80/125` full
    oracles, while `4 PST x 5 taps` touches `52/625` but leaves a `0.9815%` gap;
-   both are `PARTIAL_WIDER_DOMAIN_SCALING`. Further heavy work should target a
-   new positive evidence row rather than repeat either configuration unchanged.
+   both are `PARTIAL_WIDER_DOMAIN_SCALING`. The positive case57 three-level row
+   resolves the immediate additional-network blocker, but it does not establish
+   broad large-network speed superiority.
 4. **Uncertainty and DRO value.** The generic spatial G4 implementation exists,
    but its registered plans are blocked: they use the wrong case30 PST step and
    uncertainty mechanism, still resolve certificate/recovery reserve to zero, demand

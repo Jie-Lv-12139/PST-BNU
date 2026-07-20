@@ -4767,3 +4767,52 @@ large run for a valid decomposition.
   of a covering spatial AC recourse partition into globally valid cuts over a
   factorized first-stage PST selector domain, with Luo aggregation and an
   anytime lower bound.
+
+## 2026-07-20 Case57 Requested-Epsilon Closure
+
+- The publication runner now exposes the Luo relative gap tolerance instead of
+  hard-coding `1e-6` for B5/M. B3 keeps its historical `1e-3` comparator
+  setting. Validation rejects nonfinite or out-of-range tolerances and records
+  every nondefault epsilon in the artifact. The parameter-plumbing node is
+  commit `3214c63`; `74` tests plus `82` subtests pass.
+- The first case57 M run declared `epsilon=0.01`, reached LB/UB
+  `37390.913560126 / 37600.524112907`, gap `0.557467%`, strict Luo `PASS`, and
+  complete leaf coverage, but integrated status remained `PARTIAL`. The cause
+  was isolated to the final branching-certificate helper, which still used a
+  hard-coded spatial gap of `1e-6`; the artifact remains an uncommitted
+  diagnostic and is not promoted into the paper.
+- Commit `478ab0c` threads the same declared epsilon into the final Kocuk
+  spatial optimality test. It does not change AC feasibility, engineering
+  limits, conic-dual acceptance, CGLP residuals, leaf coverage, zero tap cost,
+  or solver ownership. The Luo/spatial/publication regression passes `154`
+  tests plus `212` subtests.
+- The formal rerun uses PGLib v23.07 case57, four one-degree zero-cost PSTs on
+  cycle branches `(7,6,10,8)`, domain `{-1,0,1}^4`, four cores, native reused
+  ordinary OBBT, and the frozen Clarabel Kocuk/leaf/CGLP/Luo path. M selects
+  nonzero `(0,1,1,1)` and closes at the same LB/UB and `0.557467%` gap in
+  `845.919 s`.
+- Every requested certificate passes: strict Luo, integrated Kocuk-Luo, the
+  final three-node branching certificate, zero missing dual leaves, zero
+  leaf-parametric failures, and original-AC residual/limit
+  `5.565e-11 / 0`. M evaluates two distinct full-oracle taps; one additional
+  integer reference gives `3/81 = 3.7037%` combined access. The artifact JSON
+  SHA-256 is `87a68a69...80d2e2` and is committed at `919badf`.
+- An independent Gurobi nonconvex MIQCP starts from the prior B3 candidate, not
+  the M output. It selects `(-1,0,0,0)`, with LB/UB
+  `37395.996618253 / 37582.439984830`, gap `0.496092%`, runtime `226.127 s`,
+  AC residual `5.560e-11`, and zero violation. Its JSON SHA-256 is
+  `b243d3a5...b8bc1e`.
+- The intervals overlap and the two feasible objectives differ by `0.04812%`,
+  but their taps differ. The permitted paper claim is therefore complete
+  requested-epsilon M objective closure on a second network with low access,
+  not exact tap identity, uniqueness, or broad scaling superiority.
+- Case118 is not launched next. Its existing 13-position record fails to
+  complete a first CGLP within 300 seconds, while the case57 result already
+  fills the highest-value additional-network gap. More bus-count escalation
+  would have lower expected publication value than consolidating this positive
+  row into the manuscript and reproducibility manifest.
+- The refreshed reproducibility manifest freezes evidence commit
+  `919badf38b0b7e2972d9df05f02cc5891c9812a9`, adds both case57 artifacts and
+  the PGLib case57 input, and passes every hash, semantic, environment, and
+  solver-boundary check. JSON/Markdown SHA-256 values are
+  `7e6750a3...fac1cc6 / 18cb6cf1...ad2fc1`.

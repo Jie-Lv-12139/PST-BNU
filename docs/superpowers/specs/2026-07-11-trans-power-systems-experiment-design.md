@@ -1055,13 +1055,42 @@ remains feasible, so the result is interpreted as loss/cost reduction rather
 than peak-loading relief. All original-AC and cycle-placement checks pass.
 
 The technical reproducibility manifest is also complete and hash sealed at
-commit `c12486b09de1fe12216d9aa892bc751eb506cdbd`. It records the Apple M4
+commit `919badf38b0b7e2972d9df05f02cc5891c9812a9`. It records the Apple M4
 hardware/four-core budget, operating system, exact Python/Gurobi/CVXPY/
 Clarabel/SciPy versions, package pins, seeds, tolerances, input hashes, solver
 ownership boundary, and hashes of every paper evidence file. Its status is
 `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`;
 only user-supplied author/affiliation/funding fields and a public URL remain at
 the release-metadata layer.
+
+### 2026-07-20 case57 requested-epsilon additional-network result
+
+The frozen solver architecture is retained. A formal case57 run uses four
+one-degree zero-cost PSTs on cycle branches `(7,6,10,8)`, the standard
+`{-1,0,1}^4` domain, four cores, native reused ordinary OBBT, and Clarabel for
+Kocuk nodes, leaf duals, CGLP, and Luo aggregation. The only numerical-policy
+change is that the already declared outer `epsilon=0.01` is now threaded to the
+final spatial optimality gap as well. AC residual, engineering-limit, dual-row,
+CGLP, and coverage tolerances are unchanged.
+
+M closes its requested-epsilon row at nonzero `(0,1,1,1)`, with LB/AC UB
+`37390.913560126 / 37600.524112907`, gap `0.557467%`, and wall `845.919 s`.
+Strict Luo, integrated Kocuk-Luo, the final three-node branching certificate,
+and original-AC physics all pass. The algorithm evaluates two full tap vectors;
+one distinct integer reference gives `3/81 = 3.7037%` combined access. This is
+not Cartesian enumeration.
+
+The independent direct nonconvex MIQCP returns `(-1,0,0,0)` with LB/UB
+`37395.996618253 / 37582.439984830` and gap `0.496092%`. Its interval overlaps
+M's and its feasible objective is `0.04812%` lower, but the selected taps differ.
+Accordingly, the row is a positive additional-network objective-certificate
+result and a negative exact-tap-agreement result. No uniqueness claim is made.
+
+This result resolves the immediate additional-network breadth blocker. The old
+13-position case57 and single-scenario case118 rows remain negative scale
+boundaries, so another case118 run is not authorized merely because compute is
+available. Further heavy runs require a new reviewer-facing question rather
+than another unchanged bus-count escalation.
 
 ## Publication Readiness Interpretation
 

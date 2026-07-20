@@ -248,6 +248,37 @@ Artifact:
 - These rows delimit the supported scale claim and are not averaged away or
   promoted into broad-network superiority.
 
+### E11b -- Case57 requested-epsilon Kocuk-Luo certificate: PASS
+
+Artifacts:
+
+- `results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json`
+- `results/experiments/pglib_case57_pst4_direct_discrete_acopf_comparator_b3start_gap0p5_v1.json`
+
+- PGLib v23.07 case57 has 57 buses, 80 branches, cycle rank 24, and four
+  zero-cost one-degree PSTs on cycle branches `(7,6,10,8)`.
+- The standard three-level domain has 12 factorized selector binaries and 81
+  complete tap vectors; M does not materialize their Cartesian product.
+- At declared `epsilon=0.01`, M selects nonzero `(0,1,1,1)` with LB/AC UB
+  `37390.913560126 / 37600.524112907`, gap `0.557467%`, and wall
+  `845.919 s`.
+- Strict Luo, integrated Kocuk--Luo, the final three-node spatial branching
+  certificate, complete dual-leaf coverage, and original-AC physics all pass.
+  Maximum balance residual is `5.5650e-11` MVA and limit violation is zero.
+- M evaluates two distinct full-oracle taps. One additional integer reference
+  gives `3/81 = 3.7037%` combined access.
+- The independent nonconvex MIQCP starts from the prior B3 candidate rather
+  than the M output and selects `(-1,0,0,0)`. Its LB/UB are
+  `37395.996618253 / 37582.439984830`, gap `0.496092%`, wall `226.127 s`,
+  physical residual `5.5596e-11` MVA, and zero violation.
+- The two certified intervals overlap and their feasible objectives differ by
+  `0.04812%`, but the taps differ. The permitted claim is complete
+  requested-epsilon M objective closure on an additional network, not exact
+  tap identity, uniqueness, or broad scaling superiority.
+- M/direct JSON SHA-256 values are
+  `87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2`
+  and `b243d3a547fbd369f40db771de4b8f6a0538bfde95b5bb5081c3b0f923b8bc1e`.
+
 ### E12 -- Primary-case physical interpretation: PASS
 
 Artifacts:
@@ -278,15 +309,16 @@ Artifacts:
 
 - Status is
   `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`.
-- The manifest freezes commit `c12486b09de1fe12216d9aa892bc751eb506cdbd`,
+- The manifest freezes commit `919badf38b0b7e2972d9df05f02cc5891c9812a9`,
   Apple M4 hardware with a four-core experiment budget, macOS 26.5.2,
   Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel 0.11.1, and SciPy
   1.18.0.
 - It verifies exact package pins, solver ownership boundaries, seeds,
-  tolerances, source inputs, and SHA-256 values for all manuscript evidence.
+  tolerances, five source/protocol inputs, and 15 manuscript evidence files,
+  including the case57 requested-epsilon M/direct pair.
 - JSON/Markdown SHA-256 values are
-  `edc08f69a206a454dec64ac5b671085f52adb5842873ae2befc44667e8beddfb`
-  and `81f43cf9021d8541a168a292727e3f4a69731196f9a52cd585c0b41cbd47c79e`.
+  `7e6750a3024bd3f522bfd18e2201d02c84fde55a9e0d6e798de4db1c1fac1cc6`
+  and `18cb6cf176cdfa0b8f08f5b53d7b48b1b75bbe7247277b836b96919eb8ad2fc1`.
 - Public repository URL and author/affiliation/funding metadata remain user
   inputs and therefore keep the release layer partial.
 
@@ -303,8 +335,9 @@ solver architecture.
 Resolved in the declared breadth scope: the five-PST 243-vector row supplies a
 positive `0.4245%` publication extension benchmark and independent direct-
 solver agreement. Its epsilon-global M status remains explicitly `PARTIAL`;
-an additional-network positive row would strengthen the paper but is no longer
-obtained by forcing every extension below `1e-6`.
+the case57 three-level row now supplies complete requested-epsilon M closure on
+an additional network with `3/81` combined access. Its independent comparator
+returns a different near-optimal tap, so exact tap identity remains unclaimed.
 
 Resolved: the fixed-tap physical audit now explains the nonzero tap through
 loop-flow rerouting and a `1.5337%` active-loss reduction, while explicitly

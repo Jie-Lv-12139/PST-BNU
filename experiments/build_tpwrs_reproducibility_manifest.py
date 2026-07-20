@@ -15,7 +15,7 @@ import gurobipy as gp
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1.json"
-EVIDENCE_FREEZE_COMMIT = "c12486b09de1fe12216d9aa892bc751eb506cdbd"
+EVIDENCE_FREEZE_COMMIT = "919badf38b0b7e2972d9df05f02cc5891c9812a9"
 
 
 @dataclass(frozen=True)
@@ -120,6 +120,22 @@ FROZEN_FILES = (
         "PARTIAL_BROADER_CASE_CLOSURE",
     ),
     FrozenFile(
+        "E11b",
+        "results/experiments/pglib_case57_pst4_comparators_"
+        "case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json",
+        "87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2",
+        "case57 four-PST complete requested-epsilon Kocuk-Luo certificate",
+        "ADDITIONAL_NETWORK_EPSILON_GLOBAL_PASS",
+    ),
+    FrozenFile(
+        "E11c",
+        "results/experiments/"
+        "pglib_case57_pst4_direct_discrete_acopf_comparator_b3start_gap0p5_v1.json",
+        "b243d3a547fbd369f40db771de4b8f6a0538bfde95b5bb5081c3b0f923b8bc1e",
+        "case57 independent nonconvex discrete-AC comparator",
+        "ADDITIONAL_NETWORK_COMPARATOR_PASS",
+    ),
+    FrozenFile(
         "E12",
         "results/experiments/pglib_case14_pst4_physical_interpretation_v1.json",
         "6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b",
@@ -157,6 +173,13 @@ SUPPORT_FILES = (
         "preregistered case30 stress protocol",
         "PROTOCOL_INPUT",
     ),
+    FrozenFile(
+        "S5",
+        "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+        "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+        "PGLib-OPF v23.07 case57 input",
+        "DATA_INPUT",
+    ),
 )
 
 
@@ -178,6 +201,8 @@ def main() -> None:
     wider = evidence_payloads["E9"]
     five_pst = evidence_payloads["E10"]
     broader = evidence_payloads["E11"]
+    case57_m = evidence_payloads["E11b"]
+    case57_direct = evidence_payloads["E11c"]
     physical = evidence_payloads["E12"]
     stress_protocol = support_payloads["S4"]
 
@@ -197,6 +222,10 @@ def main() -> None:
         ),
         "broader_case_boundary_remains_partial": (
             broader["status"] == "PARTIAL_BROADER_CASE_CLOSURE"
+        ),
+        "case57_requested_epsilon_certificate_pass": _case57_epsilon_pass(
+            case57_m,
+            case57_direct,
         ),
         "physical_interpretation_pass": (
             physical["status"] == "PASS_PHYSICAL_INTERPRETATION"
@@ -303,6 +332,10 @@ def main() -> None:
             "five_pst_extension_benchmark_gap_threshold": five_pst["criterion"][
                 "benchmark_gap_threshold_fraction"
             ],
+            "case57_outer_and_spatial_relative_gap_tolerance": 0.01,
+            "case57_direct_miqcp_gap_tolerance": case57_direct[
+                "configuration"
+            ]["relative_gap_tolerance"],
             "held_out_initial_retry_tail_ac_seconds": [
                 stress_protocol["initial_ac_time_limit_seconds"],
                 stress_protocol["retry_ac_time_limit_seconds"],
@@ -334,6 +367,40 @@ def main() -> None:
                 "status": five_pst["status"],
                 "m_method": five_pst["m_method"],
                 "direct_miqcp": five_pst["independent_direct_miqcp"],
+            },
+            "case57": {
+                "m_method": {
+                    key: case57_m["rows"][0][key]
+                    for key in (
+                        "tap_vector",
+                        "lower_bound",
+                        "upper_bound",
+                        "gap_percent",
+                        "unique_tap_vectors_evaluated",
+                        "full_oracle_and_reference_distinct_taps",
+                        "strict_luo_status",
+                        "integrated_kocuk_luo_status",
+                        "certificate_spatial_nodes",
+                        "ac_balance_residual",
+                        "max_limit_violation",
+                        "wall_seconds",
+                    )
+                },
+                "direct_miqcp": {
+                    key: case57_direct["direct_comparator_result"][key]
+                    for key in (
+                        "tap_vector",
+                        "lower_bound",
+                        "objective",
+                        "relative_gap",
+                        "runtime_seconds",
+                        "node_count",
+                        "max_power_balance_residual_mva",
+                        "max_limit_violation",
+                    )
+                },
+                "exact_tap_agreement": False,
+                "certified_intervals_overlap": True,
             },
             "held_out_policy": {
                 "saa_tap": held_out["policies"]["saa_rho0"]["tap_vector"],
@@ -504,6 +571,40 @@ def _held_out_pass(row):
         and summary["quality_complete"]
         and not summary["global_cost_certification_complete"]
         and comparison["confidence_interval_upper"] < 0.0
+    )
+
+
+def _case57_epsilon_pass(m_record, direct_record):
+    method, = m_record["rows"]
+    direct = direct_record["direct_comparator_result"]
+    intervals_overlap = (
+        max(method["lower_bound"], direct["lower_bound"])
+        <= min(method["upper_bound"], direct["objective"])
+    )
+    objective_difference = abs(method["objective"] - direct["objective"])
+    return (
+        m_record["status"] == "PARTIAL"
+        and m_record["run_configuration"]["luo_relative_gap_tolerance"] == 0.01
+        and method["status"] == "PASS"
+        and method["strict_luo_status"] == "PASS"
+        and method["integrated_kocuk_luo_status"] == "PASS"
+        and method["certificate_spatial_nodes"] >= 3
+        and method["branching_oracles"] >= 1
+        and method["gap_percent"] <= 1.0
+        and method["missing_dual_leaves"] == 0
+        and method["ac_balance_residual"] <= 1e-6
+        and method["max_limit_violation"] <= 1e-6
+        and any(method["tap_vector"])
+        and method["tap_cost"] == 0.0
+        and not method["active_path_materialized_tap_vectors"]
+        and method["full_oracle_and_reference_distinct_taps"] == 3
+        and direct_record["claim_status"]
+        == "PASS_GLOBAL_DISCRETE_AC_COMPARATOR"
+        and all(direct_record["checks"].values())
+        and direct["relative_gap"] <= 0.005
+        and direct["tap_vector"] != method["tap_vector"]
+        and intervals_overlap
+        and objective_difference / abs(direct["objective"]) < 0.001
     )
 
 
