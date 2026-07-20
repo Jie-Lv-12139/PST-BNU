@@ -5090,3 +5090,32 @@ large run for a valid decomposition.
   post-hoc gate change. Raw M artifacts and the execution log are retained;
   this branch is frozen at `PARTIAL / NOT COMPLETE` and supports no realistic
   far-tap-value or scalable nonenumerative-closure claim.
+
+## 2026-07-21 Physical Closure V2 Pure-Transfer Preregistration
+
+- A new Git branch, `codex/pst-13tap-physical-closure-v2`, starts from frozen
+  V1 commit `7cb66ba4`. The network, two cycle-branch PSTs, 13-position domains,
+  `2.5`-degree step, `[-15,15]`-degree range, zero tap cost, four congestion
+  scenarios, ambiguity set, solver ownership, and all final certificates are
+  unchanged.
+- The main V1 failure has a concrete configuration cause. Its effective run
+  retains `partition_reference_max_rounds=0` and
+  `fractional_reanchor_interaction_order=None`; consequently the supposedly
+  full method installs zero inherited-baseline, zero native Pareto, and zero
+  exact fractional-reanchor master rows. The observed `100/169` access therefore
+  does not test the complete pure transfer family.
+- V2 activates only existing theory: `partition_transfer_mode=full`, six
+  reference rounds, native current-master/product-simplex-core dual selection,
+  and strict-fractional order one. For two 13-level PST blocks, `P-1=1` gives
+  exactly `1+13+13=27` fractional re-anchor rows. Perspective anchors remain
+  order one so the full two-block Cartesian product is never introduced.
+- A two-iteration, 1800-second pilot is frozen before execution. Heavy M is
+  authorized only if strict/integrated statuses pass, the complete transfer
+  family appears without failures or timeouts, combined access is at most
+  three, the pilot reaches a bounded gap/LB gate, and transferred rows lift at
+  least 60% of 20 or more unvisited preregistered targets with median lift at
+  least five and maximum lift at least 25 objective units.
+- The pilot exposes only Boolean authorization and hashes to heavy M. A pilot
+  `NO_GO` ends this branch as `PARTIAL`; a `GO` permits one 7200-second heavy M
+  run. B2 and final benefit checks remain blocked until every heavy M gate
+  passes. No post-hoc parameter change or automatic retry is authorized.

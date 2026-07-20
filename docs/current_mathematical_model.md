@@ -3713,6 +3713,14 @@ The current status is deliberately split:
   `100/169` vectors. B2/finalization were deliberately not run, so no physical
   far-tap-value or nonenumerative-closure claim is made. All current one-degree
   rows remain theory-closure evidence only.
+- physical-closure V2 pure-transfer recovery: `PREREGISTERED / NOT RUN`. The
+  V1 effective configuration is now diagnosed: despite the `full` mode label,
+  `partition_reference_max_rounds=0` and a missing fractional-reanchor order
+  left inherited baseline, native Pareto, and exact fractional transfer counts
+  at zero. V2 changes no physical equation or solver ownership; it explicitly
+  activates one strict-fractional order (`1+13+13=27` rows) and bounded native
+  current/core reference rounds. A two-iteration transfer-strength gate must
+  pass before any new heavy M run.
 
 The main remaining gates are:
 
@@ -3785,6 +3793,13 @@ The main remaining gates are:
    firewalled B2 comparator is consequently not launched; it could not repair
    those M failures. This protocol is frozen as `PARTIAL / NOT COMPLETE`, and
    it is not inferred from the frozen one-degree theory rows.
+   A separate V2 protocol is now preregistered on a new Git branch. It treats
+   V1 as development evidence and tests only the previously inactive pure
+   transfer controls. Heavy M remains unauthorized until a bounded pilot
+   proves strict/integrated certificate completion, exactly 27 fractional
+   rows, native baseline/Pareto activation, broad lift on preregistered
+   unvisited targets, and no more than three combined touches. Pilot failure
+   freezes V2 without a heavy retry.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final

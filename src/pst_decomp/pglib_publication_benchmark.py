@@ -1895,6 +1895,18 @@ def _luo_row(result: MatpowerLuoResult):
                 ),
             ),
             (
+                "partition_reference_failure",
+                getattr(result, "partition_reference_failure_count", 0),
+            ),
+            (
+                "partition_reference_selection_fallback",
+                getattr(
+                    result,
+                    "partition_reference_selection_fallback_count",
+                    0,
+                ),
+            ),
+            (
                 "leaf_parametric_master",
                 getattr(result, "leaf_parametric_master_cut_count", 0),
             ),

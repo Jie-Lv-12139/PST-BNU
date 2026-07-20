@@ -1,0 +1,203 @@
+{
+  "schema_version": "pst_13tap_physical_closure_v2_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_V2_TRANSFER_PILOT_OR_HEAVY_RUN",
+  "claim_scope": "THIRTEEN_POSITION_PHYSICAL_EVIDENCE_ONLY",
+  "branch": "codex/pst-13tap-physical-closure-v2",
+  "parent_commit": "7cb66ba4eb66d8e71306956534f0f8a2e982777d",
+  "material_passport": {
+    "origin_skill": "experiment-agent",
+    "origin_mode": "plan",
+    "origin_date": "2026-07-21",
+    "verification_status": "UNVERIFIED",
+    "version_label": "pst_13tap_physical_closure_v2"
+  },
+  "research_question": "Can the already verified pure Kocuk-Luo transfer family prevent near-enumerative behavior on the frozen 2-PST by 13-position physical case when it is explicitly enabled?",
+  "hypothesis": "Activating bounded exact fractional re-anchors and native dual-feasible current/core reference rows will transfer lower-bound strength across unvisited tap vectors, reduce full oracle access below the frozen nonenumeration gate, and leave enough wall budget for strict leaf and final certificates.",
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+    "policy": "reuse_exactly_without_physical_or_scenario_change"
+  },
+  "development_evidence": {
+    "path": "results/experiments/pst_13tap_physical_m_v1.json",
+    "sha256": "58e59da69d3a812c800950f303c099d02d4df6b3a513b0627b6b01e4f4f3c545",
+    "status": "PARTIAL_M_PHYSICAL",
+    "lower_bound": 6061.622813745491,
+    "upper_bound": 6832.6777518021,
+    "gap_percent": 11.284813451845368,
+    "combined_distinct_taps": 100,
+    "partition_baseline_master_cuts": 0,
+    "partition_pareto_master_cuts": 0,
+    "partition_fractional_reanchor_master_cuts": 0,
+    "interpretation": "development_failure_caused_by_inactive_registered_transfer_family_not_positive_evidence"
+  },
+  "frozen_invariants": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 17],
+    "pst_count": 2,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+    "scenario_count": 4,
+    "total_variation_l1_radius": 0.1,
+    "architecture": "pure_factorized_kocuk_luo",
+    "forbidden_architectures": ["hybrid_master", "engineering_surrogate"],
+    "selector_binary_count": 26,
+    "analytical_cartesian_count": 169,
+    "materialize_cartesian_product": false,
+    "read_exhaustive_truth": false,
+    "initial_tap_policy": "master_selected_only",
+    "solver_ownership": {
+      "gurobi": ["ordinary_obbt", "original_ac_recovery", "independent_b2"],
+      "clarabel": ["kocuk_spatial_nodes", "leaf_parametric_socp_duals", "cglp_luo"]
+    }
+  },
+  "theory_correction": {
+    "kind": "activate_existing_pure_transfer_controls_only",
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "fractional_order_rule": "P_minus_1_for_two_PSTs",
+    "expected_exact_fractional_reanchor_rows_from_first_complete_partition": 27,
+    "expected_fractional_row_formula": "1+13+13",
+    "retain_partition_baseline": true,
+    "retain_native_dual_feasible_current_reference": true,
+    "retain_native_dual_feasible_product_simplex_core_reference": true,
+    "perspective_obbt_wall_fraction": 0.25,
+    "leaf_parametric_wall_fraction": 0.4,
+    "rationale": "order_two_perspective_anchors_would_include_the_full_two_block_product_and_are_not_used"
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "6665c01ed4d4ed94443c808a4164ab163f38c20a58b57c71f1b9c32f0d063b1f"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "9a54d6411be33185e1a0da6dc477062c518ff4b511d6df305cd59cbbf5212955"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "39abed1ab72e6d7f579aec6edd65f6e432bc0cf023672346a29f1e24c1f3806b"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "a6e9a8eef32b02cc6d8875c70e034faea697958a6e68dc10fa5ffc26fff3e60b"
+    }
+  ],
+  "transfer_activation_pilot": {
+    "purpose": "bounded_go_no_go_before_heavy_run",
+    "max_iterations": 2,
+    "max_wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.0,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": false,
+    "partition_reference_max_rounds": 1,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "target_taps": [
+      [0, 0],
+      [4, 0], [-4, 0], [6, 0], [-6, 0],
+      [0, 4], [0, -4], [0, 6], [0, -6],
+      [4, 4], [4, -4], [-4, 4], [-4, -4],
+      [6, 6], [6, -6], [-6, 6], [-6, -6],
+      [6, 4], [6, -4], [-6, 4], [-6, -4],
+      [4, 6], [4, -6], [-4, 6], [-4, -6]
+    ],
+    "go_gates": {
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "partition_reference_failures": 0,
+      "partition_reference_selection_failures": 0,
+      "partition_reference_selection_fallbacks": 0,
+      "leaf_parametric_solver_failures": 0,
+      "leaf_parametric_certificate_failures": 0,
+      "leaf_parametric_time_limits": 0,
+      "scenario_worker_failures": 0,
+      "fractional_reanchor_master_cuts_exact": 27,
+      "partition_baseline_master_cuts_minimum": 1,
+      "partition_pareto_master_cuts_minimum": 2,
+      "combined_distinct_taps_maximum": 3,
+      "pilot_relative_gap_maximum": 0.2,
+      "pilot_lower_bound_fraction_of_v1_minimum": 0.95,
+      "unvisited_target_count_minimum": 20,
+      "positive_transfer_lift_fraction_minimum": 0.6,
+      "median_positive_transfer_lift_minimum": 5.0,
+      "maximum_transfer_lift_minimum": 25.0,
+      "no_cartesian_materialization": true,
+      "no_exhaustive_truth": true
+    },
+    "information_release_to_heavy_method": "boolean_go_no_go_and_protocol_hashes_only"
+  },
+  "heavy_main_method": {
+    "label": "M_V2_PURE_TRANSFER",
+    "luo_wall_seconds": 7200.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.25,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25
+  },
+  "heavy_launch_rule": "run_once_only_if_every_transfer_activation_pilot_go_gate_passes",
+  "access_accounting": {
+    "warning_fraction": 0.3,
+    "hard_near_enumeration_distinct_taps": 84,
+    "pass_requires_no_cartesian_materialization": true,
+    "pass_requires_no_exhaustive_truth": true,
+    "pass_requires_no_systematic_cartesian_scan": true
+  },
+  "final_acceptance": {
+    "selected_tap_far_minimum_max_abs_index": 4,
+    "selected_vs_zero_relative_benefit_minimum": 0.01,
+    "selected_vs_zero_absolute_benefit_strictly_exceeds_final_ub_lb_gap": true,
+    "main_row_status": "PASS",
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_coverage_certificate_status": "PASS",
+    "selected_original_ac_status": "PASS",
+    "independent_b2_interval_overlap": true,
+    "nonenumeration_status": "PASS",
+    "failure_label": "PARTIAL"
+  },
+  "firewall": {
+    "heavy_main_may_read": [
+      "this_preregistration",
+      "base_physical_protocol",
+      "network_and_frozen_scenarios",
+      "boolean_original_physical_go_gate",
+      "boolean_transfer_pilot_go_gate"
+    ],
+    "heavy_main_must_not_read": [
+      "v1_selected_tap_or_ac_point",
+      "pilot_taps_objectives_bounds_points_cuts_or_warm_starts",
+      "prescreen_taps_objectives_bounds_points_cuts_or_warm_starts",
+      "comparator_taps_objectives_bounds_points_cuts_or_warm_starts",
+      "any_exhaustive_truth"
+    ]
+  },
+  "stop_rules": {
+    "pilot_no_go": "freeze_as_PARTIAL_and_do_not_launch_heavy_M",
+    "heavy_gate_failure": "freeze_as_PARTIAL_and_do_not_launch_B2_or_finalizer",
+    "heavy_run_count_maximum": 1,
+    "post_hoc_parameter_change": "forbidden"
+  }
+}
