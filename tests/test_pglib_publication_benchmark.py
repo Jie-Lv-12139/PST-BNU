@@ -562,6 +562,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             spatial_node_count=1,
             main_loop_spatial_nodes=1,
             certificate_spatial_nodes=0,
+            branching_certificate_status="PASS",
+            branching_certificate_solved_nodes=3,
             root_only_oracle_count=1,
             branching_oracle_count=0,
             obbt_problem_count=24,
@@ -623,6 +625,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(row.leaves, 1)
         self.assertEqual(row.dual_backed_leaves, 1)
         self.assertEqual(row.missing_dual_leaves, 0)
+        self.assertEqual(row.branching_certificate_status, "PASS")
+        self.assertEqual(row.branching_certificate_solved_nodes, 3)
         self.assertEqual(row.leaf_parametric_max_dual_objective_gap, 2e-4)
         self.assertEqual(row.leaf_parametric_max_dual_relative_gap, 2e-13)
         self.assertEqual(

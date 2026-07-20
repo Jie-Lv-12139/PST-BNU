@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRATION = (
     ROOT / "experiments" / "pst_13tap_physical_preregistration_v1.json"
 )
+DEFAULT_GO_GATE = (
+    ROOT / "results" / "experiments" / "pst_13tap_physical_go_gate_v1.json"
+)
 
 
 @dataclass(frozen=True)
@@ -104,6 +107,36 @@ def build_preregistered_physical_bundle(
         study=study,
         scenarios=scenarios,
     )
+
+
+def load_physical_go_gate(
+    bundle: PhysicalStudyBundle,
+    path: str | Path = DEFAULT_GO_GATE,
+) -> tuple[dict[str, object], Path, str]:
+    gate_path = Path(path)
+    raw = gate_path.read_bytes()
+    gate = json.loads(raw.decode("utf-8"))
+    expected_keys = {
+        "schema_version",
+        "authorization",
+        "preregistration_sha256",
+        "scenario_set_fingerprint",
+        "prescreen_artifact_sha256",
+    }
+    if set(gate) != expected_keys:
+        raise ValueError("physical GO gate contains non-firewalled fields")
+    if gate["schema_version"] != "pst_13tap_physical_go_gate_v1":
+        raise ValueError("physical GO gate schema mismatch")
+    if gate["authorization"] != "GO":
+        raise ValueError("physical heavy run is not authorized")
+    if gate["preregistration_sha256"] != bundle.registration_sha256:
+        raise ValueError("physical GO gate preregistration hash mismatch")
+    if gate["scenario_set_fingerprint"] != bundle.scenarios.fingerprint:
+        raise ValueError("physical GO gate scenario fingerprint mismatch")
+    forbidden = ("tap", "objective", "bound", "point", "cut", "warm")
+    if any(token in key for key in gate for token in forbidden):
+        raise ValueError("physical GO gate leaks forbidden optimizer information")
+    return gate, gate_path, hashlib.sha256(raw).hexdigest()
 
 
 def _verify_hash(relative_path: str, expected_sha256: str) -> None:

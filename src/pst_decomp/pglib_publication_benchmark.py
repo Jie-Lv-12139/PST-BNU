@@ -275,6 +275,8 @@ class PGLibPublicationComparatorRow:
     partition_reference_distinct_taps: int = 0
     full_oracle_and_reference_distinct_taps: int = 0
     full_oracle_and_reference_tap_fraction: float = 0.0
+    branching_certificate_status: str = "NOT_APPLICABLE"
+    branching_certificate_solved_nodes: int = 0
 
     @property
     def cuts_by_family_dict(self) -> dict[str, int]:
@@ -2397,6 +2399,16 @@ def _luo_row(result: MatpowerLuoResult):
             "full_oracle_and_reference_tap_fraction",
             len(set(result.evaluated_tap_vectors))
             / result.cartesian_tap_vector_count,
+        ),
+        branching_certificate_status=getattr(
+            result,
+            "branching_certificate_status",
+            "NOT_APPLICABLE",
+        ),
+        branching_certificate_solved_nodes=getattr(
+            result,
+            "branching_certificate_solved_nodes",
+            0,
         ),
     )
 
