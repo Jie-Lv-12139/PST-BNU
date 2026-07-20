@@ -4746,3 +4746,24 @@ large run for a valid decomposition.
   The remaining release inputs are author/affiliation/funding fields and a
   public repository URL; the remaining technical editorial work is the final
   reference/claim-integrity and independent reviewer audit.
+
+## 2026-07-20 Reference-Integrity Correction
+
+- DOI/Crossref metadata was checked for every DOI-bearing bibliography entry;
+  cited non-DOI URLs resolve, and BibTeX reports no missing entry. The official
+  publisher record confirms that the 2026 Yin--Charitopoulos article is volume
+  5 despite inconsistent Crossref volume metadata, so the existing entry is
+  retained.
+- The search exposed two omitted close comparators: Jabr's 2025 TPWRS outer-
+  approximation method for discrete ACOPF and McNamara et al.'s 2022 homotopy
+  method for discrete ACOPF controls including adjustable transformers. Both
+  are now cited and the novelty boundary explicitly states that this work is
+  neither the first discrete ACOPF algorithm nor the first global certificate
+  for discrete ACOPF.
+- The Li--Grossmann generalized-Benders reference is upgraded from its 2019
+  Optimization Online record to the final Journal of Global Optimization
+  article, DOI `10.1007/s10898-019-00816-8`.
+- The remaining novelty claim is deliberately narrower: solver-backed transfer
+  of a covering spatial AC recourse partition into globally valid cuts over a
+  factorized first-stage PST selector domain, with Luo aggregation and an
+  anytime lower bound.

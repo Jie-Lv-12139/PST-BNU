@@ -22,7 +22,13 @@ This is deliberately narrower than the following claims, which the manuscript mu
 - first use of OBBT, SOCP, spatial branching, or Benders decomposition in power systems;
 - large-scale computational superiority over enumeration.
 
-The nearest prior art that must be confronted directly is Aigner et al. (globally optimal discrete ACOPF), Kocuk et al. (spatial SOCP branch-and-cut for ACOPF), Luo and Mehrotra (finite two-stage conic disjunctive decomposition), Tu et al. (two-stage ACOPF network decomposition), MUSE-BB (global nonconvex two-stage branch-and-bound), and Yin--Charitopoulos (global robust ACOPF by robust spatial branch-and-bound).
+The nearest prior art that must be confronted directly is Aigner et al. and
+Jabr (globally solved discrete ACOPF), McNamara et al. (homotopy for discrete
+ACOPF controls including adjustable transformers), Kocuk et al. (spatial SOCP
+branch-and-cut for ACOPF), Luo and Mehrotra (finite two-stage conic disjunctive
+decomposition), Tu et al. (two-stage ACOPF network decomposition), MUSE-BB
+(global nonconvex two-stage branch-and-bound), and Yin--Charitopoulos (global
+robust ACOPF by robust spatial branch-and-bound).
 
 ## Theory-to-code map
 
