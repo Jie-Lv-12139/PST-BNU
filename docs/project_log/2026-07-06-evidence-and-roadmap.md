@@ -4669,3 +4669,44 @@ large run for a valid decomposition.
   directly and does not change any Kocuk--Luo solver component. The remaining
   high-value computational blocker is a positive wider-domain or additional-
   network M certificate.
+
+## 2026-07-20 Five-PST One-Percent Extension Benchmark
+
+- The publication criterion is split after the user clarified that every
+  extension need not close below `1e-6`. Core theorem evidence still requires
+  all strict/integrated/spatial/AC certificates at tight tolerance. A scale row
+  may instead pass the publication benchmark at gap `<=1%`, provided its M
+  lower bound is solver-backed, its nonzero zero-cost incumbent is original-AC
+  feasible, strict Luo validity passes, Cartesian taps are not materialized,
+  raw access is reported, and an independent comparator agrees when used.
+  Missing mandatory certificates keep the separate epsilon-global M label
+  `PARTIAL`.
+- The selected extension keeps PGLib case14 and adds the next zero-tap-loading
+  cycle branch, giving PST branches `(1,2,0,3,4)`, 15 selector binaries, and
+  `3^5=243` complete tap vectors. This raises the first-stage domain without
+  changing network physics or solver architecture and was judged more likely
+  to produce useful evidence than another case57/case118 attempt.
+- Under a single `900 s`, four-core M run, the method selects the nonzero tap
+  `(-1,-1,1,1,1)`. LB/AC-feasible UB are
+  `2166.589282701 / 2175.825164252`, gap `0.424477%`; balance residual is
+  `6.7626e-11` MVA and limit violation is zero.
+- M evaluates 84 distinct full tap vectors (`34.57%`) and, with six pure
+  references, touches 90/243 (`37.04%`). This is above the historical 30%
+  target but is accepted and reported as moderate nonenumerative access rather
+  than hidden or converted into a correctness failure. It installs 2,120 pOBBT,
+  376 fractional-reanchor, eight Pareto, and 473 CGLP rows.
+- Strict Luo is `PASS`. One leaf-parametric solve reaches its wall limit, so one
+  dual leaf is missing; integrated Kocuk--Luo is `PARTIAL` and the final spatial
+  certificate is not reached. The M row is therefore not called epsilon-global
+  closure.
+- Only after M ends, a zero-start exact direct MIQCP is run with 15 binaries and
+  no Cartesian materialization. It independently discovers the same tap and
+  objective `2175.825164253`, with solver LB `2175.607601994`, global gap
+  `9.9991e-5`, 744,905 nodes, `521.199 s` direct runtime, and `524.397 s` total
+  process wall. The M/direct objective difference is `1.573e-9`; its AC residual
+  is `3.2845e-13` MVA with zero violation.
+- Consolidated status is
+  `PASS_PUBLICATION_BENCHMARK_AT_1PCT__PARTIAL_EPSILON_GLOBAL_M_CLOSURE` in
+  `frozen_case14_pst5_one_percent_validation_v1.json/.md`. No further run is
+  authorized for this case: extra decimal closure would not materially improve
+  the paper claim.

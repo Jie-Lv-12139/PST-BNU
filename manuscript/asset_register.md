@@ -193,15 +193,53 @@ Artifact:
 - `4 PST x 5 taps`: nonzero incumbent `(-2,-2,1,1)` with only 52/625 full taps and 58/625 combined taps, but LB/UB 2154.637642261 / 2175.994869326 leave a 0.9815% gap; integrated and final certificates remain PARTIAL/not run.
 - Neither row supports a completed wider-domain scale claim. No exhaustive B1 audit or unchanged long retry is authorized.
 
+### E10 -- Five-PST one-percent extension benchmark: PASS in declared scope
+
+Artifacts:
+
+- `results/experiments/frozen_case14_pst5_one_percent_validation_v1.json`
+- `results/experiments/pglib_case14_pst5_comparators_validation-case14-pst5-tap3-unit-m-preflight900s-core4.json`
+- `results/experiments/pglib_case14_pst5_direct_discrete_acopf_comparator_zero_start_v1.json`
+
+- Five zero-cost PSTs occupy case14 cycle branches `(1,2,0,3,4)`, with
+  `{-1,0,1}^5` and 243 complete tap vectors.
+- M selects `(-1,-1,1,1,1)` with LB/AC-feasible UB
+  `2166.589282701 / 2175.825164252`, gap `0.424477%`, maximum AC balance
+  residual `6.7626e-11` MVA, and zero limit violation.
+- M evaluates 84/243 full taps (`34.57%`) and reaches 90/243 (`37.04%`) after
+  six references. The historical 30% target is exceeded transparently rather
+  than treated as a mathematical failure.
+- Strict Luo is `PASS`; one leaf-parametric time limit leaves one missing dual,
+  integrated Kocuk--Luo `PARTIAL`, and no final M spatial certificate. Hence
+  the row is not epsilon-global M closure.
+- A post-M direct MIQCP begins at all-zero tap, uses 15 binaries without
+  Cartesian materialization, and independently selects the same tap. Its
+  LB/objective are `2175.607601994 / 2175.825164253`, global gap `9.9991e-5`,
+  direct runtime `521.199 s`, and process wall `524.397 s`.
+- M and direct objectives differ by `1.573e-9`; both physical audits pass.
+- Consolidated status is
+  `PASS_PUBLICATION_BENCHMARK_AT_1PCT__PARTIAL_EPSILON_GLOBAL_M_CLOSURE`.
+- Consolidated-source SHA-256 values are `fdb8ea18...bdc44` for M and
+  `e1dae0c9...c660d` for the direct comparator.
+
+The one-percent tier is for breadth evidence only. It does not weaken the
+strict primary certificate or permit this row to be called a complete Kocuk--
+Luo closure.
+
 ## Submission blockers
 
-1. Add at least one positive wider-domain or additional-network row that closes all certificates without near-enumerative behavior. The 30% value is a target, not a rigid cutoff; raw access and work must be convincing.
-2. Freeze hardware, software, solver versions, numerical tolerances, seeds, and public artifact hashes; report work-normalized and wall-clock metrics separately.
-3. Integrate the held-out physical policy result with an explicit non-global OOS cost disclaimer and complete the power-system interpretation.
-4. Replace all author/funding/repository placeholders and perform a final IEEE reference and claim-integrity audit.
+1. Freeze hardware, software, solver versions, numerical tolerances, seeds, and public artifact hashes; report work-normalized and wall-clock metrics separately.
+2. Integrate the held-out physical policy result with an explicit non-global OOS cost disclaimer and complete the power-system interpretation.
+3. Replace all author/funding/repository placeholders and perform a final IEEE reference and claim-integrity audit.
 
 Resolved blocker: the zero-start direct Gurobi nonconvex MIQCP now supplies a
 mutually supported global discrete-AC comparison without changing the proposed
 solver architecture.
+
+Resolved in the declared breadth scope: the five-PST 243-vector row supplies a
+positive `0.4245%` publication extension benchmark and independent direct-
+solver agreement. Its epsilon-global M status remains explicitly `PARTIAL`;
+an additional-network positive row would strengthen the paper but is no longer
+obtained by forcing every extension below `1e-6`.
 
 Until these blockers are addressed, the correct status is **theory-complete foundation with deterministic and nonzero-radius primary certificates, repeated-run evidence, and a limited-scope held-out policy result**, not a submission-ready computational study.

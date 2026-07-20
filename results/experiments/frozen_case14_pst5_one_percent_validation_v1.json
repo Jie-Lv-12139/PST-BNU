@@ -1,0 +1,111 @@
+{
+  "schema_version": "case14_pst5_one_percent_validation_v1",
+  "status": "PASS_PUBLICATION_BENCHMARK_AT_1PCT__PARTIAL_EPSILON_GLOBAL_M_CLOSURE",
+  "criterion": {
+    "benchmark_gap_threshold_fraction": 0.01,
+    "benchmark_gap_threshold_percent": 1.0,
+    "core_theory_certificate_unchanged": true,
+    "epsilon_global_m_pass_requires_all_mandatory_certificates": true,
+    "extension_benchmark_pass_requires": [
+      "valid_solver_backed_m_lower_bound",
+      "original_ac_feasible_nonzero_zero_cost_tap",
+      "m_relative_gap_at_most_one_percent",
+      "strict_luo_cut_validity_pass",
+      "factorized_active_path_without_cartesian_materialization",
+      "independent_zero_start_global_discrete_ac_comparator_tap_and_objective_match",
+      "raw_full_oracle_and_reference_access_reported"
+    ]
+  },
+  "case": {
+    "name": "pglib_opf_case14_ieee",
+    "dataset_version": "v23.07",
+    "pst_branch_indices": [1, 2, 0, 3, 4],
+    "tap_domains": [
+      [-1, 0, 1],
+      [-1, 0, 1],
+      [-1, 0, 1],
+      [-1, 0, 1],
+      [-1, 0, 1]
+    ],
+    "tap_step_deg": 1.0,
+    "tap_cost": 0.0,
+    "cartesian_tap_count": 243,
+    "all_psts_on_cycles": true
+  },
+  "m_method": {
+    "reported_status": "PARTIAL",
+    "publication_benchmark_status": "PASS_AT_1PCT",
+    "epsilon_global_closure_status": "PARTIAL",
+    "selected_tap_vector": [-1, -1, 1, 1, 1],
+    "lower_bound": 2166.5892827010243,
+    "ac_feasible_upper_bound": 2175.8251642518067,
+    "relative_gap_fraction": 0.0042447719157427035,
+    "gap_percent": 0.42447719157427033,
+    "wall_seconds": 902.0254556249129,
+    "master_iterations": 84,
+    "full_oracle_distinct_taps": 84,
+    "full_oracle_fraction": 0.345679012345679,
+    "full_oracle_and_reference_distinct_taps": 90,
+    "full_oracle_and_reference_fraction": 0.37037037037037035,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PARTIAL",
+    "final_spatial_certificate_status": "NOT_REACHED",
+    "missing_dual_leaves": 1,
+    "leaf_parametric_time_limits": 1,
+    "maximum_ac_balance_residual_mva": 6.762597803924616e-11,
+    "maximum_ac_limit_violation": 0.0,
+    "active_path_materialized_tap_vectors": false,
+    "active_path_used_exhaustive_truth": false,
+    "selector_binary_count": 15,
+    "parametric_obbt_cuts": 2120,
+    "fractional_reanchor_cuts": 376,
+    "pareto_cuts": 8,
+    "cglp_cuts": 473,
+    "termination_reason": "wall_time_limit"
+  },
+  "independent_direct_miqcp": {
+    "status": "PASS_GLOBAL_DISCRETE_AC_COMPARATOR",
+    "initial_tap_vector": [0, 0, 0, 0, 0],
+    "selected_tap_vector": [-1, -1, 1, 1, 1],
+    "objective": 2175.8251642533796,
+    "lower_bound": 2175.6076019943184,
+    "relative_gap_fraction": 0.00009999068980151794,
+    "runtime_seconds": 521.1992781162262,
+    "process_wall_seconds": 524.3969807089306,
+    "node_count": 744905.0,
+    "selector_binary_count": 15,
+    "cartesian_vectors_materialized": false,
+    "maximum_ac_balance_residual_mva": 3.284534353140959e-13,
+    "maximum_ac_limit_violation": 0.0,
+    "gurobi_version": [13, 0, 2],
+    "threads": 4,
+    "seed": 0
+  },
+  "cross_method_checks": {
+    "tap_match": true,
+    "objective_absolute_difference": 1.5729710867162794e-09,
+    "objective_match_tolerance": 1e-05,
+    "objective_match": true,
+    "selected_tap_nonzero": true,
+    "tap_cost_zero": true,
+    "m_gap_within_one_percent": true,
+    "m_full_oracle_fraction_below_one": true,
+    "m_combined_access_fraction_reported": true,
+    "direct_global_solver_certificate_pass": true,
+    "physical_ac_checks_pass": true
+  },
+  "source_artifacts": {
+    "m_json": "results/experiments/pglib_case14_pst5_comparators_validation-case14-pst5-tap3-unit-m-preflight900s-core4.json",
+    "m_json_sha256": "fdb8ea18fc3df0db6fb8df8b25ad1b548930d71798166404a632384ba2fbdc44",
+    "direct_miqcp_json": "results/experiments/pglib_case14_pst5_direct_discrete_acopf_comparator_zero_start_v1.json",
+    "direct_miqcp_json_sha256": "e1dae0c9f6ebf6e8aec43313b494e292f7d420e46de2997442e68d94c8fc660d",
+    "git_commit_used_for_runs": "b781193270ab7a3dd0d999ea3076007ba9103dbb"
+  },
+  "permitted_claim": "On the 243-vector five-PST case14 extension, the factorized M path reaches a valid 0.4245% lower-to-AC-feasible gap after evaluating 84 full tap vectors and matches a zero-start direct global MIQCP tap and objective. This is positive publication benchmark evidence, not a completed epsilon-global M certificate.",
+  "forbidden_claims": [
+    "all mandatory integrated Kocuk-Luo certificates pass on the five-PST row",
+    "the five-PST M run is epsilon-globally closed",
+    "the method stays below 30 percent access on the five-PST row",
+    "broad large-network superiority is established"
+  ]
+}

@@ -1014,6 +1014,28 @@ oracle work, and wall time must all be reported. The PASS/PARTIAL status of the
 Kocuk--Luo algorithm itself continues to depend on the solver-backed lower/upper
 certificate chain, not an arbitrary access percentage.
 
+### 2026-07-20 gap-tier amendment and five-PST result
+
+The publication experiment standard now separates the theorem-bearing core
+certificate from breadth evidence. Primary core rows retain the declared tight
+epsilon-global tolerance and every strict Luo, integrated Kocuk--Luo, final
+spatial, and AC gate. An extension row may be positive at a valid solver-backed
+gap no larger than `1%` when it also has a nonzero zero-cost original-AC
+incumbent, strict Luo validity, factorized execution, transparent access, and
+independent comparator agreement where declared. Such a row is labeled
+`PASS_PUBLICATION_BENCHMARK_AT_1PCT` while any missing integrated/final gate
+retains `PARTIAL_EPSILON_GLOBAL_M_CLOSURE`. The labels are independent and may
+coexist.
+
+The registered case14 five-PST extension has `243` tap vectors. M reaches
+LB/UB `2166.589282701 / 2175.825164252`, or `0.424477%`, at the nonzero tap
+`(-1,-1,1,1,1)`. It evaluates `84/243` full taps and `90/243` combined taps.
+Strict Luo and AC physics pass; one missing leaf dual leaves integrated and
+final M closure partial. A post-M zero-start direct MIQCP independently selects
+the same tap and objective with global gap `9.9991e-5`. This row therefore
+passes the one-percent publication tier but cannot be cited as a completed
+epsilon-global M certificate. No same-case retry for extra decimals is planned.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting
