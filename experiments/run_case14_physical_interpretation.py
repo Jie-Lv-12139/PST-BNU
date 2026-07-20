@@ -120,7 +120,7 @@ def main() -> None:
         "network": {
             "name": network.name,
             "dataset_version": network.dataset_version,
-            "source_path": network.source_path,
+            "source_path": str(case_path.relative_to(ROOT)),
             "source_sha256": network.source_sha256,
             "bus_count": len(network.buses),
             "branch_count": len(network.branches),
