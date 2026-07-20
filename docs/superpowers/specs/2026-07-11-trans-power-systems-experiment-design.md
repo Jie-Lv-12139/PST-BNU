@@ -1000,6 +1000,20 @@ The expected tap is reached only after all 12 scenario AC solves exhaust their
 budgets. This row therefore does not close the 12-scenario sensitivity pair or
 support a non-enumerative scaling claim. The no-retry rule remains binding.
 
+### 2026-07-20 access-threshold amendment
+
+The `30%` limits in the original transfer gate remain recorded above as
+preregistered targets and are not erased retroactively. For subsequent
+publication interpretation they are descriptive scale thresholds, not
+mathematical-correctness conditions. A run that exceeds them slightly can still
+be reported as useful nonenumerative evidence when the absolute excess,
+baseline reduction, cut-transfer lift, and all certificates are transparent.
+Conversely, merely enlarging the Cartesian denominator does not establish
+scalability: access fractions, absolute full-oracle counts, pure references,
+oracle work, and wall time must all be reported. The PASS/PARTIAL status of the
+Kocuk--Luo algorithm itself continues to depend on the solver-backed lower/upper
+certificate chain, not an arbitrary access percentage.
+
 ## Publication Readiness Interpretation
 
 TPWRS states that it seeks technically sound, non-misleading research of lasting

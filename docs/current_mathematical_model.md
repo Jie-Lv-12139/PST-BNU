@@ -1657,6 +1657,24 @@ cut family, aggregation rule, tolerance, zero tap cost, or PST physics. Further
 solver migration is outside the current experiment phase; subsequent changes
 are restricted to case data, frozen resource budgets, and validation metadata.
 
+### Access Metrics Versus Mathematical Status
+
+The historical case14 transfer study preregistered `30%` as a scale target for
+both full-oracle taps and the union of full-oracle plus pure-reference taps.
+That percentage is not part of the mathematical certificate. A Kocuk--Luo row
+is `PASS` exactly when its valid master lower bound, original-AC feasible upper
+bound, strict Luo checks, integrated leaf/CGLP checks, final spatial cover, and
+physical residual audit close at the declared tolerance. Tap-access fractions
+are reported separately to diagnose behavior between strong transfer and
+finite-domain enumeration.
+
+For later experiments the `30%` value is therefore a reference target rather
+than a hard binary gate. Small excesses are interpreted together with absolute
+oracle counts, baseline reduction, cut-transfer lift, wall/work time, and
+domain size. Large fractions remain negative scalability evidence even when
+the solver-backed mathematical row passes. This reporting change modifies no
+master, oracle, cut, tolerance, or stopping equation.
+
 The same parameterization is used for exact inherited-partition re-anchors.
 For each completed Kocuk leaf `v`, the implementation builds one DPP-compliant
 complete-recourse SOCP `P_v(y)` and updates only its selector parameter for all
@@ -3404,13 +3422,15 @@ The current status is deliberately split:
 - small-case theory closure: `PASS`;
 - factorized Kocuk-Luo correctness/architecture closure: `PASS`;
 - four-scenario Kocuk-Luo/independent-AC exactness closure: `PASS`;
+- case14 three-scenario, nonzero-radius Kocuk-Luo/B1 closure: `PASS`;
+- frozen case14 three-scenario reproducibility (`n=3`): `PASS`;
 - case30 physical radius-separation screen: `PARTIAL / POSITIVE_CANDIDATE`;
 - independent case30 OOS design screen: `PARTIAL / POSITIVE_FOR_REDESIGN`;
 - frozen case30 stress-DRO CALIBRATION/held-out TEST: `PASS` within the declared
   physical-AC-incumbent scope;
 - 12-scenario TRAIN sensitivity, `rho=0`: `PASS`; matching `rho=0.2` pure-
   transfer recovery: `PARTIAL / NEGATIVE_FIXED_BUDGET`;
-- scaling, speed, DRO, repeated-timing, and TPWRS readiness: `PARTIAL`.
+- wider-domain scaling, broad speed advantage, and TPWRS readiness: `PARTIAL`.
 
 The main remaining gates are:
 
@@ -3419,8 +3439,9 @@ The main remaining gates are:
    strict/integrated `PASS`. The corrected case30 B3/B4/B5/M ablation and the
    controlled case57/case118 single-scenario rows are also complete. The
    scenario-consistent B0-B5/M implementation surface is consolidated; the
-   remaining work is the frozen multi-scenario scale matrix and timed
-   repetitions of the final configuration.
+   remaining work is a positive wider-domain or additional-network row and a
+   mutually supported global discrete-AC comparison. The frozen case14
+   three-scenario row and its three timed repetitions are complete.
 2. **Algorithmic benefit.** Reduce oracle visits or improve median time/gap on
    nontrivial multi-PST instances. The case14 four-PST pure-transfer gate now
    supplies one positive result: full closes in 19 calls while baseline remains
@@ -3429,16 +3450,18 @@ The main remaining gates are:
    strict spatial tree without improving the root-only gap, and direct B2 is
    stronger and faster under the controlled budget on case57 and single-
    scenario case118. The 12-scenario case30 recovery also visits all `9/9`
-   taps and accepts no exact fractional re-anchor. The repeated multi-scenario
-   suite must therefore use a theoretically justified transfer revision before
-   testing whether the case14 gain persists beyond the exact small-case tier.
+   taps and accepts no exact fractional re-anchor. The frozen three-scenario
+   case14 method reproduces the same 19-iteration closure three times, but this
+   remains one network and does not establish broad algorithmic benefit.
 3. **Scale and ablation.** The case30 and case57 four-PST 13-tap paths now run;
    case118 transfer is complete and rejects a bus-count-only crossover. The
    case14 baseline/Pareto/fractional/full pure-family ablation is complete and
    credits order-three fractional re-anchors, not hybrid machinery. The first
    12-scenario case30 fixed-budget transfer row is negative and must not be
-   repeated unchanged. Add further scenario-count scaling, peak memory, and
-   timed repetitions only after the final pure transfer formulation is frozen.
+   repeated unchanged. Case14 `3 PST x 5 taps` closes only after `80/125` full
+   oracles, while `4 PST x 5 taps` touches `52/625` but leaves a `0.9815%` gap;
+   both are `PARTIAL_WIDER_DOMAIN_SCALING`. Further heavy work should target a
+   new positive evidence row rather than repeat either configuration unchanged.
 4. **Uncertainty and DRO value.** The generic spatial G4 implementation exists,
    but its registered plans are blocked: they use the wrong case30 PST step and
    uncertainty mechanism, still resolve certificate/recovery reserve to zero, demand

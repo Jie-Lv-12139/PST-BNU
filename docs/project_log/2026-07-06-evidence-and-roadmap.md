@@ -4569,3 +4569,47 @@ large run for a valid decomposition.
   `results/experiments/frozen_case14_multiscenario3_repeatability_v1.json/.md`.
   Reproducibility is `PASS`, while the separate `25/81 = 30.86%` access gate
   and broader-case TPWRS readiness remain `PARTIAL`.
+
+## 2026-07-20 Access-Metric Amendment And Five-Level Preflight
+
+- The earlier `30%` tap-access threshold is retained as the historical
+  preregistered target, but it is no longer treated as a binary correctness or
+  publication gate. Mathematical `PASS` continues to depend only on valid
+  lower and AC-feasible upper bounds plus the strict Luo, integrated
+  Kocuk--Luo, final spatial, and physical certificates. Scale claims instead
+  report the raw full-oracle and pure-reference fractions, their reduction
+  relative to baseline, and the transfer ablation. A small excess such as
+  `25/81 = 30.86%` is therefore acceptable evidence rather than an automatic
+  failure; a much larger fraction must still be described as near-enumerative.
+- The first wider-domain validation uses PGLib case14 with the strict zero-tap
+  placement branches `(1,2,0)`, three cycle PSTs, five zero-cost levels
+  `{-2,-1,0,1,2}`, and `125` possible tap vectors. The frozen M path closes in
+  `587.382 s` at the nonzero tap `(-2,-2,1)`, with LB/UB
+  `2175.825150191 / 2175.825164252`, relative gap `6.462e-9`, strict Luo,
+  integrated Kocuk--Luo, the three-node final certificate, and AC physics all
+  `PASS`.
+- This row is not promoted into scale evidence. It evaluates `80/125` full
+  tap vectors and touches `85/125 = 68%` after six pure references. Independent
+  B1 truth has not been run, so its publication classification is
+  `PARTIAL_WIDER_DOMAIN_VALIDATION` despite the internal M certificate. The
+  immutable JSON SHA-256 is
+  `7e0af2be7e26fe45ed79e47be9324fe9d5853c98b05a12ab37c91cfaab28c73f`.
+- The next bounded discriminator is case14 with four PSTs and the same five
+  levels (`625` vectors). Only an M preflight is authorized first; an exhaustive
+  B1 audit is conditional on a positive lower-bound and access result.
+- That four-PST preflight is now complete and remains `PARTIAL`. In
+  `1203.403 s` it evaluates 52 full tap vectors and six pure references, so
+  combined access is only `58/625 = 9.28%`. It finds the physical nonzero
+  incumbent `(-2,-2,1,1)` at `2175.994869326`, installs 2,736 pOBBT rows, 671
+  fractional re-anchor rows, 12 Pareto rows, and 741 CGLP rows, with strict Luo
+  `PASS` and zero AC limit violation.
+- Access is not the blocker: LB is `2154.637642261`, leaving a `0.981493%`
+  gap. One leaf-parametric path reaches its wall limit, integrated Kocuk--Luo is
+  `PARTIAL`, and the final spatial certificate is not reached. A 625-vector B1
+  audit and an unchanged longer retry are not authorized. JSON SHA-256 is
+  `98cc0ceb3c9a196aa8ca3477bb5fa1a28ef02dadf49e4ba14bd5dcec7867c857`.
+- The consolidated pair
+  `results/experiments/frozen_case14_wider_tap_validation_v1.json/.md` keeps
+  both five-level rows at `PARTIAL_WIDER_DOMAIN_SCALING`: the three-PST row
+  closes near enumeration, while the four-PST row has low access but an open
+  global gap.

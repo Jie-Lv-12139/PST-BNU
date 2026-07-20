@@ -5,3 +5,11 @@ __pycache__/
 *.py[cod]
 .DS_Store
 my_python_project/
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.fdb_latexmk
+manuscript/*.fls
+manuscript/*.log
+manuscript/*.pdf
+tmp/pdfs/

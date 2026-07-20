@@ -1,0 +1,174 @@
+# Manuscript Asset Register
+
+## Draft identity
+
+- Working title: **Globally Certified Two-Stage Discrete Phase-Shifting Transformer Optimization with Nonconvex AC Recourse**
+- Intended venue: **IEEE Transactions on Power Systems**
+- Manuscript status: **FOUNDATION DRAFT -- NOT YET SUBMISSION READY**
+- Language and format: English, IEEE journal LaTeX, numbered IEEE references
+- Physical convention: every PST tap has exactly zero first-stage cost
+- Only physical specialization relative to the mathematical mainline: the PST tap is a first-stage one-hot decision and its exact tap-dependent admittance enters every second-stage AC recourse model
+- Author names, affiliations, funding, solver versions, processor model, and public artifact URL remain placeholders
+
+## Defensible central claim
+
+To the best of our present literature review, this work is the first solver-backed two-stage decomposition that constructs globally valid first-stage cuts for discrete PST controls from spatial SOCP partitions of the original nonconvex AC recourse, while preserving a valid anytime lower bound for a covering partial tree and an epsilon-global certificate after exact refinement.
+
+This is deliberately narrower than the following claims, which the manuscript must **not** make:
+
+- first globally optimal ACOPF with discrete decisions;
+- first global algorithm for nonconvex two-stage optimization;
+- first PST optimization model;
+- first use of OBBT, SOCP, spatial branching, or Benders decomposition in power systems;
+- large-scale computational superiority over enumeration.
+
+The nearest prior art that must be confronted directly is Aigner et al. (globally optimal discrete ACOPF), Kocuk et al. (spatial SOCP branch-and-cut for ACOPF), Luo and Mehrotra (finite two-stage conic disjunctive decomposition), Tu et al. (two-stage ACOPF network decomposition), MUSE-BB (global nonconvex two-stage branch-and-bound), and Yin--Charitopoulos (global robust ACOPF by robust spatial branch-and-bound).
+
+## Theory-to-code map
+
+| Theoretical asset | Mathematical role | Primary implementation | Verification surface |
+|---|---|---|---|
+| PST DistFlow note | Correct phase-shift sign convention and zero-shift specialization | `src/pst_decomp/matpower_network.py`, `src/pst_decomp/matpower_perspective.py` | `tests/test_pst_tap_bridge.py`, `tests/test_matpower_conventions.py`, `tests/test_ac_pf_tap.py` |
+| Kocuk edge minor | `c_ij^2+s_ij^2=w_i w_j` and SOCP outer approximation | `src/pst_decomp/matpower_kocuk.py`, `src/pst_decomp/edge_soc.py` | `tests/test_matpower_kocuk_node.py`, `tests/test_edge_soc_cut_validity.py` |
+| Kocuk cycle consistency | Type-2/3 minors, angle envelopes, McCormick and SDP cycle cuts | `src/pst_decomp/matpower_cycle.py`, `src/pst_decomp/matpower_kocuk.py` | `tests/test_ring_cycle_topology.py`, `tests/test_at_envelope_analytic.py` |
+| Kocuk spatial B&B | Solver-backed node lower bounds, AC feasible upper bounds, `c/s` branching | `src/pst_decomp/matpower_spatial_bnb.py` | `tests/test_ring_solver_backed_spatial_bnb.py`, `tests/test_matpower_luo_decomposition.py` |
+| Covering leaf certificate | Terminal and bound-pruned leaves cover the original root box | `src/pst_decomp/spatial_tree.py`, `src/pst_decomp/matpower_spatial_bnb.py` | `tests/test_spatial_tree.py`, certificate artifacts |
+| Selector-parametric OBBT | Affine-in-selector variable bounds from conic duals | `src/pst_decomp/parametric_obbt.py`, `src/pst_decomp/matpower_obbt.py` | `tests/test_parametric_obbt_global_validity.py` |
+| Exact PST selector bridge | Product of one-hot blocks without Cartesian tap materialization | `src/pst_decomp/matpower_network.py`, `src/pst_decomp/matpower_perspective.py` | `tests/test_matpower_factorized_selector.py`, `tests/test_matpower_factorized_perspective.py` |
+| Leaf dual rows | Affine recourse lower bounds valid over the selector product simplex | `src/pst_decomp/matpower_leaf_parametric.py` | `tests/test_matpower_leaf_parametric.py` |
+| Luo scenario CGLP | Convexification of the covering leaf epigraph disjunction | `src/pst_decomp/matpower_cglp.py`, `src/pst_decomp/matpower_leaf_parametric.py` | `tests/test_matpower_factorized_cglp.py` |
+| Worst-distribution aggregation | Scenario cuts aggregated using the exact ambiguity oracle | `src/pst_decomp/total_variation.py`, `src/pst_decomp/matpower_luo.py` | `tests/test_luo_mehrotra_decomposition.py`, `tests/test_matpower_multiscenario_direct.py` |
+| Strict outer loop | Master, scenario AC/SOCP recourse, cuts, lower/upper bounds, termination | `src/pst_decomp/matpower_luo_master.py`, `src/pst_decomp/matpower_luo.py` | `tests/test_matpower_luo_decomposition.py`, formal certificates |
+| Inherited partition transfer | Re-solve the same selector-affine leaf SOCPs at current/core/fractional references | `src/pst_decomp/matpower_luo.py`, `src/pst_decomp/matpower_cut_transfer.py` | `tests/test_matpower_cut_transfer.py`, `tests/test_case14_pure_transfer_ablation.py` |
+| Evidence integrity | PASS/PARTIAL semantics and prevention of claim inflation | `src/pst_decomp/claim_integrity.py`, `src/pst_decomp/readiness_registry.py` | `tests/test_claim_integrity.py`, `tests/test_readiness.py` |
+
+## Evidence hierarchy
+
+### E1 -- Primary formal certificate: PASS
+
+Artifact:
+
+`results/experiments/pglib_case14_pst4_matched_cut_transfer_matrix_order2-face3-i19-r6-certificate-core4-native-current-3600s.json`
+
+- PGLib v23.07 `pglib_opf_case14_ieee`, meshed network.
+- Four PSTs on cycle branches; each domain is `{-1,0,1}` with one-degree steps and zero tap cost.
+- Independent B1 comparator: all 81 tap vectors.
+- Proposed active path: no Cartesian tap materialization and no access to exhaustive truth.
+- Selected and comparator tap: `(-1,-1,1,1)`; therefore the optimum is nonzero.
+- Lower bound: 2176.1394268999375.
+- AC feasible upper bound: 2176.1394299767303.
+- Independent comparator objective: 2176.139429978297.
+- Relative certified gap: 1.4138767002362127e-9.
+- Full nonconvex recourse oracles: 19/81 = 23.4568%.
+- Full-oracle plus reference touches: 24/81 = 29.6296%.
+- Final spatial certificate: PASS, three nodes.
+- Strict Luo status: PASS; integrated Kocuk--Luo status: PASS.
+- Selected-tap AC status: PASS; maximum balance residual `6.762629915e-11`; maximum limit violation zero.
+- Parameterized OBBT cuts: 1072; reported failures zero.
+- Fractional reanchors: order 3, 175 references.
+- Wall time: 230.672 s with native reused ordinary OBBT.
+- Independent B1 wall time: 1579.806 s. This is a positive within-instance time result, not a broad scaling claim.
+- Artifact SHA-256: `65f3d0ddce308278b3d4c3fafe2202f0d2b3a01601b1ecfe41c1751aa41d1663`.
+
+### E2 -- Transfer ablation: PASS
+
+Artifact:
+
+`results/experiments/pglib_case14_pst4_pure_transfer_ablation.md`
+
+| Variant | Full oracles | Combined touches | Relative gap | Status |
+|---|---:|---:|---:|---|
+| Baseline | 24 | 24 | 1.0267e-2 | PARTIAL / iteration limit |
+| Pareto | 24 | 30 | 7.0384e-3 | PARTIAL / iteration limit |
+| Fractional reanchor | 19 | 24 | 1.4139e-9 | PASS |
+| Full | 19 | 24 | 1.4139e-9 | PASS |
+
+The order-three fractional family lifts 57/57 unvisited tap vectors, with median lift 12.413935. The native current/core Pareto family lifts 3/57 standalone points and has no measurable marginal effect after fractional reanchoring. Therefore the paper credits inherited-partition fractional reanchoring, not Pareto selection, for closure.
+
+### E3 -- Nonzero-radius three-scenario certificate and repeatability: PASS
+
+Artifacts:
+
+- `results/experiments/pglib_case14_pst4_comparators_transfer-multiscenario3-combined-certificate-core4.json`
+- `results/experiments/frozen_case14_multiscenario3_repeatability_v1.json`
+
+- Three load multipliers `(0.98,1.00,1.02)`, nominal probabilities `(0.25,0.50,0.25)`, and full-L1 total-variation radius `0.1`.
+- B1 and M both select the nonzero zero-cost tap `(-1,-1,1,1)`.
+- M LB/UB: 2180.813739151421 / 2180.8137543469065; relative gap 6.967805238977469e-9.
+- Full nonconvex recourse taps: 19/81; full-oracle plus pure-reference taps: 25/81 = 30.86%.
+- Strict Luo, integrated Kocuk--Luo, nine-node final spatial certificate, and all-scenario AC physics: PASS.
+- Three M repetitions produce identical tap, bounds, iteration/oracle counts, and certificate statuses. Wall times are 385.587, 362.283, and 344.299 s; CV is 5.69%.
+- Combined artifact SHA-256: `b352e178f64c080decfcfa2ef5984d53a966a5232ce205948bcb5c8cdb15a8f9`.
+
+The historical 30% value is a descriptive scale target, not a mathematical correctness condition. The one-tap excess is reported rather than used to relabel this complete certificate as a failure.
+
+### E4 -- Deterministic correctness transfer: PASS, but enumerative behavior
+
+Artifact:
+
+`results/experiments/pglib_case30_pst2_comparators_complete-recourse-2f0d43b-b1-m-core2-1200s.json`
+
+- PGLib case30, two cycle PSTs, three levels each, zero tap cost.
+- Both B1 and the proposed method select `(1,-1)` with objective 8013.7066670914.
+- Proposed LB/UB: 8013.7056989570 / 8013.7066670914; relative gap 1.2081e-7.
+- Strict Luo and integrated Kocuk--Luo: PASS.
+- The method visits 9/9 tap vectors. This supports correctness, not scalability or nonenumerative behavior.
+
+### E5 -- Four-scenario diagnostic: not publication evidence
+
+Artifact:
+
+`results/experiments/pglib_case5_pst2_dro_saa_leaf_diagnostic-complete-recourse-693db10-s1701.json`
+
+- Explicit scope: `DIAGNOSTIC_REPRODUCTION_NOT_PUBLICATION_EVIDENCE`.
+- Four scenarios, two PSTs, selected tap `(-1,1)`.
+- LB/UB: 13643.0993220912 / 13643.0993658861; relative gap 3.2100e-9.
+- Strict Luo and integrated Kocuk--Luo: PASS.
+- Total-variation radius is zero, so this verifies finite-scenario aggregation but is not substantive DRO evidence.
+
+### E6 -- Twelve-scenario TV stress pilot: PARTIAL
+
+Artifact:
+
+`results/experiments/pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main7400-certreserve800-solver-recovery.json`
+
+- Twelve scenarios and full-L1 total-variation radius 0.2.
+- Best incumbent `(1,0)`; LB/UB 7879.6659261441 / 7879.6725695903; relative gap 8.4311e-7.
+- Strict Luo: PASS; integrated Kocuk--Luo: PARTIAL; final branching certificate: PARTIAL.
+- Publication status is explicitly `PARTIAL_NOT_FORMAL_G4`.
+- It may be mentioned only as a preliminary stress pilot and cannot support a global or scalability claim.
+
+### E7 -- Held-out physical policy value: PASS in limited scope
+
+Artifact:
+
+`results/experiments/pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111.json`
+
+- Solver-backed eight-scenario training closes at `(1,-1)` for `rho=0` and `(1,0)` for `rho=0.2`.
+- Formal CALIBRATION uses 20 independent batches by 20 scenarios; held-out TEST uses 36 disjoint batches by 20 scenarios.
+- On held-out TEST, the `rho=0.2` policy reduces paired conditional CVaR95 by 0.0850167 on average relative to SAA; the two-sided 95% interval is `[-0.0884271,-0.0816062]`.
+- Mean cost increases by 0.0277852, or 3.5275e-6 of the baseline mean.
+- All physical AC incumbent rows pass balance and limit checks; split disjointness and the preregistered decision rule pass.
+- Exact scope: `FORMAL_DISJOINT_CALIBRATION_AND_HELD_OUT_TEST_PHYSICAL_AC_INCUMBENTS_NOT_GLOBAL_NONCONVEX_AC_COST_CERTIFICATES`.
+
+This supports a narrowly stated operating-policy value claim. It does not certify globally optimal out-of-sample AC costs and is kept separate from the Kocuk--Luo training certificate.
+
+### E8 -- Wider-domain boundary validation: PARTIAL
+
+Artifact:
+
+`results/experiments/frozen_case14_wider_tap_validation_v1.json`
+
+- `3 PST x 5 taps`: internal M closure PASS at `(-2,-2,1)`, but 80/125 full taps and 85/125 combined taps are near-enumerative; B1 is not run.
+- `4 PST x 5 taps`: nonzero incumbent `(-2,-2,1,1)` with only 52/625 full taps and 58/625 combined taps, but LB/UB 2154.637642261 / 2175.994869326 leave a 0.9815% gap; integrated and final certificates remain PARTIAL/not run.
+- Neither row supports a completed wider-domain scale claim. No exhaustive B1 audit or unchanged long retry is authorized.
+
+## Submission blockers
+
+1. Add at least one positive wider-domain or additional-network row that closes all certificates without near-enumerative behavior. The 30% value is a target, not a rigid cutoff; raw access and work must be convincing.
+2. Add a direct comparison with at least one modern global discrete-AC method or global MINLP solver on a mutually supported model.
+3. Freeze hardware, software, solver versions, numerical tolerances, seeds, and public artifact hashes; report work-normalized and wall-clock metrics separately.
+4. Integrate the held-out physical policy result with an explicit non-global OOS cost disclaimer and complete the power-system interpretation.
+5. Replace all author/funding/repository placeholders and perform a final IEEE reference and claim-integrity audit.
+
+Until these blockers are addressed, the correct status is **theory-complete foundation with deterministic and nonzero-radius primary certificates, repeated-run evidence, and a limited-scope held-out policy result**, not a submission-ready computational study.
