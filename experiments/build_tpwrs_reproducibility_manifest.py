@@ -15,7 +15,7 @@ import gurobipy as gp
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1.json"
-EVIDENCE_FREEZE_COMMIT = "919badf38b0b7e2972d9df05f02cc5891c9812a9"
+EVIDENCE_FREEZE_COMMIT = "402c9feab28868c86f639417108f3097916dea83"
 
 
 @dataclass(frozen=True)
@@ -136,6 +136,40 @@ FROZEN_FILES = (
         "ADDITIONAL_NETWORK_COMPARATOR_PASS",
     ),
     FrozenFile(
+        "E11d",
+        "results/experiments/pglib_case57_pst4_pure_transfer_ablation_v1.json",
+        "511892c0ca1bd90fd92d5c0bf27651d873cc7227e08339e88e68f4d95fc58032",
+        "case57 matched baseline, Pareto, fractional, and full ablation",
+        "ADDITIONAL_NETWORK_TRANSFER_ABLATION_PASS",
+    ),
+    FrozenFile(
+        "E11e",
+        "results/experiments/pglib_case57_pst4_comparators_"
+        "case57-pst4-tap3-eps1pct-ablation-baseline-matched-cert1200s-"
+        "core4.json",
+        "ed2a96103a8a73de147acb2d25d63c190724d71bbc03c2e3f9ae069074bb5f32",
+        "case57 matched no-transfer baseline row",
+        "SUPPORTING_MATCHED_ABLATION_ROW",
+    ),
+    FrozenFile(
+        "E11f",
+        "results/experiments/pglib_case57_pst4_comparators_"
+        "case57-pst4-tap3-eps1pct-ablation-pareto-matched-cert1200s-"
+        "core4.json",
+        "1bb64cdddc81e9e8c669eeb98cee0579a2bc19000595555582188c56999bd180",
+        "case57 matched native Pareto transfer row",
+        "SUPPORTING_MATCHED_ABLATION_ROW",
+    ),
+    FrozenFile(
+        "E11g",
+        "results/experiments/pglib_case57_pst4_comparators_"
+        "case57-pst4-tap3-eps1pct-ablation-fractional-matched-cert1200s-"
+        "core4.json",
+        "a83f6c13e18f8edd88051b81e225639d6103f81274ab5f54863919b2441195b3",
+        "case57 matched exact fractional transfer row",
+        "SUPPORTING_MATCHED_ABLATION_ROW",
+    ),
+    FrozenFile(
         "E12",
         "results/experiments/pglib_case14_pst4_physical_interpretation_v1.json",
         "6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b",
@@ -203,6 +237,7 @@ def main() -> None:
     broader = evidence_payloads["E11"]
     case57_m = evidence_payloads["E11b"]
     case57_direct = evidence_payloads["E11c"]
+    case57_ablation = evidence_payloads["E11d"]
     physical = evidence_payloads["E12"]
     stress_protocol = support_payloads["S4"]
 
@@ -226,6 +261,9 @@ def main() -> None:
         "case57_requested_epsilon_certificate_pass": _case57_epsilon_pass(
             case57_m,
             case57_direct,
+        ),
+        "case57_transfer_ablation_pass": _case57_transfer_ablation_pass(
+            case57_ablation,
         ),
         "physical_interpretation_pass": (
             physical["status"] == "PASS_PHYSICAL_INTERPRETATION"
@@ -402,6 +440,38 @@ def main() -> None:
                 "exact_tap_agreement": False,
                 "certified_intervals_overlap": True,
             },
+            "case57_transfer_ablation": {
+                "status": case57_ablation["status"],
+                "baseline_full_oracles": case57_ablation[
+                    "baseline_full_oracle_count"
+                ],
+                "pareto_full_oracles": case57_ablation[
+                    "pareto_full_oracle_count"
+                ],
+                "fractional_full_oracles": case57_ablation[
+                    "fractional_full_oracle_count"
+                ],
+                "full_method_full_oracles": case57_ablation[
+                    "full_method_full_oracle_count"
+                ],
+                "combined_taps_all_modes": case57_ablation[
+                    "combined_distinct_tap_count_all_modes"
+                ],
+                "pareto_oracle_reduction_fraction": case57_ablation[
+                    "pareto_full_oracle_reduction_fraction"
+                ],
+                "full_oracle_reduction_fraction": case57_ablation[
+                    "full_method_full_oracle_reduction_fraction"
+                ],
+                "credited_family": case57_ablation[
+                    "case57_credited_family"
+                ],
+                "cross_network_family_complementarity_status": (
+                    case57_ablation[
+                        "cross_network_family_complementarity_status"
+                    ]
+                ),
+            },
             "held_out_policy": {
                 "saa_tap": held_out["policies"]["saa_rho0"]["tap_vector"],
                 "dro_tap": held_out["policies"]["dro_rho0p2"]["tap_vector"],
@@ -427,6 +497,10 @@ def main() -> None:
             ),
             "transfer_ablation": (
                 "experiments/run_pglib_case14_pst4_transfer_mode_ablation.py"
+            ),
+            "case57_transfer_ablation_aggregate": (
+                "experiments/"
+                "build_pglib_case57_pst4_pure_transfer_ablation.py"
             ),
             "direct_global_comparator": (
                 "experiments/run_discrete_acopf_comparator.py"
@@ -605,6 +679,41 @@ def _case57_epsilon_pass(m_record, direct_record):
         and direct["tap_vector"] != method["tap_vector"]
         and intervals_overlap
         and objective_difference / abs(direct["objective"]) < 0.001
+    )
+
+
+def _case57_transfer_ablation_pass(row):
+    modes = {item["mode"]: item for item in row["rows"]}
+    return (
+        row["status"] == "PASS"
+        and row["publication_scale_status"]
+        == "PASS_CASE57_PST4_MATCHED_PURE_TRANSFER_ABLATION"
+        and row["hybrid_status"] == "NOT_RUN_THEORY_PURITY"
+        and row["tap_cost"] == 0.0
+        and row["pst_on_cycle"]
+        and row["baseline_full_oracle_count"] == 3
+        and row["pareto_full_oracle_count"] == 2
+        and row["fractional_full_oracle_count"] == 3
+        and row["full_method_full_oracle_count"] == 2
+        and row["combined_distinct_tap_count_all_modes"] == 3
+        and row["combined_touch_reduction_status"]
+        == "NO_REDUCTION_ALL_MODES_TOUCH_3"
+        and row["case57_credited_family"] == "NATIVE_CURRENT_CORE_PARETO"
+        and row["cross_network_family_complementarity_status"] == "PASS"
+        and all(item["algorithm_status"] == "PASS" for item in modes.values())
+        and all(item["strict_luo_status"] == "PASS" for item in modes.values())
+        and all(
+            item["integrated_kocuk_luo_status"] == "PASS"
+            for item in modes.values()
+        )
+        and modes["baseline"]["partition_pareto_cut_count"] == 0
+        and modes["baseline"]["partition_fractional_cut_count"] == 0
+        and modes["pareto"]["partition_pareto_cut_count"] > 0
+        and modes["pareto"]["partition_fractional_cut_count"] == 0
+        and modes["fractional"]["partition_pareto_cut_count"] == 0
+        and modes["fractional"]["partition_fractional_cut_count"] > 0
+        and modes["full"]["partition_pareto_cut_count"] > 0
+        and modes["full"]["partition_fractional_cut_count"] > 0
     )
 
 

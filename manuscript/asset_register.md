@@ -279,6 +279,37 @@ Artifacts:
   `87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2`
   and `b243d3a547fbd369f40db771de4b8f6a0538bfde95b5bb5081c3b0f923b8bc1e`.
 
+### E11d -- Case57 matched pure-transfer ablation: PASS
+
+Artifacts:
+
+- `results/experiments/pglib_case57_pst4_pure_transfer_ablation_v1.json`
+- `results/experiments/pglib_case57_pst4_pure_transfer_ablation_v1.md`
+- the three matched baseline/Pareto/fractional source JSON/Markdown pairs
+  referenced and hash-checked by the aggregate.
+
+- All four rows retain the case57 data, placement, four cycle PSTs, three-level
+  zero-cost domain, declared `epsilon=0.01`, spatial limits, four-core Gurobi
+  OBBT, and Clarabel dual path. Only the pure transfer family changes.
+- Baseline/Pareto/fractional/full all select `(0,1,1,1)`, return LB/AC UB
+  `37390.913560126 / 37600.524112907`, and pass strict Luo, integrated
+  Kocuk-Luo, final spatial branching, and original-AC checks.
+- Full-oracle counts are `3/2/3/2`; combined distinct touches are `3/3/3/3`;
+  walls are `914.071/837.109/1015.458/845.919 s`.
+- Pareto and full reduce complete AC/Kocuk oracle calls by `33.333%`, but do
+  not reduce total touches. Case57 credits the native current/core Pareto
+  family; fractional-only does not improve on baseline.
+- This complements case14, where fractional-only closes in 19 full oracles and
+  Pareto remains open after 24. The two pure cut families have
+  network-dependent value; no hybrid or universal-dominance claim is made.
+- Aggregate JSON/Markdown SHA-256 values are
+  `511892c0ca1bd90fd92d5c0bf27651d873cc7227e08339e88e68f4d95fc58032`
+  and `71ca821ad00dea41c6eabba736af4453b222d79317839254bafbc79f7d975d5a`.
+- Matched baseline/Pareto/fractional JSON SHA-256 values are
+  `ed2a96103a8a73de147acb2d25d63c190724d71bbc03c2e3f9ae069074bb5f32`,
+  `1bb64cdddc81e9e8c669eeb98cee0579a2bc19000595555582188c56999bd180`,
+  and `a83f6c13e18f8edd88051b81e225639d6103f81274ab5f54863919b2441195b3`.
+
 ### E12 -- Primary-case physical interpretation: PASS
 
 Artifacts:
@@ -309,16 +340,16 @@ Artifacts:
 
 - Status is
   `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`.
-- The manifest freezes commit `919badf38b0b7e2972d9df05f02cc5891c9812a9`,
+- The manifest freezes commit `402c9feab28868c86f639417108f3097916dea83`,
   Apple M4 hardware with a four-core experiment budget, macOS 26.5.2,
   Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel 0.11.1, and SciPy
   1.18.0.
 - It verifies exact package pins, solver ownership boundaries, seeds,
-  tolerances, five source/protocol inputs, and 15 manuscript evidence files,
-  including the case57 requested-epsilon M/direct pair.
+  tolerances, five source/protocol inputs, and 19 manuscript evidence files,
+  including the case57 requested-epsilon M/direct pair and matched ablation.
 - JSON/Markdown SHA-256 values are
-  `7e6750a3024bd3f522bfd18e2201d02c84fde55a9e0d6e798de4db1c1fac1cc6`
-  and `18cb6cf176cdfa0b8f08f5b53d7b48b1b75bbe7247277b836b96919eb8ad2fc1`.
+  `1a5c7855b9f244ee510bba57624cc5f990c9f48908dc3c3b1a72070c12445855`
+  and `c804674e2316ae8f3be8fc4be267cdd2dbad4048ad7d79ae0e8344458611fb2c`.
 - Public repository URL and author/affiliation/funding metadata remain user
   inputs and therefore keep the release layer partial.
 
@@ -338,6 +369,12 @@ solver agreement. Its epsilon-global M status remains explicitly `PARTIAL`;
 the case57 three-level row now supplies complete requested-epsilon M closure on
 an additional network with `3/81` combined access. Its independent comparator
 returns a different near-optimal tap, so exact tap identity remains unclaimed.
+
+Resolved in the matched-ablation scope: case57 Pareto/full replace one of
+three complete AC/Kocuk oracles while preserving the same requested-epsilon
+certificate. Combined touches remain three, and the cross-network evidence
+supports complementary Pareto/fractional families rather than universal
+dominance.
 
 Resolved: the fixed-tap physical audit now explains the nonzero tap through
 loop-flow rerouting and a `1.5337%` active-loss reduction, while explicitly

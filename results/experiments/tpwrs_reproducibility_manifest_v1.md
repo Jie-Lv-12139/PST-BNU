@@ -1,8 +1,8 @@
 # TPWRS Reproducibility Manifest
 
 Status: **PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA**
-Evidence freeze commit: `919badf38b0b7e2972d9df05f02cc5891c9812a9`
-Manifest JSON SHA-256: `7e6750a3024bd3f522bfd18e2201d02c84fde55a9e0d6e798de4db1c1fac1cc6`
+Evidence freeze commit: `402c9feab28868c86f639417108f3097916dea83`
+Manifest JSON SHA-256: `1a5c7855b9f244ee510bba57624cc5f990c9f48908dc3c3b1a72070c12445855`
 
 ## Environment
 
@@ -28,6 +28,10 @@ Manifest JSON SHA-256: `7e6750a3024bd3f522bfd18e2201d02c84fde55a9e0d6e798de4db1c
 | E11 | PARTIAL_BROADER_CASE_CLOSURE | PARTIAL_BROADER_CASE_CLOSURE | PASS | case14, case30, and case57 positive/negative boundary matrix |
 | E11b | ADDITIONAL_NETWORK_EPSILON_GLOBAL_PASS | PARTIAL | PASS | case57 four-PST complete requested-epsilon Kocuk-Luo certificate |
 | E11c | ADDITIONAL_NETWORK_COMPARATOR_PASS | PASS_GLOBAL_DISCRETE_AC_COMPARATOR | PASS | case57 independent nonconvex discrete-AC comparator |
+| E11d | ADDITIONAL_NETWORK_TRANSFER_ABLATION_PASS | PASS | PASS | case57 matched baseline, Pareto, fractional, and full ablation |
+| E11e | SUPPORTING_MATCHED_ABLATION_ROW | PARTIAL | PASS | case57 matched no-transfer baseline row |
+| E11f | SUPPORTING_MATCHED_ABLATION_ROW | PARTIAL | PASS | case57 matched native Pareto transfer row |
+| E11g | SUPPORTING_MATCHED_ABLATION_ROW | PARTIAL | PASS | case57 matched exact fractional transfer row |
 | E12 | PHYSICAL_INTERPRETATION_PASS | PASS_PHYSICAL_INTERPRETATION | PASS | zero-versus-selected fixed-tap AC loss and loop-flow interpretation |
 
 ## Claim Boundary

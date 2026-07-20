@@ -1055,7 +1055,7 @@ remains feasible, so the result is interpreted as loss/cost reduction rather
 than peak-loading relief. All original-AC and cycle-placement checks pass.
 
 The technical reproducibility manifest is also complete and hash sealed at
-commit `919badf38b0b7e2972d9df05f02cc5891c9812a9`. It records the Apple M4
+commit `402c9feab28868c86f639417108f3097916dea83`. It records the Apple M4
 hardware/four-core budget, operating system, exact Python/Gurobi/CVXPY/
 Clarabel/SciPy versions, package pins, seeds, tolerances, input hashes, solver
 ownership boundary, and hashes of every paper evidence file. Its status is
@@ -1091,6 +1091,33 @@ This result resolves the immediate additional-network breadth blocker. The old
 boundaries, so another case118 run is not authorized merely because compute is
 available. Further heavy runs require a new reviewer-facing question rather
 than another unchanged bus-count escalation.
+
+### 2026-07-20 case57 matched pure-transfer ablation
+
+The reviewer-facing question following the positive case57 row is causal: did
+the low full-oracle count come from inherited-partition transfer or from an
+intrinsically easy three-level instance? Four matched rows hold the network,
+placement hash, PSTs, tap domain, zero tap cost, `epsilon=0.01`, 1,200-second
+budget, spatial limits, perspective pool, four-core Gurobi OBBT, and Clarabel
+dual path fixed. Only transfer mode and its required reference rounds change.
+An accidental one-thread baseline diagnostic is excluded.
+
+All baseline, Pareto-only, fractional-only, and full rows select `(0,1,1,1)`,
+return the same `0.557467%` LB/AC-UB certificate, and pass strict Luo,
+integrated Kocuk-Luo, final spatial branching, and original-AC checks. Their
+full-oracle counts are `3/2/3/2`, combined distinct touches are `3/3/3/3`, and
+walls are `914.071/837.109/1015.458/845.919 s`. Pareto and full therefore
+replace one of three complete AC/Kocuk oracles, a `33.333%` reduction, without
+reducing total touches.
+
+Cut isolation attributes the case57 reduction to the native current/core
+Pareto family: Pareto-only has one inherited baseline and two Pareto rows;
+fractional-only has two baselines and 175 exact fractional rows but still needs
+three full oracles. This complements rather than contradicts case14, where
+fractional-only closes in 19 and Pareto remains open after 24. The full method
+retains both pure dual families because their value is network-dependent. No
+hybrid master, universal family dominance, exact case57 tap identity, or broad
+runtime-superiority claim is introduced.
 
 ## Publication Readiness Interpretation
 

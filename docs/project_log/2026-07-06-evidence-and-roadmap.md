@@ -4864,3 +4864,9 @@ large run for a valid decomposition.
   tap differs from M, so this ablation supports requested-epsilon objective
   closure and transfer-family attribution, not exact tap identity, uniqueness,
   or broad runtime superiority.
+- The technical reproducibility manifest now freezes evidence commit
+  `402c9feab28868c86f639417108f3097916dea83`, adds the aggregate and three
+  matched source rows, and verifies 19 evidence files plus five support files.
+  Its JSON/Markdown SHA-256 values are
+  `1a5c7855...2445855 / c804674e...611fb2c`; every hash, semantic,
+  environment, and solver-boundary check passes.

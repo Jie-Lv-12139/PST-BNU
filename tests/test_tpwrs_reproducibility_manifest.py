@@ -8,8 +8,8 @@ STEM = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1"
 RAW = STEM.with_suffix(".json")
 REPORT = STEM.with_suffix(".md")
 EXPECTED_SHA256 = {
-    RAW: "7e6750a3024bd3f522bfd18e2201d02c84fde55a9e0d6e798de4db1c1fac1cc6",
-    REPORT: "18cb6cf176cdfa0b8f08f5b53d7b48b1b75bbe7247277b836b96919eb8ad2fc1",
+    RAW: "1a5c7855b9f244ee510bba57624cc5f990c9f48908dc3c3b1a72070c12445855",
+    REPORT: "c804674e2316ae8f3be8fc4be267cdd2dbad4048ad7d79ae0e8344458611fb2c",
 }
 
 
@@ -34,7 +34,7 @@ def test_manifest_is_hash_sealed_and_passes_the_technical_gate():
 def test_manifest_rechecks_every_frozen_source_hash():
     record = _load()
     rows = record["evidence_files"] + record["support_files"]
-    assert len(record["evidence_files"]) == 15
+    assert len(record["evidence_files"]) == 19
     assert len(record["support_files"]) == 5
     for row in rows:
         path = ROOT / row["path"]
@@ -56,6 +56,10 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     assert tiers["E11"] == "PARTIAL_BROADER_CASE_CLOSURE"
     assert tiers["E11b"] == "ADDITIONAL_NETWORK_EPSILON_GLOBAL_PASS"
     assert tiers["E11c"] == "ADDITIONAL_NETWORK_COMPARATOR_PASS"
+    assert tiers["E11d"] == "ADDITIONAL_NETWORK_TRANSFER_ABLATION_PASS"
+    assert tiers["E11e"] == "SUPPORTING_MATCHED_ABLATION_ROW"
+    assert tiers["E11f"] == "SUPPORTING_MATCHED_ABLATION_ROW"
+    assert tiers["E11g"] == "SUPPORTING_MATCHED_ABLATION_ROW"
     assert record["solver_architecture"]["kocuk_spatial_nodes"] == (
         "CVXPY_CLARABEL"
     )
@@ -70,6 +74,13 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     ] == 0.01
     assert record["paper_metrics"]["case57"]["certified_intervals_overlap"]
     assert not record["paper_metrics"]["case57"]["exact_tap_agreement"]
+    case57_ablation = record["paper_metrics"]["case57_transfer_ablation"]
+    assert case57_ablation["baseline_full_oracles"] == 3
+    assert case57_ablation["pareto_full_oracles"] == 2
+    assert case57_ablation["fractional_full_oracles"] == 3
+    assert case57_ablation["full_method_full_oracles"] == 2
+    assert case57_ablation["combined_taps_all_modes"] == 3
+    assert case57_ablation["credited_family"] == "NATIVE_CURRENT_CORE_PARETO"
 
 
 def test_manifest_records_reproducible_seeds_without_claiming_public_release():

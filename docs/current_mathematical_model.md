@@ -3001,6 +3001,31 @@ objectives differ by `0.04812%`; therefore the permitted claim is additional-
 network requested-epsilon objective closure, not exact tap identity or a
 unique optimum.
 
+The matched pure-transfer ablation holds every physical, numerical, and solver
+ownership choice fixed and changes only the inherited-partition transfer mode.
+All four rows select `(0,1,1,1)`, return LB/AC UB
+`37390.91356012621 / 37600.52411290724`, close at `0.557467%`, and pass strict
+Luo, integrated Kocuk-Luo, the final spatial certificate, and original-AC
+checks. Their complete-oracle/combined-touch/wall triples are:
+
+```text
+baseline:   3 / 3 /  914.071 s
+Pareto:     2 / 3 /  837.109 s
+fractional: 3 / 3 / 1015.458 s
+full:       2 / 3 /  845.919 s
+```
+
+Family isolation is exact. Baseline has no transferred partition rows;
+Pareto-only has one inherited baseline and two native current/core Pareto rows;
+fractional-only has two inherited baselines and 175 exact fractional rows; full
+has one baseline, two Pareto, and 175 fractional rows. Thus case57 credits
+native Pareto transfer with replacing one of three expensive full AC/Kocuk
+oracles, a `33.333%` reduction. It does not reduce the three combined distinct
+tap touches. Case14 supplies the complementary result: fractional-only closes
+in 19 full oracles while Pareto remains open after 24. The implemented full
+method therefore retains both pure dual families without a hybrid master and
+without claiming either family universally dominates.
+
 That single-scenario scale crossover has now been executed on official PGLib
 v23.07 `case118` (118 buses, 186 branches, cycle rank 69, source SHA-256
 `b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78`).
@@ -3581,7 +3606,7 @@ relief. Original-AC residual, limit, cycle-placement, zero-cost/nonzero-tap,
 and generation-loss-identity checks all pass.
 
 The hash-sealed technical manifest freezes commit
-`919badf38b0b7e2972d9df05f02cc5891c9812a9`, Apple M4 hardware and a four-core
+`402c9feab28868c86f639417108f3097916dea83`, Apple M4 hardware and a four-core
 budget, macOS 26.5.2, Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel
 0.11.1, SciPy 1.18.0, exact package pins, seeds, tolerances, input hashes, and
 all manuscript-evidence hashes. Its status is
@@ -3610,6 +3635,8 @@ The current status is deliberately split:
   epsilon-global M closure for that row: `PARTIAL`;
 - case57 four-PST, 81-vector requested-epsilon M closure: `PASS` at
   `0.557467%`; exact-tap agreement with the independent comparator: `PARTIAL`;
+- case57 matched pure-transfer ablation: `PASS`; Pareto/full complete-oracle
+  reduction `33.333%`; combined-touch reduction: `NO`;
 - primary fixed-tap power-system interpretation: `PASS`;
 - hash-sealed technical reproducibility package: `PASS`; public-release
   metadata: `PARTIAL`;
@@ -3637,7 +3664,9 @@ The main remaining gates are:
    open after 24, with a certified `24%` reduction lower bound. Earlier case5
    two-PST and case30 four/six-PST evidence remains negative. The case57
    13-position row remains negative, whereas its standard three-level row now
-   closes with `3/81` combined access; direct B2 remains stronger under the old
+   closes with `3/81` combined access. Its matched ablation reduces complete
+   AC/Kocuk oracles from three to two through native Pareto transfer, while
+   preserving three combined touches; direct B2 remains stronger under the old
    13-position controlled budget. Single-scenario case118 remains negative.
    The 12-scenario case30 recovery also visits all `9/9`
    taps and accepts no exact fractional re-anchor. The frozen three-scenario
@@ -3646,7 +3675,9 @@ The main remaining gates are:
 3. **Scale and ablation.** The case30 and case57 four-PST 13-tap paths now run;
    case118 transfer is complete and rejects a bus-count-only crossover. The
    case14 baseline/Pareto/fractional/full pure-family ablation is complete and
-   credits order-three fractional re-anchors, not hybrid machinery. The first
+   credits order-three fractional re-anchors, while the matched case57 ablation
+   credits native Pareto rows. This cross-network complementarity supports the
+   full pure-theory family without hybrid machinery. The first
    12-scenario case30 fixed-budget transfer row is negative and must not be
    repeated unchanged. Case14 `3 PST x 5 taps` closes only after `80/125` full
    oracles, while `4 PST x 5 taps` touches `52/625` but leaves a `0.9815%` gap;

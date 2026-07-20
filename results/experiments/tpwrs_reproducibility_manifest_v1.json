@@ -157,6 +157,46 @@
       "sha256": "b243d3a547fbd369f40db771de4b8f6a0538bfde95b5bb5081c3b0f923b8bc1e"
     },
     {
+      "claim_tier": "ADDITIONAL_NETWORK_TRANSFER_ABLATION_PASS",
+      "evidence_id": "E11d",
+      "expected_sha256": "511892c0ca1bd90fd92d5c0bf27651d873cc7227e08339e88e68f4d95fc58032",
+      "hash_verified": true,
+      "path": "results/experiments/pglib_case57_pst4_pure_transfer_ablation_v1.json",
+      "reported_status": "PASS",
+      "role": "case57 matched baseline, Pareto, fractional, and full ablation",
+      "sha256": "511892c0ca1bd90fd92d5c0bf27651d873cc7227e08339e88e68f4d95fc58032"
+    },
+    {
+      "claim_tier": "SUPPORTING_MATCHED_ABLATION_ROW",
+      "evidence_id": "E11e",
+      "expected_sha256": "ed2a96103a8a73de147acb2d25d63c190724d71bbc03c2e3f9ae069074bb5f32",
+      "hash_verified": true,
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-ablation-baseline-matched-cert1200s-core4.json",
+      "reported_status": "PARTIAL",
+      "role": "case57 matched no-transfer baseline row",
+      "sha256": "ed2a96103a8a73de147acb2d25d63c190724d71bbc03c2e3f9ae069074bb5f32"
+    },
+    {
+      "claim_tier": "SUPPORTING_MATCHED_ABLATION_ROW",
+      "evidence_id": "E11f",
+      "expected_sha256": "1bb64cdddc81e9e8c669eeb98cee0579a2bc19000595555582188c56999bd180",
+      "hash_verified": true,
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-ablation-pareto-matched-cert1200s-core4.json",
+      "reported_status": "PARTIAL",
+      "role": "case57 matched native Pareto transfer row",
+      "sha256": "1bb64cdddc81e9e8c669eeb98cee0579a2bc19000595555582188c56999bd180"
+    },
+    {
+      "claim_tier": "SUPPORTING_MATCHED_ABLATION_ROW",
+      "evidence_id": "E11g",
+      "expected_sha256": "a83f6c13e18f8edd88051b81e225639d6103f81274ab5f54863919b2441195b3",
+      "hash_verified": true,
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-ablation-fractional-matched-cert1200s-core4.json",
+      "reported_status": "PARTIAL",
+      "role": "case57 matched exact fractional transfer row",
+      "sha256": "a83f6c13e18f8edd88051b81e225639d6103f81274ab5f54863919b2441195b3"
+    },
+    {
       "claim_tier": "PHYSICAL_INTERPRETATION_PASS",
       "evidence_id": "E12",
       "expected_sha256": "6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b",
@@ -167,8 +207,8 @@
       "sha256": "6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b"
     }
   ],
-  "evidence_freeze_commit": "919badf38b0b7e2972d9df05f02cc5891c9812a9",
-  "generated_at_utc": "2026-07-20T09:01:42.287289+00:00",
+  "evidence_freeze_commit": "402c9feab28868c86f639417108f3097916dea83",
+  "generated_at_utc": "2026-07-20T10:37:22.825121+00:00",
   "hardware": {
     "architecture": "arm64",
     "cpu_cores": 10,
@@ -242,6 +282,18 @@
         "upper_bound": 37600.52411290724,
         "wall_seconds": 845.9187564169988
       }
+    },
+    "case57_transfer_ablation": {
+      "baseline_full_oracles": 3,
+      "combined_taps_all_modes": 3,
+      "credited_family": "NATIVE_CURRENT_CORE_PARETO",
+      "cross_network_family_complementarity_status": "PASS",
+      "fractional_full_oracles": 3,
+      "full_method_full_oracles": 2,
+      "full_oracle_reduction_fraction": 0.33333333333333337,
+      "pareto_full_oracles": 2,
+      "pareto_oracle_reduction_fraction": 0.33333333333333337,
+      "status": "PASS"
     },
     "five_pst": {
       "direct_miqcp": {
@@ -412,6 +464,7 @@
     "stress_training": 2026071911
   },
   "reproduction_entrypoints": {
+    "case57_transfer_ablation_aggregate": "experiments/build_pglib_case57_pst4_pure_transfer_ablation.py",
     "direct_global_comparator": "experiments/run_discrete_acopf_comparator.py",
     "held_out_protocol": "experiments/run_pglib_case30_stress_protocol.py",
     "physical_interpretation": "experiments/run_case14_physical_interpretation.py",
@@ -422,6 +475,7 @@
   "semantic_checks": {
     "broader_case_boundary_remains_partial": true,
     "case57_requested_epsilon_certificate_pass": true,
+    "case57_transfer_ablation_pass": true,
     "direct_global_comparator_pass": true,
     "five_pst_tiered_status_exact": true,
     "held_out_limited_scope_pass": true,
