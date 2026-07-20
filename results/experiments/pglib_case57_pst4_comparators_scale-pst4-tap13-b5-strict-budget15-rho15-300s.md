@@ -36,9 +36,16 @@ Trans readiness: PARTIAL
 | --- | --- | ---: | ---: | --- | ---: | ---: | --- | ---: |
 | B5 | factorized_per_pst_one_hot | 52 | 28561 | False | 208 | 53 | wall_time_limit | 0 |
 
+## Solver Resources
+
+| Method | Core budget | Primary threads | Parallel stage | Backend | Workers requested | Workers effective | Threads/worker | Batch wall (s) | Work (s) | Work/wall | Worker failures |
+| --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B5 | NA | 1 | not_applicable | sequential | 1 | 1 | 1 | 0.000 | 0.000 | 1.000 | 0 |
+
 ## Interpretation
 
 B5 retains perspective and pOBBT strengthening but prohibits child spatial nodes.
+Scenario parallelism changes only the execution schedule: every active scenario oracle is solved, and cuts are aggregated in the declared scenario order.
 A pOBBT wall limit retains every certified cut completed before expiry and skips the remaining strengthening problems; the resulting relaxation stays valid but the row is reported as PARTIAL.
 Certificate work is reported separately and is disabled in performance comparisons.
 This gate does not by itself establish multi-PST scalability, DRO risk benefit, repeated-runtime superiority, or Transactions-level readiness.

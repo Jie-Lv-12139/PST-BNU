@@ -49,6 +49,20 @@ B2_BUDGET_STEM = (
 B2_BUDGET_SHA256 = (
     "122546a9ed1b7c87c94fd08de148c13b0c99ee480928a7e5e1244d93814e0b64"
 )
+EPSILON_M_STEM = (
+    "pglib_case57_pst4_comparators_"
+    "case57-pst4-tap3-eps1pct-complete-cert1200s-core4"
+)
+EPSILON_M_SHA256 = (
+    "87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2"
+)
+EPSILON_DIRECT_STEM = (
+    "pglib_case57_pst4_direct_discrete_acopf_comparator_"
+    "b3start_gap0p5_v1"
+)
+EPSILON_DIRECT_SHA256 = (
+    "b243d3a547fbd369f40db771de4b8f6a0538bfde95b5bb5081c3b0f923b8bc1e"
+)
 
 
 def _load(stem):
@@ -71,6 +85,90 @@ def _assert_rendered_report(test, stem, raw, report, expected_sha256):
 
 
 class PGLibCase57ComparatorArtifactTests(unittest.TestCase):
+    def test_three_level_m_closes_at_declared_epsilon_without_tap_enumeration(self):
+        raw, report = _load(EPSILON_M_STEM)
+        row, = raw["rows"]
+
+        self.assertEqual(raw["status"], "PARTIAL")
+        self.assertEqual(raw["case"], "pglib_opf_case57_ieee")
+        self.assertEqual(raw["pst_branch_indices"], [7, 6, 10, 8])
+        self.assertTrue(raw["pst_on_cycle"])
+        self.assertEqual(raw["direct_tap_cost"], 0.0)
+        self.assertEqual(
+            raw["run_configuration"]["luo_relative_gap_tolerance"],
+            0.01,
+        )
+        self.assertEqual(
+            raw["run_configuration"]["obbt_solver_name"],
+            "GUROBI_NATIVE",
+        )
+        self.assertEqual(row["method"], "M")
+        self.assertEqual(row["status"], "PASS")
+        self.assertEqual(row["tap_vector"], [0, 1, 1, 1])
+        self.assertTrue(any(tap != 0 for tap in row["tap_vector"]))
+        self.assertEqual(row["tap_cost"], 0.0)
+        self.assertEqual(row["termination_reason"], "gap_tolerance")
+        self.assertLessEqual(row["gap_percent"], 1.0)
+        self.assertEqual(row["strict_luo_status"], "PASS")
+        self.assertEqual(row["integrated_kocuk_luo_status"], "PASS")
+        self.assertEqual(row["certificate_spatial_nodes"], 3)
+        self.assertGreaterEqual(row["branching_oracles"], 1)
+        self.assertEqual(row["missing_dual_leaves"], 0)
+        self.assertEqual(row["leaf_parametric_failures"], [])
+        self.assertLessEqual(row["ac_balance_residual"], 1e-6)
+        self.assertEqual(row["max_limit_violation"], 0.0)
+        self.assertEqual(row["selector_binary_count"], 12)
+        self.assertEqual(row["cartesian_tap_vector_count"], 81)
+        self.assertFalse(row["active_path_materialized_tap_vectors"])
+        self.assertEqual(row["unique_tap_vectors_evaluated"], 2)
+        self.assertEqual(row["full_oracle_and_reference_distinct_taps"], 3)
+        self.assertAlmostEqual(
+            row["full_oracle_and_reference_tap_fraction"],
+            3 / 81,
+        )
+        _assert_rendered_report(
+            self,
+            EPSILON_M_STEM,
+            raw,
+            report,
+            EPSILON_M_SHA256,
+        )
+
+    def test_three_level_direct_comparator_is_independent_and_consistent_at_epsilon(self):
+        m_raw, _ = _load(EPSILON_M_STEM)
+        m_row, = m_raw["rows"]
+        direct_path = RESULTS / f"{EPSILON_DIRECT_STEM}.json"
+        direct = json.loads(direct_path.read_text())
+        result = direct["direct_comparator_result"]
+
+        self.assertEqual(
+            hashlib.sha256(direct_path.read_bytes()).hexdigest(),
+            EPSILON_DIRECT_SHA256,
+        )
+        self.assertEqual(
+            direct["claim_status"],
+            "PASS_GLOBAL_DISCRETE_AC_COMPARATOR",
+        )
+        self.assertTrue(all(direct["checks"].values()))
+        self.assertEqual(direct["network"]["name"], "pglib_opf_case57_ieee")
+        self.assertTrue(direct["network"]["pst_branches_on_cycles"])
+        self.assertEqual(result["tap_vector"], [-1, 0, 0, 0])
+        self.assertNotEqual(result["tap_vector"], m_row["tap_vector"])
+        self.assertLessEqual(result["relative_gap"], 0.005)
+        self.assertFalse(result["cartesian_vectors_materialized"])
+        self.assertEqual(result["binary_variable_count"], 12)
+        self.assertLessEqual(result["max_power_balance_residual_mva"], 1e-6)
+        self.assertEqual(result["max_limit_violation"], 0.0)
+        self.assertLessEqual(
+            max(m_row["lower_bound"], result["lower_bound"]),
+            min(m_row["upper_bound"], result["objective"]),
+        )
+        self.assertLess(
+            abs(m_row["objective"] - result["objective"])
+            / abs(result["objective"]),
+            0.001,
+        )
+
     def test_fair_300s_ablation_is_negative_spatial_benefit(self):
         rows = {}
         for method, stem in FAIR_STEMS.items():
