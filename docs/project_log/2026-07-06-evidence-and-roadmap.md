@@ -5119,3 +5119,11 @@ large run for a valid decomposition.
   `NO_GO` ends this branch as `PARTIAL`; a `GO` permits one 7200-second heavy M
   run. B2 and final benefit checks remain blocked until every heavy M gate
   passes. No post-hoc parameter change or automatic retry is authorized.
+- Pilot attempt `PILOT-0` completes its solver work but fails before artifact
+  creation because an intermediate infinite incumbent in the iteration trace
+  is incompatible with strict `allow_nan=False` JSON serialization. No tap,
+  bound, lift matrix, or GO/NO_GO gate is retained, so this is operational
+  `SERIALIZATION_FAILURE_NO_RESULT`, not scientific evidence. A report-only
+  recursive conversion of nonfinite trace values to JSON `null` is covered by
+  regression testing; all solver controls remain byte-for-byte unchanged. The
+  pilot is not automatically retried, and heavy M remains unauthorized.

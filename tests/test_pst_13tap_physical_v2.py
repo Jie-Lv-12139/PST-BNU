@@ -1,9 +1,11 @@
 import hashlib
 import json
+import math
 from pathlib import Path
 from unittest.mock import patch
 
 from experiments.run_pst_13tap_physical_transfer_pilot_v2 import (
+    _json_safe,
     _transfer_lift_rows,
 )
 from pst_decomp.matpower_luo_support import network_independent_cost_floor
@@ -146,3 +148,17 @@ def test_transfer_lift_rows_separate_pure_transfer_from_base_master():
             "transfer_lift": 25.0,
         },
     ]
+
+
+def test_transfer_pilot_report_converts_temporary_infinities_to_null():
+    safe = _json_safe({
+        "finite": 1.0,
+        "positive_infinity": math.inf,
+        "nested": ({"negative_infinity": -math.inf},),
+    })
+    assert safe == {
+        "finite": 1.0,
+        "positive_infinity": None,
+        "nested": [{"negative_infinity": None}],
+    }
+    assert json.loads(json.dumps(safe, allow_nan=False)) == safe

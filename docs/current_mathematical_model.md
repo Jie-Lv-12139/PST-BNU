@@ -3720,7 +3720,12 @@ The current status is deliberately split:
   at zero. V2 changes no physical equation or solver ownership; it explicitly
   activates one strict-fractional order (`1+13+13=27` rows) and bounded native
   current/core reference rounds. A two-iteration transfer-strength gate must
-  pass before any new heavy M run.
+  pass before any new heavy M run. Its first invocation completed the solver
+  but emitted no artifact because strict JSON reporting rejected a temporary
+  infinite iteration incumbent; this is
+  `SERIALIZATION_FAILURE_NO_RESULT`, not a GO/NO_GO result. The report-only fix
+  is tested, and heavy M remains unauthorized pending an explicitly approved
+  unchanged pilot retry.
 
 The main remaining gates are:
 

@@ -68,6 +68,16 @@ def _finite_or_none(value):
     return number if math.isfinite(number) else None
 
 
+def _json_safe(value):
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 def _render(record):
     metrics = record["transfer_metrics"]
     result = record["solver_result"]
@@ -343,6 +353,7 @@ def main() -> int:
         },
         "checks": checks,
     }
+    record = _json_safe(record)
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     raw = (
         json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n"
