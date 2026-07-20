@@ -506,6 +506,7 @@ def run_pglib_publication_benchmark(
     record_truth_tap_audit: bool = False,
     comparison_core_budget: int | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
+    luo_relative_gap_tolerance: float = 1e-6,
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: str = "auto",
@@ -531,6 +532,14 @@ def run_pglib_publication_benchmark(
     run_configuration: Mapping[str, object] | None = None,
 ) -> PGLibPublicationBenchmarkResult:
     selected_methods = _normalise_methods(methods)
+    if (
+        isinstance(luo_relative_gap_tolerance, bool)
+        or not isinstance(luo_relative_gap_tolerance, (int, float))
+        or not math.isfinite(float(luo_relative_gap_tolerance))
+        or not 0.0 < float(luo_relative_gap_tolerance) <= 1.0
+    ):
+        raise ValueError("Luo relative gap tolerance must be in (0, 1]")
+    luo_gap_tolerance = float(luo_relative_gap_tolerance)
     if luo_initial_tap_policy not in LUO_INITIAL_TAP_POLICIES:
         raise ValueError(
             "Luo initial tap policy must be master_selected_only or "
@@ -702,6 +711,10 @@ def run_pglib_publication_benchmark(
             "obbt_solver_name": obbt_solver_name,
             "obbt_solver_threads": obbt_solver_threads,
         })
+        if luo_gap_tolerance != 1e-6:
+            configuration["luo_relative_gap_tolerance"] = (
+                luo_gap_tolerance
+            )
     if "M" in selected_methods:
         configuration.update({
             "m_root_first_schedule": (
@@ -932,6 +945,7 @@ def run_pglib_publication_benchmark(
             fractional_reanchor_interaction_order=(
                 fractional_reanchor_interaction_order
             ),
+            luo_relative_gap_tolerance=luo_gap_tolerance,
         )
         for method in selected_methods
     )
@@ -1251,6 +1265,7 @@ def _run_method(
     truth_ac_solver_threads=1,
     perspective_anchor_interaction_order=1,
     fractional_reanchor_interaction_order=None,
+    luo_relative_gap_tolerance=1e-6,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1342,7 +1357,9 @@ def _run_method(
         )
     luo_kwargs = {
         "method": method,
-        "relative_gap_tolerance": 1e-3 if method == "B3" else 1e-6,
+        "relative_gap_tolerance": (
+            1e-3 if method == "B3" else luo_relative_gap_tolerance
+        ),
         "max_spatial_nodes": max_spatial_nodes,
         "perspective_core_weight": core_weight,
         "perspective_anchor_interaction_order": (

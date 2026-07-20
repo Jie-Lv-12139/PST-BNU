@@ -134,6 +134,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertIsNone(defaults.placement_reference_artifact)
         self.assertIsNone(defaults.truth_reference_artifact)
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
+        self.assertEqual(defaults.luo_relative_gap_tolerance, 1e-6)
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.obbt_solver_name, "GUROBI_NATIVE")
         self.assertEqual(defaults.obbt_solver_threads, 1)
@@ -197,6 +198,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             str(self.TRUTH_REFERENCE),
             "--luo-max-wall-seconds",
             "43",
+            "--luo-relative-gap-tolerance",
+            "0.01",
             "--oracle-ac-time-limit-seconds",
             "17",
             "--perspective-obbt-wall-fraction",
@@ -216,6 +219,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(referenced.placement_reference_artifact, self.PILOT_REFERENCE)
         self.assertEqual(referenced.truth_reference_artifact, self.TRUTH_REFERENCE)
         self.assertEqual(referenced.luo_max_wall_seconds, 43.0)
+        self.assertEqual(referenced.luo_relative_gap_tolerance, 0.01)
         self.assertEqual(referenced.oracle_ac_time_limit_seconds, 17.0)
         self.assertEqual(referenced.perspective_obbt_wall_fraction, 0.25)
         self.assertEqual(referenced.perspective_anchor_interaction_order, 2)
@@ -738,6 +742,12 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                     expected_luo_wall,
                 )
                 self.assertEqual(
+                    run_benchmark.call_args.kwargs[
+                        "luo_relative_gap_tolerance"
+                    ],
+                    kwargs.get("luo_relative_gap_tolerance", 1e-6),
+                )
+                self.assertEqual(
                     run_benchmark.call_args.kwargs["oracle_ac_time_limit_seconds"],
                     expected_oracle_time,
                 )
@@ -783,6 +793,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 max_spatial_nodes=7,
                 placement_reference_artifact=self.PILOT_REFERENCE,
                 luo_max_wall_seconds=43.0,
+                luo_relative_gap_tolerance=0.01,
                 oracle_ac_time_limit_seconds=17.0,
                 perspective_obbt_wall_fraction=0.25,
             )
@@ -806,6 +817,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "placement_reference_artifact": str(self.PILOT_REFERENCE),
                 "placement_reference_sha256": "a" * 64,
                 "luo_max_wall_seconds": 43.0,
+                "luo_relative_gap_tolerance": 0.01,
                 "oracle_ac_time_limit_seconds": 17.0,
                 "scenario_parallel_workers": 1,
                 "scenario_parallel_backend": "auto",
@@ -1251,6 +1263,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             str(self.TRUTH_REFERENCE),
             "--luo-max-wall-seconds",
             "43",
+            "--luo-relative-gap-tolerance",
+            "0.01",
             "--oracle-ac-time-limit-seconds",
             "17",
             "--direct-pobbt-time-limit-seconds",
@@ -1295,6 +1309,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             self.TRUTH_REFERENCE,
         )
         self.assertEqual(run_matrix.call_args.kwargs["luo_max_wall_seconds"], 43.0)
+        self.assertEqual(
+            run_matrix.call_args.kwargs["luo_relative_gap_tolerance"],
+            0.01,
+        )
         self.assertEqual(
             run_matrix.call_args.kwargs["oracle_ac_time_limit_seconds"],
             17.0,

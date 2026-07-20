@@ -761,9 +761,9 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             2,
         )
 
-    def test_luo_wall_and_oracle_budgets_are_threaded_to_b3_and_b5(self):
+    def test_luo_budgets_and_declared_epsilon_are_threaded(self):
         sentinel = object()
-        for method in ("B3", "B5"):
+        for method in ("B3", "B5", "M"):
             with self.subTest(method=method):
                 with (
                     patch.object(
@@ -786,6 +786,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                         0.9,
                         None,
                         luo_max_wall_seconds=43.0,
+                        luo_relative_gap_tolerance=0.01,
                         oracle_ac_time_limit_seconds=17.0,
                         scenario_parallel_workers=4,
                         scenario_parallel_backend="spawn_process",
@@ -795,6 +796,10 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
 
                 self.assertIs(row, sentinel)
                 self.assertEqual(solve_luo.call_args.kwargs["max_wall_seconds"], 43.0)
+                self.assertEqual(
+                    solve_luo.call_args.kwargs["relative_gap_tolerance"],
+                    1e-3 if method == "B3" else 0.01,
+                )
                 self.assertEqual(
                     solve_luo.call_args.kwargs["oracle_ac_time_limit_seconds"],
                     17.0,
@@ -816,6 +821,20 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                     solve_luo.call_args.kwargs["ac_solver_threads_per_worker"],
                     2,
                 )
+
+    def test_luo_declared_epsilon_rejects_invalid_values(self):
+        study = build_case5_publication_study(tap_values=(-1, 0, 1))
+        for value in (True, 0.0, -0.01, 1.01, float("nan")):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "Luo relative gap tolerance",
+                ):
+                    run_pglib_publication_benchmark(
+                        study,
+                        methods=("B0",),
+                        luo_relative_gap_tolerance=value,
+                    )
 
     def test_comparison_core_budget_derives_stagewise_resource_caps(self):
         five_cores_two_scenarios = benchmark_module._comparison_resource_profile(

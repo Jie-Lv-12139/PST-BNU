@@ -625,6 +625,7 @@ def run_named_publication_matrix(
     placement_reference_artifact: str | Path | None = None,
     truth_reference_artifact: str | Path | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
+    luo_relative_gap_tolerance: float = 1e-6,
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: str = "auto",
@@ -722,6 +723,7 @@ def run_named_publication_matrix(
         record_truth_tap_audit=record_truth_tap_audit,
         comparison_core_budget=comparison_core_budget,
         luo_max_wall_seconds=luo_max_wall_seconds,
+        luo_relative_gap_tolerance=luo_relative_gap_tolerance,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
         scenario_parallel_backend=scenario_parallel_backend,
@@ -769,6 +771,7 @@ def run_named_publication_matrix(
         record_truth_tap_audit=record_truth_tap_audit,
         comparison_core_budget=comparison_core_budget,
         luo_max_wall_seconds=luo_max_wall_seconds,
+        luo_relative_gap_tolerance=luo_relative_gap_tolerance,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
         scenario_parallel_backend=scenario_parallel_backend,
@@ -838,6 +841,7 @@ def _referenced_run_configuration(
     record_truth_tap_audit: bool,
     comparison_core_budget: int | None,
     luo_max_wall_seconds: float | None,
+    luo_relative_gap_tolerance: float,
     oracle_ac_time_limit_seconds: float,
     scenario_parallel_workers: int,
     scenario_parallel_backend: str,
@@ -944,6 +948,11 @@ def _referenced_run_configuration(
                 separators=(",", ":"),
             ),
         }
+        if luo_relative_gap_tolerance != 1e-6:
+            configuration = {
+                **configuration,
+                "luo_relative_gap_tolerance": luo_relative_gap_tolerance,
+            }
         if comparison_core_budget is None:
             configuration = {
                 **configuration,
