@@ -1,0 +1,25 @@
+Set parameter Username
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "M_certificate_width": 0.00019567153049138142,
+  "benefit_lower_bound": 100.0,
+  "output": "results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json",
+  "scenario_statuses": [
+    "OBJECTIVE_CEILING_SET_INFEASIBLE",
+    "OBJECTIVE_CEILING_SET_INFEASIBLE",
+    "OBJECTIVE_CEILING_SET_INFEASIBLE",
+    "OBJECTIVE_CEILING_SET_INFEASIBLE"
+  ],
+  "status": "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE",
+  "wall_seconds": 1.2511153750820085
+}

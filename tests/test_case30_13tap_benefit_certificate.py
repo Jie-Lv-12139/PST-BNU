@@ -52,3 +52,31 @@ def test_benefit_certificate_frozen_inputs_and_claim_boundary():
     assert "bound_focus=True" in runner
     assert "build_physical_final_v4_bundle" in runner
     assert "run_pglib_publication_benchmark" not in runner
+
+
+def test_benefit_certificate_artifact_passes_when_present():
+    output = (
+        ROOT
+        / "results"
+        / "experiments"
+        / "case30_13tap_original_ac_benefit_certificate_v1.json"
+    )
+    if not output.exists():
+        return
+
+    record = json.loads(output.read_text(encoding="utf-8"))
+    assert record["status"] == (
+        "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE"
+    )
+    assert all(record["scientific_checks"].values())
+    assert record["selected_tap_vector"] == [4, 0]
+    assert record["zero_tap_vector"] == [0, 0]
+    assert record["certified_benefit"]["lower_bound"] == 100.0
+    assert record["certified_benefit"]["benefit_to_M_width_ratio"] > 500000.0
+    assert all(
+        row["status"] == "OBJECTIVE_CEILING_SET_INFEASIBLE"
+        for row in record["scenario_rows"]
+    )
+    assert hashlib.sha256(output.read_bytes()).hexdigest() == (
+        "48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0"
+    )

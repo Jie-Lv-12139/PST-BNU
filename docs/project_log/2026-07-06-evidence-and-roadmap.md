@@ -5401,3 +5401,26 @@ large run for a valid decomposition.
 - A pass proves a conservative original-AC benefit lower bound strictly above
   100, versus M width `0.000195671530491`. It does not repair the final run's
   strict Luo, integrated Kocuk--Luo, B2, or six-gate aggregate status.
+
+## 2026-07-21 Case30 Original-AC Benefit-Certificate Result
+
+- The preregistered validation completed in `1.251115 s`; the four parallel
+  scenario solves used `3.973354` solver-work seconds. Every fixed-zero-tap
+  original nonconvex AC model returned
+  `OBJECTIVE_CEILING_SET_INFEASIBLE` at the common ceiling
+  `6821.195815958052`. There were no worker failures or feasible points below
+  the ceiling.
+- Since every scenario optimum is strictly above the common ceiling, every
+  admissible probability vector in the frozen TV ambiguity set gives a
+  zero-tap robust objective above that ceiling. The selected `(4,0)` original-
+  AC upper bound is `6721.195815958052`; hence the conservative physical
+  benefit lower bound is strictly greater than `100`.
+- This lower bound is `511060.55` times the frozen M certificate width
+  `0.000195671530491`. Far selection, zero and selected physical feasibility,
+  zero tap cost, all-scenario global ceiling infeasibility, worker integrity,
+  and benefit-over-width checks all pass.
+- Status is `PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE`. This resolves
+  the independent physical-benefit subclaim that the generic full-gap AC audit
+  could not certify. It does not alter the M execution, repair strict Luo or
+  integrated Kocuk--Luo, close B2, or retroactively relabel the original final
+  six-gate artifact.

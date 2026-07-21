@@ -1,0 +1,88 @@
+{
+  "certified_benefit": {
+    "M_certificate_width": 0.00019567153049138142,
+    "benefit_to_M_width_ratio": 511060.5500395195,
+    "logic": "each_zero_tap_scenario_optimum_exceeds_the_common_ceiling_therefore_every_admissible_distribution_has_robust_value_above_the_ceiling",
+    "lower_bound": 100.0,
+    "selected_ac_upper_bound": 6721.195815958052,
+    "zero_tap_objective_ceiling": 6821.195815958052
+  },
+  "claim_boundary": {
+    "information_flow": "M_and_B2_artifacts_are_read_only_validation_inputs_after_both_algorithms_finished",
+    "may_claim": "independent original-AC zero-to-selected benefit lower bound exceeds the frozen M certificate width",
+    "may_not_claim": [
+      "strict_Luo_repaired",
+      "integrated_Kocuk_Luo_repaired",
+      "final_V4_six_gate_status_retroactively_PASS",
+      "B2_closure",
+      "new_M_optimization_result"
+    ]
+  },
+  "claim_scope": "POST_M_VALIDATION_ONLY_ORIGINAL_AC_ZERO_TAP_DOMINANCE_CERTIFICATE",
+  "preregistration_path": "experiments/case30_13tap_benefit_certificate_preregistration.json",
+  "preregistration_sha256": "7981ae08ff290afd1fd445e9626bfe74f1b345f864b3b524f54fd000338090a7",
+  "scenario_rows": [
+    {
+      "lower_bound": 6821.195815958052,
+      "objective": null,
+      "runtime_seconds": 0.9873549938201904,
+      "scenario_index": 0,
+      "scenario_name": "congestion_nominal",
+      "solver_status_code": 3,
+      "status": "OBJECTIVE_CEILING_SET_INFEASIBLE",
+      "worker_error": null
+    },
+    {
+      "lower_bound": 6821.195815958052,
+      "objective": null,
+      "runtime_seconds": 0.9222369194030762,
+      "scenario_index": 1,
+      "scenario_name": "congestion_profile_a",
+      "solver_status_code": 3,
+      "status": "OBJECTIVE_CEILING_SET_INFEASIBLE",
+      "worker_error": null
+    },
+    {
+      "lower_bound": 6821.195815958052,
+      "objective": null,
+      "runtime_seconds": 0.9686968326568604,
+      "scenario_index": 2,
+      "scenario_name": "congestion_profile_a_interpolated",
+      "solver_status_code": 3,
+      "status": "OBJECTIVE_CEILING_SET_INFEASIBLE",
+      "worker_error": null
+    },
+    {
+      "lower_bound": 6821.195815958052,
+      "objective": null,
+      "runtime_seconds": 1.0950648784637451,
+      "scenario_index": 3,
+      "scenario_name": "congestion_profile_b",
+      "solver_status_code": 3,
+      "status": "OBJECTIVE_CEILING_SET_INFEASIBLE",
+      "worker_error": null
+    }
+  ],
+  "schema_version": "case30_13tap_original_ac_benefit_certificate_v1",
+  "scientific_checks": {
+    "all_scenario_objective_ceiling_infeasibility": true,
+    "benefit_lower_bound_exceeds_M_certificate_width": true,
+    "far_tap_selection": true,
+    "selected_tap_original_ac_feasible": true,
+    "worker_failures_zero": true,
+    "zero_direct_tap_cost": true,
+    "zero_tap_original_ac_feasible": true
+  },
+  "selected_tap_vector": [
+    4,
+    0
+  ],
+  "solver_work_seconds": 3.973353624343872,
+  "status": "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE",
+  "wall_seconds": 1.2511153750820085,
+  "worker_failures": 0,
+  "zero_tap_vector": [
+    0,
+    0
+  ]
+}

@@ -3867,6 +3867,18 @@ conservative benefit is `-681.824079915343`, below the M width
 `(PASS, FAIL, FAIL, FAIL, PASS, FAIL)` in the registered order. The correct
 claim remains `PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE / NOT COMPLETE`.
 
+The physical-benefit subclaim now has a separate post-M original-AC
+certificate. With zero tap fixed, all four frozen scenario models are globally
+infeasible under objective ceiling
+`C=6821.195815958052=U_(4,0)^AC+100`. Therefore every scenario optimum, and
+hence every ambiguity-set weighted zero-tap robust value, is strictly above
+`C`. Since the feasible selected robust upper bound is
+`U_(4,0)^AC=6721.195815958052`, the conservative zero-to-selected benefit is
+strictly greater than `100`, which exceeds M width
+`0.000195671530491` by more than five orders of magnitude. This independent
+validation does not enter the master or recourse algorithm and does not change
+the `PARTIAL` strict Luo, integrated Kocuk--Luo, or B2 labels.
+
 The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
