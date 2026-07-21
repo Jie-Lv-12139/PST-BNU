@@ -1,0 +1,52 @@
+# Manuscript Revision 2 Log
+
+Date: 2026-07-21
+
+## Revision scope
+
+- Re-audited the manuscript against the literature mainline, implementation
+  map, formal validation records, comparator artifacts, and the finalized
+  13-position physical experiment.
+- Preserved the mathematical model, Kocuk spatial certificate, Luo--Mehrotra
+  decomposition, selector-parametric OBBT, and inherited-partition transfer.
+- Rewrote the abstract to 247 words and aligned every headline result with its
+  formal PASS or PARTIAL status.
+- Added a dedicated preregistered 13-position case30 subsection and a matching
+  boundary-table row.
+- Added E14 to the asset register, including final artifact hashes and the
+  independently preregistered original-AC benefit certificate.
+- Added Phan--Ghosh's two-stage stochastic nonconvex ACOPF outer approximation
+  and Lan et al.'s stochastic AC-OTS generalized-Benders method as the two
+  closest missing prior-art strands, with the cut-level distinction stated in
+  the introduction and positioning table.
+
+## Evidence boundary
+
+The primary deterministic and nonzero-radius case14 experiments remain the
+complete theorem-bearing Kocuk--Luo closures. The requested-epsilon case57 rows
+remain additional-network closure evidence under their declared scope.
+
+The 13-position case30 extension is retained as `PARTIAL`. It demonstrates a
+physically feasible far tap, 38/169 combined access without Cartesian
+materialization, a passed final spatial branching check, and a favorable
+incumbent comparison. A separately preregistered post-M original-AC ceiling
+test now proves the zero-to-selected benefit strictly exceeds 100, more than
+`5.11e5` times the M interval width. Strict Luo, integrated Kocuk--Luo, B2
+corroboration, and complete fixed-tap objective intervals remain open.
+
+The checked-in finalizer remains byte-for-byte frozen and still labels the
+joint zero/M/B2 AC audit as `BASELINE`, although that API mode permits exactly
+one tap. The finalized E14 aggregate was generated with the semantically
+correct runtime substitution to `TRUTH`. Revision 2 records the evidence, but
+a separate hash-sealed corrected entry point and reproducibility-manifest
+refresh remain release blockers; the preregistered source is not rewritten.
+
+## Files revised
+
+- `manuscript/pst_kocuk_luo_tpwrs_draft.tex`
+- `manuscript/asset_register.md`
+- `manuscript/references.bib`
+
+Author metadata, affiliations, funding, the public repository URL, and the
+final independent reviewer pass remain submission tasks rather than technical
+claims.

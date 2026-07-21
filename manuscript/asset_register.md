@@ -4,7 +4,7 @@
 
 - Working title: **Globally Certified Two-Stage Discrete Phase-Shifting Transformer Optimization with Nonconvex AC Recourse**
 - Intended venue: **IEEE Transactions on Power Systems**
-- Manuscript status: **TECHNICAL EVIDENCE PACKAGE FROZEN -- FINAL INTEGRITY AND RELEASE WORK PENDING**
+- Manuscript status: **REVISION 2 -- 13-POSITION PHYSICAL BENEFIT CERTIFIED; STRICT METHOD CLOSURE PARTIAL; FINAL INTEGRITY AND RELEASE WORK PENDING**
 - Language and format: English, IEEE journal LaTeX, numbered IEEE references
 - Physical convention: every PST tap has exactly zero first-stage cost
 - Only physical specialization relative to the mathematical mainline: the PST tap is a first-stage one-hot decision and its exact tap-dependent admittance enters every second-stage AC recourse model
@@ -343,10 +343,11 @@ Artifacts:
   `8008cd6dfa055d627f7f2dd63eded841ec47ebb9a6d65ac3f3dd2403378e98f9`,
   and `269981f0c76f039568cf28055a504947b2a365b309a951fa82293ec8e2216b93`.
 - Claim scope is `ONE_DEGREE_TAP_THEORY_CLOSURE_ONLY`. These rows are not
-  representative far-tap physical evidence. That evidence requires the
-  separate 13-position, `2.5`-degree-per-step, `+/-15`-degree protocol with
-  zero-tap feasibility, far-tap benefit larger than the certified gap, and all
-  strict M/AC/nonenumeration certificates passing.
+  representative far-tap physical evidence. E14 executes the separate
+  13-position, `2.5`-degree-per-step, `+/-15`-degree protocol and verifies
+  far-tap feasibility, nonenumerative access, and an independent original-AC
+  benefit over zero tap, but its strict Luo and integrated Kocuk--Luo gates
+  remain open.
 
 ### E12 -- Primary-case physical interpretation: PASS
 
@@ -391,14 +392,95 @@ Artifacts:
 - Public repository URL and author/affiliation/funding metadata remain user
   inputs and therefore keep the release layer partial.
 
+### E14 -- Preregistered 13-position physical extension: feasible far-tap evidence; PARTIAL certificate
+
+Artifacts:
+
+- `docs/superpowers/specs/2026-07-21-pst-13tap-final-v4-preregistration.md`
+- `experiments/pst_13tap_physical_final_v4_preregistration.json`
+- `results/experiments/pst_13tap_physical_final_m_v4.json`
+- `results/experiments/pst_13tap_physical_final_m_v4.md`
+- `results/experiments/pst_13tap_physical_final_b2_v4.json`
+- `results/experiments/pst_13tap_physical_final_b2_v4.md`
+- `results/experiments/pst_13tap_physical_final_v4.json`
+- `results/experiments/pst_13tap_physical_final_v4.md`
+- `experiments/case30_13tap_benefit_certificate_preregistration.json`
+- `experiments/run_case30_13tap_benefit_certificate.py`
+- `results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json`
+- `results/experiments/case30_13tap_original_ac_benefit_certificate_v1.md`
+
+- PGLib case30 uses two zero-cost PSTs on cycle branches `(0,17)`. Each domain
+  is `{-6,...,6}`, with `2.5` degrees per index and physical range `+/-15`
+  degrees. Four total-load-preserving congestion scenarios have equal nominal
+  probability and full-L1 total-variation radius `0.1`.
+- The factorized first stage has 26 one-hot binaries and does not materialize
+  the 169 complete tap vectors.
+- M selects `(4,0)`, corresponding to `(10,0)` degrees, with reported
+  LB/AC-feasible UB `6721.195620286526 / 6721.195815958056`. The relative
+  interval width is `2.9113e-8`, or `2.9113e-6%`.
+- M evaluates 33 complete vectors and reaches 38/169 combined vectors after
+  references (`22.4852%`). The final spatial branching check passes with 12
+  scenario nodes. Maximum AC balance residual is `3.2744e-11` and maximum
+  engineering-limit violation is zero.
+- Independent zero-tap and selected-tap AC-feasible robust objectives are
+  `8215.306207099242 / 6721.195815958052`, an incumbent reduction of
+  `18.1869%`. The generic final AC gap audit alone cannot certify that
+  difference because its zero-tap lower bound stops at `6039.371736042709`.
+- A separately preregistered post-M original-AC certificate fixes zero tap and
+  proves all four scenario feasible sets empty below the common ceiling
+  `6821.195815958052 = U_(4,0)^AC + 100`. Therefore every admissible robust
+  zero-tap value exceeds the feasible selected value by strictly more than
+  `100`. This is more than `511060.55` times the frozen M width
+  `0.000195671530491`; status
+  `PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE` certifies the physical-
+  benefit subclaim independently.
+- The M status remains `PARTIAL_FINAL_M_V4`: strict Luo and integrated
+  Kocuk--Luo are `PARTIAL`. The run records two partition-reference failures,
+  three reference-selection failures, and bounded leaf-refinement time limits.
+- All four selected-tap AC scenarios are physically feasible, but the
+  independent global AC audit closes below 1% in only one scenario and leaves
+  a `32.8636%` selected-tap robust aggregate gap. This is a missing independent globality
+  proof, not an AC-feasibility failure.
+- Firewalled factorized B2 selects `(4,-5)`, corresponding to `(10,-12.5)`
+  degrees. Every selected-tap original-AC recovery is infeasible, so B2 is a
+  negative lower-model diagnostic and not a corroborating physical comparator.
+- Final aggregate status is
+  `PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE`. Exact permitted claim scope:
+  realistic tap range, physically feasible far nonzero tap, independently
+  certified zero-cost benefit over zero tap, and nonenumerative factorized
+  access. The artifact must not be described as complete 13-position
+  Kocuk--Luo closure, B2 corroboration, or complete fixed-tap objective
+  intervals.
+- SHA-256 values for preregistration/M/B2/final aggregate JSON are
+  `63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962`,
+  `0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673`,
+  `03c7b3e654feb0d26ecc335caffd9073abb25764ba6c059dec4bccd345d3669c`,
+  and `f7c1a6b7fb6c4a45828d258f501f3864eff0fe6362661e183491606d425fc3ae`.
+- SHA-256 values for the benefit-certificate preregistration, runner, and JSON
+  result are
+  `7981ae08ff290afd1fd445e9626bfe74f1b345f864b3b524f54fd000338090a7`,
+  `d5f408598d30e7746e4e2a2e589e5ca304bf7ed2171930259c166061fcac7e12`,
+  and `48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0`.
+- Reproducibility caveat: the checked-in finalizer currently sends the joint
+  zero/M/B2 tap audit as `audit_kind="BASELINE"`, while the audit API reserves
+  `BASELINE` for exactly one tap. The final aggregate above was produced by
+  rerunning that call with the semantically correct `audit_kind="TRUTH"`.
+  This source-level correction and a refreshed evidence hash must be committed
+  before the 13-position aggregate enters the public reproducibility manifest.
+
 ## Submission blockers
 
 1. Replace author, affiliation, funding, and public-repository placeholders.
 2. Complete the final IEEE reference/claim-integrity audit and independent
    power-system, methodology, and adversarial reviewer checks.
-3. Complete the separate preregistered 13-position, `2.5`-degree-per-step,
-   `+/-15`-degree physical experiment with zero-tap feasibility, far-tap gain
-   larger than the certified gap, and all strict M/AC/nonenumeration gates.
+3. Retain the 13-position extension under its exact split scope: the physical
+   benefit, far-tap AC feasibility, and factorized nonenumeration pass, whereas
+   strict Luo, integrated Kocuk--Luo, B2 corroboration, and complete fixed-tap
+   objective intervals remain `PARTIAL` or false. Do not promote the row to a
+   complete realistic-range method certificate.
+4. Publish a separate hash-sealed finalizer erratum that preserves the original
+   preregistration hash, reproduces its logged multi-tap `TRUTH` audit
+   semantics, and extends the reproducibility manifest to E14.
 
 Resolved blocker: the zero-start direct Gurobi nonconvex MIQCP now supplies a
 mutually supported global discrete-AC comparison without changing the proposed
