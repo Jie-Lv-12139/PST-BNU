@@ -1,0 +1,74 @@
+{
+  "schema_version": "case30_13tap_benefit_certificate_preregistration_v1",
+  "status": "PREREGISTERED_AFTER_FINAL_M_BEFORE_INDEPENDENT_BENEFIT_CERTIFICATE",
+  "claim_scope": "POST_M_VALIDATION_ONLY_ORIGINAL_AC_ZERO_TAP_DOMINANCE_CERTIFICATE",
+  "purpose": "Certify a conservative zero-to-M physical benefit without requiring a full one-percent solution of the zero-tap AC optimum.",
+  "frozen_inputs": {
+    "final_m_artifact": {
+      "path": "results/experiments/pst_13tap_physical_final_m_v4.json",
+      "sha256": "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673",
+      "schema_version": "pst_13tap_physical_final_m_v4"
+    },
+    "independent_b2_artifact": {
+      "path": "results/experiments/pst_13tap_physical_final_b2_v4.json",
+      "sha256": "03c7b3e654feb0d26ecc335caffd9073abb25764ba6c059dec4bccd345d3669c",
+      "schema_version": "pst_13tap_physical_final_b2_v4",
+      "use": "zero_tap_physical_feasibility_only"
+    },
+    "final_v4_preregistration": {
+      "path": "experiments/pst_13tap_physical_final_v4_preregistration.json",
+      "sha256": "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962"
+    },
+    "base_physical_preregistration": {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    "original_ac_solver_source": {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  },
+  "frozen_M_evidence": {
+    "selected_tap_vector": [4, 0],
+    "selected_tap_angles_degrees": [10.0, 0.0],
+    "selected_original_ac_upper_bound": 6721.195815958052,
+    "selected_original_ac_physical_status": "PASS",
+    "M_lower_bound": 6721.195620286526,
+    "M_upper_bound": 6721.195815958056,
+    "M_certificate_width": 0.00019567153049138142,
+    "direct_tap_cost": 0.0
+  },
+  "certificate": {
+    "zero_tap_vector": [0, 0],
+    "scenario_scope": "all_four_frozen_original_AC_scenarios",
+    "objective_ceiling_rule": "selected_original_ac_upper_bound_plus_registered_margin",
+    "registered_margin": 100.0,
+    "objective_ceiling": 6821.195815958052,
+    "time_limit_seconds_per_scenario": 300.0,
+    "parallel_workers": 4,
+    "solver_threads_per_worker": 1,
+    "bound_focus": true,
+    "relative_gap_tolerance": 0.01,
+    "required_solver_status": "OBJECTIVE_CEILING_SET_INFEASIBLE"
+  },
+  "scientific_acceptance": {
+    "all_scenario_objective_ceiling_infeasibility": true,
+    "zero_tap_original_ac_feasible_from_frozen_independent_artifact": true,
+    "selected_tap_original_ac_feasible_from_frozen_M_artifact": true,
+    "far_tap_minimum_max_abs_index": 4,
+    "benefit_lower_bound_definition": "objective_ceiling_minus_selected_original_ac_upper_bound",
+    "benefit_lower_bound_must_exceed_M_certificate_width": true,
+    "worker_failures": 0
+  },
+  "claim_boundary": {
+    "may_claim": "independent original-AC zero-to-selected benefit lower bound exceeds the frozen M certificate width",
+    "may_not_claim": [
+      "strict_Luo_repaired",
+      "integrated_Kocuk_Luo_repaired",
+      "final_V4_six_gate_status_retroactively_PASS",
+      "B2_closure",
+      "new_M_optimization_result"
+    ],
+    "information_flow": "M_and_B2_artifacts_are_read_only_validation_inputs_after_both_algorithms_finished"
+  }
+}

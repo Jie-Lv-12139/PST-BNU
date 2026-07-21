@@ -5381,3 +5381,23 @@ large run for a valid decomposition.
   final case does not support a strict realistic-PST physical-value closure or
   a complete Transactions claim. No post-hoc solver, selector, fallback,
   threshold, or physical-model change is made.
+
+## 2026-07-21 Case30 Original-AC Benefit-Certificate Preregistration
+
+- The generic final AC audit failed to prove benefit because three zero-tap
+  scenario lower bounds remained weak. The registered benefit inequality does
+  not require a one-percent solution of the complete zero-tap optimum: it is
+  sufficient to prove that zero tap cannot attain the selected feasible M
+  objective plus a margin larger than the frozen M certificate width.
+- A post-M validation-only certificate is therefore frozen before execution.
+  It fixes zero tap in each of the four original scenarios and asks the exact
+  nonconvex AC solver whether any solution exists below
+  `6821.195815958052 = U_(4,0)^AC + 100`. Every scenario must return the global
+  infeasibility status `OBJECTIVE_CEILING_SET_INFEASIBLE`.
+- The run uses 300 seconds per scenario, four workers, one thread each, and the
+  unchanged final physical inputs. It performs no tap search, reruns no M/B2
+  method, changes no cut, and cannot feed information back into the completed
+  algorithms.
+- A pass proves a conservative original-AC benefit lower bound strictly above
+  100, versus M width `0.000195671530491`. It does not repair the final run's
+  strict Luo, integrated Kocuk--Luo, B2, or six-gate aggregate status.
