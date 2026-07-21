@@ -1,0 +1,49 @@
+{
+  "schema_version": "case14_13tap_formal_ac_gate_preregistration_v1",
+  "protocol_revision": "v2_stable_pressure_segment",
+  "status": "PREREGISTERED_BEFORE_FORMAL_AC_GATE",
+  "claim_scope": "CASE14_4PST_13TAP_FORMAL_EVIDENCE_V2",
+  "main_preregistration_sha256": "5ec3c811e845a5152adc5cc8349e8cdf17d51ecadc8a3c3eb2807dce22444393",
+  "scenario_set_fingerprint": "bde196599b852be27197e82072459369089e5e7f1b7350f0002d0b4835f9bf65",
+  "pst_branch_indices": [0, 1, 2, 7],
+  "far_sentinel_tap_vector": [-3, -4, -1, -1],
+  "far_sentinel_maximum_absolute_angle_degrees": 10.0,
+  "minimum_observed_relative_improvement": 0.05,
+  "require_conservative_benefit_positive": true,
+  "training_provenance": [
+    {
+      "path": "results/experiments/case14_13tap_v2_training_pressure_refinement_n256.json",
+      "sha256": "0af6377d1e64a8cd03496919ed77723ceea05f148928f68424a939e19cc99e23"
+    },
+    {
+      "path": "results/experiments/case14_13tap_v2_training_coordinate_draw193.json",
+      "sha256": "00d4f62b5e478941b1a8c58b8640b1ad8f129b1ba7a5e6fb6101511d8b130dfa"
+    },
+    {
+      "path": "results/experiments/case14_13tap_v2_training_stability_n128.json",
+      "sha256": "2256ca5e42f19f2524e382b2bb4407746efe7ecb520a0313d17dcee744c88803"
+    },
+    {
+      "path": "results/experiments/case14_13tap_v2_training_stable_segment.json",
+      "sha256": "0cb7ccc055b318532cae8e70d4bc43f8e49f1d98e86697105d45000502ed5a7e"
+    }
+  ],
+  "superseded_formal_evidence": {
+    "path": "results/experiments/case14_13tap_formal_ac_gate_v1.json",
+    "sha256": "cb5385a9ee58fbc8a5e6d06050044e8346911fd1f6ff67197a0ab90cc4e2323e",
+    "status": "PARTIAL_FORMAL_AC_NO_GO",
+    "reused_as_v2_scenario_or_optimizer_input": false
+  },
+  "information_firewall": {
+    "formal_ac_artifact_available_to_m": false,
+    "far_sentinel_available_to_m": false,
+    "training_taps_or_objectives_available_to_m": false,
+    "released_to_m_after_pass": [
+      "boolean_GO",
+      "main_preregistration_sha256",
+      "scenario_set_fingerprint",
+      "formal_ac_gate_sha256"
+    ]
+  },
+  "failure_action": "PARTIAL_NO_GO_AND_DO_NOT_RUN_M_OR_B2"
+}
