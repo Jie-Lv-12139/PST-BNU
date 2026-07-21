@@ -5558,3 +5558,10 @@ large run for a valid decomposition.
   reexecution claim. Missing evidence files are covered by a negative test.
 - The local clean-clone action is complete. It must be repeated from the final
   public remote after the user supplies repository metadata and a license.
+- After release commit `cb30f7b`, a second no-hardlink clean clone verified the
+  new public surface itself. The portable verifier passed under `/usr/bin/python3`,
+  the exact-environment builder regenerated the same JSON hash, 39 release
+  tests plus 7 subtests passed, and `git status --short` remained empty. This
+  second pass used only files committed at `cb30f7b`; the earlier 154-test
+  solver-backed run need not be repeated because the release commit changed no
+  solver, model, test target, data input, or evidence record.
