@@ -1,0 +1,72 @@
+{
+  "schema_version": "pst_13tap_physical_final_v4_erratum_v1",
+  "status": "PASS_RELEASE_ERRATUM_REPRODUCIBLE_ENTRYPOINT",
+  "correction_scope": "RELEASE_ONLY_FINALIZER_AUDIT_KIND",
+  "immutable_original": {
+    "path": "experiments/finalize_pst_13tap_physical_final_v4.py",
+    "sha256": "f81ec41345f58617d76455ae4f0a9e75de514fdd970433233ad8bd517ec40038",
+    "preregistration_path": "experiments/pst_13tap_physical_final_v4_preregistration.json",
+    "preregistration_sha256": "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962"
+  },
+  "corrected_entrypoint": {
+    "path": "experiments/finalize_pst_13tap_physical_final_v4_erratum.py",
+    "sha256": "b7c61b51bfdd05954621bfe7a8a5722d82c8675c4c8c79f8a2fa67f928e31e72",
+    "output_path": "results/experiments/pst_13tap_physical_final_v4_erratum.json",
+    "reproduction_command": "PYTHONPATH=src .venv/bin/python experiments/finalize_pst_13tap_physical_final_v4_erratum.py"
+  },
+  "allowed_source_transformations": [
+    {
+      "count": 1,
+      "from": "pst_13tap_physical_final_v4.json",
+      "reason": "preserve the immutable recorded artifact",
+      "to": "pst_13tap_physical_final_v4_erratum.json"
+    },
+    {
+      "count": 1,
+      "from": "audit_kind=\"BASELINE\"",
+      "reason": "the audit contains zero, M-selected, and B2-selected taps; TRUTH is the existing multi-tap API mode",
+      "to": "audit_kind=\"TRUTH\""
+    }
+  ],
+  "frozen_inputs": [
+    {
+      "path": "results/experiments/pst_13tap_physical_final_m_v4.json",
+      "sha256": "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673"
+    },
+    {
+      "path": "results/experiments/pst_13tap_physical_final_b2_v4.json",
+      "sha256": "03c7b3e654feb0d26ecc335caffd9073abb25764ba6c059dec4bccd345d3669c"
+    }
+  ],
+  "recorded_outputs": [
+    {
+      "path": "results/experiments/pst_13tap_physical_final_v4.json",
+      "reported_audit_kind": "TRUTH",
+      "reported_status": "PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE",
+      "sha256": "f7c1a6b7fb6c4a45828d258f501f3864eff0fe6362661e183491606d425fc3ae"
+    },
+    {
+      "path": "results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json",
+      "reported_status": "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE",
+      "sha256": "48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0"
+    }
+  ],
+  "benefit_certificate_provenance": {
+    "preregistration_path": "experiments/case30_13tap_benefit_certificate_preregistration.json",
+    "preregistration_sha256": "7981ae08ff290afd1fd445e9626bfe74f1b345f864b3b524f54fd000338090a7",
+    "runner_path": "experiments/run_case30_13tap_benefit_certificate.py",
+    "runner_sha256": "d5f408598d30e7746e4e2a2e589e5ca304bf7ed2171930259c166061fcac7e12"
+  },
+  "claim_boundary": {
+    "changes_theory_or_solver_architecture": false,
+    "changes_any_M_or_B2_result": false,
+    "changes_the_original_six_gate_status": false,
+    "may_claim": "the checked-in erratum entrypoint reproduces the logged multi-tap TRUTH semantics without altering the preregistered source",
+    "may_not_claim": [
+      "strict_Luo_repaired",
+      "integrated_Kocuk_Luo_repaired",
+      "B2_closure",
+      "complete_13_position_method_certificate"
+    ]
+  }
+}
