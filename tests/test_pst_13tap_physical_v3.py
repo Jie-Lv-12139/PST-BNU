@@ -1,4 +1,3 @@
-import hashlib
 import json
 from pathlib import Path
 from unittest.mock import patch
@@ -13,8 +12,15 @@ from pst_decomp.pst_13tap_physical_v3 import (
 )
 
 
+def _build_historical_v3_bundle(**kwargs):
+    return build_physical_closure_v3_bundle(
+        verify_source_freeze=False,
+        **kwargs,
+    )
+
+
 def test_v3_registration_changes_only_to_existing_zero_first_luo_policy():
-    bundle = build_physical_closure_v3_bundle()
+    bundle = _build_historical_v3_bundle()
     registration = bundle.registration
     invariants = registration["frozen_invariants"]
     theory = registration["theory_controls"]
@@ -37,7 +43,7 @@ def test_v3_registration_changes_only_to_existing_zero_first_luo_policy():
 
 
 def test_v3_effective_configuration_reports_actual_pilot_override():
-    bundle = build_physical_closure_v3_bundle()
+    bundle = _build_historical_v3_bundle()
     effective = _effective_configuration(bundle)
     assert effective["initial_tap_policy"] == "zero_tap_then_master"
     assert effective["initial_tap_vector"] == [0, 0]
@@ -46,11 +52,13 @@ def test_v3_effective_configuration_reports_actual_pilot_override():
     assert effective["partition_transfer_mode"] == "full"
 
 
-def test_v3_registration_source_freeze_hashes_match_theory_code():
-    bundle = build_physical_closure_v3_bundle()
-    for record in bundle.registration["source_freeze"]:
-        raw = (ROOT / record["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == record["sha256"]
+def test_v3_registration_source_freeze_rejects_v4_theory_drift():
+    try:
+        build_physical_closure_v3_bundle()
+    except ValueError as exc:
+        assert "input hash mismatch" in str(exc)
+    else:
+        raise AssertionError("V3 source freeze accepted V4 theory drift")
 
 
 def test_v3_heavy_bundle_can_avoid_development_artifacts():
@@ -64,14 +72,14 @@ def test_v3_heavy_bundle_can_avoid_development_artifacts():
         return original(path)
 
     with patch.object(Path, "read_bytes", guarded_read):
-        bundle = build_physical_closure_v3_bundle(
+        bundle = _build_historical_v3_bundle(
             verify_development_evidence=False
         )
     assert bundle.physical.study.tap_vector_count == 169
 
 
 def test_v3_go_gate_is_boolean_and_hash_only(tmp_path):
-    bundle = build_physical_closure_v3_bundle()
+    bundle = _build_historical_v3_bundle()
     gate_path = tmp_path / "gate.json"
     gate_path.write_text(
         json.dumps({
@@ -96,7 +104,7 @@ def test_v3_go_gate_is_boolean_and_hash_only(tmp_path):
 
 
 def test_v3_go_gate_rejects_optimizer_information(tmp_path):
-    bundle = build_physical_closure_v3_bundle()
+    bundle = _build_historical_v3_bundle()
     gate_path = tmp_path / "gate.json"
     gate_path.write_text(
         json.dumps({

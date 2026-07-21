@@ -277,6 +277,7 @@ class MatpowerLuoResult:
     partition_reference_selection_failure_reasons: tuple[str, ...] = ()
     partition_reference_selection_fallback_reasons: tuple[str, ...] = ()
     partition_reference_wall_seconds: float = 0.0
+    partition_fractional_scenario_workers_effective: int = 1
     partition_reanchor_model_build_count: int = 0
     partition_reanchor_reoptimization_count: int = 0
     partition_reanchor_solver_recovery_attempt_count: int = 0
@@ -451,6 +452,23 @@ class _ScenarioACRecoveryBatch:
 
 
 @dataclass(frozen=True)
+class _ScenarioFractionalReanchorTask:
+    context: _ScenarioContext
+    oracle: MatpowerLuoOracle
+    references: tuple[tuple[str, tuple[float, ...]], ...]
+    artificial_penalty: float
+    wall_deadline: float | None
+
+
+@dataclass(frozen=True)
+class _ScenarioFractionalReanchorBatch:
+    pools: tuple[object, ...]
+    wall_seconds: float
+    work_seconds: float
+    effective_workers: int
+
+
+@dataclass(frozen=True)
 class _AggregatedLuoCutBundle:
     cut: MatpowerMasterCut
     probabilities: tuple[float, ...]
@@ -475,6 +493,7 @@ class _PartitionReferenceRound:
     reanchor_solver_recovery_failure_count: int = 0
     reanchor_refinement_solve_count: int = 0
     reanchor_refined_cut_count: int = 0
+    scenario_workers_effective: int = 1
 
 
 class _ScenarioOracleExecutor:
@@ -816,6 +835,94 @@ class _ScenarioOracleExecutor:
             effective_workers=effective_workers,
         )
 
+    def solve_fractional_reanchor_batch(
+        self,
+        contexts: Sequence[_ScenarioContext],
+        oracles: Sequence[MatpowerLuoOracle],
+        references: Sequence[tuple[str, Sequence[float]]],
+        *,
+        artificial_penalty: float,
+        max_wall_seconds: float | None,
+    ) -> _ScenarioFractionalReanchorBatch:
+        ordered_contexts = tuple(contexts)
+        ordered_oracles = tuple(oracles)
+        ordered_references = tuple(
+            (reference_id, tuple(float(value) for value in point))
+            for reference_id, point in references
+        )
+        if not ordered_contexts or len(ordered_contexts) != len(ordered_oracles):
+            raise ValueError("fractional re-anchor scenario width mismatch")
+        effective_workers = min(self.workers, len(ordered_contexts))
+        effective_backend = (
+            "sequential" if effective_workers == 1 else self.backend
+        )
+        start = time.perf_counter()
+        deadline = (
+            start + max_wall_seconds
+            if max_wall_seconds is not None else None
+        )
+        pools: list[object] = []
+        for wave_start in range(0, len(ordered_contexts), effective_workers):
+            wave_contexts = ordered_contexts[
+                wave_start:wave_start + effective_workers
+            ]
+            wave_oracles = ordered_oracles[
+                wave_start:wave_start + effective_workers
+            ]
+            wave_start_time = time.perf_counter()
+            remaining = (
+                deadline - wave_start_time if deadline is not None else None
+            )
+            remaining_waves = math.ceil(
+                (len(ordered_contexts) - wave_start) / effective_workers
+            )
+            wave_wall_seconds = (
+                max(0.0, remaining) / remaining_waves
+                if remaining is not None else None
+            )
+            wave_deadline = (
+                wave_start_time + wave_wall_seconds
+                if wave_wall_seconds is not None else None
+            )
+            tasks = tuple(
+                _ScenarioFractionalReanchorTask(
+                    context=context,
+                    oracle=oracle,
+                    references=ordered_references,
+                    artificial_penalty=artificial_penalty,
+                    wall_deadline=wave_deadline,
+                )
+                for context, oracle in zip(wave_contexts, wave_oracles)
+            )
+            if effective_backend == "sequential":
+                pools.extend(
+                    _execute_scenario_fractional_reanchor_task(task)
+                    for task in tasks
+                )
+            else:
+                pool = self._process_pool(effective_workers)
+                try:
+                    futures = tuple(
+                        pool.submit(
+                            _execute_scenario_fractional_reanchor_task,
+                            task,
+                        )
+                        for task in tasks
+                    )
+                    pools.extend(future.result() for future in futures)
+                except BaseException:
+                    self.close()
+                    raise
+        wall_seconds = time.perf_counter() - start
+        if len(pools) != len(ordered_contexts):
+            raise RuntimeError("fractional re-anchor batch returned wrong width")
+        return _ScenarioFractionalReanchorBatch(
+            pools=tuple(pools),
+            wall_seconds=wall_seconds,
+            work_seconds=sum(float(pool.wall_seconds) for pool in pools),
+            effective_workers=effective_workers,
+        )
+
     def _process_pool(self, effective_workers: int) -> ProcessPoolExecutor:
         if self.backend != "spawn_process":
             raise RuntimeError("parallel scenario execution requires spawn_process")
@@ -1065,6 +1172,7 @@ def solve_matpower_luo_decomposition(
     partition_reference_selection_failure_reasons: tuple[str, ...] = ()
     partition_reference_selection_fallback_reasons: tuple[str, ...] = ()
     partition_reference_wall_seconds = 0.0
+    partition_fractional_scenario_workers_effective = 1
     partition_reanchor_model_builds = 0
     partition_reanchor_reoptimizations = 0
     partition_reanchor_solver_recovery_attempts = 0
@@ -1409,6 +1517,7 @@ def solve_matpower_luo_decomposition(
                     max_interaction_order=(
                         fractional_reanchor_order
                     ),
+                    scenario_executor=scenario_executor,
                 )
                 partition_fractional_preconditioned_signatures.add(
                     source_signature
@@ -1436,6 +1545,10 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reference_wall_seconds += (
                     fractional_round.wall_seconds
+                )
+                partition_fractional_scenario_workers_effective = max(
+                    partition_fractional_scenario_workers_effective,
+                    fractional_round.scenario_workers_effective,
                 )
                 partition_reanchor_model_builds += (
                     fractional_round.reanchor_model_build_count
@@ -2337,6 +2450,9 @@ def solve_matpower_luo_decomposition(
         partition_reference_wall_seconds=(
             partition_reference_wall_seconds
         ),
+        partition_fractional_scenario_workers_effective=(
+            partition_fractional_scenario_workers_effective
+        ),
         partition_reanchor_model_build_count=(
             partition_reanchor_model_builds
         ),
@@ -2752,6 +2868,28 @@ def _execute_scenario_ac_recovery_task(task):
         scenario_name=task.context.name,
         ac_result=ac_result,
         wall_seconds=time.perf_counter() - start,
+    )
+
+
+def _execute_scenario_fractional_reanchor_task(task):
+    remaining = (
+        max(0.0, task.wall_deadline - time.perf_counter())
+        if task.wall_deadline is not None else None
+    )
+    bundle = task.oracle.leaf_parametric_bundle
+    if bundle is None:
+        raise ValueError("fractional re-anchor task requires a leaf bundle")
+    return solve_matpower_leaf_partition_reference_pool(
+        task.context.study,
+        bundle,
+        task.references,
+        scenario=task.context.name,
+        parametric_obbt_cuts=(
+            task.context.pobbt.cuts if task.context.pobbt is not None else ()
+        ),
+        artificial_penalty=task.artificial_penalty,
+        select_optimal_face=False,
+        max_wall_seconds=remaining,
     )
 
 
@@ -3397,6 +3535,7 @@ def _build_partition_fractional_preconditioner(
     artificial_penalty,
     deadline,
     max_interaction_order=1,
+    scenario_executor=None,
 ):
     """Build bounded-order fractional cuts before another pure reference."""
     start = time.perf_counter()
@@ -3438,6 +3577,7 @@ def _build_partition_fractional_preconditioner(
         )
 
     pools = ()
+    scenario_workers_effective = 1
     leaf_solve_count = 0
     reanchor_model_build_count = 0
     reanchor_reoptimization_count = 0
@@ -3446,76 +3586,82 @@ def _build_partition_fractional_preconditioner(
     reanchor_solver_recovery_failure_count = 0
     reanchor_refinement_solve_count = 0
     reanchor_refined_cut_count = 0
-    for index, (context, oracle) in enumerate(zip(contexts, oracles)):
-        remaining = (
-            deadline - time.perf_counter() if deadline is not None else None
+    remaining = (
+        deadline - time.perf_counter() if deadline is not None else None
+    )
+    if remaining is not None and remaining <= 0.0:
+        return _PartitionReferenceRound(
+            status="TIME_LIMIT",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+            failure_reasons=("fractional_reanchor_time_limit",),
         )
-        if remaining is not None and remaining <= 0.0:
-            return _PartitionReferenceRound(
-                status="TIME_LIMIT",
-                cuts=(),
-                leaf_solve_count=leaf_solve_count,
-                selection_failure_count=0,
-                wall_seconds=time.perf_counter() - start,
-                failure_reasons=("fractional_reanchor_time_limit",),
-                reanchor_model_build_count=reanchor_model_build_count,
-                reanchor_reoptimization_count=(
-                    reanchor_reoptimization_count
-                ),
-                reanchor_solver_recovery_attempt_count=(
-                    reanchor_solver_recovery_attempt_count
-                ),
-                reanchor_solver_recovered_cut_count=(
-                    reanchor_solver_recovered_cut_count
-                ),
-                reanchor_solver_recovery_failure_count=(
-                    reanchor_solver_recovery_failure_count
-                ),
-                reanchor_refinement_solve_count=reanchor_refinement_solve_count,
-                reanchor_refined_cut_count=reanchor_refined_cut_count,
-            )
-        scenario_wall = (
-            remaining / (len(contexts) - index)
-            if remaining is not None else None
-        )
-        try:
-            pool = solve_matpower_leaf_partition_reference_pool(
-                context.study,
-                oracle.leaf_parametric_bundle,
+    use_parallel = (
+        scenario_executor is not None
+        and min(scenario_executor.workers, len(contexts)) > 1
+    )
+    try:
+        if use_parallel:
+            batch = scenario_executor.solve_fractional_reanchor_batch(
+                contexts,
+                oracles,
                 references,
-                scenario=context.name,
-                parametric_obbt_cuts=(
-                    context.pobbt.cuts if context.pobbt is not None else ()
-                ),
                 artificial_penalty=artificial_penalty,
-                select_optimal_face=False,
-                max_wall_seconds=scenario_wall,
+                max_wall_seconds=remaining,
             )
-        except ValueError as exc:
-            return _PartitionReferenceRound(
-                status="PARTIAL",
-                cuts=(),
-                leaf_solve_count=leaf_solve_count,
-                selection_failure_count=0,
-                wall_seconds=time.perf_counter() - start,
-                failure_reasons=(f"fractional_reanchor_value_error:{exc}",),
-                reanchor_model_build_count=reanchor_model_build_count,
-                reanchor_reoptimization_count=(
-                    reanchor_reoptimization_count
-                ),
-                reanchor_solver_recovery_attempt_count=(
-                    reanchor_solver_recovery_attempt_count
-                ),
-                reanchor_solver_recovered_cut_count=(
-                    reanchor_solver_recovered_cut_count
-                ),
-                reanchor_solver_recovery_failure_count=(
-                    reanchor_solver_recovery_failure_count
-                ),
-                reanchor_refinement_solve_count=reanchor_refinement_solve_count,
-                reanchor_refined_cut_count=reanchor_refined_cut_count,
-            )
-        pools += (pool,)
+            pools = batch.pools
+            scenario_workers_effective = batch.effective_workers
+        else:
+            for index, (context, oracle) in enumerate(zip(contexts, oracles)):
+                scenario_remaining = (
+                    deadline - time.perf_counter()
+                    if deadline is not None else None
+                )
+                if scenario_remaining is not None and scenario_remaining <= 0.0:
+                    break
+                scenario_wall = (
+                    scenario_remaining / (len(contexts) - index)
+                    if scenario_remaining is not None else None
+                )
+                pools += (
+                    solve_matpower_leaf_partition_reference_pool(
+                        context.study,
+                        oracle.leaf_parametric_bundle,
+                        references,
+                        scenario=context.name,
+                        parametric_obbt_cuts=(
+                            context.pobbt.cuts
+                            if context.pobbt is not None else ()
+                        ),
+                        artificial_penalty=artificial_penalty,
+                        select_optimal_face=False,
+                        max_wall_seconds=scenario_wall,
+                    ),
+                )
+    except ValueError as exc:
+        return _PartitionReferenceRound(
+            status="PARTIAL",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+            failure_reasons=(f"fractional_reanchor_value_error:{exc}",),
+            scenario_workers_effective=scenario_workers_effective,
+        )
+    if len(pools) != len(contexts):
+        return _PartitionReferenceRound(
+            status="TIME_LIMIT",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=time.perf_counter() - start,
+            failure_reasons=("fractional_reanchor_time_limit",),
+            scenario_workers_effective=scenario_workers_effective,
+        )
+
+    for context, pool in zip(contexts, pools):
         leaf_solve_count += pool.attempted_leaf_solve_count
         reanchor_model_build_count += getattr(pool, "model_build_count", 0)
         reanchor_reoptimization_count += getattr(
@@ -3586,6 +3732,7 @@ def _build_partition_fractional_preconditioner(
                 ),
                 reanchor_refinement_solve_count=reanchor_refinement_solve_count,
                 reanchor_refined_cut_count=reanchor_refined_cut_count,
+                scenario_workers_effective=scenario_workers_effective,
             )
 
     cuts = ()
@@ -3627,6 +3774,7 @@ def _build_partition_fractional_preconditioner(
                 ),
                 reanchor_refinement_solve_count=reanchor_refinement_solve_count,
                 reanchor_refined_cut_count=reanchor_refined_cut_count,
+                scenario_workers_effective=scenario_workers_effective,
             )
         cuts += (cut,)
     return _PartitionReferenceRound(
@@ -3648,6 +3796,7 @@ def _build_partition_fractional_preconditioner(
         ),
         reanchor_refinement_solve_count=reanchor_refinement_solve_count,
         reanchor_refined_cut_count=reanchor_refined_cut_count,
+        scenario_workers_effective=scenario_workers_effective,
     )
 
 

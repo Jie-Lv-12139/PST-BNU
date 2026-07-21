@@ -1,4 +1,3 @@
-import hashlib
 import json
 import math
 from pathlib import Path
@@ -16,8 +15,15 @@ from pst_decomp.pst_13tap_physical_v2 import (
 )
 
 
+def _build_historical_v2_bundle(**kwargs):
+    return build_physical_closure_v2_bundle(
+        verify_source_freeze=False,
+        **kwargs,
+    )
+
+
 def test_v2_registration_activates_complete_two_block_pure_transfer_family():
-    bundle = build_physical_closure_v2_bundle()
+    bundle = _build_historical_v2_bundle()
     theory = bundle.registration["theory_correction"]
     pilot = bundle.registration["transfer_activation_pilot"]
     heavy = bundle.registration["heavy_main_method"]
@@ -37,11 +43,13 @@ def test_v2_registration_activates_complete_two_block_pure_transfer_family():
     assert len(frozenset(targets)) == 25
 
 
-def test_v2_registration_source_freeze_hashes_match_current_theory_code():
-    bundle = build_physical_closure_v2_bundle()
-    for record in bundle.registration["source_freeze"]:
-        raw = (ROOT / record["path"]).read_bytes()
-        assert hashlib.sha256(raw).hexdigest() == record["sha256"]
+def test_v2_registration_source_freeze_rejects_v4_theory_drift():
+    try:
+        build_physical_closure_v2_bundle()
+    except ValueError as exc:
+        assert "input hash mismatch" in str(exc)
+    else:
+        raise AssertionError("V2 source freeze accepted V4 theory drift")
 
 
 def test_heavy_bundle_does_not_open_v1_development_artifact():
@@ -52,14 +60,14 @@ def test_heavy_bundle_does_not_open_v1_development_artifact():
         return original(path)
 
     with patch.object(Path, "read_bytes", guarded_read):
-        bundle = build_physical_closure_v2_bundle(
+        bundle = _build_historical_v2_bundle(
             verify_development_evidence=False
         )
     assert bundle.physical.study.tap_vector_count == 169
 
 
 def test_v2_go_gate_is_boolean_and_hash_only(tmp_path):
-    bundle = build_physical_closure_v2_bundle()
+    bundle = _build_historical_v2_bundle()
     gate_path = tmp_path / "gate.json"
     gate_path.write_text(
         json.dumps({
@@ -82,7 +90,7 @@ def test_v2_go_gate_is_boolean_and_hash_only(tmp_path):
 
 
 def test_v2_go_gate_rejects_optimizer_information(tmp_path):
-    bundle = build_physical_closure_v2_bundle()
+    bundle = _build_historical_v2_bundle()
     gate_path = tmp_path / "gate.json"
     gate_path.write_text(
         json.dumps({
@@ -108,7 +116,7 @@ def test_v2_go_gate_rejects_optimizer_information(tmp_path):
 
 
 def test_transfer_lift_rows_separate_pure_transfer_from_base_master():
-    bundle = build_physical_closure_v2_bundle()
+    bundle = _build_historical_v2_bundle()
     study = bundle.physical.study
     floor = network_independent_cost_floor(study)
 

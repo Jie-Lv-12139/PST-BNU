@@ -52,6 +52,7 @@ def build_physical_closure_v3_bundle(
     path: str | Path = DEFAULT_V3_REGISTRATION,
     *,
     verify_development_evidence: bool = True,
+    verify_source_freeze: bool = True,
 ) -> PhysicalClosureV3Bundle:
     payload, registration_path, registration_sha256 = (
         load_physical_closure_v3_preregistration(path)
@@ -66,8 +67,9 @@ def build_physical_closure_v3_bundle(
         )
         zero = development["zero_feasibility_basis"]
         _verify_hash(zero["prescreen_path"], zero["prescreen_sha256"])
-    for source in payload["source_freeze"]:
-        _verify_hash(source["path"], source["sha256"])
+    if verify_source_freeze:
+        for source in payload["source_freeze"]:
+            _verify_hash(source["path"], source["sha256"])
     physical = build_preregistered_physical_bundle(ROOT / base["path"])
     expected_fingerprint = payload["frozen_invariants"][
         "scenario_set_fingerprint"

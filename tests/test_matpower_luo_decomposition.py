@@ -1,5 +1,6 @@
 import inspect
 import math
+import pickle
 import unittest
 from dataclasses import replace
 from pathlib import Path
@@ -346,6 +347,190 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 for start, stop in ((0, 3), (3, 6))
             )
             self.assertLess(pure_blocks, 2)
+
+    def test_fractional_preconditioner_parallelizes_across_scenarios(self):
+        study = build_two_pst_case5_study()
+        layout = study.selector_layout
+        leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
+        scenario_names = ("scenario_a", "scenario_b")
+        oracles = tuple(
+            replace(
+                make_mock_zero_gap_oracle(10.0),
+                scenario_name=name,
+                tap_vector=(0, 0),
+                method="M",
+                leaf_parametric_bundle=leaf_bundle,
+                leaf_parametric_status="PASS",
+            )
+            for name in scenario_names
+        )
+        contexts = tuple(
+            SimpleNamespace(name=name, study=study, pobbt=None)
+            for name in scenario_names
+        )
+
+        def make_pool(name, references):
+            rows = ()
+            for index, (reference_id, point) in enumerate(references):
+                scenario_cut = ScenarioCut(
+                    scenario=name,
+                    coefficients=(0.0,) * layout.width,
+                    constant=float(index),
+                    leaf_count=1,
+                    cglp_objective=float(index),
+                    node_ids=(f"{name}_leaf_{index}",),
+                )
+                rows += (SimpleNamespace(
+                    reference_id=reference_id,
+                    y_reference=point,
+                    status="PASS",
+                    cglp=MatpowerCGLPResult(
+                        scenario_cut=scenario_cut,
+                        certificates=(MatpowerCGLPCertificate(
+                            node_id=f"{name}_leaf_{index}",
+                            sigma_multipliers=(),
+                            gamma_multipliers=(),
+                            max_residual=0.0,
+                        ),),
+                        max_certificate_residual=0.0,
+                    ),
+                    leaf_baseline_cuts=(object(),),
+                ),)
+            return SimpleNamespace(
+                status="PASS",
+                rows=rows,
+                attempted_leaf_solve_count=len(references),
+                wall_seconds=1.0,
+            )
+
+        class FakeParallelExecutor:
+            workers = 2
+
+            def __init__(self):
+                self.calls = []
+
+            def solve_fractional_reanchor_batch(
+                self,
+                batch_contexts,
+                batch_oracles,
+                references,
+                **kwargs,
+            ):
+                self.calls.append((
+                    tuple(context.name for context in batch_contexts),
+                    tuple(oracle.scenario_name for oracle in batch_oracles),
+                    tuple(references),
+                    kwargs,
+                ))
+                return SimpleNamespace(
+                    pools=tuple(
+                        make_pool(name, references) for name in scenario_names
+                    ),
+                    effective_workers=2,
+                )
+
+        executor = FakeParallelExecutor()
+        result = matpower_luo._build_partition_fractional_preconditioner(
+            contexts=contexts,
+            oracles=oracles,
+            nominal=(0.5, 0.5),
+            total_variation_radius=0.0,
+            artificial_penalty=1e6,
+            deadline=None,
+            scenario_executor=executor,
+        )
+
+        self.assertEqual(result.status, "PASS")
+        self.assertEqual(len(result.cuts), 7)
+        self.assertEqual(result.leaf_solve_count, 14)
+        self.assertEqual(result.scenario_workers_effective, 2)
+        self.assertEqual(len(executor.calls), 1)
+        self.assertEqual(executor.calls[0][0], scenario_names)
+        self.assertEqual(executor.calls[0][1], scenario_names)
+        self.assertEqual(len(executor.calls[0][2]), 7)
+
+        task = matpower_luo._ScenarioFractionalReanchorTask(
+            context=contexts[0],
+            oracle=oracles[0],
+            references=tuple(executor.calls[0][2]),
+            artificial_penalty=1e6,
+            wall_deadline=None,
+        )
+        restored = pickle.loads(pickle.dumps(task))
+        self.assertEqual(restored.context.name, scenario_names[0])
+        self.assertEqual(restored.oracle.scenario_name, scenario_names[0])
+        self.assertEqual(restored.references, task.references)
+
+    def test_fractional_reanchor_executor_gives_each_parallel_scenario_wave_budget(self):
+        study = build_two_pst_case5_study()
+        layout = study.selector_layout
+        leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
+        names = ("scenario_a", "scenario_b")
+        contexts = tuple(
+            SimpleNamespace(name=name, study=study, pobbt=None)
+            for name in names
+        )
+        oracles = tuple(
+            replace(
+                make_mock_zero_gap_oracle(10.0),
+                scenario_name=name,
+                leaf_parametric_bundle=leaf_bundle,
+            )
+            for name in names
+        )
+
+        class ImmediateFuture:
+            def __init__(self, value):
+                self.value = value
+
+            def result(self):
+                return self.value
+
+        class ImmediatePool:
+            def __init__(self):
+                self.tasks = []
+
+            def submit(self, function, task):
+                self.tasks.append(task)
+                return ImmediateFuture(function(task))
+
+        process_pool = ImmediatePool()
+        executor = matpower_luo._ScenarioOracleExecutor(
+            workers=2,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+        )
+        with (
+            patch.object(
+                executor,
+                "_process_pool",
+                return_value=process_pool,
+            ),
+            patch.object(
+                matpower_luo,
+                "_execute_scenario_fractional_reanchor_task",
+                side_effect=lambda task: SimpleNamespace(
+                    status="PASS",
+                    wall_seconds=1.0,
+                    scenario=task.context.name,
+                ),
+            ),
+        ):
+            batch = executor.solve_fractional_reanchor_batch(
+                contexts,
+                oracles,
+                (("core", (0.5,) * layout.width),),
+                artificial_penalty=1e6,
+                max_wall_seconds=10.0,
+            )
+
+        self.assertEqual(batch.effective_workers, 2)
+        self.assertEqual(batch.work_seconds, 2.0)
+        self.assertEqual(tuple(pool.scenario for pool in batch.pools), names)
+        self.assertEqual(len(process_pool.tasks), 2)
+        deadlines = tuple(task.wall_deadline for task in process_pool.tasks)
+        self.assertIsNotNone(deadlines[0])
+        self.assertAlmostEqual(deadlines[0], deadlines[1])
 
     def test_partition_reference_round_limit_requires_pure_m_leaf_path(self):
         study = build_case5_study(taps=(-1, 0, 1))
