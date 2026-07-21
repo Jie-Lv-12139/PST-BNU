@@ -1,0 +1,68 @@
+{
+  "schema_version": "case14_13tap_final_v3_preregistration_v1",
+  "status": "PREREGISTERED_AFTER_V2_NUMERICAL_FAILURE_BEFORE_V3_M_B2_OR_FINALIZER",
+  "claim_scope": "CASE14_4PST_13TAP_FORMAL_EVIDENCE_V3",
+  "base_v2_preregistration": {
+    "path": "experiments/case14_13tap_final_v2_preregistration.json",
+    "sha256": "5ec3c811e845a5152adc5cc8349e8cdf17d51ecadc8a3c3eb2807dce22444393",
+    "reuse_scope": "exact network, PST placement, 13-position domains, three formal scenarios, probabilities, ambiguity radius, V4 controls, and scientific gates"
+  },
+  "scenario_set_fingerprint": "bde196599b852be27197e82072459369089e5e7f1b7350f0002d0b4835f9bf65",
+  "formal_ac_provenance": {
+    "path": "results/experiments/case14_13tap_formal_ac_gate_v2.json",
+    "sha256": "979959ae155369c37147a42a69c9bb383bb4ea978617b7f1cd318b39c625925c",
+    "status": "PASS_FORMAL_AC_GO",
+    "scenario_or_physics_changed_after_gate": false,
+    "rerun_required": false,
+    "reason": "v3 changes only the tolerance used to decode already-integer HiGHS master selectors"
+  },
+  "v2_failure_provenance": {
+    "path": "results/experiments/case14_13tap_final_m_v4_v2_failure.json",
+    "sha256": "ecdf1ec188d18b2f020c91ced5e32846366adcfdd5d52c691cb2cfdbd5988bd9",
+    "m_certificate_available": false,
+    "selected_tap_available": false,
+    "optimizer_information_reused_by_v3": false
+  },
+  "algorithm_amendment": {
+    "scope": "solver_interface numeric decode only",
+    "module": "src/pst_decomp/matpower_luo_master.py",
+    "old_selector_decode_tolerance": 1e-7,
+    "new_selector_decode_tolerance": 1e-5,
+    "highs_default_mip_feasibility_scale": 1e-6,
+    "post_decode_action": "re-encode an exact one-hot vector and recompute eta against every master cut",
+    "changes_to_theory_cuts_branching_scenarios_or_solver_architecture": false,
+    "regression_test": "test_factorized_master_accepts_highs_scale_binary_roundoff"
+  },
+  "information_firewall": {
+    "formal_ac_tap_or_objective_fields_available_to_m": false,
+    "training_artifacts_available_to_m": false,
+    "v2_failed_master_state_available_to_m": false,
+    "released_to_m": [
+      "boolean_GO",
+      "v3_preregistration_sha256",
+      "scenario_set_fingerprint",
+      "formal_ac_gate_sha256"
+    ]
+  },
+  "source_freeze": [
+    {"path": "src/pst_decomp/case14_congestion_protocol.py", "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"},
+    {"path": "src/pst_decomp/case14_13tap_final.py", "sha256": "0112500548c676798e49f7f3d4f4e71a4824566231b324d1f71cf582a044d3ee"},
+    {"path": "src/pst_decomp/case14_13tap_final_v2.py", "sha256": "a456eb6ac418662b23efee4f33a1ec24a1a07745300147c7507d806e3f938b19"},
+    {"path": "src/pst_decomp/case14_13tap_final_v3.py", "sha256": "9ccdb661d67397a92fa21b433098cac60eea03b1c98f12763431d55bc4f63e17"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "d865558736bfb58517fea4cc58aa11f39d02d5b1a6783dd662e208b5e672154e"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "7703e9c5c47efc5c5efac4a965615ff48ba843c481926f655161405efb9aa348"},
+    {"path": "src/pst_decomp/matpower_perspective_dual_selection.py", "sha256": "a743e4fc29a2f086d67e6339c5cee012e8dcbdaf604c43961255e93e9edc1554"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"},
+    {"path": "src/pst_decomp/matpower_luo_master.py", "sha256": "07913eec23a2a7a36ac2bde4849ef055c2675a2a0e4daaea3129850699d68738"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/matpower_direct_disjunction.py", "sha256": "bada8beb833833e44d7754d36f87009ff6627d0f27bb0c8ba58b8505a75dfdf7"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "a6e9a8eef32b02cc6d8875c70e034faea697958a6e68dc10fa5ffc26fff3e60b"},
+    {"path": "experiments/run_case14_13tap_final_m_v4.py", "sha256": "6cdd7e6fa400e7744ac50ba2e5ab236ee1af27036a9f514d6f4b235714ba4cdd"},
+    {"path": "experiments/run_case14_13tap_final_b2_v4.py", "sha256": "a9b082fd26607f7956c7ca0b24927684e16fc091f84885bf5cfcc92ed29c2089"},
+    {"path": "experiments/finalize_case14_13tap_v4.py", "sha256": "31ca952d7308a1275a1a60d635f6e5c427364ef1d56e3952f3905fa8e1ec5fdb"},
+    {"path": "experiments/run_case14_13tap_final_m_v4_v3.py", "sha256": "684742684830322e82b7a9c89875bd9fd30e9098804738fc3e8d535b77effedd"},
+    {"path": "experiments/run_case14_13tap_final_b2_v4_v3.py", "sha256": "aba96d1b867da70b46d914a8ef91fab506a910734f9e7b3925c88680aa0dc444"},
+    {"path": "experiments/finalize_case14_13tap_v4_v3.py", "sha256": "839e3b914cd43be39a32d210be0b6572205fab3dd38b676d9b98046c3949b8f4"}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "schema_version": "case14_13tap_final_go_gate_v1",
+  "authorization": "GO",
+  "preregistration_sha256": "25f07e088c9db66eda8be0af072b884181b8c378ea25982ca84354ab7ff5ca94",
+  "scenario_set_fingerprint": "bde196599b852be27197e82072459369089e5e7f1b7350f0002d0b4835f9bf65",
+  "formal_ac_gate_sha256": "979959ae155369c37147a42a69c9bb383bb4ea978617b7f1cd318b39c625925c"
+}
