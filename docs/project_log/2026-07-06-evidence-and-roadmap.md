@@ -5323,3 +5323,27 @@ large run for a valid decomposition.
   execution sequence, it is committed unchanged before the independent B2 and
   finalizer are run. Neither later stage may retroactively relabel this M result
   as complete.
+
+## 2026-07-21 Final Physical V4-Path Independent B2 Result
+
+- The firewalled B2 run completed its scientific work without opening M,
+  receiving an M tap, reading exhaustive truth, or materializing 169 joint tap
+  selectors. Its 26 binaries retain the two independent 13-level one-hot
+  blocks and zero direct tap cost.
+- The direct factorized relaxation selected `(4,-5)` and returned lower bound
+  `6658.032258411287` after `1366.972521 s`, but it found no AC-feasible upper
+  bound. A fresh four-scenario original-AC recovery then proved this selected
+  tap robust infeasible, with every scenario returning `INFEASIBLE` rather than
+  a time-limited absence of an incumbent.
+- The independent zero-tap audit recovered a physically valid point with
+  residual `1.2329e-12` and zero limit violation, but its robust interval
+  `[6052.498379745544,8215.306207099242]` did not close to one percent under
+  the frozen 900-second-per-scenario limits. Consequently the strict B2
+  interval, zero-audit, and selected-audit checks fail; nonenumeration, worker,
+  and zero-cost checks pass. The artifact is
+  `PARTIAL_FINAL_B2_V4 / NOT COMPLETE`.
+- JSON and Markdown artifacts were written before a report-only terminal
+  failure: the final console summary rejected the infinite upper bound under
+  `allow_nan=False`. The frozen source hash is left unchanged and the expensive
+  solver work is not repeated merely to repair stdout formatting. The raw log
+  records this operational serializer failure explicitly.

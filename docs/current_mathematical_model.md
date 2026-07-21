@@ -3847,6 +3847,15 @@ The M stage is therefore `PARTIAL_FINAL_M_V4`, not mathematical closure. B2 and
 the finalizer remain independent follow-on measurements and cannot repair
 these failed M gates.
 
+The independent B2 stage has also executed. It preserved the 26-binary
+factorized selector and all input firewalls, returned lower bound
+`6658.032258411287`, and independently selected `(4,-5)`. Original-AC recovery
+proved that tap infeasible in every scenario, so B2 has no finite upper bound
+and cannot provide a one-percent comparator interval. Its separate zero-tap
+audit is physically valid but remains wide under the frozen AC audit budget.
+Thus B2 is `PARTIAL_FINAL_B2_V4`; this independent negative result is evidence
+against comparator closure, not a reason to reinterpret the M interval.
+
 The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap

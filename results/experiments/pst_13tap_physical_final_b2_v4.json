@@ -1,0 +1,458 @@
+{
+  "base_physical_preregistration_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+  "benchmark": {
+    "case": "pglib_opf_case30_ieee",
+    "dataset_version": "v23.07",
+    "direct_tap_cost": 0.0,
+    "placement_information_scope": "no_discrete_optimum_used",
+    "placement_rule": "predeclared_external",
+    "placement_scores": [],
+    "pst_branch_indices": [
+      0,
+      17
+    ],
+    "pst_count": 2,
+    "pst_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        12,
+        15
+      ]
+    ],
+    "pst_on_cycle": true,
+    "rows": [
+      {
+        "ac_balance_residual": null,
+        "ac_solver_threads_per_worker": 1,
+        "active_path_materialized_tap_vectors": false,
+        "active_path_uses_exhaustive_truth": false,
+        "branch_phase_work_seconds": 0.0,
+        "branching_certificate_solved_nodes": 0,
+        "branching_certificate_status": "NOT_APPLICABLE",
+        "branching_oracles": 0,
+        "cartesian_tap_vector_count": 169,
+        "certificate_spatial_nodes": 0,
+        "certified_infeasible_leaves": 0,
+        "continuation_budget_oracles": 0,
+        "cuts_by_family": {
+          "parametric_obbt": 17711,
+          "perspective_obbt_solver_failure": 1
+        },
+        "declared_core_budget": 4,
+        "dual_backed_leaves": 0,
+        "full_oracle_and_reference_distinct_taps": 0,
+        "full_oracle_and_reference_tap_fraction": 0.0,
+        "gap_percent": null,
+        "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+        "leaf_feasibility_cut_max_dual_objective_gap": null,
+        "leaf_feasibility_cut_max_dual_relative_gap": null,
+        "leaf_feasibility_cut_min_anchor_margin": null,
+        "leaf_local_parametric_obbt_work_seconds": 0.0,
+        "leaf_parametric_failures": [],
+        "leaf_parametric_max_dual_objective_gap": null,
+        "leaf_parametric_max_dual_relative_gap": null,
+        "leaves": 0,
+        "lower_bound": 6658.032258411287,
+        "main_loop_spatial_nodes": 0,
+        "master_iterations": 0,
+        "max_limit_violation": null,
+        "method": "B2",
+        "missing_dual_leaves": 0,
+        "model_solve_count": 1,
+        "obbt_problems": 0,
+        "objective": null,
+        "parallel_stage": "selected_tap_ac_recovery",
+        "partition_reference_distinct_taps": 0,
+        "partition_transfer_mode": "not_applicable",
+        "perspective_anchor_count": 108,
+        "perspective_local_copy_count": 416,
+        "primary_solver_threads": 4,
+        "repeated_master_point_count": 0,
+        "root_first_cglp_cuts": 0,
+        "root_only_oracles": 0,
+        "root_phase_work_seconds": 0.0,
+        "root_snapshot_oracles": 0,
+        "scenario_oracle_batch_wall_seconds": 10.989177332958207,
+        "scenario_oracle_calls": 4,
+        "scenario_oracle_concurrency_ratio": 2.2031358270557124,
+        "scenario_oracle_work_seconds": 24.210650292108767,
+        "scenario_parallel_backend": "spawn_process",
+        "scenario_parallel_worker_failure_count": 0,
+        "scenario_parallel_workers_effective": 4,
+        "scenario_parallel_workers_requested": 4,
+        "selector_binary_count": 26,
+        "selector_encoding": "factorized_per_pst_one_hot",
+        "spatial_continuation_wall_fraction": null,
+        "spatial_nodes": 0,
+        "spatial_refinement_cglp_cuts": 0,
+        "status": "PARTIAL",
+        "strict_luo_status": "NOT_APPLICABLE",
+        "tap_cost": 0.0,
+        "tap_vector": [
+          4,
+          -5
+        ],
+        "termination_reason": "optimal",
+        "unique_tap_vectors_evaluated": 1,
+        "upper_bound": null,
+        "wall_seconds": 1366.972521123942
+      }
+    ],
+    "run_configuration": {
+      "base_physical_preregistration_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+      "claim_scope": "THIRTEEN_POSITION_FINAL_PHYSICAL_EVIDENCE",
+      "comparator_input_scope": "frozen_preregistration_public_case_and_own_zero_ac_only",
+      "comparison_core_budget": 4,
+      "comparison_resource_policy": "stagewise_concurrency_not_above_declared_core_budget",
+      "direct_ac_parallel_backend": "spawn_process",
+      "direct_ac_parallel_workers": 4,
+      "direct_ac_solver_threads_per_worker": 1,
+      "direct_ac_time_limit_seconds": 900.0,
+      "direct_maximum_concurrent_solver_threads": 4,
+      "direct_misocp_solver_threads": 4,
+      "direct_pobbt_time_limit_seconds": 3600.0,
+      "direct_relative_gap_tolerance": 0.01,
+      "direct_time_limit_seconds": 14400.0,
+      "exhaustive_truth_opened": "false",
+      "final_v4_preregistration_sha256": "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962",
+      "m_artifact_opened": "false",
+      "m_tap_injected": "false",
+      "nominal_probabilities_json": "[0.25,0.25,0.25,0.25]",
+      "perspective_anchor_interaction_order": 1,
+      "scenario_count_active": 4,
+      "scenario_count_declared": 4,
+      "scenario_definition_kind": "bus_profile",
+      "scenario_factor_hashes_json": "[\"388ea32ab91a517d4e4649519f02dcc6c9d589dabe5d9310c4773f0f161abeb6\",\"fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a\",\"2f8956c2b695a6a58ff5a1f17a9dd12a93c0acae196e76ce41f793f4a758cc8e\",\"1edb1e7cd30adf15ba9c003c23fd93d5f99f7cceb75a0ecd91e71e149d3e317a\"]",
+      "scenario_generator_configuration_json": "{\"accepted_profile_a_index\":4,\"accepted_profile_b_index\":1466,\"interpolation_weight\":0.95,\"load_total_rule\":\"exact_active_load_preservation\",\"maximum_multiplier\":1.2,\"minimum_multiplier\":0.8,\"raw_draw_count\":5000,\"seed\":2026071710,\"selection_scope\":\"pilot_dc_preselection_not_formal_test_data\"}",
+      "scenario_generator_name": "dc_preselected_congestion_stress_v1",
+      "scenario_load_multipliers_json": "[1.0,1.0000000000000002,1.0000000000000002,1.0]",
+      "scenario_names_json": "[\"congestion_nominal\",\"congestion_profile_a\",\"congestion_profile_a_interpolated\",\"congestion_profile_b\"]",
+      "scenario_power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "scenario_role": "INTEGRATION",
+      "scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+      "total_variation_radius": 0.1,
+      "total_variation_radius_convention": "l1_probability_distance"
+    },
+    "source_license": "CC-BY-4.0",
+    "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+    "source_sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+    "status": "PARTIAL",
+    "tap_domains": [
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "tap_steps_deg": [
+      2.5,
+      2.5
+    ],
+    "truth_objective": null,
+    "truth_tap_vector": null
+  },
+  "checks": {
+    "direct_factorized_selector_complete": false,
+    "factorized_nonenumeration": true,
+    "scenario_worker_failures_zero": true,
+    "selected_tap_original_ac": false,
+    "zero_direct_tap_cost": true,
+    "zero_tap_original_ac": false
+  },
+  "claim_scope": "THIRTEEN_POSITION_FINAL_PHYSICAL_EVIDENCE",
+  "comparator_input_firewall": {
+    "cartesian_tap_vectors_materialized": false,
+    "exhaustive_truth_opened": false,
+    "m_artifact_opened": false,
+    "m_tap_injected": false
+  },
+  "preregistration_path": "experiments/pst_13tap_physical_final_v4_preregistration.json",
+  "preregistration_sha256": "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962",
+  "schema_version": "pst_13tap_physical_final_b2_v4",
+  "selected_tap_original_ac_audit": {
+    "ac_oracle_calls": 4,
+    "audit_kind": "BASELINE",
+    "best_feasible_tap_vector": null,
+    "budget_policy": "PER_TAP_SCENARIO",
+    "certified_truth_objective": null,
+    "certified_truth_tap_vector": null,
+    "coverage_status": "COMPLETE",
+    "eliminated_tap_vectors": [
+      [
+        4,
+        -5
+      ]
+    ],
+    "gap_percent": null,
+    "global_gap_tolerance": 0.01,
+    "lower_bound": null,
+    "nominal_probabilities": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "objective_gap_closed": false,
+    "parallel_backend": "spawn_process",
+    "parallel_workers_effective": 4,
+    "parallel_workers_requested": 4,
+    "physical_tolerance": 1e-06,
+    "relative_gap": null,
+    "scenario_load_multipliers": [
+      1.0,
+      1.0000000000000002,
+      1.0000000000000002,
+      1.0
+    ],
+    "scenario_names": [
+      "congestion_nominal",
+      "congestion_profile_a",
+      "congestion_profile_a_interpolated",
+      "congestion_profile_b"
+    ],
+    "solver_threads_per_worker": 1,
+    "status": "PARTIAL",
+    "surviving_tap_vectors": [],
+    "tap_identity_certified": false,
+    "tap_rows": [
+      {
+        "ac_balance_residual": null,
+        "gap_percent": null,
+        "lower_bound": null,
+        "lower_worst_case_probabilities": [],
+        "max_limit_violation": null,
+        "physical_status": "ROBUST_INFEASIBLE",
+        "runtime_seconds": 23.726879835128784,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 4.72036600112915,
+            "scenario_name": "congestion_nominal",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 9.866734027862549,
+            "scenario_name": "congestion_profile_a",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 4.89340877532959,
+            "scenario_name": "congestion_profile_a_interpolated",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 4.246371030807495,
+            "scenario_name": "congestion_profile_b",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          }
+        ],
+        "solver_status": "ROBUST_INFEASIBLE",
+        "tap_vector": [
+          4,
+          -5
+        ],
+        "upper_bound": null,
+        "upper_worst_case_probabilities": []
+      }
+    ],
+    "tap_separation_tolerance": 1e-06,
+    "termination_reason": "robust_infeasible",
+    "total_variation_radius": 0.1,
+    "total_variation_radius_convention": "l1_probability_distance",
+    "upper_bound": null,
+    "wall_seconds": 10.663407791987993,
+    "winner_dominance_margin": null,
+    "work_seconds": 23.726879835128784
+  },
+  "status": "PARTIAL_FINAL_B2_V4",
+  "zero_tap_original_ac_audit": {
+    "ac_oracle_calls": 4,
+    "audit_kind": "BASELINE",
+    "best_feasible_tap_vector": [
+      0,
+      0
+    ],
+    "budget_policy": "PER_TAP_SCENARIO",
+    "certified_truth_objective": null,
+    "certified_truth_tap_vector": null,
+    "coverage_status": "COMPLETE",
+    "eliminated_tap_vectors": [],
+    "gap_percent": 26.32656376806395,
+    "global_gap_tolerance": 0.01,
+    "lower_bound": 6052.498379745544,
+    "nominal_probabilities": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "objective_gap_closed": false,
+    "parallel_backend": "spawn_process",
+    "parallel_workers_effective": 4,
+    "parallel_workers_requested": 4,
+    "physical_tolerance": 1e-06,
+    "relative_gap": 0.2632656376806395,
+    "scenario_load_multipliers": [
+      1.0,
+      1.0000000000000002,
+      1.0000000000000002,
+      1.0
+    ],
+    "scenario_names": [
+      "congestion_nominal",
+      "congestion_profile_a",
+      "congestion_profile_a_interpolated",
+      "congestion_profile_b"
+    ],
+    "solver_threads_per_worker": 1,
+    "status": "PASS",
+    "surviving_tap_vectors": [
+      [
+        0,
+        0
+      ]
+    ],
+    "tap_identity_certified": false,
+    "tap_rows": [
+      {
+        "ac_balance_residual": 1.2329349753631163e-12,
+        "gap_percent": 26.32656376806395,
+        "lower_bound": 6052.498379745544,
+        "lower_worst_case_probabilities": [
+          0.30000000000000004,
+          0.25,
+          0.25,
+          0.19999999999999996
+        ],
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 3600.0016865730286,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": 1.2329349753631163e-12,
+            "gap_percent": 0.20369497191396468,
+            "load_multiplier": 1.0,
+            "lower_bound": 8191.795137941796,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0003671646118,
+            "scenario_name": "congestion_nominal",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8208.515471225463
+          },
+          {
+            "ac_balance_residual": 7.403978048109973e-13,
+            "gap_percent": 38.83051529991598,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": 5031.677465649256,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0003871917725,
+            "scenario_name": "congestion_profile_a",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8225.796719262447
+          },
+          {
+            "ac_balance_residual": 1.1399172504850537e-12,
+            "gap_percent": 34.75667439456709,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": 5366.166310910369,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0003621578217,
+            "scenario_name": "congestion_profile_a_interpolated",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8224.850988379907
+          },
+          {
+            "ac_balance_residual": 6.043373780063609e-13,
+            "gap_percent": 39.27017071087109,
+            "load_multiplier": 1.0,
+            "lower_bound": 4977.494471115493,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0005700588226,
+            "scenario_name": "congestion_profile_b",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8196.127882095829
+          }
+        ],
+        "solver_status": "COMPLETE",
+        "tap_vector": [
+          0,
+          0
+        ],
+        "upper_bound": 8215.306207099242,
+        "upper_worst_case_probabilities": [
+          0.25,
+          0.30000000000000004,
+          0.25,
+          0.19999999999999996
+        ]
+      }
+    ],
+    "tap_separation_tolerance": 1e-06,
+    "termination_reason": "physical_baseline_feasible",
+    "total_variation_radius": 0.1,
+    "total_variation_radius_convention": "l1_probability_distance",
+    "upper_bound": 8215.306207099242,
+    "wall_seconds": 900.7394260000437,
+    "winner_dominance_margin": null,
+    "work_seconds": 3600.0016865730286
+  }
+}
