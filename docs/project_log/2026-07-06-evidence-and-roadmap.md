@@ -5181,3 +5181,29 @@ large run for a valid decomposition.
 - Registration SHA-256:
   `a800fd186000516d89634191be493e322aa9c50b7ef415601ea1c3f9da66ebc1`.
   Pilot, heavy M, B2, and finalizer are currently `NOT RUN / NOT AUTHORIZED`.
+
+## 2026-07-21 Physical Closure V3 Pilot Result
+
+- The one frozen V3 pilot completed normally in `1644.616855 s` and returned
+  `NO_GO`. Its artifact correctly records the effective one-round pilot
+  configuration, resolving the V2 reporting ambiguity.
+- The zero-first hypothesis succeeded at the path-activation level. `(0,0)`
+  produced UB `8215.306207099226`, strict Luo `PASS`, integrated Kocuk-Luo
+  `PASS`, one baseline row, and one native Pareto row. The next master point
+  `(-3,6)` was AC-infeasible and was excluded by a valid no-good.
+- Combined selected/reference access was `3/169`; no Cartesian product or
+  exhaustive truth was used. Worker, leaf solver, leaf certificate, and leaf
+  timeout failures were all zero.
+- The remaining blocker is now specific. The congestion-nominal fractional
+  re-anchor exhausted its time limit, the current-master reference family was
+  incomplete, and native selection used ten fallbacks. Hence exact
+  fractional/baseline/Pareto counts were `0/1/1`, not `27/>=1/>=2`.
+- The one accepted transfer row was extremely strong at its touched reference
+  `(0,6)` (`+9685.620804584134`) but had zero lift at every one of 23 unvisited
+  registered targets. LB remained `6048.796213380776`, giving a
+  `26.371628%` gap.
+- This is stronger diagnostic evidence than V2 but not cut-transfer or physical
+  closure. V3 is frozen `PARTIAL / NOT COMPLETE`; heavy M, B2, and finalizer
+  remain `NOT AUTHORIZED`. Any next protocol must target solver-backed
+  fractional/reference dual completion and cross-point cut geometry, not add a
+  hybrid master, alter physics, or merely increase iterations.

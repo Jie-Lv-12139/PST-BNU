@@ -3731,7 +3731,7 @@ The current status is deliberately split:
   free/nonenumeration checks passed, but this cannot establish cut transfer.
   Under the preregistered stop rule, heavy M, B2, and finalization are not
   authorized and V2 is frozen `PARTIAL / NOT COMPLETE`.
-- physical-closure V3 feasible-anchor recovery: `PREREGISTERED / NOT RUN`.
+- physical-closure V3 feasible-anchor recovery: `NO_GO / PARTIAL`.
   V2 did not reach a feasible recourse partition: both master-selected taps
   triggered scenario AC infeasibility and only valid no-good rows were
   available. V3 changes no physical equation, selector domain, transfer family,
@@ -3740,10 +3740,16 @@ The current status is deliberately split:
   tap first, generate the first solver-backed Kocuk partition and global
   parametric rows, then return to the unrestricted factorized master. The
   first-stage tap remains a zero-cost discrete decision and is not fixed to
-  zero. A two-iteration gate still requires exactly 27 fractional rows, native
-  baseline/Pareto rows, strict/integrated `PASS`, broad unvisited-point lift,
-  bounded gap/access, and all failure/nonenumeration checks. Heavy M remains
-  unauthorized until every V3 pilot gate passes.
+  zero. The pilot verified this path: zero was evaluated first; strict Luo and
+  integrated Kocuk-Luo passed; one baseline and one Pareto row were installed;
+  access was `3/169`; and all leaf/worker/nonenumeration checks passed. However,
+  the congestion-nominal fractional re-anchor hit its time limit, the current-
+  master reference family was incomplete, and ten native-selection fallbacks
+  were recorded. Fractional/baseline/Pareto counts were `0/1/1`; the only
+  positive transfer lift occurred at the touched reference `(0,6)`, while all
+  23 unvisited targets had zero lift. The gap remained `26.371628%`. V3 is
+  therefore frozen `PARTIAL / NOT COMPLETE`; heavy M, B2, and finalization are
+  not authorized.
 
 The main remaining gates are:
 
@@ -3822,11 +3828,11 @@ The main remaining gates are:
    never activated, and their unvisited-target lift was zero. The protocol is
    now frozen without a heavy retry; heavy M, B2, and finalization remain
    unauthorized.
-   V3 is a separately preregistered algorithm-development branch, not a retry
-   under the V2 protocol. It addresses the measured trigger failure using the
-   existing Luo initial-incumbent ordering: known feasible zero tap first,
-   unrestricted master thereafter. Its pilot must prove actual transfer-family
-   activation and unvisited-point lift before any heavy physical run.
+   V3 was a separately preregistered algorithm-development branch, not a retry
+   under V2. The feasible zero-first ordering successfully activated strict
+   Kocuk-Luo, baseline, and one Pareto row, but the fractional re-anchor timed
+   out and no accepted row lifted an unvisited registered target. Its `NO_GO`
+   freezes the branch before heavy physical execution.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final
