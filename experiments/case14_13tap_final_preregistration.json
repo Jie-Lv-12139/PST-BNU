@@ -1,0 +1,158 @@
+{
+  "schema_version": "case14_13tap_final_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_FORMAL_AC_M_B2_OR_FINALIZER",
+  "claim_scope": "CASE14_4PST_13TAP_FORMAL_EVIDENCE",
+  "network": {
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "case": "pglib_opf_case14_ieee",
+    "dataset_version": "v23.07",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867",
+    "allowed_change_from_public_case": "bus active and reactive loads only"
+  },
+  "pst": {
+    "branch_indices": [0, 1, 2, 7],
+    "endpoints": [[1, 2], [1, 5], [2, 3], [4, 7]],
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "device_count": 4,
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "direct_tap_cost": 0.0,
+    "placement_rule": "four distinct cycle branches selected by training original-AC congestion-transfer screen"
+  },
+  "scenarios": {
+    "role": "INTEGRATION",
+    "generator_name": "case14_load_level_spatial_pressure_v1",
+    "generator_configuration": {
+      "held_out_seed": 2026072301,
+      "profile_count": 3,
+      "relative_log_sigma": 0.008,
+      "minimum_relative_factor": 0.98,
+      "maximum_relative_factor": 1.02,
+      "load_scale": 1.17,
+      "active_load_total_rule": "exactly_preserved_from_training_anchor",
+      "power_factor_rule": "same_bus_multiplier_for_pd_and_qd",
+      "formal_profiles_include_training_anchor": "false"
+    },
+    "names": [
+      "case14_formal_seed2026072301_draw00",
+      "case14_formal_seed2026072301_draw01",
+      "case14_formal_seed2026072301_draw02"
+    ],
+    "bus_load_multiplier_rows": [
+      [1.1550225534345886, 0.6563339344070112, 0.6705948510685655, 2.1513510575586525, 1.3399771046092903, 0.25797111267097794, 1.1550225534345886, 1.1550225534345886, 0.3940881656478979, 1.4858794433119509, 1.634435997798558, 0.6279861305547364, 1.4397261621221147, 3.739850683940393],
+      [1.1598982211517843, 0.6653152689822126, 0.6668084334346234, 2.1475834501781104, 1.3606857141265267, 0.26001723588770786, 1.1598982211517843, 1.1598982211517843, 0.40065078624312417, 1.501066535255399, 1.637567643159877, 0.6361863440381703, 1.4330858353853724, 3.7304517856953754],
+      [1.151520447410752, 0.6689485385737615, 0.6619942599548134, 2.165013121728815, 1.363061227559086, 0.25609210867371385, 1.151520447410752, 1.151520447410752, 0.3926584858640456, 1.4514550321632904, 1.6366034410277384, 0.6218644390991412, 1.4366614432893916, 3.7500602705373374]
+    ],
+    "nominal_probabilities": [0.3333333333333333, 0.3333333333333333, 0.3333333333333333],
+    "total_variation_radius": 0.1,
+    "factor_sha256": [
+      "ae5d3fde3628a303eae41aadccf81a05d51d160e5c5ff1a3090f3c09d7330573",
+      "58cab4dedbb7daa9bd6ee63bf781fa4fdd587c561ac4ed3f9e94ddbc73749703",
+      "18f76e11d4a705af98af0a01071e07345c9cd82e14c4d53014da93d3156da9b9"
+    ],
+    "scenario_set_fingerprint": "c8e90461ea8022e825484978b090a4a3e89e6f772578f9a15e930be882697d55",
+    "independence_rule": "new frozen seed and three held-out draws; no training profile is a formal scenario"
+  },
+  "formal_ac_validation": {
+    "time_limit_seconds_per_tap_scenario": 600.0,
+    "relative_gap_tolerance": 0.01,
+    "physical_tolerance": 1e-6,
+    "parallel_workers": 4,
+    "solver_threads_per_worker": 1,
+    "minimum_observed_relative_improvement": 0.05,
+    "failure_action": "STOP_WITH_PARTIAL_NO_HEAVY_M_OR_B2",
+    "m_information_release": "BOOLEAN_GO_AND_HASHES_ONLY"
+  },
+  "frozen_invariants": {
+    "architecture": "pure_factorized_kocuk_luo_v4_path",
+    "direct_tap_cost": 0.0,
+    "no_v6_selector_or_fallback": true,
+    "pareto_row_count_policy": "diagnostic_only",
+    "formal_m_may_read_training_artifacts": false,
+    "formal_m_may_read_formal_ac_tap_or_objective_fields": false
+  },
+  "final_m": {
+    "label": "CASE14_FINAL_M_V4_PURE_TRANSFER",
+    "luo_wall_seconds": 28800.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 600.0,
+    "ac_audit_time_limit_seconds_per_scenario": 900.0,
+    "ac_audit_relative_gap_tolerance": 0.01,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.25,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [0, 0, 0, 0]
+  },
+  "independent_b2": {
+    "label": "CASE14_FINAL_INDEPENDENT_B2",
+    "reads_m_artifact": false,
+    "pobbt_time_limit_seconds": 3600.0,
+    "misocp_time_limit_seconds": 21600.0,
+    "ac_recovery_time_limit_seconds_per_scenario": 900.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 4
+  },
+  "finalizer": {
+    "ac_time_limit_seconds_per_scenario": 900.0,
+    "relative_gap_tolerance": 0.01,
+    "threads": 4
+  },
+  "scientific_acceptance": {
+    "hard_gates": [
+      "far_tap_selection",
+      "original_ac",
+      "strict_luo",
+      "integrated_kocuk_luo",
+      "m_gap_at_most_2_percent",
+      "factorized_nonenumeration",
+      "benefit_exceeds_certified_gap"
+    ],
+    "far_tap_minimum_max_abs_index": 4,
+    "far_tap_minimum_absolute_angle_degrees": 10.0,
+    "minimum_observed_relative_improvement": 0.05,
+    "benefit_rule": "fresh zero-tap original-AC lower bound minus selected-M original-AC upper bound strictly exceeds M certificate width",
+    "pareto_row_count_policy": "diagnostic_only",
+    "tap_access_fraction_policy": "diagnostic_only_no_fixed_30_percent_hard_gate"
+  },
+  "training_boundary": {
+    "training_is_formal_evidence": false,
+    "training_truth_available_to_m": false,
+    "placement_and_pressure_family_promoted_before_formal_scenario_generation": true,
+    "formal_scenarios_use_new_seed": true
+  },
+  "source_freeze": [
+    {"path": "src/pst_decomp/case14_congestion_protocol.py", "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"},
+    {"path": "src/pst_decomp/case14_13tap_final.py", "sha256": "0112500548c676798e49f7f3d4f4e71a4824566231b324d1f71cf582a044d3ee"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "d865558736bfb58517fea4cc58aa11f39d02d5b1a6783dd662e208b5e672154e"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "7703e9c5c47efc5c5efac4a965615ff48ba843c481926f655161405efb9aa348"},
+    {"path": "src/pst_decomp/matpower_perspective_dual_selection.py", "sha256": "a743e4fc29a2f086d67e6339c5cee012e8dcbdaf604c43961255e93e9edc1554"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"},
+    {"path": "src/pst_decomp/matpower_luo_master.py", "sha256": "2232ed9aac77a732805e5838abaa36d836d91f130a3f8c07ada995d23d71539f"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/matpower_direct_disjunction.py", "sha256": "bada8beb833833e44d7754d36f87009ff6627d0f27bb0c8ba58b8505a75dfdf7"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "a6e9a8eef32b02cc6d8875c70e034faea697958a6e68dc10fa5ffc26fff3e60b"},
+    {"path": "experiments/run_case14_13tap_formal_ac_gate.py", "sha256": "4bee6a9e1d7457b1b74b9d71d2f55400ce2ae577c176179f5ec182e03f65a7d2"},
+    {"path": "experiments/run_case14_13tap_final_m_v4.py", "sha256": "6cdd7e6fa400e7744ac50ba2e5ab236ee1af27036a9f514d6f4b235714ba4cdd"},
+    {"path": "experiments/run_case14_13tap_final_b2_v4.py", "sha256": "a9b082fd26607f7956c7ca0b24927684e16fc091f84885bf5cfcc92ed29c2089"},
+    {"path": "experiments/finalize_case14_13tap_v4.py", "sha256": "31ca952d7308a1275a1a60d635f6e5c427364ef1d56e3952f3905fa8e1ec5fdb"}
+  ]
+}

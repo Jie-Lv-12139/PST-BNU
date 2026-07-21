@@ -1,0 +1,38 @@
+{
+  "schema_version": "case14_13tap_formal_ac_gate_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_FORMAL_AC_GATE",
+  "claim_scope": "CASE14_4PST_13TAP_FORMAL_EVIDENCE",
+  "main_preregistration_sha256": "6055c8f7428facaae01a422f82e5f39b7c7634387b9d8bdbb08232c2eda27596",
+  "scenario_set_fingerprint": "c8e90461ea8022e825484978b090a4a3e89e6f772578f9a15e930be882697d55",
+  "pst_branch_indices": [0, 1, 2, 7],
+  "far_sentinel_tap_vector": [-3, -4, -1, -1],
+  "far_sentinel_maximum_absolute_angle_degrees": 10.0,
+  "minimum_observed_relative_improvement": 0.05,
+  "require_conservative_benefit_positive": true,
+  "training_provenance": [
+    {
+      "path": "results/experiments/case14_13tap_training_pressure_refinement_draw78_n192_v1.json",
+      "sha256": "ef5d402057e2021616d0c1bd8cafd7082397b5d942a0d1c3c44a0bae10010b3d"
+    },
+    {
+      "path": "results/experiments/case14_13tap_training_local_probe_draw100_v1.json",
+      "sha256": "183452f6d509114681730a3dcf9af286c6f3226d3b32b9bdcf627e1bb04d8e89"
+    },
+    {
+      "path": "results/experiments/case14_13tap_training_far_phase_projection_screen_v1.json",
+      "sha256": "ba0efd84c2fc7d173964211e6a4773e2a200b1d4d89dd4b36ca3a560ed3de4da"
+    }
+  ],
+  "information_firewall": {
+    "formal_ac_artifact_available_to_m": false,
+    "far_sentinel_available_to_m": false,
+    "training_taps_or_objectives_available_to_m": false,
+    "released_to_m_after_pass": [
+      "boolean_GO",
+      "main_preregistration_sha256",
+      "scenario_set_fingerprint",
+      "formal_ac_gate_sha256"
+    ]
+  },
+  "failure_action": "PARTIAL_NO_GO_AND_DO_NOT_RUN_M_OR_B2"
+}
