@@ -27,6 +27,7 @@ ANCHOR_DRAW_NAME = "random_seed2026072101_draw0042"
 ANCHOR_SCALE = 1.17
 ZERO_PLACEMENT = (0, 1, 4, 5)
 CANDIDATES = (
+    ("far_phase_projection", (0, 1, 2, 7), (-3, -4, -1, -1)),
     ("far_a", (0, 1, 4, 5), (4, 3, 0, -1)),
     ("far_b", (0, 1, 4, 5), (4, 3, 1, -1)),
     ("far_c", (0, 1, 4, 5), (-4, -4, 1, -1)),

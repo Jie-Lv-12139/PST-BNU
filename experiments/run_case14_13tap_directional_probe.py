@@ -26,7 +26,16 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--alphas", default="1,1.25,1.5,1.75,2,2.5,3")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--time-limit-seconds", type=float, default=10.0)
+    parser.add_argument("--placement", default="0,1,4,5")
+    parser.add_argument("--tap-vector", default="4,3,0,-1")
     return parser.parse_args()
+
+
+def _four_integers(value: str, label: str) -> tuple[int, int, int, int]:
+    values = tuple(int(item) for item in value.split(","))
+    if len(values) != 4:
+        raise ValueError(f"{label} must contain four integers")
+    return values
 
 
 def _find_profile(record: dict, name: str) -> dict:
@@ -52,6 +61,8 @@ def main() -> int:
     base = np.asarray([bus.pd_mw for bus in network.buses], dtype=float)
     total = float(base @ parent)
     alphas = tuple(float(value) for value in args.alphas.split(","))
+    placement = _four_integers(args.placement, "placement")
+    tap_vector = _four_integers(args.tap_vector, "tap vector")
     profiles = []
     for alpha in alphas:
         factors = parent * np.exp(alpha * (np.log(child) - np.log(parent)))
@@ -60,8 +71,8 @@ def main() -> int:
     requests = []
     for name, factors in profiles:
         requests.extend((
-            (name, factors, (0, 1, 4, 5), (0, 0, 0, 0), args.time_limit_seconds, 0.02),
-            (name, factors, (0, 1, 4, 5), (4, 3, 0, -1), args.time_limit_seconds, 0.02),
+            (name, factors, placement, (0, 0, 0, 0), args.time_limit_seconds, 0.02),
+            (name, factors, placement, tap_vector, args.time_limit_seconds, 0.02),
         ))
     started = time.perf_counter()
     with ProcessPoolExecutor(
@@ -72,7 +83,7 @@ def main() -> int:
     summaries = []
     for name, factors in profiles:
         zero = next(row for row in rows if row["profile_name"] == name and row["tap_vector"] == [0, 0, 0, 0])
-        far = next(row for row in rows if row["profile_name"] == name and row["tap_vector"] == [4, 3, 0, -1])
+        far = next(row for row in rows if row["profile_name"] == name and row["tap_vector"] == list(tap_vector))
         physical = zero["physical_status"] == far["physical_status"] == "PASS"
         relative = (
             None if not physical
@@ -105,6 +116,8 @@ def main() -> int:
         "source_artifact": str(source),
         "parent_profile": args.parent_profile,
         "child_profile": args.child_profile,
+        "pst_branch_indices": list(placement),
+        "tap_vector": list(tap_vector),
         "rows": summaries,
         "wall_seconds": time.perf_counter() - started,
     }

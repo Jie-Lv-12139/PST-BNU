@@ -1,0 +1,7 @@
+{
+  "authorization": "NO_GO",
+  "formal_ac_gate_sha256": "cb5385a9ee58fbc8a5e6d06050044e8346911fd1f6ff67197a0ab90cc4e2323e",
+  "preregistration_sha256": "6055c8f7428facaae01a422f82e5f39b7c7634387b9d8bdbb08232c2eda27596",
+  "scenario_set_fingerprint": "c8e90461ea8022e825484978b090a4a3e89e6f772578f9a15e930be882697d55",
+  "schema_version": "case14_13tap_final_go_gate_v1"
+}
