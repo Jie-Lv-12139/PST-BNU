@@ -1,0 +1,227 @@
+{
+  "schema_version": "pst_13tap_physical_final_v4_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_FINAL_M_B2_OR_FINALIZER",
+  "preregistered_at": "2026-07-21T00:00:00+08:00",
+  "authorization": "USER_AUTHORIZED_FINAL_RERUN",
+  "claim_scope": "THIRTEEN_POSITION_FINAL_PHYSICAL_EVIDENCE",
+  "decision": {
+    "freeze_theory": true,
+    "freeze_solver_architecture": true,
+    "selected_algorithm_path": "V4_fractional_reanchor_parallel_native_KKT_recovery",
+    "forbid_new_selector_or_fallback_families": true,
+    "forbid_hybrid_master": true,
+    "pareto_row_count_policy": "diagnostic_only"
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+    "policy": "reuse_exact_network_scenarios_PST_physics_and_zero_tap_cost"
+  },
+  "v4_path_rationale": {
+    "source_branch_commit": "483fba0d",
+    "development_artifact": {
+      "path": "results/experiments/pst_13tap_physical_dual_completion_pilot_v4.json",
+      "sha256": "afcf3f295b57b1cdf1e6f62e8995978168c3bbf48ccf91f0a91490df65a72a88"
+    },
+    "observed_diagnostics": {
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "fractional_rows": 27,
+      "baseline_rows": 1,
+      "pareto_rows": 0,
+      "positive_unvisited_transfer_points": 19,
+      "unvisited_transfer_points": 23,
+      "median_unvisited_lift": 3639.3539236069473,
+      "maximum_unvisited_lift": 26550.914829091336
+    },
+    "interpretation": "V4 is selected for demonstrated cross-tap transfer; its prior NO_GO caused by a Pareto-count gate is not carried into final acceptance"
+  },
+  "frozen_invariants": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 17],
+    "pst_count": 2,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "zero_tap_must_remain_feasible": true,
+    "pst_on_cycle": true,
+    "scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+    "scenario_count": 4,
+    "total_variation_l1_radius": 0.1,
+    "architecture": "pure_factorized_kocuk_luo_v4_path",
+    "selector_binary_count": 26,
+    "analytical_cartesian_count": 169,
+    "materialize_cartesian_product": false,
+    "read_exhaustive_truth": false,
+    "solver_ownership": {
+      "gurobi": [
+        "ordinary_reusable_obbt",
+        "original_ac_recovery",
+        "independent_B2"
+      ],
+      "clarabel": [
+        "kocuk_spatial_nodes",
+        "leaf_parametric_socp_duals",
+        "native_KKT_selection",
+        "luo_CGLP"
+      ]
+    }
+  },
+  "final_m": {
+    "label": "FINAL_M_V4_PURE_TRANSFER",
+    "luo_wall_seconds": 21600.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 600.0,
+    "ac_audit_time_limit_seconds_per_scenario": 900.0,
+    "ac_audit_relative_gap_tolerance": 0.01,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.25,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [0, 0]
+  },
+  "independent_b2": {
+    "label": "FINAL_B2_FACTORIZED_SELECTOR",
+    "solver": "GUROBI",
+    "reads_m_artifact": false,
+    "injects_m_tap": false,
+    "initialization": "independently_solved_zero_tap_AC_only",
+    "selector_binary_count": 26,
+    "materialize_cartesian_product": false,
+    "read_exhaustive_truth": false,
+    "pobbt_time_limit_seconds": 3600.0,
+    "misocp_time_limit_seconds": 14400.0,
+    "ac_recovery_time_limit_seconds_per_scenario": 900.0,
+    "relative_gap_tolerance": 0.01,
+    "threads": 4
+  },
+  "finalizer": {
+    "ac_time_limit_seconds_per_scenario": 900.0,
+    "relative_gap_tolerance": 0.01,
+    "threads": 4,
+    "fresh_ac_taps": [
+      "zero",
+      "M_selected",
+      "B2_selected"
+    ]
+  },
+  "scientific_acceptance": {
+    "hard_gates": [
+      "far_tap_selection",
+      "original_ac",
+      "strict_luo",
+      "integrated_kocuk_luo",
+      "factorized_nonenumeration",
+      "benefit_exceeds_certified_gap"
+    ],
+    "far_tap_minimum_max_abs_index": 4,
+    "far_tap_minimum_absolute_angle_degrees": 10.0,
+    "original_ac_definition": "fresh globally bounded original AC audit for zero, M-selected, and B2-selected taps",
+    "factorized_nonenumeration_definition": "factorized one-hot selector with no Cartesian materialization and no exhaustive-truth read",
+    "benefit_definition": "fresh zero-tap original-AC lower bound minus fresh M-selected original-AC upper bound",
+    "certified_gap_definition": "M upper bound minus M lower bound",
+    "benefit_rule": "benefit_strictly_greater_than_certified_gap",
+    "pareto_row_count_policy": "diagnostic_only",
+    "diagnostic_only": [
+      "Pareto_row_count",
+      "fractional_row_count",
+      "baseline_row_count",
+      "combined_tap_access_fraction",
+      "historical_30_percent_access_target",
+      "M_relative_gap_percent",
+      "M_B2_tap_agreement",
+      "M_B2_interval_overlap"
+    ]
+  },
+  "execution_sequence": [
+    {
+      "stage": "M",
+      "script": "experiments/run_pst_13tap_physical_final_m_v4.py",
+      "output": "results/experiments/pst_13tap_physical_final_m_v4.json"
+    },
+    {
+      "stage": "B2",
+      "script": "experiments/run_pst_13tap_physical_final_b2_v4.py",
+      "output": "results/experiments/pst_13tap_physical_final_b2_v4.json",
+      "firewall": "does_not_read_M_output"
+    },
+    {
+      "stage": "finalizer",
+      "script": "experiments/finalize_pst_13tap_physical_final_v4.py",
+      "output": "results/experiments/pst_13tap_physical_final_v4.json"
+    }
+  ],
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "d865558736bfb58517fea4cc58aa11f39d02d5b1a6783dd662e208b5e672154e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "7703e9c5c47efc5c5efac4a965615ff48ba843c481926f655161405efb9aa348"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "a743e4fc29a2f086d67e6339c5cee012e8dcbdaf604c43961255e93e9edc1554"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "2232ed9aac77a732805e5838abaa36d836d91f130a3f8c07ada995d23d71539f"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_direct_disjunction.py",
+      "sha256": "bada8beb833833e44d7754d36f87009ff6627d0f27bb0c8ba58b8505a75dfdf7"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "a6e9a8eef32b02cc6d8875c70e034faea697958a6e68dc10fa5ffc26fff3e60b"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical_final_v4.py",
+      "sha256": "36cb84fec6393f592bb1bb581c23acde1c6049ff53b24bf5e01d64574dfd4b65"
+    },
+    {
+      "path": "experiments/run_pst_13tap_physical_final_m_v4.py",
+      "sha256": "75243efe80ec9768ef8d13717d3b17e5ce8266678dfb0995f8c4c494e2cae4de"
+    },
+    {
+      "path": "experiments/run_pst_13tap_physical_final_b2_v4.py",
+      "sha256": "58ab619c92eb8ff61fc3ce6c342dfdc4e6760c05068ef40d5edf2060221fc881"
+    },
+    {
+      "path": "experiments/finalize_pst_13tap_physical_final_v4.py",
+      "sha256": "f81ec41345f58617d76455ae4f0a9e75de514fdd970433233ad8bd517ec40038"
+    }
+  ]
+}

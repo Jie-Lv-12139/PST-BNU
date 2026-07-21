@@ -5264,3 +5264,32 @@ large run for a valid decomposition.
   V4 is frozen `PARTIAL / NOT COMPLETE`; heavy M, B2, and finalizer remain
   `NOT AUTHORIZED`. This result supports exact fractional-transfer and native
   fallback-recovery subclaims only, not complete physical closure.
+
+## 2026-07-21 Final Physical V4-Path Preregistration
+
+- The user superseded the pilot authorization rule and explicitly authorized a
+  final rerun. Theory and solver ownership are frozen at the V4 implementation;
+  the uncommitted V6 feasibility/selector prototype was discarded and no new
+  selector, fallback, hybrid master, surrogate, physical equation, or tolerance
+  is introduced.
+- V4 is selected because its solver-backed order-one fractional family lifted
+  `19/23` unvisited targets with median `3639.353924` and maximum
+  `26550.914829`, while strict Luo and integrated Kocuk-Luo both passed. Its
+  zero Pareto-row count is retained as a diagnostic rather than reused as an
+  artificial hard gate.
+- The final M budget is `21600 s` with four scenario workers, six V4 reference
+  rounds, zero-first initialization, 31-node Kocuk oracles, and a 25% final
+  branching-certificate reserve. B2 receives `3600 s` pOBBT plus `14400 s`
+  direct factorized MISOCP time; original-AC audits receive `900 s/scenario`.
+- Exactly six scientific gates are frozen: far M tap, fresh original AC,
+  strict Luo, integrated Kocuk-Luo, factorized nonenumeration, and conservative
+  zero-to-M benefit strictly larger than the M `UB-LB` certificate width.
+  Pareto/fractional/baseline counts, access fraction, historical 30% access,
+  one-percent attained gap, M/B2 tap agreement, and interval overlap are
+  report-only diagnostics.
+- The independent B2 runner reads no M artifact and receives no M tap. The
+  finalizer alone combines M and B2, reruns fresh AC for zero/M/B2 taps, and
+  evaluates benefit versus certified width.
+- Machine registration SHA-256:
+  `63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962`.
+  M, B2, and finalizer are `PREREGISTERED / NOT YET RUN`.

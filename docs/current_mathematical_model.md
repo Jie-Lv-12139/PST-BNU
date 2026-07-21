@@ -3780,6 +3780,58 @@ The current status is deliberately split:
   KKT fallback-recovery subchains, not full physical closure, and authorizes no
   heavy M, B2, or finalization.
 
+### Final 13-Position V4-Path Execution Protocol
+
+The user subsequently issued a new final-run authorization. This changes the
+experiment protocol, not the mathematical model. The complete first-stage
+master, second-stage AC/SOCP equations, Kocuk spatial tree, pOBBT rows, leaf
+duals, Luo CGLP, ambiguity aggregation, zero tap cost, and solver ownership are
+bitwise frozen at the V4 source hashes. No V6 selector, fallback, feasibility
+family, hybrid master, or surrogate is admitted.
+
+The final protocol chooses V4 because its existing rows transferred strongly
+to unvisited taps. It does not turn the earlier pilot into a closure result.
+Instead, it removes the pilot-specific requirement that a prescribed number of
+Pareto rows must appear. Pareto, fractional, and baseline row counts are now
+diagnostics of how the frozen solver behaved. They do not alter validity of an
+accepted dual row or become post-hoc pass thresholds.
+
+The final mathematical evidence gate is exactly:
+
+```math
+\max_p |k_p^M|\ge 4,
+\qquad
+\text{AC}=\text{PASS},
+\qquad
+\text{strict Luo}=\text{PASS},
+\qquad
+\text{integrated Kocuk--Luo}=\text{PASS},
+```
+
+with factorized nonenumeration, and
+
+```math
+\underbrace{L_{0}^{AC}-U_{k^M}^{AC}}_{\text{conservative benefit}}
+>
+\underbrace{U_M-L_M}_{\text{M certificate width}}.
+```
+
+Here `L_0^AC` and `U_{k^M}^AC` come from a fresh final original-AC audit,
+while `[L_M,U_M]` is the final M interval. B2 is independently solved from the
+same frozen public inputs without reading M or receiving its tap. M/B2 tap
+agreement and interval overlap are useful diagnostics, but they are not added
+to the six scientific gates. Likewise, combined tap access is reported without
+reinstating the historical 30% number as a mathematical pass condition;
+nonenumeration still requires factorized selectors, no Cartesian
+materialization, and no exhaustive-truth read.
+
+The preregistered resource limits are `21600 s` for M, `3600 s` for B2 pOBBT,
+`14400 s` for the direct B2 MISOCP, and `900 s/scenario` for final AC audits.
+The registration hash is
+`63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962`.
+Before execution this protocol is `PREREGISTERED / NOT YET RUN`; it does not
+change the present `PARTIAL` publication status.
+
 The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
