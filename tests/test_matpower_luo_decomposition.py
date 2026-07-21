@@ -1275,6 +1275,27 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(tie_solution.selected_tap_vector, (0, 0))
         self.assertNotEqual(excluded_tie_solution.selected_tap_vector, (0, 0))
 
+    def test_factorized_master_accepts_highs_scale_binary_roundoff(self):
+        study = build_two_pst_case5_study()
+        result = SimpleNamespace(
+            success=True,
+            fun=4.0,
+            x=(-8e-7, 1.0 + 7e-7, 1e-7, 1.0 + 8e-7, -7e-7, -1e-7, 4.0),
+        )
+
+        with patch(
+            "pst_decomp.matpower_luo_master.milp",
+            side_effect=(result, result),
+        ):
+            solution = solve_factorized_master(
+                study,
+                (make_master_cut((0.0,) * 6, 4.0),),
+                global_floor=-100.0,
+            )
+
+        self.assertEqual(solution.selected_tap_vector, (0, -1))
+        self.assertEqual(solution.y, study.selector_layout.encode((0, -1)))
+
     def test_uncertified_scenario_cglp_never_enters_master(self):
         study = build_case5_study(taps=(-1, 0, 1))
         objective = 100.0

@@ -1,0 +1,24 @@
+{
+  "schema_version": "case14_13tap_final_m_v4_v2_failure_v1",
+  "status": "PARTIAL_NUMERICAL_INTERFACE_FAILURE_NO_M_CERTIFICATE",
+  "claim_scope": "CASE14_4PST_13TAP_FORMAL_EVIDENCE_V2",
+  "launched_git_commit": "d3979da",
+  "preregistration_sha256": "5ec3c811e845a5152adc5cc8349e8cdf17d51ecadc8a3c3eb2807dce22444393",
+  "go_gate_sha256": "0b3ec9d0819e22ca78d13f0db768fdeea71c5c7617a38bd96406b5ddf336e8da",
+  "formal_ac_gate_status": "PASS_FORMAL_AC_GO",
+  "formal_ac_observed_relative_improvement": 0.05660628637747894,
+  "formal_ac_conservative_benefit": 185.17469333539793,
+  "m_result_available": false,
+  "selected_tap_available": false,
+  "certificate_interval_available": false,
+  "wall_seconds_lower_bound": 19000.0,
+  "failure": {
+    "exception_type": "ValueError",
+    "message": "selector values must lie in [0, 1] within tolerance",
+    "module": "pst_decomp.matpower_luo_master.solve_factorized_master",
+    "stage": "factorized master tie-solution decode",
+    "root_cause_classification": "HiGHS integer-variable bound roundoff exceeded the 1e-7 generic selector decode tolerance"
+  },
+  "scientific_interpretation": "No strict Luo, integrated Kocuk-Luo, nonenumeration, tap-optimality, gap, or final-closure claim is made from this run.",
+  "authorized_fix_scope": "solver-interface decode tolerance only; no change to cuts, spatial branching, scenario data, objective, tap domain, or solver architecture"
+}

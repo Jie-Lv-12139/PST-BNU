@@ -11,6 +11,7 @@ from scipy.optimize import LinearConstraint, milp
 
 
 DEFAULT_MAX_WALL_SECONDS = 1800.0
+MASTER_SELECTOR_DECODE_TOLERANCE = 1e-5
 
 
 @dataclass(frozen=True)
@@ -195,7 +196,10 @@ def solve_factorized_master(
         if tie_result.success and tie_result.x is not None
         else result.x
     )
-    selected_tap = layout.decode(values[: layout.width])
+    selected_tap = layout.decode(
+        values[: layout.width],
+        tolerance=MASTER_SELECTOR_DECODE_TOLERANCE,
+    )
     y = layout.encode(selected_tap)
     eta = max(floor, max((cut.value(y) for cut in master_cuts), default=floor))
     slacks = tuple(eta - cut.value(y) for cut in master_cuts)
