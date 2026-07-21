@@ -20,6 +20,8 @@ def test_release_readme_preserves_status_and_reproduction_entrypoints():
     assert "tests/test_matpower_luo_decomposition.py" in readme
     assert "Do not rerun them merely to check the repository" in normalized
     assert "submission_ready = false" in readme
+    assert "docs/public_release_hygiene.md" in readme
+    assert "should not be pushed directly to GitHub" in normalized
 
 
 def test_release_test_requirements_extend_the_frozen_solver_environment():

@@ -181,3 +181,8 @@ The technical package is hash-verified. Before public release, the authors must
 still add the repository URL, author/affiliation/funding metadata, and an
 explicit repository license. The manuscript and manifest therefore correctly
 retain `PARTIAL_PUBLIC_RELEASE_METADATA` and `submission_ready = false`.
+
+The full internal history contains oversized intermediate blobs and should not
+be pushed directly to GitHub. The non-destructive public-snapshot policy,
+explicit exclusions, credential scan, and provenance boundary are documented
+in [`docs/public_release_hygiene.md`](docs/public_release_hygiene.md).

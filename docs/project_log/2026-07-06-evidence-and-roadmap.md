@@ -5565,3 +5565,28 @@ large run for a valid decomposition.
   second pass used only files committed at `cb30f7b`; the earlier 154-test
   solver-backed run need not be repeated because the release commit changed no
   solver, model, test target, data input, or evidence record.
+
+## 2026-07-21 Public Repository Hygiene Audit
+
+- The current tree's largest blob is `104263806` bytes, just below 100 MiB, but
+  the internal Git history contains prior JSON blobs of `167115348`,
+  `166365175`, and `166350441` bytes. A direct full-history GitHub push is
+  therefore not a valid release plan even though the checked-out tree passes
+  all technical gates.
+- Git LFS is not installed. Rewriting the internal history would change commit
+  identifiers and was neither necessary nor authorized. The selected
+  non-destructive path is a separate one-root-commit public snapshot while the
+  internal branch preserves the complete research audit trail.
+- Three current-tree intermediate JSON files above 65 MB are not referenced by
+  the frozen evidence/support manifest, stress protocol, final aggregate,
+  source, or tests. They are registered for omission from the public snapshot.
+  Two similarly large SAA/DRO training artifacts are retained because the
+  preregistered protocol and held-out result name them directly.
+- No credential value was found. All committed Gurobi license-ID fields are
+  null; no WLS secret, private key, API key, password, or license file is
+  tracked. Frozen comparator evidence and raw logs do retain benign
+  `/Users/jielv/...` provenance strings, which are disclosed rather than
+  silently rewritten.
+- The complete findings, exact file sizes/hashes, official hosting references,
+  release-snapshot boundary, and pending owner decisions are in
+  `docs/public_release_hygiene.md`.
