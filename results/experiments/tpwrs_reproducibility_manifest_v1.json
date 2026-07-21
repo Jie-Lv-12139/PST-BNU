@@ -3,8 +3,8 @@
   "claim_boundary": {
     "author_affiliation_and_funding_metadata": "PENDING_USER",
     "public_repository_url": null,
-    "realistic_far_tap_physical_evidence": "PENDING_SEPARATE_13_POSITION_PROTOCOL",
-    "reason": "all technical evidence, inputs, versions, seeds, tolerances, and hashes are frozen; one-degree case57 rows are theory-only; realistic far-tap evidence and public release metadata remain outside this freeze",
+    "realistic_far_tap_physical_evidence": "PASS_PHYSICAL_BENEFIT_AND_NONENUMERATION__PARTIAL_STRICT_METHOD_CLOSURE",
+    "reason": "all technical evidence, inputs, versions, seeds, tolerances, and hashes are frozen; one-degree case57 rows are theory-only; the 13-position row certifies physical benefit and nonenumeration but retains partial strict method closure; public release metadata remain pending",
     "submission_ready": false,
     "technical_evidence_package": "PASS"
   },
@@ -256,10 +256,50 @@
       "reported_status": "PASS_PHYSICAL_INTERPRETATION",
       "role": "zero-versus-selected fixed-tap AC loss and loop-flow interpretation",
       "sha256": "6e9538cfb20f4126d9af6a2adb5723dccb0673299f88f1194a391f28e922f95b"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_M_PARTIAL_STRICT_CLOSURE",
+      "evidence_id": "E14a",
+      "expected_sha256": "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673",
+      "hash_verified": true,
+      "path": "results/experiments/pst_13tap_physical_final_m_v4.json",
+      "reported_status": "PARTIAL_FINAL_M_V4",
+      "role": "two-PST 13-position factorized V4 M evidence",
+      "sha256": "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_B2_PARTIAL_INFEASIBLE_POLICY",
+      "evidence_id": "E14b",
+      "expected_sha256": "03c7b3e654feb0d26ecc335caffd9073abb25764ba6c059dec4bccd345d3669c",
+      "hash_verified": true,
+      "path": "results/experiments/pst_13tap_physical_final_b2_v4.json",
+      "reported_status": "PARTIAL_FINAL_B2_V4",
+      "role": "firewalled independent 13-position factorized B2 evidence",
+      "sha256": "03c7b3e654feb0d26ecc335caffd9073abb25764ba6c059dec4bccd345d3669c"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_FINAL_PARTIAL",
+      "evidence_id": "E14c",
+      "expected_sha256": "f7c1a6b7fb6c4a45828d258f501f3864eff0fe6362661e183491606d425fc3ae",
+      "hash_verified": true,
+      "path": "results/experiments/pst_13tap_physical_final_v4.json",
+      "reported_status": "PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE",
+      "role": "13-position six-gate final aggregate with multi-tap AC audit",
+      "sha256": "f7c1a6b7fb6c4a45828d258f501f3864eff0fe6362661e183491606d425fc3ae"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_PHYSICAL_BENEFIT_PASS",
+      "evidence_id": "E14d",
+      "expected_sha256": "48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json",
+      "reported_status": "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE",
+      "role": "post-M original-AC objective-ceiling benefit certificate",
+      "sha256": "48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0"
     }
   ],
-  "evidence_freeze_commit": "f4c8b7d98816dc4ef79809c0d7d710bb40f1562a",
-  "generated_at_utc": "2026-07-20T14:16:32.032362+00:00",
+  "evidence_freeze_commit": "fe1c58d5b941d765f059eb45cf084d3987efc202",
+  "generated_at_utc": "2026-07-21T10:16:22+00:00",
   "hardware": {
     "architecture": "arm64",
     "cpu_cores": 10,
@@ -289,6 +329,14 @@
       60.0
     ],
     "original_ac_physical_tolerance": 1e-06,
+    "physical13_benefit_margin": 100.0,
+    "physical13_outer_relative_gap_tolerance": 0.01,
+    "physical13_pareto_row_count_policy": "DIAGNOSTIC_ONLY",
+    "physical13_tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "physical13_tap_step_degrees": 2.5,
     "primary_direct_miqcp_gap_tolerance": 1e-06,
     "primary_fixed_tap_ac_time_limit_seconds": 60.0,
     "primary_fractional_reanchor_order": 3,
@@ -546,6 +594,26 @@
       "upper_bound": 2176.1394299767303,
       "wall_seconds": 230.67206933302805
     },
+    "realistic_13_position": {
+      "b2_tap": [
+        4,
+        -5
+      ],
+      "benefit_certificate_status": "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE",
+      "benefit_lower_bound": 100.0,
+      "benefit_to_m_width_ratio": 511060.5500395195,
+      "integrated_kocuk_luo_status": "PARTIAL",
+      "m_combined_taps": 38,
+      "m_lower_bound": 6721.195620286526,
+      "m_tap": [
+        4,
+        0
+      ],
+      "m_upper_bound": 6721.195815958056,
+      "status": "PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE",
+      "strict_luo_status": "PARTIAL",
+      "tap_vector_count": 169
+    },
     "robust_three_scenario": {
       "certificate_spatial_node_count": 9,
       "combined_full_oracle_and_reference_tap_count": 25,
@@ -584,6 +652,10 @@
     "case57_transfer_ablation_aggregate": "experiments/build_pglib_case57_pst4_pure_transfer_ablation.py",
     "direct_global_comparator": "experiments/run_discrete_acopf_comparator.py",
     "held_out_protocol": "experiments/run_pglib_case30_stress_protocol.py",
+    "physical13_b2": "experiments/run_pst_13tap_physical_final_b2_v4.py",
+    "physical13_benefit_certificate": "experiments/run_case30_13tap_benefit_certificate.py",
+    "physical13_finalizer_erratum": "experiments/finalize_pst_13tap_physical_final_v4_erratum.py",
+    "physical13_m": "experiments/run_pst_13tap_physical_final_m_v4.py",
     "physical_interpretation": "experiments/run_case14_physical_interpretation.py",
     "primary": "experiments/run_pglib_case14_pst4_matched_cut_transfer_matrix.py",
     "transfer_ablation": "experiments/run_pglib_case14_pst4_transfer_mode_ablation.py"
@@ -595,11 +667,13 @@
     "case57_robust_theory_closure_pass": true,
     "case57_transfer_ablation_pass": true,
     "direct_global_comparator_pass": true,
+    "finalizer_release_erratum_pass": true,
     "five_pst_tiered_status_exact": true,
     "held_out_limited_scope_pass": true,
     "physical_interpretation_pass": true,
     "primary_all_certificates_pass": true,
     "pure_transfer_ablation_pass": true,
+    "realistic_13_position_split_scope_exact": true,
     "repeatability_n3_pass": true,
     "robust_certificate_pass": true,
     "wider_boundary_remains_partial": true
@@ -708,6 +782,56 @@
       "reported_status": null,
       "role": "PGLib-OPF v23.07 case57 input",
       "sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "S6",
+      "expected_sha256": "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962",
+      "hash_verified": true,
+      "path": "experiments/pst_13tap_physical_final_v4_preregistration.json",
+      "reported_status": "PREREGISTERED_BEFORE_FINAL_M_B2_OR_FINALIZER",
+      "role": "preregistered final pure-V4 13-position protocol",
+      "sha256": "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "S7",
+      "expected_sha256": "7981ae08ff290afd1fd445e9626bfe74f1b345f864b3b524f54fd000338090a7",
+      "hash_verified": true,
+      "path": "experiments/case30_13tap_benefit_certificate_preregistration.json",
+      "reported_status": "PREREGISTERED_AFTER_FINAL_M_BEFORE_INDEPENDENT_BENEFIT_CERTIFICATE",
+      "role": "post-M original-AC benefit-certificate preregistration",
+      "sha256": "7981ae08ff290afd1fd445e9626bfe74f1b345f864b3b524f54fd000338090a7"
+    },
+    {
+      "claim_tier": "REPRODUCTION_ENTRYPOINT",
+      "evidence_id": "S8",
+      "expected_sha256": "d5f408598d30e7746e4e2a2e589e5ca304bf7ed2171930259c166061fcac7e12",
+      "hash_verified": true,
+      "path": "experiments/run_case30_13tap_benefit_certificate.py",
+      "reported_status": null,
+      "role": "post-M original-AC benefit-certificate runner",
+      "sha256": "d5f408598d30e7746e4e2a2e589e5ca304bf7ed2171930259c166061fcac7e12"
+    },
+    {
+      "claim_tier": "RELEASE_ERRATUM",
+      "evidence_id": "S9",
+      "expected_sha256": "11048ef07339f819c9e379357a0b07e27696b5b72ab912635499e0afeb72df43",
+      "hash_verified": true,
+      "path": "experiments/pst_13tap_physical_final_v4_erratum_v1.json",
+      "reported_status": "PASS_RELEASE_ERRATUM_REPRODUCIBLE_ENTRYPOINT",
+      "role": "hash-sealed finalizer release erratum",
+      "sha256": "11048ef07339f819c9e379357a0b07e27696b5b72ab912635499e0afeb72df43"
+    },
+    {
+      "claim_tier": "REPRODUCTION_ENTRYPOINT",
+      "evidence_id": "S10",
+      "expected_sha256": "b7c61b51bfdd05954621bfe7a8a5722d82c8675c4c8c79f8a2fa67f928e31e72",
+      "hash_verified": true,
+      "path": "experiments/finalize_pst_13tap_physical_final_v4_erratum.py",
+      "reported_status": null,
+      "role": "corrected multi-tap TRUTH finalizer entrypoint",
+      "sha256": "b7c61b51bfdd05954621bfe7a8a5722d82c8675c4c8c79f8a2fa67f928e31e72"
     }
   ]
 }

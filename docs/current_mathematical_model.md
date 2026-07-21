@@ -3867,6 +3867,15 @@ conservative benefit is `-681.824079915343`, below the M width
 `(PASS, FAIL, FAIL, FAIL, PASS, FAIL)` in the registered order. The correct
 claim remains `PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE / NOT COMPLETE`.
 
+For release reproducibility, the preregistered finalizer source remains
+immutable at SHA-256
+`f81ec41345f58617d76455ae4f0a9e75de514fdd970433233ad8bd517ec40038`.
+The hash-sealed erratum entry point
+`experiments/finalize_pst_13tap_physical_final_v4_erratum.py` differs only in
+its non-overwriting output filename and the required `BASELINE` to `TRUTH`
+audit-kind literal. It changes no mathematical model, solver path, tolerance,
+time budget, scientific gate, M/B2 record, or final `PARTIAL` status.
+
 The physical-benefit subclaim now has a separate post-M original-AC
 certificate. With zero tap fixed, all four frozen scenario models are globally
 infeasible under objective ceiling

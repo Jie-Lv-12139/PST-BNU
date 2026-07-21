@@ -8,8 +8,8 @@ STEM = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1"
 RAW = STEM.with_suffix(".json")
 REPORT = STEM.with_suffix(".md")
 EXPECTED_SHA256 = {
-    RAW: "78359bfa89c4fbd0b43c626489dd5dc56c1818ce2735760d02123eb2ad15c80e",
-    REPORT: "87023bdccd4c5e2d6b09d7445801883ff739c6e2f01150091c1c972c6f7fcdc3",
+    RAW: "319605bb487684abcb6f13152057341048bd8039f4e7389098ab82fe1ff708df",
+    REPORT: "cd353979926ea1daaed25e916a0594a1ebaef5fce381a6e048d382fa26607457",
 }
 
 
@@ -34,8 +34,8 @@ def test_manifest_is_hash_sealed_and_passes_the_technical_gate():
 def test_manifest_rechecks_every_frozen_source_hash():
     record = _load()
     rows = record["evidence_files"] + record["support_files"]
-    assert len(record["evidence_files"]) == 24
-    assert len(record["support_files"]) == 5
+    assert len(record["evidence_files"]) == 28
+    assert len(record["support_files"]) == 10
     for row in rows:
         path = ROOT / row["path"]
         assert path.is_file(), row["evidence_id"]
@@ -67,6 +67,12 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     assert tiers["E11j"] == "ROBUST_B2_INTERVAL_PASS_STRICT_STATUS_PARTIAL"
     assert tiers["E11k"] == "SUPPORTING_PHYSICAL_PRESCREEN"
     assert tiers["E11l"] == "SUPPORTING_PARTIAL_SOLVER_BUDGET_BOUNDARY"
+    assert tiers["E14a"] == "REALISTIC_RANGE_M_PARTIAL_STRICT_CLOSURE"
+    assert tiers["E14b"] == (
+        "REALISTIC_RANGE_B2_PARTIAL_INFEASIBLE_POLICY"
+    )
+    assert tiers["E14c"] == "REALISTIC_RANGE_FINAL_PARTIAL"
+    assert tiers["E14d"] == "REALISTIC_RANGE_PHYSICAL_BENEFIT_PASS"
     assert record["solver_architecture"]["kocuk_spatial_nodes"] == (
         "CVXPY_CLARABEL"
     )
@@ -100,6 +106,20 @@ def test_manifest_preserves_claim_tiers_and_solver_boundary():
     assert case57_robust["comparison"]["certified_intervals_overlap"]
     assert not case57_robust["strict_b2_row_pass"]
     assert not case57_robust["b1_truth_available"]
+    physical13 = record["paper_metrics"]["realistic_13_position"]
+    assert physical13["status"] == (
+        "PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE"
+    )
+    assert physical13["m_tap"] == [4, 0]
+    assert physical13["b2_tap"] == [4, -5]
+    assert physical13["m_combined_taps"] == 38
+    assert physical13["strict_luo_status"] == "PARTIAL"
+    assert physical13["integrated_kocuk_luo_status"] == "PARTIAL"
+    assert physical13["benefit_certificate_status"] == (
+        "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE"
+    )
+    assert physical13["benefit_lower_bound"] == 100.0
+    assert physical13["benefit_to_m_width_ratio"] > 500000.0
 
 
 def test_manifest_records_reproducible_seeds_without_claiming_public_release():
@@ -111,9 +131,11 @@ def test_manifest_records_reproducible_seeds_without_claiming_public_release():
     assert record["claim_boundary"]["technical_evidence_package"] == "PASS"
     assert record["claim_boundary"]["public_repository_url"] is None
     assert record["claim_boundary"]["realistic_far_tap_physical_evidence"] == (
-        "PENDING_SEPARATE_13_POSITION_PROTOCOL"
+        "PASS_PHYSICAL_BENEFIT_AND_NONENUMERATION__"
+        "PARTIAL_STRICT_METHOD_CLOSURE"
     )
     assert not record["claim_boundary"]["submission_ready"]
     assert not record["paper_metrics"]["held_out_policy"][
         "global_cost_certification_complete"
     ]
+    assert record["generated_at_utc"] == "2026-07-21T10:16:22+00:00"

@@ -261,6 +261,23 @@ decision than those actions.
 - The finalizer source remains at its preregistered hash; the need for a
   separately hash-sealed `TRUTH` release erratum is recorded as a P1 blocker.
 
+## Post-Audit Resolution
+
+The P0 claim-alignment items and the P1 finalizer-release item have now been
+closed without changing the theory or solver architecture. Revision 2 states
+the E14 split scope consistently, cites and distinguishes Phan--Ghosh and Lan
+et al., and compiles without undefined citations or references. The immutable
+preregistered finalizer remains at hash `f81ec413...40038`; a separately
+hash-sealed entry point differs only in its non-overwriting output path and the
+required multi-tap `TRUTH` audit literal. The refreshed technical manifest
+verifies 28 evidence files and ten support/protocol files and records E14 as
+physical-benefit/nonenumeration PASS with strict-method closure PARTIAL.
+
+Remaining submission work is independent power-system, methodology, and
+adversarial review plus user-supplied author, affiliation, funding, and public
+repository metadata. No additional undirected heavy experiment is authorized
+by this audit.
+
 Final audit verdict: **technical core PASS in its declared cases; realistic
 13-position extension PARTIAL; manuscript/release MAJOR REVISION before
 submission; no further heavy run currently authorized.**

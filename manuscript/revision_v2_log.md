@@ -37,9 +37,11 @@ corroboration, and complete fixed-tap objective intervals remain open.
 The checked-in finalizer remains byte-for-byte frozen and still labels the
 joint zero/M/B2 AC audit as `BASELINE`, although that API mode permits exactly
 one tap. The finalized E14 aggregate was generated with the semantically
-correct runtime substitution to `TRUTH`. Revision 2 records the evidence, but
-a separate hash-sealed corrected entry point and reproducibility-manifest
-refresh remain release blockers; the preregistered source is not rewritten.
+correct runtime substitution to `TRUTH`. A separately hash-sealed erratum entry
+point now differs from the immutable source only in its non-overwriting output
+path and the `BASELINE` to `TRUTH` literal. The refreshed technical manifest
+verifies that transformation and all E14 inputs/results; the preregistered
+source is not rewritten.
 
 ## Files revised
 

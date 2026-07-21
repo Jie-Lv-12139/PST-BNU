@@ -5464,3 +5464,39 @@ large run for a valid decomposition.
 - Decision: do not authorize another heavy experiment. The next leverage is
   manuscript claim repair, missing-prior-art positioning, release-manifest
   refresh, and independent power-system/methodology/adversarial review.
+
+## 2026-07-21 Revision 2 Claim Integration and Release Erratum
+
+- Revision 2 now states the E14 split scope consistently in the abstract,
+  contribution list, dedicated 13-position subsection, breadth table,
+  limitations, conclusion, asset register, and revision log. The independent
+  original-AC ceiling certificate supports benefit strictly above `100`, more
+  than `5.11e5` M widths, while strict Luo, integrated Kocuk--Luo, and B2
+  corroboration remain `PARTIAL`.
+- Added Phan--Ghosh's two-stage stochastic nonconvex ACOPF outer approximation
+  and Lan et al.'s stochastic AC-OTS generalized-Benders method to the
+  introduction, positioning table, and bibliography. The claim remains narrow:
+  factorized discrete PST selectors receive globally valid rows from a
+  covering Kocuk spatial AC leaf family through Luo convexification.
+- The manuscript compiles to a 12-page PDF with no undefined citations,
+  undefined references, or overfull boxes. Claim-scope, benefit-certificate,
+  finalizer, readiness, and release tests pass.
+- A broader solver-backed mainline regression covering strict Luo, spatial
+  branching and cover, leaf parameterization, and factorized CGLP passes 150
+  tests and 241 subtests in 695.03 seconds. One existing Clarabel accuracy
+  warning remains non-fatal; no test fails.
+- The preregistered finalizer remains untouched at SHA-256 `f81ec413...40038`.
+  A hash-sealed erratum entry point changes only the non-overwriting output
+  path and `audit_kind="BASELINE"` to `audit_kind="TRUTH"`; a source-equivalence
+  test rejects any additional change. This is release-only and changes no
+  theory, solver, gate, or experiment result.
+- The refreshed technical reproducibility manifest freezes commit
+  `fe1c58d5b941d765f059eb45cf084d3987efc202`, verifies 28 evidence files and
+  10 support/protocol files, and records E14 as
+  `PASS_PHYSICAL_BENEFIT_AND_NONENUMERATION__PARTIAL_STRICT_METHOD_CLOSURE`.
+  JSON/Markdown SHA-256 values are
+  `319605bb487684abcb6f13152057341048bd8039f4e7389098ab82fe1ff708df`
+  and `cd353979926ea1daaed25e916a0594a1ebaef5fce381a6e048d382fa26607457`.
+- Commits `44c9590` and `fe1c58d` preserve the manuscript revision and release
+  erratum as separate reviewable nodes. No additional heavy optimization run
+  was required.

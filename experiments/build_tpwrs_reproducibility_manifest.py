@@ -15,7 +15,7 @@ import gurobipy as gp
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "results/experiments/tpwrs_reproducibility_manifest_v1.json"
-EVIDENCE_FREEZE_COMMIT = "f4c8b7d98816dc4ef79809c0d7d710bb40f1562a"
+EVIDENCE_FREEZE_COMMIT = "fe1c58d5b941d765f059eb45cf084d3987efc202"
 
 
 @dataclass(frozen=True)
@@ -218,6 +218,34 @@ FROZEN_FILES = (
         "zero-versus-selected fixed-tap AC loss and loop-flow interpretation",
         "PHYSICAL_INTERPRETATION_PASS",
     ),
+    FrozenFile(
+        "E14a",
+        "results/experiments/pst_13tap_physical_final_m_v4.json",
+        "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673",
+        "two-PST 13-position factorized V4 M evidence",
+        "REALISTIC_RANGE_M_PARTIAL_STRICT_CLOSURE",
+    ),
+    FrozenFile(
+        "E14b",
+        "results/experiments/pst_13tap_physical_final_b2_v4.json",
+        "03c7b3e654feb0d26ecc335caffd9073abb25764ba6c059dec4bccd345d3669c",
+        "firewalled independent 13-position factorized B2 evidence",
+        "REALISTIC_RANGE_B2_PARTIAL_INFEASIBLE_POLICY",
+    ),
+    FrozenFile(
+        "E14c",
+        "results/experiments/pst_13tap_physical_final_v4.json",
+        "f7c1a6b7fb6c4a45828d258f501f3864eff0fe6362661e183491606d425fc3ae",
+        "13-position six-gate final aggregate with multi-tap AC audit",
+        "REALISTIC_RANGE_FINAL_PARTIAL",
+    ),
+    FrozenFile(
+        "E14d",
+        "results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json",
+        "48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0",
+        "post-M original-AC objective-ceiling benefit certificate",
+        "REALISTIC_RANGE_PHYSICAL_BENEFIT_PASS",
+    ),
 )
 
 SUPPORT_FILES = (
@@ -256,6 +284,41 @@ SUPPORT_FILES = (
         "PGLib-OPF v23.07 case57 input",
         "DATA_INPUT",
     ),
+    FrozenFile(
+        "S6",
+        "experiments/pst_13tap_physical_final_v4_preregistration.json",
+        "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962",
+        "preregistered final pure-V4 13-position protocol",
+        "PROTOCOL_INPUT",
+    ),
+    FrozenFile(
+        "S7",
+        "experiments/case30_13tap_benefit_certificate_preregistration.json",
+        "7981ae08ff290afd1fd445e9626bfe74f1b345f864b3b524f54fd000338090a7",
+        "post-M original-AC benefit-certificate preregistration",
+        "PROTOCOL_INPUT",
+    ),
+    FrozenFile(
+        "S8",
+        "experiments/run_case30_13tap_benefit_certificate.py",
+        "d5f408598d30e7746e4e2a2e589e5ca304bf7ed2171930259c166061fcac7e12",
+        "post-M original-AC benefit-certificate runner",
+        "REPRODUCTION_ENTRYPOINT",
+    ),
+    FrozenFile(
+        "S9",
+        "experiments/pst_13tap_physical_final_v4_erratum_v1.json",
+        "11048ef07339f819c9e379357a0b07e27696b5b72ab912635499e0afeb72df43",
+        "hash-sealed finalizer release erratum",
+        "RELEASE_ERRATUM",
+    ),
+    FrozenFile(
+        "S10",
+        "experiments/finalize_pst_13tap_physical_final_v4_erratum.py",
+        "b7c61b51bfdd05954621bfe7a8a5722d82c8675c4c8c79f8a2fa67f928e31e72",
+        "corrected multi-tap TRUTH finalizer entrypoint",
+        "REPRODUCTION_ENTRYPOINT",
+    ),
 )
 
 
@@ -282,7 +345,12 @@ def main() -> None:
     case57_ablation = evidence_payloads["E11d"]
     case57_robust = evidence_payloads["E11h"]
     physical = evidence_payloads["E12"]
+    physical13_m = evidence_payloads["E14a"]
+    physical13_b2 = evidence_payloads["E14b"]
+    physical13_final = evidence_payloads["E14c"]
+    physical13_benefit = evidence_payloads["E14d"]
     stress_protocol = support_payloads["S4"]
+    physical13_erratum = support_payloads["S9"]
 
     semantic_checks = {
         "primary_all_certificates_pass": _primary_pass(primary),
@@ -315,6 +383,26 @@ def main() -> None:
             physical["status"] == "PASS_PHYSICAL_INTERPRETATION"
             and all(physical["checks"].values())
         ),
+        "realistic_13_position_split_scope_exact": (
+            _physical13_split_scope_pass(
+                physical13_m,
+                physical13_b2,
+                physical13_final,
+                physical13_benefit,
+            )
+        ),
+        "finalizer_release_erratum_pass": (
+            physical13_erratum["status"]
+            == "PASS_RELEASE_ERRATUM_REPRODUCIBLE_ENTRYPOINT"
+            and physical13_erratum["claim_boundary"][
+                "changes_theory_or_solver_architecture"
+            ]
+            is False
+            and physical13_erratum["claim_boundary"][
+                "changes_the_original_six_gate_status"
+            ]
+            is False
+        ),
     }
     environment_checks = {
         "python_version_matches_runs": platform.python_version() == "3.12.7",
@@ -340,7 +428,9 @@ def main() -> None:
             if technical_pass
             else "PARTIAL_TECHNICAL_REPRODUCIBILITY_PACKAGE"
         ),
-        "generated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "generated_at_utc": _git_commit_timestamp_utc(
+            EVIDENCE_FREEZE_COMMIT
+        ),
         "evidence_freeze_commit": EVIDENCE_FREEZE_COMMIT,
         "claim_boundary": {
             "technical_evidence_package": (
@@ -349,14 +439,16 @@ def main() -> None:
             "public_repository_url": None,
             "author_affiliation_and_funding_metadata": "PENDING_USER",
             "realistic_far_tap_physical_evidence": (
-                "PENDING_SEPARATE_13_POSITION_PROTOCOL"
+                "PASS_PHYSICAL_BENEFIT_AND_NONENUMERATION__"
+                "PARTIAL_STRICT_METHOD_CLOSURE"
             ),
             "submission_ready": False,
             "reason": (
                 "all technical evidence, inputs, versions, seeds, tolerances, "
                 "and hashes are frozen; one-degree case57 rows are theory-only; "
-                "realistic far-tap evidence and public release metadata remain "
-                "outside this freeze"
+                "the 13-position row certifies physical benefit and "
+                "nonenumeration but retains partial strict method closure; "
+                "public release metadata remain pending"
             ),
         },
         "hardware": {
@@ -438,6 +530,11 @@ def main() -> None:
             "held_out_confidence_level": stress_protocol["confidence_level"],
             "held_out_cvar_level": stress_protocol["cvar_level"],
             "held_out_global_cost_certification_required": False,
+            "physical13_tap_step_degrees": 2.5,
+            "physical13_tap_range_degrees": [-15.0, 15.0],
+            "physical13_outer_relative_gap_tolerance": 0.01,
+            "physical13_benefit_margin": 100.0,
+            "physical13_pareto_row_count_policy": "DIAGNOSTIC_ONLY",
         },
         "evidence_files": evidence_rows,
         "support_files": support_rows,
@@ -562,6 +659,34 @@ def main() -> None:
                 ],
             },
             "physical_interpretation": physical["comparison"],
+            "realistic_13_position": {
+                "status": physical13_final["status"],
+                "m_tap": physical13_final["m_tap_vector"],
+                "b2_tap": physical13_final["b2_tap_vector"],
+                "m_lower_bound": physical13_m["benchmark"]["rows"][0][
+                    "lower_bound"
+                ],
+                "m_upper_bound": physical13_m["benchmark"]["rows"][0][
+                    "upper_bound"
+                ],
+                "m_combined_taps": physical13_m["benchmark"]["rows"][0][
+                    "full_oracle_and_reference_distinct_taps"
+                ],
+                "tap_vector_count": 169,
+                "strict_luo_status": physical13_m["benchmark"]["rows"][0][
+                    "strict_luo_status"
+                ],
+                "integrated_kocuk_luo_status": physical13_m["benchmark"][
+                    "rows"
+                ][0]["integrated_kocuk_luo_status"],
+                "benefit_certificate_status": physical13_benefit["status"],
+                "benefit_lower_bound": physical13_benefit[
+                    "certified_benefit"
+                ]["lower_bound"],
+                "benefit_to_m_width_ratio": physical13_benefit[
+                    "certified_benefit"
+                ]["benefit_to_M_width_ratio"],
+            },
         },
         "reproduction_entrypoints": {
             "primary": (
@@ -585,6 +710,18 @@ def main() -> None:
             ),
             "physical_interpretation": (
                 "experiments/run_case14_physical_interpretation.py"
+            ),
+            "physical13_m": (
+                "experiments/run_pst_13tap_physical_final_m_v4.py"
+            ),
+            "physical13_b2": (
+                "experiments/run_pst_13tap_physical_final_b2_v4.py"
+            ),
+            "physical13_finalizer_erratum": (
+                "experiments/finalize_pst_13tap_physical_final_v4_erratum.py"
+            ),
+            "physical13_benefit_certificate": (
+                "experiments/run_case30_13tap_benefit_certificate.py"
             ),
         },
     }
@@ -834,12 +971,73 @@ def _case57_transfer_ablation_pass(row):
     )
 
 
+def _physical13_split_scope_pass(m_record, b2_record, final, benefit):
+    m, = m_record["benchmark"]["rows"]
+    b2, = b2_record["benchmark"]["rows"]
+    final_checks = final["scientific_checks"]
+    return (
+        m_record["status"] == "PARTIAL_FINAL_M_V4"
+        and m["status"] == "PARTIAL"
+        and m["tap_vector"] == [4, 0]
+        and m["tap_cost"] == 0.0
+        and m["strict_luo_status"] == "PARTIAL"
+        and m["integrated_kocuk_luo_status"] == "PARTIAL"
+        and m["branching_certificate_status"] == "PASS"
+        and m["full_oracle_and_reference_distinct_taps"] == 38
+        and m["selector_encoding"] == "factorized_per_pst_one_hot"
+        and not m["active_path_materialized_tap_vectors"]
+        and not m["active_path_uses_exhaustive_truth"]
+        and m["ac_balance_residual"] <= 1e-6
+        and m["max_limit_violation"] <= 1e-6
+        and b2_record["status"] == "PARTIAL_FINAL_B2_V4"
+        and b2["status"] == "PARTIAL"
+        and b2["tap_vector"] == [4, -5]
+        and b2["tap_cost"] == 0.0
+        and b2["upper_bound"] is None
+        and b2["selector_encoding"] == "factorized_per_pst_one_hot"
+        and not b2["active_path_materialized_tap_vectors"]
+        and not b2["active_path_uses_exhaustive_truth"]
+        and final["status"]
+        == "PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE"
+        and final["m_tap_vector"] == [4, 0]
+        and final["b2_tap_vector"] == [4, -5]
+        and final["fresh_original_ac_audit"]["audit_kind"] == "TRUTH"
+        and final_checks["far_tap_selection"]
+        and final_checks["factorized_nonenumeration"]
+        and not final_checks["original_ac"]
+        and not final_checks["strict_luo"]
+        and not final_checks["integrated_kocuk_luo"]
+        and not final_checks["benefit_exceeds_certified_gap"]
+        and benefit["status"]
+        == "PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE"
+        and benefit["selected_tap_vector"] == [4, 0]
+        and all(benefit["scientific_checks"].values())
+        and benefit["certified_benefit"]["lower_bound"] == 100.0
+        and benefit["certified_benefit"]["benefit_to_M_width_ratio"]
+        > 500000.0
+    )
+
+
 def _git_commit_exists(commit):
     return subprocess.run(
         ("git", "cat-file", "-e", f"{commit}^{{commit}}"),
         cwd=ROOT,
         capture_output=True,
     ).returncode == 0
+
+
+def _git_commit_timestamp_utc(commit):
+    result = subprocess.run(
+        ("git", "show", "-s", "--format=%ct", commit),
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    return dt.datetime.fromtimestamp(
+        int(result.stdout.strip()),
+        tz=dt.timezone.utc,
+    ).isoformat()
 
 
 def _render(record, digest):

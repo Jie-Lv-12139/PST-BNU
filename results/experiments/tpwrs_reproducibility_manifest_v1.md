@@ -1,8 +1,8 @@
 # TPWRS Reproducibility Manifest
 
 Status: **PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA**
-Evidence freeze commit: `f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`
-Manifest JSON SHA-256: `78359bfa89c4fbd0b43c626489dd5dc56c1818ce2735760d02123eb2ad15c80e`
+Evidence freeze commit: `fe1c58d5b941d765f059eb45cf084d3987efc202`
+Manifest JSON SHA-256: `319605bb487684abcb6f13152057341048bd8039f4e7389098ab82fe1ff708df`
 
 ## Environment
 
@@ -38,6 +38,10 @@ Manifest JSON SHA-256: `78359bfa89c4fbd0b43c626489dd5dc56c1818ce2735760d02123eb2
 | E11k | SUPPORTING_PHYSICAL_PRESCREEN | PASS_PHYSICAL_PRESCREEN | PASS | firewalled zero-feasible physical compute-authorization screen |
 | E11l | SUPPORTING_PARTIAL_SOLVER_BUDGET_BOUNDARY | PARTIAL | PASS | case57 first-run AC-recovery budget boundary |
 | E12 | PHYSICAL_INTERPRETATION_PASS | PASS_PHYSICAL_INTERPRETATION | PASS | zero-versus-selected fixed-tap AC loss and loop-flow interpretation |
+| E14a | REALISTIC_RANGE_M_PARTIAL_STRICT_CLOSURE | PARTIAL_FINAL_M_V4 | PASS | two-PST 13-position factorized V4 M evidence |
+| E14b | REALISTIC_RANGE_B2_PARTIAL_INFEASIBLE_POLICY | PARTIAL_FINAL_B2_V4 | PASS | firewalled independent 13-position factorized B2 evidence |
+| E14c | REALISTIC_RANGE_FINAL_PARTIAL | PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE | PASS | 13-position six-gate final aggregate with multi-tap AC audit |
+| E14d | REALISTIC_RANGE_PHYSICAL_BENEFIT_PASS | PASS_CASE30_13TAP_ORIGINAL_AC_BENEFIT_CERTIFICATE | PASS | post-M original-AC objective-ceiling benefit certificate |
 
 ## Claim Boundary
 

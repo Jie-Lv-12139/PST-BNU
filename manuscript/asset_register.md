@@ -379,20 +379,21 @@ Artifacts:
 
 - Status is
   `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`.
-- The manifest freezes commit `f4c8b7d98816dc4ef79809c0d7d710bb40f1562a`,
+- The manifest freezes commit `fe1c58d5b941d765f059eb45cf084d3987efc202`,
   Apple M4 hardware with a four-core experiment budget, macOS 26.5.2,
   Python 3.12.7, Gurobi 13.0.2, CVXPY 1.9.2, Clarabel 0.11.1, and SciPy
   1.18.0.
 - It verifies exact package pins, solver ownership boundaries, seeds,
-  tolerances, five source/protocol inputs, and all frozen manuscript evidence
-  files, including the deterministic and robust case57 M/comparator records.
+  tolerances, ten source/protocol inputs, and 28 frozen evidence files,
+  including the deterministic and robust case57 records plus the split-scope
+  13-position M/B2/final/benefit package and release erratum.
 - JSON/Markdown SHA-256 values are
-  `78359bfa89c4fbd0b43c626489dd5dc56c1818ce2735760d02123eb2ad15c80e`
-  and `87023bdccd4c5e2d6b09d7445801883ff739c6e2f01150091c1c972c6f7fcdc3`.
+  `319605bb487684abcb6f13152057341048bd8039f4e7389098ab82fe1ff708df`
+  and `cd353979926ea1daaed25e916a0594a1ebaef5fce381a6e048d382fa26607457`.
 - Public repository URL and author/affiliation/funding metadata remain user
   inputs and therefore keep the release layer partial.
 
-### E14 -- Preregistered 13-position physical extension: feasible far-tap evidence; PARTIAL certificate
+### E14 -- Preregistered 13-position physical extension: benefit PASS; strict method certificate PARTIAL
 
 Artifacts:
 
@@ -461,12 +462,14 @@ Artifacts:
   `7981ae08ff290afd1fd445e9626bfe74f1b345f864b3b524f54fd000338090a7`,
   `d5f408598d30e7746e4e2a2e589e5ca304bf7ed2171930259c166061fcac7e12`,
   and `48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0`.
-- Reproducibility caveat: the checked-in finalizer currently sends the joint
+- Reproducibility erratum: the preregistered finalizer sends the joint
   zero/M/B2 tap audit as `audit_kind="BASELINE"`, while the audit API reserves
   `BASELINE` for exactly one tap. The final aggregate above was produced by
   rerunning that call with the semantically correct `audit_kind="TRUTH"`.
-  This source-level correction and a refreshed evidence hash must be committed
-  before the 13-position aggregate enters the public reproducibility manifest.
+  The original source remains immutable at hash `f81ec413...40038`; the
+  separately hash-sealed erratum entry point differs only in the output path
+  and that audit-kind literal. The refreshed reproducibility manifest verifies
+  both sources, the erratum record, and all E14 evidence.
 
 ## Submission blockers
 
@@ -478,9 +481,10 @@ Artifacts:
    strict Luo, integrated Kocuk--Luo, B2 corroboration, and complete fixed-tap
    objective intervals remain `PARTIAL` or false. Do not promote the row to a
    complete realistic-range method certificate.
-4. Publish a separate hash-sealed finalizer erratum that preserves the original
-   preregistration hash, reproduces its logged multi-tap `TRUTH` audit
-   semantics, and extends the reproducibility manifest to E14.
+
+Resolved release blocker: the hash-sealed finalizer erratum preserves the
+original preregistration hash, reproduces its logged multi-tap `TRUTH`
+semantics, and extends the technical reproducibility manifest to E14.
 
 Resolved blocker: the zero-start direct Gurobi nonconvex MIQCP now supplies a
 mutually supported global discrete-AC comparison without changing the proposed
