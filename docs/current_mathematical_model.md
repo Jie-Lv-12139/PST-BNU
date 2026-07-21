@@ -3731,6 +3731,19 @@ The current status is deliberately split:
   free/nonenumeration checks passed, but this cannot establish cut transfer.
   Under the preregistered stop rule, heavy M, B2, and finalization are not
   authorized and V2 is frozen `PARTIAL / NOT COMPLETE`.
+- physical-closure V3 feasible-anchor recovery: `PREREGISTERED / NOT RUN`.
+  V2 did not reach a feasible recourse partition: both master-selected taps
+  triggered scenario AC infeasibility and only valid no-good rows were
+  available. V3 changes no physical equation, selector domain, transfer family,
+  certificate, or solver owner. It uses Luo's existing initial-incumbent
+  mechanism to evaluate the already preregistered all-scenario-feasible zero
+  tap first, generate the first solver-backed Kocuk partition and global
+  parametric rows, then return to the unrestricted factorized master. The
+  first-stage tap remains a zero-cost discrete decision and is not fixed to
+  zero. A two-iteration gate still requires exactly 27 fractional rows, native
+  baseline/Pareto rows, strict/integrated `PASS`, broad unvisited-point lift,
+  bounded gap/access, and all failure/nonenumeration checks. Heavy M remains
+  unauthorized until every V3 pilot gate passes.
 
 The main remaining gates are:
 
@@ -3809,6 +3822,11 @@ The main remaining gates are:
    never activated, and their unvisited-target lift was zero. The protocol is
    now frozen without a heavy retry; heavy M, B2, and finalization remain
    unauthorized.
+   V3 is a separately preregistered algorithm-development branch, not a retry
+   under the V2 protocol. It addresses the measured trigger failure using the
+   existing Luo initial-incumbent ordering: known feasible zero tap first,
+   unrestricted master thereafter. Its pilot must prove actual transfer-family
+   activation and unvisited-point lift before any heavy physical run.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final

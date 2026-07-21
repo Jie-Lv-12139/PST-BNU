@@ -1,0 +1,232 @@
+{
+  "schema_version": "pst_13tap_physical_feasible_anchor_v3_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_V3_PILOT_OR_HEAVY_RUN",
+  "claim_scope": "DEVELOPMENT_TRANSFER_ACTIVATION_THEN_CONDITIONAL_PHYSICAL_CLOSURE",
+  "branch": "codex/pst-13tap-feasible-anchor-v3",
+  "parent_commit": "61c082f39497384fb0cfe2ecf9b4f04f8819baaf",
+  "material_passport": {
+    "origin_skill": "experiment-agent",
+    "origin_mode": "plan",
+    "origin_date": "2026-07-21",
+    "verification_status": "UNVERIFIED",
+    "version_label": "pst_13tap_physical_feasible_anchor_v3"
+  },
+  "research_question": "Does seeding the unchanged pure Kocuk-Luo algorithm with the preregistered feasible zero-tap recourse point activate globally valid partition transfer before the master explores AC-infeasible remote taps?",
+  "hypothesis": "A feasible zero-tap first recourse solve will produce a complete solver-backed Kocuk leaf partition, exactly 27 order-one fractional re-anchor rows, and native baseline/Pareto rows whose lower-bound lift transfers to unvisited tap vectors without Cartesian enumeration.",
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+    "policy": "reuse_exactly_without_physical_scenario_or_objective_change"
+  },
+  "development_evidence": {
+    "v2_result_path": "results/experiments/pst_13tap_physical_transfer_pilot_v2.json",
+    "v2_result_sha256": "2a5f552ad65bd9390844b409f896088cba5fdff43b6d543c3851c43cbdeebc9b",
+    "v2_status": "NO_GO_PARTIAL",
+    "v2_evaluated_taps": [[0, 6], [-1, 6]],
+    "v2_failure_mechanism": "both_master_selected_points_hit_scenario_AC_infeasibility_before_any_feasible_recourse_partition",
+    "v2_transfer_counts": {
+      "fractional": 0,
+      "baseline": 0,
+      "pareto": 0
+    },
+    "v2_reporting_erratum": {
+      "artifact_solver_configuration_partition_reference_max_rounds": 6,
+      "effective_invocation_partition_reference_max_rounds": 1,
+      "cause": "report_merge_order_allowed_theory_default_to_overwrite_pilot_effective_value",
+      "scientific_effect": "none_on_solver_invocation_or_NO_GO_decision",
+      "v3_rule": "serialize_one_explicit_effective_configuration_object_and_assert_it_before_solve"
+    },
+    "zero_feasibility_basis": {
+      "prescreen_path": "results/experiments/pst_13tap_physical_prescreen_v1.json",
+      "prescreen_sha256": "965b725424841dff82466f64ed1b3585d3325afcc02ae251147206aa204602e7",
+      "all_scenarios_original_ac_pass": true,
+      "robust_objective": 8215.306207099226,
+      "interpretation": "preregistered_physical_baseline_not_post_hoc_optimizer_information"
+    }
+  },
+  "frozen_invariants": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 17],
+    "pst_count": 2,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+    "scenario_count": 4,
+    "total_variation_l1_radius": 0.1,
+    "architecture": "pure_factorized_kocuk_luo",
+    "forbidden_architectures": ["hybrid_master", "engineering_surrogate"],
+    "selector_binary_count": 26,
+    "analytical_cartesian_count": 169,
+    "materialize_cartesian_product": false,
+    "read_exhaustive_truth": false,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [0, 0],
+    "initialization_interpretation": "valid_algorithmic_incumbent_initialization_not_a_first_stage_fixing",
+    "solver_ownership": {
+      "gurobi": ["ordinary_obbt", "original_ac_recovery", "independent_b2"],
+      "clarabel": ["kocuk_spatial_nodes", "leaf_parametric_socp_duals", "cglp_luo"]
+    }
+  },
+  "theory_controls": {
+    "kind": "existing_luo_initial_incumbent_plus_existing_pure_transfer_family",
+    "partition_transfer_mode": "full",
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "fractional_order_rule": "P_minus_1_for_two_PSTs",
+    "expected_exact_fractional_reanchor_rows_from_first_complete_partition": 27,
+    "expected_fractional_row_formula": "1+13+13",
+    "retain_partition_baseline": true,
+    "retain_native_dual_feasible_current_reference": true,
+    "retain_native_dual_feasible_product_simplex_core_reference": true,
+    "perspective_obbt_wall_fraction": 0.25,
+    "leaf_parametric_wall_fraction": 0.4,
+    "rationale": "change_only_the_order_of_valid_recourse_queries_so_a_known_feasible_incumbent_generates_the_first_global_parametric_rows"
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "6665c01ed4d4ed94443c808a4164ab163f38c20a58b57c71f1b9c32f0d063b1f"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "9a54d6411be33185e1a0da6dc477062c518ff4b511d6df305cd59cbbf5212955"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "39abed1ab72e6d7f579aec6edd65f6e432bc0cf023672346a29f1e24c1f3806b"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "a6e9a8eef32b02cc6d8875c70e034faea697958a6e68dc10fa5ffc26fff3e60b"
+    }
+  ],
+  "transfer_activation_pilot": {
+    "purpose": "bounded_feasible_anchor_go_no_go_before_heavy_run",
+    "max_iterations": 2,
+    "max_wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.0,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": false,
+    "partition_reference_max_rounds": 1,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "target_taps": [
+      [0, 0],
+      [4, 0], [-4, 0], [6, 0], [-6, 0],
+      [0, 4], [0, -4], [0, 6], [0, -6],
+      [4, 4], [4, -4], [-4, 4], [-4, -4],
+      [6, 6], [6, -6], [-6, 6], [-6, -6],
+      [6, 4], [6, -4], [-6, 4], [-6, -4],
+      [4, 6], [4, -6], [-4, 6], [-4, -6]
+    ],
+    "go_gates": {
+      "first_evaluated_tap": [0, 0],
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "partition_reference_failures": 0,
+      "partition_reference_selection_failures": 0,
+      "partition_reference_selection_fallbacks": 0,
+      "leaf_parametric_solver_failures": 0,
+      "leaf_parametric_certificate_failures": 0,
+      "leaf_parametric_time_limits": 0,
+      "scenario_worker_failures": 0,
+      "fractional_reanchor_master_cuts_exact": 27,
+      "partition_baseline_master_cuts_minimum": 1,
+      "partition_pareto_master_cuts_minimum": 2,
+      "combined_distinct_taps_maximum": 3,
+      "pilot_relative_gap_maximum": 0.2,
+      "pilot_lower_bound_fraction_of_v1_minimum": 0.95,
+      "v1_lower_bound_reference": 6061.622813745491,
+      "unvisited_target_count_minimum": 20,
+      "positive_transfer_lift_fraction_minimum": 0.6,
+      "median_positive_transfer_lift_minimum": 5.0,
+      "maximum_transfer_lift_minimum": 25.0,
+      "no_cartesian_materialization": true,
+      "no_exhaustive_truth": true
+    },
+    "information_release_to_heavy_method": "boolean_go_no_go_and_protocol_hashes_only"
+  },
+  "heavy_main_method": {
+    "label": "M_V3_FEASIBLE_ANCHOR_PURE_TRANSFER",
+    "luo_wall_seconds": 7200.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.25,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master"
+  },
+  "heavy_launch_rule": "run_once_only_if_every_V3_transfer_activation_pilot_go_gate_passes",
+  "access_accounting": {
+    "warning_fraction": 0.3,
+    "hard_near_enumeration_distinct_taps": 84,
+    "pass_requires_no_cartesian_materialization": true,
+    "pass_requires_no_exhaustive_truth": true,
+    "pass_requires_no_systematic_cartesian_scan": true
+  },
+  "final_acceptance": {
+    "selected_tap_far_minimum_max_abs_index": 4,
+    "selected_vs_zero_relative_benefit_minimum": 0.01,
+    "selected_vs_zero_absolute_benefit_strictly_exceeds_final_ub_lb_gap": true,
+    "main_row_status": "PASS",
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_coverage_certificate_status": "PASS",
+    "selected_original_ac_status": "PASS",
+    "independent_b2_interval_overlap": true,
+    "nonenumeration_status": "PASS",
+    "failure_label": "PARTIAL"
+  },
+  "firewall": {
+    "pilot_may_read": [
+      "this_preregistration",
+      "base_physical_protocol",
+      "network_and_frozen_scenarios",
+      "frozen_zero_tap_feasibility_boolean",
+      "V2_aggregate_failure_mechanism"
+    ],
+    "pilot_must_not_read": [
+      "v1_or_v2_selected_AC_points_or_warm_starts",
+      "comparator_taps_objectives_bounds_points_cuts_or_warm_starts",
+      "any_exhaustive_truth"
+    ],
+    "heavy_main_may_read": [
+      "this_preregistration",
+      "base_physical_protocol",
+      "network_and_frozen_scenarios",
+      "boolean_original_physical_go_gate",
+      "boolean_V3_transfer_pilot_go_gate"
+    ],
+    "heavy_main_must_not_read": [
+      "V1_V2_or_V3_selected_taps_objectives_bounds_points_cuts_or_warm_starts",
+      "prescreen_or_comparator_optimizer_information",
+      "any_exhaustive_truth"
+    ]
+  },
+  "stop_rules": {
+    "pilot_no_go": "freeze_as_PARTIAL_and_do_not_launch_heavy_M",
+    "pilot_run_count_maximum": 1,
+    "heavy_gate_failure": "freeze_as_PARTIAL_and_do_not_launch_B2_or_finalizer",
+    "heavy_run_count_maximum": 1,
+    "post_hoc_parameter_change": "forbidden",
+    "automatic_retry": "forbidden"
+  }
+}

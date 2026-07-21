@@ -5152,3 +5152,32 @@ large run for a valid decomposition.
   finalization remain `NOT AUTHORIZED`. V2 is frozen as
   `PARTIAL / NOT COMPLETE`; this result does not support realistic far-tap
   value or scalable nonenumerative closure.
+
+## 2026-07-21 Physical Closure V3 Feasible-Anchor Preregistration
+
+- V2 isolated a trigger-order failure rather than a negative transfer-strength
+  result: both selected points were scenario-AC-infeasible, so the algorithm
+  never formed a feasible Kocuk leaf partition from which baseline, Pareto, or
+  fractional global rows could be derived.
+- A new branch, `codex/pst-13tap-feasible-anchor-v3`, freezes the existing Luo
+  `initial_tap_vector` path at `(0,0)`. The original physical prescreen already
+  certified this zero-cost baseline as original-AC-feasible in all four frozen
+  scenarios. After that first recourse query, the 13-by-13 factorized master is
+  unrestricted; this is initialization, not tap fixing or a physical patch.
+- No hybrid master, surrogate, changed scenario, changed objective, loosened
+  certificate, or solver migration is introduced. Gurobi remains ordinary
+  OBBT/AC only; Clarabel remains responsible for Kocuk nodes, leaf parametric
+  SOCP duals, and Luo aggregation.
+- The two-iteration V3 pilot preserves the V2 strength gates and adds an exact
+  zero-first-path check. It must produce exactly 27 fractional rows, baseline
+  and native Pareto rows, strict/integrated `PASS`, broad lift over at least 20
+  unvisited registered targets, bounded gap/access, and zero failure counters.
+  `NO_GO` again forbids heavy M; there is one pilot invocation and no retry.
+- The V2 artifact has a reporting-only erratum: it displayed six partition
+  reference rounds because theory defaults overwrote the pilot value during
+  serialization, while the actual call used the registered pilot value one.
+  V3 builds, asserts, invokes, and serializes one explicit effective
+  configuration object so this discrepancy cannot recur.
+- Registration SHA-256:
+  `a800fd186000516d89634191be493e322aa9c50b7ef415601ea1c3f9da66ebc1`.
+  Pilot, heavy M, B2, and finalizer are currently `NOT RUN / NOT AUTHORIZED`.
