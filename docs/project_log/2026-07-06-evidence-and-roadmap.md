@@ -5292,4 +5292,34 @@ large run for a valid decomposition.
   evaluates benefit versus certified width.
 - Machine registration SHA-256:
   `63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962`.
-  M, B2, and finalizer are `PREREGISTERED / NOT YET RUN`.
+  M, B2, and finalizer were `PREREGISTERED / NOT YET RUN` at this node.
+
+## 2026-07-21 Final Physical V4-Path M Result
+
+- The preregistered M invocation completed naturally in `6975.771641 s` and
+  is retained as `PARTIAL_FINAL_M_V4`; no V6 selector/fallback, hybrid master,
+  surrogate, Cartesian selector, or exhaustive-truth input was used.
+- M selected the far tap `(4,0)` and closed its factorized master interval to
+  `[6721.195620286526, 6721.195815958056]`, a `2.911261e-6%` relative gap and
+  certificate width `0.0001956715305`. It touched `38/169` joint taps, installed
+  27 fractional, six baseline, and ten Pareto rows, and passed the independent
+  three-node spatial branching certificate. The Pareto count and access ratio
+  remain diagnostics only.
+- The original-AC point is physically feasible in all four scenarios: maximum
+  power-balance residual is `3.2742e-11` and maximum limit violation is zero.
+  However, three scenario solves reached the frozen 900-second audit limit
+  with wide lower bounds, so the preregistered one-percent AC-audit gate is
+  false even though all recovered points pass the physical equations.
+- The decisive failure is certificate completeness rather than optimization
+  gap. Strict Luo and integrated Kocuk--Luo are both `PARTIAL`. The run records
+  two partition-reference failures, three native selection failures, two
+  leaf-parametric time limits, two leaf-feasibility time limits, and incomplete
+  hard-recourse strengthening under its allocated leaf budgets. It does retain
+  zero missing dual leaves, 174 dual-backed leaves, 133 accepted required
+  leaf-feasibility cuts, and a passing final branching certificate, but these
+  subchecks do not override the strict aggregate status.
+- The M artifact therefore passes only far selection and factorized
+  nonenumeration among the five M-stage scientific checks. Per the frozen
+  execution sequence, it is committed unchanged before the independent B2 and
+  finalizer are run. Neither later stage may retroactively relabel this M result
+  as complete.

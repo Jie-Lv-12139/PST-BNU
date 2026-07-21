@@ -1,0 +1,41 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/ring_cycle_mccormick.py:346: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  problem.solve(solver=solver)
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "combined_distinct_taps": 38,
+  "diagnostic_pareto_rows": 10,
+  "gap_percent": 2.9112606721976586e-06,
+  "integrated_kocuk_luo_status": "PARTIAL",
+  "lower_bound": 6721.195620286526,
+  "output": "results/experiments/pst_13tap_physical_final_m_v4.json",
+  "status": "PARTIAL_FINAL_M_V4",
+  "strict_luo_status": "PARTIAL",
+  "tap_vector": [
+    4,
+    0
+  ],
+  "upper_bound": 6721.195815958056
+}

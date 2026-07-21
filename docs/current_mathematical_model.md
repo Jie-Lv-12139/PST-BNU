@@ -3832,6 +3832,21 @@ The registration hash is
 Before execution this protocol is `PREREGISTERED / NOT YET RUN`; it does not
 change the present `PARTIAL` publication status.
 
+The preregistered M stage has now executed. It selected `(4,0)` without
+Cartesian materialization or exhaustive truth, touched `38/169` tap vectors,
+and produced the nearly closed interval
+`[6721.195620286526,6721.195815958056]`. Thus the far-tap and factorized
+nonenumeration gates pass, and the very small M gap shows that the remaining
+failure is not master convergence. All four recovered original-AC points have
+residual at most `3.2742e-11` and zero limit violation, but three scenario
+lower bounds did not close to the preregistered one-percent audit tolerance
+within 900 seconds. More importantly, strict Luo and integrated Kocuk--Luo are
+both `PARTIAL`: the final run includes incomplete partition-reference and leaf
+strengthening solves even though its three-node branching certificate passes.
+The M stage is therefore `PARTIAL_FINAL_M_V4`, not mathematical closure. B2 and
+the finalizer remain independent follow-on measurements and cannot repair
+these failed M gates.
+
 The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap
