@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import cvxpy as cp
+import pst_decomp.matpower_perspective as perspective
 import pst_decomp.matpower_perspective_dual_selection as dual_selection
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import (
@@ -33,6 +34,141 @@ def build_two_pst_case5_study() -> MatpowerPSTCase:
 
 
 class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
+    def test_dual_feasible_fallback_recovers_on_source_optimal_pareto_face(self):
+        initial = dual_selection.MatpowerConicReferenceSelection(
+            status="PASS",
+            reference_id="remote",
+            baseline_anchor_value=10.0,
+            baseline_reference_value=2.0,
+            source_dual_objective=10.0,
+            selection_order="reference_dual_feasible",
+            coefficients=(1.0, 0.0),
+            constant=9.0,
+            secondary_objective_fallback=True,
+            secondary_objective_fallback_reason=(
+                "reference_dual_feasible_InsufficientProgress"
+            ),
+        )
+        recovered = dual_selection.MatpowerConicReferenceSelection(
+            status="PASS",
+            reference_id="remote",
+            baseline_anchor_value=10.0,
+            baseline_reference_value=2.0,
+            source_dual_objective=10.0,
+            selection_order="reference_then_linf",
+            coefficients=(0.0, 1.0),
+            constant=9.0,
+        )
+        model = SimpleNamespace(
+            problem=object(),
+            selector_parameter=object(),
+            selector_block_sizes=(2,),
+        )
+        baseline = SimpleNamespace(
+            coefficients=(1.0, 0.0),
+            constant=9.0,
+            primal_objective=10.0,
+            dual_objective=10.0,
+        )
+
+        with patch.object(
+            perspective,
+            "select_conic_kkt_reference_cut",
+            return_value=recovered,
+        ) as selector:
+            result = perspective._recover_dual_feasible_reference_fallback(
+                initial,
+                model=model,
+                baseline_cut=baseline,
+                anchor=(1.0, 0.0),
+                reference=(0.0, 1.0),
+                reference_id="remote",
+                objective_tolerance=1e-5,
+                feasibility_tolerance=1e-7,
+                reference_linf_weight=1e-6,
+                selection_order="reference_dual_feasible",
+                deadline=None,
+            )
+
+        self.assertTrue(result.success)
+        self.assertTrue(result.fallback_recovery_attempted)
+        self.assertTrue(result.fallback_recovery_succeeded)
+        self.assertFalse(result.secondary_objective_fallback)
+        self.assertEqual(result.selection_order, "reference_then_linf")
+        self.assertEqual(
+            result.fallback_recovery_trigger_reason,
+            initial.secondary_objective_fallback_reason,
+        )
+        self.assertEqual(
+            selector.call_args.kwargs["selection_order"],
+            "reference_then_linf",
+        )
+
+    def test_failed_pareto_recovery_retains_certified_min_linf_fallback(self):
+        initial = dual_selection.MatpowerConicReferenceSelection(
+            status="PASS",
+            reference_id="remote",
+            baseline_anchor_value=10.0,
+            baseline_reference_value=2.0,
+            source_dual_objective=10.0,
+            selection_order="reference_dual_feasible",
+            coefficients=(1.0, 0.0),
+            constant=9.0,
+            secondary_objective_fallback=True,
+            secondary_objective_fallback_reason=(
+                "reference_dual_feasible_InsufficientProgress"
+            ),
+        )
+        failed = dual_selection.MatpowerConicReferenceSelection(
+            status="PARTIAL",
+            reference_id="remote",
+            baseline_anchor_value=10.0,
+            baseline_reference_value=2.0,
+            source_dual_objective=10.0,
+            selection_order="reference_then_linf",
+            failure_reason="reference_first_not_solved",
+        )
+        model = SimpleNamespace(
+            problem=object(),
+            selector_parameter=object(),
+            selector_block_sizes=(2,),
+        )
+        baseline = SimpleNamespace(
+            coefficients=(1.0, 0.0),
+            constant=9.0,
+            primal_objective=10.0,
+            dual_objective=10.0,
+        )
+
+        with patch.object(
+            perspective,
+            "select_conic_kkt_reference_cut",
+            return_value=failed,
+        ):
+            result = perspective._recover_dual_feasible_reference_fallback(
+                initial,
+                model=model,
+                baseline_cut=baseline,
+                anchor=(1.0, 0.0),
+                reference=(0.0, 1.0),
+                reference_id="remote",
+                objective_tolerance=1e-5,
+                feasibility_tolerance=1e-7,
+                reference_linf_weight=1e-6,
+                selection_order="reference_dual_feasible",
+                deadline=None,
+            )
+
+        self.assertTrue(result.success)
+        self.assertTrue(result.secondary_objective_fallback)
+        self.assertTrue(result.fallback_recovery_attempted)
+        self.assertFalse(result.fallback_recovery_succeeded)
+        self.assertEqual(result.coefficients, initial.coefficients)
+        self.assertEqual(
+            result.fallback_recovery_failure_reason,
+            "reference_first_not_solved",
+        )
+
     def test_source_dual_consistency_uses_solver_scale_tolerance(self):
         selector = cp.Parameter(2, name="selector_scaled_consistency")
         x = cp.Variable(name="x_scaled_consistency")

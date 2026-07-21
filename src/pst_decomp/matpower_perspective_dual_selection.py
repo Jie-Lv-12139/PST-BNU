@@ -54,6 +54,11 @@ class MatpowerConicReferenceSelection:
     reference_optimality_shortfall: float | None = None
     secondary_objective_fallback: bool = False
     secondary_objective_fallback_reason: str | None = None
+    fallback_recovery_attempted: bool = False
+    fallback_recovery_succeeded: bool = False
+    fallback_recovery_order: str | None = None
+    fallback_recovery_trigger_reason: str | None = None
+    fallback_recovery_failure_reason: str | None = None
     selected_linf_value: float | None = None
     raw_anchor_support: float | None = None
     certified_anchor_support: float | None = None

@@ -174,6 +174,9 @@ class MatpowerLeafSourceReferencePool:
     time_limit_reached: bool
     wall_seconds: float
     selection_fallback_count: int = 0
+    selection_recovery_attempted_count: int = 0
+    selection_recovered_count: int = 0
+    selection_recovery_failure_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -222,6 +225,9 @@ class MatpowerLeafParametricBundle:
     reference_selection_failure_count: int = 0
     reference_selection_time_limit_count: int = 0
     reference_selection_wall_seconds: float = 0.0
+    reference_selection_recovery_attempted_count: int = 0
+    reference_selection_recovered_count: int = 0
+    reference_selection_recovery_failure_count: int = 0
 
     @property
     def complete(self) -> bool:
@@ -1217,6 +1223,9 @@ def _strengthen_matpower_leaf_parametric_records(
     selected_count = 0
     failure_count = 0
     time_limit_count = 0
+    recovery_attempted_count = 0
+    recovered_count = 0
+    recovery_failure_count = 0
     records: tuple[MatpowerLeafParametricCut, ...] = ()
 
     for record, bounds, cycle_mccormick, cycle_sdp in descriptors:
@@ -1268,6 +1277,19 @@ def _strengthen_matpower_leaf_parametric_records(
             for result in selections
             if result.selected_cut is not None
         )
+        recovery_attempted_count += sum(
+            result.selection.fallback_recovery_attempted
+            for result in selections
+        )
+        recovered_count += sum(
+            result.selection.fallback_recovery_succeeded
+            for result in selections
+        )
+        recovery_failure_count += sum(
+            result.selection.fallback_recovery_attempted
+            and not result.selection.fallback_recovery_succeeded
+            for result in selections
+        )
         failures = tuple(
             f"{result.selection.reference_id}:"
             f"{_reference_selection_failure_detail(result.selection)}"
@@ -1300,6 +1322,11 @@ def _strengthen_matpower_leaf_parametric_records(
         reference_selection_failure_count=failure_count,
         reference_selection_time_limit_count=time_limit_count,
         reference_selection_wall_seconds=time.perf_counter() - start,
+        reference_selection_recovery_attempted_count=(
+            recovery_attempted_count
+        ),
+        reference_selection_recovered_count=recovered_count,
+        reference_selection_recovery_failure_count=recovery_failure_count,
     )
 
 
@@ -1537,6 +1564,15 @@ def solve_matpower_leaf_source_reference_pool(
         wall_seconds=time.perf_counter() - start,
         selection_fallback_count=sum(
             row.selection_fallback_count for row in rows
+        ),
+        selection_recovery_attempted_count=(
+            strengthened.reference_selection_recovery_attempted_count
+        ),
+        selection_recovered_count=(
+            strengthened.reference_selection_recovered_count
+        ),
+        selection_recovery_failure_count=(
+            strengthened.reference_selection_recovery_failure_count
         ),
     )
 

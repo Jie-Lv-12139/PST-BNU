@@ -273,6 +273,9 @@ class MatpowerLuoResult:
     partition_reference_failure_count: int = 0
     partition_reference_selection_failure_count: int = 0
     partition_reference_selection_fallback_count: int = 0
+    partition_reference_selection_recovery_attempted_count: int = 0
+    partition_reference_selection_recovered_count: int = 0
+    partition_reference_selection_recovery_failure_count: int = 0
     partition_reference_failure_reasons: tuple[str, ...] = ()
     partition_reference_selection_failure_reasons: tuple[str, ...] = ()
     partition_reference_selection_fallback_reasons: tuple[str, ...] = ()
@@ -483,6 +486,9 @@ class _PartitionReferenceRound:
     selection_failure_count: int
     wall_seconds: float
     selection_fallback_count: int = 0
+    selection_recovery_attempted_count: int = 0
+    selection_recovered_count: int = 0
+    selection_recovery_failure_count: int = 0
     failure_reasons: tuple[str, ...] = ()
     selection_failure_reasons: tuple[str, ...] = ()
     selection_fallback_reasons: tuple[str, ...] = ()
@@ -1168,6 +1174,9 @@ def solve_matpower_luo_decomposition(
     partition_reference_failures = 0
     partition_reference_selection_failures = 0
     partition_reference_selection_fallbacks = 0
+    partition_reference_selection_recovery_attempts = 0
+    partition_reference_selection_recovered = 0
+    partition_reference_selection_recovery_failures = 0
     partition_reference_failure_reasons: tuple[str, ...] = ()
     partition_reference_selection_failure_reasons: tuple[str, ...] = ()
     partition_reference_selection_fallback_reasons: tuple[str, ...] = ()
@@ -1322,6 +1331,15 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reference_selection_fallbacks += (
                     partition_round.selection_fallback_count
+                )
+                partition_reference_selection_recovery_attempts += (
+                    partition_round.selection_recovery_attempted_count
+                )
+                partition_reference_selection_recovered += (
+                    partition_round.selection_recovered_count
+                )
+                partition_reference_selection_recovery_failures += (
+                    partition_round.selection_recovery_failure_count
                 )
                 partition_reference_failure_reasons += (
                     partition_round.failure_reasons
@@ -1533,6 +1551,15 @@ def solve_matpower_luo_decomposition(
                 )
                 partition_reference_selection_fallbacks += (
                     fractional_round.selection_fallback_count
+                )
+                partition_reference_selection_recovery_attempts += (
+                    fractional_round.selection_recovery_attempted_count
+                )
+                partition_reference_selection_recovered += (
+                    fractional_round.selection_recovered_count
+                )
+                partition_reference_selection_recovery_failures += (
+                    fractional_round.selection_recovery_failure_count
                 )
                 partition_reference_failure_reasons += (
                     fractional_round.failure_reasons
@@ -2437,6 +2464,15 @@ def solve_matpower_luo_decomposition(
         ),
         partition_reference_selection_fallback_count=(
             partition_reference_selection_fallbacks
+        ),
+        partition_reference_selection_recovery_attempted_count=(
+            partition_reference_selection_recovery_attempts
+        ),
+        partition_reference_selection_recovered_count=(
+            partition_reference_selection_recovered
+        ),
+        partition_reference_selection_recovery_failure_count=(
+            partition_reference_selection_recovery_failures
         ),
         partition_reference_failure_reasons=(
             partition_reference_failure_reasons
@@ -3856,6 +3892,9 @@ def _build_partition_reference_round(
     leaf_solve_count = 0
     selection_failure_count = 0
     selection_fallback_count = 0
+    selection_recovery_attempted_count = 0
+    selection_recovered_count = 0
+    selection_recovery_failure_count = 0
     reanchor_model_build_count = 0
     reanchor_reoptimization_count = 0
     reanchor_solver_recovery_attempt_count = 0
@@ -3878,6 +3917,13 @@ def _build_partition_reference_round(
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
                 selection_fallback_count=selection_fallback_count,
+                selection_recovery_attempted_count=(
+                    selection_recovery_attempted_count
+                ),
+                selection_recovered_count=selection_recovered_count,
+                selection_recovery_failure_count=(
+                    selection_recovery_failure_count
+                ),
                 failure_reasons=failure_reasons + ("round_time_limit",),
                 selection_failure_reasons=selection_failure_reasons,
                 selection_fallback_reasons=selection_fallback_reasons,
@@ -3922,6 +3968,13 @@ def _build_partition_reference_round(
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
                 selection_fallback_count=selection_fallback_count,
+                selection_recovery_attempted_count=(
+                    selection_recovery_attempted_count
+                ),
+                selection_recovered_count=selection_recovered_count,
+                selection_recovery_failure_count=(
+                    selection_recovery_failure_count
+                ),
                 failure_reasons=failure_reasons + (
                     f"reanchor_value_error:{exc}",
                 ),
@@ -3991,6 +4044,13 @@ def _build_partition_reference_round(
                 selection_failure_count=selection_failure_count,
                 wall_seconds=time.perf_counter() - start,
                 selection_fallback_count=selection_fallback_count,
+                selection_recovery_attempted_count=(
+                    selection_recovery_attempted_count
+                ),
+                selection_recovered_count=selection_recovered_count,
+                selection_recovery_failure_count=(
+                    selection_recovery_failure_count
+                ),
                 failure_reasons=failure_reasons + (
                     "reanchor_"
                     f"{reanchored_pool.status}:"
@@ -4068,6 +4128,15 @@ def _build_partition_reference_round(
             selection_fallback_count += int(
                 getattr(source_pool, "selection_fallback_count", 0)
             )
+            selection_recovery_attempted_count += int(
+                getattr(source_pool, "selection_recovery_attempted_count", 0)
+            )
+            selection_recovered_count += int(
+                getattr(source_pool, "selection_recovered_count", 0)
+            )
+            selection_recovery_failure_count += int(
+                getattr(source_pool, "selection_recovery_failure_count", 0)
+            )
             selection_failure_reasons += tuple(
                 reason
                 for row in source_pool.rows
@@ -4100,6 +4169,13 @@ def _build_partition_reference_round(
             selection_failure_count=selection_failure_count,
             wall_seconds=time.perf_counter() - start,
             selection_fallback_count=selection_fallback_count,
+            selection_recovery_attempted_count=(
+                selection_recovery_attempted_count
+            ),
+            selection_recovered_count=selection_recovered_count,
+            selection_recovery_failure_count=(
+                selection_recovery_failure_count
+            ),
             failure_reasons=failure_reasons + ("baseline_cglp_failure",),
             selection_failure_reasons=selection_failure_reasons,
             selection_fallback_reasons=selection_fallback_reasons,
@@ -4183,6 +4259,9 @@ def _build_partition_reference_round(
         selection_failure_count=selection_failure_count,
         wall_seconds=time.perf_counter() - start,
         selection_fallback_count=selection_fallback_count,
+        selection_recovery_attempted_count=selection_recovery_attempted_count,
+        selection_recovered_count=selection_recovered_count,
+        selection_recovery_failure_count=selection_recovery_failure_count,
         failure_reasons=failure_reasons,
         selection_failure_reasons=selection_failure_reasons,
         selection_fallback_reasons=selection_fallback_reasons,

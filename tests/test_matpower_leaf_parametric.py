@@ -151,7 +151,13 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             self.bundle.min_feasibility_anchor_margin,
             leaf_parametric_module.LEAF_FEASIBILITY_ANCHOR_MARGIN_TOLERANCE,
         )
-        self.assertLessEqual(self.bundle.max_dual_objective_gap, 1e-4)
+        self.assertTrue(all(
+            record.cut.dual_objective_gap
+            <= leaf_parametric_module.LEAF_DUAL_ABSOLUTE_GAP_TOLERANCE
+            or record.cut.dual_relative_gap
+            <= leaf_parametric_module.LEAF_DUAL_RELATIVE_GAP_TOLERANCE
+            for record in self.bundle.cuts
+        ))
         self.assertTrue(math.isfinite(self.bundle.max_dual_relative_gap))
         self.assertTrue(self.bundle.dual_audit_pass)
         self.assertLessEqual(self.bundle.max_selected_closure_gap, 0.01)

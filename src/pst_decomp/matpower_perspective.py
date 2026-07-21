@@ -877,6 +877,19 @@ def solve_matpower_perspective_reference_cuts(
             selection_order=selection_order,
             time_limit_seconds=_remaining_perspective_time(deadline),
         )
+        selection = _recover_dual_feasible_reference_fallback(
+            selection,
+            model=model,
+            baseline_cut=baseline_cut,
+            anchor=anchor,
+            reference=reference,
+            reference_id=reference_id,
+            objective_tolerance=objective_tolerance,
+            feasibility_tolerance=feasibility_tolerance,
+            reference_linf_weight=reference_linf_weight,
+            selection_order=selection_order,
+            deadline=deadline,
+        )
         selected_cut = _selected_reference_recourse_cut(
             baseline_cut,
             selection,
@@ -891,6 +904,81 @@ def solve_matpower_perspective_reference_cuts(
             ),
         )
     return bundles
+
+
+def _recover_dual_feasible_reference_fallback(
+    selection,
+    *,
+    model,
+    baseline_cut,
+    anchor,
+    reference,
+    reference_id,
+    objective_tolerance,
+    feasibility_tolerance,
+    reference_linf_weight,
+    selection_order,
+    deadline,
+):
+    """Retry a weak valid fallback on the source-optimal Pareto face.
+
+    The retry reuses the already-built parameterized SOCP.  If its certificate
+    is unavailable, the original certified minimum-Linf row remains valid and
+    is retained unchanged.
+    """
+    if not (
+        selection_order == "reference_dual_feasible"
+        and selection.success
+        and selection.secondary_objective_fallback
+    ):
+        return selection
+    trigger = selection.secondary_objective_fallback_reason
+    try:
+        remaining = _remaining_perspective_time(deadline)
+    except PerspectiveTimeLimit:
+        return replace(
+            selection,
+            fallback_recovery_attempted=True,
+            fallback_recovery_order="reference_then_linf",
+            fallback_recovery_trigger_reason=trigger,
+            fallback_recovery_failure_reason="time_limit",
+        )
+    recovered = select_conic_kkt_reference_cut(
+        model.problem,
+        model.selector_parameter,
+        y_anchor=anchor,
+        y_reference=reference,
+        block_sizes=model.selector_block_sizes,
+        baseline_coefficients=baseline_cut.coefficients,
+        baseline_constant=baseline_cut.constant,
+        primal_objective=baseline_cut.primal_objective,
+        source_dual_objective=baseline_cut.dual_objective,
+        reference_id=reference_id,
+        objective_tolerance=objective_tolerance,
+        feasibility_tolerance=feasibility_tolerance,
+        reference_linf_weight=reference_linf_weight,
+        selection_order="reference_then_linf",
+        time_limit_seconds=remaining,
+    )
+    if recovered.success and not recovered.secondary_objective_fallback:
+        return replace(
+            recovered,
+            fallback_recovery_attempted=True,
+            fallback_recovery_succeeded=True,
+            fallback_recovery_order="reference_then_linf",
+            fallback_recovery_trigger_reason=trigger,
+        )
+    return replace(
+        selection,
+        fallback_recovery_attempted=True,
+        fallback_recovery_order="reference_then_linf",
+        fallback_recovery_trigger_reason=trigger,
+        fallback_recovery_failure_reason=(
+            recovered.failure_reason
+            or recovered.secondary_objective_fallback_reason
+            or "uncertified_recovery"
+        ),
+    )
 
 
 def _selected_reference_recourse_cut(
