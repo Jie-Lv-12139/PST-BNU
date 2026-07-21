@@ -5424,3 +5424,43 @@ large run for a valid decomposition.
   could not certify. It does not alter the M execution, repair strict Luo or
   integrated Kocuk--Luo, close B2, or retroactively relabel the original final
   six-gate artifact.
+
+## 2026-07-21 TPWRS Evidence and Claim Audit
+
+- A read-only manuscript audit now maps every requirement from the PST
+  DistFlow note, Kocuk spatial SOCP branch-and-cut, Luo-Mehrotra decomposition,
+  and the parameterized-OBBT mathematical mainline to its implementation,
+  tests, and frozen evidence. The report is
+  `docs/reviews/2026-07-21-tpwrs-evidence-and-claim-audit.md`.
+- The audit finds no missing mathematical-mainline module. Complete case14 and
+  case57 evidence exercises the factorized master, original-AC upper oracle,
+  Kocuk spatial lower oracle, covering leaf dual rows, scenario CGLP,
+  worst-distribution aggregation, and final master as one solver-backed loop.
+  The realistic 13-position row remains partial because its strict Luo and
+  integrated Kocuk-Luo gates did not complete under the frozen run.
+- The new original-AC benefit certificate makes the manuscript's existing
+  statement that the 13-position benefit is uncertified stale. The permitted
+  replacement is narrow: the zero-to-selected benefit is strictly greater
+  than 100 and exceeds the M width, while strict Luo, integrated Kocuk-Luo,
+  B2, and the original six-gate finalizer remain partial.
+- The novelty audit identifies two nearest-prior-art strands that must be added
+  before submission: Phan-Ghosh's 2014 two-stage nonconvex stochastic ACOPF
+  outer approximation and Lan et al.'s 2021 stochastic AC-OTS generalized
+  Benders method. Neither invalidates the narrow contribution based on
+  selector-affine Kocuk leaf rows and a Luo scenario CGLP, but omitting them
+  creates an avoidable reviewer objection.
+- The preregistered finalizer source remains byte-for-byte frozen at hash
+  `f81ec41345f58617d76455ae4f0a9e75de514fdd970433233ad8bd517ec40038`.
+  Its one-tap-only `BASELINE` label does not reproduce the logged multi-tap
+  `TRUTH` execution. A separate release erratum must preserve the immutable
+  registration while making that one semantic correction auditable; it is not
+  folded into this theory/evidence-audit commit.
+- The 260-test theory/code surface initially returned 257 passes and three
+  stale-mock failures after the native reusable perspective-OBBT architecture
+  replaced per-objective model construction. The tests now target the reusable
+  workspace and its Clarabel recovery path; the affected file passes 20 tests
+  and 194 subtests. The finalizer/theory/claim/readiness/perspective regression
+  set passes 52 tests and 219 subtests with the preregistered hash restored.
+- Decision: do not authorize another heavy experiment. The next leverage is
+  manuscript claim repair, missing-prior-art positioning, release-manifest
+  refresh, and independent power-system/methodology/adversarial review.

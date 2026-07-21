@@ -142,8 +142,13 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
             ),
             patch.object(
                 matpower_perspective,
-                "_solve_obbt_cut_with_gap",
+                "_solve_reusable_obbt_cut_with_gap",
                 side_effect=((cut, 1e-8), PerspectiveSolverFailure("failed")),
+            ),
+            patch.object(
+                matpower_perspective,
+                "_solve_obbt_cut_with_gap",
+                side_effect=PerspectiveSolverFailure("recovery failed"),
             ),
         ):
             pool = build_matpower_perspective_obbt_pool(
@@ -167,7 +172,7 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
             ),
             patch.object(
                 matpower_perspective,
-                "_solve_obbt_cut_with_gap",
+                "_solve_reusable_obbt_cut_with_gap",
                 side_effect=ValueError("invalid model"),
             ),
         ):
@@ -188,13 +193,13 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
             ),
             patch.object(
                 matpower_perspective,
-                "_solve_obbt_cut_with_gap",
+                "_solve_reusable_obbt_cut_with_gap",
                 return_value=(cut, 1e-8),
             ) as solve_cut,
             patch.object(
                 perspective_solver.time,
                 "perf_counter",
-                side_effect=(0.0, 0.1, 1.1, 1.2),
+                side_effect=(0.0, 0.1, 0.1, 0.1, 1.1, 1.2, 1.2),
             ),
         ):
             pool = build_matpower_perspective_obbt_pool(
