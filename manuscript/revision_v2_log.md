@@ -52,3 +52,12 @@ source is not rewritten.
 Author metadata, affiliations, funding, the public repository URL, and the
 final independent reviewer pass remain submission tasks rather than technical
 claims.
+
+## Internal three-lens review
+
+An internal power-system, global-optimization, and adversarial claim review
+found no remaining P0 defect after the notation, evidence-commit, objective-
+unit, scenario-construction, and limitation corrections. The case30 result
+retains its split status: its physical-value and nonenumeration subclaims pass,
+while strict Luo and integrated Kocuk--Luo remain partial. This review is not a
+substitute for independent human peer review.

@@ -5500,3 +5500,26 @@ large run for a valid decomposition.
 - Commits `44c9590` and `fe1c58d` preserve the manuscript revision and release
   erratum as separate reviewable nodes. No additional heavy optimization run
   was required.
+
+## 2026-07-21 TPWRS Three-Lens Internal Review
+
+- A final internal adversarial review examined the frozen package through
+  power-system, global-optimization, and claim-evidence lenses. The report is
+  `docs/reviews/2026-07-21-tpwrs-three-lens-internal-review.md`; it is explicitly
+  an internal simulation rather than an independent external peer review.
+- No remaining P0 mathematical, physical-model, or claim-scope defect was
+  found. The complete case14/case57 evidence supports the central method, while
+  E14 remains split: far-tap AC feasibility, certified benefit, and 38/169
+  access are positive; strict Luo, integrated Kocuk--Luo, and B2 corroboration
+  remain `PARTIAL`.
+- The manuscript now uses consistent ambiguity-set notation, a proper minimum
+  operator, the sealed `fe1c58d` evidence commit, PGLib objective-cost units,
+  and explicit single-period/base-topology/synthetic-scenario limitations.
+- The final IEEEtran build is 12 pages with no undefined citation/reference,
+  duplicate definition, or overfull box. Key result and boundary pages were
+  visually inspected. The focused release/manuscript regression passes 14
+  tests; the previously recorded broad mainline remains 150 tests plus 241
+  subtests passed.
+- The next leverage is external human review and release metadata, not another
+  heavy optimization run. Author, affiliation, funding, conflict, public
+  repository, and clean-checkout reproduction fields remain submission tasks.

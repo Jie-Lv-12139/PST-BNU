@@ -8,8 +8,12 @@ def test_manuscript_preserves_the_split_e14_claim_scope():
 
     assert "certified physical benefit and nonenumeration evidence" in draft
     assert "Strict Luo and integrated Kocuk--Luo remain PARTIAL" in draft
-    assert "Independent certified benefit & $>100$" in draft
+    assert "Certified benefit & $>100$ cost units" in draft
     assert "not complete realistic-range Kocuk--Luo closure" in draft
+    assert "A hash-sealed manifest freezes commit \\texttt{fe1c58d}" in draft
+    assert "\\texttt{919badf}" not in draft
+    assert "they are not interpreted as settlement dollars" in draft
+    assert "single-period base-topology ACOPF studies" in draft
     assert "the observed improvement is not certified" not in draft
     assert "It establishes neither certified zero-to-selected benefit" not in draft
 
