@@ -3750,7 +3750,7 @@ The current status is deliberately split:
   23 unvisited targets had zero lift. The gap remained `26.371628%`. V3 is
   therefore frozen `PARTIAL / NOT COMPLETE`; heavy M, B2, and finalization are
   not authorized.
-- physical-closure V4 dual completion: `PREREGISTERED / NOT RUN`.
+- physical-closure V4 dual completion: `NO_GO / PARTIAL`.
   V4 leaves every first- and second-stage equation unchanged. For scenario
   `omega`, the exact inherited-partition fractional pool
   `R_omega(y_bar)` is still solved independently and aggregated by the same
@@ -3765,10 +3765,20 @@ The current status is deliberately split:
   recovery keeps the original globally valid min-Linf fallback and marks the
   family partial. Thus V4 adds no master relaxation, surrogate, physical patch,
   or Cartesian tap variables; it seeks only complete execution of the already
-  documented Kocuk-Luo dual families. The one-shot pilot must still establish
-  exactly 27 fractional rows, complete native families, broad lift at unvisited
-  registered taps, strict/integrated pass, bounded access and gap, and all
-  solver-backed certificates before heavy M can be authorized.
+  documented Kocuk-Luo dual families. The one-shot result completed exactly 27
+  fractional rows with four effective scenario workers and lifted `19/23`
+  unvisited registered taps; median and maximum lifts were `3639.354` and
+  `26550.915`. Seven weak valid dual selections were all recovered on the
+  source-optimal Pareto face, leaving zero fallbacks. Strict Luo, integrated
+  Kocuk-Luo, all leaf/worker certificates, `3/169` access, and nonenumeration
+  passed. Two other native selections failed before fallback construction at
+  `scaling_min_linf_not_solved`, so neither current/core Pareto family was
+  complete. The second pure point `(4,4)` was AC-infeasible and the interval
+  `[6058.215875,8215.306207]` retained `26.256968%` gap. Therefore the native-
+  family, selection-failure, reference-round, and 20% gap gates fail. V4 is
+  frozen `PARTIAL / NOT COMPLETE`; it proves the exact fractional-transfer and
+  KKT fallback-recovery subchains, not full physical closure, and authorizes no
+  heavy M, B2, or finalization.
 
 The main remaining gates are:
 

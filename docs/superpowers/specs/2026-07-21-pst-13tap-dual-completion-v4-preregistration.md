@@ -43,3 +43,27 @@ false.
 One invocation is authorized. `NO_GO` freezes V4 as `PARTIAL / NOT COMPLETE`
 and forbids heavy M. `GO` releases only a Boolean/hash gate for one separately
 bounded heavy M run; it does not itself establish physical closure.
+
+## Frozen Result
+
+The one authorized pilot completed in `1287.362949 s` and returned `NO_GO`.
+The parallel fractional hypothesis passed: four effective scenario workers
+completed exactly 27 fractional rows. Those rows positively lifted `19/23`
+unvisited registered targets (`82.61%`), with median lift `3639.354` and maximum
+lift `26550.915`. Strict Luo, integrated Kocuk-Luo, all leaf/worker checks,
+`3/169` combined access, and both nonenumeration checks passed.
+
+Native fallback recovery also worked where applicable: seven weak valid rows
+were retried and all seven recovered on the source-optimal Pareto face, leaving
+zero fallbacks and zero recovery failures. The native family nevertheless
+remained incomplete because two selections failed before a valid fallback was
+available, both at `scaling_min_linf_not_solved`. Consequently no complete
+Pareto master family was admitted. The second master point `(4,4)` was
+scenario-AC-infeasible, the incumbent remained zero tap, and the two-iteration
+interval `[6058.215875, 8215.306207]` had `26.256968%` gap. The Pareto,
+selection-failure, reference-round, and 20% gap gates therefore failed.
+
+Per the frozen rule, V4 is `PARTIAL / NOT COMPLETE`; heavy M, B2, and finalizer
+are not authorized. The result is positive evidence for nonenumerative exact
+fractional transfer and same-model KKT fallback recovery, but not for complete
+native-family or physical closure.

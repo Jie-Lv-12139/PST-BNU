@@ -5234,3 +5234,33 @@ large run for a valid decomposition.
 - Registration SHA-256:
   `ae753a65beaf45bee9960f3786c5170c6d96310a84118df636a9e75bd9fb615b`.
   Pilot is `NOT RUN`; heavy M remains `NOT AUTHORIZED` pending Boolean `GO`.
+
+## 2026-07-21 Physical Closure V4 Pilot Result
+
+- The sole authorized V4 invocation completed normally in `1287.362949 s` and
+  returned `NO_GO`; no retry was launched. It evaluated `(0,0)` and `(4,4)`,
+  used reference `(6,5)`, and touched only `3/169` distinct pure taps.
+- The principal V3 timeout blocker is closed. Four effective scenario workers
+  completed all 27 exact order-one fractional re-anchor rows with 36 model
+  builds and 504 workspace reoptimizations. No re-anchor recovery/refinement,
+  leaf solver/certificate/time-limit, or worker failure was recorded.
+- Cross-tap strength is now directly positive rather than inferred from row
+  counts. `19/23 = 82.61%` unvisited registered targets were lifted; median
+  lift was `3639.353924` and maximum lift was `26550.914829`. Strict Luo,
+  integrated Kocuk-Luo, the LB fraction, access, and nonenumeration gates all
+  passed.
+- Same-model KKT Pareto recovery attempted seven V3-style weak fallbacks and
+  certified all seven, leaving zero final fallbacks and zero recovery failures.
+  However, two native selections failed earlier at
+  `scaling_min_linf_not_solved`, one for each current/core reference family.
+  Neither complete family could be aggregated, so Pareto master-row count was
+  zero and the reference-round/selection gates failed.
+- `(4,4)` was scenario-AC-infeasible, so zero tap remained the incumbent. The
+  interval `[6058.215875377309, 8215.306207099226]` had `26.256968%` gap,
+  failing the registered 20% pilot gate despite strong transfer away from the
+  positive-positive weak region.
+- Artifact SHA-256 is
+  `afcf3f295b57b1cdf1e6f62e8995978168c3bbf48ccf91f0a91490df65a72a88`.
+  V4 is frozen `PARTIAL / NOT COMPLETE`; heavy M, B2, and finalizer remain
+  `NOT AUTHORIZED`. This result supports exact fractional-transfer and native
+  fallback-recovery subclaims only, not complete physical closure.

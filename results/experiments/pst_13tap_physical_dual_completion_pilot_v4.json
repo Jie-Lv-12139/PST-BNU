@@ -1,0 +1,469 @@
+{
+  "authorization": "NO_GO",
+  "base_physical_preregistration_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+  "checks": {
+    "baseline_family_present": true,
+    "combined_access_bounded": true,
+    "fractional_family_exact": true,
+    "fractional_workers_exact": true,
+    "integrated_kocuk_luo_pass": true,
+    "leaf_certificate_failures_zero": true,
+    "leaf_solver_failures_zero": true,
+    "leaf_time_limits_zero": true,
+    "maximum_transfer_lift": true,
+    "median_transfer_lift": true,
+    "no_cartesian_materialization": true,
+    "no_exhaustive_truth": true,
+    "pareto_family_present": false,
+    "partition_reference_failures_zero": false,
+    "partition_selection_failures_zero": false,
+    "partition_selection_fallbacks_zero": true,
+    "pilot_gap_bounded": false,
+    "pilot_lb_reaches_v1_fraction": true,
+    "positive_transfer_coverage": true,
+    "selection_recovery_failures_zero": true,
+    "strict_luo_pass": true,
+    "unvisited_target_count_sufficient": true,
+    "worker_failures_zero": true,
+    "zero_first_anchor_applied": true
+  },
+  "claim_scope": "DEVELOPMENT_DUAL_COMPLETION_ONLY",
+  "effective_solver_configuration": {
+    "ac_solver_threads_per_worker": 1,
+    "comparison_core_budget": 4,
+    "fractional_reanchor_interaction_order": 1,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [
+      0,
+      0
+    ],
+    "leaf_parametric_wall_fraction": 0.4,
+    "max_iterations": 2,
+    "max_spatial_nodes": 31,
+    "max_wall_seconds": 1800.0,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "partition_reference_max_rounds": 1,
+    "partition_transfer_mode": "full",
+    "perspective_anchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "purpose": "one_shot_dual_completion_go_no_go_before_heavy_run",
+    "relative_gap_tolerance": 0.0,
+    "require_branching_certificate": false,
+    "scenario_parallel_backend": "spawn_process",
+    "scenario_parallel_workers": 4,
+    "spatial_continuation_wall_fraction": 0.25,
+    "use_leaf_parametric_cuts": true
+  },
+  "input_firewall": {
+    "comparator_artifact_opened": false,
+    "exhaustive_truth_opened": false,
+    "v3_aggregate_failure_evidence_opened": true,
+    "v3_optimizer_information_opened": false
+  },
+  "original_physical_go_authorization": "GO",
+  "original_physical_go_gate_path": "results/experiments/pst_13tap_physical_go_gate_v1.json",
+  "original_physical_go_gate_sha256": "bdc8e4fc8adaabc87aa11d2305d6203386d07ea6f11f7017f766bdabe5cd4c4a",
+  "preregistration_path": "experiments/pst_13tap_physical_dual_completion_v4_preregistration.json",
+  "preregistration_sha256": "ae753a65beaf45bee9960f3786c5170c6d96310a84118df636a9e75bd9fb615b",
+  "schema_version": "pst_13tap_physical_dual_completion_pilot_v4",
+  "solver_result": {
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false,
+    "baseline_rows": 1,
+    "best_tap_vector": [
+      0,
+      0
+    ],
+    "combined_distinct_taps": 3,
+    "evaluated_tap_vectors": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "fractional_rows": 27,
+    "fractional_scenario_workers_effective": 4,
+    "initial_tap_vector": [
+      0,
+      0
+    ],
+    "integrated_kocuk_luo_status": "PASS",
+    "iterations": [
+      {
+        "generated_cut_source": "luo_selected_perspective_dual_cut+luo_bnu_cglp_m_root_first+luo_bnu_cglp_m_leaf_parametric_raw_fallback_refinement+luo_bnu_cglp_m_partition_core_reanchored_baseline+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_0+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_1+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_2+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_3+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_4+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_5+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_6+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_7+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_8+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_9+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_10+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_11+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_12+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_0+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_1+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_2+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_3+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_4+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_5+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_6+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_7+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_8+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_9+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_10+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_11+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_12",
+        "incumbent_upper_bound": 8215.306207099226,
+        "iteration": 1,
+        "lower_cut_probabilities": [
+          0.25,
+          0.30000000000000004,
+          0.25,
+          0.19999999999999996
+        ],
+        "master_lower_bound": 6054.398242525674,
+        "relative_gap": 0.2630343787680381,
+        "scenario_lower_bounds": [
+          8208.533352047283,
+          8225.79786315454,
+          8224.852035353337,
+          8196.12718641152
+        ],
+        "scenario_oracle_batch_wall_seconds": 204.82454183290247,
+        "scenario_oracle_work_seconds": 409.6520023329649,
+        "scenario_parallel_workers_effective": 4,
+        "scenario_upper_bounds": [
+          8208.515471225459,
+          8225.796719262433,
+          8224.85098837989,
+          8196.127882095789
+        ],
+        "selected_tap_vector": [
+          0,
+          0
+        ],
+        "upper_bound_probabilities": [
+          0.25,
+          0.30000000000000004,
+          0.25,
+          0.19999999999999996
+        ]
+      },
+      {
+        "generated_cut_source": "luo_ac_infeasibility_no_good",
+        "incumbent_upper_bound": 8215.306207099226,
+        "iteration": 2,
+        "lower_cut_probabilities": [],
+        "master_lower_bound": 6058.215875377309,
+        "relative_gap": 0.262569681195556,
+        "scenario_lower_bounds": [
+          7831.126104351315,
+          7369.222722155428,
+          7393.385900201134,
+          null
+        ],
+        "scenario_oracle_batch_wall_seconds": 169.78092870907858,
+        "scenario_oracle_work_seconds": 512.4344669579295,
+        "scenario_parallel_workers_effective": 4,
+        "scenario_upper_bounds": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "selected_tap_vector": [
+          4,
+          4
+        ],
+        "upper_bound_probabilities": []
+      }
+    ],
+    "leaf_certificate_failures": 0,
+    "leaf_solver_failures": 0,
+    "leaf_time_limits": 0,
+    "lower_bound": 6058.215875377309,
+    "oracle_policy": "initial_tap_then_master_selected_with_inherited_partition_reference_screening_full",
+    "pareto_rows": 0,
+    "partition_failure_reasons": [
+      "incomplete_reference_family:current_master",
+      "incomplete_reference_family:product_simplex_core"
+    ],
+    "partition_reference_failures": 1,
+    "partition_reference_tap_vectors": [
+      [
+        6,
+        5
+      ]
+    ],
+    "partition_selection_failure_reasons": [
+      "current_master:scaling_min_linf_not_solved",
+      "product_simplex_core:scaling_min_linf_not_solved"
+    ],
+    "partition_selection_failures": 2,
+    "partition_selection_fallback_reasons": [],
+    "partition_selection_fallbacks": 0,
+    "reanchor_model_builds": 36,
+    "reanchor_refined_cuts": 0,
+    "reanchor_refinement_solves": 0,
+    "reanchor_reoptimizations": 504,
+    "reanchor_solver_recovered_cuts": 0,
+    "reanchor_solver_recovery_attempts": 0,
+    "reanchor_solver_recovery_failures": 0,
+    "relative_gap": 0.262569681195556,
+    "relative_gap_percent": 26.2569681195556,
+    "selection_recovered": 7,
+    "selection_recovery_attempted": 7,
+    "selection_recovery_failures": 0,
+    "status": "PARTIAL",
+    "strict_luo_status": "PASS",
+    "termination_reason": "iteration_limit",
+    "upper_bound": 8215.306207099226,
+    "wall_seconds": 1287.3629490829771,
+    "worker_failures": 0
+  },
+  "status": "PARTIAL_DUAL_COMPLETION_TRANSFER_PILOT",
+  "transfer_metrics": {
+    "maximum_unvisited_lift": 26550.914829091336,
+    "median_unvisited_lift": 3639.3539236069473,
+    "positive_lift_fraction": 0.8260869565217391,
+    "positive_unvisited_count": 19,
+    "target_count": 25,
+    "target_rows": [
+      {
+        "base_master_value": 8215.306856964044,
+        "full_transfer_value": 8215.306856964044,
+        "tap_vector": [
+          0,
+          0
+        ],
+        "touched": true,
+        "transfer_lift": 0.0
+      },
+      {
+        "base_master_value": 6063.762181322662,
+        "full_transfer_value": 6063.762181322662,
+        "tap_vector": [
+          4,
+          0
+        ],
+        "touched": false,
+        "transfer_lift": 0.0
+      },
+      {
+        "base_master_value": 6063.762181322662,
+        "full_transfer_value": 7868.011633848124,
+        "tap_vector": [
+          -4,
+          0
+        ],
+        "touched": false,
+        "transfer_lift": 1804.2494525254615
+      },
+      {
+        "base_master_value": 6063.762181322662,
+        "full_transfer_value": 6063.762181322662,
+        "tap_vector": [
+          6,
+          0
+        ],
+        "touched": false,
+        "transfer_lift": 0.0
+      },
+      {
+        "base_master_value": 6063.762181322662,
+        "full_transfer_value": 9703.11610492961,
+        "tap_vector": [
+          -6,
+          0
+        ],
+        "touched": false,
+        "transfer_lift": 3639.3539236069473
+      },
+      {
+        "base_master_value": 6058.215875394082,
+        "full_transfer_value": 7137.126666126416,
+        "tap_vector": [
+          0,
+          4
+        ],
+        "touched": false,
+        "transfer_lift": 1078.9107907323341
+      },
+      {
+        "base_master_value": 6059.509607455113,
+        "full_transfer_value": 7371.4048752835915,
+        "tap_vector": [
+          0,
+          -4
+        ],
+        "touched": false,
+        "transfer_lift": 1311.8952678284786
+      },
+      {
+        "base_master_value": 6048.796213379902,
+        "full_transfer_value": 22563.445612438598,
+        "tap_vector": [
+          0,
+          6
+        ],
+        "touched": false,
+        "transfer_lift": 16514.649399058697
+      },
+      {
+        "base_master_value": 6051.64641293938,
+        "full_transfer_value": 32599.73578010481,
+        "tap_vector": [
+          0,
+          -6
+        ],
+        "touched": false,
+        "transfer_lift": 26548.08936716543
+      },
+      {
+        "base_master_value": 6058.215875381723,
+        "full_transfer_value": 6058.215875381723,
+        "tap_vector": [
+          4,
+          4
+        ],
+        "touched": true,
+        "transfer_lift": 0.0
+      },
+      {
+        "base_master_value": 6059.509607455113,
+        "full_transfer_value": 6249.847276112065,
+        "tap_vector": [
+          4,
+          -4
+        ],
+        "touched": false,
+        "transfer_lift": 190.3376686569518
+      },
+      {
+        "base_master_value": 6058.215875394082,
+        "full_transfer_value": 7984.274478108712,
+        "tap_vector": [
+          -4,
+          4
+        ],
+        "touched": false,
+        "transfer_lift": 1926.05860271463
+      },
+      {
+        "base_master_value": 6059.509607455113,
+        "full_transfer_value": 8188.257233845335,
+        "tap_vector": [
+          -4,
+          -4
+        ],
+        "touched": false,
+        "transfer_lift": 2128.7476263902217
+      },
+      {
+        "base_master_value": 6048.796213336715,
+        "full_transfer_value": 22504.939954976824,
+        "tap_vector": [
+          6,
+          6
+        ],
+        "touched": false,
+        "transfer_lift": 16456.14374164011
+      },
+      {
+        "base_master_value": 6051.64641293938,
+        "full_transfer_value": 32541.23019047473,
+        "tap_vector": [
+          6,
+          -6
+        ],
+        "touched": false,
+        "transfer_lift": 26489.58377753535
+      },
+      {
+        "base_master_value": 6048.796213368589,
+        "full_transfer_value": 22567.436007584212,
+        "tap_vector": [
+          -6,
+          6
+        ],
+        "touched": false,
+        "transfer_lift": 16518.639794215625
+      },
+      {
+        "base_master_value": 6051.64641293938,
+        "full_transfer_value": 32602.561242030715,
+        "tap_vector": [
+          -6,
+          -6
+        ],
+        "touched": false,
+        "transfer_lift": 26550.914829091336
+      },
+      {
+        "base_master_value": 6058.21587537338,
+        "full_transfer_value": 6058.21587537338,
+        "tap_vector": [
+          6,
+          4
+        ],
+        "touched": false,
+        "transfer_lift": 0.0
+      },
+      {
+        "base_master_value": 6059.509607455113,
+        "full_transfer_value": 6059.509607455113,
+        "tap_vector": [
+          6,
+          -4
+        ],
+        "touched": false,
+        "transfer_lift": 0.0
+      },
+      {
+        "base_master_value": 6058.215875394082,
+        "full_transfer_value": 9516.463319643652,
+        "tap_vector": [
+          -6,
+          4
+        ],
+        "touched": false,
+        "transfer_lift": 3458.2474442495695
+      },
+      {
+        "base_master_value": 6059.509607455113,
+        "full_transfer_value": 9790.321179807095,
+        "tap_vector": [
+          -6,
+          -4
+        ],
+        "touched": false,
+        "transfer_lift": 3730.8115723519822
+      },
+      {
+        "base_master_value": 6048.796213349522,
+        "full_transfer_value": 22523.896415697047,
+        "tap_vector": [
+          4,
+          6
+        ],
+        "touched": false,
+        "transfer_lift": 16475.100202347523
+      },
+      {
+        "base_master_value": 6051.64641293938,
+        "full_transfer_value": 32560.18662932703,
+        "tap_vector": [
+          4,
+          -6
+        ],
+        "touched": false,
+        "transfer_lift": 26508.54021638765
+      },
+      {
+        "base_master_value": 6048.796213380776,
+        "full_transfer_value": 22567.436004764168,
+        "tap_vector": [
+          -4,
+          6
+        ],
+        "touched": false,
+        "transfer_lift": 16518.639791383393
+      },
+      {
+        "base_master_value": 6051.64641293938,
+        "full_transfer_value": 32602.56124090174,
+        "tap_vector": [
+          -4,
+          -6
+        ],
+        "touched": false,
+        "transfer_lift": 26550.914827962362
+      }
+    ],
+    "unvisited_target_count": 23
+  }
+}
