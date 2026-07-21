@@ -120,9 +120,10 @@ The following predictable reviewer objections were checked and repaired:
 
 No new P0 issue remains. The principal residual P1 objection is limited
 external validity, already disclosed rather than hidden. P2 presentation work
-remains: insert author/funding/repository metadata, run a clean public-artifact
-smoke reproduction, and obtain one independent power-systems review plus one
-global-optimization review before submission.
+remains: insert author/funding/repository metadata, repeat the passed local
+clean-clone reproduction after publication of the remote repository, and
+obtain one independent power-systems review plus one global-optimization review
+before submission.
 
 ## Verification Record
 
@@ -140,7 +141,8 @@ global-optimization review before submission.
    metadata.
 2. Ask independent human reviewers to challenge the power-system scenario
    relevance and the global lower-bound proof, using this report as a checklist.
-3. Run the documented release smoke path from a clean public checkout and
-   record only reproducibility defects, not new scientific tuning.
+3. Repeat the documented and locally passed clean-clone smoke path from the
+   final public remote, recording only reproducibility defects rather than new
+   scientific tuning.
 4. Submit without another heavy experiment unless a reviewer names a concrete
    unsupported claim that the frozen evidence cannot answer.

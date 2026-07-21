@@ -5523,3 +5523,38 @@ large run for a valid decomposition.
 - The next leverage is external human review and release metadata, not another
   heavy optimization run. Author, affiliation, funding, conflict, public
   repository, and clean-checkout reproduction fields remain submission tasks.
+
+## 2026-07-21 Clean-Clone Release Reproduction
+
+- A local `--no-hardlinks` clone at commit `04e7653d` was created outside the
+  working tree. It contains Git history and all committed files but none of the
+  source worktree's untracked experiment outputs, caches, or local virtual
+  environment.
+- From that clone, the manifest builder returned
+  `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA` and
+  regenerated the exact sealed JSON and Markdown hashes
+  `319605bb...708df` and `cd353979...7457`; the clone remained Git-clean.
+- The clean clone passed 35 release/claim tests plus 7 subtests. A separate
+  solver-backed mainline run passed 154 tests and 417 subtests in 692.24 seconds
+  with the one recorded non-fatal Clarabel accuracy warning. This run exercises
+  the Luo loop, factorized CGLP, leaf parameterization, Kocuk spatial solver,
+  pOBBT validity, and perspective bridge without reoptimizing a publication
+  case.
+- The manuscript built from the clean clone to a 12-page letter-size PDF. Its
+  final log contains no undefined citation/reference, duplicate definition, or
+  overfull box. No source, evidence, or manuscript claim changed during this
+  reproduction.
+- The audit exposed a genuine public-release usability gap: no top-level README
+  identified the environment, fast manifest gate, solver-backed gate,
+  manuscript command, status boundary, or heavy-run policy, and pytest was not
+  separately pinned. `README.md`, `requirements-test.txt`, and focused guard
+  tests now supply that release surface without changing the frozen scientific
+  architecture or evidence manifest.
+- Because the manifest builder deliberately rechecks the exact M4 hardware,
+  Git history, and solver versions, it is not the right first command on an
+  arbitrary reviewer machine. A standard-library-only, read-only verifier now
+  checks both sealed manifest hashes, all 38 frozen files, semantic statuses,
+  and the E14 split boundary while explicitly making no current-platform
+  reexecution claim. Missing evidence files are covered by a negative test.
+- The local clean-clone action is complete. It must be repeated from the final
+  public remote after the user supplies repository metadata and a license.
