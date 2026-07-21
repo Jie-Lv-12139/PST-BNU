@@ -1,0 +1,8 @@
+{
+  "authorization": "NO_GO",
+  "base_physical_preregistration_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+  "pilot_artifact_sha256": "2a5f552ad65bd9390844b409f896088cba5fdff43b6d543c3851c43cbdeebc9b",
+  "preregistration_sha256": "4759f85fda8a50a2437364f3b917bfe784cbd09d45e6cf6092c5b203707b210c",
+  "scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+  "schema_version": "pst_13tap_physical_transfer_go_gate_v2"
+}

@@ -5127,3 +5127,28 @@ large run for a valid decomposition.
   recursive conversion of nonfinite trace values to JSON `null` is covered by
   regression testing; all solver controls remain byte-for-byte unchanged. The
   pilot is not automatically retried, and heavy M remains unauthorized.
+
+## 2026-07-21 Physical Closure V2 Transfer Pilot Result
+
+- After explicit user authorization, `PILOT-1` reran the byte-for-byte frozen
+  solver protocol with only the tested report serializer changed. It completed
+  normally in `487.0713297079783 s`, wrote strict JSON/Markdown/Boolean-gate
+  artifacts, and returned `NO_GO` rather than an operational failure.
+- The master selected `(0,6)` and `(-1,6)`. Each selected vector had at least
+  one AC-infeasible scenario, so the strict Luo path correctly added an
+  infeasibility no-good and did not enter feasible recourse. Consequently the
+  intended full pure-transfer path had no eligible anchor: exact fractional,
+  inherited baseline, and native Pareto row counts were `0/0/0`.
+- The run retained LB `6048.796213368589`, produced no feasible incumbent or
+  finite gap, and ended at the two-iteration cap with strict Luo and integrated
+  Kocuk-Luo both `PARTIAL`. It touched only `2/169` joint taps, materialized no
+  Cartesian product, used no exhaustive truth, and recorded zero worker, leaf,
+  reference-selection, certificate, timeout, or fallback failures.
+- All 24 unvisited preregistered transfer targets had zero lift. Thus the
+  transfer-family activation, transfer-strength, finite-gap, and closure gates
+  fail even though the access, lower-bound fraction, nonenumeration, and
+  failure-free gates pass.
+- Per the preregistered decision rule there is no heavy retry: heavy M, B2, and
+  finalization remain `NOT AUTHORIZED`. V2 is frozen as
+  `PARTIAL / NOT COMPLETE`; this result does not support realistic far-tap
+  value or scalable nonenumerative closure.

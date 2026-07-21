@@ -3713,19 +3713,24 @@ The current status is deliberately split:
   `100/169` vectors. B2/finalization were deliberately not run, so no physical
   far-tap-value or nonenumerative-closure claim is made. All current one-degree
   rows remain theory-closure evidence only.
-- physical-closure V2 pure-transfer recovery: `PREREGISTERED / NOT RUN`. The
+- physical-closure V2 pure-transfer recovery: `NO_GO / PARTIAL`. The
   V1 effective configuration is now diagnosed: despite the `full` mode label,
   `partition_reference_max_rounds=0` and a missing fractional-reanchor order
   left inherited baseline, native Pareto, and exact fractional transfer counts
   at zero. V2 changes no physical equation or solver ownership; it explicitly
   activates one strict-fractional order (`1+13+13=27` rows) and bounded native
-  current/core reference rounds. A two-iteration transfer-strength gate must
-  pass before any new heavy M run. Its first invocation completed the solver
-  but emitted no artifact because strict JSON reporting rejected a temporary
-  infinite iteration incumbent; this is
-  `SERIALIZATION_FAILURE_NO_RESULT`, not a GO/NO_GO result. The report-only fix
-  is tested, and heavy M remains unauthorized pending an explicitly approved
-  unchanged pilot retry.
+  current/core reference rounds. `PILOT-0` completed the solver but emitted no
+  artifact because strict JSON reporting rejected a temporary infinite
+  iteration incumbent. After the report-only fix, the explicitly authorized
+  unchanged `PILOT-1` returned a valid `NO_GO`: its two selected taps `(0,6)`
+  and `(-1,6)` both hit scenario AC infeasibility, so only valid infeasibility
+  no-good rows were generated. The feasible-recourse path was never reached;
+  fractional/baseline/Pareto counts stayed `0/0/0`, all 24 unvisited target
+  lifts were zero, no incumbent or gap existed, and strict/integrated statuses
+  remained `PARTIAL`. Access was only `2/169`, the lower-bound and all failure-
+  free/nonenumeration checks passed, but this cannot establish cut transfer.
+  Under the preregistered stop rule, heavy M, B2, and finalization are not
+  authorized and V2 is frozen `PARTIAL / NOT COMPLETE`.
 
 The main remaining gates are:
 
@@ -3798,13 +3803,12 @@ The main remaining gates are:
    firewalled B2 comparator is consequently not launched; it could not repair
    those M failures. This protocol is frozen as `PARTIAL / NOT COMPLETE`, and
    it is not inferred from the frozen one-degree theory rows.
-   A separate V2 protocol is now preregistered on a new Git branch. It treats
-   V1 as development evidence and tests only the previously inactive pure
-   transfer controls. Heavy M remains unauthorized until a bounded pilot
-   proves strict/integrated certificate completion, exactly 27 fractional
-   rows, native baseline/Pareto activation, broad lift on preregistered
-   unvisited targets, and no more than three combined touches. Pilot failure
-   freezes V2 without a heavy retry.
+   The separate V2 protocol tested only the previously inactive pure-transfer
+   controls. Its unchanged authorized `PILOT-1` returned `NO_GO`: both selected
+   taps were scenario-AC-infeasible, the feasible-recourse transfer families
+   never activated, and their unvisited-target lift was zero. The protocol is
+   now frozen without a heavy retry; heavy M, B2, and finalization remain
+   unauthorized.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final
