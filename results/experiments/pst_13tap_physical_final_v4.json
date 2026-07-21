@@ -1,0 +1,343 @@
+{
+  "b2_evidence_path": "results/experiments/pst_13tap_physical_final_b2_v4.json",
+  "b2_evidence_sha256": "03c7b3e654feb0d26ecc335caffd9073abb25764ba6c059dec4bccd345d3669c",
+  "b2_tap_vector": [
+    4,
+    -5
+  ],
+  "certified_benefit": {
+    "absolute": -681.8240799153427,
+    "benefit_to_gap_ratio": -3484533.8931172434,
+    "definition": "zero_original_ac_lower_minus_selected_m_original_ac_upper",
+    "m_certificate_width": 0.00019567153049138142,
+    "selected_m_original_ac_upper_bound": 6721.195815958052,
+    "zero_original_ac_lower_bound": 6039.371736042709
+  },
+  "claim_scope": "THIRTEEN_POSITION_FINAL_PHYSICAL_EVIDENCE",
+  "diagnostics": {
+    "b2_relative_gap_percent": null,
+    "m_b2_interval_overlap": false,
+    "m_b2_tap_agreement": false,
+    "m_baseline_rows": 6,
+    "m_combined_access_fraction": 0.22485207100591717,
+    "m_combined_distinct_taps": 38,
+    "m_fractional_rows": 27,
+    "m_pareto_rows": 10,
+    "m_partition_reference_failures": 2,
+    "m_relative_gap_percent": 2.9112606721976586e-06
+  },
+  "fresh_original_ac_audit": {
+    "ac_oracle_calls": 12,
+    "audit_kind": "TRUTH",
+    "best_feasible_tap_vector": [
+      4,
+      0
+    ],
+    "budget_policy": "PER_TAP_SCENARIO",
+    "certified_truth_objective": null,
+    "certified_truth_tap_vector": null,
+    "coverage_status": "COMPLETE",
+    "eliminated_tap_vectors": [
+      [
+        4,
+        -5
+      ]
+    ],
+    "gap_percent": 32.86356489971415,
+    "global_gap_tolerance": 0.01,
+    "lower_bound": 4512.3712669438055,
+    "nominal_probabilities": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "objective_gap_closed": false,
+    "parallel_backend": "spawn_process",
+    "parallel_workers_effective": 4,
+    "parallel_workers_requested": 4,
+    "physical_tolerance": 1e-06,
+    "relative_gap": 0.3286356489971415,
+    "scenario_load_multipliers": [
+      1.0,
+      1.0000000000000002,
+      1.0000000000000002,
+      1.0
+    ],
+    "scenario_names": [
+      "congestion_nominal",
+      "congestion_profile_a",
+      "congestion_profile_a_interpolated",
+      "congestion_profile_b"
+    ],
+    "solver_threads_per_worker": 1,
+    "status": "PARTIAL",
+    "surviving_tap_vectors": [
+      [
+        0,
+        0
+      ],
+      [
+        4,
+        0
+      ]
+    ],
+    "tap_identity_certified": false,
+    "tap_rows": [
+      {
+        "ac_balance_residual": 1.2329349753631163e-12,
+        "gap_percent": 26.486346536617262,
+        "lower_bound": 6039.371736042709,
+        "lower_worst_case_probabilities": [
+          0.30000000000000004,
+          0.25,
+          0.25,
+          0.19999999999999996
+        ],
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 3600.002300977707,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": 1.2329349753631163e-12,
+            "gap_percent": 0.20572501943179003,
+            "load_multiplier": 1.0,
+            "lower_bound": 8191.6285011772225,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0008199214935,
+            "scenario_name": "congestion_nominal",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8208.515471225463
+          },
+          {
+            "ac_balance_residual": 7.403978048109973e-13,
+            "gap_percent": 39.04960852787443,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": 5013.655302091724,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.000529050827,
+            "scenario_name": "congestion_profile_a",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8225.796719262447
+          },
+          {
+            "ac_balance_residual": 1.1399172504850537e-12,
+            "gap_percent": 34.92815053059614,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": 5352.062654241348,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.00044298172,
+            "scenario_name": "congestion_profile_a_interpolated",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8224.850988379907
+          },
+          {
+            "ac_balance_residual": 6.043373780063609e-13,
+            "gap_percent": 39.57795004822414,
+            "load_multiplier": 1.0,
+            "lower_bound": 4952.26848303137,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0005090236664,
+            "scenario_name": "congestion_profile_b",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 8196.127882095829
+          }
+        ],
+        "solver_status": "COMPLETE",
+        "tap_vector": [
+          0,
+          0
+        ],
+        "upper_bound": 8215.306207099242,
+        "upper_worst_case_probabilities": [
+          0.25,
+          0.30000000000000004,
+          0.25,
+          0.19999999999999996
+        ]
+      },
+      {
+        "ac_balance_residual": 3.2741978648256295e-11,
+        "gap_percent": 32.86356489971415,
+        "lower_bound": 4512.3712669438055,
+        "lower_worst_case_probabilities": [
+          0.25,
+          0.30000000000000004,
+          0.25,
+          0.19999999999999996
+        ],
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 3600.001678943634,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": 3.2571448243999914e-11,
+            "gap_percent": 46.4721654091406,
+            "load_multiplier": 1.0,
+            "lower_bound": 3589.756447477028,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0003840923309,
+            "scenario_name": "congestion_nominal",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 6706.336011750468
+          },
+          {
+            "ac_balance_residual": 3.2741978648256295e-11,
+            "gap_percent": 0.4134400389565506,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": 6699.408090758717,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.0002899169922,
+            "scenario_name": "congestion_profile_a",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 6727.221116362901
+          },
+          {
+            "ac_balance_residual": 3.251447427673185e-11,
+            "gap_percent": 46.08136251599224,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": 3626.612238713537,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.000571012497,
+            "scenario_name": "congestion_profile_a_interpolated",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 6726.0828684500575
+          },
+          {
+            "ac_balance_residual": 3.251714378229621e-11,
+            "gap_percent": 48.03896920712479,
+            "load_multiplier": 1.0,
+            "lower_bound": 3492.283340842747,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 900.000433921814,
+            "scenario_name": "congestion_profile_b",
+            "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+            "upper_bound": 6720.966246346294
+          }
+        ],
+        "solver_status": "COMPLETE",
+        "tap_vector": [
+          4,
+          0
+        ],
+        "upper_bound": 6721.195815958052,
+        "upper_worst_case_probabilities": [
+          0.19999999999999996,
+          0.30000000000000004,
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "ac_balance_residual": null,
+        "gap_percent": null,
+        "lower_bound": null,
+        "lower_worst_case_probabilities": [],
+        "max_limit_violation": null,
+        "physical_status": "ROBUST_INFEASIBLE",
+        "runtime_seconds": 30.299132347106934,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 6.3807971477508545,
+            "scenario_name": "congestion_nominal",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 11.612107992172241,
+            "scenario_name": "congestion_profile_a",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0000000000000002,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 6.559812068939209,
+            "scenario_name": "congestion_profile_a_interpolated",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.0,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 5.746415138244629,
+            "scenario_name": "congestion_profile_b",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          }
+        ],
+        "solver_status": "ROBUST_INFEASIBLE",
+        "tap_vector": [
+          4,
+          -5
+        ],
+        "upper_bound": null,
+        "upper_worst_case_probabilities": []
+      }
+    ],
+    "tap_separation_tolerance": 1e-06,
+    "termination_reason": "global_gap_open",
+    "total_variation_radius": 0.1,
+    "total_variation_radius_convention": "l1_probability_distance",
+    "upper_bound": 6721.195815958052,
+    "wall_seconds": 1812.0725266670343,
+    "winner_dominance_margin": -681.8240799153427,
+    "work_seconds": 7230.303112268448
+  },
+  "integrity_checks": {
+    "b2_artifact_complete": false,
+    "b2_firewall": true,
+    "finite_b2_interval": false,
+    "finite_m_interval": true,
+    "m_artifact_complete": false,
+    "m_firewall": true,
+    "physical_model_matches": true,
+    "shared_preregistration_hash": true
+  },
+  "m_evidence_path": "results/experiments/pst_13tap_physical_final_m_v4.json",
+  "m_evidence_sha256": "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673",
+  "m_tap_vector": [
+    4,
+    0
+  ],
+  "preregistration_path": "experiments/pst_13tap_physical_final_v4_preregistration.json",
+  "preregistration_sha256": "63bbe1790725bb0404ba2635ec21e1c6fdecb51b484e8d3dc09ae153f4a09962",
+  "schema_version": "pst_13tap_physical_final_v4",
+  "scientific_checks": {
+    "benefit_exceeds_certified_gap": false,
+    "factorized_nonenumeration": true,
+    "far_tap_selection": true,
+    "integrated_kocuk_luo": false,
+    "original_ac": false,
+    "strict_luo": false
+  },
+  "status": "PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE"
+}

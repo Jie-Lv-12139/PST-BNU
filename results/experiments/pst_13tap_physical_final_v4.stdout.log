@@ -1,0 +1,43 @@
+Traceback (most recent call last):
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/finalize_pst_13tap_physical_final_v4.py", line 389, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/finalize_pst_13tap_physical_final_v4.py", line 203, in main
+    ac_audit = _fresh_ac_audit(physical, unique_taps, config)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/finalize_pst_13tap_physical_final_v4.py", line 73, in _fresh_ac_audit
+    return run_pglib_robust_ac_audit(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_robust_ac_audit.py", line 412, in run_pglib_robust_ac_audit
+    _validate_audit_controls(
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_robust_ac_audit.py", line 617, in _validate_audit_controls
+    raise ValueError("robust AC baseline requires exactly one tap")
+ValueError: robust AC baseline requires exactly one tap
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "b2_tap_vector": [
+    4,
+    -5
+  ],
+  "benefit_to_gap_ratio": -3484533.8931172434,
+  "conservative_benefit": -681.8240799153427,
+  "diagnostic_pareto_rows": 10,
+  "m_certificate_width": 0.00019567153049138142,
+  "m_tap_vector": [
+    4,
+    0
+  ],
+  "output": "results/experiments/pst_13tap_physical_final_v4.json",
+  "status": "PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE"
+}

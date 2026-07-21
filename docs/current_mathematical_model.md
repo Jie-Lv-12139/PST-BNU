@@ -3856,6 +3856,17 @@ audit is physically valid but remains wide under the frozen AC audit budget.
 Thus B2 is `PARTIAL_FINAL_B2_V4`; this independent negative result is evidence
 against comparator closure, not a reason to reinterpret the M interval.
 
+The finalizer is now complete after a logged execution-only correction from
+the one-tap `BASELINE` audit label to the existing multi-tap `TRUTH` audit
+label. No equation, tap, time budget, tolerance, solver, or gate changed. Fresh
+AC rows physically validate zero and M `(4,0)` and prove B2 `(4,-5)` robust
+infeasible. Their lower bounds remain too weak for the registered global-value
+test: `L_0^AC=6039.371736042709`, `U_(4,0)^AC=6721.195815958052`, so the
+conservative benefit is `-681.824079915343`, below the M width
+`0.000195671530491`. The final six-gate vector is therefore
+`(PASS, FAIL, FAIL, FAIL, PASS, FAIL)` in the registered order. The correct
+claim remains `PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE / NOT COMPLETE`.
+
 The main remaining gates are:
 
 1. **Comparator consolidation.** Scheme-A B1 certifies unique case30 tap

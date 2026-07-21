@@ -5347,3 +5347,37 @@ large run for a valid decomposition.
   `allow_nan=False`. The frozen source hash is left unchanged and the expensive
   solver work is not repeated merely to repair stdout formatting. The raw log
   records this operational serializer failure explicitly.
+
+## 2026-07-21 Final Physical V4-Path Finalizer Result
+
+- The frozen finalizer first stopped before any AC solve because its helper
+  passed three taps to the library's one-tap-only `BASELINE` audit mode. The
+  frozen file and registration hash were not changed. The logged recovery
+  invocation replaced only that runtime label with the library's existing
+  multi-tap `TRUTH` mode; it solved the same zero, M, and B2 taps with the same
+  original-AC equations, 900-second per-tap-scenario budgets, four workers,
+  one solver thread per worker, tolerances, and six scientific gates.
+- The fresh audit confirms physical feasibility of zero and M `(4,0)` with
+  residuals at most `3.2742e-11` and zero limit violation. It independently
+  reconfirms B2 `(4,-5)` as robust infeasible in all four scenarios. Neither
+  feasible tap closes its original-AC lower bound to one percent: zero has
+  `[6039.371736042709,8215.306207099242]` and M has
+  `[4512.3712669438055,6721.195815958052]` under the frozen audit budget.
+- The preregistered conservative benefit is therefore
+  `6039.371736042709 - 6721.195815958052 = -681.824079915343`, versus the M
+  certificate width `0.000195671530491`. The benefit gate fails. This does not
+  assert that the feasible M point is more expensive than the feasible zero
+  point; it states only that the required lower-versus-upper global certificate
+  is absent.
+- Final scientific checks are: far tap `PASS`, factorized nonenumeration
+  `PASS`, original AC `FAIL`, strict Luo `FAIL`, integrated Kocuk--Luo `FAIL`,
+  and benefit over certified gap `FAIL`. Integrity also records the already
+  partial M/B2 statuses and missing finite B2 upper bound. M/B2 taps disagree,
+  their intervals do not overlap, M access is `38/169`, and the ten Pareto rows
+  remain diagnostics only.
+- The final status is
+  `PARTIAL_13TAP_FINAL_PHYSICAL_V4_EVIDENCE / NOT COMPLETE`. The V4 transfer
+  path has supplied strong cross-tap and nonenumeration evidence, but this
+  final case does not support a strict realistic-PST physical-value closure or
+  a complete Transactions claim. No post-hoc solver, selector, fallback,
+  threshold, or physical-model change is made.
