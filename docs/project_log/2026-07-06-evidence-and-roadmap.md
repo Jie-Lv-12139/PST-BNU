@@ -5207,3 +5207,30 @@ large run for a valid decomposition.
   remain `NOT AUTHORIZED`. Any next protocol must target solver-backed
   fractional/reference dual completion and cross-point cut geometry, not add a
   hybrid master, alter physics, or merely increase iterations.
+
+## 2026-07-21 Physical Closure V4 Dual-Completion Preregistration
+
+- V3 isolated two concrete solver-backed blockers: four fractional scenario
+  pools shared one sequential wall budget, and ten native weighted dual
+  selections fell back to valid but weak min-Linf rows. It nevertheless proved
+  the zero-first feasible anchor, strict Luo, integrated Kocuk-Luo, and bounded
+  `3/169` access paths.
+- V4 changes only execution of existing mathematics. Independent scenario
+  fractional pools now run concurrently under one deadline. A weak certified
+  `reference_dual_feasible` fallback is retried in the same built SOCP with the
+  existing `reference_then_linf` source-optimal KKT Pareto selector. Baseline
+  rows remain mandatory; an uncertified recovery retains the original valid
+  fallback and records a failure.
+- The physical case, scenarios, 13 positions, 2.5-degree step, `+/-15`-degree
+  range, zero tap cost, factorized master, Kocuk spatial B&B, Luo CGLP, Gurobi
+  OBBT, Clarabel leaf duals, tolerances, and zero-first policy are unchanged.
+  Hybrid/B2 master embeddings, surrogates, Cartesian materialization, and
+  exhaustive truth remain forbidden.
+- The one-shot pilot keeps the V3 two-iteration/1800-second scope and four-core
+  budget. Its stronger gate requires four effective fractional workers,
+  exactly 27 fractional rows, complete baseline/Pareto families, no remaining
+  fallback or recovery failure, broad unvisited lift, strict/integrated pass,
+  bounded gap/LB/access, and all nonenumeration certificates.
+- Registration SHA-256:
+  `ae753a65beaf45bee9960f3786c5170c6d96310a84118df636a9e75bd9fb615b`.
+  Pilot is `NOT RUN`; heavy M remains `NOT AUTHORIZED` pending Boolean `GO`.

@@ -1298,7 +1298,7 @@ def _strengthen_matpower_leaf_parametric_records(
         )
         fallbacks = tuple(
             f"{result.selection.reference_id}:"
-            f"{result.selection.secondary_objective_fallback_reason}"
+            f"{_reference_selection_fallback_detail(result.selection)}"
             for result in selections
             if result.selected_cut is not None
             and result.selection.secondary_objective_fallback
@@ -1341,6 +1341,14 @@ def _reference_selection_failure_detail(selection) -> str:
         f"audited={source_dual:.12g},"
         f"gap={abs(canonical - source_dual):.12g}]"
     )
+
+
+def _reference_selection_fallback_detail(selection) -> str:
+    reason = selection.secondary_objective_fallback_reason or "fallback"
+    if not selection.fallback_recovery_attempted:
+        return reason
+    recovery = selection.fallback_recovery_failure_reason or "uncertified"
+    return f"{reason}[pareto_recovery={recovery}]"
 
 
 def solve_matpower_leaf_parametric_reference_cglp(

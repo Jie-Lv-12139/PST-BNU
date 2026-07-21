@@ -3750,6 +3750,25 @@ The current status is deliberately split:
   23 unvisited targets had zero lift. The gap remained `26.371628%`. V3 is
   therefore frozen `PARTIAL / NOT COMPLETE`; heavy M, B2, and finalization are
   not authorized.
+- physical-closure V4 dual completion: `PREREGISTERED / NOT RUN`.
+  V4 leaves every first- and second-stage equation unchanged. For scenario
+  `omega`, the exact inherited-partition fractional pool
+  `R_omega(y_bar)` is still solved independently and aggregated by the same
+  Luo CGLP; only the independent `omega` pools execute concurrently under a
+  common deadline. For a source SOCP dual-feasible set `D_omega,l`, the primary
+  added row remains the native `reference_dual_feasible` solution. If its
+  weighted secondary objective is not certified, V4 reuses the same built SOCP
+  and solves the existing lexicographic source-face problem
+  `max d(y_ref)` followed by `min ||beta(d)||_infinity`, subject to
+  `d in D_omega,l` and source support within the certified optimal-face
+  tolerance. The original baseline row is never replaced. An uncertified
+  recovery keeps the original globally valid min-Linf fallback and marks the
+  family partial. Thus V4 adds no master relaxation, surrogate, physical patch,
+  or Cartesian tap variables; it seeks only complete execution of the already
+  documented Kocuk-Luo dual families. The one-shot pilot must still establish
+  exactly 27 fractional rows, complete native families, broad lift at unvisited
+  registered taps, strict/integrated pass, bounded access and gap, and all
+  solver-backed certificates before heavy M can be authorized.
 
 The main remaining gates are:
 
