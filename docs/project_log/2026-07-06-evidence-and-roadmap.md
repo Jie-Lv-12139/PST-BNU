@@ -5590,3 +5590,25 @@ large run for a valid decomposition.
 - The complete findings, exact file sizes/hashes, official hosting references,
   release-snapshot boundary, and pending owner decisions are in
   `docs/public_release_hygiene.md`.
+
+## 2026-07-21 Public Release Snapshot Candidate
+
+- Created `codex/public-release-snapshot` at root commit
+  `e0e738939faa1e7f9ed428ad61c2e87afd750a24` without switching or rewriting the
+  research branch. Its source tree is internal commit `86186a41`; the tree diff
+  contains exactly the three registered intermediate-file exclusions.
+- The branch has one commit and 875 files. Its largest blob is `67298330` bytes,
+  and no frozen evidence/support file is omitted. A network-style
+  `--no-local --single-branch` clone has a 42.21 MiB Git pack and a 473 MiB
+  checkout, with no internal oversized history transferred.
+- In that clone, the standard-library portable verifier returned
+  `PASS_FROZEN_ARTIFACT_INTEGRITY`; 39 release tests plus 7 subtests passed; the
+  manuscript built to 12 pages with no final undefined citation/reference,
+  duplicate definition, or overfull box. The clone remained Git-clean.
+- The exact manifest builder was intentionally not presented as a public-
+  snapshot gate because its `freeze_commit_exists` check requires the preserved
+  internal ancestry. The checked-in manifest itself and all 38 frozen files are
+  still byte-for-byte verified by the portable path.
+- The candidate has not been pushed. Public URL, license, author/funding
+  metadata, and acceptance of the disclosed inert local-path provenance remain
+  owner decisions.
