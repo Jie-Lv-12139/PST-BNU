@@ -1,0 +1,204 @@
+{
+  "schema_version": "case30_13tap_profile_a_deterministic_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-22T00:00:00+08:00",
+  "authorization": "USER_AUTHORIZED_EVIDENCE_DRIVEN_HEAVY_EXPERIMENTS",
+  "claim_scope": "DETERMINISTIC_REALISTIC_RANGE_STRICT_CLOSURE_ISOLATION",
+  "experiment_question": "Does the frozen pure Kocuk-Luo path close strictly and nonenumeratively on a realistic 13-position case30 instance when the four-scenario leaf-dual burden is isolated from the algorithm?",
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+    "policy": "reuse_exact_network_PST_placement_scenario_factors_and_zero_tap_cost"
+  },
+  "evidence_role": {
+    "proves_if_all_gates_pass": [
+      "two zero-cost PSTs with 13 positions each are optimized without materializing the 169-point Cartesian product",
+      "the selected far tap enters the original second-stage AC equations and has a globally bounded original-AC solution",
+      "the Luo master-recourse-cut loop, Kocuk spatial branch-and-bound, leaf dual rows, aggregation, and final spatial certificate all pass together",
+      "the earlier case30 strict-closure failure is attributable to multi-scenario burden rather than to the realistic tap range alone"
+    ],
+    "does_not_prove": [
+      "four-PST scalability",
+      "distributionally robust multi-scenario closure",
+      "out-of-sample generalization",
+      "economic benefit until the firewalled post-M benefit stage passes",
+      "global discrete optimality until an independently preregistered comparator stage passes"
+    ],
+    "gap_filled": "The frozen four-scenario case30 run already had a far tap, factorized nonenumeration, and a final spatial certificate, but strict Luo and integrated Kocuk-Luo were PARTIAL because of partition-reference and leaf-dual time-limit failures. This controlled isolation tests that specific missing certificate rather than inventing another pressure profile."
+  },
+  "scenario": {
+    "source_scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+    "source_index": 1,
+    "name": "congestion_profile_a",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "derived_single_scenario_set_fingerprint": "a278b8a3e21dd6c7bc9bfbd04b3224fd87fa784986ab7edf52e27ebebc63c401",
+    "role": "INTEGRATION",
+    "nominal_probability": 1.0,
+    "total_variation_l1_radius": 0.0,
+    "selection_scope": "post_boundary_deterministic_isolation",
+    "selection_disclosure": "This is not a held-out scenario. It was selected from the already frozen pre-AC scenario family because an earlier fixed-tap original-AC row reached a 0.393845 percent gap while the other rows remained above 45 percent. The old tap and objective are not supplied to the new master."
+  },
+  "frozen_invariants": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 17],
+    "pst_count": 2,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "pst_on_cycle": true,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 26,
+    "analytical_cartesian_count": 169,
+    "materialize_cartesian_product": false,
+    "read_exhaustive_truth": false,
+    "theory_architecture": "frozen_pure_Kocuk_spatial_BnB_plus_Luo_master_recourse_CGLP_leaf_duals",
+    "solver_architecture": {
+      "ordinary_reusable_obbt": "GUROBI_NATIVE",
+      "original_ac_recovery": "GUROBI",
+      "kocuk_spatial_nodes": "CLARABEL",
+      "leaf_parametric_socp_duals": "CLARABEL",
+      "native_KKT_selection": "CLARABEL",
+      "luo_CGLP": "CLARABEL"
+    }
+  },
+  "m_configuration": {
+    "luo_wall_seconds": 7200.0,
+    "relative_gap_tolerance": 0.005,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "selected_ac_time_limit_seconds": 1200.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "scenario_parallel_workers": 1,
+    "ac_solver_threads_per_worker": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "perspective_obbt_workers": 4,
+    "perspective_obbt_wall_fraction": 0.25,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master"
+  },
+  "scientific_acceptance": {
+    "hard_gates": [
+      "benchmark_method_status_PASS",
+      "M_certified_relative_gap_at_most_0.5_percent",
+      "far_tap_selection_at_least_10_degrees",
+      "strict_Luo_PASS",
+      "integrated_Kocuk_Luo_PASS",
+      "final_spatial_certificate_PASS",
+      "selected_tap_original_AC_PASS_with_gap_at_most_0.5_percent",
+      "factorized_nonenumeration_with_combined_access_at_most_50_percent",
+      "zero_direct_tap_cost",
+      "zero_worker_failures"
+    ],
+    "far_tap_minimum_max_abs_index": 4,
+    "far_tap_minimum_absolute_angle_degrees": 10.0,
+    "maximum_combined_access_fraction": 0.5,
+    "pareto_row_count_policy": "diagnostic_only",
+    "failure_label": "PARTIAL_DETERMINISTIC_M_NO_GO"
+  },
+  "information_firewall": {
+    "allowed_M_inputs": [
+      "frozen public case30 network",
+      "frozen PST placement and 13-position domains",
+      "the single frozen profile-a load-factor row",
+      "the preregistered algorithm and resource settings"
+    ],
+    "forbidden_M_inputs": [
+      "the prior robust M selected tap or bounds",
+      "the prior original-AC benefit certificate",
+      "B1 or B2 discrete truth",
+      "any exhaustive list of 169 tap vectors",
+      "any post-run scenario or parameter adjustment"
+    ],
+    "runner_enforcement": "The M call receives only the reconstructed single-scenario set and declared settings; no prior result artifact is imported or parsed."
+  },
+  "stopping_rule": {
+    "if_M_fails_any_gate": "freeze PARTIAL and do not run benefit or comparator stages",
+    "if_M_passes_all_gates": "freeze the M artifact, then separately preregister a zero-tap original-AC benefit certificate and an independent discrete comparator",
+    "post_M_benefit_margin": "zero-tap certified lower bound minus selected-tap original-AC upper bound must exceed both the M certificate width and the separately preregistered numerical margin",
+    "no_retuning": true
+  },
+  "design_rationale_evidence_not_read_by_M": [
+    {
+      "path": "results/experiments/pst_13tap_physical_final_m_v4.json",
+      "sha256": "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673",
+      "use": "identifies the prior strict and integrated closure gap"
+    },
+    {
+      "path": "results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json",
+      "sha256": "48115badf5f8c6ab763b9a13f8691ecf2bc77de33e2c026c6a803120e46359e0",
+      "use": "supports the decision that a post-M benefit stage is plausible but supplies no value to the M call"
+    }
+  ],
+  "frozen_inputs": [
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "a743e4fc29a2f086d67e6339c5cee012e8dcbdaf604c43961255e93e9edc1554"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "2fc92c1402720164a8a346b93b10bdc2335ed11c0aaef4ffeb10ab3207b6434c"
+    },
+    {
+      "path": "src/pst_decomp/pglib_robust_ac_audit.py",
+      "sha256": "73a0c34b19b588b83003e1f3d964357209372bc229590f22f0201a5ab9c26b8c"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical_final_v4.py",
+      "sha256": "36cb84fec6393f592bb1bb581c23acde1c6049ff53b24bf5e01d64574dfd4b65"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_profile_a_deterministic_m.py",
+    "sha256": "85a7dc131b0db43c7cbdf397b4bb6260d3d34775b5918e01b4b646f8ea788fca"
+  },
+  "output": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json"
+}

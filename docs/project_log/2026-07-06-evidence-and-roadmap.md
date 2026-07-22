@@ -5855,3 +5855,34 @@ large run for a valid decomposition.
   while the four-scenario aggregate's strict failure is caused by only two
   reference/leaf time limits. This directly tests whether scenario breadth,
   rather than realistic tap range, caused the missing Kocuk--Luo certificate.
+
+## 2026-07-22 Case30 Profile-A Deterministic Isolation Freeze
+
+- The next run is a controlled certificate experiment, not another pressure
+  search. It reuses the already frozen case30 network, cycle placement
+  `(0,17)`, zero tap cost, `13 x 13` domain, and the existing
+  `congestion_profile_a` factor row. No line, generator, cost, topology, load
+  factor, PST location, or tap physics is changed.
+- The experiment asks one narrow question left unanswered by the robust V4
+  result: can the same pure Kocuk--Luo path close strict Luo, integrated
+  Kocuk--Luo, final spatial branching, original AC, and factorized
+  nonenumeration together once the four-scenario leaf-dual burden is removed?
+  A pass diagnoses scenario breadth as the earlier missing-certificate source;
+  a failure rejects realistic-range strict closure on this path.
+- This row is deliberately not presented as held-out validation, four-PST
+  scalability, or multi-scenario DRO evidence. Profile A was selected because
+  its prior fixed-tap original-AC row reached a `0.393845%` gap while the other
+  three rows remained above `45%`. The old selected tap, bounds, benefit
+  artifact, and all discrete truth remain firewalled from the new M call.
+- The preregistered gates are: M gap at most `0.5%`, a tap of at least `10
+  degrees`, strict Luo PASS, integrated Kocuk--Luo PASS, final spatial PASS,
+  selected-tap original AC at most `0.5%`, zero direct tap cost, no worker
+  failure, and combined full-oracle/reference access at most `50%` without
+  Cartesian materialization or exhaustive truth. Pareto count is diagnostic.
+- The frozen protocol is
+  `experiments/case30_13tap_profile_a_deterministic_preregistration.json`,
+  SHA-256 `0df5dec9...adf2f`. M receives `7200 s` and four cores; its selected
+  original-AC audit receives `1200 s`. If any M gate fails, the artifact is
+  frozen as PARTIAL and no benefit/comparator stage runs. Only a complete M
+  pass may open separately preregistered benefit and independent-comparator
+  stages.
