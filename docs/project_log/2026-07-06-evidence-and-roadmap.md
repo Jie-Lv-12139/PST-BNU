@@ -5886,3 +5886,13 @@ large run for a valid decomposition.
   frozen as PARTIAL and no benefit/comparator stage runs. Only a complete M
   pass may open separately preregistered benefit and independent-comparator
   stages.
+- The first invocation stopped before model construction or solver startup at
+  resource-profile validation: the runner supplied `comparison_core_budget=4`
+  together with redundant explicit Luo worker/backend/thread values, which the
+  API forbids. No output artifact was created and no result was observed.
+- Execution amendment V2, SHA-256 `2d985ae3...aac53`, removes only those three
+  redundant call arguments. The existing resource manager derives the same
+  registered effective profile from one active scenario and four cores:
+  one sequential Luo worker, four AC threads, and four pOBBT workers. Every
+  physical input, mathematical module, budget, firewall, and acceptance gate
+  remains unchanged before the corrected run.

@@ -23,6 +23,10 @@ from pst_decomp.pst_13tap_physical import (
 REGISTRATION = (
     ROOT / "experiments/case30_13tap_profile_a_deterministic_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_profile_a_deterministic_execution_amendment_v2.json"
+)
 OUTPUT = (
     ROOT / "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json"
 )
@@ -32,19 +36,30 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _load_registration() -> tuple[dict[str, object], str]:
+def _load_registration() -> tuple[dict[str, object], str, str]:
     raw = REGISTRATION.read_bytes()
     registration = json.loads(raw.decode("utf-8"))
+    registration_sha = hashlib.sha256(raw).hexdigest()
     if registration["status"] != "FROZEN_BEFORE_EXECUTION":
         raise ValueError("case30 deterministic registration is not frozen")
+    amendment_raw = AMENDMENT.read_bytes()
+    amendment = json.loads(amendment_raw.decode("utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_EXECUTION":
+        raise ValueError("case30 deterministic amendment is not frozen")
+    if amendment["base_preregistration"]["sha256"] != registration_sha:
+        raise ValueError("case30 deterministic base registration drifted")
     for item in registration["frozen_inputs"]:
         path = ROOT / item["path"]
         if _sha256(path) != item["sha256"]:
             raise ValueError(f"case30 deterministic input hash drifted: {path}")
-    expected_runner = registration["runner"]["sha256"]
+    expected_runner = amendment["corrected_runner"]["sha256"]
     if _sha256(Path(__file__)) != expected_runner:
         raise ValueError("case30 deterministic runner hash drifted")
-    return registration, hashlib.sha256(raw).hexdigest()
+    return (
+        registration,
+        registration_sha,
+        hashlib.sha256(amendment_raw).hexdigest(),
+    )
 
 
 def _single_scenario_set(physical, registration):
@@ -141,7 +156,7 @@ def _render(record, benchmark_report):
 def main() -> int:
     if OUTPUT.exists():
         raise FileExistsError("refusing to overwrite case30 deterministic M")
-    registration, registration_sha = _load_registration()
+    registration, registration_sha, amendment_sha = _load_registration()
     physical = build_preregistered_physical_bundle(
         ROOT / registration["base_physical_protocol"]["path"]
     )
@@ -164,9 +179,6 @@ def main() -> int:
         oracle_ac_time_limit_seconds=float(
             config["oracle_ac_time_limit_seconds"]
         ),
-        scenario_parallel_workers=1,
-        scenario_parallel_backend="sequential",
-        ac_solver_threads_per_worker=int(config["core_budget"]),
         obbt_solver_name="GUROBI_NATIVE",
         obbt_solver_threads=int(config["core_budget"]),
         perspective_obbt_wall_fraction=float(
@@ -193,6 +205,7 @@ def main() -> int:
         require_nonzero_truth=False,
         run_configuration={
             "case30_deterministic_preregistration_sha256": registration_sha,
+            "case30_execution_amendment_sha256": amendment_sha,
             "source_full_scenario_set_fingerprint": physical.scenarios.fingerprint,
             "single_scenario_set_fingerprint": scenario_set.fingerprint,
             "scenario_selection_scope": "post_boundary_deterministic_isolation",
@@ -277,6 +290,8 @@ def main() -> int:
         "claim_scope": "DETERMINISTIC_REALISTIC_RANGE_STRICT_CLOSURE_ISOLATION",
         "preregistration_path": str(REGISTRATION.relative_to(ROOT)),
         "preregistration_sha256": registration_sha,
+        "execution_amendment_path": str(AMENDMENT.relative_to(ROOT)),
+        "execution_amendment_sha256": amendment_sha,
         "source_full_scenario_set_fingerprint": physical.scenarios.fingerprint,
         "single_scenario_set": scenario_set.to_record(),
         "m_input_firewall": registration["information_firewall"],

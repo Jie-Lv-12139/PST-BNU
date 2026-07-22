@@ -15,6 +15,11 @@ REGISTRATION = (
     / "experiments/case30_13tap_profile_a_deterministic_preregistration.json"
 )
 SIDECAR = REGISTRATION.with_suffix(".sha256")
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_profile_a_deterministic_execution_amendment_v2.json"
+)
+AMENDMENT_SIDECAR = AMENDMENT.with_suffix(".sha256")
 
 
 def _sha256(path: Path) -> str:
@@ -25,6 +30,7 @@ class Case30ProfileADeterministicProtocolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.registration = json.loads(REGISTRATION.read_text(encoding="utf-8"))
+        cls.amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
         cls.physical = build_preregistered_physical_bundle(
             ROOT / cls.registration["base_physical_protocol"]["path"]
         )
@@ -36,8 +42,34 @@ class Case30ProfileADeterministicProtocolTests(unittest.TestCase):
         self.assertEqual(_sha256(REGISTRATION), expected_sidecar)
         for item in registration["frozen_inputs"]:
             self.assertEqual(_sha256(ROOT / item["path"]), item["sha256"])
-        runner = registration["runner"]
-        self.assertEqual(_sha256(ROOT / runner["path"]), runner["sha256"])
+        amendment = self.amendment
+        self.assertEqual(
+            amendment["status"], "FROZEN_BEFORE_CORRECTED_EXECUTION"
+        )
+        self.assertEqual(
+            amendment["base_preregistration"]["sha256"],
+            _sha256(REGISTRATION),
+        )
+        expected_amendment = AMENDMENT_SIDECAR.read_text(
+            encoding="utf-8"
+        ).split()[0]
+        self.assertEqual(_sha256(AMENDMENT), expected_amendment)
+        self.assertEqual(
+            registration["runner"]["sha256"],
+            amendment["failed_pre_solve_invocation"]["runner_sha256"],
+        )
+        corrected = amendment["corrected_runner"]
+        self.assertEqual(
+            _sha256(ROOT / corrected["path"]), corrected["sha256"]
+        )
+        self.assertFalse(
+            amendment["failed_pre_solve_invocation"][
+                "output_artifact_created"
+            ]
+        )
+        self.assertFalse(
+            amendment["failed_pre_solve_invocation"]["solver_started"]
+        )
 
     def test_physical_instance_is_two_meshed_zero_cost_thirteen_tap_psts(self):
         study = self.physical.study

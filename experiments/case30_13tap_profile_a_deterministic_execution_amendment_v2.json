@@ -1,0 +1,52 @@
+{
+  "schema_version": "case30_13tap_profile_a_deterministic_execution_amendment_v2",
+  "status": "FROZEN_BEFORE_CORRECTED_EXECUTION",
+  "frozen_at": "2026-07-22T00:00:00+08:00",
+  "base_preregistration": {
+    "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+    "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f",
+    "modified_by_amendment": false
+  },
+  "failed_pre_solve_invocation": {
+    "runner_sha256": "85a7dc131b0db43c7cbdf397b4bb6260d3d34775b5918e01b4b646f8ea788fca",
+    "exit_code": 1,
+    "output_artifact_created": false,
+    "solver_started": false,
+    "failure_stage": "publication_resource_profile_input_validation",
+    "exception": "ValueError: comparison core budget cannot be combined with explicit Luo worker/backend/thread overrides"
+  },
+  "sole_correction": {
+    "removed_redundant_call_arguments": [
+      "scenario_parallel_workers=1",
+      "scenario_parallel_backend=sequential",
+      "ac_solver_threads_per_worker=4"
+    ],
+    "retained_call_argument": "comparison_core_budget=4",
+    "derived_effective_profile": {
+      "active_scenario_count": 1,
+      "luo_workers": 1,
+      "luo_backend": "sequential",
+      "luo_ac_threads_per_worker": 4,
+      "perspective_obbt_workers": 4
+    },
+    "equivalence_basis": "The existing resource-profile function deterministically derives one sequential Luo worker with four AC threads and four direct/pOBBT workers from one active scenario and a four-core budget.",
+    "scientific_effect": "none"
+  },
+  "unchanged": [
+    "network and scenario factors",
+    "PST placement, tap domain, step, and zero cost",
+    "Kocuk-Luo theory and solver ownership",
+    "7200-second M budget",
+    "1200-second selected-tap original-AC audit",
+    "0.5-percent M and AC gap gates",
+    "10-degree far-tap gate",
+    "strict Luo, integrated Kocuk-Luo, and final spatial gates",
+    "50-percent combined-access nonenumeration gate",
+    "information firewall and stopping rule"
+  ],
+  "corrected_runner": {
+    "path": "experiments/run_case30_13tap_profile_a_deterministic_m.py",
+    "sha256": "e6def7928760c2ebf33b4250ff16dc7e96bb3a8dfdaf388f868d55e20c93f289"
+  },
+  "output": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json"
+}
