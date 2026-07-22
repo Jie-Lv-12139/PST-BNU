@@ -904,6 +904,7 @@ def run_pglib_publication_benchmark(
             ),
             variable_names=parametric_obbt_variable_names,
             max_wall_seconds=direct_pobbt_limit,
+            parallel_workers=resource_profile.direct_misocp_threads,
         )
     rows = tuple(
         _run_method(
@@ -1106,6 +1107,7 @@ def _build_direct_pool_bundle(
     anchor_interaction_order: int,
     variable_names: Sequence[str] | None,
     max_wall_seconds: float | None,
+    parallel_workers: int,
 ) -> _DirectPoolBundle:
     pools: list[MatpowerPerspectiveOBBTPool | None] = [
         None for _ in configuration.declared_multipliers
@@ -1133,6 +1135,7 @@ def _build_direct_pool_bundle(
             anchor_interaction_order=anchor_interaction_order,
             variable_names=variable_names,
             max_wall_seconds=scenario_budget,
+            parallel_workers=parallel_workers,
         )
     return _DirectPoolBundle(
         scenario_pools=tuple(pools),

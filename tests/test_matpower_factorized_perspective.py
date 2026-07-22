@@ -227,6 +227,50 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
                         max_wall_seconds=invalid,
                     )
 
+    def test_obbt_pool_worker_count_must_be_positive_integer(self):
+        for invalid in (True, 0, -1, 1.5, "bad"):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "workers"):
+                    build_matpower_perspective_obbt_pool(
+                        self.study,
+                        bounds=self.bounds,
+                        variable_names=("cij_5",),
+                        parallel_workers=invalid,
+                    )
+
+    def test_parallel_obbt_preserves_task_order_and_pure_point_validity(self):
+        parallel = build_matpower_perspective_obbt_pool(
+            self.study,
+            bounds=self.bounds,
+            core_weight=0.9,
+            variable_names=("cij_5",),
+            parallel_workers=2,
+        )
+
+        self.assertEqual(parallel.status, "PASS")
+        self.assertEqual(parallel.workers_requested, 2)
+        self.assertEqual(parallel.workers_effective, 2)
+        self.assertEqual(parallel.model_build_count, 2)
+        self.assertEqual(parallel.attempted_problem_count, 14)
+        self.assertEqual(
+            tuple((cut.variable_name, cut.sense) for cut in parallel.cuts),
+            tuple((cut.variable_name, cut.sense) for cut in self.obbt_pool.cuts),
+        )
+        for taps in self.audit_taps:
+            y = self.layout.encode(taps)
+            lower_node, upper_node = self.fixed_c_bounds[taps]
+            for cut in parallel.cuts:
+                if cut.sense == "lower":
+                    self.assertLessEqual(
+                        cut.bound_value(y),
+                        lower_node.c_values[5] + 5e-4,
+                    )
+                else:
+                    self.assertGreaterEqual(
+                        cut.bound_value(y),
+                        upper_node.c_values[5] - 5e-4,
+                    )
+
     def test_obbt_model_build_time_is_debited_before_solver_start(self):
         with (
             patch.object(

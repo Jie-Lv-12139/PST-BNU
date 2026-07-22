@@ -662,6 +662,36 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             (10.0, 10.0),
         )
 
+    def test_single_scenario_pobbt_uses_full_stage_core_budget(self):
+        prepared = luo_module._PreparedScenario(
+            index=0,
+            name="single",
+            multiplier=1.0,
+            study=object(),
+            root_bounds={},
+            perspective=SimpleNamespace(floor_value=0.0),
+        )
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="sequential",
+            ac_solver_threads_per_worker=4,
+        )
+        with patch.object(
+            luo_module,
+            "build_matpower_perspective_obbt_pool",
+            return_value=SimpleNamespace(),
+        ) as build_pool:
+            luo_module._build_scenario_pobbt_pools(
+                (prepared,),
+                core_weight=0.9,
+                anchor_interaction_order=2,
+                variable_names=("cij_0",),
+                deadline=None,
+                scenario_executor=executor,
+            )
+
+        self.assertEqual(build_pool.call_args.kwargs["parallel_workers"], 4)
+
     def test_parallel_context_stages_preserve_declared_scenario_order(self):
         root_barrier = threading.Barrier(2)
         pobbt_barrier = threading.Barrier(2)

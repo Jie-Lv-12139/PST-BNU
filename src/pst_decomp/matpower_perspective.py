@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import math
+import multiprocessing
+import operator
 import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
 from math import isfinite
 from typing import Any, Literal, Sequence
@@ -197,6 +200,21 @@ class MatpowerPerspectiveOBBTPool:
     solver_recovery_attempt_count: int = 0
     solver_recovered_cut_count: int = 0
     solver_recovery_failure_count: int = 0
+    workers_requested: int = 1
+    workers_effective: int = 1
+
+
+@dataclass(frozen=True)
+class _PerspectiveOBBTWorkerResult:
+    indexed_solved: tuple[tuple[int, ParametricOBBTCut, float], ...]
+    attempted_problem_count: int
+    solver_failure_count: int
+    time_limit_reached: bool
+    model_build_count: int
+    reoptimization_count: int
+    solver_recovery_attempt_count: int
+    solver_recovered_cut_count: int
+    solver_recovery_failure_count: int
 
 
 @dataclass(frozen=True)
@@ -609,6 +627,7 @@ def build_matpower_perspective_obbt_pool(
     anchor_interaction_order: int = 1,
     variable_names: Sequence[str] | None = None,
     max_wall_seconds: float | None = None,
+    parallel_workers: int = 1,
 ) -> MatpowerPerspectiveOBBTPool:
     try:
         wall_limit = normalise_perspective_time_limit(max_wall_seconds)
@@ -618,6 +637,7 @@ def build_matpower_perspective_obbt_pool(
         ) from exc
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     names = tuple(variable_names or _default_obbt_names(study))
+    workers_requested = _normalise_perspective_obbt_workers(parallel_workers)
     anchors = _factorized_anchors(
         study.selector_layout,
         core_weight,
@@ -625,44 +645,149 @@ def build_matpower_perspective_obbt_pool(
     )
     start = time.perf_counter()
     deadline = start + wall_limit if wall_limit is not None else None
+    workers_effective = min(workers_requested, len(anchors))
+    indexed_anchors = tuple(enumerate(anchors))
+    groups = tuple(
+        indexed_anchors[worker_index::workers_effective]
+        for worker_index in range(workers_effective)
+    )
+
+    if workers_effective == 1:
+        worker_results = (
+            _run_perspective_obbt_worker(
+                study,
+                spatial_bounds,
+                names,
+                groups[0],
+                deadline,
+            ),
+        )
+    else:
+        with ProcessPoolExecutor(
+            max_workers=workers_effective,
+            mp_context=multiprocessing.get_context("spawn"),
+        ) as executor:
+            futures = tuple(
+                executor.submit(
+                    _run_perspective_obbt_worker,
+                    study,
+                    spatial_bounds,
+                    names,
+                    group,
+                    deadline,
+                )
+                for group in groups
+            )
+            worker_results = tuple(future.result() for future in futures)
+
+    indexed_solved = [
+        item
+        for worker_result in worker_results
+        for item in worker_result.indexed_solved
+    ]
+    indexed_solved.sort(key=lambda item: item[0])
+    cuts = tuple(item[1] for item in indexed_solved)
+    gaps = tuple(item[2] for item in indexed_solved)
+    attempted_problem_count = sum(
+        result.attempted_problem_count for result in worker_results
+    )
+    solver_failure_count = sum(
+        result.solver_failure_count for result in worker_results
+    )
+    time_limit_reached = any(
+        result.time_limit_reached for result in worker_results
+    )
+    max_gap = max(gaps, default=float("inf"))
+    return MatpowerPerspectiveOBBTPool(
+        status=(
+            "TIME_LIMIT"
+            if time_limit_reached
+            else "PASS"
+            if cuts and solver_failure_count == 0 and max_gap <= 1e-4
+            else "SOLVER_WARNING"
+        ),
+        variable_names=names,
+        cuts=cuts,
+        anchor_count=len(anchors),
+        max_dual_objective_gap=max_gap,
+        attempted_problem_count=attempted_problem_count,
+        solver_failure_count=solver_failure_count,
+        time_limit_reached=time_limit_reached,
+        wall_seconds=time.perf_counter() - start,
+        model_build_count=sum(result.model_build_count for result in worker_results),
+        reoptimization_count=sum(
+            result.reoptimization_count for result in worker_results
+        ),
+        solver_recovery_attempt_count=sum(
+            result.solver_recovery_attempt_count for result in worker_results
+        ),
+        solver_recovered_cut_count=sum(
+            result.solver_recovered_cut_count for result in worker_results
+        ),
+        solver_recovery_failure_count=sum(
+            result.solver_recovery_failure_count for result in worker_results
+        ),
+        workers_requested=workers_requested,
+        workers_effective=workers_effective,
+    )
+
+
+def _normalise_perspective_obbt_workers(value) -> int:
+    if isinstance(value, bool):
+        raise ValueError("perspective OBBT workers must be a positive integer")
+    try:
+        workers = operator.index(value)
+    except TypeError as exc:
+        raise ValueError(
+            "perspective OBBT workers must be a positive integer"
+        ) from exc
+    if workers <= 0:
+        raise ValueError("perspective OBBT workers must be a positive integer")
+    return workers
+
+
+def _run_perspective_obbt_worker(
+    study,
+    spatial_bounds,
+    names,
+    indexed_anchors,
+    deadline,
+) -> _PerspectiveOBBTWorkerResult:
     workspace = _build_reusable_obbt_problem(
         study,
-        anchors[0],
+        indexed_anchors[0][1],
         spatial_bounds,
     )
-    remaining = (
-        deadline - time.perf_counter()
-        if deadline is not None else None
-    )
+    remaining = deadline - time.perf_counter() if deadline is not None else None
     if remaining is not None and remaining <= 0.0:
-        return MatpowerPerspectiveOBBTPool(
-            status="TIME_LIMIT",
-            variable_names=names,
-            cuts=(),
-            anchor_count=len(anchors),
-            max_dual_objective_gap=float("inf"),
+        return _PerspectiveOBBTWorkerResult(
+            indexed_solved=(),
             attempted_problem_count=0,
             solver_failure_count=0,
             time_limit_reached=True,
-            wall_seconds=time.perf_counter() - start,
             model_build_count=1,
             reoptimization_count=0,
+            solver_recovery_attempt_count=0,
+            solver_recovered_cut_count=0,
+            solver_recovery_failure_count=0,
         )
+
     recovery_attempt_count = 0
     recovered_cut_count = 0
     recovery_failure_count = 0
 
-    def solve_task(task, deadline):
+    def solve_task(task, task_deadline):
         nonlocal recovery_attempt_count
         nonlocal recovered_cut_count
         nonlocal recovery_failure_count
+        task_index, anchor, variable_name, sense = task
         try:
-            return _solve_reusable_obbt_cut_with_gap(
+            cut, gap = _solve_reusable_obbt_cut_with_gap(
                 workspace,
-                task[0],
-                variable_name=task[1],
-                sense=task[2],
-                deadline=deadline,
+                anchor,
+                variable_name=variable_name,
+                sense=sense,
+                deadline=task_deadline,
             )
         except PerspectiveTimeLimit:
             raise
@@ -671,13 +796,13 @@ def build_matpower_perspective_obbt_pool(
             for numerical_profile in PERSPECTIVE_SOLVER_RECOVERY_PROFILES:
                 recovery_attempt_count += 1
                 try:
-                    result = _solve_obbt_cut_with_gap(
+                    cut, gap = _solve_obbt_cut_with_gap(
                         study,
-                        task[0],
+                        anchor,
                         bounds=spatial_bounds,
-                        variable_name=task[1],
-                        sense=task[2],
-                        deadline=deadline,
+                        variable_name=variable_name,
+                        sense=sense,
+                        deadline=task_deadline,
                         numerical_profile=numerical_profile,
                     )
                 except PerspectiveTimeLimit:
@@ -686,43 +811,39 @@ def build_matpower_perspective_obbt_pool(
                     last_failure = exc
                     continue
                 recovered_cut_count += 1
-                return result
-            recovery_failure_count += 1
-            if last_failure is None:
-                raise PerspectiveSolverFailure(
-                    "perspective OBBT recovery exhausted"
-                )
-            raise last_failure
+                break
+            else:
+                recovery_failure_count += 1
+                if last_failure is None:
+                    raise PerspectiveSolverFailure(
+                        "perspective OBBT recovery exhausted"
+                    )
+                raise last_failure
+        return task_index, cut, gap
 
+    task_count_per_anchor = 2 * len(names)
     batch = run_perspective_batch(
         (
-            (anchor, variable_name, sense)
-            for anchor in anchors
-            for variable_name in names
-            for sense in ("lower", "upper")
+            (
+                anchor_index * task_count_per_anchor
+                + variable_index * 2
+                + sense_index,
+                anchor,
+                variable_name,
+                sense,
+            )
+            for anchor_index, anchor in indexed_anchors
+            for variable_index, variable_name in enumerate(names)
+            for sense_index, sense in enumerate(("lower", "upper"))
         ),
         solve_task,
         max_wall_seconds=remaining,
     )
-    cuts = tuple(value[0] for value in batch.solved)
-    gaps = tuple(value[1] for value in batch.solved)
-    max_gap = max(gaps, default=float("inf"))
-    return MatpowerPerspectiveOBBTPool(
-        status=(
-            "TIME_LIMIT"
-            if batch.time_limit_reached
-            else "PASS"
-            if cuts and batch.solver_failure_count == 0 and max_gap <= 1e-4
-            else "SOLVER_WARNING"
-        ),
-        variable_names=names,
-        cuts=cuts,
-        anchor_count=len(anchors),
-        max_dual_objective_gap=max_gap,
+    return _PerspectiveOBBTWorkerResult(
+        indexed_solved=batch.solved,
         attempted_problem_count=batch.attempted_problem_count,
         solver_failure_count=batch.solver_failure_count,
         time_limit_reached=batch.time_limit_reached,
-        wall_seconds=time.perf_counter() - start,
         model_build_count=1 + recovery_attempt_count,
         reoptimization_count=batch.attempted_problem_count,
         solver_recovery_attempt_count=recovery_attempt_count,

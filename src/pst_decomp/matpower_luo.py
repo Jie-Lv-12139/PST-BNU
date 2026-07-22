@@ -392,6 +392,7 @@ class _ScenarioPobbtTask:
     variable_names: tuple[str, ...] | None
     max_wall_seconds: float | None
     wall_deadline: float | None
+    parallel_workers: int = 1
 
 
 @dataclass(frozen=True)
@@ -3302,6 +3303,14 @@ def _build_scenario_pobbt_pools(
         if scenario_executor is None
         else min(scenario_executor.workers, len(ordered))
     )
+    stage_core_budget = (
+        1
+        if scenario_executor is None
+        else (
+            scenario_executor.workers
+            * scenario_executor.ac_solver_threads_per_worker
+        )
+    )
     pools = []
     for wave_start in range(0, len(ordered), workers):
         wave = ordered[wave_start:wave_start + workers]
@@ -3330,6 +3339,7 @@ def _build_scenario_pobbt_pools(
                     task_wall_seconds if workers == 1 else None
                 ),
                 wall_deadline=wave_deadline,
+                parallel_workers=max(1, stage_core_budget // len(wave)),
             )
             for item in wave
         )
@@ -3357,6 +3367,7 @@ def _prepare_scenario_pobbt(task: _ScenarioPobbtTask):
         anchor_interaction_order=task.anchor_interaction_order,
         variable_names=task.variable_names,
         max_wall_seconds=max_wall_seconds,
+        parallel_workers=task.parallel_workers,
     )
 
 

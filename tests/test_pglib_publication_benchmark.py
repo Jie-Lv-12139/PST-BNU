@@ -2036,6 +2036,8 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         first_call, second_call = build_pool.call_args_list
         self.assertEqual(first_call.kwargs["anchor_interaction_order"], 2)
         self.assertEqual(second_call.kwargs["anchor_interaction_order"], 2)
+        self.assertEqual(first_call.kwargs["parallel_workers"], 1)
+        self.assertEqual(second_call.kwargs["parallel_workers"], 1)
         self.assertEqual(first_call.kwargs["max_wall_seconds"], 6.0)
         self.assertEqual(second_call.kwargs["max_wall_seconds"], 10.0)
         self.assertAlmostEqual(
@@ -2134,6 +2136,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         row, = result.rows
         report = render_pglib_publication_benchmark_report(result)
         self.assertEqual(build_pool.call_args.kwargs["max_wall_seconds"], 13.0)
+        self.assertEqual(build_pool.call_args.kwargs["parallel_workers"], 1)
         self.assertEqual(row.status, "PARTIAL")
         self.assertEqual(
             row.cuts_by_family_dict["perspective_obbt_time_limit"],
