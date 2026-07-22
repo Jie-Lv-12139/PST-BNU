@@ -5711,3 +5711,10 @@ large run for a valid decomposition.
   remaining dominant cost and the weak cross-tap lower bound are algorithmic,
   not another master lifecycle defect. Per the preregistration, formal rows,
   B2, and finalization remain unopened.
+- A post-run editorial/methodology/adversarial delta review is recorded in
+  `docs/reviews/2026-07-22-case14-order2-delta-review.md`. It finds no
+  contradiction with the current manuscript because realistic-range strict
+  closure is already disclosed as partial. The failed training row remains in
+  the development ledger rather than being promoted into the paper or frozen
+  release manifest. No unchanged retry, order-three pOBBT expansion, formal
+  scenario, B2, or finalizer run is authorized under this branch.
