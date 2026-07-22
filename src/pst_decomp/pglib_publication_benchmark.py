@@ -191,6 +191,20 @@ class _DirectPoolBundle:
             int(pool.time_limit_reached) for pool in self.active_pools
         )
 
+    @property
+    def workers_requested(self) -> int:
+        return max(
+            (getattr(pool, "workers_requested", 1) for pool in self.active_pools),
+            default=1,
+        )
+
+    @property
+    def workers_effective(self) -> int:
+        return max(
+            (getattr(pool, "workers_effective", 1) for pool in self.active_pools),
+            default=1,
+        )
+
 @dataclass(frozen=True)
 class PGLibLeafParametricFailure:
     scenario_name: str
@@ -243,6 +257,11 @@ class PGLibPublicationComparatorRow:
     perspective_anchor_count: int
     termination_reason: str
     repeated_master_point_count: int
+    master_model_build_count: int = 0
+    master_logical_solve_count: int = 0
+    master_reoptimization_count: int = 0
+    perspective_obbt_workers_requested: int = 1
+    perspective_obbt_workers_effective: int = 1
     declared_core_budget: int | None = None
     primary_solver_threads: int = 1
     parallel_stage: str = "not_applicable"
@@ -1152,7 +1171,7 @@ def _normalise_run_configuration(
         return ()
     if not isinstance(configuration, Mapping):
         raise ValueError("run configuration must be a mapping")
-    items: tuple[tuple[str, object], ...] = ()
+    items: list[tuple[str, object]] = []
     for key, value in configuration.items():
         if not isinstance(key, str) or not key:
             raise ValueError("run configuration keys must be nonempty strings")
@@ -1160,7 +1179,7 @@ def _normalise_run_configuration(
             raise ValueError("run configuration values must be JSON scalar values")
         if isinstance(value, float) and not math.isfinite(value):
             raise ValueError("run configuration numeric values must be finite")
-        items += ((key, value),)
+        items.append((key, value))
     return tuple(sorted(items))
 
 
@@ -1376,6 +1395,8 @@ def _run_method(
             perspective_obbt_solver_failure_count=bundle.solver_failure_count,
             perspective_obbt_time_limit_count=bundle.time_limit_count,
             perspective_preprocessing_wall_seconds=direct_pool_wall_seconds,
+            perspective_obbt_workers_requested=bundle.workers_requested,
+            perspective_obbt_workers_effective=bundle.workers_effective,
         )
         return (
             replace(row, declared_core_budget=declared_core_budget)
@@ -1611,6 +1632,8 @@ def _direct_row(
     perspective_obbt_solver_failure_count: int = 0,
     perspective_obbt_time_limit_count: int = 0,
     perspective_preprocessing_wall_seconds: float = 0.0,
+    perspective_obbt_workers_requested: int = 1,
+    perspective_obbt_workers_effective: int = 1,
 ):
     ac_results = tuple(
         getattr(result, "ac_results", (result.ac_result,))
@@ -1677,6 +1700,12 @@ def _direct_row(
         perspective_anchor_count=perspective_anchor_count,
         termination_reason=result.solver_status,
         repeated_master_point_count=0,
+        perspective_obbt_workers_requested=(
+            perspective_obbt_workers_requested
+        ),
+        perspective_obbt_workers_effective=(
+            perspective_obbt_workers_effective
+        ),
         primary_solver_threads=getattr(result, "misocp_solver_threads", 1),
         parallel_stage="selected_tap_ac_recovery",
         scenario_parallel_workers_requested=getattr(
@@ -2289,6 +2318,31 @@ def _luo_row(result: MatpowerLuoResult):
         perspective_anchor_count=result.perspective_anchor_count,
         termination_reason=result.termination_reason,
         repeated_master_point_count=result.repeated_master_point_count,
+        master_model_build_count=getattr(
+            result,
+            "master_model_build_count",
+            0,
+        ),
+        master_logical_solve_count=getattr(
+            result,
+            "master_logical_solve_count",
+            0,
+        ),
+        master_reoptimization_count=getattr(
+            result,
+            "master_reoptimization_count",
+            0,
+        ),
+        perspective_obbt_workers_requested=getattr(
+            result,
+            "perspective_obbt_workers_requested",
+            1,
+        ),
+        perspective_obbt_workers_effective=getattr(
+            result,
+            "perspective_obbt_workers_effective",
+            1,
+        ),
         primary_solver_threads=getattr(
             result,
             "ac_solver_threads_per_worker",

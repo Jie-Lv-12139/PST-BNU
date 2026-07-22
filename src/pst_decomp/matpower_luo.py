@@ -42,6 +42,7 @@ from .matpower_leaf_parametric import (
 from .matpower_network import MatpowerPSTCase
 from .matpower_luo_master import (
     DEFAULT_MAX_WALL_SECONDS,
+    FactorizedMasterWorkspace,
     MatpowerMasterCut,
     MatpowerMasterSolution,
     master_lb_improved as _master_lb_improved,
@@ -210,6 +211,9 @@ class MatpowerLuoResult:
     iterations: tuple[MatpowerLuoIteration, ...]
     oracles: tuple[MatpowerLuoOracle, ...]
     perspective_anchor_interaction_order: int = 1
+    master_model_build_count: int = 0
+    master_logical_solve_count: int = 0
+    master_reoptimization_count: int = 0
     obbt_solver_failure_count: int = 0
     obbt_solver_name: str = "CLARABEL"
     obbt_solver_threads: int = 1
@@ -223,6 +227,8 @@ class MatpowerLuoResult:
     perspective_obbt_solver_recovery_attempt_count: int = 0
     perspective_obbt_solver_recovered_cut_count: int = 0
     perspective_obbt_solver_recovery_failure_count: int = 0
+    perspective_obbt_workers_requested: int = 1
+    perspective_obbt_workers_effective: int = 1
     feasibility_no_good_cut_count: int = 0
     scenario_definition_kind: str = "uniform_scalar"
     scenario_set_fingerprint: str | None = None
@@ -1146,31 +1152,31 @@ def solve_matpower_luo_decomposition(
         nominal,
         total_variation_radius,
     )
-    cuts = perspective_cuts
-    oracles: tuple[MatpowerLuoOracle, ...] = ()
-    cglp_backing_oracles: tuple[MatpowerLuoOracle, ...] = ()
-    iterations: tuple[MatpowerLuoIteration, ...] = ()
-    evaluated: tuple[tuple[int, ...], ...] = ()
+    cuts = list(perspective_cuts)
+    oracles: list[MatpowerLuoOracle] = []
+    cglp_backing_oracles: list[MatpowerLuoOracle] = []
+    iterations: list[MatpowerLuoIteration] = []
+    evaluated: list[tuple[int, ...]] = []
     incumbent_tap: tuple[int, ...] | None = None
     incumbent_upper = inf
     incumbent_probabilities: tuple[float, ...] = ()
     repeated_master_point_count = 0
     selected_lower_bounds: dict[tuple[int, ...], float] = {}
-    excluded_tap_vectors: tuple[tuple[int, ...], ...] = ()
-    perspective_prepass_oracles: tuple[MatpowerLuoOracle, ...] = ()
-    perspective_prepass_taps: tuple[tuple[int, ...], ...] = ()
+    excluded_tap_vectors: list[tuple[int, ...]] = []
+    perspective_prepass_oracles: list[MatpowerLuoOracle] = []
+    perspective_prepass_taps: list[tuple[int, ...]] = []
     perspective_prepass_deadline: float | None = None
     perspective_prepass_batch_wall_seconds = 0.0
     perspective_prepass_work_seconds = 0.0
-    partition_oracle_sets: tuple[tuple[MatpowerLuoOracle, ...], ...] = ()
+    partition_oracle_sets: list[tuple[MatpowerLuoOracle, ...]] = []
     partition_reference_keys: set[
         tuple[tuple[tuple[int, ...], ...], tuple[int, ...]]
     ] = set()
     partition_fractional_preconditioned_signatures: set[
         tuple[tuple[int, ...], ...]
     ] = set()
-    partition_reference_taps: tuple[tuple[int, ...], ...] = ()
-    partition_reference_cuts: tuple[MatpowerMasterCut, ...] = ()
+    partition_reference_taps: list[tuple[int, ...]] = []
+    partition_reference_cuts: list[MatpowerMasterCut] = []
     partition_reference_leaf_solves = 0
     partition_reference_failures = 0
     partition_reference_selection_failures = 0
@@ -1178,9 +1184,9 @@ def solve_matpower_luo_decomposition(
     partition_reference_selection_recovery_attempts = 0
     partition_reference_selection_recovered = 0
     partition_reference_selection_recovery_failures = 0
-    partition_reference_failure_reasons: tuple[str, ...] = ()
-    partition_reference_selection_failure_reasons: tuple[str, ...] = ()
-    partition_reference_selection_fallback_reasons: tuple[str, ...] = ()
+    partition_reference_failure_reasons: list[str] = []
+    partition_reference_selection_failure_reasons: list[str] = []
+    partition_reference_selection_fallback_reasons: list[str] = []
     partition_reference_wall_seconds = 0.0
     partition_fractional_scenario_workers_effective = 1
     partition_reanchor_model_builds = 0
@@ -1191,11 +1197,13 @@ def solve_matpower_luo_decomposition(
     partition_reanchor_refinement_solves = 0
     partition_reanchor_refined_cuts = 0
     termination_reason = ""
+    master_workspace = FactorizedMasterWorkspace(study, global_floor)
     master = solve_factorized_master(
         study,
         cuts,
         global_floor,
         excluded_tap_vectors=excluded_tap_vectors,
+        workspace=master_workspace,
     )
     pending_initial_tap = initial_tap
     while True:
@@ -1272,6 +1280,7 @@ def solve_matpower_luo_decomposition(
                     cuts,
                     global_floor,
                     excluded_tap_vectors=excluded_tap_vectors,
+                    workspace=master_workspace,
                 )
                 if master.status != "optimal":
                     break
@@ -1385,6 +1394,7 @@ def solve_matpower_luo_decomposition(
                     cuts,
                     global_floor,
                     excluded_tap_vectors=excluded_tap_vectors,
+                    workspace=master_workspace,
                 )
                 if master.status != "optimal":
                     break
@@ -1471,6 +1481,7 @@ def solve_matpower_luo_decomposition(
                 cuts,
                 global_floor,
                 excluded_tap_vectors=excluded_tap_vectors,
+                workspace=master_workspace,
             )
             iterations += (
                 MatpowerLuoIteration(
@@ -1720,6 +1731,7 @@ def solve_matpower_luo_decomposition(
             cuts,
             global_floor,
             excluded_tap_vectors=excluded_tap_vectors,
+            workspace=master_workspace,
         )
         gap = _relative_gap(incumbent_upper, updated_master.lower_bound)
         iterations += (
@@ -2084,6 +2096,7 @@ def solve_matpower_luo_decomposition(
         cuts,
         global_floor,
         excluded_tap_vectors=excluded_tap_vectors,
+        workspace=master_workspace,
     )
     if final_master.status != "optimal":
         termination_reason = "master_infeasible"
@@ -2253,7 +2266,7 @@ def solve_matpower_luo_decomposition(
         certificate_runtime_seconds=certificate_runtime_seconds,
         scenario_count=len(contexts),
         final_worst_case_probabilities=incumbent_probabilities,
-        evaluated_tap_vectors=evaluated,
+        evaluated_tap_vectors=tuple(evaluated),
         oracle_policy=oracle_policy,
         initial_tap_vector=initial_tap,
         selector_encoding="factorized_per_pst_one_hot",
@@ -2265,9 +2278,12 @@ def solve_matpower_luo_decomposition(
         repeated_master_point_count=repeated_master_point_count,
         tap_cost_total=0.0,
         wall_seconds=time.perf_counter() - start,
-        cuts=cuts,
-        iterations=iterations,
-        oracles=oracles,
+        cuts=tuple(cuts),
+        iterations=tuple(iterations),
+        oracles=tuple(oracles),
+        master_model_build_count=master_workspace.model_build_count,
+        master_logical_solve_count=master_workspace.logical_solve_count,
+        master_reoptimization_count=master_workspace.reoptimization_count,
         perspective_obbt_solver_failure_count=sum(
             context.pobbt.solver_failure_count
             if context.pobbt is not None else 0
@@ -2300,6 +2316,16 @@ def solve_matpower_luo_decomposition(
         ),
         perspective_obbt_solver_recovery_failure_count=sum(
             getattr(context.pobbt, "solver_recovery_failure_count", 0)
+            if context.pobbt is not None else 0
+            for context in contexts
+        ),
+        perspective_obbt_workers_requested=sum(
+            getattr(context.pobbt, "workers_requested", 1)
+            if context.pobbt is not None else 0
+            for context in contexts
+        ),
+        perspective_obbt_workers_effective=sum(
+            getattr(context.pobbt, "workers_effective", 1)
             if context.pobbt is not None else 0
             for context in contexts
         ),
@@ -2431,7 +2457,7 @@ def solve_matpower_luo_decomposition(
             perspective_prepass_batch_wall_seconds
         ),
         perspective_prepass_work_seconds=perspective_prepass_work_seconds,
-        perspective_prepass_tap_vectors=perspective_prepass_taps,
+        perspective_prepass_tap_vectors=tuple(perspective_prepass_taps),
         partition_reference_round_count=len(partition_reference_taps),
         partition_transfer_mode=(
             transfer_mode
@@ -2476,13 +2502,13 @@ def solve_matpower_luo_decomposition(
             partition_reference_selection_recovery_failures
         ),
         partition_reference_failure_reasons=(
-            partition_reference_failure_reasons
+            tuple(partition_reference_failure_reasons)
         ),
         partition_reference_selection_failure_reasons=(
-            partition_reference_selection_failure_reasons
+            tuple(partition_reference_selection_failure_reasons)
         ),
         partition_reference_selection_fallback_reasons=(
-            partition_reference_selection_fallback_reasons
+            tuple(partition_reference_selection_fallback_reasons)
         ),
         partition_reference_wall_seconds=(
             partition_reference_wall_seconds
@@ -2514,7 +2540,7 @@ def solve_matpower_luo_decomposition(
         partition_fractional_reanchor_interaction_order=(
             fractional_reanchor_order
         ),
-        partition_reference_tap_vectors=partition_reference_taps,
+        partition_reference_tap_vectors=tuple(partition_reference_taps),
         partition_reference_distinct_tap_count=len(
             frozenset(partition_reference_taps)
         ),
@@ -3400,7 +3426,7 @@ def _initial_master_cuts(study, contexts, nominal, radius):
     cut_counts = {len(perspective.cuts) for perspective in perspectives}
     assert len(cut_counts) == 1
     cut_count = next(iter(cut_counts))
-    cuts: tuple[MatpowerMasterCut, ...] = ()
+    cuts: list[MatpowerMasterCut] = []
     for cut_index in range(cut_count):
         perspective_rows = tuple(
             perspective.cuts[cut_index]
@@ -3430,7 +3456,7 @@ def _initial_master_cuts(study, contexts, nominal, radius):
             probabilities=probabilities,
             scenario_cuts=scenario_cuts,
         )
-        cuts += (
+        cuts.append(
             MatpowerMasterCut(
                 coefficients=aggregate.coefficients,
                 constant=aggregate.constant,
@@ -3442,10 +3468,10 @@ def _initial_master_cuts(study, contexts, nominal, radius):
                 max_cglp_certificate_residual=0.0,
                 raw_dual_row_count=0,
                 missing_dual_row_count=0,
-            ),
+            )
         )
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
-    return min(context.floor for context in contexts), cuts
+    return min(context.floor for context in contexts), tuple(cuts)
 
 
 def _build_aggregated_luo_cut(
@@ -3623,7 +3649,7 @@ def _build_partition_fractional_preconditioner(
             failure_reasons=("incomplete_fractional_source_bundle",),
         )
 
-    pools = ()
+    pools = []
     scenario_workers_effective = 1
     leaf_solve_count = 0
     reanchor_model_build_count = 0
@@ -3658,7 +3684,7 @@ def _build_partition_fractional_preconditioner(
                 artificial_penalty=artificial_penalty,
                 max_wall_seconds=remaining,
             )
-            pools = batch.pools
+            pools = list(batch.pools)
             scenario_workers_effective = batch.effective_workers
         else:
             for index, (context, oracle) in enumerate(zip(contexts, oracles)):
@@ -3672,7 +3698,7 @@ def _build_partition_fractional_preconditioner(
                     scenario_remaining / (len(contexts) - index)
                     if scenario_remaining is not None else None
                 )
-                pools += (
+                pools.append(
                     solve_matpower_leaf_partition_reference_pool(
                         context.study,
                         oracle.leaf_parametric_bundle,
@@ -3685,7 +3711,7 @@ def _build_partition_fractional_preconditioner(
                         artificial_penalty=artificial_penalty,
                         select_optimal_face=False,
                         max_wall_seconds=scenario_wall,
-                    ),
+                    )
                 )
     except ValueError as exc:
         return _PartitionReferenceRound(
@@ -3782,7 +3808,7 @@ def _build_partition_fractional_preconditioner(
                 scenario_workers_effective=scenario_workers_effective,
             )
 
-    cuts = ()
+    cuts: list[MatpowerMasterCut] = []
     for row_index, (reference_id, point) in enumerate(references):
         cut = _aggregate_partition_reference_cglps(
             cglps=tuple(pool.rows[row_index].cglp for pool in pools),
@@ -3799,7 +3825,7 @@ def _build_partition_fractional_preconditioner(
         if cut is None:
             return _PartitionReferenceRound(
                 status="PARTIAL",
-                cuts=cuts,
+                cuts=tuple(cuts),
                 leaf_solve_count=leaf_solve_count,
                 selection_failure_count=0,
                 wall_seconds=time.perf_counter() - start,
@@ -3823,10 +3849,10 @@ def _build_partition_fractional_preconditioner(
                 reanchor_refined_cut_count=reanchor_refined_cut_count,
                 scenario_workers_effective=scenario_workers_effective,
             )
-        cuts += (cut,)
+        cuts.append(cut)
     return _PartitionReferenceRound(
         status="PASS",
-        cuts=cuts,
+        cuts=tuple(cuts),
         leaf_solve_count=leaf_solve_count,
         selection_failure_count=0,
         wall_seconds=time.perf_counter() - start,
@@ -4388,7 +4414,7 @@ def _product_simplex_block_face_references(
     core = list(_product_simplex_core(sizes))
     if len(nontrivial_indices) <= 1:
         return ()
-    references = ()
+    references: list[tuple[str, tuple[float, ...]]] = []
     offsets = tuple(
         sum(sizes[:block_index]) for block_index in range(len(sizes))
     )
@@ -4397,7 +4423,7 @@ def _product_simplex_block_face_references(
             level_ranges = tuple(range(sizes[index]) for index in block_indices)
             for selected_levels in itertools.product(*level_ranges):
                 point = list(core)
-                labels = ()
+                labels = []
                 for block_index, level_index in zip(
                     block_indices,
                     selected_levels,
@@ -4408,14 +4434,14 @@ def _product_simplex_block_face_references(
                         1.0 if index == level_index else 0.0
                         for index in range(size)
                     )
-                    labels += (f"block_{block_index}_level_{level_index}",)
+                    labels.append(f"block_{block_index}_level_{level_index}")
                 reference_id = (
                     labels[0]
                     if len(labels) == 1
                     else "blocks_" + "__".join(labels)
                 )
-                references += ((reference_id, tuple(point)),)
-    return references
+                references.append((reference_id, tuple(point)))
+    return tuple(references)
 
 
 def _fractional_reanchor_cut_source(reference_id):

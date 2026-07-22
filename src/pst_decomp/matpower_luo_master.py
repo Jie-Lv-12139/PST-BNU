@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from math import inf
 from typing import Sequence
 
+import highspy
 from scipy.optimize import Bounds as ScipyBounds
 from scipy.optimize import LinearConstraint, milp
 
@@ -48,6 +49,164 @@ class MatpowerMasterSolution:
     lower_bound: float
     active_cut_count: int
     max_cut_violation: float
+
+
+class FactorizedMasterWorkspace:
+    def __init__(self, study, global_floor: float) -> None:
+        self.study = study
+        self.layout = study.selector_layout
+        self.global_floor = float(global_floor)
+        if not math.isfinite(self.global_floor):
+            raise ValueError("master global floor must be finite")
+
+        self._model = highspy.Highs()
+        self._model.setOptionValue("output_flag", False)
+        self._model.setOptionValue("threads", 1)
+        self._model.setOptionValue("mip_rel_gap", 0.0)
+        self._model.setOptionValue("mip_abs_gap", 0.0)
+        self._y = self._model.addVariables(
+            self.layout.width,
+            lb=0.0,
+            ub=1.0,
+            obj=0.0,
+            type=highspy.HighsVarType.kInteger,
+            out_array=True,
+        )
+        self._eta = self._model.addVariable(
+            lb=self.global_floor,
+            ub=highspy.kHighsInf,
+            obj=1.0,
+        )
+        for device_index in range(len(self.layout.block_sizes)):
+            block = self.layout.block_slice(device_index)
+            self._model.addConstr(
+                self._model.qsum(self._y[index] for index in range(block.start, block.stop))
+                == 1.0
+            )
+        self._tie_objective = _additive_tie_objective(self.layout)
+        self._cuts: list[MatpowerMasterCut] = []
+        self._excluded: list[tuple[int, ...]] = []
+        self._excluded_set: set[tuple[int, ...]] = set()
+        self.model_build_count = 1
+        self.logical_solve_count = 0
+        self.reoptimization_count = 0
+        self._last_tap: tuple[int, ...] | None = None
+
+    @property
+    def cut_count(self) -> int:
+        return len(self._cuts)
+
+    @property
+    def excluded_tap_count(self) -> int:
+        return len(self._excluded)
+
+    def solve(
+        self,
+        cuts: Sequence[MatpowerMasterCut],
+        *,
+        excluded_tap_vectors: Sequence[Sequence[int]] = (),
+    ) -> MatpowerMasterSolution:
+        self._append_new_cuts(cuts)
+        self._append_new_exclusions(excluded_tap_vectors)
+        self.logical_solve_count += 1
+        self._set_primary_objective()
+        self._warm_start_primary()
+        self._model.run()
+        self.reoptimization_count += 1
+        if self._model.getModelStatus() != highspy.HighsModelStatus.kOptimal:
+            return _infeasible_master_solution(self.study)
+
+        primary = float(self._model.getObjectiveValue())
+        primary_values = tuple(float(value) for value in self._model.allVariableValues())
+        tie_row = self._model.addConstr(self._eta <= primary + 1e-7)
+        self._set_tie_objective()
+        self._model.run()
+        self.reoptimization_count += 1
+        values = (
+            tuple(float(value) for value in self._model.allVariableValues())
+            if self._model.getModelStatus() == highspy.HighsModelStatus.kOptimal
+            else primary_values
+        )
+        self._model.removeConstr(tie_row)
+        self._set_primary_objective()
+        solution = _master_solution_from_values(
+            self.study,
+            self._cuts,
+            self.global_floor,
+            values,
+        )
+        self._last_tap = solution.selected_tap_vector
+        return solution
+
+    def _append_new_cuts(self, cuts: Sequence[MatpowerMasterCut]) -> None:
+        if len(cuts) < len(self._cuts):
+            raise ValueError("persistent master cuts must be append-only")
+        for index, prior in enumerate(self._cuts):
+            if cuts[index] != prior:
+                raise ValueError("persistent master cuts must be append-only")
+        for cut in cuts[len(self._cuts):]:
+            if len(cut.coefficients) != self.layout.width:
+                raise ValueError("master cut width must match the selector layout")
+            self._model.addConstr(
+                self._eta
+                - self._model.qsum(
+                    float(coefficient) * self._y[index]
+                    for index, coefficient in enumerate(cut.coefficients)
+                )
+                >= float(cut.constant)
+            )
+            self._cuts.append(cut)
+
+    def _append_new_exclusions(
+        self,
+        excluded_tap_vectors: Sequence[Sequence[int]],
+    ) -> None:
+        if len(excluded_tap_vectors) < len(self._excluded):
+            raise ValueError("persistent master exclusions must be append-only")
+        for index, prior in enumerate(self._excluded):
+            if self.study.validate_tap_vector(excluded_tap_vectors[index]) != prior:
+                raise ValueError("persistent master exclusions must be append-only")
+        for raw_tap in excluded_tap_vectors[len(self._excluded):]:
+            tap = self.study.validate_tap_vector(raw_tap)
+            if tap in self._excluded_set:
+                raise ValueError("excluded master tap vectors must be unique")
+            encoded = self.layout.encode(tap)
+            self._model.addConstr(
+                self._model.qsum(
+                    float(value) * self._y[index]
+                    for index, value in enumerate(encoded)
+                )
+                <= float(len(self.layout.block_sizes) - 1)
+            )
+            self._excluded.append(tap)
+            self._excluded_set.add(tap)
+
+    def _set_primary_objective(self) -> None:
+        self._model.setObjective(self._eta, highspy.ObjSense.kMinimize)
+
+    def _set_tie_objective(self) -> None:
+        self._model.setObjective(
+            self._model.qsum(
+                coefficient * self._y[index]
+                for index, coefficient in enumerate(self._tie_objective[:-1])
+            ),
+            highspy.ObjSense.kMinimize,
+        )
+
+    def _warm_start_primary(self) -> None:
+        if self._last_tap is None or self._last_tap in self._excluded_set:
+            return
+        y = self.layout.encode(self._last_tap)
+        eta = max(
+            self.global_floor,
+            max((cut.value(y) for cut in self._cuts), default=self.global_floor),
+        )
+        values = tuple(float(value) for value in y) + (eta,)
+        self._model.setSolution(
+            len(values),
+            list(range(len(values))),
+            values,
+        )
 
 
 def normalise_iteration_limit(value):
@@ -110,7 +269,17 @@ def solve_factorized_master(
     global_floor: float,
     *,
     excluded_tap_vectors: Sequence[Sequence[int]] = (),
+    workspace: FactorizedMasterWorkspace | None = None,
 ) -> MatpowerMasterSolution:
+    if workspace is not None:
+        if workspace.study is not study:
+            raise ValueError("persistent master workspace study mismatch")
+        if float(global_floor) != workspace.global_floor:
+            raise ValueError("persistent master workspace floor mismatch")
+        return workspace.solve(
+            cuts,
+            excluded_tap_vectors=excluded_tap_vectors,
+        )
     layout = study.selector_layout
     master_cuts = tuple(cuts)
     floor = float(global_floor)
@@ -160,19 +329,10 @@ def solve_factorized_master(
         integrality=integrality,
         bounds=bounds,
         constraints=LinearConstraint(rows, lower, upper),
-        options={"disp": False},
+        options={"disp": False, "mip_rel_gap": 0.0},
     )
     if not result.success or result.x is None:
-        zero_tap = tuple(0 for _ in layout.tap_values_by_device)
-        return MatpowerMasterSolution(
-            status="infeasible",
-            selected_tap_vector=zero_tap,
-            y=layout.encode(zero_tap),
-            eta=inf,
-            lower_bound=inf,
-            active_cut_count=0,
-            max_cut_violation=inf,
-        )
+        return _infeasible_master_solution(study)
 
     primary = float(
         result.fun
@@ -189,20 +349,49 @@ def solve_factorized_master(
             lower + [-inf],
             upper + [primary + 1e-7],
         ),
-        options={"disp": False},
+        options={"disp": False, "mip_rel_gap": 0.0},
     )
     values = (
         tie_result.x
         if tie_result.success and tie_result.x is not None
         else result.x
     )
+    return _master_solution_from_values(
+        study,
+        master_cuts,
+        floor,
+        values,
+    )
+
+
+def _infeasible_master_solution(study) -> MatpowerMasterSolution:
+    layout = study.selector_layout
+    zero_tap = tuple(0 for _ in layout.tap_values_by_device)
+    return MatpowerMasterSolution(
+        status="infeasible",
+        selected_tap_vector=zero_tap,
+        y=layout.encode(zero_tap),
+        eta=inf,
+        lower_bound=inf,
+        active_cut_count=0,
+        max_cut_violation=inf,
+    )
+
+
+def _master_solution_from_values(
+    study,
+    cuts: Sequence[MatpowerMasterCut],
+    floor: float,
+    values,
+) -> MatpowerMasterSolution:
+    layout = study.selector_layout
     selected_tap = layout.decode(
         values[: layout.width],
         tolerance=MASTER_SELECTOR_DECODE_TOLERANCE,
     )
     y = layout.encode(selected_tap)
-    eta = max(floor, max((cut.value(y) for cut in master_cuts), default=floor))
-    slacks = tuple(eta - cut.value(y) for cut in master_cuts)
+    eta = max(floor, max((cut.value(y) for cut in cuts), default=floor))
+    slacks = [eta - cut.value(y) for cut in cuts]
     return MatpowerMasterSolution(
         status="optimal",
         selected_tap_vector=selected_tap,

@@ -979,7 +979,7 @@ def solve_matpower_perspective_reference_cuts(
         _remaining_perspective_time(deadline),
         numerical_profile=numerical_profile,
     )
-    bundles: tuple[MatpowerPerspectiveReferenceCutBundle, ...] = ()
+    bundles: list[MatpowerPerspectiveReferenceCutBundle] = []
     for reference_id, reference in points:
         selection = select_conic_kkt_reference_cut(
             model.problem,
@@ -1017,14 +1017,14 @@ def solve_matpower_perspective_reference_cuts(
             anchor=anchor,
             numerical_profile=numerical_profile,
         )
-        bundles += (
+        bundles.append(
             MatpowerPerspectiveReferenceCutBundle(
                 baseline_cut=baseline_cut,
                 selected_cut=selected_cut,
                 selection=selection,
-            ),
+            )
         )
-    return bundles
+    return tuple(bundles)
 
 
 def _recover_dual_feasible_reference_fallback(

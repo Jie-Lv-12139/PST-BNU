@@ -13,6 +13,7 @@ from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_cglp import MatpowerCGLPCertificate, MatpowerCGLPResult
 from pst_decomp.matpower_luo import (
+    FactorizedMasterWorkspace,
     MatpowerLuoOracle,
     MatpowerMasterCut,
     MatpowerMasterSolution,
@@ -1274,6 +1275,63 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         )
         self.assertEqual(tie_solution.selected_tap_vector, (0, 0))
         self.assertNotEqual(excluded_tie_solution.selected_tap_vector, (0, 0))
+
+    def test_persistent_master_matches_stateless_after_incremental_rows(self):
+        study = build_two_pst_case5_study()
+        layout = study.selector_layout
+        cuts = [make_master_cut((0.0,) * layout.width, 4.0)]
+        excluded = []
+        workspace = FactorizedMasterWorkspace(study, -100.0)
+
+        def compare():
+            reference = solve_factorized_master(
+                study,
+                tuple(cuts),
+                -100.0,
+                excluded_tap_vectors=tuple(excluded),
+            )
+            persistent = solve_factorized_master(
+                study,
+                cuts,
+                -100.0,
+                excluded_tap_vectors=excluded,
+                workspace=workspace,
+            )
+            self.assertEqual(persistent.status, reference.status)
+            self.assertEqual(
+                persistent.selected_tap_vector,
+                reference.selected_tap_vector,
+            )
+            self.assertEqual(persistent.y, reference.y)
+            self.assertAlmostEqual(persistent.lower_bound, reference.lower_bound)
+            return persistent
+
+        first = compare()
+        cuts.append(make_master_cut((0.0, 4.0, 7.0, 6.0, 3.0, 0.0), 10.0))
+        second = compare()
+        cuts.append(make_master_cut((1.0, 0.0, 0.0, 0.0, 0.0, 1.0), 8.0))
+        third = compare()
+        excluded.append(third.selected_tap_vector)
+        fourth = compare()
+
+        self.assertNotEqual(first.selected_tap_vector, second.selected_tap_vector)
+        self.assertNotEqual(third.selected_tap_vector, fourth.selected_tap_vector)
+        self.assertEqual(workspace.model_build_count, 1)
+        self.assertEqual(workspace.logical_solve_count, 4)
+        self.assertEqual(workspace.reoptimization_count, 8)
+        self.assertEqual(workspace.cut_count, 3)
+        self.assertEqual(workspace.excluded_tap_count, 1)
+
+    def test_persistent_master_rejects_nonappend_mutation(self):
+        study = build_two_pst_case5_study()
+        layout = study.selector_layout
+        workspace = FactorizedMasterWorkspace(study, -100.0)
+        cuts = [make_master_cut((0.0,) * layout.width, 4.0)]
+        workspace.solve(cuts)
+        cuts[0] = make_master_cut((0.0,) * layout.width, 5.0)
+
+        with self.assertRaisesRegex(ValueError, "append-only"):
+            workspace.solve(cuts)
 
     def test_factorized_master_accepts_highs_scale_binary_roundoff(self):
         study = build_two_pst_case5_study()
@@ -2922,6 +2980,15 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(result.oracle_policy, "master_selected_tap_only")
         self.assertFalse(result.active_path_uses_exhaustive_truth)
         self.assertGreater(result.master_iteration_count, 0)
+        self.assertEqual(result.master_model_build_count, 1)
+        self.assertGreaterEqual(
+            result.master_logical_solve_count,
+            result.master_iteration_count + 1,
+        )
+        self.assertEqual(
+            result.master_reoptimization_count,
+            2 * result.master_logical_solve_count,
+        )
         self.assertGreater(result.cglp_cut_count, 0)
         self.assertGreater(result.raw_dual_row_count, 0)
         self.assertEqual(result.missing_dual_row_count, 0)

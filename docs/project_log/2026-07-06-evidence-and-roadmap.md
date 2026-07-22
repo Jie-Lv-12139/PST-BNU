@@ -5654,3 +5654,33 @@ large run for a valid decomposition.
   and B2 checks have already failed. This attempt is frozen as
   `PARTIAL / NOT COMPLETE` and cannot support a case14 13-position closure
   claim.
+
+## 2026-07-22 Order-Two Performance Stabilization
+
+- The authorized order-two training preflight was interrupted after roughly
+  three hours before it wrote an artifact. Four 13-position selector blocks
+  produce 1,067 order-zero/one/two anchors and 85,360 pOBBT objectives for the
+  40 default branch variables. The old batch loop copied an ever-growing tuple
+  after every solve, so result accumulation alone was quadratic.
+- Commit `793f9cd6` replaces that hot accumulator with a list while preserving
+  the public immutable tuple result. A 100,000-item callback check completes in
+  about 0.004 seconds and preserves order and counts.
+- Commit `2e21448a` partitions anchors deterministically across independent
+  spawn processes. Each worker builds one reusable Clarabel SOCP and
+  reoptimizes its assigned objectives; task results are restored to the exact
+  serial order. On a controlled case14 order-two, one-variable slice, one
+  worker took 91.0186 seconds and four workers took 31.5325 seconds (2.8865x).
+  Both solved all 2,134 tasks with zero failures and the same maximum audited
+  dual gap. B2 preprocessing receives the same stagewise core budget.
+- The Luo factorized HiGHS master now has one persistent native model. Product
+  one-hot rows are built once; certified master cuts and exact AC-infeasibility
+  no-goods are appended; primary and deterministic tie-break objectives are
+  switched in place. A 500-round structured case14 master check gives one
+  build, 1,000 reoptimizations, identical taps and bounds, and 1.1934x speedup
+  over repeated SciPy/HiGHS construction. A harder synthetic master showed no
+  speed claim, so persistence is treated as removal of rebuild overhead rather
+  than a universal solver-speed claim.
+- These changes do not alter PST physics, scenarios, pOBBT inequalities, Luo
+  aggregation, Kocuk spatial branching, or the factorized nonenumeration
+  domain. The interrupted V2 preflight remains without an artifact. A new
+  hash-sealed execution amendment is required before rerunning it.

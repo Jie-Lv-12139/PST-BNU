@@ -3996,3 +3996,44 @@ The main remaining gates are:
 
 Until those gates close, the correct publication status is
 `PARTIAL / NOT READY FOR TRANS SUBMISSION`.
+
+## Implementation Invariance Under the Order-Two Speedup
+
+For selector blocks \(p=1,\ldots,P\), the Luo master remains
+
+\[
+ \min_{y,\eta}\ \eta,\qquad
+ \sum_{k\in K_p}y_{pk}=1,\quad y_{pk}\in\{0,1\},
+\]
+
+with every accepted recourse row represented as
+
+\[
+ \eta \ge \alpha_r+\beta_r^\top y.
+\]
+
+If original AC proves a selected vector \(\bar k\) infeasible, the existing
+exact no-good remains
+
+\[
+ \sum_{p=1}^{P} y_{p\bar k_p}\le P-1.
+\]
+
+The persistent HiGHS implementation builds the block equalities once and only
+appends these two mathematically existing row families. It solves the primary
+objective and then the established additive tie-break under
+\(\eta\le\eta^\star+10^{-7}\). Thus persistence changes model lifecycle, not
+the feasible region, objective, lower-bound semantics, or tap selected by an
+exact reference solve.
+
+For pOBBT, order-two anchors are still the pure factorized family
+
+\[
+ \mathcal A_{\le2}=\{y^{\rm core}\}\cup\mathcal A_1\cup\mathcal A_2.
+\]
+
+Every pair `(anchor, network variable, lower/upper sense)` still solves the
+same reusable Clarabel SOCP and recovers the same certified parametric row.
+Parallel workers receive disjoint anchor subsets and results are sorted back to
+the canonical serial index. No Cartesian PST vector is generated, and no
+parallel result is used before its dual audit succeeds.
