@@ -1,0 +1,87 @@
+{
+  "schema_version": "case14_13tap_v4_order2_training_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_ORDER2_TRAINING_PREFLIGHT",
+  "branch": "codex/case14-13tap-congestion-closure",
+  "claim_scope": "TRAINING_ONLY_NOT_FORMAL_EVIDENCE",
+  "rationale": "The frozen V3 M failure was weak cross-tap transfer. Original-AC training shows two approximately additive two-PST mechanisms. This preflight changes only the existing pure pOBBT and fractional-reanchor interaction order from one to two; it adds no hybrid master, selector fallback, scenario truth, or Cartesian enumeration.",
+  "network": {
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+  },
+  "pst_branch_indices": [0, 1, 2, 7],
+  "pst": {
+    "count": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "selector_binary_count": 52
+  },
+  "training_scenario": {
+    "source_artifact": "results/experiments/case14_13tap_v2_training_stable_segment.json",
+    "source_sha256": "0cb7ccc055b318532cae8e70d4bc43f8e49f1d98e86697105d45000502ed5a7e",
+    "name": "case14_order2_training_direction_alpha0p5",
+    "alpha": 0.5,
+    "role": "TRAIN",
+    "target_tap_for_postsolve_diagnosis_only": [-3, -4, -1, -1],
+    "target_is_injected_into_master": false
+  },
+  "algorithm": {
+    "method": "M",
+    "luo_wall_seconds": 14400.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 600.0,
+    "ac_audit_time_limit_seconds": 900.0,
+    "ac_audit_relative_gap_tolerance": 0.01,
+    "max_spatial_nodes": 31,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_anchor_interaction_order": 2,
+    "fractional_reanchor_interaction_order": 2,
+    "perspective_obbt_wall_fraction": 0.4,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [0, 0, 0, 0],
+    "pareto_row_count_policy": "diagnostic_only"
+  },
+  "training_go_gates": [
+    "far_tap_selection",
+    "conservative_improvement_at_least_5_percent",
+    "original_ac",
+    "strict_luo",
+    "integrated_kocuk_luo",
+    "gap_at_most_2_percent",
+    "factorized_nonenumeration",
+    "scenario_worker_failures_zero"
+  ],
+  "conditional_formal_plan": {
+    "authorized_only_if_every_training_go_gate_passes": true,
+    "held_out_seed": 2026072801,
+    "scenario_count": 3,
+    "alpha_distribution": "independent_uniform_0p15_0p85",
+    "parent_profile": "anchor_jitter_seed2026072402_draw0072",
+    "child_profile": "anchor_jitter_seed2026072402_draw0074",
+    "formal_rows_materialized_before_training_go": false,
+    "formal_rows_or_tap_truth_available_to_training_master": false,
+    "formal_algorithm_must_equal_this_registration": true
+  },
+  "failure_policy": "Any failed training gate freezes this order-two attempt as PARTIAL and forbids materializing or running the conditional formal scenarios.",
+  "source_freeze": [
+    {"path": "experiments/run_case14_13tap_v4_order2_training_preflight.py", "sha256": "1f8ac116b4086f6117779cd9fdf79a66c4e37ddc50c289d88c5569dc4a76b196"},
+    {"path": "src/pst_decomp/case14_congestion_protocol.py", "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "d865558736bfb58517fea4cc58aa11f39d02d5b1a6783dd662e208b5e672154e"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "7703e9c5c47efc5c5efac4a965615ff48ba843c481926f655161405efb9aa348"},
+    {"path": "src/pst_decomp/matpower_perspective_dual_selection.py", "sha256": "a743e4fc29a2f086d67e6339c5cee012e8dcbdaf604c43961255e93e9edc1554"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"},
+    {"path": "src/pst_decomp/matpower_luo_master.py", "sha256": "07913eec23a2a7a36ac2bde4849ef055c2675a2a0e4daaea3129850699d68738"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "a6e9a8eef32b02cc6d8875c70e034faea697958a6e68dc10fa5ffc26fff3e60b"}
+  ]
+}

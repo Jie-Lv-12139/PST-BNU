@@ -1,0 +1,5367 @@
+{
+  "best_feasible_candidate": null,
+  "bus_load_multipliers": [
+    1.1549110394013882,
+    0.6641002839206054,
+    0.6671266135476004,
+    2.153129735653439,
+    1.3480604324595715,
+    0.2593640197878721,
+    1.1549110394013882,
+    1.1549110394013882,
+    0.3956325296913642,
+    1.4771210650776772,
+    1.6167265176657617,
+    0.6318474556204049,
+    1.4346279817914533,
+    3.7490214706908738
+  ],
+  "candidate_rows": [
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.156193971633911,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 0,
+      "mechanism": null,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.194204092025757,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 0,
+      "mechanism": null,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3223819732666016,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 0,
+      "mechanism": null,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 1.816377878189087,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 0,
+      "mechanism": null,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 1.21864914894104,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 0,
+      "mechanism": null,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 0.47199583053588867,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 0,
+      "mechanism": null,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 0.3456389904022217,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 1,
+      "mechanism": null,
+      "pst_branch_indices": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 0.5435199737548828,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 1,
+      "mechanism": null,
+      "pst_branch_indices": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 1.7249188423156738,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 1,
+      "mechanism": null,
+      "pst_branch_indices": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.343522071838379,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 1,
+      "mechanism": null,
+      "pst_branch_indices": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3065738677978516,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 1,
+      "mechanism": null,
+      "pst_branch_indices": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          1,
+          0,
+          2,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.2388060092926025,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 1,
+      "mechanism": null,
+      "pst_branch_indices": [
+        1,
+        0,
+        2,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4493091106414795,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 2,
+      "mechanism": null,
+      "pst_branch_indices": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.315321922302246,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 2,
+      "mechanism": null,
+      "pst_branch_indices": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.7724239826202393,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 2,
+      "mechanism": null,
+      "pst_branch_indices": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.7260360717773438,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 2,
+      "mechanism": null,
+      "pst_branch_indices": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.209707021713257,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 2,
+      "mechanism": null,
+      "pst_branch_indices": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          2,
+          0,
+          1,
+          3
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.275430917739868,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 2,
+      "mechanism": null,
+      "pst_branch_indices": [
+        2,
+        0,
+        1,
+        3
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 1.9290111064910889,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 3,
+      "mechanism": null,
+      "pst_branch_indices": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.2903501987457275,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 3,
+      "mechanism": null,
+      "pst_branch_indices": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3804728984832764,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 3,
+      "mechanism": null,
+      "pst_branch_indices": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.72392201423645,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 3,
+      "mechanism": null,
+      "pst_branch_indices": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.179590940475464,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 3,
+      "mechanism": null,
+      "pst_branch_indices": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.1373441219329834,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 3,
+      "mechanism": null,
+      "pst_branch_indices": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3632137775421143,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 4,
+      "mechanism": null,
+      "pst_branch_indices": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.352721929550171,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 4,
+      "mechanism": null,
+      "pst_branch_indices": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.580615997314453,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 4,
+      "mechanism": null,
+      "pst_branch_indices": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.285079002380371,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 4,
+      "mechanism": null,
+      "pst_branch_indices": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.480106830596924,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 4,
+      "mechanism": null,
+      "pst_branch_indices": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          4,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.1030631065368652,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 4,
+      "mechanism": null,
+      "pst_branch_indices": [
+        4,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          5,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.8075759410858154,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 5,
+      "mechanism": null,
+      "pst_branch_indices": [
+        5,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          5,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.735239028930664,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 5,
+      "mechanism": null,
+      "pst_branch_indices": [
+        5,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          5,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 3.009861946105957,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 5,
+      "mechanism": null,
+      "pst_branch_indices": [
+        5,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          5,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4861419200897217,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 5,
+      "mechanism": null,
+      "pst_branch_indices": [
+        5,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          5,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.374708890914917,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 5,
+      "mechanism": null,
+      "pst_branch_indices": [
+        5,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          5,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.319566011428833,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 5,
+      "mechanism": null,
+      "pst_branch_indices": [
+        5,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          6,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.544027090072632,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 6,
+      "mechanism": null,
+      "pst_branch_indices": [
+        6,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          6,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.429685115814209,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 6,
+      "mechanism": null,
+      "pst_branch_indices": [
+        6,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          6,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.543147087097168,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 6,
+      "mechanism": null,
+      "pst_branch_indices": [
+        6,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          6,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.404707908630371,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 6,
+      "mechanism": null,
+      "pst_branch_indices": [
+        6,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          6,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.184735059738159,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 6,
+      "mechanism": null,
+      "pst_branch_indices": [
+        6,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          6,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 1.9435439109802246,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 6,
+      "mechanism": null,
+      "pst_branch_indices": [
+        6,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          7,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.313291072845459,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 7,
+      "mechanism": null,
+      "pst_branch_indices": [
+        7,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          7,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 3.014756917953491,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 7,
+      "mechanism": null,
+      "pst_branch_indices": [
+        7,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          7,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6118879318237305,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 7,
+      "mechanism": null,
+      "pst_branch_indices": [
+        7,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          7,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.481595039367676,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 7,
+      "mechanism": null,
+      "pst_branch_indices": [
+        7,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          7,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4370200634002686,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 7,
+      "mechanism": null,
+      "pst_branch_indices": [
+        7,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          7,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.423124074935913,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 7,
+      "mechanism": null,
+      "pst_branch_indices": [
+        7,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          8,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.615910053253174,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 8,
+      "mechanism": null,
+      "pst_branch_indices": [
+        8,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          8,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.284693956375122,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 8,
+      "mechanism": null,
+      "pst_branch_indices": [
+        8,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          8,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.5401248931884766,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 8,
+      "mechanism": null,
+      "pst_branch_indices": [
+        8,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          8,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.831035852432251,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 8,
+      "mechanism": null,
+      "pst_branch_indices": [
+        8,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          8,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.650545120239258,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 8,
+      "mechanism": null,
+      "pst_branch_indices": [
+        8,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          8,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.827383041381836,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 8,
+      "mechanism": null,
+      "pst_branch_indices": [
+        8,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          9,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.7030630111694336,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 9,
+      "mechanism": null,
+      "pst_branch_indices": [
+        9,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          9,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.425384998321533,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 9,
+      "mechanism": null,
+      "pst_branch_indices": [
+        9,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          9,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6812760829925537,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 9,
+      "mechanism": null,
+      "pst_branch_indices": [
+        9,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          9,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6585910320281982,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 9,
+      "mechanism": null,
+      "pst_branch_indices": [
+        9,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          9,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.691793203353882,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 9,
+      "mechanism": null,
+      "pst_branch_indices": [
+        9,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          9,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.633474111557007,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 9,
+      "mechanism": null,
+      "pst_branch_indices": [
+        9,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          10,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6444430351257324,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 10,
+      "mechanism": null,
+      "pst_branch_indices": [
+        10,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          10,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4220058917999268,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 10,
+      "mechanism": null,
+      "pst_branch_indices": [
+        10,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          10,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.450681209564209,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 10,
+      "mechanism": null,
+      "pst_branch_indices": [
+        10,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          10,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.746209144592285,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 10,
+      "mechanism": null,
+      "pst_branch_indices": [
+        10,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          10,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.999083995819092,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 10,
+      "mechanism": null,
+      "pst_branch_indices": [
+        10,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          10,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.389090061187744,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 10,
+      "mechanism": null,
+      "pst_branch_indices": [
+        10,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          11,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3186051845550537,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 11,
+      "mechanism": null,
+      "pst_branch_indices": [
+        11,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          11,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.5097439289093018,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 11,
+      "mechanism": null,
+      "pst_branch_indices": [
+        11,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          11,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6432690620422363,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 11,
+      "mechanism": null,
+      "pst_branch_indices": [
+        11,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          11,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.7415850162506104,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 11,
+      "mechanism": null,
+      "pst_branch_indices": [
+        11,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          11,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.547544002532959,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 11,
+      "mechanism": null,
+      "pst_branch_indices": [
+        11,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          11,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3218441009521484,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 11,
+      "mechanism": null,
+      "pst_branch_indices": [
+        11,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          12,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3397610187530518,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 12,
+      "mechanism": null,
+      "pst_branch_indices": [
+        12,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          12,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4117469787597656,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 12,
+      "mechanism": null,
+      "pst_branch_indices": [
+        12,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          12,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.9675068855285645,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 12,
+      "mechanism": null,
+      "pst_branch_indices": [
+        12,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          12,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.661846876144409,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 12,
+      "mechanism": null,
+      "pst_branch_indices": [
+        12,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          12,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4973208904266357,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 12,
+      "mechanism": null,
+      "pst_branch_indices": [
+        12,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          12,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.46364688873291,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 12,
+      "mechanism": null,
+      "pst_branch_indices": [
+        12,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          14,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.5828728675842285,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 14,
+      "mechanism": null,
+      "pst_branch_indices": [
+        14,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          14,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.56374192237854,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 14,
+      "mechanism": null,
+      "pst_branch_indices": [
+        14,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          14,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.857992172241211,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 14,
+      "mechanism": null,
+      "pst_branch_indices": [
+        14,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          14,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6984341144561768,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 14,
+      "mechanism": null,
+      "pst_branch_indices": [
+        14,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          14,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.8709959983825684,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 14,
+      "mechanism": null,
+      "pst_branch_indices": [
+        14,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          14,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.5226030349731445,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 14,
+      "mechanism": null,
+      "pst_branch_indices": [
+        14,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          15,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 3.3266470432281494,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 15,
+      "mechanism": null,
+      "pst_branch_indices": [
+        15,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          15,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 3.000009059906006,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 15,
+      "mechanism": null,
+      "pst_branch_indices": [
+        15,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          15,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.9773480892181396,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 15,
+      "mechanism": null,
+      "pst_branch_indices": [
+        15,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          15,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.796433925628662,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 15,
+      "mechanism": null,
+      "pst_branch_indices": [
+        15,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          15,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.702691078186035,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 15,
+      "mechanism": null,
+      "pst_branch_indices": [
+        15,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          15,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.981442928314209,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 15,
+      "mechanism": null,
+      "pst_branch_indices": [
+        15,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          16,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4707469940185547,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 16,
+      "mechanism": null,
+      "pst_branch_indices": [
+        16,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          16,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6272618770599365,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 16,
+      "mechanism": null,
+      "pst_branch_indices": [
+        16,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          16,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.8407959938049316,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 16,
+      "mechanism": null,
+      "pst_branch_indices": [
+        16,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          16,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6636359691619873,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 16,
+      "mechanism": null,
+      "pst_branch_indices": [
+        16,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          16,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.9224348068237305,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 16,
+      "mechanism": null,
+      "pst_branch_indices": [
+        16,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          16,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.770334005355835,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 16,
+      "mechanism": null,
+      "pst_branch_indices": [
+        16,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          17,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4127919673919678,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 17,
+      "mechanism": null,
+      "pst_branch_indices": [
+        17,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          17,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.671764850616455,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 17,
+      "mechanism": null,
+      "pst_branch_indices": [
+        17,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          17,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.615949869155884,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 17,
+      "mechanism": null,
+      "pst_branch_indices": [
+        17,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          17,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.637584924697876,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 17,
+      "mechanism": null,
+      "pst_branch_indices": [
+        17,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          17,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.3901150226593018,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 17,
+      "mechanism": null,
+      "pst_branch_indices": [
+        17,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          17,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.409367084503174,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 17,
+      "mechanism": null,
+      "pst_branch_indices": [
+        17,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          18,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.5721840858459473,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 18,
+      "mechanism": null,
+      "pst_branch_indices": [
+        18,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          18,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.756516933441162,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 18,
+      "mechanism": null,
+      "pst_branch_indices": [
+        18,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          18,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.7420871257781982,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 18,
+      "mechanism": null,
+      "pst_branch_indices": [
+        18,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          18,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6017799377441406,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 18,
+      "mechanism": null,
+      "pst_branch_indices": [
+        18,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          18,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.8277010917663574,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 18,
+      "mechanism": null,
+      "pst_branch_indices": [
+        18,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          18,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4922280311584473,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 18,
+      "mechanism": null,
+      "pst_branch_indices": [
+        18,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          19,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.5896670818328857,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 19,
+      "mechanism": null,
+      "pst_branch_indices": [
+        19,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          19,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.4727680683135986,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 19,
+      "mechanism": null,
+      "pst_branch_indices": [
+        19,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          19,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.9261209964752197,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          -4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 19,
+      "mechanism": null,
+      "pst_branch_indices": [
+        19,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        -4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          19,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.6228737831115723,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 19,
+      "mechanism": null,
+      "pst_branch_indices": [
+        19,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          19,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.9083800315856934,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 19,
+      "mechanism": null,
+      "pst_branch_indices": [
+        19,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    },
+    {
+      "ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "anchor_jitter_seed2026072202_draw0100",
+        "pst_branch_indices": [
+          19,
+          0,
+          1,
+          2
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 2.574317216873169,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      },
+      "active_pst_branch_index": 19,
+      "mechanism": null,
+      "pst_branch_indices": [
+        19,
+        0,
+        1,
+        2
+      ],
+      "relative_improvement": null,
+      "tap_vector": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "training_gate_pass": false
+    }
+  ],
+  "far_taps": [
+    -6,
+    -5,
+    -4,
+    4,
+    5,
+    6
+  ],
+  "information_firewall": {
+    "cartesian_tap_domain_materialized": false,
+    "formal_m_or_b2_artifacts_opened": false,
+    "formal_scenarios_opened": false,
+    "scope": "TRAINING_ONLY"
+  },
+  "profile_name": "anchor_jitter_seed2026072202_draw0100",
+  "schema_version": "case14_13tap_training_single_pst_far_v1",
+  "screen_result": "NO_GO",
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 72.3555942500243,
+  "worker_failure_count": 0,
+  "zero_ac": {
+    "branch_from_mva": [
+      180.76998089685392,
+      97.02845122801509,
+      71.08838285018213,
+      79.13473936337729,
+      60.047495333431215,
+      15.293998972470535,
+      81.59769175343152,
+      36.759540517454994,
+      20.98994999725904,
+      61.16169408761921,
+      12.467154608389318,
+      12.030510650332047,
+      38.82641462326617,
+      16.260898698922315,
+      37.48872220191454,
+      10.091630945336862,
+      40.02115204827046,
+      5.844768683091769,
+      7.795363900924311,
+      23.758547596920945
+    ],
+    "branch_to_mva": [
+      176.26900242767044,
+      91.80527504752382,
+      69.62398667241976,
+      75.99554548559598,
+      58.04951401048709,
+      16.07943781822986,
+      81.82776397615409,
+      37.21004843578271,
+      20.87608041882143,
+      59.83744404128232,
+      12.2009383528422,
+      11.77662100270192,
+      37.248379640000465,
+      16.698018832142406,
+      37.176038701664694,
+      10.024414258937075,
+      36.75102894625782,
+      5.905847323842653,
+      7.639762431144025,
+      22.173439322163862
+    ],
+    "lower_bound": 3272.8722951759555,
+    "max_limit_violation": 0.0,
+    "max_power_balance_residual_mva": 2.342304236205462e-11,
+    "objective": 3339.419823780537,
+    "pg_mw": [
+      276.7457689899344,
+      49.306192397391506,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "physical_status": "PASS",
+    "profile_name": "anchor_jitter_seed2026072202_draw0100",
+    "pst_branch_indices": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "qg_mvar": [
+      0.0,
+      26.67347657945376,
+      40.0,
+      24.0,
+      16.69801883214249
+    ],
+    "relative_gap": 0.01992787134180799,
+    "runtime_seconds": 3.1969587802886963,
+    "solver_status": "OPTIMAL",
+    "tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker_error": null
+  }
+}
