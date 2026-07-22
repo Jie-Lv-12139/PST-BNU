@@ -5684,3 +5684,11 @@ large run for a valid decomposition.
   aggregation, Kocuk spatial branching, or the factorized nonenumeration
   domain. The interrupted V2 preflight remains without an artifact. A new
   hash-sealed execution amendment is required before rerunning it.
+- That amendment is now frozen at
+  `experiments/case14_13tap_v4_order2_training_v3_performance_preregistration.json`
+  with SHA-256
+  `8a050c1313bb18524bb80c38a8bf32417e47508960c37f4acaf30fbdbf54068e`.
+  It preserves every original training gate and records the interrupted V2,
+  three implementation commits, exact source hashes, and the controlled
+  speed/equivalence measurements. V3 remains training-only; failure forbids
+  opening the independently held formal scenarios, B2, or finalization.
