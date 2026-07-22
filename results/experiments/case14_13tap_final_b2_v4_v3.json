@@ -1,0 +1,482 @@
+{
+  "benchmark": {
+    "case": "pglib_opf_case14_ieee",
+    "dataset_version": "v23.07",
+    "direct_tap_cost": 0.0,
+    "placement_information_scope": "no_discrete_optimum_used",
+    "placement_rule": "predeclared_external",
+    "placement_scores": [],
+    "pst_branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "pst_count": 4,
+    "pst_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        7
+      ]
+    ],
+    "pst_on_cycle": true,
+    "rows": [
+      {
+        "ac_balance_residual": null,
+        "ac_solver_threads_per_worker": 1,
+        "active_path_materialized_tap_vectors": false,
+        "active_path_uses_exhaustive_truth": false,
+        "branch_phase_work_seconds": 0.0,
+        "branching_certificate_solved_nodes": 0,
+        "branching_certificate_status": "NOT_APPLICABLE",
+        "branching_oracles": 0,
+        "cartesian_tap_vector_count": 28561,
+        "certificate_spatial_nodes": 0,
+        "certified_infeasible_leaves": 0,
+        "continuation_budget_oracles": 0,
+        "cuts_by_family": {
+          "parametric_obbt": 12720
+        },
+        "declared_core_budget": 4,
+        "dual_backed_leaves": 0,
+        "full_oracle_and_reference_distinct_taps": 0,
+        "full_oracle_and_reference_tap_fraction": 0.0,
+        "gap_percent": null,
+        "integrated_kocuk_luo_status": "NOT_APPLICABLE",
+        "leaf_feasibility_cut_max_dual_objective_gap": null,
+        "leaf_feasibility_cut_max_dual_relative_gap": null,
+        "leaf_feasibility_cut_min_anchor_margin": null,
+        "leaf_local_parametric_obbt_work_seconds": 0.0,
+        "leaf_parametric_failures": [],
+        "leaf_parametric_max_dual_objective_gap": null,
+        "leaf_parametric_max_dual_relative_gap": null,
+        "leaves": 0,
+        "lower_bound": 3026.3782747181062,
+        "main_loop_spatial_nodes": 0,
+        "master_iterations": 0,
+        "max_limit_violation": null,
+        "method": "B2",
+        "missing_dual_leaves": 0,
+        "model_solve_count": 1,
+        "obbt_problems": 0,
+        "objective": null,
+        "parallel_stage": "selected_tap_ac_recovery",
+        "partition_reference_distinct_taps": 0,
+        "partition_transfer_mode": "not_applicable",
+        "perspective_anchor_count": 159,
+        "perspective_local_copy_count": 624,
+        "primary_solver_threads": 4,
+        "repeated_master_point_count": 0,
+        "root_first_cglp_cuts": 0,
+        "root_only_oracles": 0,
+        "root_phase_work_seconds": 0.0,
+        "root_snapshot_oracles": 0,
+        "scenario_oracle_batch_wall_seconds": 1.0386568749090657,
+        "scenario_oracle_calls": 3,
+        "scenario_oracle_concurrency_ratio": 0.3135915314319694,
+        "scenario_oracle_work_seconds": 0.32571400003507733,
+        "scenario_parallel_backend": "spawn_process",
+        "scenario_parallel_worker_failure_count": 0,
+        "scenario_parallel_workers_effective": 3,
+        "scenario_parallel_workers_requested": 3,
+        "selector_binary_count": 52,
+        "selector_encoding": "factorized_per_pst_one_hot",
+        "spatial_continuation_wall_fraction": null,
+        "spatial_nodes": 0,
+        "spatial_refinement_cglp_cuts": 0,
+        "status": "PARTIAL",
+        "strict_luo_status": "NOT_APPLICABLE",
+        "tap_cost": 0.0,
+        "tap_vector": [
+          4,
+          0,
+          3,
+          -5
+        ],
+        "termination_reason": "optimal",
+        "unique_tap_vectors_evaluated": 1,
+        "upper_bound": null,
+        "wall_seconds": 1482.4093027920462
+      }
+    ],
+    "run_configuration": {
+      "case14_final_preregistration_sha256": "25f07e088c9db66eda8be0af072b884181b8c378ea25982ca84354ab7ff5ca94",
+      "case14_formal_go_gate_sha256": "d75975032d73f6d1f2c505e2fa503b2d68d1a45f23b075edd4ab1fd3b5512ae9",
+      "claim_scope": "CASE14_4PST_13TAP_FORMAL_EVIDENCE",
+      "comparator_input_scope": "frozen_preregistration_public_case_and_boolean_go_only",
+      "comparison_core_budget": 4,
+      "comparison_resource_policy": "stagewise_concurrency_not_above_declared_core_budget",
+      "direct_ac_parallel_backend": "spawn_process",
+      "direct_ac_parallel_workers": 3,
+      "direct_ac_solver_threads_per_worker": 1,
+      "direct_ac_time_limit_seconds": 900.0,
+      "direct_maximum_concurrent_solver_threads": 4,
+      "direct_misocp_solver_threads": 4,
+      "direct_pobbt_time_limit_seconds": 3600.0,
+      "direct_relative_gap_tolerance": 0.02,
+      "direct_time_limit_seconds": 21600.0,
+      "exhaustive_truth_opened": "false",
+      "formal_ac_artifact_opened": "false",
+      "m_artifact_opened": "false",
+      "m_tap_injected": "false",
+      "nominal_probabilities_json": "[0.3333333333333333,0.3333333333333333,0.3333333333333333]",
+      "perspective_anchor_interaction_order": 1,
+      "scenario_count_active": 3,
+      "scenario_count_declared": 3,
+      "scenario_definition_kind": "bus_profile",
+      "scenario_factor_hashes_json": "[\"754a440a07405b35404f2a24e6750af7ddc59b7184735393cfb6299d3252e2ad\",\"7af8dd93a9c99ee26093f9ab4eddabad7335534eef78b5d87518f13c9d16b2e9\",\"ab2ba3545de40160437f0554c8ab729116250686cc263676e16c5ef42e723155\"]",
+      "scenario_generator_configuration_json": "{\"active_load_total_rule\":\"exactly_preserved_along_segment\",\"alpha_maximum\":0.85,\"alpha_minimum\":0.15,\"child_profile\":\"anchor_jitter_seed2026072402_draw0074\",\"family\":\"geometric_interpolation_between_two_training_pressure_endpoints\",\"formal_profiles_include_training_grid_points\":\"false\",\"held_out_seed\":2026072501,\"load_scale\":1.17,\"parent_profile\":\"anchor_jitter_seed2026072402_draw0072\",\"power_factor_rule\":\"same_bus_multiplier_for_pd_and_qd\",\"profile_count\":3}",
+      "scenario_generator_name": "case14_stable_geometric_pressure_segment_v1",
+      "scenario_load_multipliers_json": "[1.1700000000000002,1.1699999999999997,1.17]",
+      "scenario_names_json": "[\"case14_v2_formal_seed2026072501_draw00\",\"case14_v2_formal_seed2026072501_draw01\",\"case14_v2_formal_seed2026072501_draw02\"]",
+      "scenario_power_factor_convention": "same_bus_multiplier_for_pd_and_qd",
+      "scenario_role": "INTEGRATION",
+      "scenario_set_fingerprint": "bde196599b852be27197e82072459369089e5e7f1b7350f0002d0b4835f9bf65",
+      "total_variation_radius": 0.1,
+      "total_variation_radius_convention": "l1_probability_distance",
+      "training_artifact_opened": "false"
+    },
+    "source_license": "CC-BY-4.0",
+    "source_repository": "https://github.com/power-grid-lib/pglib-opf",
+    "source_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "status": "PARTIAL",
+    "tap_domains": [
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "tap_steps_deg": [
+      2.5,
+      2.5,
+      2.5,
+      2.5
+    ],
+    "truth_objective": null,
+    "truth_tap_vector": null
+  },
+  "checks": {
+    "direct_factorized_selector_complete": false,
+    "factorized_nonenumeration": true,
+    "scenario_worker_failures_zero": true,
+    "selected_tap_original_ac": false,
+    "zero_direct_tap_cost": true,
+    "zero_tap_original_ac": true
+  },
+  "claim_scope": "CASE14_4PST_13TAP_FORMAL_EVIDENCE",
+  "comparator_input_firewall": {
+    "cartesian_tap_vectors_materialized": false,
+    "exhaustive_truth_opened": false,
+    "formal_ac_artifact_opened": false,
+    "m_artifact_opened": false,
+    "m_tap_injected": false,
+    "training_artifact_opened": false
+  },
+  "go_gate_sha256": "d75975032d73f6d1f2c505e2fa503b2d68d1a45f23b075edd4ab1fd3b5512ae9",
+  "preregistration_sha256": "25f07e088c9db66eda8be0af072b884181b8c378ea25982ca84354ab7ff5ca94",
+  "schema_version": "case14_13tap_final_b2_v4",
+  "selected_tap_original_ac_audit": {
+    "ac_oracle_calls": 3,
+    "audit_kind": "BASELINE",
+    "best_feasible_tap_vector": null,
+    "budget_policy": "PER_TAP_SCENARIO",
+    "certified_truth_objective": null,
+    "certified_truth_tap_vector": null,
+    "coverage_status": "COMPLETE",
+    "eliminated_tap_vectors": [
+      [
+        4,
+        0,
+        3,
+        -5
+      ]
+    ],
+    "gap_percent": null,
+    "global_gap_tolerance": 0.02,
+    "lower_bound": null,
+    "nominal_probabilities": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "objective_gap_closed": false,
+    "parallel_backend": "spawn_process",
+    "parallel_workers_effective": 3,
+    "parallel_workers_requested": 4,
+    "physical_tolerance": 1e-06,
+    "relative_gap": null,
+    "scenario_load_multipliers": [
+      1.1700000000000002,
+      1.1699999999999997,
+      1.17
+    ],
+    "scenario_names": [
+      "case14_v2_formal_seed2026072501_draw00",
+      "case14_v2_formal_seed2026072501_draw01",
+      "case14_v2_formal_seed2026072501_draw02"
+    ],
+    "solver_threads_per_worker": 1,
+    "status": "PARTIAL",
+    "surviving_tap_vectors": [],
+    "tap_identity_certified": false,
+    "tap_rows": [
+      {
+        "ac_balance_residual": null,
+        "gap_percent": null,
+        "lower_bound": null,
+        "lower_worst_case_probabilities": [],
+        "max_limit_violation": null,
+        "physical_status": "ROBUST_INFEASIBLE",
+        "runtime_seconds": 0.2894120216369629,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.1700000000000002,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 0.10041284561157227,
+            "scenario_name": "case14_v2_formal_seed2026072501_draw00",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.1699999999999997,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 0.09251904487609863,
+            "scenario_name": "case14_v2_formal_seed2026072501_draw01",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          },
+          {
+            "ac_balance_residual": null,
+            "gap_percent": null,
+            "load_multiplier": 1.17,
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "physical_status": "NO_FEASIBLE_INCUMBENT",
+            "runtime_seconds": 0.09648013114929199,
+            "scenario_name": "case14_v2_formal_seed2026072501_draw02",
+            "solver_status": "INFEASIBLE",
+            "upper_bound": null
+          }
+        ],
+        "solver_status": "ROBUST_INFEASIBLE",
+        "tap_vector": [
+          4,
+          0,
+          3,
+          -5
+        ],
+        "upper_bound": null,
+        "upper_worst_case_probabilities": []
+      }
+    ],
+    "tap_separation_tolerance": 1e-06,
+    "termination_reason": "robust_infeasible",
+    "total_variation_radius": 0.1,
+    "total_variation_radius_convention": "l1_probability_distance",
+    "upper_bound": null,
+    "wall_seconds": 0.956575290998444,
+    "winner_dominance_margin": null,
+    "work_seconds": 0.2894120216369629
+  },
+  "status": "PARTIAL_CASE14_FINAL_B2_V4",
+  "zero_tap_original_ac_audit": {
+    "ac_oracle_calls": 3,
+    "audit_kind": "BASELINE",
+    "best_feasible_tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "budget_policy": "PER_TAP_SCENARIO",
+    "certified_truth_objective": null,
+    "certified_truth_tap_vector": null,
+    "coverage_status": "COMPLETE",
+    "eliminated_tap_vectors": [],
+    "gap_percent": 8.693359161506234e-06,
+    "global_gap_tolerance": 0.02,
+    "lower_bound": 3271.279101170835,
+    "nominal_probabilities": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "objective_gap_closed": true,
+    "parallel_backend": "spawn_process",
+    "parallel_workers_effective": 3,
+    "parallel_workers_requested": 4,
+    "physical_tolerance": 1e-06,
+    "relative_gap": 8.693359161506234e-08,
+    "scenario_load_multipliers": [
+      1.1700000000000002,
+      1.1699999999999997,
+      1.17
+    ],
+    "scenario_names": [
+      "case14_v2_formal_seed2026072501_draw00",
+      "case14_v2_formal_seed2026072501_draw01",
+      "case14_v2_formal_seed2026072501_draw02"
+    ],
+    "solver_threads_per_worker": 1,
+    "status": "PASS",
+    "surviving_tap_vectors": [
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "tap_identity_certified": false,
+    "tap_rows": [
+      {
+        "ac_balance_residual": 7.887740641093894e-09,
+        "gap_percent": 8.693359161506234e-06,
+        "lower_bound": 3271.279101170835,
+        "lower_worst_case_probabilities": [
+          0.38333333333333325,
+          0.2833333333333334,
+          0.3333333333333333
+        ],
+        "max_limit_violation": 3.5494222894172367e-07,
+        "physical_status": "PASS",
+        "runtime_seconds": 7.031520128250122,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": 8.2190431512096e-11,
+            "gap_percent": 2.257711744839474e-05,
+            "load_multiplier": 1.1700000000000002,
+            "lower_bound": 3285.9434418951887,
+            "max_limit_violation": 6.640799021795374e-12,
+            "physical_status": "PASS",
+            "runtime_seconds": 2.162101984024048,
+            "scenario_name": "case14_v2_formal_seed2026072501_draw00",
+            "solver_status": "OPTIMAL",
+            "upper_bound": 3285.9441837666664
+          },
+          {
+            "ac_balance_residual": 7.887740641093894e-09,
+            "gap_percent": 0.0,
+            "load_multiplier": 1.1699999999999997,
+            "lower_bound": 3249.2858350077445,
+            "max_limit_violation": 5.656775292628424e-08,
+            "physical_status": "PASS",
+            "runtime_seconds": 2.6228721141815186,
+            "scenario_name": "case14_v2_formal_seed2026072501_draw01",
+            "solver_status": "OPTIMAL",
+            "upper_bound": 3249.2858350077445
+          },
+          {
+            "ac_balance_residual": 3.0111782129477814e-09,
+            "gap_percent": 0.0,
+            "load_multiplier": 1.17,
+            "lower_bound": 3273.109385576455,
+            "max_limit_violation": 3.5494222894172367e-07,
+            "physical_status": "PASS",
+            "runtime_seconds": 2.2465460300445557,
+            "scenario_name": "case14_v2_formal_seed2026072501_draw02",
+            "solver_status": "OPTIMAL",
+            "upper_bound": 3273.109385576455
+          }
+        ],
+        "solver_status": "COMPLETE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "upper_bound": 3271.279385554901,
+        "upper_worst_case_probabilities": [
+          0.38333333333333325,
+          0.2833333333333334,
+          0.3333333333333333
+        ]
+      }
+    ],
+    "tap_separation_tolerance": 1e-06,
+    "termination_reason": "physical_baseline_feasible",
+    "total_variation_radius": 0.1,
+    "total_variation_radius_convention": "l1_probability_distance",
+    "upper_bound": 3271.279385554901,
+    "wall_seconds": 3.29516583296936,
+    "winner_dominance_margin": null,
+    "work_seconds": 7.031520128250122
+  }
+}

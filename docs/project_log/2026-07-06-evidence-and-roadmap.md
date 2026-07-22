@@ -5612,3 +5612,45 @@ large run for a valid decomposition.
 - The candidate has not been pushed. Public URL, license, author/funding
   metadata, and acceptance of the disclosed inert local-path provenance remain
   owner decisions.
+
+## 2026-07-22 Case14 Four-PST 13-Position Physical Attempt
+
+- Frozen case14 V2 uses public PGLib v23.07 data, PST branches `(0,1,2,7)`,
+  four factorized 13-position zero-cost selectors, and three held-out load-
+  redistribution scenarios. The formal original-AC gate passes at zero and at
+  far sentinel `(-3,-4,-1,-1)`. Its observed robust improvement is
+  `5.6606286377%`, with conservative benefit `185.1746933354`.
+- V2 M ran for about 5.3 hours but failed only at HiGHS selector decoding after
+  an integer value exceeded the generic `1e-7` interface tolerance by solver-
+  scale roundoff. V3 preregistered the sole numerical change: decode at
+  `1e-5`, then immediately re-encode an exact one-hot point. Targeted master
+  and scenario-process tests pass; no cut, scenario, physics, or solver
+  architecture changed.
+- The V3 M artifact is `PARTIAL_CASE14_FINAL_M_V4`: selected tap `(0,0,0,0)`,
+  lower/upper bounds `2409.3497848662/3271.2919170128`, gap `26.3486767312%`,
+  and wall termination after 539 master iterations. Strict Luo, original AC,
+  and factorized nonenumeration pass; integrated Kocuk-Luo, far selection, and
+  the two-percent gap gate fail. Combined access is `545/28561` (`1.9082%`).
+  The run adds 531 exact no-goods but no accepted Pareto or fractional-
+  reanchor master row, so behavior remains dominated by weak transfer.
+- A post-M diagnostic did not inject any result back into the master. For the
+  frozen far sentinel, plain SOCP and Kocuk roots are feasible in every formal
+  scenario. Full Kocuk callback roots pass with gaps `0.4356%`, `0.3364%`, and
+  `0.4057%`. Rebuilding each exact M context yields 4,240 valid pOBBT rows per
+  scenario and PASS for the selected perspective cut, spatial cover, original
+  AC recovery, and leaf-parametric dual bundle. The M failure is therefore an
+  unvisited-far-tap/cross-tap-strength failure, not a false infeasibility or
+  AC/SOCP model mismatch.
+- Independent B2 remains firewalled from M and training truth. Its factorized
+  MISOCP terminates optimal at `(4,0,3,-5)` with lower bound
+  `3026.3782747181`, but fresh original AC proves that tap infeasible in all
+  three scenarios. It has no finite upper bound and is correctly serialized
+  as `PARTIAL_CASE14_FINAL_B2_V4`. The trailing console summary then rejects
+  the infinite value under strict JSON; the evidence files had already been
+  written and retain the partial result.
+- The frozen finalizer cannot aggregate the two failed rows because its known
+  `BASELINE` audit label rejects a multi-tap audit. No final PASS artifact is
+  produced. Even without that packaging step, mandatory M, integrated, gap,
+  and B2 checks have already failed. This attempt is frozen as
+  `PARTIAL / NOT COMPLETE` and cannot support a case14 13-position closure
+  claim.

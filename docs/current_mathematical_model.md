@@ -3970,6 +3970,21 @@ The main remaining gates are:
    Kocuk-Luo, baseline, and one Pareto row, but the fractional re-anchor timed
    out and no accepted row lifted an unvisited registered target. Its `NO_GO`
    freezes the branch before heavy physical execution.
+   A later case14-specific physical protocol keeps four zero-cost PSTs, 13
+   positions, `2.5` degrees per step, and three independently frozen load-
+   redistribution scenarios. Original AC passes at zero and at the far
+   sentinel `(-3,-4,-1,-1)`; the robust far-sentinel improvement is
+   `5.660629%`. The formal V3 M run nevertheless stops at the zero tap after
+   `539/28561` full-oracle or reference taps with a `26.348677%` interval:
+   strict Luo and nonenumeration pass, while integrated Kocuk-Luo and the
+   two-percent gap gate remain partial. Post-run fixed-tap diagnostics show
+   that the far sentinel passes the SOCP root, full Kocuk callback, pOBBT,
+   spatial cover, selected perspective cut, and leaf-dual path in all three
+   scenarios. Thus the negative result is weak cross-tap master transfer, not
+   an AC/SOCP physical-interface contradiction. Independent B2 is also
+   partial: its factorized MISOCP selects `(4,0,3,-5)`, which is infeasible in
+   all three original-AC scenarios and therefore supplies no finite upper
+   bound. This case14 protocol is `PARTIAL / NOT COMPLETE`.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final
