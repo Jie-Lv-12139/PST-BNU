@@ -5896,3 +5896,31 @@ large run for a valid decomposition.
   one sequential Luo worker, four AC threads, and four pOBBT workers. Every
   physical input, mathematical module, budget, firewall, and acceptance gate
   remains unchanged before the corrected run.
+
+## 2026-07-22 Case30 Profile-A Deterministic Isolation Result
+
+- The corrected frozen run completed M in `4899.3262 s` and the fresh selected-
+  tap original-AC audit in `1200.6398 s`. The JSON/Markdown SHA-256 values are
+  `5479e2b3...0364` and `f0355110...f631`.
+- The selected tap is `(4,0)`, i.e. `(10 degrees,0 degrees)`. M certifies
+  `[6726.843487,6727.221116]`, a `0.005613%` relative gap. The fresh original-
+  AC audit certifies `[6720.007028,6727.221116]`, a `0.107237%` gap, with
+  physical residuals passing.
+- Strict Luo, integrated Kocuk--Luo, the final Kocuk spatial certificate, the
+  far-tap gate, original AC, zero tap cost, zero worker failures, and
+  factorized nonenumeration all pass. The method touches 39 of 169 combined
+  full-oracle/reference tap vectors (`23.08%`), builds the persistent master
+  once for 43 logical solves and 86 reoptimizations, and uses all four pOBBT
+  workers.
+- The preregistered overall status is nevertheless
+  `PARTIAL_DETERMINISTIC_M_NO_GO`. Its only failed hard gate is
+  `benchmark_method_status`: the row remains `PARTIAL` because two of six
+  optional partition-reference constructions failed. Leaf-parametric time
+  limits fall from two in the four-scenario run to zero, but the two reference
+  failures persist.
+- This isolates the previous deficit more sharply: scenario breadth caused
+  the leaf-dual time-limit failures, while it did not cause the remaining
+  reference-transfer failures. The experiment therefore supplies strong
+  diagnostic evidence but not a clean realistic-range closure row. Per the
+  frozen stopping rule, no benefit certificate, B1/B2 comparator, or finalizer
+  is run and the result is not promoted into the manuscript's complete tier.
