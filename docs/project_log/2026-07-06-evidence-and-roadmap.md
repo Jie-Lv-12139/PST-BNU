@@ -5832,3 +5832,26 @@ large run for a valid decomposition.
   `experiments/case57_13tap_continuation_training_v2_preregistration.json`,
   SHA-256 `e6e66185...eca6e`. Three protocol tests pass. Only a complete V2 GO
   may open an independent three-scenario formal registration.
+
+## 2026-07-23 Case57 Continuation Training V2 Result
+
+- V2 completed in `3602.0516` seconds with zero worker failures and returned
+  `NO_GO`. All four load-continuation profiles produced feasible zero and far
+  incumbents, but every matched far candidate was more expensive than zero.
+- The best row is profile `scale1.05/amp0.25`, branches `(21,22)`, tap
+  `(-4,-1)`. Its confirmed objective is `40110.178908`, versus
+  `40079.016078` at zero, a `-0.07775%` improvement. At stronger amplitudes the
+  far disadvantage ranges from `0.135%` to `0.811%`.
+- The far tap does create physical redistribution: bus8 generation rises
+  `11.28 MW`, bus12 generation falls `8.39 MW`, and a top-loaded branch changes
+  `71.29 MVA`. The economic displacement is simply too small and loss effects
+  dominate. Thus the missing ingredient is not a stronger AC solve or a more
+  permissive gate; this case57 pressure family lacks a genuine far-tap value
+  mechanism.
+- Per the preregistration, no case57 formal M, B1/B2, or finalizer is opened.
+  The next highest-probability experiment is instead a deterministic strict-
+  closure isolation of the already frozen case30 13-position physical family.
+  Its `congestion_profile_a` selected-tap AC row already closes to `0.3938%`,
+  while the four-scenario aggregate's strict failure is caused by only two
+  reference/leaf time limits. This directly tests whether scenario breadth,
+  rather than realistic tap range, caused the missing Kocuk--Luo certificate.
