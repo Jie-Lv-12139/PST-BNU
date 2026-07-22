@@ -5760,3 +5760,31 @@ large run for a valid decomposition.
   declared-epsilon case57 closure from the PARTIAL realistic-range case30 row,
   and they make no broad-scaling, exact-case57-tap, or globally certified
   held-out-cost claim. No heavy experiment was rerun.
+
+## 2026-07-22 Case57 13-Position Experiment Design
+
+- The next experiment is chosen to fill one specific paper-level gap: no
+  current row simultaneously has a representative `13 x 2.5 degree` PST range
+  and complete strict Kocuk--Luo closure. The existing case30 row supplies the
+  physical half only; the case14/case57 three-level rows supply the strict
+  method half only.
+- The selected target is case57 with two zero-cost cycle PSTs and 13 positions
+  each. Case57 is preferred because its frozen three-level deterministic and
+  robust rows show the strongest transfer, closing with two and one full
+  oracles. With two PSTs, order-one block-face references are already `D-1`
+  interaction order, unlike the failed four-PST order-two case14 attempt.
+- Training is an original-AC-only screen over preregistered total-controlled
+  load redistributions toward the bus12 expensive-generation corridor. It may
+  select the formal pressure center and branch placement, but no training tap,
+  objective, bound, or AC state may enter the formal M run.
+- The training GO gate requires zero-tap feasibility, a physically feasible
+  tap of at least 10 degrees, at least 5% objective improvement, at least 50 MW
+  of cheap-generation increase and expensive bus12-generation decrease, a
+  20 MVA top-corridor flow change, and zero worker failures. Failure stops the
+  campaign rather than triggering a case14 retry.
+- The frozen registration is
+  `experiments/case57_13tap_training_preregistration.json`, SHA-256
+  `424102d5...e7f0e`. A PASS will authorize a separate formal preregistration
+  for independent three-scenario DRO, one-percent M closure, strict Luo,
+  integrated Kocuk--Luo, original AC, factorized nonenumeration, and an
+  independent post-M comparator. It is not itself closure evidence.

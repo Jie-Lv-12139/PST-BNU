@@ -1,0 +1,96 @@
+{
+  "schema_version": "case57_pst2_13tap_training_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "created_date": "2026-07-22",
+  "theory_baseline_commit": "d5b52347decffc88c9bfba32c200876ff043db53",
+  "objective": "Find one physically interpretable case57 pressure and two cycle-PST placement with zero tap feasible, a far nonzero AC-feasible tap, and at least five-percent original-AC objective improvement, solely to authorize a separately preregistered strict three-scenario Kocuk-Luo run.",
+  "evidence_gap_addressed": "Existing case14 and case57 three-level rows close the strict method but do not use a representative PST range. Existing case30 13-position evidence proves physical benefit and factorized access but leaves strict Luo and integrated Kocuk-Luo partial. The failed case14 four-PST 13-position order-two run shows that another same-architecture retry is not justified.",
+  "design_rationale": {
+    "network": "case57 is retained because its frozen three-level experiments exhibit the strongest cross-tap transfer: deterministic closure uses two full oracles and the three-scenario row uses one.",
+    "pst_count": "Two PSTs retain a genuinely coupled product domain while making order-one block-face references equal to D-1 interaction order; this directly targets the transfer failure seen with four PSTs.",
+    "formal_target_if_training_passes": "Three independently generated load-redistribution scenarios, total-variation radius 0.1, strict M gap at most 1 percent, strict Luo PASS, integrated Kocuk-Luo PASS, original AC PASS, and factorized nonenumeration PASS."
+  },
+  "network": {
+    "case": "pglib_opf_case57_ieee",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+    "source_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+    "immutable_fields": [
+      "network topology",
+      "branch electrical parameters and ratings",
+      "generator limits",
+      "generator costs",
+      "voltage and angle limits"
+    ],
+    "allowed_training_changes": [
+      "active and reactive load level",
+      "spatial load distribution with bus power factor preserved"
+    ]
+  },
+  "pst": {
+    "count": 2,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "placement_rule": "Both branches must be cycle branches. Training ranks pairs only from frozen corridor branches plus the most-loaded zero-tap cycle branches, then requires two independent cycle-space directions."
+  },
+  "training_screen": {
+    "target_bus_sets": [
+      [12],
+      [12, 13],
+      [12, 13, 16, 17],
+      [9, 10, 11, 12, 13]
+    ],
+    "load_scales": [0.95, 1.0, 1.05],
+    "redistribution_amplitudes": [0.0, 0.25, 0.5, 0.75, 1.0, 1.25],
+    "fixed_corridor_branches": [7, 10, 6, 8, 11, 22, 24, 26],
+    "retained_profile_count": 4,
+    "candidate_branch_limit": 10,
+    "single_branch_probe_taps": [-6, -4, 4, 6],
+    "far_probe_taps": [-6, -4, 4, 6],
+    "pair_candidate_count": 4,
+    "workers": 4,
+    "zero_time_limit_seconds": 12.0,
+    "candidate_time_limit_seconds": 20.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "selection_order": "minimum candidate objective among rows satisfying every go gate; profile name and tap vector break ties"
+  },
+  "go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "candidate_original_ac_feasible": true,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_relative_improvement": 0.05,
+    "minimum_cheap_generation_increase_mw": 50.0,
+    "minimum_expensive_generation_decrease_mw": 50.0,
+    "minimum_top_branch_flow_change_mva": 20.0,
+    "worker_failures": 0
+  },
+  "information_firewall": {
+    "training_artifact_may_select_formal_branch_placement": true,
+    "training_pressure_may_define_the_center_of_an_independent_formal_generator": true,
+    "formal_scenarios_must_use_a_new_seed_and_must_not_repeat_the_training_profile": true,
+    "formal_m_may_read_training_artifact": false,
+    "formal_m_may_read_training_tap_or_objective": false,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_use_exhaustive_or_comparator_truth": false
+  },
+  "stop_rules": [
+    "If no row passes every training gate, record NO_GO and do not create a formal M run.",
+    "A positive training candidate authorizes only a new formal preregistration and an AC feasibility gate; it is not evidence of global optimality.",
+    "The failed case14 four-PST order-two path must not be retried as a fallback."
+  ],
+  "forbidden_claims": [
+    "Kocuk-Luo closure",
+    "global optimality",
+    "formal scenario performance",
+    "nonenumerative convergence",
+    "tap uniqueness"
+  ],
+  "runner": {
+    "path": "experiments/run_case57_13tap_congestion_training.py",
+    "sha256": "7c385060cf8ce387fb21a2e725d97462cb2d5e0bfeb6b9393810c1985c6650ae"
+  }
+}
