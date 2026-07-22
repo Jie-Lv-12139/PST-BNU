@@ -5736,3 +5736,27 @@ large run for a valid decomposition.
   split claim passing; it makes no current-platform solver reexecution claim.
 - No manuscript, frozen evidence artifact, manifest, source model, solver
   architecture, or public-release snapshot changes in this handoff.
+
+## 2026-07-22 Manuscript QA and Claim Locator
+
+- The local manuscript PDF had been older than its tracked TeX source. It was
+  regenerated with the documented `latexmk` command to 12 letter-size pages.
+  The PDF remains an intentionally ignored build artifact; the review packet
+  now says this explicitly instead of implying that the binary is committed.
+- All 12 rendered pages were inspected. Equations, Algorithm 1, Tables I--VIII,
+  two-column transitions, references, headers, and footers have no clipping,
+  overlap, or unreadable content. The final log has no undefined citation or
+  reference, duplicate label, overfull box, or LaTeX warning.
+- One genuine wording mismatch was repaired: zero tap is now described as a
+  neutral feasible starting point rather than as being allowed only at
+  initialization. This aligns Algorithm 1 with the factorized zero-cost tap
+  domain and does not change any model, solver path, artifact, or result.
+- The external-review packet now maps every mathematical link from the PST
+  DistFlow note, Kocuk spatial theory, Luo--Mehrotra decomposition, and the
+  immutable implementation mainline to exact manuscript equations/pages,
+  code modules, tests, and frozen evidence tiers. Every listed path exists.
+- The abstract, contribution list, experiment-scope discussion, and conclusion
+  were cross-checked. They consistently separate complete core closure and
+  declared-epsilon case57 closure from the PARTIAL realistic-range case30 row,
+  and they make no broad-scaling, exact-case57-tap, or globally certified
+  held-out-cost claim. No heavy experiment was rerun.

@@ -61,3 +61,20 @@ unit, scenario-construction, and limitation corrections. The case30 result
 retains its split status: its physical-value and nonenumeration subclaims pass,
 while strict Luo and integrated Kocuk--Luo remain partial. This review is not a
 substitute for independent human peer review.
+
+## 2026-07-22 Submission QA
+
+- Regenerated the ignored review PDF from the tracked TeX source and visually
+  inspected all 12 pages. Tables, equations, Algorithm 1, references, headers,
+  and page transitions have no clipping, overlap, or unreadable content.
+- The final LaTeX log has no undefined citation/reference, duplicate label,
+  overfull box, or LaTeX warning; only nonblocking underfull-box diagnostics
+  remain.
+- Corrected one Algorithm 1 phrase from zero tap being "allowed only as a
+  starting point" to zero tap being available as a neutral starting point.
+  This restores the stated zero-cost feasible-domain convention and changes
+  neither the model, solver path, experiment, nor certificate.
+- Added an external-review locator that maps every mainline mathematical link
+  to its manuscript equation/page, implementation, test, and frozen evidence.
+  The abstract, contribution list, experiment boundary, and conclusion were
+  cross-checked against the same PASS/PARTIAL scope.

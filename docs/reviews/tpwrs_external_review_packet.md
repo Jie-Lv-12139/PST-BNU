@@ -10,8 +10,9 @@ publication experiment and is not itself evidence of independent review.
 - working title: *Globally Certified Two-Stage Discrete Phase-Shifting
   Transformer Optimization with Nonconvex AC Recourse*;
 - intended venue: *IEEE Transactions on Power Systems*;
-- manuscript: `manuscript/pst_kocuk_luo_tpwrs_draft.pdf` and
-  `manuscript/pst_kocuk_luo_tpwrs_draft.tex`;
+- tracked manuscript source: `manuscript/pst_kocuk_luo_tpwrs_draft.tex`;
+- local review PDF, generated from that source and intentionally ignored by
+  Git: `manuscript/pst_kocuk_luo_tpwrs_draft.pdf`;
 - evidence freeze commit: `fe1c58d5b941d765f059eb45cf084d3987efc202`;
 - frozen manifest status:
   `PASS_TECHNICAL_REPRODUCIBILITY_PACKAGE__PARTIAL_PUBLIC_RELEASE_METADATA`;
@@ -28,7 +29,9 @@ speed superiority are not claimed.
 
 ## Recommended Reading Order
 
-1. `manuscript/pst_kocuk_luo_tpwrs_draft.pdf`: contribution and claimed scope.
+1. Build `manuscript/pst_kocuk_luo_tpwrs_draft.tex` with `latexmk -pdf`, then
+   read `manuscript/pst_kocuk_luo_tpwrs_draft.pdf` for the contribution and
+   claimed scope.
 2. `literature/codex_implementation_plan_parametric_obbt_acopf.md`: immutable
    mathematical mainline used for implementation.
 3. `literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md`
@@ -40,6 +43,46 @@ speed superiority are not claimed.
    evidence hierarchy.
 6. `results/experiments/tpwrs_reproducibility_manifest_v1.md`: frozen hashes,
    statuses, environment, and claim boundary.
+
+## Claim-to-Math-to-Evidence Locator
+
+The page numbers below refer to the current 12-page build. The asset register
+contains the longer requirement ledger; this table is the shortest route for
+challenging each mathematical link rather than reviewing isolated modules.
+
+| Mathematical link and provenance | Manuscript locator | Primary code | Verification and frozen evidence |
+| --- | --- | --- | --- |
+| Zero-cost, factorized discrete first stage (mainline Sec. 1.1) | (1)--(4), p. 2; master (33), p. 4 | `src/pst_decomp/matpower_network.py`; `src/pst_decomp/matpower_luo_master.py` | `tests/test_matpower_factorized_selector.py`; E1, E4 |
+| Exact tap admittance and DistFlow zero-shift specialization (PST DistFlow note) | (5)--(12), pp. 2--3 | `src/pst_decomp/matpower_network.py`; `src/pst_decomp/matpower_perspective.py`; `src/pst_decomp/matpower_acopf.py` | `tests/test_pst_tap_bridge.py`; `tests/test_matpower_conventions.py`; `tests/test_ac_pf_tap.py`; E12 |
+| Original nonconvex AC recourse, total-variation ambiguity, and two-stage objective (mainline Sec. 1.2) | (13)--(15), p. 3 | `src/pst_decomp/matpower_acopf.py`; `src/pst_decomp/total_variation.py`; `src/pst_decomp/matpower_luo.py` | `tests/test_matpower_acopf.py`; `tests/test_matpower_multiscenario_direct.py`; E4, E11h |
+| Selector-affine product-simplex bridge (physical patch plus mainline Sec. 9.8) | (17)--(18), p. 3; Proposition 1, p. 5 | `src/pst_decomp/matpower_perspective.py`; `src/pst_decomp/matpower_network.py` | `tests/test_matpower_factorized_perspective.py`; `tests/test_matpower_factorized_selector.py`; E1 |
+| Kocuk edge/cycle node relaxation, EC/AT envelopes, and valid SOCP lower bound (Kocuk; mainline Secs. 1.3 and 9.9) | (19)--(21), p. 4 | `src/pst_decomp/matpower_kocuk.py`; `src/pst_decomp/matpower_cycle.py` | `tests/test_matpower_kocuk_node.py`; `tests/test_edge_soc_cut_validity.py`; `tests/test_at_envelope_analytic.py`; E1 |
+| Selector-parametric lower/upper OBBT, with no fixed-tap scalar promoted globally (mainline Sec. 2 and Secs. 9.2--9.3) | (22)--(24), p. 4; Proposition 2, p. 5 | `src/pst_decomp/parametric_obbt.py`; `src/pst_decomp/matpower_obbt.py` | `tests/test_parametric_obbt_global_validity.py`; E1 |
+| Spatial branching and a complete terminal/frontier/pruned leaf cover of the original AC box (Kocuk; mainline Sec. 3 and Secs. 9.4--9.6) | (25), p. 4; Algorithm 1 lines 7--8, p. 6 | `src/pst_decomp/matpower_spatial_bnb.py`; `src/pst_decomp/spatial_tree.py` | `tests/test_ring_solver_backed_spatial_bnb.py`; `tests/test_spatial_tree.py`; E1, E4, E11b |
+| Solver-backed leaf dual rows, dual feasibility, and strong-duality acceptance (mainline Sec. 4.1 and Sec. 9.7) | (26)--(27), p. 4; Proposition 3, p. 5 | `src/pst_decomp/matpower_leaf_parametric.py` | `tests/test_matpower_leaf_parametric.py`; E1, E4 |
+| Factorized Luo--Mehrotra leaf-epigraph CGLP, without a Cartesian tap-vector disjunction (Luo--Mehrotra; mainline Secs. 4.2--4.3) | (28)--(30), p. 4; Proposition 4, p. 5 | `src/pst_decomp/matpower_cglp.py`; `src/pst_decomp/matpower_leaf_parametric.py` | `tests/test_matpower_factorized_cglp.py`; E1, E4 |
+| Exact worst-distribution oracle, scenario-row aggregation, and master cut direction (Luo--Mehrotra; mainline Sec. 5 and Sec. 9.1) | (31)--(33), p. 4; Proposition 5, p. 5 | `src/pst_decomp/total_variation.py`; `src/pst_decomp/matpower_luo.py`; `src/pst_decomp/matpower_luo_master.py` | `tests/test_luo_mehrotra_decomposition.py`; `tests/test_matpower_multiscenario_direct.py`; E4, E11h |
+| Inherited-partition fractional reanchoring: new dual rows, unchanged spatial cover and AC model (mainline cut reuse/strengthening) | (34)--(35), p. 5; Corollary 1, p. 5 | `src/pst_decomp/matpower_cut_transfer.py`; `src/pst_decomp/matpower_luo.py` | `tests/test_matpower_cut_transfer.py`; E3, E11d |
+| Strict outer loop, AC upper bounds, anytime lower bound, finite convergence assumptions, and epsilon certificate (Luo--Mehrotra plus Kocuk cover; mainline Secs. 7 and 9.10) | Algorithm 1 and Theorems 1--2, p. 6; (36), p. 6 | `src/pst_decomp/matpower_luo.py`; `src/pst_decomp/matpower_luo_master.py`; `src/pst_decomp/claim_integrity.py` | `tests/test_matpower_luo_decomposition.py`; `tests/test_claim_integrity.py`; E1, E4, E11b |
+| Physical mechanism, realistic-range boundary, and PASS/PARTIAL semantics | Tables II--VIII, pp. 7--11 | `src/pst_decomp/matpower_physical_interpretation.py`; `src/pst_decomp/readiness_registry.py` | `tests/test_matpower_physical_interpretation.py`; `tests/test_readiness.py`; E12, E14 |
+
+Together these rows cover mathematical mainline Sections 1--5, the complete
+outer loop, and every self-audit item 9.1--9.10. They also expose the only
+physical specialization: the zero-cost PST selector is first stage and its
+exact admittance enters every second-stage model. No additional surrogate
+physics or hybrid master is part of the claimed method.
+
+## Claim-Boundary Cross-Check
+
+The abstract (p. 1), contribution list (p. 2), experiment-scope discussion
+(p. 10), and conclusion (p. 11) use the same evidence boundary: complete
+Kocuk--Luo closure is claimed for the core case14 rows and declared-epsilon M
+closure for case57, whereas the 13-position case30 row is limited to far-tap
+AC feasibility, certified zero-to-selected benefit, and factorized access.
+All four locations state or preserve that strict Luo, integrated Kocuk--Luo,
+and B2 corroboration are missing for the realistic-range row. None claims
+broad large-network superiority, exact tap identity on case57, or globally
+certified held-out AC cost.
 
 ## Certificate Chain to Challenge
 

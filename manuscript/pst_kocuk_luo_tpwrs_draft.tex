@@ -385,7 +385,7 @@ Each re-solve produces new rows \eqref{eq:leafdualrow}; CGLP \eqref{eq:cglp} the
 \begin{algorithmic}[1]
 \REQUIRE Network and PST data; scenarios $\OmegaSet$; ambiguity set $\Pset_\rho$; tolerances $\epsilon$; spatial and reference budgets.
 \STATE Build the factorized one-hot master \eqref{eq:master} and globally valid root perspective/pOBBT rows.
-\STATE Initialize a feasible tap vector (zero tap is allowed only as a starting point) and set $U\leftarrow+\infty$.
+\STATE Initialize a feasible tap vector (zero tap may be used as a neutral starting point) and set $U\leftarrow+\infty$.
 \WHILE{$(U-L)/\max\{1,|U|\}>\epsilon$ and the certified wall budget remains}
   \STATE Solve the master; obtain $y^k$ and the valid lower bound $L$.
   \FOR{each scenario $\omega$}
