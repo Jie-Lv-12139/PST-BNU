@@ -63,6 +63,17 @@ class MatpowerPerspectiveSolverTests(unittest.TestCase):
         self.assertEqual(deadlines, [("task", 15.0)])
         self.assertEqual(result.solved, ("cut",))
 
+    def test_large_batch_preserves_order_and_returns_immutable_result(self):
+        result = run_perspective_batch(
+            range(10_000),
+            lambda task, _deadline: task * 2,
+            max_wall_seconds=None,
+        )
+
+        self.assertIsInstance(result.solved, tuple)
+        self.assertEqual(result.attempted_problem_count, 10_000)
+        self.assertEqual(result.solved, tuple(2 * task for task in range(10_000)))
+
     def test_solved_problem_returns_audited_primal_dual_gap(self):
         problem = SimpleNamespace(
             solve=Mock(),

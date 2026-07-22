@@ -53,7 +53,7 @@ def run_perspective_batch(
     start = time.perf_counter()
     wall_limit = normalise_perspective_time_limit(max_wall_seconds)
     deadline = start + wall_limit if wall_limit is not None else None
-    solved: tuple[Solved, ...] = ()
+    solved: list[Solved] = []
     attempted = 0
     failures = 0
     limited = False
@@ -64,14 +64,14 @@ def run_perspective_batch(
             break
         attempted += 1
         try:
-            solved += (solve_task(task, deadline),)
+            solved.append(solve_task(task, deadline))
         except PerspectiveTimeLimit:
             limited = True
             break
         except PerspectiveSolverFailure:
             failures += 1
     return PerspectiveBatchResult(
-        solved=solved,
+        solved=tuple(solved),
         attempted_problem_count=attempted,
         solver_failure_count=failures,
         time_limit_reached=limited,
