@@ -5718,3 +5718,21 @@ large run for a valid decomposition.
   the development ledger rather than being promoted into the paper or frozen
   release manifest. No unchanged retry, order-three pOBBT expansion, formal
   scenario, B2, or finalizer run is authorized under this branch.
+
+## 2026-07-22 External Review Handoff
+
+- `docs/reviews/tpwrs_external_review_packet.md` now gives independent power-
+  systems and global-optimization reviewers one auditable reading path through
+  the manuscript, literature mainline, certificate chain, evidence hierarchy,
+  claim boundaries, and fast release verifier.
+- The packet names concrete review questions and requires every objection to
+  identify a claim/equation/table, authoritative evidence, severity, and the
+  smallest valid repair. It does not treat an internal review as independent
+  evidence and does not authorize a heavy rerun without a specific unsupported
+  manuscript claim.
+- Every named theory and evidence path was checked in the current worktree.
+  The standard-library portable verifier again returned
+  `PASS_FROZEN_ARTIFACT_INTEGRITY`, with all 38 frozen hashes and the exact
+  split claim passing; it makes no current-platform solver reexecution claim.
+- No manuscript, frozen evidence artifact, manifest, source model, solver
+  architecture, or public-release snapshot changes in this handoff.
