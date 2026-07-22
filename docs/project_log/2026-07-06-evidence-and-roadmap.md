@@ -5812,3 +5812,23 @@ large run for a valid decomposition.
   replacing independent cold starts with load-continuation and matched warm-
   start confirmation. Merely deleting the failed generation gate or launching
   M on the apparent V1 winner is forbidden.
+
+## 2026-07-23 Case57 Continuation Training V2 Freeze
+
+- V2 is a scientific correction to AC incumbent comparability, not a relaxed
+  success definition. It retains the 10-degree far threshold, 5% objective
+  improvement, 50 MW economic redispatch, 20 MVA flow-transfer threshold, and
+  zero-worker-failure gate.
+- The cycle-independent placement `(21,22)` is frozen from V1's second-ranked
+  pair. The pressure path holds total load at scale `1.05` and moves load
+  toward buses `(9,10,11,12,13)` at amplitudes `0.25,0.50,0.75,1.00`.
+- Zero-tap AC solutions are solved by load continuation, candidate taps are
+  warm-started from their matched zero profile, and the best apparent pair is
+  cross-warm-started for 300 seconds in both directions before any GO decision.
+  The economic gate uses positive generation increases at cheap buses 1/8 and
+  displacement at expensive bus12; it no longer assumes both cheap generators
+  must increase simultaneously.
+- The frozen V2 registration is
+  `experiments/case57_13tap_continuation_training_v2_preregistration.json`,
+  SHA-256 `e6e66185...eca6e`. Three protocol tests pass. Only a complete V2 GO
+  may open an independent three-scenario formal registration.

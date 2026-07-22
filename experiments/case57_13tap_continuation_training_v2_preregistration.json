@@ -1,0 +1,102 @@
+{
+  "schema_version": "case57_pst2_13tap_continuation_training_v2_preregistration",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "created_date": "2026-07-23",
+  "theory_baseline_commit": "29f05f8",
+  "objective": "Determine whether increasing load-transfer pressure along the case57 bus9-bus13 corridor creates a genuine, matched-original-AC far-tap benefit for two zero-cost 13-position PSTs, without weakening the ten-degree or five-percent gates.",
+  "correction_from_v1": {
+    "v1_status": "NO_GO",
+    "reason": "V1 cold-start 12-second zero-tap incumbents were suitable for feasibility and placement signals but not comparable economic ranking.",
+    "matched_diagnostic": {
+      "profile_name": "structured_target03_scale1.0500_amp0.2500",
+      "pst_branch_indices": [21, 6],
+      "far_tap": [-4, 0],
+      "zero_objective_300s": 40079.01607813356,
+      "far_objective_300s": 40110.749348820296,
+      "zero_relative_gap": 0.03566970665732511,
+      "far_relative_gap": 0.05905307982024821,
+      "conclusion": "The apparent V1 7.72-percent benefit reverses under matched longer solves; it cannot authorize M."
+    },
+    "v2_change": "Use serial load continuation for strong zero-tap incumbents, warm every candidate from the matched zero solution, and cross-warm the best zero/far pair for 300 seconds before applying unchanged far and benefit gates.",
+    "not_changed": [
+      "network data other than load",
+      "PST physics and zero cost",
+      "far-tap threshold",
+      "five-percent benefit threshold",
+      "formal Kocuk-Luo architecture"
+    ]
+  },
+  "network": {
+    "case": "pglib_opf_case57_ieee",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+    "source_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22"
+  },
+  "v1_provenance": {
+    "registration_sha256": "424102d5b36109bc29ffdd45f6fedec7895bb3483461c461c694bf71eb9e7f0e",
+    "result_path": "results/experiments/case57_pst2_13tap_congestion_training_v1.json",
+    "result_sha256": "9483ccd83e87eb5a209e510d70679d3f705759b11b08c1ed8b7a5bc9f6d71eba"
+  },
+  "training_screen": {
+    "pst_branch_indices": [21, 22],
+    "placement_reason": "V1 ranks this pair second by single-PST improvement, certifies cycle-space rank two with minimum singular value 0.6462, and places both controls on the bus7-bus12 transfer corridor.",
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "target_bus_set": [9, 10, 11, 12, 13],
+    "load_scale": 1.05,
+    "redistribution_amplitudes": [0.25, 0.5, 0.75, 1.0],
+    "first_pst_far_taps": [-6, -5, -4, 4, 5, 6],
+    "second_pst_scan": "all 13 positions at the best feasible first-PST far tap",
+    "workers": 4,
+    "first_zero_time_limit_seconds": 300.0,
+    "continuation_zero_time_limit_seconds": 180.0,
+    "candidate_time_limit_seconds": 90.0,
+    "matched_confirmation_time_limit_seconds": 300.0,
+    "confirmation_threads": 4,
+    "physical_tolerance": 1e-06
+  },
+  "go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "candidate_original_ac_feasible": true,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_relative_improvement": 0.05,
+    "minimum_positive_cheap_generation_increase_mw": 50.0,
+    "minimum_expensive_generation_decrease_mw": 50.0,
+    "minimum_top_branch_flow_change_mva": 20.0,
+    "worker_failures": 0
+  },
+  "information_firewall": {
+    "formal_m_may_read_v1_or_v2_training_artifacts": false,
+    "formal_m_may_read_training_tap_objective_bound_or_ac_state": false,
+    "formal_scenarios_must_use_a_new_seed_and_must_not_repeat_a_training_profile": true,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_use_exhaustive_or_comparator_truth": false,
+    "training_may_select_only_formal_pressure_center_and_branch_placement": true
+  },
+  "next_stage_only_if_go": {
+    "scenario_count": 3,
+    "total_variation_radius": 0.1,
+    "maximum_m_gap": 0.01,
+    "mandatory_checks": [
+      "far nonzero tap",
+      "benefit exceeds certified gap",
+      "strict Luo PASS",
+      "integrated Kocuk-Luo PASS",
+      "final spatial certificate PASS",
+      "all-scenario original AC PASS",
+      "factorized nonenumeration PASS",
+      "independent post-M comparator"
+    ]
+  },
+  "stop_rules": [
+    "NO_GO forbids formal M, B2, B1, and finalization for this scenario family.",
+    "A short-horizon apparent benefit cannot override matched confirmation.",
+    "No case14 four-PST order-two retry is an allowed fallback."
+  ],
+  "runner": {
+    "path": "experiments/run_case57_13tap_continuation_training_v2.py",
+    "sha256": "07d3211a704df883eb76144afcc095cc422d100341867ca924a9fb1b48e8190d"
+  }
+}

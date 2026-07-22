@@ -16,6 +16,9 @@ from pst_decomp.matpower_network import (
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRATION = ROOT / "experiments/case57_13tap_training_preregistration.json"
+V2_REGISTRATION = (
+    ROOT / "experiments/case57_13tap_continuation_training_v2_preregistration.json"
+)
 
 
 class Case57ThirteenTapTrainingProtocolTests(unittest.TestCase):
@@ -71,6 +74,36 @@ class Case57ThirteenTapTrainingProtocolTests(unittest.TestCase):
                 for load, factor in zip(base, profile.bus_load_multipliers)
             )
             self.assertAlmostEqual(total, profile.load_scale * base_total, places=8)
+
+    def test_v2_is_a_matched_confirmation_amendment_not_a_gate_relaxation(self):
+        registration = json.loads(V2_REGISTRATION.read_text(encoding="utf-8"))
+        self.assertEqual(registration["status"], "FROZEN_BEFORE_EXECUTION")
+        for path_key, hash_key in (
+            (("network", "source_path"), ("network", "source_sha256")),
+            (("v1_provenance", "result_path"), ("v1_provenance", "result_sha256")),
+            (("runner", "path"), ("runner", "sha256")),
+        ):
+            path = ROOT / registration[path_key[0]][path_key[1]]
+            expected = registration[hash_key[0]][hash_key[1]]
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected)
+        self.assertEqual(
+            registration["go_gate"]["far_tap_minimum_degrees"],
+            self.registration["go_gate"]["far_tap_minimum_degrees"],
+        )
+        self.assertEqual(
+            registration["go_gate"]["minimum_relative_improvement"],
+            self.registration["go_gate"]["minimum_relative_improvement"],
+        )
+        cycle = frozenset(cycle_branch_indices(self.network))
+        branches = registration["training_screen"]["pst_branch_indices"]
+        self.assertEqual(len(set(branches)), 2)
+        self.assertTrue(set(branches).issubset(cycle))
+        self.assertEqual(
+            registration["training_screen"][
+                "matched_confirmation_time_limit_seconds"
+            ],
+            300.0,
+        )
 
 
 if __name__ == "__main__":
