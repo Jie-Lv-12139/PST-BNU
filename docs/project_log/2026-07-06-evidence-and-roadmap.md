@@ -5788,3 +5788,27 @@ large run for a valid decomposition.
   for independent three-scenario DRO, one-percent M closure, strict Luo,
   integrated Kocuk--Luo, original AC, factorized nonenumeration, and an
   independent post-M comparator. It is not itself closure evidence.
+
+## 2026-07-23 Case57 13-Position Training V1 Result
+
+- The frozen V1 screen completed in `2300.7643` seconds: 72 pressure profiles,
+  29 zero-tap feasible profiles, 452 original-AC calls, four cycle-independent
+  pair candidates, 116 evaluated pair/tap rows, and zero worker failures.
+- The registered result is `NO_GO`. No row passes every physical gate, so V1
+  does not authorize a formal M run. The result remains training-only and no
+  tap, objective, bound, or AC state is released to a master.
+- A short-horizon row at profile
+  `structured_target03_scale1.0500_amp0.2500`, branches `(21,6)`, and tap
+  `(-4,0)` appeared to improve the zero incumbent by `7.7239%`, reduce bus12
+  generation by `69.73 MW`, and move `119.60 MVA` on a top-loaded branch. It
+  failed the preregistered cheap-generation gate.
+- A necessary 300-second matched original-AC diagnostic then showed why the
+  row must not be promoted: the improved zero-tap incumbent is
+  `40079.016078`, below the far-tap incumbent `40110.749349`. Their respective
+  global gaps remain `3.5670%` and `5.9053%`, but the feasible comparison alone
+  reverses the apparent short-screen benefit. V1's 12-second zero solves were
+  adequate for feasibility and placement signals, not for economic ranking.
+- The next screen must therefore preserve the 10-degree and 5% gates while
+  replacing independent cold starts with load-continuation and matched warm-
+  start confirmation. Merely deleting the failed generation gate or launching
+  M on the apparent V1 winner is forbidden.
