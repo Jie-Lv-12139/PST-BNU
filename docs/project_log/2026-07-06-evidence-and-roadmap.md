@@ -5692,3 +5692,22 @@ large run for a valid decomposition.
   three implementation commits, exact source hashes, and the controlled
   speed/equivalence measurements. V3 remains training-only; failure forbids
   opening the independently held formal scenarios, B2, or finalization.
+- The sealed V3 rerun completed in `14021.5344` seconds and wrote artifacts
+  with JSON/Markdown SHA-256 values `782f25fc...745b` and
+  `26888d0c...6fa4`. The live row confirms that all three lifecycle changes
+  were exercised: pOBBT requested and used four workers for all 85,360 rows,
+  the master was built once for 23 logical solves and 46 in-place
+  reoptimizations, and no scenario worker failed.
+- The training gate is nevertheless `PARTIAL_ORDER2_TRAINING_NO_GO`. M selects
+  `(0,0,0,0)` with lower/upper bounds
+  `2420.8264103172/3272.6399912703`, a `26.028331%` gap, 21 distinct touches
+  out of 28,561, 19 exact AC-infeasibility no-goods, two branching oracles,
+  and 47 main-loop spatial nodes. Original AC and factorized nonenumeration
+  pass; far selection, five-percent benefit, strict Luo, integrated
+  Kocuk-Luo, and the two-percent gap gate fail.
+- Fixed-tap scenario oracles consume `11983.2907` seconds, about `85.5%` of
+  total M wall time. The requested Python accumulation, pOBBT scheduling, and
+  master-rebuild bottlenecks are therefore removed and evidenced, but the
+  remaining dominant cost and the weak cross-tap lower bound are algorithmic,
+  not another master lifecycle defect. Per the preregistration, formal rows,
+  B2, and finalization remain unopened.

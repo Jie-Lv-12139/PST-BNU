@@ -3985,6 +3985,16 @@ The main remaining gates are:
    partial: its factorized MISOCP selects `(4,0,3,-5)`, which is infeasible in
    all three original-AC scenarios and therefore supplies no finite upper
    bound. This case14 protocol is `PARTIAL / NOT COMPLETE`.
+   The separately sealed order-two training rerun confirms that the
+   performance-only implementation changes preserve this boundary. It uses
+   four deterministic pOBBT workers for all 85,360 rows and one persistent
+   master build for 23 logical solves, but terminates after 21 distinct taps at
+   zero with bounds `2420.826410/3272.639991` and a `26.028331%` gap. Strict
+   Luo and integrated Kocuk-Luo remain partial, so the independently held
+   formal scenarios are not opened. Approximately `85.5%` of its wall time is
+   in fixed-tap scenario oracles; eliminating tuple copies and master rebuilds
+   improves execution mechanics but does not create the missing cross-tap
+   lower-bound transfer.
 5. **Submission evidence.** Technical reproducibility metadata, source/evidence
    hashes, physical interpretation, and the held-out statistical analysis are
    complete in their declared scopes. Remaining work is the final
