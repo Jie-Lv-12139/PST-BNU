@@ -1,0 +1,24 @@
+{
+  "schema_version": "case14_13tap_v4_order2_training_v2_preregistration_v1",
+  "status": "PREREGISTERED_AFTER_CONFIGURATION_SERIALIZATION_FAILURE_BEFORE_V2_PREFLIGHT",
+  "base_registration": "experiments/case14_13tap_v4_order2_training_preregistration.json",
+  "base_registration_sha256": "48d193c35f2427139270f5651ceead35fce351793590e3da1fc696dc70e7a6a7",
+  "failed_attempt": {
+    "solver_started": false,
+    "artifact_written": false,
+    "failure": "generator configuration values must be JSON scalars",
+    "failure_stage": "scenario_metadata_validation_before_model_construction"
+  },
+  "amendment": {
+    "scope": "configuration_metadata_serialization_only",
+    "from": "formal_use=false",
+    "to": "formal_use=string:false",
+    "mathematical_model_changed": false,
+    "algorithm_controls_changed": false,
+    "scenario_values_changed": false,
+    "solver_architecture_changed": false
+  },
+  "wrapper": "experiments/run_case14_13tap_v4_order2_training_preflight_v2.py",
+  "wrapper_sha256": "789c5a292cbd78992280e528fc80e9493775962f07ad3e52240e0243d024a82c",
+  "failure_policy": "This V2 wrapper is the only authorized rerun of the unchanged order-two training preflight."
+}
