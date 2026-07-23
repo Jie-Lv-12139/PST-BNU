@@ -6196,3 +6196,21 @@ large run for a valid decomposition.
   continuation only; this stage cannot run M or formal TEST.
 - Preregistration SHA-256 is `a5a4554f...8f207`; runner SHA-256 is
   `512b9136...a716f`.
+
+## 2026-07-23 Case30 Lower-Transfer AC Continuation Result
+
+- The continuation completes in `645.07 s` with zero worker failures and
+  returns `GO_M_CONTINUATION_PREREGISTRATION`. The 10% transfer is rejected by
+  the frozen materiality gate: its sampled far-over-inner margin is `1.8770%`,
+  just below the required `2%`.
+- The selected 15% transfer has zero objective `8322.6387`, best far `(4,0)`
+  objective `6561.2743`, and best inner `(3,1)` objective `6770.8578`. Its
+  far-over-inner margin is `3.0954%`, zero-to-far benefit `21.1635%`, and top
+  branch-flow change `62.19 MVA`.
+- TRAIN factor SHA-256 is `2d66e6e2...3ebee6`; its future unchanged-V4
+  scenario-set fingerprint is `85de6dfe...0b37c`. The already frozen TEST row
+  is share `14.7%`, factor `e5ec3634...3c95e`, fingerprint
+  `be1ee9b4...67c4`. It remains unexecuted.
+- JSON/Markdown SHA-256 values are `ab912617...8da89` and
+  `1e66c849...1b8ed`. Exactly one unchanged-V4 M continuation is now
+  justified; no additional pressure or solver tuning is authorized.
