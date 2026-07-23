@@ -1,0 +1,69 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_alternative_placement_width_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_PLACEMENT_WIDTH_SCREEN",
+  "scientific_question": "At the already identified broad zero-infeasible pressure level, can another previously positive cycle-equivalent PST placement create at least two-percent separation between a 10-degree far setting and the best feasible early-master setting?",
+  "candidate_source": {
+    "path": "results/experiments/case14_13tap_training_far_phase_projection_screen_v1.json",
+    "sha256": "ba0efd84c2fc7d173964211e6a4773e2a200b1d4d89dd4b36ca3a560ed3de4da"
+  },
+  "training_alpha": 1.008,
+  "weighted_load_scale": 1.17,
+  "placements": [
+    {
+      "pst_branch_indices": [0, 1, 2, 11],
+      "far_tap_vector": [-3, -4, -1, 1]
+    },
+    {
+      "pst_branch_indices": [0, 7, 11, 14],
+      "far_tap_vector": [1, -4, 1, 3]
+    },
+    {
+      "pst_branch_indices": [0, 2, 5, 9],
+      "far_tap_vector": [1, -4, 3, 1]
+    }
+  ],
+  "excluded_control_placement": {
+    "pst_branch_indices": [0, 1, 2, 7],
+    "reason": "already failed the registered two-percent separation gate at alpha 1.008"
+  },
+  "early_master_scope": "first 16 deterministic postzero vectors from the empty-cut factorized master sequence",
+  "solver_protocol": {
+    "solver": "GUROBI_NONCONVEX_ORIGINAL_AC",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds_per_tap": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06
+  },
+  "hard_gates": {
+    "zero_status": "exact INFEASIBLE",
+    "far_status": "complete original-AC PASS",
+    "minimum_feasible_first8": 2,
+    "minimum_feasible_first16": 4,
+    "minimum_far_advantage_over_best_feasible_early": 0.02,
+    "minimum_far_angle_degrees": 10.0,
+    "worker_failures": 0
+  },
+  "selection_rule": "maximize far advantage, then first8 and first16 feasible counts",
+  "decision_rule": {
+    "on_pass": "freeze selected placement and unopened alpha 1.0081 formal profile, then construct a new independent formal scenario set",
+    "on_fail": "the current spatial pressure ray is exhausted across all previously positive placements; next change the load spatial direction",
+    "formal_or_master_truth_opened": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_alternative_placement_width_screen.py",
+      "sha256": "c6742e5405f85a8274bae959efc197e8905c36970fc404fcc192386a5e94b5fa"
+    },
+    {
+      "path": "results/experiments/case14_13tap_training_far_phase_projection_screen_v1.json",
+      "sha256": "ba0efd84c2fc7d173964211e6a4773e2a200b1d4d89dd4b36ca3a560ed3de4da"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_ONLY",
+    "master_receives_training_truth": false,
+    "formal_scenarios_opened": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
