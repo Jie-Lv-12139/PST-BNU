@@ -1,0 +1,88 @@
+{
+  "schema_version": "case30_13tap_reference_lexicographic_v7_implementation_gate_v1",
+  "status": "IMPLEMENTATION_GATE_PASS_FORMAL_NOT_AUTHORIZED",
+  "claim_scope": "ALGORITHM_DEVELOPMENT_ONLY",
+  "preregistration_path": "experiments/case30_13tap_reference_lexicographic_v7_preregistration.json",
+  "preregistration_sha256": "74cabf6d1eaa261ef844630b261078e9e0e460087486d5b0b8ea089fd75dda44",
+  "implementation_commit": "50e32c088184eb52a291a138366fb70a2bccba96",
+  "implementation": {
+    "core_path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+    "core_sha256": "df6eb98658cd57ff99d348bb6a20368452e30bb8173175efbee8135717ee328e",
+    "selection_order_changed": "reference_dual_feasible",
+    "new_selection_order_added": false,
+    "primary_phase": "certified reference-support optimization without Linf epigraph",
+    "secondary_phase": "minimum Linf on the explicit certified reference-optimal face",
+    "source_dual_role": "deterministic numerical scaling only",
+    "source_support_lower_face_retained": false,
+    "source_weak_duality_upper_cap_retained": true,
+    "weighted_reference_linf_objective_used": false,
+    "secondary_fallback_used": false,
+    "certificate_tolerance_changed": false,
+    "physical_model_changed": false,
+    "master_changed": false
+  },
+  "diff_scope": {
+    "changed_core_files": [
+      "src/pst_decomp/matpower_perspective_dual_selection.py"
+    ],
+    "forbidden_core_files_changed": [],
+    "test_files_changed": [
+      "tests/test_matpower_perspective_dual_selection.py",
+      "tests/test_case30_13tap_reference_lexicographic_v7_protocol.py",
+      "tests/test_case30_13tap_selector_trace_protocol.py"
+    ]
+  },
+  "test_evidence": {
+    "logical_test_count": 102,
+    "logical_pass_count": 102,
+    "initial_direct_pass_count": 101,
+    "sandbox_infrastructure_error_count": 1,
+    "sandbox_infrastructure_error": "PermissionError on ProcessPoolExecutor SC_SEM_NSEMS_MAX before the existing spawn round-trip test could execute",
+    "unchanged_escalated_rerun_count": 1,
+    "unchanged_escalated_rerun_pass_count": 1,
+    "commands": [
+      {
+        "scope": "selector, protocol, trace, and physical-v4 focused group",
+        "test_count": 23,
+        "pass_count": 23,
+        "wall_seconds": 1.171
+      },
+      {
+        "scope": "leaf-parametric and complete Luo decomposition group",
+        "test_count": 79,
+        "pass_count": 78,
+        "infrastructure_error_count": 1,
+        "wall_seconds": 521.923
+      },
+      {
+        "scope": "unchanged spawn round-trip test outside sandbox",
+        "test_count": 1,
+        "pass_count": 1,
+        "wall_seconds": 0.64,
+        "counts_as_recovery_of_prior_infrastructure_error": true
+      }
+    ]
+  },
+  "registered_gate_results": {
+    "forced_primary_failure_returns_partial": true,
+    "forced_primary_failure_returns_no_row": true,
+    "forced_primary_failure_uses_no_fallback": true,
+    "primary_phase_has_no_linf_epigraph": true,
+    "secondary_phase_minimizes_linf_on_reference_face": true,
+    "dual_feasible_row_can_leave_source_optimal_face": true,
+    "case5_two_pst_all_nine_pure_taps_valid": true,
+    "case5_fractional_product_simplex_core_valid": true,
+    "construction_does_not_call_tap_vectors": true,
+    "existing_perspective_selection_tests_pass": true,
+    "leaf_parametric_tests_pass": true,
+    "complete_luo_decomposition_tests_pass": true,
+    "forbidden_core_diff_empty": true
+  },
+  "scientific_status": {
+    "case30_same_factor_regression_run": false,
+    "formal_run_authorized": false,
+    "case_closed": false,
+    "project_complete": false,
+    "required_next_gate": "freeze and execute the same-factor case30 three-iteration, two-reference zero-defect solver-backed regression"
+  }
+}

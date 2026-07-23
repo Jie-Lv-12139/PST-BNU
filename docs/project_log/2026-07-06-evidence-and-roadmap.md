@@ -7105,3 +7105,33 @@ large run for a valid decomposition.
   same-factor case30 replay must execute two pure-reference rounds with
   strict/integrated PASS and zero construction, selection, fallback, recovery,
   or missing-dual defects.
+
+## 2026-07-24 Exact Reference-First V7 Implementation Gate
+
+- Commit `50e32c0` implements only the registered
+  `reference_dual_feasible` change. The first selector phase has no Linf
+  epigraph and optimizes reference support on the unchanged dual-feasible set;
+  the second phase minimizes centered Linf under an explicit reference-support
+  cap. The certified source dual and primary dual are used only for numerical
+  scaling.
+- The old preliminary minimum-Linf scaling phase, weighted
+  reference-plus-Linf objective, and secondary fallback are absent from this
+  path. No selector order, certificate tolerance, physical equation, master
+  rule, direct tap cost, or heuristic penalty is added.
+- Forced primary failure returns PARTIAL with no coefficients, constant, or
+  fallback. The simple transfer problem still leaves the source-optimal face
+  when reference support requires it.
+- The two-PST case5 row is valid at all nine pure tap pairs and the fractional
+  product-simplex core. Construction runs with `tap_vectors()` patched to
+  fail, so the validation truth loop is outside the row builder and cannot be
+  mistaken for enumeration in the algorithm.
+- There are 102 logical related tests: 23 focused selector/protocol/artifact
+  tests plus 79 leaf/Luo tests. All pass. The 79-test run initially reports
+  one sandbox-only `SC_SEM_NSEMS_MAX` permission error after 78 passes; the
+  identical spawn round-trip test passes outside the sandbox in `0.640 s`.
+- The only changed core file is
+  `matpower_perspective_dual_selection.py`, SHA-256
+  `df6eb986...e328e`. All preregistered forbidden core files are unchanged.
+- Status is `IMPLEMENTATION_GATE_PASS_FORMAL_NOT_AUTHORIZED`. The same-factor
+  case30 two-reference solver-backed gate remains mandatory; case and project
+  completion are false.

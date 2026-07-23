@@ -4817,3 +4817,37 @@ define a face. Phase 2 accepts a row only after the unchanged postsolve audits.
 The source solution and phase-1 solution are numerical scaling references,
 not fallback cuts. All other selection orders retain their current equations
 and control flow.
+
+The implemented V7 path follows this registration. If
+\(\hat z_{\rm ref}\) denotes the phase-1 variable under source-dual scaling
+\(D_{\rm src}\), then
+
+\[
+ z_{\rm ref}=D_{\rm src}\hat z_{\rm ref}
+\]
+
+is used to define a new diagonal scale \(D_{\rm ref}\). The second phase uses
+\(\hat z=D_{\rm ref}^{-1}z\) and adds
+
+\[
+ \frac{b(y^{\rm ref})^\mathsf{T}z}
+      {s_{\rm obj}}
+ \le
+ \frac{b(y^{\rm ref})^\mathsf{T}z_{\rm ref}
+       +\epsilon_{\rm ref}}
+      {s_{\rm obj}},
+\]
+
+which is equivalent to the registered lower bound on reference support
+because the omitted objective constant is identical. The secondary objective
+is only the centered coefficient Linf epigraph. This scaling transformation
+is invertible on every positive diagonal entry and does not alter the dual
+feasible set.
+
+Forced-failure tests confirm that an uncertified phase-1 result produces no
+row and no fallback. Solver-backed case5 tests confirm the accepted row is
+valid at all nine pure two-PST tap pairs and at the fractional core, while
+construction is forbidden from materializing tap vectors. These facts pass
+the implementation gate only. They do not establish the same-factor case30
+zero-defect condition, an original-AC audit, a final spatial certificate, or a
+formal LB/UB closure.
