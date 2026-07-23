@@ -4342,3 +4342,18 @@ only while also removing load from negative-sensitivity bus 4 and transferring
 it to positive-sensitivity buses 6, 9, and 13.  This is the first direction
 derived from the actual Q/V-constrained mechanism rather than random profile
 sampling.
+
+The resulting 27-profile directed funnel completes all 54 zero/far AC solves
+without worker failure, but it does not preserve the five-percent economic
+gate.  Only six profiles are physical at both taps.  Their best improvement is
+\(3.2501\%\), at multiplier ratio \(10.14\); the lowest-ratio physical row has
+ratio \(6.49\) and improvement \(1.7609\%\).  The other 21 profiles are
+infeasible at both zero and the registered far tap, so this direction also
+creates no feasibility-restoration window.
+
+This is `PARTIAL / NOT COMPLETE`: stage 2, the order-two root, M, B2, and the
+finalizer were not run.  The next high-information test is not another AC
+family.  It applies the unchanged strict order-two Clarabel root-floor gate to
+the maximum-benefit and minimum-ratio physical rows.  Those two endpoints test
+whether the Q/V-directed reduction actually crosses the numerical
+compatibility boundary before further case construction is justified.

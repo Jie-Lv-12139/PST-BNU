@@ -6524,3 +6524,19 @@ large run for a valid decomposition.
   created and no M was opened. This case30 direction is paused rather than
   amended because the research focus has moved to the newly broadened case14
   design in which zero-tap feasibility is no longer required.
+
+## 2026-07-23 Case14 Q/V-Directed AC Funnel Result
+
+- The preregistered 27-profile funnel completes all `54` zero/far AC calls in
+  `36.42 s` with zero worker failures. It returns `NO_GO`, so no early-master,
+  root-floor, M, B2, or finalizer work is opened.
+- Six profiles are physical at both taps. The best far-over-zero improvement is
+  `3.2501%` at multiplier ratio `10.14`; the lowest-ratio physical endpoint is
+  ratio `6.49` with `1.7609%` improvement. The other 21 profiles are infeasible
+  at both zero and the registered far tap, and therefore provide no
+  zero-infeasible restoration candidate.
+- Artifact SHA-256 is `38a9942e...342a5`. The result is
+  `PARTIAL / NOT COMPLETE`. The next diagnostic will preregister exactly two
+  unchanged order-two Clarabel root-floor solves, at the maximum-benefit and
+  minimum-ratio endpoints, to test numerical compatibility before spending on
+  another physical family.
