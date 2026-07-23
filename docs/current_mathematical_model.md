@@ -5043,3 +5043,33 @@ condition \(\Delta_{\rm AC}/g_{\rm M}\ge5\), final spatial certification, and
 all remaining zero-defect gates. The exact unused \(14.70\%\) holdout remains
 outside the preflight runtime and cannot be executed unless every condition
 above passes.
+
+The baseline-only result satisfies all validity and physical conditions but
+not the bound conditions:
+
+\[
+k^\star=(2,6),\qquad
+[LB,UB]=[6061.143461,6965.187798],\qquad
+g_{\rm M}=12.9795\%,\qquad
+\Delta_{\rm AC}=16.8335\%.
+\]
+
+Thus \(\Delta_{\rm AC}/g_{\rm M}=1.2969<2\). The lower bound is nearly constant
+from iterations 6 through 18, while the AC incumbent remains materially
+better than zero. This separates a lower-bound transfer bottleneck from an
+uninteresting physical case.
+
+The next admissible isolation uses the already implemented `fractional`
+partition-transfer mode. In that arm, the direct reanchoring subproblems
+generate valid CGLP rows at the product-simplex core, block faces, and current
+master point. The source-reference branch is disabled:
+
+\[
+\texttt{include\_source\_reference}=\mathrm{false}.
+\]
+
+Consequently no `reference_dual_feasible` Pareto selector is invoked. This is
+not a fallback and does not accept a row from a failed V7 solve; it is a
+predeclared family ablation of direct valid reanchoring. It must show positive
+fractional rows, zero construction/dual defects, improved gap, material AC
+benefit, and nonenumeration before the unused holdout can be considered.

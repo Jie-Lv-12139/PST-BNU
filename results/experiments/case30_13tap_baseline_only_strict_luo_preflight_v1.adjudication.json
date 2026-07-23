@@ -1,0 +1,77 @@
+{
+  "schema_version": "case30_13tap_baseline_only_strict_luo_preflight_adjudication_v1",
+  "status": "BASELINE_ONLY_CLEAN_BUT_BOUND_PROGRESS_NO_GO_FRACTIONAL_ONLY_ABLATION_NEXT",
+  "claim_scope": "DEVELOPMENT_PREFLIGHT_ONLY",
+  "case_closed": false,
+  "project_complete": false,
+  "frozen_protocol": {
+    "path": "experiments/case30_13tap_baseline_only_strict_luo_preflight_preregistration.json",
+    "sha256": "2112afc4483e14567cb1fd7e88dab998fcac62c16e1fcb12f45f9eabcb5ebff7",
+    "freeze_commit": "46ed84f"
+  },
+  "raw_artifacts": [
+    {
+      "path": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.json",
+      "sha256": "57a7a60d9dc7fe1e7f509df92ef26391bedde298537826c6e31c0cce77f96853"
+    },
+    {
+      "path": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.checkpoint.json",
+      "sha256": "e734fb272177f3d0564de86a1e3a02593af6d5e0d1b8800bde54b4c3a9329173"
+    }
+  ],
+  "execution": {
+    "elapsed_wall_seconds": 485.6143670830643,
+    "termination_reason": "iteration_limit",
+    "completed_iterations": 20,
+    "partition_reference_round_count": 0,
+    "partition_reference_failure_count": 0,
+    "partition_reference_selection_failure_count": 0,
+    "partition_reference_selection_fallback_count": 0,
+    "partition_reference_selection_recovery_attempted_count": 0
+  },
+  "correctness_and_physics": {
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "missing_dual_leaf_count": 0,
+    "cut_backing_missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0,
+    "max_cglp_certificate_residual": 0.0,
+    "final_master_status": "optimal",
+    "final_master_max_cut_violation": 0.0,
+    "leaf_parametric_and_worker_defect_count": 0,
+    "best_tap_vector": [
+      2,
+      6
+    ],
+    "zero_tap_original_ac_status": "PASS",
+    "selected_tap_original_ac_status": "PASS",
+    "zero_tap_original_ac_objective": 8374.994330113295,
+    "selected_tap_original_ac_objective": 6965.187798046474,
+    "original_ac_improvement": 0.16833522226966685,
+    "maximum_original_ac_balance_residual_mva": 3.308566257582745e-11,
+    "maximum_original_ac_limit_violation": 0.0
+  },
+  "bound_and_access": {
+    "lower_bound": 6061.143460914309,
+    "upper_bound": 6965.1877980465,
+    "relative_gap": 0.12979468226050483,
+    "benefit_to_current_gap_ratio": 1.2969346612506751,
+    "lower_bound_after_iteration_6": 6059.080505453285,
+    "lower_bound_after_iteration_18": 6059.080505453285,
+    "combined_access_fraction": 0.11834319526627218,
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false
+  },
+  "failed_registered_gates": [
+    "gap_at_most_preflight_limit",
+    "benefit_to_gap_ratio_preflight"
+  ],
+  "adjudication": {
+    "baseline_only_formal_holdout_authorized": false,
+    "unused_14p70_holdout_execution_authorized": false,
+    "same_factor_retry_or_retuning_authorized": false,
+    "physical_case_value_rejected": false,
+    "reason": "The far 16.83 percent original-AC benefit and every correctness audit pass, but the baseline-only lower bound is essentially flat after iteration 6. Twenty touches leave a 12.98 percent gap, so the formal benefit-to-gap requirement has no credible path under this arm.",
+    "next": "Freeze one existing-family fractional-only ablation on the same development factor. It uses direct fractional and current-master reanchored valid rows with partition_transfer_mode=fractional and include_source_reference=false, so the V7 Pareto selector is never invoked. This isolates whether valid cross-point transfer, rather than the physical case, is the missing lower-bound mechanism."
+  }
+}

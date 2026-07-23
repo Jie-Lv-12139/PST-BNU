@@ -7424,3 +7424,35 @@ large run for a valid decomposition.
   `6a03abc3...1dc4f`. Six protocol, firewall, configuration, scenario-identity,
   invocation, and gate tests pass. This is a launch freeze, not evidence of
   case closure.
+
+## 2026-07-24 Baseline-Only Strict-Luo Preflight Result
+
+- The run reaches its exact 20-iteration stop in `485.614 s`. No optional
+  reference round is attempted. Strict Luo, integrated Kocuk--Luo, CGLP,
+  final-master, missing-dual, leaf-parametric, worker, tap-cost,
+  nonenumeration, and access gates all pass.
+- The selected tap `(2,6)` is far from zero. Independent original-AC audits
+  pass at zero and selected taps with objectives `8374.994330` and
+  `6965.187798`; the improvement is `16.8335%`, and the largest balance
+  residual is `3.31e-11` MVA with zero limit violation. The physical case is
+  therefore not rejected.
+- The algorithmic gate fails. The interval is
+  `[6061.143461,6965.187798]`, gap `12.9795%`, and benefit/gap is only
+  `1.2969`. The LB reaches `6059.080505` at iteration 6, remains exactly there
+  through iteration 18, and gains only `2.063` afterward. Combined access is
+  `20/169 = 11.834%`; the behavior is not close to enumeration.
+- Only `gap_at_most_preflight_limit` and
+  `benefit_to_gap_ratio_preflight` fail. This is
+  `BASELINE_ONLY_PREFLIGHT_NO_GO`, not a near-zero or small-benefit failure.
+  The unused `14.70%` holdout remains forbidden, and no same-factor retry or
+  retuning is authorized.
+- The evidence isolates missing valid cross-point lower-bound transfer as the
+  remaining mechanism. One existing-family `fractional` transfer ablation is
+  admissible: it uses direct fractional/current-master reanchored valid rows
+  while `include_source_reference=false`, so the V7 Pareto selector is absent.
+  No same 13-position/single-scenario case30 fractional-only result exists;
+  old case30 fractional artifacts use a different 3-position, 12-scenario
+  training problem and do not close this question.
+- Raw result/checkpoint/adjudication SHA-256 values are
+  `57a7a60d...96853`, `e734fb27...29173`, and `17e795f0...717dc`.
+  Case/project completion remain false.
