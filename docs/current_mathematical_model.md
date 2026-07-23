@@ -4312,3 +4312,33 @@ random sampling would not address the contradiction.  A subsequent case14
 design must be sensitivity-guided toward a specific active branch or generator
 congestion mechanism and must include the order-two dual gate as a coequal
 training constraint from the outset.
+
+The first sensitivity-guided diagnostic confirms that the material case14 PST
+effect is not thermal congestion.  At the anchor, the maximum branch loading
+is \(75.8\%\) at zero and \(84.9\%\) at the far tap.  The active constraints
+are instead
+
+\[
+V_{14}=0.94,\quad V_1=V_8=1.06,
+\]
+
+together with the reactive limits at buses 3 and 6, and additionally bus 2 at
+the far tap.  The far tap shifts approximately \(12.39\) MW toward the cheap
+bus-1 generator and \(11.84\) MW away from the expensive bus-2 generator.
+
+Fixed-total-active-load finite differences give the largest absolute-benefit
+derivatives at buses
+
+\[
+\begin{array}{c|rrrrr}
+i&14&4&9&2&13\\ \hline
+\partial B/\partial m_i&
+2428.84&-1562.99&1421.15&-1314.01&1099.23 .
+\end{array}
+\]
+
+Thus a new pressure direction should reduce the extreme bus-14 multiplier
+only while also removing load from negative-sensitivity bus 4 and transferring
+it to positive-sensitivity buses 6, 9, and 13.  This is the first direction
+derived from the actual Q/V-constrained mechanism rather than random profile
+sampling.

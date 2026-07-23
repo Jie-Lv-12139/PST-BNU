@@ -4641,6 +4641,20 @@ large run for a valid decomposition.
   new case14 direction must be derived from an identified active-branch or
   generator-congestion sensitivity and must pass physical width and the
   order-two dual gate jointly before formal scenarios are frozen.
+- A preregistered 46-call finite-difference screen now maps the actual
+  case14 mechanism.  It completes in `40.53 s` with zero worker failures and
+  ten valid central derivatives out of eleven positive-load buses; only the
+  bus-3 negative perturbation crosses the zero-tap feasibility boundary.
+- Thermal limits are not active: maximum loading is `75.80%` at zero and
+  `84.91%` at the far tap.  Active constraints are bus-14 voltage minimum,
+  bus-1/bus-8 voltage maxima, bus-3/bus-6 reactive maxima, and the bus-2
+  reactive maximum under the far tap.  The far tap moves `12.39 MW` toward
+  cheap bus 1 and `11.84 MW` away from expensive bus 2.
+- Absolute far-benefit derivatives are led by bus 14 (`+2428.84`), bus 4
+  (`-1562.99`), bus 9 (`+1421.15`), bus 2 (`-1314.01`), and bus 13
+  (`+1099.23`).  The next profile family will lower bus-14 and bus-4 factors,
+  raise the low bus-6 factor, and place the remaining active load at buses 9
+  and 13.  This directly trades physical benefit against conic conditioning.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
