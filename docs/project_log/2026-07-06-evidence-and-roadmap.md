@@ -4596,6 +4596,18 @@ large run for a valid decomposition.
   known effective spatial pattern but clips and renormalizes only its extreme
   tails.  This directly searches for a physical-strength/dual-conditioning
   compromise rather than spending more calls on unrelated random profiles.
+- The nine-profile tail-clipped funnel completes 63 AC calls in `54.29 s`
+  with zero failures but retains no candidate.  All zero points remain
+  physical, and the best far improvement is only `0.086513%` even at
+  multiplier ratio `11.33`.  There is no useful clipping window between the
+  bounded families and the original extreme economic profile.
+- The zero-infeasible permission now changes the next target rather than the
+  acceptance threshold.  Twenty-seven bounded-random profiles already have a
+  certified infeasible zero point.  The next preregistered screen will test
+  single-PST coordinate taps on the solver-compatible original placement,
+  looking for a far coordinate tap that restores AC feasibility while all
+  smaller coordinate taps remain infeasible.  Such a tap is naturally early
+  in the factorized master and does not require Cartesian search.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

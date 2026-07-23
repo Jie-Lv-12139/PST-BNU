@@ -4266,3 +4266,13 @@ randomness but the particular high-contrast spatial pattern.  The next
 case-design family preserves that pattern while clipping only its extreme
 tails and renormalizing total load; this changes the pressure direction and
 directly tests the tradeoff between physical leverage and dual conditioning.
+
+The nine tail-clipped profiles also return `NO_GO`.  Even the least clipped
+profile, with multiplier ratio \(11.33\), produces only \(0.0865\%\)
+far-versus-zero improvement.  Thus the five-percent effect has no useful
+continuous clipping window.  The allowed zero-infeasible setting suggests a
+different physical target: for bounded profiles, search coordinate PST taps
+for feasibility restoration rather than reuse far vectors calibrated to the
+extreme economic profile.  A coordinate far tap that restores AC feasibility
+while all smaller coordinate taps fail is both a genuine PST mechanism and an
+early factorized-master point.
