@@ -5924,3 +5924,39 @@ large run for a valid decomposition.
   diagnostic evidence but not a clean realistic-range closure row. Per the
   frozen stopping rule, no benefit certificate, B1/B2 comparator, or finalizer
   is run and the result is not promoted into the manuscript's complete tier.
+
+## 2026-07-23 Case30 Alternative-Placement Funnel Freeze
+
+- The next case experiment targets the only failed gate in the deterministic
+  13-position row rather than changing pressure magnitude or solver theory.
+  Branch 0, the saturated cheap-bus1/expensive-bus2 corridor, remains fixed.
+  Its partner is varied over seven placements selected deterministically from
+  the pre-AC zero-tap loading rank after excluding cycle-rank-dependent pairs:
+  `(0,17)`, `(0,26)`, `(0,4)`, `(0,6)`, `(0,5)`, `(0,2)`, and `(0,24)`.
+- The physical question is whether the known far-tap profile-A mechanism can
+  survive a better-conditioned second PST placement. The computational
+  question is whether six full V4 reference rounds then complete with zero
+  partition-reference failures and zero leaf-parametric time limits. Theory,
+  solver ownership, the `13 x 13` factorized domain, 2.5-degree step, and zero
+  tap cost are unchanged.
+- TRAIN first evaluates only 16 preregistered axial/corner taps per placement,
+  then cross-warm-start confirms the best three pairs. Its AC gate requires a
+  tap of at least 10 degrees, at least 1% incumbent improvement, cheap bus1
+  generation increase, expensive bus2 generation decrease, a 10-MVA flow
+  transfer, physical feasibility, and zero worker failures. It is a funnel,
+  not discrete truth.
+- Only the first two AC-passing pairs receive a 1,800-second reference
+  preflight. A clean preflight requires all six reference rounds, zero
+  reference failures, positive fractional transfer rows, zero leaf timeouts,
+  zero worker failures, and at most 50% combined tap access. Pareto count
+  remains diagnostic.
+- A formal TEST factor is already fixed independently of all training outputs:
+  `0.95 * profile_A + 0.05 * nominal`, factor SHA-256
+  `1ce62550...ae039`. If a placement passes, formal M may read only that pair
+  and factor row; TRAIN taps, objectives, bounds, states, master points, and
+  cuts remain forbidden. If no pair passes, formal M is not opened.
+- The frozen registration is
+  `experiments/case30_13tap_alternative_placement_funnel_preregistration.json`,
+  SHA-256 `68be00ee...a68587`. Five protocol tests pass. No mathematical model
+  document changes because this is a case/placement split under the already
+  frozen model.
