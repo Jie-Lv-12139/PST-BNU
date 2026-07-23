@@ -4888,3 +4888,8 @@ The final spatial and independent original-AC certificates have not run.
 Accordingly the next admissible step is a separately frozen FORMAL execution
 with its own main/certificate budgets, checkpoint, firewall, and full
 publication conjunction.
+
+The transition to FORMAL uses a Boolean/hash gate only. No regression tap,
+bound, gap, cut, selected dual, or checkpoint is exposed to the FORMAL
+optimizer. This keeps the algorithm-development evidence logically prior to
+the run while preserving the FORMAL information firewall.

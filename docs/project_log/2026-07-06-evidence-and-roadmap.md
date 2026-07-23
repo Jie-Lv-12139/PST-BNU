@@ -7185,3 +7185,13 @@ large run for a valid decomposition.
   authorize an unfrozen run and is not case closure.
 - Result/checkpoint SHA-256 values are
   `65027b90...8057d` and `30e997d0...d7730c`.
+
+## 2026-07-24 V7 FORMAL Boolean Release Gate
+
+- A minimal gate exposes only the V7 regression protocol/result hashes,
+  selector hash, Boolean gate outcomes, and authority. It contains no tap,
+  LB, UB, gap, cut, selection record, checkpoint, or optimizer state.
+- The FORMAL wrapper may read this gate to verify that protocol freezing is
+  authorized. The FORMAL master may not read the regression result itself.
+- Authority stops at `FORMAL_PROTOCOL_FREEZE_AUTHORIZED`; an unfrozen run,
+  case closure, and project completion remain false.

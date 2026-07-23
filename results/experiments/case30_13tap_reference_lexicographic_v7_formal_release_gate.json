@@ -1,0 +1,31 @@
+{
+  "schema_version": "case30_13tap_reference_lexicographic_v7_formal_release_gate_v1",
+  "status": "FORMAL_PROTOCOL_FREEZE_AUTHORIZED",
+  "claim_scope": "BOOLEAN_HASH_GATE_ONLY",
+  "regression_protocol_sha256": "ad950c553cc93c94f493c2d9af679316eb9f66c4e09bbd127b5c484ade9851e1",
+  "regression_result_sha256": "65027b90ec6044f12aeac8e2c6f66e0ac90dfc7b8fd0c932c3cb709d8d48057d",
+  "regression_result_commit": "111441f",
+  "selector_sha256": "df6eb98658cd57ff99d348bb6a20368452e30bb8173175efbee8135717ee328e",
+  "registered_gate_summary": {
+    "two_reference_rounds": "PASS",
+    "four_certified_v7_selections": "PASS",
+    "zero_reference_construction_defects": "PASS",
+    "zero_reference_selection_defects": "PASS",
+    "zero_fallback_or_recovery_defects": "PASS",
+    "zero_missing_duals": "PASS",
+    "strict_and_integrated_status": "PASS",
+    "nonenumeration": "PASS"
+  },
+  "information_firewall": {
+    "formal_wrapper_may_read_this_gate": true,
+    "formal_master_may_read_regression_result": false,
+    "formal_master_may_read_regression_taps_bounds_cuts_or_state": false,
+    "gate_contains_regression_taps_bounds_cuts_or_state": false
+  },
+  "authority": {
+    "formal_protocol_freeze_authorized": true,
+    "unfrozen_formal_run_authorized": false,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}
