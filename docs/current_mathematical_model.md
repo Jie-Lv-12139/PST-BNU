@@ -4152,3 +4152,19 @@ case-design problem is therefore simultaneous:
 
 Changing only the pressure magnitude along the current ray cannot satisfy the
 third condition; a new spatial pressure direction or PST placement is needed.
+
+Holding the broad pressure point \(\alpha=1.008\) fixed and changing only the
+PST cycle placement resolves the remaining separation condition.  For branches
+\((0,2,5,9)\), the far vector \((1,-4,3,1)\) is physical, \(4/8\) of the first
+postzero master vectors and \(5/16\) of the first sixteen are physical, and
+
+\[
+ {Q_{\rm best,early}-Q_{\rm far}\over Q_{\rm best,early}}
+ = 2.830293\%.
+\]
+
+Zero remains globally infeasible.  This placement therefore simultaneously
+provides an early feasible anchor and an objective separation larger than the
+two-percent M target.  A second placement, branches \((0,7,11,14)\), also
+passes with \(2.413445\%\) separation; the former is selected by the
+preregistered ranking rule.

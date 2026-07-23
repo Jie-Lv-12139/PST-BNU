@@ -4493,6 +4493,21 @@ large run for a valid decomposition.
   ray cannot yield both broad early feasibility and a certifiably far optimum.
   The next case-design search must change spatial pressure direction or PST
   placement; another M run on this ray is not authorized.
+- The next registered screen keeps alpha `1.008` fixed and tests the three
+  remaining placements that had independently shown at least five-percent
+  far benefit before zero became infeasible.  Two placements pass every new
+  gate.  Branches `(0,7,11,14)` give `2.413445%` far separation with `4/8`
+  early taps feasible.  Branches `(0,2,5,9)` give `2.830293%`, with `4/8` and
+  `5/16` early taps feasible, and are selected by the frozen ranking rule.
+- The selected far tap is `(1,-4,3,1)`, so one PST is at `-10` degrees.  Its
+  original-AC objective is `3295.237451`, versus `3391.218895` for the best
+  feasible registered early-master tap.  Zero remains exact `INFEASIBLE`, all
+  worker failures are zero, and no Cartesian tap table is queried.
+- This is the first case14 design that simultaneously addresses both M
+  failure modes: it supplies early physical anchors and a far objective
+  advantage larger than the two-percent target.  The unopened formal profile
+  is fixed at alpha `1.0081` with placement `(0,2,5,9)`; a fresh formal
+  scenario set and formal AC gate must still pass before M V2 is authorized.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
