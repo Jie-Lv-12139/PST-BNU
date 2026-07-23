@@ -1,0 +1,197 @@
+{
+  "schema_version": "case30_13tap_campaign_manifest_v2",
+  "status": "CAMPAIGN_STOPPED_ON_CROSS_FACTOR_V7_REFERENCE_BLOCKER",
+  "publication_claim": "PARTIAL_NO_GO_NOT_CASE_CLOSURE",
+  "project_or_case_complete": false,
+  "physical_protocol": {
+    "network": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "phase_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "first_stage_discrete_positions_enter_second_stage_ac": true,
+    "physical_protocol_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "paper_value_gate": {
+    "near_zero_closure_forbidden": true,
+    "minimum_absolute_tap_index": 4,
+    "minimum_phase_shift_degrees": 10.0,
+    "minimum_original_ac_improvement": 0.05,
+    "maximum_certified_relative_gap": 0.01,
+    "minimum_benefit_to_gap_ratio": 5.0
+  },
+  "decision_queue": [
+    {
+      "stage": "dual_recipient_original_ac_funnel",
+      "status": "TRAIN_AC_GO",
+      "artifact": "results/experiments/case30_13tap_dual_recipient_ac_funnel_v1.json",
+      "sha256": "a3de76e62c9b7fefdf4bd76324dae379f3fa41e0955219584f804ef796665f51",
+      "evidence_scope": "case design only; far tap (4,0), 20.7063-percent improvement, 2.6535-percent sampled far-over-inner margin"
+    },
+    {
+      "stage": "dual_recipient_train_m_preflight",
+      "status": "PARTIAL_NO_GO",
+      "artifact": "results/experiments/case30_13tap_dual_recipient_m_preflight_v1.json",
+      "sha256": "05aaa6dd6acfd2c89ce954d91d0007d461a23c27d961603cff7934f105a09577",
+      "evidence_scope": "strict/integrated and far physical value pass, but zero-reference-defect gate fails"
+    },
+    {
+      "stage": "same_factor_reference_reason_capture",
+      "status": "CAPTURE_INCOMPLETE_WITH_COMPLETE_REASONS",
+      "artifact": "results/experiments/case30_13tap_reference_reason_capture_v1.json",
+      "sha256": "6899e8fc2047621a70f42048699e333a97eb57b48b43efe345985bfce64cb591",
+      "evidence_scope": "pre-V7 scaling_min_linf_not_solved reason capture only"
+    },
+    {
+      "stage": "selector_numerical_trace",
+      "status": "TRACE_COMPLETE_REPRODUCED_BLOCKER",
+      "artifact": "results/experiments/case30_13tap_selector_trace_v1.json",
+      "sha256": "c1420023281fef64a7773069d29dab075d3c98c7b28ad64dd472d686cf76c2b0",
+      "evidence_scope": "solver numerical trace supporting exact reference-first reformulation"
+    },
+    {
+      "stage": "v7_implementation_gate",
+      "status": "IMPLEMENTATION_GATE_PASS_FORMAL_NOT_AUTHORIZED",
+      "artifact": "results/experiments/case30_13tap_reference_lexicographic_v7_implementation_gate.json",
+      "sha256": "6ae63d3eb56d75a4020d9e62a29907ba5dad340a52dc2ade92c31b25f4f4be47",
+      "evidence_scope": "case5 all-pure-tap validity, forced-failure no-row behavior, and related test gate"
+    },
+    {
+      "stage": "v7_same_factor_two_reference_regression",
+      "status": "V7_REFERENCE_REGRESSION_PASS",
+      "artifact": "results/experiments/case30_13tap_reference_lexicographic_v7_regression_v1.json",
+      "sha256": "65027b90ec6044f12aeac8e2c6f66e0ac90dfc7b8fd0c932c3cb709d8d48057d",
+      "evidence_scope": "four certified selections over two reference rounds; not formal closure"
+    },
+    {
+      "stage": "single_recipient_v7_formal",
+      "status": "FORMAL_INTERRUPTED_PARTIAL_NO_GO",
+      "artifact": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.no_go_manifest.json",
+      "sha256": "28a1a3ab6dbed1d360c28afb06d48d543639766ad2e994d5777a4ebc88ad884b",
+      "evidence_scope": "round-five baseline CGLP and current-master selection failure; no final M, spatial certificate, or original-AC audit"
+    },
+    {
+      "stage": "dual_recipient_v7_formal_backup",
+      "status": "DUAL_RECIPIENT_FORMAL_INTERRUPTED_PARTIAL_NO_GO",
+      "artifact": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.no_go_manifest.json",
+      "sha256": "f1c3d7d6b2a28651354add2a41e61fb2b7fd1f4245366828c96469773de44d51",
+      "evidence_scope": "round-four incomplete reference families, current-master reference-first failure, and product-core dual-cone failures; no final M, spatial certificate, or original-AC audit"
+    }
+  ],
+  "formal_information_firewall": {
+    "formal_factor_count": 2,
+    "each_factor_frozen_before_relevant_train_outcome": true,
+    "formal_masters_read_train_taps_objectives_bounds_cuts_or_states": false,
+    "backup_formal_master_read_predecessor_formal_state_or_failure_reason": false,
+    "cartesian_truth_materialized": false,
+    "initial_tap_vectors": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ]
+  },
+  "formal_gate_matrix": {
+    "original_ac_zero_and_selected": "NOT_RUN_AFTER_REGISTERED_EARLY_STOPS",
+    "strict_luo_final": "NOT_ESTABLISHED",
+    "integrated_kocuk_luo_final": "NOT_ESTABLISHED",
+    "final_spatial_certificate": "NOT_STARTED",
+    "valid_sub_one_percent_interval": "FAIL_NOT_ESTABLISHED",
+    "six_clean_reference_rounds": "FAIL_ON_TWO_INDEPENDENT_FORMAL_FACTORS",
+    "missing_dual_leaves_zero_at_stop": "PASS_DIAGNOSTIC_ONLY",
+    "missing_dual_rows_zero_at_stop": "PASS_DIAGNOSTIC_ONLY",
+    "nonenumerative_access": "PASS_PERFORMANCE_ONLY",
+    "far_tap_publication_gate": "NOT_ADJUDICATED_WITH_COMPLETE_CERTIFICATE",
+    "original_ac_improvement_gate": "NOT_RUN",
+    "benefit_to_gap_gate": "NOT_RUN",
+    "case_closure": "FAIL"
+  },
+  "cross_factor_blocker": {
+    "reproduced_family": "later-round V7 reference construction or selection defects make the exact six-round zero-defect conjunction unattainable",
+    "independent_formal_factor_count": 2,
+    "shared_current_master_reference_first_not_solved": true,
+    "exact_failure_reason_multisets_identical": false,
+    "single_recipient_specific": "round five: baseline_cglp_failure, current_master reference_first_not_solved, and current_master reference_selector_not_solved",
+    "dual_recipient_specific": "round four: incomplete current-master/product-core families, current_master reference_first_not_solved, and product_simplex_core dual_cone_residual",
+    "same_pre_v7_scaling_min_linf_blocker": false,
+    "scientific_interpretation": "V7 removes the preregistered two-round scaling pathology but does not provide a numerically clean full six-round reference path on either independent FORMAL factor."
+  },
+  "campaign_stop": {
+    "minimum_12_hour_exception_used": true,
+    "basis": "Two independently frozen, firewalled, high-value case30 FORMAL factors hit the same publication-fatal later-round reference-defect family under unchanged V7/Luo/Kocuk theory. Both registered early-stop rules fired. Same-case comparators require FORMAL PASS and are unauthorized. The case14 four-PST 13-position Q/V, remote-thermal, and local-low-Q physical mechanisms are already frozen negative and cannot be reopened without repeating closed work.",
+    "remaining_registered_high_value_task": false,
+    "no_open_ended_tuning_or_factor_search": true,
+    "not_a_completion_claim": true
+  },
+  "unrun_rows": {
+    "same_case_equal_budget_comparator": "NOT_AUTHORIZED_AFTER_FORMAL_NO_GO",
+    "ablation": "NOT_AUTHORIZED_AFTER_FORMAL_NO_GO",
+    "repeat": "NOT_AUTHORIZED_AFTER_CROSS_FACTOR_BLOCKER",
+    "case14_physical_backup": "NOT_REOPENED_BECAUSE_THREE_MECHANISMS_ARE_ALREADY_FROZEN_NEGATIVE"
+  },
+  "git_commits": [
+    {
+      "sha": "4f545c9",
+      "subject": "freeze case30 selector numerical trace"
+    },
+    {
+      "sha": "295ce50",
+      "subject": "freeze case30 selector numerical blocker"
+    },
+    {
+      "sha": "5ff06e4",
+      "subject": "freeze exact reference-first selector v7"
+    },
+    {
+      "sha": "50e32c0",
+      "subject": "implement exact reference-first selector v7"
+    },
+    {
+      "sha": "35f008f",
+      "subject": "freeze reference-first v7 implementation gate"
+    },
+    {
+      "sha": "435c15c",
+      "subject": "freeze case30 reference-first v7 regression"
+    },
+    {
+      "sha": "111441f",
+      "subject": "freeze case30 reference-first v7 pass"
+    },
+    {
+      "sha": "c2efa13",
+      "subject": "freeze v7 formal boolean release gate"
+    },
+    {
+      "sha": "f004a5b",
+      "subject": "freeze firewalled case30 v7 formal protocol"
+    },
+    {
+      "sha": "959624d",
+      "subject": "refreeze case30 v7 formal scenario identity"
+    },
+    {
+      "sha": "e429b0d",
+      "subject": "freeze case30 v7 formal reference no-go"
+    },
+    {
+      "sha": "57a82d8",
+      "subject": "freeze dual-recipient case30 v7 formal backup"
+    }
+  ],
+  "documentation": [
+    "docs/current_mathematical_model.md",
+    "docs/project_log/2026-07-06-evidence-and-roadmap.md"
+  ]
+}

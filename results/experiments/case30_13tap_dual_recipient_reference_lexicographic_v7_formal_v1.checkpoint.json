@@ -1,0 +1,62 @@
+{
+  "branching_certificate_status": "NOT_STARTED",
+  "combined_distinct_tap_count": 8,
+  "elapsed_seconds": 317.6774158750195,
+  "evaluated_tap_count": 4,
+  "incumbent_tap_vector": [
+    3,
+    6
+  ],
+  "latest_iteration": {
+    "generated_cut_source": "luo_ac_infeasibility_no_good",
+    "incumbent_upper_bound": 7270.445987054067,
+    "iteration": 4,
+    "lower_cut_probabilities": [],
+    "master_lower_bound": 6061.143460838968,
+    "relative_gap": 0.16633127161227965,
+    "scenario_lower_bounds": [
+      null
+    ],
+    "scenario_oracle_batch_wall_seconds": 6.242054624948651,
+    "scenario_oracle_work_seconds": 6.242006916087121,
+    "scenario_parallel_workers_effective": 1,
+    "scenario_upper_bounds": [
+      null
+    ],
+    "selected_tap_vector": [
+      5,
+      6
+    ],
+    "upper_bound_probabilities": []
+  },
+  "latest_scenario_ac_statuses": [
+    "INFEASIBLE"
+  ],
+  "missing_dual_leaf_count": 0,
+  "missing_dual_row_count": 0,
+  "monitor_scope": "read-only completed-iteration/oracle snapshot; not resumable solver state",
+  "observed_at_utc": "2026-07-23T18:18:44.172303+00:00",
+  "oracle_count": 4,
+  "partition_reference_failure_count": 2,
+  "partition_reference_failure_reasons": [
+    "incomplete_reference_family:current_master",
+    "incomplete_reference_family:product_simplex_core",
+    "incomplete_reference_family:product_simplex_core"
+  ],
+  "partition_reference_round_count": 4,
+  "partition_reference_selection_failure_count": 3,
+  "partition_reference_selection_failure_reasons": [
+    "current_master:reference_first_not_solved",
+    "product_simplex_core:dual_cone_residual",
+    "product_simplex_core:dual_cone_residual"
+  ],
+  "partition_reference_selection_fallback_count": 0,
+  "partition_reference_selection_fallback_reasons": [],
+  "partition_reference_selection_recovery_failure_count": 0,
+  "partition_reference_tap_count": 4,
+  "raw_dual_row_count": 16191,
+  "schema_version": "case30_dual_recipient_v7_formal_checkpoint_v1",
+  "spatial_node_count": 4,
+  "status": "DUAL_RECIPIENT_FORMAL_INTERRUPTED_PARTIAL_NO_GO",
+  "termination_reason": ""
+}

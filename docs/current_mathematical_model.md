@@ -4944,3 +4944,11 @@ single-scenario load multiplier row. It preserves the same first-stage
 Luo master, Kocuk spatial relaxation, parametric OBBT, valid dual-cut rules,
 resource budgets, and publication conjunction. No predecessor tap, bound,
 cut, failure reason, or AC state enters this second FORMAL master.
+
+The dual-recipient backup also fails the zero-defect conjunction, at reference
+round four. It records incomplete current-master/product-core families, one
+current-master reference-first failure, and two product-core dual-cone
+failures. Thus two independent FORMAL measures reproduce the higher-level
+later-round reference blocker, although their exact numerical reason multisets
+are different. Neither interrupted row supplies a final spatial certificate
+or independent original-AC benefit audit, and neither is a completed case.

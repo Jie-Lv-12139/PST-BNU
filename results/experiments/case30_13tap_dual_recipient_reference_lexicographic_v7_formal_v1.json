@@ -1,0 +1,42 @@
+{
+  "case_closed": false,
+  "checkpoint": {
+    "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.checkpoint.json",
+    "sha256": "7025d5933c2aeefdb30aa111534c8042e802681a4b70968e4d8a0f2182906c0a"
+  },
+  "claim_scope": "FIREWALLED_BACKUP_FORMAL_TEST",
+  "information_firewall": {
+    "boolean_release_gate": {
+      "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_release_gate.json",
+      "sha256": "3e2c936bb7548369db50cde5178640258ca53610bf7a9f3710ecf7975d6e3a46"
+    },
+    "formal_wrapper_and_master_may_not_read": [
+      "either dual-recipient TRAIN AC or TRAIN M result, tap, objective, bound, gap, AC state, cut, oracle, or checkpoint",
+      "the predecessor V7 FORMAL result, checkpoint, tap, LB, UB, gap, failure reason, cut, oracle, or state",
+      "any earlier FORMAL protocol or result",
+      "any AC-screen tap, objective, state, ranking, or sensitivity",
+      "any exhaustive 169-vector truth or materialized Cartesian tap list"
+    ],
+    "formal_wrapper_may_read": [
+      "this sanitized dual-recipient FORMAL preregistration",
+      "the Boolean/hash backup release gate",
+      "the frozen physical protocol and public PGLib case30 network",
+      "placement (0,5), 13 positions, 2.5-degree step, zero tap cost, and frozen solver/resource configuration",
+      "the hash-locked V7 selector and unchanged Luo/Kocuk/AC source"
+    ],
+    "initial_tap_source": "protocol_fixed_zero_vector_only",
+    "runtime_loads_predecessor_formal_result": false,
+    "runtime_loads_predecessor_protocol": false,
+    "runtime_loads_train_result": false
+  },
+  "m_result": null,
+  "preregistration_sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+  "project_complete": false,
+  "schema_version": "case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1",
+  "scientific_gate": {
+    "gates": {},
+    "status": "PARTIAL_NO_GO"
+  },
+  "status": "DUAL_RECIPIENT_FORMAL_INTERRUPTED_PARTIAL_NO_GO",
+  "wall_seconds": 317.6778669579653
+}

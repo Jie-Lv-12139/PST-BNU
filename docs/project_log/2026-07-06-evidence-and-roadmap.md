@@ -7289,3 +7289,49 @@ large run for a valid decomposition.
   pass. Protocol, runner, and Boolean-gate SHA-256 values are
   `5d839fbc...e0111`, `a5e7d019...f9913`, and
   `3e2c936b...e3a46`. This is a launch freeze, not completion evidence.
+
+## 2026-07-24 Dual-Recipient Case30 V7 FORMAL Backup Result
+
+- The firewalled backup enters the solver and completes four oracles and four
+  reference rounds. At `317.678 s`, its irreversible stop condition fires:
+  two construction failures and three selection failures. The detailed
+  reasons are incomplete `current_master`/`product_simplex_core` families,
+  one `current_master:reference_first_not_solved`, and two
+  `product_simplex_core:dual_cone_residual` failures.
+- A single SIGINT archives
+  `DUAL_RECIPIENT_FORMAL_INTERRUPTED_PARTIAL_NO_GO`. Fallback, recovery-
+  failure, missing-dual-leaf, and missing-dual-row counts are zero, but they
+  cannot repair the already failed zero-reference-defect conjunction.
+- The terminal incumbent `(3,6)` is far, but the interval
+  `[6061.143461,7270.445987]` has `16.6331%` gap. Only `8/169 = 4.734%`
+  combined taps were touched. These are diagnostic/performance facts:
+  final spatial certification and both original-AC audits were not run, so no
+  physical-benefit or closure claim follows.
+- Raw result/checkpoint/summary SHA-256 values are
+  `e63e476e...d641`, `7025d593...6c0a`, and `c2057855...6bba`.
+  The explicitly partial monitor CSV SHA-256 is `6f9ba00d...18a9`; the
+  adjudication manifest SHA-256 is `f1c3d7d6...4d51`.
+
+## 2026-07-24 Cross-Factor V7 Campaign Stop
+
+- The publication-fatal blocker family is now reproduced on two independent,
+  pre-frozen FORMAL factors: a later reference round makes the exact six-round
+  zero-defect conjunction unattainable. Both contain
+  `current_master:reference_first_not_solved`.
+- The exact reason multisets are not identical and are not mislabeled as such.
+  The single-recipient factor fails at round five with baseline-CGLP and
+  current-master reference-first/selector reasons; the dual-recipient backup
+  fails at round four with incomplete families plus current-master
+  reference-first and product-core dual-cone reasons. This is also distinct
+  from the pre-V7 `scaling_min_linf_not_solved` pathology.
+- The under-12-hour exception is used only after the primary and registered
+  independent backup both hit their frozen early stops. Same-case comparators
+  require FORMAL PASS and are unauthorized. The case14 four-PST 13-position
+  Q/V, remote-thermal, and local-low-Q mechanisms are already frozen negative;
+  reopening them would repeat closed work. No high-value registered task
+  remains, and no open-ended tuning or factor search is started.
+- Campaign manifest V2 is
+  `CAMPAIGN_STOPPED_ON_CROSS_FACTOR_V7_REFERENCE_BLOCKER`, SHA-256
+  `ea5e3fe6...bc0d9`. It labels all original-AC/final-spatial/comparator rows
+  `NOT_RUN` or unauthorized and explicitly keeps case/project completion
+  false.

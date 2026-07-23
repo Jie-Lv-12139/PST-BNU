@@ -1,0 +1,99 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_reference_lexicographic_v7_formal_no_go_manifest_v1",
+  "status": "DUAL_RECIPIENT_V7_REFERENCE_BLOCKER_NO_GO",
+  "claim_scope": "FIREWALLED_BACKUP_FORMAL_TEST_PARTIAL_ONLY",
+  "case_closed": false,
+  "project_complete": false,
+  "formal_protocol": {
+    "path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+    "sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+    "freeze_commit": "57a82d8"
+  },
+  "raw_artifacts": [
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.json",
+      "sha256": "e63e476e59fde1d700cf4a828cdb4c7875ffa921a1c42fb8c96f4191715fd641",
+      "scope": "runner terminal record"
+    },
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.checkpoint.json",
+      "sha256": "7025d5933c2aeefdb30aa111534c8042e802681a4b70968e4d8a0f2182906c0a",
+      "scope": "terminal read-only checkpoint"
+    },
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.md",
+      "sha256": "c20578558d86c13b59318cc1481221187a697420fbd645c79636bab196d16bba",
+      "scope": "runner terminal summary"
+    },
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.trajectory.csv",
+      "sha256": "6f9ba00db11fcab0e351892d4de81d802fb83cb62544b279befea5f5fe9a18a9",
+      "scope": "post-run transcription of read-only monitor observations; not a complete internal solver trajectory"
+    }
+  ],
+  "terminal_evidence": {
+    "wall_seconds": 317.6778669579653,
+    "latest_completed_iteration": 4,
+    "incumbent_tap_vector": [
+      3,
+      6
+    ],
+    "lower_bound": 6061.143460838968,
+    "upper_bound": 7270.445987054067,
+    "relative_gap": 0.16633127161227965,
+    "evaluated_tap_count": 4,
+    "oracle_count": 4,
+    "partition_reference_round_count": 4,
+    "partition_reference_failure_count": 2,
+    "partition_reference_failure_reasons": [
+      "incomplete_reference_family:current_master",
+      "incomplete_reference_family:product_simplex_core",
+      "incomplete_reference_family:product_simplex_core"
+    ],
+    "partition_reference_selection_failure_count": 3,
+    "partition_reference_selection_failure_reasons": [
+      "current_master:reference_first_not_solved",
+      "product_simplex_core:dual_cone_residual",
+      "product_simplex_core:dual_cone_residual"
+    ],
+    "partition_reference_selection_fallback_count": 0,
+    "partition_reference_selection_recovery_failure_count": 0,
+    "missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0,
+    "combined_distinct_tap_count": 8,
+    "analytical_domain_size": 169,
+    "combined_access_fraction": 0.047337278106508875,
+    "spatial_node_count": 4,
+    "final_spatial_certificate": "NOT_STARTED",
+    "post_m_original_ac_audits": "NOT_RUN"
+  },
+  "adjudication": {
+    "irreversible_registered_stop_condition_met": true,
+    "sigint_count": 1,
+    "runner_archived_interrupt": true,
+    "formal_status": "PARTIAL_NO_GO",
+    "far_incumbent_is_diagnostic_only": true,
+    "near_zero_filter_reached": false,
+    "benefit_filter_reached": false,
+    "reason": "The zero-defect conjunction became unattainable after two reference construction failures and three selection failures. No final M result, final spatial certificate, or independent original-AC audit exists."
+  },
+  "cross_factor_blocker": {
+    "predecessor_no_go_manifest_path": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.no_go_manifest.json",
+    "predecessor_no_go_manifest_sha256": "28a1a3ab6dbed1d360c28afb06d48d543639766ad2e994d5777a4ebc88ad884b",
+    "independent_formal_factors": 2,
+    "shared_blocker_family": "later-round V7 reference construction or selection defect makes the exact six-round zero-defect publication conjunction unattainable",
+    "shared_current_master_reference_first_not_solved": true,
+    "exact_reason_multisets_identical": false,
+    "predecessor_specific_reason": "baseline_cglp_failure plus current_master reference-first and selector failures at round five",
+    "backup_specific_reason": "incomplete current-master/product-core reference families plus current-master reference-first and product-core dual-cone failures at round four",
+    "blocker_family_reproduced_cross_factor": true,
+    "exact_numerical_failure_reproduced": false
+  },
+  "next_action": {
+    "rerun_or_tune_same_factor": false,
+    "same_case_comparator_authorized": false,
+    "negative_case14_physical_mechanisms_reopened": false,
+    "remaining_registered_high_value_formal_backup": false,
+    "campaign_stop_audit_required": true
+  }
+}
