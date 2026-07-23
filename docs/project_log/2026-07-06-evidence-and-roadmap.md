@@ -6590,3 +6590,19 @@ large run for a valid decomposition.
   all-cycle placement `(0,1,2,7)` and the physically direct comparator
   `(0,1,4,8)`. It will require original-AC restoration and inward-tap width
   before spending one strict order-two root solve.
+
+## 2026-07-23 Case14 Active-Congestion Funnel Preregistration
+
+- The frozen DC grid contains `630` total-preserving profiles: six recipient
+  sets, 21 transfer shares from `0.2` to `0.7`, and five total-load scales from
+  `1.1` to `1.3`. Exactly two predeclared all-cycle placements are evaluated,
+  for `1260` continuous four-PST LPs; the `13^4` tap product is never expanded.
+- For each scale and placement, only the lowest-ratio rounded fixed-tap DC
+  restoration candidate is retained. At most ten candidates receive four AC
+  calls each: zero, 50% inward, 75% inward, and far.
+- AC passage requires certified zero infeasibility, a physical far tap of at
+  least 10 degrees, at least one physical inward tap, at least 90% far branch
+  loading, and zero worker error. Only a passing candidate authorizes one
+  unchanged strict order-two root.
+- Preregistration SHA-256 is `68bd808b...ad0e2`; runner SHA-256 is
+  `0030da14...87485`. This remains training-only and `PARTIAL / NOT COMPLETE`.

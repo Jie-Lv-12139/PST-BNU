@@ -49,6 +49,29 @@ class Case14DCCongestionSupportTests(unittest.TestCase):
             for _branch, shift in solution.pst_shift_deg
         ))
 
+    def test_registered_active_congestion_direction_restores_dc_feasibility(self):
+        base = total_preserving_transfer(
+            self.case,
+            recipient_buses=(5, 6, 11, 12, 13, 14),
+            transfer_share=0.575,
+        )
+        factors = tuple(1.3 * value for value in base)
+        zero = solve_dc_opf(self.case, factors)
+        far = solve_dc_opf(
+            self.case,
+            factors,
+            phase_bounds_deg={
+                0: (15.0, 15.0),
+                1: (15.0, 15.0),
+                2: (15.0, 15.0),
+                7: (-2.5, -2.5),
+            },
+        )
+
+        self.assertEqual(zero.status, "INFEASIBLE")
+        self.assertEqual(far.status, "OPTIMAL")
+        self.assertLessEqual(far.maximum_loading_ratio, 1.0 + 1e-9)
+
 
 if __name__ == "__main__":
     unittest.main()
