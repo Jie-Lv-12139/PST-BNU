@@ -1,0 +1,32 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_formal_scenario_v1",
+  "scenario_role": "FORMAL",
+  "status": "FROZEN_UNOPENED_AT_CREATION",
+  "case": "pglib_opf_case14_ieee",
+  "pst_branch_indices": [0, 1, 2, 7],
+  "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+  "step_degrees": 2.5,
+  "tap_direct_cost": 0.0,
+  "alpha": 1.01375,
+  "weighted_load_scale": 1.17,
+  "bus_load_multipliers": [
+    1.1547035661931573,
+    0.6571441628245137,
+    0.6602121044838799,
+    2.166647769518674,
+    1.3505087634058905,
+    0.24684277505995544,
+    1.1547035661931573,
+    1.1547035661931573,
+    0.38498497697462053,
+    1.4813439797224952,
+    1.6228690072836658,
+    0.6244478581351856,
+    1.4382666165410858,
+    3.784483015912873
+  ],
+  "factor_sha256": "499cc73767a723686415a62b9f04a6b22bdf37fdf02de95db8e5d5c69187ade5",
+  "non_load_case_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867",
+  "derivation": "Preregistered unopened midpoint alpha from the positive local-window training artifact; no formal AC, M, B2, tap objective, or tap feasibility result was consulted.",
+  "master_input_policy": "This factor-only artifact may enter M. Training and formal AC tap labels, taps, and objectives may not."
+}
