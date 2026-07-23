@@ -1,0 +1,3276 @@
+{
+  "ac_funnel": {
+    "analytical_cartesian_count": 169,
+    "baseline_far_minus_inner_objective": 34.21382002433711,
+    "baseline_rows": [
+      {
+        "label": "sensitivity_baseline",
+        "lower_bound": 6220.215367030889,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 3.274503525050267e-11,
+        "objective": 6725.030218385935,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "relative_gap": 0.07506506810555355,
+        "runtime_seconds": 20.000163078308105,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "stage": "baseline",
+        "tap_vector": [
+          4,
+          -1
+        ],
+        "worker_error": null
+      },
+      {
+        "label": "sensitivity_baseline",
+        "lower_bound": 6357.635326064957,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 3.2799341063009055e-11,
+        "objective": 6690.816398361598,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "relative_gap": 0.04979677403466463,
+        "runtime_seconds": 15.828522205352783,
+        "solver_status": "OPTIMAL",
+        "stage": "baseline",
+        "tap_vector": [
+          3,
+          1
+        ],
+        "worker_error": null
+      }
+    ],
+    "distinct_probe_tap_count": 45,
+    "load_bus_count": 21,
+    "probe_rows": [
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 9.072080850601196,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -6,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.035829067230225,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -5,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 7.497215032577515,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -4,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 7.483055830001831,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -3,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 9.12630295753479,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -2,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 12.353585004806519,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -1,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7947.773559874216,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 9.578632630794505e-13,
+        "objective": 8363.653712850355,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04972469775227057,
+        "runtime_seconds": 10.954169988632202,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7486.724255788388,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 7.602187610639821e-13,
+        "objective": 7879.22470082982,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04981460231742021,
+        "runtime_seconds": 20.742611169815063,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          1,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7092.292320419577,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.2157345848839675e-12,
+        "objective": 7412.006179337538,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.0431345915238479,
+        "runtime_seconds": 23.526306867599487,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          2,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6615.247475811308,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 9.399093310202354e-13,
+        "objective": 6963.2485315298145,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.049976825348506074,
+        "runtime_seconds": 20.465755939483643,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          3,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6223.17245272305,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 5.441105974761242e-13,
+        "objective": 6533.6603825604525,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04752128388340359,
+        "runtime_seconds": 22.963685989379883,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          4,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6283.084702518718,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 3.501554601825774e-11,
+        "objective": 6613.422370036989,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04994957966315768,
+        "runtime_seconds": 29.849576950073242,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          5,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 4584.248494131504,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 5.36177356302468e-13,
+        "objective": 7921.064082749161,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.4212585018576884,
+        "runtime_seconds": 30.000571966171265,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          6,
+          0
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.104628086090088,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          -6
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 7.845197916030884,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          -5
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 9.598251104354858,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          -4
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 9.197808027267456,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          -3
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 12.309937000274658,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          -2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 8465.698936823868,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 30.000324010849,
+        "solver_status": "GUROBI_STATUS_9",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          -1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7780.725465148717,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 8.49473941390032e-13,
+        "objective": 8189.638366320096,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04993051986923301,
+        "runtime_seconds": 17.006680965423584,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7654.183022416624,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.5506247112247924e-12,
+        "objective": 8036.415501919708,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.047562558134503795,
+        "runtime_seconds": 19.054280996322632,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7510.159577944833,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.2891260362644114e-12,
+        "objective": 7904.552493089401,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.049894401421126416,
+        "runtime_seconds": 19.432104110717773,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          3
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7404.9649933014925,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.991628594060707e-13,
+        "objective": 7794.675694020016,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.0499970384935328,
+        "runtime_seconds": 17.767413854599,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          4
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7324.602276383652,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 9.938148986773144e-13,
+        "objective": 7707.40882348191,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04966734681725642,
+        "runtime_seconds": 16.428156852722168,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          5
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7266.8383034488215,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 8.449046685642411e-13,
+        "objective": 7644.15513602457,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.049360174651292686,
+        "runtime_seconds": 17.36777091026306,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          0,
+          6
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6891.787444101683,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 8.890346550653597e-13,
+        "objective": 7250.943441724768,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04953231265828946,
+        "runtime_seconds": 21.851346969604492,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          2,
+          1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.226041078567505,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -2,
+          -1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 7215.643179555437,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 7.422897673738401e-13,
+        "objective": 7594.300936156052,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04986077846847569,
+        "runtime_seconds": 15.27782392501831,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          2,
+          -1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 10.398925065994263,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -2,
+          1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6470.43200056076,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 7.544614320779318e-13,
+        "objective": 6809.207033790137,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04975249416682935,
+        "runtime_seconds": 16.758480072021484,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          3,
+          1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.652874946594238,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -3,
+          -1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6786.813332180766,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.047758105148649e-13,
+        "objective": 7138.830930322323,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.049310258441106265,
+        "runtime_seconds": 24.125152111053467,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          3,
+          -1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.03629207611084,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -3,
+          1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6215.371975734057,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 3.2742360949429707e-11,
+        "objective": 6542.372392316042,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.049981932695553156,
+        "runtime_seconds": 25.687813997268677,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          4,
+          1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.492978811264038,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -4,
+          -1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6367.852892156948,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.3560759769103237e-12,
+        "objective": 6702.294208597803,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04989952783806907,
+        "runtime_seconds": 27.28243589401245,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          4,
+          -1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.267446041107178,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -4,
+          1
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 5610.200880801018,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.996130446114235e-13,
+        "objective": 7335.718122056693,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.23522131201681137,
+        "runtime_seconds": 30.00032091140747,
+        "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          5,
+          2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.053394079208374,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -5,
+          -2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6260.100084980315,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 3.319662890269912e-11,
+        "objective": 6588.515879261967,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.049846703005660874,
+        "runtime_seconds": 20.397974014282227,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          5,
+          -2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 9.477378129959106,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -5,
+          2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 5000.511160437196,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 30.0011088848114,
+        "solver_status": "GUROBI_STATUS_9",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          6,
+          2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 8.237966060638428,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -6,
+          -2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": 6421.016704216676,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 3.5244692469356096e-11,
+        "objective": 6721.981848545463,
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.044773275368768205,
+        "runtime_seconds": 18.180163145065308,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          6,
+          -2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      },
+      {
+        "label": "selected_transfer_probe",
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": null,
+        "runtime_seconds": 7.359454154968262,
+        "solver_status": "INFEASIBLE",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          -6,
+          2
+        ],
+        "total_load_share": 0.2,
+        "worker_error": null
+      }
+    ],
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "selected_probe": {
+      "ac_gate_pass": true,
+      "best_far_row": {
+        "branch_from_mva": [
+          137.99999999997289,
+          132.51974191816996,
+          9.47835529398651,
+          125.89794166492813,
+          57.9440836707579,
+          25.528824779884708,
+          90.75550654413648,
+          27.700656223463653,
+          42.36985539401298,
+          28.15812015157491,
+          21.278307267078816,
+          12.086272609579119,
+          4.12135959255049,
+          20.973264442632562,
+          40.11760877050908,
+          1.22384936583743,
+          6.681047731552372,
+          15.843913942606031,
+          6.488729372685705,
+          1.435658400828238,
+          3.4742481774201486,
+          5.487118846660073,
+          2.7000340876474254,
+          6.045805087148537,
+          8.232424784336283,
+          4.489626542825383,
+          14.55528954590342,
+          6.7658591611678585,
+          2.8948546808174833,
+          3.8388713263117396,
+          3.938163456986657,
+          1.6405121316218303,
+          1.3224525429412914,
+          3.462507815592233,
+          3.3720515287629573,
+          15.324832471154371,
+          5.3256962243082535,
+          6.402999919227173,
+          3.588870182349875,
+          1.3202783090110641,
+          14.662626000888059
+        ],
+        "branch_to_mva": [
+          134.76575151421792,
+          127.46210854155316,
+          12.524166989479928,
+          124.94639920250617,
+          56.727679707693824,
+          25.1883191977165,
+          90.79068091717008,
+          28.691427114485684,
+          41.850755778687905,
+          27.64267835320932,
+          21.441753483302904,
+          12.073855034940534,
+          4.153292363925958,
+          20.985120113108422,
+          38.93262357789738,
+          1.2257213397818238,
+          6.610435955393962,
+          15.627400512005563,
+          6.438169559020354,
+          1.4311654952687773,
+          3.469302722806016,
+          5.449116877340965,
+          2.6957262170299643,
+          6.067074842158789,
+          8.124718630520707,
+          4.473393606009101,
+          14.424523800602255,
+          6.7094252664237874,
+          2.8967332113028896,
+          3.8198005485209623,
+          3.9142331917874356,
+          1.6382892552971893,
+          1.3183574161780025,
+          3.4152192650178708,
+          3.387902340186297,
+          15.114531596141088,
+          5.243735696673335,
+          6.237320495193189,
+          3.5506503745464904,
+          5.738523487766416,
+          14.450563113087538
+        ],
+        "label": "selected_transfer_probe",
+        "lower_bound": 6223.17245272305,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 5.441105974761242e-13,
+        "objective": 6533.6603825604525,
+        "pg_mw": [
+          270.50932657622997,
+          29.71250051359008,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "qg_mvar": [
+          0.045907260473218775,
+          45.99999999830088,
+          39.99999999595199,
+          39.999999999202046,
+          4.153292363925993,
+          1.2257213397819176
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04752128388340359,
+        "runtime_seconds": 22.963685989379883,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          4,
+          0
+        ],
+        "total_load_share": 0.2,
+        "va_deg": [
+          0.0,
+          -14.103946383966994,
+          -11.622772715618662,
+          -14.375138516716385,
+          -20.399049035447252,
+          -16.520081772682826,
+          -18.511596719357193,
+          -17.097307030466116,
+          -18.796862913072577,
+          -19.990848592337727,
+          -18.796862913072577,
+          -19.09554843256446,
+          -19.09554843256446,
+          -19.857874646262793,
+          -19.991378689406858,
+          -19.675706915290625,
+          -20.026361669377334,
+          -20.572804271698164,
+          -20.759208503926978,
+          -20.618742846383235,
+          -20.341287323026645,
+          -20.3262842241414,
+          -20.34714782030377,
+          -20.59735870766114,
+          -20.397359512678204,
+          -20.727312398551067,
+          -20.06854427910055,
+          -17.014104767485307,
+          -21.069625498304035,
+          -21.875950319285817
+        ],
+        "vm": [
+          1.0599999999997365,
+          1.0353942615994558,
+          1.0227058127946984,
+          1.0164344251401651,
+          1.0244186306032543,
+          1.0208677929583194,
+          1.016750188569938,
+          1.0268105063349833,
+          1.051850143283411,
+          1.0524447282953373,
+          1.059999999997549,
+          1.0583811227574118,
+          1.0599999999986354,
+          1.0471951270972568,
+          1.0439179207606653,
+          1.0501342766832333,
+          1.0486394521517464,
+          1.0366880906977425,
+          1.035034067814913,
+          1.0386754225612784,
+          1.0429894908127857,
+          1.0436663080525017,
+          1.038731936390159,
+          1.0373244657689162,
+          1.034112270968688,
+          1.0199890767321125,
+          1.038973263885869,
+          1.0197196118363694,
+          1.0229838432880543,
+          1.0120895384261166
+        ],
+        "worker_error": null
+      },
+      "best_inner_row": {
+        "branch_from_mva": [
+          137.99999999997289,
+          122.32949040367423,
+          19.14686511334981,
+          116.19273791290861,
+          63.860584873289035,
+          15.4604439178488,
+          94.18079464198824,
+          20.5903767643033,
+          35.84449353165253,
+          28.150811819398676,
+          21.144467345833455,
+          12.009292710050264,
+          4.105542720714563,
+          20.838944452173724,
+          40.417684445279036,
+          1.0850162862472563,
+          6.705500293608321,
+          15.9468556330105,
+          6.606537774737731,
+          1.4614455045792007,
+          3.5955026479718524,
+          5.549220288036042,
+          2.7638000113251953,
+          5.996111626841028,
+          8.179515552440419,
+          4.439149059702858,
+          14.541751140064765,
+          6.756917630004382,
+          2.906352431885754,
+          3.9043104851378714,
+          3.9138569924098787,
+          1.7123418460003181,
+          1.2939076931154445,
+          3.462505063361795,
+          3.3321533711709836,
+          15.285295215465617,
+          5.325692602778797,
+          6.402995312848643,
+          3.5888689912822405,
+          1.3198571985927632,
+          14.626153105020439
+        ],
+        "branch_to_mva": [
+          134.7719682204006,
+          117.77936010598835,
+          19.753651704044643,
+          115.26586349987393,
+          62.45473848790904,
+          16.100176732514107,
+          94.20602902144402,
+          21.666197626633657,
+          35.420593780431105,
+          27.635119493396154,
+          21.306289271237578,
+          11.996536216736914,
+          4.137228961402237,
+          20.850581145572384,
+          39.212978782791296,
+          1.0864871263915654,
+          6.63458909776768,
+          15.728267413915008,
+          6.554499178262935,
+          1.456819019493425,
+          3.5902474664479307,
+          5.510575071535519,
+          2.7593278203595313,
+          6.017130125630634,
+          8.072776848070003,
+          4.42321751083128,
+          14.411183327413019,
+          6.700604212203892,
+          2.908242945314901,
+          3.8847872158925965,
+          3.890177646457087,
+          1.7099498595657916,
+          1.2898645611320203,
+          3.4152192650178215,
+          3.347766433147346,
+          15.074842690955457,
+          5.243734411706149,
+          6.237320606749857,
+          3.550650269639512,
+          5.740509366943385,
+          14.414373443357874
+        ],
+        "label": "selected_transfer_probe",
+        "lower_bound": 6470.43200056076,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 7.544614320779318e-13,
+        "objective": 6809.207033790137,
+        "pg_mw": [
+          260.3217335652759,
+          38.58942026361812,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "qg_mvar": [
+          3.901079771834664e-09,
+          45.99999999601121,
+          36.1328303998069,
+          39.99999999892479,
+          4.137228961402148,
+          1.0864871263917724
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.04975249416682935,
+        "runtime_seconds": 16.758480072021484,
+        "solver_status": "OPTIMAL",
+        "stage": "selected_transfer_probe",
+        "tap_vector": [
+          3,
+          1
+        ],
+        "total_load_share": 0.2,
+        "va_deg": [
+          0.0,
+          -11.605620842582097,
+          -10.70218794711295,
+          -13.230869368137894,
+          -18.549619704175417,
+          -15.45897675308846,
+          -17.129067667983588,
+          -16.03592197704197,
+          -17.720973327629334,
+          -18.907249980031587,
+          -17.72097332762933,
+          -17.981398846708004,
+          -17.981398846708007,
+          -18.747577554304286,
+          -18.88488819625631,
+          -18.574289718906755,
+          -18.93727558576623,
+          -19.474246818869773,
+          -19.665432502672264,
+          -19.527514905626404,
+          -19.257046187995563,
+          -19.241845411616836,
+          -19.248950679403965,
+          -19.510374025267673,
+          -19.31971111364374,
+          -19.649645081014672,
+          -18.99672291945794,
+          -15.951694420513956,
+          -19.997777130367673,
+          -20.804079606799462
+        ],
+        "vm": [
+          1.0599999999997047,
+          1.0355086373436186,
+          1.0236348875518886,
+          1.0168925002854445,
+          1.0211603656162094,
+          1.0209269531957696,
+          1.0154362442346654,
+          1.0268695881454764,
+          1.0518816639215731,
+          1.0524690460916641,
+          1.059999999996802,
+          1.0585650170012137,
+          1.059999999998337,
+          1.047370608240666,
+          1.0440549563856212,
+          1.0502268768678593,
+          1.0486918667678513,
+          1.036784073678918,
+          1.0351064210453516,
+          1.0387348363270925,
+          1.0430191125927166,
+          1.0436975718248387,
+          1.0388342225075213,
+          1.0373830652086653,
+          1.0341415073507711,
+          1.0200187246021897,
+          1.0389870572544126,
+          1.019780109530379,
+          1.0229978693474662,
+          1.012103721106149
+        ],
+        "worker_error": null
+      },
+      "factor_record": {
+        "bus_load_multipliers": [
+          1.0,
+          3.479035086976655,
+          0.7301473900062014,
+          0.821497613327367,
+          0.839953431074288,
+          1.0,
+          0.7732994170488928,
+          0.633785728479171,
+          1.0,
+          0.8660556268719194,
+          1.0,
+          0.7996976423482312,
+          1.0,
+          0.8102947309734514,
+          0.9043784091308891,
+          0.8074771205804808,
+          0.6389733373378035,
+          0.8426826367442908,
+          0.8433192260242334,
+          0.9034980318995214,
+          0.8314207301907073,
+          1.0,
+          0.6598716151414058,
+          0.6587784850046852,
+          1.0,
+          0.8154621297590781,
+          1.0,
+          1.0,
+          0.6535011419979623,
+          0.9087959484532627
+        ],
+        "factor_sha256": "0b129086069d6be29fde85b33a4a0becf05e1bd97d39870b5c684d3be227385e",
+        "name": "transfer_bus_2_share_0.20",
+        "scenario_set_fingerprint": "5e03add6230308706c49e6c60c18e964ec84fbd7114b8fc29d85d4f94cc75999"
+      },
+      "far_over_inner_margin": 0.04046677533262045,
+      "mechanism": {
+        "cheap_bus1_generation_change_mw": 63.0334354174245,
+        "expensive_bus2_generation_change_mw": -57.32150868316612,
+        "maximum_top_branch_flow_change_mva": 62.95527584221894,
+        "top_loaded_branch_flow_changes_mva": [
+          -7.389644451905042e-13,
+          0.7006240754956465,
+          -0.0931914953676305,
+          60.128679753409855,
+          -8.13599018732561,
+          62.95527584221894,
+          31.126931013763098,
+          -21.44407740421159,
+          1.551772133983846,
+          -0.3405404280812778
+        ],
+        "top_loaded_branch_indices": [
+          0,
+          17,
+          26,
+          3,
+          4,
+          1,
+          6,
+          5,
+          14,
+          24
+        ]
+      },
+      "recipient_bus_id": 2,
+      "total_load_share": 0.2,
+      "zero_row": {
+        "branch_from_mva": [
+          137.99999999997362,
+          69.56446607595102,
+          33.67502114042109,
+          65.76926191151827,
+          66.08007385808351,
+          46.9729021840963,
+          59.66374990340698,
+          15.20761689050905,
+          33.213999595837514,
+          28.225153937924134,
+          22.42614575489595,
+          12.691854322842598,
+          4.375274073261583,
+          22.054347881915003,
+          38.56583663652523,
+          1.1364176494693425,
+          6.52747943581772,
+          15.143289867110385,
+          5.648495435401995,
+          1.2696100452127088,
+          2.516380850489558,
+          5.045648844951824,
+          2.223605907035371,
+          6.364003882332173,
+          8.57296521241756,
+          4.739040600252946,
+          14.64848104127105,
+          6.828139148341915,
+          2.827030425971819,
+          3.420660487071373,
+          4.1218439052711755,
+          1.0969730059303422,
+          1.6863223225511563,
+          3.4625559250662645,
+          3.640508699209216,
+          15.567266509741982,
+          5.325880707995162,
+          6.4032345724070305,
+          3.5889308563745144,
+          1.301520138412007,
+          14.944642168816584
+        ],
+        "branch_to_mva": [
+          134.78691440973017,
+          67.52615143598872,
+          33.027501661951774,
+          65.23213804658015,
+          64.11874455012489,
+          45.754329419290706,
+          59.42221330551582,
+          15.694785361480564,
+          33.03062701144464,
+          27.71340164914681,
+          22.623307228022888,
+          12.697718080475772,
+          4.411297439049979,
+          22.07539318242844,
+          37.353757305963214,
+          1.1380313567642704,
+          6.457712395854178,
+          14.93629427896447,
+          5.6050871563734725,
+          1.2657845462974147,
+          2.512118514255229,
+          5.010444003609303,
+          2.219972594253857,
+          6.386273131637132,
+          8.461557665700065,
+          4.722091123864317,
+          14.516645971329224,
+          6.77104441189477,
+          2.828851109908795,
+          3.403216637752906,
+          4.096326748411421,
+          1.095265596535522,
+          1.6806543787105601,
+          3.4152192650178623,
+          3.65695641851533,
+          15.366732944698414,
+          5.243801153560441,
+          6.237314812368449,
+          3.5506557186671053,
+          5.690537942359489,
+          14.72167781507177
+        ],
+        "label": "transfer_share_0.20",
+        "lower_bound": 7945.7261244725105,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 7.630326278072045e-13,
+        "objective": 8363.653712850355,
+        "pg_mw": [
+          207.47589115880547,
+          87.0340091967562,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "physical_status": "PASS",
+        "pst_branch_indices": [
+          0,
+          5
+        ],
+        "qg_mvar": [
+          3.9970180518110405,
+          42.5609865980889,
+          19.638834443047564,
+          39.999999996218335,
+          4.411297439050037,
+          1.1380313567643685
+        ],
+        "recipient_bus_id": 2,
+        "relative_gap": 0.049969499303362926,
+        "runtime_seconds": 23.250009059906006,
+        "solver_status": "OPTIMAL",
+        "stage": "transfer_confirmation",
+        "tap_vector": [
+          0,
+          0
+        ],
+        "total_load_share": 0.2,
+        "va_deg": [
+          0.0,
+          -4.109602521632259,
+          -5.914739987675482,
+          -7.277872133391604,
+          -11.217148859908635,
+          -8.693001695687823,
+          -10.141525963980794,
+          -9.273700681552777,
+          -11.09122194530512,
+          -12.346993629572255,
+          -11.091221945305119,
+          -11.730242444969718,
+          -11.73024244496972,
+          -12.457666672982144,
+          -12.553919251442105,
+          -12.190329817900619,
+          -12.432246501201197,
+          -13.062666231326803,
+          -13.205700393159729,
+          -13.042404736183379,
+          -12.703398484679251,
+          -12.690279135316683,
+          -12.835498536680456,
+          -12.986281274830116,
+          -12.704662298901239,
+          -13.034945878258027,
+          -12.325297615901077,
+          -9.198576517410308,
+          -13.327754555571076,
+          -14.13521758460492
+        ],
+        "vm": [
+          1.0599999999984109,
+          1.0357835493762444,
+          1.0268276633704265,
+          1.0185303711687672,
+          1.0043963897112136,
+          1.0192534458994946,
+          1.007496554342734,
+          1.025213101237886,
+          1.0513438691677246,
+          1.0523471111492178,
+          1.0599999999915897,
+          1.0584969397143702,
+          1.0599999999968934,
+          1.0471835071680924,
+          1.0440282081171035,
+          1.0503624672631788,
+          1.0485833256032333,
+          1.036743744105968,
+          1.0350497324626742,
+          1.038671631657179,
+          1.0428760776263182,
+          1.043547717982696,
+          1.0387041279239781,
+          1.0370874124926335,
+          1.033601629772931,
+          1.0194712445797733,
+          1.0382714138293567,
+          1.0181624379730754,
+          1.0222701438607136,
+          1.011367863461261
+        ],
+        "worker_error": null
+      },
+      "zero_to_far_improvement": 0.2188030964838017
+    },
+    "selected_recipient_bus_id": 2,
+    "sensitivity_bump_mw": 2.834,
+    "sensitivity_rows": [
+      {
+        "contrast_directional_slope_per_mw": -4.469065085610072,
+        "factor_sha256": "0860357ddc7a9a3b0d1afd0c0026cf8da3793155871ae16c0b4345cdaa91179a",
+        "far_minus_inner_objective": 21.548489571718164,
+        "far_row": {
+          "label": "sensitivity_bus_2",
+          "lower_bound": 6376.821487600133,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2457778575259604e-11,
+          "objective": 6712.435364410261,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.04999882435957198,
+          "runtime_seconds": 19.724513053894043,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_2",
+          "lower_bound": 5066.022329274671,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 1.1223834466535567e-12,
+          "objective": 6690.886874838543,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.2428474096123589,
+          "runtime_seconds": 20.00089693069458,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 2
+      },
+      {
+        "contrast_directional_slope_per_mw": -1.2088892451733662,
+        "factor_sha256": "9e49d4e7d66c249eff2956f0cc73c37bc85100fb9756927c8f0d7cf8319ace4e",
+        "far_minus_inner_objective": 30.78782790351579,
+        "far_row": {
+          "label": "sensitivity_bus_5",
+          "lower_bound": 5486.664521296865,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.274380760620725e-11,
+          "objective": 6728.915907107729,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 5,
+          "relative_gap": 0.18461389664547279,
+          "runtime_seconds": 20.000821113586426,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_5",
+          "lower_bound": 6363.824594717527,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 1.4474202007882004e-12,
+          "objective": 6698.1280792042135,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 5,
+          "relative_gap": 0.04990998687000381,
+          "runtime_seconds": 15.501194953918457,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 5
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.08040736136070017,
+        "factor_sha256": "f6880578e8b7039020033fc04d963cefc373afd772394713aeb0611869f3d67c",
+        "far_minus_inner_objective": 33.985945562240886,
+        "far_row": {
+          "label": "sensitivity_bus_4",
+          "lower_bound": 4564.357439603418,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2855696528490825e-11,
+          "objective": 6719.675848478211,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 4,
+          "relative_gap": 0.3207473779204547,
+          "runtime_seconds": 20.00187611579895,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_4",
+          "lower_bound": 5722.196967171855,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2741810922157535e-11,
+          "objective": 6685.68990291597,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 4,
+          "relative_gap": 0.14411271682281984,
+          "runtime_seconds": 20.00030493736267,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 4
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.07668858876442772,
+        "factor_sha256": "75f1cbeec8ffdaa44d90dd2797b56aa72ba26869b3ca574d8d8e2a8dfb906064",
+        "far_minus_inner_objective": 33.99648456377872,
+        "far_row": {
+          "label": "sensitivity_bus_3",
+          "lower_bound": 6383.861471317933,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.251443663664878e-11,
+          "objective": 6716.590589139172,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 3,
+          "relative_gap": 0.049538395024295065,
+          "runtime_seconds": 14.093196868896484,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_3",
+          "lower_bound": 6352.4066813882555,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.262871130720233e-11,
+          "objective": 6682.594104575393,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 3,
+          "relative_gap": 0.04941006711167261,
+          "runtime_seconds": 19.70586609840393,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 3
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.0701386128637644,
+        "factor_sha256": "357b3d2819479e1a89d22bbd7e4d89c113db7ed2290e1d5876a2494bde70a82a",
+        "far_minus_inner_objective": 34.0150471954812,
+        "far_row": {
+          "label": "sensitivity_bus_10",
+          "lower_bound": 6387.010419795905,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.262882842157478e-11,
+          "objective": 6722.607867155975,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 10,
+          "relative_gap": 0.049920723325194594,
+          "runtime_seconds": 18.418991088867188,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_10",
+          "lower_bound": 5907.820842049844,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2515275192748095e-11,
+          "objective": 6688.592819960494,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 10,
+          "relative_gap": 0.11673187454028061,
+          "runtime_seconds": 20.00025701522827,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 10
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.06299916726088003,
+        "factor_sha256": "8870dc0e4ce784d7b386c19500046aa316980f27fc23879ee5a88aec14661582",
+        "far_minus_inner_objective": 34.035280384319776,
+        "far_row": {
+          "label": "sensitivity_bus_21",
+          "lower_bound": 6295.85511493627,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2629560464367886e-11,
+          "objective": 6725.504288747702,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 21,
+          "relative_gap": 0.06388356253526872,
+          "runtime_seconds": 20.000373125076294,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_21",
+          "lower_bound": 6359.497668185647,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.274326304756705e-11,
+          "objective": 6691.469008363382,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 21,
+          "relative_gap": 0.049611130196197346,
+          "runtime_seconds": 17.10011601448059,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 21
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.06109811389429696,
+        "factor_sha256": "010950245828aac224640e83eeb10532f5b82920ae2830d42dbef9cbbe512038",
+        "far_minus_inner_objective": 34.04066796956067,
+        "far_row": {
+          "label": "sensitivity_bus_30",
+          "lower_bound": 6330.316595585312,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.257208218963916e-11,
+          "objective": 6734.784335545447,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 30,
+          "relative_gap": 0.0600565244272781,
+          "runtime_seconds": 20.000244140625,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_30",
+          "lower_bound": 6366.72100251295,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.274181176225111e-11,
+          "objective": 6700.743667575886,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 30,
+          "relative_gap": 0.04984859616093555,
+          "runtime_seconds": 18.47649908065796,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 30
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.057591023512404735,
+        "factor_sha256": "100535a8bbf705319452200f86cb1aa85393029d6eb37bc361dad72752ba61e9",
+        "far_minus_inner_objective": 34.050607063702955,
+        "far_row": {
+          "label": "sensitivity_bus_20",
+          "lower_bound": 5991.329387539707,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.257401658607497e-11,
+          "objective": 6726.298249512977,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 20,
+          "relative_gap": 0.1092679561193241,
+          "runtime_seconds": 20.00118613243103,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_20",
+          "lower_bound": 5358.352230851081,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2571352733922256e-11,
+          "objective": 6692.247642449274,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 20,
+          "relative_gap": 0.1993194936686481,
+          "runtime_seconds": 20.000490188598633,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 20
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.05552707762099609,
+        "factor_sha256": "c4c353d25550d7877145d129414d42ad6a0f5de3d455339b8f429e460375a664",
+        "far_minus_inner_objective": 34.05645628635921,
+        "far_row": {
+          "label": "sensitivity_bus_29",
+          "lower_bound": 5372.4533161085155,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2741963944569946e-11,
+          "objective": 6730.982197113816,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 29,
+          "relative_gap": 0.20183219049187584,
+          "runtime_seconds": 20.000915050506592,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_29",
+          "lower_bound": 5916.217178041286,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.262812287187991e-11,
+          "objective": 6696.925740827457,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 29,
+          "relative_gap": 0.11657715689254575,
+          "runtime_seconds": 20.000324010849,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 29
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.055168186482174655,
+        "factor_sha256": "dbf261415849efabdf8dd478dc181b192c932013c6d96f1b4e7461f41aa65723",
+        "far_minus_inner_objective": 34.05747338384663,
+        "far_row": {
+          "label": "sensitivity_bus_17",
+          "lower_bound": 5803.653782438301,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2687359327704156e-11,
+          "objective": 6723.635114242042,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 17,
+          "relative_gap": 0.136827968230315,
+          "runtime_seconds": 20.00067687034607,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_17",
+          "lower_bound": 6360.299258321358,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.274381250564344e-11,
+          "objective": 6689.577640858195,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 17,
+          "relative_gap": 0.04922259673401359,
+          "runtime_seconds": 19.60800290107727,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 17
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.053523170867966326,
+        "factor_sha256": "ed8c927999dc5707706255ac9cbb096253c26fb0ec453475d6f301f25737171c",
+        "far_minus_inner_objective": 34.062135358097294,
+        "far_row": {
+          "label": "sensitivity_bus_19",
+          "lower_bound": 2325.7486472280407,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.285549868994103e-11,
+          "objective": 6727.495932996448,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 19,
+          "relative_gap": 0.6542920768155492,
+          "runtime_seconds": 20.00052285194397,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_19",
+          "lower_bound": 6359.369631529148,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2855588539563984e-11,
+          "objective": 6693.43379763835,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 19,
+          "relative_gap": 0.0499092358584424,
+          "runtime_seconds": 18.115084886550903,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 19
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.04776432841658265,
+        "factor_sha256": "111a10c4a36f25b0cc11dac2a6b6d0375b687710d92930f283814ca980588355",
+        "far_minus_inner_objective": 34.078455917604515,
+        "far_row": {
+          "label": "sensitivity_bus_16",
+          "lower_bound": 6155.758205048896,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2520815697772626e-11,
+          "objective": 6722.790912139499,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 16,
+          "relative_gap": 0.08434483750888315,
+          "runtime_seconds": 20.000298023223877,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_16",
+          "lower_bound": 6348.716194777847,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2571304465368194e-11,
+          "objective": 6688.712456221894,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 16,
+          "relative_gap": 0.05083134664097873,
+          "runtime_seconds": 20.00031590461731,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 16
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.04579872288081097,
+        "factor_sha256": "394f17e88a48824cd73fa5692ad040d12b83ad56da665fb75ced688cf12a827a",
+        "far_minus_inner_objective": 34.08402644369289,
+        "far_row": {
+          "label": "sensitivity_bus_18",
+          "lower_bound": 6250.187802765586,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.263033137933021e-11,
+          "objective": 6726.643007726546,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 18,
+          "relative_gap": 0.0708310526385421,
+          "runtime_seconds": 20.000487089157104,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_18",
+          "lower_bound": 4259.851679639205,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.27419288146436e-11,
+          "objective": 6692.558981282853,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 18,
+          "relative_gap": 0.3634943387794153,
+          "runtime_seconds": 20.00019407272339,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 18
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.04430443825131733,
+        "factor_sha256": "2afb7613be2cef66509efbac4beb50ef048b3c0789102a726c367c0b0f40b487",
+        "far_minus_inner_objective": 34.08826124633288,
+        "far_row": {
+          "label": "sensitivity_bus_24",
+          "lower_bound": 4724.083449995035,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2518714046619824e-11,
+          "objective": 6728.222722146316,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 24,
+          "relative_gap": 0.2978705305867099,
+          "runtime_seconds": 20.000240802764893,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_24",
+          "lower_bound": 6359.929314320343,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.251444111322297e-11,
+          "objective": 6694.134460899983,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 24,
+          "relative_gap": 0.04992507224521878,
+          "runtime_seconds": 16.334271907806396,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 24
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.04422404602619107,
+        "factor_sha256": "7a346230806f435e0a84f2f18086e600b5914f936c39426d8ed012f189b616ba",
+        "far_minus_inner_objective": 34.088489077898885,
+        "far_row": {
+          "label": "sensitivity_bus_26",
+          "lower_bound": 6056.867009176492,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.285647695463025e-11,
+          "objective": 6734.579082032721,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 26,
+          "relative_gap": 0.10063168976132557,
+          "runtime_seconds": 20.000359058380127,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_26",
+          "lower_bound": 6366.031557667533,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.285917788958518e-11,
+          "objective": 6700.490592954822,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 26,
+          "relative_gap": 0.049915604036360195,
+          "runtime_seconds": 15.160475015640259,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 26
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.039026500800917664,
+        "factor_sha256": "26945b40d7b6ba51a83cd6a12043f683a756e258193b5df461a389b3afb4bc7e",
+        "far_minus_inner_objective": 34.10321892106731,
+        "far_row": {
+          "label": "sensitivity_bus_23",
+          "lower_bound": 6390.269830243144,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.262824053149256e-11,
+          "objective": 6726.588479791935,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 23,
+          "relative_gap": 0.049998398231014506,
+          "runtime_seconds": 17.401271104812622,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_23",
+          "lower_bound": 4684.557300808075,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.274243935333647e-11,
+          "objective": 6692.485260870868,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 23,
+          "relative_gap": 0.3000272517300261,
+          "runtime_seconds": 20.00009799003601,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 23
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.03414112483524862,
+        "factor_sha256": "7ccc769b7aa06ff7082c7e809c50d4074bce55ebf79093f3e9fde6f5b90f1fd0",
+        "far_minus_inner_objective": 34.117064076554016,
+        "far_row": {
+          "label": "sensitivity_bus_15",
+          "lower_bound": 6099.028429125838,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.257152269069935e-11,
+          "objective": 6724.241825850131,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 15,
+          "relative_gap": 0.09297901725080346,
+          "runtime_seconds": 20.000203132629395,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_15",
+          "lower_bound": 4805.049566369935,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.285599854883171e-11,
+          "objective": 6690.124761773577,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 15,
+          "relative_gap": 0.2817698118538378,
+          "runtime_seconds": 20.00044322013855,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 15
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.02068063053256665,
+        "factor_sha256": "84ade5d55d858eb37e9039e9c8a943d6d3badfd2301b8088bf42c8773ad90ec2",
+        "far_minus_inner_objective": 34.155211117407816,
+        "far_row": {
+          "label": "sensitivity_bus_14",
+          "lower_bound": 6278.403979363704,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.2575405966081184e-11,
+          "objective": 6723.344503345519,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 14,
+          "relative_gap": 0.0661784508826543,
+          "runtime_seconds": 20.000503063201904,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_14",
+          "lower_bound": 6355.12260793633,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.274243172634165e-11,
+          "objective": 6689.189292228111,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 14,
+          "relative_gap": 0.04994128132685971,
+          "runtime_seconds": 16.74385094642639,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 14
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.020362533026355732,
+        "factor_sha256": "bc89e4062f1734415e76497130c9a467f14c2eb13df82cc4ba0bf23efed46c0f",
+        "far_minus_inner_objective": 34.15611260574042,
+        "far_row": {
+          "label": "sensitivity_bus_12",
+          "lower_bound": 6384.248359798375,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.262816348881011e-11,
+          "objective": 6720.054111156322,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 12,
+          "relative_gap": 0.049970691575304114,
+          "runtime_seconds": 14.049123048782349,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_12",
+          "lower_bound": 5971.78442768619,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.279865584191892e-11,
+          "objective": 6685.897998550581,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 12,
+          "relative_gap": 0.1068089239499619,
+          "runtime_seconds": 20.000324010849,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 12
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.017835683311378074,
+        "factor_sha256": "acc0481f5c38e3a54561c9689cc87e4803f0cfc30eb07f3608a35e620047f52b",
+        "far_minus_inner_objective": 34.163273697832665,
+        "far_row": {
+          "label": "sensitivity_bus_8",
+          "lower_bound": 6389.360762860522,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.274180958032828e-11,
+          "objective": 6723.603207136568,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 8,
+          "relative_gap": 0.04971180392103955,
+          "runtime_seconds": 19.49677586555481,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_8",
+          "lower_bound": 6355.550475907781,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.251474339827299e-11,
+          "objective": 6689.439933438735,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 8,
+          "relative_gap": 0.04991291660486094,
+          "runtime_seconds": 19.179742097854614,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 8
+      },
+      {
+        "contrast_directional_slope_per_mw": -0.013176795135122946,
+        "factor_sha256": "ee4b2b6b252316c29978f2edc355a77fcf299a72be1529b1877f11e23529468a",
+        "far_minus_inner_objective": 34.17647698692417,
+        "far_row": {
+          "label": "sensitivity_bus_7",
+          "lower_bound": 6452.805773528541,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.262852382356343e-11,
+          "objective": 6725.940726321955,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 7,
+          "relative_gap": 0.04060918225527924,
+          "runtime_seconds": 19.20207405090332,
+          "solver_status": "OPTIMAL",
+          "stage": "sensitivity",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inner_row": {
+          "label": "sensitivity_bus_7",
+          "lower_bound": 4497.101561617926,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.28013087256332e-11,
+          "objective": 6691.76424933503,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 7,
+          "relative_gap": 0.32796473485078187,
+          "runtime_seconds": 20.00025510787964,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "sensitivity",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "worker_error": null
+        },
+        "recipient_bus_id": 7
+      }
+    ],
+    "source_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "source_profile_name": "congestion_profile_a",
+    "status": "COMPLETE_AC_TRAINING_FUNNEL",
+    "transfer_confirmation_rows": [
+      {
+        "factor_record": {
+          "bus_load_multipliers": [
+            1.0,
+            3.479035086976655,
+            0.7301473900062014,
+            0.821497613327367,
+            0.839953431074288,
+            1.0,
+            0.7732994170488928,
+            0.633785728479171,
+            1.0,
+            0.8660556268719194,
+            1.0,
+            0.7996976423482312,
+            1.0,
+            0.8102947309734514,
+            0.9043784091308891,
+            0.8074771205804808,
+            0.6389733373378035,
+            0.8426826367442908,
+            0.8433192260242334,
+            0.9034980318995214,
+            0.8314207301907073,
+            1.0,
+            0.6598716151414058,
+            0.6587784850046852,
+            1.0,
+            0.8154621297590781,
+            1.0,
+            1.0,
+            0.6535011419979623,
+            0.9087959484532627
+          ],
+          "factor_sha256": "0b129086069d6be29fde85b33a4a0becf05e1bd97d39870b5c684d3be227385e",
+          "name": "transfer_bus_2_share_0.20",
+          "scenario_set_fingerprint": "5e03add6230308706c49e6c60c18e964ec84fbd7114b8fc29d85d4f94cc75999"
+        },
+        "far_over_inner_margin": 0.015701215231345985,
+        "far_row": {
+          "label": "transfer_share_0.20",
+          "lower_bound": 6367.852892156948,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 1.3560759769103237e-12,
+          "objective": 6702.294208597803,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.04989952783806907,
+          "runtime_seconds": 27.727497100830078,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "total_load_share": 0.2,
+          "worker_error": null
+        },
+        "fixed_contrast_gate_pass": true,
+        "inner_row": {
+          "label": "transfer_share_0.20",
+          "lower_bound": 6470.43200056076,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 7.544614320779318e-13,
+          "objective": 6809.207033790137,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.04975249416682935,
+          "runtime_seconds": 17.123695135116577,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "total_load_share": 0.2,
+          "worker_error": null
+        },
+        "shift_mw": 56.68,
+        "total_load_share": 0.2,
+        "zero_row": {
+          "label": "transfer_share_0.20",
+          "lower_bound": 7945.7261244725105,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 7.630326278072045e-13,
+          "objective": 8363.653712850355,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.049969499303362926,
+          "runtime_seconds": 23.250009059906006,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            0,
+            0
+          ],
+          "total_load_share": 0.2,
+          "worker_error": null
+        },
+        "zero_to_far_improvement": 0.19864039823886448
+      },
+      {
+        "factor_record": {
+          "bus_load_multipliers": [
+            1.0,
+            2.8260396952715854,
+            0.779911424403028,
+            0.8774877271675148,
+            0.8972014223810271,
+            1.0,
+            0.8260045274359068,
+            0.6769821231029843,
+            1.0,
+            0.9250826433279439,
+            1.0,
+            0.8542019541153942,
+            1.0,
+            0.8655212994932507,
+            0.9660173588494583,
+            0.8625116516261595,
+            0.6825232994045903,
+            0.9001166401996687,
+            0.9007966169535067,
+            0.9650769784962229,
+            0.8880871654635822,
+            1.0,
+            0.7048459233466403,
+            0.7036782896693076,
+            1.0,
+            0.8710408882811013,
+            1.0,
+            1.0,
+            0.6980412632856324,
+            0.9707359806406552
+          ],
+          "factor_sha256": "2d66e6e203ef4103b63c161e2acc352c2706f7a19190e86e84b729ac9a3ebee6",
+          "name": "transfer_bus_2_share_0.15",
+          "scenario_set_fingerprint": "b14b3c25e83301c62500ca5256b2e4eb2dbc7d1688259ff5faeae8408f34f45b"
+        },
+        "far_over_inner_margin": 0.0156151706601553,
+        "far_row": {
+          "label": "transfer_share_0.15",
+          "lower_bound": 5720.362339076726,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 9.711653300454262e-13,
+          "objective": 6665.129673966057,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.1417477800288845,
+          "runtime_seconds": 60.00009202957153,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "total_load_share": 0.15,
+          "worker_error": null
+        },
+        "fixed_contrast_gate_pass": true,
+        "inner_row": {
+          "label": "transfer_share_0.15",
+          "lower_bound": 5917.109847673261,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 7.039023059183995e-13,
+          "objective": 6770.857773616722,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.12609154622478835,
+          "runtime_seconds": 60.001830101013184,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "total_load_share": 0.15,
+          "worker_error": null
+        },
+        "shift_mw": 42.51,
+        "total_load_share": 0.15,
+        "zero_row": {
+          "label": "transfer_share_0.15",
+          "lower_bound": 7906.6076749911435,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 1.366054664512743e-12,
+          "objective": 8322.63868563246,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.04998787360065503,
+          "runtime_seconds": 22.196803092956543,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            0,
+            0
+          ],
+          "total_load_share": 0.15,
+          "worker_error": null
+        },
+        "zero_to_far_improvement": 0.19915667065155604
+      },
+      {
+        "factor_record": {
+          "bus_load_multipliers": [
+            1.0,
+            2.1730443035665163,
+            0.8296754587998546,
+            0.9334778410076626,
+            0.9544494136877665,
+            1.0,
+            0.878709637822921,
+            0.7201785177267978,
+            1.0,
+            0.9841096597839684,
+            1.0,
+            0.9087062658825575,
+            1.0,
+            0.9207478680130502,
+            1.0276563085680277,
+            0.9175461826718382,
+            0.7260732614713773,
+            0.9575506436550468,
+            0.9582740078827804,
+            1.0266559250929246,
+            0.9447536007364574,
+            1.0,
+            0.7498202315518748,
+            0.7485780943339303,
+            1.0,
+            0.9266196468031246,
+            1.0,
+            1.0,
+            0.7425813845733027,
+            1.0326760128280479
+          ],
+          "factor_sha256": "715c4fd6a439a920453a3b16dd7818747fc379b22c30308baffdd42ff99dcb74",
+          "name": "transfer_bus_2_share_0.10",
+          "scenario_set_fingerprint": "c39428ccd0be44047d9ec57963255b5728b7380c0c98bef9670eb0e18c032ede"
+        },
+        "far_over_inner_margin": 0.015502910857979356,
+        "far_row": {
+          "label": "transfer_share_0.10",
+          "lower_bound": 6301.95013321492,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 7.111109427567501e-13,
+          "objective": 6633.580234982972,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.049992626910451914,
+          "runtime_seconds": 25.250012159347534,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "total_load_share": 0.1,
+          "worker_error": null
+        },
+        "fixed_contrast_gate_pass": true,
+        "inner_row": {
+          "label": "transfer_share_0.10",
+          "lower_bound": 6402.147862859508,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 1.011070910468786e-12,
+          "objective": 6738.039460090299,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.04985004899723309,
+          "runtime_seconds": 20.788971185684204,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "total_load_share": 0.1,
+          "worker_error": null
+        },
+        "shift_mw": 28.34,
+        "total_load_share": 0.1,
+        "zero_row": {
+          "label": "transfer_share_0.10",
+          "lower_bound": 7871.683186975449,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 8.401322817829507e-13,
+          "objective": 8285.897653980972,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.04999029487245877,
+          "runtime_seconds": 20.78359818458557,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            0,
+            0
+          ],
+          "total_load_share": 0.1,
+          "worker_error": null
+        },
+        "zero_to_far_improvement": 0.1994132063897919
+      },
+      {
+        "factor_record": {
+          "bus_load_multipliers": [
+            1.0,
+            1.5200489118614475,
+            0.8794394931966811,
+            0.9894679548478105,
+            1.0116974049945058,
+            1.0,
+            0.931414748209935,
+            0.7633749123506113,
+            1.0,
+            1.043136676239993,
+            1.0,
+            0.9632105776497207,
+            1.0,
+            0.9759744365328497,
+            1.089295258286597,
+            0.9725807137175169,
+            0.7696232235381643,
+            1.014984647110425,
+            1.015751398812054,
+            1.0882348716896262,
+            1.0014200360093324,
+            1.0,
+            0.7947945397571093,
+            0.7934778989985528,
+            1.0,
+            0.982198405325148,
+            1.0,
+            1.0,
+            0.787121505860973,
+            1.0946160450154405
+          ],
+          "factor_sha256": "27b684cabc9a42c3d5cfbab41b80166d0e8ac4cf6ae96c87bd502fbe68f07c60",
+          "name": "transfer_bus_2_share_0.05",
+          "scenario_set_fingerprint": "009e4ba2b927cdedb4118fbd246a1b0069c8eeb22d7d36531466ed6ff9352f10"
+        },
+        "far_over_inner_margin": 0.006828290361554479,
+        "far_row": {
+          "label": "transfer_share_0.05",
+          "lower_bound": 6331.030346303775,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.251813674183003e-11,
+          "objective": 6664.0587991102075,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.049973816685245705,
+          "runtime_seconds": 22.04507303237915,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            4,
+            -1
+          ],
+          "total_load_share": 0.05,
+          "worker_error": null
+        },
+        "fixed_contrast_gate_pass": false,
+        "inner_row": {
+          "label": "transfer_share_0.05",
+          "lower_bound": 5691.119826361,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 7.317727818377139e-13,
+          "objective": 6709.875779220688,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.1518293313289937,
+          "runtime_seconds": 60.00025510787964,
+          "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            3,
+            1
+          ],
+          "total_load_share": 0.05,
+          "worker_error": null
+        },
+        "shift_mw": 14.17,
+        "total_load_share": 0.05,
+        "zero_row": {
+          "label": "transfer_share_0.05",
+          "lower_bound": 7841.530030481426,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 8.44679624476247e-13,
+          "objective": 8253.567952935828,
+          "physical_status": "PASS",
+          "pst_branch_indices": [
+            0,
+            5
+          ],
+          "recipient_bus_id": 2,
+          "relative_gap": 0.04992240020364014,
+          "runtime_seconds": 14.422631978988647,
+          "solver_status": "OPTIMAL",
+          "stage": "transfer_confirmation",
+          "tap_vector": [
+            0,
+            0
+          ],
+          "total_load_share": 0.05,
+          "worker_error": null
+        },
+        "zero_to_far_improvement": 0.19258448744705922
+      }
+    ],
+    "worker_failure_count": 0
+  },
+  "claim_scope": "ADAPTIVE_SPATIAL_CASE_DESIGN_TRAINING_ONLY",
+  "formal_holdout_rule": {
+    "definition": "f_formal = f_profile_A + 0.98 * (f_selected_TRAIN - f_profile_A)",
+    "exact_hash_policy": "if TRAIN GO, compute and freeze the exact formal factor hash in a separate formal preregistration before any formal solve",
+    "formal_execution_in_this_stage": "forbidden",
+    "shrink_weight": 0.98,
+    "status": "RULE_FROZEN_BEFORE_TRAINING_NOT_YET_EXECUTED"
+  },
+  "information_firewall": {
+    "future_formal_M_may_not_read": [
+      "sensitivity taps, scores, objectives, states, or selected TRAIN tap",
+      "TRAIN M objective, bound, master point, or cut",
+      "any exhaustive 169-vector truth"
+    ],
+    "future_formal_M_may_read": [
+      "placement (0,5)",
+      "separately frozen formal factor row",
+      "public network and frozen 13-position physics"
+    ],
+    "future_train_M_may_read": [
+      "placement (0,5)",
+      "selected TRAIN factor row",
+      "unchanged V4 solver configuration"
+    ]
+  },
+  "preregistration_path": "experiments/case30_13tap_spatial_sensitivity_ac_funnel_preregistration.json",
+  "preregistration_sha256": "407c3ec58b2da85db571b857e77f8e4821cf6dfc83b907c1e06c011ae42f4c1b",
+  "schema_version": "case30_13tap_spatial_sensitivity_ac_funnel_v1",
+  "screen_result": "GO_M_PREFLIGHT_PREREGISTRATION",
+  "status": "TRAINING_AC_ONLY_NOT_M_CLOSURE",
+  "wall_seconds": 517.425280165975
+}

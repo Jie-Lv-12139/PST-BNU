@@ -6112,3 +6112,22 @@ large run for a valid decomposition.
   forbidden formal-master inputs.
 - Preregistration SHA-256 is `407c3ec5...f4c1b`; runner SHA-256 is
   `b3fc9a3b...eb65c`.
+
+## 2026-07-23 Case30 Spatial-Sensitivity AC Result
+
+- The frozen funnel completed in `517.43 s`, with zero worker failures, and
+  returns `GO_M_PREFLIGHT_PREREGISTRATION`. The deterministic sensitivity rule
+  selects bus 2: its far-minus-inner slope is `-4.4691` objective units/MW,
+  materially below second-ranked bus 5 at `-1.2089`.
+- Pro-rata transfers of `10, 15, 20%` of total load to bus 2 all pass the fixed
+  contrast gate. The frozen ranking selects `20% = 56.68 MW`; its factor hash
+  is `0b129086...7385e`. Zero remains original-AC physical.
+- In the 45-vector non-Cartesian probe, best far `(4,0)` has objective
+  `6533.6604`, while best sampled inner `(3,1)` has `6809.2070`: a `4.0467%`
+  far-over-inner margin. The far tap improves over zero by `21.8803%`, moves
+  cheap/expensive generation by `+63.03/-57.32 MW`, and changes a top loaded
+  branch by `62.96 MVA`.
+- This margin is large enough to justify one unchanged-V4 TRAIN M preflight;
+  it is still AC TRAIN evidence, not a discrete optimum or formal closure.
+  JSON/Markdown SHA-256 values are `37680645...53efc` and
+  `16c93f3e...d4fa2`.
