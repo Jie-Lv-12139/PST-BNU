@@ -1,0 +1,90 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_formal_scenario_set_v2",
+  "status": "FROZEN_UNOPENED_AT_CREATION",
+  "role": "INTEGRATION",
+  "training_selection_artifact": "results/experiments/case14_13tap_zero_infeasible_alternative_placement_width_training_v1.json",
+  "training_selection_artifact_sha256": "21b202b3d69e57a41151afc0af8a276ec55d65817724716f8e29c0a41930432b",
+  "generator_name": "case14_load_level_spatial_pressure_v1",
+  "generator_configuration": {
+    "seed": 2026072303,
+    "scenario_count": 3,
+    "jitter_weight": 0.0001,
+    "minimum_spatial_factor": 0.8,
+    "maximum_spatial_factor": 1.6,
+    "power_factor_rule": "same_bus_multiplier_for_pd_and_qd",
+    "non_load_network_data": "unchanged"
+  },
+  "pst_branch_indices": [0, 2, 5, 9],
+  "nominal_probabilities": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+  ],
+  "total_variation_radius": 0.1,
+  "scenario_names": [
+    "formal_anchor",
+    "formal_seed2026072303_draw01",
+    "formal_seed2026072303_draw02"
+  ],
+  "bus_load_multiplier_rows": [
+    [
+      1.1547888188205395,
+      0.6600024962203623,
+      0.663053339117336,
+      2.1610930865122318,
+      1.349502721962494,
+      0.2519878683481539,
+      1.1547888188205395,
+      1.1547888188205395,
+      0.38936015318186423,
+      1.4796087457048064,
+      1.6203450024588544,
+      0.6274884200109302,
+      1.436771468443964,
+      3.76991154460347
+    ],
+    [
+      1.1547733399386575,
+      0.6600595729288653,
+      0.6630940068421025,
+      2.1610049329610863,
+      1.3495152710937046,
+      0.252058214008314,
+      1.1547733399386575,
+      1.1547733399386575,
+      0.38944752418803685,
+      1.4795968461344922,
+      1.6203009779308557,
+      0.6275308374581958,
+      1.4367612303834463,
+      3.7696312919453256
+    ],
+    [
+      1.1547733399386575,
+      0.6600791838845289,
+      0.6630881309109695,
+      2.1609711971484176,
+      1.3495070615344602,
+      0.25209028915512305,
+      1.1547733399386575,
+      1.1547733399386575,
+      0.38947712150115527,
+      1.4795568087525701,
+      1.6203339762130746,
+      0.6275692370401236,
+      1.436784716155815,
+      3.7696490170568815
+    ]
+  ],
+  "scenario_factor_sha256": [
+    "7300ae40fff28bca2b58f56db5e19755067b6dc55eb62ceb87d451aa24485943",
+    "1873ed81365a6a893062b9b65dafaf118b98540b97e89385dadfad6f8f9bf0b2",
+    "031ac17ac30d92cc06dbf15c71fab49b3b3d2254e6b73b9779628cf50c750232"
+  ],
+  "scenario_set_fingerprint": "b92c34215be7c4594bfe8c63608d7d3f2b8e322b81a5f3aa377de04b0aea1367",
+  "information_firewall": {
+    "contains_tap_truth": false,
+    "contains_tap_objectives": false,
+    "factor_only_rows_are_authorized_after_boolean_go": true
+  }
+}
