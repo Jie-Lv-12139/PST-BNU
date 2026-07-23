@@ -4480,6 +4480,19 @@ large run for a valid decomposition.
   activate.  The next authorized work is a cheap preregistered AC-width screen
   over that deterministic sequence near the zero-feasibility threshold, not a
   longer unchanged M burn.
+- The registered width screen evaluates the first 32 factorized-master vectors
+  plus the far sentinel at ten pressure levels in `[1.00775,1.01000]`.
+  It returns `NO_GO`, but resolves the two competing effects.  At alpha
+  `1.008`, zero is exact `INFEASIBLE`, `4/8`, `5/16`, and `10/31` postzero
+  early vectors are AC feasible, and the far sentinel is physical.  Thus a
+  first feasible anchor would be found quickly on this pressure level.
+- The failed gate is economic separation: the far sentinel beats the best
+  feasible early vector by only `0.8168%`, below the preregistered `2%`
+  certificate margin.  Across the entire zero-infeasible grid the advantage
+  falls from `0.8168%` to `0.7478%`.  Merely moving along the current pressure
+  ray cannot yield both broad early feasibility and a certifiably far optimum.
+  The next case-design search must change spatial pressure direction or PST
+  placement; another M run on this ray is not authorized.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

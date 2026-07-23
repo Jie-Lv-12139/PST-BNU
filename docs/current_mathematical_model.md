@@ -4132,3 +4132,23 @@ therefore have a nontrivial intersection between its AC-feasible domain and
 the early factorized-master sequence; otherwise the intended cross-tap cuts
 cannot activate.  This is now a case-design gate, not a reason to alter the
 frozen Kocuk-Luo architecture.
+
+The preregistered early-master width screen refines this diagnosis.  At
+\(\alpha=1.008\), zero is globally infeasible, while \(4/8\) of the first
+postzero master taps, \(5/16\) of the first sixteen, and \(10/31\) of the first
+thirty-one are AC feasible.  Hence the empty-incumbent failure can be removed
+by moving closer to the feasibility boundary without changing the algorithm.
+
+That pressure point is nevertheless not a publication case: the 10-degree
+sentinel improves the best feasible early-master objective by only about
+\(0.817\%\), below the registered \(2\%\) certification target.  The remaining
+case-design problem is therefore simultaneous:
+
+\[
+ 0\notin{\cal Y}_{\rm AC},\qquad
+ |{\cal Y}_{\rm AC}\cap{\cal Y}_{\rm early}|\ \text{is material},\qquad
+ {Q_{\rm best,early}-Q_{\rm far}\over Q_{\rm best,early}}>0.02.
+\]
+
+Changing only the pressure magnitude along the current ray cannot satisfy the
+third condition; a new spatial pressure direction or PST placement is needed.
