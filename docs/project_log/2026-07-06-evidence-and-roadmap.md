@@ -7195,3 +7195,33 @@ large run for a valid decomposition.
   authorized. The FORMAL master may not read the regression result itself.
 - Authority stops at `FORMAL_PROTOCOL_FREEZE_AUTHORIZED`; an unfrozen run,
   case closure, and project completion remain false.
+
+## 2026-07-24 Firewalled Case30 V7 FORMAL Freeze
+
+- The formal factor is embedded in a sanitized protocol. Runtime does not load
+  the regression result, earlier FORMAL protocol/result, TRAIN artifacts, AC
+  screens, or any Cartesian truth. It reads only the Boolean/hash gate,
+  sanitized FORMAL factor, physical protocol, public network, and frozen code.
+- The registered task has 14,400 seconds for M: 11,520 main seconds and 2,880
+  final-certificate seconds. Zero and selected original-AC audits each have a
+  1,200-second limit. Maximum task wall is 16,800 seconds.
+- PASS requires method/strict/integrated/final-spatial PASS, an ordered
+  sub-one-percent interval, a tap at least four indices or 10 degrees from
+  zero, exactly six clean reference rounds, zero missing dual rows/leaves,
+  clean CGLP/master/leaf/worker audits, positive fractional rows, no more than
+  50-percent combined access, nonenumeration, both original-AC audits, at least
+  five-percent AC improvement, and benefit at least five times the certified
+  gap.
+- The physical domain remains 13 zero-cost positions at `2.5` degrees. Initial
+  tap is protocol-fixed `(0,0)` and comes from no prior execution.
+- Any cumulative reference/fallback/recovery/missing-dual or enumeration
+  defect is an irreversible early-stop condition. Otherwise the fixed wall
+  decides. No continuation or retuning occurs in this invocation.
+- A PASS queues an equal-budget B2 comparator; NO_GO enters the registered
+  comparator/case14 backup branch according to the failed gate.
+- Frozen FORMAL runner SHA-256:
+  `dd1f4f7a89e5b312fd5b461c5a7717d5a50edb3dc5146618df2ea8fa7dfcf727`.
+  Frozen preregistration SHA-256:
+  `68325a6705a764ac67d3bd9db8181e0d6a6a898040db16c8416edc77ac5cb675`.
+  Eleven protocol/release/regression tests pass before execution; this is only
+  a launch gate and is not evidence that the FORMAL case has closed.

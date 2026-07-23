@@ -4893,3 +4893,33 @@ The transition to FORMAL uses a Boolean/hash gate only. No regression tap,
 bound, gap, cut, selected dual, or checkpoint is exposed to the FORMAL
 optimizer. This keeps the algorithm-development evidence logically prior to
 the run while preserving the FORMAL information firewall.
+
+### V7 FORMAL publication conjunction
+
+The new FORMAL protocol accepts the case only under the conjunction
+
+\[
+\begin{aligned}
+&S_M=S_{\rm Luo}=S_{\rm KL}=S_{\rm spatial}=\mathrm{PASS},\\
+&0\le UB-LB\le 0.01|UB|,\qquad
+\max_d|k_d|\ge4,\\
+&N_{\rm ref}=6,\quad
+N_{\rm ref\ defect}=N_{\rm fallback}=N_{\rm recovery}
+=N_{\rm missing\ leaf}=N_{\rm missing\ row}=0,\\
+&g_{\rm AC}^{0}\le0.01,\quad
+g_{\rm AC}^{k^\star}\le0.01,\quad
+r_{\rm AC}^{0},r_{\rm AC}^{k^\star}\le10^{-6},\\
+&\Delta_{\rm AC}
+=\frac{J_{\rm AC}(0)-J_{\rm AC}(k^\star)}
+       {|J_{\rm AC}(0)|}\ge0.05,\qquad
+\Delta_{\rm AC}\ge5\frac{UB-LB}{|UB|}.
+\end{aligned}
+\]
+
+It additionally requires valid CGLP and final-master residuals, clean
+leaf/worker audits, positive fractional transfer, zero tap cost,
+nonenumeration, and combined access at most one half of the analytical
+169-vector domain. With \(2.5^\circ\) per position,
+\(\max_d|k_d|\ge4\) excludes a near-zero closure by requiring at least a
+10-degree shift. The improvement and benefit-to-gap inequalities exclude a
+nominally converged but scientifically weak PST case.

@@ -1,0 +1,315 @@
+{
+  "schema_version": "case30_13tap_reference_lexicographic_v7_formal_preregistration_v1",
+  "status": "FROZEN_BEFORE_FORMAL_EXECUTION",
+  "preregistered_at": "2026-07-24T00:00:00+08:00",
+  "claim_scope": "FIREWALLED_FORMAL_TEST",
+  "experiment_question": "Can strict Luo M with integrated Kocuk spatial branch-and-cut close the frozen case30 14.7-percent FORMAL factor at a materially far 13-position PST setting, with a final spatial certificate, original-AC improvement, a sub-1-percent interval, zero reference/dual/leaf defects, and nonenumerative behavior?",
+  "evidence_gap_addressed": "The V7 same-factor regression removes the selector blocker but intentionally stops after three iterations without final spatial or original-AC certification. A full firewalled FORMAL row is still missing for an IEEE Transactions on Power Systems submission.",
+  "why_compute_is_justified": "The exact factor, placement, solver path, and two pure-reference rounds now pass every V7 regression gate in about four minutes. The remaining risk is genuine long-horizon bound and certificate closure, so a four-hour M budget plus bounded original-AC audits is the highest-value next computation.",
+  "paper_value_filters": {
+    "near_zero_closure_forbidden": true,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_original_ac_improvement": 0.05,
+    "minimum_benefit_to_certified_gap_ratio": 5.0,
+    "rationale": "A near-zero or tiny-benefit closure would not demonstrate meaningful PST system value; a tiny benefit paired with a loose Benders interval is scientifically inadmissible."
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "formal_source": {
+    "scientific_role": "FORMAL_TEST",
+    "optimizer_role_encoding": "INTEGRATION",
+    "scenario_name": "case30_bus2_transfer_share_0p147_formal_backup",
+    "recipient_bus_id": 2,
+    "formal_total_load_share": 0.147,
+    "formal_shift_mw": 41.6598,
+    "factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+    "optimizer_scenario_set_fingerprint": "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce",
+    "bus_load_multipliers": [
+      1.0,
+      2.7868599717692812,
+      0.7828972664668375,
+      0.8808471339979236,
+      0.9006363018594314,
+      1.0,
+      0.8291668340591276,
+      0.6795739067804132,
+      1.0,
+      0.9286242643153053,
+      1.0,
+      0.857472212821424,
+      1.0,
+      0.8688348936044388,
+      0.9697156958325724,
+      0.8658137234889003,
+      0.6851362971285976,
+      0.9035626804069914,
+      0.904245260409263,
+      0.968771715292025,
+      0.8914871515799547,
+      1.0,
+      0.7075443818389544,
+      0.7063722779491849,
+      1.0,
+      0.8743756137924227,
+      1.0,
+      1.0,
+      0.7007136705628927,
+      0.9744523825718988
+    ]
+  },
+  "formal_source_provenance": {
+    "factor_freeze_sha256": "46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315",
+    "optimizer_interface_freeze_sha256": "ef5a3fa4a1dffa9e78ff14d088600b7b4632b7e8ec534177e1336dc57efbd975",
+    "runtime_reads_these_predecessor_files": false,
+    "sanitized_factor_is_embedded_here": true
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "phase_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true,
+    "pst_position_is_first_stage_discrete": true,
+    "pst_phase_enters_second_stage_ac_power_flow": true
+  },
+  "m_configuration": {
+    "wall_seconds": 14400.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.2,
+    "branching_certificate_wall_fraction": 0.2,
+    "main_phase_wall_seconds": 11520.0,
+    "final_certificate_reserve_seconds": 2880.0,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "initial_tap_vector": [
+      0,
+      0
+    ],
+    "solver_ownership": "Gurobi native ordinary OBBT; Clarabel Kocuk spatial tree, leaf parametric SOCP duals, final spatial certificate, and Luo CGLP/aggregation"
+  },
+  "post_m_ac_audit": {
+    "zero_tap_required": true,
+    "selected_tap_required": true,
+    "time_limit_seconds": 1200.0,
+    "time_limit_scope": "per_fixed_tap_audit",
+    "relative_gap_tolerance": 0.01,
+    "physical_tolerance": 1e-06,
+    "warm_start_from_training_or_regression_state": false
+  },
+  "maximum_campaign_wall_seconds": 16800.0,
+  "scientific_acceptance": {
+    "far_tap_minimum_index": 4,
+    "minimum_relative_improvement": 0.05,
+    "minimum_benefit_to_gap_ratio": 5.0,
+    "maximum_combined_access_fraction": 0.5,
+    "hard_gates": [
+      "method_status_PASS",
+      "strict_Luo_PASS",
+      "integrated_Kocuk_Luo_PASS",
+      "final_spatial_certificate_PASS_with_positive_solved_nodes",
+      "valid_ordered_LB_UB_and_gap_at_most_1_percent",
+      "absolute_selected_tap_index_at_least_4",
+      "exactly_six_reference_rounds",
+      "zero_reference_construction_selection_fallback_or_recovery_defects",
+      "missing_dual_leaves_and_rows_zero",
+      "CGLP_and_final_master_residuals_PASS",
+      "zero_leaf_parametric_solver_certificate_or_time_limit_defects",
+      "positive_fractional_transfer_rows",
+      "zero_scenario_worker_failures",
+      "four_effective_perspective_OBBT_workers",
+      "one_persistent_master_build",
+      "combined_access_at_most_50_percent",
+      "no_cartesian_materialization_or_exhaustive_truth",
+      "zero_and_selected_original_AC_PASS_with_at_most_1_percent_gap",
+      "all_original_AC_balance_and_limit_residuals_at_most_1e-6",
+      "original_AC_improvement_at_least_5_percent",
+      "benefit_at_least_five_times_certified_gap",
+      "zero_direct_tap_cost"
+    ]
+  },
+  "checkpoint": {
+    "path": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.checkpoint.json",
+    "interval_seconds": 30.0,
+    "scope": "read-only completed-iteration/oracle snapshot; not resumable solver state",
+    "required_fields": [
+      "latest tap, LB, UB, and relative gap",
+      "latest AC statuses",
+      "evaluated, reference, and combined touch counts",
+      "oracle and spatial-node counts",
+      "missing dual leaves and rows",
+      "reference construction, selection, fallback, and recovery defects",
+      "elapsed wall and final-certificate state"
+    ]
+  },
+  "information_firewall": {
+    "boolean_release_gate": {
+      "path": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_release_gate.json",
+      "sha256": "61cb3137c6c33ee12326228fd0369ee6218c6aa15e8698cf2e7ec8f4d02dbec1"
+    },
+    "formal_wrapper_may_read": [
+      "this V7 FORMAL preregistration with its embedded sanitized FORMAL factor",
+      "the Boolean/hash release gate",
+      "the frozen physical protocol and public PGLib case30 network",
+      "placement (0,5), 13 positions, 2.5-degree step, zero tap cost, and frozen solver/resource configuration",
+      "the hash-locked V7 selector and unchanged Luo/Kocuk/AC source"
+    ],
+    "formal_wrapper_and_master_may_not_read": [
+      "the V7 regression JSON, checkpoint, selection records, tap, LB, UB, gap, cuts, or optimizer state",
+      "any TRAIN artifact, tap, objective, truth, LB, UB, gap, cut, master point, oracle, or checkpoint",
+      "the stopped earlier FORMAL result, checkpoint, tap, LB, UB, gap, cut, oracle, or state",
+      "any AC-screen tap, objective, state, ranking, or sensitivity",
+      "any exhaustive 169-vector truth or materialized Cartesian tap list"
+    ],
+    "runtime_loads_regression_result": false,
+    "runtime_loads_predecessor_formal_protocol_or_result": false,
+    "initial_tap_source": "protocol_fixed_zero_vector_only"
+  },
+  "early_stop_conditions": {
+    "irreversible_cumulative_defects": [
+      "partition_reference_failure_count greater than zero",
+      "partition_reference_selection_failure_count greater than zero",
+      "partition_reference_selection_fallback_count greater than zero",
+      "partition_reference_selection_recovery_failure_count greater than zero",
+      "missing_dual_leaf_count greater than zero",
+      "missing_dual_row_count greater than zero",
+      "active_path_materialized_tap_vectors true",
+      "active_path_uses_exhaustive_truth true"
+    ],
+    "action": "send one SIGINT to the runner, which archives FORMAL_INTERRUPTED_PARTIAL_NO_GO; do not continue an irreversibly failed run"
+  },
+  "stopping_rule": {
+    "normal_pass": "M returns with every scientific gate PASS, then both original-AC audits PASS and the immutable FORMAL artifacts are frozen",
+    "normal_no_go": "M or AC returns with any gate failed; freeze PARTIAL/NO_GO and enter the preregistered next queue item without retuning",
+    "wall_stop": "M receives 14400 seconds including a 20-percent final-certificate reserve; each of two AC audits receives at most 1200 seconds; no continuation in this invocation",
+    "no_post_result_retuning": true
+  },
+  "post_formal_queue": {
+    "on_pass": [
+      "freeze an equal-budget B2 comparator protocol",
+      "run the comparator",
+      "run the already required final manifest and any key ablation or repeat needed to complete the campaign"
+    ],
+    "on_no_go_with_zero_defects": [
+      "freeze the exact failure classification",
+      "run the next preregistered equal-budget comparator or case14 4-PST backup chosen by the failed gate, without open-ended tuning"
+    ],
+    "on_irreversible_defect": [
+      "archive the blocker",
+      "do not rerun or tune V7",
+      "move to the case14/case30 backup line already supported by repository evidence"
+    ]
+  },
+  "runner": {
+    "path": "experiments/run_case30_13tap_reference_lexicographic_v7_formal.py",
+    "sha256": "dd1f4f7a89e5b312fd5b461c5a7717d5a50edb3dc5146618df2ea8fa7dfcf727"
+  },
+  "output": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.json",
+  "trajectory": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.trajectory.csv",
+  "frozen_code_commit": "c2efa13a59bffb9eac03eedf24bc5182b88d6941",
+  "frozen_inputs": [
+    {
+      "path": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_release_gate.json",
+      "sha256": "61cb3137c6c33ee12326228fd0369ee6218c6aa15e8698cf2e7ec8f4d02dbec1"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "experiments/run_case30_13tap_alternative_placement_funnel.py",
+      "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"
+    },
+    {
+      "path": "experiments/run_case30_13tap_single_recipient_formal_backup.py",
+      "sha256": "8b13e7fd8eb7f9ec2940e6bbae6e48e59ecc9ddc415545436f6069df09488dc4"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_case.py",
+      "sha256": "00add405cb46502044a06de163485c5ba45ae5dbfcfb2cfd571d3cf7b10328ca"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "df6eb98658cd57ff99d348bb6a20368452e30bb8173175efbee8135717ee328e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    }
+  ],
+  "post_result_authority": {
+    "formal_closure_claimed_only_if_every_gate_passes": true,
+    "comparator_authorized_only_on_formal_pass": true,
+    "project_completion_claimed": false
+  }
+}
