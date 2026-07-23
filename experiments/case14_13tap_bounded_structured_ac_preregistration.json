@@ -1,0 +1,100 @@
+{
+  "schema_version": "case14_13tap_bounded_structured_ac_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_BOUNDED_STRUCTURED_AC_SCREEN",
+  "scientific_question": "Can a bounded, interpretable load-transfer family preserve a far-tap congestion mechanism and useful early-master width without the extreme bus multipliers that defeated the order-two dual gate?",
+  "profile_family": {
+    "generator": "structured_weighted_load_transfer",
+    "target_bus_sets": [
+      [5, 6],
+      [5, 6, 9, 10, 11, 12, 13, 14],
+      [9, 10, 11, 12, 13, 14],
+      [5, 6, 11, 12, 13],
+      [9, 10, 14],
+      [12, 13, 14],
+      [5, 6, 12, 13, 14]
+    ],
+    "load_scales": [1.1, 1.14, 1.17, 1.2],
+    "redistribution_amplitudes": [0.25, 0.5, 0.75, 1.0],
+    "minimum_bus_multiplier": 0.45,
+    "maximum_bus_multiplier": 2.5,
+    "generated_profile_count": 112,
+    "non_load_network_data": "unchanged",
+    "power_factor_rule": "same multiplier for active and reactive demand"
+  },
+  "placements_and_far_sentinels": [
+    {
+      "pst_branch_indices": [0, 1, 2, 7],
+      "base_far_tap_vector": [-3, -4, -1, -1],
+      "evaluate_both_signs": true
+    },
+    {
+      "pst_branch_indices": [0, 7, 11, 14],
+      "base_far_tap_vector": [1, -4, 1, 3],
+      "evaluate_both_signs": true
+    },
+    {
+      "pst_branch_indices": [0, 2, 5, 9],
+      "base_far_tap_vector": [1, -4, 3, 1],
+      "evaluate_both_signs": true
+    }
+  ],
+  "stage1_sentinel_screen": {
+    "registered_ac_call_count": 784,
+    "relative_gap_tolerance": 0.02,
+    "time_limit_seconds": 60.0,
+    "minimum_zero_relative_improvement_for_retention": 0.03,
+    "zero_infeasible_candidates_allowed": true,
+    "retained_zero_feasible_count": 6,
+    "retained_zero_infeasible_count": 2,
+    "retention_rule": "retain the six largest zero-relative improvements among zero-feasible rows and the two smallest multiplier ratios among zero-infeasible rows"
+  },
+  "stage2_early_master_screen": {
+    "sequence_length_including_zero": 17,
+    "minimum_feasible_first8_postzero": 2,
+    "minimum_feasible_first16_postzero": 4,
+    "minimum_far_advantage_over_best_early": 0.025,
+    "minimum_far_advantage_over_zero_when_zero_feasible": 0.05,
+    "minimum_far_angle_degrees": 10.0,
+    "require_economic_redispatch_against_best_early": true,
+    "require_material_loop_flow_transfer_against_best_early": true
+  },
+  "decision_rule": {
+    "selection": "smallest bus-multiplier ratio among final gates, then largest far advantage over best early, then deterministic profile-placement-tap order",
+    "on_pass": "run one unchanged order-two default-Clarabel perspective root-floor gate on the selected candidate",
+    "on_no_go": "do not run a root floor; redesign the bounded physical direction",
+    "claim_limit": "Training AC only; no formal, strict Luo, integrated Kocuk-Luo, spatial, or nonenumeration claim."
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "analytical_cartesian_count": 28561
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_bounded_structured_ac_screen.py",
+      "sha256": "6f151accce055638c7d4d83977ac39e33eba757c874cb560e80f4f438b9251d9"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "experiments/run_case14_13tap_congestion_training.py",
+      "sha256": "275b7a8091f2b79fe06dacebf8053494a1dbb8c4bad66c138e4764722cced20f"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_early_master_width_screen.py",
+      "sha256": "4a464e9a206ad764a610fe5a7f86c498beb36745c3e1f4baf4e9bf3b379c1ae2"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_AC_ONLY",
+    "formal_scenarios_created": false,
+    "formal_truth_opened": false,
+    "master_received_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
