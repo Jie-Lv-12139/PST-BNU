@@ -1,0 +1,100 @@
+{
+  "schema_version": "case14_13tap_qv_order2_compatibility_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_ORDER2_COMPATIBILITY",
+  "scientific_question": "Do either the maximum-benefit or minimum-multiplier-ratio physical endpoints from the Q/V-directed case14 AC funnel pass the unchanged strict order-two Clarabel perspective-root-floor gate?",
+  "rationale": "The AC funnel missed its five-percent materiality gate, but its two physical endpoints isolate the benefit-versus-conditioning tradeoff. Testing these endpoints before constructing another load family determines whether Q/V-directed regularization reaches numerical compatibility without adding a solver fallback, selector, cut family, or other engineering patch.",
+  "physical_scope": {
+    "network": "PGLib case14 with unchanged topology, branch parameters, generator costs, and limits",
+    "pst_branch_indices": [0, 2, 5, 9],
+    "pst_count": 4,
+    "tap_positions_per_pst": 13,
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "pst_tap_cost": 0.0
+  },
+  "ac_training_input": {
+    "path": "results/experiments/case14_13tap_qv_directed_ac_training_v1.json",
+    "sha256": "38a9942e216d92fb931d4d6fc40e5d26055616a1cae5b07ad46c0aedb47342a5"
+  },
+  "pst_branch_indices": [0, 2, 5, 9],
+  "candidates": [
+    {
+      "name": "maximum_ac_benefit_endpoint",
+      "controls": {
+        "bus14_reduction": 0.2,
+        "bus4_reduction": 0.1,
+        "bus6_target": 0.35
+      },
+      "factor_sha256": "9a10e290c2a1ba6115729b25b4cad16214b5c469684985395f747aeb809e0069",
+      "registered_far_advantage_over_zero": 0.03250137236869226,
+      "registered_positive_load_multiplier_ratio": 10.140061344831068
+    },
+    {
+      "name": "minimum_multiplier_ratio_endpoint",
+      "controls": {
+        "bus14_reduction": 0.3,
+        "bus4_reduction": 0.1,
+        "bus6_target": 0.55
+      },
+      "factor_sha256": "df9432e4049250fa44e28056434ec34da76750fcd59ba303c34dd05840054f9a",
+      "registered_far_advantage_over_zero": 0.017608583456666074,
+      "registered_positive_load_multiplier_ratio": 6.493987353371958
+    }
+  ],
+  "algorithm": {
+    "method": "unchanged V4 factorized perspective root floor",
+    "solver": "CLARABEL",
+    "anchor_interaction_order": 2,
+    "core_weight": 0.35,
+    "max_dual_objective_gap": 0.0001,
+    "candidate_order": [
+      "maximum_ac_benefit_endpoint",
+      "minimum_multiplier_ratio_endpoint"
+    ],
+    "candidate_pass": "floor status exactly PASS, finite floor value, and maximum audited dual objective gap no larger than 1e-4",
+    "selection": "among passing endpoints choose the larger registered far-over-zero AC advantage"
+  },
+  "stopping_rule": {
+    "on_positive": "use the passing endpoint only as a training anchor for one new physical-family preregistration; do not pass its AC or root truth to a formal master",
+    "on_no_go": "freeze this Q/V-directed family and do not run M, B2, or finalizer",
+    "forbidden": [
+      "solver fallback or solver-profile change",
+      "selector or cut-family change",
+      "weakening the 1e-4 strict dual-gap criterion",
+      "formal scenario construction before this screen finishes"
+    ]
+  },
+  "information_firewall": {
+    "scope": "TRAINING_NUMERICAL_COMPATIBILITY_ONLY",
+    "formal_scenario_created": false,
+    "master_receives_ac_or_root_truth": false,
+    "cartesian_tap_domain_materialized": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_qv_order2_compatibility.py",
+      "sha256": "8b5125aac8f0040514b9ada09cf5c859d3b8abb8229764bbcc552b6da0da727d"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    }
+  ]
+}

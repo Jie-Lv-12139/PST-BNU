@@ -6540,3 +6540,16 @@ large run for a valid decomposition.
   unchanged order-two Clarabel root-floor solves, at the maximum-benefit and
   minimum-ratio endpoints, to test numerical compatibility before spending on
   another physical family.
+
+## 2026-07-23 Case14 Q/V Endpoint Order-2 Preregistration
+
+- Exactly two physical training endpoints are frozen: maximum AC benefit
+  (`3.2501%`, ratio `10.14`) and minimum positive-load multiplier ratio
+  (`1.7609%`, ratio `6.49`). No other AC row may enter this screen.
+- Both use the unchanged V4 order-two perspective root floor, default
+  Clarabel, core weight `0.35`, and strict maximum dual-gap threshold `1e-4`.
+  There is no fallback, selector change, new cut family, or formal scenario.
+- A positive endpoint may guide one new physical-family preregistration only;
+  `NO_GO` freezes this Q/V family and forbids M/B2/finalizer runs.
+  Preregistration SHA-256 is `00f4da75...d5da7`; runner SHA-256 is
+  `8b5125aa...a727d`.
