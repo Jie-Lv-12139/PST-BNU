@@ -4644,3 +4644,14 @@ starting another oracle. The bounded result therefore falsifies only its
 registered same-budget V4 reproduction hypothesis. It is PARTIAL development
 evidence, with no final spatial certificate or original-AC audit, and its far
 incumbent cannot be called a closure.
+
+One final reason-capture protocol crosses the identified control-flow boundary
+without changing the formulation. It permits three completed Luo iterations,
+so the second post-iteration pure-reference round is constructed, and restores
+the FORMAL one-percent main-oracle tolerance. The internal wall is 1,200
+seconds and the final branching certificate remains disabled because the run
+cannot make a closure claim. A valid capture requires exactly two reference
+rounds, zero missing dual rows/leaves, and count-consistent reason arrays (or a
+clean zero-defect path). Its output cannot authorize V5, an algorithm change,
+or a FORMAL rerun; it supplies only the missing causal observation needed for
+the next decision.

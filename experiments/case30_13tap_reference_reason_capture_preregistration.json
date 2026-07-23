@@ -1,0 +1,122 @@
+{
+  "schema_version": "case30_13tap_reference_reason_capture_preregistration_v1",
+  "status": "FROZEN_BEFORE_REASON_CAPTURE",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "DEVELOPMENT_REASON_CAPTURE_ONLY",
+  "experiment_question": "What exact reference construction, selection, and fallback reasons occur when the stopped case30 FORMAL factor crosses the second post-iteration pure-reference boundary under the FORMAL main-oracle tolerance?",
+  "why_compute_is_justified": "The first bounded arm completed only one pure-reference round because max_iterations=2 suppresses the post-second-iteration round. The stopped FORMAL wrapper had no iteration limit and recorded defects after crossing that boundary. One three-iteration run is the minimum solver-backed control-flow-complete capture.",
+  "evidence_gap_addressed": "The stopped FORMAL artifact contains failure counts but no reason lists. Exact reasons are required before any mathematical implementation change can be justified.",
+  "prior_arm": {
+    "protocol_path": "experiments/case30_13tap_reference_blocker_ab_preregistration.json",
+    "protocol_sha256": "31f99dfec2aa8f8755112be3e113d97dc2232aaf0ad4c0e79d5321bf7ea7923d",
+    "result_path": "results/experiments/case30_13tap_reference_blocker_current_v1.json",
+    "result_sha256": "ec408fcaf3356daf2a550690ce84bba4ecdb7ba4f267afc9e4abce76f6b94fc9",
+    "result_status": "HYPOTHESIS_FALSIFIED_OR_DIFFERENT_FAILURE",
+    "reference_round_count": 1,
+    "v5_authorized": false
+  },
+  "formal_source": {
+    "placement": [0, 5],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+    "optimizer_scenario_set_fingerprint": "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce",
+    "preregistration_path": "experiments/case30_13tap_single_recipient_formal_backup_preregistration.json",
+    "preregistration_sha256": "46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315",
+    "amendment_path": "experiments/case30_13tap_single_recipient_formal_backup_execution_amendment.json",
+    "amendment_sha256": "ef5a3fa4a1dffa9e78ff14d088600b7b4632b7e8ec534177e1336dc57efbd975",
+    "information_firewall_unchanged": true
+  },
+  "control_flow_isolation": {
+    "difference_from_prior_arm": [
+      "max_iterations increases from 2 to 3 so the second post-iteration pure-reference round executes",
+      "relative_gap_tolerance returns from 0 to the FORMAL value 0.01, which also restores the FORMAL main-oracle tolerance"
+    ],
+    "differences_from_formal_wrapper": [
+      "development run stops at three iterations",
+      "internal wall is 1200 rather than 14400 seconds",
+      "final branching certificate is disabled because this run cannot make a closure claim"
+    ],
+    "unchanged": [
+      "network, load factor, placement, PST domain, zero tap cost, and initial zero tap",
+      "strict Luo M, Kocuk spatial nodes, Gurobi ordinary OBBT, Clarabel leaf/CGLP path",
+      "six full-transfer reference rounds, leaf parametric rows, and all mathematical tolerances except the explicitly restored main gap",
+      "no Cartesian materialization, no exhaustive truth, no TRAIN state, no selector, no heuristic penalty"
+    ]
+  },
+  "solver_configuration": {
+    "method": "M",
+    "relative_gap_tolerance": 0.01,
+    "max_iterations": 3,
+    "max_wall_seconds": 1200.0,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "initial_tap_vector": [0, 0],
+    "require_branching_certificate": false,
+    "checkpoint_interval_seconds": 30.0
+  },
+  "success_gate": {
+    "required_reference_rounds": 2,
+    "missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0,
+    "accepted_terminal_statuses": [
+      "CAPTURED_CLEAN_REQUIRED_REFERENCE_ROUNDS",
+      "CAPTURED_COMPLETE_REFERENCE_FAILURE_REASONS"
+    ],
+    "reason_count_consistency_required": true
+  },
+  "stopping_rule": {
+    "normal": "stop after exactly three completed Luo iterations and the two preceding pure-reference rounds",
+    "wall": "stop at 1200 internal seconds; no continuation or retry",
+    "incomplete": "archive CAPTURE_INCOMPLETE and do not alter solver code",
+    "complete": "archive the exact reasons; a complete capture does not authorize V5, a code change, or FORMAL rerun"
+  },
+  "runner": {
+    "path": "experiments/run_case30_13tap_reference_reason_capture.py",
+    "sha256": "b57a5f5e54ff24b06fa48069e59d8855fb90cc97a660cebeb751b2e12c46dcc6"
+  },
+  "output": "results/experiments/case30_13tap_reference_reason_capture_v1.json",
+  "checkpoint": "results/experiments/case30_13tap_reference_reason_capture_v1.checkpoint.json",
+  "frozen_inputs": [
+    {
+      "path": "experiments/case30_13tap_single_recipient_formal_backup_preregistration.json",
+      "sha256": "46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315"
+    },
+    {
+      "path": "experiments/case30_13tap_single_recipient_formal_backup_execution_amendment.json",
+      "sha256": "ef5a3fa4a1dffa9e78ff14d088600b7b4632b7e8ec534177e1336dc57efbd975"
+    },
+    {
+      "path": "experiments/run_case30_13tap_single_recipient_formal_backup.py",
+      "sha256": "8b13e7fd8eb7f9ec2940e6bbae6e48e59ecc9ddc415545436f6069df09488dc4"
+    },
+    {
+      "path": "experiments/run_case30_13tap_reference_blocker_current.py",
+      "sha256": "53405ab91c99ebea1533f95f7bb84ecd5343c6bac553b298e727c058d437c5fe"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "a743e4fc29a2f086d67e6339c5cee012e8dcbdaf604c43961255e93e9edc1554"
+    }
+  ],
+  "post_result_authority": {
+    "v5_authorized": false,
+    "algorithm_change_authorized": false,
+    "formal_rerun_authorized": false
+  }
+}

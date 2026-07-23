@@ -6933,3 +6933,26 @@ large run for a valid decomposition.
 - Result/checkpoint SHA-256 values are
   `ec408fca...6b94fc9` and `a2231c35...5dd9912`. Both artifacts are immutable;
   status remains development-only PARTIAL/NO_GO.
+
+## 2026-07-23 Control-Flow-Complete Reference Reason Capture Freeze
+
+- The first A/B is not retried or retuned. Its V5 decision stays closed. A new
+  diagnostic addresses the newly isolated observability gap: the two-iteration
+  limit prevents the second post-iteration pure-reference round that the
+  unbounded FORMAL control flow reached.
+- The minimum control-flow delta is preregistered: three Luo iterations and
+  restored `1%` main-oracle tolerance. Network, factor, placement `(0,5)`,
+  13 positions at `2.5` degrees, zero tap cost, method M, 31 spatial nodes,
+  six full-transfer references, Gurobi ordinary OBBT, Clarabel leaf/CGLP,
+  four cores, and the information firewall remain unchanged.
+- Budget is 1,200 internal seconds with a 30-second checkpoint. Final
+  branching certification is deliberately disabled; this is a reason capture,
+  not a closure attempt.
+- Success means exactly two pure-reference rounds, zero missing dual
+  rows/leaves, and either a clean path or complete count-consistent
+  construction/selection/fallback reason arrays. Timeout or fewer rounds is
+  `CAPTURE_INCOMPLETE`, with no continuation.
+- The result has no authority to launch V5, change the algorithm, or reopen
+  FORMAL. Protocol SHA-256 is
+  `1fa2f7af...f6b3b33a`; runner SHA-256 is
+  `b57a5f5e...2c46dcc6`. No output existed at freeze time.
