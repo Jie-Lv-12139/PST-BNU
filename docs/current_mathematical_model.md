@@ -4445,3 +4445,31 @@ from \(80.8\%\) to \(99.8\%\), and maximum-loading relief from \(2.7\) to
 local-corridor family is the final targeted same-factor P/Q case14 screen.  It
 must still pass original AC and strict order two; the DC numbers are design
 diagnostics only.
+
+The 12-profile low-reactive AC funnel also returns `NO_GO`.  It evaluates one
+interior and one boundary point at each load scale from 1.05 to 1.30.  All 48
+zero, inward, and far solves are exactly AC infeasible, including the interior
+row with multiplier ratio \(2.70\), zero DC loading \(83.5\%\), and far DC
+loading \(77.5\%\).  The failure therefore cannot be attributed only to an
+extreme multiplier ratio, remote recipients, or high recipient \(Q/P\).
+
+Under the frozen common P/Q multiplier convention, unchanged network, and
+unchanged solver architecture, further case14 load reconstruction is closed:
+
+\[
+\begin{array}{ll}
+\text{Q/V economic family:} &
+\text{physical signal, but strict order-two incompatibility},\\
+\text{remote active-congestion family:} &
+\text{DC signal, but no AC-feasible zero/inward/far point},\\
+\text{local low-}Q\text{ family:} &
+\text{mild DC signal, but again no AC-feasible point}.
+\end{array}
+\]
+
+Consequently case14 does not provide a new 4-PST, 13-position physical closure
+under the allowed data changes, and no root, M, B2, or formal scenario is
+opened.  Existing smaller-domain case14 evidence remains valid for exactness
+and theory verification; the publication-scale 13-position physical claim must
+rest on a different already-positive network rather than on an
+unsubstantiated case14 rerun.

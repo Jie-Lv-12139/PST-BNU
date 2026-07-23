@@ -6673,3 +6673,21 @@ large run for a valid decomposition.
 - Preregistration SHA-256 is `43535813...0b1af`; runner SHA-256 is
   `2d37b8c1...b4659`. `NO_GO` freezes further same-factor P/Q case14 load
   reconstruction.
+
+## 2026-07-23 Case14 Low-Q Local-Corridor Result And Freeze
+
+- All 12 frozen profiles and all `48` zero/inward/far original-AC calls finish
+  in `4.30 s` with zero worker failures, but every call is exactly
+  `INFEASIBLE`. No economic or restoration row exists.
+- This includes mild interior points: the lowest-ratio retained row is `2.70`
+  with `83.5%` zero DC loading and `77.5%` far loading. Thus the previous
+  failure is not explained solely by extreme ratios, remote recipients, or
+  high recipient Q/P.
+- Artifact SHA-256 is `57ec053c...a5fe1`; result is
+  `PARTIAL / NOT COMPLETE`. No order-two root, M, B2, formal scenario, or
+  finalizer is authorized.
+- The common-P/Q, unchanged-network case14 reconstruction campaign is now
+  frozen. Three distinct mechanisms have been tested: Q/V economics fails
+  strict order two; remote thermal pressure loses AC feasibility; local low-Q
+  thermal pressure also loses AC feasibility. Further case14 sampling would
+  repeat a closed contradiction rather than strengthen the paper.
