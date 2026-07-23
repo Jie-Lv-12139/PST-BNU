@@ -7008,3 +7008,34 @@ large run for a valid decomposition.
   The manifest pins raw JSON/checkpoint hashes, protocol/result commits, the
   publication gate matrix, V4/V5/V6 history, firewall, nonenumeration facts,
   and the untouched unrelated untracked workspace scope.
+
+## 2026-07-24 Case30 Selector Numerical Trace Freeze
+
+- The campaign resumes at the only unresolved causal question rather than
+  repeating V5 or launching another FORMAL M. The frozen reason capture proves
+  that both `current_master` and `product_simplex_core` fail at
+  `scaling_min_linf_not_solved`, but the retained artifact lacks Clarabel raw
+  status, residual, objective-gap, iteration, and matrix/scale fields.
+- One instrumentation-only replay is frozen on the identical case30 factor,
+  placement `(0,5)`, 13 positions at `2.5` degrees, zero tap cost, one-percent
+  main gap, three Luo iterations, 1,200-second wall, four cores, 31 spatial
+  nodes, six full-transfer rounds, leaf-parametric rows, sequential
+  one-scenario execution, and zero-first initialization.
+- The wrapper forwards every selector and Clarabel argument by identity and
+  returns the unchanged solver result. It records only matrix/RHS/objective,
+  dual and stationarity scales, raw status, residuals, objective gap,
+  iterations, and the repository's existing certification decision. It does
+  not replace a row, change a tolerance, alter LB/UB, query truth, or touch the
+  FORMAL information firewall.
+- `TRACE_COMPLETE_REPRODUCED_BLOCKER` requires exactly the two frozen family
+  failures, complete phase evidence for each, two reference rounds, and zero
+  missing dual rows/leaves. Any drift is archived as
+  `TRACE_INCOMPLETE_OR_DRIFT`; neither status is an algorithm or case PASS.
+- The expected cost is approximately four minutes from the prior replay. This
+  cheap diagnostic is worth running because it gates any later four-to-six-
+  hour task; the hard stop is 1,200 seconds with no retry.
+- Protocol SHA-256 is
+  `f9c704891381bfae27258352e64436daf8b98f4c19307d1dd0356e4cd3ff1d4d`;
+  runner SHA-256 is
+  `7542070c5f8f503c85ab7c0536207f48086afb91a942c4ce765f73faa1bb5d48`.
+  No trace output existed at freeze time.

@@ -4698,3 +4698,42 @@ until a selector numerical reformulation distinct from failed V5 passes
 synthetic failure injection, all-pure-tap validity, and the same-factor
 two-reference zero-defect regression. The manifest records this state without
 changing the Luo--Mehrotra or Kocuk--Luo model.
+
+### Instrumentation boundary for the selector blocker
+
+The next registered action is an observational replay, not a new mathematical
+model. Let the existing scaled selector phase be written as
+
+\[
+ \min_{\hat z,t}\;c_{\infty}^{\mathsf T}(\hat z,t)
+ \quad\text{s.t.}\quad
+ A_s(\hat z,t)+s=b_s,\qquad s\in{\cal K}_s,
+\]
+
+where \(z=D_z\hat z\), \(D_z\) is the existing cone-block dual scaling, and
+the stationarity rows use the existing diagonal scaling \(D_{\rm stat}\).
+The trace records numerical summaries of
+\(A_s,b_s,c_{\infty},D_z,D_{\rm stat}\) and the returned Clarabel state. It
+does not modify any of these objects. In particular, the observer implements
+the identity map
+
+\[
+ (A_s,b_s,c_{\infty},{\cal K}_s,\tau,T)
+ \longmapsto
+ (A_s,b_s,c_{\infty},{\cal K}_s,\tau,T)
+\]
+
+on solver inputs and returns the same solution object to the existing
+control flow. Here \(\tau\) denotes all tolerances and \(T\) the remaining
+wall budget.
+
+This preserves every proof obligation: the baseline leaf row is retained,
+any added row must still be obtained from the same SOCP dual cone and pass
+stationarity, cone, weak-duality, and support audits, and no missing or
+uncertified row is accepted. The case remains the physical 13-position PST
+model with \(k_d\in\{-6,\ldots,6\}\), \(2.5^\circ\) increments, zero direct
+tap cost, first-stage discrete positions, and second-stage AC recourse.
+Consequently `TRACE_COMPLETE_REPRODUCED_BLOCKER` means only that the numerical
+failure object is fully observed. It is neither a Luo--Mehrotra closure nor a
+Kocuk spatial certificate, and it cannot release FORMAL computation by
+itself.
