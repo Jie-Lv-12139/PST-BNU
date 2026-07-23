@@ -1,0 +1,61 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_formal_ac_gate_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_FORMAL_AC",
+  "scenario_set_artifact": "experiments/case14_13tap_zero_infeasible_formal_scenario_set_v1.json",
+  "scenario_set_artifact_sha256": "d508b22b46126cf9ada1da025e00da003516e6edbab917874a70d225284d2460",
+  "scenario_set_fingerprint": "02fbe116d25088d8557313162f470b3789044001da43ef9fe2ccf377d64b00bc",
+  "runner": "experiments/run_case14_13tap_zero_infeasible_formal_ac_gate.py",
+  "runner_sha256": "95c2d805b2163268b7e10806686881a4741e2202b00210539d1ec26a59c514d1",
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [0, 1, 2, 7],
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "formal_scenario_count": 3,
+    "total_variation_radius": 0.1
+  },
+  "registered_ac_taps": {
+    "zero": [0, 0, 0, 0],
+    "far_sentinel": [-3, -4, -1, -1],
+    "local_neighborhood": "far sentinel plus every one-step +/- coordinate neighbor",
+    "diagnostic_alternatives": [[4, 4, -1, 0], [3, 2, -4, 0], [2, 0, 0, -1]]
+  },
+  "solver_protocol": {
+    "solver": "GUROBI_NONCONVEX_ORIGINAL_AC",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds_per_tap_scenario": 120.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "infeasibility_definition": "solver_status exactly INFEASIBLE with no incumbent; timeout is not a certificate"
+  },
+  "hard_gates": {
+    "zero_infeasible_in_every_formal_scenario": true,
+    "far_sentinel_physical_in_every_formal_scenario": true,
+    "far_sentinel_minimum_absolute_angle_degrees": 10.0,
+    "minimum_local_taps_physical_in_every_formal_scenario": 3,
+    "worker_failures": 0,
+    "tap_direct_cost": 0.0
+  },
+  "economic_gate": "none against zero because zero is required to be infeasible",
+  "information_firewall": {
+    "formal_m_may_read": [
+      "factor-only formal scenario-set artifact",
+      "boolean GO and immutable hashes"
+    ],
+    "formal_m_may_not_read": [
+      "training tap labels",
+      "training objectives",
+      "formal AC tap labels",
+      "formal AC objectives",
+      "formal AC robust-local-tap list"
+    ]
+  },
+  "decision_rule": {
+    "on_pass": "authorize inspection and preregistration of the zero-infeasible M path",
+    "on_fail": "freeze PARTIAL and do not run M or B2"
+  },
+  "claim_limit": "Formal AC feasibility-restoration gate only; not algorithmic closure."
+}
