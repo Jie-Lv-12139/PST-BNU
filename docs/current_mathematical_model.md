@@ -4079,3 +4079,21 @@ diagnostic taps pass original AC.  At every registered
 coarse family is `NO_GO`: it proves a sharp AC feasibility boundary but does
 not yet prove a PST-specific feasibility-restoration window.  No M, B2, Luo,
 or Kocuk-Luo evidence is inferred from it.
+
+The preregistered fine threshold audit resolves that boundary.  Zero remains
+AC feasible through \(\alpha=1.0075\) and is globally infeasible from
+\(\alpha=1.0100\); the 10-degree sentinel remains physical through
+\(\alpha=1.0175\) and becomes infeasible at \(\alpha=1.0200\).  Thus the
+registered interval
+
+\[
+ 1.0100\le\alpha\le1.0175
+\]
+
+is a genuine PST-enabled feasibility-restoration window on the tested ray.
+At the independently fixed interior training point \(\alpha=1.0125\), the
+sentinel and all eight one-step neighbors pass original AC while zero is
+certified infeasible.  The factor-only formal point \(\alpha=1.01375\) is now
+frozen but remains logically separate from every training tap label.  These
+facts authorize a formal AC gate; they still do not constitute Luo or
+Kocuk-Luo closure.

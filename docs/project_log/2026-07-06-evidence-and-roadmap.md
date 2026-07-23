@@ -4431,6 +4431,25 @@ large run for a valid decomposition.
   grid does not expose a PST-specific restoration window.  A paired fine-grid
   zero/sentinel threshold audit is the next justified cheap experiment; M is
   still unauthorized.
+- The first fine-grid execution was rejected before interpretation because
+  two-decimal profile names collided.  Its raw SHA-256 is
+  `89b579ec...aa67d`; it is retained only as an invalid operational incident.
+  Four-decimal identities and a duplicate-name hard check were committed
+  before the unchanged preregistered grid was rerun.
+- The corrected audit is positive.  Zero first returns exact `INFEASIBLE` at
+  alpha `1.0100`; the 10-degree sentinel remains a physical AC point through
+  `1.0175` and first becomes infeasible at `1.0200`.  Hence four registered
+  pressure levels expose a real PST feasibility-restoration interval, with
+  zero infeasibility based on terminal Gurobi status rather than timeout.
+- A separately preregistered local audit fixed alpha `1.0125` before observing
+  neighbor outcomes.  The sentinel and all eight one-step coordinate
+  neighbors pass original AC, zero is infeasible, and there are zero worker
+  failures.  This rules out a singleton feasible tap artifact.
+- The factor-only formal scenario at alpha `1.01375`, weighted load scale
+  `1.17`, and factor SHA-256 `499cc737...7ade5` is now frozen.  It contains no
+  tap truth or objective and is the only scenario artifact authorized to
+  enter a future M run.  Formal AC is the next gate; M remains unauthorized
+  until that independent check passes.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
