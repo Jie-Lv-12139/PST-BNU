@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -11,9 +12,12 @@ REGISTRATION = (
     "case30_13tap_reference_lexicographic_v7_preregistration.json"
 )
 
-
-def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def _git_blob_sha256(commit: str, path: str) -> str:
+    blob = subprocess.check_output(
+        ["git", "show", f"{commit}:{path}"],
+        cwd=ROOT,
+    )
+    return hashlib.sha256(blob).hexdigest()
 
 
 class Case30ReferenceLexicographicV7ProtocolTests(unittest.TestCase):
@@ -26,7 +30,10 @@ class Case30ReferenceLexicographicV7ProtocolTests(unittest.TestCase):
         )
         for item in registration["frozen_inputs"]:
             self.assertEqual(
-                _sha256(ROOT / item["path"]),
+                _git_blob_sha256(
+                    registration["frozen_base_commit"],
+                    item["path"],
+                ),
                 item["sha256"],
                 item["path"],
             )

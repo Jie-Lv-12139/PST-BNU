@@ -161,10 +161,12 @@ def select_conic_kkt_reference_cut(
     the certified minimum-Linf representative is returned and explicitly
     labelled as a secondary-objective fallback.
     ``reference_dual_feasible`` retains that baseline but releases the source
-    support lower face for the added transfer row.  Stationarity, dual-cone
-    feasibility, and the source weak-duality upper cap remain enforced, so the
-    resulting affine row is globally valid while it can sacrifice source
-    tightness to maximize support at the reference point.
+    support lower face for the added transfer row.  It first maximizes
+    reference support without a Linf epigraph, then minimizes Linf on the
+    certified reference-optimal face.  Stationarity, dual-cone feasibility,
+    and the source weak-duality upper cap remain enforced, so the resulting
+    affine row is globally valid while it can sacrifice source tightness to
+    maximize support at the reference point.
     The caller must retain the baseline row alongside the selected row.
     """
     start = time.perf_counter()
@@ -519,6 +521,124 @@ def select_conic_kkt_reference_cut(
                 if min_linf_vector.size == canonical.row_count + 1
                 else None
             )
+        elif order == "reference_dual_feasible":
+            reference_face_selector = _build_dual_selector_program(
+                canonical,
+                anchor,
+                source_z,
+                support_lower=None,
+                support_upper=primal + objective_tol,
+                include_linf_epigraph=False,
+            )
+            reference_objective = _reference_objective(
+                canonical,
+                reference_face_selector,
+                reference,
+                min_linf_value=1.0,
+                reference_linf_weight=0.0,
+            )
+            primary_solution = _solve_conic_lp(
+                reference_face_selector,
+                reference_objective,
+                deadline=deadline,
+                feasibility_tolerance=feasibility_tol,
+            )
+            primary_status_raw = str(primary_solution.status)
+            primary_vector = np.asarray(
+                primary_solution.x,
+                dtype=float,
+            ).ravel()
+            primary_certified = _clarabel_solution_is_certified(
+                primary_solution,
+                primary_vector,
+                expected_size=canonical.row_count,
+                feasibility_tolerance=feasibility_tol,
+            )
+            reference_first_status = _certified_public_status(
+                primary_status_raw,
+                primary_certified,
+            )
+            reference_first_primal_objective = _finite_scalar(
+                getattr(primary_solution, "obj_val", None)
+            )
+            reference_first_dual_objective = _finite_scalar(
+                getattr(primary_solution, "obj_val_dual", None)
+            )
+            reference_first_objective_gap = _clarabel_objective_gap(
+                primary_solution
+            )
+            reference_first_primal_residual = _finite_scalar(
+                getattr(primary_solution, "r_prim", None)
+            )
+            reference_first_dual_residual = _finite_scalar(
+                getattr(primary_solution, "r_dual", None)
+            )
+            if not primary_certified:
+                raise _SelectorPhaseFailure(
+                    "reference_first_not_solved",
+                    primary_status_raw,
+                    None,
+                )
+            reference_first_support = _dual_support_at_point(
+                canonical,
+                reference_face_selector,
+                primary_vector,
+                reference,
+            )
+            primary_z = (
+                reference_face_selector.dual_scales * primary_vector
+            )
+            reference_support_tolerance = max(
+                objective_tol,
+                REFERENCE_FACE_RELATIVE_TOLERANCE
+                * max(1.0, abs(reference_first_support)),
+            )
+            reference_support_floor = (
+                reference_first_support - reference_support_tolerance
+            )
+            selector = _build_dual_selector_program(
+                canonical,
+                anchor,
+                primary_z,
+                support_lower=None,
+                support_upper=primal + objective_tol,
+            )
+            full_reference_objective = _reference_objective(
+                canonical,
+                selector,
+                reference,
+                min_linf_value=1.0,
+                reference_linf_weight=0.0,
+            )
+            primary_selector_vector = primary_z / selector.dual_scales
+            primary_objective_value = float(
+                np.asarray(full_reference_objective[:-1], dtype=float)
+                @ primary_selector_vector
+            )
+            reference_selector = _with_objective_cap(
+                selector,
+                full_reference_objective,
+                primary_objective_value
+                + reference_support_tolerance / selector.objective_scale,
+            )
+            final_solution = _solve_conic_lp(
+                reference_selector,
+                reference_selector.phase_one_objective,
+                deadline=deadline,
+                feasibility_tolerance=feasibility_tol,
+            )
+            min_linf_status_raw = str(final_solution.status)
+            min_linf_vector = np.asarray(
+                final_solution.x,
+                dtype=float,
+            ).ravel()
+            min_linf_value = (
+                _finite_scalar(
+                    selector.coefficient_scale * min_linf_vector[-1]
+                )
+                if min_linf_vector.size == canonical.row_count + 1
+                else None
+            )
         else:
             stable_selector = selector
             scaling_solution = _solve_conic_lp(
@@ -558,11 +678,7 @@ def select_conic_kkt_reference_cut(
                 canonical,
                 anchor,
                 scaling_z,
-                support_lower=(
-                    None
-                    if order == "reference_dual_feasible"
-                    else source_face_support - objective_tol
-                ),
+                support_lower=source_face_support - objective_tol,
                 support_upper=primal + objective_tol,
             )
             weighted_objective = _reference_objective(
@@ -698,7 +814,11 @@ def select_conic_kkt_reference_cut(
     )
     min_linf_status = _certified_public_status(
         min_linf_status_raw,
-        selector_certified if order == "reference_then_linf" else True,
+        (
+            selector_certified
+            if order in {"reference_then_linf", "reference_dual_feasible"}
+            else True
+        ),
     )
     if not selector_certified:
         return _failure(

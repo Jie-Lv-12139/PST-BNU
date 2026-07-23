@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import cvxpy as cp
+import numpy as np
 import pst_decomp.matpower_perspective as perspective
 import pst_decomp.matpower_perspective_dual_selection as dual_selection
 from pst_decomp.matpower_case import load_pglib_case
@@ -216,6 +217,143 @@ class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
             "canonical_source_dual_mismatch",
         )
 
+    def test_dual_feasible_uses_reference_first_without_linf_epigraph(self):
+        selector = cp.Parameter(2, name="selector_reference_first")
+        x = cp.Variable(name="x_reference_first")
+        constraints = (x >= selector[0], x >= selector[1])
+        problem = cp.Problem(cp.Minimize(x), constraints)
+        anchor = (1.0, 0.0)
+        reference = (0.0, 1.0)
+        selector.value = list(anchor)
+        problem.solve(solver=cp.CLARABEL)
+        baseline = tuple(
+            float(constraint.dual_value) for constraint in constraints
+        )
+        original_solve = dual_selection._solve_conic_lp
+        phase_shapes = []
+
+        def observe_phase(
+            phase_selector,
+            objective,
+            *,
+            deadline,
+            feasibility_tolerance,
+        ):
+            phase_shapes.append(
+                (
+                    int(phase_selector.matrix.shape[1]),
+                    len(phase_selector.dual_scales),
+                    int(np.count_nonzero(objective)),
+                    float(objective[-1]),
+                )
+            )
+            return original_solve(
+                phase_selector,
+                objective,
+                deadline=deadline,
+                feasibility_tolerance=feasibility_tolerance,
+            )
+
+        with patch.object(
+            dual_selection,
+            "_solve_conic_lp",
+            side_effect=observe_phase,
+        ):
+            selection = dual_selection.select_conic_kkt_reference_cut(
+                problem,
+                selector,
+                y_anchor=anchor,
+                y_reference=reference,
+                block_sizes=(2,),
+                baseline_coefficients=baseline,
+                baseline_constant=0.0,
+                primal_objective=float(problem.value),
+                source_dual_objective=float(problem.value),
+                reference_id="reference_first_without_epigraph",
+                selection_order="reference_dual_feasible",
+            )
+
+        self.assertTrue(selection.success)
+        self.assertEqual(len(phase_shapes), 2)
+        self.assertEqual(phase_shapes[0][0], phase_shapes[0][1])
+        self.assertGreater(phase_shapes[0][2], 0)
+        self.assertNotEqual(phase_shapes[0][3], 1.0)
+        self.assertEqual(phase_shapes[1][0], phase_shapes[1][1] + 1)
+        self.assertEqual(phase_shapes[1][2], 1)
+        self.assertEqual(phase_shapes[1][3], 1.0)
+        self.assertFalse(selection.secondary_objective_fallback)
+        self.assertEqual(
+            selection.reference_first_solver_status,
+            "optimal",
+        )
+
+    def test_dual_feasible_primary_failure_returns_no_row_or_fallback(self):
+        selector = cp.Parameter(2, name="selector_primary_failure")
+        x = cp.Variable(name="x_primary_failure")
+        constraints = (x >= selector[0], x >= selector[1])
+        problem = cp.Problem(cp.Minimize(x), constraints)
+        anchor = (1.0, 0.0)
+        reference = (0.0, 1.0)
+        selector.value = list(anchor)
+        problem.solve(solver=cp.CLARABEL)
+        baseline = tuple(
+            float(constraint.dual_value) for constraint in constraints
+        )
+        phase_widths = []
+
+        def fail_primary(
+            phase_selector,
+            _objective,
+            *,
+            deadline,
+            feasibility_tolerance,
+        ):
+            del deadline, feasibility_tolerance
+            width = int(phase_selector.matrix.shape[1])
+            phase_widths.append((width, len(phase_selector.dual_scales)))
+            return SimpleNamespace(
+                status="NumericalError",
+                x=np.zeros(width),
+                obj_val=0.0,
+                obj_val_dual=1.0,
+                r_prim=0.0,
+                r_dual=0.0,
+            )
+
+        with patch.object(
+            dual_selection,
+            "_solve_conic_lp",
+            side_effect=fail_primary,
+        ):
+            selection = dual_selection.select_conic_kkt_reference_cut(
+                problem,
+                selector,
+                y_anchor=anchor,
+                y_reference=reference,
+                block_sizes=(2,),
+                baseline_coefficients=baseline,
+                baseline_constant=0.0,
+                primal_objective=float(problem.value),
+                source_dual_objective=float(problem.value),
+                reference_id="forced_primary_failure",
+                selection_order="reference_dual_feasible",
+            )
+
+        self.assertFalse(selection.success)
+        self.assertEqual(
+            selection.failure_reason,
+            "reference_first_not_solved",
+        )
+        self.assertEqual(len(phase_widths), 1)
+        self.assertEqual(phase_widths[0][0], phase_widths[0][1])
+        self.assertIsNone(selection.coefficients)
+        self.assertIsNone(selection.constant)
+        self.assertFalse(selection.secondary_objective_fallback)
+        self.assertEqual(
+            selection.reference_first_solver_status,
+            "numericalerror",
+        )
+
     def test_dual_feasible_reference_can_leave_the_source_optimal_face(self):
         selector = cp.Parameter(2, name="selector_transfer")
         x = cp.Variable(name="x_transfer")
@@ -368,6 +506,16 @@ class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
                 reference_id="pure_1_1",
                 bounds=cls.bounds,
             )
+            cls.dual_feasible_bundle = (
+                solve_matpower_perspective_reference_cut(
+                    cls.study,
+                    cls.anchor,
+                    cls.reference,
+                    reference_id="dual_feasible_pure_1_1",
+                    bounds=cls.bounds,
+                    selection_order="reference_dual_feasible",
+                )
+            )
         cls.truth = {
             taps: solve_matpower_kocuk_node(
                 cls.study,
@@ -450,6 +598,23 @@ class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
 
     def test_selected_cut_is_valid_at_fractional_product_simplex_core(self):
         selected = self.bundle.selected_cut.value(self.uniform)
+        self.assertLessEqual(
+            selected,
+            self.uniform_recourse.primal_objective + 5e-4,
+        )
+
+    def test_dual_feasible_cut_is_valid_at_every_pure_tap_and_core(self):
+        bundle = self.dual_feasible_bundle
+        self.assertEqual(bundle.status, "PASS")
+        self.assertTrue(bundle.selection.success)
+        self.assertFalse(bundle.selection.secondary_objective_fallback)
+        for taps, truth in self.truth.items():
+            with self.subTest(taps=taps):
+                value = bundle.selected_cut.value(
+                    self.layout.encode(taps)
+                )
+                self.assertLessEqual(value, truth + 5e-4)
+        selected = bundle.selected_cut.value(self.uniform)
         self.assertLessEqual(
             selected,
             self.uniform_recourse.primal_objective + 5e-4,

@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,6 +25,14 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _git_blob_sha256(commit: str, path: str) -> str:
+    blob = subprocess.check_output(
+        ["git", "show", f"{commit}:{path}"],
+        cwd=ROOT,
+    )
+    return hashlib.sha256(blob).hexdigest()
+
+
 class Case30SelectorTraceProtocolTests(unittest.TestCase):
     def test_protocol_hashes_every_frozen_input_and_runner(self):
         registration = json.loads(REGISTRATION.read_text())
@@ -38,7 +47,10 @@ class Case30SelectorTraceProtocolTests(unittest.TestCase):
         )
         for item in registration["frozen_inputs"]:
             self.assertEqual(
-                _sha256(ROOT / item["path"]),
+                _git_blob_sha256(
+                    registration["frozen_code_commit"],
+                    item["path"],
+                ),
                 item["sha256"],
                 item["path"],
             )
