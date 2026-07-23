@@ -1,0 +1,202 @@
+{
+  "schema_version": "case30_13tap_pressure_continuation_ac_funnel_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "TRAIN_CASE_DESIGN_PRESSURE_FUNNEL_NOT_M_CLOSURE",
+  "experiment_question": "At the clean cycle placement (0,5), can a total-load-preserving continuation of profile A make a far tap beat both zero and the best sampled inner tap strongly enough to justify one unchanged-V4 M preflight?",
+  "evidence_role": {
+    "gap_filled": "The V2 reference preflight passed every reference, leaf, strict-Luo, integrated-Kocuk-Luo, gap, and nonenumeration diagnostic, but selected tap (3,1), only 7.5 degrees. This stage targets only the remaining case-design problem: moving the actual optimum away from the inner tap region without changing theory, solver ownership, network data, or PST cost.",
+    "success_authorizes": "one separately frozen unchanged-V4 M preflight at the selected TRAIN pressure",
+    "does_not_prove": [
+      "global discrete optimality",
+      "formal Kocuk-Luo closure",
+      "certified economic benefit",
+      "formal holdout performance"
+    ]
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "v2_provenance": {
+    "path": "results/experiments/case30_13tap_alternative_placement_funnel_v2.json",
+    "sha256": "2c3061f1c611d234494a601ba65d08ddef7a62450019bb944723fdcd61d7ca07",
+    "permitted_design_information": [
+      "placement (0,5) has clean reference and leaf accounting",
+      "V2 TRAIN M selected tap (3,1), below the four-index far gate"
+    ],
+    "forbidden_formal_information": "No V2 tap, objective, bound, AC state, master point, or cut may enter a future formal M."
+  },
+  "source_profile": {
+    "source_index": 1,
+    "name": "congestion_profile_a",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "continuation_definition": "f_i(alpha) = 1 + alpha * (f_i(profile_A) - 1)",
+    "active_and_reactive_rule": "the same multiplier is applied to Pd and Qd at each bus",
+    "total_active_load_rule": "exactly preserve the original case total active load up to 1e-8 MW"
+  },
+  "fixed_placement_and_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "pst_count": 2,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "pst_on_cycle": true,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "candidate_pressures": [
+    {
+      "alpha": 1.2,
+      "factor_sha256": "bdada3b8613469543cb92d5dbac44ba1c254c5843839dcbc810425607cac099e",
+      "scenario_set_fingerprint": "cd75b6e653703deaad9e2e9bdb22cd75f3c374fdc5882df89739776940743add"
+    },
+    {
+      "alpha": 1.4,
+      "factor_sha256": "e268770e5abf0caccceab723eee2f6fd1555d9f9204b8bb1cb4fe8fbd1676636",
+      "scenario_set_fingerprint": "1027bf219393cc8a8cf388b4a53de4bf08b7e18c01983c8a53639f2371915c60"
+    },
+    {
+      "alpha": 1.6,
+      "factor_sha256": "746ceb897b2de0b4d20511359efadb92c663f217c68b540929bca0ded5c84119",
+      "scenario_set_fingerprint": "ca06de281141692ea82140f5c93523374b248eb1005ffa993f9eda7b2c64b832"
+    },
+    {
+      "alpha": 1.8,
+      "factor_sha256": "db6856217dde33cbbc0f451fbe1e0f1b1342dd99b19b0f85db81e92fe5860b0e",
+      "scenario_set_fingerprint": "f5d099029423cef0be28638cca44330f8032bdfa0169fe621d9ae5f624964bd7"
+    }
+  ],
+  "ac_screen": {
+    "workers": 4,
+    "short_time_limit_seconds": 30.0,
+    "confirmation_time_limit_seconds": 300.0,
+    "relative_gap_tolerance": 0.05,
+    "confirmation_pressure_count": 2,
+    "probe_tap_vectors": [
+      [-6, 0], [-5, 0], [-4, 0], [-3, 0], [-2, 0], [-1, 0],
+      [0, 0],
+      [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0],
+      [0, -6], [0, -5], [0, -4], [0, -3], [0, -2], [0, -1],
+      [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+      [2, 1], [-2, -1], [2, -1], [-2, 1],
+      [3, 1], [-3, -1], [3, -1], [-3, 1],
+      [4, 1], [-4, -1], [4, -1], [-4, 1],
+      [5, 2], [-5, -2], [5, -2], [-5, 2],
+      [6, 2], [-6, -2], [6, -2], [-6, 2]
+    ],
+    "probe_policy": "45 fixed axial and directional-ray vectors per zero-feasible pressure; no 13x13 Cartesian materialization",
+    "confirmation_policy": "rank by sampled far-over-inner objective margin, then confirm zero, far, and inner from cross warm starts for the top two pressures"
+  },
+  "training_acceptance": {
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_relative_improvement": 0.05,
+    "minimum_far_over_inner_margin": 0.005,
+    "minimum_cheap_generation_increase_mw": 2.0,
+    "minimum_expensive_generation_decrease_mw": 2.0,
+    "minimum_top_branch_flow_change_mva": 10.0,
+    "require_zero_original_ac_physical": true,
+    "require_far_and_inner_original_ac_physical": true,
+    "require_zero_worker_failures": true
+  },
+  "formal_holdout_rule": {
+    "status": "RULE_FROZEN_BEFORE_TRAINING_NOT_YET_EXECUTED",
+    "definition": "alpha_formal = 1 + 0.98 * (alpha_train - 1)",
+    "shrink_weight": 0.98,
+    "role": "TEST",
+    "candidate_map": [
+      {
+        "training_alpha": 1.2,
+        "formal_alpha": 1.196,
+        "formal_factor_sha256": "9fa5bd4b50d0269b654b11bbd3bcd7d30e28c4315ea177277605ec3a7f352c2b",
+        "formal_scenario_set_fingerprint": "169ced40ce90b4db316419b3e71d1f05722698a3fdeab41e2f1769c878e7535d"
+      },
+      {
+        "training_alpha": 1.4,
+        "formal_alpha": 1.392,
+        "formal_factor_sha256": "8e3f9a33f7a325a224f4327c0f5189d3ee8019c412d3968db2863bca534b2b00",
+        "formal_scenario_set_fingerprint": "5b6fae4a0e86c7aa2ffde5ae91a07b3c2d6a50606e44f2958596405e15e42a2d"
+      },
+      {
+        "training_alpha": 1.6,
+        "formal_alpha": 1.588,
+        "formal_factor_sha256": "d6b001e3db4f9a0b58061ea6b78a442cd61aad74b9a343458083f115512164bc",
+        "formal_scenario_set_fingerprint": "0f4aa895659bb33e9e493160516924c56b2fa18efc1b15ae82ebab159de5d8e3"
+      },
+      {
+        "training_alpha": 1.8,
+        "formal_alpha": 1.784,
+        "formal_factor_sha256": "a5b30940a438026c786952a94066451a55d7c786c004c18dfaea972c95cb7591",
+        "formal_scenario_set_fingerprint": "49a76628d0288a57a4f4e98c75a165098e393edb9f31243ae69ca4c89c5e8420"
+      }
+    ]
+  },
+  "selection_rule": {
+    "stage_1": "solve zero tap at all four frozen pressures and discard pressures whose zero tap is not original-AC physical",
+    "stage_2": "on retained pressures solve only the 45 frozen probe vectors",
+    "stage_3": "cross-warm confirm the top two sampled far-over-inner margins",
+    "winner": "first confirmed pressure ordered by far-over-inner margin, then zero-to-far improvement, then lower alpha",
+    "if_none": "freeze NO_GO and do not run M",
+    "no_post_run_retuning": true
+  },
+  "information_firewall": {
+    "future_train_M_may_read": [
+      "placement (0,5)",
+      "selected TRAIN alpha and factor row",
+      "unchanged V4 solver configuration"
+    ],
+    "future_formal_M_may_read": [
+      "placement (0,5)",
+      "the preregistered holdout factor generated by the frozen shrink rule",
+      "public network and frozen 13-position physics"
+    ],
+    "future_formal_M_may_not_read": [
+      "AC-screen tap vectors, objectives, bounds, or states",
+      "TRAIN M tap, objective, bound, master point, or cut",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "stopping_rule": {
+    "NO_GO": "freeze the AC result; do not spend an M preflight budget",
+    "GO": "freeze the selected pressure and create a separate unchanged-V4 M preflight preregistration before solving",
+    "formal_execution": "forbidden in this stage"
+  },
+  "frozen_inputs": [
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "results/experiments/case30_13tap_alternative_placement_funnel_v2.json",
+      "sha256": "2c3061f1c611d234494a601ba65d08ddef7a62450019bb944723fdcd61d7ca07"
+    },
+    {
+      "path": "experiments/run_case30_13tap_alternative_placement_funnel.py",
+      "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_pressure_continuation_ac_funnel.py",
+    "sha256": "e75b7ed0aebbaa691c93c7e24e71c4dfb7931fd9141ac1ddb80295fa45ae4d89"
+  },
+  "output": "results/experiments/case30_13tap_pressure_continuation_ac_funnel_v1.json"
+}

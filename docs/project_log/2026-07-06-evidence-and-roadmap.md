@@ -6037,3 +6037,30 @@ large run for a valid decomposition.
   total-load profile to push the actual M-selected tap beyond 10 degrees while
   retaining zero-tap feasibility and clean reference/leaf certificates. No
   solver or model change is justified by V2.
+
+## 2026-07-23 Case30 Pressure-Continuation AC Preregistration
+
+- The remaining case bottleneck is now isolated: placement `(0,5)` gives a
+  clean unchanged-V4 reference/leaf path, but its TRAIN M tap `(3,1)` reaches
+  only `7.5 degrees`. Running the already frozen weaker holdout would therefore
+  spend 7,200 seconds on a low-probability far-tap claim.
+- The pressure continuation changes only the permitted load distribution. For
+  frozen profile-A factors `f_i^A`, candidate rows obey
+  `f_i(alpha) = 1 + alpha (f_i^A - 1)` for
+  `alpha in {1.2, 1.4, 1.6, 1.8}`. Because profile A redistributes but does not
+  change total load, every continuation row retains `283.4 MW`; topology,
+  line data, generators, costs, `(0,5)` placement, 13 positions, and zero PST
+  cost remain unchanged.
+- Original AC first checks zero feasibility, then evaluates 45 frozen axial
+  and directional-ray taps rather than 169 Cartesian vectors. A candidate
+  must have a physical tap of at least four indices, at least `5%` improvement
+  over zero, at least `0.5%` improvement over the best sampled inner tap, and
+  the preregistered congestion-transfer diagnostics. Only the top two pressure
+  rows receive cross-warm 300-second confirmation.
+- A GO authorizes exactly one separately preregistered unchanged-V4 TRAIN M
+  preflight. It is not M closure. The future formal TEST factor is already
+  determined by `alpha_TEST = 1 + 0.98(alpha_TRAIN - 1)`; all four possible
+  hashes are frozen. No AC-screen or TRAIN-M tap, objective, bound, state,
+  master point, or cut may enter the formal master.
+- Preregistration SHA-256 is `09934f4a...d32e3`; runner SHA-256 is
+  `e75b7ed0...e4d89`. Four protocol tests pass before execution.
