@@ -1,0 +1,9 @@
+{
+  "authorization": "GO",
+  "formal_ac_gate_sha256": "1f6106a22cd38724644f5985a493322c94ee009b68dba50ae50ac007fa13b46c",
+  "information_release": "BOOLEAN_GO_AND_HASHES_ONLY",
+  "preregistration_sha256": "037289149105c413c50fe192b7f18d67c552600d02a9875432c28b0e1078d600",
+  "scenario_set_artifact_sha256": "fe2daf8b99f4106060999a10a2184eb456b9e1e148377b5a94a27229ad0a9cb1",
+  "scenario_set_fingerprint": "b92c34215be7c4594bfe8c63608d7d3f2b8e322b81a5f3aa377de04b0aea1367",
+  "schema_version": "case14_13tap_zero_infeasible_formal_go_gate_v2"
+}

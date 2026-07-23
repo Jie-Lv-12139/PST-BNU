@@ -4168,3 +4168,20 @@ provides an early feasible anchor and an objective separation larger than the
 two-percent M target.  A second placement, branches \((0,7,11,14)\), also
 passes with \(2.413445\%\) separation; the former is selected by the
 preregistered ranking rule.
+
+The independent three-scenario formal gate for this placement passes.  Five of
+the first sixteen postzero master vectors are robustly AC feasible, including
+the second postzero vector \((0,-1,0,0)\).  The far robust upper bound is
+\(3296.023478\), while the best registered early robust upper and lower bounds
+are \(3391.984558\) and \(3385.935443\).  Consequently,
+
+\[
+ {3391.984558-3296.023478\over3391.984558}=2.829054\%,
+\qquad
+ 3385.935443-3296.023478=89.911965>0.
+\]
+
+Thus the far advantage survives the formal scenarios and AC certification
+uncertainty.  The expected M startup is now zero no-good, one additional
+infeasible early no-good, then a physical low-order anchor from which the
+unchanged Kocuk-Luo cut families can activate.

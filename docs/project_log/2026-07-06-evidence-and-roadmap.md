@@ -4508,6 +4508,20 @@ large run for a valid decomposition.
   advantage larger than the two-percent target.  The unopened formal profile
   is fixed at alpha `1.0081` with placement `(0,2,5,9)`; a fresh formal
   scenario set and formal AC gate must still pass before M V2 is authorized.
+- The independently frozen V2 formal set uses seed `2026072303`, three
+  total-preserving scenarios, and fingerprint `b92c3421...1367`.  Its formal
+  AC gate returns `GO`: zero is infeasible in all three scenarios, the far tap
+  is physical in all three, and five of the first sixteen postzero master taps
+  are robustly feasible.  The first robust anchor appears at the second
+  postzero vector `(0,-1,0,0)`.
+- The far robust upper bound is `3296.023478`; the best registered early robust
+  upper/lower bounds are `3391.984558/3385.935443`.  Observed far advantage is
+  `2.829054%`, and the conservative lower-minus-upper dominance margin is
+  `89.911965`.  Every registered formal gate passes with zero worker failures.
+- M V2 is therefore justified rather than speculative.  It may read only the
+  factor-only V2 scenario set and Boolean GO/hash artifact.  The V2 runner
+  must checkpoint the benchmark before any selected-tap audit and must
+  serialize a clean PARTIAL result if no incumbent exists.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
