@@ -7263,3 +7263,29 @@ large run for a valid decomposition.
   `58c910a2...80b2`, `a657ae34...87af`, and `c243226c...30a`.
   The monitor-snapshot CSV SHA-256 is `322c53c6...7377` and explicitly states
   that it is not a complete internal solver trajectory.
+
+## 2026-07-24 Dual-Recipient Case30 V7 FORMAL Backup Freeze
+
+- The next queue item is the independently frozen dual-recipient FORMAL factor
+  at total-load share `12.25%`. It sends load toward buses 2 and 5 with
+  fixed weights `0.75/0.25`; its factor SHA-256 is
+  `5e0801b1...04b25`. The optimizer encoding is `INTEGRATION`, with corrected
+  full scenario-set fingerprint `2a5f702b...573f9`.
+- This is not a rerun of the stopped single-recipient factor. Its maximum
+  multiplier is `2.0669` rather than `2.7869`, and the factor was frozen
+  before any TRAIN outcome. The FORMAL runtime receives only the sanitized
+  multiplier row, Boolean/hash gate, public physical protocol/network, and
+  frozen code.
+- Runtime source tests forbid loading either dual-recipient TRAIN result, the
+  predecessor FORMAL result/protocol, AC-screen state, or Cartesian truth.
+  The Boolean gate contains only hashes, Booleans, and authority; it contains
+  no taps, bounds, gaps, cuts, failure reasons, objective values, or AC state.
+- Budget and scientific conjunction are unchanged: `14,400 s` M with
+  `2,880 s` certificate reserve, two `1,200 s` AC audits, sub-one-percent
+  gap, exactly six clean reference rounds, final spatial PASS, at least one
+  `10`-degree tap, at least `5%` AC improvement, benefit at least five times
+  certified gap, zero defects, and no more than `50%` combined access.
+- Six backup-specific protocol tests and all predecessor result/protocol tests
+  pass. Protocol, runner, and Boolean-gate SHA-256 values are
+  `5d839fbc...e0111`, `a5e7d019...f9913`, and
+  `3e2c936b...e3a46`. This is a launch freeze, not completion evidence.

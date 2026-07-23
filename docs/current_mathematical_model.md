@@ -4937,3 +4937,10 @@ irreversibly false. The run is stopped before final spatial certification and
 before the two independent original-AC audits. Its far incumbent and
 nonenumerative access count are therefore diagnostics only; they provide
 neither a certified objective interval nor evidence of physical PST benefit.
+
+The independent dual-recipient FORMAL backup changes only the exogenous
+single-scenario load multiplier row. It preserves the same first-stage
+13-position variables, \(2.5^\circ\) step, zero direct PST cost, AC recourse,
+Luo master, Kocuk spatial relaxation, parametric OBBT, valid dual-cut rules,
+resource budgets, and publication conjunction. No predecessor tap, bound,
+cut, failure reason, or AC state enters this second FORMAL master.

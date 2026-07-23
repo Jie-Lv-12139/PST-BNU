@@ -1,0 +1,36 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_reference_lexicographic_v7_formal_release_gate_v1",
+  "status": "BACKUP_FORMAL_PROTOCOL_FREEZE_AUTHORIZED",
+  "claim_scope": "BOOLEAN_AND_HASH_ONLY_NO_OPTIMIZER_STATE",
+  "algorithm_gate": {
+    "path": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_release_gate.json",
+    "sha256": "61cb3137c6c33ee12326228fd0369ee6218c6aa15e8698cf2e7ec8f4d02dbec1",
+    "v7_two_reference_gate_passed": true
+  },
+  "queue_predecessor": {
+    "formal_protocol_sha256": "b24ad8bcccf94783c2dc28fbb725672b45d891f33063d7d2d6db8d029a4952ba",
+    "no_go_manifest_sha256": "28a1a3ab6dbed1d360c28afb06d48d543639766ad2e994d5777a4ebc88ad884b",
+    "predecessor_passed": false,
+    "predecessor_comparator_authorized": false,
+    "independent_backup_branch_authorized": true
+  },
+  "backup_eligibility": {
+    "formal_factor_was_frozen_before_train_outcome": true,
+    "physical_domain_is_two_pst_thirteen_positions_at_2p5_degrees": true,
+    "direct_tap_cost_is_zero": true,
+    "runtime_may_read_train_or_predecessor_formal_state": false,
+    "case14_negative_mechanisms_are_not_reopened": true
+  },
+  "information_firewall": {
+    "gate_contains_taps_bounds_gaps_cuts_or_solver_state": false,
+    "gate_contains_train_objectives_or_ac_states": false,
+    "gate_contains_predecessor_failure_reasons": false,
+    "gate_contains_only_hashes_booleans_and_authority": true
+  },
+  "authority": {
+    "backup_formal_protocol_freeze_authorized": true,
+    "unfrozen_backup_formal_run_authorized": false,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}
