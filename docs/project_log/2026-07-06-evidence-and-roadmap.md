@@ -5960,3 +5960,30 @@ large run for a valid decomposition.
   SHA-256 `68be00ee...a68587`. Five protocol tests pass. No mathematical model
   document changes because this is a case/placement split under the already
   frozen model.
+
+## 2026-07-23 Case30 Alternative-Placement Funnel V1 Result
+
+- V1 completed in `3877.2616 s` with zero AC worker failures. Three placements
+  pass every original-AC training gate: `(0,2)`, `(0,4)`, and `(0,5)`. Their
+  matched best tap is `(4,0)` and the matched feasible objective falls from
+  `8225.796719` at zero to `6727.221116`, an `18.2180%` incumbent
+  improvement. Cheap bus1 generation increases `52.04 MW`, expensive bus2
+  generation falls `47.09 MW`, and the largest top-corridor flow change is
+  `60.20 MVA`.
+- The two preregistered reference preflights expose complementary rather than
+  identical failures. Placement `(0,2)` completes all six rounds with zero
+  partition-reference failures, 27 fractional rows, and `52/169` combined
+  touches, but one leaf-parametric time limit leaves strict and integrated
+  status PARTIAL. Placement `(0,4)` has zero leaf-parametric time limits and
+  strict/integrated PASS with `43/169` touches, but one partition-reference
+  construction fails.
+- Consequently V1 is frozen `NO_GO`; no formal holdout M is opened. JSON and
+  Markdown SHA-256 values are `ad78a5c1...9b031` and
+  `ed1dca69...8158b`. This is stronger than another undifferentiated failure:
+  placement changes can independently remove either the reference defect or
+  the leaf timeout, so neither is universal to the 13-position domain.
+- The third AC-confirmed pair `(0,5)` was fixed in the original candidate list
+  but excluded from V1 reference work solely by the preregistered top-two cap.
+  A separate continuation may test exactly this one unused pair under the
+  unchanged preflight settings. It may not relax a gate, reuse training cuts,
+  or reopen `(0,2)`/`(0,4)` with more time.
