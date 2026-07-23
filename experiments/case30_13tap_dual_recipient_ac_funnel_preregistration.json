@@ -1,0 +1,119 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_ac_funnel_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "LOW_CONCENTRATION_DUAL_RECIPIENT_TRAIN_CASE_DESIGN_NOT_M_CLOSURE",
+  "experiment_question": "Can a sensitivity-ranked two-recipient load transfer retain a material far-tap AC margin while reducing the extreme bus-2 multiplier associated with repeated reference failures?",
+  "design_rationale": {
+    "observed_boundary": "The 15 percent bus-2-only row selects far tap (4,0), reaches 0.774 percent M gap, and passes strict/integrated theory, but has one reference construction and two reference selection failures. Its bus-2 multiplier is approximately 2.83.",
+    "fixed_direction": "allocate 75 percent of transferred MW to sensitivity-ranked bus 2 and 25 percent to second-ranked bus 5; remove total transferred MW pro rata from all other loaded buses",
+    "success_authorizes": "one separately preregistered unchanged-V4 M row only"
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "source_profile": {
+    "source_index": 1,
+    "name": "congestion_profile_a",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "total_active_load_mw": 283.4
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "candidate_transfers": [
+    {
+      "total_load_share": 0.125,
+      "shift_mw": 35.425,
+      "recipient_bus_2_weight": 0.75,
+      "recipient_bus_5_weight": 0.25,
+      "maximum_bus_multiplier": 2.0914198796033827,
+      "minimum_bus_multiplier": 0.6322303506230647,
+      "training_scenario_name": "case30_dual_recipient_share_0p125_train",
+      "factor_sha256": "e367550cf640d723a3f54dfdae2cde637e06a14d26722777622d467a6307ad5f",
+      "training_scenario_set_fingerprint": "6fbbcc79b7af4b340eeb0f038cb30e803bba9028edec86f2e0974acf382bc0fb",
+      "formal_total_load_share": 0.1225,
+      "formal_shift_mw": 34.7165,
+      "formal_scenario_name": "case30_dual_recipient_share_0.1225_formal",
+      "formal_factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+      "formal_scenario_set_fingerprint": "0699f2b0529175eb41b5cf6bc7c9ce69afa714bfdf2aea04961702843d8fa9a4"
+    },
+    {
+      "total_load_share": 0.15,
+      "shift_mw": 42.51,
+      "recipient_bus_2_weight": 0.75,
+      "recipient_bus_5_weight": 0.25,
+      "maximum_bus_multiplier": 2.3362931514927836,
+      "minimum_bus_multiplier": 0.5973621593527927,
+      "training_scenario_name": "case30_dual_recipient_share_0p15_train",
+      "factor_sha256": "f9a978f742a22dac374eaf54a09763a5a6f355828a1fecd43b8c9bfed496cbe4",
+      "training_scenario_set_fingerprint": "5bdcbebcbd8dacb826aeb554cfa3635a42fbe53f5bed5490dc2c822e54419243",
+      "formal_total_load_share": 0.147,
+      "formal_shift_mw": 41.6598,
+      "formal_scenario_name": "case30_dual_recipient_share_0.1470_formal",
+      "formal_factor_sha256": "74b75b4af8703cae5ff1fa699b1d63fa455f49332a803e52ec8146a43f2911e1",
+      "formal_scenario_set_fingerprint": "a28f057ed51f4d9b5b0c3edf7fa50e54d019ce2edf4ebfef01715f840a72bbb6"
+    }
+  ],
+  "ac_probe": {
+    "workers": 4,
+    "zero_time_limit_seconds": 60.0,
+    "probe_time_limit_seconds": 30.0,
+    "confirmation_time_limit_seconds": 300.0,
+    "relative_gap_tolerance": 0.05,
+    "probe_tap_vectors": [
+      [-6, 0], [-5, 0], [-4, 0], [-3, 0], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0],
+      [0, -6], [0, -5], [0, -4], [0, -3], [0, -2], [0, -1], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+      [2, 1], [-2, -1], [2, -1], [-2, 1], [3, 1], [-3, -1], [3, -1], [-3, 1], [4, 1], [-4, -1], [4, -1], [-4, 1],
+      [5, 2], [-5, -2], [5, -2], [-5, 2], [6, 2], [-6, -2], [6, -2], [-6, 2]
+    ]
+  },
+  "training_acceptance": {
+    "far_tap_minimum_index": 4,
+    "minimum_relative_improvement": 0.05,
+    "minimum_far_over_inner_margin": 0.025,
+    "minimum_cheap_generation_increase_mw": 2.0,
+    "minimum_expensive_generation_decrease_mw": 2.0,
+    "minimum_top_branch_flow_change_mva": 10.0,
+    "require_zero_worker_failures": true
+  },
+  "selection_rule": {
+    "winner": "lowest total-load share passing all confirmed AC gates",
+    "if_none": "freeze NO_GO and do not run M",
+    "no_post_run_retuning": true
+  },
+  "formal_holdout_rule": {
+    "shrink_weight": 0.98,
+    "definition": "f_formal = f_profile_A + 0.98 * (f_selected_TRAIN - f_profile_A)",
+    "execution_in_this_stage": "forbidden"
+  },
+  "information_firewall": {
+    "future_formal_M_may_not_read": [
+      "AC taps, objectives, states, or rankings",
+      "TRAIN M taps, bounds, master points, or cuts",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "frozen_inputs": [
+    {"path": "experiments/pst_13tap_physical_preregistration_v1.json", "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"},
+    {"path": "results/experiments/case30_13tap_transfer_reliability_m_continuation_v1.json", "sha256": "de1ba2f21cd0febf09060052b7e16553db85bb7dcdc3dfb5898a98481fceb400"},
+    {"path": "experiments/run_case30_13tap_transfer_reliability_ac_continuation.py", "sha256": "512b91361a78a5c40cd7551ae52a9a93fede5291cd9d1e3553cb611a8e3a716f"},
+    {"path": "experiments/run_case30_13tap_alternative_placement_funnel.py", "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"},
+    {"path": "data/pglib/v23.07/pglib_opf_case30_ieee.m", "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/matpower_uncertainty.py", "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"},
+    {"path": "src/pst_decomp/pst_13tap_physical.py", "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"}
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_dual_recipient_ac_funnel.py",
+    "sha256": "136328011160ec54c50be86628e7450be7e6835bc0110c167924d521130efbf5"
+  },
+  "output": "results/experiments/case30_13tap_dual_recipient_ac_funnel_v1.json"
+}

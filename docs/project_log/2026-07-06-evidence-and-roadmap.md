@@ -6256,3 +6256,20 @@ large run for a valid decomposition.
   `cef9cb7b...84fbe`. The formal 14.7% TEST factor remains unopened. Per the
   frozen stopping rule, no more transfer selection, time expansion, or solver
   change is made in this campaign.
+
+## 2026-07-23 Case30 Dual-Recipient AC Funnel Preregistration
+
+- A new case-direction campaign targets concentration rather than scalar
+  transfer size. Frozen sensitivity ranks bus 2 first and bus 5 second. Each
+  candidate sends 75% of transferred MW to bus 2 and 25% to bus 5, removing
+  the same total pro rata from all other loaded buses. Total load remains
+  `283.4 MW`; network, generation, costs, PST placement, taps, and zero cost
+  are unchanged.
+- Candidate shares are `12.5%` and `15%`. Their maximum multipliers are
+  `2.0914` and `2.3363`, versus about `2.83` for the single-recipient 15% row.
+  Both receive the same 45-vector AC probe and confirmation. GO requires a
+  `2.5%` sampled far-over-inner margin, at least 5% benefit, physical mechanism,
+  and zero worker failures; the lowest passing share wins.
+- Formal 0.98-shrunk hashes for both candidates are frozen and unexecuted. GO
+  can authorize one unchanged-V4 M only. Preregistration SHA-256 is
+  `d9be34b6...57730`; runner SHA-256 is `13632801...efbf5`.
