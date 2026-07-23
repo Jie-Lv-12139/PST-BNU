@@ -4952,3 +4952,38 @@ failures. Thus two independent FORMAL measures reproduce the higher-level
 later-round reference blocker, although their exact numerical reason multisets
 are different. Neither interrupted row supplies a final spatial certificate
 or independent original-AC benefit audit, and neither is a completed case.
+
+### Post-FORMAL V7 trace boundary
+
+The next registered task is observational and makes no change to this model.
+For `reference_dual_feasible`, it labels and records the two existing conic
+programs exactly:
+
+\[
+\begin{aligned}
+z^{\rm ref}
+&\in\arg\max_{z\in\mathcal D(y^a)}
+       q(y^{\rm ref};z),\\
+z^{\rm sel}
+&\in\arg\min_{z\in\mathcal D(y^a)}
+       \lVert \alpha(z)\rVert_\infty
+\quad\text{s.t.}\quad
+q(y^{\rm ref};z)\ge
+q(y^{\rm ref};z^{\rm ref})-\varepsilon_{\rm ref}.
+\end{aligned}
+\]
+
+The first program has no \(L_\infty\) epigraph; the second minimizes that norm
+only on the certified reference-optimal face. The observer records solver and
+postsolve certificates and applies the identity map to every input and output.
+It does not accept an uncertified row, relax a tolerance, invoke a fallback,
+or alter a cut, bound, tap, or branching decision.
+
+This diagnostic can support only a later mathematical choice. A solver-scale
+reformulation would still require equivalence proof, focused tests, and a new
+freeze. If the optional reference strengthening cannot return certified rows,
+a separately frozen baseline-only strict-Luo arm may be studied because the
+Luo validity argument rests on valid optimal node duals, not on a Pareto
+selector. That arm must not be introduced as an in-run fallback and must still
+meet every spatial, AC, gap, far-tap, benefit, and nonenumeration publication
+gate.

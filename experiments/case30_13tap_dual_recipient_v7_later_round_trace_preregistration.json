@@ -1,0 +1,175 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_v7_later_round_trace_preregistration_v1",
+  "status": "FROZEN_BEFORE_DEVELOPMENT_TRACE",
+  "preregistered_at": "2026-07-24T02:30:00+08:00",
+  "claim_scope": "POST_FORMAL_DEVELOPMENT_OBSERVATION_ONLY",
+  "campaign_role": "MINIMUM_LATER_ROUND_NUMERICAL_DIAGNOSTIC_BEFORE_ANY_ALGORITHM_CHANGE_OR_NEW_FORMAL_RUN",
+  "experiment_question": "On the cheaper independent dual-recipient case30 factor, do the V7 later-round current-master reference-first and product-simplex-core dual-cone failures recur under identity instrumentation, and what exact Clarabel phase statuses, residuals, objective gaps, coefficient scales, and postsolve cone audits cause them?",
+  "evidence_gap_addressed": "The two stopped FORMAL arms establish only a shared later-round reference-blocker family. Their exact reason multisets differ, and neither retained raw V7 conic phase programs. A theory-pure repair decision therefore lacks the numerical evidence needed to distinguish solver scaling from failure of the optional reference strengthening.",
+  "why_compute_is_justified": "The source arm reached the target failures by reference round four in 317.7 seconds. Five bounded Luo iterations should capture four reference rounds for a small fraction of a 4-6 hour FORMAL budget, while preventing an unjustified long rerun or tolerance patch.",
+  "theory_boundary": {
+    "unchanged": [
+      "strict two-stage Luo-Mehrotra decomposition and valid leaf SOCP dual rows",
+      "solver-backed Kocuk spatial branching, valid inequalities, ordinary OBBT, and parameterized OBBT",
+      "13 zero-cost PST positions from -6 through 6 at 2.5 degrees per position",
+      "PST position as a first-stage discrete variable entering second-stage AC power flow",
+      "factorized master with no Cartesian tap materialization or exhaustive truth query",
+      "all solver inputs, tolerances, initial tap, and physical scenario of the frozen source arm"
+    ],
+    "instrumentation_only": [
+      "observe the existing selector call and existing Clarabel phase solver",
+      "correct trace labels to V7 phase 1 reference primary without Linf epigraph and phase 2 Linf minimization on the reference-optimal face",
+      "record summaries and return every original argument, solution, selection, cut, and control-flow decision unchanged"
+    ],
+    "forbidden": [
+      "no selector fallback, tolerance relaxation, retry, heuristic penalty, projection, or replacement row",
+      "no algorithm, FORMAL, case-closure, PST-benefit, comparator, or project-completion claim"
+    ]
+  },
+  "formal_source": {
+    "preregistration_path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+    "preregistration_sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+    "placement": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "optimizer_scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9"
+  },
+  "solver_configuration": {
+    "method": "M",
+    "relative_gap_tolerance": 0.01,
+    "max_iterations": 5,
+    "max_wall_seconds": 1200.0,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "initial_tap_vector": [
+      0,
+      0
+    ],
+    "require_branching_certificate": false,
+    "checkpoint_interval_seconds": 30.0
+  },
+  "success_gate": {
+    "minimum_reference_rounds": 4,
+    "required_failures": [
+      {
+        "key": "current_master:reference_first_not_solved",
+        "minimum_occurrences": 1
+      },
+      {
+        "key": "product_simplex_core:dual_cone_residual",
+        "minimum_occurrences": 1
+      }
+    ],
+    "each_failed_selection_requires": [
+      "at least one captured phase",
+      "nonempty matrix and scale summaries",
+      "raw status, primal residual, dual residual, and objective gap for every phase",
+      "unchanged returned selection including stationarity and cone audits when postsolve was reached"
+    ],
+    "missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0,
+    "solver_input_altered_by_trace": false
+  },
+  "stopping_rule": {
+    "normal": "stop after at most five completed Luo iterations, which permits four later reference rounds",
+    "wall": "stop at 1200 internal seconds; no continuation, retry, or retuning in this diagnostic",
+    "success": "archive the complete raw phase evidence and decide between a proved scale-equivalent formulation, a separately frozen strict-Luo baseline-only arm, or a genuine blocker",
+    "drift": "archive TRACE_INCOMPLETE_OR_DRIFT and make no numerical-cause claim"
+  },
+  "information_firewall": {
+    "runtime_may_read": [
+      "this post-FORMAL development preregistration",
+      "the sanitized frozen dual-recipient FORMAL preregistration",
+      "the public network, physical protocol, and hash-locked solver source"
+    ],
+    "runtime_may_not_read": [
+      "either FORMAL result, checkpoint, trajectory, manifest, tap, LB, UB, gap, cut, oracle, or solver state",
+      "any TRAIN result, objective, AC state, tap, cut, or checkpoint",
+      "any materialized 169-vector Cartesian truth"
+    ],
+    "required failure names are evaluated only after the unchanged solver returns": true,
+    "optimizer_receives_prior_failure_reason": false,
+    "optimizer_receives_prior_tap_bound_gap_cut_or_state": false
+  },
+  "runner": {
+    "path": "experiments/run_case30_13tap_dual_recipient_v7_later_round_trace.py",
+    "sha256": "a0ba81016320ebf2125ee19eefda35bf5493e606fd1987025171d7eea4ed96f3"
+  },
+  "output": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.json",
+  "checkpoint": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.checkpoint.json",
+  "frozen_code_commit": "7b93a5fb39fdad31e5be0330089c35d583d84150",
+  "frozen_inputs": [
+    {
+      "path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+      "sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111"
+    },
+    {
+      "path": "experiments/run_case30_13tap_dual_recipient_reference_lexicographic_v7_formal.py",
+      "sha256": "a5e7d01908b1a71357b650de89473c71b70a1fac38b6441373fca0a0ddef9913"
+    },
+    {
+      "path": "experiments/run_case30_13tap_selector_trace.py",
+      "sha256": "7542070c5f8f503c85ab7c0536207f48086afb91a942c4ce765f73faa1bb5d48"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "df6eb98658cd57ff99d348bb6a20368452e30bb8173175efbee8135717ee328e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    }
+  ],
+  "post_result_authority": {
+    "algorithm_change_authorized": false,
+    "formal_rerun_authorized": false,
+    "baseline_only_preflight_authorized_only_after_trace_adjudication": true,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}

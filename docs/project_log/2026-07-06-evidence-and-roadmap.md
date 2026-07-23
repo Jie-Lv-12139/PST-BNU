@@ -7335,3 +7335,29 @@ large run for a valid decomposition.
   `ea5e3fe6...bc0d9`. It labels all original-AC/final-spatial/comparator rows
   `NOT_RUN` or unauthorized and explicitly keeps case/project completion
   false.
+
+## 2026-07-24 V7 Later-Round Numerical Trace Freeze
+
+- The campaign does not treat the prior `PARTIAL_NO_GO` rows as project
+  completion. The remaining decision-critical contradiction is that V7 passes
+  two reference rounds in its frozen regression but loses certified
+  reference rows at rounds four or five on two independent FORMAL factors.
+- One post-FORMAL development trace is frozen on the cheaper dual-recipient
+  factor. It changes no solver argument or return value and may read only the
+  sanitized factor protocol, public network/physical protocol, and hash-locked
+  code. It may not read either FORMAL result/checkpoint/trajectory, any TRAIN
+  result, or Cartesian tap truth.
+- The task is bounded at five Luo iterations, `1,200 s`, four cores, 31
+  spatial nodes, and no final-certificate phase. Its value is to retain the
+  raw Clarabel status, residual, objective-gap, matrix/scale summaries, and
+  returned postsolve cone audit for the actual later-round failures before
+  any algorithm change is considered.
+- Success requires at least four reference rounds, at least one
+  `current_master:reference_first_not_solved` and one
+  `product_simplex_core:dual_cone_residual`, complete phase evidence, and zero
+  missing dual leaves/rows. A different or incomplete trace is archived as
+  drift; there is no retry or tolerance change.
+- Protocol and identity-observer runner SHA-256 values are
+  `2529dc23...e2c5` and `a0ba8101...96f3`. Six protocol, firewall, fingerprint,
+  realistic-PST, phase-label, and adjudication tests pass. This is a diagnostic
+  freeze only; it cannot establish FORMAL closure or PST benefit.
