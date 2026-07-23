@@ -6866,3 +6866,8 @@ large run for a valid decomposition.
   `5e2acdd9...3b47df`. No formal output from the runner existed, so the
   adjudication JSON/Markdown explicitly records every unrun gate as `NOT_RUN`
   or `NOT_ESTABLISHED`.
+- Campaign manifest SHA-256 is `fd5075b8...4f07f1b`. It freezes the AC funnel,
+  dual-recipient M, single-recipient FORMAL attempt, protocol/factor
+  fingerprints, raw progress artifacts, unrun certificate/AC/comparator rows,
+  early-stop basis, and Git commit chain. Campaign status is
+  `CAMPAIGN_STOPPED_ON_REPRODUCED_REFERENCE_BLOCKER`, not complete.

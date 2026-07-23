@@ -1,0 +1,110 @@
+{
+  "schema_version": "case30_13tap_campaign_manifest_v1",
+  "status": "CAMPAIGN_STOPPED_ON_REPRODUCED_REFERENCE_BLOCKER",
+  "project_or_case_complete": false,
+  "publication_claim": "PARTIAL_ONLY",
+  "physical_protocol": {
+    "network": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "phase_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0
+  },
+  "decision_queue": [
+    {
+      "stage": "dual_recipient_original_ac_funnel",
+      "status": "TRAIN_AC_GO",
+      "artifact": "results/experiments/case30_13tap_dual_recipient_ac_funnel_v1.json",
+      "sha256": "a3de76e62c9b7fefdf4bd76324dae379f3fa41e0955219584f804ef796665f51",
+      "key_result": "tap (4,0), 20.7063 percent zero-to-far improvement, 2.6535 percent far-over-inner margin"
+    },
+    {
+      "stage": "dual_recipient_train_m_preflight",
+      "status": "PARTIAL_NO_GO",
+      "artifact": "results/experiments/case30_13tap_dual_recipient_m_preflight_v1.json",
+      "sha256": "05aaa6dd6acfd2c89ce954d91d0007d461a23c27d961603cff7934f105a09577",
+      "key_result": "tap (4,0), 1.909585 percent gap, strict/integrated PASS, but 2 reference construction failures, 2 selection failures, and 1 fallback"
+    },
+    {
+      "stage": "single_recipient_14p7_formal_m_backup",
+      "status": "PARTIAL_NO_GO_EARLY_STOP",
+      "artifact": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.json",
+      "sha256": "ab7d956964a91b5b3d40f05477e39fae98db8e525aabe815ee19760d2f380be5",
+      "key_result": "iteration-2 incumbent (5,-6), 18.8713 percent gap, but 1 reference construction failure and 2 selection failures make the zero-defect gate unattainable"
+    }
+  ],
+  "formal_protocol": {
+    "preregistration": {
+      "path": "experiments/case30_13tap_single_recipient_formal_backup_preregistration.json",
+      "sha256": "46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315"
+    },
+    "execution_amendment": {
+      "path": "experiments/case30_13tap_single_recipient_formal_backup_execution_amendment.json",
+      "sha256": "ef5a3fa4a1dffa9e78ff14d088600b7b4632b7e8ec534177e1336dc57efbd975"
+    },
+    "factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+    "optimizer_scenario_set_fingerprint": "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce",
+    "train_artifact_read_by_formal_master": false,
+    "cartesian_truth_materialized": false
+  },
+  "formal_evidence_inventory": {
+    "progress_snapshot": {
+      "path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.irreversible_no_go_snapshot.json",
+      "sha256": "c67a845fb84c02a9d5de94b82f0f24872508af9c94021805a7c770583306655a"
+    },
+    "terminal_checkpoint": {
+      "path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.checkpoint.json",
+      "sha256": "5e2acdd9b6cae3835fc33f2dbc3ac8299f327e52f745d2ca5746d565113b47df"
+    },
+    "strict_luo_final": "NOT_ESTABLISHED",
+    "integrated_kocuk_luo_final": "NOT_ESTABLISHED",
+    "final_spatial_certificate": "NOT_RUN",
+    "original_ac_zero_and_selected_audit": "NOT_RUN",
+    "comparator": "NOT_AUTHORIZED_AFTER_M_NO_GO",
+    "ablation": "NOT_AUTHORIZED_AFTER_M_NO_GO",
+    "repeat": "NOT_AUTHORIZED_AFTER_REPRODUCED_BLOCKER"
+  },
+  "campaign_stop": {
+    "minimum_12_hour_exception_used": true,
+    "basis": "The same cumulative reference construction/selection hard-gate failure was reproduced in two separately shaped case30 inputs. Continuing the FORMAL solve could not restore a zero failure count, and no further registered high-value task remained.",
+    "not_a_completion_claim": true
+  },
+  "git_commits": [
+    {
+      "sha": "9b1427c",
+      "subject": "freeze case30 far-tap campaign"
+    },
+    {
+      "sha": "11b564f",
+      "subject": "freeze dual-recipient M preflight"
+    },
+    {
+      "sha": "6ff4f2f",
+      "subject": "freeze dual-recipient M no-go"
+    },
+    {
+      "sha": "a846b43",
+      "subject": "freeze case30 formal backup"
+    },
+    {
+      "sha": "f824b29",
+      "subject": "correct formal optimizer role"
+    },
+    {
+      "sha": "0b51a97",
+      "subject": "freeze case30 formal blocker"
+    }
+  ],
+  "documentation": [
+    "docs/current_mathematical_model.md",
+    "docs/project_log/2026-07-06-evidence-and-roadmap.md",
+    "docs/superpowers/specs/2026-07-23-case30-13tap-dual-recipient-campaign.md"
+  ]
+}

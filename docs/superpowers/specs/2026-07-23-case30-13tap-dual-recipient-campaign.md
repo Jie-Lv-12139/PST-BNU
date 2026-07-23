@@ -1,6 +1,6 @@
 # Case30 Dual-Recipient 13-Tap Continuous Campaign
 
-Status: `DUAL_RECIPIENT_M_NO_GO__FORMAL_BACKUP_NEXT`
+Status: `CAMPAIGN_STOPPED_ON_REPRODUCED_REFERENCE_BLOCKER`
 
 Campaign window: at least 12 hours from the first corrected execution unless
 all high-value formal rows close earlier or a reproduced blocker is recorded.
