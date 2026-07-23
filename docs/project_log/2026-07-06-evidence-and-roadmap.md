@@ -6235,3 +6235,24 @@ large run for a valid decomposition.
   amendment changes only that provenance fingerprint to `39f886bc...1fca5`
   and the validating runner hash to `5c921663...0e5b5`; factor, physics,
   configuration, budgets, gates, and formal input are unchanged.
+
+## 2026-07-23 Case30 15% Transfer M Continuation Result
+
+- The corrected run completes in `1886.08 s` and selects far tap `(4,0)` with
+  interval `[6510.4804, 6561.2743]`, gap `0.77415%`, and combined access
+  `44/169 = 26.04%`. Strict Luo and integrated Kocuk--Luo both PASS. The run
+  uses one persistent master, four effective pOBBT workers, and has zero
+  scenario-worker failures.
+- Original AC is physical at zero and `(4,0)`; the selected tap improves the
+  objective by `21.1635%`, far above the certified M gap. Thus the case now
+  simultaneously demonstrates a far PST decision, sub-1% M interval, core
+  strict/integrated theory, AC consistency, and nonenumeration.
+- The preregistered aggregate gate remains `NO_GO`. One partition-reference
+  construction and two reference selections fail, leaving benchmark status
+  PARTIAL despite strict/integrated PASS. In addition, the independent
+  selected-tap AC audit is physical but reaches only `8.65%` gap at its frozen
+  300-second limit, above the required `2%`.
+- JSON/Markdown SHA-256 values are `de1ba2f2...ceb400` and
+  `cef9cb7b...84fbe`. The formal 14.7% TEST factor remains unopened. Per the
+  frozen stopping rule, no more transfer selection, time expansion, or solver
+  change is made in this campaign.
