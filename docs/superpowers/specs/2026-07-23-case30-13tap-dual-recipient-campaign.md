@@ -155,3 +155,27 @@ existing independent publication-optimization interface. This changes the
 manifest fingerprint to `106e85e3...6d98ce` but leaves the factor SHA-256,
 factor row, firewall, physics, budgets, algorithms, solvers, and gates
 unchanged. Amendment SHA-256 is `ef5a3fa4...fbd975`.
+
+## Single-Recipient FORMAL Backup Outcome
+
+The corrected FORMAL run reaches two completed Luo iterations before the
+registered zero-reference-defect gate becomes irreversibly unattainable. At
+`240.30 s`, the read-only checkpoint records incumbent `(5,-6)`, interval
+`[5985.384228,7377.643990]`, gap `18.8713%`, four combined distinct taps, two
+oracles, two spatial nodes, and zero missing dual leaves. It also records one
+partition-reference construction failure and two selection failures.
+
+Because these counters are cumulative and FORMAL PASS requires them to remain
+zero, further compute could not change the decision. The snapshot was frozen
+and the process was stopped at `308.55 s`. This is
+`PARTIAL_FORMAL_M_NO_GO_EARLY_STOP`: strict/integrated final status, the final
+spatial certificate, sub-1% closure, and independent original-AC audits were
+not established. The far incumbent is diagnostic only.
+
+Together with the dual-recipient TRAIN counts (two construction failures, two
+selection failures, one fallback), this is a reproduced reference
+construction/selection blocker across two separately shaped load factors. The
+campaign stops rather than spend the remainder of the 4-hour budget on a row
+that cannot satisfy its frozen gate. This reproduced blocker meets the
+campaign's early-stop exception; it does not constitute case or project
+completion.

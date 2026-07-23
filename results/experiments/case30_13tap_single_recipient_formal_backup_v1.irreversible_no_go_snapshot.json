@@ -1,0 +1,51 @@
+{
+  "branching_certificate_status": "NOT_STARTED",
+  "combined_distinct_tap_count": 4,
+  "elapsed_seconds": 240.2967673339881,
+  "evaluated_tap_count": 2,
+  "incumbent_tap_vector": [
+    5,
+    -6
+  ],
+  "latest_iteration": {
+    "generated_cut_source": "luo_selected_perspective_dual_cut+luo_bnu_cglp_m_root_first",
+    "incumbent_upper_bound": 7377.643989895547,
+    "iteration": 2,
+    "lower_cut_probabilities": [
+      1.0
+    ],
+    "master_lower_bound": 5985.384228275296,
+    "relative_gap": 0.18871332955711825,
+    "scenario_lower_bounds": [
+      7377.640104450032
+    ],
+    "scenario_oracle_batch_wall_seconds": 27.446766083012335,
+    "scenario_oracle_work_seconds": 27.446675957995467,
+    "scenario_parallel_workers_effective": 1,
+    "scenario_upper_bounds": [
+      7377.643989895547
+    ],
+    "selected_tap_vector": [
+      5,
+      -6
+    ],
+    "upper_bound_probabilities": [
+      1.0
+    ]
+  },
+  "latest_scenario_ac_statuses": [
+    "SOLUTION_LIMIT_WITH_SOLUTION"
+  ],
+  "missing_dual_leaf_count": 0,
+  "monitor_scope": "read-only completed-iteration/oracle snapshot; not resumable solver state",
+  "observed_at_utc": "2026-07-23T15:23:03.265501+00:00",
+  "oracle_count": 2,
+  "partition_reference_failure_count": 1,
+  "partition_reference_selection_failure_count": 2,
+  "partition_reference_selection_fallback_count": 0,
+  "partition_reference_tap_count": 2,
+  "schema_version": "case30_formal_checkpoint_v1",
+  "spatial_node_count": 2,
+  "status": "IRREVERSIBLE_REGISTERED_GATE_NO_GO",
+  "stop_basis": "Reference and reference-selection failure counts are cumulative and the preregistered FORMAL hard gate requires both counts to equal zero."
+}

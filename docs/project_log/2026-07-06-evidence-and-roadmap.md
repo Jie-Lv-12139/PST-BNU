@@ -6839,3 +6839,30 @@ large run for a valid decomposition.
 - Amendment SHA-256 is `ef5a3fa4...fbd975`; corrected runner SHA-256 is
   `8b13e7fd...488dc4`. This is an input-interface correction, not a rerun after
   observing any optimization outcome.
+
+## 2026-07-23 Case30 14.7% FORMAL Backup Result
+
+- The corrected firewalled FORMAL run completes two Luo iterations. The latest
+  frozen progress snapshot at `240.30 s` has incumbent `(5,-6)`, interval
+  `[5985.384228,7377.643990]`, gap `18.8713%`, two evaluated taps, four
+  combined taps, two oracles, two spatial nodes, and zero missing dual leaves.
+- It already has one partition-reference construction failure and two
+  selection failures. These counters are cumulative and the frozen hard gate
+  requires both to stay zero. FORMAL PASS is therefore mathematically
+  unattainable regardless of later tap or gap; the snapshot was persisted and
+  the process stopped at `308.55 s` instead of spending the remaining four-hour
+  budget.
+- Status is `PARTIAL_FORMAL_M_NO_GO_EARLY_STOP`. Strict/integrated final
+  status, the final spatial certificate, sub-1% closure, and zero/selected
+  original-AC audits were not established. The far `(5,-6)` incumbent is
+  diagnostic only and is not described as proof of PST value.
+- This reproduces the same blocker family as the dual-recipient TRAIN row,
+  which had two construction failures, two selection failures, and one
+  fallback. The failure is therefore cross-profile, not a one-off AC-screen or
+  short smoke artifact. It satisfies the registered under-12-hour campaign
+  exception for a reproduced blocker, but it does not complete the case or
+  project.
+- Raw snapshot SHA-256 is `c67a845f...06655a`; terminal checkpoint SHA-256 is
+  `5e2acdd9...3b47df`. No formal output from the runner existed, so the
+  adjudication JSON/Markdown explicitly records every unrun gate as `NOT_RUN`
+  or `NOT_ESTABLISHED`.

@@ -1,0 +1,118 @@
+{
+  "schema_version": "case30_13tap_single_recipient_formal_backup_early_no_go_v1",
+  "status": "PARTIAL_FORMAL_M_NO_GO_EARLY_STOP",
+  "screen_result": "NO_GO",
+  "claim_scope": "FIREWALLED_FORMAL_SINGLE_RECIPIENT_14P7_BACKUP",
+  "evidence_class": "FORMAL_ATTEMPT_PARTIAL_NOT_CLOSURE",
+  "preregistration": {
+    "path": "experiments/case30_13tap_single_recipient_formal_backup_preregistration.json",
+    "sha256": "46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315"
+  },
+  "execution_amendment": {
+    "path": "experiments/case30_13tap_single_recipient_formal_backup_execution_amendment.json",
+    "sha256": "ef5a3fa4a1dffa9e78ff14d088600b7b4632b7e8ec534177e1336dc57efbd975"
+  },
+  "formal_input": {
+    "scientific_role": "FORMAL_TEST",
+    "optimizer_role_encoding": "INTEGRATION",
+    "factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+    "optimizer_scenario_set_fingerprint": "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0
+  },
+  "execution": {
+    "registered_m_wall_seconds": 14400.0,
+    "actual_wall_seconds": 308.5515108749969,
+    "stop_type": "REGISTERED_HARD_GATE_BECAME_IRREVERSIBLY_UNATTAINABLE",
+    "stop_basis": "Partition-reference construction and selection failure counts are cumulative. The formal acceptance gate requires both to remain zero, so continuing could not produce a FORMAL PASS.",
+    "process_exit": "KeyboardInterrupt after evidence snapshot",
+    "child_processes_after_exit": 0
+  },
+  "latest_completed_progress": {
+    "iteration": 2,
+    "incumbent_tap_vector": [
+      5,
+      -6
+    ],
+    "master_lower_bound": 5985.384228275296,
+    "incumbent_upper_bound": 7377.643989895547,
+    "relative_gap": 0.18871332955711825,
+    "gap_percent": 18.871332955711825,
+    "evaluated_tap_count": 2,
+    "partition_reference_tap_count": 2,
+    "combined_distinct_tap_count": 4,
+    "oracle_count": 2,
+    "spatial_node_count": 2,
+    "latest_scenario_ac_status": "SOLUTION_LIMIT_WITH_SOLUTION",
+    "missing_dual_leaf_count": 0,
+    "partition_reference_failure_count": 1,
+    "partition_reference_selection_failure_count": 2,
+    "partition_reference_selection_fallback_count": 0,
+    "branching_certificate_status": "NOT_STARTED"
+  },
+  "scientific_gate_audit": {
+    "far_tap_observed": "PASS_DIAGNOSTIC_ONLY",
+    "strict_luo": "NOT_ESTABLISHED",
+    "integrated_kocuk_luo": "NOT_ESTABLISHED",
+    "final_spatial_certificate": "NOT_RUN",
+    "valid_gap_at_most_1_percent": "FAIL",
+    "zero_reference_failures": "FAIL",
+    "zero_reference_selection_failures": "FAIL",
+    "missing_dual_leaves_zero": "PASS_AT_LATEST_COMPLETED_ITERATION_ONLY",
+    "zero_and_selected_original_ac": "NOT_RUN",
+    "original_ac_improvement_at_least_5_percent": "NOT_ESTABLISHED",
+    "benefit_to_gap_ratio_at_least_5": "NOT_ESTABLISHED",
+    "combined_access_at_most_50_percent": "PASS_AT_LATEST_COMPLETED_ITERATION_ONLY",
+    "nonenumeration": "PASS_AT_LATEST_COMPLETED_ITERATION_ONLY",
+    "formal_closure": "FAIL"
+  },
+  "artifacts": {
+    "irreversible_no_go_snapshot": {
+      "path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.irreversible_no_go_snapshot.json",
+      "sha256": "c67a845fb84c02a9d5de94b82f0f24872508af9c94021805a7c770583306655a"
+    },
+    "terminal_checkpoint": {
+      "path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.checkpoint.json",
+      "sha256": "5e2acdd9b6cae3835fc33f2dbc3ac8299f327e52f745d2ca5746d565113b47df"
+    }
+  },
+  "reproduced_blocker": {
+    "description": "Reference construction/selection defects persist across the strongest single-recipient FORMAL input and the separately shaped dual-recipient TRAIN input.",
+    "prior_dual_recipient_train_counts": {
+      "partition_reference_failure_count": 2,
+      "partition_reference_selection_failure_count": 2,
+      "partition_reference_selection_fallback_count": 1
+    },
+    "formal_single_recipient_counts_at_iteration_2": {
+      "partition_reference_failure_count": 1,
+      "partition_reference_selection_failure_count": 2,
+      "partition_reference_selection_fallback_count": 0
+    },
+    "classification": "REPRODUCED_CAMPAIGN_BLOCKER"
+  },
+  "information_firewall": {
+    "train_artifact_read_by_formal_master": false,
+    "train_tap_or_bound_read": false,
+    "train_cut_or_state_read": false,
+    "cartesian_truth_materialized": false
+  }
+}

@@ -4568,3 +4568,10 @@ together with original-AC feasibility/residual/gap, leaf-time-limit,
 nonenumeration, and at-most-50-percent combined-access gates. A near-zero tap
 or small improvement paired with a large interval is therefore not a
 paper-admissible closure even if a solver terminates normally.
+
+The first firewalled single-recipient FORMAL execution makes this predicate
+operational: after two completed iterations, one reference construction and
+two reference selections have failed. Since these are cumulative counters,
+the zero-defect conjunct can no longer be satisfied. The observed far
+incumbent `(5,-6)` cannot override the failed conjunct and is not a certificate.
+No final spatial or original-AC claim is inferred from that interrupted row.
