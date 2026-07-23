@@ -6010,3 +6010,30 @@ large run for a valid decomposition.
   root on Python's module path. No output was created. Execution amendment
   SHA-256 `036cc5df...bdcb5` adds only that import path before loading the
   already frozen V1 helper; every scientific and resource control is unchanged.
+
+## 2026-07-23 Case30 Alternative-Placement Funnel V2 Result
+
+- V2 returns `GO_FORMAL_PREREGISTRATION` in `1660.5247 s`. Placement `(0,5)`
+  completes all six full V4 reference rounds with zero partition-reference
+  failures, zero selection failures, zero leaf-parametric time limits, 27
+  fractional rows, and zero scenario-worker failures. Combined access is
+  `47/169 = 27.81%`.
+- The preflight row itself is clean: benchmark status PASS, strict Luo PASS,
+  integrated Kocuk--Luo PASS, one persistent master build, four pOBBT workers,
+  and a `1.968765%` interval. This is the first case-design row in the
+  realistic 13-position program to combine clean reference transfer and leaf
+  accounting without changing theory or solver ownership.
+- JSON/Markdown SHA-256 values are `2c3061f1...7ca07` and
+  `b1d9c460...d851b`. The selected holdout input remains placement `(0,5)` and
+  factor `1ce62550...ae039`; no formal solve has been run.
+- One important case issue remains before spending the 7,200-second formal
+  budget: the TRAIN preflight incumbent is `(3,1)`, only `7.5 degrees` on the
+  largest PST, despite the coarse original-AC screen's `(4,0)` far candidate.
+  Thus placement conditioning is solved, but the frozen holdout is unlikely to
+  satisfy the 10-degree paper gate. GO authorizes formal preregistration; it
+  does not require a low-probability formal run.
+- The next high-value case step is therefore pressure continuation on the
+  clean `(0,5)` placement, using preregistered extrapolations of the same
+  total-load profile to push the actual M-selected tap beyond 10 degrees while
+  retaining zero-tap feasibility and clean reference/leaf certificates. No
+  solver or model change is justified by V2.
