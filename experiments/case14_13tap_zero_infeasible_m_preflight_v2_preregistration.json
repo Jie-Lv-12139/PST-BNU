@@ -1,0 +1,109 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_m_preflight_v2_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_M_PREFLIGHT_V2",
+  "scientific_rationale": "The alternative placement has passed independent formal AC with five robust early-master anchors, a far robust advantage of 2.829 percent, and positive conservative far dominance. The previous empty-incumbent mechanism is therefore directly removed without changing the solver architecture.",
+  "formal_inputs": {
+    "scenario_set": {
+      "path": "experiments/case14_13tap_zero_infeasible_formal_scenario_set_v2.json",
+      "sha256": "fe2daf8b99f4106060999a10a2184eb456b9e1e148377b5a94a27229ad0a9cb1",
+      "fingerprint": "b92c34215be7c4594bfe8c63608d7d3f2b8e322b81a5f3aa377de04b0aea1367"
+    },
+    "boolean_go_gate": {
+      "path": "results/experiments/case14_13tap_zero_infeasible_formal_go_gate_v2.json",
+      "sha256": "98168f599aa9a2b1ad9ae73d20cea7b929c9133bbc37c1688a56fac39a9a1c81"
+    },
+    "formal_ac_truth_artifact_allowed": false,
+    "training_truth_artifacts_allowed": false
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [0, 2, 5, 9],
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "formal_scenario_count": 3,
+    "total_variation_radius": 0.1
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4_order2",
+    "luo_wall_seconds": 3600.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "ac_audit_time_limit_seconds": 300.0,
+    "ac_audit_relative_gap_tolerance": 0.01,
+    "max_spatial_nodes": 31,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_anchor_interaction_order": 2,
+    "fractional_reanchor_interaction_order": 2,
+    "perspective_obbt_wall_fraction": 0.4,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [0, 0, 0, 0],
+    "zero_infeasibility_action": "existing exact no-good then persistent factorized master",
+    "pareto_row_count_policy": "diagnostic_only",
+    "tap_access_fraction_policy": "diagnostic_only"
+  },
+  "hard_gates": [
+    "finite incumbent",
+    "at least one feasibility no-good",
+    "selected tap is at least 10 degrees",
+    "selected tap passes original AC in every formal scenario",
+    "strict Luo PASS",
+    "integrated Kocuk-Luo PASS",
+    "M gap <= 2 percent",
+    "factorized nonenumeration",
+    "zero scenario-worker failures",
+    "zero direct tap cost"
+  ],
+  "result_preservation": {
+    "write_full_benchmark_checkpoint_before_selected_tap_ac_audit": true,
+    "serialize_partial_cleanly_when_incumbent_is_empty": true
+  },
+  "decision_rule": {
+    "on_pass": "freeze M V2 and authorize separately preregistered independent B2",
+    "on_partial_with_positive_trajectory": "freeze diagnostics and consider one longer unchanged continuation",
+    "on_partial_without_positive_trajectory": "do not extend compute",
+    "no_post_hoc_selector_or_fallback": true
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_m_preflight_v2.py",
+      "sha256": "7e565bb9d1f6d4a4836e3812f0561eed53df5059e73b2bf8528d7d73e3348f29"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_formal_scenario_set_v2.json",
+      "sha256": "fe2daf8b99f4106060999a10a2184eb456b9e1e148377b5a94a27229ad0a9cb1"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_formal_go_gate_v2.json",
+      "sha256": "98168f599aa9a2b1ad9ae73d20cea7b929c9133bbc37c1688a56fac39a9a1c81"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "2fc92c1402720164a8a346b93b10bdc2335ed11c0aaef4ffeb10ab3207b6434c"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ],
+  "completion_limit": "M V2 alone cannot complete the case14 claim without independent B2 and finalization."
+}
