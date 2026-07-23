@@ -1,0 +1,53 @@
+{
+  "schema_version": "case14_13tap_joint_boundary_root_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_ORDER2_ROOT_GATE",
+  "selected_ac_input": {
+    "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+    "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982",
+    "alpha": 1.0,
+    "pst_branch_indices": [0, 2, 5, 9],
+    "far_tap_vector": [1, -4, 3, 1]
+  },
+  "algorithm": {
+    "implementation": "pure_factorized_kocuk_luo_v4",
+    "function": "build_matpower_perspective_root_floor",
+    "solver": "CLARABEL",
+    "numerical_profile": "default",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 2,
+    "fallback_allowed": false,
+    "solver_change_allowed": false,
+    "new_cut_family_allowed": false
+  },
+  "decision_rule": {
+    "pass": "root-floor status PASS, finite floor, and maximum dual objective gap at most 1e-4",
+    "on_pass": "freeze a fresh factor-only V3 formal scenario set for the selected placement and alpha before formal AC",
+    "on_failure": "record NO_GO and leave this congestion direction",
+    "claim_limit": "Training numerical compatibility only; not formal closure."
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_joint_boundary_root_gate.py",
+      "sha256": "b0813722b00b67ceaad0d67037bcbbbbaaff9206501def005e25a8ea91d26230"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ],
+  "information_firewall": {
+    "training_only": true,
+    "formal_v3_created": false,
+    "formal_truth_opened": false,
+    "master_received_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
