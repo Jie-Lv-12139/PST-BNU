@@ -1,0 +1,79 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_fine_threshold_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_THRESHOLD_AUDIT_ONLY",
+  "parent_screen": {
+    "artifact": "results/experiments/case14_13tap_zero_infeasible_pressure_continuation_training_v1.json",
+    "artifact_sha256": "a025ca9e9889a8b53576418617d0639cc504bbfcf870c3a7e5e720e2827cf5db",
+    "observed_transition_interval": [
+      1.0,
+      1.04
+    ],
+    "parent_result": "NO_GO_COARSE_GRID"
+  },
+  "scientific_question": "Along the already frozen pressure ray, does zero tap become globally AC infeasible at a lower pressure than the 10-degree far sentinel?",
+  "fixed_physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "zero_tap": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "far_sentinel": [
+      -3,
+      -4,
+      -1,
+      -1
+    ],
+    "tap_direct_cost": 0.0,
+    "weighted_load_scale": 1.17,
+    "pressure_formula": "f_i(alpha) = 1.17 + alpha * (f_i_anchor - 1.17)"
+  },
+  "alpha_grid": [
+    1.0,
+    1.0025,
+    1.005,
+    1.0075,
+    1.01,
+    1.0125,
+    1.015,
+    1.0175,
+    1.02,
+    1.0225,
+    1.025,
+    1.0275,
+    1.03,
+    1.0325,
+    1.035,
+    1.0375,
+    1.04
+  ],
+  "solver_protocol": {
+    "solver": "GUROBI_NONCONVEX_ORIGINAL_AC",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds_per_tap": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "infeasibility_definition": "solver_status exactly INFEASIBLE with no incumbent"
+  },
+  "decision_rule": {
+    "positive": "at any registered alpha, zero is exactly INFEASIBLE and the far sentinel is a complete physical AC PASS",
+    "wrong_direction": "the far sentinel is exactly INFEASIBLE at a registered alpha where zero remains a complete physical AC PASS, with no positive alpha",
+    "unresolved": "neither ordering is separated on the registered grid",
+    "next_action_if_positive": "run a separately preregistered local-neighborhood audit at the smallest positive alpha",
+    "next_action_otherwise": "abandon this pressure ray and redesign the load spatial direction; do not run M"
+  },
+  "information_firewall": {
+    "scope": "TRAINING_ONLY",
+    "formal_scenarios_opened": false,
+    "master_opened": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
