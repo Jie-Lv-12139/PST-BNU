@@ -1,0 +1,101 @@
+{
+  "schema_version": "case30_13tap_transfer_reliability_m_continuation_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "SINGLE_15_PERCENT_TRAIN_UNCHANGED_V4_M_NOT_FORMAL_CLOSURE",
+  "experiment_question": "Does the single AC-selected 15 percent transfer preserve a far M tap while restoring the clean reference and leaf path under exactly the unchanged V4 configuration?",
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "training_factor": {
+    "source_artifact_path": "results/experiments/case30_13tap_transfer_reliability_ac_continuation_v1.json",
+    "source_artifact_sha256": "ab912617e11047308601cfd1db2212605ccec818910a1f1e97d48e8d1f18da89",
+    "recipient_bus_id": 2,
+    "total_load_share": 0.15,
+    "shift_mw": 42.51,
+    "scenario_name": "case30_bus2_transfer_share_0p15_train",
+    "factor_sha256": "2d66e6e203ef4103b63c161e2acc352c2706f7a19190e86e84b729ac9a3ebee6",
+    "scenario_set_fingerprint": "85de6dfed6ce9b5f4833962012838050dfb59df9751b2d5b95842f799480b37c",
+    "role": "TRAIN"
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "m_configuration": {
+    "wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 7,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "solver_ownership": "Gurobi native ordinary OBBT; Clarabel Kocuk spatial tree, leaf parametric SOCP duals, and Luo CGLP/aggregation"
+  },
+  "post_m_ac_audit": {
+    "time_limit_seconds": 300.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-6,
+    "warm_start_from_training_screen": false
+  },
+  "scientific_acceptance": {
+    "far_tap_minimum_index": 4,
+    "minimum_relative_improvement": 0.05,
+    "maximum_combined_access_fraction": 0.5,
+    "hard_gate": "benchmark, strict Luo, integrated Kocuk-Luo, gap <=2 percent, far tap, six clean reference rounds, zero leaf time limits and worker failures, positive fractional rows, <=50 percent access, persistent master, four pOBBT workers, original AC, and benefit above certified gap"
+  },
+  "formal_holdout": {
+    "status": "EXACT_INPUT_FROZEN_NOT_EXECUTED",
+    "formal_total_load_share": 0.147,
+    "formal_shift_mw": 41.6598,
+    "scenario_name": "case30_bus2_transfer_share_0.147_formal",
+    "factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+    "scenario_set_fingerprint": "be1ee9b4dd215c905cf2be395370fd85b791e7b0beb099a704850a5f5ae867c4",
+    "execution_in_this_stage": "forbidden"
+  },
+  "information_firewall": {
+    "formal_M_may_read": "placement (0,5), frozen formal factor, public network, and 13-position physics only",
+    "formal_M_may_not_read": [
+      "TRAIN M tap, objective, bound, AC state, master point, or cut",
+      "AC-screen taps, objectives, states, or sensitivity scores",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "stopping_rule": {
+    "NO_GO": "freeze result and stop lower-transfer M continuation",
+    "GO": "freeze result and separately preregister formal M, B2, and finalizer",
+    "no_time_expansion_solver_change_or_additional_transfer": true
+  },
+  "frozen_inputs": [
+    {"path": "experiments/pst_13tap_physical_preregistration_v1.json", "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"},
+    {"path": "results/experiments/case30_13tap_transfer_reliability_ac_continuation_v1.json", "sha256": "ab912617e11047308601cfd1db2212605ccec818910a1f1e97d48e8d1f18da89"},
+    {"path": "experiments/run_case30_13tap_spatial_sensitivity_m_preflight.py", "sha256": "52cf1ebcba139405f260d6609e7db0f8209fa430dcd88b9d6b8f680a915839db"},
+    {"path": "experiments/run_case30_13tap_alternative_placement_funnel.py", "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"},
+    {"path": "data/pglib/v23.07/pglib_opf_case30_ieee.m", "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"},
+    {"path": "src/pst_decomp/matpower_luo_master.py", "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"},
+    {"path": "src/pst_decomp/matpower_uncertainty.py", "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "2fc92c1402720164a8a346b93b10bdc2335ed11c0aaef4ffeb10ab3207b6434c"},
+    {"path": "src/pst_decomp/pst_13tap_physical.py", "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"}
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_transfer_reliability_m_continuation.py",
+    "sha256": "d511a27521369548976b9292576409cc703dab26da6a0aa469285aa329c424bf"
+  },
+  "output": "results/experiments/case30_13tap_transfer_reliability_m_continuation_v1.json"
+}

@@ -6214,3 +6214,18 @@ large run for a valid decomposition.
 - JSON/Markdown SHA-256 values are `ab912617...8da89` and
   `1e66c849...1b8ed`. Exactly one unchanged-V4 M continuation is now
   justified; no additional pressure or solver tuning is authorized.
+
+## 2026-07-23 Case30 15% Transfer M Continuation Preregistration
+
+- Exactly one M continuation is frozen at TRAIN share `15%`, factor
+  `2d66e6e2...3ebee6`, scenario-set fingerprint `85de6dfe...0b37c`.
+  Solver ownership and every V4 setting remain identical to the 20% run:
+  1,800 seconds, 2% gap, seven nodes, four cores, Gurobi ordinary OBBT,
+  Clarabel Kocuk/leaf/CGLP, six full reference rounds, leaf cuts, and persistent
+  master.
+- All prior hard gates remain: far tap, benchmark/strict/integrated PASS,
+  clean references and leaf timing, AC, benefit above certified gap, and at
+  most 50% combined access. No extra time, solver change, or third transfer is
+  allowed after this row.
+- Formal share `14.7%` remains frozen and unexecuted. Preregistration SHA-256
+  is `d42af2b9...d181c`; runner SHA-256 is `d511a275...424bf`.
