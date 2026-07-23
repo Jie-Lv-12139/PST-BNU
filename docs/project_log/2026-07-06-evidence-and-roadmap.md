@@ -6569,3 +6569,24 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`; M, B2, formal scenarios, and finalization remain
   unauthorized. Another random or interpolation screen is not justified under
   the frozen solver architecture.
+
+## 2026-07-23 Case14 Active-Congestion Design Audit
+
+- Added a training-only DC OPF support model with original case14 generator
+  costs/bounds, branch ratings and transformer ratios. PST phase variables are
+  allowed only on declared branches within `+/-15 deg`; the support also rounds
+  candidate shifts to the physical `2.5 deg` grid.
+- The audit exposes the physical bottleneck. At the original `259 MW` total
+  load, cheap bus 1 supplies the entire DC demand, so spatial redistribution
+  cannot create a material cost benefit until a thermal limit binds. The
+  zero-feasible interval contains at most about `0.4 MW` of expensive bus-2
+  dispatch in the diagnostic grid, yielding only `0.265%` benefit.
+- The useful mechanism is instead zero-infeasible thermal restoration. A
+  focused diagnostic finds rounded four-PST vectors that restore DC feasibility
+  at positive-load multiplier ratios down to about `7.17`; this is materially
+  milder than the retired Q/V anchor. These are design diagnostics, not formal
+  evidence.
+- The next preregistered funnel will use the already order-two-executed
+  all-cycle placement `(0,1,2,7)` and the physically direct comparator
+  `(0,1,4,8)`. It will require original-AC restoration and inward-tap width
+  before spending one strict order-two root solve.

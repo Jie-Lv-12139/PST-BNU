@@ -4371,3 +4371,38 @@ failure to `PASS`.  Under the frozen solver architecture, another interpolation
 or random load screen is not justified.  The unresolved case14 requirement
 remains a jointly physical and order-two-compatible profile, and no claim of
 13-tap case14 closure follows from these training experiments.
+
+### Active-congestion design prescreen
+
+The next case14 direction changes the active physical mechanism, not the
+optimization architecture.  A training-only DC prescreen uses
+
+\[
+ f_\ell =
+ \frac{S_{\rm base}}{x_\ell\tau_\ell}
+ \left(\theta_i-\theta_j-\phi_\ell\right),\qquad
+ A^\top f = p^g-p^d,
+\]
+
+with the original generator bounds, linear costs, branch ratings, and
+\(\phi_\ell\in[-15^\circ,15^\circ]\) only on four declared cycle branches.
+The prescreen is an LP used to rank load-transfer directions and rounded
+2.5-degree tap vectors.  It is not part of the Kocuk--Luo model, contributes no
+cut or lower bound, and cannot be read by a formal master.
+
+At the original total active load, the cheap bus-1 generator can supply all
+\(259\) MW in the DC model, so spatial redistribution alone produces no
+generation-cost benefit until a branch reaches its rating.  The zero-feasible
+economic-congestion interval is correspondingly narrow: the diagnostic grid
+finds only about \(0.4\) MW of expensive bus-2 dispatch before zero loses DC
+feasibility.  The scientifically useful target is therefore feasibility
+restoration, which is permitted by the revised case definition.
+
+A targeted grid moves load from the bus-2/3/4 side toward the
+bus-5/6/9--14 side while preserving total load before applying a common scale.
+It retains a profile only when zero is DC infeasible but a rounded 13-position
+four-PST vector is DC feasible.  Placement \((0,1,2,7)\) is prioritized because
+it is all-cycle and has already executed the unchanged order-two path;
+\((0,1,4,8)\) is the physical-control comparator because it directly spans the
+1--2--5 loop and the low-rated 4--9 corridor.  Original AC and then the strict
+order-two root remain mandatory gates before any formal scenario is created.
