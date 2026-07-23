@@ -1,0 +1,190 @@
+{
+  "schema_version": "case30_13tap_spatial_sensitivity_m_preflight_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "TRAIN_UNCHANGED_V4_M_PREFLIGHT_NOT_FORMAL_CLOSURE",
+  "experiment_question": "Does the unchanged V4 Kocuk-Luo path select a far tap and retain clean strict-Luo, integrated, reference, leaf, AC, and nonenumeration diagnostics on the independently screened bus-2 transfer factor?",
+  "evidence_role": {
+    "gap_filled": "The non-Cartesian AC funnel produced a 4.05 percent sampled far-over-inner margin, but only M can test the factorized 13x13 master without relying on the sampled tap set.",
+    "success_authorizes": "a separate formal holdout preregistration and later full M, B2, and finalizer execution",
+    "does_not_prove": [
+      "formal holdout closure",
+      "final spatial certificate",
+      "independent B2 agreement"
+    ]
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "training_factor": {
+    "source_artifact_path": "results/experiments/case30_13tap_spatial_sensitivity_ac_funnel_v1.json",
+    "source_artifact_sha256": "376806452a94aba9ff9cd2603e2ffbc59e59e4a99b6c6db41cc71899f3353efc",
+    "source_screen_result": "GO_M_PREFLIGHT_PREREGISTRATION",
+    "recipient_bus_id": 2,
+    "total_load_share": 0.2,
+    "shift_mw": 56.68,
+    "scenario_name": "case30_bus2_transfer_share_0p20_train",
+    "factor_sha256": "0b129086069d6be29fde85b33a4a0becf05e1bd97d39870b5c684d3be227385e",
+    "scenario_set_fingerprint": "0253fcfa06abd9eae6a8564ed0679afce4a416b13db06851dd460db4b301d124",
+    "role": "TRAIN"
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "pst_count": 2,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "selector_binary_count": 26,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "m_configuration": {
+    "wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 7,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "spatial_continuation_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "leaf_artificial_penalty": 1000000.0,
+    "luo_initial_tap_policy": "zero_tap_then_master",
+    "persistent_master_required": true,
+    "parallel_pobbt_required": true,
+    "solver_ownership": "Gurobi native ordinary OBBT; Clarabel Kocuk spatial tree, leaf parametric SOCP duals, and Luo CGLP/aggregation"
+  },
+  "post_m_ac_audit": {
+    "time_limit_seconds": 300.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-6,
+    "audit_taps": "zero and the M-selected tap only",
+    "warm_start_from_training_screen": false
+  },
+  "scientific_acceptance": {
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_relative_improvement": 0.05,
+    "maximum_combined_access_fraction": 0.5,
+    "hard_gates": [
+      "benchmark_row_PASS",
+      "gap_at_most_2_percent",
+      "strict_Luo_PASS",
+      "integrated_Kocuk_Luo_PASS",
+      "M_selected_tap_at_least_10_degrees",
+      "six_reference_rounds",
+      "zero_reference_failures",
+      "zero_reference_selection_failures",
+      "zero_leaf_parametric_time_limits",
+      "positive_fractional_rows",
+      "zero_scenario_worker_failures",
+      "combined_access_at_most_50_percent",
+      "one_persistent_master_build",
+      "four_effective_pOBBT_workers",
+      "zero_and_selected_original_AC_PASS_with_gap_at_most_2_percent",
+      "AC_benefit_at_least_5_percent_and_greater_than_certified_M_gap"
+    ],
+    "pareto_count_policy": "diagnostic_only"
+  },
+  "formal_holdout": {
+    "status": "EXACT_INPUT_FROZEN_BEFORE_TRAIN_M_NOT_EXECUTED",
+    "source_profile_index": 1,
+    "shrink_weight": 0.98,
+    "recipient_bus_id": 2,
+    "formal_total_load_share": 0.196,
+    "formal_shift_mw": 55.5464,
+    "scenario_name": "case30_bus2_transfer_share_0p196_formal",
+    "factor_sha256": "dccdd3458dd54431805ee2bf6e4c34e08e61dddb2d0b05a2613789fad6cfc320",
+    "scenario_set_fingerprint": "2a0ff99b31f3fa8cc0c33b3bbba4b2da4faed27614ad30cd8134078170f1d2be",
+    "role": "TEST",
+    "execution_in_this_stage": "forbidden"
+  },
+  "information_firewall": {
+    "train_M_may_read": [
+      "placement (0,5)",
+      "the selected TRAIN factor row",
+      "unchanged V4 configuration"
+    ],
+    "formal_M_may_read": [
+      "placement (0,5)",
+      "the exact frozen TEST factor row",
+      "public network and frozen 13-position physics"
+    ],
+    "formal_M_may_not_read": [
+      "TRAIN M tap, objective, bound, AC states, master points, or cuts",
+      "AC funnel taps, objectives, states, or sensitivity scores",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "stopping_rule": {
+    "NO_GO": "freeze preflight and do not execute formal M",
+    "GO": "freeze preflight, then create a separate formal M/B2/finalizer preregistration before solving",
+    "no_time_expansion_or_gate_relaxation": true
+  },
+  "frozen_inputs": [
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "results/experiments/case30_13tap_spatial_sensitivity_ac_funnel_v1.json",
+      "sha256": "376806452a94aba9ff9cd2603e2ffbc59e59e4a99b6c6db41cc71899f3353efc"
+    },
+    {
+      "path": "experiments/run_case30_13tap_alternative_placement_funnel.py",
+      "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "2fc92c1402720164a8a346b93b10bdc2335ed11c0aaef4ffeb10ab3207b6434c"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_spatial_sensitivity_m_preflight.py",
+    "sha256": "52cf1ebcba139405f260d6609e7db0f8209fa430dcd88b9d6b8f680a915839db"
+  },
+  "output": "results/experiments/case30_13tap_spatial_sensitivity_m_preflight_v1.json"
+}

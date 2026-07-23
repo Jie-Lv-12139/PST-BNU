@@ -6131,3 +6131,26 @@ large run for a valid decomposition.
   it is still AC TRAIN evidence, not a discrete optimum or formal closure.
   JSON/Markdown SHA-256 values are `37680645...53efc` and
   `16c93f3e...d4fa2`.
+
+## 2026-07-23 Case30 Spatial-Sensitivity M Preregistration
+
+- Exactly one TRAIN M preflight is authorized on placement `(0,5)` and factor
+  `0b129086...7385e`. The scenario-set fingerprint is
+  `0253fcfa...1d124`. The master receives neither AC-screen tap rankings nor
+  states; it sees only the frozen factor row and public network.
+- Solver ownership and V4 settings are unchanged from the clean V2 row:
+  1,800 seconds, `2%` gap, seven spatial nodes, four cores, Gurobi-native
+  ordinary OBBT, Clarabel Kocuk/leaf/CGLP, six full reference rounds,
+  fractional reanchoring, leaf parametric cuts, and one persistent master.
+- GO requires the benchmark row, strict Luo, and integrated Kocuk--Luo all to
+  PASS; an M-selected tap of at least four indices; six clean reference rounds;
+  no leaf time limit or worker failure; positive fractional rows; at most 50%
+  combined access; four effective pOBBT workers; and independent zero/selected
+  original-AC rows within `2%`. AC benefit must exceed both `5%` and the M
+  certification gap.
+- The exact future TEST factor is already frozen before TRAIN M by
+  `f_TEST = f_A + 0.98(f_TRAIN-f_A)`: factor SHA-256
+  `dccdd345...fc320`, scenario-set fingerprint `2a0ff99b...1d2be`.
+  It is forbidden to execute in this stage and cannot receive TRAIN M outputs.
+- Preregistration SHA-256 is `1982298b...acad6`; runner SHA-256 is
+  `52cf1ebc...839db`.
