@@ -7361,3 +7361,37 @@ large run for a valid decomposition.
   `2529dc23...e2c5` and `a0ba8101...96f3`. Six protocol, firewall, fingerprint,
   realistic-PST, phase-label, and adjudication tests pass. This is a diagnostic
   freeze only; it cannot establish FORMAL closure or PST benefit.
+
+## 2026-07-24 V7 Later-Round Numerical Trace Result
+
+- The first launch is rejected by the macOS sandbox while querying
+  `SC_SEM_NSEMS_MAX`, before any Luo iteration. The identical frozen command
+  is then run once outside the sandbox; this is an environment relaunch, not
+  a solver retry or a changed experimental arm.
+- The trace finishes normally in `303.739 s` with four reference rounds. It
+  exactly supplies the required later-round evidence: one
+  `current_master:reference_first_not_solved` and two
+  `product_simplex_core:dual_cone_residual` failures. Every failed phase is
+  recorded, and missing dual leaves/rows remain zero.
+- The current-master primary program is `6107 x 5917` with 20,472 nonzeros.
+  Clarabel returns `DualInfeasible`; the repository does not certify it, and
+  the selector vector reaches `3.367e8`. Because V7 intentionally omits the
+  source-optimal lower face, this is consistent with primal unboundedness, but
+  no independently verified recession ray exists and no mathematical
+  unboundedness theorem is claimed.
+- For the product-simplex core, both conic phases satisfy the repository
+  solver-field rule. The reconstructed dual nevertheless has relative cone
+  residual `1.2524e-6` and absolute residual `1.6279e-2`, while the unchanged
+  audit limit is `1e-7`. The row remains invalid; the tolerance is not relaxed.
+- These two mechanisms do not justify a scale-equivalent V7 repair. Restoring
+  the source-optimal face would change the registered V7 feasible set and
+  reopen an older bottleneck. No selector, fallback, projection, penalty, or
+  uncertified row is introduced.
+- The underlying optimization row is `PARTIAL`: incumbent `(3,6)`, interval
+  `[6061.143461, 7270.445987]`, gap `16.6331%`, and combined access
+  `9/169 = 5.325%`. Strict/integrated statuses pass, but final spatial and
+  original-AC certificates are absent.
+- Raw result/checkpoint/adjudication SHA-256 values are
+  `5d386317...8f9bd`, `a93201da...8471`, and `379735b3...0990`. The next
+  admissible task is a separately frozen baseline-only strict-Luo preflight
+  with zero reference rounds from launch, not an in-run fallback.

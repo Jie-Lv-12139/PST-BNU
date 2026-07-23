@@ -1,0 +1,88 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_v7_later_round_trace_adjudication_v1",
+  "status": "V7_SCALING_ONLY_REPAIR_NOT_AUTHORIZED_BASELINE_ONLY_PREFLIGHT_NEXT",
+  "claim_scope": "POST_FORMAL_DEVELOPMENT_DIAGNOSTIC_ONLY",
+  "case_closed": false,
+  "project_complete": false,
+  "frozen_protocol": {
+    "path": "experiments/case30_13tap_dual_recipient_v7_later_round_trace_preregistration.json",
+    "sha256": "2529dc2365eec888787a6bc30a05017bcf19f322aa02387b08713c955c0ee2c5",
+    "freeze_commit": "5b5066e"
+  },
+  "raw_artifacts": [
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.json",
+      "sha256": "5d3863177338ad55f80995ba9c8b9bf2818fa1b7195a9f6e0bdacb8e4178f9bd"
+    },
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.checkpoint.json",
+      "sha256": "a93201da06e5da7da35a2791174d339845c77a11af55de01ef846c120bb08471"
+    }
+  ],
+  "execution": {
+    "initial_sandbox_launch_entered_solver": false,
+    "initial_sandbox_launch_failure": "PermissionError querying SC_SEM_NSEMS_MAX before any Luo iteration",
+    "unchanged_outside_sandbox_launch_count": 1,
+    "elapsed_wall_seconds": 303.7391806669766,
+    "completed_reference_rounds": 4,
+    "solver_input_altered_by_trace": false
+  },
+  "reproduced_blocker": {
+    "current_master_reference_first_not_solved_count": 1,
+    "product_simplex_core_dual_cone_residual_count": 2,
+    "failed_phase_evidence_complete": true,
+    "missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0
+  },
+  "current_master_primary": {
+    "phase": "reference_primary_without_epigraph",
+    "raw_status": "DualInfeasible",
+    "repository_certified": false,
+    "matrix_shape": [
+      6107,
+      5917
+    ],
+    "matrix_nnz": 20472,
+    "matrix_min_nonzero_abs": 3.475136600544103e-17,
+    "maximum_selector_vector_abs": 336682533.8288582,
+    "primal_residual": 9.025098411096714e-14,
+    "dual_residual": 1.0231533806298101e-19,
+    "interpretation": "Clarabel reports primal unboundedness on the V7 feasible set that intentionally omits the source-optimal lower face. This is not an independently verified recession-ray proof, but it does not support a scale-equivalent numerical repair."
+  },
+  "product_simplex_core_postsolve": {
+    "primary_repository_certified": true,
+    "secondary_repository_certified": true,
+    "secondary_raw_status": "InsufficientProgress",
+    "stationarity_relative_residual": 8.197834834490489e-09,
+    "dual_cone_relative_residual": 1.252406537255446e-06,
+    "dual_cone_absolute_residual": 0.01627870621814509,
+    "unchanged_audit_limit": 1e-07,
+    "interpretation": "The conic solver fields pass the repository solution rule, but the reconstructed physical dual violates the stricter unchanged cone audit. The row remains invalid for transfer and cannot be accepted by relaxing a tolerance."
+  },
+  "partial_optimization_context": {
+    "status": "PARTIAL",
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "best_tap_vector": [
+      3,
+      6
+    ],
+    "lower_bound": 6061.143460800348,
+    "upper_bound": 7270.445987054067,
+    "relative_gap": 0.16633127161759156,
+    "combined_access_fraction": 0.05325443786982249,
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false,
+    "final_spatial_certificate": "NOT_RUN",
+    "original_ac_audits": "NOT_RUN"
+  },
+  "decision": {
+    "accept_uncertified_row": false,
+    "relax_certificate_or_cone_tolerance": false,
+    "add_selector_or_fallback": false,
+    "hot_swap_to_source_face_selector": false,
+    "claim_mathematically_proved_unboundedness": false,
+    "reason": "The trace rules out an evidence-free scaling patch but does not prove an equivalent repair. Restoring the source-optimal face would change the registered V7 feasible set and reopen a previously observed source-face bottleneck.",
+    "next": "Freeze a short baseline-only strict-Luo preflight with partition_reference_max_rounds=0 from launch. This removes only the optional reference strengthening, uses existing valid oracle/leaf dual rows, and is not an in-run fallback."
+  }
+}

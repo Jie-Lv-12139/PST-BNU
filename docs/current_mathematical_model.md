@@ -4987,3 +4987,37 @@ Luo validity argument rests on valid optimal node duals, not on a Pareto
 selector. That arm must not be introduced as an in-run fallback and must still
 meet every spatial, AC, gap, far-tap, benefit, and nonenumeration publication
 gate.
+
+The completed trace does not authorize such a reformulation. At the later
+current-master reference, the first problem above returns solver status
+`DualInfeasible` with no certified objective and a scaled variable of magnitude
+\(3.37\times10^8\). This is consistent with a recession direction in the V7
+set after removal of the source-tightness lower face, but the experiment did
+not retain and independently certify a recession ray. It is therefore recorded
+as solver-reported primal unboundedness, not as a proved property of the exact
+conic program.
+
+At the product-simplex core, both conic solves pass their solver-field
+certification, but reconstruction gives
+
+\[
+r_{\rm stat}^{\rm rel}=8.20\times10^{-9},\qquad
+r_{\mathcal K^\ast}^{\rm rel}=1.2524\times10^{-6}
+>10^{-7}.
+\]
+
+The selected dual is consequently rejected. Increasing the cone tolerance
+would weaken the validity audit and is not an admissible repair.
+
+The baseline-only preflight now under consideration is a different
+preregistered algorithmic arm, not conditional recovery:
+
+\[
+N_{\rm ref}^{\max}=0.
+\]
+
+All full-oracle Kocuk leaves, valid node duals, CGLP aggregation, parameterized
+OBBT, factorized master variables, and original AC recourse remain unchanged.
+Only the optional between-oracle reference separation block is absent from the
+start. A short preflight must first show clean dual accounting and credible
+bound progress; otherwise no long FORMAL budget is spent.
