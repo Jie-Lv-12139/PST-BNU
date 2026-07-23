@@ -1,0 +1,189 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_spatial_preregistration_v1",
+  "status": "FROZEN_BEFORE_FORMAL_AC_GATE",
+  "preregistered_at": "2026-07-24T00:00:00+08:00",
+  "claim_scope": "CASE30_2PST_13TAP_FOUR_SCENARIO_FORMAL_BACKUP",
+  "experiment_question": "Can a one-shot four-scenario spatial perturbation of the pre-frozen dual-recipient TRAIN direction retain a material far-tap original-AC mechanism and permit baseline-only strict Luo with integrated Kocuk spatial certification to close without a Pareto selector, fallback, or Cartesian tap truth?",
+  "why_compute_is_justified": "The two independently frozen V7 FORMAL rows reproduce optional reference construction and selection defects, whereas selector-free single-scenario rows retain 16.8 to 19.6 percent original-AC value but leave 9.9 to 13.0 percent intervals after 20 iterations. A four-scenario robust objective is a new publication-relevant uncertainty row, not a retry of either consumed factor. Older 12-scenario case30 evidence closed numerically but selected only one 2.5-degree step and had strict and OBBT defects. This one-shot stress-centered row directly tests whether aggregation can close while preserving the already established far physical mechanism.",
+  "theory_contract": {
+    "first_stage": "two zero-cost discrete PST tap indices",
+    "second_stage": "scenario AC power flow solved by Kocuk-style solver-backed spatial branch-and-cut",
+    "decomposition": "strict Luo-Mehrotra two-stage master and valid leaf-dual CGLP cuts",
+    "global_strengthening": "parameterized OBBT and certified dual rows only",
+    "optional_reference_selector": "disabled from launch",
+    "fallback_or_heuristic_penalty": "forbidden",
+    "only_physical_extension": "PST tap indices enter original AC branch phase shifts"
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "scenario_design_provenance": {
+    "source_kind": "pre_frozen_TRAIN_AC_direction_only",
+    "source_training_factor_sha256": "e367550cf640d723a3f54dfdae2cde637e06a14d26722777622d467a6307ad5f",
+    "source_training_scenario_fingerprint": "6fbbcc79b7af4b340eeb0f038cb30e803bba9028edec86f2e0974acf382bc0fb",
+    "source_total_load_share": 0.125,
+    "source_recipient_bus_weights": {"2": 0.75, "5": 0.25},
+    "source_use_limit": "The TRAIN factor fixes the physical center before this freeze. No TRAIN M tap, objective, bound, cut, master point, oracle, AC state, or checkpoint is an input.",
+    "unused_14p70_holdout_read": false,
+    "resampling_after_ac_or_m": "forbidden"
+  },
+  "formal_scenarios": {
+    "optimizer_role": "INTEGRATION",
+    "names": [
+      "case30_dual_recipient_spatial_seed2026072409_draw00",
+      "case30_dual_recipient_spatial_seed2026072409_draw01",
+      "case30_dual_recipient_spatial_seed2026072409_draw02",
+      "case30_dual_recipient_spatial_seed2026072409_draw03"
+    ],
+    "nominal_probabilities": [0.25, 0.25, 0.25, 0.25],
+    "total_variation_radius": 0.1,
+    "generator_name": "case30_dual_recipient_spatial_holdout_v1",
+    "generator_configuration": {
+      "seed": 2026072409,
+      "jitter_weight": 0.05,
+      "jitter_minimum_multiplier": 0.8,
+      "jitter_maximum_multiplier": 1.2,
+      "source_training_factor_sha256": "e367550cf640d723a3f54dfdae2cde637e06a14d26722777622d467a6307ad5f",
+      "active_load_total_rule": "exactly_preserved",
+      "power_factor_rule": "same_bus_multiplier_for_pd_and_qd",
+      "resampling": "forbidden"
+    },
+    "generation_rule": "Each row is 0.95 times the frozen TRAIN-center factor plus 0.05 times one independent bounded total-load-preserving draw. The seed, four draws, rows, hashes, and fingerprint are frozen before any AC or M solve.",
+    "bus_load_multiplier_rows": [
+      [1.0, 2.030759272499357, 0.7398831962519464, 0.8271093880994405, 1.1601754389494687, 1.0, 0.7846211250598697, 0.6407042996807606, 1.0, 0.8736461282872773, 1.0, 0.8037302155315456, 1.0, 0.8174831216141811, 0.8972713298494293, 0.8188206074457924, 0.650996103087577, 0.8480455222577511, 0.8477780093932418, 0.9018374799100177, 0.8430101480318423, 1.0, 0.6662930045057724, 0.6738482579238001, 1.0, 0.8160490668383689, 1.0, 1.0, 0.6708533496129282, 0.9138470251465808],
+      [1.0, 2.031420483153429, 0.7377179743841826, 0.8357378076126223, 1.1509445014905153, 1.0, 0.786009727064055, 0.6596463580012958, 1.0, 0.8793810564574177, 1.0, 0.8030752097598574, 1.0, 0.8263001599803161, 0.9012161858688263, 0.8237186273582271, 0.656836244870428, 0.8512375791170204, 0.8481098530397841, 0.9076954232761603, 0.8373112227296562, 1.0, 0.6792262111685321, 0.6668181959580544, 1.0, 0.8300515724746326, 1.0, 1.0, 0.6754991981760408, 0.9181256550421031],
+      [1.0, 2.0419487448351514, 0.7396223494087295, 0.8348676510588192, 1.1539138846778427, 1.0, 0.789565763897674, 0.6444913337693757, 1.0, 0.8785598993316026, 1.0, 0.8167776033486682, 1.0, 0.8221546019405515, 0.9020721009105975, 0.8089436264861012, 0.652485536512764, 0.8476619799331822, 0.8393763782298828, 0.9143734368189727, 0.8299241050308714, 1.0, 0.6763448659687851, 0.6811206536742969, 1.0, 0.8301057386696578, 1.0, 1.0, 0.6629101874506069, 0.9136059535944787],
+      [1.0, 2.037013856809626, 0.7427470838798552, 0.8194866710143763, 1.1510596657633816, 1.0, 0.7865252953013117, 0.6572957902650944, 1.0, 0.8753379975756551, 1.0, 0.813168538631307, 1.0, 0.8225951897650211, 0.9062336770404829, 0.8127307362332271, 0.6619644772017739, 0.8505996640228396, 0.8475542107454352, 0.9111969757579829, 0.8392703098897397, 1.0, 0.6654290416311112, 0.6767694115351176, 1.0, 0.8220927958851043, 1.0, 1.0, 0.6686357945226393, 0.9077244555886911]
+    ],
+    "factor_sha256": [
+      "03360184ebcd90350cbfadfb774db1d93f3904c9cb46455ea88c4e67b2309b7a",
+      "f62dfd4e0890ac71766b982d8496337590ae4cf3c73170dd6cccd6fcced5168e",
+      "745821e2a889c1bef5f2f26016fee7e314e60010ebec67e8c37b68376e42acd8",
+      "d72a4a09a59535eb70fc766f291c4468108d1af0946b18f5eb7629e43cc0952a"
+    ],
+    "scenario_set_fingerprint": "af363d57051338ef5206dedde989349271b8d28668245547407991f385afbe8c"
+  },
+  "fixed_tap_screen": {
+    "zero": [0, 0],
+    "far": [4, 0],
+    "inner": [3, 1],
+    "sentinel_scope": "AC compatibility only; the formal M initial tap is zero and may not read AC tap objectives, states, or rankings"
+  },
+  "ac_gate": {
+    "workers": 4,
+    "solver_threads_per_worker": 1,
+    "time_limit_seconds_per_tap_scenario": 300.0,
+    "relative_gap_tolerance": 0.01,
+    "physical_tolerance": 1e-6
+  },
+  "ac_acceptance": {
+    "require_all_twelve_original_ac_rows_complete": true,
+    "require_zero_worker_failures": true,
+    "minimum_zero_to_far_relative_improvement": 0.05,
+    "minimum_far_over_inner_relative_margin": 0.02,
+    "bound_rule": "robust zero or inner lower bound minus robust far upper bound",
+    "failure_action": "NO_GO; do not freeze M, resample, retry, or relax a gate"
+  },
+  "formal_m_template_frozen_before_ac": {
+    "execution_authority": false,
+    "method": "M",
+    "wall_seconds": 18000.0,
+    "main_phase_seconds": 14400.0,
+    "branching_certificate_reserve_seconds": 3600.0,
+    "relative_gap_tolerance": 0.01,
+    "main_oracle_relative_gap_tolerance": 0.001,
+    "max_iterations": null,
+    "oracle_ac_time_limit_seconds": 600.0,
+    "core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "scenario_parallel_backend": "spawn_process",
+    "ac_solver_threads_per_worker": 1,
+    "obbt_solver_name": "GUROBI_NATIVE",
+    "obbt_solver_threads": 1,
+    "perspective_obbt_wall_fraction": 0.2,
+    "spatial_continuation_wall_fraction": 0.3,
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 0,
+    "partition_transfer_mode": "baseline",
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "initial_tap_vector": [0, 0],
+    "checkpoint_interval_seconds": 30.0,
+    "post_m_ac_time_limit_seconds_per_tap_scenario": 600.0,
+    "post_m_ac_relative_gap_tolerance": 0.01
+  },
+  "formal_m_scientific_acceptance": {
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS",
+    "maximum_relative_gap": 0.01,
+    "minimum_max_absolute_tap_index": 4,
+    "minimum_original_ac_relative_improvement": 0.05,
+    "minimum_benefit_to_certificate_gap_ratio": 5.0,
+    "maximum_combined_tap_access_fraction": 0.3,
+    "require_zero_missing_dual_leaves_and_rows": true,
+    "require_zero_cglp_leaf_obbt_worker_and_reference_defects": true,
+    "require_zero_direct_tap_cost": true,
+    "require_no_cartesian_materialization_or_exhaustive_truth": true,
+    "claim_if_any_gate_fails": "PARTIAL_OR_NO_GO_NOT_FORMAL_CLOSURE"
+  },
+  "formal_m_stop_conditions": {
+    "success": "all formal M scientific acceptance gates pass",
+    "hard_wall": "18000 seconds including final certificate reserve",
+    "irreversible_early_stop": "any cumulative missing-dual, CGLP, leaf-parametric, worker, reference, fallback, or recovery defect makes PASS unattainable",
+    "access_stop": "combined full-oracle/reference access exceeds 30 percent",
+    "no_open_ended_continuation": true
+  },
+  "information_firewall": {
+    "ac_runner_may_read": [
+      "this preregistration",
+      "public network and frozen physical/model files",
+      "embedded formal scenario rows"
+    ],
+    "future_formal_m_may_read": [
+      "this preregistration",
+      "a sanitized Boolean release gate and its hash-lock amendment",
+      "public network and frozen model files",
+      "embedded formal scenario rows"
+    ],
+    "future_formal_m_may_not_read": [
+      "the AC gate result, tap objectives, states, or rankings",
+      "any prior TRAIN or FORMAL M tap, LB, UB, gap, cut, oracle, checkpoint, or intermediate state",
+      "the unused 14.70 percent holdout",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "ac_runner": {
+    "path": "experiments/run_case30_13tap_dual_recipient_spatial_ac_gate.py",
+    "sha256": "bf895945013257385eda2a68ddbaa0265eae2abf583fc57d25ec158f4b35b515"
+  },
+  "frozen_inputs": [
+    {"path": "experiments/pst_13tap_physical_preregistration_v1.json", "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"},
+    {"path": "experiments/case30_13tap_dual_recipient_ac_funnel_preregistration.json", "sha256": "d9be34b6f808a02b08b0510339a3dd2226d4e7126684278e9fdb81f12fb57730"},
+    {"path": "data/pglib/v23.07/pglib_opf_case30_ieee.m", "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/matpower_uncertainty.py", "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"},
+    {"path": "src/pst_decomp/luo_mehrotra_decomposition.py", "sha256": "202eb7cba3a0a564212fbb2891731dcf371dec2c4fd6a6f0daf5e0fbdeb6c4a6"},
+    {"path": "src/pst_decomp/pst_13tap_physical.py", "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"},
+    {"path": "experiments/run_case30_13tap_alternative_placement_funnel.py", "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"}
+  ],
+  "outputs": {
+    "ac_result": "results/experiments/case30_13tap_dual_recipient_spatial_ac_gate_v1.json",
+    "sanitized_release_gate": "results/experiments/case30_13tap_dual_recipient_spatial_release_gate_v1.json"
+  }
+}

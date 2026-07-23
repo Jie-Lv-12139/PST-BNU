@@ -5186,3 +5186,95 @@ Accordingly, the unused \(14.70\%\) factor remains an unread FORMAL holdout.
 There is no final spatial certificate, no valid sub-one-percent FORMAL
 interval, and no FORMAL original-AC benefit audit for it. The case and project
 therefore remain incomplete.
+
+### One-shot case30 spatial-backup decision model
+
+The stopped single-scenario campaign does not authorize reopening its unused
+holdout or selecting a higher transfer share after observing results. A new
+four-scenario backup instead freezes an independent spatial perturbation
+conditional on the already fixed TRAIN physical direction. Let
+\(\bar\xi\) be the `12.5%` two-recipient load-factor vector and let
+\(\zeta_s\), \(s=1,\ldots,4\), be the first four draws from frozen seed
+`2026072409` satisfying
+
+\[
+ 0.8\le \zeta_{is}\le1.2,\qquad
+ \sum_i P_i^d\zeta_{is}=\sum_i P_i^d .
+\]
+
+The formal factors are fixed before optimization as
+
+\[
+ \xi_s=0.95\bar\xi+0.05\zeta_s,\qquad
+ p_s^0=\frac14,\qquad
+ \mathcal P=\left\{p\ge0:\mathbf1^\top p=1,\
+ \lVert p-p^0\rVert_1\le0.1\right\}.
+\]
+
+The same \(\xi_{is}\) multiplies \(P_i^d\) and \(Q_i^d\), so every bus power
+factor and the total active load are preserved. The PST model remains
+
+\[
+ k_d\in\{-6,\ldots,6\},\qquad
+ \phi_d=2.5^\circ k_d,\qquad C_d(k_d)=0,
+\]
+
+for branches \(d\in\{0,5\}\). No topology, generator, cost, voltage, or thermal
+datum changes.
+
+Before a heavy decomposition solve, original AC supplies scenario lower and
+upper objective bounds \(L_s(k)\) and \(U_s(k)\). Define robust bounds
+
+\[
+ \underline Q(k)=\max_{p\in\mathcal P}\sum_s p_sL_s(k),\qquad
+ \overline Q(k)=\max_{p\in\mathcal P}\sum_s p_sU_s(k).
+\]
+
+For the predeclared zero, far, and inner sentinels
+\(k^0=(0,0)\), \(k^f=(4,0)\), and \(k^i=(3,1)\), the compatibility gate is
+
+\[
+\begin{aligned}
+&S_{\rm AC}(k^0)=S_{\rm AC}(k^f)=S_{\rm AC}(k^i)=\mathrm{PASS}
+  \quad\text{in all four scenarios},\\
+&\frac{\underline Q(k^0)-\overline Q(k^f)}
+        {|\overline Q(k^0)|}\ge0.05,\qquad
+\frac{\underline Q(k^i)-\overline Q(k^f)}
+        {|\overline Q(k^i)|}\ge0.02 .
+\end{aligned}
+\]
+
+These are conservative bound comparisons, not comparisons of two uncertified
+incumbents. Failure forbids M and forbids resampling or tolerance relaxation.
+The sentinel values are not passed to the formal master.
+
+If AC passes, the already frozen heavy template uses strict Luo--Mehrotra with
+solver-backed Kocuk spatial leaves, parameterized OBBT, and valid leaf-dual
+CGLP rows. Optional between-oracle reference separation is absent from launch:
+
+\[
+ N_{\rm ref}^{\max}=0,\qquad
+ \texttt{partition\_transfer\_mode}=\texttt{baseline}.
+\]
+
+The formal initial vector is independently fixed at zero. The total wall
+budget is \(18000\) seconds, including a \(3600\)-second final spatial
+certificate reserve. A publication-admissible outcome requires
+
+\[
+\begin{gathered}
+S_{\rm Luo}=S_{\rm KL}=S_{\rm spatial}=S_{\rm AC}=\mathrm{PASS},\quad
+0\le LB\le UB,\quad g_{\rm M}\le0.01,\\
+\max_d|k_d^\star|\ge4,\quad
+\Delta_{\rm AC}\ge0.05,\quad
+\Delta_{\rm AC}/g_{\rm M}\ge5,\\
+N_{\rm missing\ leaf}=N_{\rm missing\ row}
+=N_{\rm CGLP/leaf/worker/reference\ defect}=0,
+\end{gathered}
+\]
+
+plus zero direct tap cost and no Cartesian truth materialization. Combined
+tap access at most \(30\%\) is a preregistered performance gate demonstrating
+behavior away from enumeration; it does not replace any correctness
+certificate. At this checkpoint only the scenario rows and protocol are
+frozen. No AC or M claim has yet been established.

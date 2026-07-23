@@ -7550,3 +7550,44 @@ large run for a valid decomposition.
   `CAMPAIGN_STOPPED_ON_REPRODUCED_REFERENCE_AND_BOUND_BLOCKERS`; publication
   scope remains `PARTIAL_NO_GO_NOT_CASE_CLOSURE`. Its SHA-256 is
   `fb7232e0...b82a7c`.
+
+## 2026-07-24 Case30 Four-Scenario Spatial Backup AC Freeze
+
+- A repository-wide evidence audit excludes three tempting but invalid
+  continuations. The unselected `15%` dual-recipient candidate is not a
+  preregistered backup because the frozen funnel selects the lowest passing
+  transfer share. The older 12-scenario case30 row closes numerically but
+  selects `(1,0)` and has strict/OBBT defects. The case14 four-PST 13-position
+  FORMAL M row spends `21973 s`, selects zero, leaves `26.35%` gap and a
+  partial final certificate; its independent far B2 tap is original-AC
+  infeasible. None is reopened.
+- One new backup is frozen before any new AC or M solve. Four equal-probability
+  scenario rows are generated once around the already frozen `12.5%`
+  dual-recipient TRAIN physical direction:
+  `0.95 * anchor + 0.05 * bounded total-preserving draw`. Seed
+  `2026072409`, every factor row, its SHA-256, and scenario fingerprint
+  `af363d57...be8c` are embedded. Resampling after seeing AC or M is
+  forbidden. All rows preserve `283.4 MW`; each bus uses the same multiplier
+  for P and Q.
+- Physics remains two zero-cost PSTs on branches `(0,5)`, exactly 13 indices
+  `-6,...,6`, `2.5` degrees per index, with the public network, generators,
+  costs, and limits unchanged. The AC compatibility gate solves all four
+  scenarios at zero `(0,0)`, the predeclared far sentinel `(4,0)`, and inner
+  sentinel `(3,1)`. GO requires all 12 original-AC rows physical and within
+  `1%`, zero worker failures, at least `5%` conservative zero-to-far
+  improvement, and at least `2%` conservative far-over-inner margin.
+- The future M arm is also fixed before AC but has no execution authority yet.
+  It is baseline-only strict Luo with solver-backed Kocuk leaves,
+  parameterized OBBT, valid leaf-dual CGLP rows, no optional reference rounds,
+  no selector/fallback, a zero initial tap, four cores, and `18000 s` total
+  wall with `3600 s` reserved for the final spatial certificate. Formal PASS
+  additionally requires a sub-`1%` interval, a tap at least four indices from
+  zero, at least `5%` original-AC benefit, benefit/gap at least five, all
+  dual/CGLP/leaf/worker/physical gates, and at most `30%` combined tap access.
+- The future M process may read only the embedded scenario rows, public
+  network/model files, and a separately hash-locked sanitized Boolean release
+  gate. It may not read the AC result, any prior TRAIN/FORMAL optimizer state,
+  the unused `14.70%` holdout, or Cartesian truth. Six focused protocol,
+  identity, physics, hash-lock, firewall, and conjunction tests pass.
+  Preregistration SHA-256 is `cfd9ac1c...6282dc`. This is a launch freeze, not
+  AC evidence, M evidence, case closure, or project completion.
