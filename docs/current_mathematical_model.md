@@ -4575,3 +4575,46 @@ two reference selections have failed. Since these are cumulative counters,
 the zero-defect conjunct can no longer be satisfied. The observed far
 incumbent `(5,-6)` cannot override the failed conjunct and is not a certificate.
 No final spatial or original-AC claim is inferred from that interrupted row.
+
+### Post-formal reference-blocker isolation
+
+The model and proof obligations are unchanged during the post-formal
+diagnostic. In particular, every accepted Luo row must still come from a
+solver-certified second-stage conic dual, and Kocuk spatial branching, OBBT,
+the AC equations, the discrete 13-position PST domain, and all master
+tolerances remain fixed. A failed Pareto/reference selection may never be
+relabelled as a valid strengthening row. Although the certified baseline leaf
+row remains the mathematical correctness anchor, the frozen publication gate
+requires zero reference, selection, and fallback defects, so optionality of a
+strengthening cannot be used to waive the formal gate.
+
+The old V4 physical pilot identifies the precise candidate numerical failure:
+
+\[
+\begin{aligned}
+{\cal F}_{\rm incomplete}
+  &=\{\texttt{current\_master},
+       \texttt{product\_simplex\_core}\},\\
+{\cal F}_{\rm selection}
+  &=\{\texttt{current\_master:scaling\_min\_linf\_not\_solved},\\
+  &\hspace{2.7cm}
+       \texttt{product\_simplex\_core:scaling\_min\_linf\_not\_solved}\}.
+\end{aligned}
+\]
+
+The present two-iteration current-code arm is only a causal reproduction on
+the newly frozen case30 single-recipient factor. It uses the same placement
+\((0,5)\), \(k_d\in\{-6,\ldots,6\}\), \(2.5^\circ\) step, zero tap cost,
+scenario, and solver-backed M construction, with a 900-second wall stop and no
+final-certificate claim. Only an exact match to the two sets above, with zero
+missing dual leaves, authorizes the counterfactual arm.
+
+The V5 certified-source scaling experiment is not part of the current model.
+Its branch diverged from the final/public line at `483fba0`, its old
+multi-scenario pilot remained NO_GO, and it was never merged. If conditionally
+executed in a detached worktree, its canonical source dual may be used only as
+numerical diagonal scaling for the unchanged native reference-weighted KKT
+solve. Any reference/selection/fallback failure, missing dual, uncertified row,
+or `source_seed_reference_not_solved` rejects it. Even a clean diagnostic
+would authorize code review and regression tests only, not a FORMAL result or
+a change to the mathematical formulation.

@@ -6871,3 +6871,38 @@ large run for a valid decomposition.
   fingerprints, raw progress artifacts, unrun certificate/AC/comparator rows,
   early-stop basis, and Git commit chain. Campaign status is
   `CAMPAIGN_STOPPED_ON_REPRODUCED_REFERENCE_BLOCKER`, not complete.
+
+## 2026-07-23 Same-Factor Reference-Blocker A/B Freeze
+
+- Git topology corrects the preliminary rollback hypothesis: V5 and the
+  final/public path diverge from common commit `483fba0`. The theory-preserving
+  certified-source scaling implementation at `f18c1b9` was tested only on its
+  experimental branch, froze NO_GO at `49ed56b`, and was never merged. It will
+  not be restored or cherry-picked blindly.
+- The tracked V4 result supplies exact prior reasons:
+  `incomplete_reference_family:current_master`,
+  `incomplete_reference_family:product_simplex_core`,
+  `current_master:scaling_min_linf_not_solved`, and
+  `product_simplex_core:scaling_min_linf_not_solved`. Its result SHA-256 is
+  `afcf3f29...72a88`.
+- The current publication wrapper preserved only failure counts for the new
+  single-recipient FORMAL factor. Therefore one bounded development
+  reproduction is frozen on exactly that factor and placement `(0,5)`: method
+  M, 13 positions at `2.5` degrees, two iterations, zero target gap, 900-second
+  wall stop, four cores, 31 spatial nodes, six full-transfer references, leaf
+  parametric rows enabled, sequential one-scenario execution, and no final
+  certificate or AC claim.
+- The current arm authorizes the V5 detached-worktree counterfactual only if
+  both failure counts and all four reason strings exactly match V4 while
+  missing dual leaves remain zero. A different reason or timeout stops the A/B
+  immediately.
+- The V5 arm, if authorized, uses the same factor and budget. It passes only
+  with strict/integrated PASS and zero reference, selection, fallback, missing
+  dual leaf, and missing dual row defects. Any
+  `source_seed_reference_not_solved` freezes V5 as rejected. A pass would
+  authorize review/tests, not merge and not paper evidence.
+- Protocol SHA-256 is
+  `31f99dfec2aa8f8755112be3e113d97dc2232aaf0ad4c0e79d5321bf7ea7923d`;
+  current runner SHA-256 is
+  `53405ab91c99ebea1533f95f7bb84ecd5343c6bac553b298e727c058d437c5fe`.
+  No diagnostic output existed at freeze time.
