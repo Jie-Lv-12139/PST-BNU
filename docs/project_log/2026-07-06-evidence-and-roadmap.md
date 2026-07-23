@@ -6639,3 +6639,21 @@ large run for a valid decomposition.
   physical far/inward taps, and at least `85%` far loading.
 - Preregistration SHA-256 is `4a1b2ca6...feec6`; runner SHA-256 is
   `07fd3627...28f11`. A positive row authorizes one strict order-two root only.
+
+## 2026-07-23 Case14 Interior Thermal-Boundary Result
+
+- The DC stage evaluates `180` profiles, executes `288` eligible fixed-tap LPs,
+  identifies `90` boundary candidates, and retains nine representatives. The
+  AC stage completes `36` calls in `18.73 s` with zero worker failures.
+- Despite zero DC loading between `90.1%` and `99.5%` and registered far-tap
+  DC relief between `3.2` and `6.5` percentage points, every zero, inward, and
+  far original-AC solve is exactly infeasible. The remote recipient sets cross
+  the Q/V boundary before the thermal mechanism becomes AC usable.
+- The result is `NO_GO`; artifact SHA-256 is `0550061e...eea72`. No order-two
+  or master work is authorized.
+- A final physically distinct same-factor P/Q direction is justified by load
+  composition: recipients `(3,5)` have low reactive-to-active demand and lie
+  on the 1-2-5 loop. A design diagnostic finds signed tap
+  `(-4,-6,-6,-1)` on `(0,1,4,8)` with multiplier ratios `2.37-6.94`,
+  zero DC loading `80.8%-99.8%`, and relief up to `16.3` points. This local
+  low-Q corridor, not another remote-load interpolation, is the next screen.

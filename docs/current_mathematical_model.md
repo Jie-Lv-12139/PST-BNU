@@ -4421,3 +4421,27 @@ near one, require a rounded far tap to relieve that loading by a registered
 margin, and only then test whether AC remains feasible and economically
 separated.  It must not continue deeper into the already rejected
 zero-infeasible ray.
+
+The interior-boundary funnel also returns `NO_GO`.  Its 180 profiles produce 90
+DC boundary candidates and nine retained representatives with zero loading
+between \(90.1\%\) and \(99.5\%\), but every zero, inward, and far original-AC
+solve is infeasible.  Therefore the remote recipient sets consume the Q/V
+margin before the active-flow mechanism becomes available, even on the
+DC-feasible side.
+
+The remaining physically distinct load direction is selected by reactive-load
+content rather than by another random bus set.  Buses 3 and 5 have low
+\(Q/P\) ratios and lie on the 1--2--5 active-transfer loop; bus 3 also has local
+reactive support.  A diagnostic DC sweep for the recipient pair \(\{3,5\}\)
+finds the signed placement/tap
+
+\[
+ (k_0,k_1,k_4,k_8)=(-4,-6,-6,-1),
+\]
+
+with positive-load multiplier ratios from \(2.37\) to \(6.94\), zero loading
+from \(80.8\%\) to \(99.8\%\), and maximum-loading relief from \(2.7\) to
+\(16.3\) percentage points over the examined interior.  This low-reactive,
+local-corridor family is the final targeted same-factor P/Q case14 screen.  It
+must still pass original AC and strict order two; the DC numbers are design
+diagnostics only.

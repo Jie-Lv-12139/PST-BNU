@@ -1,0 +1,1587 @@
+{
+  "ac_call_count": 36,
+  "candidate_records": [
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_0_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.907226800918579,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_0_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8710439205169678,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_0_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3210949897766113,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_0_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.0532419681549072,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.1,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        1.1,
+        1.1,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636
+      ],
+      "dc_loading_relief": 0.0561311989325699,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.8460588965908888,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -2
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.1,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 8.89978213507625,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.7,
+      "zero_dc_maximum_loading_ratio": 0.9021900955234587,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_1_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.4312400817871094,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_1_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8007450103759766,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_1_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.01033616065979,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_1_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.045545816421509,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.1,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        1.1,
+        1.1,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636,
+        2.9369281045751636
+      ],
+      "dc_loading_relief": 0.06539052376025678,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.836799571763202,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.1,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 8.89978213507625,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.7,
+      "zero_dc_maximum_loading_ratio": 0.9021900955234587,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_2_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.1600091457366943,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_2_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9651069641113281,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_2_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.7912530899047852,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_2_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8552019596099854,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.15,
+        0.45999999999999996,
+        0.45999999999999996,
+        0.45999999999999996,
+        3.606302816901408,
+        3.606302816901408,
+        1.15,
+        1.15,
+        0.45999999999999996,
+        0.45999999999999996,
+        3.606302816901408,
+        3.606302816901408,
+        3.606302816901408,
+        3.606302816901408
+      ],
+      "dc_loading_relief": 0.03554809129106207,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.8840947049725643,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -2
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.15,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 7.839788732394366,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.6,
+      "zero_dc_maximum_loading_ratio": 0.9196427962636263,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_3_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9027280807495117,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_3_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.0069761276245117,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_3_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9056119918823242,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_3_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.340942859649658,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.15,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        1.15,
+        1.15,
+        2.9332516339869277,
+        2.9332516339869277,
+        2.9332516339869277,
+        2.9332516339869277,
+        2.9332516339869277,
+        2.9332516339869277
+      ],
+      "dc_loading_relief": 0.03680829372189287,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.864565395787485,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.15,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 7.287581699346405,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65,
+      "zero_dc_maximum_loading_ratio": 0.9013736895093779,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_4_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3219990730285645,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_4_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.0593581199645996,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_4_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8529689311981201,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_4_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9538249969482422,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.2,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        1.2,
+        1.2,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549
+      ],
+      "dc_loading_relief": 0.03270927416388514,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.9078545757589442,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -2
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.2,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 7.287581699346405,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65,
+      "zero_dc_maximum_loading_ratio": 0.9405638499228294,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_5_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.5942111015319824,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_5_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.76419997215271,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_5_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.063939094543457,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_5_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9801490306854248,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.2,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        0.42,
+        1.2,
+        1.2,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549,
+        3.06078431372549
+      ],
+      "dc_loading_relief": 0.041968598991572015,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.8985952509312574,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.2,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 7.287581699346405,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65,
+      "zero_dc_maximum_loading_ratio": 0.9405638499228294,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_6_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.811980962753296,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_6_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9313640594482422,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_6_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9631578922271729,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_6_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8251030445098877,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.25,
+        0.4375,
+        0.4375,
+        0.4375,
+        0.4375,
+        0.4375,
+        1.25,
+        1.25,
+        3.188316993464052,
+        3.188316993464052,
+        3.188316993464052,
+        3.188316993464052,
+        3.188316993464052,
+        3.188316993464052
+      ],
+      "dc_loading_relief": 0.03786957943356439,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.9418844309027168,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -2
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.25,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 7.287581699346404,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65,
+      "zero_dc_maximum_loading_ratio": 0.9797540103362812,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_7_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.7751319408416748,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_7_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.077660083770752,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_7_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8979301452636719,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_7_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.7550160884857178,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.25,
+        0.625,
+        0.625,
+        0.625,
+        0.625,
+        0.625,
+        1.25,
+        1.25,
+        4.270833333333333,
+        0.625,
+        0.625,
+        0.625,
+        0.625,
+        4.270833333333333
+      ],
+      "dc_loading_relief": 0.032115179157951146,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.904985540713177,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.25,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 6.833333333333333,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        14
+      ],
+      "transfer_share": 0.5,
+      "zero_dc_maximum_loading_ratio": 0.9371007198711282,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_8_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.7119779586791992,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_8_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.0148069858551025,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_8_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9143941402435303,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_boundary_8_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.135874032974243,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_mode": null,
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.3,
+        0.48750000000000004,
+        0.48750000000000004,
+        0.48750000000000004,
+        0.48750000000000004,
+        0.48750000000000004,
+        1.3,
+        1.3,
+        3.2383169934640526,
+        3.2383169934640526,
+        3.2383169934640526,
+        3.2383169934640526,
+        3.2383169934640526,
+        3.2383169934640526
+      ],
+      "dc_loading_relief": 0.03235043866708709,
+      "far_advantage_over_zero": null,
+      "far_dc_maximum_loading_ratio": 0.9629534882845583,
+      "far_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "peak_branch_loading_relief": null,
+      "positive_load_multiplier_ratio": 6.642701525054466,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.625,
+      "zero_dc_maximum_loading_ratio": 0.9953039269516454,
+      "zero_maximum_loading_ratio": null,
+      "zero_peak_branch_index": null
+    }
+  ],
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "dc_boundary_candidate_count": 90,
+  "dc_fixed_tap_solve_count": 288,
+  "dc_profile_count": 180,
+  "information_firewall": {
+    "cartesian_tap_domain_materialized": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE",
+    "formal_scenario_created": false,
+    "master_receives_dc_or_ac_truth": false,
+    "scope": "TRAINING_CASE_DESIGN_ONLY"
+  },
+  "preregistration": "experiments/case14_13tap_active_boundary_funnel_preregistration.json",
+  "preregistration_sha256": "4a1b2ca6174772b3dd6d0fa6e10ae916119bbe461d55e6d868275c3328afeec6",
+  "retained_candidate_count": 9,
+  "schema_version": "case14_13tap_active_boundary_funnel_training_v1",
+  "screen_result": "NO_GO",
+  "selected_candidate": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 18.734039666946046,
+  "worker_failure_count": 0
+}
