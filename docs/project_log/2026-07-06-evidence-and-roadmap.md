@@ -6956,3 +6956,32 @@ large run for a valid decomposition.
   FORMAL. Protocol SHA-256 is
   `1fa2f7af...f6b3b33a`; runner SHA-256 is
   `b57a5f5e...2c46dcc6`. No output existed at freeze time.
+
+## 2026-07-23 Reference Reason-Capture Result
+
+- The frozen run stops normally after `233.182 s`, three Luo iterations, and
+  exactly two pure-reference rounds. It touches five distinct
+  oracle/reference taps (`2.959%` of 169) without Cartesian materialization or
+  exhaustive truth.
+- The second round reproduces the V4 blocker exactly: one round-level
+  construction failure contains incomplete `current_master` and
+  `product_simplex_core` families; both family selectors report
+  `scaling_min_linf_not_solved`. Missing dual rows/leaves remain zero and
+  strict/integrated status passes.
+- Automated status is strictly `CAPTURE_INCOMPLETE`, not PASS. The frozen gate
+  required reason-list length to equal the round-level failure count; one
+  failed round legitimately emits two family-level construction reasons. This
+  schema mistake is documented but not repaired after observing the output.
+- The incumbent remains `(5,-6)` with interval
+  `[5985.384228,7377.643990]` and `18.8713%` gap. The third proposed tap
+  `(4,6)` is original-AC infeasible and receives a no-good row. No final
+  spatial certificate or independent AC audit is claimed.
+- Historical audit closes duplicate repair work: V5 at `f18c1b9` already used
+  a certified source dual only as scaling. Its frozen pilot at `49ed56b`
+  consumed the seed six times but still failed
+  `source_seed_reference_not_solved`, generated zero unvisited-target lift,
+  and stayed NO_GO. The named V6 branch points to the same commit.
+- Result/checkpoint SHA-256 values are
+  `6899e8fc...64cb591` and `754a04c3...d1ee5a`. V5, an algorithm change, and
+  a FORMAL rerun remain unauthorized. The exact repeated selector failure is a
+  genuine recorded blocker, not a completed case.

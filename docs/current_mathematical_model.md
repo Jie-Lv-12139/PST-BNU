@@ -4655,3 +4655,36 @@ rounds, zero missing dual rows/leaves, and count-consistent reason arrays (or a
 clean zero-defect path). Its output cannot authorize V5, an algorithm change,
 or a FORMAL rerun; it supplies only the missing causal observation needed for
 the next decision.
+
+The reason-capture run crosses the boundary and exactly reproduces both V4
+selection reasons:
+
+\[
+\begin{aligned}
+N_{\rm pure\ reference\ rounds}&=2,\\
+N_{\rm failed\ rounds}&=1,\\
+N_{\rm failed\ selector\ families}&=2,\\
+{\cal F}_{\rm selection}
+&=\{\texttt{current\_master:scaling\_min\_linf\_not\_solved},\\
+&\hspace{1.9cm}
+\texttt{product\_simplex\_core:scaling\_min\_linf\_not\_solved}\}.
+\end{aligned}
+\]
+
+The corresponding incomplete-family reasons are
+`current_master` and `product_simplex_core`; missing dual rows and leaves
+remain zero. The protocol's automated status is nevertheless
+`CAPTURE_INCOMPLETE` because its preregistered count-consistency predicate
+incorrectly compares the one round-level failure count with two family-level
+reason strings. That predicate is not changed after observing the result.
+Thus the raw artifact establishes a repeated numerical selector bottleneck,
+but the experiment does not PASS and authorizes neither V5 nor a solver
+change.
+
+The existing V5 branch already tested the closest theory-pure response:
+using the certified canonical source dual only as numerical scaling for the
+unchanged reference-weighted solve. Its old pilot used this seed six times but
+still failed one family at `source_seed_reference_not_solved`, produced no
+positive unvisited-target lift, and stayed NO_GO. V6 points to the same frozen
+commit and contains no later implementation. Repeating or blindly merging V5
+would therefore duplicate closed work rather than resolve the present model.

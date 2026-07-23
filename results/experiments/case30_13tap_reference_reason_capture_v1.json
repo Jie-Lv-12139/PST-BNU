@@ -1,0 +1,148 @@
+{
+  "algorithm_change_authorized": false,
+  "claim_scope": "DEVELOPMENT_REASON_CAPTURE_ONLY",
+  "elapsed_wall_seconds": 233.18158016598318,
+  "registration_sha256": "1fa2f7afa475bfc3151f399f6364ea1c4373be8d45e2012c6b1640d1f6b3b33a",
+  "result": {
+    "absolute_gap": 1392.259761620251,
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false,
+    "best_tap_vector": [
+      5,
+      -6
+    ],
+    "evaluated_tap_vectors": [
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        -6
+      ],
+      [
+        4,
+        6
+      ]
+    ],
+    "full_oracle_and_reference_distinct_tap_count": 5,
+    "full_oracle_and_reference_tap_fraction": 0.029585798816568046,
+    "integrated_kocuk_luo_status": "PASS",
+    "iterations": [
+      {
+        "generated_cut_source": "luo_selected_perspective_dual_cut+luo_bnu_cglp_m_root_first+luo_bnu_cglp_m_partition_core_reanchored_baseline+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_0+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_1+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_2+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_3+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_4+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_5+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_6+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_7+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_8+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_9+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_10+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_11+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_12+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_0+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_1+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_2+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_3+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_4+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_5+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_6+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_7+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_8+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_9+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_10+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_11+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_12",
+        "incumbent_upper_bound": 8320.312373299897,
+        "iteration": 1,
+        "lower_cut_probabilities": [
+          1.0
+        ],
+        "master_lower_bound": 5919.962234171095,
+        "relative_gap": 0.2884927910677476,
+        "scenario_lower_bounds": [
+          8320.311565656804
+        ],
+        "scenario_oracle_batch_wall_seconds": 25.477924249949865,
+        "scenario_oracle_work_seconds": 25.477850791998208,
+        "scenario_parallel_workers_effective": 1,
+        "scenario_upper_bounds": [
+          8320.312373299897
+        ],
+        "selected_tap_vector": [
+          0,
+          0
+        ],
+        "upper_bound_probabilities": [
+          1.0
+        ]
+      },
+      {
+        "generated_cut_source": "luo_selected_perspective_dual_cut+luo_bnu_cglp_m_root_first",
+        "incumbent_upper_bound": 7377.643989895547,
+        "iteration": 2,
+        "lower_cut_probabilities": [
+          1.0
+        ],
+        "master_lower_bound": 5985.384228275296,
+        "relative_gap": 0.18871332955711825,
+        "scenario_lower_bounds": [
+          7377.640104450032
+        ],
+        "scenario_oracle_batch_wall_seconds": 23.393683167058043,
+        "scenario_oracle_work_seconds": 23.393603999982588,
+        "scenario_parallel_workers_effective": 1,
+        "scenario_upper_bounds": [
+          7377.643989895547
+        ],
+        "selected_tap_vector": [
+          5,
+          -6
+        ],
+        "upper_bound_probabilities": [
+          1.0
+        ]
+      },
+      {
+        "generated_cut_source": "luo_ac_infeasibility_no_good",
+        "incumbent_upper_bound": 7377.643989895547,
+        "iteration": 3,
+        "lower_cut_probabilities": [],
+        "master_lower_bound": 5985.384228275296,
+        "relative_gap": 0.18871332955711825,
+        "scenario_lower_bounds": [
+          null
+        ],
+        "scenario_oracle_batch_wall_seconds": 10.75196312495973,
+        "scenario_oracle_work_seconds": 10.751904042088427,
+        "scenario_parallel_workers_effective": 1,
+        "scenario_upper_bounds": [
+          null
+        ],
+        "selected_tap_vector": [
+          4,
+          6
+        ],
+        "upper_bound_probabilities": []
+      }
+    ],
+    "lower_bound": 5985.384228275296,
+    "master_iteration_count": 3,
+    "missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0,
+    "partition_reference_failure_count": 1,
+    "partition_reference_failure_reasons": [
+      "incomplete_reference_family:current_master",
+      "incomplete_reference_family:product_simplex_core"
+    ],
+    "partition_reference_round_count": 2,
+    "partition_reference_selection_failure_count": 2,
+    "partition_reference_selection_failure_reasons": [
+      "current_master:scaling_min_linf_not_solved",
+      "product_simplex_core:scaling_min_linf_not_solved"
+    ],
+    "partition_reference_selection_fallback_count": 0,
+    "partition_reference_selection_fallback_reasons": [],
+    "partition_reference_selection_recovered_count": 0,
+    "partition_reference_selection_recovery_attempted_count": 0,
+    "partition_reference_selection_recovery_failure_count": 0,
+    "partition_reference_tap_vectors": [
+      [
+        6,
+        -6
+      ],
+      [
+        3,
+        6
+      ]
+    ],
+    "raw_dual_row_count": 10802,
+    "relative_gap": 0.18871332955711825,
+    "status": "PARTIAL",
+    "strict_luo_status": "PASS",
+    "termination_reason": "iteration_limit",
+    "upper_bound": 7377.643989895547,
+    "wall_seconds": 233.1813552499516
+  },
+  "schema_version": "case30_13tap_reference_reason_capture_v1",
+  "status": "CAPTURE_INCOMPLETE",
+  "v5_authorized": false
+}
