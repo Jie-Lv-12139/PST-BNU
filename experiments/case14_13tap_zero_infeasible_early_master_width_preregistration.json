@@ -1,0 +1,110 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_early_master_width_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_WIDTH_SCREEN",
+  "scientific_question": "Can the pressure level be placed just beyond zero-tap infeasibility while retaining a broad AC-feasible intersection with the deterministic early factorized-master sequence and preserving a materially better 10-degree far sentinel?",
+  "parent_incident": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_m_preflight_v1_incident.json",
+    "sha256": "e01abd3ecb3e5eee91d6830d605dd21ef85f890265123b27c9eec9c717ae9018"
+  },
+  "fixed_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [0, 1, 2, 7],
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "weighted_load_scale": 1.17,
+    "pressure_formula": "f_i(alpha) = 1.17 + alpha * (f_i_anchor - 1.17)"
+  },
+  "training_alpha_grid": [
+    1.00775,
+    1.008,
+    1.00825,
+    1.0085,
+    1.00875,
+    1.009,
+    1.00925,
+    1.0095,
+    1.00975,
+    1.01
+  ],
+  "early_master_sequence_rule": "Repeatedly solve the empty-cut factorized master at global floor zero, excluding each previous selected vector by the existing exact no-good; no AC result or Cartesian truth is used.",
+  "early_master_taps": [
+    [0, 0, 0, 0],
+    [-1, 0, 0, 0],
+    [0, -1, 0, 0],
+    [0, 0, -1, 0],
+    [0, 0, 0, -1],
+    [0, 0, 0, 1],
+    [0, 0, 1, 0],
+    [0, 1, 0, 0],
+    [1, 0, 0, 0],
+    [-2, 0, 0, 0],
+    [-1, -1, 0, 0],
+    [-1, 0, -1, 0],
+    [-1, 0, 0, -1],
+    [-1, 0, 0, 1],
+    [-1, 0, 1, 0],
+    [-1, 1, 0, 0],
+    [0, -2, 0, 0],
+    [0, -1, -1, 0],
+    [0, -1, 0, -1],
+    [0, -1, 0, 1],
+    [0, -1, 1, 0],
+    [0, 0, -2, 0],
+    [0, 0, -1, -1],
+    [0, 0, -1, 1],
+    [0, 0, 0, -2],
+    [0, 0, 0, 2],
+    [0, 0, 1, -1],
+    [0, 0, 1, 1],
+    [0, 0, 2, 0],
+    [0, 1, -1, 0],
+    [0, 1, 0, -1],
+    [0, 1, 0, 1]
+  ],
+  "far_sentinel": [-3, -4, -1, -1],
+  "solver_protocol": {
+    "solver": "GUROBI_NONCONVEX_ORIGINAL_AC",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds_per_tap": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06
+  },
+  "selection_rule": {
+    "order": "smallest registered alpha",
+    "zero_status": "exact INFEASIBLE with no incumbent",
+    "far_sentinel": "complete original-AC PASS",
+    "minimum_feasible_first_8_postzero_taps": 2,
+    "minimum_feasible_first_16_postzero_taps": 4,
+    "minimum_feasible_first_31_postzero_taps": 8,
+    "minimum_far_objective_advantage_over_best_feasible_early_tap": 0.02,
+    "formal_alpha_rule_if_passed": "selected alpha plus 0.0001, derived and hashed but not solved"
+  },
+  "decision_rule": {
+    "on_pass": "freeze a new independent three-scenario formal set around the unopened formal alpha, then repeat formal AC before any M V2",
+    "on_fail": "abandon this pressure ray or PST placement; do not extend the failed M budget",
+    "training_tap_truth_may_enter_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_early_master_width_screen.py",
+      "sha256": "4a464e9a206ad764a610fe5a7f86c498beb36745c3e1f4baf4e9bf3b379c1ae2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_m_preflight_v1_incident.json",
+      "sha256": "e01abd3ecb3e5eee91d6830d605dd21ef85f890265123b27c9eec9c717ae9018"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_ONLY",
+    "formal_scenarios_opened": false,
+    "master_receives_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
