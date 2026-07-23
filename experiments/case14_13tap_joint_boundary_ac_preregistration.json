@@ -1,0 +1,73 @@
+{
+  "schema_version": "case14_13tap_joint_boundary_ac_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_BOUNDARY_AC_SCREEN",
+  "scientific_question": "Does the already validated congestion direction contain a lower-contrast window that preserves far-tap economics and early-master feasibility breadth before the frozen order-two perspective root floor becomes numerically incompatible?",
+  "source_anchor": {
+    "path": "results/experiments/case14_13tap_training_local_probe_draw100_v1.json",
+    "sha256": "183452f6d509114681730a3dcf9af286c6f3226d3b32b9bdcf627e1bb04d8e89",
+    "anchor_factor_sha256": "5db13d4f2fcf3bc9e5a589c54b97206ec8c98983ff2c99262982d1df5e24c996",
+    "weighted_load_scale": 1.17
+  },
+  "training_alpha_grid": [1.0, 1.0025, 1.005, 1.0075],
+  "placements": [
+    {
+      "pst_branch_indices": [0, 1, 2, 7],
+      "far_tap_vector": [-3, -4, -1, -1]
+    },
+    {
+      "pst_branch_indices": [0, 7, 11, 14],
+      "far_tap_vector": [1, -4, 1, 3]
+    },
+    {
+      "pst_branch_indices": [0, 2, 5, 9],
+      "far_tap_vector": [1, -4, 3, 1]
+    }
+  ],
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "non_load_network_data": "unchanged",
+    "power_factor_rule": "same multiplier for active and reactive demand",
+    "zero_tap_policy": "zero may be feasible or infeasible"
+  },
+  "ac_screen": {
+    "relative_gap_tolerance": 0.02,
+    "time_limit_seconds": 60.0,
+    "early_master_sequence_length_including_zero": 17,
+    "minimum_feasible_first8_postzero": 2,
+    "minimum_feasible_first16_postzero": 4,
+    "minimum_far_advantage_over_best_early": 0.025,
+    "minimum_far_advantage_over_zero_when_zero_feasible": 0.05,
+    "minimum_far_angle_degrees": 10.0
+  },
+  "decision_rule": {
+    "candidate_pass": "far AC PASS and far angle at least 10 degrees and early-width gates pass and far advantage over best early is at least 2.5 percent and either zero is certified infeasible or far advantage over physical zero is at least 5 percent",
+    "selection": "smallest alpha among passing candidates, then largest far advantage over best early, then lexicographic branch indices",
+    "next_step": "run the unchanged order-two default-Clarabel perspective root floor only on the selected training candidate before creating any fresh formal scenario",
+    "on_no_go": "leave the current pressure ray and generate a new bounded spatial direction",
+    "claim_limit": "Training AC only; no strict Luo, integrated Kocuk-Luo, spatial, nonenumeration, or formal claim."
+  },
+  "information_firewall": {
+    "formal_v3_created": false,
+    "formal_ac_truth_allowed": false,
+    "master_allowed_to_read_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_joint_boundary_ac_screen.py",
+      "sha256": "a887fb95da4eeb27b929b5526904a93010f73b8ab91620fb74b5ca89ac063561"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_pressure_continuation.py",
+      "sha256": "0ce4d517f2fc8780b548a574efa330feffaf1afe72fae8bb1a5c1b340852e0a6"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_early_master_width_screen.py",
+      "sha256": "4a464e9a206ad764a610fe5a7f86c498beb36745c3e1f4baf4e9bf3b379c1ae2"
+    }
+  ]
+}
