@@ -1,0 +1,183 @@
+{
+  "schema_version": "case14_13tap_low_q_corridor_ac_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_LOW_Q_CORRIDOR_AC",
+  "scientific_question": "Can a low-reactive-load transfer toward buses 3 and 5 create an original-AC-usable active-power corridor mechanism for four zero-cost 13-position PSTs without changing the network, costs, topology, or common P/Q multiplier convention?",
+  "rationale": "Remote recipient sets become Q/V infeasible before their DC thermal mechanisms are usable. Buses 3 and 5 have low Q/P demand, local reactive support at bus 3, and direct participation in the 1-2-5 loop. The fixed signed far vector is selected from a DC flow-relief diagnostic and frozen before original AC is evaluated.",
+  "physical_scope": {
+    "dataset": "PGLib-OPF v23.07 case14",
+    "dataset_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "unchanged": [
+      "network topology",
+      "branch parameters and ratings",
+      "generator limits and costs",
+      "voltage and reactive limits",
+      "common multiplier for active and reactive load"
+    ],
+    "pst_branch_indices": [0, 1, 4, 8],
+    "far_tap_vector": [-4, -6, -6, -1],
+    "pst_count": 4,
+    "tap_positions_per_pst": 13,
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "pst_tap_cost": 0.0
+  },
+  "pst_branch_indices": [0, 1, 4, 8],
+  "far_tap_vector": [-4, -6, -6, -1],
+  "profiles": [
+    {
+      "name": "low_q_interior_s1p05_t0p700",
+      "role": "INTERIOR",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.7,
+      "load_scale": 1.05
+    },
+    {
+      "name": "low_q_boundary_s1p05_t0p800",
+      "role": "BOUNDARY",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.8,
+      "load_scale": 1.05
+    },
+    {
+      "name": "low_q_interior_s1p10_t0p625",
+      "role": "INTERIOR",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.625,
+      "load_scale": 1.1
+    },
+    {
+      "name": "low_q_boundary_s1p10_t0p800",
+      "role": "BOUNDARY",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.8,
+      "load_scale": 1.1
+    },
+    {
+      "name": "low_q_interior_s1p15_t0p550",
+      "role": "INTERIOR",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.55,
+      "load_scale": 1.15
+    },
+    {
+      "name": "low_q_boundary_s1p15_t0p800",
+      "role": "BOUNDARY",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.8,
+      "load_scale": 1.15
+    },
+    {
+      "name": "low_q_interior_s1p20_t0p475",
+      "role": "INTERIOR",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.475,
+      "load_scale": 1.2
+    },
+    {
+      "name": "low_q_boundary_s1p20_t0p750",
+      "role": "BOUNDARY",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.75,
+      "load_scale": 1.2
+    },
+    {
+      "name": "low_q_interior_s1p25_t0p425",
+      "role": "INTERIOR",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.425,
+      "load_scale": 1.25
+    },
+    {
+      "name": "low_q_boundary_s1p25_t0p675",
+      "role": "BOUNDARY",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.675,
+      "load_scale": 1.25
+    },
+    {
+      "name": "low_q_interior_s1p30_t0p400",
+      "role": "INTERIOR",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.4,
+      "load_scale": 1.3
+    },
+    {
+      "name": "low_q_boundary_s1p30_t0p600",
+      "role": "BOUNDARY",
+      "recipient_buses": [3, 5],
+      "transfer_share": 0.6,
+      "load_scale": 1.3
+    }
+  ],
+  "dc_gate": {
+    "minimum_zero_loading_ratio": 0.8,
+    "minimum_loading_relief": 0.05,
+    "profile_count": 12,
+    "selection_design": "for each load scale freeze one low-ratio interior point and one approximately 85-95 percent zero-loading boundary point before AC"
+  },
+  "ac_gate": {
+    "ac_call_count": 48,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "minimum_inward_feasible": 1,
+    "minimum_economic_advantage": 0.05,
+    "minimum_economic_zero_loading_ratio": 0.8,
+    "minimum_ac_peak_branch_relief": 0.05,
+    "minimum_restoration_far_loading_ratio": 0.75,
+    "economic_pass": "zero, far, and at least one inward tap are original-AC physical; far improves zero by at least five percent; zero maximum loading is at least 80 percent; far relieves the zero peak branch by at least five percentage points",
+    "restoration_pass": "zero is exactly original-AC infeasible; far and at least one inward tap are physical; far maximum loading is at least 75 percent",
+    "selection": "prefer economic over restoration; then largest economic advantage, smallest positive-load multiplier ratio, and boundary role"
+  },
+  "stopping_rule": {
+    "on_positive": "preregister exactly one unchanged strict order-two Clarabel root-floor solve on the selected training candidate",
+    "on_no_go": "freeze same-factor P/Q case14 load reconstruction; do not run root, M, B2, or finalizer",
+    "forbidden": [
+      "Cartesian expansion of 13^4 tap vectors",
+      "changing branch parameters, generation costs, topology, PST cost, or the P/Q multiplier convention",
+      "solver fallback or changed strict root criterion",
+      "formal scenario creation before both AC and order-two gates pass"
+    ]
+  },
+  "information_firewall": {
+    "scope": "TRAINING_CASE_DESIGN_ONLY",
+    "formal_scenario_created": false,
+    "master_receives_dc_or_ac_truth": false,
+    "cartesian_tap_domain_materialized": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_low_q_corridor_ac_funnel.py",
+      "sha256": "2d37b8c13852a3e21dc068dcd94b5cf96491912d13af00a1364d559c594b4659"
+    },
+    {
+      "path": "experiments/run_case14_13tap_active_boundary_funnel.py",
+      "sha256": "07fd3627d1b8411db9880538ddf03ce415e4eee6c333ae3c54f3819a5bc28f11"
+    },
+    {
+      "path": "experiments/run_case14_13tap_active_congestion_funnel.py",
+      "sha256": "0030da1431f724a376af508a256b38b4f1b0652afaff3e69390c96d898c87485"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "experiments/case14_ac_sensitivity_support.py",
+      "sha256": "ce202e0410021aaed4e332c168ed58179ebad6a3613ed55b5a1abb3a1a947fea"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    }
+  ]
+}

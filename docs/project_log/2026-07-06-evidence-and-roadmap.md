@@ -6657,3 +6657,19 @@ large run for a valid decomposition.
   `(-4,-6,-6,-1)` on `(0,1,4,8)` with multiplier ratios `2.37-6.94`,
   zero DC loading `80.8%-99.8%`, and relief up to `16.3` points. This local
   low-Q corridor, not another remote-load interpolation, is the next screen.
+
+## 2026-07-23 Case14 Low-Q Local-Corridor Preregistration
+
+- Twelve exact profiles are frozen before AC: one low-ratio interior point and
+  one approximately 85%-95%-loaded boundary point at each total-load scale
+  `1.05-1.30`. Every profile transfers load only toward buses `(3,5)`.
+- Placement `(0,1,4,8)` and far tap `(-4,-6,-6,-1)` are fixed from the signed
+  DC relief diagnostic. Each profile already has at least `80%` zero DC loading
+  and five percentage points of fixed-tap relief.
+- The 48-call AC gate keeps the five-percent economic requirement and adds
+  80% zero loading plus five points of same-branch relief; the allowed
+  zero-infeasible route still requires far/inward feasibility and 75% far
+  loading. A positive row authorizes one strict order-two root only.
+- Preregistration SHA-256 is `43535813...0b1af`; runner SHA-256 is
+  `2d37b8c1...b4659`. `NO_GO` freezes further same-factor P/Q case14 load
+  reconstruction.
