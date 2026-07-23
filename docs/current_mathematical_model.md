@@ -45,6 +45,13 @@ improvement, certify at most `1%` final gap, and have improvement at least five
 times that gap. These are case-evidence materiality gates, not modifications
 to the Luo--Mehrotra master, Kocuk spatial relaxation, pOBBT, or dual cuts.
 
+The dual-recipient AC funnel now passes at the lowest frozen share `12.5%`:
+fixed far tap `(4,0)` is physical, improves zero tap by `20.7063%`, and beats
+the best sampled inner tap by `2.6535%`. This is AC case-design evidence only.
+Exactly one unchanged-V4 TRAIN M preflight is frozen; no discrete optimum,
+FORMAL result, B2 comparison, or realistic-range closure follows from the AC
+screen.
+
 ## Theory Sources
 
 - Luo-Mehrotra two-stage conic decomposition:

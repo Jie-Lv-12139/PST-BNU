@@ -1,6 +1,6 @@
 # Case30 Dual-Recipient 13-Tap Continuous Campaign
 
-Status: `FROZEN_BEFORE_CORRECTED_AC_EXECUTION`
+Status: `AC_GO_AND_M_PREFLIGHT_FROZEN`
 
 Campaign window: at least 12 hours from the first corrected execution unless
 all high-value formal rows close earlier or a reproduced blocker is recorded.
@@ -82,3 +82,19 @@ No queue transition permits a selector, fallback, heuristic penalty, relaxed
 failure count, open-ended tuning, case14 resampling, or complete enumeration.
 Every incomplete stage remains `PARTIAL`; a reproduced protocol, solver, or
 resource blocker is logged with the last valid checkpoint before stopping.
+
+## Frozen AC Outcome And M Authorization
+
+The corrected AC funnel finishes in `517.6513 s` with zero worker failures.
+Both candidates pass, and the frozen lowest-share rule selects `12.5%`.
+The far tap `(4,0)` is `10` degrees, improves zero tap by `20.7063%`, beats
+the best sampled inner tap `(3,1)` by `2.6535%`, increases cheap bus-1
+generation by `59.857 MW`, decreases expensive bus-2 generation by
+`54.377 MW`, and changes a top-loaded branch by `62.109 MVA`. The factor
+SHA-256 is `e367550c...6307ad5f`; the FORMAL `12.25%` factor remains unopened.
+
+One unchanged-V4 TRAIN M preflight is now frozen for 1,800 seconds and four
+cores, followed by an independent 1,200-second selected-tap AC audit. Its
+registration SHA-256 is `880d83db...fa5b371`. GO requires the full benchmark,
+strict, integrated, reference, dual, leaf, physical, far-tap, materiality, and
+nonenumeration gates; this TRAIN row cannot itself be called closure.

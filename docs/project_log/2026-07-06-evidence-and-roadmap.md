@@ -6740,3 +6740,27 @@ large run for a valid decomposition.
   must be at least `5%`, final gap at most `1%`, and benefit at least five
   times the certified gap. The clean `(3,1)` profile-A row is therefore
   diagnostic only and is removed from the campaign backup queue.
+
+## 2026-07-23 Case30 Dual-Recipient AC Result And M Freeze
+
+- The corrected frozen AC funnel finishes in `517.6513 s` with zero worker
+  failures and returns `GO_M_PREREGISTRATION`. Both registered shares pass;
+  the lowest-share rule selects `12.5%`.
+- Its confirmed far tap is `(4,0)`, exactly `10` degrees. It improves zero tap
+  from `8378.3579` to `6643.5078`, or `20.7063%`, and beats sampled inner
+  `(3,1)` by `2.6535%`. Cheap bus-1 generation rises `59.857 MW`, expensive
+  bus-2 generation falls `54.377 MW`, and the largest top-loaded-branch change
+  is `62.109 MVA`. All fixed-tap states are original-AC physical.
+- JSON/Markdown SHA-256 values are `a3de76e6...665f51` and
+  `2b060b9f...bdd5d`. The result is `TRAINING_AC_ONLY_NOT_M_CLOSURE`; it is
+  neither a discrete optimum nor a Luo/Kocuk certificate.
+- Exactly one unchanged-V4 TRAIN M preflight is frozen: 1,800 seconds, 2% gap,
+  seven spatial nodes, four cores, six partition-reference rounds, Gurobi
+  ordinary OBBT, Clarabel Kocuk/leaf/CGLP, persistent master, and no Cartesian
+  tap materialization. A 1,200-second fresh selected-tap AC audit follows.
+  GO additionally requires zero reference/selection failure, zero missing
+  dual leaves, zero leaf time limits, far tap, at least 5% benefit, benefit at
+  least five times the M gap, and at most 50% combined access.
+- M preregistration SHA-256 is `880d83db...fa5b371`. FORMAL share `12.25%`,
+  factor `5e0801b1...04b25`, and fingerprint `2823c212...df7985` remain
+  unopened and firewalled from every TRAIN result.

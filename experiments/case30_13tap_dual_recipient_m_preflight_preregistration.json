@@ -1,0 +1,120 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_m_preflight_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "SINGLE_12P5_PERCENT_TRAIN_UNCHANGED_V4_M_NOT_FORMAL_CLOSURE",
+  "experiment_question": "Does the lowest AC-passing dual-recipient transfer preserve a far M tap, material benefit relative to the certified gap, and the clean unchanged-V4 reference and leaf path?",
+  "why_compute_is_justified": "The frozen AC funnel selects (4,0), improves zero tap by 20.706 percent, beats the best sampled inner tap by 2.653 percent, moves 62.109 MVA on a top-loaded branch, and lowers the maximum bus multiplier to 2.091. This directly targets the reference failures of the single-recipient row without changing theory or physics.",
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "training_factor": {
+    "source_artifact_path": "results/experiments/case30_13tap_dual_recipient_ac_funnel_v1.json",
+    "source_artifact_sha256": "a3de76e62c9b7fefdf4bd76324dae379f3fa41e0955219584f804ef796665f51",
+    "recipient_bus_ids": [2, 5],
+    "recipient_weights": [0.75, 0.25],
+    "total_load_share": 0.125,
+    "shift_mw": 35.425,
+    "scenario_name": "case30_dual_recipient_share_0p125_train",
+    "factor_sha256": "e367550cf640d723a3f54dfdae2cde637e06a14d26722777622d467a6307ad5f",
+    "scenario_set_fingerprint": "6fbbcc79b7af4b340eeb0f038cb30e803bba9028edec86f2e0974acf382bc0fb",
+    "role": "TRAIN"
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "m_configuration": {
+    "wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 7,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "persistent_master_required": true,
+    "parallel_pobbt_required": true,
+    "solver_ownership": "Gurobi native ordinary OBBT; Clarabel Kocuk spatial tree, leaf parametric SOCP duals, and Luo CGLP/aggregation"
+  },
+  "post_m_ac_audit": {
+    "time_limit_seconds": 1200.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-6,
+    "warm_start_from_training_screen": false
+  },
+  "scientific_acceptance": {
+    "far_tap_minimum_index": 4,
+    "minimum_relative_improvement": 0.05,
+    "minimum_benefit_to_gap_ratio": 5.0,
+    "maximum_combined_access_fraction": 0.5,
+    "hard_gates": [
+      "benchmark_method_status_PASS",
+      "strict_Luo_PASS",
+      "integrated_Kocuk_Luo_PASS",
+      "M_gap_at_most_2_percent",
+      "absolute_selected_tap_index_at_least_4",
+      "six_reference_rounds_with_zero_reference_or_selection_failures",
+      "missing_dual_leaves_zero",
+      "zero_leaf_parametric_time_limits",
+      "positive_fractional_transfer_rows",
+      "combined_access_at_most_50_percent",
+      "persistent_master_and_four_pOBBT_workers",
+      "zero_and_selected_original_AC_PASS_with_at_most_2_percent_gap",
+      "original_AC_improvement_at_least_5_percent",
+      "benefit_at_least_five_times_M_gap"
+    ]
+  },
+  "formal_holdout": {
+    "status": "EXACT_INPUT_FROZEN_NOT_EXECUTED",
+    "formal_total_load_share": 0.1225,
+    "scenario_name": "case30_dual_recipient_share_0.1225_formal",
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "scenario_set_fingerprint": "2823c2121041409cb6bd5f9d16b99d147e43eacc41f4fd82f1f0f95591df7985",
+    "execution_in_this_stage": "forbidden"
+  },
+  "information_firewall": {
+    "formal_M_may_read": "placement (0,5), the frozen FORMAL factor, public network data, 13 positions at 2.5 degrees, and the separately frozen solver protocol only",
+    "formal_M_may_not_read": [
+      "TRAIN M tap, objective, LB, UB, gap, AC state, master point, cut, oracle, or checkpoint",
+      "AC-screen taps, objectives, states, or rankings",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "stopping_rule": {
+    "NO_GO": "freeze result and activate the separately registered single-recipient 14.7 percent FORMAL backup; never use the 7.5-degree profile-A row",
+    "GO": "freeze result and separately preregister one 4-6 hour firewalled FORMAL M, then equal-budget B2 only after FORMAL M passes",
+    "no_time_expansion_solver_change_or_additional_training_transfer": true
+  },
+  "frozen_inputs": [
+    {"path": "experiments/pst_13tap_physical_preregistration_v1.json", "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"},
+    {"path": "results/experiments/case30_13tap_dual_recipient_ac_funnel_v1.json", "sha256": "a3de76e62c9b7fefdf4bd76324dae379f3fa41e0955219584f804ef796665f51"},
+    {"path": "experiments/run_case30_13tap_spatial_sensitivity_m_preflight.py", "sha256": "52cf1ebcba139405f260d6609e7db0f8209fa430dcd88b9d6b8f680a915839db"},
+    {"path": "experiments/run_case30_13tap_alternative_placement_funnel.py", "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"},
+    {"path": "data/pglib/v23.07/pglib_opf_case30_ieee.m", "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"},
+    {"path": "src/pst_decomp/matpower_luo_master.py", "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"},
+    {"path": "src/pst_decomp/matpower_uncertainty.py", "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "2fc92c1402720164a8a346b93b10bdc2335ed11c0aaef4ffeb10ab3207b6434c"},
+    {"path": "src/pst_decomp/pst_13tap_physical.py", "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"}
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_dual_recipient_m_preflight.py",
+    "sha256": "8d6a899cf08bc2323f57f0c8b0287d9ad875825db5562186019d163dd328af05"
+  },
+  "output": "results/experiments/case30_13tap_dual_recipient_m_preflight_v1.json"
+}
