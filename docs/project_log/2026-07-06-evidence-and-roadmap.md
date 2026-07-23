@@ -6623,3 +6623,19 @@ large run for a valid decomposition.
   and material rounded-tap flow relief, and then ask whether original AC
   economics survives. Continuing farther along the zero-infeasible ray is
   ruled out.
+
+## 2026-07-23 Case14 Interior Thermal-Boundary Preregistration
+
+- The new grid approaches the rejected thermal ray from its DC-feasible side:
+  four recipient sets, nine transfer shares, five load scales, and four frozen
+  placement/tap vectors. It contains `180` profiles and at most `720` fixed-tap
+  LPs, never the `13^4` tap product.
+- Retention requires zero DC loading at least `90%` and a far-tap reduction of
+  at least three percentage points. At most ten scale-placement rows receive
+  zero, 50%-inward, 75%-inward, and far original-AC solves.
+- Economic passage requires at least `5%` objective improvement, `85%` zero AC
+  loading, two percentage points of AC peak-branch relief, and inward width.
+  Restoration passage remains allowed only with certified zero infeasibility,
+  physical far/inward taps, and at least `85%` far loading.
+- Preregistration SHA-256 is `4a1b2ca6...feec6`; runner SHA-256 is
+  `07fd3627...28f11`. A positive row authorizes one strict order-two root only.

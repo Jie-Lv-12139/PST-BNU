@@ -72,6 +72,33 @@ class Case14DCCongestionSupportTests(unittest.TestCase):
         self.assertEqual(far.status, "OPTIMAL")
         self.assertLessEqual(far.maximum_loading_ratio, 1.0 + 1e-9)
 
+    def test_interior_boundary_far_tap_reliefs_dc_loading(self):
+        base = total_preserving_transfer(
+            self.case,
+            recipient_buses=(9, 10, 11, 12, 13, 14),
+            transfer_share=0.7,
+        )
+        factors = tuple(1.1 * value for value in base)
+        zero = solve_dc_opf(self.case, factors)
+        far = solve_dc_opf(
+            self.case,
+            factors,
+            phase_bounds_deg={
+                0: (10.0, 10.0),
+                1: (15.0, 15.0),
+                4: (15.0, 15.0),
+                8: (2.5, 2.5),
+            },
+        )
+
+        self.assertEqual(zero.status, "OPTIMAL")
+        self.assertEqual(far.status, "OPTIMAL")
+        self.assertGreaterEqual(zero.maximum_loading_ratio, 0.9)
+        self.assertGreaterEqual(
+            zero.maximum_loading_ratio - far.maximum_loading_ratio,
+            0.03,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
