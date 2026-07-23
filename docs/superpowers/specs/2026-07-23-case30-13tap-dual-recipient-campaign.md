@@ -1,6 +1,6 @@
 # Case30 Dual-Recipient 13-Tap Continuous Campaign
 
-Status: `AC_GO_AND_M_PREFLIGHT_FROZEN`
+Status: `DUAL_RECIPIENT_M_NO_GO__FORMAL_BACKUP_NEXT`
 
 Campaign window: at least 12 hours from the first corrected execution unless
 all high-value formal rows close earlier or a reproduced blocker is recorded.
@@ -98,3 +98,25 @@ cores, followed by an independent 1,200-second selected-tap AC audit. Its
 registration SHA-256 is `880d83db...fa5b371`. GO requires the full benchmark,
 strict, integrated, reference, dual, leaf, physical, far-tap, materiality, and
 nonenumeration gates; this TRAIN row cannot itself be called closure.
+
+## Dual-Recipient M Outcome
+
+The M row terminates on its registered `2%` gap rule at `1.909585%`, selects
+far tap `(4,0)`, passes strict Luo and integrated Kocuk--Luo, has zero missing
+dual leaves and zero leaf-parametric time limits, and touches `45/169` combined
+taps. Fresh original AC passes and retains `20.7063%` benefit, a benefit/gap
+ratio of `10.84`.
+
+The result is nevertheless `NO_GO`: two partition-reference constructions,
+two reference selections, and one fallback fail, so benchmark method status is
+`PARTIAL`. The FORMAL dual-recipient factor remains unopened. Per the frozen
+queue, the next task is the single-recipient `14.7%` FORMAL backup under the
+same far/materiality/dual/reference rules.
+
+Before that 4-hour task, the formal runner adds an external read-only monitor
+thread. It periodically snapshots the active Luo frame's already completed
+iterations and oracles into an atomic checkpoint with tap, LB, UB, gap, AC
+statuses, evaluated/combined touches, oracle and spatial-node counts, missing
+dual leaves, reference failures, elapsed wall, and certificate state. No
+frozen core module, master, cut, oracle, bound, branching decision, solver, or
+stopping condition is changed.

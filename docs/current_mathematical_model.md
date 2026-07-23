@@ -52,6 +52,21 @@ Exactly one unchanged-V4 TRAIN M preflight is frozen; no discrete optimum,
 FORMAL result, B2 comparison, or realistic-range closure follows from the AC
 screen.
 
+That TRAIN M preflight is now `NO_GO`. It selects `(4,0)` and reaches a
+`1.9096%` interval with strict/integrated PASS, missing dual leaves zero,
+physical AC, `20.7063%` benefit, and `45/169` combined access, but two
+partition-reference constructions and two reference selections fail and one
+fallback occurs. Benchmark status is therefore PARTIAL and the
+dual-recipient FORMAL factor remains unopened.
+
+Long FORMAL runners may use an external read-only monitor thread to snapshot
+the active Luo frame's already completed iteration and oracle records. This
+keeps the frozen `matpower_luo.py` and benchmark hashes unchanged. The monitor
+persists incumbent tap, AC statuses, evaluated/reference touch counts, oracle
+and spatial-node counts, missing dual leaves, reference failures, elapsed
+wall, and certificate state; it writes no solver or mathematical state and
+cannot resume or influence the solve.
+
 ## Theory Sources
 
 - Luo-Mehrotra two-stage conic decomposition:

@@ -6764,3 +6764,26 @@ large run for a valid decomposition.
 - M preregistration SHA-256 is `880d83db...fa5b371`. FORMAL share `12.25%`,
   factor `5e0801b1...04b25`, and fingerprint `2823c212...df7985` remain
   unopened and firewalled from every TRAIN result.
+
+## 2026-07-23 Case30 Dual-Recipient M Result And Formal Checkpoint Support
+
+- The frozen M preflight returns `NO_GO` after `1680.07 s`. It selects far tap
+  `(4,0)` and terminates on the 2% TRAIN gap rule with interval
+  `[6516.644389,6643.507828]`, gap `1.909585%`.
+- Strict Luo and integrated Kocuk--Luo pass; missing dual leaves and
+  leaf-parametric time limits are zero. Fresh zero/selected original-AC rows
+  pass within 2%, retain `20.7063%` benefit, and give benefit/gap ratio
+  `10.843`. Combined access is `45/169 = 26.63%`.
+- Benchmark method status remains PARTIAL because two partition-reference
+  constructions and two reference selections fail, with one fallback. This
+  is the exact repeated blocker; none of the strong physical or interval
+  diagnostics overrides it. FORMAL dual-recipient input remains unopened.
+- JSON/Markdown SHA-256 values are `05aaa6dd...a09577` and
+  `4ef4ef82...4f03a`. The next preregistered queue item is the independent
+  single-recipient 14.7% FORMAL backup, not another TRAIN pressure search.
+- A proposed core progress callback was rejected before commit because it
+  changed frozen solver-module hashes and invalidated prior protocol locks.
+  The core files were restored byte-for-byte. The 4-hour formal runner will
+  instead use an external read-only monitor thread to atomically snapshot
+  already completed Luo iterations/oracles without changing the master, cuts,
+  solver, branch decisions, stopping rules, or any frozen module hash.
