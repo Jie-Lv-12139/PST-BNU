@@ -4618,6 +4618,16 @@ large run for a valid decomposition.
   rescale total load along each fixed spatial pattern, locate a registered
   feasible-to-infeasible zero transition, and test coordinate restoration only
   at that boundary.
+- The load-ratio ladder finds 24 preregistered boundaries where the preceding
+  ratio is a complete physical zero solution and the current ratio is exactly
+  zero-infeasible.  The ensuing `24 x 48 = 1152` coordinate solves again
+  produce no physical nonzero tap.  All `1287` zero-plus-coordinate calls
+  finish in `938.65 s` with zero worker failures.
+- The bounded restoration question is now specifically multi-PST.  Before any
+  random joint sampling, the next screen will apply the six signed joint far
+  vectors already derived from loop-phase geometry to the 24 frozen
+  boundaries.  This requires only 144 AC calls and preserves the
+  no-Cartesian-search discipline.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

@@ -4285,3 +4285,11 @@ coordinate phase shift.  The next case-design operation scales total load
 back along each fixed spatial pattern and locates the first registered level
 where zero changes from feasible to infeasible.  Only those boundary levels
 may receive another coordinate restoration screen.
+
+The load-ratio ladder locates 24 registered feasible-to-infeasible zero
+transitions, but all \(24\times48=1152\) coordinate taps remain AC infeasible.
+This rejects both excessive distance from the boundary and single-device phase
+control.  Any bounded restoration mechanism must therefore be a genuinely
+joint PST action.  The next screen is limited to six signed, previously
+identified multi-PST far vectors at these 24 frozen boundaries; it adds only
+144 AC calls and still avoids a Cartesian search.
