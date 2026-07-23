@@ -7591,3 +7591,35 @@ large run for a valid decomposition.
   identity, physics, hash-lock, firewall, and conjunction tests pass.
   Preregistration SHA-256 is `cfd9ac1c...6282dc`. This is a launch freeze, not
   AC evidence, M evidence, case closure, or project completion.
+
+## 2026-07-24 Case30 Four-Scenario Spatial Backup AC NO_GO
+
+- The frozen AC gate completes normally in `344.623 s` with zero worker
+  failures. All four zero-tap rows and all four far `(4,0)` rows are physical
+  and close within the registered `1%` tolerance. Their robust intervals are
+  `[8286.475368,8368.839615]` and `[6582.239111,6645.778866]`,
+  respectively, certifying a conservative `19.6048%` zero-to-far
+  improvement. The row therefore does not reject material PST value.
+- The gate nevertheless returns `NO_GO`. At the inner sentinel `(3,1)`,
+  scenario `draw00` reaches the `300 s` limit with a physical incumbent
+  `6818.218982`, lower bound `5638.124582`, and `17.3080%` gap. The other
+  three inner rows close within `1%`. Because the registered rule requires
+  all 12 rows complete, no robust inner lower bound and hence no certified
+  far-over-inner margin exists.
+- The incomplete row's incumbent-only comparison suggests `2.5291%`
+  far-over-inner improvement, but it is retained strictly as a diagnostic.
+  It cannot replace the missing lower-bound certificate, and the runner does
+  not compute either registered benefit conjunction after completeness
+  fails.
+- The sanitized release gate is
+  `NO_GO_FORMAL_M_FORBIDDEN`. The same seed is not retried, its time limit and
+  gap gate are not changed, scenarios are not resampled, and the pre-frozen
+  five-hour M template is not executed. This is an AC-certification blocker,
+  not a formal Luo--Kocuk result.
+- Raw result, release gate, and adjudication SHA-256 values are
+  `305daf68...bd81`, `e4ea0a83...c1a64`, and `7ed686c5...f8517`.
+  Manifest V4 adds this blocker to the V3 reference/bound chain and remains
+  `PARTIAL_NO_GO_NOT_CASE_CLOSURE`; its SHA-256 is
+  `790c9725...3b575`. No registered high-value case14/case30 row remains
+  executable without violating a frozen release gate or repeating a negative
+  physical mechanism.

@@ -22,6 +22,20 @@ REGISTRATION = (
     / "experiments/case30_13tap_dual_recipient_spatial_"
     "preregistration.json"
 )
+AC_RESULT = (
+    ROOT
+    / "results/experiments/case30_13tap_dual_recipient_spatial_"
+    "ac_gate_v1.json"
+)
+RELEASE_GATE = (
+    ROOT
+    / "results/experiments/case30_13tap_dual_recipient_spatial_"
+    "release_gate_v1.json"
+)
+ADJUDICATION = AC_RESULT.with_suffix(".adjudication.json")
+MANIFEST = (
+    ROOT / "results/experiments/case30_13tap_campaign_manifest_v4.json"
+)
 
 
 class Case30DualRecipientSpatialProtocolTests(unittest.TestCase):
@@ -150,8 +164,67 @@ class Case30DualRecipientSpatialProtocolTests(unittest.TestCase):
         self.assertEqual(failed["status"], "NO_GO")
         self.assertFalse(failed["checks"]["zero_worker_failures"])
 
+    def test_ac_no_go_artifacts_preserve_the_failed_certificate(self):
+        result = json.loads(AC_RESULT.read_text(encoding="utf-8"))
+        release = json.loads(RELEASE_GATE.read_text(encoding="utf-8"))
+        adjudication = json.loads(
+            ADJUDICATION.read_text(encoding="utf-8")
+        )
+        self.assertEqual(result["status"], "NO_GO")
+        self.assertEqual(result["worker_failure_count"], 0)
+        self.assertFalse(result["tap_summaries"][2]["complete"])
+        failed = result["tap_summaries"][2]["scenario_rows"][0]
+        self.assertEqual(failed["solver_status"], "TIME_LIMIT_WITH_SOLUTION")
+        self.assertEqual(failed["physical_status"], "PASS")
+        self.assertGreater(failed["relative_gap"], 0.17)
+        self.assertFalse(release["formal_m_freeze_authorized"])
+        self.assertEqual(release["status"], "NO_GO_FORMAL_M_FORBIDDEN")
+        self.assertFalse(
+            release["contains_ac_taps_objectives_states_or_rankings"]
+        )
+        self.assertEqual(
+            release["ac_gate_result_sha256"],
+            hashlib.sha256(AC_RESULT.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            adjudication["status"],
+            "NO_GO_INNER_SENTINEL_AC_CERTIFICATE_INCOMPLETE",
+        )
+        self.assertFalse(
+            adjudication["interpretation"]["formal_m_freeze_authorized"]
+        )
+
+    def test_manifest_v4_keeps_case_and_project_incomplete(self):
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        adjudication_sha = hashlib.sha256(
+            ADJUDICATION.read_bytes()
+        ).hexdigest()
+        self.assertFalse(manifest["project_or_case_complete"])
+        self.assertEqual(
+            manifest["final_gate_matrix"]["case_closure"],
+            "FAIL",
+        )
+        self.assertEqual(
+            manifest["formal_information_firewall"]["formal_m_executed"],
+            False,
+        )
+        self.assertEqual(
+            manifest["evidence_chain"][1]["sha256"],
+            adjudication_sha,
+        )
+        self.assertFalse(
+            manifest["queue_adjudication"][
+                "remaining_registered_high_value_task"
+            ]
+        )
+
     def test_new_files_remain_reviewable(self):
-        for path in (REGISTRATION, Path(runner.__file__)):
+        for path in (
+            REGISTRATION,
+            Path(runner.__file__),
+            ADJUDICATION,
+            MANIFEST,
+        ):
             self.assertLessEqual(
                 len(path.read_text(encoding="utf-8").splitlines()),
                 300,

@@ -1,0 +1,86 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_spatial_ac_gate_adjudication_v1",
+  "status": "NO_GO_INNER_SENTINEL_AC_CERTIFICATE_INCOMPLETE",
+  "publication_claim": "PARTIAL_AC_DIAGNOSTIC_NOT_FORMAL_M_AUTHORIZATION",
+  "formal_case_closed": false,
+  "project_complete": false,
+  "frozen_identity": {
+    "git_commit_at_launch": "eb55b8974aff93941478ec663b410100faa08084",
+    "preregistration_path": "experiments/case30_13tap_dual_recipient_spatial_preregistration.json",
+    "preregistration_sha256": "cfd9ac1c3a99554560bd437d5a115a2ee56ed5fe7fe18c16089eaf0abd6282dc",
+    "scenario_set_fingerprint": "af363d57051338ef5206dedde989349271b8d28668245547407991f385afbe8c",
+    "seed": 2026072409,
+    "resampling_or_retry_permitted": false
+  },
+  "artifacts": [
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_spatial_ac_gate_v1.json",
+      "sha256": "305daf6894d1f39513b5a93011f637287d04be1707a895071a63d013f2f8bd81"
+    },
+    {
+      "path": "results/experiments/case30_13tap_dual_recipient_spatial_release_gate_v1.json",
+      "sha256": "e4ea0a83b56a9c61afc7f037fd3a4a4da4e910dddafefbebce4b7414a45c1a64"
+    }
+  ],
+  "registered_gate": {
+    "all_twelve_original_ac_rows_complete_within_one_percent": true,
+    "zero_worker_failures": true,
+    "minimum_conservative_zero_to_far_improvement": 0.05,
+    "minimum_conservative_far_over_inner_margin": 0.02,
+    "decision_rule": "all conditions must pass before formal M may be frozen"
+  },
+  "observed": {
+    "elapsed_wall_seconds": 344.6232528327964,
+    "worker_failure_count": 0,
+    "zero_tap": {
+      "tap_vector": [0, 0],
+      "all_four_rows_complete": true,
+      "robust_lower_bound": 8286.475367654517,
+      "robust_upper_bound": 8368.839615008608
+    },
+    "far_tap": {
+      "tap_vector": [4, 0],
+      "all_four_rows_complete": true,
+      "robust_lower_bound": 6582.239111342792,
+      "robust_upper_bound": 6645.77886647066
+    },
+    "inner_tap": {
+      "tap_vector": [3, 1],
+      "all_four_rows_complete": false,
+      "failed_scenario": "case30_dual_recipient_spatial_seed2026072409_draw00",
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "physical_status": "PASS",
+      "upper_bound": 6818.218981813077,
+      "lower_bound": 5638.124581689625,
+      "relative_gap": 0.1730795686192005,
+      "runtime_seconds": 300.00008511543274,
+      "max_power_balance_residual_mva": 7.14236836981321e-13,
+      "max_limit_violation": 0.0
+    },
+    "certified_conservative_zero_to_far_improvement": 0.196048266744,
+    "registered_far_over_inner_margin": null,
+    "incumbent_only_far_over_inner_margin_diagnostic": 0.025291079064
+  },
+  "failed_checks": [
+    "all_original_ac_rows_complete",
+    "conservative_far_over_inner_margin",
+    "conservative_zero_to_far_improvement_conjunction"
+  ],
+  "interpretation": {
+    "physical_far_value_rejected": false,
+    "far_original_ac_physical_rows_pass": true,
+    "far_original_ac_conservative_gain_is_material": true,
+    "formal_ac_gate_passed": false,
+    "reason": "One inner-sentinel scenario remains 17.31 percent open at its frozen 300-second limit. Its physical incumbent suggests a 2.53 percent far-over-inner margin, but that incumbent comparison is not a certified robust bound and cannot satisfy the preregistered gate.",
+    "formal_m_freeze_authorized": false,
+    "final_spatial_certificate_run": false,
+    "strict_luo_or_integrated_kocuk_luo_claim": "NOT_RUN"
+  },
+  "stop_rule": {
+    "same_seed_retry": "FORBIDDEN",
+    "time_limit_expansion": "FORBIDDEN",
+    "gap_relaxation": "FORBIDDEN",
+    "scenario_resampling": "FORBIDDEN",
+    "formal_m": "FORBIDDEN_BY_SANITIZED_RELEASE_GATE"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": "case30_13tap_campaign_manifest_v4",
+  "status": "CAMPAIGN_STOPPED_ON_REFERENCE_BOUND_AND_FORMAL_AC_CERTIFICATION_BLOCKERS",
+  "publication_claim": "PARTIAL_NO_GO_NOT_CASE_CLOSURE",
+  "project_or_case_complete": false,
+  "supersedes": {
+    "path": "results/experiments/case30_13tap_campaign_manifest_v3.json",
+    "sha256": "fb7232e0fbc9d935fe961a3e47f394eb2bc1b2e960444a543b9b677a97b82a7c",
+    "reason": "A one-shot four-scenario formal backup was frozen and executed after V3. It failed its AC certificate gate before any M solve; V3 artifacts and decisions remain unchanged."
+  },
+  "physical_protocol": {
+    "network": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "positions_per_pst": 13,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "phase_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "first_stage_discrete_positions_enter_second_stage_ac": true
+  },
+  "evidence_chain": [
+    {
+      "stage": "single_scenario_campaign_v3",
+      "status": "REPRODUCED_REFERENCE_AND_BOUND_BLOCKERS",
+      "artifact": "results/experiments/case30_13tap_campaign_manifest_v3.json",
+      "sha256": "fb7232e0fbc9d935fe961a3e47f394eb2bc1b2e960444a543b9b677a97b82a7c"
+    },
+    {
+      "stage": "four_scenario_spatial_backup_ac_gate",
+      "status": "NO_GO_INNER_SENTINEL_AC_CERTIFICATE_INCOMPLETE",
+      "artifact": "results/experiments/case30_13tap_dual_recipient_spatial_ac_gate_v1.adjudication.json",
+      "sha256": "7ed686c598aad9357d8a95f38a5be7a58751305575c7d78a033a3626c83f8517",
+      "scope": "Zero and far taps close all four original-AC rows and certify 19.60 percent conservative gain. One inner-sentinel row remains 17.31 percent open, so the registered all-row and far-over-inner conjunction fails."
+    }
+  ],
+  "formal_information_firewall": {
+    "four_scenario_factor_rows_frozen_before_ac": true,
+    "scenario_resampling_used": false,
+    "formal_m_read_ac_result_or_prior_optimizer_state": false,
+    "sanitized_release_gate_status": "NO_GO_FORMAL_M_FORBIDDEN",
+    "formal_m_executed": false,
+    "cartesian_truth_materialized": false,
+    "unused_14p70_holdout_executed": false
+  },
+  "final_gate_matrix": {
+    "realistic_13_position_zero_cost_pst": "PASS",
+    "four_scenario_zero_original_ac": "PASS",
+    "four_scenario_far_original_ac": "PASS",
+    "four_scenario_conservative_zero_to_far_gain": "PASS_19P60_PERCENT",
+    "four_scenario_inner_original_ac_one_percent_certificate": "FAIL",
+    "four_scenario_formal_ac_release_gate": "FAIL",
+    "formal_strict_luo": "NOT_RUN",
+    "formal_integrated_kocuk_luo": "NOT_RUN",
+    "formal_final_spatial_certificate": "NOT_RUN",
+    "formal_valid_sub_one_percent_interval": "NOT_ESTABLISHED",
+    "formal_missing_dual_leaves_zero": "NOT_ESTABLISHED",
+    "case_closure": "FAIL"
+  },
+  "queue_adjudication": {
+    "four_scenario_formal_m": "FORBIDDEN_BY_AC_RELEASE_GATE",
+    "same_seed_ac_retry_or_time_expansion": "FORBIDDEN_BY_PREREGISTRATION",
+    "scenario_resampling": "FORBIDDEN_BY_PREREGISTRATION",
+    "unused_14p70_single_scenario_holdout": "FORBIDDEN_BY_V3_PREFLIGHT_RELEASE_GATE",
+    "same_case_comparator_or_ablation": "NOT_AUTHORIZED_WITHOUT_FORMAL_M_PASS",
+    "case14_four_pst_backup": "NOT_REOPENED_BECAUSE_EXISTING_FORMAL_M_SELECTS_ZERO_WITH_26P35_PERCENT_GAP_AND_INDEPENDENT_FAR_B2_TAP_IS_ORIGINAL_AC_INFEASIBLE",
+    "remaining_registered_high_value_task": false
+  },
+  "campaign_stop": {
+    "minimum_12_hour_exception_used": true,
+    "exception_type": "REPRODUCED_AND_DOCUMENTED_TRUE_BLOCKERS",
+    "basis": "V3 already reproduces the reference failure across two firewalled factors and the lower-bound failure across two selector-free arms. The new one-shot uncertainty backup then fails its frozen formal-AC certificate gate before M. Every remaining case14/case30 row is now either forbidden by an information/release gate, contingent on a FORMAL pass, or a repeat of a frozen negative physical mechanism.",
+    "no_open_ended_tuning_or_factor_search": true,
+    "no_compute_burn_to_fill_time": true,
+    "not_a_completion_claim": true
+  },
+  "git_commits": [
+    {
+      "sha": "eb55b89",
+      "subject": "Freeze case30 four-scenario spatial AC gate"
+    }
+  ],
+  "documentation": [
+    "docs/current_mathematical_model.md",
+    "docs/project_log/2026-07-06-evidence-and-roadmap.md"
+  ]
+}

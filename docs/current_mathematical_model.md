@@ -5278,3 +5278,52 @@ tap access at most \(30\%\) is a preregistered performance gate demonstrating
 behavior away from enumeration; it does not replace any correctness
 certificate. At this checkpoint only the scenario rows and protocol are
 frozen. No AC or M claim has yet been established.
+
+The AC gate has now been executed. The zero and far robust intervals are
+
+\[
+\begin{aligned}
+[\underline Q(k^0),\overline Q(k^0)]
+  &=[8286.475368,\ 8368.839615],\\
+[\underline Q(k^f),\overline Q(k^f)]
+  &=[6582.239111,\ 6645.778866].
+\end{aligned}
+\]
+
+Thus the conservative zero-to-far improvement is
+
+\[
+\frac{8286.475368-6645.778866}{8368.839615}
+=19.6048\%,
+\]
+
+well above the physical-value gate. All eight contributing AC rows are
+physical and within \(1\%\).
+
+The inner sentinel cannot supply the second required certificate. Three
+scenarios close within \(1\%\), but the first frozen draw terminates at
+\(300\) seconds with
+
+\[
+[L_1(k^i),U_1(k^i)]
+=[5638.124582,\ 6818.218982],\qquad
+g_1(k^i)=17.3080\%.
+\]
+
+Its balance residual is \(7.14\times10^{-13}\) MVA and its limit violation is
+zero, so the incumbent is physical. Physical feasibility alone does not make
+its objective a certified lower bound. Consequently
+\(\underline Q(k^i)\) is not available under the frozen tolerance and the
+far-over-inner inequality is unproved. The incumbent-only margin of
+\(2.5291\%\) is diagnostic, not evidence.
+
+The strict conjunction therefore returns `NO_GO`. The sanitized release gate
+forbids the heavy M process; no Luo iteration, spatial certificate, or formal
+LB/UB interval is generated for this four-scenario row. The same seed cannot
+be retried, extended, resampled, or admitted under a relaxed gap. Current
+claim scope is now:
+
+\[
+\text{material certified far-tap original-AC value, but failed formal-AC
+release and no formal decomposition closure.}
+\]

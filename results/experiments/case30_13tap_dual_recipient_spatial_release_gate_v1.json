@@ -1,0 +1,10 @@
+{
+  "ac_gate_result_sha256": "305daf6894d1f39513b5a93011f637287d04be1707a895071a63d013f2f8bd81",
+  "contains_ac_taps_objectives_states_or_rankings": false,
+  "contains_train_m_taps_bounds_cuts_or_state": false,
+  "formal_m_freeze_authorized": false,
+  "preregistration_sha256": "cfd9ac1c3a99554560bd437d5a115a2ee56ed5fe7fe18c16089eaf0abd6282dc",
+  "scenario_set_fingerprint": "af363d57051338ef5206dedde989349271b8d28668245547407991f385afbe8c",
+  "schema_version": "case30_13tap_dual_recipient_spatial_release_gate_v1",
+  "status": "NO_GO_FORMAL_M_FORBIDDEN"
+}
