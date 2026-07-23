@@ -4585,6 +4585,17 @@ large run for a valid decomposition.
   The next cheap family keeps the same multiplier limits but permits seeded
   bus-level spatial variation, which is the missing degree of freedom in the
   successful high-contrast profile.
+- The seeded bounded-random sentinel screen retains 80 profiles from 256
+  registered draws and completes all 560 zero/far AC calls in `558.61 s`,
+  again with zero worker failures.  It also returns `NO_GO`: no far sentinel
+  restores a zero-infeasible profile, and the best far improvement over a
+  physical zero point is only `0.110748%`.
+- Together the structured and random bounded screens show that a hard
+  multiplier cap of `2.5` removes the case14 economic mechanism under the
+  unchanged network and costs.  The next small family therefore preserves the
+  known effective spatial pattern but clips and renormalizes only its extreme
+  tails.  This directly searches for a physical-strength/dual-conditioning
+  compromise rather than spending more calls on unrelated random profiles.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

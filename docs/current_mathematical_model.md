@@ -4257,3 +4257,12 @@ is AC feasible in a profile where zero is certified infeasible.  Thus grouped
 redistribution is physically too smooth for this PST mechanism; no root-floor
 or master work is authorized.  The multiplier bounds remain useful, but the
 next profile family must permit bus-level spatial variation.
+
+A second bounded family draws 80 seeded, bus-level total-preserving profiles
+with final multipliers in \([0.45,2.5]\).  Its best far-versus-zero
+improvement is \(0.1107\%\), and again no registered far sentinel restores
+feasibility when zero is infeasible.  Hence the missing ingredient is not
+randomness but the particular high-contrast spatial pattern.  The next
+case-design family preserves that pattern while clipping only its extreme
+tails and renormalizing total load; this changes the pressure direction and
+directly tests the tradeoff between physical leverage and dual conditioning.
