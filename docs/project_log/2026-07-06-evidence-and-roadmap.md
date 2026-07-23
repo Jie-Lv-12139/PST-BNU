@@ -7395,3 +7395,32 @@ large run for a valid decomposition.
   `5d386317...8f9bd`, `a93201da...8471`, and `379735b3...0990`. The next
   admissible task is a separately frozen baseline-only strict-Luo preflight
   with zero reference rounds from launch, not an in-run fallback.
+
+## 2026-07-24 Baseline-Only Strict-Luo Preflight Freeze
+
+- The preflight is a separate algorithmic arm with
+  `partition_reference_max_rounds=0` and transfer mode `baseline` from launch.
+  It does not conditionally recover from V7 and never invokes the optional
+  selector. Native full-oracle Kocuk leaves, valid leaf duals, CGLP rows,
+  ordinary/parameterized OBBT, the persistent factorized master, and original
+  AC physics are unchanged.
+- It reuses the consumed `12.25%` factor only as development input. Runtime
+  source cannot load its prior FORMAL/trace/TRAIN results, the trace
+  adjudication, or the unused holdout. The initial tap is the protocol-fixed
+  zero vector.
+- M is capped at 20 iterations and `1,800 s`; two post-M fixed-tap original-AC
+  audits are capped at `600 s` each. GO requires strict/integrated PASS, zero
+  dual/CGLP/leaf/worker defects, gap at most `5%`, a tap at least four indices
+  from zero, both AC audits passing, at least `5%` AC improvement, benefit at
+  least twice the current preflight gap, and no more than `20%` access without
+  enumeration.
+- A GO only authorizes a new freeze. The queued factor is the exact
+  `14.70%` dual-recipient FORMAL holdout, SHA-256
+  `74b75b4a...911e1`, frozen in the original AC-funnel protocol before any M
+  outcome and absent from repository results at this checkpoint. Its execution
+  remains forbidden until the full preflight gate passes.
+- Protocol, runner, and gate-module SHA-256 values are
+  `2112afc4...ebff7`, `3a4a6038...23762`, and
+  `6a03abc3...1dc4f`. Six protocol, firewall, configuration, scenario-identity,
+  invocation, and gate tests pass. This is a launch freeze, not evidence of
+  case closure.

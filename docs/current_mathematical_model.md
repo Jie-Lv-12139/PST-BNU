@@ -5021,3 +5021,25 @@ OBBT, factorized master variables, and original AC recourse remain unchanged.
 Only the optional between-oracle reference separation block is absent from the
 start. A short preflight must first show clean dual accounting and credible
 bound progress; otherwise no long FORMAL budget is spent.
+
+For the frozen preflight, credibility is the conjunction
+
+\[
+\begin{aligned}
+&g_{\rm M}\le0.05,\qquad \max_d|k_d^\star|\ge4,\qquad
+N_{\rm ref}=0,\\
+&N_{\rm missing\ leaf}=N_{\rm missing\ row}
+=N_{\rm CGLP\ defect}=N_{\rm leaf\ defect}=0,\\
+&S_{\rm AC}(0)=S_{\rm AC}(k^\star)=\mathrm{PASS},\qquad
+\Delta_{\rm AC}\ge0.05,\\
+&\frac{\Delta_{\rm AC}}{g_{\rm M}}\ge2,\qquad
+\frac{N_{\rm touched}}{169}\le0.20.
+\end{aligned}
+\]
+
+The factor-of-two benefit/gap test is only a preflight decision gate. Any
+subsequent FORMAL holdout must still satisfy the stronger publication
+condition \(\Delta_{\rm AC}/g_{\rm M}\ge5\), final spatial certification, and
+all remaining zero-defect gates. The exact unused \(14.70\%\) holdout remains
+outside the preflight runtime and cannot be executed unless every condition
+above passes.

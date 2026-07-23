@@ -1,0 +1,207 @@
+{
+  "schema_version": "case30_13tap_baseline_only_strict_luo_preflight_preregistration_v1",
+  "status": "FROZEN_BEFORE_DEVELOPMENT_PREFLIGHT",
+  "preregistered_at": "2026-07-24T03:20:00+08:00",
+  "claim_scope": "DEVELOPMENT_PREFLIGHT_ONLY",
+  "campaign_role": "DECISION_GATE_BEFORE_UNUSED_INDEPENDENT_CASE30_HOLDOUT",
+  "experiment_question": "When optional between-oracle reference separation is disabled from launch, can native strict Luo plus solver-backed Kocuk leaves and valid CGLP rows reduce the case30 dual-recipient interval to at most 5 percent, retain a far material-benefit PST solution, and keep all dual and physical audits clean without approaching enumeration?",
+  "evidence_gap_addressed": "V7 later-round reference strengthening is not reliable, but Luo validity does not require that optional strengthening. No evidence yet shows whether the unmodified baseline leaf-dual/CGLP path is computationally promising enough to justify a new 4-6 hour independent holdout.",
+  "why_compute_is_justified": "This is bounded at 20 iterations and 1800 M seconds plus two 600-second fixed-tap AC audits. It is materially cheaper than a FORMAL run, directly tests the only theory-pure route around the reproduced optional-selector blocker, and has a pre-frozen unused 14.70 percent holdout available only if this gate passes.",
+  "theory_boundary": {
+    "preserved": [
+      "strict two-stage Luo-Mehrotra decomposition",
+      "solver-backed Kocuk spatial branching and valid inequalities",
+      "ordinary and parameterized OBBT",
+      "valid leaf dual rows and CGLP aggregation",
+      "factorized noncartesian master",
+      "13 zero-cost PST positions from -6 through 6 at 2.5 degrees per position",
+      "first-stage discrete PST positions entering second-stage original AC recourse"
+    ],
+    "arm_definition": [
+      "partition_reference_max_rounds equals zero from launch",
+      "partition_transfer_mode equals baseline from launch",
+      "no selector call, conditional fallback, retry, projection, tolerance change, or heuristic penalty"
+    ],
+    "claim_limit": "Even GO is not case closure. It authorizes only freezing a new FORMAL protocol on the already pre-frozen and unused 14.70 percent dual-recipient holdout."
+  },
+  "prior_evidence_not_loaded_at_runtime": {
+    "trace_path": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.json",
+    "trace_sha256": "5d3863177338ad55f80995ba9c8b9bf2818fa1b7195a9f6e0bdacb8e4178f9bd",
+    "adjudication_path": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.adjudication.json",
+    "adjudication_sha256": "379735b325088a019219f24294b446650c13457f9374ea52124b949253d40990"
+  },
+  "scenario_source": {
+    "preregistration_path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+    "preregistration_sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+    "scientific_role": "DEVELOPMENT_PREFLIGHT_REUSED_FACTOR",
+    "optimizer_role_encoding": "INTEGRATION",
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "optimizer_scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "placement": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0
+  },
+  "m_configuration": {
+    "method": "M",
+    "max_iterations": 20,
+    "max_wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 0,
+    "partition_transfer_mode": "baseline",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "initial_tap_vector": [
+      0,
+      0
+    ],
+    "require_branching_certificate": false
+  },
+  "post_m_ac_audit": {
+    "zero_tap_required": true,
+    "selected_tap_required": true,
+    "time_limit_seconds": 600.0,
+    "time_limit_scope": "per_fixed_tap_audit",
+    "relative_gap_tolerance": 0.01,
+    "physical_tolerance": 1e-06,
+    "warm_start_from_prior_state": false
+  },
+  "success_gate": {
+    "minimum_iterations": 10,
+    "maximum_relative_gap": 0.05,
+    "far_tap_minimum_index": 4,
+    "minimum_ac_improvement": 0.05,
+    "minimum_benefit_to_gap_ratio": 2.0,
+    "maximum_access_fraction": 0.2,
+    "hard_gates": [
+      "strict Luo and integrated Kocuk-Luo PASS",
+      "valid ordered LB and UB with gap at most 5 percent",
+      "at least 10 iterations unless gap is already at most 1 percent",
+      "at least one selected tap index has magnitude at least 4",
+      "zero reference rounds, construction defects, selection defects, fallbacks, or recovery attempts",
+      "missing and cut-backing dual leaves and rows all zero",
+      "CGLP and final-master residuals at most 1e-7",
+      "zero leaf-parametric and scenario-worker defects",
+      "zero and selected original AC both PASS at at most 1 percent gap and 1e-6 physical residual",
+      "selected original AC improves zero by at least 5 percent",
+      "AC benefit is at least twice the current preflight gap",
+      "combined access at most 20 percent with no Cartesian materialization or exhaustive truth",
+      "zero direct tap cost"
+    ]
+  },
+  "stopping_rule": {
+    "normal": "stop at gap tolerance or 20 completed iterations",
+    "wall": "stop at 1800 M seconds, then run only the two registered AC audits if an incumbent exists",
+    "go": "all preflight gates pass; freeze but do not yet execute a FORMAL baseline-only protocol on the unused 14.70 percent holdout",
+    "no_go": "archive the exact failed gates and do not rerun or retune this factor"
+  },
+  "unused_independent_holdout_queue": {
+    "source_preregistration": "experiments/case30_13tap_dual_recipient_ac_funnel_preregistration.json",
+    "source_preregistration_sha256": "d9be34b6f808a02b08b0510339a3dd2226d4e7126684278e9fdb81f12fb57730",
+    "formal_total_load_share": 0.147,
+    "scenario_name": "case30_dual_recipient_share_0.1470_formal",
+    "factor_sha256": "74b75b4af8703cae5ff1fa699b1d63fa455f49332a803e52ec8146a43f2911e1",
+    "pre_frozen_before_any_M_outcome": true,
+    "repository_result_search_match_count_before_preflight": 0,
+    "execution_before_preflight_go": "FORBIDDEN"
+  },
+  "information_firewall": {
+    "runtime_may_read": [
+      "this preflight protocol",
+      "the sanitized reused development factor protocol",
+      "the public network, physical protocol, and hash-locked source"
+    ],
+    "runtime_may_not_read": [
+      "the V7 trace result or adjudication despite their provenance hashes in this protocol",
+      "either stopped FORMAL result, checkpoint, trajectory, tap, bound, gap, cut, oracle, or state",
+      "any TRAIN result or complete Cartesian tap truth",
+      "the unused 14.70 percent holdout factor"
+    ],
+    "runtime_loads_prior_result": false,
+    "runtime_loads_unused_holdout": false,
+    "initial_tap_source": "protocol_fixed_zero_vector_only"
+  },
+  "checkpoint_interval_seconds": 30.0,
+  "runner": {
+    "path": "experiments/run_case30_13tap_baseline_only_strict_luo_preflight.py",
+    "sha256": "3a4a6038d2ebff9395cffdda4bb58cd2ebb64dd61fe4e3379215362b1fa23762"
+  },
+  "gate_module": {
+    "path": "experiments/case30_baseline_only_preflight_gate.py",
+    "sha256": "6a03abc364d5d1130d33ffb92ad1744d09a5bd25a9b9f2a41f150863fff1dc4f"
+  },
+  "output": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.json",
+  "checkpoint": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.checkpoint.json",
+  "frozen_code_commit": "9d904f80656c500151f3aaddbbcc8d2e7e7590d5",
+  "frozen_inputs": [
+    {
+      "path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+      "sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111"
+    },
+    {
+      "path": "experiments/run_case30_13tap_dual_recipient_reference_lexicographic_v7_formal.py",
+      "sha256": "a5e7d01908b1a71357b650de89473c71b70a1fac38b6441373fca0a0ddef9913"
+    },
+    {
+      "path": "experiments/run_case30_13tap_reference_lexicographic_v7_formal.py",
+      "sha256": "166a67dcc4321a08ecd94e171853c146a7201db0091d9802b1a9782da8fb5d62"
+    },
+    {
+      "path": "experiments/run_case30_13tap_alternative_placement_funnel.py",
+      "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    }
+  ],
+  "post_result_authority": {
+    "formal_holdout_freeze_authorized_only_on_full_gate_pass": true,
+    "formal_holdout_execution_authorized": false,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}
