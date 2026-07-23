@@ -34,6 +34,10 @@ REGISTRATION = (
     ROOT
     / "experiments/case30_13tap_single_recipient_formal_backup_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_single_recipient_formal_backup_execution_amendment.json"
+)
 OUTPUT = (
     ROOT
     / "results/experiments/case30_13tap_single_recipient_formal_backup_v1.json"
@@ -167,23 +171,35 @@ def _load_registration():
     registration = json.loads(raw.decode("utf-8"))
     if registration["status"] != "FROZEN_BEFORE_FORMAL_EXECUTION":
         raise ValueError("case30 single-recipient FORMAL backup is not frozen")
+    registration_sha = hashlib.sha256(raw).hexdigest()
+    amendment_raw = AMENDMENT.read_bytes()
+    amendment = json.loads(amendment_raw.decode("utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_FORMAL_EXECUTION":
+        raise ValueError("case30 FORMAL execution amendment is not frozen")
+    if amendment["base_preregistration"]["sha256"] != registration_sha:
+        raise ValueError("case30 FORMAL base preregistration drifted")
     for item in registration["frozen_inputs"]:
         if _sha256(ROOT / item["path"]) != item["sha256"]:
             raise ValueError(
                 f"case30 FORMAL backup input drifted: {item['path']}"
             )
-    if _sha256(Path(__file__)) != registration["runner"]["sha256"]:
-        raise ValueError("case30 FORMAL backup runner drifted")
-    return registration, hashlib.sha256(raw).hexdigest()
+    if _sha256(Path(__file__)) != amendment["corrected_runner"]["sha256"]:
+        raise ValueError("case30 corrected FORMAL backup runner drifted")
+    return (
+        registration,
+        registration_sha,
+        amendment,
+        hashlib.sha256(amendment_raw).hexdigest(),
+    )
 
 
-def _scenario_set(physical, registration):
+def _scenario_set(physical, registration, amendment):
     config = registration["formal_factor"]
     factors = tuple(float(value) for value in config["bus_load_multipliers"])
     study = _build_study(physical.study.network, PAIR)
     scenario_set = build_load_scenario_set_from_bus_factors(
         study,
-        role="TEST",
+        role=amendment["interface_correction"]["optimizer_role_encoding"],
         scenario_names=(config["scenario_name"],),
         bus_load_multiplier_rows=(factors,),
         nominal_probabilities=(1.0,),
@@ -198,7 +214,9 @@ def _scenario_set(physical, registration):
     scenario = scenario_set.scenarios[0]
     if scenario.factor_sha256 != config["factor_sha256"]:
         raise ValueError("case30 FORMAL backup factor drifted")
-    if scenario_set.fingerprint != config["scenario_set_fingerprint"]:
+    if scenario_set.fingerprint != amendment["interface_correction"][
+        "corrected_optimizer_scenario_set_fingerprint"
+    ]:
         raise ValueError("case30 FORMAL backup scenario set drifted")
     return study, scenario_set, factors
 
@@ -244,7 +262,7 @@ def _run_m(study, scenario_set, registration, registration_sha):
         require_nonzero_truth=False,
         run_configuration={
             "claim_scope": "FORMAL_SINGLE_RECIPIENT_14P7_BACKUP",
-            "scenario_role": "FORMAL_TEST",
+            "scenario_role": "FORMAL_TEST_via_INTEGRATION_optimizer_role",
             "preregistration_sha256": registration_sha,
             "train_tap_read": "false",
             "train_bound_read": "false",
@@ -381,11 +399,20 @@ def _render(record):
 def main() -> int:
     if OUTPUT.exists():
         raise FileExistsError("refusing to overwrite case30 FORMAL backup")
-    registration, registration_sha = _load_registration()
+    (
+        registration,
+        registration_sha,
+        amendment,
+        amendment_sha,
+    ) = _load_registration()
     physical = build_preregistered_physical_bundle(
         ROOT / registration["base_physical_protocol"]["path"]
     )
-    study, scenario_set, factors = _scenario_set(physical, registration)
+    study, scenario_set, factors = _scenario_set(
+        physical,
+        registration,
+        amendment,
+    )
     started = time.perf_counter()
     stop_event = threading.Event()
     monitor = threading.Thread(
@@ -497,7 +524,10 @@ def main() -> int:
         "claim_scope": "FIREWALLED_FORMAL_SINGLE_RECIPIENT_14P7_BACKUP",
         "preregistration_path": str(REGISTRATION.relative_to(ROOT)),
         "preregistration_sha256": registration_sha,
+        "execution_amendment_path": str(AMENDMENT.relative_to(ROOT)),
+        "execution_amendment_sha256": amendment_sha,
         "formal_factor": registration["formal_factor"],
+        "optimizer_scenario_set_fingerprint": scenario_set.fingerprint,
         "benchmark": benchmark.to_record(),
         "diagnostics": diagnostics,
         "post_m_ac_audit": {

@@ -4531,6 +4531,13 @@ Kocuk relaxation through the existing transformer phase-shift terms. No
 selector, fallback, heuristic penalty, tap cost, exhaustive truth table, or
 Cartesian master is added.
 
+Within the repository's scenario-type interface, this independent FORMAL
+optimization set is encoded as `INTEGRATION`: `TEST` is reserved for
+out-of-sample evaluation and is rejected as an optimization input. This is an
+interface label, not a change in information scope. The scientific role stays
+FORMAL, its factor row and SHA-256 are unchanged, and the runner still forbids
+every TRAIN-derived quantity.
+
 For the preregistered single-recipient `14.7%` backup, the formal master reads
 only the public network, the placement and physical tap domain, the embedded
 FORMAL factor row, and fixed solver budgets. It may not read any TRAIN tap,

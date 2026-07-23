@@ -1,0 +1,38 @@
+{
+  "schema_version": "case30_13tap_single_recipient_formal_backup_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_CORRECTED_FORMAL_EXECUTION",
+  "frozen_at": "2026-07-23T23:18:00+08:00",
+  "base_preregistration": {
+    "path": "experiments/case30_13tap_single_recipient_formal_backup_preregistration.json",
+    "sha256": "46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315"
+  },
+  "failed_first_attempt": {
+    "stage": "publication scenario input validation before master, oracle, OBBT, spatial solve, or AC solve",
+    "error_type": "ValueError",
+    "error": "optimization load scenario set must be TRAIN or INTEGRATION",
+    "m_result_created": false,
+    "solver_work_started": false,
+    "checkpoint_path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.checkpoint.json",
+    "checkpoint_sha256": "b0dadc646510477b4ac6da9201b817219aef33359f91419441fb69dbce2cef65"
+  },
+  "interface_correction": {
+    "scientific_role": "FORMAL_TEST",
+    "optimizer_role_encoding": "INTEGRATION",
+    "reason": "The repository reserves TEST for out-of-sample evaluation and accepts only TRAIN or INTEGRATION scenario manifests as optimization inputs. Existing publication optimization protocols use INTEGRATION for independent non-TRAIN scenario sets.",
+    "factor_sha256_unchanged": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+    "formal_test_provenance_fingerprint": "2f4517726721d1ea3794278049719940b12237add564789f791e2ac12d44f69e",
+    "corrected_optimizer_scenario_set_fingerprint": "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce"
+  },
+  "unchanged": [
+    "formal bus-load multiplier row and factor SHA-256",
+    "case30 network, placement (0,5), 13 positions, 2.5-degree step, and zero direct tap cost",
+    "14400-second M budget, 1-percent gap, 31 spatial nodes, four cores, and solver ownership",
+    "six full-transfer reference rounds, OBBT, leaf cuts, final-certificate reserve, and initial tap policy",
+    "original-AC audit budgets and every scientific acceptance gate",
+    "TRAIN/FORMAL information firewall and prohibition on Cartesian truth"
+  ],
+  "corrected_runner": {
+    "path": "experiments/run_case30_13tap_single_recipient_formal_backup.py",
+    "sha256": "8b13e7fd8eb7f9ec2940e6bbae6e48e59ecc9ddc415545436f6069df09488dc4"
+  }
+}

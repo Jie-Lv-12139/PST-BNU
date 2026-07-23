@@ -145,3 +145,13 @@ missing-dual-leaf, leaf-time-limit, and worker-failure counts must all be zero.
 Registration SHA-256 is
 `46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315`.
 No result exists at freeze time.
+
+The first execution attempt stopped in input validation before any master,
+oracle, OBBT, spatial, or AC solve. The repository accepts optimization
+scenario manifests only with role `TRAIN` or `INTEGRATION`; `TEST` is reserved
+for out-of-sample evaluation. A frozen execution amendment therefore encodes
+the still-scientifically-FORMAL scenario as `INTEGRATION`, consistent with the
+existing independent publication-optimization interface. This changes the
+manifest fingerprint to `106e85e3...6d98ce` but leaves the factor SHA-256,
+factor row, firewall, physics, budgets, algorithms, solvers, and gates
+unchanged. Amendment SHA-256 is `ef5a3fa4...fbd975`.

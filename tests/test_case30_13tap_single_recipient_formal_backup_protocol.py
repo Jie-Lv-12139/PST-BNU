@@ -6,6 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from experiments.run_case30_13tap_single_recipient_formal_backup import (
+    AMENDMENT,
     _checkpoint_from_luo_locals,
     _load_registration,
     _scenario_set,
@@ -22,6 +23,9 @@ REGISTRATION = (
 EXPECTED_SHA256 = (
     "46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315"
 )
+EXPECTED_AMENDMENT_SHA256 = (
+    "ef5a3fa4a1dffa9e78ff14d088600b7b4632b7e8ec534177e1336dc57efbd975"
+)
 
 
 class Case30SingleRecipientFormalBackupProtocolTests(unittest.TestCase):
@@ -37,12 +41,25 @@ class Case30SingleRecipientFormalBackupProtocolTests(unittest.TestCase):
             hashlib.sha256(REGISTRATION.read_bytes()).hexdigest(),
             EXPECTED_SHA256,
         )
-        registration, registration_sha = _load_registration()
+        (
+            registration,
+            registration_sha,
+            amendment,
+            amendment_sha,
+        ) = _load_registration()
         self.assertEqual(registration_sha, EXPECTED_SHA256)
+        self.assertEqual(amendment_sha, EXPECTED_AMENDMENT_SHA256)
+        self.assertEqual(
+            hashlib.sha256(AMENDMENT.read_bytes()).hexdigest(),
+            EXPECTED_AMENDMENT_SHA256,
+        )
         self.assertEqual(
             registration["status"], "FROZEN_BEFORE_FORMAL_EXECUTION"
         )
-        runner = registration["runner"]
+        self.assertEqual(
+            amendment["status"], "FROZEN_BEFORE_CORRECTED_FORMAL_EXECUTION"
+        )
+        runner = amendment["corrected_runner"]
         self.assertEqual(
             hashlib.sha256((ROOT / runner["path"]).read_bytes()).hexdigest(),
             runner["sha256"],
@@ -57,6 +74,7 @@ class Case30SingleRecipientFormalBackupProtocolTests(unittest.TestCase):
         study, scenario_set, factors = _scenario_set(
             self.physical,
             self.registration,
+            json.loads(AMENDMENT.read_text(encoding="utf-8")),
         )
         self.assertEqual(
             tuple(device.branch_index for device in study.pst_devices),
@@ -70,8 +88,9 @@ class Case30SingleRecipientFormalBackupProtocolTests(unittest.TestCase):
         )
         self.assertEqual(
             scenario_set.fingerprint,
-            "2f4517726721d1ea3794278049719940b12237add564789f791e2ac12d44f69e",
+            "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce",
         )
+        self.assertEqual(scenario_set.role, "INTEGRATION")
         self.assertEqual(formal["role"], "FORMAL_TEST")
         frozen_paths = " ".join(
             item["path"] for item in self.registration["frozen_inputs"]

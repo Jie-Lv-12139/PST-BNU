@@ -6820,3 +6820,22 @@ large run for a valid decomposition.
   runner SHA-256 is
   `fa84884860d8552021627b2eb61549e819dfe6b947a8f95ce733e842de5a3267`.
   No FORMAL result existed when these hashes were frozen.
+
+## 2026-07-23 Case30 FORMAL Optimizer-Role Execution Amendment
+
+- The first FORMAL launch failed in publication-scenario validation before any
+  master, oracle, OBBT, spatial, or AC solve. No M result exists and no
+  computation-derived information can have entered a retry. The failure
+  checkpoint SHA-256 is `b0dadc64...cef65`.
+- Cause: repository optimization inputs accept scenario roles `TRAIN` and
+  `INTEGRATION`; role `TEST` is reserved for out-of-sample evaluation. Existing
+  independent publication optimization uses `INTEGRATION`.
+- A frozen amendment changes only the optimizer-interface role encoding from
+  `TEST` to `INTEGRATION`. The scientific role remains FORMAL. Factor
+  `e5ec3634...3c95e`, every bus multiplier, network/PST physics, budget,
+  solver, reference/dual/certificate rule, AC gate, and TRAIN firewall are
+  unchanged. The corrected optimizer-manifest fingerprint is
+  `106e85e3...6d98ce`.
+- Amendment SHA-256 is `ef5a3fa4...fbd975`; corrected runner SHA-256 is
+  `8b13e7fd...488dc4`. This is an input-interface correction, not a rerun after
+  observing any optimization outcome.
