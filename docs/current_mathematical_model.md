@@ -4238,3 +4238,13 @@ points are AC feasible.  This candidate therefore preserves a far-tap economic
 signal above the intended two-percent M tolerance without relying on a chain
 of infeasible oracle calls.  It remains training-only until the unchanged
 order-two perspective root floor passes.
+
+The selected boundary candidate solves all \(1067\) registered order-two
+anchors without a solver exception, but its maximum audited primal-dual gap is
+\(4.74517\times10^{-4}\).  Since this exceeds the frozen \(10^{-4}\)
+tolerance, the root status is `SOLVER_WARNING` and the screen is `NO_GO`.
+Solvability alone is not substituted for a certified dual-backed floor.
+Accordingly, the current high-contrast spatial direction is closed without a
+formal V3 scenario set.  The next case family must bound bus multipliers before
+AC selection so that physical stress is not purchased by conic numerical
+fragility.

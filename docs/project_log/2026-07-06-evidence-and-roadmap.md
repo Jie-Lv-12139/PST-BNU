@@ -4563,6 +4563,15 @@ large run for a valid decomposition.
   two-percent M gap and the master has many immediate physical anchors.  It is
   still `PARTIAL`; the next authorized expense is exactly one unchanged
   order-two root-floor solve for this selected training candidate.
+- The selected root gate solves all `1067` order-two anchors in `383.81 s`
+  with the default Clarabel path and no exception.  Its maximum audited dual
+  gap is nevertheless `4.745172e-4`, so the frozen `1e-4` criterion assigns
+  `SOLVER_WARNING` and the preregistered result is `NO_GO`.
+- No weaker acceptance rule, numerical fallback, alternate solver profile, or
+  second placement is introduced after seeing the result.  The high-contrast
+  direction is closed.  The next case family will impose bounded bus-load
+  multipliers before AC screening, then apply the same physical-width and
+  order-two compatibility gates.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

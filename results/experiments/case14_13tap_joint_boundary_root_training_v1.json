@@ -1,0 +1,51 @@
+{
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "failure": null,
+  "floor": {
+    "anchor_count": 1067,
+    "cut_count": 1067,
+    "floor_value": 2133.8160596753587,
+    "max_dual_objective_gap": 0.00047451723730773665,
+    "numerical_profiles": [
+      "default"
+    ],
+    "selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "selector_width": 52,
+    "status": "SOLVER_WARNING"
+  },
+  "information_firewall": {
+    "cartesian_tap_domain_materialized": false,
+    "formal_truth_opened": false,
+    "formal_v3_created": false,
+    "master_received_training_truth": false,
+    "training_only": true
+  },
+  "preregistration": "experiments/case14_13tap_joint_boundary_root_preregistration.json",
+  "preregistration_sha256": "cd039c2a9daa474f2f8ef25b775b39829eac4f5706245b2e84e8527d39d8df9e",
+  "schema_version": "case14_13tap_joint_boundary_root_training_v1",
+  "screen_result": "NO_GO",
+  "selected_ac_input": {
+    "alpha": 1.0,
+    "far_tap_vector": [
+      1,
+      -4,
+      3,
+      1
+    ],
+    "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+    "pst_branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982"
+  },
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 383.81168704200536
+}
