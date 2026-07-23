@@ -1,0 +1,14 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_m_preflight_v1_incident",
+  "status": "PARTIAL_RESULT_NOT_SERIALIZED",
+  "registration_commit": "af9ccf0",
+  "runner": "experiments/run_case14_13tap_zero_infeasible_m_preflight.py",
+  "wall_elapsed_at_failure_seconds_approx": 2880,
+  "observed_failure": "ValueError: tap vector width does not match the selector layout",
+  "failure_location": "post-benchmark selected-tap original-AC audit",
+  "direct_evidence": "The benchmark row exposed an empty tap_vector, so no incumbent tap existed for the audit.",
+  "scientific_interpretation": "The run did not establish a feasible first-stage incumbent before returning. It therefore produced no M interval, strict-Luo certificate, integrated Kocuk-Luo certificate, or nonenumeration closure artifact.",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "rerun_policy": "Do not repeat unchanged merely with more time. First audit AC feasibility of the deterministic early factorized-master candidates and redesign the pressure level only if that audit identifies a broader nonzero feasible basin.",
+  "artifact_policy": "No M benchmark result was written; this incident record is operational and negative scientific provenance only."
+}

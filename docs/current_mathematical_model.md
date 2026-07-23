@@ -4116,3 +4116,19 @@ and the persistent factorized master then selects from the remaining domain.
 The code path already implements this transition whenever any scenario AC
 status is `INFEASIBLE`; no feasible zero incumbent or zero-relative objective
 is required.
+
+The first bounded formal M preflight did not obtain an incumbent before its
+post-benchmark audit.  This does not invalidate the no-good transition, but it
+exposes its finite-domain limitation: before the first feasible recourse point,
+the master has no optimality or parameterized-OBBT row anchored at a physical
+tap.  Its exact progress can therefore reduce to
+
+\[
+ {\cal Y}\leftarrow{\cal Y}\setminus\{\bar y^1,\bar y^2,\ldots\}
+\]
+
+through individual no-goods.  A zero-infeasible publication case must
+therefore have a nontrivial intersection between its AC-feasible domain and
+the early factorized-master sequence; otherwise the intended cross-tap cuts
+cannot activate.  This is now a case-design gate, not a reason to alter the
+frozen Kocuk-Luo architecture.

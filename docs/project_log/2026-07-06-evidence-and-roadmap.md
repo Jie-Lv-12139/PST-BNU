@@ -4466,6 +4466,20 @@ large run for a valid decomposition.
   handles an infeasible initial zero by adding the exact no-good and returning
   to the persistent factorized master.  A bounded order-two M preflight is now
   scientifically authorized; B2 remains unauthorized until M passes.
+- The preregistered one-hour order-two M preflight consumed about 48 minutes
+  of effective three-scenario parallel work, then exposed an empty selected
+  tap to its post-benchmark AC audit.  The audit correctly rejected the
+  zero-width vector, but the runner had not checkpointed the benchmark row, so
+  no interval artifact was serialized.  The result is frozen as
+  `PARTIAL_RESULT_NOT_SERIALIZED`, not retried or interpreted as closure.
+- The empty incumbent identifies the next case bottleneck.  With zero removed,
+  the factorized global-floor master deterministically proposes low-order taps
+  such as `(-1,0,0,0)`, `(0,-1,0,0)`, and other one-coordinate moves.  The
+  present formal case has a coordinated far feasible basin but apparently no
+  early feasible anchor, so exact no-goods dominate before transfer cuts can
+  activate.  The next authorized work is a cheap preregistered AC-width screen
+  over that deterministic sequence near the zero-feasibility threshold, not a
+  longer unchanged M burn.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
