@@ -1,0 +1,53 @@
+{
+  "schema_version": "case14_13tap_zero_boundary_coordinate_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_ZERO_BOUNDARY_COORDINATE_SCREEN",
+  "source_training_artifact": {
+    "path": "results/experiments/case14_13tap_bounded_zero_infeasible_coordinate_training_v1.json",
+    "sha256": "90bebbef774bf53f97cc54cb1c73e40773249aab84d6b58b75e5999cf8d5d061",
+    "registered_profile_count": 27
+  },
+  "load_ratio_grid": [0.9, 0.94, 0.96, 0.98, 1.0],
+  "boundary_rule": "first registered load ratio whose fresh zero solve is exactly infeasible and whose immediately preceding registered ratio is a complete physical AC pass",
+  "coordinate_screen": {
+    "pst_branch_indices": [0, 1, 2, 7],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6],
+    "coordinate_tap_count_per_boundary": 48,
+    "relative_gap_tolerance": 0.02,
+    "time_limit_seconds": 60.0,
+    "near_tap_maximum_absolute_index": 3,
+    "far_tap_minimum_absolute_index": 4
+  },
+  "decision_rule": {
+    "candidate_pass": "at the preregistered zero boundary, no coordinate tap with absolute index at most 3 is physical and at least one coordinate tap with absolute index at least 4 is physical",
+    "selected_tap_within_boundary": "minimum AC objective among physical far coordinate taps",
+    "selected_boundary": "smallest selected far absolute index, then largest physical far count, then smallest multiplier ratio, then deterministic profile name",
+    "on_pass": "run one unchanged order-two default-Clarabel root-floor gate",
+    "on_no_go": "do not run a root floor or master",
+    "claim_limit": "Training boundary-restoration evidence only; not closure."
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "analytical_cartesian_count": 28561
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_boundary_coordinate_screen.py",
+      "sha256": "dd54dcde0aa04310aeeb6ef29ff985f21b1dee7b496c4800416d290884e1af4a"
+    },
+    {
+      "path": "experiments/run_case14_13tap_congestion_training.py",
+      "sha256": "275b7a8091f2b79fe06dacebf8053494a1dbb8c4bad66c138e4764722cced20f"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_AC_ONLY",
+    "formal_scenarios_created": false,
+    "formal_truth_opened": false,
+    "master_received_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
