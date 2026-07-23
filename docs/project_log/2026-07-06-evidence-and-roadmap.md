@@ -6606,3 +6606,20 @@ large run for a valid decomposition.
   unchanged strict order-two root.
 - Preregistration SHA-256 is `68bd808b...ad0e2`; runner SHA-256 is
   `0030da14...87485`. This remains training-only and `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-23 Case14 Active-Congestion Funnel Result
+
+- The DC stage evaluates all `630` profiles and `1260` placement LPs, finding
+  `65` rounded fixed-tap restoration points and retaining nine representatives.
+  The AC stage completes `36` calls in `18.11 s` with zero worker failures.
+- Every retained profile has the same decisive outcome: zero, both inward
+  points, and the far tap are all exactly `INFEASIBLE` in original AC. Thus the
+  DC thermal-restoration boundary sits outside the AC Q/V-feasible region; no
+  PST vector in this registered set restores the full physics.
+- The result is `NO_GO`; artifact SHA-256 is `13e85108...2e9f5`. No root floor,
+  M, B2, formal scenario, or finalizer is authorized.
+- The next active-congestion screen must approach the same thermal boundary
+  from its DC-feasible interior, retain only profiles with high zero loading
+  and material rounded-tap flow relief, and then ask whether original AC
+  economics survives. Continuing farther along the zero-infeasible ray is
+  ruled out.

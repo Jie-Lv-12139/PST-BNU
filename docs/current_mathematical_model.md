@@ -4406,3 +4406,18 @@ it is all-cycle and has already executed the unchanged order-two path;
 \((0,1,4,8)\) is the physical-control comparator because it directly spans the
 1--2--5 loop and the low-rated 4--9 corridor.  Original AC and then the strict
 order-two root remain mandatory gates before any formal scenario is created.
+
+The preregistered restoration funnel evaluates 630 profiles and 1260
+continuous-placement LPs, obtaining 65 DC restoration points and retaining
+nine scale-placement representatives.  All 36 original-AC solves finish
+without worker error, but zero, both inward taps, and the far tap are
+`INFEASIBLE` for every representative.  Hence the DC-restorable thermal region
+lies beyond the AC Q/V feasibility boundary for this load family.
+
+This is another physical `NO_GO`, not a failure of the decomposition.  No
+order-two root or master is authorized.  The next admissible active-congestion
+test must move to the interior side of the DC boundary: require zero DC loading
+near one, require a rounded far tap to relieve that loading by a registered
+margin, and only then test whether AC remains feasible and economically
+separated.  It must not continue deeper into the already rejected
+zero-infeasible ray.

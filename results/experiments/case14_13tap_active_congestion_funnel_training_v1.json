@@ -1,0 +1,1516 @@
+{
+  "ac_call_count": 36,
+  "candidate_records": [
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_0_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.5774409770965576,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_0_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.4665310382843018,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_0_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.0272350311279297,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_0_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8897418975830078,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.1,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        1.1,
+        1.1,
+        4.821666666666666,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        0.33000000000000007,
+        4.821666666666666
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 1.0,
+      "inward_feasible_count": 0,
+      "load_scale": 1.1,
+      "positive_load_multiplier_ratio": 14.611111111111107,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        14
+      ],
+      "transfer_share": 0.7
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_1_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8994810581207275,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_1_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.3253710269927979,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_1_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.779458999633789,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_1_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.803528070449829,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.15,
+        0.34500000000000003,
+        0.34500000000000003,
+        0.34500000000000003,
+        4.015686619718309,
+        4.015686619718309,
+        1.15,
+        1.15,
+        0.34500000000000003,
+        0.34500000000000003,
+        4.015686619718309,
+        4.015686619718309,
+        4.015686619718309,
+        4.015686619718309
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9863335912244912,
+      "inward_feasible_count": 0,
+      "load_scale": 1.15,
+      "positive_load_multiplier_ratio": 11.639671361502344,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.7
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_2_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.034296989440918,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            6,
+            6,
+            6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_2_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.014194965362549,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            3
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_2_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.0786831378936768,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_2_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 0.5907227993011475,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.15,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        1.15,
+        1.15,
+        4.762916666666667,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        0.40249999999999997,
+        4.762916666666667
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        5,
+        6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.955330631760483,
+      "inward_feasible_count": 0,
+      "load_scale": 1.15,
+      "positive_load_multiplier_ratio": 11.833333333333336,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        14
+      ],
+      "transfer_share": 0.65
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_3_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.2975730895996094,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_3_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.4094741344451904,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_3_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.795151948928833,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_3_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.6012060642242432,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.2,
+        0.42,
+        0.42,
+        0.42,
+        3.9766901408450703,
+        3.9766901408450703,
+        1.2,
+        1.2,
+        0.42,
+        0.42,
+        3.9766901408450703,
+        3.9766901408450703,
+        3.9766901408450703,
+        3.9766901408450703
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9866823037529278,
+      "inward_feasible_count": 0,
+      "load_scale": 1.2,
+      "positive_load_multiplier_ratio": 9.46830985915493,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_4_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.4540660381317139,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            6,
+            6,
+            6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_4_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.5245440006256104,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            3
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_4_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.2091658115386963,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_4_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8754968643188477,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.2,
+        0.48,
+        0.48,
+        0.48,
+        0.48,
+        0.48,
+        1.2,
+        1.2,
+        4.68,
+        0.48,
+        0.48,
+        0.48,
+        0.48,
+        4.68
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        5,
+        6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9828035346182653,
+      "inward_feasible_count": 0,
+      "load_scale": 1.2,
+      "positive_load_multiplier_ratio": 9.75,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        14
+      ],
+      "transfer_share": 0.6
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_5_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.1793220043182373,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_5_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9393517971038818,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_5_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3700449466705322,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_5_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.020453929901123,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.25,
+        0.40624999999999994,
+        0.40624999999999994,
+        0.40624999999999994,
+        0.40624999999999994,
+        0.40624999999999994,
+        1.25,
+        1.25,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        0
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9902868217502637,
+      "inward_feasible_count": 0,
+      "load_scale": 1.25,
+      "positive_load_multiplier_ratio": 8.031674208144796,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.675
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_6_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8145709037780762,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            6,
+            6,
+            5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_6_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8435158729553223,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            2
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_6_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9769351482391357,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_6_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.0389652252197266,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.25,
+        0.40624999999999994,
+        0.40624999999999994,
+        0.40624999999999994,
+        0.40624999999999994,
+        0.40624999999999994,
+        1.25,
+        1.25,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234,
+        3.2628676470588234
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        5,
+        6,
+        6,
+        5
+      ],
+      "fixed_dc_maximum_loading_ratio": 1.0,
+      "inward_feasible_count": 0,
+      "load_scale": 1.25,
+      "positive_load_multiplier_ratio": 8.031674208144796,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.675
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_7_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.2117300033569336,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_7_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9311752319335938,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_7_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3846278190612793,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_7_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            2,
+            7
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.431830883026123,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.999991105997088,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "positive_load_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_8_far",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.306553840637207,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_8_inward_50",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.9700109958648682,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_8_inward_75",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.1254229545593262,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "active_congestion_8_zero",
+          "pst_branch_indices": [
+            0,
+            1,
+            4,
+            8
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3992760181427,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      },
+      "ac_gate_pass": false,
+      "bus_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "far_ac_maximum_loading_ratio": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9997841900558017,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "positive_load_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    }
+  ],
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "dc_placement_solve_count": 1260,
+  "dc_profile_count": 630,
+  "dc_restoration_candidate_count": 65,
+  "information_firewall": {
+    "cartesian_tap_domain_materialized": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE",
+    "formal_scenario_created": false,
+    "master_receives_dc_or_ac_truth": false,
+    "scope": "TRAINING_CASE_DESIGN_ONLY"
+  },
+  "preregistration": "experiments/case14_13tap_active_congestion_funnel_preregistration.json",
+  "preregistration_sha256": "68bd808b49f3741471ada4886c66e739ff5711afca8e2de85145dfb7c5fad0e2",
+  "retained_candidate_count": 9,
+  "schema_version": "case14_13tap_active_congestion_funnel_training_v1",
+  "screen_result": "NO_GO",
+  "selected_candidate": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 18.113273082999513,
+  "worker_failure_count": 0
+}
