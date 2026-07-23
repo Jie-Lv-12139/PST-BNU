@@ -4276,3 +4276,12 @@ for feasibility restoration rather than reuse far vectors calibrated to the
 extreme economic profile.  A coordinate far tap that restores AC feasibility
 while all smaller coordinate taps fail is both a genuine PST mechanism and an
 early factorized-master point.
+
+The bounded zero-infeasible coordinate screen evaluates all 48 one-device
+nonzero taps on each of 27 profiles.  None of the \(1296\) coordinate points
+is AC feasible.  These zero-infeasible profiles are therefore not near a
+single-PST-restorable boundary; their infeasibility is too systemic for a
+coordinate phase shift.  The next case-design operation scales total load
+back along each fixed spatial pattern and locates the first registered level
+where zero changes from feasible to infeasible.  Only those boundary levels
+may receive another coordinate restoration screen.

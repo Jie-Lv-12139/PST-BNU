@@ -4608,6 +4608,16 @@ large run for a valid decomposition.
   looking for a far coordinate tap that restores AC feasibility while all
   smaller coordinate taps remain infeasible.  Such a tap is naturally early
   in the factorized master and does not require Cartesian search.
+- The coordinate restoration screen completes all `1323` fresh AC calls in
+  `828.78 s` with zero worker failures.  Fresh zero remains exactly infeasible
+  in every source profile, but none of the `27 x 48 = 1296` nonzero
+  single-PST coordinate points is physical.  The result is `NO_GO`.
+- This identifies the problem more sharply: the selected bounded
+  zero-infeasible points are too far beyond the AC feasibility boundary, not
+  merely equipped with the wrong signed sentinel.  The next screen will
+  rescale total load along each fixed spatial pattern, locate a registered
+  feasible-to-infeasible zero transition, and test coordinate restoration only
+  at that boundary.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
