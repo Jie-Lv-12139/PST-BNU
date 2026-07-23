@@ -5987,3 +5987,21 @@ large run for a valid decomposition.
   A separate continuation may test exactly this one unused pair under the
   unchanged preflight settings. It may not relax a gate, reuse training cuts,
   or reopen `(0,2)`/`(0,4)` with more time.
+
+## 2026-07-23 Case30 Alternative-Placement Funnel V2 Freeze
+
+- V2 tests exactly one case-design question left by V1: whether the unused
+  third AC-confirmed placement `(0,5)` combines `(0,2)`'s zero reference
+  failures with `(0,4)`'s zero leaf timeouts. The pair was fixed in V1's
+  original candidate list, ranks third among AC-confirmed rows, and has never
+  received a reference preflight.
+- Every V1 preflight control is byte-for-byte repeated: 1,800 seconds, 2% gap,
+  seven spatial nodes, four cores, Gurobi reusable ordinary OBBT, six full V4
+  reference rounds, order-one perspective/fractional rows, Clarabel
+  Kocuk/leaf/CGLP, 30% leaf budget, and the 50% combined-access ceiling.
+- No V1 tap, bound, master point, cut, or formal holdout truth enters V2. A
+  pass still authorizes only a separate formal preregistration; a failure ends
+  this placement campaign without more time or candidates.
+- The V2 registration is
+  `experiments/case30_13tap_alternative_placement_funnel_v2_preregistration.json`,
+  SHA-256 `44eac69d...c5e4c`. Four protocol tests pass.
