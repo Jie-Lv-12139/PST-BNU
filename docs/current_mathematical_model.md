@@ -4923,3 +4923,9 @@ nonenumeration, and combined access at most one half of the analytical
 \(\max_d|k_d|\ge4\) excludes a near-zero closure by requiring at least a
 10-degree shift. The improvement and benefit-to-gap inequalities exclude a
 nominally converged but scientifically weak PST case.
+
+The firewalled wrapper reconstructs the frozen single-scenario measure from
+the sanitized bus multipliers and also verifies its complete optimizer
+scenario-set fingerprint. The fingerprint includes descriptive generator
+metadata in addition to the physical factor, so those labels are frozen
+exactly; they expose no tap, bound, cut, or optimizer state.

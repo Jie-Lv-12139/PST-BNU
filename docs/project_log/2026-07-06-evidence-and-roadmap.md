@@ -7219,9 +7219,17 @@ large run for a valid decomposition.
   decides. No continuation or retuning occurs in this invocation.
 - A PASS queues an equal-budget B2 comparator; NO_GO enters the registered
   comparator/case14 backup branch according to the failed gate.
-- Frozen FORMAL runner SHA-256:
-  `dd1f4f7a89e5b312fd5b461c5a7717d5a50edb3dc5146618df2ea8fa7dfcf727`.
-  Frozen preregistration SHA-256:
-  `68325a6705a764ac67d3bd9db8181e0d6a6a898040db16c8416edc77ac5cb675`.
-  Eleven protocol/release/regression tests pass before execution; this is only
-  a launch gate and is not evidence that the FORMAL case has closed.
+- The first launch attempt stopped before solver construction because the
+  sanitized wrapper changed fingerprinted scenario-generator labels while
+  expecting the predecessor optimizer fingerprint. It produced no master,
+  tap, cut, bound, checkpoint, or AC result and therefore is neither a FORMAL
+  observation nor a case NO_GO. The exact predecessor generator name and
+  FORMAL selection-scope label were added to the sanitized protocol, and a
+  reconstruction test now requires both the factor and full optimizer
+  scenario-set fingerprints before any solve can begin.
+- Refrozen FORMAL runner SHA-256:
+  `166a67dcc4321a08ecd94e171853c146a7201db0091d9802b1a9782da8fb5d62`.
+  Refrozen preregistration SHA-256:
+  `b24ad8bcccf94783c2dc28fbb725672b45d891f33063d7d2d6db8d029a4952ba`.
+  Protocol/release/regression tests remain only a launch gate and are not
+  evidence that the FORMAL case has closed.

@@ -25,6 +25,8 @@
     "recipient_bus_id": 2,
     "formal_total_load_share": 0.147,
     "formal_shift_mw": 41.6598,
+    "generator_name": "case30_single_recipient_formal_backup_v1",
+    "selection_scope": "FORMAL_TEST_single_recipient_backup",
     "factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
     "optimizer_scenario_set_fingerprint": "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce",
     "bus_load_multipliers": [
@@ -236,7 +238,7 @@
   },
   "runner": {
     "path": "experiments/run_case30_13tap_reference_lexicographic_v7_formal.py",
-    "sha256": "dd1f4f7a89e5b312fd5b461c5a7717d5a50edb3dc5146618df2ea8fa7dfcf727"
+    "sha256": "166a67dcc4321a08ecd94e171853c146a7201db0091d9802b1a9782da8fb5d62"
   },
   "output": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.json",
   "trajectory": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.trajectory.csv",

@@ -5,7 +5,11 @@ import unittest
 from pathlib import Path
 
 from experiments.run_case30_13tap_reference_lexicographic_v7_formal import (
+    _formal_scenario_set,
     _scientific_gate,
+)
+from pst_decomp.pst_13tap_physical import (
+    build_preregistered_physical_bundle,
 )
 
 
@@ -157,6 +161,31 @@ class Case30ReferenceLexicographicV7FormalProtocolTests(
         self.assertEqual(
             registration["m_configuration"]["initial_tap_vector"],
             [0, 0],
+        )
+
+    def test_sanitized_factor_rebuilds_frozen_optimizer_scenario(self):
+        registration = json.loads(REGISTRATION.read_text())
+        physical = build_preregistered_physical_bundle(
+            ROOT / registration["base_physical_protocol"]["path"]
+        )
+        _study, scenario_set, factors = _formal_scenario_set(
+            physical,
+            registration,
+        )
+
+        self.assertEqual(
+            scenario_set.fingerprint,
+            registration["formal_source"][
+                "optimizer_scenario_set_fingerprint"
+            ],
+        )
+        self.assertEqual(
+            scenario_set.scenarios[0].factor_sha256,
+            registration["formal_source"]["factor_sha256"],
+        )
+        self.assertEqual(
+            tuple(registration["formal_source"]["bus_load_multipliers"]),
+            factors,
         )
 
     def test_scientific_gate_rejects_near_zero_and_small_benefit(self):

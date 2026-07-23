@@ -111,14 +111,14 @@ def _formal_scenario_set(physical, registration):
         scenario_names=(config["scenario_name"],),
         bus_load_multiplier_rows=(factors,),
         nominal_probabilities=(1.0,),
-        generator_name="case30_v7_firewalled_formal_v1",
+        generator_name=config["generator_name"],
         generator_configuration={
             "recipient_bus_id": int(config["recipient_bus_id"]),
             "formal_total_load_share": float(
                 config["formal_total_load_share"]
             ),
             "formal_shift_mw": float(config["formal_shift_mw"]),
-            "selection_scope": "FORMAL_TEST_v7",
+            "selection_scope": config["selection_scope"],
         },
     )
     scenario = scenario_set.scenarios[0]
