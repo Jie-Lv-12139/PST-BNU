@@ -7489,3 +7489,39 @@ large run for a valid decomposition.
   `13b04f18...c6fc0`. Seven hash-lock, factor-identity, solver-invocation,
   selector-observer, firewall, realistic-PST, and conjunction tests pass.
   This is a preflight launch freeze, not case closure.
+
+## 2026-07-24 Fractional-Only Transfer Preflight Result
+
+- The run naturally reaches 20 iterations in `967.070 s`. Six fractional
+  reference rounds produce 27 fractional rows and six current-master baseline
+  rows. Pareto rows and observed Pareto-selector calls are both zero, and
+  reference construction, selection, fallback, and selection-recovery defects
+  are all zero.
+- The stricter reanchor-recovery gate nevertheless fails: the direct
+  reanchoring path makes one solver-recovery attempt and accepts one recovered
+  row. No tolerance is relaxed after the run, and this is not relabeled as a
+  clean transfer path.
+- Strict Luo, integrated Kocuk--Luo, final-master/CGLP, missing-dual,
+  leaf-parametric, worker, tap-cost, and nonenumeration checks otherwise pass.
+  Combined access is `26/169 = 15.385%`; no Cartesian tap truth is
+  materialized.
+- The selected tap `(4,2)` is not near zero. Original-AC audits pass at zero
+  and selected taps with objectives `8374.994330` and `6733.858821`,
+  respectively. The improvement is `19.5957%`, the largest balance residual
+  is `3.52e-11` MVA, and the maximum limit violation is zero. The physical
+  case remains scientifically interesting.
+- The bound evidence is still a NO_GO. The final interval is
+  `[6065.593761,6733.858821]`, with `9.92395%` gap. The benefit/gap ratio is
+  `1.97458`, below the preregistered factor-of-two threshold. The LB rises
+  only from `6062.991227` after iteration 6 to `6065.593761` after iteration
+  20. Even if the forbidden recovery were ignored, both bound gates fail.
+- Exact failed gates are
+  `gap_at_most_preflight_limit`,
+  `benefit_to_gap_ratio_preflight`, and
+  `reanchor_recovery_never_used`. Hence the unused independent `14.70%`
+  FORMAL holdout remains forbidden; there is no same-factor retry, retuning,
+  tolerance relaxation, or new selector repair.
+- Raw result/checkpoint/adjudication SHA-256 values are
+  `6f3076bb...1bc05`, `453a5e08...6b508`, and
+  `3dc80e51...c4966`. Thirteen protocol/artifact tests pass. This is
+  `FRACTIONAL_ONLY_PREFLIGHT_NO_GO`, not case or project completion.

@@ -1,0 +1,91 @@
+{
+  "schema_version": "case30_13tap_fractional_only_preflight_adjudication_v1",
+  "status": "FRACTIONAL_ONLY_BOUND_AND_REANCHOR_RECOVERY_NO_GO",
+  "claim_scope": "DEVELOPMENT_FAMILY_ABLATION_ONLY",
+  "case_closed": false,
+  "project_complete": false,
+  "frozen_protocol": {
+    "path": "experiments/case30_13tap_fractional_only_preflight_preregistration.json",
+    "sha256": "72ced1d4dbd7d56982fee58ce270871a7a5b8dbe4b699ccceaae273d399cc1dc",
+    "freeze_commit": "fa3b5b0"
+  },
+  "raw_artifacts": [
+    {
+      "path": "results/experiments/case30_13tap_fractional_only_preflight_v1.json",
+      "sha256": "6f3076bbf0fda74ba4bf5f6e70722935d541eeda6ebbab0b636d86c21e31bc05"
+    },
+    {
+      "path": "results/experiments/case30_13tap_fractional_only_preflight_v1.checkpoint.json",
+      "sha256": "453a5e08ff60edefacbafa1c6bb4b970e1e5c745f7bab2284c2155dc80b6b508"
+    }
+  ],
+  "execution": {
+    "elapsed_wall_seconds": 967.0695584170753,
+    "termination_reason": "iteration_limit",
+    "completed_iterations": 20,
+    "partition_reference_round_count": 6,
+    "partition_fractional_reanchor_master_cut_count": 27,
+    "partition_baseline_master_cut_count": 6,
+    "partition_pareto_master_cut_count": 0,
+    "pareto_selector_call_count": 0,
+    "partition_reference_failure_count": 0,
+    "partition_reference_selection_failure_count": 0,
+    "partition_reference_selection_fallback_count": 0,
+    "partition_reference_selection_recovery_attempted_count": 0,
+    "partition_reanchor_solver_recovery_attempt_count": 1,
+    "partition_reanchor_solver_recovered_cut_count": 1,
+    "partition_reanchor_solver_recovery_failure_count": 0
+  },
+  "correctness_and_physics": {
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "missing_dual_leaf_count": 0,
+    "cut_backing_missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0,
+    "max_cglp_certificate_residual": 4.547473508864641e-13,
+    "final_master_status": "optimal",
+    "final_master_max_cut_violation": 0.0,
+    "leaf_parametric_and_worker_defect_count": 0,
+    "best_tap_vector": [
+      4,
+      2
+    ],
+    "maximum_absolute_tap_index": 4,
+    "maximum_phase_shift_degrees": 10.0,
+    "zero_tap_original_ac_status": "PASS",
+    "selected_tap_original_ac_status": "PASS",
+    "zero_tap_original_ac_objective": 8374.994330113295,
+    "selected_tap_original_ac_objective": 6733.8588211100105,
+    "original_ac_improvement": 0.19595661134985912,
+    "maximum_original_ac_balance_residual_mva": 3.51866796283513e-11,
+    "maximum_original_ac_limit_violation": 0.0
+  },
+  "bound_and_access": {
+    "lower_bound": 6065.593761424793,
+    "upper_bound": 6733.858821110012,
+    "relative_gap": 0.0992395411662435,
+    "benefit_to_current_gap_ratio": 1.9745819967224323,
+    "lower_bound_after_iteration_6": 6062.991227473648,
+    "lower_bound_after_iteration_20": 6065.593761424793,
+    "combined_distinct_tap_count": 26,
+    "combined_access_fraction": 0.15384615384615385,
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false
+  },
+  "failed_registered_gates": [
+    "benefit_to_gap_ratio_preflight",
+    "gap_at_most_preflight_limit",
+    "reanchor_recovery_never_used"
+  ],
+  "adjudication": {
+    "fractional_only_formal_holdout_authorized": false,
+    "unused_14p70_holdout_execution_authorized": false,
+    "same_factor_retry_or_retuning_authorized": false,
+    "pareto_selector_repair_authorized": false,
+    "tolerance_relaxation_authorized": false,
+    "physical_case_value_rejected": false,
+    "bound_transfer_blocker_reproduced_under_registered_baseline_and_fractional_arms": true,
+    "reason": "The far 19.60 percent original-AC benefit and the core Luo-Kocuk accounting pass. Direct fractional reanchoring produces 27 rows without any Pareto row or selector call, but it uses one forbidden solver-recovery attempt and leaves a 9.92 percent gap after 20 iterations. Even disregarding that recovery defect, the registered 5 percent bound gate and factor-of-two benefit-to-gap gate fail.",
+    "next": "Do not execute the unused 14.70 percent FORMAL holdout, rerun this factor, relax a tolerance, or reopen a selector patch. Consolidate the cross-factor V7 failures and the clean-baseline/fractional bound evidence as the exact campaign blocker; no comparator is authorized because no FORMAL method passed."
+  }
+}

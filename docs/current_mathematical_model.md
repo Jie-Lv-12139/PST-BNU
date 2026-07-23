@@ -5124,3 +5124,41 @@ The PST variables still have
 cost. A preflight PASS is only a decision to freeze an independent FORMAL
 holdout. It is not a final spatial certificate and cannot satisfy the
 publication claim by itself.
+
+The fractional-only preflight does not satisfy this conjunction. Its
+algorithm-family counters are
+
+\[
+\begin{aligned}
+R&=6,&
+N_{\rm frac}&=27,&
+N_{\rm base}&=6,&
+N_{\rm Pareto}&=N_{\rm selcall}=0,\\
+N_{\rm ref\ defect}&=0,&
+N_{\rm reanchor\ recovery\ attempt}&=1,&
+N_{\rm reanchor\ recovered\ row}&=1.
+\end{aligned}
+\]
+
+Thus source-reference selection is genuinely absent, but the stronger claim
+that the direct reanchoring path used no solver recovery is false. The
+predeclared zero-recovery condition rejects the arm.
+
+The independent bound and physical conditions are
+
+\[
+\begin{aligned}
+k^\star&=(4,2),&
+[LB,UB]&=[6065.593761,\ 6733.858821],\\
+g_{\rm M}&=9.92395\%,&
+\Delta_{\rm AC}&=19.5957\%,&
+\Delta_{\rm AC}/g_{\rm M}&=1.97458.
+\end{aligned}
+\]
+
+Both original-AC audits pass, and \(\max_d|k_d^\star|=4\) meets the 10-degree
+far-tap gate. The result therefore does not reject PST value. It rejects the
+registered algorithm arm because \(g_{\rm M}>5\%\),
+\(\Delta_{\rm AC}/g_{\rm M}<2\), and the reanchor recovery count is positive.
+No final spatial certificate was requested in this development preflight, so
+the result is `PARTIAL/NO_GO` and cannot release the unused FORMAL holdout.
