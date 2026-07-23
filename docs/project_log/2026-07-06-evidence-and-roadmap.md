@@ -6064,3 +6064,25 @@ large run for a valid decomposition.
   master point, or cut may enter the formal master.
 - Preregistration SHA-256 is `09934f4a...d32e3`; runner SHA-256 is
   `e75b7ed0...e4d89`. Four protocol tests pass before execution.
+
+## 2026-07-23 Case30 Pressure-Continuation AC Result
+
+- The preregistered funnel completed in `716.67 s` with zero worker failures
+  and returned `NO_GO`. All four zero taps are original-AC physical. No M
+  preflight or formal holdout was opened.
+- Every pressure retains a strong physical PST mechanism: the sampled far tap
+  `(4,-1)` improves over zero by `18.17--18.23%`, increases cheap bus-1
+  generation by about `52 MW`, decreases expensive bus-2 generation by about
+  `47.1 MW`, and moves up to `55.6 MVA` on the highly loaded branches.
+- The decisive failure is not benefit or feasibility. The sampled inner tap
+  `(3,1)` remains cheaper than `(4,-1)` by `0.513--0.518%`. Increasing alpha
+  from `1.2` to `1.8` makes that margin slightly worse. Hence the profile-A ray
+  is locally aligned with the inner/far boundary and more scalar pressure on
+  this ray is not a rational use of M compute.
+- JSON/Markdown SHA-256 values are `11f7234a...f6e3` and
+  `b156d66c...709e`. The next case-design step must change the spatial pressure
+  direction, not its scalar magnitude. A preregistered fixed-tap AC
+  sensitivity stage can estimate the gradient of
+  `C_AC(4,-1) - C_AC(3,1)` under total-load-preserving bus transfers; only a
+  direction that reverses this margin should receive an unchanged-V4 M
+  preflight.
