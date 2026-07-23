@@ -4851,3 +4851,19 @@ construction is forbidden from materializing tap vectors. These facts pass
 the implementation gate only. They do not establish the same-factor case30
 zero-defect condition, an original-AC audit, a final spatial certificate, or a
 formal LB/UB closure.
+
+The same-factor V7 regression is therefore a numerical proof-obligation test,
+not an optimization-result test. For rounds \(r\in\{1,2\}\) and references
+\(j\in\{\text{current},\text{core}\}\), it requires
+
+\[
+ \operatorname{status}(z_{rj}^{\rm ref})
+ =\operatorname{status}(z_{rj}^{\infty})
+ =\text{certified},
+\]
+
+with all four returned affine rows passing the unchanged postsolve audits.
+The observer stores the returned certificate objects but applies the identity
+map to control flow. A PASS only removes the selector blocker on the frozen
+factor. It cannot substitute for the later final spatial certificate,
+original-AC audit, or LB/UB publication gate.

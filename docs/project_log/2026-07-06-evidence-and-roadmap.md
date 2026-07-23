@@ -7135,3 +7135,28 @@ large run for a valid decomposition.
 - Status is `IMPLEMENTATION_GATE_PASS_FORMAL_NOT_AUTHORIZED`. The same-factor
   case30 two-reference solver-backed gate remains mandatory; case and project
   completion are false.
+
+## 2026-07-24 V7 Same-Factor Two-Reference Regression Freeze
+
+- The next task is the minimum solver-backed gate on the exact factor that
+  produced V4 and current-code failures. It asks whether V7 returns four
+  certified selections: `current_master` and `product_simplex_core` in each of
+  two pure-reference rounds.
+- The network, factor, placement `(0,5)`, 13 positions at `2.5` degrees, zero
+  tap cost, one frozen scenario, information firewall, method M, 31 spatial
+  nodes, Gurobi OBBT, Clarabel leaf/CGLP, six full-transfer rounds,
+  leaf-parametric rows, one-percent target, zero-first initialization, and
+  1,200-second wall are unchanged.
+- A read-only observer records each returned selection and passes the identical
+  object back to Luo. Success requires four PASS selections with certified
+  reference-first and minimum-Linf phases, no fallback/recovery, exactly two
+  rounds, zero construction/selection/fallback/recovery/missing-dual counts,
+  strict/integrated PASS, and both nonenumeration flags.
+- Expected cost is approximately four minutes. Any failed gate freezes
+  `V7_REFERENCE_REGRESSION_NO_GO` with no retry. PASS authorizes only freezing
+  a separate four-to-six-hour FORMAL protocol; it is not case closure.
+- Protocol SHA-256 is
+  `ad950c553cc93c94f493c2d9af679316eb9f66c4e09bbd127b5c484ade9851e1`;
+  runner SHA-256 is
+  `78ab0cdc94c6cf9d5f030423084f8bb9bf3f63401aab7e9cb52f0d4457103479`.
+  No regression output existed at freeze time.
