@@ -7525,3 +7525,28 @@ large run for a valid decomposition.
   `6f3076bb...1bc05`, `453a5e08...6b508`, and
   `3dc80e51...c4966`. Thirteen protocol/artifact tests pass. This is
   `FRACTIONAL_ONLY_PREFLIGHT_NO_GO`, not case or project completion.
+
+## 2026-07-24 Case30 Campaign Manifest V3 Stop
+
+- Manifest V3 supersedes, but does not modify, V2. It joins two independently
+  frozen FORMAL V7 failures, the later-round numerical trace, the clean
+  baseline-only bound NO_GO, and the fractional-only bound/recovery NO_GO.
+- The blocker has two separately bounded layers. First, V7 cannot complete the
+  required six clean reference rounds on either independent FORMAL factor.
+  Second, removing the Pareto selector preserves strong far-tap AC value but
+  leaves `12.98%` and `9.92%` gaps in the two registered selector-free arms;
+  the stronger arm also violates its zero-reanchor-recovery gate.
+- This does not prove that no future mathematical method can close case30.
+  It proves that no currently registered, theory-pure, firewalled route can
+  release the unused `14.70%` holdout. Running it now would violate the
+  preregistered information firewall, while comparator/repeat rows are
+  unauthorized and the case14 physical backup mechanisms are already frozen
+  negative.
+- The campaign therefore uses the explicit under-12-hour exception for a
+  reproduced and documented true blocker. No open-ended tuning, new selector,
+  tolerance relaxation, factor search, or compute burn merely to fill time is
+  started.
+- Manifest V3 status is
+  `CAMPAIGN_STOPPED_ON_REPRODUCED_REFERENCE_AND_BOUND_BLOCKERS`; publication
+  scope remains `PARTIAL_NO_GO_NOT_CASE_CLOSURE`. Its SHA-256 is
+  `fb7232e0...b82a7c`.

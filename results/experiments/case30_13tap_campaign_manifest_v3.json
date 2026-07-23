@@ -1,0 +1,177 @@
+{
+  "schema_version": "case30_13tap_campaign_manifest_v3",
+  "status": "CAMPAIGN_STOPPED_ON_REPRODUCED_REFERENCE_AND_BOUND_BLOCKERS",
+  "publication_claim": "PARTIAL_NO_GO_NOT_CASE_CLOSURE",
+  "project_or_case_complete": false,
+  "supersedes": {
+    "path": "results/experiments/case30_13tap_campaign_manifest_v2.json",
+    "sha256": "ea5e3fe6cc00f3a1f09d43564f2db4a68c98d25fdb032f3ff9a8e1c00febc0d9",
+    "reason": "Post-FORMAL numerical tracing and two preregistered theory-pure transfer ablations extended the evidence after V2 without changing any V2 artifact."
+  },
+  "physical_protocol": {
+    "network": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "positions_per_pst": 13,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "phase_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "first_stage_discrete_positions_enter_second_stage_ac": true,
+    "physical_protocol_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "paper_value_gate": {
+    "near_zero_closure_forbidden": true,
+    "minimum_absolute_tap_index": 4,
+    "minimum_phase_shift_degrees": 10.0,
+    "minimum_original_ac_improvement": 0.05,
+    "maximum_formal_certified_relative_gap": 0.01,
+    "minimum_formal_benefit_to_gap_ratio": 5.0
+  },
+  "frozen_evidence_chain": [
+    {
+      "stage": "predecessor_formal_campaign",
+      "status": "CROSS_FACTOR_V7_REFERENCE_BLOCKER",
+      "artifact": "results/experiments/case30_13tap_campaign_manifest_v2.json",
+      "sha256": "ea5e3fe6cc00f3a1f09d43564f2db4a68c98d25fdb032f3ff9a8e1c00febc0d9",
+      "scope": "Two independently frozen FORMAL factors fail the later-round V7 zero-reference-defect conjunction."
+    },
+    {
+      "stage": "dual_recipient_v7_later_round_trace",
+      "status": "V7_LATER_ROUND_BLOCKER_REPRODUCED",
+      "artifact": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.adjudication.json",
+      "sha256": "379735b325088a019219f24294b446650c13457f9374ea52124b949253d40990",
+      "scope": "Current-master reference-first is solver-uncertified; product-core selected dual violates the unchanged cone-residual audit."
+    },
+    {
+      "stage": "baseline_only_strict_luo_preflight",
+      "status": "BASELINE_ONLY_PREFLIGHT_NO_GO",
+      "artifact": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.adjudication.json",
+      "sha256": "17e795f0a18af0b80fa44b2d8dd72b4cf2a67a873b52511a1cac60927f9717dc",
+      "scope": "Clean no-reference arm has far 16.83-percent AC value but 12.98-percent gap after 20 iterations."
+    },
+    {
+      "stage": "fractional_only_transfer_preflight",
+      "status": "FRACTIONAL_ONLY_PREFLIGHT_NO_GO",
+      "artifact": "results/experiments/case30_13tap_fractional_only_preflight_v1.adjudication.json",
+      "sha256": "3dc80e5133636378ba554e5b09b93656da645fc370b502480f86f92b122c4966",
+      "scope": "Zero Pareto rows/calls and far 19.60-percent AC value, but one forbidden reanchor recovery and 9.92-percent gap after 20 iterations."
+    }
+  ],
+  "reproduced_blockers": {
+    "later_round_v7_reference": {
+      "independent_formal_factor_count": 2,
+      "six_clean_reference_rounds_achieved": false,
+      "shared_current_master_reference_first_not_solved": true,
+      "exact_failure_reason_multisets_identical": false,
+      "trace_keeps_original_tolerance": true,
+      "unboundedness_theorem_claimed": false
+    },
+    "cross_arm_lower_bound_transfer": {
+      "development_factor_count": 1,
+      "registered_algorithm_arm_count": 2,
+      "baseline_only_relative_gap": 0.12979468226050483,
+      "fractional_only_relative_gap": 0.0992395411662435,
+      "preflight_gap_gate": 0.05,
+      "baseline_only_reference_defects": 0,
+      "fractional_only_pareto_selector_calls": 0,
+      "fractional_only_pareto_rows": 0,
+      "fractional_only_reanchor_recovery_attempts": 1,
+      "fractional_only_recovered_rows": 1,
+      "both_arms_pass_gap_gate": false,
+      "scientific_interpretation": "Removing the optional selector preserves a strong far-tap AC incumbent but neither registered theory-pure arm supplies enough certified lower-bound transfer under its frozen 20-iteration budget."
+    },
+    "physical_case_rejected": false
+  },
+  "formal_information_firewall": {
+    "formal_factor_count_already_consumed": 2,
+    "formal_masters_read_train_or_predecessor_state": false,
+    "cartesian_truth_materialized": false,
+    "unused_holdout_scenario": "case30_dual_recipient_share_0.1470_formal",
+    "unused_holdout_factor_sha256": "74b75b4af8703cae5ff1fa699b1d63fa455f49332a803e52ec8146a43f2911e1",
+    "unused_holdout_frozen_before_any_m_outcome": true,
+    "unused_holdout_execution_authorized": false,
+    "reason": "The preregistered fractional-only release conjunction failed three gates."
+  },
+  "final_gate_matrix": {
+    "realistic_13_position_zero_cost_pst": "PASS",
+    "development_original_ac_zero_and_selected": "PASS_ON_BASELINE_AND_FRACTIONAL_ARMS",
+    "development_far_tap_and_material_improvement": "PASS",
+    "strict_luo": "PASS_ONLY_ON_COMPLETED_DEVELOPMENT_ARMS",
+    "integrated_kocuk_luo": "PASS_ONLY_ON_COMPLETED_DEVELOPMENT_ARMS",
+    "six_clean_v7_reference_rounds_on_formal_factors": "FAIL",
+    "fractional_zero_reanchor_recovery": "FAIL",
+    "valid_sub_one_percent_formal_interval": "NOT_ESTABLISHED",
+    "final_spatial_certificate": "NOT_RUN",
+    "formal_original_ac_audits": "NOT_RUN",
+    "formal_missing_dual_leaves_and_rows_zero": "NOT_ESTABLISHED_AT_FINAL_CERTIFICATE",
+    "formal_benefit_to_gap_gate": "NOT_ESTABLISHED",
+    "case_closure": "FAIL"
+  },
+  "queue_adjudication": {
+    "unused_14p70_formal_holdout": "FORBIDDEN_AFTER_PREFLIGHT_NO_GO",
+    "same_case_equal_budget_comparator": "NOT_AUTHORIZED_WITHOUT_FORMAL_PASS",
+    "same_factor_repeat": "FORBIDDEN_BY_PREREGISTERED_STOP_RULE",
+    "same_factor_retuning": "FORBIDDEN_BY_PREREGISTERED_STOP_RULE",
+    "new_selector_or_recovery_patch": "NOT_AUTHORIZED_WITHOUT_NEW_MATHEMATICAL_JUSTIFICATION",
+    "case14_four_pst_backup": "NOT_REOPENED_BECAUSE_QV_REMOTE_THERMAL_AND_LOCAL_LOW_Q_MECHANISMS_ARE_ALREADY_FROZEN_NEGATIVE",
+    "remaining_registered_high_value_task": false
+  },
+  "campaign_stop": {
+    "minimum_12_hour_exception_used": true,
+    "exception_type": "REPRODUCED_AND_DOCUMENTED_TRUE_BLOCKER",
+    "basis": "Later-round V7 reference failure is reproduced on two independent firewalled FORMAL factors and explained by a frozen numerical trace. The only two preregistered selector-free theory-pure transfer arms then fail their bound-release gates on the physically valuable 13-position case30 factor; the stronger fractional arm additionally violates its zero-recovery gate. Every remaining heavy row is either firewall-forbidden, contingent on FORMAL PASS, or already frozen negative.",
+    "no_open_ended_tuning_or_factor_search": true,
+    "no_compute_burn_to_fill_time": true,
+    "not_a_completion_claim": true
+  },
+  "git_commits": [
+    {
+      "sha": "5b5066e",
+      "subject": "freeze case30 v7 later-round trace"
+    },
+    {
+      "sha": "9d904f8",
+      "subject": "archive case30 v7 later-round blocker evidence"
+    },
+    {
+      "sha": "46ed84f",
+      "subject": "freeze case30 baseline-only strict luo preflight"
+    },
+    {
+      "sha": "1912219",
+      "subject": "archive case30 baseline-only preflight no-go"
+    },
+    {
+      "sha": "fa3b5b0",
+      "subject": "Freeze case30 fractional-only transfer preflight"
+    },
+    {
+      "sha": "4b1b766",
+      "subject": "Archive case30 fractional-only preflight no-go"
+    }
+  ],
+  "documentation": [
+    "docs/current_mathematical_model.md",
+    "docs/project_log/2026-07-06-evidence-and-roadmap.md"
+  ]
+}

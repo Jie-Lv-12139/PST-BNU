@@ -5162,3 +5162,27 @@ registered algorithm arm because \(g_{\rm M}>5\%\),
 \(\Delta_{\rm AC}/g_{\rm M}<2\), and the reanchor recovery count is positive.
 No final spatial certificate was requested in this development preflight, so
 the result is `PARTIAL/NO_GO` and cannot release the unused FORMAL holdout.
+
+### Current certified claim boundary
+
+The accumulated evidence supports only the following bounded statement:
+
+\[
+\begin{gathered}
+\text{strong far-tap original-AC value on the development factor},\\
+\text{but no registered path satisfying all reference, bound, recovery,}\\
+\text{final-spatial, and FORMAL information-firewall gates.}
+\end{gathered}
+\]
+
+The two V7 FORMAL factors fail the six-round zero-reference-defect condition.
+The selector-free baseline and fractional arms then fail the preregistered
+development bound gate, and the fractional arm additionally fails its
+zero-reanchor-recovery condition. These failures are evidence about the
+current formulations and frozen budgets, not an impossibility theorem for all
+future decompositions.
+
+Accordingly, the unused \(14.70\%\) factor remains an unread FORMAL holdout.
+There is no final spatial certificate, no valid sub-one-percent FORMAL
+interval, and no FORMAL original-AC benefit audit for it. The case and project
+therefore remain incomplete.
