@@ -6787,3 +6787,36 @@ large run for a valid decomposition.
   instead use an external read-only monitor thread to atomically snapshot
   already completed Luo iterations/oracles without changing the master, cuts,
   solver, branch decisions, stopping rules, or any frozen module hash.
+
+## 2026-07-23 Case30 14.7% FORMAL Backup Preregistration
+
+- This is the single highest-value registered task after the dual-recipient M
+  `NO_GO`. It tests whether the separately frozen `14.7%` FORMAL factor can
+  preserve the existing far-tap/material-benefit signal while removing the
+  aggregate reference defect. It does not reopen case design or tune pressure.
+- The compute is justified by the independent TRAIN predecessor only at the
+  campaign-selection level: it selected `(4,0)`, improved original AC by
+  `21.16%`, and reached a `0.774%` strict/integrated interval. None of that
+  TRAIN tap, objective, bound, cut, oracle, checkpoint, or state is an input to
+  the FORMAL runner. The formal factor was frozen before the TRAIN outcome.
+- The FORMAL factor SHA-256 is `e5ec3634...3c95e` and its independently
+  reconstructed scenario fingerprint is `2f451772...f69e`. The physical
+  domain is exactly 13 positions, `2.5` degrees per position, on placement
+  `(0,5)`, with zero direct tap cost and unchanged network data.
+- Registered budget: one `14,400 s`, four-core M call at `1%` gap, 31 spatial
+  nodes, six full-transfer reference rounds, and a 20% final-certificate
+  reserve, followed by independent `1,200 s` zero/selected original-AC audits.
+  The read-only atomic checkpoint records the latest completed iteration,
+  LB/UB/gap/tap, AC status, touch/oracle/spatial counts, missing dual leaves,
+  reference defects, elapsed wall, and certificate state.
+- Success requires method/strict/integrated/final-certificate PASS, ordered
+  sub-1% LB/UB, zero reference/selection/fallback/missing-dual/leaf-time-limit
+  defects, physical sub-1% original AC, at least a 10-degree selected shift,
+  at least 5% AC improvement, benefit/gap at least five, no Cartesian truth,
+  and combined access at most 50%. Any failed gate is
+  `PARTIAL_FORMAL_M_NO_GO`; no gate relaxation or continuation is allowed.
+- Preregistration SHA-256 is
+  `46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315`;
+  runner SHA-256 is
+  `fa84884860d8552021627b2eb61549e819dfe6b947a8f95ce733e842de5a3267`.
+  No FORMAL result existed when these hashes were frozen.

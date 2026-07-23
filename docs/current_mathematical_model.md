@@ -4514,3 +4514,50 @@ opened.  Existing smaller-domain case14 evidence remains valid for exactness
 and theory verification; the publication-scale 13-position physical claim must
 rest on a different already-positive network rather than on an
 unsubstantiated case14 rerun.
+
+### Realistic-range FORMAL evidence gate
+
+The active realistic-range candidate uses two zero-cost first-stage PST
+variables on case30 branches \(0\) and \(5\):
+
+\[
+ k_d\in\{-6,-5,\ldots,5,6\},\qquad
+ \phi_d=2.5^\circ k_d,\qquad d\in\{1,2\}.
+\]
+
+The frozen formal scenario changes only load factors. The PST vector remains a
+first-stage discrete decision and enters every second-stage original-AC and
+Kocuk relaxation through the existing transformer phase-shift terms. No
+selector, fallback, heuristic penalty, tap cost, exhaustive truth table, or
+Cartesian master is added.
+
+For the preregistered single-recipient `14.7%` backup, the formal master reads
+only the public network, the placement and physical tap domain, the embedded
+FORMAL factor row, and fixed solver budgets. It may not read any TRAIN tap,
+objective, LB/UB, cut, state, oracle, checkpoint, AC ranking, or truth. The
+external checkpoint monitor is observational: it copies already completed Luo
+iterations and oracle counters from the running Python frame and cannot modify
+the master, lower/upper bounds, cut pool, spatial tree, branch decision, or
+termination rule.
+
+The mathematical closure predicate is strengthened beyond numerical gap:
+
+\[
+\begin{aligned}
+&\text{strict Luo}=\text{PASS},\quad
+\text{integrated Kocuk--Luo}=\text{PASS},\\
+&\text{final spatial certificate}=\text{PASS},\quad
+0\le UB-LB\le 0.01|UB|,\\
+&\max_d |k_d|\ge 4,\quad
+\frac{J_{\rm AC}(0)-J_{\rm AC}(k^\star)}{|J_{\rm AC}(0)|}\ge 0.05,\\
+&\frac{J_{\rm AC}(0)-J_{\rm AC}(k^\star)}{|J_{\rm AC}(0)|}
+\ge 5\frac{UB-LB}{|UB|},\\
+&N_{\rm missing\ dual\ leaves}=N_{\rm reference\ failures}
+=N_{\rm selection\ failures}=N_{\rm fallback}=0,
+\end{aligned}
+\]
+
+together with original-AC feasibility/residual/gap, leaf-time-limit,
+nonenumeration, and at-most-50-percent combined-access gates. A near-zero tap
+or small improvement paired with a large interval is therefore not a
+paper-admissible closure even if a solver terminates normally.

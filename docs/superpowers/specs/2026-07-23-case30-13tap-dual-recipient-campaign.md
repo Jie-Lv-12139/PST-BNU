@@ -120,3 +120,28 @@ statuses, evaluated/combined touches, oracle and spatial-node counts, missing
 dual leaves, reference failures, elapsed wall, and certificate state. No
 frozen core module, master, cut, oracle, bound, branching decision, solver, or
 stopping condition is changed.
+
+## Single-Recipient FORMAL Backup Freeze
+
+The independent `14.7%` FORMAL factor is now frozen for execution. Its factor
+SHA-256 is `e5ec3634...3c95e`; the independently reconstructed FORMAL scenario
+fingerprint is `2f451772...f69e`. The runner's frozen inputs contain public
+network/model files and the embedded FORMAL factor only. No TRAIN artifact,
+tap, objective, bound, cut, master state, oracle, checkpoint, AC ranking, or
+exhaustive truth is an input.
+
+The registered M call receives `14,400 s`, four cores, a `1%` gap target, 31
+spatial nodes, six full-transfer reference rounds, ordinary Gurobi OBBT, and
+Clarabel Kocuk/leaf/CGLP work. Twenty percent of the wall budget is reserved
+for the final branching certificate. Independent zero and selected original-AC
+audits receive `1,200 s` each and the same `1%` gap target.
+
+PASS requires every method, certificate, dual, reference, AC, far-tap,
+materiality, access, and nonenumeration gate. In particular, the selected tap
+must include index magnitude at least four, original-AC improvement must be at
+least `5%`, improvement must be at least five times the certified M gap,
+combined access must be at most `50%`, and reference/selection/fallback,
+missing-dual-leaf, leaf-time-limit, and worker-failure counts must all be zero.
+Registration SHA-256 is
+`46bde564e1143d111f18df0242551247a9a0078533be9d4330095016fc720315`.
+No result exists at freeze time.
