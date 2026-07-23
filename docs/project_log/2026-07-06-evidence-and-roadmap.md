@@ -6691,3 +6691,23 @@ large run for a valid decomposition.
   strict order two; remote thermal pressure loses AC feasibility; local low-Q
   thermal pressure also loses AC feasibility. Further case14 sampling would
   repeat a closed contradiction rather than strengthen the paper.
+
+## 2026-07-23 Publication Evidence Reallocation
+
+- The negative case14 13-position campaign does not weaken the already complete
+  three-position case14 theory rows. Those remain the deterministic and robust
+  exactness evidence for strict Luo, integrated Kocuk--Luo, spatial coverage,
+  B1 agreement, and nonenumeration.
+- The realistic-range claim is reassigned to the strongest current case30
+  artifact, `case30_13tap_transfer_reliability_m_continuation_v1.json`: tap
+  `(4,0)`, `0.774%` M interval, strict/integrated PASS, physical original AC,
+  `21.16%` zero-to-selected improvement, and `44/169 = 26.04%` combined access.
+- This is still not called complete realistic-range closure. Benchmark method
+  status is PARTIAL because one partition-reference construction and two
+  reference selections fail; there is no B1/B2 or formal holdout closure.
+  The external-review packet now states this stronger but still bounded claim
+  instead of the stale statement that strict/integrated evidence is absent.
+- No new heavy solve is authorized by this bookkeeping step. The next
+  experiment, if pursued, must target the single remaining realistic-range
+  aggregate-status deficit rather than reopen case14 or repeat physical
+  screening.

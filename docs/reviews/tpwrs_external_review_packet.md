@@ -78,11 +78,12 @@ The abstract (p. 1), contribution list (p. 2), experiment-scope discussion
 (p. 10), and conclusion (p. 11) use the same evidence boundary: complete
 Kocuk--Luo closure is claimed for the core case14 rows and declared-epsilon M
 closure for case57, whereas the 13-position case30 row is limited to far-tap
-AC feasibility, certified zero-to-selected benefit, and factorized access.
-All four locations state or preserve that strict Luo, integrated Kocuk--Luo,
-and B2 corroboration are missing for the realistic-range row. None claims
-broad large-network superiority, exact tap identity on case57, or globally
-certified held-out AC cost.
+AC feasibility, a `0.774%` M interval, strict/integrated PASS, certified
+zero-to-selected benefit, and factorized access.  The realistic-range
+benchmark row remains PARTIAL because reference-transfer failures prevent its
+aggregate method-status gate from passing; it also lacks B1/B2 and formal
+holdout closure. None claims broad large-network superiority, exact tap
+identity on case57, or globally certified held-out AC cost.
 
 ## Certificate Chain to Challenge
 
@@ -114,7 +115,7 @@ certified held-out AC cost.
 | Physical mechanism | `results/experiments/pglib_case14_pst4_physical_interpretation_v1.json` | The selected tap reduces active loss by `1.5337%` and objective by `1.9410` through loop-flow rerouting. Peak loading rises but remains within its rating, so peak-loading relief is explicitly not claimed. |
 | Additional network | `results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json` | The M row closes the declared 1% target at `0.5575%`, with strict/integrated/AC gates passing and three combined touches out of 81. The aggregate file remains PARTIAL because it does not provide B1 truth; exact tap identity is not claimed. |
 | Additional robust network | `results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json` | Three-scenario M closure passes at `0.5893%`; the independent B2 interval overlaps but its strict AC-status label is PARTIAL. |
-| Realistic PST range | `results/experiments/pst_13tap_physical_final_v4.json` and `results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json` | Two 13-position, `2.5`-degree PSTs select feasible `(10,0)` degrees with 38/169 combined touches; an independent original-AC ceiling proves benefit over zero tap above 100 objective units. Strict Luo, integrated Kocuk--Luo, B2 corroboration, and complete fixed-tap intervals remain PARTIAL or false. |
+| Realistic PST range | `results/experiments/case30_13tap_transfer_reliability_m_continuation_v1.json` and `results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json` | Two 13-position, `2.5`-degree PSTs select `(10,0)` degrees; M certifies a `0.774%` interval with strict Luo and integrated Kocuk--Luo PASS, original AC is physical, zero-to-selected improvement is `21.16%`, and 44/169 combined taps are touched. The aggregate benchmark remains PARTIAL because one partition-reference construction and two reference selections fail; B1/B2 and formal holdout closure are absent. |
 | Held-out policy value | `results/experiments/pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111.json` | On 36 disjoint test batches, the DRO policy's paired conditional-CVaR95 difference has mean `-0.08502` and 95% interval `[-0.08843,-0.08161]`, while mean cost rises `0.02779`. This is feasible-policy evidence, not globally certified out-of-sample AC cost. |
 
 ## Power-Systems Review Questions
@@ -186,3 +187,11 @@ The later case14 four-PST, 13-position order-two training run is recorded in
 `PARTIAL_ORDER2_TRAINING_NO_GO` development result, not formal manuscript
 evidence. It does not change the frozen paper boundary and does not authorize
 formal scenarios, B2, finalization, or a longer retry.
+
+The subsequent case14 reconstruction campaign is also training-only. Q/V
+economic profiles fail the unchanged strict order-two root, while remote
+thermal and local low-reactive load families lose original-AC feasibility
+before producing a usable four-PST mechanism. The common-P/Q, unchanged-network
+case14 13-position direction is therefore frozen `PARTIAL / NOT COMPLETE`; it
+must not replace the core three-position case14 evidence or be described as a
+realistic-range closure.
