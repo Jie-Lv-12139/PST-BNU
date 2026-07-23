@@ -3,8 +3,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import time
 from pathlib import Path
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from experiments.run_case30_13tap_alternative_placement_funnel import (
     _formal_factor_record,
@@ -20,6 +25,10 @@ REGISTRATION = (
     ROOT
     / "experiments/case30_13tap_alternative_placement_funnel_v2_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_alternative_placement_funnel_v2_execution_amendment.json"
+)
 OUTPUT = (
     ROOT
     / "results/experiments/case30_13tap_alternative_placement_funnel_v2.json"
@@ -33,18 +42,30 @@ def _sha256(path: Path) -> str:
 def _load_registration():
     raw = REGISTRATION.read_bytes()
     registration = json.loads(raw.decode("utf-8"))
+    registration_sha = hashlib.sha256(raw).hexdigest()
     if registration["status"] != "FROZEN_BEFORE_EXECUTION":
         raise ValueError("case30 placement funnel V2 is not frozen")
+    amendment_raw = AMENDMENT.read_bytes()
+    amendment = json.loads(amendment_raw.decode("utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_EXECUTION":
+        raise ValueError("case30 placement V2 amendment is not frozen")
+    if amendment["base_preregistration_sha256"] != registration_sha:
+        raise ValueError("case30 placement V2 base registration drifted")
     for item in registration["frozen_inputs"]:
         if _sha256(ROOT / item["path"]) != item["sha256"]:
             raise ValueError(f"case30 placement V2 input drifted: {item['path']}")
-    if _sha256(Path(__file__)) != registration["runner"]["sha256"]:
+    if _sha256(Path(__file__)) != amendment["corrected_runner_sha256"]:
         raise ValueError("case30 placement funnel V2 runner drifted")
     source_path = ROOT / registration["v1_provenance"]["result_path"]
     source = json.loads(source_path.read_text(encoding="utf-8"))
     if source["screen_result"] != "NO_GO":
         raise ValueError("case30 placement V1 provenance is not frozen NO_GO")
-    return registration, source, hashlib.sha256(raw).hexdigest()
+    return (
+        registration,
+        source,
+        registration_sha,
+        hashlib.sha256(amendment_raw).hexdigest(),
+    )
 
 
 def _selected_candidate(source, registration):
@@ -90,7 +111,7 @@ def _render(record):
 def main() -> int:
     if OUTPUT.exists():
         raise FileExistsError("refusing to overwrite case30 placement funnel V2")
-    registration, source, registration_sha = _load_registration()
+    registration, source, registration_sha, amendment_sha = _load_registration()
     candidate = _selected_candidate(source, registration)
     v1_registration = json.loads(
         (
@@ -128,6 +149,8 @@ def main() -> int:
         "claim_scope": "SINGLE_UNUSED_V1_CANDIDATE_REFERENCE_PREFLIGHT",
         "preregistration_path": str(REGISTRATION.relative_to(ROOT)),
         "preregistration_sha256": registration_sha,
+        "execution_amendment_path": str(AMENDMENT.relative_to(ROOT)),
+        "execution_amendment_sha256": amendment_sha,
         "v1_result_path": registration["v1_provenance"]["result_path"],
         "v1_result_sha256": registration["v1_provenance"]["result_sha256"],
         "continuation_candidate": {

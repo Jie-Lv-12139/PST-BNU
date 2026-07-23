@@ -1,0 +1,31 @@
+{
+  "schema_version": "case30_13tap_alternative_placement_funnel_v2_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_CORRECTED_EXECUTION",
+  "frozen_at": "2026-07-23T00:00:00+08:00",
+  "base_preregistration_path": "experiments/case30_13tap_alternative_placement_funnel_v2_preregistration.json",
+  "base_preregistration_sha256": "44eac69d3b4b6d9b1ffdc3703e4b20ecd74c23aec1c1c724b7bea9358f0c5e4c",
+  "failed_invocation": {
+    "runner_sha256": "2b62ada24a603d9f6705fd54f1e915727633814d8699e04c8a780cc58e8259e6",
+    "failure_stage": "python_module_import_before_registration_or_solver_access",
+    "exception": "ModuleNotFoundError: No module named 'experiments'",
+    "solver_started": false,
+    "output_artifact_created": false
+  },
+  "sole_correction": {
+    "change": "insert the repository root into sys.path before importing the already frozen V1 experiment helper",
+    "scientific_effect": "none",
+    "resource_effect": "none",
+    "data_effect": "none"
+  },
+  "unchanged": [
+    "placement (0,5)",
+    "profile-A TRAIN factor",
+    "all V1 reference-preflight controls",
+    "all six hard gates",
+    "formal information firewall",
+    "no-more-time-or-candidate-expansion stopping rule"
+  ],
+  "corrected_runner_path": "experiments/run_case30_13tap_alternative_placement_funnel_v2.py",
+  "corrected_runner_sha256": "0618baa80f10324c761af2b8f00342f594fdea3088b69e28520a20cbc5193a63",
+  "output": "results/experiments/case30_13tap_alternative_placement_funnel_v2.json"
+}

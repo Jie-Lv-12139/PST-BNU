@@ -6005,3 +6005,8 @@ large run for a valid decomposition.
 - The V2 registration is
   `experiments/case30_13tap_alternative_placement_funnel_v2_preregistration.json`,
   SHA-256 `44eac69d...c5e4c`. Four protocol tests pass.
+- The first V2 invocation stopped before registration loading, case access, or
+  solver startup because direct script execution did not place the repository
+  root on Python's module path. No output was created. Execution amendment
+  SHA-256 `036cc5df...bdcb5` adds only that import path before loading the
+  already frozen V1 helper; every scientific and resource control is unchanged.

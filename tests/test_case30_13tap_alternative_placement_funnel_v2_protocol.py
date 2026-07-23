@@ -10,6 +10,11 @@ REGISTRATION = (
     / "experiments/case30_13tap_alternative_placement_funnel_v2_preregistration.json"
 )
 SIDECAR = REGISTRATION.with_suffix(".sha256")
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_alternative_placement_funnel_v2_execution_amendment.json"
+)
+AMENDMENT_SIDECAR = AMENDMENT.with_suffix(".sha256")
 
 
 def _sha256(path: Path) -> str:
@@ -20,6 +25,7 @@ class Case30AlternativePlacementFunnelV2ProtocolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.registration = json.loads(REGISTRATION.read_text(encoding="utf-8"))
+        cls.amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
         cls.v1_registration = json.loads(
             (
                 ROOT / cls.registration["v1_provenance"]["preregistration_path"]
@@ -40,8 +46,26 @@ class Case30AlternativePlacementFunnelV2ProtocolTests(unittest.TestCase):
         )
         for item in registration["frozen_inputs"]:
             self.assertEqual(_sha256(ROOT / item["path"]), item["sha256"])
-        runner = registration["runner"]
-        self.assertEqual(_sha256(ROOT / runner["path"]), runner["sha256"])
+        amendment = self.amendment
+        self.assertEqual(
+            amendment["base_preregistration_sha256"], _sha256(REGISTRATION)
+        )
+        self.assertEqual(
+            _sha256(AMENDMENT),
+            AMENDMENT_SIDECAR.read_text(encoding="utf-8").split()[0],
+        )
+        self.assertEqual(
+            registration["runner"]["sha256"],
+            amendment["failed_invocation"]["runner_sha256"],
+        )
+        self.assertFalse(amendment["failed_invocation"]["solver_started"])
+        self.assertFalse(
+            amendment["failed_invocation"]["output_artifact_created"]
+        )
+        self.assertEqual(
+            _sha256(ROOT / amendment["corrected_runner_path"]),
+            amendment["corrected_runner_sha256"],
+        )
 
     def test_continuation_uses_only_the_unused_third_ac_confirmed_candidate(self):
         candidate = self.registration["continuation_candidate"]
