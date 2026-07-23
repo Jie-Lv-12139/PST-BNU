@@ -1,0 +1,79 @@
+{
+  "schema_version": "case14_13tap_bounded_random_sentinel_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_BOUNDED_RANDOM_SENTINEL_SCREEN",
+  "profile_family": {
+    "generator": "seeded_bounded_total_preserving_spatial_draw",
+    "seed": 2026072304,
+    "requested_profile_count": 256,
+    "minimum_scale": 1.08,
+    "maximum_scale": 1.2,
+    "spatial_log_sigma": 0.6,
+    "generator_minimum_spatial_factor": 0.4,
+    "generator_maximum_spatial_factor": 2.2,
+    "final_minimum_bus_multiplier": 0.45,
+    "final_maximum_bus_multiplier": 2.5,
+    "generated_before_final_filter": 83,
+    "registered_profile_count": 80,
+    "non_load_network_data": "unchanged",
+    "power_factor_rule": "same multiplier for active and reactive demand"
+  },
+  "placements_and_far_sentinels": [
+    {
+      "pst_branch_indices": [0, 1, 2, 7],
+      "far_tap_vectors": [[-3, -4, -1, -1], [3, 4, 1, 1]]
+    },
+    {
+      "pst_branch_indices": [0, 7, 11, 14],
+      "far_tap_vectors": [[1, -4, 1, 3], [-1, 4, -1, -3]]
+    },
+    {
+      "pst_branch_indices": [0, 2, 5, 9],
+      "far_tap_vectors": [[1, -4, 3, 1], [-1, 4, -3, -1]]
+    }
+  ],
+  "ac_screen": {
+    "registered_call_count": 560,
+    "relative_gap_tolerance": 0.02,
+    "time_limit_seconds": 60.0,
+    "minimum_zero_relative_improvement_for_retention": 0.03,
+    "zero_infeasible_candidates_allowed": true,
+    "retained_zero_feasible_count": 6,
+    "retained_zero_infeasible_count": 2
+  },
+  "decision_rule": {
+    "positive": "at least one physical far sentinel either improves a physical zero point by at least 3 percent or restores feasibility when zero is certified infeasible",
+    "retention": "six largest zero-relative improvements plus two smallest multiplier ratios among zero-infeasible restoration rows",
+    "on_positive": "preregister an early-master width screen for retained candidates only",
+    "on_no_go": "do not run early-master or root-floor work",
+    "claim_limit": "Training sentinel AC only; not closure."
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "analytical_cartesian_count": 28561
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_bounded_random_sentinel_screen.py",
+      "sha256": "2a94b472b22de5559030bdbae71dba077b062d04856a96e24e6977666482c074"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "experiments/run_case14_13tap_congestion_training.py",
+      "sha256": "275b7a8091f2b79fe06dacebf8053494a1dbb8c4bad66c138e4764722cced20f"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_AC_ONLY",
+    "formal_scenarios_created": false,
+    "formal_truth_opened": false,
+    "master_received_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
