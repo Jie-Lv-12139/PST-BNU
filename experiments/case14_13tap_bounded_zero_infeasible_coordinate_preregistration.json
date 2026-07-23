@@ -1,0 +1,55 @@
+{
+  "schema_version": "case14_13tap_bounded_zero_infeasible_coordinate_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_ZERO_INFEASIBLE_COORDINATE_SCREEN",
+  "source_training_artifact": {
+    "path": "results/experiments/case14_13tap_bounded_random_sentinel_training_v1.json",
+    "sha256": "5672048dacaaa170df2ea045bcda8d0334bdf0e0f7266b8c174370486667a7e0",
+    "selection_rule": "all unique profiles whose registered zero row has an exact AC infeasibility certificate",
+    "registered_profile_count": 27
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [0, 1, 2, 7],
+    "placement_reason": "previously solver-compatible original placement with four PSTs on cycle branches",
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "analytical_cartesian_count": 28561
+  },
+  "coordinate_screen": {
+    "tap_values": [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6],
+    "coordinate_tap_count_per_profile": 48,
+    "fresh_zero_call_per_profile": true,
+    "registered_ac_call_count": 1323,
+    "relative_gap_tolerance": 0.02,
+    "time_limit_seconds": 60.0,
+    "near_tap_maximum_absolute_index": 3,
+    "far_tap_minimum_absolute_index": 4
+  },
+  "decision_rule": {
+    "candidate_pass": "fresh zero is exactly infeasible, no coordinate tap with absolute index at most 3 is physical, and at least one coordinate tap with absolute index at least 4 is physical",
+    "selected_tap_within_profile": "minimum AC objective among physical far coordinate taps",
+    "selected_profile": "smallest selected far absolute index, then largest physical far-coordinate count, then smallest bus-multiplier ratio, then deterministic profile name",
+    "on_pass": "run the unchanged order-two default-Clarabel root-floor gate on the selected bounded profile",
+    "on_no_go": "do not run root-floor or master work",
+    "claim_limit": "Training feasibility-restoration evidence only; not closure."
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_bounded_zero_infeasible_coordinate_screen.py",
+      "sha256": "422c7a743e008668aa893be3d3eeb1679cbdd9167c777c073fb5c8d880396635"
+    },
+    {
+      "path": "experiments/run_case14_13tap_congestion_training.py",
+      "sha256": "275b7a8091f2b79fe06dacebf8053494a1dbb8c4bad66c138e4764722cced20f"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_AC_ONLY",
+    "formal_scenarios_created": false,
+    "formal_truth_opened": false,
+    "master_received_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
