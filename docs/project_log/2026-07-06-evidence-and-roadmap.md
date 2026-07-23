@@ -7039,3 +7039,41 @@ large run for a valid decomposition.
   runner SHA-256 is
   `7542070c5f8f503c85ab7c0536207f48086afb91a942c4ce765f73faa1bb5d48`.
   No trace output existed at freeze time.
+
+## 2026-07-24 Case30 Selector Numerical Trace Result
+
+- The escalated local-solver invocation finishes normally after `234.413 s`.
+  The first sandboxed launch failed before any solve iteration because macOS
+  denied the process-pool system-limit query; it produced no result and is
+  treated only as an infrastructure start failure.
+- Registered status is `TRACE_COMPLETE_REPRODUCED_BLOCKER`. Exactly two
+  pure-reference rounds execute; the same `current_master` and
+  `product_simplex_core` `scaling_min_linf_not_solved` failures recur, every
+  failed phase has complete numerical evidence, and missing dual rows/leaves
+  remain zero. The observer reports that it altered no solver input.
+- Both failures arise from the same reference-independent scaling LP:
+  `6126 x 5883`, `238363` nonzeros, coefficient scale `14756.754`, maximum
+  dual/stationarity scale `167155.131`, and matrix nonzeros from
+  `1.08e-21` to `1.102`. Clarabel stops at 231 iterations with
+  `NumericalError`; primal/dual residuals are `2.607e-13` and `2.952e-13`,
+  but the primal/dual objective gap is `5.747e-5` and the selector vector
+  reaches `4.055e8`.
+- The first reference round provides the control: its same phase returns
+  `InsufficientProgress`, but explicit residual and objective checks certify
+  it (`1.245e-8` objective gap, `2.835e-10` primal residual), and both weighted
+  reference phases then solve. Therefore status-string handling is not the
+  cause, and accepting the failed second-round point would require an
+  unjustified relaxation of the existing objective-gap certificate.
+- The numerical evidence supports only a preregistered exact lexicographic
+  reformulation: optimize reference support on the unchanged dual-feasible
+  set without the Linf epigraph, then minimize Linf on the certified
+  reference-optimal face. This is distinct from failed V5's one-shot weighted
+  epigraph solve and does not authorize tolerance relaxation, fallback, or
+  FORMAL.
+- The M row remains PARTIAL at `(5,-6)`, interval
+  `[5985.384228,7377.643990]`, `18.8713%` gap, and `5/169` combined touches.
+  Strict/integrated status passes, but final spatial certificate and
+  independent original-AC audit remain absent.
+- Result/checkpoint SHA-256 values are
+  `c1420023...c2b0` and `93d53881...14d`. Case and project completion remain
+  false.

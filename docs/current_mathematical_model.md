@@ -4737,3 +4737,65 @@ Consequently `TRACE_COMPLETE_REPRODUCED_BLOCKER` means only that the numerical
 failure object is fully observed. It is neither a Luo--Mehrotra closure nor a
 Kocuk spatial certificate, and it cannot release FORMAL computation by
 itself.
+
+The completed trace localizes the defect. In the second reference round the
+two requested reference families share the same first phase because
+\(c_{\infty}\) and the feasible selector set do not depend on the reference.
+For that common program,
+
+\[
+\begin{aligned}
+\dim(A_s)&=6126\times 5883,\qquad
+\operatorname{nnz}(A_s)=238363,\\
+\min_{A_{s,ij}\ne0}|A_{s,ij}|&=1.0802\times10^{-21},\qquad
+\max_{ij}|A_{s,ij}|=1.1021,\\
+\|D_z\|_{\infty}
+&=\|D_{\rm stat}\|_{\infty}=1.6716\times10^5.
+\end{aligned}
+\]
+
+Clarabel returns `NumericalError` after 231 iterations. Its feasibility
+residuals are small,
+
+\[
+ r_{\rm p}=2.6070\times10^{-13},\qquad
+ r_{\rm d}=2.9516\times10^{-13},
+\]
+
+but the reported primal--dual objective gap is
+\(5.7472\times10^{-5}\), above the existing certified limit
+\(10^{-6}\), and the scaled solution contains a component of magnitude
+\(4.0549\times10^8\). Thus this point is not a certified optimum of the
+minimum-Linf phase. The model must not accept it merely because feasibility
+residuals are small, and the certification tolerance is not relaxed.
+
+The admissible next development hypothesis is an exact lexicographic
+reparameterization of the existing `reference_dual_feasible` problem. Let
+\({\cal D}_{\rm src}^{\le}\) be the unchanged dual-feasible set with the source
+weak-duality upper cap and without a source-tightness lower face. First solve
+
+\[
+ \rho^\star
+ =\max_{z\in{\cal D}_{\rm src}^{\le}}\phi(y^{\rm ref};z)
+\]
+
+in the formulation without the coefficient-Linf epigraph. Only if this solve
+is certified, impose
+
+\[
+ \phi(y^{\rm ref};z)
+ \ge \rho^\star-\epsilon_{\rm ref}
+\]
+
+and minimize the centered coefficient Linf norm on that certified
+reference-optimal face. The certified canonical source dual may define
+diagonal variable scales but supplies no row and no fallback. This changes
+neither the dual cone nor the value function represented by accepted rows; it
+only separates the primary support objective from the ill-conditioned
+secondary epigraph. Any failure in either phase remains PARTIAL.
+
+This hypothesis differs from V5, which retained a single weighted
+reference-plus-epigraph solve after source scaling. It must be preregistered
+and pass forced phase-failure tests, all-pure-tap validity without Cartesian
+materialization, and the same-factor two-reference regression before FORMAL
+can be considered.
