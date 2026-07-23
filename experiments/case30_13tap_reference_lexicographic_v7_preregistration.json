@@ -1,0 +1,138 @@
+{
+  "schema_version": "case30_13tap_reference_lexicographic_v7_preregistration_v1",
+  "status": "FROZEN_BEFORE_IMPLEMENTATION",
+  "preregistered_at": "2026-07-24T00:00:00+08:00",
+  "claim_scope": "ALGORITHM_DEVELOPMENT_GATE_ONLY",
+  "development_question": "Does an exact two-phase lexicographic implementation of the existing reference_dual_feasible selector remove the observed minimum-Linf scaling pathology while preserving every dual-feasibility and row-validity certificate?",
+  "evidence_basis": {
+    "trace_path": "results/experiments/case30_13tap_selector_trace_v1.json",
+    "trace_sha256": "c1420023281fef64a7773069d29dab075d3c98c7b28ad64dd472d686cf76c2b0",
+    "trace_status": "TRACE_COMPLETE_REPRODUCED_BLOCKER",
+    "failed_phase": "reference-independent scaling minimum-Linf LP",
+    "raw_status": "NumericalError",
+    "iterations": 231,
+    "primal_residual": 2.607043913791877e-13,
+    "dual_residual": 2.951613220534147e-13,
+    "objective_gap": 5.7472323346630105e-05,
+    "repository_objective_gap_limit": 1e-06,
+    "selector_vector_max_abs": 405492318.119935,
+    "matrix_min_nonzero_abs": 1.0801596311452657e-21,
+    "matrix_max_abs": 1.1021012547961284,
+    "interpretation": "The returned point is highly ill-scaled and is not certified optimal for the minimum-Linf objective. Relaxing the certificate is forbidden."
+  },
+  "theoretical_invariants": [
+    "Every accepted row is generated from a dual-feasible point of the identical parameterized leaf SOCP used by Luo-Mehrotra.",
+    "The baseline leaf row is always retained.",
+    "The Kocuk spatial tree, OBBT, valid inequalities, and all physical AC/PST equations are unchanged.",
+    "The 13-position zero-cost PST domain remains -6 through 6 at 2.5 degrees per position.",
+    "The source weak-duality upper cap remains; reference_dual_feasible continues to omit only the source-tightness lower face.",
+    "Stationarity, cone, weak-duality, source-consistency, reference-face, and certification-margin audits remain unchanged.",
+    "No Cartesian tap materialization, exhaustive truth, training state, FORMAL state, or oracle output enters selector construction."
+  ],
+  "registered_change": {
+    "selection_order": "reference_dual_feasible",
+    "new_selection_order_added": false,
+    "phase_1": [
+      "Use the already certified canonical source dual only to define deterministic cone-block variable scaling.",
+      "Build the unchanged dual-feasible selector without the coefficient-Linf epigraph.",
+      "Retain the source weak-duality upper cap and omit the source-tightness lower face exactly as the current reference_dual_feasible semantics require.",
+      "Maximize reference support with no weighted penalty or tie-breaker.",
+      "If this phase is not certified, return PARTIAL with no selected row and no fallback."
+    ],
+    "phase_2": [
+      "Use the certified phase-1 dual only to update deterministic scaling.",
+      "Rebuild the same dual-feasible selector with the existing centered coefficient-Linf epigraph.",
+      "Impose the existing relative/absolute tolerance cap on phase-1 reference support.",
+      "Minimize the coefficient-Linf epigraph on that certified reference-optimal face.",
+      "If this phase or any existing audit is not certified, return PARTIAL with no selected row and no fallback."
+    ],
+    "removed_from_this_path": [
+      "the preliminary reference-independent minimum-Linf scaling solve",
+      "the one-shot weighted reference-plus-Linf objective",
+      "secondary-objective fallback"
+    ],
+    "unchanged_paths": [
+      "linf_then_reference",
+      "reference_then_linf",
+      "reference_weighted"
+    ],
+    "allowed_core_file": "src/pst_decomp/matpower_perspective_dual_selection.py",
+    "forbidden_core_files": [
+      "src/pst_decomp/matpower_luo.py",
+      "src/pst_decomp/matpower_leaf_parametric.py",
+      "src/pst_decomp/matpower_perspective.py",
+      "src/pst_decomp/matpower_kocuk.py",
+      "src/pst_decomp/matpower_network.py",
+      "src/pst_decomp/pst_13tap_physical.py"
+    ]
+  },
+  "distinction_from_closed_v5": {
+    "v5_behavior": "Use the certified source dual as scaling, then solve one weighted reference-plus-epigraph problem.",
+    "v5_result": "NO_GO with source_seed_reference_not_solved and zero positive unvisited-target lift.",
+    "v7_behavior": "Solve the unregularized reference-support LP without the epigraph, then solve minimum-Linf only on the certified reference-optimal face.",
+    "v5_code_reused": false,
+    "v5_branch_merged": false
+  },
+  "implementation_success_gate": {
+    "required": [
+      "forced primary reference-phase failure returns PARTIAL, no row, and no fallback",
+      "the first reference_dual_feasible selector phase has no Linf epigraph",
+      "a certified primary phase is followed by minimum-Linf on an explicit reference-optimal face",
+      "reference_dual_feasible can still leave the source-optimal face",
+      "selected row is valid at every pure tap of the two-PST case5 test without tap-vector enumeration during construction",
+      "selected row is valid at the fractional product-simplex core",
+      "all existing perspective dual-selection tests pass",
+      "all protocol and trace-artifact tests pass",
+      "git diff shows no change to forbidden core files"
+    ],
+    "forbidden": [
+      "accepting NumericalError solely from small feasibility residuals",
+      "loosening objective-gap, stationarity, cone, support, or weak-duality tolerances",
+      "adding a selector order, heuristic coefficient, direct tap cost, penalty, fallback, or master rule",
+      "claiming case or FORMAL closure from unit or case5 tests"
+    ]
+  },
+  "post_implementation_solver_gate": {
+    "case30_same_factor_two_reference_regression_required": true,
+    "required_zero_counts": [
+      "partition reference construction failures",
+      "partition reference selection failures",
+      "partition reference fallbacks",
+      "partition reference recovery failures",
+      "missing dual leaves",
+      "missing dual rows"
+    ],
+    "required_statuses": [
+      "strict Luo PASS",
+      "integrated Kocuk-Luo PASS"
+    ],
+    "required_control_flow": "three iterations and exactly two pure-reference rounds on the frozen case30 factor",
+    "formal_release": "Only a separately preregistered zero-defect solver-backed PASS may release a new bounded FORMAL M. V7 implementation and case5 tests alone do not."
+  },
+  "stopping_rule": {
+    "implementation": "one implementation of the registered two-phase formulation; no open-ended alternative search",
+    "unit_failure": "fix only defects in the registered formulation; any need for a new mathematical idea freezes V7 NO_GO",
+    "case30_regression_failure": "freeze V7 PARTIAL/NO_GO and do not launch FORMAL through this path",
+    "case30_regression_pass": "freeze raw evidence and preregister the next four-to-six-hour task before execution"
+  },
+  "frozen_base_commit": "295ce50cd39d28093cac8692e91556f240bfc19e",
+  "frozen_inputs": [
+    {
+      "path": "results/experiments/case30_13tap_selector_trace_v1.json",
+      "sha256": "c1420023281fef64a7773069d29dab075d3c98c7b28ad64dd472d686cf76c2b0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "a743e4fc29a2f086d67e6339c5cee012e8dcbdaf604c43961255e93e9edc1554"
+    },
+    {
+      "path": "tests/test_matpower_perspective_dual_selection.py",
+      "sha256": "5804c4579008c4bf14bd0d1a7afa0840f9ca4d40093588aef903a3e4cd222a6d"
+    }
+  ],
+  "post_result_authority": {
+    "formal_rerun_authorized": false,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}

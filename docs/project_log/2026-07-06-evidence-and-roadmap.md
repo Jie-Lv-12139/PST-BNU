@@ -7077,3 +7077,31 @@ large run for a valid decomposition.
 - Result/checkpoint SHA-256 values are
   `c1420023...c2b0` and `93d53881...14d`. Case and project completion remain
   false.
+
+## 2026-07-24 Exact Reference-First V7 Development Freeze
+
+- V7 is frozen before implementation against trace SHA-256
+  `c1420023...c2b0` and base commit `295ce50`. It changes only the existing
+  `reference_dual_feasible` implementation; no new selector order, physical
+  equation, master rule, tolerance, penalty, or fallback is allowed.
+- Phase 1 uses the certified canonical source dual only for deterministic
+  scaling, removes the Linf epigraph, keeps the source weak-duality upper cap,
+  omits the source-tightness lower face as before, and maximizes reference
+  support without a weighted objective. An uncertified solve returns PARTIAL
+  with no row.
+- Phase 2 rebuilds the same dual-feasible program with the existing centered
+  Linf epigraph, fixes reference support within the existing explicit
+  tolerance, and minimizes Linf. An uncertified phase or failed existing audit
+  returns PARTIAL with no row and no fallback.
+- This is not V5: V5 retained one weighted reference-plus-epigraph solve after
+  source scaling. V7 separates the primary support LP from the secondary
+  epigraph exactly and does not reuse or merge the rejected branch.
+- Implementation GO requires forced-failure behavior, no-epigraph phase
+  ordering, source-face-release semantics, case5 all-pure-tap and fractional
+  validity, nonenumerative construction, all existing selector tests, and no
+  modification of Luo, leaf, perspective caller, Kocuk, network, or physical
+  files.
+- Even implementation GO cannot release FORMAL. A separately frozen
+  same-factor case30 replay must execute two pure-reference rounds with
+  strict/integrated PASS and zero construction, selection, fallback, recovery,
+  or missing-dual defects.

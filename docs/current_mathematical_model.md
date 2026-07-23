@@ -4799,3 +4799,21 @@ reference-plus-epigraph solve after source scaling. It must be preregistered
 and pass forced phase-failure tests, all-pure-tap validity without Cartesian
 materialization, and the same-factor two-reference regression before FORMAL
 can be considered.
+
+V7 freezes exactly this hypothesis. It does not create an additional selector
+or a conditional fallback. For the existing
+`reference_dual_feasible` order, the primary feasible set remains
+
+\[
+ {\cal D}_{\rm src}^{\le}
+ =\left\{z:
+ A^\mathsf{T}z+c=0,\ z\in{\cal K}^{\ast},\
+ \phi(y^{\rm src};z)\le Q(y^{\rm src})+\epsilon_{\rm obj}
+ \right\}.
+\]
+
+The phase-1 solution must be solver-certified before its support value can
+define a face. Phase 2 accepts a row only after the unchanged postsolve audits.
+The source solution and phase-1 solution are numerical scaling references,
+not fallback cuts. All other selection orders retain their current equations
+and control flow.
