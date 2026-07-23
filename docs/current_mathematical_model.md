@@ -4248,3 +4248,12 @@ Accordingly, the current high-contrast spatial direction is closed without a
 formal V3 scenario set.  The next case family must bound bus multipliers before
 AC selection so that physical stress is not purchased by conic numerical
 fragility.
+
+The first bounded family uses seven interpretable target-bus groups, four load
+levels, and four redistribution amplitudes, with every bus multiplier inside
+\([0.45,2.5]\).  Across 112 profiles and six signed far sentinels, its best
+far-versus-zero improvement is only \(0.1002\%\).  Moreover, no far sentinel
+is AC feasible in a profile where zero is certified infeasible.  Thus grouped
+redistribution is physically too smooth for this PST mechanism; no root-floor
+or master work is authorized.  The multiplier bounds remain useful, but the
+next profile family must permit bus-level spatial variation.

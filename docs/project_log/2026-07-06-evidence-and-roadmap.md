@@ -4572,6 +4572,19 @@ large run for a valid decomposition.
   direction is closed.  The next case family will impose bounded bus-load
   multipliers before AC screening, then apply the same physical-width and
   order-two compatibility gates.
+- The bounded structured funnel evaluates 112 profiles formed by seven
+  target-bus groups, four total-load scales, and four transfer amplitudes.
+  Every bus multiplier lies in `[0.45,2.5]`.  Stage 1 completes all 784
+  zero/far AC calls in `613.65 s` with zero worker failures.
+- It returns `NO_GO` before the early-master stage.  The largest far
+  improvement over a feasible zero point is only `0.100182%`; where zero is
+  certified infeasible, none of the six registered signed far sentinels is
+  physical.  Therefore no retained candidate, root-floor call, or master run
+  is made.
+- This rejects smooth grouped redistribution, not bounded pressure in general.
+  The next cheap family keeps the same multiplier limits but permits seeded
+  bus-level spatial variation, which is the missing degree of freedom in the
+  successful high-contrast profile.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
