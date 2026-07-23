@@ -4047,3 +4047,35 @@ same reusable Clarabel SOCP and recovers the same certified parametric row.
 Parallel workers receive disjoint anchor subsets and results are sorted back to
 the canonical serial index. No Cartesian PST vector is generated, and no
 parallel result is used before its dual audit succeeds.
+
+## Case14 Zero-Infeasible Physical Regime
+
+The new case14 campaign does not impose feasibility of the zero tap.  Its
+first-stage feasible set is therefore
+
+\[
+ {\cal Y}_{\rm AC}
+ =
+ \{y\in{\cal Y}_{13}^{4}:Q_{\rm AC}(y)<+\infty\},
+\]
+
+and \(0\notin{\cal Y}_{\rm AC}\) is allowed.  A globally certified infeasible
+zero-tap AC solve contributes the existing exact no-good
+
+\[
+ \sum_{p=1}^{4}y_{p,0}\le 3,
+\]
+
+after which the unchanged Luo master continues over the remaining tap
+vectors.  Zero is not an economic baseline in this regime: the physical claim
+is PST-enabled feasibility restoration, and any economic comparison must use
+an independently registered feasible nonzero reference.
+
+The first preregistered fixed-total spatial continuation amplified the
+draw-100 anchor contrast from \(\alpha=1.00\) to \(1.24\).  At \(\alpha=1.00\),
+zero, the 10-degree sentinel, all eight one-step sentinel neighbors, and three
+diagnostic taps pass original AC.  At every registered
+\(\alpha\ge 1.04\), all 13 taps are globally reported infeasible.  Hence this
+coarse family is `NO_GO`: it proves a sharp AC feasibility boundary but does
+not yet prove a PST-specific feasibility-restoration window.  No M, B2, Luo,
+or Kocuk-Luo evidence is inferred from it.

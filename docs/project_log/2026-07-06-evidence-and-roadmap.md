@@ -4410,6 +4410,28 @@ large run for a valid decomposition.
   `2574ff77...e843` (Pareto), `28216a5d...d51` (fractional), and
   `8c6a9d35...fe32` (aggregate).
 
+## 2026-07-23 Case14 Zero-Infeasible Pressure Continuation
+
+- The case14 physical-case protocol now allows zero tap to be AC infeasible.
+  This removes the zero-relative economic gate: a successful case must instead
+  certify PST-enabled feasibility restoration, followed by the unchanged
+  strict Luo, integrated Kocuk-Luo, spatial-branching, independent B2, gap, and
+  nonenumeration gates.
+- The first immutable screen holds weighted load level at `1.17`, fixes four
+  zero-cost PSTs on branches `(0,1,2,7)`, and amplifies only the known draw-100
+  spatial redistribution.  It queries 13 registered taps at seven pressure
+  levels; the `13^4` Cartesian tap domain is neither built nor queried.
+- The result is `NO_GO`, not closure.  At alpha `1.00`, all 13 registered taps
+  pass original AC.  At every alpha from `1.04` through `1.24`, zero, the
+  10-degree sentinel `(-3,-4,-1,-1)`, all eight one-step neighbors, and all
+  three diagnostics return exact Gurobi `INFEASIBLE`.  There are no worker
+  failures or timeout-based infeasibility claims.
+- The scientific consequence is narrow: the chosen pressure ray crosses a
+  sharp system-wide feasibility boundary inside `(1.00,1.04]`, but the coarse
+  grid does not expose a PST-specific restoration window.  A paired fine-grid
+  zero/sentinel threshold audit is the next justified cheap experiment; M is
+  still unauthorized.
+
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
 - The case14 diagnostic already used native Gurobi OBBT, but the common
