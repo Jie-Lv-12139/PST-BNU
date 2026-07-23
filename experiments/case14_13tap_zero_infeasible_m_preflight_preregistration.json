@@ -1,0 +1,109 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_m_preflight_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_M_PREFLIGHT",
+  "claim_scope": "CASE14_ZERO_INFEASIBLE_M_PREFLIGHT",
+  "scientific_rationale": "Formal AC has established a robust PST feasibility-restoration window, and the unchanged Luo path has a tested exact no-good transition for an infeasible initial zero. A bounded M run now directly tests whether removing the zero incumbent resolves the previous case14 master stagnation.",
+  "formal_inputs": {
+    "scenario_set": {
+      "path": "experiments/case14_13tap_zero_infeasible_formal_scenario_set_v1.json",
+      "sha256": "d508b22b46126cf9ada1da025e00da003516e6edbab917874a70d225284d2460",
+      "fingerprint": "02fbe116d25088d8557313162f470b3789044001da43ef9fe2ccf377d64b00bc"
+    },
+    "boolean_go_gate": {
+      "path": "results/experiments/case14_13tap_zero_infeasible_formal_go_gate_v1.json",
+      "sha256": "cf3f34c63a18c9825a2eb22f0f6c820e8e2a851cfcb08bd73175af2bbae2ea90"
+    },
+    "formal_ac_truth_artifact_allowed": false,
+    "training_truth_artifacts_allowed": false
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [0, 1, 2, 7],
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "formal_scenario_count": 3,
+    "total_variation_radius": 0.1
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4_order2",
+    "luo_wall_seconds": 3600.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "ac_audit_time_limit_seconds": 300.0,
+    "ac_audit_relative_gap_tolerance": 0.02,
+    "max_spatial_nodes": 31,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_anchor_interaction_order": 2,
+    "fractional_reanchor_interaction_order": 2,
+    "perspective_obbt_wall_fraction": 0.4,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [0, 0, 0, 0],
+    "zero_infeasibility_action": "existing exact no-good then persistent factorized master",
+    "pareto_row_count_policy": "diagnostic_only",
+    "tap_access_fraction_policy": "diagnostic_only"
+  },
+  "hard_gates": [
+    "at least one feasibility no-good is installed",
+    "selected tap is at least 10 degrees",
+    "selected tap passes original AC in all formal scenarios",
+    "strict Luo PASS",
+    "integrated Kocuk-Luo PASS",
+    "M gap <= 2 percent",
+    "factorized nonenumeration",
+    "zero scenario-worker failures",
+    "zero direct tap cost"
+  ],
+  "decision_rule": {
+    "on_pass": "freeze M and authorize separately preregistered independent B2",
+    "on_partial": "freeze diagnostics, do not run B2, and decide from bound trajectory whether one longer unchanged M run is justified",
+    "no_post_hoc_selector_or_fallback": true
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_m_preflight.py",
+      "sha256": "56c991e9ef4ec407550af72c290da0f0602182446fbc172e66a48b47235ff42d"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_formal_scenario_set_v1.json",
+      "sha256": "d508b22b46126cf9ada1da025e00da003516e6edbab917874a70d225284d2460"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_formal_go_gate_v1.json",
+      "sha256": "cf3f34c63a18c9825a2eb22f0f6c820e8e2a851cfcb08bd73175af2bbae2ea90"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "2fc92c1402720164a8a346b93b10bdc2335ed11c0aaef4ffeb10ab3207b6434c"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    }
+  ],
+  "verified_unit_invariant": "test_proven_ac_infeasibility_adds_no_good_and_continues PASS",
+  "completion_limit": "This preflight alone cannot complete the full case14 claim without independent B2 and finalization."
+}
