@@ -6273,3 +6273,8 @@ large run for a valid decomposition.
 - Formal 0.98-shrunk hashes for both candidates are frozen and unexecuted. GO
   can authorize one unchanged-V4 M only. Preregistration SHA-256 is
   `d9be34b6...57730`; runner SHA-256 is `13632801...efbf5`.
+- The AC solves completed, but result serialization stopped while validating a
+  formal-holdout scenario-set provenance fingerprint. No result artifact was
+  created and no M was opened. This case30 direction is paused rather than
+  amended because the research focus has moved to the newly broadened case14
+  design in which zero-tap feasibility is no longer required.
