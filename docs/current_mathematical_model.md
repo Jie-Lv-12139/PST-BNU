@@ -5073,3 +5073,54 @@ not a fallback and does not accept a row from a failed V7 solve; it is a
 predeclared family ablation of direct valid reanchoring. It must show positive
 fractional rows, zero construction/dual defects, improved gap, material AC
 benefit, and nonenumeration before the unused holdout can be considered.
+
+### Fractional-only preflight decision model
+
+The fractional-only arm fixes, before optimization,
+
+\[
+ \texttt{partition\_transfer\_mode}=\texttt{fractional},\qquad
+ R_{\max}=6,\qquad
+ p_{\rm face}=p_{\rm reanchor}=1,\qquad
+ \texttt{include\_source\_reference}=\mathrm{false}.
+\]
+
+At each registered reference round, the existing solver-backed procedure may
+add only certified direct-reanchoring rows from the product-simplex core,
+order-one block faces, and the current master point. Let
+\(N_{\rm frac}\), \(N_{\rm base}\), and \(N_{\rm Pareto}\) denote accepted
+fractional, current-master baseline, and source-reference Pareto rows. Let
+\(N_{\rm selcall}\) be the identity observer's selector-call count. The
+algorithm-family identity condition is
+
+\[
+ R=6,\qquad
+ N_{\rm frac}>0,\qquad N_{\rm base}>0,\qquad
+ N_{\rm Pareto}=N_{\rm selcall}=0.
+\]
+
+All reference construction/selection/fallback/recovery counters and all
+reanchor solver-recovery counters must be zero. This prevents an implicit
+return to V7, an in-run fallback, or acceptance of a numerically repaired row.
+The ordinary Luo--Kocuk validity conjunction remains unchanged:
+
+\[
+\begin{aligned}
+&S_{\rm Luo}=S_{\rm KL}=\mathrm{PASS},\qquad
+0\le LB\le UB,\qquad g_{\rm M}\le0.05,\\
+&N_{\rm missing\ leaf}=N_{\rm missing\ row}
+=N_{\rm CGLP\ defect}=N_{\rm leaf\ defect}
+=N_{\rm worker\ defect}=0,\\
+&\max_d|k_d^\star|\ge4,\qquad
+S_{\rm AC}(0)=S_{\rm AC}(k^\star)=\mathrm{PASS},\\
+&\Delta_{\rm AC}\ge0.05,\qquad
+\Delta_{\rm AC}/g_{\rm M}\ge2,\qquad
+N_{\rm touched}/169\le0.20 .
+\end{aligned}
+\]
+
+The PST variables still have
+\(\mathcal K=\{-6,\ldots,6\}\), \(2.5^\circ\) per position, and zero direct
+cost. A preflight PASS is only a decision to freeze an independent FORMAL
+holdout. It is not a final spatial certificate and cannot satisfy the
+publication claim by itself.

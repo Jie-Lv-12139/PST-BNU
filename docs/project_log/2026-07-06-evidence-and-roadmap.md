@@ -7456,3 +7456,36 @@ large run for a valid decomposition.
 - Raw result/checkpoint/adjudication SHA-256 values are
   `57a7a60d...96853`, `e734fb27...29173`, and `17e795f0...717dc`.
   Case/project completion remain false.
+
+## 2026-07-24 Fractional-Only Transfer Preflight Freeze
+
+- The only next experiment is the registered middle arm between baseline-only
+  lower-bound stagnation and V7 selector failure. It uses the existing
+  `fractional` partition-transfer family from launch, with exactly six
+  reference rounds and order-one product-simplex/block-face/current-master
+  reanchoring. Existing mode semantics set `include_source_reference=false`;
+  therefore the Pareto/source-reference selector is outside this arm.
+- An identity observer wraps `select_conic_kkt_reference_cut` without changing
+  its return value. GO requires the observed call count to be exactly zero,
+  positive fractional and current-master baseline rows, zero Pareto rows, and
+  zero reference-construction, selection, fallback, or recovery defects.
+  Reanchor solver-recovery attempts, recovered rows, and failures must also
+  all remain zero.
+- The factor is the already consumed `12.25%` development factor. Runtime may
+  rebuild it from its sanitized protocol but cannot load baseline/V7/TRAIN
+  results, taps, bounds, cuts, checkpoints, or the unused `14.70%` holdout.
+  The initial vector remains the protocol-fixed `(0,0)`.
+- The M budget is 20 iterations or `1,800 s`, followed only by the two
+  registered `600 s` original-AC audits. In addition to clean Luo--Kocuk,
+  dual, CGLP, master, leaf, and worker accounting, GO requires gap at most
+  `5%`, a tap at least four positions (`10` degrees) from zero, at least
+  `5%` original-AC improvement, benefit/gap at least two, access at most
+  `20%`, and no Cartesian materialization or exhaustive truth.
+- GO authorizes only a separate freeze of the pre-frozen independent `14.70%`
+  FORMAL holdout; its execution remains forbidden here. NO_GO archives the
+  exact failed gates with no same-factor rerun, tolerance change, or tuning.
+- Protocol, runner, and gate SHA-256 values are
+  `72ced1d4...cc1dc`, `5275414a...bed91`, and
+  `13b04f18...c6fc0`. Seven hash-lock, factor-identity, solver-invocation,
+  selector-observer, firewall, realistic-PST, and conjunction tests pass.
+  This is a preflight launch freeze, not case closure.

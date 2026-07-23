@@ -1,0 +1,217 @@
+{
+  "schema_version": "case30_13tap_fractional_only_preflight_preregistration_v1",
+  "status": "FROZEN_BEFORE_FRACTIONAL_PREFLIGHT",
+  "preregistered_at": "2026-07-24T04:05:00+08:00",
+  "claim_scope": "DEVELOPMENT_FAMILY_ABLATION_ONLY",
+  "campaign_role": "ISOLATE_VALID_CROSS_POINT_TRANSFER_BEFORE_UNUSED_HOLDOUT",
+  "experiment_question": "Can the existing direct fractional and current-master reanchoring family supply enough valid cross-point lower-bound transfer to reach a 5 percent case30 gap and material benefit-to-gap ratio, while never invoking the failed Pareto selector and keeping every Luo-Kocuk certificate clean?",
+  "evidence_gap_addressed": "Baseline-only preserves correctness and 16.83 percent AC value but its LB is nearly flat after iteration 6. Full transfer reaches reference-selector defects. The missing evidence is the middle arm: direct valid reanchoring with no source-reference Pareto selection.",
+  "why_compute_is_justified": "This is the only untested 13-position single-scenario case30 family isolation between the two observed failure modes. It uses existing code and theory, is bounded at the same 20 iterations and 1800 seconds as baseline-only, and can either release the pre-frozen unused 14.70 percent holdout or establish that the lower-bound bottleneck persists without the invalid selector.",
+  "theory_boundary": {
+    "preserved": [
+      "strict two-stage Luo-Mehrotra decomposition",
+      "solver-backed Kocuk spatial branching and valid inequalities",
+      "ordinary and parameterized OBBT",
+      "directly solved leaf duals and certified CGLP aggregation",
+      "factorized noncartesian master",
+      "13 zero-cost PST positions from -6 through 6 at 2.5 degrees per position",
+      "first-stage discrete PST positions entering second-stage original AC recourse"
+    ],
+    "arm_definition": [
+      "partition_transfer_mode equals fractional from launch",
+      "six maximum current-master reference rounds",
+      "fractional reanchor interaction order one",
+      "include_source_reference is false by existing mode semantics",
+      "identity observer counts select_conic_kkt_reference_cut calls and must observe zero"
+    ],
+    "forbidden": [
+      "no Pareto/source-reference row",
+      "no V7 selector, fallback, recovery, projection, tolerance change, or heuristic penalty",
+      "no final spatial, FORMAL, case-closure, or project-completion claim"
+    ]
+  },
+  "prior_evidence_not_loaded_at_runtime": {
+    "baseline_result_path": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.json",
+    "baseline_result_sha256": "57a7a60d9dc7fe1e7f509df92ef26391bedde298537826c6e31c0cce77f96853",
+    "baseline_adjudication_path": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.adjudication.json",
+    "baseline_adjudication_sha256": "17e795f0a18af0b80fa44b2d8dd72b4cf2a67a873b52511a1cac60927f9717dc"
+  },
+  "scenario_source": {
+    "preregistration_path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+    "preregistration_sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+    "scientific_role": "DEVELOPMENT_ABLATION_REUSED_FACTOR",
+    "optimizer_role_encoding": "INTEGRATION",
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "optimizer_scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "placement": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0
+  },
+  "m_configuration": {
+    "method": "M",
+    "max_iterations": 20,
+    "max_wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "fractional",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.3,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "initial_tap_vector": [
+      0,
+      0
+    ],
+    "require_branching_certificate": false
+  },
+  "post_m_ac_audit": {
+    "zero_tap_required": true,
+    "selected_tap_required": true,
+    "time_limit_seconds": 600.0,
+    "relative_gap_tolerance": 0.01,
+    "physical_tolerance": 1e-06,
+    "warm_start_from_prior_state": false
+  },
+  "success_gate": {
+    "minimum_iterations": 10,
+    "maximum_relative_gap": 0.05,
+    "far_tap_minimum_index": 4,
+    "minimum_ac_improvement": 0.05,
+    "minimum_benefit_to_gap_ratio": 2.0,
+    "maximum_access_fraction": 0.2,
+    "required_fractional_reference_rounds": 6,
+    "hard_gates": [
+      "strict Luo and integrated Kocuk-Luo PASS",
+      "valid ordered LB and UB with gap at most 5 percent",
+      "far tap and at least 10 iterations unless already within 1 percent",
+      "exactly six fractional reference rounds",
+      "positive fractional and current-master baseline rows with zero Pareto rows",
+      "zero reference construction, selection, fallback, or recovery defects",
+      "identity observer sees zero Pareto-selector calls",
+      "zero reanchor solver-recovery attempts, recovered cuts, or failures",
+      "missing dual leaves/rows, CGLP/master, leaf, and worker defects all zero",
+      "both original AC audits PASS and selected AC improvement at least 5 percent",
+      "AC benefit at least twice current gap",
+      "access at most 20 percent, no enumeration, and zero direct tap cost"
+    ]
+  },
+  "stopping_rule": {
+    "normal": "stop at gap tolerance or 20 completed iterations",
+    "wall": "stop at 1800 M seconds, then run only the two registered AC audits if an incumbent exists",
+    "go": "all gates pass; freeze but do not execute the unused 14.70 percent FORMAL holdout",
+    "no_go": "archive exact failed gates and do not rerun or retune this factor"
+  },
+  "unused_independent_holdout_queue": {
+    "source_preregistration": "experiments/case30_13tap_dual_recipient_ac_funnel_preregistration.json",
+    "source_preregistration_sha256": "d9be34b6f808a02b08b0510339a3dd2226d4e7126684278e9fdb81f12fb57730",
+    "formal_total_load_share": 0.147,
+    "scenario_name": "case30_dual_recipient_share_0.1470_formal",
+    "factor_sha256": "74b75b4af8703cae5ff1fa699b1d63fa455f49332a803e52ec8146a43f2911e1",
+    "pre_frozen_before_any_M_outcome": true,
+    "execution_before_full_gate_pass": "FORBIDDEN"
+  },
+  "information_firewall": {
+    "runtime_may_read": [
+      "this fractional-only protocol",
+      "the sanitized reused development factor protocol",
+      "the public network, physical protocol, and hash-locked source"
+    ],
+    "runtime_may_not_read": [
+      "baseline-only or V7 result, adjudication, checkpoint, tap, bound, gap, cut, oracle, or state",
+      "either stopped FORMAL result or any TRAIN result",
+      "the unused 14.70 percent holdout factor",
+      "complete Cartesian tap truth"
+    ],
+    "runtime_loads_prior_result": false,
+    "runtime_loads_unused_holdout": false,
+    "initial_tap_source": "protocol_fixed_zero_vector_only"
+  },
+  "checkpoint_interval_seconds": 30.0,
+  "runner": {
+    "path": "experiments/run_case30_13tap_fractional_only_preflight.py",
+    "sha256": "5275414a38ed717cf88811d05b810c863d476658c29b400e4a629281d06bed91"
+  },
+  "gate_module": {
+    "path": "experiments/case30_fractional_only_preflight_gate.py",
+    "sha256": "13b04f1806c9fa09f45e4650caacbaf1dd7c9a128f9a8d87c59efeb7ea6c6fc0"
+  },
+  "output": "results/experiments/case30_13tap_fractional_only_preflight_v1.json",
+  "checkpoint": "results/experiments/case30_13tap_fractional_only_preflight_v1.checkpoint.json",
+  "frozen_code_commit": "1912219fbdf77929cc0c084de88d8ae1e3b7f1cc",
+  "frozen_inputs": [
+    {
+      "path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+      "sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111"
+    },
+    {
+      "path": "experiments/run_case30_13tap_dual_recipient_reference_lexicographic_v7_formal.py",
+      "sha256": "a5e7d01908b1a71357b650de89473c71b70a1fac38b6441373fca0a0ddef9913"
+    },
+    {
+      "path": "experiments/run_case30_13tap_reference_lexicographic_v7_formal.py",
+      "sha256": "166a67dcc4321a08ecd94e171853c146a7201db0091d9802b1a9782da8fb5d62"
+    },
+    {
+      "path": "experiments/run_case30_13tap_baseline_only_strict_luo_preflight.py",
+      "sha256": "3a4a6038d2ebff9395cffdda4bb58cd2ebb64dd61fe4e3379215362b1fa23762"
+    },
+    {
+      "path": "experiments/case30_baseline_only_preflight_gate.py",
+      "sha256": "6a03abc364d5d1130d33ffb92ad1744d09a5bd25a9b9f2a41f150863fff1dc4f"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f7b5f509dd2e13b6e3c128ec95eadf2187207808adcd3f99ae30b5ab53d79b3d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    }
+  ],
+  "post_result_authority": {
+    "formal_holdout_freeze_authorized_only_on_full_gate_pass": true,
+    "formal_holdout_execution_authorized": false,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}
