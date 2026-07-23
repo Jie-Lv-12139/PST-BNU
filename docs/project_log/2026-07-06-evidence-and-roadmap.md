@@ -6985,3 +6985,26 @@ large run for a valid decomposition.
   `6899e8fc...64cb591` and `754a04c3...d1ee5a`. V5, an algorithm change, and
   a FORMAL rerun remain unauthorized. The exact repeated selector failure is a
   genuine recorded blocker, not a completed case.
+
+## 2026-07-23 Reference-Blocker Campaign Manifest
+
+- Final status is `CAMPAIGN_STOPPED_ON_REPRODUCED_SELECTOR_BLOCKER`, with
+  claim scope `PARTIAL_NO_GO_NOT_CASE_CLOSURE`. Case and project completion are
+  explicitly false.
+- The gate matrix keeps original AC and final spatial certification `NOT_RUN`,
+  the formal interval at `18.8713%`, and reference/selection zero-defect gates
+  FAIL. Strict/integrated and `5/169` access facts remain diagnostic only.
+- The under-12-hour exception is used because the exact selector failure is
+  reproduced on old V4 and the new factor, while the closest theory-pure V5
+  response is already NO_GO and V6 adds no implementation. More formal M,
+  comparators, ablations, or factor swaps through the same path would be
+  knowingly low-value compute.
+- Any future formal reopening requires a selector numerical reformulation
+  distinct from V5, solver-backed failure injection, all-pure-tap validity,
+  and same-factor two-reference zero-defect regression before a newly frozen
+  protocol.
+- Manifest SHA-256 is
+  `bcd0be44d8239e88c87b8c4d4cbb7caeff4a7025743701723f232d4edaf3c527`.
+  The manifest pins raw JSON/checkpoint hashes, protocol/result commits, the
+  publication gate matrix, V4/V5/V6 history, firewall, nonenumeration facts,
+  and the untouched unrelated untracked workspace scope.

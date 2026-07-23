@@ -1,0 +1,152 @@
+{
+  "schema_version": "case30_13tap_reference_blocker_manifest_v1",
+  "status": "CAMPAIGN_STOPPED_ON_REPRODUCED_SELECTOR_BLOCKER",
+  "claim_scope": "PARTIAL_NO_GO_NOT_CASE_CLOSURE",
+  "case_complete": false,
+  "project_complete": false,
+  "formal_publication_row_available": false,
+  "highest_value_experiment": {
+    "network": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "scenario_factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+    "scenario_set_fingerprint": "106e85e340cdd62ef4582e1c87c4819e32a937e1f29bee6fb7872d4fab6d98ce",
+    "formal_information_firewall_preserved": true
+  },
+  "formal_attempt": {
+    "status": "PARTIAL_FORMAL_M_NO_GO_EARLY_STOP",
+    "best_observed_incumbent_tap_vector": [5, -6],
+    "lower_bound": 5985.384228275296,
+    "upper_bound": 7377.643989895547,
+    "relative_gap": 0.18871332955711825,
+    "final_spatial_certificate": "NOT_RUN",
+    "independent_original_ac_audits": "NOT_RUN",
+    "reason_for_stop": "cumulative zero-defect reference gate became unreachable",
+    "artifact": {
+      "path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.json",
+      "sha256": "ab7d956964a91b5b3d40f05477e39fae98db8e525aabe815ee19760d2f380be5"
+    },
+    "irreversible_snapshot": {
+      "path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.irreversible_no_go_snapshot.json",
+      "sha256": "c67a845fb84c02a9d5de94b82f0f24872508af9c94021805a7c770583306655a"
+    },
+    "terminal_checkpoint": {
+      "path": "results/experiments/case30_13tap_single_recipient_formal_backup_v1.checkpoint.json",
+      "sha256": "5e2acdd9b6cae3835fc33f2dbc3ac8299f327e52f745d2ca5746d565113b47df"
+    }
+  },
+  "diagnostic_arms": [
+    {
+      "name": "two_iteration_current_arm",
+      "status": "HYPOTHESIS_FALSIFIED_OR_DIFFERENT_FAILURE",
+      "reference_round_count": 1,
+      "reference_failure_count": 0,
+      "selection_failure_count": 0,
+      "v5_authorized": false,
+      "protocol_sha256": "31f99dfec2aa8f8755112be3e113d97dc2232aaf0ad4c0e79d5321bf7ea7923d",
+      "result_path": "results/experiments/case30_13tap_reference_blocker_current_v1.json",
+      "result_sha256": "ec408fcaf3356daf2a550690ce84bba4ecdb7ba4f267afc9e4abce76f6b94fc9",
+      "checkpoint_sha256": "a2231c3533f7c68f9d37c53dd98d540126b7a9ec900e75004b71453cc5dd9912"
+    },
+    {
+      "name": "control_flow_complete_reason_capture",
+      "status": "CAPTURE_INCOMPLETE",
+      "status_explanation": "preregistered schema compared one round-level failure with two family-level reasons; status is not repaired post hoc",
+      "reference_round_count": 2,
+      "reference_failure_count": 1,
+      "selection_failure_count": 2,
+      "fallback_count": 0,
+      "missing_dual_leaf_count": 0,
+      "missing_dual_row_count": 0,
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "failure_reasons": [
+        "incomplete_reference_family:current_master",
+        "incomplete_reference_family:product_simplex_core"
+      ],
+      "selection_failure_reasons": [
+        "current_master:scaling_min_linf_not_solved",
+        "product_simplex_core:scaling_min_linf_not_solved"
+      ],
+      "protocol_sha256": "1fa2f7afa475bfc3151f399f6364ea1c4373be8d45e2012c6b1640d1f6b3b33a",
+      "result_path": "results/experiments/case30_13tap_reference_reason_capture_v1.json",
+      "result_sha256": "6899e8fc2047621a70f42048699e333a97eb57b48b43efe345985bfce64cb591",
+      "checkpoint_sha256": "754a04c358f3a41628b676aae60e06d8fc4f43c12db7ec66dd5a402e7ad1ee5a",
+      "v5_authorized": false,
+      "algorithm_change_authorized": false
+    }
+  ],
+  "reproduced_blocker": {
+    "classification": "NUMERICAL_REFERENCE_SELECTOR_BLOCKER",
+    "cross_case_reproduction": [
+      {
+        "evidence": "older V4 physical pilot",
+        "result_sha256": "afcf3f295b57b1cdf1e6f62e8995978168c3bbf48ccf91f0a91490df65a72a88"
+      },
+      {
+        "evidence": "new case30 single-recipient factor",
+        "result_sha256": "6899e8fc2047621a70f42048699e333a97eb57b48b43efe345985bfce64cb591"
+      }
+    ],
+    "theory_pure_v5_history": {
+      "implementation_commit": "f18c1b9cde8e0ffed841596650a2cbcc5f1f3bff",
+      "frozen_no_go_commit": "49ed56b24318ad3b55ab7cb1828217b394491a72",
+      "outcome": "source seed used six times but source_seed_reference_not_solved remained, with zero positive unvisited-target lift",
+      "merged_into_public_line": false
+    },
+    "v6_history": {
+      "branch_tip": "49ed56b24318ad3b55ab7cb1828217b394491a72",
+      "new_implementation_after_v5": false
+    },
+    "common_divergence_commit": "483fba0def4613dd3c4db9f485d9f8f2dceb896f"
+  },
+  "publication_gate_matrix": {
+    "original_ac": "NOT_ESTABLISHED_FOR_FORMAL_INCUMBENT",
+    "strict_luo": "PASS_IN_DIAGNOSTIC_ONLY",
+    "integrated_kocuk_luo": "PASS_IN_DIAGNOSTIC_ONLY",
+    "final_spatial_certificate": "NOT_RUN",
+    "valid_ordered_lb_ub": "PASS_DIAGNOSTIC",
+    "gap_at_most_one_percent": "FAIL_18P8713_PERCENT",
+    "missing_dual_leaves_zero": "PASS_DIAGNOSTIC",
+    "reference_failures_zero": "FAIL",
+    "selection_failures_zero": "FAIL",
+    "fallbacks_zero": "PASS_DIAGNOSTIC",
+    "far_tap_at_least_ten_degrees": "OBSERVED_NOT_CERTIFIED",
+    "formal_original_ac_improvement_at_least_five_percent": "NOT_RUN",
+    "benefit_at_least_five_times_gap": "NOT_RUN",
+    "nonenumeration": "PASS_DIAGNOSTIC",
+    "combined_access_not_near_enumeration": "PASS_DIAGNOSTIC_5_OF_169",
+    "all_required_physical_constraints": "NOT_ESTABLISHED"
+  },
+  "campaign_stop_decision": {
+    "under_twelve_hour_exception_used": true,
+    "basis": "exact blocker reproduced on the new factor and older V4 evidence; closest theory-pure V5 response is already a frozen NO_GO and V6 adds nothing",
+    "forbidden_next_actions": [
+      "blindly rerun FORMAL M, comparator, ablation, or a new factor through the same selector path",
+      "merge or cherry-pick V5",
+      "relax the zero-reference-defect publication gate",
+      "describe the far incumbent or diagnostic gap as a closure"
+    ],
+    "required_before_any_new_formal_run": [
+      "a mathematically justified selector numerical reformulation distinct from failed V5",
+      "solver-backed synthetic failure and all-pure-tap validity tests",
+      "same-factor two-reference regression with zero failures, fallbacks, and missing duals",
+      "a newly frozen FORMAL protocol after those development gates pass"
+    ]
+  },
+  "git_evidence": {
+    "prior_campaign_manifest_commit": "a900b5ef2d17df40867cc22df275826ae214da90",
+    "formal_blocker_commit": "0b51a97399a0727f6d83fd841bf5b6d7d3d8acbd",
+    "ab_protocol_commit": "15853923e42d6070d450a04a447e9aedab251465",
+    "ab_result_commit": "7dbf53221f24fd993841d550438a2629ccca11ac",
+    "reason_protocol_commit": "50400c5761c5d2411f0db7b59320d4c5f4cc42b2",
+    "reason_result_commit": "a39affcbc9cde34d2965fd085d18dd4edf81df09"
+  },
+  "workspace_scope": {
+    "unrelated_untracked_user_artifacts_modified": false,
+    "complete_cartesian_tap_table_materialized": false,
+    "train_state_read_by_formal_or_diagnostics": false
+  }
+}

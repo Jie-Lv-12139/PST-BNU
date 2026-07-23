@@ -4688,3 +4688,13 @@ still failed one family at `source_seed_reference_not_solved`, produced no
 positive unvisited-target lift, and stayed NO_GO. V6 points to the same frozen
 commit and contains no later implementation. Repeating or blindly merging V5
 would therefore duplicate closed work rather than resolve the present model.
+
+The frozen campaign conclusion is consequently PARTIAL/NO_GO. The formal
+publication conjunction fails on reference/selection defects, an
+18.8713-percent interval, absent final spatial certification, and absent
+independent original-AC audits. The observed far tap and low access fraction
+are useful diagnostics only. A new FORMAL run is mathematically unjustified
+until a selector numerical reformulation distinct from failed V5 passes
+synthetic failure injection, all-pure-tap validity, and the same-factor
+two-reference zero-defect regression. The manifest records this state without
+changing the Luo--Mehrotra or Kocuk--Luo model.
