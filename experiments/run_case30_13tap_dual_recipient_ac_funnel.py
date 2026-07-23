@@ -27,6 +27,10 @@ from pst_decomp.pst_13tap_physical import (
 REGISTRATION = (
     ROOT / "experiments/case30_13tap_dual_recipient_ac_funnel_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_dual_recipient_ac_funnel_execution_amendment.json"
+)
 OUTPUT = (
     ROOT / "results/experiments/case30_13tap_dual_recipient_ac_funnel_v1.json"
 )
@@ -40,14 +44,28 @@ def _sha256(path: Path) -> str:
 def _load_registration():
     raw = REGISTRATION.read_bytes()
     registration = json.loads(raw.decode("utf-8"))
+    registration_sha = hashlib.sha256(raw).hexdigest()
     if registration["status"] != "FROZEN_BEFORE_EXECUTION":
         raise ValueError("case30 dual-recipient funnel is not frozen")
     for item in registration["frozen_inputs"]:
         if _sha256(ROOT / item["path"]) != item["sha256"]:
             raise ValueError(f"case30 dual-recipient input drifted: {item['path']}")
-    if _sha256(Path(__file__)) != registration["runner"]["sha256"]:
-        raise ValueError("case30 dual-recipient runner drifted")
-    return registration, hashlib.sha256(raw).hexdigest()
+    amendment_raw = AMENDMENT.read_bytes()
+    amendment = json.loads(amendment_raw.decode("utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_EXECUTION":
+        raise ValueError("case30 dual-recipient amendment is not frozen")
+    if amendment["base_preregistration_sha256"] != registration_sha:
+        raise ValueError("case30 dual-recipient base registration drifted")
+    if registration["runner"]["sha256"] != amendment["original_runner_sha256"]:
+        raise ValueError("case30 dual-recipient original runner hash drifted")
+    if _sha256(Path(__file__)) != amendment["corrected_runner_sha256"]:
+        raise ValueError("case30 dual-recipient corrected runner drifted")
+    return (
+        registration,
+        amendment,
+        registration_sha,
+        hashlib.sha256(amendment_raw).hexdigest(),
+    )
 
 
 def _dual_factors(network, source_factors, total_share):
@@ -121,7 +139,7 @@ def _source_record(physical, registration):
     return {"ac_funnel": {"transfer_confirmation_rows": rows}}
 
 
-def _formal_record(physical, registration, selected, source_record):
+def _formal_record(physical, registration, amendment, selected, source_record):
     share = float(selected["total_load_share"])
     expected = next(
         row for row in registration["candidate_transfers"]
@@ -158,7 +176,10 @@ def _formal_record(physical, registration, selected, source_record):
     scenario = scenario_set.scenarios[0]
     if scenario.factor_sha256 != expected["formal_factor_sha256"]:
         raise ValueError("dual-recipient formal factor drifted")
-    if scenario_set.fingerprint != expected["formal_scenario_set_fingerprint"]:
+    expected_fingerprint = amendment["corrected_formal_scenario_set_fingerprints"][
+        str(expected["total_load_share"])
+    ]
+    if scenario_set.fingerprint != expected_fingerprint:
         raise ValueError("dual-recipient formal scenario set drifted")
     return {
         "training_total_load_share": share,
@@ -177,7 +198,7 @@ def _formal_record(physical, registration, selected, source_record):
 def main() -> int:
     if OUTPUT.exists():
         raise FileExistsError("refusing to overwrite dual-recipient AC funnel")
-    registration, registration_sha = _load_registration()
+    registration, amendment, registration_sha, amendment_sha = _load_registration()
     physical = build_preregistered_physical_bundle(
         ROOT / registration["base_physical_protocol"]["path"]
     )
@@ -189,6 +210,7 @@ def main() -> int:
     formal = None if selected is None else _formal_record(
         physical,
         registration,
+        amendment,
         selected,
         source_record,
     )
@@ -200,6 +222,8 @@ def main() -> int:
         "claim_scope": "LOW_CONCENTRATION_DUAL_RECIPIENT_CASE_DESIGN_ONLY",
         "preregistration_path": str(REGISTRATION.relative_to(ROOT)),
         "preregistration_sha256": registration_sha,
+        "execution_amendment_path": str(AMENDMENT.relative_to(ROOT)),
+        "execution_amendment_sha256": amendment_sha,
         "selected_training_share": None if selected is None else selected["total_load_share"],
         "selected_formal_input": formal,
         "ac_probe": ac_probe,

@@ -6711,3 +6711,32 @@ large run for a valid decomposition.
   experiment, if pursued, must target the single remaining realistic-range
   aggregate-status deficit rather than reopen case14 or repeat physical
   screening.
+
+## 2026-07-23 Case30 Dual-Recipient Campaign Audit And Execution Amendment
+
+- Repository and evidence review confirms that the case14 four-PST,
+  13-position same-P/Q reconstruction direction is closed as a negative
+  case-design result. Reopening its Q/V, remote-thermal, or low-Q corridor
+  screens would repeat already frozen work.
+- The unique highest-value experiment is case30 `(0,5)`, two PSTs and 13
+  positions, using the preregistered 75/25 bus-2/bus-5 transfer. It directly
+  targets the one reference-construction and two reference-selection failures
+  in the strongest realistic-range row while preserving total load, power
+  factors, network data, zero PST cost, Luo--Mehrotra, Kocuk, pOBBT, dual-cut
+  rules, and solver ownership.
+- The previous dual-recipient attempt completed its AC work but stopped before
+  serialization. Reproduction without AC shows that only the 12.5% FORMAL
+  scenario-set provenance fingerprint is wrong: its factor SHA-256 remains
+  `5e0801b1...04b25`, while the correct fingerprint is
+  `2823c212...df7985`. The 15% fingerprint is already correct.
+- Added a frozen execution amendment and a 12-hour decision-gated campaign
+  specification. The correction changes no factor, candidate, tap, budget,
+  gate, firewall, or physics. The next action is the corrected frozen AC
+  funnel; only a complete GO may authorize one separately frozen unchanged-V4
+  TRAIN M row.
+- The publication case gate is additionally fixed before corrected execution:
+  the physical domain is 13 positions at `2.5` degrees per step, at least one
+  selected PST must reach index four (`10` degrees), original-AC improvement
+  must be at least `5%`, final gap at most `1%`, and benefit at least five
+  times the certified gap. The clean `(3,1)` profile-A row is therefore
+  diagnostic only and is removed from the campaign backup queue.

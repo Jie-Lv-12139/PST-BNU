@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRATION = ROOT / "experiments/case30_13tap_dual_recipient_ac_funnel_preregistration.json"
+AMENDMENT = ROOT / "experiments/case30_13tap_dual_recipient_ac_funnel_execution_amendment.json"
 EXPECTED_SHA256 = "d9be34b6f808a02b08b0510339a3dd2226d4e7126684278e9fdb81f12fb57730"
 
 
@@ -16,8 +17,15 @@ class Case30DualRecipientACFunnelProtocolTests(unittest.TestCase):
 
     def test_registration_runner_and_inputs_are_hash_locked(self):
         self.assertEqual(hashlib.sha256(REGISTRATION.read_bytes()).hexdigest(), EXPECTED_SHA256)
+        amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
+        self.assertEqual(amendment["base_preregistration_sha256"], EXPECTED_SHA256)
+        self.assertEqual(amendment["status"], "FROZEN_BEFORE_CORRECTED_EXECUTION")
         runner = self.registration["runner"]
-        self.assertEqual(hashlib.sha256((ROOT / runner["path"]).read_bytes()).hexdigest(), runner["sha256"])
+        self.assertEqual(runner["sha256"], amendment["original_runner_sha256"])
+        self.assertEqual(
+            hashlib.sha256((ROOT / runner["path"]).read_bytes()).hexdigest(),
+            amendment["corrected_runner_sha256"],
+        )
         for item in self.registration["frozen_inputs"]:
             self.assertEqual(hashlib.sha256((ROOT / item["path"]).read_bytes()).hexdigest(), item["sha256"])
 
@@ -40,6 +48,13 @@ class Case30DualRecipientACFunnelProtocolTests(unittest.TestCase):
         self.assertLess(len(probes), 169)
         self.assertGreaterEqual(self.registration["training_acceptance"]["minimum_far_over_inner_margin"], 0.025)
         self.assertEqual(self.registration["formal_holdout_rule"]["execution_in_this_stage"], "forbidden")
+        amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
+        self.assertEqual(
+            amendment["corrected_formal_scenario_set_fingerprints"]["0.15"],
+            self.registration["candidate_transfers"][1][
+                "formal_scenario_set_fingerprint"
+            ],
+        )
 
 
 if __name__ == "__main__":

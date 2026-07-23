@@ -1,0 +1,26 @@
+{
+  "schema_version": "case30_13tap_dual_recipient_ac_funnel_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_CORRECTED_EXECUTION",
+  "base_preregistration_sha256": "d9be34b6f808a02b08b0510339a3dd2226d4e7126684278e9fdb81f12fb57730",
+  "failed_attempt": {
+    "stage": "post_ac_pre_serialization_formal_fingerprint_validation",
+    "solver_started": true,
+    "ac_solves_completed": true,
+    "output_created": false,
+    "error": "ValueError: dual-recipient formal scenario set drifted"
+  },
+  "cause": "The 12.5 percent formal factor SHA-256 is correct, but its preregistered scenario-set fingerprint was copied from a record with different generator provenance. The 15 percent candidate and every physical factor are unchanged.",
+  "unchanged_scientific_content": [
+    "candidate TRAIN shares 0.125 and 0.15 and the 75/25 bus-2/bus-5 allocation",
+    "all TRAIN and FORMAL bus-load multiplier rows and factor SHA-256 values",
+    "placement (0,5), 13 taps, 2.5 degrees per tap, and zero PST cost",
+    "all AC budgets, probe taps, gates, selection rule, and information firewall",
+    "formal execution remains forbidden in this stage"
+  ],
+  "original_runner_sha256": "136328011160ec54c50be86628e7450be7e6835bc0110c167924d521130efbf5",
+  "corrected_runner_sha256": "28138de3fd2854c5681933bced6f30bab79c9ef8d61b9b916b12da27a545ee26",
+  "corrected_formal_scenario_set_fingerprints": {
+    "0.125": "2823c2121041409cb6bd5f9d16b99d147e43eacc41f4fd82f1f0f95591df7985",
+    "0.15": "a28f057ed51f4d9b5b0c3edf7fa50e54d019ce2edf4ebfef01715f840a72bbb6"
+  }
+}

@@ -26,6 +26,25 @@ This document records the mathematical model that is currently implemented in
 the repository. It is intentionally scoped to the current code state and does
 not claim Transactions-ready publication readiness.
 
+Current realistic-range boundary (2026-07-23): the strongest case30 two-PST,
+13-position TRAIN row has a `0.774%` interval, strict Luo PASS, integrated
+Kocuk--Luo PASS, physical original AC, and `44/169` combined access, but its
+aggregate method row remains PARTIAL because one partition-reference
+construction and two reference selections fail. The case14 four-PST,
+13-position same-P/Q reconstruction direction is frozen after three negative
+case-design mechanisms and is not an open experimental target. The active
+campaign changes only the case30 load-distribution input through a
+preregistered total-load-preserving dual-recipient row; no selector, fallback,
+penalty, cut family, or physical equation is changed.
+
+The realistic-range experiment domain is fixed at 13 positions separated by
+`2.5` degrees (`-15` to `+15` degrees). A paper-admissible realistic-range row
+must not close near zero: at least one selected PST must have absolute tap
+index four (`10` degrees). It must also show at least `5%` original-AC
+improvement, certify at most `1%` final gap, and have improvement at least five
+times that gap. These are case-evidence materiality gates, not modifications
+to the Luo--Mehrotra master, Kocuk spatial relaxation, pOBBT, or dual cuts.
+
 ## Theory Sources
 
 - Luo-Mehrotra two-stage conic decomposition:
