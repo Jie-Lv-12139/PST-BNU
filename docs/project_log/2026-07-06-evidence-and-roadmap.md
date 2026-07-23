@@ -4522,6 +4522,18 @@ large run for a valid decomposition.
   factor-only V2 scenario set and Boolean GO/hash artifact.  The V2 runner
   must checkpoint the benchmark before any selected-tap audit and must
   serialize a clean PARTIAL result if no incumbent exists.
+- M V2 stops after about `269 s`, before `run_pglib_publication_benchmark`
+  returns and therefore before the benchmark checkpoint can be written.
+  Clarabel fails in parallel scenario-context preparation while constructing
+  an order-two perspective root floor.  No master iteration, incumbent,
+  interval, strict/integrated status, access fraction, or certificate exists;
+  the run is `PARTIAL_STARTUP_FAILURE_NO_BENCHMARK`.
+- The response is deliberately case-first.  No V6 selector, numerical
+  fallback, solver replacement, or new cut is authorized.  The two placements
+  `(0,2,5,9)` and `(0,7,11,14)` both passed the physical width/separation
+  gates, so the next cheap screen applies the identical order-two V4
+  perspective root floor to each training instance and retains only a
+  numerically compatible placement.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

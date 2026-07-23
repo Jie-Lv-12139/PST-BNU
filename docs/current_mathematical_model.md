@@ -4185,3 +4185,18 @@ Thus the far advantage survives the formal scenarios and AC certification
 uncertainty.  The expected M startup is now zero no-good, one additional
 infeasible early no-good, then a physical low-order anchor from which the
 unchanged Kocuk-Luo cut families can activate.
+
+The first M V2 launch fails before any master iteration, during order-two
+perspective root-floor construction for a formal scenario.  This is a
+numerical compatibility failure of the frozen Clarabel realization, not an AC
+or first-stage-feasibility result.  It authorizes neither a solver change nor a
+new cut family.  Since two placements already satisfy the physical gates, the
+next case-design filter is
+
+\[
+ \text{physical gate}\ \land\
+ \text{order-two perspective root-floor PASS}
+\]
+
+under the unchanged V4 implementation.  Placement substitution is preferred
+to altering the frozen theory or solver architecture.

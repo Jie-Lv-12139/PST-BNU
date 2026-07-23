@@ -1,0 +1,15 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_m_preflight_v2_incident",
+  "status": "PARTIAL_STARTUP_FAILURE_NO_BENCHMARK",
+  "registration_commit": "42ee7c9",
+  "runner": "experiments/run_case14_13tap_zero_infeasible_m_preflight_v2.py",
+  "elapsed_seconds_approx": 269,
+  "failure_stage": "parallel scenario-context preparation before Luo master iterations",
+  "failure_type": "pst_decomp.matpower_perspective_solver.PerspectiveSolverFailure",
+  "root_cause": "CLARABEL failed while building the order-two matpower perspective root floor for at least one frozen formal scenario",
+  "benchmark_checkpoint_written": false,
+  "reason_checkpoint_absent": "failure occurred before run_pglib_publication_benchmark returned",
+  "scientific_consequence": "No M tap, interval, strict-Luo status, integrated Kocuk-Luo status, access fraction, or certificate was produced.",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "next_action": "Do not add a new numerical fallback or rerun unchanged. Screen the two AC-positive alternative PST placements under the identical frozen order-two perspective-root-floor realization and prefer a compatible placement."
+}
