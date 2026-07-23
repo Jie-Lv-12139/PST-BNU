@@ -30,6 +30,10 @@ REGISTRATION = (
     ROOT
     / "experiments/case30_13tap_transfer_reliability_m_continuation_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_transfer_reliability_m_continuation_execution_amendment.json"
+)
 OUTPUT = (
     ROOT
     / "results/experiments/case30_13tap_transfer_reliability_m_continuation_v1.json"
@@ -44,13 +48,20 @@ def _sha256(path: Path) -> str:
 def _load_registration():
     raw = REGISTRATION.read_bytes()
     registration = json.loads(raw.decode("utf-8"))
+    registration_sha = hashlib.sha256(raw).hexdigest()
     if registration["status"] != "FROZEN_BEFORE_EXECUTION":
         raise ValueError("case30 transfer reliability M continuation is not frozen")
     for item in registration["frozen_inputs"]:
         if _sha256(ROOT / item["path"]) != item["sha256"]:
             raise ValueError(f"case30 reliability M input drifted: {item['path']}")
-    if _sha256(Path(__file__)) != registration["runner"]["sha256"]:
-        raise ValueError("case30 reliability M runner drifted")
+    amendment_raw = AMENDMENT.read_bytes()
+    amendment = json.loads(amendment_raw.decode("utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_EXECUTION":
+        raise ValueError("case30 reliability M amendment is not frozen")
+    if amendment["base_preregistration_sha256"] != registration_sha:
+        raise ValueError("case30 reliability M base registration drifted")
+    if _sha256(Path(__file__)) != amendment["corrected_runner_sha256"]:
+        raise ValueError("case30 reliability M corrected runner drifted")
     source = json.loads(
         (ROOT / registration["training_factor"]["source_artifact_path"]).read_text(
             encoding="utf-8"
@@ -60,10 +71,16 @@ def _load_registration():
         raise ValueError("case30 lower-transfer source is not GO")
     if source["selected_training_share"] != 0.15:
         raise ValueError("case30 lower-transfer selection drifted")
-    return registration, source, hashlib.sha256(raw).hexdigest()
+    return (
+        registration,
+        amendment,
+        source,
+        registration_sha,
+        hashlib.sha256(amendment_raw).hexdigest(),
+    )
 
 
-def _scenario_set(physical, registration, source):
+def _scenario_set(physical, registration, amendment, source):
     selected = next(
         row for row in source["ac_probe"]["candidate_transfers"]
         if float(row["total_load_share"]) == 0.15
@@ -88,7 +105,7 @@ def _scenario_set(physical, registration, source):
     )
     if scenario_set.scenarios[0].factor_sha256 != config["factor_sha256"]:
         raise ValueError("case30 reliability M factor drifted")
-    if scenario_set.fingerprint != config["scenario_set_fingerprint"]:
+    if scenario_set.fingerprint != amendment["corrected_scenario_set_fingerprint"]:
         raise ValueError("case30 reliability M scenario set drifted")
     return study, scenario_set, factors
 
@@ -151,11 +168,18 @@ def _render(record):
 def main() -> int:
     if OUTPUT.exists():
         raise FileExistsError("refusing to overwrite reliability M continuation")
-    registration, source, registration_sha = _load_registration()
+    registration, amendment, source, registration_sha, amendment_sha = (
+        _load_registration()
+    )
     physical = build_preregistered_physical_bundle(
         ROOT / registration["base_physical_protocol"]["path"]
     )
-    study, scenario_set, factors = _scenario_set(physical, registration, source)
+    study, scenario_set, factors = _scenario_set(
+        physical,
+        registration,
+        amendment,
+        source,
+    )
     started = time.perf_counter()
     benchmark = _run_m(study, scenario_set, registration, registration_sha)
     row, = benchmark.rows
@@ -187,6 +211,8 @@ def main() -> int:
         "claim_scope": "SINGLE_LOWER_TRANSFER_UNCHANGED_V4_M_ONLY",
         "preregistration_path": str(REGISTRATION.relative_to(ROOT)),
         "preregistration_sha256": registration_sha,
+        "execution_amendment_path": str(AMENDMENT.relative_to(ROOT)),
+        "execution_amendment_sha256": amendment_sha,
         "benchmark": benchmark.to_record(),
         "diagnostics": diagnostics,
         "post_m_ac_audit": {"zero_tap": zero_ac, "selected_tap": selected_ac},

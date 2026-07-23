@@ -6229,3 +6229,9 @@ large run for a valid decomposition.
   allowed after this row.
 - Formal share `14.7%` remains frozen and unexecuted. Preregistration SHA-256
   is `d42af2b9...d181c`; runner SHA-256 is `d511a275...424bf`.
+- The first invocation stopped before benchmark registration because the
+  TRAIN scenario-set fingerprint retained the earlier AC artifact hash in its
+  provenance. No solver started and no output was created. A frozen execution
+  amendment changes only that provenance fingerprint to `39f886bc...1fca5`
+  and the validating runner hash to `5c921663...0e5b5`; factor, physics,
+  configuration, budgets, gates, and formal input are unchanged.

@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRATION = ROOT / "experiments/case30_13tap_transfer_reliability_m_continuation_preregistration.json"
+AMENDMENT = ROOT / "experiments/case30_13tap_transfer_reliability_m_continuation_execution_amendment.json"
 EXPECTED_SHA256 = "d42af2b9ff424a8575a575b904759d7721ddf72711686b519475dd7c1d0d181c"
 
 
@@ -17,10 +18,14 @@ class Case30TransferReliabilityMContinuationProtocolTests(unittest.TestCase):
     def test_registration_runner_and_inputs_are_hash_locked(self):
         self.assertEqual(hashlib.sha256(REGISTRATION.read_bytes()).hexdigest(), EXPECTED_SHA256)
         self.assertEqual(self.registration["status"], "FROZEN_BEFORE_EXECUTION")
+        amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
+        self.assertEqual(amendment["base_preregistration_sha256"], EXPECTED_SHA256)
+        self.assertEqual(amendment["status"], "FROZEN_BEFORE_CORRECTED_EXECUTION")
         runner = self.registration["runner"]
+        self.assertEqual(runner["sha256"], amendment["original_runner_sha256"])
         self.assertEqual(
             hashlib.sha256((ROOT / runner["path"]).read_bytes()).hexdigest(),
-            runner["sha256"],
+            amendment["corrected_runner_sha256"],
         )
         for item in self.registration["frozen_inputs"]:
             self.assertEqual(

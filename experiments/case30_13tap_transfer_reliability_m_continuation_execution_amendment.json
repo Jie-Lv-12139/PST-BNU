@@ -1,0 +1,21 @@
+{
+  "schema_version": "case30_13tap_transfer_reliability_m_continuation_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_CORRECTED_EXECUTION",
+  "base_preregistration_sha256": "d42af2b9ff424a8575a575b904759d7721ddf72711686b519475dd7c1d0d181c",
+  "failed_attempt": {
+    "stage": "pre_benchmark_scenario_fingerprint_validation",
+    "solver_started": false,
+    "output_created": false,
+    "error": "ValueError: case30 reliability M scenario set drifted"
+  },
+  "cause": "The frozen factor row is correct, but the preregistered TRAIN scenario-set fingerprint was generated with the earlier spatial-sensitivity AC artifact hash in generator provenance. The corrected runner uses the current lower-transfer AC artifact hash, which changes only the provenance fingerprint.",
+  "unchanged_scientific_content": [
+    "TRAIN factor SHA-256 2d66e6e203ef4103b63c161e2acc352c2706f7a19190e86e84b729ac9a3ebee6",
+    "placement (0,5), 13 taps, 2.5 degrees per tap, zero PST cost",
+    "all M settings, solver ownership, budgets, gates, and information firewall",
+    "formal factor and formal scenario-set fingerprint"
+  ],
+  "original_runner_sha256": "d511a27521369548976b9292576409cc703dab26da6a0aa469285aa329c424bf",
+  "corrected_runner_sha256": "5c921663ea65c101c27281effebb75ab5554b282517ee30bb719434a4740e5b5",
+  "corrected_scenario_set_fingerprint": "39f886bcf606affc2d16272fe5055d10c163b3ebbbfcc09a75596a77d401fca5"
+}
