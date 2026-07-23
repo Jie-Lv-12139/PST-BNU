@@ -1,0 +1,76 @@
+{
+  "schema_version": "case14_13tap_qv_directed_ac_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_QV_DIRECTED_AC_FUNNEL",
+  "source_sensitivity_artifact": {
+    "path": "results/experiments/case14_13tap_qv_sensitivity_training_v1.json",
+    "sha256": "5fe1c9281c1855c2b87e68333379413295da4f73cdc15298a4dc239a7dec56c6",
+    "required_status": "POSITIVE_SENSITIVITY_MAP"
+  },
+  "profile_family": {
+    "bus14_reductions": [0.1, 0.2, 0.3],
+    "bus4_reductions": [0.1, 0.2, 0.3],
+    "bus6_targets": [0.35, 0.45, 0.55],
+    "residual_active_load_allocation": {
+      "bus9": 0.6666666666666666,
+      "bus13": 0.3333333333333333
+    },
+    "profile_count": 27,
+    "total_active_load_rule": "exactly preserve the sensitivity anchor total",
+    "power_factor_rule": "same multiplier for active and reactive demand",
+    "non_load_network_data": "unchanged"
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [0, 2, 5, 9],
+    "far_tap_vector": [1, -4, 3, 1],
+    "pst_count": 4,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "analytical_cartesian_count": 28561
+  },
+  "stage1": {
+    "ac_call_count": 54,
+    "relative_gap_tolerance": 0.02,
+    "time_limit_seconds": 60.0,
+    "minimum_far_advantage_over_zero": 0.05,
+    "retained_candidate_count": 8,
+    "retention": "smallest positive-load multiplier ratio, then largest far advantage over zero"
+  },
+  "stage2": {
+    "early_master_sequence_length_including_zero": 17,
+    "maximum_ac_call_count": 128,
+    "minimum_feasible_first8_postzero": 2,
+    "minimum_feasible_first16_postzero": 4,
+    "minimum_far_advantage_over_best_early": 0.025,
+    "require_economic_redispatch": true,
+    "require_material_loop_flow_transfer": true
+  },
+  "decision_rule": {
+    "selection": "smallest positive-load multiplier ratio among final gates, then largest far advantage over best early, then largest far advantage over zero",
+    "on_pass": "run one unchanged order-two default-Clarabel root-floor gate on the selected candidate",
+    "on_no_go": "stop this directed family without root-floor or master work",
+    "claim_limit": "Training AC evidence only; not closure."
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_qv_directed_ac_screen.py",
+      "sha256": "cf3afb7f85aef4818eacb2eb89b018bc41b6d694a6ba27e1c56a3ca65c628361"
+    },
+    {
+      "path": "experiments/case14_qv_direction_support.py",
+      "sha256": "5c8cc783785f0a0bcf07f614df5a94147211448767675ebea821051821f8fcfa"
+    },
+    {
+      "path": "experiments/case14_ac_sensitivity_support.py",
+      "sha256": "ce202e0410021aaed4e332c168ed58179ebad6a3613ed55b5a1abb3a1a947fea"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_AC_ONLY",
+    "formal_scenarios_created": false,
+    "formal_truth_opened": false,
+    "master_received_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
