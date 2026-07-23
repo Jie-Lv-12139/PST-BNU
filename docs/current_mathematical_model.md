@@ -4097,3 +4097,22 @@ certified infeasible.  The factor-only formal point \(\alpha=1.01375\) is now
 frozen but remains logically separate from every training tap label.  These
 facts authorize a formal AC gate; they still do not constitute Luo or
 Kocuk-Luo closure.
+
+The frozen formal input is a three-scenario integration set centered at
+\(\alpha=1.01375\), with nominal probabilities \(1/3\) and total-variation
+radius \(0.1\).  Its formal AC gate passes: zero is globally infeasible in all
+three scenarios, the 10-degree sentinel is physical in all three, and six
+sentinel-neighborhood taps are robustly physical.  The master receives only
+the factor-only scenario set and a Boolean GO with immutable hashes.
+
+This regime requires no change to the Luo mathematics.  The first zero-tap
+oracle produces the existing exact no-good
+
+\[
+ \sum_{p=1}^{4}y_{p,0}\le 3,
+\]
+
+and the persistent factorized master then selects from the remaining domain.
+The code path already implements this transition whenever any scenario AC
+status is `INFEASIBLE`; no feasible zero incumbent or zero-relative objective
+is required.

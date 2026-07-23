@@ -4450,6 +4450,22 @@ large run for a valid decomposition.
   tap truth or objective and is the only scenario artifact authorized to
   enter a future M run.  Formal AC is the next gate; M remains unauthorized
   until that independent check passes.
+- Before opening formal AC, the factor-only input was expanded to three
+  independently frozen total-preserving scenarios with seed `2026072302`,
+  nominal probabilities `1/3`, TV radius `0.1`, and scenario-set fingerprint
+  `02fbe116...00bc`.  The jitter weight is only `0.002`, reflecting the narrow
+  but already measured restoration interval rather than an arbitrary easy
+  scenario.
+- The formal AC gate returns `GO`.  Zero is exact `INFEASIBLE` in all three
+  scenarios; the 10-degree sentinel passes all three at gaps
+  `1.3350%`, `1.9663%`, and `1.9987%`; six local sentinel-neighborhood taps are
+  robustly physical.  All hard checks pass and worker failures are zero.
+- Only the factor-only scenario set and Boolean GO/hash artifact may enter M.
+  The formal truth artifact, its robust taps, and all objectives are forbidden
+  master inputs.  Source inspection confirms the frozen Luo path already
+  handles an infeasible initial zero by adding the exact no-good and returning
+  to the persistent factorized master.  A bounded order-two M preflight is now
+  scientifically authorized; B2 remains unauthorized until M passes.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
