@@ -1,0 +1,76 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_perspective_compatibility_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_NUMERICAL_COMPATIBILITY_SCREEN",
+  "scientific_rationale": "Two PST placements already pass the zero-infeasible AC width and far-separation gates. M V2 failed before any master iteration while constructing an order-two perspective root floor. The cheapest theory-preserving response is to screen both physical-positive placements under the identical frozen V4 root-floor realization rather than add a selector, fallback, solver replacement, or new cut family.",
+  "retired_scenario_input": {
+    "path": "experiments/case14_13tap_zero_infeasible_formal_scenario_set_v2.json",
+    "sha256": "fe2daf8b99f4106060999a10a2184eb456b9e1e148377b5a94a27229ad0a9cb1",
+    "new_role": "TRAINING_NUMERICAL_COMPATIBILITY_ONLY",
+    "reason": "M V2 opened these factor-only rows and failed, so V2 can no longer serve as an independent formal scenario set.",
+    "allowed_fields": [
+      "scenario_names",
+      "bus_load_multiplier_rows"
+    ],
+    "forbidden_fields": [
+      "formal AC tap truth",
+      "formal AC objectives",
+      "master cuts",
+      "master incumbents"
+    ]
+  },
+  "physical_training_input": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_alternative_placement_width_training_v1.json",
+    "sha256": "21b202b3d69e57a41151afc0af8a276ec55d65817724716f8e29c0a41930432b"
+  },
+  "placements": [
+    {
+      "pst_branch_indices": [0, 2, 5, 9],
+      "far_tap_vector": [1, -4, 3, 1],
+      "physical_advantage": 0.028302933689034752
+    },
+    {
+      "pst_branch_indices": [0, 7, 11, 14],
+      "far_tap_vector": [1, -4, 1, 3],
+      "physical_advantage": 0.024134446290175627
+    }
+  ],
+  "algorithm": {
+    "implementation": "pure_factorized_kocuk_luo_v4",
+    "function": "build_matpower_perspective_root_floor",
+    "solver": "CLARABEL",
+    "numerical_profile": "default",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 2,
+    "placement_order": "as_registered",
+    "scenario_order": "as_registered",
+    "parallelism": "sequential_for_diagnostic_attribution",
+    "fallback_allowed": false,
+    "solver_change_allowed": false,
+    "new_cut_family_allowed": false
+  },
+  "decision_rule": {
+    "placement_pass": "root-floor status PASS on every retired V2 factor row with no PerspectiveSolverFailure",
+    "selection": "highest preregistered physical_advantage among placement_pass candidates",
+    "on_selection": "retire all V2 evidence to training and freeze a fresh factor-only V3 formal scenario set before any new formal AC or master run",
+    "on_no_selection": "record NO_GO and return to case design; do not add a numerical fallback",
+    "claim_limit": "This screen is training-only numerical compatibility evidence and cannot establish strict Luo, integrated Kocuk-Luo, AC, spatial, or nonenumeration closure."
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_perspective_compatibility.py",
+      "sha256": "ff260e05187bff9b815a1b87ed49f062d8aa4e5854ca68442c8682b6a927d509"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ]
+}
