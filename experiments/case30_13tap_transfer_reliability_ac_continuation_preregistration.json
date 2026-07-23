@@ -1,0 +1,174 @@
+{
+  "schema_version": "case30_13tap_transfer_reliability_ac_continuation_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "LOWER_TRANSFER_TRAIN_CASE_DESIGN_NOT_M_CLOSURE",
+  "experiment_question": "Do the already frozen 10 or 15 percent bus-2 transfers retain a material sampled far-over-inner AC margin while staying closer than the 20 percent row to the numerically clean profile-A reference path?",
+  "evidence_role": {
+    "gap_filled": "The 20 percent row solved the far-tap case problem but had one reference construction failure, two reference selection failures, and one leaf solver failure. This continuation changes no solver setting; it searches only the two lower transfers that were frozen before that M run and already passed the fixed AC contrast gate.",
+    "success_authorizes": "one separately preregistered unchanged-V4 M continuation at the lowest passing transfer",
+    "does_not_prove": [
+      "M closure",
+      "formal holdout closure",
+      "global discrete optimality"
+    ]
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "source_ac_artifact": {
+    "path": "results/experiments/case30_13tap_spatial_sensitivity_ac_funnel_v1.json",
+    "sha256": "376806452a94aba9ff9cd2603e2ffbc59e59e4a99b6c6db41cc71899f3353efc"
+  },
+  "source_m_no_go": {
+    "path": "results/experiments/case30_13tap_spatial_sensitivity_m_preflight_v1.json",
+    "sha256": "9b5d2f216425fb58dc7b6a6853ecc210330b4dcc3afba4457217e8ead8c5e30e",
+    "permitted_information": "20 percent selects far tap with strong benefit but has reference and leaf solver failures",
+    "forbidden_reuse": "no M tap, bound, master point, cut, or AC state enters this AC continuation or any future formal M"
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "candidate_transfers": [
+    {
+      "total_load_share": 0.1,
+      "shift_mw": 28.34,
+      "factor_sha256": "715c4fd6a439a920453a3b16dd7818747fc379b22c30308baffdd42ff99dcb74",
+      "prior_fixed_far_over_inner_margin": 0.015502910857979356,
+      "prior_fixed_gate_pass": true
+    },
+    {
+      "total_load_share": 0.15,
+      "shift_mw": 42.51,
+      "factor_sha256": "2d66e6e203ef4103b63c161e2acc352c2706f7a19190e86e84b729ac9a3ebee6",
+      "prior_fixed_far_over_inner_margin": 0.0156151706601553,
+      "prior_fixed_gate_pass": true
+    }
+  ],
+  "ac_probe": {
+    "workers": 4,
+    "zero_time_limit_seconds": 60.0,
+    "probe_time_limit_seconds": 30.0,
+    "confirmation_time_limit_seconds": 300.0,
+    "relative_gap_tolerance": 0.05,
+    "probe_tap_vectors": [
+      [-6, 0], [-5, 0], [-4, 0], [-3, 0], [-2, 0], [-1, 0],
+      [0, 0],
+      [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0],
+      [0, -6], [0, -5], [0, -4], [0, -3], [0, -2], [0, -1],
+      [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+      [2, 1], [-2, -1], [2, -1], [-2, 1],
+      [3, 1], [-3, -1], [3, -1], [-3, 1],
+      [4, 1], [-4, -1], [4, -1], [-4, 1],
+      [5, 2], [-5, -2], [5, -2], [-5, 2],
+      [6, 2], [-6, -2], [6, -2], [-6, 2]
+    ],
+    "probe_policy": "same 45-vector non-Cartesian set for both candidates followed by cross-warm zero, best-far, and best-inner confirmation"
+  },
+  "training_acceptance": {
+    "far_tap_minimum_index": 4,
+    "minimum_relative_improvement": 0.05,
+    "minimum_far_over_inner_margin": 0.02,
+    "minimum_cheap_generation_increase_mw": 2.0,
+    "minimum_expensive_generation_decrease_mw": 2.0,
+    "minimum_top_branch_flow_change_mva": 10.0,
+    "require_zero_far_inner_original_ac_physical": true,
+    "require_zero_worker_failures": true
+  },
+  "selection_rule": {
+    "winner": "lowest total-load transfer that passes every confirmed AC gate",
+    "reason": "maximize proximity to the already clean profile-A reference and leaf path after the 20 percent numerical-conditioning NO_GO",
+    "if_none": "freeze NO_GO and do not run another M",
+    "no_post_run_retuning": true
+  },
+  "formal_holdout_rule": {
+    "status": "RULE_AND_BOTH_CANDIDATE_HASHES_FROZEN_BEFORE_EXECUTION",
+    "definition": "f_formal = f_profile_A + 0.98 * (f_selected_TRAIN - f_profile_A)",
+    "shrink_weight": 0.98,
+    "execution_in_this_stage": "forbidden"
+  },
+  "future_input_map": [
+    {
+      "training_total_load_share": 0.1,
+      "training_shift_mw": 28.34,
+      "training_scenario_name": "case30_bus2_transfer_share_0p10_train",
+      "training_factor_sha256": "715c4fd6a439a920453a3b16dd7818747fc379b22c30308baffdd42ff99dcb74",
+      "training_scenario_set_fingerprint": "c1188c4765f0e726030d3c96f0c15d432afec1d51cb8b4a23f62acf9395e36fc",
+      "formal_total_load_share": 0.098,
+      "formal_shift_mw": 27.7732,
+      "formal_scenario_name": "case30_bus2_transfer_share_0.098_formal",
+      "formal_factor_sha256": "f2e10d5f4d37469c0b9a516c3edb990e924dc6517e7662241fe2896b69a0c31a",
+      "formal_scenario_set_fingerprint": "c0f66fcadb95e6c18be076d90e8d74c4ed818bddc3808a5e8a03aeddc83bf9f7"
+    },
+    {
+      "training_total_load_share": 0.15,
+      "training_shift_mw": 42.51,
+      "training_scenario_name": "case30_bus2_transfer_share_0p15_train",
+      "training_factor_sha256": "2d66e6e203ef4103b63c161e2acc352c2706f7a19190e86e84b729ac9a3ebee6",
+      "training_scenario_set_fingerprint": "85de6dfed6ce9b5f4833962012838050dfb59df9751b2d5b95842f799480b37c",
+      "formal_total_load_share": 0.147,
+      "formal_shift_mw": 41.6598,
+      "formal_scenario_name": "case30_bus2_transfer_share_0.147_formal",
+      "formal_factor_sha256": "e5ec3634072677d4b8c5aa0bc25918df753a9245eeb0fb35e62516eff163c95e",
+      "formal_scenario_set_fingerprint": "be1ee9b4dd215c905cf2be395370fd85b791e7b0beb099a704850a5f5ae867c4"
+    }
+  ],
+  "information_firewall": {
+    "future_train_M_may_read": [
+      "placement (0,5)",
+      "selected lower-transfer TRAIN factor",
+      "unchanged V4 settings"
+    ],
+    "future_formal_M_may_not_read": [
+      "AC-probe tap rankings, objectives, or states",
+      "10, 15, or 20 percent TRAIN M taps, bounds, master points, or cuts",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "frozen_inputs": [
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "results/experiments/case30_13tap_spatial_sensitivity_ac_funnel_v1.json",
+      "sha256": "376806452a94aba9ff9cd2603e2ffbc59e59e4a99b6c6db41cc71899f3353efc"
+    },
+    {
+      "path": "results/experiments/case30_13tap_spatial_sensitivity_m_preflight_v1.json",
+      "sha256": "9b5d2f216425fb58dc7b6a6853ecc210330b4dcc3afba4457217e8ead8c5e30e"
+    },
+    {
+      "path": "experiments/run_case30_13tap_alternative_placement_funnel.py",
+      "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_transfer_reliability_ac_continuation.py",
+    "sha256": "512b91361a78a5c40cd7551ae52a9a93fede5291cd9d1e3553cb611a8e3a716f"
+  },
+  "output": "results/experiments/case30_13tap_transfer_reliability_ac_continuation_v1.json"
+}

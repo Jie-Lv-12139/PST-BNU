@@ -6179,3 +6179,20 @@ large run for a valid decomposition.
   profile-A row. A continuation should first apply the same 45-tap AC probe,
   then grant only the lowest transfer with a material sampled far margin one
   unchanged-V4 M preflight.
+
+## 2026-07-23 Case30 Lower-Transfer AC Continuation Preregistration
+
+- Eligibility is limited to the previously frozen and fixed-contrast-passing
+  bus-2 transfers `10%` and `15%`; the failed 20% M row cannot introduce a new
+  factor. Both receive the same 45-vector non-Cartesian AC probe and cross-warm
+  zero/far/inner confirmation.
+- A row needs at least `5%` zero-to-far benefit, `2%` sampled far-over-inner
+  margin, the same congestion-transfer diagnostics, physical AC, and zero
+  worker failures. Selection deliberately prioritizes the lowest passing
+  transfer, not the largest margin, to move toward the already clean profile-A
+  reference/leaf path.
+- Both possible future TRAIN scenario fingerprints and 0.98-shrunk TEST factor
+  hashes are frozen before execution. GO authorizes one unchanged-V4 M
+  continuation only; this stage cannot run M or formal TEST.
+- Preregistration SHA-256 is `a5a4554f...8f207`; runner SHA-256 is
+  `512b9136...a716f`.
