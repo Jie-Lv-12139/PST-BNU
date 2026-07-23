@@ -6906,3 +6906,30 @@ large run for a valid decomposition.
   current runner SHA-256 is
   `53405ab91c99ebea1533f95f7bb84ecd5343c6bac553b298e727c058d437c5fe`.
   No diagnostic output existed at freeze time.
+
+## 2026-07-23 Same-Factor Current-Arm Result
+
+- The frozen current arm stops normally after `230.682 s` and two iterations.
+  It returns `HYPOTHESIS_FALSIFIED_OR_DIFFERENT_FAILURE`, so the protocol's V5
+  counterfactual is not authorized and was not launched.
+- The row is PARTIAL at incumbent `(5,-6)`, interval
+  `[5985.384228,7377.643990]`, and gap `18.8713%`. Strict Luo and integrated
+  Kocuk--Luo pass; missing dual leaves/rows, reference construction failures,
+  reference selection failures, and fallbacks are all zero.
+- Only one reference round and three distinct oracle/reference taps are
+  touched, or `3/169 = 1.775%`; the Cartesian product is not materialized and
+  exhaustive truth is not read. These are diagnostic performance facts, not a
+  correctness certificate.
+- The far incumbent does not close the case. Final spatial certification and
+  original-AC audits were deliberately not run, and the interval is far above
+  the publication gate.
+- The reason mismatch has a concrete control-flow qualification: an explicit
+  two-iteration limit skips the post-second-iteration pure-reference round,
+  while the unbounded FORMAL wrapper may build that reference before another
+  oracle. The current arm also used a zero target gap, 900-second internal
+  wall, and no certificate reserve rather than the FORMAL wrapper's one
+  percent, 14,400 seconds, and 20 percent reserve. Thus it does not disprove
+  the recorded FORMAL defects; it closes only this preregistered V4-cause A/B.
+- Result/checkpoint SHA-256 values are
+  `ec408fca...6b94fc9` and `a2231c35...5dd9912`. Both artifacts are immutable;
+  status remains development-only PARTIAL/NO_GO.

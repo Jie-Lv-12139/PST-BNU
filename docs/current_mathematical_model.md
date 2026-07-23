@@ -4618,3 +4618,29 @@ solve. Any reference/selection/fallback failure, missing dual, uncertified row,
 or `source_seed_reference_not_solved` rejects it. Even a clean diagnostic
 would authorize code review and regression tests only, not a FORMAL result or
 a change to the mathematical formulation.
+
+The frozen current-code arm does not reproduce the V4 reason set. It terminates
+at its two-iteration limit with
+
+\[
+ (k_1,k_2)=(5,-6),\qquad
+ [LB,UB]=[5985.384228,\ 7377.643990],\qquad
+ g=18.8713\%,
+\]
+
+strict Luo and integrated Kocuk--Luo both PASS, zero missing dual rows/leaves,
+and zero reference, selection, or fallback failures. It executes only one
+pure reference round. Hence the registered implication to V5 is false and the
+V5 arm is not authorized.
+
+This result does not erase the defects observed in the earlier FORMAL wrapper
+run. The bounded arm intentionally used a two-iteration stop, zero target gap,
+a 900-second internal wall, and no certificate reserve; the FORMAL wrapper
+used a one-percent target, a 14,400-second internal wall, a certificate
+reserve, and no iteration limit. In particular, the core loop skips the
+post-iteration reference round once the explicit iteration limit is reached,
+whereas the unbounded FORMAL loop may construct that next reference before
+starting another oracle. The bounded result therefore falsifies only its
+registered same-budget V4 reproduction hypothesis. It is PARTIAL development
+evidence, with no final spatial certificate or original-AC audit, and its far
+incumbent cannot be called a closure.

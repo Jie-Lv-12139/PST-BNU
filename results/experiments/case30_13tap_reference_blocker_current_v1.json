@@ -1,0 +1,112 @@
+{
+  "claim_scope": "DEVELOPMENT_DIAGNOSTIC_ONLY_NOT_FORMAL_EVIDENCE",
+  "elapsed_wall_seconds": 230.68198870797642,
+  "registration_sha256": "31f99dfec2aa8f8755112be3e113d97dc2232aaf0ad4c0e79d5321bf7ea7923d",
+  "result": {
+    "absolute_gap": 1392.259761620251,
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false,
+    "best_tap_vector": [
+      5,
+      -6
+    ],
+    "evaluated_tap_vectors": [
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        -6
+      ]
+    ],
+    "full_oracle_and_reference_distinct_tap_count": 3,
+    "full_oracle_and_reference_tap_fraction": 0.01775147928994083,
+    "integrated_kocuk_luo_status": "PASS",
+    "iterations": [
+      {
+        "generated_cut_source": "luo_selected_perspective_dual_cut+luo_bnu_cglp_m_root_first+luo_bnu_cglp_m_partition_core_reanchored_baseline+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_0+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_1+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_2+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_3+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_4+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_5+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_6+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_7+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_8+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_9+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_10+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_11+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_0_level_12+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_0+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_1+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_2+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_3+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_4+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_5+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_6+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_7+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_8+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_9+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_10+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_11+luo_bnu_cglp_m_partition_block_face_reanchored_baseline_block_1_level_12",
+        "incumbent_upper_bound": 8320.312373299897,
+        "iteration": 1,
+        "lower_cut_probabilities": [
+          1.0
+        ],
+        "master_lower_bound": 5919.962234171095,
+        "relative_gap": 0.2884927910677476,
+        "scenario_lower_bounds": [
+          8320.311565656804
+        ],
+        "scenario_oracle_batch_wall_seconds": 25.91747133305762,
+        "scenario_oracle_work_seconds": 25.917396791977808,
+        "scenario_parallel_workers_effective": 1,
+        "scenario_upper_bounds": [
+          8320.312373299897
+        ],
+        "selected_tap_vector": [
+          0,
+          0
+        ],
+        "upper_bound_probabilities": [
+          1.0
+        ]
+      },
+      {
+        "generated_cut_source": "luo_selected_perspective_dual_cut+luo_bnu_cglp_m_root_first+luo_bnu_cglp_m_leaf_parametric_raw_fallback_refinement",
+        "incumbent_upper_bound": 7377.643989895547,
+        "iteration": 2,
+        "lower_cut_probabilities": [
+          1.0
+        ],
+        "master_lower_bound": 5985.384228275296,
+        "relative_gap": 0.18871332955711825,
+        "scenario_lower_bounds": [
+          7377.643351010486
+        ],
+        "scenario_oracle_batch_wall_seconds": 39.5009110000683,
+        "scenario_oracle_work_seconds": 39.500480707967654,
+        "scenario_parallel_workers_effective": 1,
+        "scenario_upper_bounds": [
+          7377.643989895547
+        ],
+        "selected_tap_vector": [
+          5,
+          -6
+        ],
+        "upper_bound_probabilities": [
+          1.0
+        ]
+      }
+    ],
+    "lower_bound": 5985.384228275296,
+    "master_iteration_count": 2,
+    "missing_dual_leaf_count": 0,
+    "missing_dual_row_count": 0,
+    "partition_reference_failure_count": 0,
+    "partition_reference_failure_reasons": [],
+    "partition_reference_round_count": 1,
+    "partition_reference_selection_failure_count": 0,
+    "partition_reference_selection_failure_reasons": [],
+    "partition_reference_selection_fallback_count": 0,
+    "partition_reference_selection_fallback_reasons": [],
+    "partition_reference_selection_recovered_count": 0,
+    "partition_reference_selection_recovery_attempted_count": 0,
+    "partition_reference_selection_recovery_failure_count": 0,
+    "partition_reference_tap_vectors": [
+      [
+        6,
+        -6
+      ]
+    ],
+    "raw_dual_row_count": 16180,
+    "relative_gap": 0.18871332955711825,
+    "status": "PARTIAL",
+    "strict_luo_status": "PASS",
+    "termination_reason": "iteration_limit",
+    "upper_bound": 7377.643989895547,
+    "wall_seconds": 230.68177349993493
+  },
+  "schema_version": "case30_13tap_reference_blocker_current_v1",
+  "source_commit_before_protocol_freeze": "a900b5e",
+  "status": "HYPOTHESIS_FALSIFIED_OR_DIFFERENT_FAILURE",
+  "v5_counterfactual_authorized": false
+}
