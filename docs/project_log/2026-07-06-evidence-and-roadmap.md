@@ -7233,3 +7233,33 @@ large run for a valid decomposition.
   `b24ad8bcccf94783c2dc28fbb725672b45d891f33063d7d2d6db8d029a4952ba`.
   Protocol/release/regression tests remain only a launch gate and are not
   evidence that the FORMAL case has closed.
+
+## 2026-07-24 Firewalled Case30 V7 FORMAL Result
+
+- The refrozen runner passes the sanitized-factor and complete optimizer-
+  fingerprint gates and enters the solver without reading regression, TRAIN,
+  predecessor-FORMAL, AC-screen, or Cartesian truth state.
+- At `1048.514 s`, after five evaluated taps and five reference rounds, the
+  registered irreversible stop fires. The checkpoint has one
+  `baseline_cglp_failure` and six `current_master` selection failures: three
+  `reference_first_not_solved` and three `reference_selector_not_solved`.
+  Fallback, recovery-failure, missing-dual-leaf, and missing-dual-row counts
+  remain zero.
+- A single SIGINT is sent. The runner archives
+  `FORMAL_INTERRUPTED_PARTIAL_NO_GO`; no complete M result, final spatial
+  certificate, or post-M original-AC audit exists. The last incumbent
+  `(5,-6)` and interval `[5987.125037,7377.643990]` with `18.8477%` gap are
+  diagnostic only and cannot establish PST value or closure.
+- Access remains nonenumerative at `10/169 = 5.917%`, but this is only a
+  performance fact. The run fails the reference-zero-defect and gap gates
+  before the far-tap and AC-benefit gates can be adjudicated.
+- This fifth-round V7 failure is not the old
+  `scaling_min_linf_not_solved` blocker and has not been reproduced under V7.
+  It therefore cannot justify the under-12-hour campaign exception. The same
+  formal case will not be rerun or tuned, and its comparator is unauthorized;
+  the campaign proceeds to the independent case30 dual-recipient FORMAL
+  backup audit.
+- Raw result/checkpoint/summary SHA-256 values are
+  `58c910a2...80b2`, `a657ae34...87af`, and `c243226c...30a`.
+  The monitor-snapshot CSV SHA-256 is `322c53c6...7377` and explicitly states
+  that it is not a complete internal solver trajectory.

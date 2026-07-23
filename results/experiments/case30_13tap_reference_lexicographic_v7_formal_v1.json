@@ -1,0 +1,41 @@
+{
+  "case_closed": false,
+  "checkpoint": {
+    "path": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_v1.checkpoint.json",
+    "sha256": "a657ae342fe794a0f4e6694f02a2c3380d2b2a885f841684ab28b8203b9b87af"
+  },
+  "claim_scope": "FIREWALLED_FORMAL_TEST",
+  "information_firewall": {
+    "boolean_release_gate": {
+      "path": "results/experiments/case30_13tap_reference_lexicographic_v7_formal_release_gate.json",
+      "sha256": "61cb3137c6c33ee12326228fd0369ee6218c6aa15e8698cf2e7ec8f4d02dbec1"
+    },
+    "formal_wrapper_and_master_may_not_read": [
+      "the V7 regression JSON, checkpoint, selection records, tap, LB, UB, gap, cuts, or optimizer state",
+      "any TRAIN artifact, tap, objective, truth, LB, UB, gap, cut, master point, oracle, or checkpoint",
+      "the stopped earlier FORMAL result, checkpoint, tap, LB, UB, gap, cut, oracle, or state",
+      "any AC-screen tap, objective, state, ranking, or sensitivity",
+      "any exhaustive 169-vector truth or materialized Cartesian tap list"
+    ],
+    "formal_wrapper_may_read": [
+      "this V7 FORMAL preregistration with its embedded sanitized FORMAL factor",
+      "the Boolean/hash release gate",
+      "the frozen physical protocol and public PGLib case30 network",
+      "placement (0,5), 13 positions, 2.5-degree step, zero tap cost, and frozen solver/resource configuration",
+      "the hash-locked V7 selector and unchanged Luo/Kocuk/AC source"
+    ],
+    "initial_tap_source": "protocol_fixed_zero_vector_only",
+    "runtime_loads_predecessor_formal_protocol_or_result": false,
+    "runtime_loads_regression_result": false
+  },
+  "m_result": null,
+  "preregistration_sha256": "b24ad8bcccf94783c2dc28fbb725672b45d891f33063d7d2d6db8d029a4952ba",
+  "project_complete": false,
+  "schema_version": "case30_13tap_reference_lexicographic_v7_formal_v1",
+  "scientific_gate": {
+    "gates": {},
+    "status": "PARTIAL_NO_GO"
+  },
+  "status": "FORMAL_INTERRUPTED_PARTIAL_NO_GO",
+  "wall_seconds": 1048.5144327499438
+}

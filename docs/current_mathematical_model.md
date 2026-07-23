@@ -4929,3 +4929,11 @@ the sanitized bus multipliers and also verifies its complete optimizer
 scenario-set fingerprint. The fingerprint includes descriptive generator
 metadata in addition to the physical factor, so those labels are frozen
 exactly; they expose no tap, bound, cut, or optimizer state.
+
+The first full V7 FORMAL execution does not satisfy the conjunction above. At
+reference round five it records a baseline CGLP construction failure and six
+`current_master` reference-selection failures, so the zero-defect condition is
+irreversibly false. The run is stopped before final spatial certification and
+before the two independent original-AC audits. Its far incumbent and
+nonenumerative access count are therefore diagnostics only; they provide
+neither a certified objective interval nor evidence of physical PST benefit.

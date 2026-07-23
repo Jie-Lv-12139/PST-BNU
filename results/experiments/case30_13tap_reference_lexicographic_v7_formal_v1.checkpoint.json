@@ -1,0 +1,67 @@
+{
+  "branching_certificate_status": "NOT_STARTED",
+  "combined_distinct_tap_count": 10,
+  "elapsed_seconds": 1048.5139036249602,
+  "evaluated_tap_count": 5,
+  "incumbent_tap_vector": [
+    5,
+    -6
+  ],
+  "latest_iteration": {
+    "generated_cut_source": "luo_selected_perspective_dual_cut+luo_bnu_cglp_m_root_first+luo_bnu_cglp_m_leaf_parametric_raw_fallback_refinement",
+    "incumbent_upper_bound": 7377.643989895547,
+    "iteration": 5,
+    "lower_cut_probabilities": [
+      1.0
+    ],
+    "master_lower_bound": 5987.125036757916,
+    "relative_gap": 0.18847737232131173,
+    "scenario_lower_bounds": [
+      8156.6598167975835
+    ],
+    "scenario_oracle_batch_wall_seconds": 549.3727817499312,
+    "scenario_oracle_work_seconds": 549.3678890839219,
+    "scenario_parallel_workers_effective": 1,
+    "scenario_upper_bounds": [
+      8294.731972550218
+    ],
+    "selected_tap_vector": [
+      4,
+      5
+    ],
+    "upper_bound_probabilities": [
+      1.0
+    ]
+  },
+  "latest_scenario_ac_statuses": [
+    "SOLUTION_LIMIT_WITH_SOLUTION"
+  ],
+  "missing_dual_leaf_count": 0,
+  "missing_dual_row_count": 0,
+  "monitor_scope": "read-only completed-iteration/oracle snapshot; not resumable solver state",
+  "observed_at_utc": "2026-07-23T17:55:05.261621+00:00",
+  "oracle_count": 5,
+  "partition_reference_failure_count": 1,
+  "partition_reference_failure_reasons": [
+    "baseline_cglp_failure"
+  ],
+  "partition_reference_round_count": 5,
+  "partition_reference_selection_failure_count": 6,
+  "partition_reference_selection_failure_reasons": [
+    "current_master:reference_first_not_solved",
+    "current_master:reference_first_not_solved",
+    "current_master:reference_first_not_solved",
+    "current_master:reference_selector_not_solved",
+    "current_master:reference_selector_not_solved",
+    "current_master:reference_selector_not_solved"
+  ],
+  "partition_reference_selection_fallback_count": 0,
+  "partition_reference_selection_fallback_reasons": [],
+  "partition_reference_selection_recovery_failure_count": 0,
+  "partition_reference_tap_count": 5,
+  "raw_dual_row_count": 27633,
+  "schema_version": "case30_v7_formal_checkpoint_v1",
+  "spatial_node_count": 35,
+  "status": "FORMAL_INTERRUPTED_PARTIAL_NO_GO",
+  "termination_reason": ""
+}
