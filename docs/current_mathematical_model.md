@@ -4200,3 +4200,22 @@ next case-design filter is
 
 under the unchanged V4 implementation.  Placement substitution is preferred
 to altering the frozen theory or solver architecture.
+
+The preregistered compatibility screen applies this filter to all three
+retired V2 factor rows and both AC-positive placements.  It returns `NO_GO`:
+
+\[
+\begin{aligned}
+(0,2,5,9)&:\quad 0/3\ \text{root floors pass},\\
+(0,7,11,14)&:\quad 0/3\ \text{root floors pass}.
+\end{aligned}
+\]
+
+The second placement solves one row only with
+\(\max |\mathrm{primal}-\mathrm{dual}|=1.106\times10^{-3}\), above the
+registered \(10^{-4}\) `PASS` tolerance; all other rows terminate with a
+Clarabel solver failure.  Hence neither placement may enter a fresh formal M
+run.  The next training case-design problem must impose AC mechanism,
+early-master feasibility breadth, and order-two root-floor compatibility
+jointly.  V2 remains retired training evidence, and no numerical fallback is
+authorized by this negative result.

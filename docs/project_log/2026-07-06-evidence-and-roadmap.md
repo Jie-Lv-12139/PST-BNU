@@ -4534,6 +4534,20 @@ large run for a valid decomposition.
   gates, so the next cheap screen applies the identical order-two V4
   perspective root floor to each training instance and retains only a
   numerically compatible placement.
+- The preregistered compatibility screen retires all three V2 factor rows to
+  training and evaluates both AC-positive placements sequentially under the
+  unchanged default-Clarabel, order-two V4 root floor.  It expands no tap
+  Cartesian product and reads no formal AC truth.
+- The result is `NO_GO`.  Placement `(0,2,5,9)` has three solver failures.
+  Placement `(0,7,11,14)` has two solver failures and one
+  `SOLVER_WARNING`; the solved row's maximum dual gap is
+  `1.105807e-3`, above the `1e-4` `PASS` threshold.  Total wall time is
+  `1065.76 s`, and neither placement is selected.
+- This rules out another M rerun on the current extreme pressure ray without
+  changing the frozen architecture.  The next case screen must jointly require
+  a physical far-tap mechanism, useful early-master feasible taps, and
+  order-two root-floor compatibility before any fresh formal scenario set is
+  frozen.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

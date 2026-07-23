@@ -1,0 +1,121 @@
+{
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "information_firewall": {
+    "cartesian_tap_domain_materialized": false,
+    "formal_ac_truth_read": false,
+    "formal_v2_retired": true,
+    "formal_v3_created": false,
+    "master_received_screen_results": false,
+    "scope": "TRAINING_NUMERICAL_COMPATIBILITY_ONLY"
+  },
+  "placement_records": [
+    {
+      "far_tap_vector": [
+        1,
+        -4,
+        3,
+        1
+      ],
+      "placement_pass": false,
+      "preregistered_physical_advantage": 0.028302933689034752,
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "scenario_records": [
+        {
+          "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+          "cause_type": "SolverError",
+          "failure_message": "perspective SOCP solver failed",
+          "failure_type": "PerspectiveSolverFailure",
+          "scenario_name": "formal_anchor",
+          "status": "SOLVER_FAILURE",
+          "wall_seconds": 285.848185040988
+        },
+        {
+          "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+          "cause_type": "SolverError",
+          "failure_message": "perspective SOCP solver failed",
+          "failure_type": "PerspectiveSolverFailure",
+          "scenario_name": "formal_seed2026072303_draw01",
+          "status": "SOLVER_FAILURE",
+          "wall_seconds": 16.583073665970005
+        },
+        {
+          "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+          "cause_type": "SolverError",
+          "failure_message": "perspective SOCP solver failed",
+          "failure_type": "PerspectiveSolverFailure",
+          "scenario_name": "formal_seed2026072303_draw02",
+          "status": "SOLVER_FAILURE",
+          "wall_seconds": 283.7295589999994
+        }
+      ]
+    },
+    {
+      "far_tap_vector": [
+        1,
+        -4,
+        1,
+        3
+      ],
+      "placement_pass": false,
+      "preregistered_physical_advantage": 0.024134446290175627,
+      "pst_branch_indices": [
+        0,
+        7,
+        11,
+        14
+      ],
+      "scenario_records": [
+        {
+          "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+          "cause_type": "SolverError",
+          "failure_message": "perspective SOCP solver failed",
+          "failure_type": "PerspectiveSolverFailure",
+          "scenario_name": "formal_anchor",
+          "status": "SOLVER_FAILURE",
+          "wall_seconds": 34.521065083914436
+        },
+        {
+          "anchor_count": 1067,
+          "cut_count": 1067,
+          "floor_value": 1900.8568125279094,
+          "max_dual_objective_gap": 0.0011058070194849279,
+          "numerical_profiles": [
+            "default"
+          ],
+          "scenario_name": "formal_seed2026072303_draw01",
+          "selector_block_sizes": [
+            13,
+            13,
+            13,
+            13
+          ],
+          "selector_width": 52,
+          "status": "SOLVER_WARNING",
+          "wall_seconds": 390.7963604159886
+        },
+        {
+          "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+          "cause_type": "SolverError",
+          "failure_message": "perspective SOCP solver failed",
+          "failure_type": "PerspectiveSolverFailure",
+          "scenario_name": "formal_seed2026072303_draw02",
+          "status": "SOLVER_FAILURE",
+          "wall_seconds": 54.24581620795652
+        }
+      ]
+    }
+  ],
+  "preregistration": "experiments/case14_13tap_zero_infeasible_perspective_compatibility_preregistration.json",
+  "preregistration_sha256": "5f6b145208e7c788308a00f1b40e4c588988c34c15efdba700cdf3a8793a90a5",
+  "retired_v2_scenario_fingerprint": "b92c34215be7c4594bfe8c63608d7d3f2b8e322b81a5f3aa377de04b0aea1367",
+  "schema_version": "case14_13tap_zero_infeasible_perspective_compatibility_training_v1",
+  "screen_result": "NO_GO",
+  "selected_candidate": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 1065.7618039589142
+}
