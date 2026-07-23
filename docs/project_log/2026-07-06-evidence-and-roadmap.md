@@ -6154,3 +6154,28 @@ large run for a valid decomposition.
   It is forbidden to execute in this stage and cannot receive TRAIN M outputs.
 - Preregistration SHA-256 is `1982298b...acad6`; runner SHA-256 is
   `52cf1ebc...839db`.
+
+## 2026-07-23 Case30 Spatial-Sensitivity M Preflight Result
+
+- The 20% transfer M preflight terminates on the frozen gap rule in
+  `1545.23 s` and selects far tap `(4,0)`. Its interval is
+  `[6404.0866, 6533.6604]`, gap `1.98317%`, and combined access
+  `42/169 = 24.85%`. One persistent master build, 44 logical solves, 88
+  reoptimizations, four effective pOBBT workers, and zero scenario-worker
+  failures confirm the frozen performance architecture.
+- Independent original AC passes at zero and `(4,0)`, with residuals below
+  `8e-13`, audit gaps below `2%`, and a `21.8803%` benefit. The benefit is
+  materially larger than the M certification gap. Thus the far-tap physical
+  case-design bottleneck is solved at this TRAIN factor.
+- The row is nevertheless `NO_GO`: one partition-reference construction and
+  two reference selections fail; one leaf-parametric solve and one required
+  leaf-feasibility solve report solver failure. Strict Luo, integrated
+  Kocuk--Luo, and benchmark status are therefore PARTIAL. No formal input is
+  released by the runner.
+- JSON/Markdown SHA-256 values are `9b5d2f21...c5e30e` and
+  `449daaf8...2e8a7`. The next case step should not change solver settings or
+  add time. The already frozen 10% and 15% bus-2 transfers both passed the
+  fixed far-over-inner AC gate and are closer to the numerically clean
+  profile-A row. A continuation should first apply the same 45-tap AC probe,
+  then grant only the lowest transfer with a material sampled far margin one
+  unchanged-V4 M preflight.
