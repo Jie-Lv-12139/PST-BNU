@@ -6553,3 +6553,19 @@ large run for a valid decomposition.
   `NO_GO` freezes this Q/V family and forbids M/B2/finalizer runs.
   Preregistration SHA-256 is `00f4da75...d5da7`; runner SHA-256 is
   `8b5125aa...a727d`.
+
+## 2026-07-23 Case14 Q/V Endpoint Order-2 Result
+
+- Both preregistered endpoints return `SOLVER_FAILURE` under the unchanged
+  Clarabel order-two root path. The maximum-benefit endpoint runs `275.84 s`;
+  the minimum-ratio endpoint runs `215.26 s`. Each raises
+  `PerspectiveSolverFailure` from a Clarabel `SolverError`, before a finite
+  floor or dual-gap certificate is available.
+- The aggregate result is `NO_GO` after `491.12 s`. Lowering the
+  positive-load multiplier ratio from `10.14` to `6.49` does not improve
+  strict numerical compatibility, so multiplier ratio alone is not the
+  governing condition.
+- Artifact SHA-256 is `7cfe4d16...c3ee4`. The Q/V-directed family is frozen
+  `PARTIAL / NOT COMPLETE`; M, B2, formal scenarios, and finalization remain
+  unauthorized. Another random or interpolation screen is not justified under
+  the frozen solver architecture.

@@ -1,0 +1,51 @@
+{
+  "candidate_records": [
+    {
+      "factor_sha256": "9a10e290c2a1ba6115729b25b4cad16214b5c469684985395f747aeb809e0069",
+      "far_advantage_over_zero": 0.03250137236869226,
+      "floor": {
+        "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+        "cause_type": "SolverError",
+        "failure_message": "perspective SOCP solver failed",
+        "failure_type": "PerspectiveSolverFailure",
+        "status": "SOLVER_FAILURE",
+        "wall_seconds": 275.84160304104444
+      },
+      "name": "maximum_ac_benefit_endpoint",
+      "positive_load_multiplier_ratio": 10.140061344831068,
+      "profile_name": "qv_r14_0.20_r4_0.10_f6_0.35",
+      "strict_pass": false
+    },
+    {
+      "factor_sha256": "df9432e4049250fa44e28056434ec34da76750fcd59ba303c34dd05840054f9a",
+      "far_advantage_over_zero": 0.017608583456666074,
+      "floor": {
+        "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+        "cause_type": "SolverError",
+        "failure_message": "perspective SOCP solver failed",
+        "failure_type": "PerspectiveSolverFailure",
+        "status": "SOLVER_FAILURE",
+        "wall_seconds": 215.26162295800168
+      },
+      "name": "minimum_multiplier_ratio_endpoint",
+      "positive_load_multiplier_ratio": 6.493987353371958,
+      "profile_name": "qv_r14_0.30_r4_0.10_f6_0.55",
+      "strict_pass": false
+    }
+  ],
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "information_firewall": {
+    "cartesian_tap_domain_materialized": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE",
+    "formal_scenario_created": false,
+    "master_receives_ac_or_root_truth": false,
+    "scope": "TRAINING_NUMERICAL_COMPATIBILITY_ONLY"
+  },
+  "preregistration": "experiments/case14_13tap_qv_order2_compatibility_preregistration.json",
+  "preregistration_sha256": "00f4da7523f69ccb743b50fdf48d277d9deb293fdd202be6756f32fc3dad5da7",
+  "schema_version": "case14_13tap_qv_order2_compatibility_training_v1",
+  "screen_result": "NO_GO",
+  "selected_candidate": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 491.11782879091334
+}

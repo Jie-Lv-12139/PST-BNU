@@ -4357,3 +4357,17 @@ family.  It applies the unchanged strict order-two Clarabel root-floor gate to
 the maximum-benefit and minimum-ratio physical rows.  Those two endpoints test
 whether the Q/V-directed reduction actually crosses the numerical
 compatibility boundary before further case construction is justified.
+
+Neither endpoint crosses that boundary.  The maximum-benefit endpoint fails
+inside the unchanged order-two perspective SOCP after \(275.84\) s, and the
+minimum-ratio endpoint fails after \(215.26\) s.  Both outcomes are
+`PerspectiveSolverFailure` caused by a Clarabel `SolverError`; neither returns
+a finite root floor or audited dual-gap row.  The Q/V-directed family is
+therefore frozen as `NO_GO`.
+
+This result also rejects a simple multiplier-ratio explanation: reducing the
+positive-load ratio from \(10.14\) to \(6.49\) does not move the root from
+failure to `PASS`.  Under the frozen solver architecture, another interpolation
+or random load screen is not justified.  The unresolved case14 requirement
+remains a jointly physical and order-two-compatible profile, and no claim of
+13-tap case14 closure follows from these training experiments.
