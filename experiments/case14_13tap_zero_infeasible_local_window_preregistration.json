@@ -1,0 +1,36 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_local_window_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_LOCAL_WINDOW_ONLY",
+  "parent_artifact": "results/experiments/case14_13tap_zero_infeasible_fine_threshold_training_v2.json",
+  "parent_sha256": "d98a1a728794e8a0235eb7a867746edb84c8c9b37a3581e38ff852d94d06d16b",
+  "fixed_training_alpha": 1.0125,
+  "fixed_formal_alpha_if_passed": 1.01375,
+  "selection_reason": "The training alpha was fixed before neighborhood outcomes; it is inside the registered zero-infeasible/far-feasible interval and had the strongest far-sentinel AC gap certificate on that grid.",
+  "physical_scope": {
+    "case": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [0, 1, 2, 7],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "tap_direct_cost": 0.0,
+    "weighted_load_scale": 1.17,
+    "pressure_formula": "f_i(alpha) = 1.17 + alpha * (f_i_anchor - 1.17)"
+  },
+  "registered_taps": {
+    "zero": [0, 0, 0, 0],
+    "far_sentinel": [-3, -4, -1, -1],
+    "local_neighborhood": "far sentinel plus every one-step +/- coordinate neighbor",
+    "diagnostic_alternatives": [[4, 4, -1, 0], [3, 2, -4, 0], [2, 0, 0, -1]]
+  },
+  "gate": {
+    "zero": "exact Gurobi INFEASIBLE with no incumbent",
+    "far_sentinel": "original-AC physical PASS with gap <= 0.02",
+    "minimum_local_neighborhood_feasible_count": 3,
+    "worker_failures": 0
+  },
+  "downstream_rule": {
+    "on_pass": "derive and hash alpha 1.01375 as an unopened formal profile; next run a separate formal AC gate",
+    "on_fail": "abandon this pressure ray; do not run M",
+    "training_taps_or_objectives_may_enter_master": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
