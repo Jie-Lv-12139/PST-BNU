@@ -1,0 +1,63 @@
+{
+  "schema_version": "case14_13tap_qv_sensitivity_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_QV_SENSITIVITY_SCREEN",
+  "source_training_artifact": {
+    "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+    "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982",
+    "selected_profile": "case14_zero_infeasible_joint_boundary_training_alpha1.0000",
+    "pst_branch_indices": [0, 2, 5, 9],
+    "far_tap_vector": [1, -4, 3, 1]
+  },
+  "finite_difference": {
+    "target_buses": "all buses with positive base active demand",
+    "absolute_multiplier_step": 0.01,
+    "signs": [-1, 1],
+    "compensation": "uniform multiplier adjustment on all other positive-load buses preserving total active demand exactly",
+    "profile_count_including_base": 23,
+    "ac_call_count": 46,
+    "relative_gap_tolerance": 0.02,
+    "time_limit_seconds": 60.0
+  },
+  "outputs": [
+    "central derivative of absolute and relative far benefit by target bus",
+    "voltage-bound margins",
+    "generator active and reactive margins",
+    "branch thermal loading ratios",
+    "cheap-versus-expensive redispatch"
+  ],
+  "decision_rule": {
+    "positive_map": "base zero and far are physical, zero worker failures, and at least six target buses have physical plus and minus rows for a central derivative",
+    "on_positive": "use the ranked derivative map to preregister one constrained mechanism-preserving load direction; do not pass sensitivity truth to M",
+    "on_failure": "stop case14 load-direction search rather than add solver fallbacks",
+    "claim_limit": "Training sensitivity evidence only; not a formal scenario, tap truth, or closure result."
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_qv_sensitivity_screen.py",
+      "sha256": "38bdffaa094ed873a7f364951eed20ac9612d06fdc4ba597ef953b691953cf3b"
+    },
+    {
+      "path": "experiments/case14_ac_sensitivity_support.py",
+      "sha256": "ce202e0410021aaed4e332c168ed58179ebad6a3613ed55b5a1abb3a1a947fea"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    }
+  ],
+  "information_firewall": {
+    "scope": "TRAINING_SENSITIVITY_ONLY",
+    "formal_scenarios_created": false,
+    "formal_truth_opened": false,
+    "master_received_training_truth": false,
+    "cartesian_tap_domain_materialized": false
+  }
+}
