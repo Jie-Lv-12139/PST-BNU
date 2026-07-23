@@ -7160,3 +7160,28 @@ large run for a valid decomposition.
   runner SHA-256 is
   `78ab0cdc94c6cf9d5f030423084f8bb9bf3f63401aab7e9cb52f0d4457103479`.
   No regression output existed at freeze time.
+
+## 2026-07-24 V7 Same-Factor Two-Reference Regression Result
+
+- The frozen regression finishes normally in `227.044 s` and returns
+  `V7_REFERENCE_REGRESSION_PASS`. Both reference families execute in both
+  rounds, for exactly four observed selections.
+- All four selections have certified `optimal` reference-first and minimum-
+  Linf phases. The largest primary objective gap is `8.14e-11`, largest final
+  selector objective gap `7.57e-11`, largest stationarity relative residual
+  `3.88e-10`, and largest cone relative residual `3.96e-9`. No selection uses
+  fallback or recovery.
+- Construction, selection, fallback, recovery-failure, missing-dual-leaf, and
+  missing-dual-row counts are all zero. Strict Luo, integrated Kocuk--Luo, and
+  both nonenumeration checks pass.
+- The observer returns the unchanged selection objects. Combined
+  oracle/reference access is `5/169 = 2.959%`; this remains a performance
+  fact, not a certificate.
+- The underlying three-iteration M row is still PARTIAL: incumbent `(5,-6)`,
+  interval `[5985.384228,7377.643990]`, gap `18.8713%`, and third proposal
+  `(4,6)` original-AC infeasible. No final spatial certificate or independent
+  original-AC audit is present.
+- PASS authorizes only freezing a new bounded FORMAL protocol. It does not
+  authorize an unfrozen run and is not case closure.
+- Result/checkpoint SHA-256 values are
+  `65027b90...8057d` and `30e997d0...d7730c`.

@@ -4867,3 +4867,24 @@ The observer stores the returned certificate objects but applies the identity
 map to control flow. A PASS only removes the selector blocker on the frozen
 factor. It cannot substitute for the later final spatial certificate,
 original-AC audit, or LB/UB publication gate.
+
+The completed same-factor regression satisfies this condition for all four
+\((r,j)\) pairs. Every primary and secondary phase is `optimal`; the maximum
+recorded primary objective gap is \(8.14\times10^{-11}\), and the maximum
+stationarity and cone relative residuals are \(3.88\times10^{-10}\) and
+\(3.96\times10^{-9}\). All construction, selection, fallback, recovery, and
+missing-dual counters are zero. This closes the V7 selector blocker on the
+frozen factor.
+
+It does not close the optimization case. After three iterations,
+
+\[
+(k_1,k_2)=(5,-6),\qquad
+[LB,UB]=[5985.384228,\ 7377.643990],\qquad
+g=18.8713\%.
+\]
+
+The final spatial and independent original-AC certificates have not run.
+Accordingly the next admissible step is a separately frozen FORMAL execution
+with its own main/certificate budgets, checkpoint, firewall, and full
+publication conjunction.
