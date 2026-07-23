@@ -4293,3 +4293,22 @@ control.  Any bounded restoration mechanism must therefore be a genuinely
 joint PST action.  The next screen is limited to six signed, previously
 identified multi-PST far vectors at these 24 frozen boundaries; it adds only
 144 AC calls and still avoids a Cartesian search.
+
+None of the 144 joint-sentinel solves restores any of the 24 zero boundaries.
+The bounded case14 campaign therefore closes with a physical-design
+contradiction, not an algorithmic closure:
+
+\[
+\begin{array}{ll}
+\text{extreme spatial pressure:} &
+\text{material far-tap benefit, but order-two dual gate fails},\\
+\text{bounded spatial pressure:} &
+\text{dual-friendly scale, but no registered PST restoration mechanism}.
+\end{array}
+\]
+
+No M, B2, or finalizer run is authorized for these bounded profiles.  Further
+random sampling would not address the contradiction.  A subsequent case14
+design must be sensitivity-guided toward a specific active branch or generator
+congestion mechanism and must include the order-two dual gate as a coequal
+training constraint from the outset.

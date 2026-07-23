@@ -4628,6 +4628,19 @@ large run for a valid decomposition.
   vectors already derived from loop-phase geometry to the 24 frozen
   boundaries.  This requires only 144 AC calls and preserves the
   no-Cartesian-search discipline.
+- The joint-boundary sentinel screen completes all 144 AC calls in `94.18 s`
+  with zero worker failures and zero physical restoration candidates.  Thus
+  neither any single-PST coordinate tap nor any of the six signed
+  geometry-derived joint far taps restores a bounded zero boundary.
+- This freezes the current case-design campaign as `PARTIAL / NOT COMPLETE`.
+  The extreme spatial profile supplies a material far-tap signal but misses
+  the strict order-two dual gate; every numerically milder structured, random,
+  clipped, and boundary-scaled family loses the PST-restorable mechanism.
+  M, B2, and finalization are not authorized.
+- More unguided profile or tap sampling is not the next main experiment.  A
+  new case14 direction must be derived from an identified active-branch or
+  generator-congestion sensitivity and must pass physical width and the
+  order-two dual gate jointly before formal scenarios are frozen.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 
