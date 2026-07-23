@@ -37,7 +37,7 @@ DEFAULT_OUTPUT = (
     ROOT
     / "results"
     / "experiments"
-    / "case14_13tap_zero_infeasible_fine_threshold_training_v1.json"
+    / "case14_13tap_zero_infeasible_fine_threshold_training_v2.json"
 )
 EXPECTED_PARENT_SHA256 = (
     "a025ca9e9889a8b53576418617d0639cc504bbfcf870c3a7e5e720e2827cf5db"
@@ -100,6 +100,8 @@ def main() -> int:
         _continued_profile(anchor, alpha, role="fine_training")
         for alpha in ALPHAS
     )
+    if len({profile.name for profile in profiles}) != len(profiles):
+        raise ValueError("case14 fine-threshold profile names must be unique")
     started = time.perf_counter()
     rows = _parallel_ac(
         tuple(
@@ -158,7 +160,11 @@ def main() -> int:
         selected = None
     record = {
         "schema_version": (
-            "case14_13tap_zero_infeasible_fine_threshold_training_v1"
+            "case14_13tap_zero_infeasible_fine_threshold_training_v2"
+        ),
+        "supersedes_invalid_attempt": (
+            "case14_13tap_zero_infeasible_fine_threshold_training_v1; "
+            "invalid because two-decimal profile names collided"
         ),
         "status": "PARTIAL_TRAINING_THRESHOLD_ONLY_NOT_CLOSURE",
         "screen_result": screen_result,

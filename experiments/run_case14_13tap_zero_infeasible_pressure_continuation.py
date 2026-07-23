@@ -93,7 +93,7 @@ def _continued_profile(
         )
     )
     return Case14PressureProfile(
-        name=f"case14_zero_infeasible_{role}_alpha{alpha:.2f}",
+        name=f"case14_zero_infeasible_{role}_alpha{alpha:.4f}",
         load_scale=_weighted_load_scale(factors),
         bus_load_multipliers=factors,
         source=(
@@ -171,6 +171,8 @@ def main() -> int:
         _continued_profile(anchor, alpha, role="training")
         for alpha in ALPHAS
     )
+    if len({profile.name for profile in profiles}) != len(profiles):
+        raise ValueError("case14 continuation profile names must be unique")
     started = time.perf_counter()
     rows = _parallel_ac(
         tuple(
