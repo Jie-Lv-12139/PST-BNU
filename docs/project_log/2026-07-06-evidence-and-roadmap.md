@@ -4548,6 +4548,21 @@ large run for a valid decomposition.
   a physical far-tap mechanism, useful early-master feasible taps, and
   order-two root-floor compatibility before any fresh formal scenario set is
   frozen.
+- A preregistered boundary AC screen then checks four lower-contrast points,
+  three fixed PST placements, the first 16 post-zero deterministic master
+  points, and one far sentinel per placement.  It performs 208 registered AC
+  calls in `183.08 s`, with zero worker failures and no Cartesian expansion.
+- Six candidates pass the joint AC gate.  The preregistered selection rule
+  chooses the smallest contrast, then the strongest early-anchor separation:
+  `alpha=1.0`, placement `(0,2,5,9)`, far tap `(1,-4,3,1)`.  Zero and far are
+  physical; the far setting improves on zero by `5.3133196%` and on the best
+  of the first 16 post-zero master points by `2.7421573%`.  Feasible early
+  widths are `7/8` and `11/16`.
+- This is a materially better M entry condition than either failed V2
+  placement at `alpha=1.0081`: the far benefit exceeds the intended
+  two-percent M gap and the master has many immediate physical anchors.  It is
+  still `PARTIAL`; the next authorized expense is exactly one unchanged
+  order-two root-floor solve for this selected training candidate.
 
 ## 2026-07-20 Native OBBT On The Publication Entry Point
 

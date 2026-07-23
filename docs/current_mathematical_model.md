@@ -4219,3 +4219,22 @@ run.  The next training case-design problem must impose AC mechanism,
 early-master feasibility breadth, and order-two root-floor compatibility
 jointly.  V2 remains retired training evidence, and no numerical fallback is
 authorized by this negative result.
+
+Rather than abandon the validated congestion direction, a joint boundary
+screen moves toward its numerically milder end and requires physical and
+master-width gates simultaneously.  At \(\alpha=1\), placement
+\((0,2,5,9)\) with far tap \((1,-4,3,1)\) satisfies
+
+\[
+\frac{Q(0)-Q(y^{\mathrm{far}})}{Q(0)}
+ = 5.3133\%,\qquad
+\frac{Q(y^{\mathrm{early}}_{\min})-Q(y^{\mathrm{far}})}
+ {Q(y^{\mathrm{early}}_{\min})}
+ = 2.7422\%.
+\]
+
+Seven of the first eight and eleven of the first sixteen post-zero master
+points are AC feasible.  This candidate therefore preserves a far-tap economic
+signal above the intended two-percent M tolerance without relying on a chain
+of infeasible oracle calls.  It remains training-only until the unchanged
+order-two perspective root floor passes.
