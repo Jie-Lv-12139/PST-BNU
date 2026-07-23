@@ -6086,3 +6086,29 @@ large run for a valid decomposition.
   `C_AC(4,-1) - C_AC(3,1)` under total-load-preserving bus transfers; only a
   direction that reverses this margin should receive an unchanged-V4 M
   preflight.
+
+## 2026-07-23 Case30 Spatial-Sensitivity AC Preregistration
+
+- Define the TRAIN contrast
+  `g(f) = C_AC(f,(4,-1)) - C_AC(f,(3,1))`. At each of the 21 positive-load
+  buses, move a fixed `2.834 MW` (one percent of total load) to that bus while
+  removing the same amount pro rata from every other loaded bus. The frozen
+  one-sided score is `[g(f + delta d_i) - g(f)] / delta`; the minimum-score bus
+  is selected without manual intervention.
+- At the selected recipient, transfer exactly `5, 10, 15, 20%` of total load
+  from all other loaded buses pro rata. Every row retains `283.4 MW`, applies
+  the same local multiplier to Pd and Qd, and leaves topology, branches,
+  generators, costs, PST placement `(0,5)`, 13-position physics, and zero PST
+  cost unchanged.
+- A transfer must first make fixed far `(4,-1)` beat fixed inner `(3,1)` by
+  `1%` while preserving at least `5%` benefit over zero. Only then is the same
+  frozen 45-vector non-Cartesian probe opened. GO additionally requires the
+  best sampled far tap to beat the best sampled inner tap by `0.5%`, the
+  congestion-transfer mechanism, physical AC rows, and zero worker failures.
+- GO authorizes one separate unchanged-V4 TRAIN M preflight, not closure. The
+  TEST rule is frozen as
+  `f_TEST = f_A + 0.98(f_TRAIN - f_A)`; its exact hash must be committed in a
+  new formal preregistration before use. Sensitivity and TRAIN outcomes are
+  forbidden formal-master inputs.
+- Preregistration SHA-256 is `407c3ec5...f4c1b`; runner SHA-256 is
+  `b3fc9a3b...eb65c`.

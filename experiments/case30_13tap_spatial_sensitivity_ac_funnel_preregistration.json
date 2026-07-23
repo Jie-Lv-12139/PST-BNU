@@ -1,0 +1,165 @@
+{
+  "schema_version": "case30_13tap_spatial_sensitivity_ac_funnel_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "preregistered_at": "2026-07-23T00:00:00+08:00",
+  "claim_scope": "ADAPTIVE_TRAIN_CASE_DESIGN_NOT_M_CLOSURE",
+  "experiment_question": "Can a preregistered total-load-preserving spatial sensitivity rule find a load-transfer direction that makes a far PST tap beat the inner-tap region at the already clean placement (0,5)?",
+  "evidence_role": {
+    "gap_filled": "Scalar continuation preserved an 18 percent zero-to-far benefit but made the far-minus-inner margin slightly worse at every alpha. The remaining problem is therefore the spatial pressure direction, not its magnitude.",
+    "success_authorizes": "one separately frozen unchanged-V4 TRAIN M preflight at the selected factor row",
+    "does_not_prove": [
+      "global discrete optimality",
+      "formal Kocuk-Luo closure",
+      "formal holdout performance"
+    ]
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "no_go_provenance": {
+    "path": "results/experiments/case30_13tap_pressure_continuation_ac_funnel_v1.json",
+    "sha256": "11f7234adf6526819b44d3ce397089ed05c65e73c91bb4a7effeb8cfee04f6e3",
+    "permitted_training_information": [
+      "the profile-A scalar ray is NO_GO",
+      "far tap (4,-1) and inner tap (3,1) define the observed boundary contrast"
+    ],
+    "formal_reuse_forbidden": true
+  },
+  "source_profile": {
+    "source_index": 1,
+    "name": "congestion_profile_a",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "total_active_load_mw": 283.4,
+    "active_and_reactive_rule": "the same bus multiplier is applied to Pd and Qd"
+  },
+  "fixed_physics": {
+    "network_case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [0, 5],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 169,
+    "network_topology_lines_generators_costs_unchanged": true
+  },
+  "fixed_tap_contrast": {
+    "far_tap": [4, -1],
+    "inner_tap": [3, 1],
+    "contrast": "g(f) = C_AC(f, [4,-1]) - C_AC(f, [3,1])",
+    "role": "TRAIN sensitivity target only; neither tap may initialize or constrain a future formal master"
+  },
+  "sensitivity_design": {
+    "eligible_recipients": "all buses with positive base-case Pd, ordered by bus id",
+    "bump_mw": 2.834,
+    "bump_fraction_of_total_load": 0.01,
+    "transfer_rule": "add the fixed MW bump at one recipient and remove the same MW pro rata from every other currently loaded bus",
+    "directional_score": "[g(f plus bump direction) - g(f)] / bump_MW",
+    "winner": "lowest physical directional score, with lower bus id as deterministic tie break",
+    "no_manual_bus_selection": true
+  },
+  "transfer_candidates": {
+    "total_load_shares": [0.05, 0.1, 0.15, 0.2],
+    "definition": "move the listed share of 283.4 MW from all other loaded buses pro rata to the sensitivity-selected recipient",
+    "all_factors_must_remain_positive": true,
+    "total_active_load_must_remain_283_4_mw": true
+  },
+  "ac_screen": {
+    "workers": 4,
+    "sensitivity_time_limit_seconds": 20.0,
+    "confirmation_time_limit_seconds": 60.0,
+    "probe_time_limit_seconds": 30.0,
+    "relative_gap_tolerance": 0.05,
+    "probe_tap_vectors": [
+      [-6, 0], [-5, 0], [-4, 0], [-3, 0], [-2, 0], [-1, 0],
+      [0, 0],
+      [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0],
+      [0, -6], [0, -5], [0, -4], [0, -3], [0, -2], [0, -1],
+      [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+      [2, 1], [-2, -1], [2, -1], [-2, 1],
+      [3, 1], [-3, -1], [3, -1], [-3, 1],
+      [4, 1], [-4, -1], [4, -1], [-4, 1],
+      [5, 2], [-5, -2], [5, -2], [-5, 2],
+      [6, 2], [-6, -2], [6, -2], [-6, 2]
+    ],
+    "probe_policy": "run the 45-vector non-Cartesian probe only if a transfer first passes the fixed far-versus-inner gate"
+  },
+  "training_acceptance": {
+    "far_tap_minimum_index": 4,
+    "minimum_relative_improvement": 0.05,
+    "minimum_fixed_far_over_inner_margin": 0.01,
+    "minimum_sampled_far_over_inner_margin": 0.005,
+    "minimum_cheap_generation_increase_mw": 2.0,
+    "minimum_expensive_generation_decrease_mw": 2.0,
+    "minimum_top_branch_flow_change_mva": 10.0,
+    "require_zero_far_inner_original_ac_physical": true,
+    "require_zero_worker_failures": true
+  },
+  "formal_holdout_rule": {
+    "status": "RULE_FROZEN_BEFORE_TRAINING_NOT_YET_EXECUTED",
+    "definition": "f_formal = f_profile_A + 0.98 * (f_selected_TRAIN - f_profile_A)",
+    "shrink_weight": 0.98,
+    "exact_hash_policy": "if TRAIN GO, compute and freeze the exact formal factor hash in a separate formal preregistration before any formal solve",
+    "formal_execution_in_this_stage": "forbidden"
+  },
+  "selection_rule": {
+    "stage_1": "estimate the fixed-tap contrast slope at every positive-Pd bus",
+    "stage_2": "select one recipient by the frozen minimum-score rule",
+    "stage_3": "test four frozen total-load transfer shares at zero, fixed far, and fixed inner taps",
+    "stage_4": "only the best fixed-gate transfer receives the frozen 45-vector probe",
+    "GO": "sampled far tap beats sampled inner tap by at least 0.5 percent and all physical gates pass",
+    "NO_GO": "freeze result and do not run M",
+    "no_post_run_retuning": true
+  },
+  "information_firewall": {
+    "future_train_M_may_read": [
+      "placement (0,5)",
+      "selected TRAIN factor row",
+      "unchanged V4 solver configuration"
+    ],
+    "future_formal_M_may_read": [
+      "placement (0,5)",
+      "separately frozen formal factor row",
+      "public network and frozen 13-position physics"
+    ],
+    "future_formal_M_may_not_read": [
+      "sensitivity taps, scores, objectives, states, or selected TRAIN tap",
+      "TRAIN M objective, bound, master point, or cut",
+      "any exhaustive 169-vector truth"
+    ]
+  },
+  "frozen_inputs": [
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "results/experiments/case30_13tap_pressure_continuation_ac_funnel_v1.json",
+      "sha256": "11f7234adf6526819b44d3ce397089ed05c65e73c91bb4a7effeb8cfee04f6e3"
+    },
+    {
+      "path": "experiments/run_case30_13tap_alternative_placement_funnel.py",
+      "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case30_13tap_spatial_sensitivity_ac_funnel.py",
+    "sha256": "b3fc9a3b3f8028876fb1004ba3230191e359ed765b38a05e3ef1e8dde36eb65c"
+  },
+  "output": "results/experiments/case30_13tap_spatial_sensitivity_ac_funnel_v1.json"
+}
