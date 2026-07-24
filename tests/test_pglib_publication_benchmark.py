@@ -1577,6 +1577,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 direct_use_pobbt=False,
                 direct_solver_log_path="diagnostic.log",
                 direct_best_bound_stop=14_500.0,
+                direct_numeric_focus=3,
             )
 
         self.assertEqual(
@@ -1594,6 +1595,14 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             result.run_configuration_dict["direct_best_bound_stop"],
             14_500.0,
+        )
+        self.assertEqual(
+            direct_solve.call_args.kwargs["numeric_focus"],
+            3,
+        )
+        self.assertEqual(
+            result.run_configuration_dict["direct_numeric_focus"],
+            3,
         )
 
     def test_invalid_direct_requested_gap_is_rejected(self):

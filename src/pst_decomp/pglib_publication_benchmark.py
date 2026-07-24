@@ -519,6 +519,7 @@ def run_pglib_publication_benchmark(
     direct_ac_time_limit_seconds: float = 60.0,
     direct_solver_log_path: str | None = None,
     direct_best_bound_stop: float | None = None,
+    direct_numeric_focus: int | None = None,
     direct_relative_gap_tolerance: float = 1e-6,
     direct_pobbt_time_limit_seconds: float | None = None,
     baseline_ac_time_limit_seconds: float = 300.0,
@@ -695,6 +696,10 @@ def run_pglib_publication_benchmark(
         if direct_best_bound_stop is not None:
             configuration["direct_best_bound_stop"] = float(
                 direct_best_bound_stop
+            )
+        if direct_numeric_focus is not None:
+            configuration["direct_numeric_focus"] = int(
+                direct_numeric_focus
             )
     if (
         "B0" in selected_methods
@@ -995,6 +1000,7 @@ def run_pglib_publication_benchmark(
             direct_relative_gap_tolerance=direct_gap_tolerance,
             direct_solver_log_path=direct_solver_log_path,
             direct_best_bound_stop=direct_best_bound_stop,
+            direct_numeric_focus=direct_numeric_focus,
             branching_certificate_wall_fraction=(
                 branching_certificate_wall_fraction
             ),
@@ -1323,6 +1329,7 @@ def _run_method(
     direct_relative_gap_tolerance=1e-6,
     direct_solver_log_path=None,
     direct_best_bound_stop=None,
+    direct_numeric_focus=None,
     branching_certificate_wall_fraction=0.0,
 ):
     if method == "B0":
@@ -1386,6 +1393,8 @@ def _run_method(
             direct_kwargs["solver_log_path"] = direct_solver_log_path
         if direct_best_bound_stop is not None:
             direct_kwargs["best_bound_stop"] = direct_best_bound_stop
+        if direct_numeric_focus is not None:
+            direct_kwargs["numeric_focus"] = direct_numeric_focus
         if _is_deterministic_scenario_arguments(
             scenario_load_multipliers,
             nominal_probabilities,

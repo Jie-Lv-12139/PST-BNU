@@ -218,6 +218,7 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
         self.assertEqual(model.problem.solve.call_args.kwargs["OutputFlag"], 0)
         self.assertNotIn("LogFile", model.problem.solve.call_args.kwargs)
         self.assertNotIn("BestBdStop", model.problem.solve.call_args.kwargs)
+        self.assertNotIn("NumericFocus", model.problem.solve.call_args.kwargs)
         self.assertEqual(ac_recovery.call_count, 1)
         self.assertEqual(ac_recovery.call_args.args, (self.study, selected_tap))
         self.assertAlmostEqual(
@@ -280,6 +281,7 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
                 ac_time_limit_seconds=5.0,
                 solver_log_path="diagnostic.log",
                 best_bound_stop=14_500.0,
+                numeric_focus=3,
             )
 
         options = model.problem.solve.call_args.kwargs
@@ -287,6 +289,7 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
         self.assertEqual(options["LogToConsole"], 0)
         self.assertEqual(options["OutputFlag"], 1)
         self.assertEqual(options["BestBdStop"], 14_500.0)
+        self.assertEqual(options["NumericFocus"], 3)
 
     def test_invalid_log_path_and_best_bound_stop_fail_fast(self):
         for value in ("", "   ", 3):
@@ -304,6 +307,14 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
                         self.study,
                         ac_time_limit_seconds=5.0,
                         best_bound_stop=value,
+                    )
+        for value in (True, -1, 4, 1.0, "3"):
+            with self.subTest(numeric_focus=value):
+                with self.assertRaisesRegex(ValueError, "numeric focus"):
+                    solve_matpower_direct_disjunction(
+                        self.study,
+                        ac_time_limit_seconds=5.0,
+                        numeric_focus=value,
                     )
 
 

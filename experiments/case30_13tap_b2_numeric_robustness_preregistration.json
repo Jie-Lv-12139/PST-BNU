@@ -1,0 +1,220 @@
+{
+  "schema_version": "case30_13tap_b2_numeric_robustness_preregistration_v1",
+  "status": "FROZEN_BEFORE_B2_NUMERICAL_ROBUSTNESS_REPEAT",
+  "preregistered_at_utc": "2026-07-24T04:56:48Z",
+  "campaign": "DEVELOPMENT_CERTIFIED_CUT_STRENGTH_DIAGNOSTICS",
+  "claim_scope": "same-factor same-model B2 numerical robustness repeat only",
+  "experiment_question": "On the already consumed 12.25-percent DEVELOPMENT factor and the identical factorized B2 mathematical model, does one NumericFocus=3 solve corroborate a global lower bound of at least 6397.165880054511 without fatal numerical markers and, when an incumbent exists, with maximum logged constraint violation at most 1e-6?",
+  "evidence_gap_addressed": "The first registered B2 interval passed the target but its native log reported a matrix range from 1e-13 to 8e3 and a maximum incumbent constraint violation of 6.7893e-5. This one-shot math-equivalent repeat tests whether the threshold conclusion is numerically robust; it does not replace S-star or close the B2 physical gap.",
+  "why_compute_is_justified": "The first run stopped after only 30.06 MISOCP seconds, so one documented numerical-safeguard repeat has high information value and bounded cost. It can corroborate the lower-bound decision or force a numerical PARTIAL without opening a parameter search.",
+  "theory_boundary": {
+    "preserved": [
+      "the case30 network, 12.25-percent consumed DEVELOPMENT factor, PST placement, tap domain, 2.5-degree step, and zero tap cost are identical",
+      "the direct factorized B2 MISOCP and all 4428 independently reconstructed parametric-OBBT rows use the existing formulation",
+      "NumericFocus changes only Gurobi numerical effort and does not add a variable, constraint, objective term, cut family, warm start, or incumbent",
+      "the original AC recovery, if an incumbent exists, uses only the independently selected tap"
+    ],
+    "not_tested": [
+      "S-old versus certified S-star on the missing inherited partition",
+      "strict Luo or integrated Kocuk-Luo closure",
+      "final spatial certification",
+      "full B2 physical-gap closure",
+      "FORMAL evidence, a new case, or a new cut family"
+    ],
+    "forbidden": [
+      "no search over NumericFocus, ScaleFlag, tolerances, seeds, cuts, heuristics, or other solver parameters",
+      "no prior B2 result, bound, incumbent, tap, log, model state, cutoff, or warm start may be loaded at runtime",
+      "no M result, checkpoint, tap, cut, LB, UB, oracle, or state may be loaded at runtime",
+      "no 14.70-percent holdout read, B1 invocation, or explicit enumeration of 169 tap pairs"
+    ]
+  },
+  "first_run_motivation_only": {
+    "registered_status": "PASS_B2_GLOBAL_LB_AT_LEAST_TARGET",
+    "large_matrix_coefficient_range_warning": true,
+    "maximum_logged_incumbent_constraint_violation": 6.7893e-05,
+    "runtime_may_open_first_run_artifacts": false,
+    "runtime_may_use_first_run_bound_as_cutoff": false,
+    "runtime_may_use_first_run_incumbent_or_tap": false
+  },
+  "consumed_development_factor": {
+    "source_protocol_path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+    "source_protocol_sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+    "scientific_role_for_this_repeat": "CONSUMED_DEVELOPMENT_FACTOR_NOT_FORMAL",
+    "total_load_share": 0.1225,
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "optimizer_scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "degrees_per_tap": 2.5,
+    "direct_tap_cost": 0.0
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "decision_threshold": {
+    "target_lower_bound": 6397.165880054511,
+    "solver_best_bound_stop": 6397.166880054511,
+    "best_bound_stop_margin": 0.001,
+    "pass": "the final NumericFocus=3 best bound is at least target and every numerical certificate gate passes",
+    "no_go": "a numerically admissible feasible B2 relaxation incumbent is below target",
+    "partial": "the interval straddles target, the final summary or identity check is absent, a fatal numerical marker occurs, or the logged incumbent constraint violation exceeds 1e-6",
+    "interpretation": "A PASS corroborates only the B2 threshold decision. It does not certify S-star, the full physical B2 interval, or case closure."
+  },
+  "numerical_certificate_gate": {
+    "numeric_focus": 3,
+    "expected_model_fingerprint": "0x8551307b",
+    "maximum_logged_incumbent_constraint_violation": 1e-06,
+    "fatal_numerical_markers": [
+      "Numerical trouble encountered",
+      "Numeric error",
+      "unscaled primal violation",
+      "unscaled dual violation"
+    ],
+    "large_matrix_coefficient_range_warning_alone_is_fatal": false,
+    "bound_only_pass_is_allowed": true,
+    "rationale": "The model coefficient range is unchanged and is the reason for the one-shot NumericFocus audit. A final bound may pass without an incumbent; if an incumbent is present, its explicit logged violation gate must pass."
+  },
+  "solver_budget": {
+    "total_decision_budget_seconds": 10800.0,
+    "pobbt_time_limit_seconds": 1800.0,
+    "misocp_time_limit_seconds": 8400.0,
+    "ac_recovery_time_limit_seconds": 300.0,
+    "unallocated_runtime_overhead_seconds": 300.0,
+    "pobbt_time_is_included": true,
+    "threads": 4,
+    "relative_gap_tolerance": 0.0001,
+    "solver": "GUROBI",
+    "numeric_focus": 3,
+    "miqcp_method": 1,
+    "feasibility_tolerance": 1e-08,
+    "integrality_tolerance": 1e-08,
+    "optimality_tolerance": 1e-08
+  },
+  "stopping_rule": {
+    "success": "stop when BestBdStop reaches target plus 0.001 and the final numerical gates pass",
+    "no_go": "stop on an ordinary termination with a numerically admissible feasible relaxation incumbent below target",
+    "wall": "stop after 1800 seconds of pOBBT plus at most 8400 MISOCP seconds and 300 AC-recovery seconds",
+    "uncertain": "archive PARTIAL on an unresolved interval or failed numerical gate; do not retry, retune, or open another solver-setting arm",
+    "bound_only_certificate": "a final best bound may answer PASS without an incumbent when the log contains NumericFocus=3, the expected model fingerprint, a final summary, and no fatal numerical marker"
+  },
+  "information_firewall": {
+    "runtime_may_read": [
+      "this hash-locked numeric-repeat protocol",
+      "the sanitized 12.25-percent source-factor protocol",
+      "the frozen physical protocol and public PGLib case30 network",
+      "the hash-locked factorized B2, pOBBT, scenario, numeric-gate, and checkpoint code"
+    ],
+    "runtime_may_not_read": [
+      "the first B2 result, log, checkpoint, bound, incumbent, tap, or state",
+      "any M result, checkpoint, adjudication, trajectory, tap, objective, LB, UB, gap, cut, oracle, touch set, or state",
+      "the 14.70-percent holdout protocol or factor",
+      "any TRAIN truth, exhaustive tap audit, or materialized 169-vector list"
+    ],
+    "runtime_loads_prior_b2_result": false,
+    "runtime_loads_prior_b2_log": false,
+    "runtime_uses_prior_b2_bound_as_cutoff": false,
+    "runtime_uses_prior_b2_warm_start": false,
+    "runtime_loads_m_result": false,
+    "runtime_loads_m_checkpoint": false,
+    "runtime_loads_14p70_holdout": false,
+    "runtime_materializes_cartesian_tap_vectors": false,
+    "initial_strategy": "none; independently rebuild pOBBT and solve from Gurobi presolve with NumericFocus=3"
+  },
+  "checkpoint_interval_seconds": 30.0,
+  "artifacts": {
+    "result": "results/experiments/case30_13tap_b2_numeric_robustness_v1.json",
+    "checkpoint": "results/experiments/case30_13tap_b2_numeric_robustness_v1.checkpoint.json",
+    "solver_log": "results/experiments/case30_13tap_b2_numeric_robustness_v1.gurobi.log",
+    "result_sha256": "results/experiments/case30_13tap_b2_numeric_robustness_v1.sha256"
+  },
+  "runner": {
+    "path": "experiments/run_case30_13tap_b2_numeric_robustness.py",
+    "sha256": "d5dc2fbb145019e231eed628d395750833c34b8eacded3cbf79cfdfa1d5aaab1"
+  },
+  "implementation_parent_commit": "f7019a73c0834d685677361d32dbad2444e9c152",
+  "frozen_inputs": [
+    {
+      "path": "experiments/case30_b2_numeric_robustness_gate.py",
+      "sha256": "08d33e61ffd2193229028df625fe1e117cdde1980ca514e89a4aab549ff5d4a4"
+    },
+    {
+      "path": "experiments/case30_b2_global_lb_gate.py",
+      "sha256": "8097f2f9ba6da15d9dd963e71babcae36915b3a80686b3c7360336bb55c7683d"
+    },
+    {
+      "path": "experiments/run_case30_13tap_b2_global_lb_diagnostic.py",
+      "sha256": "da232a75de6fc5a87b0d9904ce4fa274c453b453d4b868d869aa2c1dbd799ce0"
+    },
+    {
+      "path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+      "sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_bounds.py",
+      "sha256": "cf532d7d944e57888d172c4627a811c6c144f13c008a06dcb285e43c93781bdf"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/parametric_obbt.py",
+      "sha256": "0c7995d3f60a335d25489346c594ef9ebd7e4fbe50f16e2ccd8ee792442d34ad"
+    },
+    {
+      "path": "src/pst_decomp/matpower_direct_disjunction.py",
+      "sha256": "505f7f26300df368dc2cce97d1644e03303f785ffd5f3a11bcd19c8cd163c4ed"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "4ae77e0e9c7b54adb4d10b5a1c3c908c9ec1c27ab133b1fbffc03b7ed5cca92b"
+    }
+  ],
+  "post_result_authority": {
+    "S_star_conclusion_authorized": false,
+    "new_cut_family_authorized": false,
+    "new_case_authorized": false,
+    "formal_holdout_execution_authorized": false,
+    "another_solver_parameter_arm_authorized": false,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}

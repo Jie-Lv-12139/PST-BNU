@@ -5655,3 +5655,22 @@ a stronger paper-grade numerical statement, one single preregistered
 math-equivalent `NumericFocus=3` repeat must corroborate the threshold. It may
 not use a warm start, old bound cutoff, M state, holdout data, Cartesian
 enumeration, or a search over solver settings.
+
+The numerical repeat retains the identical B2 feasible region and objective.
+`NumericFocus=3` is passed only as an optional Gurobi solve parameter; when it
+is absent, the production call emits no `NumericFocus` option and follows the
+previous path. The repeat accepts a threshold conclusion only if the native
+log contains `NumericFocus 3`, model fingerprint `0x8551307b`, a final
+summary, and no `Numerical trouble encountered`, `Numeric error`, unscaled
+primal violation, or unscaled dual violation. If a relaxation incumbent is
+present, its explicitly logged maximum constraint violation must not exceed
+\(10^{-6}\). A bound-only PASS remains possible because no incumbent is
+needed to establish a minimization lower bound.
+
+The threshold, `BestBdStop`, pOBBT/MISOCP/AC budgets, four-thread cap, factor
+and scenario fingerprints, and non-Cartesian identity gates are copied
+unchanged. The repeat reconstructs pOBBT independently and reads neither the
+first B2 result/log/tap/bound nor any M or holdout artifact. Regardless of
+outcome, a second solver-setting arm is forbidden. A case5 solver-backed
+smoke records `NumericFocus=3`, a native model fingerprint and final summary,
+no fatal numerical marker, and no logged constraint violation.

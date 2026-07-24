@@ -123,6 +123,7 @@ def solve_matpower_direct_disjunction(
     time_limit_seconds: float = 300.0,
     solver_log_path: str | None = None,
     best_bound_stop: float | None = None,
+    numeric_focus: int | None = None,
     misocp_solver_threads: int = 1,
     ac_parallel_workers: int = 1,
     ac_parallel_backend: DirectACParallelBackend = "auto",
@@ -164,6 +165,14 @@ def solve_matpower_direct_disjunction(
     ):
         raise ValueError(
             "direct-disjunction best-bound stop must be finite"
+        )
+    if numeric_focus is not None and (
+        isinstance(numeric_focus, bool)
+        or not isinstance(numeric_focus, int)
+        or numeric_focus not in range(4)
+    ):
+        raise ValueError(
+            "direct-disjunction numeric focus must be an integer from 0 to 3"
         )
     misocp_threads = _normalise_positive_integer(
         misocp_solver_threads,
@@ -254,6 +263,8 @@ def solve_matpower_direct_disjunction(
         })
     if best_bound_stop is not None:
         solve_options["BestBdStop"] = float(best_bound_stop)
+    if numeric_focus is not None:
+        solve_options["NumericFocus"] = numeric_focus
     model.problem.solve(
         solver="GUROBI",
         verbose=False,

@@ -7889,3 +7889,37 @@ large run for a valid decomposition.
   `d69d32a2...f4c39f`. The adjudication is
   `PASS_REGISTERED_B2_THRESHOLD__PARTIAL_FULL_COMPARATOR__NUMERICAL_ROBUSTNESS_AUDIT_REQUIRED`,
   SHA-256 `9250ac28...aa6576`. Case/project completion remain false.
+
+## 2026-07-24 Case30 B2 One-Shot Numerical-Robustness Freeze
+
+- The next campaign item changes no mathematical object. An optional
+  `NumericFocus` argument is threaded to Gurobi and omitted by default; the
+  frozen repeat sets it exactly once to `3`, the documented numerical-effort
+  setting motivated by the reproduced coefficient-range and incumbent
+  violation warnings.
+- The success conjunction is stronger than the first automatic gate:
+  `LB>=6397.165880054511`, final native summary, logged `NumericFocus=3`,
+  identical model fingerprint `0x8551307b`, no fatal numerical marker, and,
+  when an incumbent exists, maximum logged constraint violation at most
+  `1e-6`. A failure of any numerical gate is `PARTIAL`, not a retuning
+  invitation.
+- Network, consumed `12.25%` factor, `(0,5)` placement, two 13-position
+  one-hot blocks, `2.5 deg` step, zero tap cost, pOBBT, 26 selectors, target,
+  `BestBdStop`, `1800/8400/300 s` stage budgets, four threads, and all
+  non-Cartesian checks remain identical. Runtime cannot open the first B2
+  result/log/tap/bound, any M state, or the `14.70%` holdout; it receives no
+  warm start or old cutoff.
+- A real case5 B2 smoke accepts `NumericFocus=3` and records native model
+  fingerprint `0xbd7c9d5d`, final summary, no fatal numerical marker, and no
+  constraint-violation warning. Its LB is `14999.714960158924`; the smoke is
+  compatibility evidence only.
+- All 72 relevant protocol/parser/factorized-model/publication regressions
+  pass. The consumed first protocol still checks its historical hashes and
+  allows only the two explicit post-result production-file drifts needed for
+  the optional numeric parameter; its original protocol and result are not
+  rewritten.
+- Frozen protocol:
+  `experiments/case30_13tap_b2_numeric_robustness_preregistration.json`,
+  SHA-256 `8e685110...5567ae9`. It authorizes one solve and explicitly forbids
+  another solver-setting arm, new case, new cut family, FORMAL execution, or
+  any case/project completion claim.
