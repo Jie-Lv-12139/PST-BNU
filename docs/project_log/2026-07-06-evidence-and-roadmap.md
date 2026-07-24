@@ -7963,3 +7963,36 @@ large run for a valid decomposition.
   both allowed B2 questions terminated by success, while the higher-priority
   `S*` calculation remains blocked by a repository-wide audited missing
   iteration-20 partition snapshot.
+
+## 2026-07-24 Case30 13-Position Campaign Manifest V6
+
+- Manifest V6 supersedes V5 without changing an older protocol, result,
+  firewall, release decision, or claim. It hash-locks the three theory
+  sources, phase-identity correction, case5 `S_old`/`S*` ablation, case30
+  missing-partition gate and Git-object recovery audit, both B2 protocols and
+  raw results/logs/checkpoints, both adjudications, 72-test record, and nine
+  Git commits.
+- Final diagnostic state:
+  `PARTIAL_S_STAR_INPUT_BLOCKER__PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__NOT_CASE_CLOSURE`.
+  The B2 base layer is not below the 5% target, but inherited-family
+  expressivity versus implementation/separation loss remains undecidable.
+- The only eligible next input is an already-existing exact iteration-20
+  partition snapshot matching public case30, branches `(0,5)`, scenario
+  fingerprint `2a5f702b...`, and challenger `(5,-3)`, with complete node and
+  production dual/CGLP state. It may be identity-checked and passed to the
+  frozen separator; it may not be recreated by rerunning completed fixed-`y`
+  work.
+- The final joint suite passes `73/73`: 72 protocol/parser/model/publication
+  regressions plus the manifest hash-and-claim integrity test.
+- The queue contains no executable high-value task consistent with all
+  current gates. A second numeric arm, adaptive pair reference, case
+  recomputation before `S*`, new encoding, 169-selector lift, unproved
+  interaction cut, and FORMAL holdout are all forbidden or paused.
+- The campaign therefore uses the preregistered under-12-hour exception on a
+  reproduced true blocker after two solver-backed success stops, not after a
+  smoke test and not to avoid an active process. No heavy solver process is
+  running; no low-value compute is started to fill time.
+- Manifest:
+  `results/experiments/case30_13tap_campaign_manifest_v6.json`, SHA-256
+  `2d627a35...90ba73`. Formal case closure and project completion remain
+  false.

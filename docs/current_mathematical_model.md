@@ -5713,3 +5713,20 @@ leaf-family expressivity and implementation/separation branches remain
 unclassified. A second numerical-parameter arm, adaptive pair reference, new
 case recomputation before the \(S^\star\) gate, or a new cut family is not
 authorized.
+
+Manifest V6 freezes this exact diagnostic state. It supersedes V5 without
+altering any older result, protocol, holdout firewall, or release gate. The
+only scientifically eligible unblocker is an already-existing exact
+iteration-20 partition snapshot matching case30 branches \((0,5)\), scenario
+fingerprint `2a5f702b...`, and challenger \((5,-3)\). It must include complete
+leaf bounds, cycle rows, node-local pOBBT/feasibility rows, production leaf
+duals, and the production CGLP row. If no such snapshot is supplied, the
+model remains `PARTIAL`; no reconstruction solve, new encoding, interaction
+cut, case search, or FORMAL holdout follows from the current evidence.
+
+The requested 12-hour campaign uses its registered true-blocker exception:
+both authorized B2 tasks terminate by their success rules, while the
+higher-priority \(S^\star\) task is blocked by a repository-wide audited
+missing input. Continuing compute solely to fill elapsed time would either
+repeat closed work or violate an explicit decision gate. Manifest V6 SHA-256
+is `2d627a35...90ba73`; case and project completion remain false.

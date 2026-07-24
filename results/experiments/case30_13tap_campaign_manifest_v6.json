@@ -1,0 +1,344 @@
+{
+  "schema_version": "case30_13tap_campaign_manifest_v6",
+  "frozen_at_utc": "2026-07-24T05:15:59Z",
+  "status": "PARTIAL_S_STAR_INPUT_BLOCKER__PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__NOT_CASE_CLOSURE",
+  "publication_claim": "PARTIAL_DIAGNOSTIC_EVIDENCE_ONLY",
+  "project_or_case_complete": false,
+  "audit_head_commit": "eef95147b04ef7f1f894b7bd13df9a9d94fac933",
+  "branch": "codex/case30-cut-strength-development",
+  "supersedes": {
+    "path": "results/experiments/case30_13tap_campaign_manifest_v5.json",
+    "sha256": "d0fd84ad967438f4866d13a08f5e08c975ee9d30befee763824f74ff3984aaa5",
+    "reason": "V6 preserves every V5 gate and result, then adds certified optimal-separation implementation evidence, the exact-partition recovery blocker, an independent same-factor B2 global-LB diagnostic, and one numerical-robustness repeat. It does not rewrite V5 or open any previously forbidden FORMAL input."
+  },
+  "theory_sources": [
+    {
+      "role": "strict_two_stage_decomposition_and_parametric_inequalities",
+      "path": "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+      "sha256": "77da3997ae142d765e1fb8fda864df62ac804d1ba5e1ec3f9749dae607b8cdf2"
+    },
+    {
+      "role": "solver_backed_spatial_branch_and_cut_and_obbt",
+      "path": "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
+      "sha256": "03a2384a837465a61bd62291f40fb39e322465326d11e1bf9781187efd259a1e"
+    },
+    {
+      "role": "pst_distflow_physics",
+      "path": "literature/phase_shifter_DistFlow.md",
+      "sha256": "37a93863bc3317288d41c05c65dbeee5346885cf9c0bd451ccb895b368b99187"
+    }
+  ],
+  "physical_and_encoding_boundary": {
+    "network": "PGLib v23.07 case30 IEEE",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "positions_per_pst": 13,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "phase_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "first_stage_discrete_positions_enter_second_stage_ac": true,
+    "phase_shift_affine_image_already_implemented": "delta_p = Delta_p * sum_k(k*y_p,k)",
+    "separate_delta_variable_would_strengthen": false,
+    "scalar_integer_or_logarithmic_affine_cut_is_not_stronger_than_one_hot": true,
+    "joint_13_by_13_selector_forbidden": true,
+    "new_encoding_or_interaction_cut_authorized": false
+  },
+  "certified_optimal_separation": {
+    "scope": "Maximum support at a pure challenger inside the fixed inherited Kocuk leaf partition, existing all-y parametric leaf-SOCP dual feasible sets, ordinary Luo CGLP, and single-scenario aggregation. It is not a globally optimal inequality.",
+    "case5_ablation": {
+      "path": "results/experiments/case5_certified_optimal_cut_separation_ablation_v1.json",
+      "sha256": "3bbf595b0b304f186ab65072c89a99c8fb8fa17b3e640573c3545ac9c24c8e32",
+      "status": "PASS_CERTIFICATE_ONLY_NO_MATERIAL_CUT_LIFT",
+      "S_old": 15004.029880406415,
+      "S_star_lower": 15004.029880406415,
+      "S_star_upper": 15004.030030415826,
+      "certified_lift_interval": [
+        0.0,
+        0.000150009411
+      ],
+      "interpretation": "The old production row is already family-optimal to numerical tolerance. This validates the certificate layer but does not strengthen the cut."
+    },
+    "case30_frozen_point": {
+      "challenger_tap": [
+        5,
+        -3
+      ],
+      "current_master_envelope": 6065.593761424793,
+      "five_percent_target": 6397.165880054511,
+      "fixed_y_spatial_lower_bound": 6758.672137374275,
+      "protocol_path": "experiments/case30_certified_optimal_cut_separation_development_preregistration.json",
+      "protocol_sha256": "4d54d6cf893982da9d10c55cbfe98c254f2509d6dc17ed480c2af64bba16c46d",
+      "result_path": "results/experiments/case30_certified_optimal_cut_separation_development_v1.json",
+      "result_sha256": "cb2071717ddd1fedc18c0940b25b5d17675a5ef3ce88330b7a1256bf04bc7f02",
+      "status": "PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION",
+      "S_old": null,
+      "S_star_lower": null,
+      "S_star_upper": null,
+      "expressivity_loss": null,
+      "implementation_or_separation_loss": null,
+      "theoretical_family_sufficient_or_insufficient": null
+    },
+    "phase_identity_correction": {
+      "path": "experiments/case30_certified_optimal_cut_separation_model_identity_amendment_v1.json",
+      "sha256": "ae5ca7462d3a243fa32dbb8b96021d2dd47be0aee279a3ab05bb1157423c6a46",
+      "computation_performed": false
+    },
+    "partition_recovery_audit": {
+      "path": "results/experiments/case30_certified_optimal_cut_separation_partition_recovery_audit_v1.json",
+      "sha256": "65c53b2ecc1a97a530ff376e85fcef66c05f6aaef2ed569e96bdef68f819de48",
+      "status": "PARTIAL_NUMERICAL_BLOCKER_CONFIRMED_AFTER_GIT_OBJECT_RECOVERY_AUDIT",
+      "reachable_commits_checked": 575,
+      "local_branches_checked": 20,
+      "stash_empty": true,
+      "worktrees_checked": 1,
+      "unreachable_blobs_checked": 195,
+      "complete_matching_partition_records_found": 0,
+      "fixed_y_reconstruction_run": false
+    }
+  },
+  "independent_b2_global_lower_bound": {
+    "scientific_role": "Second-priority base-selector/global-relaxation diagnostic on the already consumed 12.25-percent DEVELOPMENT factor. It does not replace S-star.",
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "target": 6397.165880054511,
+    "first_protocol": {
+      "path": "experiments/case30_13tap_b2_global_lb_diagnostic_preregistration.json",
+      "sha256": "a5f577f37569fbda98f55051b6650e0a93df1981ed8c1932d5f253417112c5b4"
+    },
+    "first_result": {
+      "path": "results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.json",
+      "sha256": "bb5643f2a625359f3de7f63700f301b422e86776dca5e6025c60d1708d29a9f9",
+      "solver_log_sha256": "4bf5a740f121c27db6c3c787ced1507e9f7e311f43aa971672df95dd330ac585",
+      "checkpoint_sha256": "d69d32a29b05e6422e2769ac2d829ec4b4e0f8b42b79dc59724d966eb0f4c39f",
+      "status": "PASS_B2_GLOBAL_LB_AT_LEAST_TARGET",
+      "lower_bound": 6431.118356809845,
+      "relaxation_incumbent": 6624.412570414,
+      "target_margin": 33.952476755334,
+      "model_fingerprint": "0x8551307b",
+      "parametric_obbt_rows": 4428,
+      "selector_binary_count": 26,
+      "cartesian_tap_product_materialized": false,
+      "selected_tap": [
+        2,
+        -2
+      ],
+      "original_ac_upper_bound": 7814.576653761906,
+      "original_ac_balance_residual_mva": 6.316996913448222e-13,
+      "original_ac_maximum_limit_violation": 0.0,
+      "physical_gap_percent": 17.703560387830727,
+      "full_comparator_status": "PARTIAL",
+      "numerical_warning": "maximum incumbent constraint violation 6.7893e-5"
+    },
+    "first_adjudication": {
+      "path": "results/experiments/case30_13tap_b2_global_lb_diagnostic_adjudication_v1.json",
+      "sha256": "9250ac28ed2ab6638b567bcaf2f506e79e9a311d519bd764540b783116aa6576",
+      "status": "PASS_REGISTERED_B2_THRESHOLD__PARTIAL_FULL_COMPARATOR__NUMERICAL_ROBUSTNESS_AUDIT_REQUIRED"
+    },
+    "prelaunch_sandbox_attempt": {
+      "path": "results/experiments/case30_13tap_b2_global_lb_diagnostic_prelaunch_sandbox_attempt1.json",
+      "sha256": "6c159ac3d3aa21c302a7eff1a50f03349ef7da16c00f11ae39863e2cfe9a990d",
+      "runtime_error": "PermissionError before pOBBT or MISOCP",
+      "scientific_bound_available": false
+    },
+    "numeric_protocol": {
+      "path": "experiments/case30_13tap_b2_numeric_robustness_preregistration.json",
+      "sha256": "8e685110e7ab0d153e3c8d0126c4c879aa32a99e21f5f4270276640505567ae9",
+      "numeric_focus": 3,
+      "another_solver_setting_arm_authorized": false
+    },
+    "numeric_result": {
+      "path": "results/experiments/case30_13tap_b2_numeric_robustness_v1.json",
+      "sha256": "ee7076558cd1e1c7b28c8ba0b5ab89ab56eac3bff44024a023b97683bbcbf543",
+      "solver_log_sha256": "8ead06cde2e0fbc01409a5eb73daff52bc69d748373a599eb4ed4de2426e00d1",
+      "checkpoint_sha256": "63844cc8852c23f9b01d99c69c23ade430cb3c59e2ad0090980caf6d0ec04fbf",
+      "status": "PASS_B2_NUMERICAL_ROBUSTNESS_AT_LEAST_TARGET",
+      "lower_bound": 6601.649489201996,
+      "relaxation_incumbent": 8671.503937462,
+      "target_margin": 204.483609147485,
+      "model_fingerprint": "0x8551307b",
+      "parametric_obbt_rows": 4428,
+      "selector_binary_count": 26,
+      "cartesian_tap_product_materialized": false,
+      "fatal_numerical_markers": [],
+      "maximum_logged_constraint_violation": null,
+      "selected_relaxation_tap": [
+        -6,
+        -6
+      ],
+      "original_ac_upper_bound": null,
+      "full_comparator_status": "PARTIAL"
+    },
+    "combined_adjudication": {
+      "path": "results/experiments/case30_13tap_b2_numeric_robustness_adjudication_v1.json",
+      "sha256": "1c45b5744d0a7d87f148d8bfe0c4053c35482c5b7ff27954d163a91b66faef1e",
+      "status": "PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__PARTIAL_FULL_B2_COMPARATOR__S_STAR_BLOCKED",
+      "minimum_corroborated_lower_bound": 6431.118356809845,
+      "minimum_target_margin": 33.952476755334
+    }
+  },
+  "diagnostic_tree_adjudication": {
+    "B2_global_lower_bound_at_least_target": true,
+    "certified_S_star_available": false,
+    "branch_1_base_selector_or_perspective_relaxation_limited": false,
+    "branch_2_inherited_partition_or_affine_family_structurally_limited": null,
+    "branch_3_separation_numerical_or_scheduling_implementation_limited": null,
+    "reason": "B2 clears the target twice on the same model, but the exact inherited partition required to compute S-star is absent. The second and third branches cannot be distinguished without inventing data or rerunning forbidden fixed-y work.",
+    "new_cut_family_authorized": false,
+    "optimal_separator_integration_into_case30_main_loop_authorized": false
+  },
+  "formal_information_firewall": {
+    "b2_runtime_read_M_result_checkpoint_tap_bound_cut_or_state": false,
+    "numeric_repeat_runtime_read_first_b2_result_log_tap_bound_or_state": false,
+    "unused_14p70_holdout_read_or_executed": false,
+    "formal_master_read_training_truth_taps_bounds_cuts_or_checkpoints": false,
+    "cartesian_truth_materialized": false,
+    "scenario_resampling_after_result": false
+  },
+  "correctness_and_claim_matrix": {
+    "case5_optimal_separator_certificate": "PASS_CERTIFICATE_ONLY_NO_MATERIAL_CUT_LIFT",
+    "case30_optimal_separator": "PARTIAL_MISSING_INHERITED_PARTITION",
+    "case30_b2_threshold": "PASS_NUMERICALLY_CORROBORATED",
+    "case30_full_b2_comparator": "PARTIAL",
+    "case30_original_ac_far_tap_benefit_from_numeric_repeat": "NOT_ESTABLISHED",
+    "strict_luo_formal": "NOT_ESTABLISHED",
+    "integrated_kocuk_luo_formal": "NOT_ESTABLISHED",
+    "final_spatial_certificate_formal": "NOT_ESTABLISHED",
+    "valid_formal_LB_UB_gap": "NOT_ESTABLISHED",
+    "formal_missing_dual_leaves_zero": "NOT_ESTABLISHED",
+    "formal_nonenumeration": "NOT_ESTABLISHED",
+    "case_closure": "FAIL",
+    "project_completion": "FAIL"
+  },
+  "git_commit_ledger": [
+    {
+      "commit": "201f8071c5e63b20aeb4510aae2af45e339969be",
+      "purpose": "Add certified optimal partition separator"
+    },
+    {
+      "commit": "5b034e18f1268845abea0b76a014a89bd72e7723",
+      "purpose": "Freeze optimal separation ablation protocol"
+    },
+    {
+      "commit": "1967324342f2965d7df7b195b4f2d8912a9ab1ea",
+      "purpose": "Archive case30 optimal separation input blocker"
+    },
+    {
+      "commit": "80f54ce051726175bb470cb2a7166f92a519ce3e",
+      "purpose": "Correct existing phase-shift identity boundary"
+    },
+    {
+      "commit": "63218070d5c46c9d897bb45d70519c9b24ebd40c",
+      "purpose": "Archive case30 partition recovery audit"
+    },
+    {
+      "commit": "ac298624defa660e537c1b1727ae32a594607c28",
+      "purpose": "Freeze case30 B2 global-bound diagnostic"
+    },
+    {
+      "commit": "f7019a73c0834d685677361d32dbad2444e9c152",
+      "purpose": "Archive case30 B2 global-bound result"
+    },
+    {
+      "commit": "5765d60141375c03b82c8aa30bb5ca7a38c47b1d",
+      "purpose": "Freeze case30 B2 numerical robustness repeat"
+    },
+    {
+      "commit": "eef95147b04ef7f1f894b7bd13df9a9d94fac933",
+      "purpose": "Archive case30 B2 numerical robustness result"
+    }
+  ],
+  "verification": {
+    "relevant_regression_tests": 72,
+    "relevant_regression_tests_passed": 72,
+    "manifest_integrity_test_passed": true,
+    "final_joint_tests_including_manifest": 73,
+    "final_joint_tests_passed": 73,
+    "case5_numeric_focus_solver_smoke_passed": true,
+    "case5_numeric_focus_smoke_lower_bound": 14999.714960158924,
+    "case5_numeric_focus_smoke_fatal_markers": [],
+    "no_heavy_solver_process_running_at_freeze": true,
+    "raw_gurobi_logs_preserved_without_whitespace_normalization": true
+  },
+  "campaign_stop": {
+    "minimum_12_hour_campaign_requested": true,
+    "minimum_12_hour_exception_used": true,
+    "exception_type": "AUTHORIZED_HIGH_VALUE_TASKS_CLOSED_AND_HIGHER_PRIORITY_TRUE_INPUT_BLOCKER_REPRODUCED",
+    "completed_heavy_tasks": [
+      {
+        "task": "independent factorized B2 global lower-bound threshold diagnostic",
+        "elapsed_wall_seconds": 453.3750435418915,
+        "stop_reason": "REGISTERED_SUCCESS_BOUND_REACHED"
+      },
+      {
+        "task": "same-model NumericFocus=3 numerical robustness repeat",
+        "elapsed_wall_seconds": 142.2689434159547,
+        "stop_reason": "REGISTERED_SUCCESS_AND_NUMERICAL_GATES_PASSED"
+      }
+    ],
+    "blocked_higher_priority_task": "certified S-star at challenger (5,-3) on the exact inherited iteration-20 partition",
+    "blocker": "The exact partition snapshot was not persisted and cannot be recovered from the repository, refs, stash, worktree, or unreachable objects. Reconstructing it by rerunning completed fixed-y Kocuk work is forbidden.",
+    "no_open_ended_tuning_or_factor_search": true,
+    "no_compute_burn_to_fill_time": true,
+    "not_a_completion_claim": true
+  },
+  "queue_adjudication": {
+    "second_numeric_solver_setting_arm": "FORBIDDEN_BY_FROZEN_NUMERIC_PROTOCOL",
+    "adaptive_pair_reference": "PAUSED_UNTIL_S_STAR_CLASSIFICATION",
+    "new_case_recomputation": "PAUSED_BY_USER_PRIORITY_UNTIL_S_STAR_CLASSIFICATION",
+    "fixed_y_partition_reconstruction": "FORBIDDEN_AS_REPEAT_OF_COMPLETED_ORACLE_WORK",
+    "new_encoding": "NOT_A_STRENGTHENING_AND_NOT_AUTHORIZED",
+    "joint_13_by_13_selector": "FORBIDDEN_CARTESIAN_MATERIALIZATION",
+    "new_interaction_or_cycle_cut": "NOT_AUTHORIZED_WITHOUT_CERTIFIED_S_STAR_INSUFFICIENCY_AND_A GLOBAL_VALIDITY_PROOF",
+    "formal_holdout": "UNOPENED_AND_NOT_AUTHORIZED",
+    "remaining_registered_high_value_task": false
+  },
+  "next_scientifically_eligible_work": {
+    "kind": "LOAD_AN_ALREADY_EXISTING_EXACT_PARTITION_SNAPSHOT_ONLY",
+    "required_identity": {
+      "network": "PGLib v23.07 case30 IEEE",
+      "pst_branch_indices": [
+        0,
+        5
+      ],
+      "scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+      "challenger_tap": [
+        5,
+        -3
+      ],
+      "iteration": 20,
+      "required_contents": [
+        "complete leaf identifiers and partition bounds",
+        "node cycle-envelope rows",
+        "node-local pOBBT and feasibility rows",
+        "production all-y leaf dual rows",
+        "ordinary CGLP production row and numerical certificates"
+      ]
+    },
+    "on_success": "Run the already frozen S_old versus certified S-star ablation and apply the preregistered three-way classification.",
+    "on_absence": "Remain PARTIAL. Do not infer family strength, introduce a new cut family, or reopen case search."
+  },
+  "documentation": [
+    "docs/current_mathematical_model.md",
+    "docs/project_log/2026-07-06-evidence-and-roadmap.md"
+  ]
+}
