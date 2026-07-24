@@ -5674,3 +5674,42 @@ first B2 result/log/tap/bound nor any M or holdout artifact. Regardless of
 outcome, a second solver-setting arm is forbidden. A case5 solver-backed
 smoke records `NumericFocus=3`, a native model fingerprint and final summary,
 no fatal numerical marker, and no logged constraint violation.
+
+The one-shot repeat passes every registered numerical identity gate. It
+reconstructs the same 4,428 pOBBT rows, produces the same model fingerprint
+`0x8551307b`, and reports
+
+\[
+ [L_{\rm B2}^{\rm NF3},U_{\rm B2}^{\rm NF3}]
+ =[6601.649489201996,\ 8671.503937462],
+\qquad
+L_{\rm B2}^{\rm NF3}-T=204.483609147485.
+\]
+
+The final log records `NumericFocus 3`, `USER_OBJ_LIMIT`, no fatal numerical
+marker, and no maximum-constraint-violation warning. Together with the first
+run, the minimum corroborated solver lower bound is
+\(6431.118356809845>T\). The different early-stop bounds and relaxation
+incumbents do not define different mathematical models; both logs contain
+the identical model fingerprint, selector count, pOBBT-row count, and frozen
+scenario identity.
+
+The repeat's relaxation incumbent selects \((-6,-6)\), but original AC
+recovery produces no finite upper bound or admissible residual record.
+Consequently this far tap provides no evidence of physical PST benefit, and
+the repeat's full B2 row is `PARTIAL`. It cannot be used to answer the user's
+far-over-zero or far-over-inner physical gates.
+
+The resulting diagnostic-tree state is therefore:
+
+\[
+\text{B2 base layer reaches }T
+\quad\land\quad
+S^\star\text{ unavailable because the exact inherited partition is absent}.
+\]
+
+Thus the base-relaxation-limited branch is rejected for this factor, but the
+leaf-family expressivity and implementation/separation branches remain
+unclassified. A second numerical-parameter arm, adaptive pair reference, new
+case recomputation before the \(S^\star\) gate, or a new cut family is not
+authorized.

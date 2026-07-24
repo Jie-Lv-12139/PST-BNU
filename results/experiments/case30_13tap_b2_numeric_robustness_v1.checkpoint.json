@@ -1,0 +1,7 @@
+{
+  "observed_at_utc": "2026-07-24T05:08:12.973782+00:00",
+  "output_sha256": "ee7076558cd1e1c7b28c8ba0b5ab89ab56eac3bff44024a023b97683bbcbf543",
+  "schema_version": "case30_13tap_b2_numeric_robustness_checkpoint_v1",
+  "solver_log_sha256": "8ead06cde2e0fbc01409a5eb73daff52bc69d748373a599eb4ed4de2426e00d1",
+  "status": "FINISHED"
+}

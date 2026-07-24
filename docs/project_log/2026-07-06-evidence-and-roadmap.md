@@ -7923,3 +7923,43 @@ large run for a valid decomposition.
   SHA-256 `8e685110...5567ae9`. It authorizes one solve and explicitly forbids
   another solver-setting arm, new case, new cut family, FORMAL execution, or
   any case/project completion claim.
+
+## 2026-07-24 Case30 B2 Numerical-Robustness Result
+
+- The one authorized repeat finishes in `142.269 s` with no runtime error.
+  It reconstructs 4,428 pOBBT rows and the identical 5,828-row, 706-column,
+  26-binary, 123-QC model fingerprint `0x8551307b`; no tap-pair product or MIP
+  start is present.
+- Gurobi logs `NumericFocus 3`, explores 385 nodes in `7.43 s`, and stops by
+  the same registered `BestBdStop`. Its final interval is
+  `[6601.649489201996,8671.503937462]`, placing the LB
+  `204.483609147485` above target. There is no fatal numerical marker and no
+  maximum-constraint-violation warning, so every numerical and identity gate
+  passes: `PASS_B2_NUMERICAL_ROBUSTNESS_AT_LEAST_TARGET`.
+- The first and repeat LBs differ because both terminate as soon as the
+  scientific threshold is crossed. Their minimum corroborated LB is
+  `6431.118356809845`, still `33.952476755334` above target. Same model
+  fingerprint, pOBBT-row count, selector count, factor hash, and scenario
+  fingerprint rule out a mathematical-formulation change.
+- The repeat selects relaxation tap `(-6,-6)`, but original AC recovery
+  returns no finite UB, balance residual, or limit audit. This is not a
+  physically useful far-tap result. The complete B2 comparator remains
+  `PARTIAL`, and neither the first `(2,-2)` AC-feasible row with `17.70%` gap
+  nor this failed far-tap recovery closes B2 or supports a PST-benefit claim.
+- The diagnostic classification is now
+  `B2_BASE_LAYER_SUFFICIENT_FOR_THRESHOLD__INHERITED_CUT_FAMILY_LAYER_UNRESOLVED`.
+  B2 clears `T` while the current M envelope does not, but `S_old`,
+  `[S*_L,S*_U]`, expressivity loss, and implementation/separation loss remain
+  null because the exact inherited partition was never persisted.
+- Raw result/log/checkpoint SHA-256 values are
+  `ee707655...bf543`, `8ead06cd...e00d1`, and
+  `63844cc8...04fbf`. The combined adjudication is
+  `PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__PARTIAL_FULL_B2_COMPARATOR__S_STAR_BLOCKED`,
+  SHA-256 `1c45b574...faef1e`.
+- The registered queue is exhausted without violating a gate: no second
+  solver-setting arm, adaptive pair reference, new-case recomputation before
+  `S*`, new cut family, or FORMAL holdout is authorized. The under-12-hour
+  exception is therefore invoked on reproduced evidence, not convenience:
+  both allowed B2 questions terminated by success, while the higher-priority
+  `S*` calculation remains blocked by a repository-wide audited missing
+  iteration-20 partition snapshot.

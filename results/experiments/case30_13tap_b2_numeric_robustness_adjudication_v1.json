@@ -1,0 +1,103 @@
+{
+  "schema_version": "case30_13tap_b2_numeric_robustness_adjudication_v1",
+  "adjudicated_at_utc": "2026-07-24T05:11:15Z",
+  "status": "PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__PARTIAL_FULL_B2_COMPARATOR__S_STAR_BLOCKED",
+  "claim_scope": "Consumed 12.25-percent DEVELOPMENT factor and the existing factorized B2 model only. No S-star, FORMAL, full B2, Luo, Kocuk-Luo, spatial, case, or project closure is claimed.",
+  "first_registered_run": {
+    "result_path": "results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.json",
+    "result_sha256": "bb5643f2a625359f3de7f63700f301b422e86776dca5e6025c60d1708d29a9f9",
+    "solver_log_sha256": "4bf5a740f121c27db6c3c787ced1507e9f7e311f43aa971672df95dd330ac585",
+    "lower_bound": 6431.118356809845,
+    "relaxation_incumbent": 6624.412570414,
+    "target_margin": 33.952476755334,
+    "model_fingerprint": "0x8551307b",
+    "parametric_obbt_rows": 4428,
+    "selector_binary_count": 26,
+    "numerical_warning": "maximum incumbent constraint violation 6.7893e-5"
+  },
+  "numeric_focus_repeat": {
+    "protocol_path": "experiments/case30_13tap_b2_numeric_robustness_preregistration.json",
+    "protocol_sha256": "8e685110e7ab0d153e3c8d0126c4c879aa32a99e21f5f4270276640505567ae9",
+    "result_path": "results/experiments/case30_13tap_b2_numeric_robustness_v1.json",
+    "result_sha256": "ee7076558cd1e1c7b28c8ba0b5ab89ab56eac3bff44024a023b97683bbcbf543",
+    "solver_log_sha256": "8ead06cde2e0fbc01409a5eb73daff52bc69d748373a599eb4ed4de2426e00d1",
+    "checkpoint_sha256": "63844cc8852c23f9b01d99c69c23ade430cb3c59e2ad0090980caf6d0ec04fbf",
+    "status": "PASS_B2_NUMERICAL_ROBUSTNESS_AT_LEAST_TARGET",
+    "lower_bound": 6601.649489201996,
+    "relaxation_incumbent": 8671.503937462,
+    "target": 6397.165880054511,
+    "target_margin": 204.483609147485,
+    "model_fingerprint": "0x8551307b",
+    "numeric_focus": 3,
+    "parametric_obbt_rows": 4428,
+    "selector_binary_count": 26,
+    "cartesian_product_materialized": false,
+    "fatal_numerical_markers": [],
+    "maximum_logged_constraint_violation": null,
+    "large_matrix_coefficient_range_warning": true,
+    "solver_termination": "Optimization achieved user objective limit",
+    "solver_log_total_explored_nodes": 385,
+    "solver_seconds": 7.43,
+    "elapsed_wall_seconds": 142.2689434159547,
+    "runtime_error": null
+  },
+  "same_model_corroboration": {
+    "scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_count_per_pst": 13,
+    "degrees_per_tap": 2.5,
+    "zero_tap_cost": true,
+    "both_model_fingerprints_match": true,
+    "both_parametric_obbt_row_counts_match": true,
+    "both_selector_counts_match": true,
+    "minimum_corroborated_solver_lower_bound": 6431.118356809845,
+    "minimum_margin_over_target": 33.952476755334,
+    "numeric_repeat_lower_bound_minus_first_lower_bound": 170.531132392151,
+    "interpretation": "Different early-stop bounds and incumbents are expected under different numerical search effort. Both independent solver paths cross the same preregistered lower-bound threshold on the identical model."
+  },
+  "physical_evidence_boundary": {
+    "numeric_repeat_selected_relaxation_tap": [
+      -6,
+      -6
+    ],
+    "numeric_repeat_original_ac_upper_bound": null,
+    "numeric_repeat_ac_balance_residual": null,
+    "numeric_repeat_maximum_limit_violation": null,
+    "numeric_repeat_full_comparator_status": "PARTIAL",
+    "first_run_selected_tap": [
+      2,
+      -2
+    ],
+    "first_run_original_ac_upper_bound": 7814.576653761906,
+    "first_run_physical_gap_percent": 17.703560387830727,
+    "interpretation": "The far numeric-repeat relaxation tap has no admissible original-AC recovery and supplies no PST-benefit evidence. The first run has an AC-feasible tap but a large physical gap. Neither row is a complete comparator or physical case closure."
+  },
+  "cut_strength_classification": {
+    "current_master_envelope": 6065.593761424793,
+    "five_percent_target": 6397.165880054511,
+    "fixed_challenger_spatial_lower_bound": 6758.672137374275,
+    "b2_base_layer_at_least_target": true,
+    "S_old": null,
+    "S_star_lower": null,
+    "S_star_upper": null,
+    "expressivity_loss": null,
+    "implementation_or_separation_loss": null,
+    "classification": "B2_BASE_LAYER_SUFFICIENT_FOR_THRESHOLD__INHERITED_CUT_FAMILY_LAYER_UNRESOLVED",
+    "interpretation": "The B2 branch of the preregistered diagnostic tree is positive. The missing exact inherited partition prevents the next S-star branch, so no family-sufficiency, family-insufficiency, or implementation-loss conclusion is authorized."
+  },
+  "decision_queue": {
+    "another_solver_setting_arm_authorized": false,
+    "adaptive_pair_reference_authorized": false,
+    "new_case_recomputation_authorized_before_S_star": false,
+    "new_cut_family_authorized": false,
+    "only_direct_unblocker": "Supply an already-existing exact iteration-20 inherited partition snapshot for case30 branches (0,5), scenario fingerprint 2a5f702b..., and challenger (5,-3), then pass the frozen identity gate.",
+    "campaign_under_12_hour_exception": "The two authorized B2 diagnostics have terminated by their success rules, while the higher-priority S-star task has a reproduced repository-wide missing-state blocker. Additional compute would violate an explicit gate or repeat closed work."
+  },
+  "formal_case_closed": false,
+  "case_complete": false,
+  "project_complete": false
+}

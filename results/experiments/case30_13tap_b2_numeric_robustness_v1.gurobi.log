@@ -1,0 +1,71 @@
+
+Gurobi 13.0.2 (mac64[arm]) logging started Fri Jul 24 13:08:02 2026
+
+Set parameter LogFile to value "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/results/experiments/case30_13tap_b2_numeric_robustness_v1.gurobi.log"
+Set parameter LogToConsole to value 0
+Set parameter BestBdStop to value 6.3971668800545112e+03
+Set parameter NumericFocus to value 3
+Gurobi Optimizer version 13.0.2 build v13.0.2rc1 (mac64[arm] - Darwin 25.5.0 25F84)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  8400
+BestBdStop  6.3971668800545112e+03
+FeasibilityTol  1e-08
+IntFeasTol  1e-08
+OptimalityTol  1e-08
+MIPFocus  1
+LogToConsole  0
+MIQCPMethod  1
+NumericFocus  3
+QCPDual  1
+Presolve  2
+Threads  4
+
+Optimize a model with 5828 rows, 706 columns and 123572 nonzeros (Min)
+Model fingerprint: 0x8551307b
+Model has 2 linear objective coefficients
+Model has 123 quadratic constraints
+Variable types: 680 continuous, 26 integer (26 binary)
+Coefficient statistics:
+  Matrix range     [1e-13, 8e+03]
+  QMatrix range    [1e+00, 1e+00]
+  Objective range  [2e+01, 5e+01]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e-08, 3e+02]
+Warning: Model contains large matrix coefficient range
+
+No start values specified in MIP start
+
+Presolve removed 1435 rows and 198 columns
+Presolve time: 0.30s
+Presolved: 4393 rows, 508 columns, 101788 nonzeros
+Presolved model has 118 quadratic constraint(s)
+Variable types: 482 continuous, 26 integer (26 binary)
+Root relaxation presolve removed 116 rows and 104 columns
+Root relaxation presolved: 4277 rows, 404 columns, 101489 nonzeros
+
+
+Extra simplex iterations after uncrush: 1
+
+Root relaxation: objective 0.000000e+00, 413 iterations, 0.04 seconds (0.26 work units)
+Another try with MIP start
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    4          -    0.00000      -     -    0s
+     0     0 4894.21591    0    2          - 4894.21591      -     -    0s
+H    0     0                    8671.5039375 4894.21591  43.6%     -    3s
+     0     2 5088.17998    0    4 8671.50394 5088.17998  41.3%     -    3s
+   138    71 6047.71258    8    3 8671.50394 5620.84634  35.2%   143    5s
+
+Explored 385 nodes (60127 simplex iterations) in 7.43 seconds (21.44 work units)
+Thread count was 4 (of 10 available processors)
+
+Solution count 1: 8671.5 
+
+Optimization achieved user objective limit
+Best objective 8.671503937462e+03, best bound 6.601649489202e+03, gap 23.8696%
