@@ -7623,3 +7623,49 @@ large run for a valid decomposition.
   `790c9725...3b575`. No registered high-value case14/case30 row remains
   executable without violating a frozen release gate or repeating a negative
   physical mechanism.
+
+## 2026-07-24 Theory And Independent-Network Blocker Audit
+
+- The remaining lower-bound mechanisms were checked against the two source
+  papers and the current implementation rather than inferred from option
+  names. Luo Algorithm 1 plus Kocuk spatial branch-and-cut, ordinary/local
+  OBBT, globally valid pOBBT rows, all-`y` complete-recourse leaf supports,
+  CGLP aggregation, and final spatial certification are already implemented.
+  A longer Kocuk tree can tighten one selected tap, but it does not repair the
+  reproduced cross-tap master-envelope stagnation.
+- Perspective master prepasses are closed prior work, not an unused switch.
+  The case30 discrimination run completed six rounds, 30 scenario rows, and
+  six ambiguity-aggregated rows while leaving LB at
+  `4203.7950254764`, gap `49.1438%`, and the incumbent at zero. Re-enabling
+  that prepass on a consumed factor would repeat a negative mechanism rather
+  than test a new Luo--Mehrotra object.
+- The maximum strictly fractional re-anchor hierarchy is also exhausted for
+  the active two-PST, 13-position problem. The nonenumerative cap is
+  `r_f <= P-1 = 1`, giving exactly `1+13+13=27` rows; the frozen
+  fractional-only arm generated all 27. Raising the order to two would fix
+  both PST blocks and create all `13*13=169` pure vectors. That is the
+  forbidden Cartesian domain, not an admissible strengthening.
+- Luo Algorithms 3--4 remain a possible future research program, but not an
+  executable continuation. They require a complete finite parametric and
+  cone-supporting cut oracle for the second-stage MICP. Existing pOBBT and
+  all-`y` leaf rows are globally valid members of that broad idea, but do not
+  constitute the paper's complete projection/supporting-inequality oracle or
+  its finite-convergence chain for the PST--AC spatial model. A legitimate
+  implementation needs a new mathematical mapping, validity proof, tests, and
+  preregistration; the paper itself warns that the pure cut implementation may
+  grow exponentially. No such method is claimed or launched here.
+- Independent-network screening provides no hidden heavy backup. The existing
+  realistic case57 two-PST rows use 13 positions at `2.5` degrees but both
+  physical TRAIN campaigns are `NO_GO`. The legacy case118 four-PST row uses
+  only `1` degree per position; moreover, its best B2 incumbent improves the
+  zero objective `97213.607395` to `96744.317427`, only `0.482741%`, below
+  the frozen `5%` value gate. The legacy case57/case118 scale artifacts
+  therefore cannot support the realistic-range claim.
+- Manifest V5 hash-locks the theory sources and every decision-critical
+  artifact. It keeps the unused `14.70%` holdout unread, the four-scenario M
+  forbidden, case/project completion false, and the under-12-hour exception
+  tied only to reproduced and repository-audited blockers. The next
+  scientifically eligible route must be a genuinely independent frozen case
+  family or a newly proved Algorithm 3--4 mapping; neither currently exists as
+  an executable protocol. Manifest V5 SHA-256 is
+  `d0fd84ad...984aaa5`.

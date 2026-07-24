@@ -1,0 +1,231 @@
+{
+  "schema_version": "case30_13tap_campaign_manifest_v5",
+  "status": "CAMPAIGN_STOPPED_ON_REPRODUCED_THEORY_CASE_AND_RELEASE_BLOCKERS",
+  "publication_claim": "PARTIAL_NO_GO_NOT_CASE_CLOSURE",
+  "project_or_case_complete": false,
+  "audit_base_commit": "22465275520e3b9260f6d4f5b4fdd9b9591017aa",
+  "supersedes": {
+    "path": "results/experiments/case30_13tap_campaign_manifest_v4.json",
+    "sha256": "790c97252b83076aca7656abe9fbef283f6936128fba99e0486dfaa0fcb3b575",
+    "reason": "V5 adds a repository-wide theory-mechanism and independent-network audit. It does not change any V4 result, gate, protocol, or information firewall."
+  },
+  "theory_sources": [
+    {
+      "role": "strict_two_stage_decomposition_and_parametric_inequalities",
+      "path": "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+      "sha256": "77da3997ae142d765e1fb8fda864df62ac804d1ba5e1ec3f9749dae607b8cdf2"
+    },
+    {
+      "role": "solver_backed_spatial_branch_and_cut_and_obbt",
+      "path": "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
+      "sha256": "03a2384a837465a61bd62291f40fb39e322465326d11e1bf9781187efd259a1e"
+    },
+    {
+      "role": "pst_distflow_physics",
+      "path": "literature/phase_shifter_DistFlow.md",
+      "sha256": "37a93863bc3317288d41c05c65dbeee5346885cf9c0bd451ccb895b368b99187"
+    }
+  ],
+  "physical_protocol": {
+    "positions_per_pst": 13,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "phase_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "first_stage_discrete_positions_enter_second_stage_ac": true,
+    "near_zero_closure_forbidden": true,
+    "minimum_absolute_tap_index": 4,
+    "minimum_phase_shift_degrees": 10.0,
+    "minimum_original_ac_improvement": 0.05,
+    "maximum_formal_relative_gap": 0.01,
+    "minimum_improvement_to_gap_ratio": 5.0
+  },
+  "theory_mechanism_audit": {
+    "luo_algorithm_1_with_kocuk_spatial_branch_and_cut": {
+      "status": "IMPLEMENTED_AND_ACTIVE",
+      "evidence": "Strict master-selected Luo aggregation, solver-backed Kocuk spatial nodes, leaf dual accounting, CGLP, and final spatial certificates are already present. Repeating a larger tree does not create cross-tap master geometry."
+    },
+    "global_parameterized_obbt_and_all_y_leaf_rows": {
+      "status": "IMPLEMENTED_AND_ACTIVE",
+      "evidence": "The repository already generates globally valid R*y+Q*x>=s pOBBT rows and all-y complete-recourse leaf supports, with solver, cone, weak-duality, and selected-point audits."
+    },
+    "perspective_master_prepass": {
+      "status": "CLOSED_NEGATIVE_EXISTING_MECHANISM",
+      "artifact": "results/experiments/pglib_case30_pst4_comparators_perspective-prepass-6906551-r6-f40-m-core5-300s.json",
+      "sha256": "dd10a66c124171f489abb0ac5d9c6657e0876359eaeb2eb4300e5ddd89f73eb9",
+      "observed_rounds": 6,
+      "observed_scenario_rows": 30,
+      "observed_aggregated_rows": 6,
+      "observed_lower_bound": 4203.7950254764,
+      "observed_gap": 0.4914383305793288,
+      "reason_not_a_new_arm": "This existing prepass already completed its declared throughput test without moving the case30 lower bound off the global floor. Enabling it on a consumed factor would be a same-mechanism retune, not a new Luo or Kocuk method."
+    },
+    "maximum_strict_fractional_reanchor_order_for_two_psts": {
+      "status": "IMPLEMENTED_AND_EXECUTED",
+      "pst_block_count": 2,
+      "levels_per_block": 13,
+      "maximum_nonenumerative_order": 1,
+      "expected_strict_fractional_rows": 27,
+      "observed_strict_fractional_rows": 27,
+      "artifact": "results/experiments/case30_13tap_fractional_only_preflight_v1.json",
+      "sha256": "6f3076bbf0fda74ba4bf5f6e70722935d541eeda6ebbab0b636d86c21e31bc05",
+      "order_two_consequence": "For two PST blocks, order two fixes both blocks and produces all 13*13=169 pure tap vectors. It is the forbidden Cartesian domain rather than a strict-fractional strengthening."
+    },
+    "native_current_core_reference_selection": {
+      "status": "FORMAL_NUMERICAL_BLOCKER_REPRODUCED_ON_TWO_FACTORS",
+      "reason_not_a_new_arm": "V7 already isolates and tests this exact theory-pure family. Two independently firewalled FORMAL factors fail the registered six-round zero-reference-defect conjunction; reopening it would repeat a frozen failure."
+    },
+    "luo_algorithms_3_and_4_pure_cutting_plane_oracle": {
+      "status": "NOT_A_CURRENT_CONTINUATION_REQUIRES_A_NEW_METHOD",
+      "paper_boundary": "Algorithms 3 and 4 replace second-stage branch-and-cut closure with a finite parametric/supporting-inequality oracle for the complete second-stage MICP. The paper notes that pure cut generation can grow exponentially and uses a limited heuristic implementation in its computation section.",
+      "repository_boundary": "The implemented pOBBT and all-y leaf rows are valid globally parameterized strengthenings, but they are not a complete implementation of the Algorithms 3 and 4 projection, cone-support, mixed-integer oracle, and finite-convergence chain for the nonconvex PST-AC spatial model.",
+      "eligibility_requirements": [
+        "derive an exact mapping from the PST-AC spatial formulation to the paper's complete second-stage MICP oracle",
+        "prove validity and state the finite-convergence assumptions for every generated supporting and parametric inequality",
+        "add fixed-y, all-y, cone-support, firewall, and nonenumeration regression tests",
+        "freeze a new algorithm protocol before any publication-scale factor is opened"
+      ],
+      "implemented_or_claimed_in_this_campaign": false
+    },
+    "engineering_patch_exclusions": {
+      "selector_retry": "FORBIDDEN",
+      "fallback": "FORBIDDEN",
+      "heuristic_penalty": "FORBIDDEN",
+      "tolerance_relaxation": "FORBIDDEN",
+      "post_hoc_factor_or_seed_search": "FORBIDDEN"
+    }
+  },
+  "candidate_network_audit": [
+    {
+      "candidate": "case14_four_pst_thirteen_position_formal",
+      "physical_step_degrees": 2.5,
+      "status": "CLOSED_NEGATIVE_NOT_REOPENED",
+      "m_artifact": "results/experiments/case14_13tap_final_m_v4_v3.json",
+      "m_sha256": "0617e05726da3d3b2c9e8d9051d8e6c8689997bb9b2e62832dd2f784162fcac0",
+      "m_selected_tap": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "m_relative_gap": 0.26348676731171118,
+      "m_wall_seconds": 21973.08919883403,
+      "m_final_spatial_status": "PARTIAL",
+      "b2_artifact": "results/experiments/case14_13tap_final_b2_v4_v3.json",
+      "b2_sha256": "9581e77415e8183ac2119ec68fec7f79b02ef409043b98ce15f8a2539cd90120",
+      "b2_far_tap": [
+        4,
+        0,
+        3,
+        -5
+      ],
+      "b2_original_ac_status": "INFEASIBLE_ACROSS_ALL_THREE_SCENARIOS",
+      "failed_value_gate": true
+    },
+    {
+      "candidate": "case30_two_pst_thirteen_position",
+      "physical_step_degrees": 2.5,
+      "status": "MATERIAL_PHYSICS_BUT_NO_REGISTERED_CLOSURE_PATH",
+      "baseline_artifact": "results/experiments/case30_13tap_baseline_only_strict_luo_preflight_v1.json",
+      "baseline_sha256": "57a7a60d9dc7fe1e7f509df92ef26391bedde298537826c6e31c0cce77f96853",
+      "baseline_relative_gap": 0.129795,
+      "fractional_artifact": "results/experiments/case30_13tap_fractional_only_preflight_v1.json",
+      "fractional_sha256": "6f3076bbf0fda74ba4bf5f6e70722935d541eeda6ebbab0b636d86c21e31bc05",
+      "fractional_relative_gap": 0.0992395411662435,
+      "fractional_reanchor_recovery_attempts": 1,
+      "four_scenario_formal_release": "NO_GO_FORMAL_M_FORBIDDEN"
+    },
+    {
+      "candidate": "case57_two_pst_thirteen_position",
+      "physical_step_degrees": 2.5,
+      "status": "CLOSED_PHYSICAL_TRAINING_NO_GO_TWICE",
+      "first_artifact": "results/experiments/case57_pst2_13tap_congestion_training_v1.json",
+      "first_sha256": "9483ccd83e87eb5a209e510d70679d3f705759b11b08c1ed8b7a5bc9f6d71eba",
+      "continuation_artifact": "results/experiments/case57_pst2_13tap_continuation_training_v2.json",
+      "continuation_sha256": "67dcab11fabc3ac5fa818470152d3c4703c9c523e844e4baa4c21c2f2470a729",
+      "formal_m_authorized": false
+    },
+    {
+      "candidate": "case118_four_pst_thirteen_position_legacy",
+      "physical_step_degrees": 1.0,
+      "status": "DISQUALIFIED_REALISM_AND_VALUE",
+      "zero_artifact": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+      "zero_sha256": "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda",
+      "zero_objective": 97213.60739514051,
+      "b2_artifact": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json",
+      "b2_sha256": "5246c98ce80646df10c27d46b5223645b7f6e7f5d2ee523102622e6dd699c58b",
+      "b2_objective": 96744.3174271635,
+      "incumbent_improvement": 0.004827410282898976,
+      "m_artifact": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-m-strict-budget25-rho25-300s.json",
+      "m_sha256": "fedaf0885647b22b4205e45bab919e5d35c9fc703799c30c5415291ec48009b3",
+      "m_status": "PARTIAL",
+      "reason": "Its 1-degree positions do not satisfy the frozen 2.5-degree physical protocol, and even its far B2 incumbent improves zero by only 0.482741 percent, below the 5 percent materiality gate."
+    }
+  ],
+  "formal_information_firewall": {
+    "unused_14p70_holdout_read_or_executed": false,
+    "four_scenario_formal_m_executed": false,
+    "formal_master_read_training_truth_taps_bounds_cuts_or_checkpoints": false,
+    "cartesian_truth_materialized": false,
+    "scenario_resampling_after_result": false
+  },
+  "queue_adjudication": {
+    "unused_14p70_single_scenario_holdout": "FORBIDDEN_BY_V3_PREFLIGHT_RELEASE_GATE",
+    "unselected_15_percent_dual_recipient_factor": "NOT_A_PREREGISTERED_BACKUP",
+    "four_scenario_formal_m": "FORBIDDEN_BY_V4_AC_RELEASE_GATE",
+    "same_seed_ac_retry_time_expansion_or_gap_relaxation": "FORBIDDEN_BY_V4_PREREGISTRATION",
+    "case14_repeat": "FORBIDDEN_AS_REPEAT_OF_CLOSED_NEGATIVE_MECHANISM",
+    "case57_repeat": "FORBIDDEN_AS_REPEAT_OF_TWO_CLOSED_PHYSICAL_NO_GO_ROWS",
+    "case118_heavy_run": "NOT_AUTHORIZED_BECAUSE_REALISM_AND_VALUE_GATES_FAIL",
+    "perspective_prepass_retry": "NOT_AUTHORIZED_AS_CLOSED_EXISTING_MECHANISM",
+    "luo_algorithm_3_4_heavy_run": "NOT_AUTHORIZED_UNTIL_A_NEW_METHOD_IS_DERIVED_TESTED_AND_FROZEN",
+    "remaining_registered_high_value_task": false
+  },
+  "final_gate_matrix": {
+    "original_ac_material_far_tap_exists_on_case30_development_evidence": "PASS",
+    "strict_luo_formal": "NOT_ESTABLISHED",
+    "integrated_kocuk_luo_formal": "NOT_ESTABLISHED",
+    "final_spatial_certificate_formal": "NOT_ESTABLISHED",
+    "valid_sub_one_percent_formal_interval": "NOT_ESTABLISHED",
+    "formal_missing_dual_leaves_zero": "NOT_ESTABLISHED",
+    "formal_original_ac_materiality_and_far_tap": "NOT_ESTABLISHED",
+    "formal_nonenumeration": "NOT_ESTABLISHED",
+    "case_closure": "FAIL",
+    "project_completion": "FAIL"
+  },
+  "campaign_stop": {
+    "minimum_12_hour_exception_used": true,
+    "exception_type": "REPRODUCED_AND_REPOSITORY_AUDITED_TRUE_BLOCKERS",
+    "basis": "Two V7 FORMAL factors reproduce reference defects; two selector-free arms reproduce insufficient lower-bound closure; the one-shot spatial backup fails its frozen AC release certificate; the maximum nonenumerative fractional order is already executed; and all audited alternative networks fail realism, value, or prior release gates.",
+    "no_open_ended_tuning_or_factor_search": true,
+    "no_compute_burn_to_fill_time": true,
+    "not_a_completion_claim": true
+  },
+  "next_scientifically_eligible_work": {
+    "kind": "NEW_INDEPENDENT_CASE_FAMILY_OR_NEW_PROVED_ALGORITHM_ONLY",
+    "case_route": "Freeze a genuinely independent 13-position, 2.5-degree, zero-cost-PST scenario family before screening, then require far-tap, physical-value, compatibility, and information-firewall gates before any heavy M.",
+    "algorithm_route": "Complete the Luo Algorithms 3/4 mapping, validity proof, tests, and new protocol before opening any publication factor.",
+    "currently_frozen_input_or_implementation_available": false
+  },
+  "documentation": [
+    "docs/current_mathematical_model.md",
+    "docs/project_log/2026-07-06-evidence-and-roadmap.md"
+  ]
+}

@@ -5327,3 +5327,46 @@ claim scope is now:
 \text{material certified far-tap original-AC value, but failed formal-AC
 release and no formal decomposition closure.}
 \]
+
+### Exhaustion boundary for the current theory-pure 13-position campaign
+
+For the active two-PST problem, the exact fractional re-anchor order satisfies
+
+\[
+ r_f\le P-1=1,\qquad
+ N_{\rm face}(1)=1+13+13=27.
+\]
+
+All 27 strictly fractional rows were generated in the frozen
+fractional-only arm. Setting \(r_f=2\) would fix both selector blocks and
+produce \(13^2=169\) pure tap points. It is therefore a Cartesian truth
+construction, not a permitted nonenumerative continuation. Global pOBBT,
+all-\(y\) leaf rows, current-master baselines, and the inherited-partition
+CGLP are already active; the remaining gap cannot honestly be described as a
+missing invocation of those mechanisms.
+
+The optional perspective prepass is also not an untested theory object. Its
+prior case30 gate completed six rounds, 30 scenario rows, and six complete
+ambiguity bundles without moving the lower bound from
+\(4203.7950254764\). It remains a valid acceleration, but repeating it after
+the current factor outcomes would be a retune of a closed mechanism.
+
+Luo--Mehrotra Algorithms 3--4 define a different, complete pure-cutting-plane
+oracle: parametric and cone-supporting inequalities must solve each
+second-stage MICP to the required objective before aggregation. The current
+pOBBT and all-\(y\) supports are valid globally parameterized inequalities,
+but they are not a complete implementation of that oracle or its finite
+convergence proof for the nonconvex PST--AC spatial formulation. Such a path
+would be a new algorithm and requires a fresh mapping, validity proof,
+regression suite, and frozen protocol. It is not enabled or claimed in the
+current model.
+
+The resulting evidence boundary is strict. Case14's realistic four-PST
+formal M row selects zero and leaves a \(26.35\%\) gap; its independent far
+tap is original-AC infeasible. Case57's realistic two-PST physical screens
+return two `NO_GO` decisions. Legacy case118 uses \(1^\circ\), not
+\(2.5^\circ\), positions and its far B2 incumbent improves zero by only
+\(0.482741\%\). Therefore no audited alternative currently satisfies the
+joint realistic-range, far-tap, material-value, firewall, and full-certificate
+requirements. Manifest V5 records this as a reproduced blocker, not a case or
+project completion claim.
