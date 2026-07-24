@@ -1,0 +1,188 @@
+{
+  "schema_version": "case30_13tap_b2_global_lb_diagnostic_preregistration_v1",
+  "status": "FROZEN_BEFORE_B2_GLOBAL_LB_DIAGNOSTIC",
+  "preregistered_at_utc": "2026-07-24T03:32:51Z",
+  "campaign": "DEVELOPMENT_CERTIFIED_CUT_STRENGTH_DIAGNOSTICS",
+  "claim_scope": "same-factor B2 global relaxation threshold diagnostic only",
+  "experiment_question": "On the already consumed 12.25-percent DEVELOPMENT factor, can the independent factorized B2 MISOCP prove a global lower bound of at least 6397.165880054511 without reading any M result, incumbent, upper bound, cut, oracle, checkpoint, or state?",
+  "evidence_gap_addressed": "The certified S-star point diagnostic is blocked because the exact historical inherited partition was not persisted. B2 is the preregistered second-priority diagnostic for the unvisited-tap and base-selector relaxation layer; it does not replace S-star or diagnose the leaf-cut family.",
+  "why_compute_is_justified": "One bounded B2 solve can separate a base global-relaxation limitation from a transfer-only explanation on the exact consumed factor. A registered best-bound threshold permits an early exact stop when the question is answered, while a three-hour cap prevents open-ended tuning.",
+  "theory_boundary": {
+    "preserved": [
+      "zero-cost PST tap is a first-stage discrete variable",
+      "two PSTs use independent 13-position one-hot blocks at 2.5 degrees per position",
+      "the direct B2 model is the existing factorized per-PST MISOCP with parameterized OBBT",
+      "the original AC recovery, if an incumbent exists, uses the selected discrete tap only",
+      "the analytical Cartesian cardinality 169 may be reported but no tap-vector product is materialized"
+    ],
+    "not_tested": [
+      "S-old versus certified S-star on the inherited partition",
+      "strict Luo or integrated Kocuk-Luo closure",
+      "final spatial certification",
+      "FORMAL evidence or case closure",
+      "new cut families, interaction lifts, or encoding changes"
+    ],
+    "forbidden": [
+      "no selector heuristic, fallback, recovery row, penalty tuning, or adaptive reference",
+      "no old M incumbent, upper bound, lower bound, gap, tap, cut, oracle, or checkpoint",
+      "no old upper bound as cutoff and no warm start",
+      "no 14.70-percent holdout read",
+      "no B1 or explicit enumeration of the 169 tap pairs"
+    ]
+  },
+  "consumed_development_factor": {
+    "source_protocol_path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+    "source_protocol_sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+    "scientific_role_for_this_diagnostic": "CONSUMED_DEVELOPMENT_FACTOR_NOT_FORMAL",
+    "total_load_share": 0.1225,
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "optimizer_scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "degrees_per_tap": 2.5,
+    "direct_tap_cost": 0.0
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "decision_threshold": {
+    "target_lower_bound": 6397.165880054511,
+    "solver_best_bound_stop": 6397.166880054511,
+    "best_bound_stop_margin": 0.001,
+    "pass": "a final solver-backed B2 lower bound is at least the target",
+    "no_go": "a final feasible B2 relaxation incumbent is strictly below the target",
+    "partial": "the certified B2 optimum interval still straddles the target, the final solver summary is absent, or an incompatible numerical/runtime error occurs",
+    "interpretation": "PASS says the base factorized relaxation can support the five-percent threshold; NO_GO says its own optimum is below the threshold; neither result is an S-star or cut-family conclusion"
+  },
+  "solver_budget": {
+    "total_decision_budget_seconds": 10800.0,
+    "pobbt_time_limit_seconds": 1800.0,
+    "misocp_time_limit_seconds": 8400.0,
+    "ac_recovery_time_limit_seconds": 300.0,
+    "unallocated_runtime_overhead_seconds": 300.0,
+    "pobbt_time_is_included": true,
+    "threads": 4,
+    "relative_gap_tolerance": 0.0001,
+    "solver": "GUROBI",
+    "miqcp_method": 1,
+    "feasibility_tolerance": 1e-08,
+    "integrality_tolerance": 1e-08,
+    "optimality_tolerance": 1e-08
+  },
+  "stopping_rule": {
+    "success": "stop when Gurobi BestBdStop reaches target plus the registered numerical margin; archive the final best bound even if no incumbent exists",
+    "no_go": "stop on ordinary optimality/gap termination if the final feasible relaxation incumbent is below target",
+    "wall": "stop after 1800 seconds of pOBBT plus at most 8400 MISOCP seconds and 300 AC-recovery seconds",
+    "uncertain": "archive PARTIAL_B2_THRESHOLD_INTERVAL_UNRESOLVED at the wall limit; do not retry, retune, or open an adaptive search",
+    "bound_only_certificate": "a final Gurobi best bound may answer PASS without an incumbent; benchmark and AC fields must remain null and the result may not be called a complete comparator"
+  },
+  "information_firewall": {
+    "runtime_may_read": [
+      "this hash-locked B2 protocol",
+      "the sanitized 12.25-percent source-factor protocol",
+      "the frozen physical protocol and public PGLib case30 network",
+      "the hash-locked factorized B2, pOBBT, scenario, and checkpoint code"
+    ],
+    "runtime_may_not_read": [
+      "any M result, checkpoint, adjudication, trajectory, tap, objective, LB, UB, gap, cut, oracle, touch set, or state",
+      "the 14.70-percent holdout protocol or factor",
+      "any TRAIN truth, exhaustive tap audit, or materialized 169-vector list"
+    ],
+    "runtime_loads_m_result": false,
+    "runtime_loads_m_checkpoint": false,
+    "runtime_loads_old_upper_bound": false,
+    "runtime_uses_old_upper_bound_as_cutoff": false,
+    "runtime_uses_warm_start": false,
+    "runtime_loads_14p70_holdout": false,
+    "runtime_materializes_cartesian_tap_vectors": false,
+    "initial_strategy": "none; solve the independent factorized B2 model from its own presolve"
+  },
+  "checkpoint_interval_seconds": 30.0,
+  "artifacts": {
+    "result": "results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.json",
+    "checkpoint": "results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.checkpoint.json",
+    "solver_log": "results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.gurobi.log",
+    "result_sha256": "results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.sha256"
+  },
+  "runner": {
+    "path": "experiments/run_case30_13tap_b2_global_lb_diagnostic.py",
+    "sha256": "da232a75de6fc5a87b0d9904ce4fa274c453b453d4b868d869aa2c1dbd799ce0"
+  },
+  "implementation_parent_commit": "63218070d5c46c9d897bb45d70519c9b24ebd40c",
+  "frozen_inputs": [
+    {
+      "path": "experiments/case30_b2_global_lb_gate.py",
+      "sha256": "8097f2f9ba6da15d9dd963e71babcae36915b3a80686b3c7360336bb55c7683d"
+    },
+    {
+      "path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+      "sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_bounds.py",
+      "sha256": "cf532d7d944e57888d172c4627a811c6c144f13c008a06dcb285e43c93781bdf"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199"
+    },
+    {
+      "path": "src/pst_decomp/parametric_obbt.py",
+      "sha256": "0c7995d3f60a335d25489346c594ef9ebd7e4fbe50f16e2ccd8ee792442d34ad"
+    },
+    {
+      "path": "src/pst_decomp/matpower_direct_disjunction.py",
+      "sha256": "2590f47b32309160651b1cb76056c95d813d267633c22dbc66cac5c37205882e"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "29ac72a271050f026a7657b6c026ba431d95bf3bb9722225666d1b01a5166e4a"
+    }
+  ],
+  "post_result_authority": {
+    "S_star_conclusion_authorized": false,
+    "new_cut_family_authorized": false,
+    "new_case_authorized": false,
+    "formal_holdout_execution_authorized": false,
+    "case_closure_claimed": false,
+    "project_completion_claimed": false
+  }
+}

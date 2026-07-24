@@ -517,6 +517,8 @@ def run_pglib_publication_benchmark(
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
     direct_ac_time_limit_seconds: float = 60.0,
+    direct_solver_log_path: str | None = None,
+    direct_best_bound_stop: float | None = None,
     direct_relative_gap_tolerance: float = 1e-6,
     direct_pobbt_time_limit_seconds: float | None = None,
     baseline_ac_time_limit_seconds: float = 300.0,
@@ -686,6 +688,14 @@ def run_pglib_publication_benchmark(
                 resource_profile.direct_maximum_concurrent_threads
             ),
         })
+        if direct_solver_log_path is not None:
+            configuration["direct_solver_log_path"] = (
+                direct_solver_log_path
+            )
+        if direct_best_bound_stop is not None:
+            configuration["direct_best_bound_stop"] = float(
+                direct_best_bound_stop
+            )
     if (
         "B0" in selected_methods
         and not scenario_configuration.is_deterministic_default
@@ -983,6 +993,8 @@ def run_pglib_publication_benchmark(
             ),
             luo_relative_gap_tolerance=luo_gap_tolerance,
             direct_relative_gap_tolerance=direct_gap_tolerance,
+            direct_solver_log_path=direct_solver_log_path,
+            direct_best_bound_stop=direct_best_bound_stop,
             branching_certificate_wall_fraction=(
                 branching_certificate_wall_fraction
             ),
@@ -1309,6 +1321,8 @@ def _run_method(
     fractional_reanchor_interaction_order=None,
     luo_relative_gap_tolerance=1e-6,
     direct_relative_gap_tolerance=1e-6,
+    direct_solver_log_path=None,
+    direct_best_bound_stop=None,
     branching_certificate_wall_fraction=0.0,
 ):
     if method == "B0":
@@ -1368,6 +1382,10 @@ def _run_method(
                 direct_ac_solver_threads_per_worker
             ),
         }
+        if direct_solver_log_path is not None:
+            direct_kwargs["solver_log_path"] = direct_solver_log_path
+        if direct_best_bound_stop is not None:
+            direct_kwargs["best_bound_stop"] = direct_best_bound_stop
         if _is_deterministic_scenario_arguments(
             scenario_load_multipliers,
             nominal_probabilities,

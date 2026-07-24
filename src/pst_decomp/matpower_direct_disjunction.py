@@ -121,6 +121,8 @@ def solve_matpower_direct_disjunction(
     *,
     ac_time_limit_seconds: float,
     time_limit_seconds: float = 300.0,
+    solver_log_path: str | None = None,
+    best_bound_stop: float | None = None,
     misocp_solver_threads: int = 1,
     ac_parallel_workers: int = 1,
     ac_parallel_backend: DirectACParallelBackend = "auto",
@@ -148,6 +150,21 @@ def solve_matpower_direct_disjunction(
         )
     if relative_gap_tolerance < 0.0:
         raise ValueError("direct-disjunction gap tolerance must be nonnegative")
+    if solver_log_path is not None and (
+        not isinstance(solver_log_path, str)
+        or not solver_log_path.strip()
+    ):
+        raise ValueError(
+            "direct-disjunction solver log path must be a nonempty string"
+        )
+    if best_bound_stop is not None and (
+        isinstance(best_bound_stop, bool)
+        or not isinstance(best_bound_stop, (int, float))
+        or not math.isfinite(float(best_bound_stop))
+    ):
+        raise ValueError(
+            "direct-disjunction best-bound stop must be finite"
+        )
     misocp_threads = _normalise_positive_integer(
         misocp_solver_threads,
         label="direct-disjunction MISOCP solver threads",
@@ -218,19 +235,29 @@ def solve_matpower_direct_disjunction(
         )
     )
     solve_start = time.perf_counter()
+    solve_options = {
+        "TimeLimit": misocp_time_limit,
+        "MIPGap": float(relative_gap_tolerance),
+        "FeasibilityTol": 1e-8,
+        "IntFeasTol": 1e-8,
+        "OptimalityTol": 1e-8,
+        "MIQCPMethod": 1,
+        "MIPFocus": 1,
+        "Presolve": 2,
+        "Threads": misocp_threads,
+        "OutputFlag": 1 if solver_log_path is not None else 0,
+    }
+    if solver_log_path is not None:
+        solve_options.update({
+            "LogFile": solver_log_path,
+            "LogToConsole": 0,
+        })
+    if best_bound_stop is not None:
+        solve_options["BestBdStop"] = float(best_bound_stop)
     model.problem.solve(
         solver="GUROBI",
         verbose=False,
-        TimeLimit=misocp_time_limit,
-        MIPGap=float(relative_gap_tolerance),
-        FeasibilityTol=1e-8,
-        IntFeasTol=1e-8,
-        OptimalityTol=1e-8,
-        MIQCPMethod=1,
-        MIPFocus=1,
-        Presolve=2,
-        Threads=misocp_threads,
-        OutputFlag=0,
+        **solve_options,
     )
     solve_wall = time.perf_counter() - solve_start
     layout = study.selector_layout

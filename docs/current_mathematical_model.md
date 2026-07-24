@@ -5545,3 +5545,67 @@ perspective model, or a nonenumerative physics-aware cycle-aggregate/cross-PST
 interaction cut with global-validity proof and a strict separation example
 against the additive one-hot family. None is mixed into the current
 \(S_{\rm old}\)-versus-\(S^\star\) gate.
+
+### Independent B2 global-lower-bound diagnostic on the consumed factor
+
+The missing inherited partition prevents the registered case30
+\(S_{\rm old}\)-versus-\(S^\star\) calculation, but it does not authorize
+reconstructing that partition or changing cut families. The explicitly
+second-priority diagnostic instead asks a different question on the already
+consumed `12.25%` DEVELOPMENT factor:
+
+\[
+ \min\{Q_{\rm B2}(y,x): y\in
+ \Delta_{13}\times\Delta_{13},\ x\in\mathcal X_{\rm B2}(y)\}.
+\]
+
+Here B2 is the existing direct factorized MISOCP with pOBBT, two independent
+13-position one-hot blocks, zero tap cost, and \(2.5^\circ\) per position.
+It has 26 selector binaries. The analytical count \(13^2=169\) is metadata;
+the solver path does not construct a list of tap pairs and does not call B1.
+The phase shift remains the already implemented affine one-hot image, not a
+new variable or strengthening.
+
+Let \([L_{\rm B2},U_{\rm B2}]\) be the solver's global best bound and best
+feasible relaxation incumbent, with either endpoint possibly absent. The
+frozen target is
+
+\[
+ T=6397.165880054511.
+\]
+
+The decision rule is interval-valid:
+
+\[
+\begin{array}{ll}
+L_{\rm B2}\ge T
+  &\Rightarrow \texttt{PASS\_B2\_GLOBAL\_LB\_AT\_LEAST\_TARGET},\\
+U_{\rm B2}<T
+  &\Rightarrow \texttt{NO\_GO\_B2\_GLOBAL\_RELAXATION\_BELOW\_TARGET},\\
+\text{otherwise}
+  &\Rightarrow \texttt{PARTIAL\_B2\_THRESHOLD\_INTERVAL\_UNRESOLVED}.
+\end{array}
+\]
+
+For minimization, a final Gurobi best bound alone is a valid PASS certificate
+even when no incumbent has yet been produced. In that bound-only case the
+benchmark and AC fields remain null, and the result is not a complete B2
+comparator. The registered `BestBdStop` is \(T+10^{-3}\), so the solve may
+stop as soon as the scientific question is certified rather than spend the
+remaining budget improving an irrelevant gap.
+
+The total decision budget is 10,800 seconds: 1,800 seconds for pOBBT, 8,400
+seconds for the MISOCP, 300 seconds for AC recovery if an incumbent exists,
+and 300 seconds of overhead, with four solver threads and relative-gap
+tolerance \(10^{-4}\). A 30-second checkpoint records elapsed time, stage,
+LB/UB/gap, node counts, and certificate state from the native solver log.
+The runtime reads only the hash-locked protocol, sanitized consumed factor,
+public case30 network, and frozen B2 implementation. It reads no M result,
+tap, cut, LB/UB, checkpoint, oracle, warm start, old cutoff, TRAIN truth, or
+`14.70%` holdout.
+
+This diagnostic localizes only the base selector/global-relaxation layer. It
+does not produce \(S^\star\), assess inherited-leaf expressivity, run strict
+Luo or integrated Kocuk--Luo, open FORMAL evidence, or authorize a new
+encoding/cut family/case. Those conclusions remain blocked until their own
+registered evidence exists.

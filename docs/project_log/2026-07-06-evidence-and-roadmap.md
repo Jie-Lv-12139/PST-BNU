@@ -7794,3 +7794,54 @@ large run for a valid decomposition.
   No solver, fixed-`y` reconstruction, CGLP, B2, new case, or tap product was
   launched. The only authorized continuation remains loading and
   identity-checking an already-existing externally supplied exact snapshot.
+
+## 2026-07-24 Case30 Independent B2 Global-LB Diagnostic Freeze
+
+- With exact-partition recovery exhausted, the preregistered second-priority
+  question is now executable without repeating either completed fixed-`y`
+  Kocuk solve: can the existing factorized B2 relaxation prove
+  `LB >= 6397.165880054511` on the already consumed `12.25%` DEVELOPMENT
+  factor?
+- This fills only the unvisited-tap/base-selector evidence gap. It cannot
+  replace the frozen challenger calculation, so it produces no `S_old`,
+  `S*_L`, `S*_U`, expressivity loss, separation loss, or conclusion about the
+  inherited leaf-dual/CGLP family.
+- The physical and discrete inputs are unchanged: public case30, PST branches
+  `(0,5)`, zero tap cost, 13 positions `-6,...,6`, and `2.5 deg` per position.
+  B2 uses two independent one-hot blocks with 26 binaries. It records the
+  analytical cardinality 169 but neither materializes the Cartesian tap list
+  nor invokes B1.
+- The computation is worth one bounded run because either endpoint is
+  decisive. A final global best bound at least the threshold establishes that
+  the base factorized relaxation can support the 5% target; any feasible B2
+  relaxation incumbent below the threshold proves that B2's own optimum lies
+  below it. An interval still straddling the threshold is `PARTIAL`, with no
+  retry, retune, or adaptive search.
+- The hash-locked budget is 10,800 seconds total: `1800 s` pOBBT,
+  `8400 s` MISOCP, `300 s` optional AC recovery, `300 s` overhead, four
+  threads, and relative MIP gap `1e-4`. The registered Gurobi `BestBdStop` is
+  `6397.166880054511`, allowing an exact early stop after the LB question is
+  answered. Native solver logs and 30-second checkpoints persist LB, incumbent,
+  gap, nodes, stage, and certificate state.
+- The information firewall excludes every M result/checkpoint/tap/cut/oracle/
+  LB/UB/state, old UB cutoff, warm start, TRAIN truth, exhaustive tap audit,
+  and the unused `14.70%` holdout. The runner reconstructs the consumed factor
+  from its sanitized source protocol and verifies factor and scenario
+  fingerprints before solving.
+- A bound-only PASS is deliberately supported: if `BestBdStop` fires before
+  the first incumbent, the final Gurobi best bound is archived, while
+  benchmark and AC fields remain null and the row is explicitly not a
+  complete comparator. A case5 solver-backed trigger smoke reproduced this
+  path with final bound `14941.4176891` and no incumbent; a normal case5 smoke
+  retained the existing B2 result and generated a parser-compatible log.
+- The parser, protocol, firewall, solver-option threading, factorized-model,
+  and publication-benchmark regressions pass `66/66` tests. Two legacy
+  direct-disjunction assertions were made invariant to numerically tied tap
+  representatives by checking the selected tap's fixed-root LB rather than
+  an arbitrary exact tap identity; no solver model, objective, constraint, or
+  stopping rule changed.
+- Protocol:
+  `experiments/case30_13tap_b2_global_lb_diagnostic_preregistration.json`,
+  SHA-256 `a5f577f3...112c5b4`. It is frozen before the heavy solve and grants
+  no authority for a new cut family, new case, FORMAL holdout, case closure,
+  or project completion.

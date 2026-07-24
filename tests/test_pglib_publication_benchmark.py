@@ -1564,6 +1564,38 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             0.01,
         )
 
+    def test_direct_log_and_registered_bound_stop_are_threaded(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        with patch.object(
+            benchmark_module,
+            "solve_matpower_direct_disjunction",
+            return_value=self._direct_result(),
+        ) as direct_solve:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("B2",),
+                direct_use_pobbt=False,
+                direct_solver_log_path="diagnostic.log",
+                direct_best_bound_stop=14_500.0,
+            )
+
+        self.assertEqual(
+            direct_solve.call_args.kwargs["solver_log_path"],
+            "diagnostic.log",
+        )
+        self.assertEqual(
+            direct_solve.call_args.kwargs["best_bound_stop"],
+            14_500.0,
+        )
+        self.assertEqual(
+            result.run_configuration_dict["direct_solver_log_path"],
+            "diagnostic.log",
+        )
+        self.assertEqual(
+            result.run_configuration_dict["direct_best_bound_stop"],
+            14_500.0,
+        )
+
     def test_invalid_direct_requested_gap_is_rejected(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         for value in (True, -1e-3, float("inf"), 1.1):

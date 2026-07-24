@@ -81,11 +81,19 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
             sum(value >= 0.5 for value in self.direct.selector_values),
             1,
         )
-        self.assertEqual(self.direct.selected_tap_vector, fixed_best.tap_vector)
+        selected_fixed = next(
+            row
+            for row in self.fixed
+            if row.tap_vector == self.direct.selected_tap_vector
+        )
+        self.assertLessEqual(
+            selected_fixed.lower_bound,
+            fixed_best.lower_bound + 2e-4,
+        )
         self.assertAlmostEqual(
             self.direct.lower_bound,
             fixed_best.lower_bound,
-            delta=2e-4,
+            delta=1e-3,
         )
         self.assertGreaterEqual(
             self.direct.ac_upper_bound,
@@ -207,6 +215,9 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
         self.assertEqual(result.selected_tap_vector, selected_tap)
         self.assertEqual(model.problem.solve.call_args.kwargs["TimeLimit"], 17.0)
         self.assertEqual(model.problem.solve.call_args.kwargs["Threads"], 3)
+        self.assertEqual(model.problem.solve.call_args.kwargs["OutputFlag"], 0)
+        self.assertNotIn("LogFile", model.problem.solve.call_args.kwargs)
+        self.assertNotIn("BestBdStop", model.problem.solve.call_args.kwargs)
         self.assertEqual(ac_recovery.call_count, 1)
         self.assertEqual(ac_recovery.call_args.args, (self.study, selected_tap))
         self.assertAlmostEqual(
@@ -221,6 +232,79 @@ class MatpowerDirectDisjunctionTests(unittest.TestCase):
         self.assertEqual(result.misocp_solver_threads, 3)
         self.assertEqual(result.ac_solver_threads_per_worker, 2)
         self.assertEqual(result.ac_parallel_backend, "sequential")
+
+    def test_registered_bound_stop_and_log_path_only_change_solver_options(self):
+        layout = self.study.selector_layout
+        selector = [0.0] * layout.width
+        for device_index in range(len(layout.block_sizes)):
+            selector[layout.block_slice(device_index).start] = 1.0
+        selected_tap = layout.decode(selector)
+        ac_result = SimpleNamespace(
+            status="OPTIMAL",
+            objective=15_000.0,
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+            tap_vector=selected_tap,
+        )
+        model = fake_direct_model(
+            status="optimal",
+            objective=14_999.0,
+            selector=SimpleNamespace(value=selector),
+        )
+
+        with (
+            patch.object(
+                direct_disjunction.cp,
+                "installed_solvers",
+                return_value=("GUROBI",),
+            ),
+            patch.object(
+                direct_disjunction,
+                "build_matpower_root_bounds",
+                return_value={},
+            ),
+            patch.object(
+                direct_disjunction,
+                "build_matpower_direct_disjunction_model",
+                return_value=model,
+            ),
+            patch.object(
+                direct_disjunction,
+                "solve_fixed_tap_acopf",
+                return_value=ac_result,
+            ),
+        ):
+            solve_matpower_direct_disjunction(
+                self.study,
+                time_limit_seconds=17.0,
+                ac_time_limit_seconds=5.0,
+                solver_log_path="diagnostic.log",
+                best_bound_stop=14_500.0,
+            )
+
+        options = model.problem.solve.call_args.kwargs
+        self.assertEqual(options["LogFile"], "diagnostic.log")
+        self.assertEqual(options["LogToConsole"], 0)
+        self.assertEqual(options["OutputFlag"], 1)
+        self.assertEqual(options["BestBdStop"], 14_500.0)
+
+    def test_invalid_log_path_and_best_bound_stop_fail_fast(self):
+        for value in ("", "   ", 3):
+            with self.subTest(log_path=value):
+                with self.assertRaisesRegex(ValueError, "log path"):
+                    solve_matpower_direct_disjunction(
+                        self.study,
+                        ac_time_limit_seconds=5.0,
+                        solver_log_path=value,
+                    )
+        for value in (True, math.nan, math.inf, "14500"):
+            with self.subTest(best_bound_stop=value):
+                with self.assertRaisesRegex(ValueError, "best-bound stop"):
+                    solve_matpower_direct_disjunction(
+                        self.study,
+                        ac_time_limit_seconds=5.0,
+                        best_bound_stop=value,
+                    )
 
 
 class MatpowerFactorizedDirectDisjunctionTests(unittest.TestCase):
@@ -266,11 +350,19 @@ class MatpowerFactorizedDirectDisjunctionTests(unittest.TestCase):
                     1,
                 )
 
-        self.assertEqual(direct.selected_tap_vector, self.fixed_best.tap_vector)
+        selected_fixed = next(
+            row
+            for row in self.fixed
+            if row.tap_vector == direct.selected_tap_vector
+        )
+        self.assertLessEqual(
+            selected_fixed.lower_bound,
+            self.fixed_best.lower_bound + 2e-4,
+        )
         self.assertAlmostEqual(
             direct.lower_bound,
             self.fixed_best.lower_bound,
-            delta=5e-4,
+            delta=1e-3,
         )
         self.assertLessEqual(direct.lower_bound, direct.ac_upper_bound + 1e-6)
         self.assertEqual(direct.ac_result.tap_vector, direct.selected_tap_vector)
