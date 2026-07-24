@@ -7720,3 +7720,25 @@ large run for a valid decomposition.
   materialization. Only a nonenumerative, globally valid physics-aware
   interacting/cycle-aggregate cut with strict separation from the additive
   one-hot family would be eligible after `S*_U<T` is certified.
+
+## 2026-07-24 Case30 Optimal-Separation Input Gate Result
+
+- The hash-locked DEVELOPMENT input gate verifies the historical iteration-20
+  facts exactly: challenger `(5,-3)`, current master envelope
+  `6065.593761424793`, and fixed-`y` spatial lower bound
+  `6758.672137374275`.
+- Six explicit historical candidates were audited: the fractional-only result
+  and checkpoint, dual-recipient V7 result and checkpoint, and later-round
+  trace result and checkpoint. All exist and are SHA-256 recorded. None
+  contains a complete leaf record with `leaf_id`, `partition_bounds`,
+  production cut, and the local rows needed to rebuild the inherited CGLP.
+  The complete persisted partition-record count is zero.
+- The gate therefore returns
+  `PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION`. It launches no leaf
+  conic solve, no CGLP, no fixed-`y` Kocuk reconstruction, no B2 diagnostic,
+  and no new case. `S_old`, `S*_L`, `S*_U`, both lift intervals, all case30
+  residuals, and the strength-increase flag remain null.
+- This is a state-retention blocker, not evidence that the family is weak or
+  strong. Neither `S*>=T` nor `S*<T` is claimed, and the encoding/new-family
+  branch remains closed. Result SHA-256 is
+  `cb207171...04bc7f02`.

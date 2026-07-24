@@ -1,0 +1,105 @@
+{
+  "blocker": "The frozen historical artifacts retain iteration-level bounds and counts but no complete leaf record containing leaf_id, partition_bounds, production cut, and required local rows. The preregistration forbids a fixed-y Kocuk rerun merely to reconstruct that state.",
+  "candidate_artifact_audit": [
+    {
+      "complete_partition_record_count": 0,
+      "exists": true,
+      "partition_related_key_paths": [],
+      "path": "results/experiments/case30_13tap_fractional_only_preflight_v1.json",
+      "sha256": "6f3076bbf0fda74ba4bf5f6e70722935d541eeda6ebbab0b636d86c21e31bc05"
+    },
+    {
+      "complete_partition_record_count": 0,
+      "exists": true,
+      "partition_related_key_paths": [],
+      "path": "results/experiments/case30_13tap_fractional_only_preflight_v1.checkpoint.json",
+      "sha256": "453a5e08ff60edefacbafa1c6bb4b970e1e5c745f7bab2284c2155dc80b6b508"
+    },
+    {
+      "complete_partition_record_count": 0,
+      "exists": true,
+      "partition_related_key_paths": [],
+      "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.json",
+      "sha256": "e63e476e59fde1d700cf4a828cdb4c7875ffa921a1c42fb8c96f4191715fd641"
+    },
+    {
+      "complete_partition_record_count": 0,
+      "exists": true,
+      "partition_related_key_paths": [],
+      "path": "results/experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_v1.checkpoint.json",
+      "sha256": "7025d5933c2aeefdb30aa111534c8042e802681a4b70968e4d8a0f2182906c0a"
+    },
+    {
+      "complete_partition_record_count": 0,
+      "exists": true,
+      "partition_related_key_paths": [],
+      "path": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.json",
+      "sha256": "5d3863177338ad55f80995ba9c8b9bf2818fa1b7195a9f6e0bdacb8e4178f9bd"
+    },
+    {
+      "complete_partition_record_count": 0,
+      "exists": true,
+      "partition_related_key_paths": [],
+      "path": "results/experiments/case30_13tap_dual_recipient_v7_later_round_trace_v1.checkpoint.json",
+      "sha256": "a93201da06e5da7da35a2791174d339845c77a11af55de01ef846c120bb08471"
+    }
+  ],
+  "claim_scope": "input-retention gate for pointwise certified optimal separation; no family-strength conclusion",
+  "classification": {
+    "case_complete": false,
+    "family_structurally_insufficient_at_challenger": null,
+    "family_sufficient_at_challenger": null,
+    "implementation_separation_problem": null,
+    "project_complete": false,
+    "theory_conclusion_allowed": false
+  },
+  "complete_partition_record_count": 0,
+  "frozen_facts_verified": {
+    "challenger_tap_vector": [
+      5,
+      -3
+    ],
+    "final_iteration": 20,
+    "fixed_y_spatial_lower_bound": 6758.672137374275,
+    "master_envelope": 6065.593761424793
+  },
+  "next_authorized_action": "load an already-existing exact snapshot if one is supplied; do not reconstruct it with a fixed-y rerun",
+  "observed_at_utc": "2026-07-24T02:23:42.435686+00:00",
+  "partition_snapshot_found": false,
+  "protocol": {
+    "path": "experiments/case30_certified_optimal_cut_separation_development_preregistration.json",
+    "sha256": "4d54d6cf893982da9d10c55cbfe98c254f2509d6dc17ed480c2af64bba16c46d"
+  },
+  "required_ablation": {
+    "certified_lift_lower_bound": null,
+    "certified_lift_upper_bound": null,
+    "certified_master_lift_lower_bound": null,
+    "certified_master_lift_upper_bound": null,
+    "current_master_envelope_e": 6065.593761424793,
+    "cut_strength_increased": null,
+    "master_envelope_non_decrease": null,
+    "production_partition_cglp_support_s_old": null,
+    "s_star_lower_bound": null,
+    "s_star_upper_bound": null
+  },
+  "required_certificates": {
+    "cglp_residual": null,
+    "cone_residual": null,
+    "expressivity_loss_interval": null,
+    "globally_valid_all_y": null,
+    "implementation_separation_loss_interval": null,
+    "optimality_gap": null,
+    "source_weak_duality_residual": null,
+    "stationarity_residual": null
+  },
+  "schema_version": "case30-certified-optimal-cut-separation-development-result-v1",
+  "solver_execution": {
+    "b2_global_lb_launched": false,
+    "cglp_solve_launched": false,
+    "fixed_y_kocuk_rerun_launched": false,
+    "leaf_conic_solve_launched": false,
+    "new_case_launched": false,
+    "tap_cartesian_product_materialized": false
+  },
+  "status": "PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION"
+}

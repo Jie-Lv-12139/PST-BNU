@@ -5484,6 +5484,14 @@ partition is forbidden. Until the exact snapshot is found, case30 is
 `PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION`; no conclusion about
 family sufficiency or insufficiency follows.
 
+The hash-locked input gate audited six historical result/checkpoint candidates,
+found zero complete persisted partition records, and launched no solver.
+Its result is
+`PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION` with SHA-256
+`cb207171...04bc7f02`. Consequently \(S_{\rm old}\),
+\([S^\star_L,S^\star_U]\), and the case30 lift fields remain undefined rather
+than being imputed from \(E\) or \(L_{\rm sp}\).
+
 If a future exact snapshot proves \(S^\star_U<T\), changing only the PST
 encoding is not a strengthening. For one PST, one-hot and complete
 cumulative/unary encodings are linearly invertible, so a complete affine-row
