@@ -32,6 +32,15 @@ MODEL_IDENTITY_AMENDMENT = (
 MODEL_IDENTITY_AMENDMENT_HASH = MODEL_IDENTITY_AMENDMENT.with_suffix(
     ".sha256"
 )
+PARTITION_RECOVERY_AUDIT = (
+    ROOT
+    / "results"
+    / "experiments"
+    / "case30_certified_optimal_cut_separation_partition_recovery_audit_v1.json"
+)
+PARTITION_RECOVERY_AUDIT_HASH = PARTITION_RECOVERY_AUDIT.with_suffix(
+    ".sha256"
+)
 
 
 class Case30CertifiedOptimalCutSeparationProtocolTests(
@@ -189,6 +198,70 @@ class Case30CertifiedOptimalCutSeparationProtocolTests(
             payload["conditional_theory_boundary"][
                 "implementation_before_activation_forbidden"
             ]
+        )
+        self.assertTrue(all(
+            value is False
+            for value in payload["execution"].values()
+        ))
+
+    def test_partition_recovery_audit_rejects_nonidentical_snapshots(self):
+        payload = json.loads(PARTITION_RECOVERY_AUDIT.read_text())
+        recorded = PARTITION_RECOVERY_AUDIT_HASH.read_text().split()[0]
+        actual = hashlib.sha256(
+            PARTITION_RECOVERY_AUDIT.read_bytes()
+        ).hexdigest()
+
+        self.assertEqual(recorded, actual)
+        self.assertEqual(
+            payload["status"],
+            (
+                "PARTIAL_NUMERICAL_BLOCKER_CONFIRMED_AFTER_"
+                "GIT_OBJECT_RECOVERY_AUDIT"
+            ),
+        )
+        self.assertEqual(
+            payload["applies_to"]["protocol_sha256"],
+            hashlib.sha256(PROTOCOL.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            payload["applies_to"]["input_gate_result_sha256"],
+            hashlib.sha256(CASE30_RESULT.read_bytes()).hexdigest(),
+        )
+        required = payload["required_snapshot_identity"]
+        reachable = payload["reachable_history_search"]
+        unreachable = payload["unreachable_object_search"]
+        decision = payload["decision"]
+
+        self.assertEqual(required["pst_branch_indices"], [0, 5])
+        self.assertEqual(required["challenger_tap_vector"], [5, -3])
+        self.assertEqual(
+            reachable["case30_13tap_json_with_partition_marker_count"],
+            0,
+        )
+        self.assertEqual(
+            reachable["exact_required_pst_branch_match_count"],
+            0,
+        )
+        self.assertNotEqual(
+            reachable["candidate_common_pst_branch_indices"],
+            required["pst_branch_indices"],
+        )
+        self.assertNotEqual(
+            reachable["candidate_common_scenario_fingerprint"],
+            required["optimizer_scenario_fingerprint"],
+        )
+        self.assertEqual(
+            unreachable["exact_required_pst_branch_match_count"],
+            0,
+        )
+        self.assertFalse(decision["exact_partition_snapshot_found"])
+        self.assertFalse(decision["s_old_defined"])
+        self.assertFalse(decision["s_star_defined"])
+        self.assertFalse(
+            decision["family_insufficiency_conclusion_allowed"]
+        )
+        self.assertFalse(
+            decision["fixed_y_kocuk_reconstruction_rerun_allowed"]
         )
         self.assertTrue(all(
             value is False

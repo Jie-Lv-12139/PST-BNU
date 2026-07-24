@@ -1,0 +1,119 @@
+{
+  "schema_version": "case30-certified-optimal-cut-separation-partition-recovery-audit-v1",
+  "campaign": "DEVELOPMENT_CERTIFIED_OPTIMAL_SEPARATION",
+  "status": "PARTIAL_NUMERICAL_BLOCKER_CONFIRMED_AFTER_GIT_OBJECT_RECOVERY_AUDIT",
+  "claim_scope": "read-only recovery audit for the exact frozen inherited partition; no cut-family strength conclusion",
+  "audited_at_utc": "2026-07-24T03:15:48Z",
+  "audited_head_before_archive": "80f54ce051726175bb470cb2a7166f92a519ce3e",
+  "branch": "codex/case30-cut-strength-development",
+  "applies_to": {
+    "protocol_path": "experiments/case30_certified_optimal_cut_separation_development_preregistration.json",
+    "protocol_sha256": "4d54d6cf893982da9d10c55cbfe98c254f2509d6dc17ed480c2af64bba16c46d",
+    "input_gate_result_path": "results/experiments/case30_certified_optimal_cut_separation_development_v1.json",
+    "input_gate_result_sha256": "cb2071717ddd1fedc18c0940b25b5d17675a5ef3ce88330b7a1256bf04bc7f02",
+    "model_identity_amendment_path": "experiments/case30_certified_optimal_cut_separation_model_identity_amendment_v1.json",
+    "model_identity_amendment_sha256": "ae5ca7462d3a243fa32dbb8b96021d2dd47be0aee279a3ab05bb1157423c6a46"
+  },
+  "required_snapshot_identity": {
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "challenger_tap_vector": [
+      5,
+      -3
+    ],
+    "optimizer_scenario_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "fixed_y_spatial_lower_bound": 6758.672137374275
+  },
+  "reachable_history_search": {
+    "all_ref_commit_count": 575,
+    "local_branch_count": 20,
+    "remote_tracking_branch_count": 1,
+    "stash_count": 0,
+    "worktree_count": 1,
+    "case30_13tap_json_with_partition_marker_count": 0,
+    "case30_json_leaf_record_candidate_count": 6,
+    "exact_required_pst_branch_match_count": 0,
+    "candidate_common_pst_branch_indices": [
+      0,
+      17
+    ],
+    "candidate_common_scenario_fingerprint": "0cb03171ecba20c9203ce9ce13cf72efa0200b5f7170b588b643a34fe70b98b4",
+    "candidate_taps_are_within": [
+      -1,
+      1
+    ],
+    "candidate_objects": [
+      {
+        "blob": "a9b5a8c3d4800d5ccecf7d4d052497fdcd933e6c",
+        "path": "results/experiments/pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main2600-certreserve400-fractional-pobbt0p2-reanchor-recovery.json"
+      },
+      {
+        "blob": "21f67f159e2ee0da6dc1b4fc4e26e3def63df9df",
+        "path": "results/experiments/pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main2600-certreserve800-fractional-pobbt0p2-balanced-slack-closure.json"
+      },
+      {
+        "blob": "55f100e9681e801dbc96be09c46c118ceff544de",
+        "path": "results/experiments/pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main2600-certreserve800-fractional-pobbt0p2-dual-bound-fresh-reanchor.json"
+      },
+      {
+        "blob": "f7de4fb65cfa443e245dcfd92dce4b9a344a5703",
+        "path": "results/experiments/pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main2600-certreserve800-fractional-pobbt0p2-profile-refine.json"
+      },
+      {
+        "blob": "f27b4163dc3e32e52a37189c94cbc7643182cda2",
+        "path": "results/experiments/pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main4500-certreserve500-fractional-i2-reuse.json"
+      },
+      {
+        "blob": "bf280ea989a69e136e746b5664c6fb5cf9f4048c",
+        "path": "results/experiments/pglib_case30_pst2_congestion_stress_distribution_m_training-n12-s2026080111-rho0p2-main7400-certreserve800-fractional-face1-r1.json"
+      }
+    ],
+    "candidate_rejection": "Every complete case30 leaf-record candidate uses PST branches [0,17], scenario fingerprint 0cb03171..., and only taps in {-1,0,1}; none is the frozen [0,5], 13-position, (5,-3) partition."
+  },
+  "unreachable_object_search": {
+    "unreachable_blob_count": 195,
+    "blob_with_partition_marker_count": 1,
+    "exact_required_pst_branch_match_count": 0,
+    "blob_matching_frozen_fingerprint_or_bound_count": 1,
+    "matching_blob": "457ab82378de6d24590425eb8034914e1186930c",
+    "matching_blob_classification": "an earlier protocol-shaped JSON object listing required fields; it has no leaf records, no top-level PST branch identity, and no persisted partition"
+  },
+  "decision": {
+    "exact_partition_snapshot_found": false,
+    "complete_partition_record_count": 0,
+    "s_old_defined": false,
+    "s_star_defined": false,
+    "cut_strength_increase_defined": false,
+    "family_sufficiency_conclusion_allowed": false,
+    "family_insufficiency_conclusion_allowed": false,
+    "fixed_y_kocuk_reconstruction_rerun_allowed": false,
+    "b2_or_new_case_authorized_by_this_audit": false,
+    "next_authorized_action": "load and identity-check an already-existing externally supplied exact snapshot; otherwise retain the blocker"
+  },
+  "execution": {
+    "filesystem_mutation_during_search": false,
+    "solver_launched": false,
+    "fixed_y_kocuk_rerun_launched": false,
+    "cglp_launched": false,
+    "b2_launched": false,
+    "new_case_launched": false,
+    "tap_cartesian_product_materialized": false
+  }
+}

@@ -5508,6 +5508,17 @@ Its result is
 \([S^\star_L,S^\star_U]\), and the case30 lift fields remain undefined rather
 than being imputed from \(E\) or \(L_{\rm sp}\).
 
+A subsequent read-only recovery audit searched all 575 commits reachable from
+all refs, all local branches, the empty stash, the sole worktree, and 195
+unreachable blobs. No `case30_13tap` JSON in reachable history contains a
+partition record. The only six case30 JSON objects with complete leaf records
+belong to a different \([0,17]\) PST placement, a different scenario
+fingerprint, and a three-position tap domain; no unreachable object contains
+the required \([0,5]\) partition. These objects are therefore not admissible
+substitutes for the frozen iteration-20 snapshot. The recovery audit leaves
+the same blocker and all \(S^\star\) fields undefined without launching a
+solver.
+
 If a future exact snapshot proves \(S^\star_U<T\), changing only the PST
 encoding is not a strengthening. In particular, introducing a separately
 named

@@ -7771,3 +7771,26 @@ large run for a valid decomposition.
   the existing local-tap perspective relaxation, or a nonenumerative
   cross-PST/cycle interaction lift. The forbidden 13-by-13 joint selector and
   all 169 combinations remain excluded.
+
+## 2026-07-24 Case30 Exact-Partition Git-Object Recovery Audit
+
+- A final read-only recovery pass searched all 575 commits reachable from all
+  refs, 20 local branches, one remote-tracking branch, the empty stash, and
+  the sole worktree. No historical `case30_13tap` JSON contains persisted
+  partition bounds or a complete leaf record.
+- Six case30 JSON objects elsewhere in reachable history do contain complete
+  leaf records. All six are from the unrelated congestion-stress campaign:
+  PST branches `[0,17]`, scenario fingerprint `0cb03171...`, and taps limited
+  to `{-1,0,1}`. They cannot substitute for the frozen `[0,5]`, 13-position,
+  `(5,-3)` iteration-20 partition with fingerprint `2a5f702b...`.
+- `git fsck --full --unreachable --no-reflogs` exposed 195 unreachable blobs.
+  Only one contains the text `partition_bounds`; it is an earlier
+  protocol-shaped object listing required fields, not leaf records. No
+  unreachable JSON combines complete partition data with PST branches
+  `[0,5]`.
+- The independent hash-locked recovery artifact therefore records
+  `PARTIAL_NUMERICAL_BLOCKER_CONFIRMED_AFTER_GIT_OBJECT_RECOVERY_AUDIT`.
+  `S_old`, `S*_L`, `S*_U`, and cut-strength classification remain undefined.
+  No solver, fixed-`y` reconstruction, CGLP, B2, new case, or tap product was
+  launched. The only authorized continuation remains loading and
+  identity-checking an already-existing externally supplied exact snapshot.
