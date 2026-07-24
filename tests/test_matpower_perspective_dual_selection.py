@@ -286,6 +286,22 @@ class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
             selection.reference_first_solver_status,
             "optimal",
         )
+        self.assertIsNotNone(
+            selection.reference_first_support_upper_bound
+        )
+        self.assertIsNotNone(
+            selection.reference_first_support_solver_gap
+        )
+        self.assertGreaterEqual(
+            selection.reference_first_support_upper_bound,
+            selection.reference_first_support,
+        )
+        self.assertAlmostEqual(
+            selection.reference_first_support_solver_gap,
+            selection.reference_first_support_upper_bound
+            - selection.reference_first_support,
+            delta=1e-10,
+        )
 
     def test_dual_feasible_primary_failure_returns_no_row_or_fallback(self):
         selector = cp.Parameter(2, name="selector_primary_failure")
@@ -402,6 +418,14 @@ class MatpowerPerspectiveDualSelectionTests(unittest.TestCase):
             transfer.raw_reference_support,
             1.0,
             delta=2e-5,
+        )
+        self.assertGreaterEqual(
+            transfer.reference_first_support_upper_bound,
+            transfer.reference_first_support,
+        )
+        self.assertLess(
+            transfer.reference_first_support_solver_gap,
+            1e-6,
         )
         self.assertLess(transfer.raw_anchor_support, 1e-4)
 

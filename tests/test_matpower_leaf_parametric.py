@@ -26,6 +26,9 @@ from pst_decomp.matpower_leaf_parametric import (
 from pst_decomp.matpower_luo import solve_matpower_luo_decomposition
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 from pst_decomp.matpower_obbt import solve_matpower_obbt_bounds
+from pst_decomp.matpower_optimal_cut_separation import (
+    solve_matpower_optimal_partition_separation,
+)
 from pst_decomp.matpower_perspective import (
     MatpowerPerspectiveFeasibilityCut,
     MatpowerPerspectiveRecourseCut,
@@ -533,6 +536,56 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                 )
                 self.assertGreater(value, 1.4e4)
                 self.assertLessEqual(value, ac.objective + 1e-3)
+
+    def test_pure_challenger_optimal_separator_certifies_family_maximum(self):
+        # Mirror the case30 diagnostic: the inherited partition was completed
+        # at the same pure tap vector now being separated.
+        challenger = self.layout.encode(self.taps)
+        with patch.object(
+            MatpowerPSTCase,
+            "tap_vectors",
+            side_effect=AssertionError(
+                "optimal partition separator enumerated taps"
+            ),
+        ):
+            result = solve_matpower_optimal_partition_separation(
+                self.study,
+                self.taps,
+                self.bundle,
+                challenger,
+                scenario="case5_certified_optimal_partition_separator",
+                max_wall_seconds=30.0,
+            )
+
+        self.assertEqual(result.status, "PASS", result.failure_reason)
+        self.assertTrue(result.globally_valid_all_y)
+        self.assertTrue(result.joint_layered_equivalence_applies)
+        self.assertEqual(result.fallback_or_recovery_count, 0)
+        self.assertIsNotNone(result.cglp)
+        self.assertIsNotNone(result.certified_support_lower_bound)
+        self.assertIsNotNone(result.support_upper_bound)
+        self.assertGreaterEqual(
+            result.support_upper_bound,
+            result.certified_support_lower_bound,
+        )
+        self.assertLessEqual(result.relative_optimality_gap, 1e-5)
+        self.assertLessEqual(result.max_stationarity_residual, 1e-6)
+        self.assertLessEqual(result.max_cone_residual, 1e-6)
+        self.assertLessEqual(
+            result.max_source_weak_duality_residual,
+            1e-6,
+        )
+        self.assertLessEqual(result.max_cglp_residual, 1e-7)
+        self.assertLessEqual(
+            result.extreme_point_identity_residual,
+            1e-3,
+        )
+        self.assertGreater(len(result.active_leaf_ids), 0)
+        self.assertTrue(all(
+            certificate.optimized_at_challenger
+            for certificate in result.leaf_certificates
+            if certificate.active_at_challenger
+        ))
 
     def test_scale_aware_dual_audit_accepts_tight_relative_gap(self):
         anchor = tuple(float(value) for value in self.layout.encode(self.taps))

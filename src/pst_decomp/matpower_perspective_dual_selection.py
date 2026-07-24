@@ -47,6 +47,8 @@ class MatpowerConicReferenceSelection:
     reference_first_primal_objective: float | None = None
     reference_first_dual_objective: float | None = None
     reference_first_objective_gap: float | None = None
+    reference_first_support_upper_bound: float | None = None
+    reference_first_support_solver_gap: float | None = None
     reference_first_primal_residual: float | None = None
     reference_first_dual_residual: float | None = None
     reference_support_floor: float | None = None
@@ -318,6 +320,8 @@ def select_conic_kkt_reference_cut(
     reference_first_primal_objective = None
     reference_first_dual_objective = None
     reference_first_objective_gap = None
+    reference_first_support_upper_bound = None
+    reference_first_support_solver_gap = None
     reference_first_primal_residual = None
     reference_first_dual_residual = None
     reference_support_floor = None
@@ -464,6 +468,16 @@ def select_conic_kkt_reference_cut(
             reference_first_objective_gap = _clarabel_objective_gap(
                 primary_solution
             )
+            (
+                reference_first_support_upper_bound,
+                reference_first_support_solver_gap,
+            ) = _reference_support_upper_bound(
+                canonical,
+                reference_face_selector,
+                primary_solution,
+                reference,
+                reference_first_support,
+            )
             reference_first_primal_residual = _finite_scalar(
                 getattr(primary_solution, "r_prim", None)
             )
@@ -567,6 +581,23 @@ def select_conic_kkt_reference_cut(
             reference_first_objective_gap = _clarabel_objective_gap(
                 primary_solution
             )
+            if primary_certified:
+                primary_support_for_bound = _dual_support_at_point(
+                    canonical,
+                    reference_face_selector,
+                    primary_vector,
+                    reference,
+                )
+                (
+                    reference_first_support_upper_bound,
+                    reference_first_support_solver_gap,
+                ) = _reference_support_upper_bound(
+                    canonical,
+                    reference_face_selector,
+                    primary_solution,
+                    reference,
+                    primary_support_for_bound,
+                )
             reference_first_primal_residual = _finite_scalar(
                 getattr(primary_solution, "r_prim", None)
             )
@@ -763,6 +794,12 @@ def select_conic_kkt_reference_cut(
             ),
             reference_first_dual_objective=reference_first_dual_objective,
             reference_first_objective_gap=reference_first_objective_gap,
+            reference_first_support_upper_bound=(
+                reference_first_support_upper_bound
+            ),
+            reference_first_support_solver_gap=(
+                reference_first_support_solver_gap
+            ),
             reference_first_primal_residual=(
                 reference_first_primal_residual
             ),
@@ -792,6 +829,12 @@ def select_conic_kkt_reference_cut(
             ),
             reference_first_dual_objective=reference_first_dual_objective,
             reference_first_objective_gap=reference_first_objective_gap,
+            reference_first_support_upper_bound=(
+                reference_first_support_upper_bound
+            ),
+            reference_first_support_solver_gap=(
+                reference_first_support_solver_gap
+            ),
             reference_first_primal_residual=(
                 reference_first_primal_residual
             ),
@@ -842,6 +885,12 @@ def select_conic_kkt_reference_cut(
             ),
             reference_first_dual_objective=reference_first_dual_objective,
             reference_first_objective_gap=reference_first_objective_gap,
+            reference_first_support_upper_bound=(
+                reference_first_support_upper_bound
+            ),
+            reference_first_support_solver_gap=(
+                reference_first_support_solver_gap
+            ),
             reference_first_primal_residual=(
                 reference_first_primal_residual
             ),
@@ -1003,6 +1052,12 @@ def select_conic_kkt_reference_cut(
         reference_first_primal_objective=reference_first_primal_objective,
         reference_first_dual_objective=reference_first_dual_objective,
         reference_first_objective_gap=reference_first_objective_gap,
+        reference_first_support_upper_bound=(
+            reference_first_support_upper_bound
+        ),
+        reference_first_support_solver_gap=(
+            reference_first_support_solver_gap
+        ),
         reference_first_primal_residual=reference_first_primal_residual,
         reference_first_dual_residual=reference_first_dual_residual,
         reference_support_floor=reference_support_floor,
@@ -1373,6 +1428,46 @@ def _dual_support_at_point(canonical, selector, vector, point):
     return float(objective_constant - rhs @ z_value)
 
 
+def _reference_support_upper_bound(
+    canonical,
+    selector,
+    solution,
+    point,
+    feasible_support,
+):
+    """Map the conic minimization dual bound into a support upper bound.
+
+    The primary selector minimizes ``b(y)' z / scale`` while the omitted
+    canonical objective constant ``d(y)`` is fixed.  Clarabel's conic dual
+    objective is a lower bound on that minimization optimum, hence
+    ``d(y) - scale * obj_val_dual`` is an upper bound on the maximum affine
+    dual support.  The feasible selector row supplies the matching lower
+    bound.  A tiny reversed numerical gap is conservatively clipped at zero.
+    """
+    dual_objective = _finite_scalar(
+        getattr(solution, "obj_val_dual", None)
+    )
+    support = _finite_scalar(feasible_support)
+    if dual_objective is None or support is None:
+        return None, None
+    point_array = np.asarray(point, dtype=float)
+    objective_constant = float(
+        canonical.objective_constant
+        + canonical.objective_parameter_coefficients @ point_array
+    )
+    upper = float(
+        objective_constant
+        - selector.objective_scale * dual_objective
+    )
+    if not math.isfinite(upper):
+        return None, None
+    conservative_upper = max(float(support), upper)
+    return (
+        conservative_upper,
+        max(0.0, conservative_upper - float(support)),
+    )
+
+
 def _lexicographic_linf_cap(min_linf_value):
     value = float(min_linf_value)
     return value + max(
@@ -1653,6 +1748,8 @@ def _failure(
     reference_first_primal_objective=None,
     reference_first_dual_objective=None,
     reference_first_objective_gap=None,
+    reference_first_support_upper_bound=None,
+    reference_first_support_solver_gap=None,
     reference_first_primal_residual=None,
     reference_first_dual_residual=None,
     reference_support_floor=None,
@@ -1670,6 +1767,12 @@ def _failure(
         reference_first_primal_objective=reference_first_primal_objective,
         reference_first_dual_objective=reference_first_dual_objective,
         reference_first_objective_gap=reference_first_objective_gap,
+        reference_first_support_upper_bound=(
+            reference_first_support_upper_bound
+        ),
+        reference_first_support_solver_gap=(
+            reference_first_support_solver_gap
+        ),
         reference_first_primal_residual=reference_first_primal_residual,
         reference_first_dual_residual=reference_first_dual_residual,
         reference_support_floor=reference_support_floor,
