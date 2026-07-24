@@ -1,0 +1,81 @@
+{
+  "b2_relaxation_interval": {
+    "classification": "PARTIAL_B2_THRESHOLD_INTERVAL_UNRESOLVED",
+    "lower_bound": null,
+    "target": 6397.165880054511,
+    "upper_bound": null
+  },
+  "benchmark": null,
+  "bound_only_certificate": {
+    "ac_incumbent_available": false,
+    "interpretation": "A final Gurobi global best bound may answer the registered threshold question without a discrete incumbent or AC recovery; it is not a complete B2 comparator result.",
+    "used": false
+  },
+  "case_complete": false,
+  "claim_scope": "same-factor DEVELOPMENT B2 global relaxation diagnostic only; not S-star, FORMAL, case closure, or project completion",
+  "decision_threshold": {
+    "best_bound_stop_margin": 0.001,
+    "interpretation": "PASS says the base factorized relaxation can support the five-percent threshold; NO_GO says its own optimum is below the threshold; neither result is an S-star or cut-family conclusion",
+    "no_go": "a final feasible B2 relaxation incumbent is strictly below the target",
+    "partial": "the certified B2 optimum interval still straddles the target, the final solver summary is absent, or an incompatible numerical/runtime error occurs",
+    "pass": "a final solver-backed B2 lower bound is at least the target",
+    "solver_best_bound_stop": 6397.166880054511,
+    "target_lower_bound": 6397.165880054511
+  },
+  "elapsed_wall_seconds": 0.002043791813775897,
+  "formal_case_closed": false,
+  "identity_checks": {
+    "cartesian_product_not_materialized": true,
+    "factorized_selector_width_26": true,
+    "runtime_state_supports_bound_certificate": false,
+    "scenario_factor_hash_matches": true,
+    "scenario_fingerprint_matches": true,
+    "solver_final_summary_available": false
+  },
+  "information_firewall": {
+    "initial_strategy": "none; solve the independent factorized B2 model from its own presolve",
+    "runtime_loads_14p70_holdout": false,
+    "runtime_loads_m_checkpoint": false,
+    "runtime_loads_m_result": false,
+    "runtime_loads_old_upper_bound": false,
+    "runtime_materializes_cartesian_tap_vectors": false,
+    "runtime_may_not_read": [
+      "any M result, checkpoint, adjudication, trajectory, tap, objective, LB, UB, gap, cut, oracle, touch set, or state",
+      "the 14.70-percent holdout protocol or factor",
+      "any TRAIN truth, exhaustive tap audit, or materialized 169-vector list"
+    ],
+    "runtime_may_read": [
+      "this hash-locked B2 protocol",
+      "the sanitized 12.25-percent source-factor protocol",
+      "the frozen physical protocol and public PGLib case30 network",
+      "the hash-locked factorized B2, pOBBT, scenario, and checkpoint code"
+    ],
+    "runtime_uses_old_upper_bound_as_cutoff": false,
+    "runtime_uses_warm_start": false
+  },
+  "project_complete": false,
+  "protocol": {
+    "path": "experiments/case30_13tap_b2_global_lb_diagnostic_preregistration.json",
+    "sha256": "a5f577f37569fbda98f55051b6650e0a93df1981ed8c1932d5f253417112c5b4"
+  },
+  "runtime_error": {
+    "message": "[Errno 1] Operation not permitted",
+    "type": "PermissionError"
+  },
+  "schema_version": "case30_13tap_b2_global_lb_diagnostic_v1",
+  "solver_log": {
+    "path": "results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.gurobi.log",
+    "sha256": null
+  },
+  "solver_progress": {
+    "best_bound": null,
+    "final_summary_found": false,
+    "gap_percent": null,
+    "incumbent": null,
+    "nodes_explored": null,
+    "nodes_unexplored": null,
+    "solver_seconds": null,
+    "termination_marker": null
+  },
+  "status": "PARTIAL_B2_THRESHOLD_INTERVAL_UNRESOLVED"
+}

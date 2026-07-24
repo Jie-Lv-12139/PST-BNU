@@ -1,0 +1,7 @@
+{
+  "observed_at_utc": "2026-07-24T04:43:50.295822+00:00",
+  "output_sha256": "bb5643f2a625359f3de7f63700f301b422e86776dca5e6025c60d1708d29a9f9",
+  "schema_version": "case30_13tap_b2_global_lb_checkpoint_v1",
+  "solver_log_sha256": "4bf5a740f121c27db6c3c787ced1507e9f7e311f43aa971672df95dd330ac585",
+  "status": "FINISHED"
+}

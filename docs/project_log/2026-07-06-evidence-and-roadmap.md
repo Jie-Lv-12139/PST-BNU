@@ -7845,3 +7845,47 @@ large run for a valid decomposition.
   SHA-256 `a5f577f3...112c5b4`. It is frozen before the heavy solve and grants
   no authority for a new cut family, new case, FORMAL holdout, case closure,
   or project completion.
+
+## 2026-07-24 Case30 Independent B2 Global-LB Result
+
+- The first direct launch with only `PYTHONPATH=src` failed before import and
+  produced no artifact. The corrected restricted-sandbox launch then failed
+  in `0.002 s` with multiprocessing `EPERM`, before pOBBT, model construction,
+  or Gurobi. Its null-bound JSON/checkpoint/hash are retained under the
+  `prelaunch_sandbox_attempt1` name rather than overwritten or presented as a
+  scientific run.
+- The identical frozen command then ran outside the restricted sandbox
+  without changing any input or budget. It completed in `453.375 s` with no
+  runtime error. The native MISOCP used four threads, 26 binary selectors, 123
+  quadratic constraints, and no MIP start; it explored 492 nodes in `30.06 s`
+  and stopped by `USER_OBJ_LIMIT`.
+- The final B2 relaxation interval is
+  `[6431.118356809845,6624.412570414]`. Its lower endpoint exceeds the frozen
+  five-percent target `6397.165880054511` by `33.952476755334`, so the exact
+  registered decision is `PASS_B2_GLOBAL_LB_AT_LEAST_TARGET`. All factor,
+  scenario, 26-selector, non-Cartesian, final-summary, and runtime-state
+  identity checks pass.
+- The run injects 4,428 parametric-OBBT rows and records analytical tap
+  cardinality 169 without materializing any tap-pair list. After the firewall
+  closes, comparison to the archived M envelope gives
+  `6431.118356809845-6065.593761424793=365.524595385052`. Hence B2's base
+  global layer can support the target although the current M envelope cannot.
+  This does not decide inherited-family expressivity versus separation loss
+  because `S*` remains unavailable.
+- The full comparator is still `PARTIAL`. B2 selects `(2,-2)` and its original
+  AC recovery is physical—objective `7814.576653761906`, balance residual
+  `6.316997e-13` MVA, zero limit violation—but the physical LB/UB gap is
+  `17.703560%`. Neither a valid AC point nor a threshold LB is a strict B2,
+  Luo, Kocuk--Luo, spatial-certificate, or case closure.
+- The native log is preserved with two numerical warnings: matrix
+  coefficients span `1e-13` to `8e3`, and the best incumbent has maximum
+  constraint violation `6.7893e-05` versus requested feasibility tolerance
+  `1e-8`. Gurobi's final best bound supplies the frozen automatic PASS, while
+  the incumbent warning does not become a hidden success. A single
+  predeclared same-model `NumericFocus=3` robustness repeat is the next
+  campaign item; no parameter search or changed mathematics is authorized.
+- Raw result/log/checkpoint SHA-256 values are
+  `bb5643f2...29a9f9`, `4bf5a740...ac585`, and
+  `d69d32a2...f4c39f`. The adjudication is
+  `PASS_REGISTERED_B2_THRESHOLD__PARTIAL_FULL_COMPARATOR__NUMERICAL_ROBUSTNESS_AUDIT_REQUIRED`,
+  SHA-256 `9250ac28...aa6576`. Case/project completion remain false.

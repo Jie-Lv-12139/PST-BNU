@@ -1,0 +1,97 @@
+
+Gurobi 13.0.2 (mac64[arm]) logging started Fri Jul 24 12:38:19 2026
+
+Set parameter LogFile to value "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/results/experiments/case30_13tap_b2_global_lb_diagnostic_v1.gurobi.log"
+Set parameter LogToConsole to value 0
+Set parameter BestBdStop to value 6.3971668800545112e+03
+Gurobi Optimizer version 13.0.2 build v13.0.2rc1 (mac64[arm] - Darwin 25.5.0 25F84)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  8400
+BestBdStop  6.3971668800545112e+03
+FeasibilityTol  1e-08
+IntFeasTol  1e-08
+OptimalityTol  1e-08
+MIPFocus  1
+LogToConsole  0
+MIQCPMethod  1
+QCPDual  1
+Presolve  2
+Threads  4
+
+Optimize a model with 5828 rows, 706 columns and 123572 nonzeros (Min)
+Model fingerprint: 0x8551307b
+Model has 2 linear objective coefficients
+Model has 123 quadratic constraints
+Variable types: 680 continuous, 26 integer (26 binary)
+Coefficient statistics:
+  Matrix range     [1e-13, 8e+03]
+  QMatrix range    [1e+00, 1e+00]
+  Objective range  [2e+01, 5e+01]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e-08, 3e+02]
+Warning: Model contains large matrix coefficient range
+         Consider reformulating model or setting NumericFocus parameter
+         to avoid numerical issues.
+
+No start values specified in MIP start
+
+Presolve removed 1442 rows and 203 columns
+Presolve time: 0.57s
+Presolved: 4386 rows, 503 columns, 101693 nonzeros
+Presolved model has 114 quadratic constraint(s)
+Variable types: 477 continuous, 26 integer (26 binary)
+Root relaxation presolve removed 111 rows and 99 columns
+Root relaxation presolved: 4275 rows, 404 columns, 101405 nonzeros
+
+
+Extra simplex iterations after uncrush: 1
+
+Root relaxation: objective 0.000000e+00, 393 iterations, 0.07 seconds (0.12 work units)
+Another try with MIP start
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0    0.00000    0    4          -    0.00000      -     -    1s
+     0     0 4267.92685    0    5          - 4267.92685      -     -    1s
+     0     0 4905.98004    0    2          - 4905.98004      -     -    2s
+     0     0 5383.66189    0    4          - 5383.66189      -     -    3s
+     0     0 5383.66189    0    4          - 5383.66189      -     -    3s
+     0     0 5383.66189    0    4          - 5383.66189      -     -    3s
+     0     0 5383.66189    0    6          - 5383.66189      -     -    3s
+     0     0 5383.66189    0    6          - 5383.66189      -     -    3s
+     0     0 5383.66189    0    7          - 5383.66189      -     -    3s
+     0     0 5383.66189    0    7          - 5383.66189      -     -    3s
+     0     0 5383.66189    0    7          - 5383.66189      -     -    4s
+     0     0 5383.66189    0    7          - 5383.66189      -     -    6s
+     0     0 5383.66189    0    7          - 5383.66189      -     -   10s
+     0     0 5383.66189    0    7          - 5383.66189      -     -   15s
+     0     0 5383.66189    0    7          - 5383.66189      -     -   20s
+     0     0 5383.66189    0    7          - 5383.66189      -     -   26s
+     0     2 5383.66189    0    7          - 5383.66189      -     -   26s
+H   13    14                    6636.9300231 5453.97763  17.8%   124   26s
+*   13    14               5    6636.9300231 5453.97763  17.8%   140   26s
+H   20    17                    6624.4231791 5453.97763  17.7%   138   26s
+*   20    17               5    6624.4231791 5453.97763  17.7%   150   26s
+H   82    34                    6624.4221448 5493.90508  17.1%   123   26s
+*   82    34              15    6624.4221448 5493.90508  17.1%   124   26s
+H  468    12                    6624.4125704 6374.50295  3.77%   107   29s
+*  468    12              21    6624.4125704 6374.50295  3.77%   107   29s
+   478     3     cutoff   22      6624.41257 6374.50295  3.77%   106   30s
+
+Cutting planes:
+  MIR: 6
+  Flow cover: 1
+
+Explored 492 nodes (53600 simplex iterations) in 30.06 seconds (63.88 work units)
+Thread count was 4 (of 10 available processors)
+
+Solution count 4: 6624.41 6624.42 6624.42 6636.93 
+
+Optimization achieved user objective limit
+Warning: max constraint violation (6.7893e-05) exceeds tolerance
+Best objective 6.624412570414e+03, best bound 6.431118356810e+03, gap 2.9179%

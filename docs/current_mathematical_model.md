@@ -5609,3 +5609,49 @@ does not produce \(S^\star\), assess inherited-leaf expressivity, run strict
 Luo or integrated Kocuk--Luo, open FORMAL evidence, or authorize a new
 encoding/cut family/case. Those conclusions remain blocked until their own
 registered evidence exists.
+
+The registered run terminates by `BestBdStop` with
+
+\[
+ [L_{\rm B2},U_{\rm B2}]
+ =[6431.118356809845,\ 6624.412570414],
+\qquad L_{\rm B2}-T=33.952476755334.
+\]
+
+All six identity checks pass: the consumed factor and scenario fingerprints
+match, the model has 26 factorized selectors, no Cartesian tap product or
+exhaustive truth path is active, the native final summary is present, and no
+runtime error occurs. The MISOCP explores 492 nodes in 30.06 seconds after
+injecting 4,428 valid parametric-OBBT rows. Thus the preregistered interval
+decision is `PASS_B2_GLOBAL_LB_AT_LEAST_TARGET`.
+
+That label must not be confused with a closed B2 comparator. The relaxation
+selects \((2,-2)\); original AC recovery is feasible with objective
+\(7814.576653761906\), balance residual
+\(6.32\times10^{-13}\) MVA, and zero limit violation. The resulting physical
+LB/UB gap is \(17.70356\%\), so the benchmark row remains `PARTIAL`.
+
+After the firewalled B2 run finishes, comparison with the already archived M
+envelope gives
+
+\[
+ L_{\rm B2}-E
+ =6431.118356809845-6065.593761424793
+ =365.524595385052.
+\]
+
+The base factorized B2 layer can therefore support the five-percent target on
+this consumed factor while the current M envelope cannot. This is not enough
+to classify the inherited cut family: without the missing partition and
+\(S^\star\), expressivity loss and implementation/separation loss remain
+undefined.
+
+The native log also records a matrix-coefficient range from \(10^{-13}\) to
+\(8\times10^3\) and a maximum incumbent constraint violation of
+\(6.7893\times10^{-5}\), above the requested \(10^{-8}\) feasibility
+tolerance. The registered automatic decision remains PASS exactly as frozen,
+but these warnings are retained rather than hidden. Before using the bound as
+a stronger paper-grade numerical statement, one single preregistered
+math-equivalent `NumericFocus=3` repeat must corroborate the threshold. It may
+not use a warm start, old bound cutoff, M state, holdout data, Cartesian
+enumeration, or a search over solver settings.
