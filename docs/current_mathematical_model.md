@@ -5799,3 +5799,60 @@ adaptive reference, algorithm integration, or new-case launch.  Since
 \(S_{\rm old}\) remains unavailable, the exact old-versus-optimal lift fields
 must remain null even if the common row exceeds the current master envelope.
 Only the \(S^\star\) bracket, not exact optimal separation, can be reported.
+
+The archived run finishes in \(0.758\) seconds with every identity and
+certificate gate passing.  The reference-first common-core certificate gives
+
+\[
+\begin{aligned}
+\underline S^\star
+  &=6386.134006773299,\\
+\overline S^\star
+  &=L_{\rm sp}=6758.672137374275,\\
+T&=6397.165880054511.
+\end{aligned}
+\]
+
+The common-core conic subproblem itself has certified support interval
+
+\[
+[6386.134006773299,\ 6386.140549307577],
+\]
+
+with scaled stationarity residual \(1.26615\times10^{-11}\), scaled cone
+residual \(1.44910\times10^{-9}\), zero weak-duality and row-value residual,
+and no fallback or recovery.  Its baseline primal/dual gap is
+\(6.17\times10^{-8}\).  The nonzero common artificial slack
+\(1.39391\times10^{-3}\) is retained explicitly: this is the registered
+complete-recourse lower-bound model, not a claim that the original AC point
+uses artificial physics.
+
+Relative to the current master envelope,
+
+\[
+\underline S^\star-E=320.540245348506>0,
+\qquad
+T-\underline S^\star=11.031873281212>0.
+\]
+
+Thus there is certified family-strength headroom above the current envelope,
+and inserting the archived valid row would make the pointwise envelope
+nondecreasing to at least \(6386.134006773299\).  No master reoptimization was
+executed, so this is not an implemented optimal-separator lift.  The exact
+partition is still absent, hence
+
+\[
+S_{\rm old}=\text{undefined},\qquad
+S^\star\in[6386.134006773299,\ 6758.672137374275].
+\]
+
+The resulting \(S^\star\) gap is \(372.538130600976\), or \(5.5120\%\).
+The expressivity-loss interval is
+\([0,\ 372.538130600976]\), and the implementation/separation-loss interval
+relative to \(E\) is
+\([320.540245348506,\ 693.078375949482]\).  Because the interval straddles
+\(T\), neither `family sufficient` nor `family structurally insufficient` is
+certified.  The formal status is
+`PARTIAL_NUMERICAL_BLOCKER_S_STAR_INTERVAL_STRADDLES_TARGET`; optimal
+separator integration, a new cut family, encoding work, and new-case
+computation all remain unauthorized.

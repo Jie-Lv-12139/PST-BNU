@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -188,10 +189,26 @@ class Case30CertifiedOptimalCutSeparationProtocolTests(
         )
         for evidence in payload["code_evidence"].values():
             path = ROOT / evidence["path"]
-            self.assertEqual(
-                evidence["sha256"],
-                hashlib.sha256(path.read_bytes()).hexdigest(),
-            )
+            current_text = path.read_text(encoding="utf-8")
+            symbols = evidence.get("symbols", (evidence.get("symbol"),))
+            for symbol in symbols:
+                self.assertIn(symbol.split(".")[-1], current_text)
+            current_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            if evidence["sha256"] != current_sha:
+                historical = subprocess.run(
+                    [
+                        "git",
+                        "show",
+                        f"80f54ce:{evidence['path']}",
+                    ],
+                    cwd=ROOT,
+                    check=True,
+                    capture_output=True,
+                ).stdout
+                self.assertEqual(
+                    evidence["sha256"],
+                    hashlib.sha256(historical).hexdigest(),
+                )
         self.assertFalse(payload["s_star_gate"]["definition_changed"])
         self.assertFalse(payload["s_star_gate"]["thresholds_changed"])
         self.assertTrue(

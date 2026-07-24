@@ -1,0 +1,13 @@
+{
+  "cglp_launched": false,
+  "detail": "PARTIAL_NUMERICAL_BLOCKER_S_STAR_INTERVAL_STRADDLES_TARGET",
+  "elapsed_wall_seconds": 0.7584909577853978,
+  "fixed_y_kocuk_rerun_launched": false,
+  "inherited_partition_reconstruction_launched": false,
+  "observed_at_utc": "2026-07-24T06:10:00.660447+00:00",
+  "output_sha256": "cd2a43aa17ffc23a05de71fad7d621eddd14a7bf4a4e9129620d1e574e3a83a5",
+  "protocol_sha256": "e0be0530047d12688c0018872075c28bf68d30e592f485043dfdbc994c7922eb",
+  "schema_version": "case30-common-core-sstar-checkpoint-v1",
+  "status": "FINISHED",
+  "tap_cartesian_product_materialized": false
+}

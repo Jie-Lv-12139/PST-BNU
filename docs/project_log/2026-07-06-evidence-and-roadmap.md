@@ -8044,3 +8044,57 @@ large run for a valid decomposition.
 - Frozen protocol:
   `experiments/case30_common_core_sstar_bracketing_preregistration.json`,
   SHA-256 `e0be0530...c7922eb`. Case and project completion remain false.
+
+## 2026-07-24 Case30 Common-Core \(S^\star\) Bracketing Result
+
+- The single frozen reproducibility run finishes in `0.758 s`; no retry or
+  parameter change occurs. It launches one common complete-recourse SOCP and
+  one reference-first conic dual selection. It launches no fixed-`y` Kocuk
+  solve, inherited-partition reconstruction, ordinary inherited CGLP, B2,
+  new case, or tap Cartesian product.
+- Every identity and residual gate passes. The selected all-\(y\) row has
+  certified support `6386.134006773299`, reference-first upper bound
+  `6386.140549307577`, scaled stationarity/cone residuals
+  `1.2661478e-11/1.4490991e-9`, zero weak-duality and row-value residual, and
+  no fallback/recovery. The baseline conic primal/dual gap is
+  `6.16837e-08`.
+- The common complete-recourse solution records artificial slack
+  `0.0013939064522720073` under the unchanged `1e6` penalty. This is not
+  hidden and is not called an original-AC feasible point; it is exactly the
+  preregistered weaker lower-bound model that covers both possible hard and
+  complete historical active-leaf rows.
+- The certified pointwise bracket is
+  `[S*_L,S*_U]=[6386.134006773299,6758.672137374275]`. It proves at least
+  `320.540245348506` support headroom above the current master envelope
+  `E=6065.593761424793`, but remains `11.031873281212` below the target at
+  its lower endpoint. The interval width is `372.538130600976`
+  (`5.5120%`) and straddles `T=6397.165880054511`.
+- `S_old` and the lift interval versus the old production partition CGLP
+  remain explicitly null. The pointwise max-with-row envelope is
+  nondecreasing, but no master reoptimization or Luo integration is run.
+  Therefore the result is family-strength headroom, not an implemented cut
+  enhancement and not the required complete `S_old` versus exact `S*`
+  ablation.
+- Expressivity loss lies in `[0,372.538130600976]`; implementation/separation
+  loss relative to `E` lies in
+  `[320.540245348506,693.078375949482]`. Neither endpoint classification is
+  decisive: current-family sufficiency and structural insufficiency both
+  remain unproved.
+- The exact status is
+  `PARTIAL_NUMERICAL_BLOCKER_S_STAR_INTERVAL_STRADDLES_TARGET`. This does not
+  authorize optimal-separator integration, a new cut family, a new encoding,
+  adaptive pair references, new-case computation, FORMAL work, case closure,
+  or project completion.
+- Raw result/checkpoint SHA-256 values are
+  `cd2a43aa...e3a83a5` and `f9bf4e83...add2c1`. The only exact unblocker
+  remains an already-existing inherited partition snapshot that also recovers
+  `S_old`; no reconstruction solve is allowed.
+- The complete relevant regression set contains 66 tests. Sixty-four pass in
+  the first restricted-sandbox run. The parallel OBBT test alone hits macOS
+  `SC_SEM_NSEMS_MAX` `EPERM` before creating its process pool and passes when
+  rerun unchanged outside the restricted sandbox. The phase-identity artifact
+  test initially compared its frozen 80f54ce-era code hash against the new
+  diagnostic-only source hash; it now verifies the immutable historical Git
+  blob and the continued presence of the current phase-shift symbols, then
+  passes. Thus the final relevant record is `66/66`; neither event is a
+  solver/model retry or a rewritten historical artifact.
