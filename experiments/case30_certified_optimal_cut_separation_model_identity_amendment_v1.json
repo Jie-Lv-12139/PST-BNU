@@ -1,0 +1,74 @@
+{
+  "schema_version": "case30-certified-optimal-cut-separation-model-identity-amendment-v1",
+  "status": "FROZEN_CLAIM_BOUNDARY_CORRECTION_NO_COMPUTATIONAL_CHANGE",
+  "applies_to": {
+    "protocol_path": "experiments/case30_certified_optimal_cut_separation_development_preregistration.json",
+    "protocol_sha256": "4d54d6cf893982da9d10c55cbfe98c254f2509d6dc17ed480c2af64bba16c46d",
+    "input_gate_result_path": "results/experiments/case30_certified_optimal_cut_separation_development_v1.json",
+    "input_gate_result_sha256": "cb2071717ddd1fedc18c0940b25b5d17675a5ef3ce88330b7a1256bf04bc7f02"
+  },
+  "correction": {
+    "incorrect_future_claim_forbidden": "delta_p = Delta_p sum_k k y_p_k is not a missing structure and must not be presented as a cut-strength addition",
+    "existing_identity": "theta_p(y) = sum_k y_p_k theta_p_k = Delta_p sum_k k y_p_k",
+    "pure_point_semantics": "at a one-hot point, the identity selects the exact fixed phase shift for the chosen tap",
+    "explicit_delta_variable": "a separately named delta_p is only an affine image of the existing one-hot selector and is not required for the present model",
+    "linear_delta_cut_mapping": "a cut a_p + b_p delta_p maps to one-hot coefficients beta_p_k = a_p + b_p Delta_p k, a strict structured subfamily of general one-hot affine coefficients",
+    "lp_strength_conclusion": "adding only the explicit affine image or its linear cuts cannot strengthen the existing general one-hot affine master family"
+  },
+  "literature_evidence": {
+    "path": "literature/phase_shifter_DistFlow.md",
+    "sha256": "37a93863bc3317288d41c05c65dbeee5346885cf9c0bd451ccb895b368b99187",
+    "lines": "52-62",
+    "content": "theta_ij is the one-hot sum of tap-specific theta_ij_alpha; the stated typical range is [-15 deg,15 deg] with 2.5 deg resolution",
+    "introduced_by_commit": "87ef9c618170bba34d43d7128022d955ccc5a1fd",
+    "removed_after_introduction": false
+  },
+  "code_evidence": {
+    "matpower_network": {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242",
+      "symbol": "PSTDevice.shift_deg",
+      "semantics": "shift_deg(tap) = tap * step_deg"
+    },
+    "matpower_perspective": {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "56fb18b06f7d741ad80e4103221b1bbcdda088799d5948f6a0cbbd8718be8199",
+      "symbols": [
+        "_local_copy_links",
+        "_pst_branch_flows",
+        "_local_tap_flows"
+      ],
+      "semantics": "each local tap uses branch admittance at its fixed phase shift; local copied flows are summed under the one-hot perspective links"
+    }
+  },
+  "s_star_gate": {
+    "definition_changed": false,
+    "s_old_ablation_changed": false,
+    "thresholds_changed": false,
+    "input_gate_result_changed": false,
+    "case30_partition_snapshot_still_missing": true,
+    "current_status": "PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION"
+  },
+  "conditional_theory_boundary": {
+    "activation_condition": "only after s_star_upper_bound < T is certified",
+    "eligible_changes": [
+      "a globally valid sin/cos or branch-flow envelope that is strictly stronger than the present local-tap perspective relaxation",
+      "a nonenumerative cross-PST or cycle interaction lift with a global-validity proof",
+      "a physics-aware cycle-aggregate valid cut with a strict separation example against the additive one-hot affine family"
+    ],
+    "ineligible_changes": [
+      "reintroducing the existing affine phase-shift identity",
+      "renaming the affine phase-shift image as a new variable",
+      "ordinary linear cuts only in delta_p",
+      "a 13-by-13 joint selector that materializes 169 tap combinations"
+    ],
+    "implementation_before_activation_forbidden": true
+  },
+  "execution": {
+    "production_code_changed": false,
+    "solver_launched": false,
+    "new_case_launched": false,
+    "b2_launched": false,
+    "formal_holdout_read": false
+  }
+}

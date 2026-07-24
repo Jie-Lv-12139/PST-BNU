@@ -24,6 +24,14 @@ CASE30_RESULT = (
     / "case30_certified_optimal_cut_separation_development_v1.json"
 )
 CASE30_RESULT_HASH = CASE30_RESULT.with_suffix(".sha256")
+MODEL_IDENTITY_AMENDMENT = (
+    ROOT
+    / "experiments"
+    / "case30_certified_optimal_cut_separation_model_identity_amendment_v1.json"
+)
+MODEL_IDENTITY_AMENDMENT_HASH = MODEL_IDENTITY_AMENDMENT.with_suffix(
+    ".sha256"
+)
 
 
 class Case30CertifiedOptimalCutSeparationProtocolTests(
@@ -120,6 +128,71 @@ class Case30CertifiedOptimalCutSeparationProtocolTests(
         self.assertTrue(all(
             value is False
             for value in payload["solver_execution"].values()
+        ))
+
+    def test_phase_shift_identity_amendment_forbids_duplicate_delta_claim(self):
+        payload = json.loads(MODEL_IDENTITY_AMENDMENT.read_text())
+        recorded = MODEL_IDENTITY_AMENDMENT_HASH.read_text().split()[0]
+        actual = hashlib.sha256(
+            MODEL_IDENTITY_AMENDMENT.read_bytes()
+        ).hexdigest()
+
+        self.assertEqual(recorded, actual)
+        self.assertEqual(
+            payload["status"],
+            "FROZEN_CLAIM_BOUNDARY_CORRECTION_NO_COMPUTATIONAL_CHANGE",
+        )
+        self.assertEqual(
+            payload["applies_to"]["protocol_sha256"],
+            hashlib.sha256(PROTOCOL.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            payload["applies_to"]["input_gate_result_sha256"],
+            hashlib.sha256(CASE30_RESULT.read_bytes()).hexdigest(),
+        )
+        correction = payload["correction"]
+        self.assertIn(
+            "not a missing structure",
+            correction["incorrect_future_claim_forbidden"],
+        )
+        self.assertIn(
+            "beta_p_k = a_p + b_p Delta_p k",
+            correction["linear_delta_cut_mapping"],
+        )
+        self.assertIn(
+            "subfamily",
+            correction["linear_delta_cut_mapping"],
+        )
+        self.assertIn(
+            "cannot strengthen",
+            correction["lp_strength_conclusion"],
+        )
+        literature = payload["literature_evidence"]
+        literature_path = ROOT / literature["path"]
+        self.assertEqual(
+            literature["sha256"],
+            hashlib.sha256(literature_path.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(
+            literature["introduced_by_commit"],
+            "87ef9c618170bba34d43d7128022d955ccc5a1fd",
+        )
+        for evidence in payload["code_evidence"].values():
+            path = ROOT / evidence["path"]
+            self.assertEqual(
+                evidence["sha256"],
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+            )
+        self.assertFalse(payload["s_star_gate"]["definition_changed"])
+        self.assertFalse(payload["s_star_gate"]["thresholds_changed"])
+        self.assertTrue(
+            payload["conditional_theory_boundary"][
+                "implementation_before_activation_forbidden"
+            ]
+        )
+        self.assertTrue(all(
+            value is False
+            for value in payload["execution"].values()
         ))
 
 

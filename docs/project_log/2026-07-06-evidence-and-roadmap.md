@@ -7742,3 +7742,32 @@ large run for a valid decomposition.
   strong. Neither `S*>=T` nor `S*<T` is claimed, and the encoding/new-family
   branch remains closed. Result SHA-256 is
   `cb207171...04bc7f02`.
+
+## 2026-07-24 Existing Phase-Shift Identity Claim Correction
+
+- The physical angle aggregate is not a missing variable or a new
+  strengthening candidate. `literature/phase_shifter_DistFlow.md` lines
+  52--62 have defined the tap-specific one-hot phase-angle sum since commit
+  `87ef9c6`, together with the typical `[-15 deg,15 deg]` range and
+  `2.5 deg` resolution.
+- The current code implements the same identity. `PSTDevice.shift_deg(k)`
+  returns `k*step_deg`; `_pst_branch_flows` builds each local tap flow using
+  the corresponding fixed-angle branch admittance; `_local_copy_links` and
+  the aggregate equations sum those local copies under the selector. Thus at
+  a pure point the implemented physics already has
+  `delta_p = Delta_p sum_k k y_p,k`.
+- Introducing a separately named `delta_p` and the same affine equality would
+  only rename an existing affine image. A linear row
+  `a_p + b_p delta_p` maps to
+  `beta_p,k = a_p + b_p Delta_p k`, a structured subfamily of the general
+  one-hot affine rows. It cannot strengthen the current master or LP
+  relaxation by itself and must not be reported as a new cut mechanism.
+- The frozen optimal-separation protocol and its input-gate result are not
+  rewritten. A hash-locked, zero-computation amendment records this claim
+  correction; the `S_old` versus certified `S*` ablation, thresholds, missing
+  partition blocker, and all solver decisions remain unchanged.
+- Only after a certified `S*_U<T` may a genuinely new theory branch be
+  considered: a proved sin/cos or branch-flow envelope strictly tighter than
+  the existing local-tap perspective relaxation, or a nonenumerative
+  cross-PST/cycle interaction lift. The forbidden 13-by-13 joint selector and
+  all 169 combinations remain excluded.

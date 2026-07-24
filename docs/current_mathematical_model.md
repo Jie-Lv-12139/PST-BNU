@@ -125,6 +125,22 @@ Generated recourse rows have factorized width:
 eta >= alpha + sum_p sum_{k in T_p} beta_{p,k} y_{p,k}.
 ```
 
+The PST phase shift is already an affine image of the same selector:
+
+\[
+\theta_p(y)=\sum_{k\in T_p}y_{p,k}\theta_{p,k}
+           =\Delta_p\sum_{k\in T_p}k\,y_{p,k}.
+\]
+
+This is an existing physical identity, not a proposed strengthening. The
+DistFlow note has specified the tap-specific one-hot phase-angle sum, the
+typical \([-15^\circ,15^\circ]\) range, and \(2.5^\circ\) resolution since
+commit `87ef9c6`. The implementation is equivalent:
+`PSTDevice.shift_deg(k)=k*step_deg`; each local perspective copy uses the
+branch admittance at that fixed angle, and the local flows are summed under
+the one-hot links. At a pure selector point this is exactly
+\(\theta_p=\Delta_pk\).
+
 Integral product-one-hot points are in bijection with complete PST tap vectors.
 The selector is encoded as `factorized_per_pst_one_hot`, and its width is the
 sum of local domain sizes rather than their product. Cartesian product is materialized only by B1.
@@ -5493,14 +5509,28 @@ Its result is
 than being imputed from \(E\) or \(L_{\rm sp}\).
 
 If a future exact snapshot proves \(S^\star_U<T\), changing only the PST
-encoding is not a strengthening. For one PST, one-hot and complete
-cumulative/unary encodings are linearly invertible, so a complete affine-row
-mapping has the same projection. Scalar-integer or ordinary logarithmic-bit
-affine cuts form a subfamily of one-hot affine cuts and normally weaken the
-fractional relaxation. Cross-PST interaction variables could be stronger, but
-a \(13\times13\) joint selector explicitly materializes all 169 tap
-combinations and remains prohibited. The eligible theory direction is instead
-a nonenumerative physics-aware cycle-aggregate or interacting valid cut, with
-global-validity proof and a strict separation example against the additive
-one-hot family, and only after certified family insufficiency activates that
-branch.
+encoding is not a strengthening. In particular, introducing a separately
+named
+
+\[
+\delta_p=\Delta_p\sum_k k\,y_{p,k}
+\]
+
+would merely duplicate the existing phase-shift affine image. A linear cut
+\(a_p+b_p\delta_p\) maps to the structured one-hot coefficients
+\(\beta_{p,k}=a_p+b_p\Delta_pk\), which are a subfamily of the general
+one-hot affine coefficients already permitted by the master. For one PST,
+one-hot and complete cumulative/unary encodings are linearly invertible, so a
+complete affine-row mapping has the same projection. Scalar-integer or
+ordinary logarithmic-bit affine cuts are likewise a subfamily and normally
+weaken the fractional relaxation.
+
+Cross-PST interaction variables could be stronger, but a
+\(13\times13\) joint selector explicitly materializes all 169 tap combinations
+and remains prohibited. Only after certified family insufficiency activates
+the branch, the eligible theory directions are a globally valid sin/cos or
+branch-flow envelope that strictly tightens the existing local-tap
+perspective model, or a nonenumerative physics-aware cycle-aggregate/cross-PST
+interaction cut with global-validity proof and a strict separation example
+against the additive one-hot family. None is mixed into the current
+\(S_{\rm old}\)-versus-\(S^\star\) gate.
