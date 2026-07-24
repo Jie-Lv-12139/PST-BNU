@@ -8098,3 +8098,38 @@ large run for a valid decomposition.
   blob and the continued presence of the current phase-shift symbols, then
   passes. Thus the final relevant record is `66/66`; neither event is a
   solver/model retry or a rewritten historical artifact.
+
+## 2026-07-24 Case30 Campaign Manifest V7
+
+- V7 inherits the complete V6 protocol, evidence, information firewall, and
+  claim boundary without alteration. It adds only the archived common-core
+  \(S^\star\) bracket and its decision gate. V6 remains immutable.
+- The exact V7 status is
+  `PARTIAL_S_STAR_CERTIFIED_BRACKET_STRADDLES_TARGET__S_OLD_MISSING__PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__NOT_CASE_CLOSURE`.
+- The frozen quantities are
+  `S_old=null`,
+  `[S*_L,S*_U]=[6386.134006773299,6758.672137374275]`,
+  `S*_L-E=320.540245348506`, and
+  `T-S*_L=11.031873281212`. Hence family-support headroom above the current
+  envelope is certified, but the interval crosses the 5% target and the
+  production old-versus-optimal lift remains unknown.
+- The result does not authorize integration, a new cut family, adaptive pair
+  references, new encoding work, new-case recomputation, or FORMAL access.
+  It also does not support either `family sufficient` or `family
+  structurally insufficient`.
+- The only eligible next input is an already-existing exact iteration-20
+  inherited-partition snapshot with leaf bounds/identifiers, local rows,
+  production dual/CGLP rows and certificates, and hard-versus-complete
+  recourse metadata. Repeating the completed fixed-\(y\) Kocuk work to
+  reconstruct it remains forbidden. If no such snapshot exists, the campaign
+  remains PARTIAL.
+- The high-value registered queue is otherwise exhausted. The less-than-12h
+  stop uses the preregistered true-blocker exception; no open-ended tuning,
+  scenario search, or compute burn was launched to fill time, and this is not
+  a completion claim.
+- Manifest:
+  `results/experiments/case30_13tap_campaign_manifest_v7.json`, SHA-256
+  `e3060a6830c7f0cf23850b83d712f56f3c059bed8d36718c9fe367557935aa22`.
+  Its integrity test raises the final relevant verification record from
+  `66/66` to `67/67`. A process audit found no relevant heavy solver running
+  at freeze.

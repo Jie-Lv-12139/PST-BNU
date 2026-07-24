@@ -5856,3 +5856,42 @@ certified.  The formal status is
 `PARTIAL_NUMERICAL_BLOCKER_S_STAR_INTERVAL_STRADDLES_TARGET`; optimal
 separator integration, a new cut family, encoding work, and new-case
 computation all remain unauthorized.
+
+## Case30 campaign manifest V7
+
+Manifest V7 freezes the preceding result without changing any V6 protocol,
+artifact, firewall, or claim boundary.  Its exact campaign status is
+
+`PARTIAL_S_STAR_CERTIFIED_BRACKET_STRADDLES_TARGET__S_OLD_MISSING__PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__NOT_CASE_CLOSURE`.
+
+The registered comparison remains
+
+\[
+S_{\rm old}=\text{undefined},\qquad
+S^\star\in[6386.134006773299,\ 6758.672137374275].
+\]
+
+Thus the common-core row certifies at least \(320.540245348506\) support
+headroom above \(E\), but the lower endpoint remains
+\(11.031873281212\) below \(T\).  It does not prove that the production row
+was weak, that the family reaches the target, or that the family is
+structurally insufficient.  The manifest consequently keeps optimal
+separator integration, a new cut family, adaptive pair references, a new
+encoding, new-case recomputation, and FORMAL access unauthorized.
+
+The only scientifically eligible unblocker is an already-existing exact
+iteration-20 inherited-partition snapshot that includes the complete leaf
+bounds and identifiers, node-local rows, production all-\(y\) dual rows,
+ordinary CGLP row, numerical certificates, and hard-versus-complete recourse
+metadata.  Reconstructing that state by repeating completed fixed-\(y\)
+Kocuk work remains forbidden.  If the snapshot is absent, the result remains
+PARTIAL.
+
+The V7 manifest is
+`results/experiments/case30_13tap_campaign_manifest_v7.json`, SHA-256
+`e3060a6830c7f0cf23850b83d712f56f3c059bed8d36718c9fe367557935aa22`.
+The final relevant verification record is `67/67`: 66 model/protocol/result
+tests plus one V7 manifest-integrity test.  No heavy solver process was
+running at freeze, and no computation was launched merely to satisfy the
+12-hour wall-clock preference; the documented true-blocker exception is not
+a case-closure claim.

@@ -1,0 +1,281 @@
+{
+  "schema_version": "case30_13tap_campaign_manifest_v7",
+  "frozen_at_utc": "2026-07-24T06:18:36Z",
+  "status": "PARTIAL_S_STAR_CERTIFIED_BRACKET_STRADDLES_TARGET__S_OLD_MISSING__PASS_B2_THRESHOLD_NUMERICALLY_CORROBORATED__NOT_CASE_CLOSURE",
+  "publication_claim": "PARTIAL_POINTWISE_CUT_STRENGTH_DIAGNOSTIC_ONLY",
+  "project_or_case_complete": false,
+  "audit_head_commit": "baef97c567486f591c4782c32b9654bc2c3b62dc",
+  "branch": "codex/case30-cut-strength-development",
+  "supersedes": {
+    "path": "results/experiments/case30_13tap_campaign_manifest_v6.json",
+    "sha256": "2d627a351f0d0472826a35037358e05b3594e5694df3a1ff6ad285445390ba73",
+    "all_v6_protocols_results_firewalls_and_claim_boundaries_inherited_unchanged": true,
+    "reason": "V7 adds one partition-independent common-core S-star bracketing protocol and result after V6. It does not rewrite V6, recover the missing inherited partition, open FORMAL data, or authorize a new cut family or case."
+  },
+  "theory_sources": [
+    {
+      "role": "strict_two_stage_decomposition_and_parametric_inequalities",
+      "path": "literature/MinerU Parse - Luo和Mehrotra - 2022 - A decomposition method for distributionally-robust two-stage stochastic mixed-integer conic programs.md",
+      "sha256": "77da3997ae142d765e1fb8fda864df62ac804d1ba5e1ec3f9749dae607b8cdf2"
+    },
+    {
+      "role": "solver_backed_spatial_branch_and_cut_and_obbt",
+      "path": "literature/Kocuk-等-2018-Matrix-minor-reformulation-and-SOCP-based-spatial-branch-and-cut-method-for-the-A.md",
+      "sha256": "03a2384a837465a61bd62291f40fb39e322465326d11e1bf9781187efd259a1e"
+    },
+    {
+      "role": "pst_distflow_physics",
+      "path": "literature/phase_shifter_DistFlow.md",
+      "sha256": "37a93863bc3317288d41c05c65dbeee5346885cf9c0bd451ccb895b368b99187"
+    }
+  ],
+  "physical_and_encoding_boundary": {
+    "network": "PGLib v23.07 case30 IEEE",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "positions_per_pst": 13,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "phase_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "first_stage_discrete_positions_enter_second_stage_ac": true,
+    "phase_shift_affine_image_already_implemented": "delta_p = Delta_p * sum_k(k*y_p,k)",
+    "separate_delta_variable_would_strengthen": false,
+    "scalar_integer_or_logarithmic_affine_cut_is_not_stronger_than_one_hot": true,
+    "joint_13_by_13_selector_forbidden": true,
+    "new_encoding_or_interaction_cut_authorized": false
+  },
+  "common_core_sstar_bracket": {
+    "scientific_role": "A partition-independent lower and upper bracket on pointwise maximum support at the frozen pure challenger inside the existing all-y leaf-dual and ordinary Luo CGLP family. It is not exact optimal separation.",
+    "protocol": {
+      "path": "experiments/case30_common_core_sstar_bracketing_preregistration.json",
+      "sha256": "e0be0530047d12688c0018872075c28bf68d30e592f485043dfdbc994c7922eb",
+      "exploratory_preflight_disclosed": true,
+      "archived_run_is_independent_confirmation": false,
+      "wall_seconds": 300.0,
+      "retry_count": 0
+    },
+    "runner": {
+      "path": "experiments/run_case30_common_core_sstar_bracketing.py",
+      "sha256": "b51b1ba9e61744b5f0393fcca120b93e91aa3a3f216fa711c5763f85c21bab32"
+    },
+    "implementation": {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544",
+      "production_defaults_changed": false,
+      "diagnostic_switches": [
+        "use_edge_minor_cuts",
+        "use_angle_envelopes"
+      ],
+      "formal_setting": {
+        "use_edge_minor_cuts": false,
+        "use_angle_envelopes": false,
+        "parametric_obbt_rows": 0,
+        "cycle_rows": 0,
+        "artificial_penalty": 1000000.0
+      }
+    },
+    "result": {
+      "path": "results/experiments/case30_common_core_sstar_bracketing_v1.json",
+      "sha256": "cd2a43aa17ffc23a05de71fad7d621eddd14a7bf4a4e9129620d1e574e3a83a5",
+      "checkpoint_path": "results/experiments/case30_common_core_sstar_bracketing_v1.checkpoint.json",
+      "checkpoint_sha256": "f9bf4e83b5c6e5ac9397089827eb603e7a097fc1a3ec70df91b1fe83b6add2c1",
+      "status": "PARTIAL_NUMERICAL_BLOCKER_S_STAR_INTERVAL_STRADDLES_TARGET",
+      "elapsed_wall_seconds": 0.757736291969195,
+      "challenger_tap": [
+        5,
+        -3
+      ],
+      "current_master_envelope_E": 6065.593761424793,
+      "five_percent_target_T": 6397.165880054511,
+      "fixed_y_spatial_lower_bound_L_sp": 6758.672137374275,
+      "S_old": null,
+      "S_star_lower": 6386.134006773299,
+      "S_star_upper": 6758.672137374275,
+      "S_star_absolute_gap": 372.5381306009758,
+      "S_star_relative_gap": 0.05512001810842475,
+      "certified_master_lift_interval": [
+        320.5402453485058,
+        693.0783759494816
+      ],
+      "target_minus_S_star_lower": 11.031873281212058,
+      "expressivity_loss_interval": [
+        0.0,
+        372.5381306009758
+      ],
+      "implementation_separation_loss_interval": [
+        320.5402453485058,
+        693.0783759494816
+      ],
+      "production_ablation_complete": false,
+      "implemented_optimal_separator_strength_increased": null,
+      "certified_family_support_above_current_envelope": true
+    },
+    "conic_certificate": {
+      "common_core_selected_support": 6386.134006773299,
+      "common_core_support_upper_bound": 6386.140549307577,
+      "common_core_support_gap": 0.006542534278196399,
+      "stationarity_scaled_residual": 1.2661478173182843e-11,
+      "cone_scaled_residual": 1.4490990629667522e-09,
+      "source_weak_duality_residual": 0.0,
+      "row_value_identity_residual": 0.0,
+      "baseline_primal_dual_gap": 6.168374966364354e-08,
+      "artificial_slack": 0.0013939064522720073,
+      "secondary_objective_fallback": false,
+      "fallback_recovery_attempted": false,
+      "fallback_recovery_succeeded": false,
+      "globally_valid_all_y": true,
+      "all_registered_certificate_gates_pass": true
+    },
+    "execution_boundary": {
+      "fixed_y_kocuk_rerun_launched": false,
+      "inherited_partition_reconstruction_launched": false,
+      "ordinary_inherited_partition_cglp_launched": false,
+      "b2_launched": false,
+      "new_case_launched": false,
+      "tap_cartesian_product_materialized": false,
+      "master_reoptimization_executed": false
+    }
+  },
+  "diagnostic_tree_adjudication": {
+    "B2_global_lower_bound_at_least_target": true,
+    "certified_S_star_lower_bound_available": true,
+    "certified_exact_S_star_available": false,
+    "production_S_old_available": false,
+    "S_star_lower_above_current_envelope": true,
+    "S_star_lower_at_least_target": false,
+    "S_star_upper_below_target": false,
+    "S_star_interval_straddles_target": true,
+    "base_selector_or_perspective_relaxation_limited": false,
+    "inherited_partition_or_affine_family_structurally_limited": null,
+    "separation_or_scheduling_implementation_limited": null,
+    "reason": "The common-core row certifies family-support headroom above E but not up to T; L_sp keeps the upper endpoint above T. Without S_old and exact partition separation, structural expressivity loss and production separation loss cannot be distinguished.",
+    "new_cut_family_authorized": false,
+    "optimal_separator_integration_into_case30_main_loop_authorized": false
+  },
+  "correctness_and_claim_matrix": {
+    "case5_optimal_separator_certificate": "PASS_CERTIFICATE_ONLY_NO_MATERIAL_CUT_LIFT",
+    "case30_S_old_vs_exact_S_star_ablation": "PARTIAL_S_OLD_AND_EXACT_PARTITION_UNAVAILABLE",
+    "case30_partition_independent_S_star_bracket": "PARTIAL_INTERVAL_STRADDLES_TARGET",
+    "case30_pointwise_family_support_above_current_envelope": "CERTIFIED_TRUE",
+    "case30_family_sufficient_at_target": "NOT_ESTABLISHED",
+    "case30_family_structurally_insufficient": "NOT_ESTABLISHED",
+    "case30_B2_threshold": "PASS_NUMERICALLY_CORROBORATED",
+    "case30_full_B2_comparator": "PARTIAL",
+    "strict_luo_formal": "NOT_ESTABLISHED",
+    "integrated_kocuk_luo_formal": "NOT_ESTABLISHED",
+    "final_spatial_certificate_formal": "NOT_ESTABLISHED",
+    "valid_formal_LB_UB_gap": "NOT_ESTABLISHED",
+    "formal_missing_dual_leaves_zero": "NOT_ESTABLISHED",
+    "formal_nonenumeration": "NOT_ESTABLISHED",
+    "case_closure": "FAIL",
+    "project_completion": "FAIL"
+  },
+  "formal_information_firewall": {
+    "consumed_development_factor_only": 0.1225,
+    "unused_14p70_holdout_read_or_executed": false,
+    "formal_master_read_training_truth_taps_bounds_cuts_or_checkpoints": false,
+    "historical_leaf_state_read_or_reconstructed": false,
+    "cartesian_truth_materialized": false,
+    "scenario_resampling_after_result": false
+  },
+  "verification": {
+    "relevant_regression_tests": 66,
+    "relevant_regression_tests_passed": 66,
+    "restricted_sandbox_first_pass": 64,
+    "parallel_obbt_test_sandbox_error": "PermissionError on macOS SC_SEM_NSEMS_MAX before process-pool creation",
+    "parallel_obbt_test_unchanged_outside_sandbox_passed": true,
+    "historical_phase_identity_hash_test_updated_to_verify_80f54ce_git_blob": true,
+    "historical_phase_identity_artifact_rewritten": false,
+    "manifest_integrity_test_passed": true,
+    "final_joint_tests_including_manifest": 67,
+    "final_joint_tests_passed": 67,
+    "common_core_result_and_checkpoint_hashes_pass": true,
+    "no_heavy_solver_process_running_at_freeze": true
+  },
+  "git_commit_ledger_delta": [
+    {
+      "commit": "65419146da56fe1c7d16711598a37cd912039dd4",
+      "purpose": "Freeze case30 common-core S-star bracketing protocol and diagnostic implementation"
+    },
+    {
+      "commit": "baef97c567486f591c4782c32b9654bc2c3b62dc",
+      "purpose": "Archive case30 common-core S-star bracket, residuals, tests, model documentation, and project log"
+    }
+  ],
+  "campaign_stop": {
+    "minimum_12_hour_campaign_requested": true,
+    "minimum_12_hour_exception_used": true,
+    "exception_type": "AUTHORIZED_HIGH_VALUE_TASKS_CLOSED_AND_EXACT_S_STAR_REMAINS_BLOCKED_BY_UNRECOVERABLE_INPUT",
+    "newly_completed_task": {
+      "task": "partition-independent common-core S-star bracketing",
+      "elapsed_wall_seconds": 0.757736291969195,
+      "stop_reason": "REGISTERED_INTERVAL_STRADDLES_TARGET"
+    },
+    "blocked_higher_priority_task": "exact S-old versus certified optimal S-star on the frozen inherited iteration-20 partition",
+    "blocker": "The exact partition and production leaf/CGLP rows were not persisted or recoverable. The new certified interval does not resolve the target, and the completed fixed-y Kocuk work may not be rerun to reconstruct state.",
+    "no_open_ended_tuning_or_factor_search": true,
+    "no_compute_burn_to_fill_time": true,
+    "not_a_completion_claim": true
+  },
+  "queue_adjudication": {
+    "optimal_separator_integration": "NOT_AUTHORIZED_BECAUSE_S_STAR_LOWER_IS_BELOW_TARGET",
+    "new_cut_family": "NOT_AUTHORIZED_BECAUSE_S_STAR_UPPER_IS_NOT_BELOW_TARGET",
+    "adaptive_pair_reference": "PAUSED",
+    "new_case_recomputation": "PAUSED_BY_USER_PRIORITY_UNTIL_EXACT_S_STAR_CLASSIFICATION",
+    "fixed_y_partition_reconstruction": "FORBIDDEN_AS_REPEAT_OF_COMPLETED_ORACLE_WORK",
+    "new_encoding": "NOT_A_STRENGTHENING_AND_NOT_AUTHORIZED",
+    "joint_13_by_13_selector": "FORBIDDEN_CARTESIAN_MATERIALIZATION",
+    "formal_holdout": "UNOPENED_AND_NOT_AUTHORIZED",
+    "remaining_registered_high_value_compute_task": false
+  },
+  "next_scientifically_eligible_work": {
+    "kind": "LOAD_AN_ALREADY_EXISTING_EXACT_PARTITION_SNAPSHOT_ONLY",
+    "required_identity": {
+      "network": "PGLib v23.07 case30 IEEE",
+      "pst_branch_indices": [
+        0,
+        5
+      ],
+      "scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+      "challenger_tap": [
+        5,
+        -3
+      ],
+      "iteration": 20,
+      "required_contents": [
+        "complete leaf identifiers and partition bounds",
+        "node cycle-envelope rows",
+        "node-local pOBBT and feasibility rows",
+        "production all-y leaf dual rows",
+        "ordinary CGLP production row and numerical certificates",
+        "hard-versus-complete artificial-recourse metadata"
+      ]
+    },
+    "on_success": "Run the already frozen S-old versus certified exact S-star ablation and apply the preregistered three-way classification.",
+    "on_absence": "Remain PARTIAL. Do not integrate, infer structural insufficiency, introduce a new cut family, or reopen case search."
+  },
+  "documentation": [
+    "docs/current_mathematical_model.md",
+    "docs/project_log/2026-07-06-evidence-and-roadmap.md"
+  ]
+}
