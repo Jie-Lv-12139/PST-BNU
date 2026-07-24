@@ -5370,3 +5370,129 @@ return two `NO_GO` decisions. Legacy case118 uses \(1^\circ\), not
 joint realistic-range, far-tap, material-value, firewall, and full-certificate
 requirements. Manifest V5 records this as a reproduced blocker, not a case or
 project completion claim.
+
+### Certified optimal separation inside the inherited leaf-dual/CGLP family
+
+The next DEVELOPMENT question is narrower than a new cut family and narrower
+than global optimization over all possible inequalities. Freeze a pure
+product-simplex challenger \(\bar y\), the completed inherited Kocuk leaf
+partition \(\mathcal L\), the existing all-\(y\) parameterized leaf-SOCP dual
+feasible sets \(\mathcal D_\ell\), and the ordinary Luo CGLP. For leaf
+\(\ell\), a conic-dual point \(z_\ell\in\mathcal D_\ell\) gives the globally
+valid affine support
+
+\[
+ q_\ell(y;z_\ell)=d_\ell(y)-b_\ell(y)^\top z_\ell.
+\]
+
+The family-optimal pointwise separation value is
+
+\[
+ S^\star(\bar y)=
+ \max_{\substack{z_\ell\in\mathcal D_\ell\\
+                  (\pi,\pi_0,\sigma,\gamma)\in\mathrm{CGLP}(z)}}
+ \{\pi^\top\bar y+\pi_0\}.
+\]
+
+This is not called a globally optimal cut: its partition, dual feasible sets,
+affine row form, and CGLP are all fixed. The joint problem is a conic-linear
+program because the node-row coefficients and constants are affine in
+\(z_\ell\), while the CGLP domination constraints are linear.
+
+For the registered diagnostic, \(\bar y\) is a pure one-hot vector. It is an
+extreme point of the product of PST selector simplices. Therefore a convex
+combination representing \(\bar y\) cannot use any different first-stage
+point. If
+
+\[
+ \mathcal A(\bar y)=
+ \{\ell\in\mathcal L:\bar y\in R_\ell\},
+\]
+
+then the exact CGLP value at that point is the minimum support over the active
+leaf regions:
+
+\[
+ \max_{\mathrm{CGLP}}\{\pi^\top\bar y+\pi_0\}
+ =\min_{\ell\in\mathcal A(\bar y)}q_\ell(\bar y;z_\ell).
+\]
+
+The leaf dual feasible sets are independent, so the joint maximum is
+equivalent to the layered solve
+
+\[
+ S^\star(\bar y)
+ =\min_{\ell\in\mathcal A(\bar y)}
+   \max_{z_\ell\in\mathcal D_\ell}
+     q_\ell(\bar y;z_\ell).
+\]
+
+Inactive leaves retain their existing certified production rows. Their choice
+cannot affect support at the extreme challenger. For each active leaf, the
+primary `reference_dual_feasible` conic solve minimizes
+\(b_\ell(\bar y)^\top z_\ell/\alpha_\ell\). If Clarabel reports primal and
+dual objectives \(p_\ell,d_\ell^{\rm conic}\), respectively, then a feasible
+row gives the support lower bound while
+
+\[
+ U_\ell =
+ d_\ell(\bar y)-\alpha_\ell d_\ell^{\rm conic}
+\]
+
+is the solver-backed support upper bound. The partition upper bound is
+\(\min_{\ell\in\mathcal A(\bar y)}U_\ell\). The certified CGLP row and the
+retained production CGLP row give the family lower bound. Every reported
+interval must also pass stationarity, cone, source weak-duality, CGLP
+domination, extreme-point identity, and no-fallback/no-recovery checks.
+
+The first solver-backed case5 ablation uses eight inherited leaves and the
+same pure source/challenger \((0,0)\). It gives
+
+\[
+\begin{aligned}
+S_{\rm old}&=15004.029880406415,\\
+S^\star_L&=15004.029880406415,\\
+S^\star_U&=15004.030030415826,\\
+[S^\star_L-S_{\rm old},S^\star_U-S_{\rm old}]
+&=[0,\ 0.000150009411].
+\end{aligned}
+\]
+
+The relative optimality gap is \(9.998\times10^{-9}\), all numerical
+certificates pass, no Cartesian tap product is formed, and the pointwise
+master envelope cannot decrease because both old and new valid rows are
+retained. This is a certificate-layer result, not evidence of stronger cuts:
+the old case5 production CGLP is already inside the family-optimal interval.
+
+The case30 diagnostic freezes
+
+\[
+\bar k=(5,-3),\quad
+E=6065.593761424793,\quad
+T=6397.165880054511,\quad
+L_{\rm sp}=6758.672137374275.
+\]
+
+It must separately report \(S_{\rm old}\), \([S^\star_L,S^\star_U]\), the
+lift interval relative to \(S_{\rm old}\), and the master-lift interval
+relative to \(E\). Cut strength is said to increase only if
+\(S^\star_L>E\). The current historical result and checkpoint contain the
+iteration-level \(E\), \(L_{\rm sp}\), and challenger but do not contain the
+complete inherited leaf bounds/cuts required to reconstruct the frozen CGLP.
+Re-running the completed fixed-\(y\) Kocuk solve merely to recreate that
+partition is forbidden. Until the exact snapshot is found, case30 is
+`PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION`; no conclusion about
+family sufficiency or insufficiency follows.
+
+If a future exact snapshot proves \(S^\star_U<T\), changing only the PST
+encoding is not a strengthening. For one PST, one-hot and complete
+cumulative/unary encodings are linearly invertible, so a complete affine-row
+mapping has the same projection. Scalar-integer or ordinary logarithmic-bit
+affine cuts form a subfamily of one-hot affine cuts and normally weaken the
+fractional relaxation. Cross-PST interaction variables could be stronger, but
+a \(13\times13\) joint selector explicitly materializes all 169 tap
+combinations and remains prohibited. The eligible theory direction is instead
+a nonenumerative physics-aware cycle-aggregate or interacting valid cut, with
+global-validity proof and a strict separation example against the additive
+one-hot family, and only after certified family insufficiency activates that
+branch.

@@ -1,0 +1,60 @@
+{
+  "schema_version": "case5-certified-optimal-cut-separation-ablation-v1",
+  "status": "PASS_CERTIFICATE_ONLY_NO_MATERIAL_CUT_LIFT",
+  "claim_scope": "solver-backed unit-scale diagnostic on one frozen inherited case5 partition and its pure source challenger; not case30 evidence and not a publication closure claim",
+  "network": "data/pglib/v23.07/pglib_opf_case5_pjm.m",
+  "pst": {
+    "branch_indices": [
+      5,
+      2
+    ],
+    "tap_values": [
+      -1,
+      0,
+      1
+    ],
+    "source_tap_vector": [
+      0,
+      0
+    ],
+    "challenger_tap_vector": [
+      0,
+      0
+    ]
+  },
+  "inherited_partition": {
+    "frontier_leaf_count": 8,
+    "complete_leaf_bundle": true,
+    "challenger_equals_partition_anchor": true
+  },
+  "ablation": {
+    "production_partition_cglp_support_s_old": 15004.029880406415,
+    "optimized_cglp_row_support_before_retaining_old_row": 15004.014863377524,
+    "certified_family_optimum_lower_bound_s_star_l": 15004.029880406415,
+    "certified_family_optimum_upper_bound_s_star_u": 15004.030030415826,
+    "certified_lift_lower_bound": 0.0,
+    "certified_lift_upper_bound": 0.00015000941129983403,
+    "absolute_optimality_gap": 0.00015000941129983403,
+    "relative_optimality_gap": 9.99794128615701e-09,
+    "post_separation_envelope_lower_bound": 15004.029880406415,
+    "master_envelope_non_decrease": true,
+    "material_cut_strength_increase": false
+  },
+  "certificates": {
+    "globally_valid_all_y": true,
+    "joint_layered_equivalence_applies": true,
+    "fallback_or_recovery_count": 0,
+    "tap_cartesian_product_materialized": false,
+    "max_stationarity_residual": 2.4763758080997687e-10,
+    "max_cone_residual": 8.065326184691912e-11,
+    "max_source_weak_duality_residual": 0.0,
+    "max_cglp_residual": 0.0
+  },
+  "interpretation": "The production row already lies inside the certified family-optimal interval. The new oracle adds an optimality certificate but does not demonstrate a material cut-strength lift on case5.",
+  "verification": {
+    "targeted_test": "PYTHONPATH=src .venv/bin/python -m unittest tests.test_matpower_leaf_parametric.MatpowerLeafParametricTests.test_pure_challenger_optimal_separator_certifies_family_maximum -v",
+    "related_regression_suite": "PYTHONPATH=src .venv/bin/python -m unittest tests.test_matpower_perspective_dual_selection tests.test_matpower_leaf_parametric -v",
+    "related_regression_count": 40,
+    "related_regression_status": "PASS"
+  }
+}

@@ -1,0 +1,139 @@
+{
+  "schema_version": "case30-certified-optimal-cut-separation-development-v1",
+  "campaign": "DEVELOPMENT_CERTIFIED_OPTIMAL_SEPARATION",
+  "status": "FROZEN_BEFORE_CASE30_SEPARATOR_EXECUTION",
+  "claim_scope": "pointwise maximum support at the frozen final challenger inside the existing inherited-leaf parametric SOCP dual and ordinary Luo CGLP family",
+  "forbidden_claims": [
+    "global optimum over all possible cut families",
+    "case30 closure",
+    "FORMAL evidence",
+    "cut-strength improvement unless s_star_lower_bound exceeds the compared envelope",
+    "structural family insufficiency without a certified upper bound below the target"
+  ],
+  "source_evidence": {
+    "result_path": "results/experiments/case30_13tap_fractional_only_preflight_v1.json",
+    "result_sha256": "6f3076bbf0fda74ba4bf5f6e70722935d541eeda6ebbab0b636d86c21e31bc05",
+    "checkpoint_path": "results/experiments/case30_13tap_fractional_only_preflight_v1.checkpoint.json",
+    "checkpoint_sha256": "453a5e08ff60edefacbafa1c6bb4b970e1e5c745f7bab2284c2155dc80b6b508",
+    "scenario_factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "optimizer_scenario_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "consumed_development_factor": 0.1225,
+    "formal_holdout_0_1470_read_forbidden": true
+  },
+  "frozen_point": {
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "degrees_per_tap": 2.5,
+    "challenger_tap_vector": [
+      5,
+      -3
+    ],
+    "challenger_equals_inherited_partition_anchor": true,
+    "current_master_envelope_e": 6065.593761424793,
+    "five_percent_required_threshold_t": 6397.165880054511,
+    "fixed_y_spatial_lower_bound_l_sp": 6758.672137374275,
+    "current_transfer_deficit_l_sp_minus_e": 693.078375949482
+  },
+  "family_definition": {
+    "leaf_partition": "the exact completed inherited Kocuk leaf partition produced by the frozen iteration-20 fixed-y oracle at (5,-3)",
+    "leaf_rows": "all-y affine rows generated from the full existing parameterized leaf-SOCP conic dual feasible set",
+    "leaf_primary_objective": "maximize affine dual support at the pure challenger with no source-face lower restriction",
+    "aggregation": "ordinary single-scenario Luo CGLP over the persisted leaf feasibility regions",
+    "joint_problem": "maximize challenger support jointly over every leaf conic-dual row and the CGLP multipliers",
+    "layered_equivalence": "because the challenger is an extreme point of the product simplex, the CGLP value equals the minimum optimized support over leaf regions containing that point; independent leaf feasible sets imply max of that minimum equals the minimum of the per-leaf maxima",
+    "inactive_leaf_rule": "retain the already certified production row; an inactive region cannot affect CGLP support at the pure challenger",
+    "production_ablation": "solve the old production partition CGLP from the original persisted leaf rows at the identical challenger before solving the optimized separator"
+  },
+  "required_persisted_partition_snapshot": {
+    "status_at_freeze": "NOT_FOUND_IN_EXISTING_RESULT_OR_CHECKPOINT",
+    "must_include": [
+      "one complete record per frontier leaf",
+      "leaf_id and fixed-node status",
+      "partition_bounds",
+      "cycle_mccormick_cuts",
+      "cycle_sdp_cuts",
+      "local parametric OBBT rows",
+      "feasibility cut where required",
+      "production all-y recourse cut",
+      "artificial-recourse metadata",
+      "source tap vector",
+      "scenario fingerprint"
+    ],
+    "fixed_y_kocuk_rerun_for_reconstruction_forbidden": true,
+    "missing_snapshot_stop_status": "PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION"
+  },
+  "numerical_protocol": {
+    "leaf_solver": "CLARABEL through the existing canonical selector program",
+    "cglp_solver": "HiGHS through scipy.optimize.linprog",
+    "selection_order": "reference_dual_feasible",
+    "reference_linf_weight": 0.0,
+    "objective_tolerance": 1e-05,
+    "feasibility_tolerance": 1e-07,
+    "optimality_absolute_tolerance": 0.0001,
+    "optimality_relative_tolerance": 1e-05,
+    "fallback_allowed": false,
+    "recovery_row_allowed": false,
+    "selector_heuristic_allowed": false,
+    "penalty_tuning_allowed": false,
+    "tap_cartesian_product_materialization_allowed": false
+  },
+  "required_outputs": [
+    "production partition CGLP support s_old",
+    "certified family optimum interval [s_star_lower_bound,s_star_upper_bound]",
+    "certified lift interval [s_star_lower_bound-s_old,s_star_upper_bound-s_old]",
+    "master lift interval [s_star_lower_bound-e,s_star_upper_bound-e]",
+    "post-separation envelope lower bound and non-decrease check",
+    "absolute and relative optimality gap",
+    "maximum stationarity residual",
+    "maximum cone residual",
+    "maximum source weak-duality residual",
+    "maximum CGLP residual",
+    "global-validity flag over all first-stage y",
+    "fallback and recovery counts",
+    "expressivity-loss interval [l_sp-s_star_upper_bound,l_sp-s_star_lower_bound]",
+    "implementation/separation-loss interval [s_star_lower_bound-e,s_star_upper_bound-e]"
+  ],
+  "classification": {
+    "cut_strength_increased": "only if s_star_lower_bound > e",
+    "family_sufficient_at_point": "s_star_lower_bound >= t",
+    "family_structurally_insufficient_at_point": "s_star_upper_bound < t and every optimality and numerical certificate passes",
+    "separation_implementation_gap": "s_star_lower_bound >= t and s_star_lower_bound > e",
+    "numerical_blocker": "missing partition snapshot, uncertified optimum, failed residual, fallback/recovery use, or interval straddling the decision threshold"
+  },
+  "encoding_boundary_if_family_is_certified_insufficient": {
+    "activation_condition": "s_star_upper_bound < t with every optimality and numerical certificate passing",
+    "one_hot_vs_complete_cumulative_unary": "for one PST these are linearly invertible encodings; a complete affine-row mapping gives the same projected bound and is not a strengthening",
+    "scalar_integer_or_logarithmic_bits": "affine cuts in these coordinates are a subfamily of one-hot affine cuts and ordinarily weaken the fractional relaxation; they are not an admissible strengthening claim",
+    "joint_selector": "cross-PST z_kl variables can represent interactions, but a 13-by-13 joint selector materializes all 169 tap combinations and is forbidden",
+    "eligible_research_direction": "a nonenumerative physics-aware cycle-aggregate or interacting valid cut with a proof of global validity and a strict separation example against the additive one-hot family",
+    "implementation_before_activation_forbidden": true
+  },
+  "execution_order": [
+    "verify source hashes and scenario identity",
+    "load the exact persisted inherited partition without a fixed-y rerun",
+    "compute and archive s_old",
+    "solve all required leaf maximum-support conic programs",
+    "solve and audit the ordinary CGLP",
+    "report the ablation and classification",
+    "do not integrate into Luo unless family_sufficient_at_point is certified"
+  ],
+  "secondary_priority_blocked_until_this_result": "B2 global lower-bound diagnostic",
+  "new_case_computation_blocked_until_this_result": true
+}

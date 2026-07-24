@@ -7669,3 +7669,54 @@ large run for a valid decomposition.
   family or a newly proved Algorithm 3--4 mapping; neither currently exists as
   an executable protocol. Manifest V5 SHA-256 is
   `d0fd84ad...984aaa5`.
+
+## 2026-07-24 Certified Optimal Cut Separation DEVELOPMENT Freeze
+
+- The earlier blocker audit is narrowed rather than erased. Before changing
+  cases or proposing a new cut family, the current task is to maximize support
+  at the frozen case30 challenger `(5,-3)` inside the exact existing
+  inherited-leaf all-`y` SOCP-dual/ordinary-CGLP family.
+- Code audit confirms that `reference_dual_feasible` already removes the
+  source-face lower restriction and first solves the full conic-dual
+  reference-support objective. The missing layer was a solver-backed upper
+  bound and a partition-level proof that the selected CGLP row is optimal in
+  that family.
+- A pure product-simplex challenger makes the layered calculation equivalent
+  to the joint conic/LP separator: the CGLP value is the minimum over leaf
+  regions containing the extreme point, and independent leaf dual feasible
+  sets can be maximized separately. Clarabel's primary primal row supplies a
+  feasible support, its conic dual objective supplies the support upper bound,
+  and the ordinary CGLP supplies the globally valid aggregate row.
+- A new deterministic separator rejects any selector fallback, recovery row,
+  penalty tuning, fractional challenger, missing leaf certificate, failed
+  stationarity/cone/weak-duality/CGLP audit, or excessive optimality gap. It
+  never calls `tap_vectors`. Forty relevant solver-backed regression tests
+  pass in `81.543 s`.
+- The mandatory case5 strength ablation gives
+  `S_old=15004.029880406415` and
+  `[S*_L,S*_U]=[15004.029880406415,15004.030030415826]`.
+  Its certified lift interval is only `[0,0.000150009411]`; the master
+  envelope does not decrease. This is explicitly
+  `PASS_CERTIFICATE_ONLY_NO_MATERIAL_CUT_LIFT`: the old production row is
+  already family-optimal to numerical tolerance.
+- The case30 protocol freezes
+  `E=6065.593761424793`, `T=6397.165880054511`,
+  `L_sp=6758.672137374275`, the consumed `12.25%` factor fingerprints,
+  no FORMAL holdout read, and the rule that strength increases only if
+  `S*_L>E`. It also requires separate production support `S_old`, family
+  interval, lift interval, master-lift interval, residuals, global validity,
+  and expressivity/separation loss intervals.
+- The historical fractional-only result and checkpoint do not serialize the
+  exact iteration-20 inherited leaf bounds, cycle rows, local pOBBT rows,
+  feasibility rows, and production leaf cuts. Re-running the already completed
+  fixed-`y` Kocuk solve to reconstruct them is explicitly forbidden. Missing
+  the exact snapshot yields only
+  `PARTIAL_NUMERICAL_BLOCKER_MISSING_INHERITED_PARTITION`, never a theory
+  conclusion.
+- Encoding changes remain behind the certified-insufficiency decision gate.
+  One-hot and complete cumulative/unary encodings are linearly invertible for
+  one PST; scalar or logarithmic-bit affine rows are a subfamily of one-hot
+  affine rows. A 13-by-13 joint selector is a forbidden 169-combination
+  materialization. Only a nonenumerative, globally valid physics-aware
+  interacting/cycle-aggregate cut with strict separation from the additive
+  one-hot family would be eligible after `S*_U<T` is certified.

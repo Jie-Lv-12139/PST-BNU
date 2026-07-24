@@ -541,6 +541,7 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         # Mirror the case30 diagnostic: the inherited partition was completed
         # at the same pure tap vector now being separated.
         challenger = self.layout.encode(self.taps)
+        production_support = self.cglp.scenario_cut.value(challenger)
         with patch.object(
             MatpowerPSTCase,
             "tap_vectors",
@@ -554,6 +555,7 @@ class MatpowerLeafParametricTests(unittest.TestCase):
                 self.bundle,
                 challenger,
                 scenario="case5_certified_optimal_partition_separator",
+                current_master_envelope=production_support,
                 max_wall_seconds=30.0,
             )
 
@@ -562,11 +564,40 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         self.assertTrue(result.joint_layered_equivalence_applies)
         self.assertEqual(result.fallback_or_recovery_count, 0)
         self.assertIsNotNone(result.cglp)
+        self.assertIsNotNone(result.production_cglp)
+        self.assertAlmostEqual(
+            result.production_support,
+            production_support,
+            delta=1e-8,
+        )
         self.assertIsNotNone(result.certified_support_lower_bound)
         self.assertIsNotNone(result.support_upper_bound)
         self.assertGreaterEqual(
             result.support_upper_bound,
             result.certified_support_lower_bound,
+        )
+        self.assertAlmostEqual(
+            result.certified_lift_lower_bound,
+            result.certified_support_lower_bound - production_support,
+            delta=1e-8,
+        )
+        self.assertAlmostEqual(
+            result.certified_lift_upper_bound,
+            result.support_upper_bound - production_support,
+            delta=1e-8,
+        )
+        self.assertAlmostEqual(
+            result.post_separation_envelope_lower_bound,
+            max(
+                production_support,
+                result.certified_support_lower_bound,
+            ),
+            delta=1e-8,
+        )
+        self.assertTrue(result.master_envelope_non_decrease)
+        self.assertGreaterEqual(
+            result.post_separation_envelope_lower_bound,
+            production_support,
         )
         self.assertLessEqual(result.relative_optimality_gap, 1e-5)
         self.assertLessEqual(result.max_stationarity_residual, 1e-6)

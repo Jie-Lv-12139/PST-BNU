@@ -55,13 +55,23 @@ class MatpowerOptimalCutSeparationResult:
     scenario: str
     y_challenger: tuple[float, ...]
     source_tap_vector: tuple[int, ...]
+    production_cglp: MatpowerCGLPResult | None
     cglp: MatpowerCGLPResult | None
     leaf_certificates: tuple[
         MatpowerOptimalLeafSeparationCertificate, ...
     ]
     active_leaf_ids: tuple[int, ...]
+    production_support: float | None
+    optimized_cglp_support: float | None
     certified_support_lower_bound: float | None
     support_upper_bound: float | None
+    certified_lift_lower_bound: float | None
+    certified_lift_upper_bound: float | None
+    current_master_envelope: float | None
+    post_separation_envelope_lower_bound: float | None
+    certified_master_lift_lower_bound: float | None
+    certified_master_lift_upper_bound: float | None
+    master_envelope_non_decrease: bool
     absolute_optimality_gap: float | None
     relative_optimality_gap: float | None
     extreme_point_identity_residual: float | None
@@ -92,6 +102,7 @@ def solve_matpower_optimal_partition_separation(
     feasibility_tolerance: float = 1e-7,
     optimality_absolute_tolerance: float = 1e-4,
     optimality_relative_tolerance: float = 1e-5,
+    current_master_envelope: float | None = None,
     max_wall_seconds: float | None = None,
 ) -> MatpowerOptimalCutSeparationResult:
     """Certify maximum support in the inherited leaf-dual/CGLP family.
@@ -151,6 +162,40 @@ def solve_matpower_optimal_partition_separation(
             active_leaf_ids=(),
             reason="no_leaf_region_contains_pure_challenger",
         )
+
+    production_node_cuts = tuple(
+        ScenarioNodeCut(
+            leaf_id=f"{scenario}_leaf_{record.leaf_id}",
+            coefficients=record.cut.coefficients,
+            constant=record.cut.constant,
+        )
+        for record in bundle.cuts
+    )
+    try:
+        production_cglp = solve_matpower_local_cglp(
+            scenario=f"{scenario}_production",
+            y_current=challenger,
+            node_cuts=production_node_cuts,
+            node_regions=regions,
+        )
+    except ValueError as exc:
+        return _failure_result(
+            start=start,
+            scenario=scenario,
+            challenger=challenger,
+            taps=taps,
+            active_leaf_ids=active_leaf_ids,
+            reason=f"production_cglp_failure:{exc}",
+        )
+    production_support = production_cglp.scenario_cut.value(challenger)
+    envelope = (
+        production_support
+        if current_master_envelope is None
+        else _finite_value(
+            current_master_envelope,
+            "current master envelope",
+        )
+    )
 
     certificates: list[MatpowerOptimalLeafSeparationCertificate] = []
     selected_cuts: list[MatpowerPerspectiveRecourseCut] = []
@@ -298,6 +343,9 @@ def solve_matpower_optimal_partition_separation(
             taps=taps,
             active_leaf_ids=active_leaf_ids,
             certificates=tuple(certificates),
+            production_cglp=production_cglp,
+            production_support=production_support,
+            current_master_envelope=envelope,
             reason=failure_reason,
         )
 
@@ -324,6 +372,9 @@ def solve_matpower_optimal_partition_separation(
             taps=taps,
             active_leaf_ids=active_leaf_ids,
             certificates=tuple(certificates),
+            production_cglp=production_cglp,
+            production_support=production_support,
+            current_master_envelope=envelope,
             reason=f"cglp_failure:{exc}",
         )
 
@@ -342,10 +393,21 @@ def solve_matpower_optimal_partition_separation(
         for certificate in active_certificates
         if certificate.support_upper_bound is not None
     )
-    lower_bound = cglp.scenario_cut.value(challenger)
-    identity_residual = abs(lower_bound - certified_leaf_minimum)
+    optimized_support = cglp.scenario_cut.value(challenger)
+    # The production CGLP row is itself a certified feasible member of the
+    # same family.  Retaining it alongside the newly optimized row is part of
+    # the ablation and gives the strongest available certified lower bound.
+    lower_bound = max(production_support, optimized_support)
+    identity_residual = abs(
+        optimized_support - certified_leaf_minimum
+    )
     bound_order_residual = max(0.0, lower_bound - upper_bound)
     absolute_gap = max(0.0, upper_bound - lower_bound)
+    lift_lower = lower_bound - production_support
+    lift_upper = upper_bound - production_support
+    post_envelope_lower = max(envelope, lower_bound)
+    master_lift_lower = lower_bound - envelope
+    master_lift_upper = upper_bound - envelope
     scale = max(1.0, abs(lower_bound), abs(upper_bound))
     relative_gap = absolute_gap / scale
     max_stationarity = max(
@@ -404,11 +466,24 @@ def solve_matpower_optimal_partition_separation(
         scenario=scenario,
         y_challenger=challenger,
         source_tap_vector=taps,
+        production_cglp=production_cglp,
         cglp=cglp,
         leaf_certificates=tuple(certificates),
         active_leaf_ids=active_leaf_ids,
+        production_support=production_support,
+        optimized_cglp_support=optimized_support,
         certified_support_lower_bound=lower_bound,
         support_upper_bound=upper_bound,
+        certified_lift_lower_bound=lift_lower,
+        certified_lift_upper_bound=lift_upper,
+        current_master_envelope=envelope,
+        post_separation_envelope_lower_bound=post_envelope_lower,
+        certified_master_lift_lower_bound=master_lift_lower,
+        certified_master_lift_upper_bound=master_lift_upper,
+        master_envelope_non_decrease=(
+            post_envelope_lower + optimality_absolute_tolerance
+            >= envelope
+        ),
         absolute_optimality_gap=absolute_gap,
         relative_optimality_gap=relative_gap,
         extreme_point_identity_residual=identity_residual,
@@ -454,6 +529,9 @@ def _failure_result(
     active_leaf_ids,
     reason,
     certificates=(),
+    production_cglp=None,
+    production_support=None,
+    current_master_envelope=None,
 ):
     fallback_count = sum(
         certificate.fallback_or_recovery_used
@@ -464,11 +542,23 @@ def _failure_result(
         scenario=scenario,
         y_challenger=tuple(challenger),
         source_tap_vector=tuple(taps),
+        production_cglp=production_cglp,
         cglp=None,
         leaf_certificates=tuple(certificates),
         active_leaf_ids=tuple(active_leaf_ids),
+        production_support=production_support,
+        optimized_cglp_support=None,
         certified_support_lower_bound=None,
         support_upper_bound=None,
+        certified_lift_lower_bound=None,
+        certified_lift_upper_bound=None,
+        current_master_envelope=current_master_envelope,
+        post_separation_envelope_lower_bound=(
+            current_master_envelope
+        ),
+        certified_master_lift_lower_bound=None,
+        certified_master_lift_upper_bound=None,
+        master_envelope_non_decrease=True,
         absolute_optimality_gap=None,
         relative_optimality_gap=None,
         extreme_point_identity_residual=None,
@@ -500,3 +590,15 @@ def _failure_result(
         wall_seconds=time.perf_counter() - start,
         failure_reason=reason,
     )
+
+
+def _finite_value(value, label):
+    if isinstance(value, bool):
+        raise ValueError(f"{label} must be finite")
+    try:
+        result = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{label} must be finite") from exc
+    if not math.isfinite(result):
+        raise ValueError(f"{label} must be finite")
+    return result
