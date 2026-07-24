@@ -22,6 +22,7 @@ from pst_decomp.matpower_perspective import (
     solve_matpower_continuous_perspective_floor,
     solve_matpower_perspective_complete_recourse_cut,
     solve_matpower_perspective_recourse_cut,
+    solve_matpower_perspective_reference_cut,
 )
 from pst_decomp.matpower_perspective_solver import (
     PerspectiveSolverFailure,
@@ -662,6 +663,81 @@ class MatpowerFactorizedPerspectiveTests(unittest.TestCase):
         self.assertEqual(len(constraints), 1)
         edge_planes.assert_called_once()
         at_planes.assert_not_called()
+
+    def test_common_core_complete_recourse_omits_box_dependent_ec_and_at(self):
+        anchor = self.layout.encode((0, 0))
+        with (
+            patch.object(
+                matpower_perspective,
+                "edge_minor_ec_planes",
+                side_effect=AssertionError(
+                    "common-core diagnostic must omit EC rows"
+                ),
+            ) as edge_planes,
+            patch.object(
+                matpower_perspective,
+                "compute_at_planes",
+                side_effect=AssertionError(
+                    "common-core diagnostic must omit AT rows"
+                ),
+            ) as at_planes,
+        ):
+            cut = solve_matpower_perspective_complete_recourse_cut(
+                self.study,
+                anchor,
+                bounds=self.bounds,
+                artificial_penalty=1e6,
+                use_edge_minor_cuts=False,
+                use_angle_envelopes=False,
+                time_limit_seconds=10.0,
+            )
+
+        edge_planes.assert_not_called()
+        at_planes.assert_not_called()
+        self.assertIn(cut.solver_status, SOLVED_STATUSES)
+        self.assertLessEqual(cut.dual_objective_gap, 1e-4)
+        self.assertTrue(math.isfinite(cut.value(anchor)))
+
+    def test_common_core_reference_selector_omits_ec_and_at(self):
+        anchor = self.layout.encode((0, 0))
+        with (
+            patch.object(
+                matpower_perspective,
+                "edge_minor_ec_planes",
+                side_effect=AssertionError(
+                    "common-core selector must omit EC rows"
+                ),
+            ) as edge_planes,
+            patch.object(
+                matpower_perspective,
+                "compute_at_planes",
+                side_effect=AssertionError(
+                    "common-core selector must omit AT rows"
+                ),
+            ) as at_planes,
+        ):
+            bundle = solve_matpower_perspective_reference_cut(
+                self.study,
+                anchor,
+                anchor,
+                reference_id="common_core",
+                bounds=self.bounds,
+                objective_tolerance=1e-5,
+                feasibility_tolerance=1e-7,
+                reference_linf_weight=0.0,
+                selection_order="reference_dual_feasible",
+                artificial_penalty=1e6,
+                use_edge_minor_cuts=False,
+                use_angle_envelopes=False,
+                time_limit_seconds=20.0,
+            )
+
+        edge_planes.assert_not_called()
+        at_planes.assert_not_called()
+        self.assertTrue(bundle.selection.success)
+        self.assertIsNotNone(bundle.selected_cut)
+        self.assertFalse(bundle.selection.secondary_objective_fallback)
+        self.assertFalse(bundle.selection.fallback_recovery_attempted)
 
 
 if __name__ == "__main__":

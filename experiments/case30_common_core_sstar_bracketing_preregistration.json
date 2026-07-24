@@ -1,0 +1,251 @@
+{
+  "schema_version": "case30-common-core-sstar-bracketing-preregistration-v1",
+  "campaign": "DEVELOPMENT_CERTIFIED_OPTIMAL_SEPARATION_CONTINUATION",
+  "status": "FROZEN_BEFORE_COMMON_CORE_BRACKETING_RUN",
+  "claim_scope": "partition-independent certified lower and upper bracket on pointwise S-star at the frozen case30 challenger inside the existing all-y leaf-dual and ordinary Luo CGLP family",
+  "scientific_question": "Can a provably weaker common complete-recourse conic core already certify S-star at or above the 5-percent target, or can the fixed-y spatial lower bound certify S-star below it?",
+  "evidence_gap": "The exact inherited partition and production leaf rows were not persisted, so direct S-old and exact S-star remain unavailable without the forbidden fixed-y Kocuk rerun.",
+  "why_compute": "One bounded common-core conic solve plus certified reference-first dual selection can tighten the S-star interval without reconstructing any leaf, rerunning fixed-y Kocuk, reading FORMAL holdout data, or materializing 169 tap pairs.",
+  "preflight_disclosure": {
+    "exploratory_preflight_observed_before_freeze": true,
+    "purpose": "implementation compatibility and information-value check only; the archived run is a transparent reproducibility repeat, not an independent confirmatory experiment",
+    "observed_selected_support": 6386.134006773299,
+    "observed_common_core_upper_bound": 6386.140549307577,
+    "observed_stationarity_scaled_residual": 1.2661478173182843e-11,
+    "observed_cone_scaled_residual": 1.4490990629667522e-09,
+    "preflight_does_not_authorize_integration_or_theory_change": true
+  },
+  "frozen_point": {
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "degrees_per_tap": 2.5,
+    "challenger_tap_vector": [
+      5,
+      -3
+    ],
+    "current_master_envelope_e": 6065.593761424793,
+    "five_percent_required_threshold_t": 6397.165880054511,
+    "fixed_y_spatial_lower_bound_l_sp": 6758.672137374275,
+    "fixed_y_spatial_feasible_upper_bound": 6758.672302274787,
+    "current_transfer_deficit_l_sp_minus_e": 693.078375949482
+  },
+  "base_physical_protocol": {
+    "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+  },
+  "consumed_development_factor": {
+    "source_protocol_path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+    "source_protocol_sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111",
+    "scientific_role_for_this_diagnostic": "CONSUMED_DEVELOPMENT_FACTOR_NOT_FORMAL",
+    "total_load_share": 0.1225,
+    "factor_sha256": "5e0801b150f955f50236365867dd607dc1f094fc937f00dffb372471dcf04b25",
+    "optimizer_scenario_set_fingerprint": "2a5f702be12ae47b7e0b308a5165ba0afe0f6fd2040a29c6f5cd4a2ef36573f9",
+    "pst_branch_indices": [
+      0,
+      5
+    ],
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "degrees_per_tap": 2.5,
+    "direct_tap_cost": 0.0
+  },
+  "common_core_definition": {
+    "selector_model": "two independent 13-position one-hot blocks; no tap-pair variable and no Cartesian tap list",
+    "recourse_model": "existing parameterized MATPOWER perspective complete-recourse SOCP at the root spatial bounds",
+    "artificial_penalty": 1000000.0,
+    "retained_rows": [
+      "all root spatial variable bounds",
+      "all one-hot local-copy perspective links",
+      "tap-dependent PST branch-flow coefficients",
+      "generator and voltage hard domain",
+      "edge SOC, supported physical angle wedge, thermal limits, and nodal P-Q balances"
+    ],
+    "omitted_rows": [
+      "all global and local parametric OBBT rows",
+      "all box-dependent Kocuk EC rows",
+      "all sampled box-dependent AT rows",
+      "all cycle McCormick and cycle SDP rows"
+    ],
+    "reason_for_omission": "the exact historical pOBBT rows were not persisted and generic root AT rows are not implied by every recomputed child AT envelope; omitting every such row makes the lower-bound dominance proof independent of the missing partition",
+    "source_row_selection": "reference_dual_feasible with zero Linf weight at the identical pure anchor/challenger",
+    "fallback_allowed": false,
+    "recovery_row_accepted": false,
+    "penalty_tuning_allowed": false
+  },
+  "dominance_theorem": {
+    "leaf_model_relation": "At the pure challenger, every active inherited hard leaf model tightens root bounds and adds rows to the common core; every active complete-recourse leaf model does the same with the identical shared slack penalty. A hard leaf embeds in the common complete-recourse model at zero slack.",
+    "value_inequality": "For every active inherited leaf ell, Q_common(y_m) <= Q_ell(y_m).",
+    "dual_support": "A numerically certified dual-feasible common-core row supplies a lower bound on Q_common(y_m), hence on every active leaf maximum support.",
+    "extreme_point_cglp_identity": "Because y_m is a pure extreme point of the product simplex, joint optimal leaf-dual/CGLP support equals the minimum optimized support over active leaf regions, so S-star(y_m) is at least the certified common-core support.",
+    "spatial_upper_bound": "Each all-y active leaf relaxation at the pure tap is an outer relaxation of its fixed-y Kocuk node; therefore S-star(y_m) is no larger than the archived minimum fixed-y leaf lower bound L_sp.",
+    "resulting_interval": "certified common-core support <= S-star(y_m) <= L_sp",
+    "does_not_require_dual_zero_extension": true,
+    "does_not_claim_common_row_is_the_exact_optimal_partition_row": true
+  },
+  "numerical_protocol": {
+    "solver": "CLARABEL through the existing canonical conic selector",
+    "numerical_profile": "default",
+    "selection_order": "reference_dual_feasible",
+    "reference_linf_weight": 0.0,
+    "objective_tolerance": 1e-05,
+    "feasibility_tolerance": 1e-07,
+    "scaled_residual_tolerance": 1e-07,
+    "weak_duality_tolerance": 1e-07,
+    "row_value_identity_tolerance": 1e-08,
+    "artificial_penalty": 1000000.0,
+    "wall_seconds": 300.0,
+    "thread_policy": "solver default; no parallel scenario or tap workers",
+    "initial_strategy": "none",
+    "retry_count": 0
+  },
+  "success_and_stop_rules": {
+    "certificate_gate": "all identity, finite-value, no-fallback, stationarity, cone, weak-duality, row-value, and lower-not-above-upper checks pass",
+    "family_sufficient": "certified S-star lower bound is at least 6397.165880054511",
+    "family_insufficient": "certified S-star upper bound is strictly below 6397.165880054511",
+    "partial": "the interval straddles the target, S-old remains unavailable, any residual fails, or runtime ends without a valid row",
+    "stop": "exactly one archived solve; no retry, tolerance search, pOBBT regeneration, fixed-y Kocuk reconstruction, adaptive reference, new case, or algorithm integration"
+  },
+  "required_ablation_fields": {
+    "production_partition_cglp_support_s_old": null,
+    "s_old_reason": "not recoverable from the persisted historical artifacts",
+    "required_outputs": [
+      "certified S-star lower and upper bounds",
+      "S-star optimality interval and gap",
+      "lift interval versus current master envelope E",
+      "post-row envelope non-decrease at the challenger",
+      "stationarity, cone, weak-duality, and row-value residuals",
+      "fallback and recovery flags",
+      "global all-y validity flag",
+      "expressivity and implementation-separation loss intervals",
+      "explicit null S-old and null lift-versus-S-old fields"
+    ],
+    "cut_strength_wording_gate": "Only certified support above E may be called family-strength headroom; implemented optimal-separator lift remains undefined until S-old and exact partition separation are available."
+  },
+  "information_firewall": {
+    "runtime_may_read": [
+      "this hash-locked DEVELOPMENT protocol",
+      "the sanitized consumed 12.25-percent source-factor protocol",
+      "the frozen physical protocol and public case30 network",
+      "the hash-locked common-core, scenario, conic solver, and selector code"
+    ],
+    "runtime_may_not_read": [
+      "the unused 14.70-percent FORMAL holdout",
+      "any TRAIN truth or exhaustive tap audit",
+      "any tap Cartesian product",
+      "any historical leaf bounds, cuts, dual rows, checkpoint state, or reconstructed partition"
+    ],
+    "runtime_uses_historical_master_values_only_as_frozen_report_thresholds": true,
+    "runtime_uses_old_upper_bound_as_cutoff": false,
+    "runtime_uses_warm_start": false,
+    "runtime_materializes_cartesian_tap_vectors": false
+  },
+  "forbidden_claims": [
+    "exact S-star optimum",
+    "complete S-old versus S-star production ablation",
+    "implemented optimal-separator cut lift",
+    "structural family insufficiency while the interval straddles the target",
+    "case30 closure",
+    "FORMAL evidence",
+    "case or project completion"
+  ],
+  "runner": {
+    "path": "experiments/run_case30_common_core_sstar_bracketing.py",
+    "sha256": "b51b1ba9e61744b5f0393fcca120b93e91aa3a3f216fa711c5763f85c21bab32"
+  },
+  "frozen_inputs": [
+    {
+      "path": "experiments/run_case30_13tap_b2_global_lb_diagnostic.py",
+      "sha256": "da232a75de6fc5a87b0d9904ce4fa274c453b453d4b868d869aa2c1dbd799ce0"
+    },
+    {
+      "path": "experiments/case30_13tap_dual_recipient_reference_lexicographic_v7_formal_preregistration.json",
+      "sha256": "5d839fbc60de49cd88a967c31f9ddf1c2821918660075459a22380e27b6e0111"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_bounds.py",
+      "sha256": "cf532d7d944e57888d172c4627a811c6c144f13c008a06dcb285e43c93781bdf"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "0f917b894f830eb336a8854fb6441e067376064bf427264889f06e9f6eaf04a3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "experiments/case30_certified_optimal_cut_separation_development_preregistration.json",
+      "sha256": "4d54d6cf893982da9d10c55cbfe98c254f2509d6dc17ed480c2af64bba16c46d"
+    },
+    {
+      "path": "results/experiments/case30_certified_optimal_cut_separation_development_v1.json",
+      "sha256": "cb2071717ddd1fedc18c0940b25b5d17675a5ef3ce88330b7a1256bf04bc7f02"
+    },
+    {
+      "path": "results/experiments/case30_certified_optimal_cut_separation_partition_recovery_audit_v1.json",
+      "sha256": "65c53b2ecc1a97a530ff376e85fcef66c05f6aaef2ed569e96bdef68f819de48"
+    },
+    {
+      "path": "results/experiments/case30_13tap_fractional_only_preflight_v1.json",
+      "sha256": "6f3076bbf0fda74ba4bf5f6e70722935d541eeda6ebbab0b636d86c21e31bc05"
+    }
+  ],
+  "output": "results/experiments/case30_common_core_sstar_bracketing_v1.json",
+  "checkpoint": "results/experiments/case30_common_core_sstar_bracketing_v1.checkpoint.json",
+  "case_complete": false,
+  "project_complete": false
+}

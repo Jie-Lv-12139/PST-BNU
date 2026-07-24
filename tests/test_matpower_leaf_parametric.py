@@ -32,6 +32,7 @@ from pst_decomp.matpower_optimal_cut_separation import (
 from pst_decomp.matpower_perspective import (
     MatpowerPerspectiveFeasibilityCut,
     MatpowerPerspectiveRecourseCut,
+    solve_matpower_perspective_complete_recourse_cut,
 )
 from pst_decomp.matpower_perspective_solver import PerspectiveSolverFailure
 from pst_decomp.matpower_spatial_bnb import (
@@ -164,6 +165,27 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         self.assertTrue(math.isfinite(self.bundle.max_dual_relative_gap))
         self.assertTrue(self.bundle.dual_audit_pass)
         self.assertLessEqual(self.bundle.max_selected_closure_gap, 0.01)
+
+    def test_common_core_complete_recourse_lower_bounds_every_leaf_model(self):
+        anchor = self.layout.encode(self.taps)
+        common = solve_matpower_perspective_complete_recourse_cut(
+            self.study,
+            anchor,
+            bounds=build_matpower_root_bounds(self.study),
+            artificial_penalty=1e6,
+            use_edge_minor_cuts=False,
+            use_angle_envelopes=False,
+            time_limit_seconds=10.0,
+        )
+
+        self.assertIn(common.solver_status, SOLVED_STATUSES)
+        self.assertLessEqual(common.dual_objective_gap, 1e-4)
+        for record in self.bundle.cuts:
+            with self.subTest(leaf_id=record.leaf_id):
+                self.assertLessEqual(
+                    common.primal_objective,
+                    record.cut.primal_objective + 1e-4,
+                )
 
     def test_inherited_partition_reference_cglp_is_global_and_non_enumerative(self):
         reference_taps = (1, -1)
@@ -617,6 +639,19 @@ class MatpowerLeafParametricTests(unittest.TestCase):
             for certificate in result.leaf_certificates
             if certificate.active_at_challenger
         ))
+        common = solve_matpower_perspective_complete_recourse_cut(
+            self.study,
+            challenger,
+            bounds=build_matpower_root_bounds(self.study),
+            artificial_penalty=1e6,
+            use_edge_minor_cuts=False,
+            use_angle_envelopes=False,
+            time_limit_seconds=10.0,
+        )
+        self.assertLessEqual(
+            common.value(challenger),
+            result.certified_support_lower_bound + 1e-4,
+        )
 
     def test_scale_aware_dual_audit_accepts_tight_relative_gap(self):
         anchor = tuple(float(value) for value in self.layout.encode(self.taps))

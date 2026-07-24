@@ -7996,3 +7996,51 @@ large run for a valid decomposition.
   `results/experiments/case30_13tap_campaign_manifest_v6.json`, SHA-256
   `2d627a35...90ba73`. Formal case closure and project completion remain
   false.
+
+## 2026-07-24 Case30 Common-Core \(S^\star\) Bracketing Freeze
+
+- The exact inherited partition and production CGLP row remain absent, so
+  `S_old` still cannot be reconstructed and the completed fixed-`y` Kocuk
+  solve remains forbidden. A read-only follow-up also confirms that the
+  historical summary omitted the hard-versus-complete fallback counters;
+  therefore the exploratory hard-common-core value cannot be promoted as
+  historical-family evidence.
+- A partition-independent alternative is now proved. Remove all pOBBT,
+  box-dependent EC/AT, and cycle rows from the root parameterized perspective
+  model while retaining the unchanged \(10^6\) complete-recourse penalty and
+  all base physical/link rows. Every active inherited hard or complete leaf
+  is a tightening of this common core at the pure challenger. Combined with
+  the product-simplex extreme-point CGLP identity, any certified common-core
+  support is a lower bound on `S*`. The archived fixed-`y` spatial minimum
+  `L_sp=6758.672137374275` is the corresponding upper bound.
+- This uses optimal-value dominance, not zero-extension of a root dual.
+  A generic nested-box audit found that recomputed child AT rows do not imply
+  the root AT row (observed violation up to about `0.00416`), so AT remains
+  excluded. Newly regenerated pOBBT rows also remain excluded because they
+  are not the missing historical rows.
+- The implementation exposes diagnostic EC/AT switches on complete-recourse
+  and reference-selection construction only; both default to `True`, leaving
+  production behavior unchanged. Case5 tests verify that the EC/AT-free
+  common core lower-bounds every hard/complete leaf and the already certified
+  exact separator. A reference-first test verifies the new switch reaches the
+  canonical conic selector with no fallback/recovery.
+- The exploratory compatibility preflight is disclosed in the protocol. Its
+  explicit selected support is `6386.134006773299`, common-core upper bound
+  `6386.140549307577`, scaled stationarity residual
+  `1.26615e-11`, and scaled cone residual `1.44910e-9`; it uses no fallback or
+  recovery. This is above the current envelope by `320.540245348506` but
+  below target by `11.031873281212`, so it does not authorize integration.
+- The archived run is preregistered as a transparent reproducibility repeat
+  with a 300-second cap, no retry, no pOBBT regeneration, no fixed-`y`
+  reconstruction, no CGLP without the exact partition, no tap Cartesian
+  product, no new case, and no theory-family change. If the certified
+  interval still straddles `T=6397.165880054511`, the mandatory result is
+  `PARTIAL_NUMERICAL_BLOCKER_S_STAR_INTERVAL_STRADDLES_TARGET`.
+- Ten targeted protocol/model/leaf tests pass. One test command initially
+  named a nonexistent test method and raised `AttributeError` before that
+  test executed; the invocation was corrected to the existing exact
+  separator test, which passed. No solver/model failure was retried or
+  hidden.
+- Frozen protocol:
+  `experiments/case30_common_core_sstar_bracketing_preregistration.json`,
+  SHA-256 `e0be0530...c7922eb`. Case and project completion remain false.

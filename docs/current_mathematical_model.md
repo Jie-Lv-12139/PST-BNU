@@ -5730,3 +5730,72 @@ higher-priority \(S^\star\) task is blocked by a repository-wide audited
 missing input. Continuing compute solely to fill elapsed time would either
 repeat closed work or violate an explicit decision gate. Manifest V6 SHA-256
 is `2d627a35...90ba73`; case and project completion remain false.
+
+## Case30 Partition-Independent Common-Core \(S^\star\) Bracketing
+
+The missing inherited partition prevents the exact production ablation, but
+it does not force every numerical statement about \(S^\star(y^m)\) to remain
+null.  A weaker parameterized complete-recourse model can provide a certified
+lower bound without reconstructing a leaf.  At the frozen pure challenger
+\(y^m=(5,-3)\), define \(Q_{\rm cc}(y^m)\) using:
+
+- the root spatial bounds and the existing two independent 13-position
+  one-hot blocks;
+- the existing tap-dependent local-copy PST branch equations, edge SOC,
+  thermal, angle-wedge, nodal-balance, voltage, and generator constraints;
+- the unchanged shared artificial-recourse penalty \(10^6\); and
+- no global or local pOBBT, box-dependent EC/AT, or cycle rows.
+
+The omissions are essential to the claim boundary.  The historical pOBBT rows
+were not persisted, and a root AT envelope is not implied by every AT envelope
+recomputed on a child box.  No newly regenerated pOBBT or root AT row is
+therefore substituted for the missing historical state.
+
+For every active inherited leaf \(\ell\), its hard model tightens bounds and
+adds constraints to the common core; it embeds in the common complete model
+at zero artificial slack.  Its complete-recourse fallback, if any, uses the
+same shared slack penalty and likewise adds tightened bounds and rows.
+Consequently,
+
+\[
+  Q_{\rm cc}(y^m)\le Q_\ell(y^m)
+  \qquad\text{for every active leaf }\ell .
+\]
+
+This is an optimal-value dominance argument, not an invalid attempt to
+zero-extend a root dual through coefficient-changing child links.  Because
+\(y^m\) is an extreme point of the product simplex, the ordinary Luo CGLP
+identity gives
+
+\[
+  S^\star(y^m)
+  =\min_{\ell\ {\rm active}}\max_{d_\ell\in D_\ell}
+    \operatorname{support}(d_\ell,y^m)
+  \ge \underline Q_{\rm cc}(y^m).
+\]
+
+Conversely, each all-\(y\) active-leaf relaxation at the pure tap is an outer
+relaxation of its archived fixed-\(y\) Kocuk node.  The archived spatial
+minimum therefore supplies
+
+\[
+  S^\star(y^m)\le L_{\rm sp}=6758.672137374275 .
+\]
+
+The diagnostic implementation adds optional `use_edge_minor_cuts` and
+`use_angle_envelopes` switches only to the complete-recourse and reference
+selection construction paths.  Both default to `True`, so no production
+model changes.  The frozen diagnostic sets both to `False`, supplies no
+pOBBT/cycle rows, performs one `reference_dual_feasible` conic selection with
+zero Linf weight, rejects fallback/recovery, and never forms a tap-pair
+product.  It archives stationarity, cone, weak-duality, row-value, and
+reference-first support bounds.
+
+The preregistration explicitly discloses that an exploratory compatibility
+preflight preceded the hash freeze.  The archived run is a reproducibility
+repeat, not independent confirmation.  Its 300-second stop rule permits no
+retry, tolerance search, pOBBT regeneration, fixed-\(y\) reconstruction,
+adaptive reference, algorithm integration, or new-case launch.  Since
+\(S_{\rm old}\) remains unavailable, the exact old-versus-optimal lift fields
+must remain null even if the common row exceeds the current master envelope.
+Only the \(S^\star\) bracket, not exact optimal separation, can be reported.

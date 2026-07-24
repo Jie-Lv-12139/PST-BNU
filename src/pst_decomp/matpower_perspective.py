@@ -895,6 +895,8 @@ def solve_matpower_perspective_reference_cut(
     reference_linf_weight: float = 1e-6,
     selection_order: ConicReferenceSelectionOrder = "linf_then_reference",
     artificial_penalty: float | None = None,
+    use_edge_minor_cuts: bool = True,
+    use_angle_envelopes: bool = True,
     time_limit_seconds: float | None = None,
     numerical_profile: str = "default",
 ) -> MatpowerPerspectiveReferenceCutBundle:
@@ -917,6 +919,8 @@ def solve_matpower_perspective_reference_cut(
         reference_linf_weight=reference_linf_weight,
         selection_order=selection_order,
         artificial_penalty=artificial_penalty,
+        use_edge_minor_cuts=use_edge_minor_cuts,
+        use_angle_envelopes=use_angle_envelopes,
         time_limit_seconds=time_limit_seconds,
         numerical_profile=numerical_profile,
     )[0]
@@ -936,6 +940,8 @@ def solve_matpower_perspective_reference_cuts(
     reference_linf_weight: float = 1e-6,
     selection_order: ConicReferenceSelectionOrder = "linf_then_reference",
     artificial_penalty: float | None = None,
+    use_edge_minor_cuts: bool = True,
+    use_angle_envelopes: bool = True,
     time_limit_seconds: float | None = None,
     numerical_profile: str = "default",
 ) -> tuple[MatpowerPerspectiveReferenceCutBundle, ...]:
@@ -973,6 +979,8 @@ def solve_matpower_perspective_reference_cuts(
         cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
         cycle_sdp_cuts=tuple(cycle_sdp_cuts),
         artificial_penalty=penalty,
+        use_edge_minor_cuts=use_edge_minor_cuts,
+        use_angle_envelopes=use_angle_envelopes,
     )
     baseline_cut = _solve_recourse_model_cut(
         model,
@@ -1156,6 +1164,8 @@ def solve_matpower_perspective_complete_recourse_cut(
     cycle_mccormick_cuts: Sequence[Any] = (),
     cycle_sdp_cuts: Sequence[Any] = (),
     artificial_penalty: float = 1e6,
+    use_edge_minor_cuts: bool = True,
+    use_angle_envelopes: bool = True,
     time_limit_seconds: float | None = None,
     numerical_profile: str = "default",
 ) -> MatpowerPerspectiveRecourseCut:
@@ -1170,6 +1180,8 @@ def solve_matpower_perspective_complete_recourse_cut(
         cycle_mccormick_cuts=tuple(cycle_mccormick_cuts),
         cycle_sdp_cuts=tuple(cycle_sdp_cuts),
         artificial_penalty=penalty,
+        use_edge_minor_cuts=use_edge_minor_cuts,
+        use_angle_envelopes=use_angle_envelopes,
     )
     return _solve_recourse_model_cut(
         model,
@@ -1610,6 +1622,8 @@ def _build_problem(
     cycle_sdp_cuts: Sequence[Any] = (),
     artificial_penalty: float | None = None,
     objective_parameter: cp.Parameter | None = None,
+    use_edge_minor_cuts: bool = True,
+    use_angle_envelopes: bool = True,
 ) -> _PerspectiveModel:
     layout = study.selector_layout
     names = _x_names(study)
@@ -1627,6 +1641,8 @@ def _build_problem(
         bounds,
         variables,
         aggregate_constraints,
+        use_edge_minor_cuts=use_edge_minor_cuts,
+        use_angle_envelopes=use_angle_envelopes,
     )
     def add_cycle(_row_id, _category, constraint):
         aggregate_constraints.append(constraint)
@@ -1951,7 +1967,15 @@ def _add_global_parametric_obbt_constraints(
     return links
 
 
-def _add_aggregate_constraints(study, bounds, variables, constraints) -> None:
+def _add_aggregate_constraints(
+    study,
+    bounds,
+    variables,
+    constraints,
+    *,
+    use_edge_minor_cuts: bool = True,
+    use_angle_envelopes: bool = True,
+) -> None:
     case = study.network
     positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
     add = lambda _row_id, _category, constraint: constraints.append(constraint)
@@ -1993,7 +2017,16 @@ def _add_aggregate_constraints(study, bounds, variables, constraints) -> None:
                 <= math.tan(math.radians(interval[1]))
                 * variables.c_var[branch_idx],
             ))
-        _add_edge_and_at(study, bounds, branch_idx, variables, constraints, positions)
+        _add_edge_and_at(
+            study,
+            bounds,
+            branch_idx,
+            variables,
+            constraints,
+            positions,
+            use_edge_minor_cuts=use_edge_minor_cuts,
+            use_angle_envelopes=use_angle_envelopes,
+        )
         if branch.rate_a_mva > 0.0:
             constraints.extend((
                 cp.SOC(branch.rate_a_mva, cp.hstack(flows[branch_idx][:2])),
@@ -2078,24 +2111,47 @@ def _flow_expressions(case, admittance, v_from, v_to, c_value, s_value):
     return pf, qf, pt, qt
 
 
-def _add_edge_and_at(study, bounds, branch_idx, variables, constraints, positions):
+def _add_edge_and_at(
+    study,
+    bounds,
+    branch_idx,
+    variables,
+    constraints,
+    positions,
+    *,
+    use_edge_minor_cuts: bool = True,
+    use_angle_envelopes: bool = True,
+):
     case = study.network
     branch = case.branches[branch_idx]
     from_idx, to_idx = positions[branch.from_bus], positions[branch.to_bus]
     from_bus, to_bus = case.buses[from_idx], case.buses[to_idx]
-    for _m, _n, f_v, f_eta, f_delta, g_v, g_eta, g_delta in edge_minor_ec_planes(
-        (from_bus.vmin**2, from_bus.vmax**2),
-        (to_bus.vmin**2, to_bus.vmax**2),
-        bounds[f"cij_{branch_idx}"],
-        bounds[f"sij_{branch_idx}"],
+    if use_edge_minor_cuts:
+        for (
+            _m,
+            _n,
+            f_v,
+            f_eta,
+            f_delta,
+            g_v,
+            g_eta,
+            g_delta,
+        ) in edge_minor_ec_planes(
+            (from_bus.vmin**2, from_bus.vmax**2),
+            (to_bus.vmin**2, to_bus.vmax**2),
+            bounds[f"cij_{branch_idx}"],
+            bounds[f"sij_{branch_idx}"],
+        ):
+            constraints.append(
+                f_v + f_eta * variables.c_var[branch_idx]
+                + f_delta * variables.s_var[branch_idx]
+                >= g_v + g_eta * variables.v_sq[from_idx]
+                + g_delta * variables.v_sq[to_idx]
+            )
+    if (
+        not use_angle_envelopes
+        or supported_angle_interval(branch) is None
     ):
-        constraints.append(
-            f_v + f_eta * variables.c_var[branch_idx]
-            + f_delta * variables.s_var[branch_idx]
-            >= g_v + g_eta * variables.v_sq[from_idx]
-            + g_delta * variables.v_sq[to_idx]
-        )
-    if supported_angle_interval(branch) is None:
         return
     theta_difference = variables.theta[from_idx] - variables.theta[to_idx]
     for plane in compute_at_planes(bounds[f"cij_{branch_idx}"], bounds[f"sij_{branch_idx}"]):
