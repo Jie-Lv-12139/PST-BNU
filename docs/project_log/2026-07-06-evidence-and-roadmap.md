@@ -8216,3 +8216,25 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`; no order-two root, M, B2, formal scenario, or
   finalizer is authorized. Further scaling, reactive interpolation, or reuse
   of these taps would repeat a closed mechanism.
+
+## 2026-07-28 Case14 Original-AC Direction Preregistration
+
+- The scale ladder closes the DC-derived tap vectors, not every possible PST
+  direction on the selected physical profile. The next and final targeted
+  case14 screen therefore derives tap direction from original AC rather than
+  adding another load family.
+- The lowest-ratio frozen active profile is selected before new AC outcomes.
+  Original reactive demand is fixed. Three zero-tap points refine the boundary
+  inside `(1.00,1.05)`; the smallest exact-infeasible registered scale becomes
+  the immutable stress point.
+- Each of the 19 cycle branches receives `-1` and `+1` tap probes at the
+  feasible scale `1.00` and the selected stress scale: 76 finite-difference
+  AC calls. A frozen ranking selects four distinct branches/signs. The only
+  combined vectors are cumulative widths `1..4` and amplitudes `1..6`, adding
+  24 calls. Together with the three boundary calls, the total is at most 103;
+  `13^4` is never constructed.
+- GO retains the existing physical-width standard: exact zero infeasibility,
+  a physical vector with at least one 10-degree tap, a physical same-width
+  inward point, at least 85% branch loading, and 2% cost dominance over the
+  best inward point. Exactly one unchanged Clarabel order-two root is released
+  only after GO. M, B2, and formal scenarios remain closed.

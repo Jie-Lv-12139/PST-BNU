@@ -1,0 +1,106 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_ac_directional_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_AC_DIRECTION",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "The DC-derived far taps lose original-AC feasibility before zero. Can original-AC one-step finite differences identify a four-PST cycle direction that instead restores a zero-infeasible near-boundary profile?",
+  "profile_selection": "Deduplicate the frozen scale-ladder rows by active multiplier vector, then select smallest positive active-multiplier ratio, recipient tuple, transfer share, and factor tuple.",
+  "reference_scale": 1.0,
+  "boundary_scales": [
+    1.0125,
+    1.025,
+    1.0375
+  ],
+  "source_infeasible_scale": 1.05,
+  "boundary_probe_placement": [
+    0,
+    1,
+    2,
+    7
+  ],
+  "cycle_branch_count": 19,
+  "finite_difference_taps": [
+    -1,
+    1
+  ],
+  "direction_selection": {
+    "candidate_count": 38,
+    "reference_and_stress_ac_calls": 76,
+    "ranking": "stress-physical first, then stress objective, reference maximum loading, reference objective, branch index, and sign",
+    "selected_distinct_branches": 4,
+    "filler_rule": "A one-branch probe uses that cycle branch first and the first three other cycle branches at zero tap."
+  },
+  "combination_widths": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "tap_amplitudes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "physical_scope": {
+    "network": "pglib_opf_case14_ieee",
+    "zero_tap_feasibility_required": false,
+    "reactive_load_policy": "fixed original reactive demand",
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "new_spatial_profile_search": false,
+    "placement_selected_only_from_cycle_branches": true
+  },
+  "ac_gate": {
+    "maximum_boundary_calls": 3,
+    "maximum_direction_calls": 76,
+    "maximum_combination_calls": 24,
+    "maximum_total_calls": 103,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "minimum_far_tap_steps": 4,
+    "minimum_inward_feasible": 1,
+    "minimum_far_loading_ratio": 0.85,
+    "minimum_far_over_inward_advantage": 0.02,
+    "candidate_pass": "At the smallest registered exact-zero-infeasible scale, a cumulative selected-direction vector has at least one 10-degree tap, is physical, has at least one physical same-width 50/75-percent inward vector, reaches 85-percent branch loading, and beats the best physical inward objective by at least two percent.",
+    "selection": "smallest physical objective, then largest far-over-inward advantage, then width and amplitude"
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "One combination passes every gate with zero worker failures. Exactly the selected profile, placement, and tap direction may receive one unchanged Clarabel order-two root-floor solve.",
+    "NO_GO": "No combination passes or any worker fails. No order-two root, M, B2, formal scenario, finalizer, or adaptive tap resampling is authorized."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false
+  },
+  "source_result": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_active_scale_ladder_training_v1.json",
+    "sha256": "ed46245c1d70004a7f07781f5252042acdd63d2415aa7864b9b16f9c55fc52f6"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_ac_directional_screen.py",
+      "sha256": "487798c0b5181a3b892a3e677e8cdb98c3525ef365ba5d97dadc7b79b3f51fbd"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    }
+  ]
+}

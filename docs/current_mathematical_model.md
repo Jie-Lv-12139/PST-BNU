@@ -6000,3 +6000,40 @@ far feasibility, no inward stage is opened, and the result is
 `PARTIAL / NOT COMPLETE`.  The zero-infeasible permission is retained in the
 model, but this particular active-pressure construction is ruled out before
 any order-two or decomposition computation.
+
+### Original-AC finite-difference tap direction
+
+The preceding result disproves the DC-selected tap direction, not the load
+profile itself.  The final targeted screen therefore keeps the minimum-ratio
+spatial active profile and original reactive demand fixed, then uses only
+original-AC evaluations to choose a direction.
+
+Let \(\mathcal E_c\) be the 19 cycle branches.  For each
+\(\ell\in\mathcal E_c\) and \(\sigma\in\{-1,1\}\), the screen evaluates the
+single-step setting
+
+\[
+k_\ell=\sigma,\qquad k_j=0\quad(j\ne\ell)
+\]
+
+at a feasible reference scale and at the smallest preregistered scale whose
+zero tap is exactly infeasible.  The deterministic ranking first favors a
+physical stress point and otherwise favors lower reference loading and cost.
+It selects four distinct branch/sign pairs
+\((\ell_p,\sigma_p)\).
+
+Only the 24 cumulative vectors
+
+\[
+k_p(a,w)=
+\begin{cases}
+a\sigma_p,&p\le w,\\
+0,&p>w,
+\end{cases}
+\qquad a=1,\ldots,6,\quad w=1,\ldots,4
+\]
+
+are then evaluated.  This is a finite-difference case-design screen, not a
+master cut, truth oracle, or enumeration of \(13^4\).  A positive row must
+still meet the far-tap, inward-width, loading, and 2% feasible-alternative
+dominance gates before one unchanged strict order-two root can run.
