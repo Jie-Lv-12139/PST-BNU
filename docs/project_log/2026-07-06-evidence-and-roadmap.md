@@ -8133,3 +8133,35 @@ large run for a valid decomposition.
   Its integrity test raises the final relevant verification record from
   `66/66` to `67/67`. A process audit found no relevant heavy solver running
   at freeze.
+
+## 2026-07-28 Revised Case14 Zero-Infeasible Scope
+
+- The new case14 physical case is no longer required to be feasible at zero
+  tap. Exact zero-tap `INFEASIBLE` is an admissible physical outcome; timeout,
+  missing incumbent, or worker failure is not accepted as an infeasibility
+  certificate. PST direct tap cost remains zero.
+- This relaxation had already been explored under common P/Q load factors.
+  Those runs showed that the Q/V boundary generally removes both zero and
+  nonzero AC feasibility before the intended active-congestion restoration
+  mechanism becomes usable. Repeating the same factor family is therefore not
+  authorized by the new scope.
+- The next preregistered case-design funnel isolates active-power congestion:
+  active demand follows the frozen total-preserving transfers, while reactive
+  multipliers use `1 + eta * (mP - 1)` for predeclared elasticities
+  `eta in {0.75, 0.5}`. This changes case data only; lines, costs, limits,
+  topology, AC/PST equations, Kocuk, Luo, cuts, and solver ownership remain
+  unchanged.
+- Four all-cycle placements, 630 active profiles, and at most 2,520 DC LPs
+  are registered. Only two DC-restoration candidates per placement receive
+  original-AC checks, for at most 64 AC calls. The `13^4 = 28561` tap product
+  is metadata and is not expanded.
+- GO requires exact zero infeasibility, a physical far tap of at least ten
+  degrees, at least one physical inward tap, at least 85% far branch loading,
+  and at least 2% far-over-best-inward cost advantage. This replaces the
+  undefined zero-relative benefit test with a feasible-alternative comparison.
+  GO authorizes one unchanged Clarabel order-two root only; M, B2, formal
+  scenarios, and finalization remain closed.
+- The protocol regression passes `4/4`. Preregistration and runner are
+  `experiments/case14_13tap_zero_infeasible_active_p_funnel_preregistration.json`
+  and
+  `experiments/run_case14_13tap_zero_infeasible_active_p_funnel.py`.

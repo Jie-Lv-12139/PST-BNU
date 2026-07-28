@@ -5895,3 +5895,46 @@ tests plus one V7 manifest-integrity test.  No heavy solver process was
 running at freeze, and no computation was launched merely to satisfy the
 12-hour wall-clock preference; the documented true-blocker exception is not
 a case-closure claim.
+
+## Revised case14 zero-infeasible physical-case definition
+
+Zero tap is no longer required to belong to the original-AC feasible set.  A
+case may instead satisfy
+
+\[
+\mathcal X_{\mathrm{AC}}(0)=\varnothing,\qquad
+\mathcal X_{\mathrm{AC}}(k^F)\ne\varnothing ,
+\]
+
+provided zero infeasibility is a terminal solver certificate rather than a
+timeout inference.  Since \(F_{\mathrm{AC}}(0)\) is then undefined, no
+zero-relative objective improvement is reported.  Economic materiality is
+measured against the best registered feasible inward setting:
+
+\[
+\frac{F_{\mathrm{AC}}(k^I)-F_{\mathrm{AC}}(k^F)}
+     {F_{\mathrm{AC}}(k^I)}
+\ge 0.02 .
+\]
+
+The first new funnel separates the active-congestion signal from the common
+P/Q voltage-collapse boundary.  For a frozen active multiplier \(m_i^P\),
+
+\[
+p_i^d=\bar p_i^d m_i^P,\qquad
+q_i^d=\bar q_i^d\left[1+\eta(m_i^P-1)\right],
+\qquad \eta\in\{0.75,0.5\}.
+\]
+
+These equations define the input case data; they do not alter the AC
+recourse model.  The derived-case fingerprint hashes the original source hash
+and both multiplier vectors, while all line, generator, topology, PST, and
+cost data remain unchanged.  Every PST still has 13 zero-cost positions,
+2.5 degrees per step, and range \([-15,15]\) degrees on a cycle branch.
+
+The non-Cartesian training gate uses continuous-PST DC OPF only to rank
+restoration directions.  Original AC must then certify zero infeasibility,
+physical far and inward points, at least 85% far branch loading, and the 2%
+far-over-inward margin.  A positive row releases exactly one unchanged
+Clarabel order-two root-floor solve.  It does not release M, B2, a formal
+scenario set, or any case-closure claim.

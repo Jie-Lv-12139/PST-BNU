@@ -1,0 +1,195 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_active_p_funnel_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_DC_AC_FUNNEL",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "Can a zero-infeasible case14 profile expose a PST-restorable active-power congestion boundary without inheriting the previously observed common-P/Q voltage-collapse mechanism?",
+  "physical_scope": {
+    "network": "pglib_opf_case14_ieee",
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "zero_tap_feasibility_required": false,
+    "load_construction": "Active load follows a total-preserving spatial transfer and common active scale. Reactive multipliers equal 1 + eta*(active multiplier - 1), with eta frozen below one to prevent the common-P/Q Q/V boundary from masking the active-congestion mechanism.",
+    "model_boundary": "The independent P/Q factors define case data only. The AC equations, PST equations, first-stage tap variable, second-stage recourse, Kocuk spatial solver, Luo master, cuts, and solver ownership are unchanged."
+  },
+  "placements": [
+    [
+      0,
+      1,
+      2,
+      7
+    ],
+    [
+      0,
+      1,
+      4,
+      8
+    ],
+    [
+      0,
+      2,
+      5,
+      9
+    ],
+    [
+      0,
+      7,
+      11,
+      14
+    ]
+  ],
+  "dc_grid": {
+    "recipient_bus_sets": [
+      [
+        5,
+        6,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      [
+        9,
+        14
+      ],
+      [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      [
+        5,
+        6,
+        9,
+        14
+      ],
+      [
+        5,
+        6,
+        12,
+        13,
+        14
+      ]
+    ],
+    "transfer_shares": [
+      0.2,
+      0.225,
+      0.25,
+      0.275,
+      0.3,
+      0.325,
+      0.35,
+      0.375,
+      0.4,
+      0.425,
+      0.45,
+      0.475,
+      0.5,
+      0.525,
+      0.55,
+      0.575,
+      0.6,
+      0.625,
+      0.65,
+      0.675,
+      0.7
+    ],
+    "load_scales": [
+      1.1,
+      1.15,
+      1.2,
+      1.25,
+      1.3
+    ],
+    "profile_count": 630,
+    "maximum_placement_solve_count": 2520,
+    "phase_bounds_degrees": [
+      -15.0,
+      15.0
+    ],
+    "maximum_active_multiplier_ratio": 8.0,
+    "minimum_far_tap_steps": 4,
+    "retained_candidates_per_placement": 2,
+    "candidate_gate": "zero DC infeasible, continuous four-PST DC feasible, rounded fixed-tap DC feasible, at least one tap magnitude at least 10 degrees, and active-load multiplier ratio no larger than eight",
+    "retention": "For each placement retain the two candidates with smallest active multiplier ratio, then fixed-DC loading, load scale, transfer share, recipient tuple, and tap tuple."
+  },
+  "ac_gate": {
+    "reactive_elasticities": [
+      0.75,
+      0.5
+    ],
+    "selection_prefers_largest_reactive_elasticity": true,
+    "taps_per_candidate": [
+      "zero",
+      "50 percent inward rounded to a tap index",
+      "75 percent inward rounded to a tap index",
+      "far rounded DC tap"
+    ],
+    "maximum_ac_calls": 64,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "minimum_inward_feasible": 1,
+    "minimum_far_loading_ratio": 0.85,
+    "minimum_far_over_inward_advantage": 0.02,
+    "candidate_pass": "zero terminates exactly INFEASIBLE without an incumbent; far and at least one inward tap are physical; far branch loading is at least 85 percent; and far objective beats the best physical inward point by at least two percent",
+    "selection": "largest reactive elasticity, then smallest active multiplier ratio, largest far-over-inward advantage, and lexicographic placement"
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "At least one candidate passes every AC gate with zero worker failures. Exactly the selected training candidate may receive one unchanged Clarabel order-two root-floor solve.",
+    "NO_GO": "No candidate passes or any worker fails. No M, B2, formal scenario, or finalizer may run."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "formal_ac_truth_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_active_p_funnel.py",
+      "sha256": "4dc13bb63a5e1acd7fc1ea5d899b2f986e5156f47f104b5d92b0240b58550b1a"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ]
+}
