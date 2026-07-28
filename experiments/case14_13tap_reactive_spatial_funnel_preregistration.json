@@ -1,0 +1,250 @@
+{
+  "schema_version": "case14_13tap_reactive_spatial_funnel_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_REACTIVE_SPATIAL_AC",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "Can total-Q-preserving spatial smoothing retain the known case14 active-power PST mechanism and early feasible master anchors while improving the physical regime that previously produced a strict order-two Clarabel warning?",
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "active_load_level_and_spatial_distribution_may_change": true,
+    "reactive_spatial_distribution_may_change": true,
+    "total_reactive_demand_preserved_within_each_active_profile": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "tap_domain": {
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561
+  },
+  "placement": [
+    0,
+    2,
+    5,
+    9
+  ],
+  "far_tap_vector": [
+    1,
+    -4,
+    3,
+    1
+  ],
+  "active_anchor_source": {
+    "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+    "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982",
+    "profile_name": "case14_zero_infeasible_joint_boundary_training_alpha1.0000",
+    "scientific_use": "Training case-design anchor only. No objective, tap truth, or AC state may enter a future master."
+  },
+  "early_tap_source": {
+    "path": "experiments/case14_13tap_zero_infeasible_early_master_width_preregistration.json",
+    "sha256": "9c12188ed24f7e7aa460a4c7ea14cc1ea6b1d5e9cdcec8c84989ebcddc0194e2",
+    "taps": [
+      [
+        -1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        -2,
+        0,
+        0,
+        0
+      ],
+      [
+        -1,
+        -1,
+        0,
+        0
+      ],
+      [
+        -1,
+        0,
+        -1,
+        0
+      ],
+      [
+        -1,
+        0,
+        0,
+        -1
+      ],
+      [
+        -1,
+        0,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        1,
+        0
+      ],
+      [
+        -1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        -2,
+        0,
+        0
+      ]
+    ],
+    "scientific_use": "The immutable first sixteen postzero factorized-master vectors measure anchor width. They are not an oracle sequence supplied to a future master."
+  },
+  "profile_grid": {
+    "active_center_multiplier": 1.17,
+    "active_formula": "p_i(alpha)=1.17+alpha*(p_i_anchor-1.17)",
+    "active_contrast_alphas": [
+      1.0,
+      1.004,
+      1.0081
+    ],
+    "reactive_spatial_elasticities": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "reactive_uniform_center_formula": "qbar(alpha)=sum_i Qd_i*p_i(alpha)/sum_i Qd_i",
+    "reactive_formula": "q_i(alpha,eta)=qbar(alpha)+eta*(p_i(alpha)-qbar(alpha))",
+    "profile_count": 15,
+    "root_eligible_elasticities": [
+      0.0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "eta_one_role": "Executed as an unchanged-P/Q control. It is not root-eligible because its previously frozen strict order-two root returned SOLVER_WARNING rather than PASS."
+  },
+  "ac_gate": {
+    "taps_per_profile": 18,
+    "maximum_ac_calls": 270,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 0.000001,
+    "zero_infeasible_route_allowed": true,
+    "minimum_zero_to_far_improvement": 0.05,
+    "minimum_far_over_early_advantage": 0.02,
+    "minimum_first8_feasible": 4,
+    "minimum_first16_feasible": 5,
+    "minimum_far_loading_ratio": 0.75,
+    "candidate_pass": "Far is physical, at least four of the first eight and five of the first sixteen postzero master taps are physical, far beats the best such feasible tap by at least two percent, far loading reaches 75 percent, and either zero is exact infeasible or physical zero is beaten by at least five percent."
+  },
+  "root_candidate_rule": {
+    "minimal_q_redistribution": "Among root-eligible passing rows select largest eta, then prefer a feasible-zero route, largest far-over-early advantage, and smallest alpha.",
+    "maximum_q_smoothing": "Among root-eligible passing rows select smallest eta, then largest far-over-early advantage and smallest alpha.",
+    "deduplication": "If both rules identify the same row, authorize only one root solve.",
+    "maximum_root_candidates": 2
+  },
+  "decision_rule": {
+    "GO_TWO_CANDIDATE_STRICT_ORDER2": "At least one root-eligible AC row passes with zero worker failures. Freeze at most the two predeclared endpoint candidates into a separate unchanged-Clarabel strict order-two compatibility protocol.",
+    "NO_GO": "No root-eligible row passes or any worker fails. Freeze this reactive-spatial family; do not run order two, M, B2, formal scenarios, or finalization."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "training_taps_objectives_and_states_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_reactive_spatial_funnel.py",
+      "sha256": "e227e2612be328ecde05c6dcd59b5f10c05b36f025f3bc698ada7331cd22f452"
+    },
+    {
+      "path": "experiments/case14_reactive_spatial_ac_support.py",
+      "sha256": "644b424d613b22589f9aabca525868eabcb07ccdb3a47fa8e40452193a9aee61"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+      "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_early_master_width_preregistration.json",
+      "sha256": "9c12188ed24f7e7aa460a4c7ea14cc1ea6b1d5e9cdcec8c84989ebcddc0194e2"
+    }
+  ]
+}

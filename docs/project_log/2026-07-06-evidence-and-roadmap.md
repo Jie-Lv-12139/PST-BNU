@@ -8368,3 +8368,30 @@ large run for a valid decomposition.
   The next case-design step must return to case14 with a genuinely different
   restoration construction; neither another case5 load interpolation nor a
   redundant far tap can repair this mechanism.
+
+## 2026-07-28 Case14 Total-Q-Preserving Reactive-Spatial Preregistration
+
+- The next case14 family starts from the already positive active-power
+  mechanism on placement `(0,2,5,9)` and far tap `(1,-4,3,1)`. That training
+  row has `5.31%` far-over-zero benefit, `2.74%` far-over-early benefit, and
+  broad early-master AC feasibility, but its unchanged-P/Q order-two root
+  returned a dual-gap warning. The bottleneck is therefore conditioning, not
+  another unidentified tap direction.
+- Active load keeps the same total `303.03 MW` and is evaluated at contrasts
+  `1.0000`, `1.0040`, and `1.0081`. For each active profile, reactive
+  multipliers interpolate between the active spatial pattern and a uniform
+  multiplier at elasticities `0,0.25,0.5,0.75,1`; the uniform center is
+  computed so total reactive demand is exactly unchanged. This alters case
+  data only, not AC equations, lines, costs, limits, topology, PST cost, cuts,
+  or solver ownership.
+- Each of the 15 profiles evaluates zero, the fixed 10-degree far tap, and the
+  immutable first 16 postzero factorized-master vectors: 270 original-AC calls
+  total, no Cartesian product. Zero is explicitly allowed to be exactly
+  infeasible.
+- Passage requires a physical far tap, at least `4/8` and `5/16` feasible
+  early anchors, 2% far-over-best-early advantage, 75% loading, and either
+  exact zero infeasibility or 5% improvement over physical zero. Elasticity
+  one is a control only because its strict root warning is already frozen.
+- A GO freezes at most two candidates for a separate unchanged-Clarabel
+  order-two screen: the least Q redistribution and the maximum Q smoothing.
+  No M, B2, formal scenario, or finalizer is authorized by this AC stage.

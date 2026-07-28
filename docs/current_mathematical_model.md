@@ -6213,3 +6213,44 @@ Thus no screened load distribution is even close to requiring a
 nondegenerate 10-degree setting. The case5 family is frozen `NO_GO / PARTIAL`;
 its small-angle AC result remains useful as mechanism evidence but cannot
 serve as the realistic-range case.
+
+## Case14 reactive-spatial case construction
+
+The revised case14 construction reuses only a TRAIN active-load direction that
+already exhibits the intended economic redispatch. Let \(p_i^A\) denote that
+anchor and \(\bar p=1.17\). The active profiles are
+
+\[
+p_i(\alpha)=\bar p+\alpha(p_i^A-\bar p),\qquad
+\alpha\in\{1,\ 1.004,\ 1.0081\}.
+\]
+
+Because the anchor and uniform vector have the same active-load-weighted
+mean, total active demand remains \(303.03\) MW. Reactive demand is not
+reduced to make the case easier. For each active profile define
+
+\[
+\bar q(\alpha)=
+\frac{\sum_i Q_i^d p_i(\alpha)}{\sum_i Q_i^d},\qquad
+q_i(\alpha,\eta)=
+\bar q(\alpha)+\eta\bigl(p_i(\alpha)-\bar q(\alpha)\bigr),
+\]
+
+for \(\eta\in\{0,0.25,0.5,0.75,1\}\). Hence
+
+\[
+\sum_i Q_i^d q_i(\alpha,\eta)
+=\sum_i Q_i^d p_i(\alpha)
+\]
+
+for every \(\eta\). The experiment changes only reactive spatial composition;
+total \(P\), total \(Q\), line data, generation data, topology, and zero PST
+cost are fixed within each active profile.
+
+The AC screen uses placement \((0,2,5,9)\), far tap
+\((1,-4,3,1)\), zero, and the first sixteen deterministic postzero master
+points. A row is root-eligible only when the far point is physical, early
+anchor counts are at least \(4/8\) and \(5/16\), far beats the best feasible
+early point by at least 2%, loading is at least 75%, and either zero is exact
+infeasible or far improves physical zero by at least 5%. This is a case-design
+gate only; the strict order-two dual solve remains a separate mandatory stage.
