@@ -6197,3 +6197,19 @@ is
 This DC problem omits reactive power, voltage magnitude, losses, and the
 Kocuk--Luo certificate. It can only authorize an original-AC preregistration;
 it cannot establish physical feasibility or algorithmic closure.
+
+The complete quotient result is
+
+\[
+\max_{\ell}
+\frac{Q_\ell^{N}-Q_\ell^{F}}{Q_\ell^{N}}
+=-0.17635,
+\]
+
+and every one of the 147 DC-feasible profiles has a global optimum satisfying
+\(d_\infty(s^\star)<4\); the remaining three are infeasible for all
+signatures.
+Thus no screened load distribution is even close to requiring a
+nondegenerate 10-degree setting. The case5 family is frozen `NO_GO / PARTIAL`;
+its small-angle AC result remains useful as mechanism evidence but cannot
+serve as the realistic-range case.

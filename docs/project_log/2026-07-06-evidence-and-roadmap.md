@@ -8348,3 +8348,23 @@ large run for a valid decomposition.
   a master oracle. GO authorizes only a separately preregistered original-AC
   check; NO_GO closes this case5 load family without spending an order-two or
   decomposition budget.
+
+## 2026-07-28 Case5 Canonical Far-Signature DC Result
+
+- The full frozen quotient screen completes `115350` direct Gurobi LP solves
+  in `4.51 s`. All 150 profiles and all 769 signatures are accounted for;
+  the tap Cartesian product is never constructed.
+- No profile has a canonical-far global winner. Three high-transfer profiles
+  are DC infeasible for every signature; in each of the other 147 rows, the
+  best signature has canonical distance below four. Even the least unfavorable
+  far row is `17.64%` more expensive than the best near signature and `12.27%`
+  more expensive than zero; hence this is not a threshold miss.
+- The result is `NO_GO / PARTIAL`. It closes the frozen case5 spatial-load
+  family and confirms that its strong `14.49%` PST effect is intrinsically a
+  small-angle mechanism under the realistic 2.5-degree discretization. No AC
+  continuation, order-two root, M, B2, or finalizer is authorized.
+- Artifact SHA-256 is
+  `ec41db635b98586c0c258abf462d0886418b72a8664d6c5c515eaa6995706600`.
+  The next case-design step must return to case14 with a genuinely different
+  restoration construction; neither another case5 load interpolation nor a
+  redundant far tap can repair this mechanism.
