@@ -6066,3 +6066,25 @@ physical diagnostic contains exactly 100 AC calls.  `NO_GO` closes this
 active-pressure and AC-direction family; only a row satisfying restoration,
 far-tap, inward-width, loading, and objective-dominance gates can release the
 strict root.
+
+The final outcome is
+
+\[
+\begin{array}{c|cc}
+s & 0\text{ physical} & \#\text{ physical fixed vectors}\\ \hline
+1.0275 & \text{yes} & 1\\
+1.0300 & \text{yes} & 1\\
+1.0325 & \text{no} & 0\\
+1.0350 & \text{no} & 0 .
+\end{array}
+\]
+
+The sole physical vector at the two lower scales has width one and amplitude
+one, so it is not a far-tap candidate.  At the first exact zero-infeasible
+scale, every fixed vector is also infeasible.  Thus no original-AC restoration
+interval exists for the frozen active profile and AC-derived direction.
+
+This is a physical-case `NO_GO`, not a failure of Kocuk or Luo and not a
+closure result.  No conic root, master iteration, B2 solve, or formal scenario
+was executed.  The revised model continues to permit zero infeasibility, but
+the current case14 active-pressure construction is fully retired.

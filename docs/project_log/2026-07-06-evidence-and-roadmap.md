@@ -8259,3 +8259,21 @@ large run for a valid decomposition.
   `(1.0275,1.0300,1.0325,1.0350)`. Each scale evaluates zero and the exact 24
   frozen cumulative vectors, for 100 AC calls total. The same far/inward,
   loading, and 2% dominance gate applies; `NO_GO` freezes this case14 family.
+
+## 2026-07-28 Case14 AC Threshold Result And Freeze
+
+- All 100 registered calls finish in `79.87 s` with zero worker failures.
+  Zero remains physical at `1.0275` and `1.0300`, then is exactly infeasible
+  at `1.0325` and `1.0350`.
+- At the two zero-feasible scales, only the one-branch, one-step vector is
+  physical; it is neither a 10-degree far tap nor economically separated.
+  At both zero-infeasible scales, all 24 fixed vectors are exactly infeasible.
+  No restoration row and no inward stage exist.
+- The final threshold evidence therefore closes the active-pressure and
+  original-AC-direction family: every registered far vector loses feasibility
+  no later than zero. Allowing zero-tap infeasibility does not create a usable
+  case14 restoration example under this unchanged network and cost data.
+- Result SHA-256 is `17983c5f...c9a3e3`. Status is
+  `PARTIAL / NOT COMPLETE`; strict order two, M, B2, formal scenarios, and
+  finalization were correctly not run. Further case14 load scaling, reactive
+  interpolation, or tap-direction sampling is not authorized.

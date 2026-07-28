@@ -15,6 +15,12 @@ RUNNER = (
     / "experiments"
     / "run_case14_13tap_zero_infeasible_ac_threshold_ladder.py"
 )
+RESULT = (
+    ROOT
+    / "results"
+    / "experiments"
+    / "case14_13tap_zero_infeasible_ac_threshold_ladder_training_v1.json"
+)
 
 
 class Case14ZeroInfeasibleACThresholdProtocolTests(unittest.TestCase):
@@ -56,6 +62,32 @@ class Case14ZeroInfeasibleACThresholdProtocolTests(unittest.TestCase):
         self.assertNotIn("solve_dc_opf", source)
         self.assertIn("source[\"combination_records\"]", source)
         self.assertIn("GO_STRICT_ORDER2_ROOT", source)
+
+    def test_result_closes_the_fixed_threshold_family(self):
+        result = json.loads(RESULT.read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], "NO_GO")
+        self.assertEqual(result["ac_call_count"], 100)
+        self.assertEqual(result["worker_failure_count"], 0)
+        self.assertIsNone(result["selected_candidate"])
+        expected = {
+            1.0275: ("PASS", 1),
+            1.03: ("PASS", 1),
+            1.0325: ("PARTIAL", 0),
+            1.035: ("PARTIAL", 0),
+        }
+        for scale in result["scale_records"]:
+            physical = sum(
+                row["ac"]["physical_status"] == "PASS"
+                for row in scale["combination_records"]
+            )
+            self.assertEqual(
+                (scale["zero_ac"]["physical_status"], physical),
+                expected[scale["active_scale"]],
+            )
+            self.assertFalse(any(
+                row["zero_infeasible_far_physical"]
+                for row in scale["combination_records"]
+            ))
 
 
 if __name__ == "__main__":

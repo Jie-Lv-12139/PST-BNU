@@ -1,0 +1,3884 @@
+{
+  "ac_call_count": 100,
+  "active_scales": [
+    1.0275,
+    1.03,
+    1.0325,
+    1.035
+  ],
+  "preregistration_path": "experiments/case14_13tap_zero_infeasible_ac_threshold_ladder_preregistration.json",
+  "preregistration_sha256": "970447d82c0052f27cf155e1e1a62d3c5aa96b75dc2a305ef4eba3d2b3020026",
+  "runtime_seconds": 79.86925470805727,
+  "scale_records": [
+    {
+      "active_scale": 1.0275,
+      "combination_records": [
+        {
+          "ac": {
+            "branch_from_mva": [
+              142.76884812409503,
+              88.74296674943231,
+              54.875308031538125,
+              68.80305118793979,
+              62.78485720822695,
+              17.866055740900634,
+              34.36741692938304,
+              54.21310564389047,
+              30.84039173387108,
+              96.01773819915819,
+              10.855421770217562,
+              21.715166297608473,
+              44.89988964441495,
+              22.905753731369746,
+              54.990345508833606,
+              23.456394523175458,
+              48.76360896128939,
+              19.85162015993677,
+              2.212339452392521,
+              5.070406459332656
+            ],
+            "branch_to_mva": [
+              139.48557999669103,
+              83.48353398056604,
+              53.69404806332174,
+              66.04457536049924,
+              60.27303564111078,
+              18.25204700152177,
+              34.1962887202362,
+              55.21162616380953,
+              30.81135769851523,
+              92.02973604921603,
+              10.779657320297092,
+              20.938572489273735,
+              42.98900120523707,
+              23.79327631611679,
+              54.44603078515947,
+              23.258362778917387,
+              45.36779933380975,
+              19.731587625758472,
+              2.1967464601646847,
+              4.964286800614017
+            ],
+            "lower_bound": 3073.249900959095,
+            "max_limit_violation": 0.0,
+            "max_power_balance_residual_mva": 1.1350929099447818e-11,
+            "objective": 3120.0057576686013,
+            "physical_status": "PASS",
+            "profile_name": "ac_threshold_1.0275_w1_a1",
+            "relative_gap": 0.014985823854518802,
+            "runtime_seconds": 5.665719032287598,
+            "solver_status": "OPTIMAL",
+            "tap_vector": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 1,
+          "best_inward_objective": 3120.0057576686013,
+          "far_over_best_inward_advantage": 0.0,
+          "inward_feasible_count": 1,
+          "maximum_loading_ratio": 0.820664429052634,
+          "passed": false,
+          "tap_vector": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w1_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.8738479614257812,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 2,
+          "best_inward_objective": 3120.0057576686013,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 1,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w1_a3",
+            "relative_gap": null,
+            "runtime_seconds": 3.612830877304077,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w1_a4",
+            "relative_gap": null,
+            "runtime_seconds": 3.2846059799194336,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w1_a5",
+            "relative_gap": null,
+            "runtime_seconds": 3.275228977203369,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w1_a6",
+            "relative_gap": null,
+            "runtime_seconds": 3.2418408393859863,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w2_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.3045740127563477,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w2_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.1686859130859375,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w2_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.6972720623016357,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w2_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.650804042816162,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w2_a5",
+            "relative_gap": null,
+            "runtime_seconds": 2.4815659523010254,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w2_a6",
+            "relative_gap": null,
+            "runtime_seconds": 2.4691550731658936,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w3_a1",
+            "relative_gap": null,
+            "runtime_seconds": 4.100970029830933,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w3_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.2553250789642334,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w3_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.967440128326416,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w3_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.8504059314727783,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w3_a5",
+            "relative_gap": null,
+            "runtime_seconds": 2.683238983154297,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w3_a6",
+            "relative_gap": null,
+            "runtime_seconds": 2.9626879692077637,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w4_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.6304409503936768,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              -1
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w4_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.197624921798706,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              -2
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            -2
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w4_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.9379100799560547,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              -3
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            -3
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w4_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.9199700355529785,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              -4
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            -4
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w4_a5",
+            "relative_gap": null,
+            "runtime_seconds": 2.33115291595459,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              -5
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            -5
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0275_w4_a6",
+            "relative_gap": null,
+            "runtime_seconds": 0.8523011207580566,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              -6
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0275,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            -6
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        }
+      ],
+      "zero_ac": {
+        "branch_from_mva": [
+          144.33248564762619,
+          89.36998324231945,
+          54.48703099876967,
+          67.9629425500371,
+          63.03638299990671,
+          17.55339211975802,
+          31.31621119880792,
+          50.76601562559987,
+          28.816695960949573,
+          101.109062622929,
+          7.7251703155579925,
+          22.055557480647106,
+          46.3487762043996,
+          23.038562491768268,
+          51.635277900040194,
+          20.155186669046653,
+          46.69501866566193,
+          16.36955121090259,
+          2.3639159742818903,
+          5.166502142901811
+        ],
+        "branch_to_mva": [
+          140.98572588611967,
+          84.02997517201116,
+          53.317478516487036,
+          65.276949212762,
+          60.49699844641941,
+          17.965347685263907,
+          31.132641165983276,
+          51.70964325668502,
+          28.774957923513004,
+          97.08932960260128,
+          7.667033370287653,
+          21.26882065739205,
+          44.36313109401023,
+          23.93682663907209,
+          51.089734625869276,
+          19.990917217364213,
+          43.48271074914309,
+          16.280798083983278,
+          2.3463380569303043,
+          5.057003209744903
+        ],
+        "lower_bound": 3028.4950355356623,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.1546426583586359e-11,
+        "objective": 3080.124818747241,
+        "physical_status": "PASS",
+        "profile_name": "ac_threshold_1.0275_zero",
+        "relative_gap": 0.016762237327959274,
+        "runtime_seconds": 5.396853923797607,
+        "solver_status": "OPTIMAL",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_scale": 1.03,
+      "combination_records": [
+        {
+          "ac": {
+            "branch_from_mva": [
+              140.54526098646943,
+              88.46065264805881,
+              55.08725156367671,
+              69.16343316291034,
+              63.19680615025547,
+              17.97469605741514,
+              34.19660559041488,
+              54.33719782250856,
+              30.923655790980593,
+              96.2767160837302,
+              10.880828069567148,
+              21.768924095376228,
+              45.01100966238017,
+              22.82411144295945,
+              55.123336990111255,
+              23.51610068061725,
+              48.88879967847831,
+              19.902505574444202,
+              2.2168778909466154,
+              5.082668129961461
+            ],
+            "branch_to_mva": [
+              137.3537740250316,
+              83.2274829663732,
+              53.89935349645368,
+              66.37295169130577,
+              60.64908204952889,
+              18.35328385422391,
+              34.026350462949566,
+              55.32710968815408,
+              30.88884461567347,
+              92.25903072166243,
+              10.80482745311751,
+              20.988899089720025,
+              43.091703021369945,
+              23.70506544821326,
+              54.57838325422576,
+              23.317354801575966,
+              45.477174726827535,
+              19.781840400411745,
+              2.2012226902570933,
+              4.976040774344847
+            ],
+            "lower_bound": 3109.6387421779355,
+            "max_limit_violation": 0.0,
+            "max_power_balance_residual_mva": 1.1067088597845474e-11,
+            "objective": 3172.4256455140203,
+            "physical_status": "PASS",
+            "profile_name": "ac_threshold_1.0300_w1_a1",
+            "relative_gap": 0.019791449935121056,
+            "runtime_seconds": 6.70843505859375,
+            "solver_status": "OPTIMAL",
+            "tap_vector": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 1,
+          "best_inward_objective": 3172.4256455140203,
+          "far_over_best_inward_advantage": 0.0,
+          "inward_feasible_count": 1,
+          "maximum_loading_ratio": 0.8228779152455572,
+          "passed": false,
+          "tap_vector": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w1_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.5912930965423584,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 2,
+          "best_inward_objective": 3172.4256455140203,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 1,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w1_a3",
+            "relative_gap": null,
+            "runtime_seconds": 3.3859050273895264,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w1_a4",
+            "relative_gap": null,
+            "runtime_seconds": 3.6044929027557373,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w1_a5",
+            "relative_gap": null,
+            "runtime_seconds": 3.4867990016937256,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w1_a6",
+            "relative_gap": null,
+            "runtime_seconds": 3.7640838623046875,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w2_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.620245933532715,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w2_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.3509929180145264,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w2_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.9584529399871826,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w2_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.8479669094085693,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w2_a5",
+            "relative_gap": null,
+            "runtime_seconds": 2.7880699634552,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w2_a6",
+            "relative_gap": null,
+            "runtime_seconds": 2.6670360565185547,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w3_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.373248815536499,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w3_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.0228099822998047,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w3_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.7486178874969482,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w3_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.7504160404205322,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w3_a5",
+            "relative_gap": null,
+            "runtime_seconds": 2.890429973602295,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w3_a6",
+            "relative_gap": null,
+            "runtime_seconds": 2.8859310150146484,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w4_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.7962419986724854,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              -1
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w4_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.1525509357452393,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              -2
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            -2
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w4_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.911417007446289,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              -3
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            -3
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w4_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.707304000854492,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              -4
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            -4
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w4_a5",
+            "relative_gap": null,
+            "runtime_seconds": 1.5752308368682861,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              -5
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            -5
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0300_w4_a6",
+            "relative_gap": null,
+            "runtime_seconds": 0.7643210887908936,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              -6
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.03,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            -6
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        }
+      ],
+      "zero_ac": {
+        "branch_from_mva": [
+          142.14594761874906,
+          89.09483074790654,
+          54.697209060521395,
+          68.31979131285266,
+          63.444791504794814,
+          17.660086744791354,
+          31.156171649321447,
+          50.887220797399,
+          28.898908100242785,
+          101.3690428953605,
+          7.747430153996502,
+          22.10935731918809,
+          46.46017339474865,
+          22.95678324244204,
+          51.76620098902207,
+          20.212864543483196,
+          46.81949585817761,
+          16.418963388431003,
+          2.368464285024019,
+          5.177355523306288
+        ],
+        "branch_to_mva": [
+          138.8903336836422,
+          83.78024767616533,
+          53.521247360772094,
+          65.6025611385914,
+          60.86959444959331,
+          18.064759955829768,
+          30.973540296465913,
+          51.82305734010479,
+          28.85183241925934,
+          97.31888668770118,
+          7.68910789743046,
+          21.319171912838677,
+          44.46597559973232,
+          23.84842482900463,
+          51.21993707988527,
+          20.047936138290023,
+          43.591783780502695,
+          16.329641845598086,
+          2.350821349328319,
+          5.067391435706931
+        ],
+        "lower_bound": 3073.281181092246,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.1333165544996877e-11,
+        "objective": 3131.8506248740805,
+        "physical_status": "PASS",
+        "profile_name": "ac_threshold_1.0300_zero",
+        "relative_gap": 0.018701225185089904,
+        "runtime_seconds": 5.605570077896118,
+        "solver_status": "OPTIMAL",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_scale": 1.0325,
+      "combination_records": [
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w1_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.8626151084899902,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w1_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.755380868911743,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w1_a3",
+            "relative_gap": null,
+            "runtime_seconds": 3.374155044555664,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w1_a4",
+            "relative_gap": null,
+            "runtime_seconds": 3.308397054672241,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w1_a5",
+            "relative_gap": null,
+            "runtime_seconds": 3.4769089221954346,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w1_a6",
+            "relative_gap": null,
+            "runtime_seconds": 3.1308488845825195,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w2_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.634255886077881,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w2_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.3294031620025635,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w2_a3",
+            "relative_gap": null,
+            "runtime_seconds": 3.081624984741211,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w2_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.956148862838745,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w2_a5",
+            "relative_gap": null,
+            "runtime_seconds": 3.043973922729492,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w2_a6",
+            "relative_gap": null,
+            "runtime_seconds": 2.856821060180664,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w3_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.631002902984619,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w3_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.2649171352386475,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w3_a3",
+            "relative_gap": null,
+            "runtime_seconds": 3.4804749488830566,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w3_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.727168083190918,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w3_a5",
+            "relative_gap": null,
+            "runtime_seconds": 3.057636022567749,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w3_a6",
+            "relative_gap": null,
+            "runtime_seconds": 3.078080177307129,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w4_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.3770360946655273,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              -1
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w4_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.269550085067749,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              -2
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            -2
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w4_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.651700973510742,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              -3
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            -3
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w4_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.9031999111175537,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              -4
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            -4
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w4_a5",
+            "relative_gap": null,
+            "runtime_seconds": 1.6837928295135498,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              -5
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            -5
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0325_w4_a6",
+            "relative_gap": null,
+            "runtime_seconds": 0.8344199657440186,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              -6
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.0325,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            -6
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        }
+      ],
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "ac_threshold_1.0325_zero",
+        "relative_gap": null,
+        "runtime_seconds": 4.776663064956665,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_scale": 1.035,
+      "combination_records": [
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w1_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.9522950649261475,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w1_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.9789061546325684,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w1_a3",
+            "relative_gap": null,
+            "runtime_seconds": 3.540416955947876,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w1_a4",
+            "relative_gap": null,
+            "runtime_seconds": 3.3663668632507324,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w1_a5",
+            "relative_gap": null,
+            "runtime_seconds": 3.2281899452209473,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w1_a6",
+            "relative_gap": null,
+            "runtime_seconds": 3.2017290592193604,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              0,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            0,
+            0,
+            0
+          ],
+          "width": 1,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w2_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.348900079727173,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w2_a2",
+            "relative_gap": null,
+            "runtime_seconds": 2.96579909324646,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w2_a3",
+            "relative_gap": null,
+            "runtime_seconds": 3.069398880004883,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w2_a4",
+            "relative_gap": null,
+            "runtime_seconds": 3.142505168914795,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w2_a5",
+            "relative_gap": null,
+            "runtime_seconds": 2.613355875015259,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w2_a6",
+            "relative_gap": null,
+            "runtime_seconds": 2.732182025909424,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              0,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            0,
+            0
+          ],
+          "width": 2,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w3_a1",
+            "relative_gap": null,
+            "runtime_seconds": 3.765169858932495,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w3_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.5904529094696045,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w3_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.8524169921875,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w3_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.966600179672241,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w3_a5",
+            "relative_gap": null,
+            "runtime_seconds": 2.8829610347747803,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w3_a6",
+            "relative_gap": null,
+            "runtime_seconds": 1.8961760997772217,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              0
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            0
+          ],
+          "width": 3,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w4_a1",
+            "relative_gap": null,
+            "runtime_seconds": 4.0533270835876465,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              1,
+              1,
+              -1,
+              -1
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 1,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            1,
+            1,
+            -1,
+            -1
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w4_a2",
+            "relative_gap": null,
+            "runtime_seconds": 3.352494955062866,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              2,
+              2,
+              -2,
+              -2
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 2,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            2,
+            2,
+            -2,
+            -2
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w4_a3",
+            "relative_gap": null,
+            "runtime_seconds": 2.7863471508026123,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              3,
+              3,
+              -3,
+              -3
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 3,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            3,
+            3,
+            -3,
+            -3
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w4_a4",
+            "relative_gap": null,
+            "runtime_seconds": 2.726639986038208,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              4,
+              4,
+              -4,
+              -4
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 4,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            4,
+            4,
+            -4,
+            -4
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w4_a5",
+            "relative_gap": null,
+            "runtime_seconds": 1.519423007965088,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              5,
+              5,
+              -5,
+              -5
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 5,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            5,
+            5,
+            -5,
+            -5
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        },
+        {
+          "ac": {
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "lower_bound": null,
+            "max_limit_violation": null,
+            "max_power_balance_residual_mva": null,
+            "objective": null,
+            "physical_status": "PARTIAL",
+            "profile_name": "ac_threshold_1.0350_w4_a6",
+            "relative_gap": null,
+            "runtime_seconds": 0.6238620281219482,
+            "solver_status": "INFEASIBLE",
+            "tap_vector": [
+              6,
+              6,
+              -6,
+              -6
+            ],
+            "worker_error": null
+          },
+          "active_scale": 1.035,
+          "amplitude": 6,
+          "best_inward_objective": null,
+          "far_over_best_inward_advantage": null,
+          "inward_feasible_count": 0,
+          "maximum_loading_ratio": null,
+          "passed": false,
+          "tap_vector": [
+            6,
+            6,
+            -6,
+            -6
+          ],
+          "width": 4,
+          "zero_infeasible_far_physical": false
+        }
+      ],
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "ac_threshold_1.0350_zero",
+        "relative_gap": null,
+        "runtime_seconds": 3.8794331550598145,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    }
+  ],
+  "schema_version": "case14_13tap_zero_infeasible_ac_threshold_ladder_training_v1",
+  "selected_candidate": null,
+  "selected_placement": [
+    9,
+    6,
+    7,
+    14
+  ],
+  "selected_profile": {
+    "active_load_multipliers": [
+      1.3,
+      0.5525000000000001,
+      0.5525000000000001,
+      0.5525000000000001,
+      3.960994718309859,
+      3.960994718309859,
+      1.3,
+      1.3,
+      0.5525000000000001,
+      0.5525000000000001,
+      3.960994718309859,
+      3.960994718309859,
+      3.960994718309859,
+      3.960994718309859
+    ],
+    "load_scale": 1.3,
+    "positive_active_multiplier_ratio": 7.169221209610603,
+    "recipient_buses": [
+      5,
+      6,
+      11,
+      12,
+      13,
+      14
+    ],
+    "transfer_share": 0.575
+  },
+  "selected_signs": [
+    1,
+    1,
+    -1,
+    -1
+  ],
+  "source_result": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_ac_directional_training_v1.json",
+    "sha256": "386c9a1795de00e6fe37523b2f6e8508f88ad1294bf64579be2dc73ae9943588"
+  },
+  "status": "NO_GO",
+  "worker_failure_count": 0,
+  "zero_tap_feasibility_required": false
+}
