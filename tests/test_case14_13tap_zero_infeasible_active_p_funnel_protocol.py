@@ -19,6 +19,16 @@ RUNNER = (
     / "experiments"
     / "run_case14_13tap_zero_infeasible_active_p_funnel.py"
 )
+ENDPOINT_REGISTRATION = (
+    ROOT
+    / "experiments"
+    / "case14_13tap_zero_infeasible_active_p_endpoint_preregistration.json"
+)
+ENDPOINT_RUNNER = (
+    ROOT
+    / "experiments"
+    / "run_case14_13tap_zero_infeasible_active_p_endpoint.py"
+)
 
 
 class Case14ZeroInfeasibleActivePFunnelProtocolTests(unittest.TestCase):
@@ -79,6 +89,31 @@ class Case14ZeroInfeasibleActivePFunnelProtocolTests(unittest.TestCase):
             0.9 * sum(original_q),
             places=10,
         )
+
+    def test_endpoint_reuses_frozen_candidates_without_new_search(self):
+        endpoint = json.loads(ENDPOINT_REGISTRATION.read_text(encoding="utf-8"))
+        self.assertEqual(endpoint["candidate_count"], 8)
+        self.assertEqual(
+            endpoint["ac_gate"]["reactive_elasticities"],
+            [0.25, 0.0],
+        )
+        self.assertEqual(endpoint["ac_gate"]["maximum_ac_calls"], 64)
+        self.assertFalse(
+            endpoint["information_firewall"]["dc_search_may_run"]
+        )
+        source = ENDPOINT_RUNNER.read_text(encoding="utf-8")
+        self.assertNotIn("solve_dc_opf", source)
+        self.assertNotIn(".tap_vectors(", source)
+
+    def test_endpoint_sources_and_no_go_result_are_hash_locked(self):
+        endpoint = json.loads(ENDPOINT_REGISTRATION.read_text(encoding="utf-8"))
+        rows = endpoint["source_freeze"] + [endpoint["source_result"]]
+        for source in rows:
+            path = ROOT / source["path"]
+            self.assertEqual(
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                source["sha256"],
+            )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,78 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_active_p_endpoint_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_AC_ENDPOINT",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "Does the frozen active-P restoration set become original-AC feasible only near the fully compensated reactive endpoint, or is the DC restoration mechanism absent from original AC altogether?",
+  "candidate_count": 8,
+  "candidate_reuse": "Reuse exactly the eight unique active profiles, placements, and far taps retained by the frozen eta 0.75/0.5 NO_GO result. No DC search, reranking, new tap, or new placement is allowed.",
+  "physical_scope": {
+    "network": "pglib_opf_case14_ieee",
+    "zero_tap_feasibility_required": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "active_profiles_changed_from_source": false,
+    "reactive_endpoint_only": true
+  },
+  "ac_gate": {
+    "reactive_elasticities": [
+      0.25,
+      0.0
+    ],
+    "selection_prefers_largest_reactive_elasticity": true,
+    "taps_per_candidate": [
+      "zero",
+      "50 percent inward rounded to a tap index",
+      "75 percent inward rounded to a tap index",
+      "far rounded DC tap"
+    ],
+    "maximum_ac_calls": 64,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "minimum_inward_feasible": 1,
+    "minimum_far_loading_ratio": 0.85,
+    "minimum_far_over_inward_advantage": 0.02,
+    "candidate_pass": "zero terminates exactly INFEASIBLE without an incumbent; far and at least one inward tap are physical; far branch loading is at least 85 percent; and far objective beats the best physical inward point by at least two percent",
+    "selection": "largest reactive elasticity, then smallest active multiplier ratio, largest far-over-inward advantage, and lexicographic placement"
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "At least one endpoint candidate passes every unchanged physical-width/economic gate with zero worker failures. Exactly the selected row may receive one unchanged Clarabel order-two root-floor solve.",
+    "NO_GO": "No endpoint candidate passes or any worker fails. The active-P restoration direction is frozen; no M, B2, formal scenario, or finalizer may run."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "dc_search_may_run": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false
+  },
+  "source_result": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_active_p_training_v1.json",
+    "sha256": "8a52a30d816dd967e639a3003ce72cef1a4588bf83ab12ae35849ceda781366a"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_active_p_endpoint.py",
+      "sha256": "9e5291f3ccb985986b32d5364279567f0ffe1ee0380030506fe99d313cf05d75"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_active_p_funnel.py",
+      "sha256": "4dc13bb63a5e1acd7fc1ea5d899b2f986e5156f47f104b5d92b0240b58550b1a"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    }
+  ]
+}

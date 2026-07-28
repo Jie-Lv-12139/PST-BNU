@@ -5957,3 +5957,8 @@ not create a PST-restorable original-AC window, and no strict root or master
 solve is released.  The only justified endpoint diagnostic is a separately
 registered reuse of the same eight profiles at \(\eta\in\{0.25,0\}\); it
 changes no tap, placement, active profile, or solver setting.
+
+That endpoint diagnostic is preregistered with the same physical and economic
+gate.  It performs no new DC optimization or tap selection.  A positive row
+still requires a feasible inward anchor and therefore tests a useful
+factorized-master basin rather than accepting an isolated far feasible point.

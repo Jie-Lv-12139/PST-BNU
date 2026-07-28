@@ -8184,3 +8184,7 @@ large run for a valid decomposition.
   `eta in {0.25, 0.0}` to distinguish an active-only mechanism from complete
   absence of AC restoration. It requires no new DC search and must be
   preregistered separately before execution.
+- That endpoint bracket is now frozen. It reuses exactly the eight immutable
+  profiles, placements, and far taps, executes at most 64 AC calls, and keeps
+  the same inward-width, loading, and 2% far-over-inward gates. It cannot
+  invoke DC search, M, B2, formal scenarios, or Cartesian tap construction.
