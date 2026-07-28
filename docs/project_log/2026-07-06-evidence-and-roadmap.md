@@ -8395,3 +8395,26 @@ large run for a valid decomposition.
 - A GO freezes at most two candidates for a separate unchanged-Clarabel
   order-two screen: the least Q redistribution and the maximum Q smoothing.
   No M, B2, formal scenario, or finalizer is authorized by this AC stage.
+
+## 2026-07-28 Case14 Reactive-Spatial Funnel Result
+
+- All 270 original-AC calls finish in `423.02 s` with zero worker failures.
+  Three rows pass the physical/economic gate, but all three are the unchanged
+  `eta=1` controls. They reproduce the known outcomes: at active contrasts
+  `1.0000` and `1.0040`, far improves physical zero by `5.31%` and `5.53%`;
+  at `1.0081`, zero is exact infeasible and far beats the best early anchor by
+  `2.83%`.
+- Every total-Q-preserving smoothed row `eta<=0.75` keeps all 16 early taps
+  physical and about 90% far loading, but eliminates the economic mechanism.
+  Far-over-zero benefit is below `0.075%`, and far never materially beats the
+  best early tap. This is not an AC-feasibility failure or a loose threshold:
+  smoothing releases the Q/V-induced expensive generation that made PST
+  redispatch valuable.
+- Since `eta=1` is control-only after its already frozen strict-root warning,
+  no row is root-eligible. The exact result is `NO_GO / PARTIAL`; no order-two
+  solve, M, B2, formal scenario, or finalizer is opened.
+- Artifact SHA-256 is
+  `fd7cf1a6a5bd11112692c7115cef45249096cad10b1911c5b38aa446e009b183`.
+  Global reactive smoothing is now closed. A further case14 design, if
+  justified, must alter only the specific active/Q/V bottleneck buses rather
+  than smoothing the entire reactive pattern.

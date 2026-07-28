@@ -6254,3 +6254,19 @@ anchor counts are at least \(4/8\) and \(5/16\), far beats the best feasible
 early point by at least 2%, loading is at least 75%, and either zero is exact
 infeasible or far improves physical zero by at least 5%. This is a case-design
 gate only; the strict order-two dual solve remains a separate mandatory stage.
+
+The complete AC result shows a discontinuous mechanism split. At
+\(\eta=1\), all three active contrasts satisfy the physical/economic gate. At
+every \(\eta\le0.75\),
+
+\[
+\frac{Q_{\rm AC}(0)-Q_{\rm AC}(k^F)}
+     {Q_{\rm AC}(0)}<7.5\times10^{-4},
+\]
+
+and the far tap does not dominate the best early point. All early points remain
+physical, so this is not a feasibility loss. Total-Q-preserving global
+spatial smoothing removes the Q/V restriction that forces expensive active
+generation and thereby removes PST economic value. Since the unchanged
+\(\eta=1\) control is not root-eligible after its prior strict-dual warning,
+this family is frozen `NO_GO / PARTIAL`.

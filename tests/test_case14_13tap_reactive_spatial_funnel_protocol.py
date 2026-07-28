@@ -16,6 +16,13 @@ REGISTRATION = (
 RUNNER = (
     ROOT / "experiments" / "run_case14_13tap_reactive_spatial_funnel.py"
 )
+RESULT = (
+    ROOT
+    / "results"
+    / "experiments"
+    / "case14_13tap_reactive_spatial_funnel_training_v1.json"
+)
+RESULT_SHA256 = "fd7cf1a6a5bd11112692c7115cef45249096cad10b1911c5b38aa446e009b183"
 
 
 class Case14ReactiveSpatialFunnelProtocolTests(unittest.TestCase):
@@ -94,6 +101,41 @@ class Case14ReactiveSpatialFunnelProtocolTests(unittest.TestCase):
                 hashlib.sha256(path.read_bytes()).hexdigest(),
                 source["sha256"],
             )
+
+
+class Case14ReactiveSpatialFunnelArtifactTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result = json.loads(RESULT.read_text(encoding="utf-8"))
+
+    def test_result_is_frozen_noncartesian_no_go(self):
+        self.assertEqual(hashlib.sha256(RESULT.read_bytes()).hexdigest(), RESULT_SHA256)
+        self.assertEqual(self.result["status"], "NO_GO")
+        self.assertEqual(self.result["profile_count"], 15)
+        self.assertEqual(self.result["ac_call_count"], 270)
+        self.assertEqual(self.result["worker_failure_count"], 0)
+        self.assertEqual(self.result["selected_for_root"], [])
+
+    def test_only_unchanged_pq_controls_pass(self):
+        records = self.result["records"]
+        passing = [row for row in records if row["passed"]]
+        self.assertEqual(len(passing), 3)
+        self.assertTrue(
+            all(row["reactive_spatial_elasticity"] == 1.0 for row in passing)
+        )
+        self.assertTrue(all(not row["eligible_for_root"] for row in records))
+        smoothed = [
+            row
+            for row in records
+            if row["reactive_spatial_elasticity"] < 1.0
+        ]
+        self.assertEqual(len(smoothed), 12)
+        self.assertTrue(
+            all(row["zero_to_far_improvement"] < 0.001 for row in smoothed)
+        )
+        self.assertTrue(
+            all(row["far_over_best_early_advantage"] < 0.00001 for row in smoothed)
+        )
 
 
 if __name__ == "__main__":
