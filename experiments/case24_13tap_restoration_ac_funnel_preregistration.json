@@ -1,0 +1,459 @@
+{
+  "schema_version": "case24_13tap_restoration_ac_funnel_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "Can the independent RTS-24 network supply a moderate-contrast, realistic-range two-PST case in which a tap of at least ten degrees has original-AC value, including exact restoration when zero tap is infeasible?",
+  "publication_gap_targeted": "The existing case57 row supplies strict nonenumerative closure only at three one-degree positions, while the case30 row supplies realistic-range physical value but remains PARTIAL at the aggregate method gate. This funnel seeks the missing joint 13-position physical candidate on an independent network.",
+  "network": {
+    "case": "pglib_opf_case24_ieee_rts",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case24_ieee_rts.m",
+    "source_sha256": "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374",
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false
+  },
+  "pst": {
+    "count": 2,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 169,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "active_profile": {
+    "construction": "Scale all active load by 1.15 after moving ten percent of positive donor-bus load proportionally to positive loads at buses 3, 4, 5, and 6.",
+    "recipient_buses": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "transfer_share": 0.1,
+    "common_scale": 1.15,
+    "base_total_load_mw": 2850.0,
+    "active_total_load_mw": 3277.5,
+    "positive_multiplier_ratio": 1.6869125090383226,
+    "total_active_load_preserved_relative_to_common_scale": true
+  },
+  "active_load_factors": [
+    1.035,
+    1.035,
+    1.7459544468546637,
+    1.7459544468546637,
+    1.7459544468546637,
+    1.7459544468546637,
+    1.035,
+    1.035,
+    1.035,
+    1.035,
+    1.15,
+    1.15,
+    1.035,
+    1.035,
+    1.035,
+    1.035,
+    1.15,
+    1.035,
+    1.035,
+    1.035,
+    1.15,
+    1.15,
+    1.15,
+    1.15
+  ],
+  "active_total_load_mw": 3277.5,
+  "reactive_elasticities": [
+    1.0,
+    0.5,
+    0.0
+  ],
+  "reactive_construction": "For each bus, mQ = 1 + eta*(mP - 1). The largest passing eta is preferred. This changes case data only and does not change the AC, PST, Kocuk, Luo, cut, or solver formulations.",
+  "dc_admission_evidence": {
+    "claim_scope": "EXPLORATORY_TRAINING_DESIGN_ONLY_NOT_FORMAL_TRUTH",
+    "profile_count": 360,
+    "zero_dc_infeasible_count": 72,
+    "continuous_all_cycle_restoration_count": 38,
+    "rounded_two_pst_fixed_restoration_count": 728,
+    "selected_family_zero_dc_status": "INFEASIBLE",
+    "selected_family_fixed_candidate_loading_floor": 0.9749999999999999,
+    "linearized_cost_used_for_ranking_only": true,
+    "dc_tap_objective_or_state_may_enter_master": false
+  },
+  "candidate_paths": [
+    {
+      "candidate_id": "pair_01_20",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "pst_branch_endpoints": [
+        [
+          1,
+          3
+        ],
+        [
+          12,
+          23
+        ]
+      ],
+      "cycle_projection_rank": 2,
+      "cycle_projection_minimum_singular_value": 0.5707087396864908,
+      "dc_endpoint_tap": [
+        6,
+        -6
+      ],
+      "path_taps": [
+        [
+          1,
+          -1
+        ],
+        [
+          2,
+          -2
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          6,
+          -6
+        ]
+      ]
+    },
+    {
+      "candidate_id": "pair_05_18",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "pst_branch_endpoints": [
+        [
+          3,
+          9
+        ],
+        [
+          11,
+          14
+        ]
+      ],
+      "cycle_projection_rank": 2,
+      "cycle_projection_minimum_singular_value": 0.47881164130611503,
+      "dc_endpoint_tap": [
+        6,
+        -6
+      ],
+      "path_taps": [
+        [
+          1,
+          -1
+        ],
+        [
+          2,
+          -2
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          6,
+          -6
+        ]
+      ]
+    },
+    {
+      "candidate_id": "pair_07_17",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "pst_branch_endpoints": [
+        [
+          4,
+          9
+        ],
+        [
+          11,
+          13
+        ]
+      ],
+      "cycle_projection_rank": 2,
+      "cycle_projection_minimum_singular_value": 0.5501343942915249,
+      "dc_endpoint_tap": [
+        6,
+        -6
+      ],
+      "path_taps": [
+        [
+          1,
+          -1
+        ],
+        [
+          2,
+          -2
+        ],
+        [
+          3,
+          -3
+        ],
+        [
+          4,
+          -4
+        ],
+        [
+          5,
+          -5
+        ],
+        [
+          6,
+          -6
+        ]
+      ]
+    },
+    {
+      "candidate_id": "pair_08_37",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "pst_branch_endpoints": [
+        [
+          5,
+          10
+        ],
+        [
+          21,
+          22
+        ]
+      ],
+      "cycle_projection_rank": 2,
+      "cycle_projection_minimum_singular_value": 0.5562791565779666,
+      "dc_endpoint_tap": [
+        6,
+        6
+      ],
+      "path_taps": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          6,
+          6
+        ]
+      ]
+    },
+    {
+      "candidate_id": "pair_03_23",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "pst_branch_endpoints": [
+        [
+          2,
+          4
+        ],
+        [
+          15,
+          16
+        ]
+      ],
+      "cycle_projection_rank": 2,
+      "cycle_projection_minimum_singular_value": 0.5495992325144384,
+      "dc_endpoint_tap": [
+        6,
+        4
+      ],
+      "path_taps": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    {
+      "candidate_id": "pair_04_17",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "pst_branch_endpoints": [
+        [
+          2,
+          6
+        ],
+        [
+          11,
+          13
+        ]
+      ],
+      "cycle_projection_rank": 2,
+      "cycle_projection_minimum_singular_value": 0.5521009733421853,
+      "dc_endpoint_tap": [
+        -1,
+        -6
+      ],
+      "path_taps": [
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          -2
+        ],
+        [
+          0,
+          -3
+        ],
+        [
+          -1,
+          -4
+        ],
+        [
+          -1,
+          -5
+        ],
+        [
+          -1,
+          -6
+        ]
+      ]
+    }
+  ],
+  "solver": {
+    "original_ac_solver": "Gurobi nonconvex fixed-tap ACOPF",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 90.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "zero_calls": 3,
+    "path_calls": 108,
+    "maximum_ac_calls": 111
+  },
+  "go_gate": {
+    "far_tap_minimum_index": 4,
+    "minimum_far_over_zero_benefit": 0.05,
+    "minimum_far_over_near_advantage": 0.02,
+    "minimum_far_loading_ratio": 0.85,
+    "zero_status_rule": "Zero may be original-AC physical or may terminate exactly INFEASIBLE. Timeout, missing incumbent, worker failure, or unresolved status is not accepted as zero infeasibility.",
+    "near_rule": "Near points have infinity-norm tap index below four. If any near point is physical, the best far point must beat the best physical near point by at least two percent. If none is physical, far feasibility is an admissible restoration signal.",
+    "physical_zero_rule": "When zero is physical, the best far point must improve it by at least five percent.",
+    "selection": "Prefer physical-zero evidence, then the largest reactive elasticity, the smallest selected far infinity norm, the largest applicable physical benefit, and candidate id."
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "At least one candidate passes every gate and all 111 original-AC tasks finish without worker failure. Only the selected placement and case factors may enter a separately frozen unchanged-Clarabel order-two compatibility solve.",
+    "NO_GO": "No candidate passes or any worker fails. No order-two root, M, B2, formal scenario, or finalizer may run."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "screened_tap_objective_bound_ac_state_or_dc_state_may_enter_future_master": false,
+    "placement_and_case_factors_require_separate_root_preregistration": true
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case24_13tap_restoration_ac_funnel.py",
+      "sha256": "2fd7dbe2f9e85c26a9d6d91c2d6125040571d91502a2c6c6a940ab60a58aee6c"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case24_ieee_rts.m",
+      "sha256": "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_case.py",
+      "sha256": "00add405cb46502044a06de163485c5ba45ae5dbfcfb2cfd571d3cf7b10328ca"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "src/pst_decomp/matpower_publication_study.py",
+      "sha256": "1db903ff6ba0e961c3681033a594a745622fd4cb45311b5fcc868a249faab6e6"
+    }
+  ]
+}

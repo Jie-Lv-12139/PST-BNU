@@ -8505,3 +8505,25 @@ large run for a valid decomposition.
   requires a physical tap of at least ten degrees that either restores
   feasibility beyond all physical near taps or materially dominates the best
   physical near tap. No DC tap, objective, or state may initialize M.
+
+## 2026-07-28 RTS-24 Restoration AC Funnel Preregistration
+
+- Six cycle-independent branch pairs are frozen from the DC admission audit:
+  `(1,20)`, `(5,18)`, `(7,17)`, `(8,37)`, `(3,23)`, and `(4,17)`.
+  Their complete directional amplitude paths `1..6` are fixed before any new
+  original-AC outcome; no pair, sign, or tap may be substituted after launch.
+- The active profile is fixed at scale `1.15` and 10% transfer to buses
+  `(3,4,5,6)`. Reactive elasticity is tested only at `1`, `0.5`, and `0`.
+  Three zero solves plus 108 path solves give a hard maximum of 111 original-
+  AC calls, four workers, one thread each, 90 seconds per call, and 2% solver
+  gap. The `13^2=169` product remains metadata and is not expanded.
+- A physical-zero row needs at least 5% far-tap benefit and 2% dominance over
+  the best physical near point. An exact-zero-infeasible row needs a physical
+  far point and either no physical near point or the same 2% near dominance.
+  Every accepted far point must reach 10 degrees and 85% loading. Timeout or
+  unresolved zero status is never treated as infeasibility.
+- GO releases one separately preregistered unchanged-Clarabel order-two root
+  only. It does not release M directly. Screened taps, objectives, bounds,
+  DC states, and AC states are forbidden future master inputs.
+- Preregistration/runner SHA-256 values are
+  `4cca3c98...1fee4c / 2fd7dbe2...8aee6c`; five protocol tests pass.

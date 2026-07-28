@@ -6377,3 +6377,10 @@ finite percentage improvement over an undefined zero objective. The formal
 master must still start without the screened tap, objective, AC state, or
 Cartesian truth and must independently establish strict Luo, integrated
 Kocuk-Luo, original-AC, gap, and nonenumeration certificates.
+
+The preregistered training set contains six fixed cycle-independent branch
+pairs and each pair's complete amplitude path \(a=1,\ldots,6\). It evaluates
+three reactive elasticities with at most 111 original-AC solves. A passing row
+does not itself establish decomposition closure; it releases only one
+unchanged Clarabel order-two compatibility solve. M remains forbidden until
+that root produces an accepted solver-backed primal/dual certificate.
