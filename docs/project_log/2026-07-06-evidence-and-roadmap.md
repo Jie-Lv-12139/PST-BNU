@@ -8165,3 +8165,22 @@ large run for a valid decomposition.
   `experiments/case14_13tap_zero_infeasible_active_p_funnel_preregistration.json`
   and
   `experiments/run_case14_13tap_zero_infeasible_active_p_funnel.py`.
+
+## 2026-07-28 Case14 Active-P Funnel Result
+
+- The frozen funnel completes 630 active profiles, finds 15 rounded DC
+  restoration rows, retains eight candidates across four cycle placements,
+  and finishes all 64 original-AC calls in `81.31 s`. There are zero worker
+  failures and no Cartesian tap expansion.
+- The result is `NO_GO`. At both preregistered reactive elasticities
+  `eta=0.75` and `eta=0.5`, every zero, inward, and far point terminates
+  exactly `INFEASIBLE`. The lowest retained active multiplier ratio is
+  `7.1692`; every retained row occurs at total active-load scale `1.30`.
+- Therefore halving the reactive response is not enough to expose overlap
+  between the DC PST-restoration region and original-AC feasibility. No
+  order-two root, M, B2, formal scenario, or finalizer is released.
+- Result SHA-256 is `8a52a30d...81366a`. One cheap endpoint bracket remains
+  scientifically interpretable: reuse the eight frozen candidates at
+  `eta in {0.25, 0.0}` to distinguish an active-only mechanism from complete
+  absence of AC restoration. It requires no new DC search and must be
+  preregistered separately before execution.

@@ -5938,3 +5938,22 @@ physical far and inward points, at least 85% far branch loading, and the 2%
 far-over-inward margin.  A positive row releases exactly one unchanged
 Clarabel order-two root-floor solve.  It does not release M, B2, a formal
 scenario set, or any case-closure claim.
+
+The first execution returns `NO_GO`.  It retains eight DC-restoration rows and
+solves all 64 registered AC points without worker failure, but
+
+\[
+\mathcal X_{\mathrm{AC}}(0)
+=\mathcal X_{\mathrm{AC}}(k^{50})
+=\mathcal X_{\mathrm{AC}}(k^{75})
+=\mathcal X_{\mathrm{AC}}(k^F)
+=\varnothing
+\]
+
+for every retained profile at both \(\eta=0.75\) and \(\eta=0.5\).  All
+retained profiles lie at active-load scale \(1.30\), with minimum positive
+active-multiplier ratio \(7.1692\).  Thus moderate reactive decoupling does
+not create a PST-restorable original-AC window, and no strict root or master
+solve is released.  The only justified endpoint diagnostic is a separately
+registered reuse of the same eight profiles at \(\eta\in\{0.25,0\}\); it
+changes no tap, placement, active profile, or solver setting.
