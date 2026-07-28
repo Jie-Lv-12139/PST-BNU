@@ -6054,3 +6054,15 @@ The only unresolved physical statement is threshold ordering inside
 \((1.025,1.0375)\).  A final fixed-candidate ladder may evaluate zero and the
 same 24 vectors at preregistered interior scales.  It cannot change the
 profile, placement, signs, widths, or amplitudes after observing outcomes.
+
+The registered interior scales are
+
+\[
+\{1.0275,\ 1.0300,\ 1.0325,\ 1.0350\}.
+\]
+
+At each scale, zero and all 24 fixed vectors are evaluated, so the final
+physical diagnostic contains exactly 100 AC calls.  `NO_GO` closes this
+active-pressure and AC-direction family; only a row satisfying restoration,
+far-tap, inward-width, loading, and objective-dominance gates can release the
+strict root.

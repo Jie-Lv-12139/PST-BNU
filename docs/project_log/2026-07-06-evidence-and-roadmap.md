@@ -8255,3 +8255,7 @@ large run for a valid decomposition.
   combination thresholds without any new placement, sign, load, or tap search.
 - Result SHA-256 is `386c9a17...943588`. Status remains
   `PARTIAL / NOT COMPLETE`.
+- That final ladder is now preregistered at scales
+  `(1.0275,1.0300,1.0325,1.0350)`. Each scale evaluates zero and the exact 24
+  frozen cumulative vectors, for 100 AC calls total. The same far/inward,
+  loading, and 2% dominance gate applies; `NO_GO` freezes this case14 family.

@@ -1,0 +1,77 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_ac_threshold_ladder_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_AC_THRESHOLD",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "Inside the observed zero-tap boundary interval, does any of the 24 already frozen AC-derived cumulative PST vectors have a strictly larger original-AC loadability threshold than zero?",
+  "active_scales": [
+    1.0275,
+    1.03,
+    1.0325,
+    1.035
+  ],
+  "combination_count": 24,
+  "candidate_reuse": "Reuse the exact selected profile, placement (9,6,7,14), signs (1,1,-1,-1), cumulative widths 1..4, and amplitudes 1..6 from the frozen directional result. No new profile, branch, sign, tap, width, or amplitude is allowed.",
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "reactive_load_policy": "fixed original reactive demand",
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "new_spatial_profile_search": false,
+    "new_placement_search": false,
+    "new_tap_direction_search": false
+  },
+  "ac_gate": {
+    "taps_per_scale": 25,
+    "maximum_ac_calls": 100,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "minimum_far_tap_steps": 4,
+    "minimum_inward_feasible": 1,
+    "minimum_far_loading_ratio": 0.85,
+    "minimum_far_over_inward_advantage": 0.02,
+    "restoration": "At the same registered scale, zero terminates exactly INFEASIBLE without an incumbent and the candidate is physical.",
+    "candidate_pass": "Restoration holds; candidate has at least one 10-degree tap; a physical same-width 50/75-percent inward point exists; far loading reaches 85 percent; and far objective beats the best inward objective by at least two percent.",
+    "selection": "largest active scale, then smallest physical objective, largest far-over-inward advantage, width, and amplitude"
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "One fixed candidate passes every gate with zero worker failures. Exactly that row may receive one unchanged Clarabel order-two root-floor solve.",
+    "NO_GO": "No fixed candidate passes or any worker fails. The case14 active-pressure/AC-direction family is frozen; no further scaling, placement, tap, M, B2, formal scenario, or finalizer is authorized."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false
+  },
+  "source_result": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_ac_directional_training_v1.json",
+    "sha256": "386c9a1795de00e6fe37523b2f6e8508f88ad1294bf64579be2dc73ae9943588"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_ac_threshold_ladder.py",
+      "sha256": "2611546aea79f14d5569450db1398a1c7bae234bfef04ae212535bb5e39b7fd5"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_ac_directional_screen.py",
+      "sha256": "487798c0b5181a3b892a3e677e8cdb98c3525ef365ba5d97dadc7b79b3f51fbd"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    }
+  ]
+}
