@@ -6270,3 +6270,34 @@ spatial smoothing removes the Q/V restriction that forces expensive active
 generation and thereby removes PST economic value. Since the unchanged
 \(\eta=1\) control is not root-eligible after its prior strict-dual warning,
 this family is frozen `NO_GO / PARTIAL`.
+
+The next targeted direction is fixed from the earlier central derivatives,
+not from the global-smoothing outcomes. Let \(d^P,d^Q\) be multiplier
+directions. At source buses,
+
+\[
+d^P_4=d^Q_4=-0.50,\qquad
+d^P_{14}=d^Q_{14}=-0.39.
+\]
+
+Since \(Q_4^d=-3.9\) Mvar and \(Q_{14}^d=5.0\) Mvar,
+
+\[
+\sum_i Q_i^d d_i^Q=(-3.9)(-0.50)+5.0(-0.39)=0.
+\]
+
+The removed active demand is \(29.711\) MW. It is assigned to buses
+\((6,9,13)\) in shares \((0.2,0.5,0.3)\), so
+\(\sum_i P_i^d d_i^P=0\), while recipient reactive multipliers remain
+unchanged. For direction scale \(t\),
+
+\[
+p_i(\alpha,t)=p_i(\alpha)+t d_i^P,\qquad
+q_i(\alpha,t)=p_i(\alpha)+t d_i^Q,
+\]
+
+with \(\alpha\in\{1,1.0081\}\) and
+\(t\in\{0,0.25,0.5,0.75\}\). This is a total-PQ-preserving spatial
+redistribution. The control \(t=0\) cannot release another root; only a
+positive-\(t\) row passing the full AC-width gate may enter the separate
+strict order-two compatibility stage.

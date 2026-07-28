@@ -1,0 +1,272 @@
+{
+  "schema_version": "case14_13tap_targeted_pq_direction_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_TARGETED_PQ_AC",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "Can the frozen AC sensitivity map define one total-PQ-preserving five-bus direction that retains the case14 far-tap economic mechanism while reducing the extreme active/QV pressure responsible for the prior strict-root warning?",
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "total_active_demand_preserved": true,
+    "total_reactive_demand_preserved": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "tap_domain": {
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561
+  },
+  "placement": [
+    0,
+    2,
+    5,
+    9
+  ],
+  "far_tap_vector": [
+    1,
+    -4,
+    3,
+    1
+  ],
+  "active_anchor_source": {
+    "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+    "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982",
+    "profile_name": "case14_zero_infeasible_joint_boundary_training_alpha1.0000"
+  },
+  "sensitivity_source": {
+    "path": "results/experiments/case14_13tap_qv_sensitivity_training_v1.json",
+    "sha256": "5fe1c9281c1855c2b87e68333379413295da4f73cdc15298a4dc239a7dec56c6",
+    "required_signs": {
+      "bus_4": "negative benefit derivative",
+      "bus_14": "positive benefit derivative but active lower-voltage bottleneck",
+      "bus_6": "positive benefit derivative and unusually low anchor factor",
+      "bus_9": "positive benefit derivative",
+      "bus_13": "positive benefit derivative"
+    }
+  },
+  "targeted_direction": {
+    "source_multiplier_deltas": {
+      "4": -0.5,
+      "14": -0.39
+    },
+    "source_delta_reason": "The 2-to-1.56 ratio exactly cancels reactive change because Qd_4=-3.9 and Qd_14=5.0: (-3.9)(-0.5)+5.0(-0.39)=0.",
+    "active_recipient_mw_shares": {
+      "6": 0.2,
+      "9": 0.5,
+      "13": 0.3
+    },
+    "recipient_reason": "All three have positive frozen far-benefit derivatives; bus 6 also removes the lowest positive active multiplier. Only active demand is added at recipients, so the source reactive cancellation preserves total Q exactly.",
+    "endpoint_shifted_active_mw": 29.711,
+    "active_direction_formula": "decrease common P/Q multipliers at buses 4 and 14, then add the removed active MW to buses 6/9/13 in shares 0.2/0.5/0.3",
+    "reactive_direction_formula": "change reactive multipliers only at buses 4 and 14; their base-Q-weighted changes cancel exactly"
+  },
+  "profile_grid": {
+    "active_center_multiplier": 1.17,
+    "active_contrast_alphas": [
+      1.0,
+      1.0081
+    ],
+    "direction_scales": [
+      0.0,
+      0.25,
+      0.5,
+      0.75
+    ],
+    "root_eligible_direction_scales": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "zero_scale_role": "unchanged-P/Q control only; its prior strict-root result is not repeated",
+    "profile_count": 8
+  },
+  "early_tap_source": {
+    "path": "experiments/case14_13tap_zero_infeasible_early_master_width_preregistration.json",
+    "sha256": "9c12188ed24f7e7aa460a4c7ea14cc1ea6b1d5e9cdcec8c84989ebcddc0194e2",
+    "taps": [
+      [
+        -1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        -1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        -2,
+        0,
+        0,
+        0
+      ],
+      [
+        -1,
+        -1,
+        0,
+        0
+      ],
+      [
+        -1,
+        0,
+        -1,
+        0
+      ],
+      [
+        -1,
+        0,
+        0,
+        -1
+      ],
+      [
+        -1,
+        0,
+        0,
+        1
+      ],
+      [
+        -1,
+        0,
+        1,
+        0
+      ],
+      [
+        -1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        -2,
+        0,
+        0
+      ]
+    ]
+  },
+  "ac_gate": {
+    "taps_per_profile": 18,
+    "maximum_ac_calls": 144,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 0.000001,
+    "zero_infeasible_route_allowed": true,
+    "minimum_zero_to_far_improvement": 0.05,
+    "minimum_far_over_early_advantage": 0.02,
+    "minimum_first8_feasible": 4,
+    "minimum_first16_feasible": 5,
+    "minimum_far_loading_ratio": 0.75,
+    "candidate_pass": "Far is physical, early widths are at least 4/8 and 5/16, far beats the best feasible early point by at least two percent, far loading reaches 75 percent, and either zero is exact infeasible or far improves physical zero by five percent."
+  },
+  "root_candidate_rule": {
+    "minimal_direction_change": "smallest positive direction scale, then prefer feasible zero, largest far-over-early advantage, and smallest alpha",
+    "minimum_multiplier_ratio": "smallest joint positive P/Q multiplier ratio, then largest far-over-early advantage, direction scale, and alpha",
+    "maximum_root_candidates": 2,
+    "deduplication": "identical alpha and direction-scale rows are solved only once"
+  },
+  "decision_rule": {
+    "GO_TWO_CANDIDATE_STRICT_ORDER2": "At least one nonzero-direction row passes with zero worker failures. Freeze at most the two predeclared candidates into an unchanged-Clarabel strict order-two protocol.",
+    "NO_GO": "No nonzero-direction row passes or any worker fails. Freeze this targeted direction; do not run order two, M, B2, formal scenarios, or finalization."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "training_taps_objectives_and_states_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_targeted_pq_direction.py",
+      "sha256": "33e1182ff6abb44f1253824b6ee582d78a66bd3acb1fe4650da053244d9d12b6"
+    },
+    {
+      "path": "experiments/case14_reactive_spatial_ac_support.py",
+      "sha256": "644b424d613b22589f9aabca525868eabcb07ccdb3a47fa8e40452193a9aee61"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+      "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982"
+    },
+    {
+      "path": "results/experiments/case14_13tap_qv_sensitivity_training_v1.json",
+      "sha256": "5fe1c9281c1855c2b87e68333379413295da4f73cdc15298a4dc239a7dec56c6"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_early_master_width_preregistration.json",
+      "sha256": "9c12188ed24f7e7aa460a4c7ea14cc1ea6b1d5e9cdcec8c84989ebcddc0194e2"
+    }
+  ]
+}

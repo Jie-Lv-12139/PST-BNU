@@ -8418,3 +8418,25 @@ large run for a valid decomposition.
   Global reactive smoothing is now closed. A further case14 design, if
   justified, must alter only the specific active/Q/V bottleneck buses rather
   than smoothing the entire reactive pattern.
+
+## 2026-07-28 Case14 Sensitivity-Derived P/Q Direction Preregistration
+
+- The frozen central-derivative map specifies one nonrandom five-bus
+  direction. Common P/Q multipliers fall by `0.50` at bus 4 and `0.39` at
+  bus 14. Their reactive changes cancel exactly because base demands are
+  `-3.9` and `5.0 Mvar`. The resulting `29.711 MW` active reduction is added
+  only as active demand at buses 6, 9, and 13 in shares `0.2/0.5/0.3`.
+  Therefore both total P and total Q are unchanged.
+- This direction follows the pre-existing sensitivity signs: bus 4 has a
+  negative far-benefit derivative, buses 6/9/13 have positive derivatives,
+  bus 6 removes the smallest anchor multiplier, and bus 14 is the active
+  lower-voltage bottleneck. It is distinct from the rejected global reactive
+  smoothing family.
+- Two active contrasts (`1.0000`, `1.0081`) and direction scales
+  `0,0.25,0.50,0.75` yield eight profiles. Zero, far `(1,-4,3,1)`, and the
+  first 16 postzero master taps require 144 original-AC calls. Scale zero is a
+  control and cannot release another root solve.
+- The same physical-width/economic gate applies, and zero may be exact
+  infeasible. A GO selects at most the smallest positive change and the
+  minimum-multiplier-ratio row for separate unchanged-Clarabel order-two
+  tests. No M or formal scenario can run from AC evidence alone.
