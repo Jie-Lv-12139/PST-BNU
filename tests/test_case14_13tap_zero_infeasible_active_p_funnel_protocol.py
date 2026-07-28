@@ -39,6 +39,12 @@ SCALE_RUNNER = (
     / "experiments"
     / "run_case14_13tap_zero_infeasible_active_scale_ladder.py"
 )
+SCALE_RESULT = (
+    ROOT
+    / "results"
+    / "experiments"
+    / "case14_13tap_zero_infeasible_active_scale_ladder_training_v1.json"
+)
 
 
 class Case14ZeroInfeasibleActivePFunnelProtocolTests(unittest.TestCase):
@@ -153,6 +159,31 @@ class Case14ZeroInfeasibleActivePFunnelProtocolTests(unittest.TestCase):
                 hashlib.sha256(path.read_bytes()).hexdigest(),
                 source["sha256"],
             )
+
+    def test_scale_ladder_closes_the_registered_restoration_direction(self):
+        result = json.loads(SCALE_RESULT.read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], "NO_GO")
+        self.assertEqual(result["stage1_ac_call_count"], 128)
+        self.assertEqual(result["stage2_ac_call_count"], 0)
+        self.assertEqual(result["worker_failure_count"], 0)
+        self.assertIsNone(result["selected_candidate"])
+        for candidate in result["candidate_records"]:
+            rows = candidate["scale_rows"]
+            zero_scales = [
+                row["active_scale"]
+                for row in rows
+                if row["zero"]["physical_status"] == "PASS"
+            ]
+            far_scales = [
+                row["active_scale"]
+                for row in rows
+                if row["far"]["physical_status"] == "PASS"
+            ]
+            self.assertEqual(max(zero_scales), 1.0)
+            self.assertLess(max(far_scales, default=0.0), 1.0)
+            self.assertFalse(any(
+                row["zero_infeasible_far_physical"] for row in rows
+            ))
 
 
 if __name__ == "__main__":

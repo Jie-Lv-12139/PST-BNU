@@ -5986,3 +5986,17 @@ The frozen ladder is
 Only a same-scale zero-infeasible/far-physical row receives the two inward
 checks.  Hence the diagnostic uses at most 144 AC calls and cannot adapt its
 spatial profile, placement, or tap after observing feasibility.
+
+The observed threshold ordering closes the family:
+
+\[
+s_{\max}^{F}\le 0.95 < 1.00=s_{\max}^{0}.
+\]
+
+All eight zero-tap rows are physical at \(s=1.00\), while no registered far
+tap is physical there; at \(s\ge1.05\), neither zero nor far is physical.
+Consequently there is no registered scale satisfying zero infeasibility and
+far feasibility, no inward stage is opened, and the result is
+`PARTIAL / NOT COMPLETE`.  The zero-infeasible permission is retained in the
+model, but this particular active-pressure construction is ruled out before
+any order-two or decomposition computation.

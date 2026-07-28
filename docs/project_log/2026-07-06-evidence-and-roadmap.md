@@ -8203,3 +8203,16 @@ large run for a valid decomposition.
   at most 128 zero/far AC calls; only a same-scale zero-infeasible/far-physical
   row opens two inward calls, for at most 16 more. The known all-infeasible
   scale `1.30` is not repeated.
+- The ladder returns `NO_GO` after all 128 stage-1 calls in `192.62 s`, with
+  zero worker failures and no stage-2 calls. For every frozen direction, zero
+  is physical through active scale `1.00`. The far tap is physical only
+  through `0.95` in the best directions and is already infeasible at `1.00`.
+  At scales `1.05` and above, both are infeasible.
+- The threshold ordering is therefore opposite to the required restoration
+  mechanism: `s_max_far <= 0.95 < 1.00 = s_max_zero`. Allowing zero
+  infeasibility does not rescue these case14 active-pressure profiles because
+  the registered far PST shifts lose AC feasibility before zero does.
+- Result SHA-256 is `ed46245c...fc52f6`. The active-pressure family is frozen
+  `PARTIAL / NOT COMPLETE`; no order-two root, M, B2, formal scenario, or
+  finalizer is authorized. Further scaling, reactive interpolation, or reuse
+  of these taps would repeat a closed mechanism.
