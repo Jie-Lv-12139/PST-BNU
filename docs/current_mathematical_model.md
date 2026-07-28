@@ -6088,3 +6088,36 @@ This is a physical-case `NO_GO`, not a failure of Kocuk or Luo and not a
 closure result.  No conic root, master iteration, B2 solve, or formal scenario
 was executed.  The revised model continues to permit zero infeasibility, but
 the current case14 active-pressure construction is fully retired.
+
+## Case5 realistic-range candidate
+
+The next independent physical family uses the unchanged
+`pglib_opf_case5_pjm` network.  Its first-stage domain is
+
+\[
+\mathcal K=\{-6,-5,\ldots,6\}^4,\qquad
+\phi_p=2.5^\circ k_p,\qquad c_p(k_p)=0,
+\]
+
+on cycle branches \((5,2,0,1)\).  The mathematical Kocuk--Luo model is
+unchanged; only network data and the number of tap positions differ from the
+core row.
+
+The training screen does not construct \(\mathcal K\).  It evaluates zero and
+five frozen directions \(d^r\) at amplitudes \(a=1,\ldots,6\):
+
+\[
+k=a d^r .
+\]
+
+The first three directions are inherited only as case-design information from
+the complete three-position B1 winner set; the final two isolate its active
+components.  Neither tap objectives nor these candidate identities may enter
+a future master.
+
+A direction releases a strict order-two root only if original AC certifies a
+physical far tap with \(\|k\|_\infty\ge4\), at least 5% improvement over zero,
+at least 2% improvement over a physical inward point, at least 80% branch
+loading, and at least 20 MVA branch-flow redistribution.  Before this gate
+passes, the case is training-only and carries no realistic-range closure
+claim.

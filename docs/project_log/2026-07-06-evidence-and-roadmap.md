@@ -8277,3 +8277,23 @@ large run for a valid decomposition.
   `PARTIAL / NOT COMPLETE`; strict order two, M, B2, formal scenarios, and
   finalization were correctly not run. Further case14 load scaling, reactive
   interpolation, or tap-direction sampling is not authorized.
+
+## 2026-07-28 Case5 Four-PST 13-Position Preregistration
+
+- The case14 route is physically closed, so the next experiment changes
+  network rather than tuning the failed profile. Case5 is selected because its
+  complete three-position B1 prescreen already shows a four-PST nonzero
+  direction with roughly 14.5% zero-to-best cost reduction, while the network
+  has only five buses, six cycle branches, and a transparent cheap-generation
+  transfer mechanism.
+- The realistic case keeps original case5 loads, lines, generation, costs, and
+  topology. Four zero-cost PSTs occupy previously frozen cycle branches
+  `(5,2,0,1)`, each with 13 positions, `2.5` degrees per step, and range
+  `+/-15` degrees.
+- Five directions are frozen from the earlier unresolved B1 winner set and
+  its two active components. Amplitudes `1..6` plus zero require only 31
+  original-AC calls; the `13^4=28561` domain is not constructed.
+- GO requires a physical 10-degree far tap, at least 5% improvement over
+  physical zero, at least 2% advantage over a physical same-direction inward
+  point, 80% branch loading, and 20 MVA loop-flow redistribution. Only GO
+  releases one unchanged Clarabel order-two root compatibility solve.

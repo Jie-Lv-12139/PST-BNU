@@ -1,0 +1,119 @@
+{
+  "schema_version": "case5_13tap_physical_funnel_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_AC_FUNNEL",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "Can the already certified nonzero four-PST case5 cycle directions produce a physically material far optimum under the realistic 13-position, 2.5-degree zero-cost tap definition?",
+  "network": "pglib_opf_case5_pjm",
+  "placement": [
+    5,
+    2,
+    0,
+    1
+  ],
+  "placement_source": "The frozen three-position B1 prescreen ranks these four cycle branches by zero-tap loading. Placement only is reused; no 13-position tap objective or truth exists.",
+  "directions": [
+    [
+      -1,
+      0,
+      -1,
+      0
+    ],
+    [
+      -1,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      -1,
+      0
+    ],
+    [
+      -1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      -1,
+      0
+    ]
+  ],
+  "direction_source": "The first three directions are the unresolved winner set in the complete three-position B1 prescreen; the final two isolate their active components. Directions are fixed before any 13-position AC call.",
+  "amplitudes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "physical_scope": {
+    "base_case_loads_unchanged": true,
+    "zero_tap_feasibility_required": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "all_psts_on_cycle_branches": true
+  },
+  "ac_gate": {
+    "zero_calls": 1,
+    "direction_calls": 30,
+    "maximum_ac_calls": 31,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "minimum_far_tap_steps": 4,
+    "minimum_inward_feasible": 1,
+    "minimum_zero_to_far_improvement": 0.05,
+    "minimum_far_over_inward_advantage": 0.02,
+    "minimum_far_loading_ratio": 0.8,
+    "minimum_flow_change_mva": 20.0,
+    "candidate_pass": "Zero and candidate are physical; candidate has at least one 10-degree tap; a physical same-direction 50/75-percent inward point exists; zero-to-far improvement is at least five percent; far beats the best inward point by at least two percent; far loading reaches 80 percent; and at least one branch-end magnitude changes by 20 MVA.",
+    "selection": "smallest physical objective, then largest zero-to-far improvement, largest far-over-inward advantage, direction index, and amplitude"
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "One candidate passes every gate with zero worker failures. Exactly the unchanged base case, placement, and selected training direction may receive one Clarabel order-two root compatibility solve.",
+    "NO_GO": "No candidate passes or any worker fails. No order-two root, M, B2, formal scenario, or finalizer may run."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "tap_truth_may_enter_future_master": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false
+  },
+  "prior_direction_source": {
+    "path": "results/experiments/pglib_case5_pst4_comparators_transfer-pst4-tap3-b1-prescreen.json",
+    "sha256": "cf0f7cb7cdd9d5c9f0a60f33f95e802307512520b8e501b227ac765d5a3cdd9a"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case5_13tap_physical_funnel.py",
+      "sha256": "76d61d269f785482c7d0b8c6c6a34c6c8e20f66d9001f286354a8ea366519a1b"
+    },
+    {
+      "path": "experiments/case5_13tap_ac_support.py",
+      "sha256": "570bacdcb3cda828a1d9fa8c9f5e35aa0420bbbcc1e2fd1911caa24e1ec50745"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ]
+}
