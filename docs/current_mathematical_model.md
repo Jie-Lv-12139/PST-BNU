@@ -6323,3 +6323,57 @@ global reactive-spatial ablation, the frozen case14 case-design conclusion is
 `PARTIAL / NO_GO`: under unchanged network and solver architecture, every
 tested relaxation of the extreme Q/V pattern destroys the material far-tap
 separation before it supplies a new strict-root candidate.
+
+## RTS-24 realistic-range restoration candidate
+
+The next independent case-design layer uses the immutable PGLib-OPF v23.07
+IEEE RTS-24 network. It does not change the optimization model. Two
+first-stage PSTs are placed on distinct eligible cycle branches and retain
+
+\[
+k_j\in\{-6,-5,\ldots,5,6\},\qquad
+\phi_j=2.5^\circ k_j,\qquad c_j^{\rm PST}=0.
+\]
+
+The candidate active-demand profile is a total-preserving spatial transfer.
+Let \(R=\{3,4,5,6\}\), \(s=0.10\), and \(\lambda=1.15\). If
+\(P_R=\sum_{i\in R}P_i^d\) and
+\(P_D=\sum_{i\notin R}P_i^d\) over positive-load buses, then
+
+\[
+m_i^P=
+\begin{cases}
+\lambda\left(1+sP_D/P_R\right),&i\in R,\\
+\lambda(1-s),&i\notin R,\ P_i^d>0,\\
+\lambda,&P_i^d=0.
+\end{cases}
+\]
+
+Thus total active demand is exactly \(\lambda\sum_iP_i^d=3277.5\) MW.
+The positive-load multiplier ratio is only \(1.6869\), substantially below
+the rejected extreme case14 Q/V profiles. Reactive multipliers are not yet
+selected for a formal case; the AC training funnel must compare the
+predeclared elasticities
+
+\[
+m_i^Q(\eta)=1+\eta(m_i^P-1),
+\qquad \eta\in\{1,0.5,0\}.
+\]
+
+Allowing zero tap to be infeasible changes only the physical admission rule,
+not the objective or decomposition. For a directional path \(k(a)\),
+\(a=0,\ldots,6\), define near and far sets by
+
+\[
+\mathcal A_N=\{a:\|k(a)\|_\infty<4\},\qquad
+\mathcal A_F=\{a:\|k(a)\|_\infty\ge4\}.
+\]
+
+A zero-infeasible training row is admissible only if zero terminates exactly
+`INFEASIBLE`, some far point is original-AC physical, and either no near point
+is physical or the best far objective dominates the best physical near
+objective by the preregistered margin. This is feasibility restoration, not a
+finite percentage improvement over an undefined zero objective. The formal
+master must still start without the screened tap, objective, AC state, or
+Cartesian truth and must independently establish strict Luo, integrated
+Kocuk-Luo, original-AC, gap, and nonenumeration certificates.

@@ -8465,3 +8465,43 @@ large run for a valid decomposition.
   extreme Q/V regime that fails the strict root gate; milder profiles become
   physically broad but economically weak. More interpolation is not the main
   experiment.
+
+## 2026-07-28 Publication Evidence Gap And RTS-24 Admission
+
+- The current positive evidence is complementary but not yet concentrated in
+  one realistic-range row. Case57 closes strict/integrated three-scenario M at
+  `0.5893%` with `1/81` access and has a matched transfer ablation, but uses
+  only three one-degree positions. Case30 supplies a physical 13-position
+  far-tap row with about `20.7%` benefit and `26.6%` access, but its formal
+  aggregate reference path remains `PARTIAL`. The highest-value missing row is
+  therefore one independent network that combines 13 positions, a material
+  far tap, original AC, strict/integrated closure, and nonenumeration.
+- Further case14 interpolation and unchanged case30/case57 pressure searches
+  are rejected because their mechanism families are already frozen negative.
+  The IEEE RTS-24 case is admitted as a new independent candidate: it has
+  explicit corridor structure and heterogeneous generation costs while
+  remaining substantially cheaper than case57/case118 for Kocuk spatial
+  certification.
+- The immutable PGLib-OPF v23.07 input
+  `pglib_opf_case24_ieee_rts.m` is imported from the official source. Its
+  SHA-256/Git-blob identities are
+  `5d4fc2d4...3063374 / 00b024c2...8ba7c`; the parsed network has 24 buses,
+  33 generators, 38 branches, cycle rank 15, and 32 eligible rated
+  nontransformer cycle branches.
+- One original-AC zero-tap baseline closes at the requested `1%` gap with
+  objective `63352.2025`, residual `3.64e-12`, zero limit violation, and
+  maximum loading `93.29%` on branch 9. This is a compute-admission diagnostic,
+  not a selected physical case or master input.
+- A cheap linearized-cost DC design audit evaluates 360 total-preserving load
+  profiles without tap Cartesian expansion. It finds 72 zero-infeasible
+  profiles, 38 restored by bounded continuous cycle shifts, and 728 rounded
+  two-PST fixed-tap restorations. The least-contrast family uses load scale
+  `1.15`, transfers `10%` of donor load to buses `(3,4,5,6)`, has multiplier
+  ratio `1.6869`, and contains hundreds of independent two-PST 13-position
+  restoration candidates, many with fixed-DC maximum loading `97.5%`.
+- This is strong positive prior only. The next mandatory step is a frozen
+  original-AC funnel over predeclared independent branch pairs and the full
+  directional amplitude ladder. Zero may be exactly infeasible; passage then
+  requires a physical tap of at least ten degrees that either restores
+  feasibility beyond all physical near taps or materially dominates the best
+  physical near tap. No DC tap, objective, or state may initialize M.

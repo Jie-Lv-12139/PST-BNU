@@ -49,6 +49,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             Path("data/pglib/v23.07/pglib_opf_case14_ieee.m"),
         )
         self.assertEqual(
+            publication_case_path("case24"),
+            Path("data/pglib/v23.07/pglib_opf_case24_ieee_rts.m"),
+        )
+        self.assertEqual(
             publication_case_path("case30"),
             Path("data/pglib/v23.07/pglib_opf_case30_ieee.m"),
         )
@@ -62,6 +66,33 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "supported publication case"):
             publication_case_path("case9")
+
+    def test_case24_input_has_pinned_identity_and_expected_mesh_scale(self):
+        case_path = publication_case_path("case24")
+        case = load_pglib_case(case_path)
+        raw = case_path.read_bytes()
+        manifest = json.loads((case_path.parent / "manifest.json").read_text())
+        manifest_entry = manifest["files"][case_path.name]
+
+        self.assertEqual(case.name, "pglib_opf_case24_ieee_rts")
+        self.assertEqual(case.dataset_version, "v23.07")
+        self.assertEqual(
+            case.source_sha256,
+            "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374",
+        )
+        self.assertEqual(len(case.buses), 24)
+        self.assertEqual(len(case.generators), 33)
+        self.assertEqual(len(case.branches), 38)
+        self.assertEqual(case.cycle_rank, 15)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), case.source_sha256)
+        self.assertEqual(
+            hashlib.sha1(f"blob {len(raw)}\0".encode() + raw).hexdigest(),
+            manifest_entry["git_blob_sha"],
+        )
+        self.assertEqual(
+            manifest_entry["git_blob_sha"],
+            "00b024c2e583b82452392514d2c22881c708ba7c",
+        )
 
     def test_case57_input_has_pinned_identity_and_expected_mesh_scale(self):
         case = load_pglib_case(publication_case_path("case57"))

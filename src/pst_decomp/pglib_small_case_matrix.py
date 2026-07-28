@@ -43,6 +43,7 @@ PGLIB_DIR = Path("data/pglib/v23.07")
 _CASE_PATHS = {
     "case5": PGLIB_DIR / "pglib_opf_case5_pjm.m",
     "case14": PGLIB_DIR / "pglib_opf_case14_ieee.m",
+    "case24": PGLIB_DIR / "pglib_opf_case24_ieee_rts.m",
     "case30": PGLIB_DIR / "pglib_opf_case30_ieee.m",
     "case57": PGLIB_DIR / "pglib_opf_case57_ieee.m",
     "case118": PGLIB_DIR / "pglib_opf_case118_ieee.m",
