@@ -8198,3 +8198,8 @@ large run for a valid decomposition.
   active scale: whether the far tap becomes feasible at a higher active scale
   than zero. A frozen scale ladder can answer this without new profile or tap
   search; no unchanged-scale retry is justified.
+- The paired ladder is now preregistered at active scales `0.90` through
+  `1.25` in steps of `0.05`, with original reactive demand fixed. Stage 1 uses
+  at most 128 zero/far AC calls; only a same-scale zero-infeasible/far-physical
+  row opens two inward calls, for at most 16 more. The known all-infeasible
+  scale `1.30` is not repeated.

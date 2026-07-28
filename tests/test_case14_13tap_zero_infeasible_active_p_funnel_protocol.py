@@ -29,6 +29,16 @@ ENDPOINT_RUNNER = (
     / "experiments"
     / "run_case14_13tap_zero_infeasible_active_p_endpoint.py"
 )
+SCALE_REGISTRATION = (
+    ROOT
+    / "experiments"
+    / "case14_13tap_zero_infeasible_active_scale_ladder_preregistration.json"
+)
+SCALE_RUNNER = (
+    ROOT
+    / "experiments"
+    / "run_case14_13tap_zero_infeasible_active_scale_ladder.py"
+)
 
 
 class Case14ZeroInfeasibleActivePFunnelProtocolTests(unittest.TestCase):
@@ -108,6 +118,35 @@ class Case14ZeroInfeasibleActivePFunnelProtocolTests(unittest.TestCase):
     def test_endpoint_sources_and_no_go_result_are_hash_locked(self):
         endpoint = json.loads(ENDPOINT_REGISTRATION.read_text(encoding="utf-8"))
         rows = endpoint["source_freeze"] + [endpoint["source_result"]]
+        for source in rows:
+            path = ROOT / source["path"]
+            self.assertEqual(
+                hashlib.sha256(path.read_bytes()).hexdigest(),
+                source["sha256"],
+            )
+
+    def test_scale_ladder_is_bounded_and_reuses_frozen_rows(self):
+        ladder = json.loads(SCALE_REGISTRATION.read_text(encoding="utf-8"))
+        self.assertEqual(ladder["candidate_count"], 8)
+        self.assertEqual(ladder["active_scales"], [
+            0.9, 0.95, 1.0, 1.05, 1.1, 1.15, 1.2, 1.25
+        ])
+        self.assertEqual(
+            ladder["ac_gate"]["stage_1_maximum_ac_calls"],
+            128,
+        )
+        self.assertEqual(
+            ladder["ac_gate"]["stage_2_maximum_ac_calls"],
+            16,
+        )
+        self.assertFalse(ladder["physical_scope"]["new_tap_search"])
+        source = SCALE_RUNNER.read_text(encoding="utf-8")
+        self.assertNotIn("solve_dc_opf", source)
+        self.assertNotIn(".tap_vectors(", source)
+
+    def test_scale_ladder_sources_are_hash_locked(self):
+        ladder = json.loads(SCALE_REGISTRATION.read_text(encoding="utf-8"))
+        rows = ladder["source_freeze"] + [ladder["source_result"]]
         for source in rows:
             path = ROOT / source["path"]
             self.assertEqual(

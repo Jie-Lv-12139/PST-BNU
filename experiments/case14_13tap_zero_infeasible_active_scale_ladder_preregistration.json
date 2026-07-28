@@ -1,0 +1,92 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_active_scale_ladder_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_AC_SCALE_LADDER",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "For the eight frozen active-pressure directions with original reactive demand, does the registered far PST tap remain AC feasible at any active scale where zero is already exactly infeasible?",
+  "candidate_count": 8,
+  "candidate_reuse": "Reuse exactly the eight unique spatial transfers, placements, and far taps from the frozen endpoint NO_GO. The known active-scale 1.30 all-infeasible rows are not repeated.",
+  "active_scales": [
+    0.9,
+    0.95,
+    1.0,
+    1.05,
+    1.1,
+    1.15,
+    1.2,
+    1.25
+  ],
+  "reactive_load_policy": {
+    "elasticity": 0.0,
+    "description": "All reactive demands remain at their original PGLib case14 values while the frozen spatial active profile is scaled."
+  },
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "new_spatial_profile_search": false,
+    "new_tap_search": false,
+    "new_placement_search": false
+  },
+  "ac_gate": {
+    "stage_1_taps": [
+      "zero",
+      "frozen far tap"
+    ],
+    "stage_1_maximum_ac_calls": 128,
+    "stage_1_restoration": "zero terminates exactly INFEASIBLE without an incumbent and the frozen far tap is physical at the same active scale",
+    "stage_2_selection": "For each candidate, retain only its largest registered restoration scale.",
+    "stage_2_taps": [
+      "50 percent inward rounded to a tap index",
+      "75 percent inward rounded to a tap index"
+    ],
+    "stage_2_maximum_ac_calls": 16,
+    "workers": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "minimum_inward_feasible": 1,
+    "minimum_far_loading_ratio": 0.85,
+    "minimum_far_over_inward_advantage": 0.02,
+    "candidate_pass": "A same-scale zero-infeasible/far-physical row exists; at least one inward tap is physical; far branch loading is at least 85 percent; and far objective beats the best physical inward point by at least two percent.",
+    "selection": "largest restoration scale, then smallest original active multiplier ratio, then largest far-over-inward advantage"
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "At least one row passes every two-stage gate with zero worker failures. Exactly the selected row may receive one unchanged Clarabel order-two root-floor solve.",
+    "NO_GO": "No row passes or any worker fails. The frozen active-pressure family is closed; no new profile/tap sampling, M, B2, formal scenario, or finalizer may run."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "dc_search_may_run": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false
+  },
+  "source_result": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_active_p_endpoint_training_v1.json",
+    "sha256": "b38c7bff064bae98a0d02931fff1a5edc116e146e47dd7160cc6dcc2e23a3248"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_active_scale_ladder.py",
+      "sha256": "f0de12ec45d8bd4d34dfa3ca4c98257edbefb98a3000b43cb798ce564e629aff"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_active_p_endpoint.py",
+      "sha256": "9e5291f3ccb985986b32d5364279567f0ffe1ee0380030506fe99d313cf05d75"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    }
+  ]
+}

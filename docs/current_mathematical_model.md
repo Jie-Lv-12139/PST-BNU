@@ -5980,3 +5980,9 @@ where \(s_{\max}^{0}\) and \(s_{\max}^{F}\) are the largest registered active
 scales with physical zero and far solutions.  A strict inequality exposes a
 PST-restoration interval; the reverse ordering closes this active-pressure
 family without another profile search.
+
+The frozen ladder is
+\(s\in\{0.90,0.95,\ldots,1.25\}\), with original reactive demand fixed.
+Only a same-scale zero-infeasible/far-physical row receives the two inward
+checks.  Hence the diagnostic uses at most 144 AC calls and cannot adapt its
+spatial profile, placement, or tap after observing feasibility.
