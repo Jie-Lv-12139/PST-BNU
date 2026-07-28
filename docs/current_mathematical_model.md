@@ -6384,3 +6384,11 @@ three reactive elasticities with at most 111 original-AC solves. A passing row
 does not itself establish decomposition closure; it releases only one
 unchanged Clarabel order-two compatibility solve. M remains forbidden until
 that root produces an accepted solver-backed primal/dual certificate.
+
+At the first frozen scale \(\lambda=1.15\), all 111 AC tasks complete but no
+tap is physical. Since aggregate nameplate generation is \(3405\) MW and
+active demand is \(3277.5\) MW before losses, the lossless DC restoration
+screen does not prove AC restoration. This row is `NO_GO / PARTIAL`; the
+model is unchanged. A follow-up may only bracket the AC feasibility thresholds
+of zero and the six already frozen endpoints. It may not add placements,
+directions, or a tap Cartesian search.

@@ -8527,3 +8527,23 @@ large run for a valid decomposition.
   DC states, and AC states are forbidden future master inputs.
 - Preregistration/runner SHA-256 values are
   `4cca3c98...1fee4c / 2fd7dbe2...8aee6c`; five protocol tests pass.
+
+## 2026-07-28 RTS-24 Restoration AC Funnel Result
+
+- The frozen funnel completes all 111 original-AC tasks in `664.70 s` with
+  zero worker failures and no Cartesian tap expansion. It returns `NO_GO`.
+- Zero tap is exactly `INFEASIBLE` at all three reactive elasticities.
+  Across the 108 nonzero path calls, 107 are also exactly `INFEASIBLE`; the
+  remaining call reaches Gurobi status 9 without a physical incumbent. Thus
+  there are zero physical near points and zero physical far points.
+- This is not evidence against the selected cycle placements. Total active
+  demand at scale `1.15` is `3277.5 MW`, only `127.5 MW` below aggregate
+  generation nameplate before AC losses. The DC admission model omitted
+  losses and therefore overstated the feasible restoration margin.
+- No order-two root, M, B2, formal scenario, or finalizer is released. The
+  exact next question is a bounded original-AC scale threshold on the same
+  six endpoints: determine whether any far endpoint remains physical above
+  the zero-tap feasibility threshold. If far fails no later than zero, this
+  RTS-24 family is frozen negative; no broader tap or placement search follows.
+- Result JSON/Markdown SHA-256 values are
+  `3ff035e0...5347cb / 4cf4ad98...72264`.

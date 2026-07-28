@@ -1,0 +1,3346 @@
+{
+  "ac_call_count": 111,
+  "active_load_factors": [
+    1.035,
+    1.035,
+    1.7459544468546637,
+    1.7459544468546637,
+    1.7459544468546637,
+    1.7459544468546637,
+    1.035,
+    1.035,
+    1.035,
+    1.035,
+    1.15,
+    1.15,
+    1.035,
+    1.035,
+    1.035,
+    1.035,
+    1.15,
+    1.035,
+    1.035,
+    1.035,
+    1.15,
+    1.15,
+    1.15,
+    1.15
+  ],
+  "active_total_load_mw": 3277.5,
+  "all_ac_rows": [
+    {
+      "amplitude": 0,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": null,
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "zero_eta_1.00",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 17.102827072143555,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_1.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 15.984037160873413,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_1.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 19.983953952789307,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_1.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.336601972579956,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_1.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.323095083236694,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_1.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.846075773239136,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_1.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.392739057540894,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_1.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 19.58121919631958,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_1.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 17.30910301208496,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_1.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.533772945404053,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_1.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 23.730422973632812,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_1.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 23.11007285118103,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_1.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.341289043426514,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_1.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 19.39608907699585,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_1.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.23998999595642,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_1.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.8669650554657,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_1.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.658551931381226,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_1.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.205132007598877,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_1.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.493135929107666,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_1.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.810642957687378,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_1.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.794606924057007,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_1.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.857830047607422,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_1.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.00726079940796,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_1.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.91641902923584,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_1.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.022934198379517,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_1.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.53583788871765,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_1.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 22.446911811828613,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_1.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 17.59675097465515,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_1.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 23.231581211090088,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_1.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.633076190948486,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_1.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.84325909614563,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_1.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.601120948791504,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_1.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 27.974987983703613,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_1.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.715606927871704,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_1.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.35517120361328,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_1.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.443460941314697,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_1.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 17.178642988204956,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 0,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": null,
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "zero_eta_0.50",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 18.40661907196045,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.50_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 25.13240098953247,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.50_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 24.532526969909668,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.50_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 24.39134693145752,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.50_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 29.156054973602295,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.50_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 18.95347499847412,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.50_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 25.158981800079346,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.50_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 27.773202896118164,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.50_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 32.75136208534241,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.50_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 25.84960103034973,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.50_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 28.275801181793213,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.50_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 43.73133420944214,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.50_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 32.65613007545471,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.50_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 34.45891499519348,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.50_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 22.235466957092285,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.50_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 22.953303813934326,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.50_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 28.72480797767639,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.50_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 28.66391897201538,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.50_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 25.516947984695435,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.50_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 25.192718982696533,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.50_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 35.228907108306885,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.50_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 23.25484013557434,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.50_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 35.49715995788574,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.50_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 26.29214096069336,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.50_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 21.634082078933716,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.50_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 23.5195791721344,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.50_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 20.740751028060913,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.50_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 35.77431297302246,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.50_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 28.230350017547607,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.50_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 29.215286016464233,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.50_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 36.4744918346405,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.50_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 29.940808057785034,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.50_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 22.263670206069946,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.50_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 22.12883687019348,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.50_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 22.73774003982544,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.50_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 27.662163019180298,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.50_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 23.549838066101074,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 0,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": null,
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "zero_eta_0.00",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.754507064819336,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 25.41303014755249,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 19.1125910282135,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.46852207183838,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.13779592514038,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 22.264791011810303,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_01_20",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_01_20_eta_0.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 17.712657928466797,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.033664226531982,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 24.43245220184326,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 23.891268014907837,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.371443033218384,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 19.63111186027527,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_05_18",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_05_18_eta_0.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.10218596458435,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 16.86082696914673,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.91209602355957,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.96597695350647,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.734012842178345,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.878665924072266,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_07_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_07_17_eta_0.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 17.585753917694092,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.55132508277893,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.682999849319458,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.290544033050537,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 26.798264980316162,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.797301054000854,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_08_37",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_08_37_eta_0.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 22.194697856903076,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        6
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": 84463.90807687785,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 90.00175189971924,
+      "solver_status": "GUROBI_STATUS_9",
+      "tap_vector": [
+        1,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 19.64718008041382,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 25.269376039505005,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        3,
+        2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 18.83105707168579,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        4,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 14.816604137420654,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        5,
+        3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_03_23",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_03_23_eta_0.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 19.037956953048706,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        6,
+        4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 1,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.00_a1",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 26.105329990386963,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -1
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 2,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.00_a2",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 20.807744026184082,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -2
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 3,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.00_a3",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 28.696574926376343,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -3
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 4,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.00_a4",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 36.494174003601074,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -4
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 5,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.00_a5",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 31.545550107955933,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -5
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 6,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": "pair_04_17",
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "pair_04_17_eta_0.00_a6",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 34.2525269985199,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6
+      ],
+      "worker_error": null
+    }
+  ],
+  "candidate_records": [
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_01_20",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_01_20",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_01_20",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_05_18",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 1.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_05_18",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.5,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_05_18",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        5,
+        18
+      ],
+      "reactive_elasticity": 0.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_07_17",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_07_17",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_07_17",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        7,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_08_37",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 1.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_08_37",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.5,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_08_37",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        8,
+        37
+      ],
+      "reactive_elasticity": 0.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_03_23",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 1.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_03_23",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.5,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_03_23",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        3,
+        23
+      ],
+      "reactive_elasticity": 0.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_04_17",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 1.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_04_17",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.5,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    },
+    {
+      "best_far": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_near": null,
+      "candidate_id": "pair_04_17",
+      "far_over_best_near_advantage": null,
+      "far_over_zero_benefit": null,
+      "passed": false,
+      "physical_far_count": 0,
+      "physical_near_count": 0,
+      "pst_branch_indices": [
+        4,
+        17
+      ],
+      "reactive_elasticity": 0.0,
+      "zero_status_mode": "EXACT_INFEASIBLE"
+    }
+  ],
+  "claim_scope": "ORIGINAL_AC_TRAINING_ONLY_NOT_KOCUK_LUO_CLOSURE",
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "placement_and_case_factors_require_separate_root_preregistration": true,
+    "screened_tap_objective_bound_ac_state_or_dc_state_may_enter_future_master": false,
+    "training_only": true
+  },
+  "network": {
+    "cycle_rank": 15,
+    "dataset_version": "v23.07",
+    "name": "pglib_opf_case24_ieee_rts",
+    "source_sha256": "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374"
+  },
+  "preregistration_path": "experiments/case24_13tap_restoration_ac_funnel_preregistration.json",
+  "preregistration_sha256": "4cca3c98e2e8c1c480ecf1c7a65242693d1d5eb92a5af773a43b80a49f1fee4c",
+  "reactive_elasticities": [
+    1.0,
+    0.5,
+    0.0
+  ],
+  "schema_version": "case24_13tap_restoration_ac_training_v1",
+  "selected_candidate": null,
+  "status": "NO_GO",
+  "tap_domain": {
+    "cartesian_domain_expanded": false,
+    "cartesian_size_metadata_only": 169,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "pst_count": 2,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "step_degrees": 2.5
+  },
+  "wall_seconds": 664.6964224579278,
+  "worker_failure_count": 0,
+  "zero_rows": [
+    {
+      "amplitude": 0,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": null,
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "zero_eta_1.00",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 1.0,
+      "relative_gap": null,
+      "runtime_seconds": 17.102827072143555,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 0,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": null,
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "zero_eta_0.50",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.5,
+      "relative_gap": null,
+      "runtime_seconds": 18.40661907196045,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "amplitude": 0,
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "candidate_id": null,
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "name": "zero_eta_0.00",
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "pst_branch_indices": [
+        1,
+        20
+      ],
+      "reactive_elasticity": 0.0,
+      "relative_gap": null,
+      "runtime_seconds": 21.754507064819336,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0
+      ],
+      "worker_error": null
+    }
+  ]
+}

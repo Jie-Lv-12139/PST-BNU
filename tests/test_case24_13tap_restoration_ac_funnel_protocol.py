@@ -132,6 +132,27 @@ class Case24RestorationACFunnelProtocolTests(unittest.TestCase):
         self.assertFalse(rejected["passed"])
         self.assertEqual(rejected["zero_status_mode"], "UNRESOLVED")
 
+    def test_frozen_result_is_complete_no_go_when_present(self):
+        path = Path(
+            "results/experiments/case24_13tap_restoration_ac_training_v1.json"
+        )
+        if not path.is_file():
+            self.skipTest("case24 restoration AC result has not been run")
+        result = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], "NO_GO")
+        self.assertEqual(result["ac_call_count"], 111)
+        self.assertEqual(result["worker_failure_count"], 0)
+        self.assertIsNone(result["selected_candidate"])
+        self.assertFalse(result["tap_domain"]["cartesian_domain_expanded"])
+        self.assertEqual(
+            sum(row["solver_status"] == "INFEASIBLE" for row in result["all_ac_rows"]),
+            110,
+        )
+        self.assertEqual(
+            sum(row["physical_status"] == "PASS" for row in result["all_ac_rows"]),
+            0,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
