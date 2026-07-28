@@ -8440,3 +8440,28 @@ large run for a valid decomposition.
   infeasible. A GO selects at most the smallest positive change and the
   minimum-multiplier-ratio row for separate unchanged-Clarabel order-two
   tests. No M or formal scenario can run from AC evidence alone.
+
+## 2026-07-28 Case14 Sensitivity-Derived P/Q Direction Result
+
+- All 144 registered original-AC calls finish in `241.78 s` with zero worker
+  failures. The two unchanged `t=0` controls reproduce the known positive
+  feasible-zero and exact-zero-infeasible mechanisms. No positive direction
+  scale passes.
+- At `t=0.25..0.75`, every zero, far, and all 16 early taps are physical and
+  far loading rises from about `86%` to `89%`. Thus the targeted direction
+  improves physical width. It simultaneously reduces far-over-zero benefit to
+  `1.77%-1.85%` and far-over-best-early advantage to `1.13%-1.20%`, below the
+  fixed `5%/2%` economic gates.
+- The multiplier ratio improves only from `14.45` to `13.33` at alpha
+  `1.0000` and from `14.96` to `13.80` at alpha `1.0081`. This is not enough
+  conditioning relief to justify sacrificing more than half of the economic
+  separation.
+- The result is `NO_GO / PARTIAL`; no strict root, M, B2, formal scenario, or
+  finalizer is opened. Artifact SHA-256 is
+  `5516f35f1f6037649be9f1f2de3809b42df0ab0de1912c1847f2b03f3a0ec312`.
+- Together with the global-Q result, this closes the evidence-backed case14
+  redesign queue under unchanged line, generation, cost, topology, model, and
+  solver architecture. The material far-tap mechanism is inseparable from the
+  extreme Q/V regime that fails the strict root gate; milder profiles become
+  physically broad but economically weak. More interpolation is not the main
+  experiment.

@@ -17,6 +17,13 @@ REGISTRATION = (
 RUNNER = (
     ROOT / "experiments" / "run_case14_13tap_targeted_pq_direction.py"
 )
+RESULT = (
+    ROOT
+    / "results"
+    / "experiments"
+    / "case14_13tap_targeted_pq_direction_training_v1.json"
+)
+RESULT_SHA256 = "5516f35f1f6037649be9f1f2de3809b42df0ab0de1912c1847f2b03f3a0ec312"
 
 
 class Case14TargetedPQDirectionProtocolTests(unittest.TestCase):
@@ -116,6 +123,35 @@ class Case14TargetedPQDirectionProtocolTests(unittest.TestCase):
                 hashlib.sha256(path.read_bytes()).hexdigest(),
                 source["sha256"],
             )
+
+
+class Case14TargetedPQDirectionArtifactTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.result = json.loads(RESULT.read_text(encoding="utf-8"))
+
+    def test_result_is_frozen_noncartesian_no_go(self):
+        self.assertEqual(hashlib.sha256(RESULT.read_bytes()).hexdigest(), RESULT_SHA256)
+        self.assertEqual(self.result["status"], "NO_GO")
+        self.assertEqual(self.result["profile_count"], 8)
+        self.assertEqual(self.result["ac_call_count"], 144)
+        self.assertEqual(self.result["worker_failure_count"], 0)
+        self.assertEqual(self.result["selected_for_root"], [])
+
+    def test_only_zero_direction_controls_pass(self):
+        records = self.result["records"]
+        passing = [row for row in records if row["passed"]]
+        self.assertEqual(len(passing), 2)
+        self.assertTrue(all(row["direction_scale"] == 0.0 for row in passing))
+        changed = [row for row in records if row["direction_scale"] > 0.0]
+        self.assertEqual(len(changed), 6)
+        self.assertTrue(all(not row["eligible_for_root"] for row in changed))
+        self.assertTrue(
+            all(row["zero_to_far_improvement"] < 0.019 for row in changed)
+        )
+        self.assertTrue(
+            all(row["far_over_best_early_advantage"] < 0.013 for row in changed)
+        )
 
 
 if __name__ == "__main__":

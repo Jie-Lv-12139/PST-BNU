@@ -6301,3 +6301,25 @@ with \(\alpha\in\{1,1.0081\}\) and
 redistribution. The control \(t=0\) cannot release another root; only a
 positive-\(t\) row passing the full AC-width gate may enter the separate
 strict order-two compatibility stage.
+
+For every positive registered direction scale, zero, far, and all sixteen
+early points are physical. Nevertheless,
+
+\[
+\max_{t>0}
+\frac{Q_{\rm AC}(0)-Q_{\rm AC}(k^F)}
+     {Q_{\rm AC}(0)}
+=0.018515,
+\qquad
+\max_{t>0}
+\frac{Q_{\rm AC}^{E}-Q_{\rm AC}(k^F)}
+     {Q_{\rm AC}^{E}}
+=0.012048 .
+\]
+
+Thus the targeted direction broadens physical feasibility but falls below
+both economic gates. No positive-\(t\) row is root-eligible. Combined with the
+global reactive-spatial ablation, the frozen case14 case-design conclusion is
+`PARTIAL / NO_GO`: under unchanged network and solver architecture, every
+tested relaxation of the extreme Q/V pattern destroys the material far-tap
+separation before it supplies a new strict-root candidate.
