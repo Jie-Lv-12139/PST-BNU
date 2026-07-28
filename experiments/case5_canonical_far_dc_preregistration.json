@@ -1,0 +1,147 @@
+{
+  "schema_version": "case5_canonical_far_dc_preregistration_v1",
+  "status": "PREREGISTERED_TRAINING_DC_QUOTIENT_SCREEN",
+  "registered_at": "2026-07-28T00:00:00+08:00",
+  "research_question": "After quotienting the four-PST placement by its two physical cycle coordinates, does any positive-load case5 pressure profile require a genuinely nondegenerate 10-degree tap and make it economically superior to every near signature?",
+  "network": "pglib_opf_case5_pjm",
+  "placement": [
+    5,
+    2,
+    0,
+    1
+  ],
+  "tap_domain": {
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561
+  },
+  "quotient_domain": {
+    "cycle_matrix": [
+      [
+        0,
+        0,
+        1,
+        -1
+      ],
+      [
+        1,
+        -1,
+        0,
+        1
+      ]
+    ],
+    "signature_definition": "s=Ck",
+    "canonical_distance_definition": "d_inf(s)=min{||k||_inf:Ck=s,k in {-6,...,6}^4}",
+    "canonical_tie_break": "minimum infinity norm, then minimum one norm, then lexicographic tap vector",
+    "signature_count": 769,
+    "near_signature_count": 205,
+    "far_signature_count": 564,
+    "far_definition": "canonical d_inf(s)>=4, equivalent to every tap representation requiring at least one 10-degree coordinate",
+    "tap_cartesian_product_may_be_constructed": false
+  },
+  "load_grid": {
+    "base_total_load_mw": 1000.0,
+    "total_scales": [
+      0.8,
+      0.9,
+      1.0,
+      1.1,
+      1.2
+    ],
+    "bus_4_shares": [
+      0.05,
+      0.1,
+      0.15,
+      0.2,
+      0.3,
+      0.4
+    ],
+    "bus_2_fractions_of_remainder": [
+      0.2,
+      0.35,
+      0.5,
+      0.65,
+      0.8
+    ],
+    "bus_2_share_formula": "(1-bus_4_share)*bus_2_fraction_of_remainder",
+    "bus_3_share_formula": "(1-bus_4_share)*(1-bus_2_fraction_of_remainder)",
+    "profile_count": 150,
+    "all_three_original_load_buses_strictly_positive": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false
+  },
+  "dc_model": {
+    "solver": "Gurobi direct persistent LP",
+    "active_power_balance": true,
+    "lossless_branch_flow": "p_ij=baseMVA/(x_ij*tau_ij)*(theta_i-theta_j-phi_ij)",
+    "thermal_limit": "|p_ij|<=rateA",
+    "branch_angle_limits": true,
+    "generator_bounds": true,
+    "original_polynomial_generation_costs": true,
+    "model_reused_within_each_worker": true,
+    "reactive_power_and_voltage": "not represented; original AC is mandatory after GO",
+    "scientific_role": "cheap case-design filter only, not B1 truth, a recourse oracle, a master cut, or a closure certificate"
+  },
+  "dc_gate": {
+    "zero_signature_must_be_feasible": true,
+    "minimum_canonical_far_distance": 4,
+    "minimum_zero_improvement": 0.05,
+    "minimum_far_over_near_advantage": 0.02,
+    "minimum_loading_ratio": 0.8,
+    "candidate_pass": "The best feasible canonical-far signature improves feasible zero by at least five percent, beats the best feasible signature with d_inf<4 by at least two percent, and reaches at least 80 percent branch loading."
+  },
+  "selection": "largest far-over-near advantage, then largest zero improvement, largest far loading, and profile id",
+  "decision_rule": {
+    "GO_PREREGISTER_ORIGINAL_AC": "At least one profile passes. Freeze only the selected load profile and its zero, best-near, and best-far signatures into a new original-AC preregistration; do not run order two or M yet.",
+    "NO_GO": "No profile passes. Freeze this case5 spatial-load family and do not run original AC, order two, M, B2, or finalization."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "dc_signature_objectives_may_enter_future_master": false,
+    "cartesian_tap_truth_created": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case5_canonical_far_dc_screen.py",
+      "sha256": "e2e0c9d2e4bbf524dda9ae603e61faa49205c4b651ab8b2b38d27a02fea0d8d0"
+    },
+    {
+      "path": "experiments/case5_cycle_signature_dc_support.py",
+      "sha256": "87a89f8c1208bd86c98d32d95228348ab6fac6d3bd061f11c202bb9753ff5a09"
+    },
+    {
+      "path": "experiments/case5_13tap_ac_support.py",
+      "sha256": "570bacdcb3cda828a1d9fa8c9f5e35aa0420bbbcc1e2fd1911caa24e1ec50745"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case5_pjm.m",
+      "sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    }
+  ]
+}

@@ -8326,3 +8326,25 @@ large run for a valid decomposition.
   require that the minimum-infinity-norm tap representation itself reaches
   four steps. Merely selecting a redundant vector with one large coordinate
   would manufacture a nominal far tap without a far physical phase shift.
+
+## 2026-07-28 Case5 Canonical Far-Signature DC Preregistration
+
+- The next screen works on the exact two-dimensional quotient
+  `s=Ck`, not on the `13^4` tap product. Analytic elimination of two tap
+  coordinates yields 769 feasible cycle signatures: 205 have canonical
+  distance below four and 564 require at least one four-step tap in every
+  equivalent representation.
+- A direct persistent Gurobi DC model evaluates a frozen 150-profile load
+  grid. Total load scales are `0.8..1.2`; every original load bus remains
+  strictly positive while bus-4 share and the bus-2/bus-3 split vary. Lines,
+  topology, generator limits, costs, and zero PST cost remain unchanged.
+- A profile passes only if its best canonical-far signature improves feasible
+  zero by at least 5%, beats the best canonical-near signature by at least
+  2%, and reaches 80% branch loading. This is deliberately stronger than
+  finding one attractive far vector: it proves that coordinate redundancy
+  cannot explain the far result.
+- The maximum workload is `150*769=115350` reused five-bus LP solves, with
+  four workers. It is a cheap TRAIN case-design filter, not B1 truth and not
+  a master oracle. GO authorizes only a separately preregistered original-AC
+  check; NO_GO closes this case5 load family without spending an order-two or
+  decomposition budget.

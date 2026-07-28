@@ -6163,3 +6163,37 @@ Any subsequent cheap case-design screen must require
 coordinates from being counted as a 10-degree result. Original AC remains the
 decisive physical gate; this quotient-space screen only decides whether an AC
 budget is scientifically justified.
+
+For each load profile \(\ell\), the frozen screening model solves
+
+\[
+\begin{aligned}
+\min_{p^g,\theta,f}\quad&
+  \sum_g C_g(p_g^g)\\
+\text{s.t.}\quad&
+  p_i^g-p_i^d(\ell)=
+  \sum_{(i,j)}f_{ij}-\sum_{(j,i)}f_{ji},\\
+&f_{ij}=\frac{S_{\rm base}}{x_{ij}\tau_{ij}}
+ \left(\theta_i-\theta_j-\phi_{ij}(k)\right),\\
+&|f_{ij}|\le \overline S_{ij},\qquad
+ \underline p_g\le p_g^g\le\overline p_g ,
+\end{aligned}
+\]
+
+once for each of the 769 attainable signatures. The implementation reuses one
+direct Gurobi model per worker and changes only load and phase-shift right-hand
+sides. It never constructs the 28,561 tap vectors.
+
+Let \(Q_\ell^{0}\), \(Q_\ell^{N}\), and \(Q_\ell^{F}\) denote the zero,
+best \(d_\infty<4\), and best \(d_\infty\ge4\) DC objectives. The TRAIN gate
+is
+
+\[
+\frac{Q_\ell^{0}-Q_\ell^{F}}{Q_\ell^{0}}\ge0.05,\qquad
+\frac{Q_\ell^{N}-Q_\ell^{F}}{Q_\ell^{N}}\ge0.02,\qquad
+\rho_\ell^{F}\ge0.8.
+\]
+
+This DC problem omits reactive power, voltage magnitude, losses, and the
+Kocuk--Luo certificate. It can only authorize an original-AC preregistration;
+it cannot establish physical feasibility or algorithmic closure.
