@@ -1,0 +1,2344 @@
+{
+  "ac_call_count": 64,
+  "candidate_count": 8,
+  "candidate_records": [
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 4.6608500480651855,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.4867448806762695,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 4.543380975723267,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 4.27905797958374,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.999991105997088,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.888125,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.075,
+        1.075,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 5.07666802406311,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            -1
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.610008001327515,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 4.518247127532959,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            -1
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_0_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 4.247668981552124,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        -1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.999991105997088,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 5.017701864242554,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.928501129150391,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 5.3231658935546875,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            0
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 4.158649921417236,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        1.3,
+        1.3,
+        4.59875,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        4.59875
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        0
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9909009022612749,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.447368421052632,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.9043749999999999,
+        0.9043749999999999,
+        0.9043749999999999,
+        0.9043749999999999,
+        0.9043749999999999,
+        1.075,
+        1.075,
+        1.8996875,
+        0.9043749999999999,
+        0.9043749999999999,
+        0.9043749999999999,
+        0.9043749999999999,
+        1.8996875
+      ],
+      "recipient_buses": [
+        9,
+        14
+      ],
+      "transfer_share": 0.525
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 5.103866100311279,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            6,
+            6,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 5.7610790729522705,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            3,
+            3,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 5.513573884963989,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            4,
+            4,
+            0
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_1_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 5.080924987792969,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        1.3,
+        1.3,
+        4.59875,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        0.6174999999999999,
+        4.59875
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        6,
+        6,
+        6,
+        0
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9909009022612749,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.447368421052632,
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        9,
+        14
+      ],
+      "transfer_share": 0.525
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 4.2616190910339355,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.995952844619751,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 5.480183124542236,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 5.139636039733887,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9997841900558017,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.888125,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.075,
+        1.075,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 5.844243049621582,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            1
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.917651891708374,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            0
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 5.050262928009033,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            1
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_2_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 4.570827007293701,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9997841900558017,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 4.01196813583374,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            4
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.090327978134155,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            2
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 4.155456066131592,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 4.716292142868042,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        1.3,
+        1.3,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        4
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.99733996945473,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.287581699346405,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.86375,
+        0.86375,
+        0.86375,
+        0.86375,
+        0.86375,
+        1.075,
+        1.075,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 3.730721950531006,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            6,
+            6,
+            4
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 3.9969589710235596,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            3,
+            3,
+            2
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 4.264333963394165,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            4,
+            4,
+            3
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_3_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.6998438835144043,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        1.3,
+        1.3,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        4,
+        6,
+        6,
+        4
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.99733996945473,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.287581699346405,
+      "pst_branch_indices": [
+        0,
+        1,
+        4,
+        8
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 3.223046064376831,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            6,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 3.7601418495178223,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            3,
+            3,
+            3
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 3.6298558712005615,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.904550075531006,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        -1,
+        6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9714921948118449,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.888125,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.075,
+        1.075,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 3.1612300872802734,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            6,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.237632989883423,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            3,
+            3,
+            3
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 3.2471649646759033,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_4_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.468461036682129,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        -1,
+        6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9714921948118449,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 2.25443696975708,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            6,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 3.937851905822754,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            3,
+            3,
+            3
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 4.288280963897705,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.907567024230957,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        4.184817073170732,
+        4.184817073170732,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        4.184817073170732,
+        4.184817073170732,
+        4.184817073170732
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        -1,
+        6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9721585893871504,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.5743295442004195,
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.888125,
+        0.888125,
+        0.888125,
+        1.796204268292683,
+        1.796204268292683,
+        1.075,
+        1.075,
+        0.888125,
+        0.888125,
+        0.888125,
+        1.796204268292683,
+        1.796204268292683,
+        1.796204268292683
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 2.461045980453491,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            6,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.363962888717651,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            3,
+            3,
+            3
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 3.7508528232574463,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_5_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 4.108995199203491,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        4.184817073170732,
+        4.184817073170732,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        4.184817073170732,
+        4.184817073170732,
+        4.184817073170732
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        -1,
+        6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9721585893871504,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.5743295442004195,
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 4.46335506439209,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -6,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.058917999267578,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            -3,
+            3,
+            3
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 3.7359960079193115,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.943274974822998,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        1,
+        -6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9929210124312237,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        7,
+        11,
+        14
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.888125,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.075,
+        1.075,
+        0.888125,
+        0.888125,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648,
+        1.7402486795774648
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 4.095477819442749,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -6,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.083076000213623,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            -3,
+            3,
+            3
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 3.92113995552063,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_6_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.6040921211242676,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        1.3,
+        1.3,
+        0.5525000000000001,
+        0.5525000000000001,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859,
+        3.960994718309859
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        1,
+        -6,
+        6,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9929210124312237,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.169221209610603,
+      "pst_branch_indices": [
+        0,
+        7,
+        11,
+        14
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        5,
+        6,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.575
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.25_far",
+          "relative_gap": null,
+          "runtime_seconds": 2.9306881427764893,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            6,
+            5
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.25_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.228631019592285,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -3,
+            -3,
+            3,
+            2
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.25_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 3.823726177215576,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -4,
+            -4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.25_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.8238070011138916,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        1.3,
+        1.3,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        -6,
+        -6,
+        6,
+        5
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9835455491019797,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.287581699346405,
+      "pst_branch_indices": [
+        0,
+        7,
+        11,
+        14
+      ],
+      "reactive_elasticity": 0.25,
+      "reactive_load_multipliers": [
+        1.075,
+        0.86375,
+        0.86375,
+        0.86375,
+        0.86375,
+        0.86375,
+        1.075,
+        1.075,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534,
+        1.5789624183006534
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65
+    },
+    {
+      "ac_by_role": {
+        "far": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.00_far",
+          "relative_gap": null,
+          "runtime_seconds": 4.619328022003174,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            6,
+            5
+          ],
+          "worker_error": null
+        },
+        "inward_50": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.00_inward_50",
+          "relative_gap": null,
+          "runtime_seconds": 4.449607849121094,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -3,
+            -3,
+            3,
+            2
+          ],
+          "worker_error": null
+        },
+        "inward_75": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.00_inward_75",
+          "relative_gap": null,
+          "runtime_seconds": 3.8216021060943604,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -4,
+            -4,
+            4,
+            4
+          ],
+          "worker_error": null
+        },
+        "zero": {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "profile_name": "active_p_endpoint_7_e0.00_zero",
+          "relative_gap": null,
+          "runtime_seconds": 3.710348129272461,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        }
+      },
+      "active_load_multipliers": [
+        1.3,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        0.45499999999999996,
+        1.3,
+        1.3,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614,
+        3.315849673202614
+      ],
+      "best_inward_objective": null,
+      "far_maximum_loading_ratio": null,
+      "far_over_best_inward_advantage": null,
+      "far_tap_vector": [
+        -6,
+        -6,
+        6,
+        5
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9835455491019797,
+      "inward_feasible_count": 0,
+      "load_scale": 1.3,
+      "passed": false,
+      "positive_active_multiplier_ratio": 7.287581699346405,
+      "pst_branch_indices": [
+        0,
+        7,
+        11,
+        14
+      ],
+      "reactive_elasticity": 0.0,
+      "reactive_load_multipliers": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "recipient_buses": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "transfer_share": 0.65
+    }
+  ],
+  "preregistration_path": "experiments/case14_13tap_zero_infeasible_active_p_endpoint_preregistration.json",
+  "preregistration_sha256": "3e21902e3ee85205f267a8064b50f576e1585bf5eabce93c977d8ddb021b1144",
+  "runtime_seconds": 69.9472427079454,
+  "schema_version": "case14_13tap_zero_infeasible_active_p_endpoint_training_v1",
+  "selected_candidate": null,
+  "source_result": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_active_p_training_v1.json",
+    "sha256": "8a52a30d816dd967e639a3003ce72cef1a4588bf83ab12ae35849ceda781366a"
+  },
+  "status": "NO_GO",
+  "worker_failure_count": 0,
+  "zero_tap_feasibility_required": false
+}

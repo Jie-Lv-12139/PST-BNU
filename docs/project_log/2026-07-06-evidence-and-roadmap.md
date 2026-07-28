@@ -8188,3 +8188,13 @@ large run for a valid decomposition.
   profiles, placements, and far taps, executes at most 64 AC calls, and keeps
   the same inward-width, loading, and 2% far-over-inward gates. It cannot
   invoke DC search, M, B2, formal scenarios, or Cartesian tap construction.
+- The endpoint result is also `NO_GO`: all 64 calls finish in `69.95 s` with
+  zero worker failures, but zero, both inward taps, and far are exactly
+  `INFEASIBLE` for all eight profiles at both `eta=0.25` and `eta=0`.
+  Therefore reactive growth is not the remaining obstruction at active scale
+  `1.30`; even fixed base reactive demand does not restore original AC.
+- Result SHA-256 is `b38c7bff...3a3248`. The only remaining targeted question
+  for these immutable directions is the paired original-AC threshold along
+  active scale: whether the far tap becomes feasible at a higher active scale
+  than zero. A frozen scale ladder can answer this without new profile or tap
+  search; no unchanged-scale retry is justified.

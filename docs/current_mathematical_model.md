@@ -5962,3 +5962,21 @@ That endpoint diagnostic is preregistered with the same physical and economic
 gate.  It performs no new DC optimization or tap selection.  A positive row
 still requires a feasible inward anchor and therefore tests a useful
 factorized-master basin rather than accepting an isolated far feasible point.
+
+The endpoint result remains `NO_GO`.  At \(\eta=0.25\) and at the fully
+compensated endpoint \(\eta=0\), every zero, inward, and far solve is exactly
+infeasible for all eight profiles.  Hence the active-scale \(1.30\) failure is
+not caused solely by reactive-load growth.
+
+The last nonredundant diagnostic for these frozen directions is a paired
+active-scale threshold.  Holding the spatial transfer, placement, far tap, and
+reactive demand fixed, it asks whether
+
+\[
+s_{\max}^{0}<s_{\max}^{F},
+\]
+
+where \(s_{\max}^{0}\) and \(s_{\max}^{F}\) are the largest registered active
+scales with physical zero and far solutions.  A strict inequality exposes a
+PST-restoration interval; the reverse ordering closes this active-pressure
+family without another profile search.
