@@ -8297,3 +8297,32 @@ large run for a valid decomposition.
   physical zero, at least 2% advantage over a physical same-direction inward
   point, 80% branch loading, and 20 MVA loop-flow redistribution. Only GO
   releases one unchanged Clarabel order-two root compatibility solve.
+
+## 2026-07-28 Case5 Four-PST Physical Funnel Result
+
+- All 31 preregistered original-AC calls finish in `1.63 s` with zero worker
+  failures and without constructing the `13^4` tap product. Zero is physical
+  with objective `17551.8909`.
+- Case5 has a real PST mechanism, but it is concentrated at small phase
+  shifts. Tap `(-1,0,0,0)` gives the best screened objective `15008.9170`,
+  a `14.49%` improvement at only `2.5` degrees. Tap `(0,0,-2,0)` still
+  improves zero by `13.22%` at `5` degrees. Every registered vector containing
+  a `10`-degree tap is either nonphysical or improves zero by less than the
+  frozen `5%` gate, and every such vector loses to its inward comparator.
+- The frozen result is therefore `NO_GO / PARTIAL`, not a realistic-range
+  closure result. No order-two root, M, B2, formal scenario, or finalizer is
+  released. Artifact SHA-256 is
+  `4d0f718d333163b68e87770ee9c5eba6f2c470ade8fba08c2abda3c74984b574`.
+- The archived field `maximum_absolute_flow_change_mva` is a two-element
+  branch-end tuple rather than the intended scalar maximum. This is a
+  diagnostic serialization defect in the frozen runner. It cannot affect the
+  `NO_GO`: every amplitude `>=4` row already fails physicality or the
+  zero-improvement gate before the short-circuited flow-change comparison.
+  The artifact is retained unchanged; any future protocol must use a new
+  runner version rather than rewriting this result.
+- Four PSTs on a five-bus network span only two independent cycle coordinates.
+  The three inherited one-step winners are physically equivalent up to this
+  redundancy. The next cheap screen must therefore rank cycle signatures and
+  require that the minimum-infinity-norm tap representation itself reaches
+  four steps. Merely selecting a redundant vector with one large coordinate
+  would manufacture a nominal far tap without a far physical phase shift.

@@ -6121,3 +6121,45 @@ at least 2% improvement over a physical inward point, at least 80% branch
 loading, and at least 20 MVA branch-flow redistribution.  Before this gate
 passes, the case is training-only and carries no realistic-range closure
 claim.
+
+The frozen original-AC outcome is
+
+\[
+Q_{\rm AC}(0)=17551.8909,\qquad
+Q_{\rm AC}(-1,0,0,0)=15008.9170.
+\]
+
+Thus the network exhibits a material zero-cost PST effect, but the best
+registered point uses only \(2.5^\circ\). Every registered vector with
+\(\|k\|_\infty\ge4\) is either nonphysical or improves zero by less than 5%,
+and none dominates its physical inward comparator. The result is
+`NO_GO / PARTIAL`; no conic or decomposition stage is run.
+
+There is also a coordinate-identifiability issue that must be removed before
+another case-design screen. With the frozen placement, a fundamental-cycle
+matrix can be written as
+
+\[
+C=
+\begin{bmatrix}
+0&0&1&-1\\
+1&-1&0&1
+\end{bmatrix},
+\qquad s=Ck.
+\]
+
+Only the cycle signature \(s\) changes the physical DC loop equations.
+Consequently a vector with one large tap coordinate need not represent a far
+physical intervention. Define the nondegenerate signature distance
+
+\[
+d_\infty(s)=
+\min\left\{\|k\|_\infty:
+ Ck=s,\ k\in\{-6,\ldots,6\}^4\right\}.
+\]
+
+Any subsequent cheap case-design screen must require
+\(d_\infty(s)\ge4\). This criterion prevents gauge-equivalent large tap
+coordinates from being counted as a 10-degree result. Original AC remains the
+decisive physical gate; this quotient-space screen only decides whether an AC
+budget is scientifically justified.
