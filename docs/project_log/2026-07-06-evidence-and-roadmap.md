@@ -8238,3 +8238,20 @@ large run for a valid decomposition.
   inward point, at least 85% branch loading, and 2% cost dominance over the
   best inward point. Exactly one unchanged Clarabel order-two root is released
   only after GO. M, B2, and formal scenarios remain closed.
+
+## 2026-07-28 Case14 Original-AC Direction Result
+
+- The zero boundary is physical at active scales `1.0125` and `1.0250` and
+  exactly infeasible at `1.0375`; the latter is therefore the frozen stress
+  point. All 76 cycle-branch/sign finite-difference calls and all 24 cumulative
+  combinations finish with zero worker failures.
+- No `+/-1` direction is physical at the stress point. The reference ranking
+  selects branches `(9,6,7,14)` with signs `(1,1,-1,-1)`, but every cumulative
+  width/amplitude vector is also exactly infeasible at `1.0375`. The result is
+  `NO_GO`; no order-two root or decomposition run is opened.
+- This closes the coarse stress point but leaves one sharply defined interval:
+  zero loses feasibility inside `(1.0250,1.0375]`. A final fixed-candidate
+  ladder over that interval can compare the zero and 24 already selected
+  combination thresholds without any new placement, sign, load, or tap search.
+- Result SHA-256 is `386c9a17...943588`. Status remains
+  `PARTIAL / NOT COMPLETE`.

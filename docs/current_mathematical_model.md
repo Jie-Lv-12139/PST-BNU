@@ -6037,3 +6037,20 @@ are then evaluated.  This is a finite-difference case-design screen, not a
 master cut, truth oracle, or enumeration of \(13^4\).  A positive row must
 still meet the far-tap, inward-width, loading, and 2% feasible-alternative
 dominance gates before one unchanged strict order-two root can run.
+
+The screen locates
+
+\[
+0\in\mathcal X_{\rm AC}(1.025),\qquad
+0\notin\mathcal X_{\rm AC}(1.0375).
+\]
+
+No single-step cycle direction and none of the 24 cumulative vectors is
+physical at \(1.0375\).  The reference-scale ranking selects branch indices
+\((9,6,7,14)\) and signs \((1,1,-1,-1)\), but this does not release an
+order-two solve.
+
+The only unresolved physical statement is threshold ordering inside
+\((1.025,1.0375)\).  A final fixed-candidate ladder may evaluate zero and the
+same 24 vectors at preregistered interior scales.  It cannot change the
+profile, placement, signs, widths, or amplitudes after observing outcomes.

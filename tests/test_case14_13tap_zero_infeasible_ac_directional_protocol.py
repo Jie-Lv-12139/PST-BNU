@@ -15,6 +15,12 @@ RUNNER = (
     / "experiments"
     / "run_case14_13tap_zero_infeasible_ac_directional_screen.py"
 )
+RESULT = (
+    ROOT
+    / "results"
+    / "experiments"
+    / "case14_13tap_zero_infeasible_ac_directional_training_v1.json"
+)
 
 
 class Case14ZeroInfeasibleACDirectionalProtocolTests(unittest.TestCase):
@@ -81,6 +87,23 @@ class Case14ZeroInfeasibleACDirectionalProtocolTests(unittest.TestCase):
         self.assertEqual(len(placement), 4)
         self.assertEqual(len(set(placement)), 4)
         self.assertTrue(set(placement).issubset(set(cycle)))
+
+    def test_result_closes_the_registered_coarse_stress_point(self):
+        result = json.loads(RESULT.read_text(encoding="utf-8"))
+        self.assertEqual(result["status"], "NO_GO")
+        self.assertEqual(result["selected_zero_infeasible_scale"], 1.0375)
+        self.assertEqual(result["selected_placement"], [9, 6, 7, 14])
+        self.assertEqual(result["selected_signs"], [1, 1, -1, -1])
+        self.assertEqual(result["worker_failure_count"], 0)
+        self.assertIsNone(result["selected_candidate"])
+        self.assertFalse(any(
+            row["stress_ac"]["physical_status"] == "PASS"
+            for row in result["direction_records"]
+        ))
+        self.assertFalse(any(
+            row["ac"]["physical_status"] == "PASS"
+            for row in result["combination_records"]
+        ))
 
 
 if __name__ == "__main__":
