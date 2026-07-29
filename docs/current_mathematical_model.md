@@ -6903,3 +6903,20 @@ F_{\rm AC}(k^{\rm edge})\ \text{is unresolved},
 and neither economic inequality can be evaluated. The status is
 `PARTIAL / NO_GO`, not AC infeasibility and not Kocuk-Luo closure. No
 decomposition stage is released from this result.
+
+The only registered continuation replaces the simultaneous edge jump by
+\[
+k^{(r)}=(-r,0,-r,-r),\qquad r=1,\ldots,5.
+\]
+Each fixed-tap original-AC solve may warm only the next path point. The target
+\(k^{(5)}=(-5,0,-5,-5)\) remains a far decision because its maximum phase
+shift is \(12.5^\circ\), and three of four PSTs are nonzero. Its DC role is
+limited to case design:
+\[
+\frac{Q_{\rm DC}(0)-Q_{\rm DC}(k^{(5)})}{Q_{\rm DC}(0)}
+=0.055456,\qquad
+\rho_{\max}^{\rm DC}(k^{(5)})=0.976061.
+\]
+The original-AC feasibility and interval inequalities remain exactly those
+defined above. A nonphysical intermediate point terminates the path, and a
+NO_GO authorizes no alternate path or decomposition solve.

@@ -9038,3 +9038,24 @@ large run for a valid decomposition.
 - The result SHA-256 is
   `31328d762a42dffc7c0c5599c6679dde244f8399fd0a063f43a310072c687bf7`.
   No strict root, formal scenario, M, B2, or finalizer is authorized.
+
+## 2026-07-30 Case57 Interior-Path AC Preregistration
+
+- One final discriminator targets the measured failure mode without changing
+  the case or solver. It keeps the least severe amplitude `1.25`, the same
+  factors and four PST branches, and walks the single monotone path
+  `(0,0,0,0)` to `(-5,0,-5,-5)` one tap at a time.
+- The 12.5-degree target retains the same `5.546%` DC dispatch improvement as
+  the rejected edge point, while its DC maximum loading falls from `99.91%`
+  to `97.61%`. This directly tests whether the prior no-incumbent result was
+  caused by simultaneous boundary initialization rather than a missing
+  physical mechanism.
+- At most five sequential path solves and two matched confirmations may run.
+  The first nonphysical step terminates the path. There is no second path,
+  alternate tap, Cartesian scan, solver fallback, or threshold change.
+- The original `5%` incumbent, `1%` certified-separation, physical,
+  generation-transfer, loading, far-tap, and worker gates remain unchanged.
+  GO releases only a separately registered factor-only root; NO_GO freezes
+  this case57 pressure direction. Four active protocol tests pass and the
+  result test is skipped before execution. Status is
+  `PARTIAL / NOT COMPLETE`.
