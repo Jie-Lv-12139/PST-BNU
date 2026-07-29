@@ -7241,3 +7241,47 @@ G_{\rm AC}^{118,1}=0,
 \]
 and the 14-anchor root is not instantiated. The row is frozen
 `PARTIAL / NO_GO`; no observed near-miss is rounded into a passing claim.
+
+## Case118 API two-PST order-one root gate
+
+The physical two-PST case remains distinct from the rejected one-PST
+reduction. Its factor-only root input is
+\[
+\mathcal E=(36,50),\qquad
+\mathcal K=\{-6,\ldots,6\}^2,\qquad
+\phi_p(k_p)=2.5^\circ k_p,\qquad c_{\rm PST}=0.
+\]
+No fixed training tap, objective, AC state, or bound is part of this input.
+The prior original-AC artifact is used only as an external statement that a
+physical upper-bound admission exists.
+
+Before constructing all order-two interactions, the complete order-one
+product-simplex anchor family is
+\[
+\mathcal A_1=
+\{\bar y\}\cup
+\{y^{p,\ell}:p\in\{1,2\},\ \ell\in\{-6,\ldots,6\}\},
+\qquad |\mathcal A_1|=27.
+\]
+Each \(y^{p,\ell}\) places weight \(0.9\) on one level of block \(p\),
+distributes \(0.1\) across its remaining levels, and keeps the other block
+uniform. Hence all anchors are fractional and
+\[
+|\mathcal A_1|=27<169=|\mathcal K|.
+\]
+For each anchor, the unchanged Clarabel path must return a solver-backed
+perspective recourse cut. The gate is
+\[
+N_{\rm cut}=N_{\rm anchor}=27,\qquad
+Q_{\rm floor}\in\mathbb R,\qquad
+\max_{a\in\mathcal A_1}
+|q_a^{\rm primal}-q_a^{\rm dual}|\le10^{-4}.
+\]
+Only this conjunction may authorize a separately preregistered order-two
+family of
+\[
+1+2(13)+13^2=196
+\]
+anchors. The order-one result is a compute and conic-compatibility gate, not
+a Kocuk spatial-tree or Luo closure; M remains forbidden until order two
+passes.

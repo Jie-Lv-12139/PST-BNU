@@ -1,0 +1,110 @@
+{
+  "schema_version": "case118_api_pst2_13tap_order1_root_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORDER1_ROOT",
+  "research_question": "Does the unchanged Clarabel perspective-SOCP path form a finite, strict-dual-valid, non-Cartesian order-one root on the already physical official case118 API two-PST placement before the 196-anchor order-two investment is released?",
+  "scientific_role": {
+    "training_only": true,
+    "why_order_one_first": "The 27-anchor order-one root exercises every selector level in both PST blocks and the complete 118-bus conic model while spending only 13.8 percent of the planned 196-anchor order-two workload.",
+    "why_the_two_pst_case_is_reopened": "The prior original-AC artifact established physical zero, inward, and far incumbents and an apparent benefit above five percent. Its NO_GO arose from requiring the external nonconvex solver to provide the final global lower bound and from two diagnostic magnitude thresholds. The frozen mathematical role correction assigns physical upper-bound admission to original AC and final lower-bound certification to Kocuk-Luo; no final acceptance condition is weakened.",
+    "what_this_gate_can_release": "Only a separately frozen factor-only 196-anchor order-two root preregistration.",
+    "what_this_gate_cannot_claim": "It is not the full order-two root, a spatial branch-and-bound certificate, a Luo master, an integrated closure, formal scenario evidence, a benefit certificate, or fixed-tap nonenumeration."
+  },
+  "physical_admission_reference": {
+    "path": "results/experiments/case118_api_pst2_13tap_original_ac_screen_v1.json",
+    "sha256": "20fb910a585524004d594bd94181eef9d7b2c4dcc09d9f2e4fdf3ff313f0335b",
+    "root_runner_reads_artifact_payload": false,
+    "role": "external audit that physical upper-bound admission exists",
+    "may_supply_root_tap_objective_bound_or_state": false
+  },
+  "factor_only_profile": {
+    "path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+    "sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+    "case": "pglib_opf_case118_ieee__api",
+    "pst_branch_indices": [
+      36,
+      50
+    ],
+    "selector_block_sizes": [
+      13,
+      13
+    ],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 169
+  },
+  "algorithm": {
+    "solver": "Clarabel through the already validated perspective SOCP path",
+    "solver_architecture_change": false,
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "maximum_dual_objective_gap": 0.0001,
+    "fallback_allowed": false,
+    "alternate_numerical_profile_allowed": false,
+    "alternate_solver_allowed": false,
+    "screened_anchor_allowed": false
+  },
+  "structural_gate": {
+    "expected_anchor_count": 27,
+    "expected_cut_count": 27,
+    "expected_selector_width": 26,
+    "expected_selector_block_sizes": [
+      13,
+      13
+    ],
+    "anchor_formula": "1 + 2*13",
+    "full_tap_product_size": 169,
+    "anchor_count_must_be_strictly_less_than_product": true,
+    "fixed_tap_oracle_calls": 0
+  },
+  "future_order_two_metadata_only": {
+    "anchor_interaction_order": 2,
+    "expected_anchor_count": 196,
+    "formula": "1 + 2*13 + 13^2",
+    "may_run_before_order_one_go": false,
+    "master_may_run_before_order_two_go": false
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "The order-one root forms all 27 cuts, returns a finite floor, passes the 1e-4 strict-dual gate, and uses no fixed-tap oracle. Freeze a separate 196-anchor order-two root before running it.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "Any structural, finite-floor, solver-status, or dual-validity gate fails. Freeze the case118 root route and do not run order two, M, B2, or finalization."
+  },
+  "information_firewall": {
+    "profile_contains_only_case_domain_and_placement": true,
+    "root_reads_physical_admission_payload": false,
+    "screened_tap_may_enter_root": false,
+    "screened_objective_may_enter_root": false,
+    "screened_bound_may_enter_root": false,
+    "screened_ac_state_may_enter_root": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "role": "unchanged official active-power-increase network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "ed0e4a45e0a96b7fd5d6e62c4b2131578aab4a1c65a8294f28d82e90ac13f6e1",
+      "role": "version and source-integrity manifest"
+    },
+    {
+      "path": "results/experiments/case118_api_pst2_13tap_original_ac_screen_v1.json",
+      "sha256": "20fb910a585524004d594bd94181eef9d7b2c4dcc09d9f2e4fdf3ff313f0335b",
+      "role": "external physical-admission audit not read as root data"
+    },
+    {
+      "path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+      "sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+      "role": "factor-only root input"
+    },
+    {
+      "path": "experiments/run_case118_api_pst2_13tap_order1_root.py",
+      "sha256": "f36d02d7fdd95f01de9357124647173c20f27d167e0e584e43ed82cca2ebef21",
+      "role": "frozen unchanged-Clarabel root runner"
+    }
+  ]
+}

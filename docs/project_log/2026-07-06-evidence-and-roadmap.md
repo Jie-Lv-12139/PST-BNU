@@ -9389,3 +9389,25 @@ large run for a valid decomposition.
   118-bus mechanism needs the previously admitted second PST; the next
   credible route is a compute-gated strict root for that already physical
   two-PST placement, not another single-branch AC search.
+
+## 2026-07-30 Official Case118 API Two-PST Order-One Root Preregistration
+
+- The already frozen two-PST AC artifact established physical zero, inward,
+  and far points and more than 5% apparent benefit. Its old NO_GO required
+  external nonconvex Gurobi to duplicate Kocuk-Luo's final lower-bound role;
+  the later frozen role correction removes that admission error without
+  weakening any final certificate.
+- The root receives a new factor-only profile containing only official case
+  identity, branches `(36,50)`, two 13-position domains, `2.5` degrees per
+  position, and zero direct tap cost. It contains no screened tap, objective,
+  bound, AC state, master incumbent, or formal scenario.
+- Before spending the 196-anchor order-two budget, unchanged Clarabel runs
+  the complete order-one set: one uniform plus `2*13` block-core anchors,
+  totaling 27 fractional cuts versus 169 fixed-tap vectors.
+- GO requires all 27 cuts, a finite floor, the existing `1e-4` strict-dual
+  criterion, exact selector structure, and zero fixed-tap oracle calls. It
+  releases only a separately frozen order-two root, never M directly.
+- Any failure freezes the case118 root route. No fallback solver, numerical
+  profile, screened anchor, formal scenario, M, B2, or finalizer is allowed.
+  Four active protocol tests pass; the result test is skipped. Status remains
+  `PARTIAL / NOT COMPLETE`.

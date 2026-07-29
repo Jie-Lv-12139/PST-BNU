@@ -1,0 +1,70 @@
+{
+  "schema_version": "case118_api_pst2_13tap_root_profile_v1",
+  "status": "FROZEN_FACTOR_ONLY_ROOT_PROFILE",
+  "case": "pglib_opf_case118_ieee__api",
+  "dataset_version": "v23.07",
+  "source_path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+  "source_sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+  "pst_branch_indices": [
+    36,
+    50
+  ],
+  "pst_endpoints": [
+    [
+      8,
+      30
+    ],
+    [
+      38,
+      37
+    ]
+  ],
+  "tap_domains": [
+    [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  ],
+  "tap_step_degrees": [
+    2.5,
+    2.5
+  ],
+  "direct_tap_cost": 0.0,
+  "cartesian_size_metadata_only": 169,
+  "information_firewall": {
+    "training_only": true,
+    "contains_screened_tap_truth": false,
+    "contains_screened_objective": false,
+    "contains_screened_bound": false,
+    "contains_ac_state": false,
+    "contains_master_incumbent": false,
+    "contains_formal_scenario": false,
+    "only_case_identity_domain_and_placement": true
+  }
+}
