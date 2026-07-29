@@ -9147,3 +9147,41 @@ large run for a valid decomposition.
   from every future Kocuk root and Luo master. Six protocol tests pass
   (one result test is skipped before execution). Status remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case39 Three-PST DC Admission Result
+
+- The deterministic audit generates 428 valid fixed-total-load profiles and
+  completes 2,646 small DC solves in `2.59 s`. Zero is DC feasible for 318
+  profiles; 12 pass the all-cycle potential gate and 11 pass every fixed
+  three-PST gate. Only 753 coordinate tap solves are used, and the 2,197
+  tap product is never constructed.
+- The six retained rows predict `7.280%` to `16.454%` fixed-DC improvement,
+  all at 100% maximum loading and all with a 10- or 15-degree tap. Their
+  placements have cycle-projection singular values `0.2380` to `0.3951`.
+- The strongest row uses placement `(0,12,35)`, tap `(-4,-1,6)`, and a
+  fixed-DC improvement of `16.454%`. The next two rows predict `13.100%`
+  and `9.644%`, leaving a substantial cushion above the five-percent AC
+  publication gate.
+- The result is `GO_PREREGISTER_ORIGINAL_AC`, SHA-256
+  `d84fa6c6eef5a9901b24fce4fd35c9e717a4768fa21f9e57185a118ba5944eb5`.
+  It is still only DC training and does not release a root or master.
+
+## 2026-07-30 Case39 Original-AC Preregistration
+
+- Exactly the first three frozen DC rows are admitted. Their placements are
+  `(0,12,35)`, `(7,18,39)`, and `(1,2,20)`; no post-AC profile, branch, or
+  tap substitution is allowed.
+- Each row receives zero, far, and one inward fixed-tap original-AC solves.
+  At most two rows with physical far and inward points and at least 3%
+  preliminary improvement receive matched 300-second zero/far
+  confirmations. The maximum is 13 AC calls, with a 1% requested solver
+  gap and no Cartesian scan.
+- GO requires physical zero, inward, and at least 10-degree far points,
+  5% incumbent improvement, 1% lower-bound separation, at most 2% zero/far
+  solver gaps, 80% loading, and material cheap-to-expensive generation and
+  branch-flow transfer.
+- A GO releases only selected load factors and PST placement to a new
+  factor-only unchanged Clarabel order-two root. The screened tap,
+  objective, bounds, and AC states remain forbidden root/master inputs.
+  Ten combined case39 protocol tests pass; the AC result test is skipped
+  before execution. Status remains `PARTIAL / NOT COMPLETE`.

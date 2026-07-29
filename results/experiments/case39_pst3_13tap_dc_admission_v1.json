@@ -1,0 +1,805 @@
+{
+  "cartesian_tap_domain_expanded": false,
+  "counters": {
+    "all_cycle_gate_count": 12,
+    "coordinate_tap_vectors_evaluated": 753,
+    "dc_solve_count": 2646,
+    "passing_candidate_count": 11,
+    "profile_count": 428,
+    "three_pst_continuous_gate_count": 12,
+    "zero_dc_feasible_count": 318,
+    "zero_dc_infeasible_count": 110
+  },
+  "generated_profile_count": 428,
+  "master_call_count": 0,
+  "network": {
+    "branch_count": 46,
+    "bus_count": 39,
+    "case": "pglib_opf_case39_epri",
+    "cycle_rank": 8,
+    "dataset_version": "v23.07",
+    "eligible_cycle_branch_count": 35,
+    "source_sha256": "83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b"
+  },
+  "next_action": "Freeze at most the registered number of retained rows into a separate original-AC training preregistration. Screened DC taps, objectives, bounds, and states may never enter a future root or master.",
+  "original_ac_call_count": 0,
+  "preregistration_path": "experiments/case39_pst3_13tap_dc_admission_preregistration.json",
+  "preregistration_sha256": "a7f3c492673ad74d242772c3904f122434069a655db43d9b137038cd405c6659",
+  "pst": {
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 2197,
+    "count": 3,
+    "direct_tap_cost": 0.0,
+    "placement_rule": "Greedily add one cycle-space-independent branch at a time by the best continuous three-PST DC objective, then require rank three and a frozen singular-value floor.",
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "retained_candidates": [
+    {
+      "all_cycle_continuous_dc_objective": 106018.18886940181,
+      "all_cycle_continuous_relative_improvement": 0.1645384039948172,
+      "bus_load_multipliers": [
+        1.9124999999999999,
+        0.85,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.85,
+        0.85,
+        0.5956256081393067,
+        0.5956256081393067,
+        1.9124999999999999,
+        0.85,
+        0.85,
+        0.5956256081393067,
+        0.85,
+        0.85,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.85,
+        0.5956256081393067,
+        0.85,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.85,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.5956256081393067,
+        0.85,
+        0.5956256081393067,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        1.9124999999999999
+      ],
+      "cycle_projection_minimum_singular_value": 0.3499154014231738,
+      "cycle_projection_rank": 3,
+      "factor_sha256": "e3f0ecfce4c92cd45edf59b165232a66e005202912eac401e5e3f66c459c34fc",
+      "far_shift_degrees": [
+        -10.0,
+        -2.5,
+        15.0
+      ],
+      "far_tap_vector": [
+        -4,
+        -1,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9999999999999998,
+      "fixed_dc_objective": 106018.18886940154,
+      "fixed_dc_relative_improvement": 0.16453840399481937,
+      "generation_change_mw": [
+        704.0954843634519,
+        0.0,
+        4.742352568755109,
+        -243.6594261510801,
+        0.0,
+        -687.0,
+        0.0,
+        0.0,
+        229.72608921886024,
+        -7.9045000000166965
+      ],
+      "hop_radius": 1,
+      "load_scale": 0.85,
+      "profile_id": "g39_r1_s0.850_a1.250",
+      "pst_branch_indices": [
+        0,
+        12,
+        35
+      ],
+      "pst_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          22,
+          23
+        ]
+      ],
+      "redistribution_amplitude": 1.25,
+      "source_generator_bus": 39,
+      "source_generator_linear_cost": 27.434444,
+      "target_bus_set": [
+        1,
+        9,
+        39
+      ],
+      "three_pst_continuous_dc_objective": 106018.18886940155,
+      "three_pst_continuous_relative_improvement": 0.16453840399481925,
+      "three_pst_continuous_shifts_degrees": [
+        [
+          0,
+          -8.046627190403456
+        ],
+        [
+          12,
+          1.45933837677193
+        ],
+        [
+          35,
+          14.999999999999998
+        ]
+      ],
+      "zero_dc_maximum_loading_ratio": 1.000000000000001,
+      "zero_dc_objective": 126897.74057399537
+    },
+    {
+      "all_cycle_continuous_dc_objective": 106018.18886940189,
+      "all_cycle_continuous_relative_improvement": 0.13100070268183242,
+      "bus_load_multipliers": [
+        1.7,
+        0.85,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.85,
+        0.85,
+        0.5249463432748396,
+        1.7,
+        1.7,
+        0.85,
+        0.85,
+        0.5249463432748396,
+        0.85,
+        0.85,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.85,
+        0.5249463432748396,
+        0.85,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.85,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.5249463432748396,
+        0.85,
+        0.5249463432748396,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        1.7
+      ],
+      "cycle_projection_minimum_singular_value": 0.39508496395652787,
+      "cycle_projection_rank": 3,
+      "factor_sha256": "0bb14261a7833f20bf0b53034df008c52ca503f609f20587328beb5ca140b024",
+      "far_shift_degrees": [
+        -15.0,
+        7.5,
+        -12.5
+      ],
+      "far_tap_vector": [
+        -6,
+        3,
+        -5
+      ],
+      "fixed_dc_maximum_loading_ratio": 1.0,
+      "fixed_dc_objective": 106018.18886940173,
+      "fixed_dc_relative_improvement": 0.13100070268183375,
+      "generation_change_mw": [
+        367.99818062077134,
+        0.0,
+        273.74689904496785,
+        -326.6950010838604,
+        0.0,
+        -687.0,
+        0.0,
+        0.0,
+        379.85442141811393,
+        -7.904500000009648
+      ],
+      "hop_radius": 2,
+      "load_scale": 0.85,
+      "profile_id": "g39_r2_s0.850_a1.000",
+      "pst_branch_indices": [
+        7,
+        18,
+        39
+      ],
+      "pst_endpoints": [
+        [
+          4,
+          5
+        ],
+        [
+          10,
+          13
+        ],
+        [
+          25,
+          26
+        ]
+      ],
+      "redistribution_amplitude": 1.0,
+      "source_generator_bus": 39,
+      "source_generator_linear_cost": 27.434444,
+      "target_bus_set": [
+        1,
+        8,
+        9,
+        39
+      ],
+      "three_pst_continuous_dc_objective": 106018.18886940175,
+      "three_pst_continuous_relative_improvement": 0.1310007026818335,
+      "three_pst_continuous_shifts_degrees": [
+        [
+          7,
+          -14.999999999999998
+        ],
+        [
+          18,
+          11.033462572216692
+        ],
+        [
+          39,
+          4.523415192984017
+        ]
+      ],
+      "zero_dc_maximum_loading_ratio": 1.0000000000000002,
+      "zero_dc_objective": 122000.31599172323
+    },
+    {
+      "all_cycle_continuous_dc_objective": 106018.18886940194,
+      "all_cycle_continuous_relative_improvement": 0.09644164703213089,
+      "bus_load_multipliers": [
+        0.5863920832770564,
+        0.85,
+        0.5863920832770564,
+        2.125,
+        0.85,
+        0.85,
+        2.125,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.85,
+        0.85,
+        2.125,
+        0.85,
+        0.85,
+        2.125,
+        0.5863920832770564,
+        0.85,
+        0.5863920832770564,
+        0.85,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.85,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.5863920832770564,
+        0.85,
+        2.125,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.5863920832770564
+      ],
+      "cycle_projection_minimum_singular_value": 0.264261556174425,
+      "cycle_projection_rank": 3,
+      "factor_sha256": "1ecd00feb03696528cf142330703023a14749705a321d068eb543f74614578eb",
+      "far_shift_degrees": [
+        -15.0,
+        7.5,
+        15.0
+      ],
+      "far_tap_vector": [
+        -6,
+        3,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 1.0,
+      "fixed_dc_objective": 106018.18886940216,
+      "fixed_dc_relative_improvement": 0.09644164703212903,
+      "generation_change_mw": [
+        428.8388449229467,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -499.7461570303717,
+        0.0,
+        0.0,
+        0.0,
+        70.9073121074324
+      ],
+      "hop_radius": 4,
+      "load_scale": 0.85,
+      "profile_id": "g32_r4_s0.850_a1.500",
+      "pst_branch_indices": [
+        1,
+        2,
+        20
+      ],
+      "pst_endpoints": [
+        [
+          1,
+          39
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          12,
+          11
+        ]
+      ],
+      "redistribution_amplitude": 1.5,
+      "source_generator_bus": 32,
+      "source_generator_linear_cost": 24.804734,
+      "target_bus_set": [
+        4,
+        7,
+        12,
+        15,
+        31
+      ],
+      "three_pst_continuous_dc_objective": 106018.18886940196,
+      "three_pst_continuous_relative_improvement": 0.09644164703213076,
+      "three_pst_continuous_shifts_degrees": [
+        [
+          1,
+          -13.12264011837777
+        ],
+        [
+          2,
+          7.9059327251219536
+        ],
+        [
+          20,
+          14.999999999999998
+        ]
+      ],
+      "zero_dc_maximum_loading_ratio": 1.0,
+      "zero_dc_objective": 117334.08088273408
+    },
+    {
+      "all_cycle_continuous_dc_objective": 106018.18886940194,
+      "all_cycle_continuous_relative_improvement": 0.09838377539568553,
+      "bus_load_multipliers": [
+        0.49314340848442517,
+        0.85,
+        1.4875,
+        1.4875,
+        0.85,
+        0.85,
+        1.4875,
+        1.4875,
+        0.49314340848442517,
+        0.85,
+        0.85,
+        1.4875,
+        0.85,
+        0.85,
+        1.4875,
+        1.4875,
+        0.85,
+        0.49314340848442517,
+        0.85,
+        0.49314340848442517,
+        0.49314340848442517,
+        0.85,
+        0.49314340848442517,
+        0.49314340848442517,
+        0.49314340848442517,
+        0.49314340848442517,
+        0.49314340848442517,
+        0.49314340848442517,
+        0.49314340848442517,
+        0.85,
+        1.4875,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.85,
+        0.49314340848442517
+      ],
+      "cycle_projection_minimum_singular_value": 0.23796508048379295,
+      "cycle_projection_rank": 3,
+      "factor_sha256": "1d4c3feeef426e54b55b7b69788e96310c099520a4396eae8a8ad893031f47f6",
+      "far_shift_degrees": [
+        15.0,
+        12.5,
+        -15.0
+      ],
+      "far_tap_vector": [
+        6,
+        5,
+        -6
+      ],
+      "fixed_dc_maximum_loading_ratio": 1.0,
+      "fixed_dc_objective": 106387.6386819426,
+      "fixed_dc_relative_improvement": 0.09524184334877983,
+      "generation_change_mw": [
+        332.3353484610143,
+        0.0,
+        0.0,
+        -180.69567125597413,
+        0.0,
+        -653.2899191346622,
+        0.0,
+        0.0,
+        -41.61458086532775,
+        543.2648227949612
+      ],
+      "hop_radius": 5,
+      "load_scale": 0.85,
+      "profile_id": "g32_r5_s0.850_a0.750",
+      "pst_branch_indices": [
+        0,
+        2,
+        23
+      ],
+      "pst_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          14,
+          15
+        ]
+      ],
+      "redistribution_amplitude": 0.75,
+      "source_generator_bus": 32,
+      "source_generator_linear_cost": 24.804734,
+      "target_bus_set": [
+        3,
+        4,
+        7,
+        8,
+        12,
+        15,
+        16,
+        31
+      ],
+      "three_pst_continuous_dc_objective": 106225.60371622046,
+      "three_pst_continuous_relative_improvement": 0.09661984608214333,
+      "three_pst_continuous_shifts_degrees": [
+        [
+          0,
+          14.999999999999998
+        ],
+        [
+          2,
+          11.771745121023365
+        ],
+        [
+          23,
+          -14.999999999999998
+        ]
+      ],
+      "zero_dc_maximum_loading_ratio": 1.0,
+      "zero_dc_objective": 117586.82461146853
+    },
+    {
+      "all_cycle_continuous_dc_objective": 135872.37305607414,
+      "all_cycle_continuous_relative_improvement": 0.08119426172706418,
+      "bus_load_multipliers": [
+        0.7201124772426865,
+        1.0,
+        1.5,
+        1.5,
+        1.0,
+        1.0,
+        1.5,
+        1.5,
+        0.7201124772426865,
+        1.0,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.5,
+        1.5,
+        1.0,
+        0.7201124772426865,
+        1.0,
+        0.7201124772426865,
+        0.7201124772426865,
+        1.0,
+        0.7201124772426865,
+        0.7201124772426865,
+        0.7201124772426865,
+        0.7201124772426865,
+        0.7201124772426865,
+        0.7201124772426865,
+        0.7201124772426865,
+        1.0,
+        1.5,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.7201124772426865
+      ],
+      "cycle_projection_minimum_singular_value": 0.2532270178761356,
+      "cycle_projection_rank": 3,
+      "factor_sha256": "b1f2daefd56a398c42d9102ee4709312c2d5784adab76762cbca03f875cad947",
+      "far_shift_degrees": [
+        7.5,
+        10.0,
+        15.0
+      ],
+      "far_tap_vector": [
+        3,
+        4,
+        6
+      ],
+      "fixed_dc_maximum_loading_ratio": 0.9999999999999998,
+      "fixed_dc_objective": 136051.35465358637,
+      "fixed_dc_relative_improvement": 0.07998393975254747,
+      "generation_change_mw": [
+        397.15229926089626,
+        0.0,
+        0.0,
+        -581.6764845250267,
+        0.0,
+        -69.01227822149724,
+        0.0,
+        253.53646348562597,
+        0.0,
+        0.0
+      ],
+      "hop_radius": 5,
+      "load_scale": 1.0,
+      "profile_id": "g32_r5_s1.000_a0.500",
+      "pst_branch_indices": [
+        2,
+        5,
+        16
+      ],
+      "pst_endpoints": [
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          9,
+          39
+        ]
+      ],
+      "redistribution_amplitude": 0.5,
+      "source_generator_bus": 32,
+      "source_generator_linear_cost": 24.804734,
+      "target_bus_set": [
+        3,
+        4,
+        7,
+        8,
+        12,
+        15,
+        16,
+        31
+      ],
+      "three_pst_continuous_dc_objective": 136029.57894152045,
+      "three_pst_continuous_relative_improvement": 0.08013119300757741,
+      "three_pst_continuous_shifts_degrees": [
+        [
+          2,
+          6.1417565338936715
+        ],
+        [
+          5,
+          14.999999999999998
+        ],
+        [
+          16,
+          14.999999999999998
+        ]
+      ],
+      "zero_dc_maximum_loading_ratio": 1.0,
+      "zero_dc_objective": 147879.32573371954
+    },
+    {
+      "all_cycle_continuous_dc_objective": 115857.67410357119,
+      "all_cycle_continuous_relative_improvement": 0.0734604341185317,
+      "bus_load_multipliers": [
+        0.6674047793621085,
+        0.9,
+        0.6674047793621085,
+        2.025,
+        0.9,
+        0.9,
+        2.025,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.9,
+        0.9,
+        2.025,
+        0.9,
+        0.9,
+        2.025,
+        0.6674047793621085,
+        0.9,
+        0.6674047793621085,
+        0.9,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.9,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.6674047793621085,
+        0.9,
+        2.025,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.9,
+        0.6674047793621085
+      ],
+      "cycle_projection_minimum_singular_value": 0.23796508048379308,
+      "cycle_projection_rank": 3,
+      "factor_sha256": "175a42b66015f18b19d1016ff2a824634360e3efd6100fafa0370bd00d877ab2",
+      "far_shift_degrees": [
+        -15.0,
+        10.0,
+        -10.0
+      ],
+      "far_tap_vector": [
+        -6,
+        4,
+        -4
+      ],
+      "fixed_dc_maximum_loading_ratio": 1.0000000000000004,
+      "fixed_dc_objective": 115940.37743435934,
+      "fixed_dc_relative_improvement": 0.07279903720375416,
+      "generation_change_mw": [
+        328.3484093855259,
+        0.0,
+        0.0,
+        -40.36142297588781,
+        0.0,
+        -569.8285760285064,
+        0.0,
+        187.63557602850182,
+        0.0,
+        94.20601359036243
+      ],
+      "hop_radius": 4,
+      "load_scale": 0.9,
+      "profile_id": "g32_r4_s0.900_a1.250",
+      "pst_branch_indices": [
+        1,
+        2,
+        25
+      ],
+      "pst_endpoints": [
+        [
+          1,
+          39
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          16,
+          17
+        ]
+      ],
+      "redistribution_amplitude": 1.25,
+      "source_generator_bus": 32,
+      "source_generator_linear_cost": 24.804734,
+      "target_bus_set": [
+        4,
+        7,
+        12,
+        15,
+        31
+      ],
+      "three_pst_continuous_dc_objective": 115925.56254600862,
+      "three_pst_continuous_relative_improvement": 0.07291751515808277,
+      "three_pst_continuous_shifts_degrees": [
+        [
+          1,
+          -14.999999999999998
+        ],
+        [
+          2,
+          10.638384078830727
+        ],
+        [
+          25,
+          -13.000985414233778
+        ]
+      ],
+      "zero_dc_maximum_loading_ratio": 1.0,
+      "zero_dc_objective": 125043.41786348798
+    }
+  ],
+  "runtime_seconds": 2.5869569168426096,
+  "schema_version": "case39_pst3_13tap_dc_admission_v1",
+  "scientific_scope": "TRAINING_ONLY_DC_CASE_DESIGN_NOT_AC_NOT_OPTIMIZATION_TRUTH",
+  "status": "GO_PREREGISTER_ORIGINAL_AC",
+  "strict_root_call_count": 0,
+  "target_set_count": 21
+}

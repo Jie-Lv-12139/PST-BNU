@@ -7001,3 +7001,28 @@ authorize a separately frozen original-AC screen, but no DC tap, objective,
 bound, or state may enter the unchanged Clarabel Kocuk root or Luo master.
 Until AC, strict-root, integrated, and nonenumeration certificates pass, the
 case is `PARTIAL / NOT COMPLETE`.
+
+The executed DC screen retains eleven passing candidates without expanding
+\(\mathcal K\). The top six satisfy
+\[
+0.07280\le
+\frac{Q_{\rm DC}(0)-Q_{\rm DC}(k)}{|Q_{\rm DC}(0)|}
+\le0.16454.
+\]
+This is a strong prior, not an AC or optimization certificate.
+
+The separately frozen original-AC gate admits only the first three DC-ranked
+profiles. For each profile \(p\), let \(U_{p,0}\) and \(L_{p,0}\) be the best
+physical zero-tap incumbent and strongest solver lower bound, and let
+\(U_{p,F}\) be the best physical far-tap incumbent. A row passes only if an
+inward tap is also physical and
+\[
+\frac{U_{p,0}-U_{p,F}}{|U_{p,0}|}\ge0.05,\qquad
+\frac{L_{p,0}-U_{p,F}}{|U_{p,0}|}\ge0.01,
+\]
+with zero/far solver gaps at most \(0.02\), far loading at least \(0.8\),
+and \(\|k_F\|_\infty\ge4\). The generation-transfer and branch-flow gates
+must also pass. A positive row releases only its load multipliers and
+three-branch placement to a separately registered factor-only order-two
+root; \(k_F\), all objectives, bounds, and AC states remain screened
+training data.

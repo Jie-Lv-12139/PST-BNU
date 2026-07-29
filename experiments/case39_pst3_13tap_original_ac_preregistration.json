@@ -1,0 +1,227 @@
+{
+  "schema_version": "case39_pst3_13tap_original_ac_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC_SCREEN",
+  "research_question": "Do the three strongest preregistered case39 DC rows retain a physical, economically material 10-degree congestion-transfer mechanism in the independent original nonconvex AC model?",
+  "design_scope": {
+    "training_only": true,
+    "selection_rule": "Use exactly the first three rows under the frozen DC candidate ranking. No profile, placement, or tap replacement is allowed after observing AC.",
+    "what_a_positive_row_adds": "A strong physical prior for a separate factor-and-placement-only unchanged Clarabel order-two compatibility root on an independent 39-bus, three-PST, 13-position case.",
+    "what_is_not_claimed": "This is not independent B1 truth, a Kocuk spatial certificate, a Luo decomposition, an integrated closure, or evidence of nonenumeration."
+  },
+  "network": {
+    "case": "pglib_opf_case39_epri",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case39_epri.m",
+    "source_sha256": "83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b",
+    "bus_count": 39,
+    "branch_count": 46,
+    "cycle_rank": 8,
+    "line_parameters_changed": false,
+    "generator_limits_changed": false,
+    "generator_costs_changed": false,
+    "network_topology_changed": false
+  },
+  "pst": {
+    "count": 3,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 2197,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "selected_training_rows": [
+    {
+      "profile_id": "g39_r1_s0.850_a1.250",
+      "factor_sha256": "e3f0ecfce4c92cd45edf59b165232a66e005202912eac401e5e3f66c459c34fc",
+      "pst_branch_indices": [
+        0,
+        12,
+        35
+      ],
+      "pst_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          22,
+          23
+        ]
+      ],
+      "cycle_projection_minimum_singular_value": 0.3499154014231738,
+      "far_tap_vector": [
+        -4,
+        -1,
+        6
+      ],
+      "inward_tap_vector": [
+        -2,
+        -1,
+        3
+      ],
+      "dc_relative_improvement": 0.16453840399481937
+    },
+    {
+      "profile_id": "g39_r2_s0.850_a1.000",
+      "factor_sha256": "0bb14261a7833f20bf0b53034df008c52ca503f609f20587328beb5ca140b024",
+      "pst_branch_indices": [
+        7,
+        18,
+        39
+      ],
+      "pst_endpoints": [
+        [
+          4,
+          5
+        ],
+        [
+          10,
+          13
+        ],
+        [
+          25,
+          26
+        ]
+      ],
+      "cycle_projection_minimum_singular_value": 0.39508496395652787,
+      "far_tap_vector": [
+        -6,
+        3,
+        -5
+      ],
+      "inward_tap_vector": [
+        -3,
+        2,
+        -3
+      ],
+      "dc_relative_improvement": 0.13100070268183375
+    },
+    {
+      "profile_id": "g32_r4_s0.850_a1.500",
+      "factor_sha256": "1ecd00feb03696528cf142330703023a14749705a321d068eb543f74614578eb",
+      "pst_branch_indices": [
+        1,
+        2,
+        20
+      ],
+      "pst_endpoints": [
+        [
+          1,
+          39
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          12,
+          11
+        ]
+      ],
+      "cycle_projection_minimum_singular_value": 0.264261556174425,
+      "far_tap_vector": [
+        -6,
+        3,
+        6
+      ],
+      "inward_tap_vector": [
+        -3,
+        2,
+        3
+      ],
+      "dc_relative_improvement": 0.09644164703212903
+    }
+  ],
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "relative_gap_tolerance": 0.01,
+    "screen_time_limit_seconds": 180.0,
+    "screen_workers": 3,
+    "screen_threads_per_worker": 1,
+    "confirmation_release_minimum_improvement": 0.03,
+    "maximum_confirmation_profiles": 2,
+    "confirmation_time_limit_seconds": 300.0,
+    "confirmation_workers": 2,
+    "confirmation_threads_per_worker": 2,
+    "physical_tolerance": 1e-06,
+    "maximum_zero_calls": 3,
+    "maximum_far_and_inward_calls": 6,
+    "maximum_confirmation_calls": 4,
+    "maximum_original_ac_calls": 13
+  },
+  "go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "far_tap_original_ac_feasible": true,
+    "inward_tap_original_ac_feasible": true,
+    "minimum_relative_improvement": 0.05,
+    "minimum_certified_relative_advantage": 0.01,
+    "maximum_zero_relative_gap": 0.02,
+    "maximum_far_relative_gap": 0.02,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_nonzero_tap_count": 2,
+    "minimum_far_loading_ratio": 0.8,
+    "minimum_cheap_generation_increase_mw": 100.0,
+    "minimum_expensive_generation_decrease_mw": 100.0,
+    "minimum_top_branch_flow_change_mva": 30.0,
+    "worker_failures": 0
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "At least one matched-confirmed row passes every physical, economic, solver-interval, loading, transfer, and far-tap gate. Release only its factors and placement to a separately frozen unchanged Clarabel order-two root.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "No row passes. Freeze this case39 pressure family and do not run a strict root, M, B2, or finalization.",
+    "tie_break": "Largest certified relative advantage, then largest apparent relative improvement, then profile id."
+  },
+  "information_firewall": {
+    "strict_root_may_run_before_ac_go": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "selected_factors_and_placement_may_enter_separate_root_after_go": true,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_root_or_master": false,
+    "formal_scenarios_must_be_new_and_independently_frozen": true,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_read_training_tap_or_objective_truth": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case39_epri.m",
+      "sha256": "83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b",
+      "role": "unchanged official network"
+    },
+    {
+      "path": "results/experiments/case39_pst3_13tap_dc_admission_v1.json",
+      "sha256": "d84fa6c6eef5a9901b24fce4fd35c9e717a4768fa21f9e57185a118ba5944eb5",
+      "role": "frozen DC admission and ranking"
+    },
+    {
+      "path": "experiments/run_case39_pst3_13tap_original_ac_screen.py",
+      "sha256": "8e5f8719e40304dfbfa99189c60089d02be6f4992b49755f024ee47d0620988c",
+      "role": "frozen original-AC runner"
+    }
+  ]
+}
