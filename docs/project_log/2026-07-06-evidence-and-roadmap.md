@@ -9628,3 +9628,27 @@ large run for a valid decomposition.
   Kocuk--Luo/AC/nonenumeration core evidence. It may not claim B2 agreement,
   four-PST 13-position closure, large-network closure, robust multi-scenario
   closure, or project/manuscript completion.
+
+## 2026-07-30 Case30 Profile-A Final Evidence
+
+- The hash-locked finalizer passes all 13 core checks. The result is
+  `PASS_CASE30_PROFILE_A_CORE_CLOSURE__B2_COMPARATOR_PARTIAL`, artifact
+  SHA-256 `f18e4112...b2f2cee`.
+- The complete core row is now explicit: case30, PST branches `(0,17)` on
+  cycles, two independent 13-position blocks, zero tap cost, selected tap
+  `(4,0)` or ten degrees, interval
+  `[6726.8434870,6727.2211164]`, `0.005613%` gap, strict Luo `PASS`,
+  integrated Kocuk--Luo `PASS`, final spatial `PASS`, selected and zero
+  original AC, and strict benefit above `5%`.
+- Nonenumeration is solver behavior rather than an anchor count:
+  `39/169 = 23.08%` fixed tap vectors are accessed and the Cartesian product
+  is never materialized. The absolute benefit lower bound `354.0643` is
+  `937.60` times the M width.
+- The independent B2 comparator is not hidden or repaired: it remains
+  `PARTIAL_NUMERIC_ERROR` with no incumbent. Hence the paper may use case30 as
+  a complete deterministic realistic-range Kocuk--Luo/AC core row, but may not
+  claim same-factor B2 agreement. Project completion remains false.
+- The joint profile-A evidence suite passes `28/28` tests. Historical source
+  hashes for the immutable M run are verified against freeze commit `2f1b9b5`
+  when later solver development changed the current worktree copy; no old
+  protocol or result artifact is rewritten.

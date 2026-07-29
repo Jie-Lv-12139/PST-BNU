@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -20,10 +21,25 @@ AMENDMENT = (
     / "experiments/case30_13tap_profile_a_deterministic_execution_amendment_v2.json"
 )
 AMENDMENT_SIDECAR = AMENDMENT.with_suffix(".sha256")
+HISTORICAL_FREEZE_COMMIT = "2f1b9b5"
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _historical_sha256(relative_path: str) -> str:
+    blob = subprocess.run(
+        [
+            "git",
+            "show",
+            f"{HISTORICAL_FREEZE_COMMIT}:{relative_path}",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+    ).stdout
+    return hashlib.sha256(blob).hexdigest()
 
 
 class Case30ProfileADeterministicProtocolTests(unittest.TestCase):
@@ -41,7 +57,12 @@ class Case30ProfileADeterministicProtocolTests(unittest.TestCase):
         expected_sidecar = SIDECAR.read_text(encoding="utf-8").split()[0]
         self.assertEqual(_sha256(REGISTRATION), expected_sidecar)
         for item in registration["frozen_inputs"]:
-            self.assertEqual(_sha256(ROOT / item["path"]), item["sha256"])
+            current = _sha256(ROOT / item["path"])
+            if current != item["sha256"]:
+                self.assertEqual(
+                    _historical_sha256(item["path"]),
+                    item["sha256"],
+                )
         amendment = self.amendment
         self.assertEqual(
             amendment["status"], "FROZEN_BEFORE_CORRECTED_EXECUTION"

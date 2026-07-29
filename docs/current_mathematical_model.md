@@ -7513,3 +7513,16 @@ diagnostic-only reference policy. The independent same-factor B2 comparator
 remains `PARTIAL` and cannot be inferred from the core certificate. This
 separation preserves both the positive theorem evidence and the negative
 comparator result without calling the overall project complete.
+
+The executed finalizer verifies every core predicate and records
+\[
+\boxed{
+\texttt{PASS\_CASE30\_PROFILE\_A\_CORE\_CLOSURE}
+}
+\]
+with the suffix `B2_COMPARATOR_PARTIAL`. Accordingly, the admissible
+case-level statement is complete deterministic two-PST, 13-position,
+zero-cost PST optimization with solver-backed Kocuk spatial branching,
+strict Luo aggregation, integrated certification, original-AC value, and
+factorized nonenumeration. The admissible comparator statement remains
+negative: no complete same-factor B2 interval or tap agreement is available.

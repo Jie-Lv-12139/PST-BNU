@@ -1,0 +1,95 @@
+{
+  "b2_boundary_checks": {
+    "factorized_firewall": true,
+    "frozen_partial_status": true,
+    "no_incumbent_or_ac_recovery": true,
+    "no_retry": true
+  },
+  "claim_scope": "COMPLETE_DETERMINISTIC_2PST_13POSITION_KOCUK_LUO_AC_NONENUMERATION_CORE_WITH_PARTIAL_INDEPENDENT_B2_COMPARATOR",
+  "core_case_closed": true,
+  "core_scientific_checks": {
+    "benefit_certificate": true,
+    "diagnostic_only_reference_policy": true,
+    "dual_completeness": true,
+    "factorized_nonenumeration": true,
+    "far_tap": true,
+    "final_spatial_certificate": true,
+    "finite_certified_interval": true,
+    "integrated_kocuk_luo": true,
+    "physical_identity": true,
+    "selected_tap_original_ac": true,
+    "strict_luo": true,
+    "worker_failures_zero": true,
+    "zero_direct_tap_cost": true
+  },
+  "evidence_summary": {
+    "absolute_benefit_lower_bound": 354.0642692822603,
+    "analytical_cartesian_count": 169,
+    "benefit_to_m_width_ratio": 937.5973576648158,
+    "combined_access_fraction": 0.23076923076923078,
+    "combined_tap_access": 39,
+    "final_spatial_certificate_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "m_certificate_width": 0.37762933778321894,
+    "m_gap_percent": 0.005613452140954502,
+    "m_lower_bound": 6726.843487025159,
+    "m_upper_bound": 6727.221116362943,
+    "maximum_phase_shift_degrees": 10.0,
+    "relative_benefit_lower_bound": 0.05,
+    "selected_tap": [
+      4,
+      0
+    ],
+    "strict_luo_status": "PASS"
+  },
+  "independent_b2_comparator": "PARTIAL_NUMERIC_ERROR",
+  "preregistration_path": "experiments/case30_13tap_profile_a_finalizer_preregistration.json",
+  "preregistration_sha256": "c2b3274cbae9f8b318f4d404daa3967ae1c5821051e5bf86a8200620ff19bdf5",
+  "project_complete": false,
+  "publication_boundary": {
+    "may_claim": [
+      "complete deterministic two-PST 13-position Kocuk-Luo core closure on case30 profile A",
+      "strict Luo, integrated Kocuk-Luo, and final spatial certificates",
+      "ten-degree zero-cost PST selection",
+      "original-AC physical feasibility and strictly more than five-percent zero-to-selected value",
+      "benefit more than 937 times the M certificate width",
+      "factorized nonenumeration with 39 of 169 fixed tap vectors accessed"
+    ],
+    "may_not_claim": [
+      "complete or agreeing same-factor B2 comparator",
+      "four-PST 13-position closure",
+      "large-network Kocuk-Luo closure",
+      "distributionally robust multi-scenario profile-A closure",
+      "that every optional Pareto/reference solve succeeded",
+      "project or manuscript completion"
+    ]
+  },
+  "schema_version": "case30_13tap_profile_a_final_v1",
+  "source_artifacts": {
+    "b2_protocol": {
+      "path": "experiments/case30_13tap_profile_a_b2_preregistration.json",
+      "sha256": "a4b4ce0f2c74ca93154ac7c446ea4b1da392fb2ef1b399c2f5c563d99c617a00"
+    },
+    "benefit_certificate": {
+      "path": "results/experiments/case30_13tap_profile_a_benefit_v1.json",
+      "sha256": "95eaa8d6a213e12d1dcc5307e4fa1c95dc16b7470f09b3ea1cc0df7151279c15"
+    },
+    "benefit_protocol": {
+      "path": "experiments/case30_13tap_profile_a_benefit_preregistration.json",
+      "sha256": "d2715924f901e5d858d701943aab742245a333792bf3ed553b4d69bb788d4f3b"
+    },
+    "independent_b2": {
+      "path": "results/experiments/case30_13tap_profile_a_b2_v1.json",
+      "sha256": "69312594a03af5872c42a7d6b49711ca1621351c25a9018a9c051fd86f0f6a2f"
+    },
+    "profile_a_m": {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    "profile_a_protocol": {
+      "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+      "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f"
+    }
+  },
+  "status": "PASS_CASE30_PROFILE_A_CORE_CLOSURE__B2_COMPARATOR_PARTIAL"
+}
