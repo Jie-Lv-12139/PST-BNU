@@ -8547,3 +8547,21 @@ large run for a valid decomposition.
   RTS-24 family is frozen negative; no broader tap or placement search follows.
 - Result JSON/Markdown SHA-256 values are
   `3ff035e0...5347cb / 4cf4ad98...72264`.
+
+## 2026-07-30 RTS-24 AC Threshold Ladder Preregistration
+
+- The scale-1.15 failure is treated as a lossless-DC admission error, not as a
+  reason to search new placements. The follow-up reuses exactly the same six
+  endpoint pairs and changes only the common active-load scale.
+- Scales `(1.000,1.025,1.050,1.075,1.100,1.125,1.140)` and reactive
+  elasticities `(0.5,0)` are frozen. Each scale/elasticity evaluates zero and
+  the six immutable endpoints, for exactly 98 original-AC calls. Scale `1.15`
+  is not repeated.
+- GO requires either exact zero-infeasible/far-physical restoration or at
+  least 5% far-over-physical-zero improvement, plus 85% loading and zero
+  worker failures. GO releases only the already frozen six-point path for the
+  selected endpoint; NO_GO closes this RTS-24 transfer family without adding
+  positions, directions, interpolation, or decomposition runs.
+- Preregistration/runner SHA-256 values are
+  `20d7e300...8b5caa / b48155ad...f1e506`; five active protocol checks pass
+  and the result check is correctly skipped before execution.

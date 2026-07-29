@@ -6392,3 +6392,22 @@ screen does not prove AC restoration. This row is `NO_GO / PARTIAL`; the
 model is unchanged. A follow-up may only bracket the AC feasibility thresholds
 of zero and the six already frozen endpoints. It may not add placements,
 directions, or a tap Cartesian search.
+
+The threshold ladder holds the transfer vector fixed and replaces
+\(\lambda=1.15\) by
+
+\[
+\lambda\in\{1,1.025,1.05,1.075,1.10,1.125,1.14\}.
+\]
+
+For \(\eta\in\{0.5,0\}\), it evaluates zero and the same six far endpoints.
+Let \(F_0(\lambda,\eta)\) and \(F_j(\lambda,\eta)\) denote exact original-AC
+feasibility of zero and endpoint \(j\). Restoration evidence requires
+
+\[
+\neg F_0(\lambda,\eta)\ \land\ F_j(\lambda,\eta),
+\]
+
+where \(\neg F_0\) is accepted only from exact solver `INFEASIBLE`, never from
+a timeout. This remains a case-design threshold test and does not alter or
+invoke the Luo-Kocuk decomposition.
