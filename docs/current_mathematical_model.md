@@ -7178,3 +7178,50 @@ F_{\rm AC}((-4,3))\ \text{unresolved}.
 Because the 10-degree point has no incumbent, the physical admission
 predicate fails before any Kocuk lower-bound question arises. The status is
 `PARTIAL / NO_GO`; neither the 196-anchor root nor a Luo master is released.
+
+## Official case118 API one-PST network-scale gate
+
+The next experiment separates network scale from combinatorial scale. The
+completed case30 row retains the multi-PST, 13-position role. On unchanged
+official `case118_ieee__api`, define only
+\[
+\mathcal E_{118}^{(1)}=(36),\qquad
+\mathcal K_{118}^{(1)}=\{-6,\ldots,6\},\qquad
+\phi(k)=2.5^\circ k,\qquad c_{\rm PST}(k)=0.
+\]
+Branch 36 connects buses \(8\) and \(30\) and lies on a cycle. The registered
+training points are \(k_I=3\) and \(k_F=6\), so the far shift is 15 degrees.
+Their fixed-DC admission signals are
+\[
+\Delta_{\rm DC}(k_I)=0.0503010,\qquad
+\Delta_{\rm DC}(k_F)=0.0959144.
+\]
+They are neither truth nor master inputs.
+
+At zero phase, adding or removing a declared zero-shift PST does not change
+the AC equations. Hence the same-network physical zero incumbent from the
+frozen two-PST screen may be reused only as \(U_{\rm AC}(0)\) and as a warm
+start. It cannot provide a global lower bound. The bounded physical gate is
+\[
+F_{\rm AC}(k_I)=F_{\rm AC}(k_F)=1,\qquad
+\frac{U_{\rm AC}(0)-U_{\rm AC}(k_F)}
+{|U_{\rm AC}(0)|}\ge0.05,
+\]
+together with the registered loading, generation-transfer, branch-flow, and
+worker predicates. Final economic certification remains the responsibility
+of the unchanged Kocuk--Luo lower and upper bounds.
+
+For one selector block of width 13, the order-one perspective root contains
+\[
+N_{\rm anchor}=1+13=14
+\]
+points: one uniform product-simplex point and thirteen \(0.9\)-weighted
+fractional core points. None is a one-hot fixed-tap point. Therefore the
+anchor count is not used as a nonenumeration statistic; the later formal
+certificate must instead show that the Luo algorithm does not evaluate all
+13 fixed-tap recourse vectors. A physical GO releases only the official case
+identity and branch 36 to this unchanged Clarabel root. It does not release
+\(k_I\), \(k_F\), any screened objective, bound, or AC state. Until strict
+root, formal scenario, strict Luo, integrated Kocuk--Luo, original AC,
+benefit, and fixed-tap nonenumeration gates pass, the row remains
+`PARTIAL / NOT COMPLETE`.

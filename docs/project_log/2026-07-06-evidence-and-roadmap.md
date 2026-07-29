@@ -9338,3 +9338,33 @@ large run for a valid decomposition.
   remove case57's far-tap AC admission failure. This official case57 API
   direction is now frozen without a path or alternate-tap fallback. All
   five protocol tests pass.
+
+## 2026-07-30 Official Case118 API One-PST AC Preregistration
+
+- The user-authorized case14 zero-infeasible rule has already been exercised:
+  it found a real far-tap restoration interval, but no overlap with the frozen
+  strict Clarabel root. Case14 therefore remains frozen rather than receiving
+  another interpolation campaign.
+- The next case separates the two publication scale axes. The completed
+  case30 row supplies the multi-PST 13-position combinatorial evidence; this
+  row asks whether an unchanged official 118-bus network can supply a
+  tractable strict and integrated closure.
+- Official `pglib_opf_case118_ieee__api` is unchanged. One zero-cost PST is
+  placed on cycle branch `36` (`8-30`) with 13 positions, `2.5` degrees per
+  position, and range `[-15,15]` degrees. The far and inward AC screen points
+  are `6` and `3`; no tap product or alternate candidate is screened.
+- Cheap DC admission predicts `9.591%` value at the 15-degree far point and
+  `5.030%` at the inward point. The same-network physical zero state from the
+  frozen two-PST artifact is reused exactly as an incumbent and warm start;
+  it supplies no final lower bound or benefit certificate.
+- Two parallel 300-second original-AC calls are authorized. GO requires
+  physical inward and far points, at least 5% apparent incumbent improvement,
+  at least 95% zero and 80% far loading, 100 MW bus-12 displacement and
+  replacement, 10 MVA top-corridor flow change, and zero worker failures.
+- A GO releases only official case identity and branch `36` to a separately
+  frozen unchanged-Clarabel order-one root. Its 14 anchors are one uniform
+  and thirteen fractional core points, not thirteen fixed-tap oracle calls.
+  Formal Luo scenarios, M, B2, and finalization remain closed. The final
+  benefit, strict/integrated, AC, and nonenumeration gates are unchanged;
+  four active protocol tests pass and the pre-run result test is skipped.
+  Status is `PARTIAL / NOT COMPLETE`.

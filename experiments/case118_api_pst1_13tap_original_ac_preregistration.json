@@ -1,0 +1,167 @@
+{
+  "schema_version": "case118_api_pst1_13tap_original_ac_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC_SCREEN",
+  "research_question": "Can the unchanged official 118-bus active-power-increase benchmark provide a physical 15-degree one-PST congestion-transfer mechanism that justifies a 14-anchor strict Kocuk root before any Luo master is run?",
+  "design_scope": {
+    "training_only": true,
+    "why_this_case": "The complete case30 row already supplies the combinatorial 13-position axis, while the missing publication axis is a tractable strict closure on a standard large network. Reducing official case118 API from two PSTs to one changes only the declared first-stage device set and reduces the strict root from 196 to 14 fractional product-simplex anchors.",
+    "what_this_case_adds_if_positive": "Independent 118-bus network-scale evidence, a realistic 13-position zero-cost PST on a cycle, a far physical tap, and a strict-root workload small enough to justify a later solver-backed Luo run.",
+    "what_is_not_claimed": "This screen is not independent B1 truth, a Kocuk spatial certificate, a Luo decomposition, an integrated closure, a certified economic benefit, or a nonenumeration certificate."
+  },
+  "network": {
+    "case": "pglib_opf_case118_ieee__api",
+    "benchmark_group": "Active Power Increase",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+    "source_sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+    "git_blob_sha": "7854b691ef25a3e15072a070566cac00ffefcbc0",
+    "bus_count": 118,
+    "branch_count": 186,
+    "cycle_rank": 69,
+    "project_side_load_change": false,
+    "project_side_line_change": false,
+    "project_side_generator_limit_change": false,
+    "project_side_generator_cost_change": false,
+    "project_side_topology_change": false
+  },
+  "pst": {
+    "count": 1,
+    "branch_index": 36,
+    "branch_endpoints": [
+      8,
+      30
+    ],
+    "branch_rating_mva": 580.0,
+    "placement_provenance": "Deterministic one-PST continuous-DC value ranking over eligible cycle branches on the unchanged official case, followed by registered 2.5-degree quantization. Only case identity and branch placement may survive the screen firewall.",
+    "positions": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "far_tap": 6,
+    "inward_tap": 3,
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 13,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "dc_design_evidence": {
+    "role": "cheap case-design discriminator only",
+    "zero_dc_objective": 234168.63440067804,
+    "zero_dc_maximum_loading_ratio": 1.0000000000000002,
+    "all_cycle_dc_objective": 173352.8235378802,
+    "all_cycle_relative_improvement": 0.2597094654390731,
+    "far_dc_objective": 211708.4985752136,
+    "far_relative_improvement": 0.09591436480358707,
+    "far_dc_maximum_loading_ratio": 1.0000000000000002,
+    "inward_dc_objective": 222389.71019733744,
+    "inward_relative_improvement": 0.05030103298627982,
+    "inward_dc_maximum_loading_ratio": 1.0000000000000002,
+    "screened_dc_tap_objective_or_state_may_enter_root_or_master": false
+  },
+  "zero_reference": {
+    "path": "results/experiments/case118_api_pst2_13tap_original_ac_screen_v1.json",
+    "sha256": "20fb910a585524004d594bd94181eef9d7b2c4dcc09d9f2e4fdf3ff313f0335b",
+    "reason_reuse_is_exact": "At zero phase shift, the AC equations and feasible state do not depend on how many declared PST devices are attached to those unchanged branches.",
+    "role": "physical incumbent and warm start only",
+    "may_supply_global_lower_bound": false,
+    "may_supply_final_benefit_certificate": false
+  },
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "relative_gap_tolerance": 0.01,
+    "time_limit_seconds": 300.0,
+    "parallel_workers": 2,
+    "threads_per_worker": 2,
+    "physical_tolerance": 1e-06,
+    "maximum_new_original_ac_calls": 2,
+    "reused_zero_reference_calls": 1
+  },
+  "go_gate": {
+    "zero_reference_original_ac_feasible": true,
+    "far_tap_original_ac_feasible": true,
+    "inward_tap_original_ac_feasible": true,
+    "minimum_apparent_relative_improvement": 0.05,
+    "benefit_certification_deferred_to_kocuk_luo": true,
+    "minimum_zero_loading_ratio": 0.95,
+    "minimum_far_loading_ratio": 0.8,
+    "minimum_expensive_bus12_decrease_mw": 100.0,
+    "minimum_replacement_generation_increase_mw": 100.0,
+    "minimum_top_branch_flow_change_mva": 10.0,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "worker_failures": 0
+  },
+  "future_root_metadata_only": {
+    "solver": "Clarabel through the already validated perspective SOCP path",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "selector_width": 13,
+    "selector_block_sizes": [
+      13
+    ],
+    "expected_anchor_count": 14,
+    "formula": "1 + 13",
+    "uniform_anchor_count": 1,
+    "fractional_core_anchor_count": 13,
+    "pure_fixed_tap_anchor_count": 0,
+    "full_tap_product_size": 13,
+    "anchor_count_is_not_a_nonenumeration_metric": true,
+    "root_may_run_before_ac_go": false
+  },
+  "decision_rule": {
+    "GO_ORDER1_ROOT_PREREGISTRATION": "Both new AC calls are physical and every preregistered mechanism gate passes. Release only unchanged case identity and branch 36 to a separate factor-only Clarabel root.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "Any gate fails. Freeze this one-PST official case118 API attempt and do not run a strict root, M, B2, or finalizer."
+  },
+  "information_firewall": {
+    "strict_root_may_run_before_ac_go": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "selected_case_identity_and_placement_may_enter_separate_root_after_go": true,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_root_or_master": false,
+    "formal_scenarios_must_be_new_and_independently_frozen": true,
+    "formal_m_must_not_visit_all_13_fixed_taps": true,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_read_training_tap_or_objective_truth": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "role": "unchanged official active-power-increase network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "ed0e4a45e0a96b7fd5d6e62c4b2131578aab4a1c65a8294f28d82e90ac13f6e1",
+      "role": "version and source-integrity manifest"
+    },
+    {
+      "path": "results/experiments/case118_api_pst2_13tap_original_ac_screen_v1.json",
+      "sha256": "20fb910a585524004d594bd94181eef9d7b2c4dcc09d9f2e4fdf3ff313f0335b",
+      "role": "same-network physical zero-phase incumbent"
+    },
+    {
+      "path": "experiments/run_case118_api_pst1_13tap_original_ac_screen.py",
+      "sha256": "99bd9fd1472d94ac7f213e4299666723622962f6b11715c65c046e6d7b760633",
+      "role": "frozen original-AC runner"
+    }
+  ]
+}
