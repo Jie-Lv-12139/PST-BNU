@@ -7389,3 +7389,19 @@ and the shifted row remains below its anchor primal value within \(10^{-6}\)
 relative tolerance. A pass authorizes only an independently frozen formal
 scenario set. It does not instantiate the Luo master or claim spatial,
 integrated, AC, benefit, or nonenumeration closure.
+
+The executed order-two run terminates before completing \(\mathcal A_2\):
+\[
+\exists a\in\mathcal A_2:
+\operatorname{Solve}_{\rm Clarabel}(a)=\texttt{SolverError}.
+\]
+Consequently
+\[
+N_{\rm cut}\ne196,\qquad Q_{\rm floor}^{(2)}\notin\mathbb R,
+\qquad G_{\rm root}^{(2)}=0.
+\]
+This failure precedes any absolute-or-relative dual-quality audit; unlike the
+order-one warning, there is no generated row whose validity can be recovered
+by scale normalization. Under the frozen no-fallback architecture, formal
+scenarios and the Luo master remain forbidden. The case118 row is therefore
+`PARTIAL / NO_GO`, despite its positive physical and order-one evidence.

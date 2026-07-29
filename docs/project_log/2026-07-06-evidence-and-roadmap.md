@@ -9489,3 +9489,20 @@ large run for a valid decomposition.
   and fixed-tap Cartesian expansion remain forbidden. Three active protocol
   tests pass; the result test is skipped. Status remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case118 Two-PST Order-Two Root Result
+
+- The complete interaction run stops after `110.70 s` when default Clarabel
+  raises `SolverError` on an order-two anchor. The failure occurs before a
+  complete 196-cut pool or finite order-two floor is formed.
+- This is not the scale-aware quality issue from order one: the solver fails
+  before a cut can be certified. Structural and scale-aware dual gates both
+  fail, while no screened tap or fixed-tap oracle is used.
+- The frozen result is `NO_GO / PARTIAL`, SHA-256
+  `1b80da2bab76496269e1993a3791d048fa7369b6e6064f9517f3095303a32db1`.
+  No alternate profile, solver, fallback, formal scenario, M, B2, or
+  finalizer is run. All four protocol tests pass.
+- The evidence boundary is now precise: official 118-bus case data support a
+  real two-PST far-tap AC mechanism and a healthy complete order-one conic
+  root, but not the frozen complete order-two interaction path. It cannot be
+  reported as a large-system Kocuk-Luo closure.
