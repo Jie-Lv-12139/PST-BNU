@@ -8590,3 +8590,20 @@ large run for a valid decomposition.
   the five missing path points need new AC solves.
 - Result JSON/Markdown SHA-256 values are
   `c994c4f9...9a86cb / 8891809c...f053`.
+
+## 2026-07-30 RTS-24 Directional Path AC Preregistration
+
+- The threshold-selected identity is frozen without reranking:
+  branches `(3,23)`, scale `1.025`, reactive elasticity `0.5`, and endpoint
+  `(6,4)`. The path is exactly
+  `(1,1),(2,1),(3,2),(4,3),(5,3),(6,4)`.
+- The threshold artifact already contains the exact-infeasible zero and
+  physical endpoint. Only the five missing path points are solved, so this is
+  a targeted scientific completion rather than a repeated seven-call screen.
+- GO requires a physical point of at least 10 degrees and either no physical
+  near point or at least 2% far-over-near objective advantage, with 85%
+  loading and zero worker failures. GO releases one separately frozen
+  unchanged-Clarabel order-two root only; M remains closed.
+- Preregistration/runner SHA-256 values are
+  `3fe3d053...a3b62e / 81067364...d3e94`; four active protocol checks pass and
+  the result check is correctly skipped before execution.

@@ -6431,3 +6431,16 @@ predeclared directional path
 
 to show that every physical near point is absent or economically dominated.
 Only after that check may the unchanged order-two Kocuk root be tested.
+
+The directional completion inherits the immutable zero and \((6,4)\) endpoint
+rows and solves only the five missing points. Let
+
+\[
+Q_N=\min_{\|k\|_\infty<4,\ k\in\mathcal P}Q_{\rm AC}(k),\qquad
+Q_F=\min_{\|k\|_\infty\ge4,\ k\in\mathcal P}Q_{\rm AC}(k),
+\]
+
+where \(\mathcal P\) is the six-point frozen path and an empty minimum is
+\(+\infty\). The path passes when \(Q_F<+\infty\), branch loading is at least
+85%, and either \(Q_N=+\infty\) or
+\((Q_N-Q_F)/|Q_N|\ge0.02\). This is still only an AC admission condition.

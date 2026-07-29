@@ -1,0 +1,177 @@
+{
+  "schema_version": "case24_13tap_directional_path_ac_preregistration_v1",
+  "status": "FROZEN_BEFORE_MISSING_PATH_AC",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "research_question": "On the preselected RTS-24 restoration placement and profile, is the first physically admissible or economically preferred directional tap at least ten degrees, rather than an untested near tap?",
+  "threshold_result": {
+    "path": "results/experiments/case24_13tap_ac_threshold_ladder_v1.json",
+    "sha256": "c994c4f91b7eb1aa86e7c53c1139df35dadc8d8e19d051d9d13657041a9a86cb",
+    "status": "GO_DIRECTIONAL_PATH_AC"
+  },
+  "selected_threshold_candidate": {
+    "candidate_id": "pair_03_23",
+    "pst_branch_indices": [
+      3,
+      23
+    ],
+    "endpoint_tap": [
+      6,
+      4
+    ],
+    "load_scale": 1.025,
+    "reactive_elasticity": 0.5,
+    "admission_mode": "EXACT_ZERO_INFEASIBLE_RESTORATION"
+  },
+  "network": {
+    "case": "pglib_opf_case24_ieee_rts",
+    "source_path": "data/pglib/v23.07/pglib_opf_case24_ieee_rts.m",
+    "source_sha256": "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374",
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false
+  },
+  "pst": {
+    "count": 2,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 169,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "transfer_only_active_factors": [
+    0.9,
+    0.9,
+    1.5182212581344903,
+    1.5182212581344903,
+    1.5182212581344903,
+    1.5182212581344903,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    1.0,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "complete_directional_path": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      6,
+      4
+    ]
+  ],
+  "missing_path_taps": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      3,
+      2
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      5,
+      3
+    ]
+  ],
+  "inherited_rows": {
+    "zero": "Reuse the immutable exact-INFEASIBLE zero row at scale 1.025 and eta 0.5 from the threshold artifact.",
+    "endpoint": "Reuse the immutable original-AC OPTIMAL endpoint row for tap (6,4) from the threshold artifact.",
+    "new_solver_calls": 5
+  },
+  "solver": {
+    "original_ac_solver": "Gurobi nonconvex fixed-tap ACOPF",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 90.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "maximum_new_ac_calls": 5
+  },
+  "go_gate": {
+    "far_tap_minimum_index": 4,
+    "minimum_far_over_zero_benefit": 0.05,
+    "minimum_far_over_near_advantage": 0.02,
+    "minimum_far_loading_ratio": 0.85,
+    "candidate_pass": "Inherited zero remains exact INFEASIBLE; at least one path point with infinity norm at least four is physical; and either no near point is physical or the best far objective beats the best physical near objective by at least two percent.",
+    "unresolved_status_rule": "No timeout, missing incumbent, numerical status, or worker failure is treated as physical or infeasible evidence."
+  },
+  "decision_rule": {
+    "GO_STRICT_ORDER2_ROOT": "The complete path passes with zero worker failures. Only this fixed placement and case profile may enter one separately preregistered unchanged-Clarabel order-two root compatibility solve.",
+    "NO_GO": "The complete path fails. Close this RTS-24 family; do not add taps, placements, scale interpolation, order-two root, M, B2, formal scenario, or finalizer."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "new_placements_directions_or_scales_may_be_added": false,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case24_13tap_directional_path_ac.py",
+      "sha256": "81067364e119809ac570bd53e44f1201b0cfa4583c60cf7e3d62778c5dad3e94"
+    },
+    {
+      "path": "experiments/run_case24_13tap_restoration_ac_funnel.py",
+      "sha256": "2fd7dbe2f9e85c26a9d6d91c2d6125040571d91502a2c6c6a940ab60a58aee6c"
+    },
+    {
+      "path": "results/experiments/case24_13tap_ac_threshold_ladder_v1.json",
+      "sha256": "c994c4f91b7eb1aa86e7c53c1139df35dadc8d8e19d051d9d13657041a9a86cb"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case24_ieee_rts.m",
+      "sha256": "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ]
+}
