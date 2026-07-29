@@ -14,6 +14,9 @@ RESULT = (
     / "experiments"
     / "case14_13tap_targeted_pq_order2_root_training_v1.json"
 )
+RESULT_SHA256 = (
+    "26d6bfd13a2d575c4a4b647c1267ff09745520c0fad85b7add9e875d0f3f3d06"
+)
 
 
 class Case14TargetedPQOrder2RootProtocolTests(unittest.TestCase):
@@ -96,17 +99,22 @@ class Case14TargetedPQOrder2RootProtocolTests(unittest.TestCase):
             self.skipTest("targeted P/Q order-two root has not run")
         result = json.loads(RESULT.read_text(encoding="utf-8"))
         self.assertEqual(
+            hashlib.sha256(RESULT.read_bytes()).hexdigest(),
+            RESULT_SHA256,
+        )
+        self.assertEqual(
             result["status"],
             "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
         )
-        self.assertIn(
-            result["screen_result"],
-            {"GO_FORMAL_SCENARIO_PREREGISTRATION", "NO_GO"},
+        self.assertEqual(result["screen_result"], "NO_GO")
+        self.assertEqual(result["floor"]["status"], "SOLVER_FAILURE")
+        self.assertEqual(
+            result["floor"]["failure_type"],
+            "PerspectiveSolverFailure",
         )
-        if result["screen_result"] == "GO_FORMAL_SCENARIO_PREREGISTRATION":
-            self.assertTrue(result["structural_pass"])
-            self.assertTrue(result["strict_dual_pass"])
-            self.assertTrue(result["noncartesian_pass"])
+        self.assertFalse(result["structural_pass"])
+        self.assertFalse(result["strict_dual_pass"])
+        self.assertFalse(result["noncartesian_pass"])
 
 
 if __name__ == "__main__":

@@ -8912,3 +8912,24 @@ large run for a valid decomposition.
   factor-only formal scenario set. M, B2, formal AC truth, and finalization
   remain closed. Four active protocol checks pass; current status is
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Targeted-P/Q Order-2 Root Result
+
+- The sole frozen order-two gate returns `PerspectiveSolverFailure` after
+  `9.69 s`; the wrapped cause is a default-Clarabel `SolverError`. No finite
+  floor, complete 1067-anchor pool, or dual-gap certificate is produced.
+- Consequently structural, strict-dual, and noncartesian-result gates all
+  fail. The factor-only firewall is respected: the root receives no screened
+  tap, objective, bound, AC state, or master incumbent.
+- The result is `NO_GO / PARTIAL`, despite the preceding physical GO. No
+  fallback, alternate profile, solver replacement, weakened threshold,
+  formal scenario, M, B2, or finalizer is authorized. This is not a
+  Kocuk-Luo closure.
+- The case-design conclusion is now sharper: allowing zero infeasibility does
+  expose a real case14 AC-restoration interval with a far economic advantage,
+  but that interval still does not overlap the frozen strict order-two conic
+  compatibility region. Repeating contrast interpolation cannot fix a solver
+  failure that occurs before the floor is formed.
+- Result SHA-256 is
+  `26d6bfd13a2d575c4a4b647c1267ff09745520c0fad85b7add9e875d0f3f3d06`.
+  Status remains `PARTIAL / NOT COMPLETE`.

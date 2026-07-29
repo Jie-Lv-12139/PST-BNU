@@ -6762,3 +6762,19 @@ The core weight remains \(0.9\), interaction order remains two, and no
 fallback or alternative numerical profile is allowed. Even a passing root
 only authorizes an independent formal scenario preregistration; it is not a
 strict Luo or integrated Kocuk-Luo closure.
+
+For the selected factor-only row, default Clarabel terminates with
+`PerspectiveSolverFailure` before constructing a finite floor. Hence
+\[
+N_{\rm anchor}^{\rm completed}\ne1067,\qquad
+Q_{\rm floor}\notin\mathbb R,
+\]
+and neither structural coverage nor the \(10^{-4}\) dual criterion is
+certified. The physical AC predicate and order-two compatibility predicate
+are therefore not jointly satisfied:
+\[
+G_{\rm AC}=1,\qquad G_{\rm root}=0.
+\]
+No fallback term, alternate solver, numerical profile, or relaxed tolerance
+is inserted. The candidate remains `PARTIAL / NO_GO`, and the Luo master is
+not instantiated from it.

@@ -1,0 +1,65 @@
+{
+  "algorithm": {
+    "anchor_interaction_order": 2,
+    "core_weight": 0.9,
+    "fallback_allowed": false,
+    "function": "build_matpower_perspective_root_floor",
+    "implementation": "pure_factorized_kocuk_luo_v4",
+    "maximum_dual_objective_gap": 0.0001,
+    "new_cut_family_allowed": false,
+    "numerical_profile": "default",
+    "profile_change_allowed": false,
+    "solver": "CLARABEL",
+    "solver_change_allowed": false,
+    "threshold_weakening_allowed": false
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "factor_only_profile": {
+    "allowed_fields": [
+      "active_load_multipliers",
+      "reactive_load_multipliers",
+      "pst_branch_indices"
+    ],
+    "forbidden_fields": [
+      "screened tap truth",
+      "screened objective",
+      "AC state",
+      "master bound",
+      "master incumbent"
+    ],
+    "path": "experiments/case14_13tap_targeted_pq_root_profile_v1.json",
+    "profile_name": "targeted_fine_a1.02775_t0.25",
+    "pst_branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "sha256": "0eeb9273d93249ba5568efac346d1bff26560d10127716248c637fe44da864e5"
+  },
+  "floor": {
+    "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+    "cause_type": "SolverError",
+    "failure_message": "perspective SOCP solver failed",
+    "failure_type": "PerspectiveSolverFailure",
+    "status": "SOLVER_FAILURE",
+    "wall_seconds": 9.6928733328823
+  },
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_materialized": false,
+    "formal_ac_truth_opened": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "master_received_training_truth": false,
+    "training_only": true
+  },
+  "noncartesian_pass": false,
+  "preregistration": "experiments/case14_13tap_targeted_pq_order2_root_preregistration.json",
+  "preregistration_sha256": "3569b3646b8cf10a747c4483cd2b87e839b2f1932c5eebc2c959f72e122d4ad7",
+  "schema_version": "case14_13tap_targeted_pq_order2_root_training_v1",
+  "screen_result": "NO_GO",
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "strict_dual_pass": false,
+  "structural_pass": false
+}
