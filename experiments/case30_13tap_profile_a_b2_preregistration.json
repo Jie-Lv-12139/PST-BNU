@@ -1,0 +1,124 @@
+{
+  "schema_version": "case30_13tap_profile_a_b2_preregistration_v1",
+  "status": "FROZEN_BEFORE_INDEPENDENT_B2",
+  "scientific_question": "On the exact case30 profile-A factor already used by the solver-backed M row, can the independent factorized B2 comparator return a physical finite interval without reading any M tap, bound, cut, state, or Cartesian truth?",
+  "claim_scope": "SAME_FACTOR_INDEPENDENT_B2_COMPARATOR_ONLY",
+  "runner": {
+    "path": "experiments/run_case30_13tap_profile_a_b2.py",
+    "sha256": "048e963e0b6fbf7c2ebe3e2553302caedcfebf5fc80c8f3ae40b6ef3bf427a19"
+  },
+  "scenario_source": {
+    "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+    "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f"
+  },
+  "scenario_identity": {
+    "case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [
+      0,
+      17
+    ],
+    "pst_count": 2,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "scenario_name": "congestion_profile_a",
+    "scenario_role": "INTEGRATION",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "scenario_set_fingerprint": "a278b8a3e21dd6c7bc9bfbd04b3224fd87fa784986ab7edf52e27ebebc63c401",
+    "nominal_probability": 1.0,
+    "total_variation_radius": 0.0
+  },
+  "solver_budget": {
+    "threads": 4,
+    "pobbt_time_limit_seconds": 1800.0,
+    "misocp_time_limit_seconds": 3600.0,
+    "ac_recovery_time_limit_seconds": 1200.0,
+    "relative_gap_tolerance": 0.02,
+    "numeric_focus": 3,
+    "solver_architecture": "existing factorized B2 with reusable Gurobi-native pOBBT and Gurobi MISOCP/original-AC recovery"
+  },
+  "scientific_acceptance": {
+    "hard_gates": [
+      "B2 method row PASS",
+      "finite ordered B2 interval",
+      "B2 relative gap at most 2 percent",
+      "B2-selected tap original-AC physical with residual and violation at most 1e-6",
+      "factorized 26-binary selector",
+      "169-point Cartesian product not materialized or read",
+      "zero direct tap cost",
+      "zero worker failures"
+    ],
+    "physical_tolerance": 1e-06,
+    "selector_binary_count": 26,
+    "analytical_cartesian_count": 169,
+    "far_tap_policy": "diagnostic_only",
+    "perspective_obbt_failure_count_policy": "diagnostic_only",
+    "success_status": "PASS_CASE30_PROFILE_A_INDEPENDENT_B2",
+    "failure_status": "PARTIAL_CASE30_PROFILE_A_INDEPENDENT_B2"
+  },
+  "information_firewall": {
+    "allowed_inputs": [
+      "public immutable case30 network",
+      "frozen PST placement (0,17)",
+      "two independent 13-position selector blocks",
+      "frozen profile-A factor row",
+      "the existing B2 formulation and registered resource settings"
+    ],
+    "forbidden_inputs": [
+      "case30_13tap_profile_a_deterministic_m_v1.json",
+      "the M-selected tap",
+      "any M lower or upper bound",
+      "any M cut, spatial partition, checkpoint, or AC state",
+      "any exhaustive list or objective table for the 169 tap vectors",
+      "any warm start derived from M"
+    ],
+    "enforcement": "The runner reconstructs the factor from the preregistered profile-A source and never imports or parses the M result artifact."
+  },
+  "frozen_inputs": [
+    {
+      "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+      "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f"
+    },
+    {
+      "path": "experiments/case30_13tap_profile_a_deterministic_execution_amendment_v2.json",
+      "sha256": "2d985ae319beb938a23361edf83a362aee1d53b5ca16963116d949299bdaac53"
+    },
+    {
+      "path": "experiments/run_case30_13tap_profile_a_deterministic_m.py",
+      "sha256": "e6def7928760c2ebf33b4250ff16dc7e96bb3a8dfdaf388f868d55e20c93f289"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "4ae77e0e9c7b54adb4d10b5a1c3c908c9ec1c27ab133b1fbffc03b7ed5cca92b"
+    }
+  ],
+  "output": {
+    "path": "results/experiments/case30_13tap_profile_a_b2_v1.json",
+    "overwrite": false
+  },
+  "stop_rule": "Run exactly once. Do not retune, retry, replace the factor, inject the M point, or weaken a failed gate. A failure is PARTIAL and leaves the existing M evidence unchanged.",
+  "case_closed_by_this_artifact": false,
+  "project_complete": false
+}

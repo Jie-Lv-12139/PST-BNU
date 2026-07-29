@@ -7405,3 +7405,68 @@ order-one warning, there is no generated row whose validity can be recovered
 by scale normalization. Under the frozen no-fallback architecture, formal
 scenarios and the Luo master remain forbidden. The case118 row is therefore
 `PARTIAL / NO_GO`, despite its positive physical and order-one evidence.
+
+## Case30 profile-A publication closure boundary
+
+The current highest-value positive row is the already frozen deterministic
+case30 profile-A model
+\[
+\mathcal E_{\rm PST}=(0,17),\qquad
+\mathcal K=\{-6,\ldots,6\}^2,\qquad
+\phi_d=2.5^\circ k_d,\qquad c_{\rm PST}(k)=0.
+\]
+Both PST branches lie on cycles. The first stage remains two separate
+13-level one-hot blocks with 26 binaries; the \(13^2=169\) Cartesian product
+is analytical only. The selected first-stage vector is \(k^M=(4,0)\), and it
+enters the unchanged second-stage AC and conic recourse equations through the
+phase-shift terms.
+
+The immutable M artifact establishes
+\[
+\begin{aligned}
+[L_M,U_M]&=[6726.843487,\ 6727.221116],\\
+g_M&=0.005613\%,\qquad
+N_{\rm access}=39<169,\\
+\text{strict Luo}&=\text{PASS},\\
+\text{integrated Kocuk--Luo}&=\text{PASS},\\
+\text{final spatial certificate}&=\text{PASS},\\
+\text{selected-tap original AC}&=\text{PASS}.
+\end{aligned}
+\]
+It has zero missing dual leaves, zero scenario-worker failures, and no
+Cartesian truth input. Its publication wrapper is `PARTIAL` solely because
+two optional partition-reference constructions failed. Accepted baseline,
+fractional, Pareto, leaf-dual, and CGLP rows remain individually certified.
+Consistent with the frozen profile-A protocol and the later user-approved
+gate, unavailable reference strengthening and Pareto row count are diagnostic;
+they do not invalidate the certified lower and upper bounds.
+
+The independent B2 comparator is now frozen on exactly the same physical
+factor, but its information set excludes \(k^M,L_M,U_M\), every M cut and
+partition, all M AC states, and all 169-point truth tables. It solves the
+existing factorized pOBBT-MISOCP model
+\[
+\min_{y,x}\ Q_{B2}(x,y)
+\quad\text{s.t.}\quad
+\sum_{\ell=-6}^{6}y_{d\ell}=1,\quad
+y_{d\ell}\in\{0,1\},
+\]
+with the unchanged profile-A recourse relaxation. Comparator passage requires
+a finite ordered interval with relative gap at most \(0.02\), original-AC
+feasibility of its own selected tap, 26 factorized binaries, no Cartesian
+materialization, zero tap cost, and zero worker failures.
+
+After B2, the remaining physical-value test is a post-M zero-tap objective
+ceiling certificate. It may read the completed M tap and selected-tap AC upper
+bound only after optimization. For a preregistered relative benefit
+\(\beta\), zero-tap infeasibility under
+\[
+J_{\rm AC}(0)\le \frac{U_{\rm AC}(k^M)}{1-\beta}
+\]
+proves
+\[
+\frac{J_{\rm AC}(0)-U_{\rm AC}(k^M)}{J_{\rm AC}(0)}>\beta.
+\]
+Choosing and freezing \(\beta\) precedes that AC solve. Closure additionally
+requires this certified benefit to exceed \(U_M-L_M\); no M rerun or
+post-result selector change is permitted.

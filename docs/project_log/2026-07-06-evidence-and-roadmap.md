@@ -9506,3 +9506,46 @@ large run for a valid decomposition.
   real two-PST far-tap AC mechanism and a healthy complete order-one conic
   root, but not the frozen complete order-two interaction path. It cannot be
   reported as a large-system Kocuk-Luo closure.
+
+## 2026-07-30 Case30 Profile-A Publication-Gap Audit
+
+- The negative case14/case118 campaigns are frozen; another network or
+  numerical-profile search is not the highest-value experiment. The existing
+  case30 profile-A row already supplies the missing 13-position algorithmic
+  core on branches `(0,17)`: two independent factorized selector blocks,
+  tap `(4,0)` or ten degrees, strict Luo `PASS`, integrated Kocuk--Luo
+  `PASS`, final spatial certificate `PASS`, `0.005613%` gap, selected-tap
+  original AC `PASS`, and `39/169` combined fixed-tap access.
+- Its raw wrapper is `PARTIAL` solely because two optional partition-reference
+  constructions failed. This is not re-labelled inside the immutable result.
+  The profile-A preregistration already states that Pareto-row count is
+  diagnostic only, and the later project-wide solver policy likewise does not
+  make an unavailable strengthening row a correctness failure. All accepted
+  rows retain their solver-backed dual and CGLP certificates.
+- The remaining publication evidence is therefore narrow: an independent B2
+  comparator on the identical factor, followed by a zero-versus-selected
+  original-AC benefit certificate. Re-running M, opening a new case, or tuning
+  the selector would spend compute on a secondary issue.
+
+## 2026-07-30 Case30 Profile-A Independent B2 Preregistration
+
+- The new B2 protocol reads only the public case30 network, frozen branches
+  `(0,17)`, two 13-position domains at `2.5` degrees per step, and the frozen
+  profile-A factor. It may not read the completed M artifact, selected tap,
+  bounds, cuts, spatial partition, checkpoint, AC state, or any Cartesian
+  truth.
+- The existing factorized B2 model is unchanged. Gurobi-native reusable pOBBT,
+  the factorized 26-binary MISOCP, and original-AC recovery receive four
+  cores, respective limits of `1800/3600/1200` seconds, `NumericFocus=3`,
+  and a two-percent comparator gap. The 169-point product is analytical only
+  and is never materialized.
+- PASS requires a finite ordered interval within two percent, a physical
+  selected-tap AC row, factorized selector identity, zero tap cost, and zero
+  worker failures. B2 far-tap choice and pOBBT failure count are diagnostics,
+  not changes to the M theorem. A failed run remains `PARTIAL` and may not be
+  retried or retuned.
+- The frozen protocol is
+  `experiments/case30_13tap_profile_a_b2_preregistration.json`. Four protocol
+  tests cover hashes, physical/scenario identity, factorization, and the M
+  information firewall. Case and project completion remain false before
+  execution and post-B2 benefit finalization.
