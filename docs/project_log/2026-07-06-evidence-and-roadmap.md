@@ -9596,3 +9596,35 @@ large run for a valid decomposition.
   `experiments/run_case30_13tap_profile_a_benefit_certificate.py`.
   Four protocol tests pass. This artifact can establish physical value but
   does not retroactively make the independent B2 comparator complete.
+
+## 2026-07-30 Case30 Profile-A Benefit Result
+
+- The single frozen zero-tap ceiling solve terminates
+  `OBJECTIVE_CEILING_SET_INFEASIBLE` in `1.01 s`; there is no fallback or
+  second threshold.
+- Therefore zero-tap optimum exceeds `7081.2853856`, while the selected
+  `(4,0)` AC upper bound is `6727.2211164`. The strict relative improvement
+  is above `5%`, and the absolute lower bound `354.0642693` is `937.60` times
+  the `0.3776293` M interval width.
+- All eleven gates pass: zero and selected AC feasibility, strict/integrated
+  Luo--Kocuk, final spatial certificate, ten-degree tap, factorized
+  nonenumeration, zero tap cost, and benefit above both thresholds. The
+  artifact is `PASS_CASE30_PROFILE_A_BENEFIT_CERTIFICATE`, SHA-256
+  `95eaa8d6...1279c15`.
+
+## 2026-07-30 Case30 Profile-A Finalizer Preregistration
+
+- The no-solver finalizer hash-locks the immutable M, benefit, B2, and source
+  protocols. It does not rewrite the raw M `PARTIAL` status. Instead it audits
+  the intended frozen profile-A policy: accepted dual/CGLP, strict Luo,
+  integrated Kocuk--Luo, and final spatial certificates are hard gates, while
+  unavailable optional Pareto/reference strengthening is diagnostic.
+- Core closure additionally requires the exact case identity, ten-degree
+  zero-cost tap, M and AC gaps below `0.5%`, zero missing dual leaves, selected
+  and zero original AC, more than five-percent certified benefit, and at most
+  `50%` access. The independent B2 numerical failure is checked and retained
+  as a separate `PARTIAL` comparator.
+- A passing finalizer may claim complete deterministic two-PST 13-position
+  Kocuk--Luo/AC/nonenumeration core evidence. It may not claim B2 agreement,
+  four-PST 13-position closure, large-network closure, robust multi-scenario
+  closure, or project/manuscript completion.

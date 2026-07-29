@@ -1,0 +1,84 @@
+{
+  "schema_version": "case30_13tap_profile_a_finalizer_preregistration_v1",
+  "status": "FROZEN_BEFORE_FINALIZATION",
+  "scientific_question": "Do the immutable profile-A M and post-M AC-value artifacts jointly close the deterministic two-PST 13-position Kocuk-Luo core under the already frozen diagnostic-only Pareto/reference policy, while preserving the independent B2 numerical failure as a separate partial comparator?",
+  "runner": {
+    "path": "experiments/finalize_case30_13tap_profile_a.py",
+    "sha256": "4a2d72a603bde4ce55fa511a99ffe24d0255407b93767ed4223dd53ce64566c1"
+  },
+  "source_artifacts": {
+    "profile_a_m": {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    "benefit_certificate": {
+      "path": "results/experiments/case30_13tap_profile_a_benefit_v1.json",
+      "sha256": "95eaa8d6a213e12d1dcc5307e4fa1c95dc16b7470f09b3ea1cc0df7151279c15"
+    },
+    "independent_b2": {
+      "path": "results/experiments/case30_13tap_profile_a_b2_v1.json",
+      "sha256": "69312594a03af5872c42a7d6b49711ca1621351c25a9018a9c051fd86f0f6a2f"
+    },
+    "profile_a_protocol": {
+      "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+      "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f"
+    },
+    "benefit_protocol": {
+      "path": "experiments/case30_13tap_profile_a_benefit_preregistration.json",
+      "sha256": "d2715924f901e5d858d701943aab742245a333792bf3ed553b4d69bb788d4f3b"
+    },
+    "b2_protocol": {
+      "path": "experiments/case30_13tap_profile_a_b2_preregistration.json",
+      "sha256": "a4b4ce0f2c74ca93154ac7c446ea4b1da392fb2ef1b399c2f5c563d99c617a00"
+    }
+  },
+  "adjudication_policy": {
+    "maximum_m_gap_percent": 0.5,
+    "maximum_ac_gap_percent": 0.5,
+    "maximum_access_fraction": 0.5,
+    "minimum_relative_benefit": 0.05,
+    "pareto_and_reference_strengthening": "diagnostic_only",
+    "accepted_cut_validity": "strict Luo, dual completeness, CGLP, integrated Kocuk-Luo, and final spatial certificates remain mandatory",
+    "raw_artifact_immutability": "The source M status stays PARTIAL_DETERMINISTIC_M_NO_GO; the finalizer creates a distinct current-policy adjudication and never rewrites source evidence.",
+    "b2_policy": "Independent B2 completion is reported separately and is not inferred from M. Its frozen numerical error remains PARTIAL."
+  },
+  "required_core_gates": [
+    "public case30 with PST branches (0,17) on cycles",
+    "two 13-position 2.5-degree zero-cost first-stage PSTs",
+    "far selected tap at least 10 degrees",
+    "finite M interval with gap at most 0.5 percent",
+    "strict Luo PASS",
+    "integrated Kocuk-Luo PASS",
+    "final spatial certificate PASS with at least three solved nodes",
+    "zero missing dual leaves and no leaf-parametric certificate defect",
+    "selected-tap original AC PASS within 0.5 percent",
+    "factorized nonenumeration with at most 50 percent fixed-tap access",
+    "certified original-AC relative benefit above 5 percent and absolute benefit above M width",
+    "zero worker failures",
+    "raw wrapper's only failed named check is benchmark_method_status caused by optional reference construction"
+  ],
+  "publication_boundary": {
+    "may_claim": [
+      "complete deterministic two-PST 13-position Kocuk-Luo core closure on case30 profile A",
+      "strict Luo, integrated Kocuk-Luo, and final spatial certificates",
+      "ten-degree zero-cost PST selection",
+      "original-AC physical feasibility and strictly more than five-percent zero-to-selected value",
+      "benefit more than 937 times the M certificate width",
+      "factorized nonenumeration with 39 of 169 fixed tap vectors accessed"
+    ],
+    "may_not_claim": [
+      "complete or agreeing same-factor B2 comparator",
+      "four-PST 13-position closure",
+      "large-network Kocuk-Luo closure",
+      "distributionally robust multi-scenario profile-A closure",
+      "that every optional Pareto/reference solve succeeded",
+      "project or manuscript completion"
+    ]
+  },
+  "output": {
+    "path": "results/experiments/case30_13tap_profile_a_final_v1.json",
+    "overwrite": false
+  },
+  "no_solver_execution": true,
+  "project_complete": false
+}

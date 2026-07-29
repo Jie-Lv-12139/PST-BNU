@@ -7483,3 +7483,33 @@ bound is not promoted into the case certificate and no original-AC recovery
 is run. B2 therefore remains `PARTIAL`; no retry or numerical retuning is
 allowed. This does not alter \([L_M,U_M]\) or any Luo--Kocuk certificate, but
 it prevents a claim of complete same-factor B2 comparator agreement.
+
+For the frozen value threshold \(\beta=0.05\), the post-M solve returns
+\[
+\operatorname{Solve}_{\rm AC}
+\left(k=0,\ J\le7081.2853856\right)
+=\texttt{INFEASIBLE}.
+\]
+Since \(U_{\rm AC}(k^M)=6727.2211164\),
+\[
+J_{\rm AC}(0)>
+\frac{U_{\rm AC}(k^M)}{1-0.05}
+\quad\Longrightarrow\quad
+\frac{J_{\rm AC}(0)-U_{\rm AC}(k^M)}
+{J_{\rm AC}(0)}>0.05.
+\]
+The absolute benefit is therefore greater than \(354.0642693\), whereas
+\[
+U_M-L_M=0.3776293.
+\]
+The benefit-to-width ratio exceeds \(937.59\). This establishes material
+original-AC value without using the zero-tap screen as a master input or
+changing any first- or second-stage decision.
+
+The current final adjudication separates two claims. The deterministic
+two-PST 13-position Kocuk--Luo/AC/nonenumeration core is complete when all
+above M and benefit predicates pass under the already frozen
+diagnostic-only reference policy. The independent same-factor B2 comparator
+remains `PARTIAL` and cannot be inferred from the core certificate. This
+separation preserves both the positive theorem evidence and the negative
+comparator result without calling the overall project complete.

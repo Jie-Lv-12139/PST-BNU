@@ -1,0 +1,84 @@
+{
+  "case_closed": false,
+  "certified_benefit": {
+    "absolute_lower_bound": 354.0642692822603,
+    "benefit_to_m_width_ratio": 937.5973576648158,
+    "m_certificate_width": 0.37762933778321894,
+    "proof": "J0 > U_selected/(1-beta) implies (J0-U_selected)/J0 > beta",
+    "relative_lower_bound": 0.05,
+    "selected_ac_upper_bound": 6727.221116362936,
+    "strict_inequality": true,
+    "zero_tap_objective_ceiling": 7081.285385645197
+  },
+  "claim_scope": "POST_M_PROFILE_A_ORIGINAL_AC_VALUE_CERTIFICATE",
+  "diagnostics": {
+    "pareto_rows": 8,
+    "partition_reference_failures": 2,
+    "raw_m_wrapper_status": "PARTIAL_DETERMINISTIC_M_NO_GO"
+  },
+  "information_boundary": {
+    "allowed": [
+      "read-only completed profile-A M tap and certified interval",
+      "read-only selected-tap original-AC feasible upper bound",
+      "read-only pre-M zero-tap physical feasibility row",
+      "one newly solved zero-tap objective-ceiling AC problem"
+    ],
+    "forbidden": [
+      "rerun or alter M",
+      "change the first-stage tap",
+      "inject the certificate into any master or recourse problem",
+      "change a cut, spatial partition, pOBBT row, or solver architecture",
+      "try a second ceiling, fallback, or different numerical profile",
+      "claim a complete B2 comparator"
+    ],
+    "timing": "post-M validation only"
+  },
+  "preregistration_path": "experiments/case30_13tap_profile_a_benefit_preregistration.json",
+  "preregistration_sha256": "d2715924f901e5d858d701943aab742245a333792bf3ed553b4d69bb788d4f3b",
+  "project_complete": false,
+  "schema_version": "case30_13tap_profile_a_benefit_v1",
+  "scientific_checks": {
+    "benefit_exceeds_m_certificate_width": true,
+    "factorized_nonenumeration": true,
+    "far_tap_selection": true,
+    "final_spatial_certificate": true,
+    "integrated_kocuk_luo": true,
+    "relative_benefit_above_five_percent": true,
+    "selected_tap_original_ac_feasible": true,
+    "strict_luo": true,
+    "zero_direct_tap_cost": true,
+    "zero_objective_ceiling_infeasible": true,
+    "zero_tap_prior_original_ac_feasible": true
+  },
+  "selected_tap_vector": [
+    4,
+    0
+  ],
+  "source_artifacts": {
+    "profile_a_m": {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    "profile_a_protocol": {
+      "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+      "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f"
+    },
+    "zero_feasibility": {
+      "path": "results/experiments/pst_13tap_physical_prescreen_v1.json",
+      "sha256": "965b725424841dff82466f64ed1b3585d3325afcc02ae251147206aa204602e7"
+    }
+  },
+  "status": "PASS_CASE30_PROFILE_A_BENEFIT_CERTIFICATE",
+  "wall_seconds": 1.0225754170678556,
+  "zero_ceiling_solve": {
+    "lower_bound": 7081.285385645197,
+    "objective": null,
+    "runtime_seconds": 1.013396978378296,
+    "solver_status_code": 3,
+    "status": "OBJECTIVE_CEILING_SET_INFEASIBLE"
+  },
+  "zero_tap_vector": [
+    0,
+    0
+  ]
+}
