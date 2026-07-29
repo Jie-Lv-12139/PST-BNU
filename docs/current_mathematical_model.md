@@ -7026,3 +7026,13 @@ must also pass. A positive row releases only its load multipliers and
 three-branch placement to a separately registered factor-only order-two
 root; \(k_F\), all objectives, bounds, and AC states remain screened
 training data.
+
+For the three executed case39 profiles, original AC returns
+\[
+F_{\rm AC}^{p}(0)=0,\qquad p=1,2,3.
+\]
+Because the registered gate requires a physical zero reference, no
+\(F_{\rm AC}^{p}(k_F)\) or inward predicate is evaluated. Thus the DC
+inequalities above are falsified as an AC admission prior for this pressure
+family, not converted into a zero-infeasible restoration claim. The frozen
+status is `PARTIAL / NO_GO`, and no Kocuk root or Luo master is instantiated.

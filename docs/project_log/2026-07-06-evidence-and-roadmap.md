@@ -9185,3 +9185,22 @@ large run for a valid decomposition.
   objective, bounds, and AC states remain forbidden root/master inputs.
   Ten combined case39 protocol tests pass; the AC result test is skipped
   before execution. Status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case39 Original-AC Result
+
+- The zero-tap first stage terminates all three preregistered profiles as
+  exact original-AC `INFEASIBLE` in `12.74`, `16.59`, and `13.46 s`, with
+  zero worker failures. The frozen gate requires physical zero, so no far,
+  inward, or confirmation call is released.
+- The run therefore stops after 3 of the maximum 13 AC calls and `16.72 s`
+  wall time. It performs no Cartesian tap scan, strict root, M, B2, formal
+  scenario, or finalization.
+- This falsifies the strong DC prior without spending the heavy budget:
+  DC thermal feasibility omitted the voltage/reactive restrictions that
+  invalidate these concentrated-load rows in original AC. The predicted
+  `9.6%` to `16.5%` value is not AC evidence.
+- The immutable result is `NO_GO / PARTIAL`, SHA-256
+  `6fe48cac572fbdf9a91ff11fe8586ec4e751ead7cd88d8776c19bdc250e54abc`.
+  Per the preregistered stop rule, this case39 pressure family is frozen;
+  no lower-ranked row, tap substitution, root, or master is authorized.
+  The four active AC protocol tests pass.

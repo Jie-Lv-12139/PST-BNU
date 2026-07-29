@@ -1,0 +1,247 @@
+{
+  "candidate_rows": [],
+  "cartesian_tap_vectors_evaluated": 0,
+  "comparisons": [
+    {
+      "failure_reason": "zero_screen_did_not_release_candidate_calls",
+      "far": null,
+      "far_tap_vector": [
+        -4,
+        -1,
+        6
+      ],
+      "gate_pass": false,
+      "inward": null,
+      "profile_id": "g39_r1_s0.850_a1.250",
+      "pst_branch_indices": [
+        0,
+        12,
+        35
+      ],
+      "zero": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "g39_r1_s0.850_a1.250",
+        "pst_branch_indices": [
+          0,
+          12,
+          35
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 12.735980033874512,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0
+        ],
+        "va_deg": [],
+        "vm": [],
+        "worker_error": null
+      }
+    },
+    {
+      "failure_reason": "zero_screen_did_not_release_candidate_calls",
+      "far": null,
+      "far_tap_vector": [
+        -6,
+        3,
+        -5
+      ],
+      "gate_pass": false,
+      "inward": null,
+      "profile_id": "g39_r2_s0.850_a1.000",
+      "pst_branch_indices": [
+        7,
+        18,
+        39
+      ],
+      "zero": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "g39_r2_s0.850_a1.000",
+        "pst_branch_indices": [
+          7,
+          18,
+          39
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 16.589788913726807,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0
+        ],
+        "va_deg": [],
+        "vm": [],
+        "worker_error": null
+      }
+    },
+    {
+      "failure_reason": "zero_screen_did_not_release_candidate_calls",
+      "far": null,
+      "far_tap_vector": [
+        -6,
+        3,
+        6
+      ],
+      "gate_pass": false,
+      "inward": null,
+      "profile_id": "g32_r4_s0.850_a1.500",
+      "pst_branch_indices": [
+        1,
+        2,
+        20
+      ],
+      "zero": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "pg_mw": [],
+        "physical_status": "PARTIAL",
+        "profile_name": "g32_r4_s0.850_a1.500",
+        "pst_branch_indices": [
+          1,
+          2,
+          20
+        ],
+        "qg_mvar": [],
+        "relative_gap": null,
+        "runtime_seconds": 13.45986008644104,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0
+        ],
+        "va_deg": [],
+        "vm": [],
+        "worker_error": null
+      }
+    }
+  ],
+  "confirmation_rows": [],
+  "master_call_count": 0,
+  "next_action": "Freeze case39 under this AC gate; do not run a strict root, M, B2, or finalization.",
+  "original_ac_call_count": 3,
+  "preregistration_path": "experiments/case39_pst3_13tap_original_ac_preregistration.json",
+  "preregistration_sha256": "0942cfa12b12bbc20daf5ba45b4e6214942b9a5da8ffd8dc4183abf445d650b0",
+  "released_factor_only_root_placement": null,
+  "released_factor_only_root_profile_id": null,
+  "runtime_seconds": 16.724557917099446,
+  "schema_version": "case39_pst3_13tap_original_ac_screen_v1",
+  "scientific_scope": "TRAINING_ONLY_ORIGINAL_AC_NOT_TRUTH_NOT_KOCUK_LUO_CLOSURE",
+  "selected_candidate": null,
+  "selected_training_profile_ids": [
+    "g39_r1_s0.850_a1.250",
+    "g39_r2_s0.850_a1.000",
+    "g32_r4_s0.850_a1.500"
+  ],
+  "status": "NO_GO_PARTIAL_NOT_CLOSURE",
+  "strict_root_call_count": 0,
+  "worker_failure_count": 0,
+  "zero_rows": [
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "g39_r1_s0.850_a1.250",
+      "pst_branch_indices": [
+        0,
+        12,
+        35
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 12.735980033874512,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "g39_r2_s0.850_a1.000",
+      "pst_branch_indices": [
+        7,
+        18,
+        39
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 16.589788913726807,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "g32_r4_s0.850_a1.500",
+      "pst_branch_indices": [
+        1,
+        2,
+        20
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 13.45986008644104,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    }
+  ]
+}
