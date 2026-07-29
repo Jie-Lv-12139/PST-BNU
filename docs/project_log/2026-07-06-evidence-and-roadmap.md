@@ -8710,3 +8710,27 @@ large run for a valid decomposition.
   feasibility itself rather than another DC phase approximation. Allowing
   zero infeasibility remains valid, but does not excuse a far tap that fails
   before zero.
+
+## 2026-07-30 Case14 Localized-Q14 AC Preregistration
+
+- The next family is derived from original-AC voltage behavior rather than
+  DC. On the unchanged base case and placement `(0,2,5,9)`, far tap
+  `(1,-4,3,1)` raises bus-14 voltage from about `1.0211` to `1.0226` while
+  remaining physical. A bounded coarse training probe places the common
+  zero/far reactive-feasibility transition between bus-14 Q multipliers six
+  and eight.
+- The fine ladder is frozen at Q14 factors
+  `(6.25,6.5,6.75,7,7.25,7.5,7.75)`. Active demand and every other reactive
+  demand remain at the original PGLib values. Four zero-cost PSTs retain
+  13 positions at 2.5 degrees on cycle branches; no Cartesian tap product is
+  built.
+- Stage one needs exactly 14 original-AC calls. If and only if zero is exact
+  infeasible while the fixed ten-degree far tap is physical at at least 75%
+  loading, the smallest such Q factor releases the four-point direction and
+  first sixteen deterministic postzero master points, for at most 19 new
+  calls.
+- Passage requires a physical far point and either no physical near point or
+  two-percent far-over-near dominance. It releases one unchanged Clarabel
+  order-two root only. M, B2, formal scenarios, and finalization remain
+  closed. Five protocol checks pass; current status is
+  `PARTIAL / NOT COMPLETE`.

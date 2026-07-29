@@ -6551,3 +6551,29 @@ infeasible only later. Therefore the required ordering
 is false on the registered grid even though its DC analogue appeared true.
 No term or constraint is added to repair this mismatch; the candidate is
 `PARTIAL / NO_GO`, and the decomposition is not run.
+
+The next independent case-design direction keeps active demand and all
+network data at their PGLib values and changes only localized reactive demand:
+\[
+m_i^P=1\quad\forall i,\qquad
+m_i^Q=
+\begin{cases}
+\gamma,&i=14,\\
+1,&i\ne14,
+\end{cases}
+\qquad
+\gamma\in\{6.25,6.5,6.75,7,7.25,7.5,7.75\}.
+\]
+The four PSTs remain on branches \((0,2,5,9)\), and the registered far point
+is \(k^F=(1,-4,3,1)\). The fine ladder admits \(\gamma\) only when
+\[
+\neg F_{\rm AC}(0;\gamma)\ \land\ F_{\rm AC}(k^F;\gamma),
+\]
+with the first term certified only by exact solver infeasibility. The
+directional path
+\[
+(0,-1,1,0),\ (0,-2,2,0),\ (1,-3,2,1),\ (1,-4,3,1)
+\]
+and deterministic early-master taps are evaluated only after this restoration
+predicate holds. This is again a case-data screen, not a new model term,
+regularizer, fallback, or cut.
