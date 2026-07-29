@@ -17,6 +17,9 @@ RESULT = (
     / "experiments"
     / "case14_13tap_targeted_pq_fine_boundary_training_v1.json"
 )
+RESULT_SHA256 = (
+    "6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7"
+)
 
 
 class Case14TargetedPQFineBoundaryProtocolTests(unittest.TestCase):
@@ -112,16 +115,30 @@ class Case14TargetedPQFineBoundaryProtocolTests(unittest.TestCase):
         if not RESULT.is_file():
             self.skipTest("targeted P/Q fine boundary has not run")
         result = json.loads(RESULT.read_text(encoding="utf-8"))
+        self.assertEqual(
+            hashlib.sha256(RESULT.read_bytes()).hexdigest(),
+            RESULT_SHA256,
+        )
         self.assertEqual(result["profile_count"], 9)
         self.assertEqual(result["stage1_ac_call_count"], 18)
-        self.assertLessEqual(result["stage2_ac_call_count"], 16)
+        self.assertEqual(result["stage2_ac_call_count"], 16)
         self.assertEqual(result["worker_failure_count"], 0)
-        self.assertIn(
+        self.assertEqual(
             result["status"],
-            {"GO_ORDER2_ROOT_PREREGISTRATION", "NO_GO"},
+            "GO_ORDER2_ROOT_PREREGISTRATION",
         )
-        if result["status"] == "GO_ORDER2_ROOT_PREREGISTRATION":
-            self.assertTrue(result["selected_candidate"]["stage2_pass"])
+        candidate = result["selected_candidate"]
+        self.assertTrue(candidate["stage2_pass"])
+        self.assertEqual(candidate["active_contrast_alpha"], 1.02775)
+        self.assertEqual(candidate["direction_scale"], 0.25)
+        self.assertEqual(candidate["zero_ac"]["solver_status"], "INFEASIBLE")
+        self.assertEqual(candidate["far_ac"]["physical_status"], "PASS")
+        self.assertEqual(candidate["first8_feasible_count"], 4)
+        self.assertEqual(candidate["first16_feasible_count"], 5)
+        self.assertGreater(
+            candidate["far_over_best_early_advantage"],
+            0.02,
+        )
 
 
 if __name__ == "__main__":

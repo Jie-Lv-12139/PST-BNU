@@ -6718,3 +6718,20 @@ physical-far, and 75-percent-loading predicate may evaluate
 inequalities are unchanged. Therefore the refinement changes numerical
 resolution of one training parameter only; it neither relaxes the admission
 set nor adds information to the first-stage master.
+
+The smallest fine-grid point, \((\alpha,t)=(1.02775,0.25)\), satisfies
+\[
+\neg F_{\rm AC}(0),\qquad F_{\rm AC}(k^F),\qquad
+\rho_{\max}(k^F)=0.83897.
+\]
+It also gives
+\[
+|\mathcal E_8^{\rm phys}|=4,\qquad
+|\mathcal E_{16}^{\rm phys}|=5,\qquad
+\frac{3389.9841-3298.5720}{3389.9841}=0.026965.
+\]
+The physical training gate therefore passes. This result still defines no
+master cut and supplies no state, objective, or tap incumbent to the
+decomposition. It authorizes only an independently constructed order-two
+perspective-root compatibility certificate under the unchanged Clarabel
+solver and strict dual-gap criterion.

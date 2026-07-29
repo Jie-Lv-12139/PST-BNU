@@ -8871,3 +8871,25 @@ large run for a valid decomposition.
 - Four active protocol tests pass and the result check is skipped before
   execution. This is a bounded boundary audit, not post-hoc gate weakening;
   status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Targeted-P/Q Fine-Boundary Result
+
+- All 18 stage-one and 16 stage-two original-AC calls finish in `56.75 s`
+  with zero worker failures. Every fine-grid point has exact-infeasible zero
+  and physical far, so the frozen smallest-alpha rule selects
+  `(alpha,t)=(1.02775,0.25)`.
+- The selected ten-degree far tap `(1,-4,3,1)` is physical at a `1.9066%`
+  solver gap, objective `3298.5720`, and `83.90%` maximum loading. Zero tap
+  terminates exactly `INFEASIBLE`.
+- Exactly `4/8` and `5/16` deterministic postzero taps remain physical.
+  Their best objective is `3389.9841`, giving the far tap a `2.6965%`
+  advantage. Thus every predeclared physical-width, loading, objective, gap,
+  and worker gate passes without weakening a threshold.
+- The training result is `GO_ORDER2_ROOT_PREREGISTRATION`, not case closure.
+  It authorizes exactly one separately frozen unchanged-Clarabel order-two
+  compatibility root. Screened objectives, taps, bounds, and AC states remain
+  forbidden root/master inputs; M, B2, formal scenarios, and finalization are
+  still closed.
+- Result SHA-256 is
+  `6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7`.
+  Status remains `PARTIAL / NOT COMPLETE`.
