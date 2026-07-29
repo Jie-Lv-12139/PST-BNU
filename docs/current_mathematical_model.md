@@ -7169,3 +7169,12 @@ establish strict/integrated PASS, a final gap no larger than \(0.02\), and
 economic benefit exceeding that certified interval. Thus the final theorem
 and certificate are unchanged; only the division of labor between validation
 and certification is made explicit.
+
+The reduced case57 API run gives
+\[
+F_{\rm AC}(0)=F_{\rm AC}((-2,2))=1,\qquad
+F_{\rm AC}((-4,3))\ \text{unresolved}.
+\]
+Because the 10-degree point has no incumbent, the physical admission
+predicate fails before any Kocuk lower-bound question arises. The status is
+`PARTIAL / NO_GO`; neither the 196-anchor root nor a Luo master is released.

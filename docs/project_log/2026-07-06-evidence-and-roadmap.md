@@ -9321,3 +9321,20 @@ large run for a valid decomposition.
   original AC, independent truth, nonenumeration, benefit above certified
   gap, and M gap at most 2% must all pass. Five tests pass (one result test
   skipped). Status is `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case57 API Reduced Two-PST Physical Result
+
+- The fresh common zero is physical at objective `36242.46` and a `7.62%`
+  admission gap. Inward `(-2,2)` is also physical at objective `34669.38`,
+  but its gap is `10.44%`.
+- The registered 10-degree far tap `(-4,3)` reaches 300 seconds without an
+  incumbent. Therefore no apparent far benefit, physical mechanism gate, or
+  matched confirmation can be evaluated.
+- The run stops after three of five possible calls in `600.72 s`, with zero
+  worker failures and no Cartesian expansion, root, M, B2, or finalizer.
+- The result is `NO_GO / PARTIAL`, SHA-256
+  `4ee918bfe5e314f6b8d1f2c82ec463f6740727f77c0400977a03e9654b81cbb0`.
+  Reducing four PSTs to two and the future root to 196 anchors does not
+  remove case57's far-tap AC admission failure. This official case57 API
+  direction is now frozen without a path or alternate-tap fallback. All
+  five protocol tests pass.
