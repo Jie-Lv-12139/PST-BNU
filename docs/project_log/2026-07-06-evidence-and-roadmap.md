@@ -9368,3 +9368,24 @@ large run for a valid decomposition.
   benefit, strict/integrated, AC, and nonenumeration gates are unchanged;
   four active protocol tests pass and the pre-run result test is skipped.
   Status is `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Official Case118 API One-PST AC Result
+
+- Both authorized 300-second original-AC solves return physical incumbents
+  with zero worker failures. The 15-degree far point has objective
+  `238024.56`; inward tap `3` has objective `241019.81`. Their residuals are
+  below `7.8e-11` MVA and all audited limit violations are zero.
+- Relative to the frozen same-network zero incumbent `249614.52`, the far
+  improvement is `4.6431%`, below the preregistered 5% gate. The far point is
+  fully loaded and displaces `120.32 MW` of bus-12 generation with
+  `131.89 MW` replacement, but its largest change among the ten zero-loaded
+  corridors is only `6.18 MVA`, below the 10 MVA gate.
+- The result is therefore `NO_GO / PARTIAL`, not a near-pass promoted after
+  observation. It stops after exactly two new AC calls and `300.45 s`, with
+  no tap enumeration, strict root, formal scenario, M, B2, or finalizer.
+- Result SHA-256 is
+  `4ba0487ce45392c667da9f3fb4cc77899d97f8433f58ea13b01127ba7c4ca367`.
+  The one-PST reduction is frozen. It shows that the physically strong
+  118-bus mechanism needs the previously admitted second PST; the next
+  credible route is a compute-gated strict root for that already physical
+  two-PST placement, not another single-branch AC search.

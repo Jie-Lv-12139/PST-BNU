@@ -7225,3 +7225,19 @@ identity and branch 36 to this unchanged Clarabel root. It does not release
 root, formal scenario, strict Luo, integrated Kocuk--Luo, original AC,
 benefit, and fixed-tap nonenumeration gates pass, the row remains
 `PARTIAL / NOT COMPLETE`.
+
+The executed one-PST screen gives
+\[
+F_{\rm AC}(3)=F_{\rm AC}(6)=1,\qquad
+\frac{U_{\rm AC}(0)-U_{\rm AC}(6)}
+{|U_{\rm AC}(0)|}=0.0464315.
+\]
+The physical loading and generation-transfer diagnostics pass, but the
+registered five-percent inequality does not. Moreover, the largest flow
+change among the ten most loaded zero-tap branches is only \(6.18\) MVA,
+below the registered \(10\) MVA mechanism threshold. Therefore
+\[
+G_{\rm AC}^{118,1}=0,
+\]
+and the 14-anchor root is not instantiated. The row is frozen
+`PARTIAL / NO_GO`; no observed near-miss is rounded into a passing claim.
