@@ -1,0 +1,228 @@
+{
+  "schema_version": "case57_api_pst4_13tap_original_ac_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC_SCREEN",
+  "research_question": "Does the unchanged official PGLib case57 active-power-increase benchmark provide the missing joint prior: a physical 10-degree four-PST mechanism on either the already strict-Kocuk-Luo-proven placement or a stronger independently conditioned placement?",
+  "design_scope": {
+    "training_only": true,
+    "why_this_case": "The custom case57 migration direction failed at 10 degrees, while case39 produced a strong DC false positive because its concentrated load profiles were not original-AC feasible. The official PGLib active-power-increase case57 variant is a curated, fixed benchmark with no project-side load construction, 12.72 percent all-cycle DC value, and the same topology on which four-PST strict and integrated closure has already been demonstrated.",
+    "two_route_logic": "Route strict_transfer maximizes compatibility prior by reusing the exact prior four-PST placement. Route physical_greedy maximizes physical/economic prior through a deterministic rank-four DC placement. The prior strict route wins selection whenever it passes every AC gate.",
+    "what_is_not_claimed": "This AC screen is not independent B1 truth, a Kocuk spatial certificate, a Luo decomposition, an integrated closure, or evidence of nonenumeration."
+  },
+  "network": {
+    "case": "pglib_opf_case57_ieee__api",
+    "benchmark_group": "Active Power Increase",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case57_ieee__api.m",
+    "source_sha256": "cebfab0abc5daff48b1d58cb9026d11d018e389941c9853c1398d464990e0b76",
+    "git_blob_sha": "4d1d4659445eb771fe156f914435122c71b8aa1e",
+    "bus_count": 57,
+    "branch_count": 80,
+    "cycle_rank": 24,
+    "project_side_load_change": false,
+    "project_side_line_change": false,
+    "project_side_generator_limit_change": false,
+    "project_side_generator_cost_change": false,
+    "project_side_topology_change": false
+  },
+  "pst": {
+    "count": 4,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "dc_design_evidence": {
+    "role": "cheap case-design discriminator only",
+    "zero_dc_objective": 33896.879935460645,
+    "zero_dc_maximum_loading_ratio": 1.0,
+    "all_cycle_dc_objective": 29584.662336940342,
+    "all_cycle_relative_improvement": 0.1272157675494242,
+    "dc_to_ac_tap_sign": "same sign under P_ij approximately b(theta_i-theta_j-phi)",
+    "screened_dc_tap_objective_or_state_may_enter_root_or_master": false
+  },
+  "routes": [
+    {
+      "id": "strict_transfer",
+      "selection_priority": 0,
+      "placement_provenance": "Exact branch order from the frozen case57 four-PST three-position requested-epsilon strict and integrated Kocuk-Luo PASS row.",
+      "pst_branch_indices": [
+        7,
+        6,
+        10,
+        8
+      ],
+      "pst_endpoints": [
+        [
+          8,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "cycle_projection_rank": 4,
+      "cycle_projection_minimum_singular_value": 0.4335754345516514,
+      "far_tap_vector": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "inward_tap_vector": [
+        -3,
+        -3,
+        -3,
+        -3
+      ],
+      "dc_relative_improvement": 0.056027741050394694,
+      "dc_maximum_loading_ratio": 1.0
+    },
+    {
+      "id": "physical_greedy",
+      "selection_priority": 1,
+      "placement_provenance": "Deterministic four-stage continuous-DC greedy placement with an independent cycle-space column added at each stage, followed by two non-Cartesian coordinate sweeps.",
+      "pst_branch_indices": [
+        1,
+        15,
+        17,
+        51
+      ],
+      "pst_endpoints": [
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          16
+        ],
+        [
+          3,
+          15
+        ],
+        [
+          36,
+          40
+        ]
+      ],
+      "cycle_projection_rank": 4,
+      "cycle_projection_minimum_singular_value": 0.35299791970883576,
+      "far_tap_vector": [
+        -5,
+        4,
+        2,
+        -6
+      ],
+      "inward_tap_vector": [
+        -3,
+        2,
+        1,
+        -3
+      ],
+      "dc_relative_improvement": 0.12297512907024871,
+      "dc_maximum_loading_ratio": 1.0
+    }
+  ],
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "relative_gap_tolerance": 0.01,
+    "screen_time_limit_seconds": 180.0,
+    "screen_zero_threads": 4,
+    "screen_candidate_workers": 4,
+    "screen_candidate_threads_per_worker": 1,
+    "confirmation_release_minimum_improvement": 0.03,
+    "confirmation_time_limit_seconds": 300.0,
+    "confirmation_workers": 2,
+    "confirmation_threads_per_worker": 2,
+    "physical_tolerance": 1e-06,
+    "maximum_zero_calls": 1,
+    "maximum_far_and_inward_calls": 4,
+    "maximum_confirmation_calls": 3,
+    "maximum_original_ac_calls": 8
+  },
+  "go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "far_tap_original_ac_feasible": true,
+    "inward_tap_original_ac_feasible": true,
+    "minimum_relative_improvement": 0.05,
+    "minimum_certified_relative_advantage": 0.01,
+    "maximum_zero_relative_gap": 0.02,
+    "maximum_far_relative_gap": 0.02,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_nonzero_tap_count": 2,
+    "minimum_far_loading_ratio": 0.8,
+    "minimum_cheap_generation_increase_mw": 100.0,
+    "minimum_expensive_generation_decrease_mw": 100.0,
+    "minimum_top_branch_flow_change_mva": 30.0,
+    "worker_failures": 0
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "At least one route passes every matched original-AC gate. Select the lowest priority number first, then the largest certified advantage. Release only the unchanged official case identity and selected placement to a separate factor-only Clarabel order-two root.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "No route passes. Freeze this official case57 API attempt and do not run a strict root, M, B2, or finalization."
+  },
+  "information_firewall": {
+    "strict_root_may_run_before_ac_go": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "selected_case_identity_and_placement_may_enter_separate_root_after_go": true,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_root_or_master": false,
+    "formal_scenarios_must_be_new_and_independently_frozen": true,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_read_training_tap_or_objective_truth": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case57_ieee__api.m",
+      "sha256": "cebfab0abc5daff48b1d58cb9026d11d018e389941c9853c1398d464990e0b76",
+      "role": "unchanged official active-power-increase network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "dc1d56de01f1e1e9d3bf23b4f9eada34b845d91e9844a7d27cff4fb2042a1e86",
+      "role": "version and source-integrity manifest"
+    },
+    {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json",
+      "sha256": "87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2",
+      "role": "strict-transfer placement provenance"
+    },
+    {
+      "path": "experiments/run_case57_api_pst4_13tap_original_ac_screen.py",
+      "sha256": "e517d74d460cd65bfeefc99cb1c9d10f82cdd2b61a28349be25050f7166bdf59",
+      "role": "frozen original-AC runner"
+    }
+  ]
+}

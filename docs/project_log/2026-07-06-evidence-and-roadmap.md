@@ -9204,3 +9204,30 @@ large run for a valid decomposition.
   Per the preregistered stop rule, this case39 pressure family is frozen;
   no lower-ranked row, tap substitution, root, or master is authorized.
   The four active AC protocol tests pass.
+
+## 2026-07-30 Official Case57 API Four-PST AC Preregistration
+
+- The next candidate removes the custom-load ambiguity entirely. It imports
+  unchanged official PGLib-OPF v23.07
+  `pglib_opf_case57_ieee__api` from the Active Power Increase benchmark
+  group (SHA-256
+  `cebfab0abc5daff48b1d58cb9026d11d018e389941c9853c1398d464990e0b76`).
+  No project-side load, line, generator, cost, or topology change is made.
+- Its zero-tap DC objective is `33896.88` at 100% loading. Allowing bounded
+  phase shifts on all cycle branches lowers it by `12.722%`, creating a
+  much stronger prior than the rejected custom case57 direction.
+- Two and only two four-PST routes are frozen. `strict_transfer` reuses the
+  exact prior strict/integrated placement `(7,6,10,8)` and predicts `5.603%`
+  value at `(-6,-6,-6,-6)`. `physical_greedy` uses the deterministic
+  rank-four placement `(1,15,17,51)` and predicts `12.298%` at
+  `(-5,4,2,-6)`. Their cycle-space minimum singular values are `0.4336`
+  and `0.3530`.
+- One common zero, two far, and two inward original-AC calls run first.
+  Passing routes receive one common zero and matched far confirmations, for
+  at most eight AC calls. GO retains the prior strict placement whenever it
+  passes; otherwise the stronger route may proceed.
+- The unchanged 5% incumbent, 1% interval-separation, 2% solver-gap, 80%
+  loading, generation-transfer, branch-flow, far-tap, and worker gates
+  remain. A GO releases only official case identity and placement to a
+  separate factor-only order-two Clarabel root. Five protocol tests pass
+  (one result test skipped). Status is `PARTIAL / NOT COMPLETE`.

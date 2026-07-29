@@ -7036,3 +7036,40 @@ Because the registered gate requires a physical zero reference, no
 inequalities above are falsified as an AC admission prior for this pressure
 family, not converted into a zero-infeasible restoration claim. The frozen
 status is `PARTIAL / NO_GO`, and no Kocuk root or Luo master is instantiated.
+
+## Official case57 API four-PST bridge
+
+The next immutable case is the official PGLib v23.07 Active Power Increase
+variant `case57_ieee__api`; there is no project-side scenario transform.
+The first-stage domain is again
+\[
+\mathcal K=\{-6,\ldots,6\}^4,\qquad
+\phi_i=2.5^\circ k_i,\qquad c_{\rm PST}(k)=0,
+\]
+and the \(13^4=28561\) product is not expanded.
+
+Two placements isolate the joint-risk tradeoff. Let
+\[
+\mathcal E_S=(7,6,10,8),\quad k_S=(-6,-6,-6,-6)
+\]
+be the exact placement already used by the complete three-position strict
+and integrated case57 row. Let
+\[
+\mathcal E_G=(1,15,17,51),\quad k_G=(-5,4,2,-6)
+\]
+be the deterministic rank-four greedy DC placement. Their fixed-DC
+improvements are \(0.05603\) and \(0.12298\), while the all-cycle continuous
+upper potential is \(0.12722\). These are admission priors only.
+
+One common original-AC zero point and the far and inward points of both
+routes are screened. A route passes only if its zero, inward, and far states
+are physical and
+\[
+\frac{U_0-U_F}{|U_0|}\ge0.05,\qquad
+\frac{L_0-U_F}{|U_0|}\ge0.01,
+\]
+with zero/far gaps at most \(0.02\), far loading at least \(0.8\), and
+\(\|k_F\|_\infty\ge4\). If both routes pass, \(\mathcal E_S\) is selected
+because it has the independent strict-root prior. Only selected case identity
+and placement may enter the next factor-only root; screened taps, objectives,
+bounds, and AC states remain forbidden.
