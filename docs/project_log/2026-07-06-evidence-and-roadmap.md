@@ -9411,3 +9411,24 @@ large run for a valid decomposition.
   profile, screened anchor, formal scenario, M, B2, or finalizer is allowed.
   Four active protocol tests pass; the result test is skipped. Status remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Official Case118 API Two-PST Order-One Root Result
+
+- Unchanged default Clarabel constructs all 27 registered fractional cuts and
+  a finite floor `182746.7841` in `72.29 s`. Selector width `26`, block sizes
+  `(13,13)`, cut count, anchor count, and the 27-versus-169 non-Cartesian
+  structural gate all pass with zero fixed-tap oracle calls.
+- The root reports both `optimal` and `optimal_inaccurate` anchor solves. Its
+  maximum reconstructed primal-dual objective difference is `0.0478254`,
+  above the preregistered absolute `1e-4` gate, so the strict-dual predicate
+  fails and the 196-anchor order-two root is not released.
+- This run is frozen `NO_GO / PARTIAL`, SHA-256
+  `5a246cf3e10e1e3219860661b64e7331763d1350d86cfc60fae20ab117c30519`.
+  It does not run a fallback, alternate profile, order two, formal scenario,
+  M, B2, or finalizer.
+- The failure is scale-specific rather than a conic construction failure:
+  each recourse cut already subtracts its full reconstructed gap plus the
+  frozen scale-aware safety margin, and the existing Kocuk and leaf
+  certificates accept the same absolute-or-relative dual criterion. A
+  separate preregistration is required before auditing that pre-existing
+  relative criterion; this frozen absolute-gate result is not relabelled.

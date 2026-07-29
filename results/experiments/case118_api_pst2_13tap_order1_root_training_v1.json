@@ -1,0 +1,60 @@
+{
+  "algorithm": {
+    "alternate_numerical_profile_allowed": false,
+    "alternate_solver_allowed": false,
+    "anchor_interaction_order": 1,
+    "core_weight": 0.9,
+    "fallback_allowed": false,
+    "maximum_dual_objective_gap": 0.0001,
+    "screened_anchor_allowed": false,
+    "solver": "Clarabel through the already validated perspective SOCP path",
+    "solver_architecture_change": false
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "fixed_tap_oracle_calls": 0,
+  "floor": {
+    "anchor_count": 27,
+    "cut_count": 27,
+    "floor_value": 182746.784105673,
+    "max_dual_objective_gap": 0.04782537909341045,
+    "numerical_profiles": [
+      "default"
+    ],
+    "selector_block_sizes": [
+      13,
+      13
+    ],
+    "selector_width": 26,
+    "solver_statuses": [
+      "optimal",
+      "optimal_inaccurate"
+    ],
+    "status": "SOLVER_WARNING",
+    "wall_seconds": 72.29489595792256
+  },
+  "formal_scenario_count": 0,
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "profile_contains_only_case_domain_and_placement": true,
+    "root_reads_physical_admission_payload": false,
+    "screened_ac_state_may_enter_root": false,
+    "screened_bound_may_enter_root": false,
+    "screened_objective_may_enter_root": false,
+    "screened_tap_may_enter_root": false
+  },
+  "master_call_count": 0,
+  "noncartesian_anchor_pass": true,
+  "preregistration": "experiments/case118_api_pst2_13tap_order1_root_preregistration.json",
+  "preregistration_sha256": "01c09f11f8863a7ae2937c03028fad1eaa18a5a82db6c5d30226501e574de865",
+  "profile_path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+  "profile_sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+  "schema_version": "case118_api_pst2_13tap_order1_root_training_v1",
+  "screen_result": "NO_GO",
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "strict_dual_pass": false,
+  "structural_pass": true
+}

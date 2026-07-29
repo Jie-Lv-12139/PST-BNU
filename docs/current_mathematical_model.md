@@ -7285,3 +7285,39 @@ family of
 anchors. The order-one result is a compute and conic-compatibility gate, not
 a Kocuk spatial-tree or Luo closure; M remains forbidden until order two
 passes.
+
+The executed root satisfies the structural and finite-floor predicates:
+\[
+N_{\rm cut}=N_{\rm anchor}=27,\qquad
+Q_{\rm floor}=182746.7841,
+\]
+but its maximum absolute reconstructed dual gap is
+\[
+\Delta_{\rm dual}^{\rm abs}=0.0478254>10^{-4}.
+\]
+Therefore the preregistered absolute-only gate returns \(G_{\rm root}=0\),
+and this run does not release order two.
+
+This observed failure does not imply that the generated affine rows are
+invalid. For every recourse cut \(a\), the implementation certifies its
+anchor support with
+\[
+\widehat q_a^{\,D}
+=q_a^D-\left(
+|q_a^P-q_a^D|
++10^{-8}\max\{1,|q_a^P|,|q_a^D|\}
++10^{-8}
+\right).
+\]
+Thus the full observed primal-dual difference is already removed from the
+cut constant. Elsewhere in the frozen implementation, Kocuk nodes and leaf
+parametric cuts use the dimensionally consistent rule
+\[
+\Delta_{\rm dual}^{\rm abs}\le10^{-4}
+\quad\lor\quad
+\frac{\Delta_{\rm dual}^{\rm abs}}
+{\max\{1,|q^P|,|q^D|\}}\le10^{-6}.
+\]
+The absolute-only root result remains `PARTIAL / NO_GO`; applying the
+pre-existing relative branch requires a distinct preregistered audit and
+cannot retroactively change this result.
