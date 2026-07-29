@@ -7073,3 +7073,18 @@ with zero/far gaps at most \(0.02\), far loading at least \(0.8\), and
 because it has the independent strict-root prior. Only selected case identity
 and placement may enter the next factor-only root; screened taps, objectives,
 bounds, and AC states remain forbidden.
+
+The executed official case57 API screen establishes a physical common zero
+and a physical strict-route inward point, but no far incumbent:
+\[
+F_{\rm AC}(0)=1,\qquad
+F_{\rm AC}^{S}((-3,-3,-3,-3))=1,
+\]
+\[
+F_{\rm AC}^{S}(k_S)\ \text{unresolved},\qquad
+F_{\rm AC}^{G}(k_G)\ \text{unresolved}.
+\]
+The zero and inward incumbent gaps are \(0.0813\) and \(0.0797\), so neither
+the five-percent incumbent predicate nor the one-percent interval predicate
+can be certified. The frozen status is `PARTIAL / NO_GO`; no path fallback,
+Kocuk root, or Luo master is released.

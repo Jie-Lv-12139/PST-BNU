@@ -9231,3 +9231,23 @@ large run for a valid decomposition.
   remain. A GO releases only official case identity and placement to a
   separate factor-only order-two Clarabel root. Five protocol tests pass
   (one result test skipped). Status is `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Official Case57 API Four-PST AC Result
+
+- The common zero point is original-AC physical with objective `36242.46`,
+  but its 180-second lower bound leaves an `8.13%` gap. The strict-placement
+  inward tap `(-3,-3,-3,-3)` is also physical, objective `35747.22`, with
+  a `7.97%` gap.
+- Neither registered far tap produces an AC incumbent within 180 seconds.
+  The greedy route's inward point also has no incumbent. These are unresolved
+  feasibility states, not proofs of AC infeasibility, but the frozen gate
+  requires physical far and inward points.
+- No confirmation is released. The run stops after five of eight possible
+  calls in `360.75 s`, with zero worker failures and no Cartesian tap scan,
+  strict root, M, B2, formal scenario, or finalizer.
+- The result is `NO_GO / PARTIAL`, SHA-256
+  `fd3b173b416f2a041db02ceb71f4e536c2be6fed507f7830125cd372f4cf1217`.
+  The official API case supplies a stronger DC mechanism and physical zero
+  than the custom migration case, but not the required far AC admission
+  under the registered direct-jump routes. No path fallback or root retry is
+  authorized. All five protocol tests pass.
