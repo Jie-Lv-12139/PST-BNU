@@ -8756,3 +8756,23 @@ large run for a valid decomposition.
   a valid case14 restoration mechanism. Further case14 tuning is no longer
   the highest-value experiment; the positive RTS-24 physical path should
   receive the next solver-backed compatibility gate.
+
+## 2026-07-30 RTS-24 Factorized-Root Semantic Correction
+
+- The physical-path artifact's `GO_STRICT_ORDER2_ROOT` text was inherited from
+  the four-PST case14 template. It is retained as immutable historical data
+  but does not authorize order two for RTS-24.
+- RTS-24 has two 13-level selector blocks. Order one gives one uniform core
+  plus 13 anchors for each block, exactly 27 solver-backed SOCP rows. Order
+  two adds all `13 x 13 = 169` joint pure-level anchors, so it materializes the
+  full tap product inside the root pool and violates the frozen
+  nonenumeration rule.
+- The separately preregistered compatibility gate therefore fixes
+  `anchor_interaction_order=1`, `core_weight=0.35`, default Clarabel, and the
+  unchanged `1e-4` audited dual-gap threshold. Passage additionally requires
+  selector width 26, block sizes `(13,13)`, exactly 27 anchors and cuts, and
+  no Cartesian expansion.
+- No screened tap, objective, bound, DC state, or AC state enters this solve.
+  A GO releases only a separately preregistered full M run. A NO_GO freezes
+  RTS-24 at the numerical root gate; neither outcome is itself decomposition
+  closure.

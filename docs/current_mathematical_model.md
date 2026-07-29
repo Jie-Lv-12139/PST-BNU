@@ -6382,8 +6382,10 @@ The preregistered training set contains six fixed cycle-independent branch
 pairs and each pair's complete amplitude path \(a=1,\ldots,6\). It evaluates
 three reactive elasticities with at most 111 original-AC solves. A passing row
 does not itself establish decomposition closure; it releases only one
-unchanged Clarabel order-two compatibility solve. M remains forbidden until
-that root produces an accepted solver-backed primal/dual certificate.
+unchanged Clarabel factorized compatibility solve. For this two-PST case the
+largest strictly non-Cartesian anchor interaction order is one. M remains
+forbidden until that root produces an accepted solver-backed primal/dual
+certificate.
 
 At the first frozen scale \(\lambda=1.15\), all 111 AC tasks complete but no
 tap is physical. Since aggregate nameplate generation is \(3405\) MW and
@@ -6430,7 +6432,8 @@ predeclared directional path
 \]
 
 to show that every physical near point is absent or economically dominated.
-Only after that check may the unchanged order-two Kocuk root be tested.
+Only after that check may the unchanged order-one factorized Kocuk root be
+tested.
 
 The directional completion inherits the immutable zero and \((6,4)\) endpoint
 rows and solves only the five missing points. Let
@@ -6452,6 +6455,35 @@ incumbent but are not infeasibility certificates. Consequently the admissible
 claim is only that a far physical restoration mechanism exists and merits the
 factorized solver run. Global or near-tap exclusion still requires the Luo
 master plus Kocuk certificates; the AC screen cannot supply it.
+
+For two selector blocks of size thirteen, let \(\mathcal A_q\) be the
+factorized perspective anchors through interaction order \(q\). The order-one
+family contains the product-simplex core plus one tilted anchor for every
+level of either block:
+\[
+|\mathcal A_1|=1+13+13=27.
+\]
+Order two additionally contains every joint pair of levels,
+\[
+|\mathcal A_2|=27+13\cdot13=196.
+\]
+Those additional \(169\) anchors are in one-to-one correspondence with the
+entire pure tap product. Consequently order two is not an admissible
+nonenumeration gate when \(P=2\); the maximal authorized order is
+\(P-1=1\). The frozen physical artifact's historical
+`GO_STRICT_ORDER2_ROOT` string is not algorithm authorization.
+
+The RTS-24 root compatibility gate therefore solves exactly 27 unchanged
+Clarabel perspective SOCPs. It passes only if
+\[
+\operatorname{status}=\texttt{PASS},\qquad
+\underline Q_{\rm root}\in\mathbb R,\qquad
+\max_{a\in\mathcal A_1}g_a^{\rm dual}\le10^{-4},
+\]
+and the returned selector layout is exactly two independent blocks of size
+thirteen. This is still only a root numerical and nonenumeration certificate;
+strict Luo, integrated spatial Kocuk-Luo closure, original-AC validation of
+the method-selected tap, and final access accounting remain mandatory.
 
 ## Case14 zero-infeasible partition candidate
 

@@ -1,0 +1,176 @@
+{
+  "schema_version": "case24_13tap_factorized_root_compatibility_preregistration_v1",
+  "status": "FROZEN_BEFORE_FACTORIZED_ROOT",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "scientific_question": "Does the unchanged Clarabel perspective SOCP produce a strict solver-backed factorized root floor for the positive RTS-24 two-PST 13-position physical case without materializing the 13 by 13 tap product?",
+  "physical_ac_source": {
+    "path": "results/experiments/case24_13tap_directional_path_ac_v1.json",
+    "sha256": "51cd8d982797041eca69103b0dd44616cdae61cf3a409f5722dab39bd1735994",
+    "frozen_status_label": "GO_STRICT_ORDER2_ROOT",
+    "claim_scope": "ORIGINAL_AC_TRAINING_PATH_ONLY_NOT_KOCUK_LUO_CLOSURE"
+  },
+  "semantic_correction": {
+    "reason": "The frozen physical artifact inherited an order-two label from the four-PST case14 template. RTS-24 has only two nontrivial selector blocks.",
+    "pst_count": 2,
+    "maximum_strictly_noncartesian_interaction_order": 1,
+    "authorized_anchor_interaction_order": 1,
+    "forbidden_anchor_interaction_order": 2,
+    "order_one_anchor_count_formula": "1 uniform product-simplex core + 13 anchors for PST 1 + 13 anchors for PST 2",
+    "expected_order_one_anchor_count": 27,
+    "order_two_cartesian_component_count": 169,
+    "order_two_effect": "includes one joint anchor for every 13 by 13 pure tap combination and is therefore forbidden for this nonenumeration gate",
+    "frozen_order_two_status_label_is_algorithm_authorization": false
+  },
+  "selected_case": {
+    "candidate_id": "pair_03_23",
+    "pst_branch_indices": [
+      3,
+      23
+    ],
+    "load_scale": 1.025,
+    "reactive_elasticity": 0.5,
+    "admission_mode": "EXACT_ZERO_INFEASIBLE_RESTORATION",
+    "registered_profile_sha256": "dec983f232a7e944a9dfef2f60e2430fa7ba31e72b2b1f7e719ef57ebed3efb8"
+  },
+  "network": {
+    "case": "pglib_opf_case24_ieee_rts",
+    "source_path": "data/pglib/v23.07/pglib_opf_case24_ieee_rts.m",
+    "source_sha256": "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374",
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "topology_changed": false
+  },
+  "pst": {
+    "count": 2,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 169,
+    "cartesian_domain_may_be_expanded": false,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_width": 26,
+    "selector_block_sizes": [
+      13,
+      13
+    ]
+  },
+  "transfer_only_active_factors": [
+    0.9,
+    0.9,
+    1.5182212581344903,
+    1.5182212581344903,
+    1.5182212581344903,
+    1.5182212581344903,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    1.0,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    0.9,
+    0.9,
+    0.9,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "algorithm": {
+    "method": "unchanged V4 factorized perspective root floor",
+    "solver": "CLARABEL",
+    "anchor_interaction_order": 1,
+    "core_weight": 0.35,
+    "max_dual_objective_gap": 0.0001,
+    "expected_anchor_count": 27,
+    "expected_cut_count": 27,
+    "expected_selector_width": 26,
+    "expected_selector_block_sizes": [
+      13,
+      13
+    ]
+  },
+  "go_gate": {
+    "strict_dual": "root-floor status exactly PASS, finite floor value, and maximum audited dual objective gap no larger than 1e-4",
+    "nonenumeration": "selector blocks exactly 13 and 13, selector width 26, exactly 27 order-one anchors and cuts, 27 strictly below the 169 metadata-only Cartesian tap count, and no Cartesian expansion",
+    "combined": "strict dual and nonenumeration gates both pass"
+  },
+  "stopping_rule": {
+    "on_go": "freeze a separate full-M preregistration using only the factor-only RTS-24 scenario identity; no screened tap, objective, state, or bound may enter M",
+    "on_no_go": "freeze the RTS-24 decomposition path as PARTIAL at the numerical root gate; do not run M, B2, or finalizer",
+    "forbidden": [
+      "anchor interaction order two",
+      "materializing or evaluating all 169 tap combinations",
+      "solver fallback, numerical profile change, selector change, or new cut family",
+      "weakening the 1e-4 strict dual-gap criterion",
+      "passing the screened physical tap, objective, DC state, AC state, or bound to a future master"
+    ]
+  },
+  "information_firewall": {
+    "scope": "TRAINING_FACTORIZED_ROOT_COMPATIBILITY_ONLY",
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "screened_tap_objective_bound_dc_or_ac_state_may_enter_future_master": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE"
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case24_13tap_factorized_root_compatibility.py",
+      "sha256": "ee58a03db2667ce8fb80aef740f1bb0e3e179783e45b927ea7e1efc4c7d402e4"
+    },
+    {
+      "path": "results/experiments/case24_13tap_directional_path_ac_v1.json",
+      "sha256": "51cd8d982797041eca69103b0dd44616cdae61cf3a409f5722dab39bd1735994"
+    },
+    {
+      "path": "experiments/run_case24_13tap_restoration_ac_funnel.py",
+      "sha256": "2fd7dbe2f9e85c26a9d6d91c2d6125040571d91502a2c6c6a940ab60a58aee6c"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_anchors.py",
+      "sha256": "045a31864f3b9ec319443792be781a403e1ff7336ac44e243000ea5f3e5b7aa3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case24_ieee_rts.m",
+      "sha256": "5d4fc2d4a1a282f700c51747e592f5a5ac15fa6d5eadb7df7ae937bbe3063374"
+    }
+  ]
+}
