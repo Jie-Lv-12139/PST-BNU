@@ -116,7 +116,19 @@ class Case24ACThresholdLadderProtocolTests(unittest.TestCase):
         self.assertEqual(result["ac_call_count"], 98)
         self.assertEqual(result["worker_failure_count"], 0)
         self.assertFalse(result["tap_domain"]["cartesian_domain_expanded"])
-        self.assertIn(result["status"], {"GO_DIRECTIONAL_PATH_AC", "NO_GO"})
+        self.assertEqual(result["status"], "GO_DIRECTIONAL_PATH_AC")
+        selected = result["selected_candidate"]
+        self.assertEqual(selected["candidate_id"], "pair_03_23")
+        self.assertEqual(selected["pst_branch_indices"], [3, 23])
+        self.assertEqual(selected["endpoint_tap"], [6, 4])
+        self.assertEqual(selected["load_scale"], 1.025)
+        self.assertEqual(selected["reactive_elasticity"], 0.5)
+        self.assertTrue(selected["zero_exact_infeasible"])
+        self.assertTrue(selected["far_physical"])
+        self.assertEqual(
+            selected["admission_mode"],
+            "EXACT_ZERO_INFEASIBLE_RESTORATION",
+        )
 
 
 if __name__ == "__main__":

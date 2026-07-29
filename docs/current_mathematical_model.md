@@ -6411,3 +6411,23 @@ feasibility of zero and endpoint \(j\). Restoration evidence requires
 where \(\neg F_0\) is accepted only from exact solver `INFEASIBLE`, never from
 a timeout. This remains a case-design threshold test and does not alter or
 invoke the Luo-Kocuk decomposition.
+
+The frozen threshold result contains a strict restoration witness at
+\((\lambda,\eta)=(1.025,0.5)\). With PST branches \((3,23)\),
+
+\[
+F_0(1.025,0.5)=0,\qquad
+F_{(6,4)}(1.025,0.5)=1,
+\]
+
+where zero is solver-certified `INFEASIBLE` and tap \((6,4)\) is original-AC
+`OPTIMAL` with a binding branch limit. This does not yet prove that the
+optimizer must choose a ten-degree-or-larger tap. That claim requires the
+predeclared directional path
+
+\[
+(1,1),(2,1),(3,2),(4,3),(5,3),(6,4)
+\]
+
+to show that every physical near point is absent or economically dominated.
+Only after that check may the unchanged order-two Kocuk root be tested.

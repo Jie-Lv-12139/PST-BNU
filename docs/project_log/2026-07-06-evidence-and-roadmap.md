@@ -8565,3 +8565,28 @@ large run for a valid decomposition.
 - Preregistration/runner SHA-256 values are
   `20d7e300...8b5caa / b48155ad...f1e506`; five active protocol checks pass
   and the result check is correctly skipped before execution.
+
+## 2026-07-30 RTS-24 AC Threshold Ladder Result
+
+- The first invocation exited during Python import because the repository root
+  was absent from `PYTHONPATH`; it created no model or solver result. The same
+  frozen runner then executed with `PYTHONPATH=src:.`. No scientific input,
+  source hash, or gate changed.
+- All 98 registered original-AC calls finish in `788.40 s` with zero worker
+  failures. The result is `GO_DIRECTIONAL_PATH_AC`.
+- At scale `1.025` and reactive elasticity `0.5`, zero tap terminates exactly
+  `INFEASIBLE`, while endpoints for pairs `(7,17)`, `(8,37)`, and `(3,23)`
+  are original-AC `OPTIMAL` and physical. Every accepted endpoint reaches a
+  binding branch loading. The preregistered tie rule selects pair `(3,23)` and
+  endpoint `(6,4)`, i.e. `15/10` degrees, with objective `69480.0646`.
+- The same selected endpoint remains physical at elasticity zero and, at
+  scale `1.05`, returns one physical time-limit incumbent. At scales `1.075`
+  and above it is no longer physical. This establishes a nonempty AC
+  restoration interval rather than a single unexplained solve.
+- No order-two root or master is released yet. The only authorized follow-up
+  is the already fixed path
+  `(1,1),(2,1),(3,2),(4,3),(5,3),(6,4)` at scale `1.025`, elasticity `0.5`.
+  The zero and endpoint rows are inherited from this immutable artifact; only
+  the five missing path points need new AC solves.
+- Result JSON/Markdown SHA-256 values are
+  `c994c4f9...9a86cb / 8891809c...f053`.
