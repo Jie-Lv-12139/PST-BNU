@@ -1,0 +1,189 @@
+{
+  "schema_version": "case14_13tap_targeted_pq_conditioning_bridge_preregistration_v1",
+  "status": "FROZEN_BEFORE_CONDITIONING_BRIDGE_AC",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "research_question": "Can a mild total-Q-preserving spatial conditioning of the AC-positive targeted-P/Q profile retain exact zero-infeasible far-tap restoration and two-percent early-tap dominance while reducing the extreme reactive-factor spread that preceded the frozen Clarabel order-two failure?",
+  "scientific_rationale": {
+    "physical_source": "The selected unsmoothed profile has exact-infeasible zero, physical ten-degree far tap, 4/8 and 5/16 early width, and 2.6965 percent far-over-early advantage.",
+    "root_blocker": "The unchanged order-two root fails in Clarabel before forming a finite floor.",
+    "bridge": "For each already defined targeted-P/Q profile, replace only its reactive multipliers by qbar + eta*(q-qbar), where qbar preserves total reactive demand exactly. Active multipliers, direction scale, placement, tap, gates, model, and solver remain fixed.",
+    "final_stop": "This is the final case14 interpolation family. NO_GO at either its AC gate or its separately frozen root gate closes further case14 tuning under the frozen architecture."
+  },
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "exact_zero_infeasibility_allowed": true,
+    "timeout_or_missing_incumbent_counts_as_infeasible": false,
+    "total_reactive_demand_preserved_per_profile": true,
+    "active_load_formula_changed": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "all_branches_on_cycles": true,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "far_tap_vector": [
+      1,
+      -4,
+      3,
+      1
+    ],
+    "far_tap_maximum_absolute_degrees": 10.0,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "authorization_source": {
+    "path": "results/experiments/case14_13tap_targeted_pq_fine_boundary_training_v1.json",
+    "sha256": "6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7",
+    "active_contrast_alpha": 1.02775,
+    "direction_scale": 0.25
+  },
+  "failed_root_source": {
+    "path": "results/experiments/case14_13tap_targeted_pq_order2_root_training_v1.json",
+    "sha256": "26d6bfd13a2d575c4a4b647c1267ff09745520c0fad85b7add9e875d0f3f3d06",
+    "required_screen_result": "NO_GO",
+    "required_floor_status": "SOLVER_FAILURE"
+  },
+  "targeted_direction_source": {
+    "registration_path": "experiments/case14_13tap_targeted_pq_direction_preregistration.json",
+    "registration_sha256": "9ae006136f5cf6c1319cab478cc992b2c23fadd7d95e0ce68ba29a23f1ce33e7",
+    "direction_definition": "Reuse the exact total-P/total-Q-preserving five-bus direction without refitting."
+  },
+  "profile_grid": {
+    "active_center_multiplier": 1.17,
+    "direction_scale": 0.25,
+    "reactive_spatial_elasticities": [
+      0.9,
+      0.95,
+      0.975,
+      0.99
+    ],
+    "active_contrast_alphas": [
+      1.02775,
+      1.03,
+      1.035,
+      1.04,
+      1.045,
+      1.05,
+      1.06
+    ],
+    "profile_count": 28,
+    "reactive_formula": "q_i_conditioned = qbar + eta*(q_i_targeted-qbar), with qbar chosen to preserve total Q.",
+    "selection_order": "For each eta, retain only its smallest registered alpha with exact zero infeasibility, physical far, and sufficient far loading."
+  },
+  "stage1": {
+    "taps_per_profile": 2,
+    "roles": [
+      "zero",
+      "far"
+    ],
+    "maximum_original_ac_calls": 56,
+    "minimum_far_loading_ratio": 0.75,
+    "retention": "Zero terminates exactly INFEASIBLE, far is physical within the registered gap, and far maximum branch loading is at least 75 percent."
+  },
+  "stage2": {
+    "maximum_retained_profiles": 4,
+    "early_master_taps_per_profile": 16,
+    "maximum_original_ac_calls": 64,
+    "minimum_first8_feasible": 4,
+    "minimum_first16_feasible": 5,
+    "minimum_far_over_early_advantage": 0.02,
+    "pass": "At least four of the first eight and five of the first sixteen deterministic postzero taps are physical, and far beats the best physical early tap by at least two percent."
+  },
+  "solver": {
+    "original_ac_solver": "GUROBI_NONCONVEX",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "maximum_total_original_ac_calls": 120
+  },
+  "candidate_rule": {
+    "primary": "Smallest reactive-spatial elasticity, i.e. strongest registered total-Q-preserving conditioning.",
+    "secondary": "Smallest joint positive P/Q multiplier ratio.",
+    "tertiary": "Smallest active contrast alpha, then largest far-over-best-early advantage.",
+    "maximum_selected_candidates": 1
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "One selected conditioned row passes every unchanged AC gate with zero worker failures. Authorize one separately frozen unchanged-Clarabel order-two root only.",
+    "NO_GO": "No conditioned row passes or any worker fails. Freeze further case14 interpolation; do not run a strict root, M, B2, formal scenarios, or finalization."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_targeted_pq_conditioning_bridge.py",
+      "sha256": "24cdf594969420129355021cf1d30112c0933215b0c8d70ebb1b2cfd8c5db573"
+    },
+    {
+      "path": "experiments/run_case14_13tap_targeted_pq_boundary_continuation.py",
+      "sha256": "c2fc5c1289f2e6ae34f23959590c5f4c216b32ebcb610d7c29067b07ef35b48a"
+    },
+    {
+      "path": "experiments/run_case14_13tap_targeted_pq_direction.py",
+      "sha256": "33e1182ff6abb44f1253824b6ee582d78a66bd3acb1fe4650da053244d9d12b6"
+    },
+    {
+      "path": "experiments/case14_reactive_spatial_ac_support.py",
+      "sha256": "644b424d613b22589f9aabca525868eabcb07ccdb3a47fa8e40452193a9aee61"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "experiments/case14_13tap_targeted_pq_direction_preregistration.json",
+      "sha256": "9ae006136f5cf6c1319cab478cc992b2c23fadd7d95e0ce68ba29a23f1ce33e7"
+    },
+    {
+      "path": "results/experiments/case14_13tap_targeted_pq_fine_boundary_training_v1.json",
+      "sha256": "6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7"
+    },
+    {
+      "path": "results/experiments/case14_13tap_targeted_pq_order2_root_training_v1.json",
+      "sha256": "26d6bfd13a2d575c4a4b647c1267ff09745520c0fad85b7add9e875d0f3f3d06"
+    }
+  ]
+}

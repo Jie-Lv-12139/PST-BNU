@@ -6778,3 +6778,37 @@ G_{\rm AC}=1,\qquad G_{\rm root}=0.
 No fallback term, alternate solver, numerical profile, or relaxed tolerance
 is inserted. The candidate remains `PARTIAL / NO_GO`, and the Luo master is
 not instantiated from it.
+
+## Case14 total-Q-preserving conditioning bridge
+
+The final case14 case-data bridge leaves \(m^P(\alpha,0.25)\) unchanged and
+replaces only the targeted reactive factors by
+\[
+\widetilde m_i^Q(\alpha,\eta)
+=\bar q(\alpha)+\eta\left(
+m_i^Q(\alpha,0.25)-\bar q(\alpha)
+\right),
+\]
+where
+\[
+\bar q(\alpha)
+=\frac{\sum_i Q_i^d m_i^Q(\alpha,0.25)}
+       {\sum_i Q_i^d},
+\qquad
+\eta\in\{0.9,0.95,0.975,0.99\}.
+\]
+Therefore
+\[
+\sum_i Q_i^d\widetilde m_i^Q
+=\sum_i Q_i^d m_i^Q,
+\]
+and the operation changes reactive spatial conditioning but neither total
+reactive demand nor any network, generator, cost, PST, AC, Kocuk, or Luo
+equation.
+
+For each \(\eta\), only its smallest registered \(\alpha\) satisfying exact
+zero infeasibility, physical far tap, and 75-percent loading may evaluate the
+same \(\mathcal E_{16}\). The \(4/8\), \(5/16\), and two-percent inequalities
+remain unchanged. This bridge cannot authorize M directly; a passing AC row
+must still pass a separately frozen default-Clarabel order-two root with the
+\(10^{-4}\) dual criterion.

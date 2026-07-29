@@ -8933,3 +8933,28 @@ large run for a valid decomposition.
 - Result SHA-256 is
   `26d6bfd13a2d575c4a4b647c1267ff09745520c0fad85b7add9e875d0f3f3d06`.
   Status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Targeted-P/Q Conditioning Bridge Preregistration
+
+- One final case14 bridge directly targets the observed contradiction rather
+  than modifying Clarabel. It keeps the successful targeted active profile,
+  direction scale `0.25`, placement `(0,2,5,9)`, far tap `(1,-4,3,1)`, and
+  every physical/economic gate fixed.
+- Reactive multipliers alone are mildly conditioned by
+  `qbar + eta*(q-qbar)` for `eta=(0.9,0.95,0.975,0.99)`, with `qbar` chosen
+  so every profile preserves total reactive demand exactly. Seven frozen
+  contrast values only remeasure the zero/far boundary after conditioning.
+  Lines, generators, costs, topology, PST cost, equations, cuts, and solver
+  ownership are unchanged.
+- The 28 profiles require exactly 56 zero/far original-AC calls. Only the
+  first restoration row per elasticity may receive the immutable first
+  sixteen postzero taps, so stage two adds at most 64 calls. No tap Cartesian
+  product is built.
+- Selection prioritizes the strongest smoothing that retains exact
+  zero-infeasible far restoration, `4/8` and `5/16` early width, 75% loading,
+  and two-percent far-over-early advantage. GO releases one separately frozen
+  unchanged-Clarabel order-two root only.
+- This is the final registered case14 interpolation family under the frozen
+  architecture. NO_GO at its AC or root gate closes further case14 tuning.
+  Four active protocol checks pass; status remains
+  `PARTIAL / NOT COMPLETE`.
