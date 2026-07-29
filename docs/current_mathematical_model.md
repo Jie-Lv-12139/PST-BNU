@@ -6891,3 +6891,15 @@ No screened tap, objective, bound, or AC state may enter the root, Luo
 master, or formal scenario construction. Until that root and every later
 strict/integrated certificate pass, the case remains
 `PARTIAL / NOT COMPLETE`.
+
+The frozen original-AC screen does not yet certify this predicate. It obtains
+physical zero-tap incumbents for \(a=1.25\) and \(a=1.30\), but every tested
+simultaneous edge candidate reaches its time limit without a feasible
+incumbent. Hence
+\[
+F_{\rm AC}(0)=1,\qquad
+F_{\rm AC}(k^{\rm edge})\ \text{is unresolved},
+\]
+and neither economic inequality can be evaluated. The status is
+`PARTIAL / NO_GO`, not AC infeasibility and not Kocuk-Luo closure. No
+decomposition stage is released from this result.

@@ -16,6 +16,11 @@ from pst_decomp.matpower_network import (
 )
 
 
+RESULT_SHA256 = (
+    "31328d762a42dffc7c0c5599c6679dde244f8399fd0a063f43a310072c687bf7"
+)
+
+
 class Case57PST4CongestionMigrationACScreenProtocolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -115,6 +120,10 @@ class Case57PST4CongestionMigrationACScreenProtocolTests(unittest.TestCase):
         if not OUTPUT.is_file():
             self.skipTest("case57 congestion-migration AC screen has not run")
         result = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        self.assertEqual(
+            hashlib.sha256(OUTPUT.read_bytes()).hexdigest(),
+            RESULT_SHA256,
+        )
         self.assertLessEqual(result["original_ac_call_count"], 15)
         self.assertEqual(result["cartesian_tap_vectors_evaluated"], 0)
         self.assertEqual(result["worker_failure_count"], 0)
@@ -122,6 +131,21 @@ class Case57PST4CongestionMigrationACScreenProtocolTests(unittest.TestCase):
             result["status"],
             ("GO_ROOT_PREREGISTRATION", "NO_GO_PARTIAL_NOT_CLOSURE"),
         )
+        self.assertEqual(result["status"], "NO_GO_PARTIAL_NOT_CLOSURE")
+        self.assertEqual(result["original_ac_call_count"], 7)
+        self.assertEqual(result["released_profile_ids"], [])
+        self.assertEqual(result["confirmation_rows"], [])
+        self.assertEqual(
+            [
+                row["physical_status"] for row in result["screen_zero_rows"]
+            ],
+            ["PASS", "PASS", "PARTIAL"],
+        )
+        self.assertTrue(all(
+            row["physical_status"] == "PARTIAL"
+            for rows in result["screen_candidate_rows"]
+            for row in rows
+        ))
         if result["screen_result"] == "GO":
             selected = result["selected_candidate"]
             self.assertGreaterEqual(

@@ -9019,3 +9019,22 @@ large run for a valid decomposition.
   The runner was amended to construct the registered four-PST study directly,
   and its frozen hash was updated before re-execution. Case data, candidates,
   solver settings, gates, and information firewalls are unchanged.
+
+## 2026-07-30 Case57 Four-PST Congestion-Migration AC Result
+
+- The frozen run uses seven of the maximum fifteen original-AC calls and
+  finishes in `540.42 s` with zero worker failures. Zero tap is physical at
+  amplitudes `1.25` and `1.30`; the `1.35` zero solve reaches its time limit
+  without an incumbent and is unresolved rather than declared infeasible.
+- None of the four released edge-tap attempts obtains an AC-feasible
+  incumbent within `90 s`. Therefore no profile crosses the predeclared
+  three-percent confirmation-release gate, no confirmation solve runs, and
+  the result is correctly `NO_GO / PARTIAL`.
+- This is not evidence that the congestion mechanism is absent. The
+  amplitude-`1.25` zero point is exactly physical, while the far attempts
+  return finite lower bounds but no incumbent. The failure is specifically
+  an original-AC feasibility-initialization boundary at simultaneous
+  `15`-degree taps, not a negative objective comparison.
+- The result SHA-256 is
+  `31328d762a42dffc7c0c5599c6679dde244f8399fd0a063f43a310072c687bf7`.
+  No strict root, formal scenario, M, B2, or finalizer is authorized.
