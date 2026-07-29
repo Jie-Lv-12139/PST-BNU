@@ -8734,3 +8734,25 @@ large run for a valid decomposition.
   order-two root only. M, B2, formal scenarios, and finalization remain
   closed. Five protocol checks pass; current status is
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Localized-Q14 AC Result
+
+- All 14 registered original-AC calls finish in `12.86 s` with zero worker
+  failures. No restoration row exists, so stage two makes zero calls and the
+  frozen result is `NO_GO`.
+- At Q14 factors `6.25`, `6.5`, and `6.75`, both zero and far are physical.
+  At factor `7.0` and every larger registered factor, both terminate exactly
+  `INFEASIBLE`. Hence the far tap does not outlive zero across the unresolved
+  coarse-bracket interval.
+- Far loading at the three physical points is only `72.62%`, `71.56%`, and
+  `69.96%`; it also misses the predeclared 75-percent congestion gate. No
+  timeout or numerical ambiguity affects the conclusion.
+- Result SHA-256 is
+  `2ca7cba1a59e8eab6d13ddaadb3783805bff7f24abd085ca43e11bbfee2900ae`.
+  The localized-Q14 family is frozen `PARTIAL / NOT COMPLETE`; no additional
+  Q14 interpolation, path solve, root, M, B2, or finalizer is authorized.
+- Combined with the exhaustive active-partition result, allowing zero
+  infeasibility expands the admissible case set but does not by itself create
+  a valid case14 restoration mechanism. Further case14 tuning is no longer
+  the highest-value experiment; the positive RTS-24 physical path should
+  receive the next solver-backed compatibility gate.

@@ -6577,3 +6577,9 @@ directional path
 and deterministic early-master taps are evaluated only after this restoration
 predicate holds. This is again a case-data screen, not a new model term,
 regularizer, fallback, or cut.
+
+The fine ladder returns no admissible \(\gamma\). Both zero and far are AC
+physical for \(\gamma\le6.75\), while both are exactly AC infeasible for
+\(\gamma\ge7\). Therefore the restoration conjunction is false on every
+registered point. The Q14 candidate is `PARTIAL / NO_GO`; no path, root, or
+decomposition model is instantiated from it.
