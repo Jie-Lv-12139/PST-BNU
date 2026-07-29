@@ -1,0 +1,108 @@
+{
+  "schema_version": "case118_api_pst2_13tap_order1_scale_audit_preregistration_v1",
+  "status": "FROZEN_BEFORE_SCALE_AUDIT",
+  "research_question": "Does the exact same 27-anchor default-Clarabel root satisfy the pre-existing Kocuk and leaf absolute-or-relative dual certificate once objective scale is recorded, without changing any cut, solver option, numerical profile, or safety margin?",
+  "scientific_rationale": {
+    "trigger": "The frozen absolute-only root formed every cut and a finite floor but rejected a 0.0478254 absolute primal-dual difference on an objective near 1.8e5.",
+    "not_a_relabel": "The absolute-only result remains NO_GO and immutable. This is a distinct rerun with a separately frozen, dimensionally consistent audit.",
+    "criterion_provenance": "KOCUK_DUAL_ABSOLUTE_GAP_TOLERANCE=1e-4 and KOCUK_DUAL_RELATIVE_GAP_TOLERANCE=1e-6 already govern solver-backed Kocuk nodes; the same absolute-or-relative rule already governs leaf parametric cuts.",
+    "validity_protection": "Every perspective cut subtracts its complete reconstructed primal-dual gap plus the existing 1e-8 relative and absolute safety terms from the dual support before entering the floor.",
+    "what_is_unchanged": "Official case data, two-PST placement, 13-position domain, core weight, anchor family, Clarabel options, recourse equations, dual reconstruction, cut coefficients, cut safety margin, and floor LP.",
+    "what_is_forbidden": "No fallback, alternate numerical profile, alternate solver, screened anchor, tap truth, objective, AC state, order-two run, formal scenario, M, B2, or finalizer."
+  },
+  "factor_only_profile": {
+    "path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+    "sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+    "pst_branch_indices": [
+      36,
+      50
+    ],
+    "selector_block_sizes": [
+      13,
+      13
+    ],
+    "cartesian_size_metadata_only": 169
+  },
+  "algorithm": {
+    "solver": "unchanged default Clarabel perspective SOCP",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "absolute_dual_gap_tolerance": 0.0001,
+    "relative_dual_gap_tolerance": 1e-06,
+    "dual_acceptance_rule": "absolute_gap <= 1e-4 OR relative_gap <= 1e-6",
+    "maximum_anchor_dual_dominance_relative": 1e-06,
+    "cut_certification_relative_safety": 1e-08,
+    "cut_certification_absolute_safety": 1e-08,
+    "solver_architecture_change": false,
+    "cut_formula_change": false,
+    "fallback_allowed": false,
+    "alternate_numerical_profile_allowed": false,
+    "alternate_solver_allowed": false
+  },
+  "structural_gate": {
+    "expected_anchor_count": 27,
+    "expected_cut_count": 27,
+    "expected_selector_width": 26,
+    "expected_selector_block_sizes": [
+      13,
+      13
+    ],
+    "full_tap_product_size": 169,
+    "fixed_tap_oracle_calls": 0
+  },
+  "future_order_two_metadata_only": {
+    "anchor_interaction_order": 2,
+    "expected_anchor_count": 196,
+    "may_run_before_scale_audit_go": false,
+    "requires_separate_preregistration": true,
+    "master_may_run_before_order_two_go": false
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "All 27 unchanged cuts are solved, finite, conservative at their anchors, and each passes the pre-existing absolute-or-relative dual criterion. Release only a separately frozen 196-anchor root.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "Any cut, structure, finiteness, anchor dominance, or scale-aware dual gate fails. Freeze case118 order two and all downstream work."
+  },
+  "information_firewall": {
+    "profile_contains_only_case_domain_and_placement": true,
+    "screened_tap_may_enter_root": false,
+    "screened_objective_may_enter_root": false,
+    "screened_bound_may_enter_root": false,
+    "screened_ac_state_may_enter_root": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "role": "unchanged official network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "ed0e4a45e0a96b7fd5d6e62c4b2131578aab4a1c65a8294f28d82e90ac13f6e1",
+      "role": "dataset integrity"
+    },
+    {
+      "path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+      "sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+      "role": "factor-only root input"
+    },
+    {
+      "path": "experiments/run_case118_api_pst2_13tap_order1_root.py",
+      "sha256": "f36d02d7fdd95f01de9357124647173c20f27d167e0e584e43ed82cca2ebef21",
+      "role": "unchanged study builder and frozen absolute-only runner"
+    },
+    {
+      "path": "results/experiments/case118_api_pst2_13tap_order1_root_training_v1.json",
+      "sha256": "5a246cf3e10e1e3219860661b64e7331763d1350d86cfc60fae20ab117c30519",
+      "role": "immutable absolute-only trigger result"
+    },
+    {
+      "path": "experiments/run_case118_api_pst2_13tap_order1_scale_audit.py",
+      "sha256": "9b94b86c6edbd98a6286bb74499a3fa90c9bede1222af517d37bf11cb29297f5",
+      "role": "frozen scale-aware audit runner"
+    }
+  ]
+}

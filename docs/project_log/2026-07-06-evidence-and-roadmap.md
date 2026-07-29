@@ -9432,3 +9432,23 @@ large run for a valid decomposition.
   certificates accept the same absolute-or-relative dual criterion. A
   separate preregistration is required before auditing that pre-existing
   relative criterion; this frozen absolute-gate result is not relabelled.
+
+## 2026-07-30 Case118 Order-One Scale-Aware Dual Preregistration
+
+- The absolute-only NO_GO remains immutable. A distinct rerun is registered
+  because the frozen Kocuk node and leaf parametric certificates already use
+  `absolute <= 1e-4 OR relative <= 1e-6`; those constants predate this
+  case118 result and are not fitted to it.
+- The exact same factor-only profile, 27 anchors, core weight `0.9`, default
+  Clarabel options, recourse equations, dual reconstruction, cut coefficients,
+  safety margin, and floor LP are retained. No core solver code is changed.
+- The audit records both absolute and scale-normalized gaps. Every cut must
+  pass the pre-existing disjunction, remain conservative at its own anchor,
+  have a solved status, and reproduce the complete 27-cut structure.
+- The cut constant already subtracts the full observed primal-dual difference
+  plus `1e-8` relative and absolute safety. The relative branch changes only
+  certificate quality classification, not cut validity or support.
+- A GO releases only a separately preregistered 196-anchor order-two root.
+  No fallback, alternate profile, formal scenario, M, B2, or finalizer is
+  authorized. Three active protocol tests pass; the result test is skipped.
+  Status remains `PARTIAL / NOT COMPLETE`.

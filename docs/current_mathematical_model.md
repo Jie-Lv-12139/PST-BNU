@@ -7321,3 +7321,25 @@ parametric cuts use the dimensionally consistent rule
 The absolute-only root result remains `PARTIAL / NO_GO`; applying the
 pre-existing relative branch requires a distinct preregistered audit and
 cannot retroactively change this result.
+
+The distinct scale-aware audit keeps every mathematical and numerical object
+fixed and changes only the reported quality predicate to the pre-existing
+Kocuk/leaf disjunction. For each unchanged cut \(a\), define
+\[
+s_a=\max\{1,|q_a^P|,|q_a^D|\},\qquad
+r_a=\frac{|q_a^P-q_a^D|}{s_a}.
+\]
+It passes only if
+\[
+\forall a\in\mathcal A_1:\quad
+|q_a^P-q_a^D|\le10^{-4}\ \lor\ r_a\le10^{-6},
+\]
+and
+\[
+\frac{\widehat q_a^{\,D}-q_a^P}{s_a}\le10^{-6}.
+\]
+The second inequality directly audits anchor conservatism after the full gap
+and safety margin have been subtracted. No tap, objective, AC state, solver
+option, numerical profile, cut, or floor coefficient is changed. A passing
+audit may authorize only a new order-two preregistration; it is not itself a
+strict Luo or integrated certificate.
