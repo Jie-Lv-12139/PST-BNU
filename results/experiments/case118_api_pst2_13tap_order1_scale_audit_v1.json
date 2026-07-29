@@ -1,0 +1,69 @@
+{
+  "algorithm": {
+    "absolute_dual_gap_tolerance": 0.0001,
+    "alternate_numerical_profile_allowed": false,
+    "alternate_solver_allowed": false,
+    "anchor_interaction_order": 1,
+    "core_weight": 0.9,
+    "cut_certification_absolute_safety": 1e-08,
+    "cut_certification_relative_safety": 1e-08,
+    "cut_formula_change": false,
+    "dual_acceptance_rule": "absolute_gap <= 1e-4 OR relative_gap <= 1e-6",
+    "fallback_allowed": false,
+    "maximum_anchor_dual_dominance_relative": 1e-06,
+    "relative_dual_gap_tolerance": 1e-06,
+    "solver": "unchanged default Clarabel perspective SOCP",
+    "solver_architecture_change": false
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "fixed_tap_oracle_calls": 0,
+  "floor": {
+    "anchor_count": 27,
+    "cut_count": 27,
+    "floor_value": 182746.784105673,
+    "legacy_status": "SOLVER_WARNING",
+    "max_anchor_dual_dominance": -0.0018342580005992204,
+    "max_anchor_dual_dominance_relative": -1.0002578473211908e-08,
+    "max_dual_objective_gap": 0.04782537909341045,
+    "max_dual_relative_gap": 2.6080597858872574e-07,
+    "minimum_certification_margin": 0.0018340000401949358,
+    "numerical_profiles": [
+      "default"
+    ],
+    "scale_acceptable_cut_count": 27,
+    "scale_rejected_cut_count": 0,
+    "selector_block_sizes": [
+      13,
+      13
+    ],
+    "selector_width": 26,
+    "solver_statuses": [
+      "optimal",
+      "optimal_inaccurate"
+    ],
+    "wall_seconds": 74.53977050003596
+  },
+  "formal_scenario_count": 0,
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "profile_contains_only_case_domain_and_placement": true,
+    "screened_ac_state_may_enter_root": false,
+    "screened_bound_may_enter_root": false,
+    "screened_objective_may_enter_root": false,
+    "screened_tap_may_enter_root": false
+  },
+  "master_call_count": 0,
+  "preregistration": "experiments/case118_api_pst2_13tap_order1_scale_audit_preregistration.json",
+  "preregistration_sha256": "ea3d2b0cbc61f2102d39612db21811c34b23b6f7edbf2fbf294e32bc741dcf20",
+  "profile_path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+  "profile_sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+  "scale_aware_dual_pass": true,
+  "schema_version": "case118_api_pst2_13tap_order1_scale_audit_v1",
+  "screen_result": "GO_ORDER2_ROOT_PREREGISTRATION",
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "structural_pass": true
+}

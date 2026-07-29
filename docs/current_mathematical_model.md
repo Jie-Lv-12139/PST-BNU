@@ -7343,3 +7343,16 @@ and safety margin have been subtracted. No tap, objective, AC state, solver
 option, numerical profile, cut, or floor coefficient is changed. A passing
 audit may authorize only a new order-two preregistration; it is not itself a
 strict Luo or integrated certificate.
+
+The scale-aware run gives
+\[
+\max_{a\in\mathcal A_1}r_a
+=2.6081\times10^{-7}<10^{-6},
+\qquad
+N_{\rm accepted}=27,\quad N_{\rm rejected}=0.
+\]
+The maximum normalized anchor dominance is
+\(-1.0003\times10^{-8}\), so all shifted affine supports remain below their
+anchor primal values. Therefore the scale-consistent gate passes and may
+release a separately frozen 196-anchor order-two root. No Luo or final
+closure follows from this order-one result alone.

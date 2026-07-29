@@ -9452,3 +9452,19 @@ large run for a valid decomposition.
   No fallback, alternate profile, formal scenario, M, B2, or finalizer is
   authorized. Three active protocol tests pass; the result test is skipped.
   Status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case118 Order-One Scale-Aware Dual Result
+
+- The unchanged 27-anchor run exactly reproduces floor `182746.7841`, the
+  same `0.0478254` maximum absolute gap, and the complete selector structure
+  in `74.54 s`. No fallback, alternate profile, or fixed-tap oracle is used.
+- Maximum scale-normalized gap is `2.6081e-7`, below the pre-existing
+  `1e-6` Kocuk/leaf threshold. All 27 cuts pass; zero cuts are rejected.
+- Every certified row is conservative at its own anchor. The largest
+  normalized dual dominance is `-1.0003e-8`, and the smallest explicit
+  certification margin is `0.0018340`.
+- The result is `GO_ORDER2_ROOT_PREREGISTRATION`, SHA-256
+  `7fba9488f34023cdbb2262be034824b30b747a8da354405a442998bd59099839`.
+  It remains `PARTIAL / NOT COMPLETE`: only a separately frozen 196-anchor
+  root is released, not a formal scenario or Luo master. All four protocol
+  tests pass.
