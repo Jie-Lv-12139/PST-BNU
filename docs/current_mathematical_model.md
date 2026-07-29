@@ -6834,3 +6834,60 @@ restoration boundary. Thus total-Q-preserving conditioning does not create
 overlap between physical restoration, early-master width, and strict conic
 compatibility. The family is frozen `PARTIAL / NO_GO`; no further case14
 interpolation or decomposition run is authorized.
+
+## Case57 four-PST congestion-migration screen
+
+The next physical screen changes no optimization equation. It reuses the
+case57 cycle placement
+\[
+\mathcal P=(7,6,10,8),\qquad
+k_p\in\{-6,\ldots,6\},\qquad
+\phi_p=2.5^\circ k_p,
+\]
+with zero direct tap cost. Thus the first-stage domain has
+\(13^4=28561\) vectors, but the training screen never materializes this
+product.
+
+Let \(T=\{12,13,16,17\}\), let \(D\) be the remaining positive-load buses,
+and write
+\[
+P_T=\sum_{i\in T}P_i^d,\qquad
+P_D=\sum_{i\in D}P_i^d.
+\]
+For scale \(s=0.9\) and registered amplitude \(a\), the fixed spatial
+migration is
+\[
+m_i(a)=
+\begin{cases}
+s(1+a), & i\in T,\\
+s\left(1-aP_T/P_D\right), & i\in D,\\
+s, & P_i^d=0.
+\end{cases}
+\]
+The same multiplier applies to \(P_i^d\) and \(Q_i^d\), so bus power factors
+are preserved and
+\[
+\sum_i P_i^d m_i(a)=s\sum_iP_i^d.
+\]
+Only \(a\in\{1.25,1.30,1.35\}\) is admitted. Lines, topology, generator
+limits, generator costs, and all PST equations remain unchanged.
+
+The DC calculation is a training discriminator, not recourse truth. It fixes
+six rounded far vectors before original-AC execution and predicts a
+`5.546%` to `6.091%` congestion-rent release. Original AC must independently
+establish both physical feasibility and economic separation. For a zero-tap
+incumbent \(U_0\), its solver lower bound \(L_0\), and a physical far
+incumbent \(U_F\), the frozen economic gates are
+\[
+\frac{U_0-U_F}{|U_0|}\ge0.05,\qquad
+\frac{L_0-U_F}{|U_0|}\ge0.01.
+\]
+The second inequality is the solver-backed interval certificate that the
+far feasible point beats every zero-tap solution by a material margin; it
+does not depend on treating the DC result as truth.
+
+This screen can authorize only a new factor-only Kocuk compatibility root.
+No screened tap, objective, bound, or AC state may enter the root, Luo
+master, or formal scenario construction. Until that root and every later
+strict/integrated certificate pass, the case remains
+`PARTIAL / NOT COMPLETE`.

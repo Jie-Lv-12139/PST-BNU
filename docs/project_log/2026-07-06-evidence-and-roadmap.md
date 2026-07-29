@@ -8983,3 +8983,33 @@ large run for a valid decomposition.
   width or still fails the unchanged order-two root. Result SHA-256 is
   `3bc265ea17ae4da33bd2c9a2102168482190f9d08f0c7aafa547b4d966824c33`.
   Overall case14 13-position closure remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case57 Four-PST Congestion-Migration AC Preregistration
+
+- Case14 is now frozen after the user-authorized zero-infeasible search:
+  it supplies a real far-tap AC restoration mechanism but not an unchanged
+  Clarabel root. The next case therefore targets the missing conjunction
+  rather than repeating case14 interpolation.
+- The new case57 screen reuses branches `(7,6,10,8)`, exactly the four-cycle
+  placement that already closes strict and integrated Kocuk-Luo on the
+  frozen three-position case57 row. Each PST now has 13 zero-cost positions
+  at `2.5` degrees per step; the `28,561` combinations remain metadata only.
+- A cheap DC discriminator shows why the old case57 continuation failed:
+  rescaling its weak direction can provide only about `1.3%` continuous-PST
+  value. The replacement direction preserves total load at scale `0.9` but
+  migrates demand toward buses `(12,13,16,17)`, where zero tap strands
+  expensive bus-12 generation behind the branch-10 corridor constraint.
+- Three amplitudes `(1.25,1.30,1.35)` are frozen. Their primary rounded
+  four-PST candidates have DC improvements `5.546%`, `5.835%`, and `6.091%`.
+  Only six precomputed far taps are admitted; there is no tap scan. At most
+  nine initial and six matched-confirmation original-AC calls may run.
+- GO requires physical zero and far AC points, at least `5%` incumbent
+  improvement, at least `1%` certified interval separation
+  \(L_0-U_F\), a far tap, at least two nonzero PSTs, material cheap-to-expensive
+  generation transfer, 90-percent zero loading, and zero worker failures.
+  The least severe passing amplitude is selected.
+- A GO releases only a separately preregistered factor-only strict root.
+  Screened tap, objective, bound, and AC state cannot enter that root or any
+  future master. M, B2, formal scenarios, and finalization remain closed.
+  Four active protocol tests pass; the result test is skipped before
+  execution. Status remains `PARTIAL / NOT COMPLETE`.

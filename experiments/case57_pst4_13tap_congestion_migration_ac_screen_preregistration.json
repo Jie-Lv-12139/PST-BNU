@@ -1,0 +1,253 @@
+{
+  "schema_version": "case57_pst4_13tap_congestion_migration_ac_screen_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC_SCREEN",
+  "purpose": "Test whether the already strict-Kocuk-Luo-stable four-PST case57 placement supports a realistic-range far-tap AC congestion-migration mechanism before any new root or master run.",
+  "design_scope": {
+    "training_only": true,
+    "why_this_case": "Case30 already supplies the positive realistic-range row. Case14 and RTS-24 expose far-tap physical mechanisms but fail their unchanged Clarabel compatibility roots. Case57 already closes the full strict and integrated method on the same four cycle branches at three one-degree positions, so a 13-position physical mechanism would close the most important remaining joint evidence gap.",
+    "what_this_case_adds": "A fixed total-load-preserving migration toward the bus12 expensive-generation region creates a genuine congestion-rent mechanism while retaining the previously certified four-PST placement and every original network datum.",
+    "what_is_not_claimed": "This AC screen is not a Kocuk spatial certificate, a Luo decomposition, a formal scenario, a truth oracle, or a nonenumerative closure."
+  },
+  "network": {
+    "case": "pglib_opf_case57_ieee",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+    "source_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+    "non_load_case_fingerprint": "6328e1c7e1ae9e227725bc09a9e75bfaddd63fe54dba612ef51b344bafe6ea4a",
+    "line_parameters_changed": false,
+    "generator_limits_changed": false,
+    "generator_costs_changed": false,
+    "topology_changed": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [
+      7,
+      6,
+      10,
+      8
+    ],
+    "placement_provenance": "The exact four cycle branches used by the frozen case57 requested-epsilon three-position Kocuk-Luo closure.",
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "pressure_ladder": [
+    {
+      "profile_id": "migration_target_12_13_16_17_scale0p90_amp1p25",
+      "target_bus_set": [
+        12,
+        13,
+        16,
+        17
+      ],
+      "load_scale": 0.9,
+      "redistribution_amplitude": 1.25,
+      "factor_sha256": "e6419181ad1e7ee4357cfe508e8791737984424758ebb2b103ec4a22150d9583",
+      "minimum_positive_load_multiplier": 0.19942916450441095,
+      "maximum_positive_load_multiplier": 2.025,
+      "candidate_tap_vectors": [
+        [
+          -6,
+          0,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -1,
+          -6,
+          -6
+        ]
+      ],
+      "dc_design_evidence": {
+        "zero_objective": 32783.42019712577,
+        "primary_candidate_objective": 30965.382986640034,
+        "primary_candidate_relative_improvement": 0.05545599573058369,
+        "primary_candidate_maximum_loading_ratio": 0.9990589214178692,
+        "continuous_dc_shifts_degrees_by_sorted_branch": {
+          "6": 0.4593331031198878,
+          "7": 15.0,
+          "8": 15.0,
+          "10": 15.0
+        }
+      }
+    },
+    {
+      "profile_id": "migration_target_12_13_16_17_scale0p90_amp1p30",
+      "target_bus_set": [
+        12,
+        13,
+        16,
+        17
+      ],
+      "load_scale": 0.9,
+      "redistribution_amplitude": 1.3,
+      "factor_sha256": "6ae576359d6227b3ea35f90166a8009f77b3d989c409ab94f68dda8070d72d2f",
+      "minimum_positive_load_multiplier": 0.17140633108458736,
+      "maximum_positive_load_multiplier": 2.07,
+      "candidate_tap_vectors": [
+        [
+          -6,
+          3,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          2,
+          -6,
+          -6
+        ]
+      ],
+      "dc_design_evidence": {
+        "zero_objective": 32889.43761468961,
+        "primary_candidate_objective": 30970.388964133825,
+        "primary_candidate_relative_improvement": 0.05834847871338089,
+        "primary_candidate_maximum_loading_ratio": 1.0,
+        "continuous_dc_shifts_degrees_by_sorted_branch": {
+          "6": -7.720685345293401,
+          "7": 15.0,
+          "8": 15.0,
+          "10": 15.0
+        }
+      }
+    },
+    {
+      "profile_id": "migration_target_12_13_16_17_scale0p90_amp1p35",
+      "target_bus_set": [
+        12,
+        13,
+        16,
+        17
+      ],
+      "load_scale": 0.9,
+      "redistribution_amplitude": 1.35,
+      "factor_sha256": "fa8d30cb120af713c9a6534aa1265f3b09582284bb7859c60462e03b165d4b18",
+      "minimum_positive_load_multiplier": 0.14338349766476388,
+      "maximum_positive_load_multiplier": 2.115,
+      "candidate_tap_vectors": [
+        [
+          -6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          5,
+          -6,
+          -6
+        ]
+      ],
+      "dc_design_evidence": {
+        "zero_objective": 32995.455032253485,
+        "primary_candidate_objective": 30985.8143520027,
+        "primary_candidate_relative_improvement": 0.06090659087096494,
+        "primary_candidate_maximum_loading_ratio": 1.0,
+        "continuous_dc_shifts_degrees_by_sorted_branch": {
+          "6": -15.0,
+          "7": 14.529270801189256,
+          "8": 15.0,
+          "10": 15.0
+        }
+      }
+    }
+  ],
+  "dc_design_firewall": {
+    "dc_role": "cheap case-design discriminator only",
+    "dc_sign_mapping": "The AC tap sign is the negative of the helper DC phase variable under the two implementations' branch conventions; the mapping is fixed from the prior matched case57 row before this screen.",
+    "selection_rule": "Use the least severe registered amplitude that passes every original-AC gate; certified advantage and lexicographic tap order break ties.",
+    "no_cartesian_tap_scan": true,
+    "candidate_count": 6
+  },
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "relative_gap_tolerance": 0.01,
+    "screen_zero_time_limit_seconds": 120.0,
+    "screen_zero_threads": 4,
+    "screen_candidate_time_limit_seconds": 90.0,
+    "screen_candidate_workers": 4,
+    "screen_candidate_threads_per_worker": 1,
+    "confirmation_time_limit_seconds": 300.0,
+    "confirmation_workers": 2,
+    "confirmation_threads_per_worker": 2,
+    "physical_tolerance": 1e-06,
+    "maximum_screen_calls": 9,
+    "maximum_confirmation_calls": 6,
+    "maximum_original_ac_calls": 15
+  },
+  "go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "candidate_original_ac_feasible": true,
+    "confirmation_release_minimum_relative_improvement": 0.03,
+    "minimum_relative_improvement": 0.05,
+    "minimum_certified_relative_advantage": 0.01,
+    "maximum_zero_certified_gap": 0.04,
+    "maximum_candidate_gap": 0.05,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_nonzero_tap_count": 2,
+    "minimum_zero_loading_ratio": 0.9,
+    "minimum_positive_cheap_generation_increase_mw": 100.0,
+    "minimum_expensive_generation_decrease_mw": 100.0,
+    "minimum_top_branch_flow_change_mva": 30.0,
+    "worker_failures": 0
+  },
+  "information_firewall": {
+    "formal_scenario_created": false,
+    "strict_root_may_run_before_ac_go": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_root_or_master": false,
+    "factor_only_root_may_use_selected_pressure_factors_after_ac_go": true,
+    "formal_scenarios_must_be_new_and_independently_frozen": true,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_read_training_tap_or_objective_truth": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+      "sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+      "role": "unchanged official network"
+    },
+    {
+      "path": "results/experiments/pglib_case57_pst4_comparators_validation-case57-pst4-tap3-unit-placement60s.json",
+      "sha256": "cfc18f99517cd9bdcb09dc648e244d3ede429ee71ebd1a9f81d8b54948b6bfed",
+      "role": "strict-closure placement provenance"
+    },
+    {
+      "path": "results/experiments/case57_pst2_13tap_continuation_training_v2.json",
+      "sha256": "67dcab11fabc3ac5fa818470152d3c4703c9c523e844e4baa4c21c2f2470a729",
+      "role": "prior weak-congestion physical no-go provenance"
+    },
+    {
+      "path": "experiments/run_case57_pst4_13tap_congestion_migration_ac_screen.py",
+      "sha256": "269b82d5781789615cbe8e80b44b891fe72a3ccae3c44b10dec54ea9e39f270d",
+      "role": "frozen runner"
+    }
+  ]
+}
