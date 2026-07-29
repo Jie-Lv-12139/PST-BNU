@@ -1,0 +1,164 @@
+{
+  "schema_version": "case57_api_pst2_13tap_physical_ac_preregistration_v1",
+  "status": "FROZEN_BEFORE_PHYSICAL_AC_SCREEN",
+  "research_question": "Can the unchanged official case57 stressed benchmark supply a physical 10-degree two-PST upper-bound signal strong enough to justify letting the unchanged Kocuk-Luo method, rather than an external nonconvex Gurobi bound, perform the final certification?",
+  "scientific_role_correction": {
+    "observation": "The official case118 screen found physical zero, inward, and far AC incumbents with 6.91 percent apparent value, but the external fixed-tap nonconvex solver retained roughly 30 percent global gaps. Requiring that external solver to close the final interval before Kocuk duplicates and preempts the proposed method's certification role.",
+    "correct_role": "Original AC is used only for physical feasibility and upper-bound admission. The unchanged Clarabel Kocuk root and Luo master must still provide strict dual rows, integrated closure, a final gap at most two percent, and benefit larger than the certified gap.",
+    "not_a_final_relaxation": "No final strict, integrated, AC, nonenumeration, or two-percent requirement is weakened. This protocol can release only a root, never a closure claim."
+  },
+  "network": {
+    "case": "pglib_opf_case57_ieee__api",
+    "benchmark_group": "Active Power Increase",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case57_ieee__api.m",
+    "source_sha256": "cebfab0abc5daff48b1d58cb9026d11d018e389941c9853c1398d464990e0b76",
+    "bus_count": 57,
+    "branch_count": 80,
+    "cycle_rank": 24,
+    "project_side_case_change": false
+  },
+  "pst": {
+    "count": 2,
+    "branch_indices": [
+      1,
+      15
+    ],
+    "branch_endpoints": [
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        16
+      ]
+    ],
+    "placement_provenance": "Deterministic two-stage continuous-DC greedy placement with independent cycle-space columns, followed by two coordinate sweeps.",
+    "cycle_projection_rank": 2,
+    "cycle_projection_minimum_singular_value": 0.5108922742730061,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "far_tap_vector": [
+      -4,
+      3
+    ],
+    "inward_tap_vector": [
+      -2,
+      2
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 169,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "dc_design_evidence": {
+    "role": "cheap case-design discriminator only",
+    "zero_dc_objective": 33896.879935460645,
+    "zero_dc_maximum_loading_ratio": 1.0,
+    "far_dc_objective": 30071.239699805803,
+    "far_relative_improvement": 0.11286113184867831,
+    "far_dc_maximum_loading_ratio": 1.0,
+    "inward_dc_objective": 31446.80964194885,
+    "inward_relative_improvement": 0.07228011245214035,
+    "inward_dc_maximum_loading_ratio": 1.0,
+    "dc_to_ac_tap_sign": "same sign under P_ij approximately b(theta_i-theta_j-phi)"
+  },
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "relative_gap_tolerance": 0.01,
+    "screen_time_limit_seconds": 300.0,
+    "screen_zero_threads": 4,
+    "screen_candidate_workers": 2,
+    "screen_candidate_threads_per_worker": 2,
+    "confirmation_release_minimum_improvement": 0.03,
+    "confirmation_time_limit_seconds": 600.0,
+    "confirmation_workers": 2,
+    "confirmation_threads_per_worker": 2,
+    "maximum_original_ac_calls": 5
+  },
+  "physical_go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "far_tap_original_ac_feasible": true,
+    "inward_tap_original_ac_feasible": true,
+    "minimum_apparent_relative_improvement": 0.05,
+    "maximum_admission_relative_gap": 0.1,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_nonzero_tap_count": 2,
+    "minimum_far_loading_ratio": 0.8,
+    "minimum_expensive_bus12_decrease_mw": 150.0,
+    "minimum_replacement_generation_increase_mw": 150.0,
+    "minimum_top_branch_flow_change_mva": 20.0,
+    "worker_failures": 0,
+    "interpretation": "Passing is only a physical upper-bound admission to a strict root. It is not an economic certificate."
+  },
+  "future_root_metadata_only": {
+    "selector_width": 26,
+    "order_two_anchor_count": 196,
+    "formula": "1 + 2*13 + 13^2",
+    "full_tap_product_size": 169,
+    "root_may_run_before_ac_go": false,
+    "solver": "unchanged Clarabel V4 order-two path",
+    "fallback_allowed": false
+  },
+  "final_requirements_unchanged": {
+    "strict_luo": "PASS",
+    "integrated_kocuk_luo": "PASS",
+    "original_ac": "PASS",
+    "nonenumeration": "PASS",
+    "maximum_final_m_gap_percent": 2.0,
+    "far_benefit_must_exceed_certified_gap": true,
+    "independent_truth_must_match_tap_and_objective": true
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "The physical upper-bound row passes every registered AC admission gate. Release only unchanged case identity and placement to a separately frozen unchanged Clarabel order-two root.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "Any physical admission gate fails. Freeze this reduced official case57 attempt and do not run root or M."
+  },
+  "information_firewall": {
+    "strict_root_may_run_before_ac_go": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "selected_case_identity_and_placement_may_enter_separate_root_after_go": true,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_root_or_master": false,
+    "formal_scenarios_must_be_new_and_independently_frozen": true
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case57_ieee__api.m",
+      "sha256": "cebfab0abc5daff48b1d58cb9026d11d018e389941c9853c1398d464990e0b76",
+      "role": "unchanged official active-power-increase network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "ed0e4a45e0a96b7fd5d6e62c4b2131578aab4a1c65a8294f28d82e90ac13f6e1",
+      "role": "version and source-integrity manifest"
+    },
+    {
+      "path": "experiments/run_case57_api_pst2_13tap_physical_ac_screen.py",
+      "sha256": "76c8cc1b993db5c7af044d1883cc2ddfb545277cc99962723161a74be4a28715",
+      "role": "frozen physical-AC runner"
+    }
+  ]
+}

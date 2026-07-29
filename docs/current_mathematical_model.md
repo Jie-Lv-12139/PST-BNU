@@ -7141,3 +7141,31 @@ while the zero and far nonconvex gaps are \(0.2937\) and \(0.3125\).
 Thus physical far-tap value is observed but not certified. The bus-12
 displacement and top-branch changes also remain below their frozen gates.
 The status is `PARTIAL / NO_GO`; no Kocuk root or Luo master is released.
+
+## Original AC admission versus Kocuk-Luo certification
+
+For a fixed tap \(k\), original nonconvex AC supplies a physical feasible
+upper bound \(U_{\rm AC}(k)\). Requiring the external nonconvex solver also
+to provide the final lower bound before the Kocuk root is instantiated would
+make the proposed certification layer redundant. Therefore, for the new
+case57 API two-PST design, the AC gate is explicitly only
+\[
+F_{\rm AC}(0)=F_{\rm AC}(k_I)=F_{\rm AC}(k_F)=1,\qquad
+\frac{U_{\rm AC}(0)-U_{\rm AC}(k_F)}{|U_{\rm AC}(0)|}\ge0.05.
+\]
+The admission solves may have gaps up to \(0.10\); this number is not a final
+certificate.
+
+The immutable domain and candidate are
+\[
+\mathcal E=(1,15),\quad
+\mathcal K=\{-6,\ldots,6\}^2,\quad
+k_I=(-2,2),\quad k_F=(-4,3).
+\]
+The fixed-DC signals are \(0.07228\) and \(0.11286\). A physical GO can
+release only \(\mathcal E\), not either screened tap or objective, to the
+196-anchor unchanged Clarabel order-two root. The later Luo master must still
+establish strict/integrated PASS, a final gap no larger than \(0.02\), and
+economic benefit exceeding that certified interval. Thus the final theorem
+and certificate are unchanged; only the division of labor between validation
+and certification is made explicit.

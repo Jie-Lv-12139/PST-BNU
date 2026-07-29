@@ -9296,3 +9296,28 @@ large run for a valid decomposition.
   It proves a real 118-bus far-tap AC mechanism, but not the registered
   economic certificate. No strict root, M, B2, or finalizer is authorized;
   all five protocol tests pass.
+
+## 2026-07-30 Case57 API Reduced Two-PST Physical Preregistration
+
+- The case118 result exposes a role error in the case admission funnel, not a
+  theory change: requiring an external fixed-tap nonconvex Gurobi solve to
+  close the final global interval before Kocuk runs duplicates the proposed
+  method's certification role. Original AC should certify physics and provide
+  feasible upper bounds; unchanged Kocuk-Luo must certify the final lower
+  bound, two-percent gap, and economic separation.
+- A new, distinct case57 API design uses only PST branches `(1,15)`, whose
+  rank-two cycle projection has minimum singular value `0.5109`. Its
+  169-vector realistic domain is not expanded, and a future order-two root
+  requires 196 anchors.
+- The frozen far tap `(-4,3)` reaches 10 degrees and predicts `11.286%` DC
+  value; inward `(-2,2)` predicts `7.228%`. The unchanged official benchmark
+  receives no project-side case modification.
+- The AC gate requires physical zero, inward, and far points, at least 5%
+  apparent incumbent improvement, at most 10% admission gaps, 80% loading,
+  and material bus-12 displacement, replacement generation, and branch-flow
+  transfer. Passing releases only case identity and placement to the
+  unchanged no-fallback Clarabel order-two root.
+- Final requirements are not relaxed: strict Luo, integrated Kocuk-Luo,
+  original AC, independent truth, nonenumeration, benefit above certified
+  gap, and M gap at most 2% must all pass. Five tests pass (one result test
+  skipped). Status is `PARTIAL / NOT COMPLETE`.
