@@ -7088,3 +7088,39 @@ The zero and inward incumbent gaps are \(0.0813\) and \(0.0797\), so neither
 the five-percent incumbent predicate nor the one-percent interval predicate
 can be certified. The frozen status is `PARTIAL / NO_GO`; no path fallback,
 Kocuk root, or Luo master is released.
+
+## Official case118 API reduced-root bridge
+
+For unchanged official PGLib v23.07 `case118_ieee__api`, select two
+cycle-space-independent PST branches
+\[
+\mathcal E_{118}=(36,50),\qquad
+\mathcal K_{118}=\{-6,\ldots,6\}^2.
+\]
+The far and inward training points are
+\[
+k_F=(4,-4),\qquad k_I=(2,-2),
+\]
+with 2.5 degrees per step and zero direct tap cost. The 169-vector product
+is not expanded. A later order-two root would contain
+\[
+1+2(13)+13^2=196
+\]
+solver-backed anchors, materially reducing the failed four-PST case118 root.
+
+The deterministic DC admission values are
+\[
+\Delta_{\rm all}=0.25971,\qquad
+\Delta_{\rm DC}(k_F)=0.15347,\qquad
+\Delta_{\rm DC}(k_I)=0.07713.
+\]
+They justify only the bounded original-AC gate. The matched AC predicates
+remain
+\[
+\frac{U_0-U_F}{|U_0|}\ge0.05,\qquad
+\frac{L_0-U_F}{|U_0|}\ge0.01,
+\]
+with zero/far gaps at most \(0.02\), far loading at least \(0.8\), physical
+inward and far states, and material displacement of the high-cost bus-12
+generator. Only unchanged case identity and placement can enter a separately
+registered root; the screened taps and all AC results remain forbidden.

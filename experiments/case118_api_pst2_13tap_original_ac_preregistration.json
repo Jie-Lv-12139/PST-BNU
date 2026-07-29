@@ -1,0 +1,169 @@
+{
+  "schema_version": "case118_api_pst2_13tap_original_ac_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORIGINAL_AC_SCREEN",
+  "research_question": "Can an unchanged official 118-bus stressed benchmark provide a physical 10-degree two-PST mechanism strong enough to justify a reduced 196-anchor strict Kocuk-Luo root and a 169-vector nonenumerative master?",
+  "design_scope": {
+    "training_only": true,
+    "why_this_case": "The earlier four-PST base-case118 attempt made a 1067-anchor root too expensive, while smaller custom cases repeatedly lost far-tap AC feasibility. The official PGLib Active Power Increase case118 variant has 25.97 percent all-cycle DC value and 15.35 percent value from only two independent PSTs, reducing the later order-two root to 196 anchors without changing any benchmark datum.",
+    "what_this_case_adds_if_positive": "Independent 118-bus scale, a realistic 13-position two-PST domain, strong congestion rent, and a formal search space small enough for strict root and nonenumerative M certification.",
+    "what_is_not_claimed": "This original-AC screen is not independent B1 truth, a Kocuk spatial certificate, a Luo decomposition, an integrated closure, or evidence of nonenumeration."
+  },
+  "network": {
+    "case": "pglib_opf_case118_ieee__api",
+    "benchmark_group": "Active Power Increase",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+    "source_sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+    "git_blob_sha": "7854b691ef25a3e15072a070566cac00ffefcbc0",
+    "bus_count": 118,
+    "branch_count": 186,
+    "cycle_rank": 69,
+    "project_side_load_change": false,
+    "project_side_line_change": false,
+    "project_side_generator_limit_change": false,
+    "project_side_generator_cost_change": false,
+    "project_side_topology_change": false
+  },
+  "pst": {
+    "count": 2,
+    "branch_indices": [
+      36,
+      50
+    ],
+    "branch_endpoints": [
+      [
+        8,
+        30
+      ],
+      [
+        38,
+        37
+      ]
+    ],
+    "placement_provenance": "Deterministic two-stage continuous-DC greedy placement with an independent cycle-space column added at each stage, followed by two non-Cartesian coordinate sweeps.",
+    "cycle_projection_rank": 2,
+    "cycle_projection_minimum_singular_value": 0.4919418286338004,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "far_tap_vector": [
+      4,
+      -4
+    ],
+    "inward_tap_vector": [
+      2,
+      -2
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 169,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "dc_design_evidence": {
+    "role": "cheap case-design discriminator only",
+    "zero_dc_objective": 234168.63440067804,
+    "zero_dc_maximum_loading_ratio": 1.0000000000000002,
+    "all_cycle_dc_objective": 173352.8235378802,
+    "all_cycle_relative_improvement": 0.2597094654390731,
+    "far_dc_objective": 198229.7100927842,
+    "far_relative_improvement": 0.1534745436760756,
+    "far_dc_maximum_loading_ratio": 1.0000000000000002,
+    "inward_dc_objective": 216107.0119908913,
+    "inward_relative_improvement": 0.07713083545972303,
+    "inward_dc_maximum_loading_ratio": 1.0000000000000007,
+    "dc_to_ac_tap_sign": "same sign under P_ij approximately b(theta_i-theta_j-phi)",
+    "screened_dc_tap_objective_or_state_may_enter_root_or_master": false
+  },
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "relative_gap_tolerance": 0.01,
+    "screen_time_limit_seconds": 300.0,
+    "screen_zero_threads": 4,
+    "screen_candidate_workers": 2,
+    "screen_candidate_threads_per_worker": 2,
+    "confirmation_release_minimum_improvement": 0.03,
+    "confirmation_time_limit_seconds": 600.0,
+    "confirmation_workers": 2,
+    "confirmation_threads_per_worker": 2,
+    "physical_tolerance": 1e-06,
+    "maximum_zero_calls": 1,
+    "maximum_far_and_inward_calls": 2,
+    "maximum_confirmation_calls": 2,
+    "maximum_original_ac_calls": 5
+  },
+  "go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "far_tap_original_ac_feasible": true,
+    "inward_tap_original_ac_feasible": true,
+    "minimum_relative_improvement": 0.05,
+    "minimum_certified_relative_advantage": 0.01,
+    "maximum_zero_relative_gap": 0.02,
+    "maximum_far_relative_gap": 0.02,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_nonzero_tap_count": 2,
+    "minimum_far_loading_ratio": 0.8,
+    "minimum_expensive_bus12_decrease_mw": 200.0,
+    "minimum_replacement_generation_increase_mw": 200.0,
+    "minimum_top_branch_flow_change_mva": 30.0,
+    "worker_failures": 0
+  },
+  "future_root_metadata_only": {
+    "selector_width": 26,
+    "order_two_anchor_count": 196,
+    "formula": "1 + 2*13 + 13^2",
+    "full_tap_product_size": 169,
+    "root_may_run_before_ac_go": false
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "The matched original-AC row passes every physical, economic, solver-interval, loading, transfer, and far-tap gate. Release only unchanged official case identity and placement to a separate factor-only Clarabel order-two root.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "Any gate fails. Freeze this official case118 API attempt and do not run a strict root, M, B2, or finalization."
+  },
+  "information_firewall": {
+    "strict_root_may_run_before_ac_go": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "selected_case_identity_and_placement_may_enter_separate_root_after_go": true,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_root_or_master": false,
+    "formal_scenarios_must_be_new_and_independently_frozen": true,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_read_training_tap_or_objective_truth": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "role": "unchanged official active-power-increase network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "ed0e4a45e0a96b7fd5d6e62c4b2131578aab4a1c65a8294f28d82e90ac13f6e1",
+      "role": "version and source-integrity manifest"
+    },
+    {
+      "path": "experiments/run_case118_api_pst2_13tap_original_ac_screen.py",
+      "sha256": "4a48d77401ec80a3106866ca1e1427b463da8fbd36e2d5b5ff302fc3d769649e",
+      "role": "frozen original-AC runner"
+    }
+  ]
+}

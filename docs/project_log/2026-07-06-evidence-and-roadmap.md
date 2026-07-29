@@ -9251,3 +9251,29 @@ large run for a valid decomposition.
   than the custom migration case, but not the required far AC admission
   under the registered direct-jump routes. No path fallback or root retry is
   authorized. All five protocol tests pass.
+
+## 2026-07-30 Official Case118 API Two-PST AC Preregistration
+
+- The strongest remaining official admission candidate is unchanged PGLib
+  v23.07 `pglib_opf_case118_ieee__api` from the Active Power Increase group
+  (SHA-256
+  `8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef`).
+  It has 118 buses, 186 branches, cycle rank 69, and no project-side case
+  modification.
+- Unlike the earlier four-PST base-case118 attempt, this design uses only two
+  independent PSTs on branches `(36,50)`. The 13-position domain has 169
+  vectors, and a future order-two root would require only 196 anchors rather
+  than 1,067.
+- The deterministic DC discriminator is unusually strong: all-cycle value
+  is `25.971%`; fixed tap `(4,-4)` at exactly 10 degrees gives `15.347%`;
+  inward `(2,-2)` still gives `7.713%`. The placement has cycle-projection
+  minimum singular value `0.4919` and reaches 100% loading.
+- One zero and parallel far/inward original-AC screens receive 300 seconds.
+  A physical pair with at least 3% preliminary benefit receives matched
+  600-second zero/far confirmations. The maximum is five AC calls.
+- GO retains the unchanged 5% incumbent, 1% interval, 2% gap, 80% loading,
+  200 MW expensive-bus-12 displacement, 200 MW replacement generation,
+  branch-flow, physical, far-tap, and worker gates. It releases only official
+  case identity and placement to a separately frozen unchanged Clarabel
+  root. Five tests pass (one result test skipped). Status is
+  `PARTIAL / NOT COMPLETE`.

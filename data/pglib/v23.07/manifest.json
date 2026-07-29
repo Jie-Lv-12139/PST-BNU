@@ -41,6 +41,11 @@
       "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
       "upstream_path": "pglib_opf_case118_ieee.m",
       "git_blob_sha": "59f5b27205f8aff56339d9aa666460ce056e6482"
+    },
+    "pglib_opf_case118_ieee__api.m": {
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "upstream_path": "api/pglib_opf_case118_ieee__api.m",
+      "git_blob_sha": "7854b691ef25a3e15072a070566cac00ffefcbc0"
     }
   }
 }
