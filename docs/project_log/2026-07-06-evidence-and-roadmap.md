@@ -9679,3 +9679,28 @@ large run for a valid decomposition.
 - This correction creates a high-positive-prior route to the missing
   multi-scenario 13-position closure. A fresh immutable V4 reproduction is
   required; the historical artifact remains unchanged and `PARTIAL`.
+
+## 2026-07-30 Robust Case30 V4 Replication Preregistration
+
+- A single fresh M execution is frozen on the original four-scenario case30
+  physical protocol: branches `(0,17)`, two zero-cost 13-position PSTs,
+  `2.5` degrees per position, range `[-15,15]`, equal nominal probabilities,
+  and total-variation radius `0.1`.
+- All V4 numerical controls are unchanged: 21,600-second Luo budget,
+  one-percent target, 31 spatial nodes, order-one perspective and fractional
+  anchors, full transfer with six optional reference rounds, Gurobi-native
+  ordinary OBBT, Clarabel Kocuk/leaf/CGLP, four scenario workers, and the
+  zero-tap-first policy. There is no hybrid, new selector, fallback, warm
+  start, or historical M input.
+- PASS requires strict and integrated statuses, a three-node branching
+  certificate, zero missing dual leaves, selected-tap original-AC physics in
+  all four scenarios, a far tap of at least ten degrees, a one-percent M
+  interval, zero cost/failures, and no more than `50%` combined access.
+  Optional reference and Pareto diagnostics do not override these gates.
+- This row is designed to add the one missing conjunction: realistic
+  13-position physics and strict multi-scenario Luo closure in the same run.
+  It does not claim B2 agreement, a fresh robust zero-tap benefit, four PSTs,
+  large-network closure, or project completion.
+- The frozen registration hash is
+  `6c28ed384b35e454ff909cb90fd70a8add72522eccaa6452d4a2c1b51e655ebf`;
+  all four protocol tests and the physical/scenario dry validation pass.

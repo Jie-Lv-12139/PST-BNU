@@ -7556,3 +7556,24 @@ irrelevant failed optional attempt, is attached to the accepted raw-dual
 CGLP. Strict Luo still requires complete raw frontier coverage, zero missing
 dual rows, a valid CGLP certificate, and a feasible final master. A partial
 leaf-parametric bundle itself remains inadmissible.
+
+The corresponding robust reproduction retains the four frozen scenario
+recourse functions \(Q_s(y)\), nominal probabilities
+\(\bar p=(1/4,1/4,1/4,1/4)\), and the ambiguity set
+\[
+\mathcal P=\left\{p\ge0:\ \mathbf 1^\top p=1,
+\lVert p-\bar p\rVert_1\le0.1\right\}.
+\]
+Its first-stage problem remains
+\[
+\min_{y\in\mathcal Y_{13}\times\mathcal Y_{13}}
+\ \max_{p\in\mathcal P}\sum_{s=1}^{4}p_sQ_s(y),
+\]
+with 26 factorized binaries and no materialized 169-vector product. The
+replication changes only CGLP backing provenance. Closure requires a
+one-percent M interval, strict Luo, integrated Kocuk--Luo, a three-node
+branching certificate, zero missing dual leaves, original-AC feasibility of
+the selected tap in all four scenarios, a tap of at least ten degrees, and
+at most one-half of the analytical tap product accessed. Optional
+Pareto/reference construction failures remain diagnostic; they cannot
+substitute for any strict dual or branching requirement.

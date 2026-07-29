@@ -1,0 +1,181 @@
+{
+  "schema_version": "case30_13tap_robust_v4_provenance_replication_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_SINGLE_M_REPLICATION",
+  "preregistered_at": "2026-07-30T00:00:00+08:00",
+  "scientific_question": "Does the unchanged four-scenario case30 V4 Kocuk-Luo run pass strict and integrated certification when an incomplete optional leaf-parametric attempt is correctly recorded as the complete raw-dual CGLP fallback that was actually used?",
+  "rationale": {
+    "historical_result_path": "results/experiments/pst_13tap_physical_final_m_v4.json",
+    "historical_result_sha256": "0bac567ad58f3ed8cdf8d99128086bcbd8b03cf2ff638abefb186e04774eb673",
+    "historical_result_role": "design evidence only; forbidden as an optimizer input",
+    "historical_positive_signals": {
+      "tap_vector": [
+        4,
+        0
+      ],
+      "lower_bound": 6721.195620286526,
+      "upper_bound": 6721.195815958056,
+      "gap_percent": 2.9112606721976586e-06,
+      "branching_certificate_status": "PASS",
+      "branching_certificate_solved_nodes": 3,
+      "missing_dual_leaves": 0,
+      "combined_tap_access_count": 38,
+      "combined_tap_access_fraction": 0.22485207100591717
+    },
+    "identified_failure": "accepted raw-dual CGLPs retained the original oracle record carrying an incomplete optional leaf-parametric attempt, so strict certification inspected the unused optional attempt rather than the complete raw backing rows",
+    "correction_commit": "99bbbb3",
+    "correction_scope": "certificate provenance only; generated CGLP values, cuts, Kocuk nodes, solver ownership, and master decisions are unchanged"
+  },
+  "physical_scope": {
+    "base_protocol_path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "base_protocol_sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f",
+    "case": "pglib_opf_case30_ieee",
+    "network_sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70",
+    "pst_branch_indices": [
+      0,
+      17
+    ],
+    "pst_count": 2,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "angle_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "pst_on_cycle": true,
+    "scenario_count": 4,
+    "scenario_set_fingerprint": "58bcabefdf8628171c97f4df2a1aa78e8d0497d3eae324244c5528bd20ae0648",
+    "nominal_probabilities": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "total_variation_l1_radius": 0.1,
+    "analytical_cartesian_count": 169,
+    "selector_binary_count": 26
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "luo_wall_seconds": 21600.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 600.0,
+    "selected_tap_ac_audit_time_limit_seconds_per_scenario": 600.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.25,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 4,
+    "ac_solver_threads_per_worker": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [
+      0,
+      0
+    ],
+    "pareto_and_optional_reference_policy": "diagnostic_only",
+    "no_new_selector_fallback_or_hybrid": true
+  },
+  "hard_gates": {
+    "finite_ordered_M_interval": true,
+    "M_relative_gap_at_most": 0.01,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS",
+    "minimum_branching_certificate_solved_nodes": 3,
+    "missing_dual_leaves": 0,
+    "selected_tap_original_ac_physical_in_all_scenarios": true,
+    "minimum_far_tap_absolute_index": 4,
+    "factorized_selector_without_cartesian_materialization": true,
+    "maximum_combined_tap_access_fraction": 0.5,
+    "scenario_worker_failures": 0,
+    "direct_tap_cost": 0.0
+  },
+  "claim_boundary": {
+    "on_pass": "complete four-scenario two-PST by thirteen-position robust Kocuk-Luo strict/integrated/AC/nonenumeration core evidence",
+    "not_claimed": [
+      "independent B2 agreement",
+      "four-PST by thirteen-position closure",
+      "large-network closure",
+      "fresh robust benefit over zero tap",
+      "project or manuscript completion"
+    ],
+    "physical_value_companion": "results/experiments/case30_13tap_profile_a_final_v1.json"
+  },
+  "information_firewall": {
+    "historical_M_artifact_opened_by_runner": false,
+    "historical_B2_artifact_opened_by_runner": false,
+    "exhaustive_truth_opened": false,
+    "screened_tap_injected": false,
+    "cartesian_tap_vectors_materialized": false,
+    "allowed_inputs": [
+      "this preregistration",
+      "frozen base physical protocol",
+      "public case data",
+      "frozen scenario generator"
+    ]
+  },
+  "single_execution_rule": {
+    "authorized_runs": 1,
+    "no_retry": true,
+    "no_parameter_retuning": true,
+    "no_warm_start_from_historical_M": true,
+    "partial_label_if_any_hard_gate_fails": "PARTIAL / NOT COMPLETE"
+  },
+  "output": "results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json",
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_support.py",
+      "sha256": "7e1b169a2693d4b882e5e71e92b0cda14d81d462f7dd91d166b1808184d43926"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "4ae77e0e9c7b54adb4d10b5a1c3c908c9ec1c27ab133b1fbffc03b7ed5cca92b"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    },
+    {
+      "path": "experiments/run_case30_13tap_robust_v4_provenance_replication.py",
+      "sha256": "c16b298ec1e5f89794616931b9a41a95f398ddf9609e47026a8d7468a53bd8f4"
+    }
+  ]
+}
