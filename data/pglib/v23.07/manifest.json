@@ -22,6 +22,11 @@
       "upstream_path": "pglib_opf_case30_ieee.m",
       "git_blob_sha": "d429394621c797fa3893d4e4b6d8efa220a4015a"
     },
+    "pglib_opf_case39_epri.m": {
+      "sha256": "83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b",
+      "upstream_path": "pglib_opf_case39_epri.m",
+      "git_blob_sha": "82b0d2d73484786fc5be659059427fc82bd0a5ea"
+    },
     "pglib_opf_case57_ieee.m": {
       "sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
       "upstream_path": "pglib_opf_case57_ieee.m",

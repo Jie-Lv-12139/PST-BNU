@@ -1,0 +1,136 @@
+{
+  "schema_version": "case39_pst3_13tap_dc_admission_preregistration_v1",
+  "status": "FROZEN_BEFORE_DC_ADMISSION",
+  "research_question": "Can an independent medium PGLib network bridge the current evidence gap by exhibiting a strong 10-degree three-PST congestion-transfer signal before any original-AC, strict-root, or master computation?",
+  "design_scope": {
+    "training_only": true,
+    "why_case39": "Case30 already supplies the completed two-PST realistic-range row; case14 supplies a zero-infeasible far-tap AC mechanism but fails the unchanged Clarabel order-two root; case57 supplies a strict four-PST three-position closure but its 13-position far-tap AC path fails. Case39 has 39 buses, eight independent cycles, heterogeneous linear generation costs, and enough scale for a distinct three-PST bridge without case118-level root cost.",
+    "what_a_positive_row_adds": "A 3 PST by 13 position independent-network case whose far-tap physical mechanism can be tested before the unchanged strict Kocuk-Luo root and nonenumerative master.",
+    "what_is_not_claimed": "This screen is DC training only. It is not original AC truth, a Kocuk spatial certificate, a Luo decomposition, an integrated closure, or evidence of nonenumeration."
+  },
+  "network": {
+    "case": "pglib_opf_case39_epri",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case39_epri.m",
+    "source_sha256": "83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b",
+    "git_blob_sha": "82b0d2d73484786fc5be659059427fc82bd0a5ea",
+    "non_load_case_fingerprint": "451f0d2d955e3e4187fc8228ffec643976aa5496f4f08cb312ab2899745a4d92",
+    "bus_count": 39,
+    "branch_count": 46,
+    "cycle_rank": 8,
+    "line_parameters_changed": false,
+    "generator_limits_changed": false,
+    "generator_costs_changed": false,
+    "network_topology_changed": false
+  },
+  "pst": {
+    "count": 3,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 2197,
+    "cartesian_domain_may_be_expanded": false,
+    "placement_rule": "Greedily add one cycle-space-independent branch at a time by the best continuous three-PST DC objective, then require rank three and a frozen singular-value floor."
+  },
+  "profile_design": {
+    "physical_interpretation": "Move fixed total demand toward bounded hop neighborhoods of the six most expensive generators, creating congestion between remote cheap supply and expensive local generation without changing any network or generator datum.",
+    "expensive_generator_count": 6,
+    "hop_radii": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "load_scales": [
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "redistribution_amplitudes": [
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5
+    ],
+    "active_and_reactive_loads_share_each_bus_multiplier": true,
+    "total_active_and_reactive_demand_preserved_at_each_load_scale": true,
+    "zero_dc_must_be_feasible": true,
+    "seeded_or_random_profiles": false
+  },
+  "dc_screen": {
+    "engine": "SciPy HiGHS linear DC OPF used only for case design",
+    "all_cycle_phase_bounds_degrees": [
+      -15.0,
+      15.0
+    ],
+    "minimum_all_cycle_relative_improvement": 0.055,
+    "minimum_three_pst_continuous_relative_improvement": 0.0525,
+    "minimum_fixed_dc_relative_improvement": 0.05,
+    "minimum_fixed_dc_loading_ratio": 0.85,
+    "minimum_cycle_projection_singular_value": 0.15,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "coordinate_descent_sweeps": 2,
+    "coordinate_search_values_per_pst": 13,
+    "retained_candidate_limit": 6,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "dc_to_ac_tap_sign": "same sign under P_ij approximately b(theta_i-theta_j-phi), as frozen by the corrected case57 derivation"
+  },
+  "decision_rule": {
+    "GO_PREREGISTER_ORIGINAL_AC": "Retain at least one zero-feasible, rank-three candidate with a 10-degree tap, at least five-percent fixed-DC improvement, at least 85-percent loading, and no Cartesian tap expansion. Freeze at most three top rows into a separate original-AC training gate.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "No row passes. Freeze this case39 pressure family and do not run original AC, strict root, M, B2, or finalization.",
+    "post_dc_prohibitions": "A GO does not authorize a strict root or master. Screened taps, objectives, bounds, and states may not enter a future root or master."
+  },
+  "information_firewall": {
+    "original_ac_may_run_before_dc_go": false,
+    "strict_root_may_run": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "screened_tap_objective_bound_or_state_may_enter_future_root_or_master": false,
+    "factor_only_root_may_use_selected_pressure_factors_after_a_separate_original_ac_go": true,
+    "formal_scenarios_must_be_new_and_independently_frozen": true
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case39_epri.m",
+      "sha256": "83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b",
+      "role": "unchanged official PGLib network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "324383d5ad783a8529c1e141820feae62309ca6ae9e6d961de92ea2b997e051a",
+      "role": "version and source-integrity manifest"
+    },
+    {
+      "path": "experiments/run_case39_pst3_13tap_dc_admission.py",
+      "sha256": "47acb7cffa2389c874fcbf896a292e0d754d5b6b2327b872b9d880f17b59f064",
+      "role": "frozen deterministic admission runner"
+    }
+  ]
+}

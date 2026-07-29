@@ -9118,3 +9118,32 @@ large run for a valid decomposition.
   Kocuk-Luo closure, but this new 13-position congestion-migration family
   does not add the required far-tap physical row. It remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case39 Three-PST DC Admission Preregistration
+
+- The next case targets the missing conjunction rather than retuning a
+  frozen negative family. Official PGLib-OPF v23.07 `case39_epri` is added
+  unchanged (SHA-256
+  `83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b`):
+  39 buses, 46 branches, cycle rank eight, and heterogeneous linear
+  generation costs.
+- This row is designed to bridge the completed case30 two-PST realistic
+  result and the case57 four-PST three-position closure. It uses three
+  zero-cost PSTs, each with 13 positions at 2.5 degrees per step, so the
+  formal domain would contain 2,197 tap vectors without constructing that
+  product during training.
+- The deterministic load family moves fixed total P and Q toward hop
+  neighborhoods of the six most expensive generators. Four load scales and
+  six redistribution amplitudes are frozen; no random profiles, line edits,
+  cost edits, generator-limit edits, or topology edits are allowed.
+- The cheap DC gate first requires at least 5.5% all-cycle potential. It then
+  greedily selects three cycle-space-independent PST branches, performs only
+  two coordinate sweeps over the 13 individual taps, and requires a
+  ten-degree tap, 5% fixed-DC benefit, 85% loading, rank three, and a
+  minimum singular value of 0.15.
+- This is case-design evidence only. A GO can release at most three rows to
+  a separately frozen original-AC training screen; it cannot release a
+  strict root or master. DC taps, objectives, bounds, and states are barred
+  from every future Kocuk root and Luo master. Six protocol tests pass
+  (one result test is skipped before execution). Status remains
+  `PARTIAL / NOT COMPLETE`.

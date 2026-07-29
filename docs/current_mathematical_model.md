@@ -6957,3 +6957,47 @@ No far candidate satisfying the frozen ten-degree gate is available, so the
 economic and solver-interval predicates remain unevaluated. The final status
 of this pressure direction is `PARTIAL / NO_GO`; no Kocuk root or Luo master
 is instantiated from it.
+
+## Case39 three-PST admission model
+
+Let \(\mathcal E_c\) be the cycle branches of unchanged PGLib v23.07
+`case39_epri`. The candidate first-stage domain is
+\[
+\mathcal K=\{-6,\ldots,6\}^3,\qquad
+\phi_i=2.5^\circ k_i,\qquad c_{\rm PST}(k)=0.
+\]
+The \(13^3=2197\) product is metadata during training and is not expanded.
+
+For each of the six highest marginal-cost generator buses \(g\), define
+\(T_{g,r}\) as the positive-load buses within graph radius
+\(r\in\{1,\ldots,5\}\). Duplicate, empty, and full-load sets are removed.
+At load scale \(s\) and redistribution amplitude \(a\), target loads are
+multiplied by \(s(1+a)\), while all other positive loads receive the unique
+positive common multiplier that preserves total demand at scale \(s\).
+The same multiplier is applied to active and reactive demand. Network,
+generator, and cost data remain unchanged.
+
+DC training first solves zero tap and a continuous all-cycle phase model.
+Only rows satisfying
+\[
+\frac{Q_{\rm DC}(0)-Q_{\rm DC}^{\rm all-cycle}}
+{|Q_{\rm DC}(0)|}\ge0.055
+\]
+enter placement selection. Three branches are added greedily, each retaining
+independent cycle-space rank. The continuous three-PST point is rounded and
+improved by at most two coordinate sweeps; no Cartesian tap product is
+formed. A retained row must satisfy
+\[
+\operatorname{rank}(\Pi_{\mathcal E_{\rm PST}})=3,\quad
+\sigma_{\min}(\Pi_{\mathcal E_{\rm PST}})\ge0.15,\quad
+\|k\|_\infty\ge4,
+\]
+\[
+\frac{Q_{\rm DC}(0)-Q_{\rm DC}(k)}{|Q_{\rm DC}(0)|}\ge0.05,
+\qquad \rho_{\max}^{\rm DC}(k)\ge0.85.
+\]
+These inequalities are only an admission prior. A positive result may
+authorize a separately frozen original-AC screen, but no DC tap, objective,
+bound, or state may enter the unchanged Clarabel Kocuk root or Luo master.
+Until AC, strict-root, integrated, and nonenumeration certificates pass, the
+case is `PARTIAL / NOT COMPLETE`.
