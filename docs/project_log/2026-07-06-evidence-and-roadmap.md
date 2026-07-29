@@ -8688,3 +8688,25 @@ large run for a valid decomposition.
   forbidden until their preceding gates pass.
 - Seven protocol checks pass, with the result check skipped before execution.
   Current status is `PARTIAL / NOT COMPLETE`, not case14 closure.
+
+## 2026-07-30 Case14 Partition Original-AC Result
+
+- All 90 frozen stage-one original-AC calls finish in `16.10 s` with zero
+  worker failures. No row passes the restoration gate, so the runner correctly
+  makes zero stage-two calls and returns `NO_GO`.
+- At reactive elasticity `0.5`, zero tap is physical at active scale `1.0`
+  and exactly infeasible from `1.05` onward. At elasticities `0.25` and `0`,
+  zero remains physical through `1.05` and is exactly infeasible from `1.10`
+  onward. The fixed far tap `(5,-5,-2,-5)` is exactly infeasible at every
+  registered scale and elasticity, including scale `1.0`.
+- Thus the positive DC ordering is not an AC restoration mechanism: the
+  large phase direction loses AC feasibility before zero does. This is a
+  physical rejection, not a timeout, loose gap, or compute failure.
+- The exhaustive-partition sparse-cycle family is frozen
+  `PARTIAL / NOT COMPLETE`. No path completion, order-two root, M, B2, formal
+  scenario, or finalizer is authorized. Result SHA-256 is
+  `d5881dfe92bfaa331b1fb93a4457b60e08a84d43ece528802354bc0f555e57b8`.
+- Further case14 work must derive the tap direction from original AC
+  feasibility itself rather than another DC phase approximation. Allowing
+  zero infeasibility remains valid, but does not excuse a far tap that fails
+  before zero.

@@ -1,0 +1,2331 @@
+{
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "dc_source_sha256": "93e045c1109ffb6073d5a27dc9c16210a3a1e1cb8e602ea41468d6edd6870e87",
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE",
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "scope": "TRAINING_ORIGINAL_AC_CASE_DESIGN_ONLY",
+    "screened_tap_objective_bound_dc_or_ac_state_may_enter_future_master": false
+  },
+  "preregistration": "experiments/case14_13tap_zero_infeasible_partition_ac_funnel_preregistration.json",
+  "preregistration_sha256": "22f04cd7e5c7b43f07b568cb03629c6a35835507a643fdc535da086777c6c9a0",
+  "retained_stage1_candidates": [],
+  "schema_version": "case14_13tap_zero_infeasible_partition_ac_training_v1",
+  "selected_ac_candidate": null,
+  "selected_dc_candidate": {
+    "positive_load_multiplier_ratio": 4.976458546571136,
+    "profile_sha256": "68d374ee57e0ec956306568776feb41b9f79253a6baa9e8d4522abaa3b22a073",
+    "pst_branch_indices": [
+      6,
+      12,
+      15,
+      17
+    ],
+    "recipient_buses": [
+      3,
+      11
+    ],
+    "registered_best_near_dc_loadability": 1.4658203125,
+    "registered_far_dc_loadability": 1.53424072265625,
+    "registered_far_over_boundary_loadability_gain": 0.04667721518987342,
+    "registered_zero_dc_loadability": 1.3408203125,
+    "selected_far_tap_vector": [
+      5,
+      -5,
+      -2,
+      -5
+    ],
+    "transfer_share": 0.6
+  },
+  "stage1_ac_call_count": 90,
+  "stage1_records": [
+    {
+      "active_load_scale": 1.0,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.0000_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 2.219153881072998,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [
+          191.38632418748122,
+          75.67820589135354,
+          117.396545620992,
+          46.75778622503348,
+          29.29147261808415,
+          78.40350399120184,
+          73.891017770904,
+          16.459441909054487,
+          6.912437500677023,
+          24.774486334264267,
+          9.478003940535855,
+          3.9072093964616985,
+          9.818333453547398,
+          11.600929375297735,
+          10.659786155703339,
+          3.2904784561677722,
+          2.8079530622817943,
+          2.184717210492996,
+          1.2072345728954301,
+          4.174077473324968
+        ],
+        "branch_to_mva": [
+          185.12429656165946,
+          72.56200293966391,
+          109.55459658048404,
+          45.56432695488738,
+          28.6437265954726,
+          82.75460883743662,
+          74.33140339490072,
+          16.88627681907336,
+          7.038204508843821,
+          24.532568408379806,
+          9.333841001924538,
+          3.8760275744836004,
+          9.708485269934615,
+          11.819958999049195,
+          10.677643962931853,
+          3.2824306075229313,
+          2.789757638700242,
+          2.193807342602459,
+          1.2033312391055608,
+          4.123131581732355
+        ],
+        "lower_bound": 2449.544359446658,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.5418777365994174e-11,
+        "objective": 2469.7544794527307,
+        "physical_status": "PASS",
+        "profile_name": "partition_s1.0000_e0.50_zero",
+        "relative_gap": 0.008183048223704898,
+        "runtime_seconds": 3.9473700523376465,
+        "solver_status": "OPTIMAL",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.05,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.0500_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.6134209632873535,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.0500_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 2.6771278381347656,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.1,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1000_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.4392709732055664,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1000_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 2.5790798664093018,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.15,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1500_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.4523799419403076,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1500_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 1.444469928741455,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.2,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2000_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11600589752197266,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2000_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.5984580516815186,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.25,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2500_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.12129402160644531,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2500_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.7067708969116211,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.3,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3000_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.12056183815002441,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3000_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.12827801704406738,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.325,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3250_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11161494255065918,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3250_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.06867003440856934,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.35,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3500_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.059278011322021484,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3500_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11191487312316895,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.375,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3750_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.054196834564208984,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3750_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.12925505638122559,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.4,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4000_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05876302719116211,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4000_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11879706382751465,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.425,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4250_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05372810363769531,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4250_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.0577700138092041,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.45,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4500_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05494117736816406,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4500_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.05829000473022461,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.475,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4750_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05855894088745117,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4750_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.05250906944274902,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.5,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.5000_e0.50_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05188703536987305,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.5,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.5000_e0.50_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.04304194450378418,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.0,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.0000_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 2.005944013595581,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [
+          205.15152142685142,
+          78.51389690474934,
+          116.67914065969022,
+          45.864988991882406,
+          28.177796967505937,
+          78.91946648698209,
+          74.9848820198456,
+          16.277572464166767,
+          6.614868012115295,
+          24.943020270082222,
+          10.16132899681723,
+          4.219755810995902,
+          10.795443805133399,
+          13.386453954911255,
+          10.296267871766364,
+          2.8224821016244688,
+          2.649978645025428,
+          3.460038997645463,
+          1.4112942621462887,
+          4.761211702725834
+        ],
+        "branch_to_mva": [
+          198.0156494101196,
+          75.21604458099225,
+          109.38814300481,
+          44.70961208750167,
+          27.485669435023475,
+          83.0665568234631,
+          75.41336046619908,
+          16.70105660146339,
+          6.723264934709839,
+          24.781132528201283,
+          9.988184308470517,
+          4.1810964210084265,
+          10.65577067524478,
+          13.679835412191757,
+          10.294366887414048,
+          2.816714671526153,
+          2.633318505754335,
+          3.483380235846236,
+          1.4059150406292251,
+          4.689630555677235
+        ],
+        "lower_bound": 2200.3071588126663,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.897299859512099e-11,
+        "objective": 2244.825842590927,
+        "physical_status": "PASS",
+        "profile_name": "partition_s1.0000_e0.25_zero",
+        "relative_gap": 0.01983168713296632,
+        "runtime_seconds": 3.7558600902557373,
+        "solver_status": "OPTIMAL",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.05,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.0500_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 1.2997679710388184,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [
+          172.53726322947338,
+          73.9161601631463,
+          124.68245754495747,
+          51.09638886776231,
+          33.418527536052274,
+          81.5574092408521,
+          74.80256872224352,
+          16.22344083297502,
+          6.879975775559989,
+          26.010988706842877,
+          10.236079425544425,
+          4.32492850358968,
+          10.981650673046335,
+          12.779661239225655,
+          11.060021035908935,
+          3.2320128967128623,
+          2.953572995890308,
+          3.2131504041207086,
+          1.4047401597161904,
+          4.717032587645946
+        ],
+        "branch_to_mva": [
+          167.33179900191408,
+          70.91359339048358,
+          116.06867176274552,
+          49.73237102854334,
+          32.682237115713654,
+          86.0611535006778,
+          75.26400985433273,
+          16.619607824015546,
+          6.980936797202984,
+          25.764147119432415,
+          10.062892980550128,
+          4.284793418489353,
+          10.838462408061757,
+          13.046506431382987,
+          11.056559962126714,
+          3.2245112777040315,
+          2.933048576319663,
+          3.2332572866183957,
+          1.3994103889128984,
+          4.647608681368636
+        ],
+        "lower_bound": 3037.2037480640633,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.3866270616392769e-11,
+        "objective": 3093.914426550552,
+        "physical_status": "PASS",
+        "profile_name": "partition_s1.0500_e0.25_zero",
+        "relative_gap": 0.018329750170148096,
+        "runtime_seconds": 3.691061019897461,
+        "solver_status": "OPTIMAL",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.1,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1000_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.6445410251617432,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1000_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 2.287928819656372,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.15,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1500_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.4744908809661865,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1500_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 1.7639851570129395,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.2,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2000_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.3042151927947998,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2000_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 1.439795970916748,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.25,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2500_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.2562079429626465,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2500_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.9502739906311035,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.3,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3000_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.12345504760742188,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3000_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.12490296363830566,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.325,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3250_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.12294912338256836,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3250_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.1200411319732666,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.35,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3500_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.12132096290588379,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3500_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.32438087463378906,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.375,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3750_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11233401298522949,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3750_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11719202995300293,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.4,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4000_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05958294868469238,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4000_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11913514137268066,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.425,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4250_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.12840986251831055,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4250_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.055419921875,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.45,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4500_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.06000113487243652,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4500_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.12398886680603027,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.475,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4750_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05460691452026367,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4750_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.1300051212310791,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.5,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.5000_e0.25_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05467486381530762,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.25,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.5000_e0.25_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.05582094192504883,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.0,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.0000_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 2.599816083908081,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [
+          205.066976725063,
+          78.38629380368644,
+          116.54153600201842,
+          45.71612427199464,
+          28.048239435000557,
+          79.03446886104663,
+          74.81006957491832,
+          14.925761747955692,
+          6.1781305903880455,
+          25.315568079772838,
+          10.416305457574166,
+          4.492806157053278,
+          11.601741728382539,
+          13.47703098466225,
+          10.450581134532628,
+          2.835030418295425,
+          2.8064457850054527,
+          4.207503298213719,
+          1.55361341645104,
+          5.077147123660435
+        ],
+        "branch_to_mva": [
+          197.99246896829965,
+          75.09299669937684,
+          109.78125998579536,
+          44.56567531222148,
+          27.387313143770985,
+          82.75809804242579,
+          75.20538561528444,
+          15.258633355460024,
+          6.244358389139807,
+          25.074724414036357,
+          10.231624469420852,
+          4.4472133556664835,
+          11.435823673269567,
+          13.774486304257861,
+          10.42814649202465,
+          2.8290672077865153,
+          2.7865584055542327,
+          4.242133296014212,
+          1.5470948349328597,
+          4.993125498080437
+        ],
+        "lower_bound": 2198.2046993674135,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 6.888740552660041e-11,
+        "objective": 2243.043536465186,
+        "physical_status": "PASS",
+        "profile_name": "partition_s1.0000_e0.00_zero",
+        "relative_gap": 0.01999017690420503,
+        "runtime_seconds": 4.061375141143799,
+        "solver_status": "OPTIMAL",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.05,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.0500_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.7576429843902588,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [
+          190.57441538315013,
+          77.61275067272972,
+          123.81063267967592,
+          49.90921247571785,
+          31.909654180192796,
+          82.25298369904455,
+          76.30180940979807,
+          16.098204492454705,
+          6.620481545988006,
+          26.211270591948626,
+          10.94121368600662,
+          4.65683791467567,
+          12.024056377443143,
+          14.605834177695755,
+          10.999640916686625,
+          2.752214051579931,
+          2.7810411559162125,
+          4.5397046812399955,
+          1.6173876623707872,
+          5.354111836984747
+        ],
+        "branch_to_mva": [
+          184.30444716099694,
+          74.36209566280141,
+          115.8566183583276,
+          48.61471769155003,
+          31.157589466251988,
+          86.53391211256432,
+          76.75297208596,
+          16.496124563824278,
+          6.707417163921853,
+          26.05636232299073,
+          10.736566074065651,
+          4.608230326537166,
+          11.84653743039472,
+          14.956531709307624,
+          10.976271393027801,
+          2.747027270585453,
+          2.7623747297988497,
+          4.580099802166687,
+          1.6103174441628938,
+          5.260099827138437
+        ],
+        "lower_bound": 2773.4110785066446,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.5483665313185528e-11,
+        "objective": 2796.0702558145017,
+        "physical_status": "PASS",
+        "profile_name": "partition_s1.0500_e0.00_zero",
+        "relative_gap": 0.008103937038326122,
+        "runtime_seconds": 3.091156005859375,
+        "solver_status": "OPTIMAL",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.1,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1000_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 1.2829158306121826,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1000_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 2.5577080249786377,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.15,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1500_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.46942996978759766,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.1500_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 2.411673069000244,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.2,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2000_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.35340404510498047,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2000_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 2.0763330459594727,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.25,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2500_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.284804105758667,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.2500_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.7975308895111084,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.3,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3000_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.10975193977355957,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3000_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.551469087600708,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.325,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3250_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11751508712768555,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3250_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.39215898513793945,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.35,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3500_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11488914489746094,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3500_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11562299728393555,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.375,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3750_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11984014511108398,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.3750_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11450910568237305,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.4,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4000_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.12292098999023438,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4000_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.1160440444946289,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.425,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4250_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11384105682373047,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4250_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.12223982810974121,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.45,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4500_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.06175494194030762,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4500_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11540508270263672,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.475,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4750_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.11028003692626953,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.4750_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.11701297760009766,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    },
+    {
+      "active_load_scale": 1.5,
+      "far_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.5000_e0.00_far",
+        "relative_gap": null,
+        "runtime_seconds": 0.05675697326660156,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ],
+        "worker_error": null
+      },
+      "far_maximum_loading_ratio": null,
+      "reactive_elasticity": 0.0,
+      "restoration_pass": false,
+      "zero_ac": {
+        "branch_from_mva": [],
+        "branch_to_mva": [],
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "physical_status": "PARTIAL",
+        "profile_name": "partition_s1.5000_e0.00_zero",
+        "relative_gap": null,
+        "runtime_seconds": 0.1128699779510498,
+        "solver_status": "INFEASIBLE",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "worker_error": null
+      }
+    }
+  ],
+  "stage2_new_ac_call_count": 0,
+  "stage2_records": [],
+  "status": "NO_GO",
+  "wall_seconds": 16.103696999838576,
+  "worker_failure_count": 0
+}

@@ -6540,3 +6540,14 @@ It additionally requires at least \(2/8\) and \(4/16\) early points and
 85-percent far loading. Even a passing row remains `PARTIAL`: strict
 order-two numerical compatibility, Luo-Kocuk closure, original-AC validation
 of the method-selected tap, and nonenumeration are separate mandatory gates.
+
+The frozen original-AC result rejects this candidate. For every registered
+\((\lambda,\eta)\), the far point \(k=(5,-5,-2,-5)\) is exactly AC
+infeasible. Zero remains physical at the smallest scales and becomes exactly
+infeasible only later. Therefore the required ordering
+\[
+\lambda_F^{\rm AC}>\lambda_0^{\rm AC}
+\]
+is false on the registered grid even though its DC analogue appeared true.
+No term or constraint is added to repair this mismatch; the candidate is
+`PARTIAL / NO_GO`, and the decomposition is not run.
