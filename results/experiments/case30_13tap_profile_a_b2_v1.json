@@ -1,0 +1,79 @@
+{
+  "schema_version": "case30_13tap_profile_a_b2_v1",
+  "status": "PARTIAL_CASE30_PROFILE_A_INDEPENDENT_B2_NUMERIC_ERROR",
+  "claim_scope": "SAME_FACTOR_INDEPENDENT_B2_COMPARATOR_ONLY",
+  "preregistration_path": "experiments/case30_13tap_profile_a_b2_preregistration.json",
+  "preregistration_sha256": "a4b4ce0f2c74ca93154ac7c446ea4b1da392fb2ef1b399c2f5c563d99c617a00",
+  "execution_amendment_path": "experiments/case30_13tap_profile_a_b2_execution_amendment.json",
+  "execution_amendment_sha256": "4e76d900c7b5e85a612156a47fad5f0a6a7b2d1bcce2a2c3808afdd448ddcbd2",
+  "scenario_identity": {
+    "case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [
+      0,
+      17
+    ],
+    "pst_count": 2,
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "scenario_name": "congestion_profile_a",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "scenario_set_fingerprint": "a278b8a3e21dd6c7bc9bfbd04b3224fd87fa784986ab7edf52e27ebebc63c401"
+  },
+  "information_firewall": {
+    "m_artifact_opened": false,
+    "m_tap_bound_cut_or_state_injected": false,
+    "warm_start_used": false,
+    "cartesian_tap_vectors_materialized": false
+  },
+  "solver_audit": {
+    "solver": "Gurobi 13.0.2",
+    "termination": "NUMERIC",
+    "numeric_focus": 3,
+    "threads": 4,
+    "model_fingerprint": "0xdedaad05",
+    "model_rows": 5827,
+    "model_columns": 706,
+    "binary_variables": 26,
+    "quadratic_constraints": 123,
+    "matrix_coefficient_range": [
+      1e-13,
+      8000.0
+    ],
+    "explored_nodes": 2427,
+    "simplex_iterations": 79181,
+    "solver_seconds": 8.67,
+    "solution_count": 0,
+    "incumbent": null,
+    "best_bound_at_termination": 6681.52864811,
+    "relative_gap": null,
+    "original_ac_recovery_run": false,
+    "runtime_error": {
+      "type": "SolverError",
+      "message": "Solver 'GUROBI' failed after the registered MISOCP terminated with Numeric error."
+    }
+  },
+  "scientific_checks": {
+    "method_row_pass": false,
+    "finite_ordered_interval": false,
+    "gap_at_most_two_percent": false,
+    "selected_tap_original_ac": false,
+    "factorized_selector": true,
+    "cartesian_product_not_materialized": true,
+    "zero_direct_tap_cost": true,
+    "worker_failures_zero": true
+  },
+  "solver_log": {
+    "path": "results/experiments/case30_13tap_profile_a_b2_v1.gurobi.log",
+    "sha256": "bd6158c8412779b014ee58d853b91ccd152a731f08cbd030cd1270ee29ebd8ad"
+  },
+  "adjudication": {
+    "b2_comparator_complete": false,
+    "m_evidence_changed": false,
+    "retry_or_retuning_authorized": false,
+    "reason": "The independent factorized B2 MISOCP returned no incumbent and terminated with a numerical error. Its logged best bound is diagnostic only and is not promoted to a complete B2 interval or AC comparator.",
+    "next": "Preserve this PARTIAL comparator result. Continue only with the separately preregistered post-M original-AC benefit certificate; do not rerun or retune B2."
+  },
+  "case_closed": false,
+  "project_complete": false
+}

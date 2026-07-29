@@ -7470,3 +7470,16 @@ proves
 Choosing and freezing \(\beta\) precedes that AC solve. Closure additionally
 requires this certified benefit to exceed \(U_M-L_M\); no M rerun or
 post-result selector change is permitted.
+
+The independent B2 execution preserves the factorized information boundary
+but does not return a comparator interval:
+\[
+\operatorname{status}_{B2}=\texttt{NUMERIC},\qquad
+N_{\rm sol}=0,\qquad
+\underline J_{B2}^{\rm log}=6681.528648.
+\]
+Because Gurobi supplies no incumbent and CVXPY raises `SolverError`, the logged
+bound is not promoted into the case certificate and no original-AC recovery
+is run. B2 therefore remains `PARTIAL`; no retry or numerical retuning is
+allowed. This does not alter \([L_M,U_M]\) or any Luo--Kocuk certificate, but
+it prevents a claim of complete same-factor B2 comparator agreement.

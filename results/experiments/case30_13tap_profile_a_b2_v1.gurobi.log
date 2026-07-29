@@ -1,0 +1,70 @@
+
+Gurobi 13.0.2 (mac64[arm]) logging started Thu Jul 30 06:51:34 2026
+
+Set parameter LogFile to value "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/results/experiments/case30_13tap_profile_a_b2_v1.gurobi.log"
+Set parameter LogToConsole to value 0
+Set parameter NumericFocus to value 3
+Gurobi Optimizer version 13.0.2 build v13.0.2rc1 (mac64[arm] - Darwin 25.5.0 25F84)
+
+CPU model: Apple M4
+Thread count: 10 physical cores, 10 logical processors, using up to 4 threads
+
+Non-default parameters:
+TimeLimit  3600
+FeasibilityTol  1e-08
+IntFeasTol  1e-08
+MIPGap  0.02
+OptimalityTol  1e-08
+MIPFocus  1
+LogToConsole  0
+MIQCPMethod  1
+NumericFocus  3
+QCPDual  1
+Presolve  2
+Threads  4
+
+Optimize a model with 5827 rows, 706 columns and 123649 nonzeros (Min)
+Model fingerprint: 0xdedaad05
+Model has 2 linear objective coefficients
+Model has 123 quadratic constraints
+Variable types: 680 continuous, 26 integer (26 binary)
+Coefficient statistics:
+  Matrix range     [1e-13, 8e+03]
+  QMatrix range    [1e+00, 1e+00]
+  Objective range  [2e+01, 5e+01]
+  Bounds range     [1e+00, 1e+00]
+  RHS range        [1e-08, 3e+02]
+Warning: Model contains large matrix coefficient range
+
+No start values specified in MIP start
+
+Presolve removed 1313 rows and 197 columns
+Presolve time: 0.33s
+Presolved: 4514 rows, 509 columns, 104141 nonzeros
+Presolved model has 118 quadratic constraint(s)
+Variable types: 483 continuous, 26 integer (26 binary)
+Root relaxation presolve removed 114 rows and 110 columns
+Root relaxation presolved: 4400 rows, 399 columns, 103816 nonzeros
+
+
+Extra simplex iterations after uncrush: 1
+
+Root relaxation: objective 2.772310e+02, 514 iterations, 0.05 seconds (0.25 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  277.23102    0    -          -  277.23102      -     -    0s
+Another try with MIP start
+     0     0  932.88866    0    5          -  932.88866      -     -    0s
+     0     0 4559.70888    0    5          - 4559.70888      -     -    0s
+     0     2 4580.31888    0    5          - 4580.31888      -     -    1s
+   300   150 6689.97711   14    -          - 5960.98448      -   149    5s
+
+Explored 2427 nodes (79181 simplex iterations) in 8.67 seconds (33.66 work units)
+Thread count was 4 (of 10 available processors)
+
+Solution count 0
+
+Numeric error
+Best objective -, best bound 6.681528648110e+03, gap -

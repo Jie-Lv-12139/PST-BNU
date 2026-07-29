@@ -9555,3 +9555,44 @@ large run for a valid decomposition.
   only repository-root bootstrap and runner identity checks. It preserves every
   physical, mathematical, solver, budget, gate, and firewall field and
   authorizes exactly one corrected run.
+
+## 2026-07-30 Case30 Profile-A Independent B2 Result
+
+- The corrected frozen run builds the intended factorized model: 26 binaries,
+  123 quadratic constraints, model fingerprint `0xdedaad05`, four Gurobi
+  threads, `NumericFocus=3`, and no M warm start or Cartesian tap table.
+- The MISOCP explores `2427` nodes and `79181` simplex iterations in
+  `8.67 s`, then terminates `NUMERIC` with no incumbent. The logged best bound
+  `6681.52864811` is diagnostic only; no finite B2 interval or original-AC
+  recovery can be claimed.
+- The result is
+  `PARTIAL_CASE30_PROFILE_A_INDEPENDENT_B2_NUMERIC_ERROR`, artifact SHA-256
+  `69312594...f0f6a2f`, solver-log SHA-256 `bd6158c8...ebd8ad`.
+  Per the frozen stop rule, no retry, retuning, warm start, alternative solver,
+  or M injection is authorized.
+- This closes the B2 comparator attempt, not the positive M row. The next
+  useful task is the separately preregistered post-M zero-versus-selected
+  original-AC benefit certificate. It can complete the physical-value claim
+  without changing M; B2 remains explicitly `PARTIAL`.
+
+## 2026-07-30 Case30 Profile-A Benefit Preregistration
+
+- The immutable profile-A M row selects `(4,0)` with selected-tap AC upper
+  bound `6727.2211164` and M interval
+  `[6726.8434870,6727.2211164]`, width `0.3776293`. Strict Luo,
+  integrated Kocuk--Luo, final spatial, selected AC, far tap, zero cost, and
+  `39/169` nonenumeration gates already pass.
+- A single post-M zero-tap original-AC ceiling solve is frozen at
+  `7081.2853856 = 6727.2211164/(1-0.05)`. Solver-certified infeasibility of
+  that set proves strict relative improvement above five percent and an
+  absolute benefit above `354.0643`, over 900 times the M certificate width.
+  The prior zero-tap profile-A row is used only to establish physical
+  feasibility.
+- The solve receives four Gurobi threads, 300 seconds, and a two-percent
+  target. No fallback, second ceiling, M rerun, tap change, cut injection,
+  numerical-profile change, or B2 completion claim is allowed.
+- The frozen protocol and runner are
+  `experiments/case30_13tap_profile_a_benefit_preregistration.json` and
+  `experiments/run_case30_13tap_profile_a_benefit_certificate.py`.
+  Four protocol tests pass. This artifact can establish physical value but
+  does not retroactively make the independent B2 comparator complete.

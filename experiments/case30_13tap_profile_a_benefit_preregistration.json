@@ -1,0 +1,138 @@
+{
+  "schema_version": "case30_13tap_profile_a_benefit_preregistration_v1",
+  "status": "FROZEN_BEFORE_BENEFIT_CERTIFICATE",
+  "scientific_question": "Does the already selected ten-degree case30 profile-A PST tap have at least five-percent original-AC value over zero tap, with the benefit also exceeding the frozen M certificate width?",
+  "claim_scope": "POST_M_PROFILE_A_ORIGINAL_AC_VALUE_CERTIFICATE",
+  "runner": {
+    "path": "experiments/run_case30_13tap_profile_a_benefit_certificate.py",
+    "sha256": "15352c6878375e5636b0c457466ac6af939b094a85db8e92542f44a9bda9f200"
+  },
+  "scenario_identity": {
+    "case": "pglib_opf_case30_ieee",
+    "pst_branch_indices": [
+      0,
+      17
+    ],
+    "tap_count_per_pst": 13,
+    "step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "scenario_name": "congestion_profile_a",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "scenario_set_fingerprint": "a278b8a3e21dd6c7bc9bfbd04b3224fd87fa784986ab7edf52e27ebebc63c401"
+  },
+  "source_artifacts": {
+    "profile_a_m": {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    "zero_feasibility": {
+      "path": "results/experiments/pst_13tap_physical_prescreen_v1.json",
+      "sha256": "965b725424841dff82466f64ed1b3585d3325afcc02ae251147206aa204602e7"
+    },
+    "profile_a_protocol": {
+      "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+      "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f"
+    }
+  },
+  "frozen_evidence": {
+    "selected_tap": [
+      4,
+      0
+    ],
+    "selected_angle_degrees": [
+      10.0,
+      0.0
+    ],
+    "selected_ac_upper_bound": 6727.221116362936,
+    "m_lower_bound": 6726.843487025159,
+    "m_upper_bound": 6727.221116362943,
+    "m_certificate_width": 0.37762933778321894,
+    "m_gap_percent": 0.005613452140954502,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "final_spatial_certificate_status": "PASS",
+    "combined_tap_access": 39,
+    "analytical_cartesian_count": 169
+  },
+  "certificate": {
+    "relative_benefit_threshold": 0.05,
+    "zero_tap_objective_ceiling": 7081.285385645197,
+    "ceiling_rule": "selected_ac_upper_bound / (1 - relative_benefit_threshold)",
+    "zero_tap_vector": [
+      0,
+      0
+    ],
+    "time_limit_seconds": 300.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 4,
+    "required_solver_status": "OBJECTIVE_CEILING_SET_INFEASIBLE",
+    "no_fallback_or_second_ceiling": true
+  },
+  "scientific_acceptance": {
+    "hard_gates": [
+      "prior zero-tap original-AC physical feasibility",
+      "selected-tap original-AC physical feasibility",
+      "zero-tap objective-ceiling set solver-certified infeasible",
+      "strict relative benefit above 5 percent",
+      "absolute benefit lower bound exceeds M certificate width",
+      "selected tap at least 10 degrees",
+      "strict Luo PASS",
+      "integrated Kocuk-Luo PASS",
+      "final spatial certificate PASS",
+      "factorized nonenumeration with access at most 50 percent",
+      "zero direct tap cost"
+    ],
+    "success_status": "PASS_CASE30_PROFILE_A_BENEFIT_CERTIFICATE",
+    "failure_status": "PARTIAL_CASE30_PROFILE_A_BENEFIT_CERTIFICATE"
+  },
+  "information_boundary": {
+    "timing": "post-M validation only",
+    "allowed": [
+      "read-only completed profile-A M tap and certified interval",
+      "read-only selected-tap original-AC feasible upper bound",
+      "read-only pre-M zero-tap physical feasibility row",
+      "one newly solved zero-tap objective-ceiling AC problem"
+    ],
+    "forbidden": [
+      "rerun or alter M",
+      "change the first-stage tap",
+      "inject the certificate into any master or recourse problem",
+      "change a cut, spatial partition, pOBBT row, or solver architecture",
+      "try a second ceiling, fallback, or different numerical profile",
+      "claim a complete B2 comparator"
+    ]
+  },
+  "frozen_inputs": [
+    {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    {
+      "path": "results/experiments/pst_13tap_physical_prescreen_v1.json",
+      "sha256": "965b725424841dff82466f64ed1b3585d3325afcc02ae251147206aa204602e7"
+    },
+    {
+      "path": "experiments/case30_13tap_profile_a_deterministic_preregistration.json",
+      "sha256": "0df5dec965f24e11b0430c9ee0f7732c0d50c842754029b478f09a7300fadf2f"
+    },
+    {
+      "path": "experiments/run_case30_13tap_profile_a_deterministic_m.py",
+      "sha256": "e6def7928760c2ebf33b4250ff16dc7e96bb3a8dfdaf388f868d55e20c93f289"
+    },
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ],
+  "output": {
+    "path": "results/experiments/case30_13tap_profile_a_benefit_v1.json",
+    "overwrite": false
+  },
+  "stop_rule": "Run exactly once. On any failure, preserve PARTIAL and do not try a weaker or stronger ceiling.",
+  "case_closed_by_this_artifact": false,
+  "project_complete": false
+}
