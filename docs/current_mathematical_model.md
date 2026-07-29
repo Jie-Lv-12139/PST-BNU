@@ -6945,3 +6945,15 @@ No negative-path state is transferred. All AC, objective, interval, loading,
 generation-transfer, far-tap, and worker predicates remain unchanged. This
 is a correction of the phase convention used to construct the candidate,
 not a new physical term, cut family, solver fallback, or gate relaxation.
+
+The corrected path produces physical original-AC incumbents only for
+\(r=1,2,3\); \(r=4\) terminates without an incumbent. Consequently
+\[
+F_{\rm AC}(\widehat k^{(3)})=1,\qquad
+F_{\rm AC}(\widehat k^{(4)})\ \text{is unresolved},\qquad
+\widehat k^{(5)}\ \text{is not reached}.
+\]
+No far candidate satisfying the frozen ten-degree gate is available, so the
+economic and solver-interval predicates remain unevaluated. The final status
+of this pressure direction is `PARTIAL / NO_GO`; no Kocuk root or Luo master
+is instantiated from it.

@@ -9098,3 +9098,23 @@ large run for a valid decomposition.
   freezes the case57 pressure direction. Four active protocol tests pass,
   including a direct branch-admittance derivative check; the result test is
   skipped before execution. Status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case57 Sign-Corrected AC Result
+
+- The corrected path again completes exactly three physical points and stops
+  at the 10-degree `(+4,0,+4,+4)` point without an incumbent. Four calls
+  finish in `360.15 s` with zero worker failures; the 12.5-degree target is
+  never reached and no matched confirmation runs.
+- The available path incumbents do not support the DC economic prediction:
+  objectives increase from `35475.23` at `+1` to `35665.92` at `+3`, and
+  their solver gaps remain `5.67%` to `7.18%`. These loose incumbents are not
+  used as truth, but they provide no reason to override the physical stop.
+- The frozen result is `NO_GO / PARTIAL`, SHA-256
+  `696abe650f6642558a61a5c3623cbcb86e40f922343456c45b70bfcb2fe0581a`.
+  Per the final-stop rule, no further path, candidate pool, longer AC solve,
+  fallback, root, M, B2, or finalizer is authorized for this pressure
+  direction.
+- Case57 still contributes its existing strict/integrated three-position
+  Kocuk-Luo closure, but this new 13-position congestion-migration family
+  does not add the required far-tap physical row. It remains
+  `PARTIAL / NOT COMPLETE`.

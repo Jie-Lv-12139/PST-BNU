@@ -11,6 +11,11 @@ from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_network import branch_admittance
 
 
+RESULT_SHA256 = (
+    "696abe650f6642558a61a5c3623cbcb86e40f922343456c45b70bfcb2fe0581a"
+)
+
+
 class Case57PST4SignCorrectedACProtocolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -106,9 +111,21 @@ class Case57PST4SignCorrectedACProtocolTests(unittest.TestCase):
         if not OUTPUT.is_file():
             self.skipTest("case57 sign-corrected AC gate has not run")
         result = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        self.assertEqual(
+            hashlib.sha256(OUTPUT.read_bytes()).hexdigest(),
+            RESULT_SHA256,
+        )
         self.assertLessEqual(result["original_ac_call_count"], 7)
         self.assertEqual(result["cartesian_tap_vectors_evaluated"], 0)
         self.assertEqual(result["worker_failure_count"], 0)
+        self.assertEqual(result["screen_result"], "NO_GO")
+        self.assertEqual(result["completed_path_depth"], 3)
+        self.assertFalse(result["target_physical"])
+        self.assertEqual(result["original_ac_call_count"], 4)
+        self.assertGreater(
+            result["path_rows"][2]["objective"],
+            result["path_rows"][0]["objective"],
+        )
         if result["screen_result"] == "GO":
             self.assertTrue(result["target_physical"])
             self.assertTrue(result["comparison"]["gate_pass"])
