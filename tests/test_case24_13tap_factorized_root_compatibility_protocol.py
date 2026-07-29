@@ -135,16 +135,19 @@ class Case24FactorizedRootCompatibilityProtocolTests(unittest.TestCase):
             result["root_floor"].get("selector_block_sizes"),
             [13, 13],
         )
-        self.assertLessEqual(
-            result["root_floor"].get(
-                "max_dual_objective_gap",
-                float("inf"),
-            ),
-            1e-4,
-        )
         if result["status"] == "GO_M_PREREGISTRATION":
+            self.assertLessEqual(
+                result["root_floor"]["max_dual_objective_gap"],
+                1e-4,
+            )
             self.assertTrue(result["strict_dual_pass"])
             self.assertTrue(result["nonenumeration_pass"])
+        else:
+            self.assertFalse(result["strict_dual_pass"])
+            self.assertGreater(
+                result["root_floor"]["max_dual_objective_gap"],
+                1e-4,
+            )
 
 
 if __name__ == "__main__":

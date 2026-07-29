@@ -8776,3 +8776,25 @@ large run for a valid decomposition.
   A GO releases only a separately preregistered full M run. A NO_GO freezes
   RTS-24 at the numerical root gate; neither outcome is itself decomposition
   closure.
+
+## 2026-07-30 RTS-24 Factorized-Root Result
+
+- The frozen gate solves all 27 order-one perspective SOCP anchors in
+  `14.72 s`. It returns selector width 26, block sizes `(13,13)`, exactly
+  27 cuts, and no Cartesian expansion. The nonenumeration gate therefore
+  passes.
+- The root floor is `58630.8976`, but the maximum audited dual objective gap
+  is `2.063634e-3`. At least one cut is `optimal_inaccurate`; the aggregate
+  root status is `SOLVER_WARNING`, above the unchanged `1e-4` strict
+  threshold.
+- The combined result is `NO_GO / PARTIAL`: structural factorization passes,
+  strict solver-backed dual certification fails. No fallback, alternate
+  numerical profile, weaker threshold, M, B2, or finalizer is introduced.
+- Result SHA-256 is
+  `d7c6b5fe68fb9d3a57a2405e65c0af2bf185b8487126558a6e69b94cd833105e`.
+  RTS-24 now supplies positive original-AC far-restoration evidence but not a
+  strict decomposition entry point.
+- The highest-value next case is the already numerically stable case57
+  family: first test whether its proven three-position Kocuk-Luo closure can
+  support a 13-position, 2.5-degree far-tap physical mechanism before any
+  large M run.

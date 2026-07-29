@@ -6485,6 +6485,17 @@ thirteen. This is still only a root numerical and nonenumeration certificate;
 strict Luo, integrated spatial Kocuk-Luo closure, original-AC validation of
 the method-selected tap, and final access accounting remain mandatory.
 
+The frozen root realizes the required factorization but not the strict dual
+condition:
+\[
+|\mathcal A_1|=27<169,\qquad
+\underline Q_{\rm root}=58630.8976,\qquad
+\max_{a\in\mathcal A_1}g_a^{\rm dual}
+=2.063634\times10^{-3}>10^{-4}.
+\]
+Thus nonenumeration passes and numerical compatibility fails. The RTS-24
+case remains `PARTIAL / NO_GO`; the Luo master is not opened.
+
 ## Case14 zero-infeasible partition candidate
 
 The revised case14 admission rule does not require \(k=0\) to be AC feasible.
