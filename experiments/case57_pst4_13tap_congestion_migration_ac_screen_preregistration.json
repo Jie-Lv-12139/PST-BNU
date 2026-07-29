@@ -1,6 +1,7 @@
 {
   "schema_version": "case57_pst4_13tap_congestion_migration_ac_screen_preregistration_v1",
   "status": "FROZEN_BEFORE_ORIGINAL_AC_SCREEN",
+  "pre_execution_runner_amendment": "The first invocation stopped before model construction because the runner imported the prior two-PST study helper and triggered its 169-vector arity assertion. The runner now constructs the registered four-PST study directly. No AC solve or result artifact existed before this hash amendment; all case data, candidates, solver settings, gates, and firewalls are unchanged.",
   "purpose": "Test whether the already strict-Kocuk-Luo-stable four-PST case57 placement supports a realistic-range far-tap AC congestion-migration mechanism before any new root or master run.",
   "design_scope": {
     "training_only": true,
@@ -246,7 +247,7 @@
     },
     {
       "path": "experiments/run_case57_pst4_13tap_congestion_migration_ac_screen.py",
-      "sha256": "269b82d5781789615cbe8e80b44b891fe72a3ccae3c44b10dec54ea9e39f270d",
+      "sha256": "d4076ab31e58509d6f5cce2ad7c7b39491d0ce426d2560aaf2a3eaf2236ac898",
       "role": "frozen runner"
     }
   ]

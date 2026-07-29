@@ -13,14 +13,20 @@ from experiments.run_case57_13tap_continuation_training_v2 import (
     _best_physical,
     _branch_magnitudes,
     _mechanism,
-    _solve,
+    _row,
     _warm_start,
 )
 from pst_decomp.case14_congestion_protocol import (
     build_structured_pressure_profiles,
     non_load_case_fingerprint,
 )
+from pst_decomp.matpower_acopf import (
+    MatpowerACOPFSolveOptions,
+    solve_fixed_tap_acopf,
+)
 from pst_decomp.matpower_case import load_pglib_case
+from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
+from pst_decomp.matpower_uncertainty import apply_bus_load_multipliers
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,6 +41,7 @@ OUTPUT = (
     / "experiments"
     / "case57_pst4_13tap_congestion_migration_ac_screen_v1.json"
 )
+TAPS = tuple(range(-6, 7))
 
 
 def _sha256(path: Path) -> str:
@@ -81,6 +88,61 @@ def _profiles(registration, network):
             "dc_design_evidence": spec["dc_design_evidence"],
         })
     return tuple(rows)
+
+
+def _study(branches) -> MatpowerPSTCase:
+    network = load_pglib_case(
+        ROOT / "data/pglib/v23.07/pglib_opf_case57_ieee.m"
+    )
+    study = MatpowerPSTCase(
+        network=network,
+        pst_devices=tuple(
+            PSTDevice(int(branch), TAPS, 2.5) for branch in branches
+        ),
+    )
+    if study.tap_vector_count != 28561:
+        raise ValueError("case57 screen requires four PSTs by 13 positions")
+    if study.tap_cost((0, 0, 0, 0)) != 0.0:
+        raise ValueError("case57 screen requires zero direct tap cost")
+    return study
+
+
+def _solve(profile_id, factors, branches, tap, warm, time_limit, threads):
+    study = apply_bus_load_multipliers(_study(branches), factors)
+    try:
+        result = solve_fixed_tap_acopf(
+            study,
+            tap,
+            time_limit_seconds=float(time_limit),
+            relative_gap_tolerance=0.01,
+            solve_options=MatpowerACOPFSolveOptions(
+                feasibility_focus=True,
+                threads=int(threads),
+            ),
+            warm_start=warm,
+        )
+    except Exception as exc:  # pragma: no cover - solver/process boundary
+        return {
+            "profile_name": profile_id,
+            "pst_branch_indices": list(branches),
+            "tap_vector": list(tap),
+            "solver_status": "WORKER_FAILURE",
+            "objective": None,
+            "lower_bound": None,
+            "relative_gap": None,
+            "runtime_seconds": 0.0,
+            "physical_status": "PARTIAL",
+            "pg_mw": [],
+            "qg_mvar": [],
+            "vm": [],
+            "va_deg": [],
+            "branch_from_mva": [],
+            "branch_to_mva": [],
+            "max_power_balance_residual_mva": None,
+            "max_limit_violation": None,
+            "worker_error": f"{type(exc).__name__}: {exc}",
+        }
+    return _row(profile_id, branches, tap, result)
 
 
 def _solve_task(task):

@@ -9013,3 +9013,9 @@ large run for a valid decomposition.
   future master. M, B2, formal scenarios, and finalization remain closed.
   Four active protocol tests pass; the result test is skipped before
   execution. Status remains `PARTIAL / NOT COMPLETE`.
+- The first invocation stopped before constructing an AC model because the
+  runner had imported the prior two-PST helper and hit its correct
+  169-vector arity assertion. No AC call or result artifact was produced.
+  The runner was amended to construct the registered four-PST study directly,
+  and its frozen hash was updated before re-execution. Case data, candidates,
+  solver settings, gates, and information firewalls are unchanged.
