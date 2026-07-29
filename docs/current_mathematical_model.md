@@ -6735,3 +6735,30 @@ master cut and supplies no state, objective, or tap incumbent to the
 decomposition. It authorizes only an independently constructed order-two
 perspective-root compatibility certificate under the unchanged Clarabel
 solver and strict dual-gap criterion.
+
+For four 13-position selector blocks, the frozen order-two root contains
+\[
+N_{\rm anchor}
+=1+\binom41 13+\binom42 13^2
+=1067
+<13^4=28561.
+\]
+Its selector width is \(4(13)=52\), with block sizes
+\((13,13,13,13)\). The factor-only input contains the selected independent
+\((m^P,m^Q)\) rows and placement only. The root accepts neither the screened
+far tap nor any original-AC objective, state, or bound.
+
+The compatibility predicate is
+\[
+\begin{aligned}
+&N_{\rm anchor}=N_{\rm cut}=1067,\qquad
+n_\lambda=52,\\
+&Q_{\rm floor}\in\mathbb R,\qquad
+\operatorname{status}_{\rm Clarabel}=\texttt{PASS},\\
+&\max_r |q_r^{\rm primal}-q_r^{\rm dual}|\le10^{-4}.
+\end{aligned}
+\]
+The core weight remains \(0.9\), interaction order remains two, and no
+fallback or alternative numerical profile is allowed. Even a passing root
+only authorizes an independent formal scenario preregistration; it is not a
+strict Luo or integrated Kocuk-Luo closure.

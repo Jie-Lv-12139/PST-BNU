@@ -1,0 +1,117 @@
+{
+  "schema_version": "case14_13tap_targeted_pq_order2_root_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORDER2_ROOT",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "research_question": "Does the sole AC-positive targeted-P/Q case14 profile support the unchanged solver-backed V4 order-two perspective root with a complete strict dual certificate and without materializing the four-PST Cartesian tap product?",
+  "authorization_source": {
+    "path": "results/experiments/case14_13tap_targeted_pq_fine_boundary_training_v1.json",
+    "sha256": "6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7",
+    "required_status": "GO_ORDER2_ROOT_PREREGISTRATION",
+    "claim_limit": "The authorization source establishes only the training original-AC gate. No screened tap, objective, bound, or AC state may enter the root solve."
+  },
+  "factor_only_profile": {
+    "path": "experiments/case14_13tap_targeted_pq_root_profile_v1.json",
+    "sha256": "0eeb9273d93249ba5568efac346d1bff26560d10127716248c637fe44da864e5",
+    "profile_name": "targeted_fine_a1.02775_t0.25",
+    "pst_branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "allowed_fields": [
+      "active_load_multipliers",
+      "reactive_load_multipliers",
+      "pst_branch_indices"
+    ],
+    "forbidden_fields": [
+      "screened tap truth",
+      "screened objective",
+      "AC state",
+      "master bound",
+      "master incumbent"
+    ]
+  },
+  "pst": {
+    "count": 4,
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "algorithm": {
+    "implementation": "pure_factorized_kocuk_luo_v4",
+    "function": "build_matpower_perspective_root_floor",
+    "solver": "CLARABEL",
+    "numerical_profile": "default",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 2,
+    "maximum_dual_objective_gap": 0.0001,
+    "fallback_allowed": false,
+    "solver_change_allowed": false,
+    "new_cut_family_allowed": false,
+    "profile_change_allowed": false,
+    "threshold_weakening_allowed": false
+  },
+  "structural_gate": {
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "expected_anchor_count": 1067,
+    "expected_cut_count": 1067,
+    "anchor_count_formula": "1 + 4*13 + C(4,2)*13^2 = 1067",
+    "noncartesian_requirement": "1067 anchors are strictly fewer than the 28561 four-PST pure combinations."
+  },
+  "decision_rule": {
+    "GO_FORMAL_SCENARIO_PREREGISTRATION": "Root status PASS, finite floor, maximum audited dual objective gap at most 1e-4, exact registered selector structure, 1067 anchors/cuts, and no Cartesian expansion. This authorizes only an independently frozen factor-only formal scenario set.",
+    "NO_GO": "Any solver failure, warning, nonfinite floor, dual-gap excess, or structural mismatch freezes this case14 profile. Do not add a fallback, alter the profile, weaken the threshold, run M, run B2, or finalize."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "formal_scenario_created": false,
+    "formal_ac_truth_opened": false,
+    "master_received_training_truth": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_targeted_pq_order2_root.py",
+      "sha256": "fab658633445b2b2ef080699e00693a41effcbf15caea86622f99d540414e943"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "experiments/case14_13tap_targeted_pq_fine_boundary_preregistration.json",
+      "sha256": "0534fa8ede1a7aaec46f0fe1e869d287056b407c72816f6006fa8254860b34e6"
+    },
+    {
+      "path": "results/experiments/case14_13tap_targeted_pq_fine_boundary_training_v1.json",
+      "sha256": "6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7"
+    }
+  ]
+}

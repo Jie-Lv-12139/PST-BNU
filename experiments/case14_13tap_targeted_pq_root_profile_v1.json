@@ -1,0 +1,54 @@
+{
+  "schema_version": "case14_13tap_targeted_pq_root_profile_v1",
+  "status": "FROZEN_TRAINING_ROOT_PROFILE",
+  "source_result_path": "results/experiments/case14_13tap_targeted_pq_fine_boundary_training_v1.json",
+  "source_result_sha256": "6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7",
+  "profile_name": "targeted_fine_a1.02775_t0.25",
+  "active_contrast_alpha": 1.02775,
+  "direction_scale": 0.25,
+  "pst_branch_indices": [
+    0,
+    2,
+    5,
+    9
+  ],
+  "active_load_multipliers": [
+    1.1544923207447766,
+    0.6500615667994022,
+    0.6531718770735463,
+    2.0554115858178217,
+    1.3530016094603246,
+    0.3667322641941285,
+    1.1544923207447766,
+    1.1544923207447766,
+    0.5000379001869097,
+    1.4856436746335826,
+    1.6291231785309865,
+    0.6169137225138712,
+    1.6070325193972772,
+    3.7230893165025454
+  ],
+  "reactive_load_multipliers": [
+    1.1544923207447766,
+    0.6500615667994022,
+    0.6531718770735463,
+    2.0554115858178217,
+    1.3530016094603246,
+    0.23409387133698567,
+    1.1544923207447766,
+    1.1544923207447766,
+    0.3741438323902996,
+    1.4856436746335826,
+    1.6291231785309865,
+    0.6169137225138712,
+    1.441971408286166,
+    3.7230893165025454
+  ],
+  "information_firewall": {
+    "training_only": true,
+    "contains_screened_tap_truth": false,
+    "contains_screened_objective": false,
+    "contains_ac_state": false,
+    "contains_master_bound": false
+  }
+}

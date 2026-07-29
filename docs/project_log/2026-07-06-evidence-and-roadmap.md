@@ -8893,3 +8893,22 @@ large run for a valid decomposition.
 - Result SHA-256 is
   `6f7910ad81c408def8f0bb184723ee4674a667984094072d623b9360cf3eb5b7`.
   Status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Targeted-P/Q Order-2 Root Preregistration
+
+- A factor-only training root profile is frozen from the selected load
+  factors. It contains four branch indices and independent active/reactive
+  multipliers, but no screened tap truth, objective, AC state, bound, or
+  master incumbent.
+- The one authorized root uses the unchanged pure V4 path: default Clarabel,
+  core weight `0.9`, interaction order two, and maximum audited dual gap
+  `1e-4`. There is no fallback, alternate numerical profile, solver change,
+  new cut family, case change, or threshold weakening.
+- Four 13-position selector blocks imply width 52 and exactly
+  `1 + 4*13 + C(4,2)*13^2 = 1067` solver-backed anchors/cuts. This is strictly
+  below the `13^4=28561` pure tap product, which remains unmaterialized.
+- GO requires exact structural counts, finite floor, root status `PASS`, and
+  the strict dual-gap threshold. It releases only a new independently frozen
+  factor-only formal scenario set. M, B2, formal AC truth, and finalization
+  remain closed. Four active protocol checks pass; current status is
+  `PARTIAL / NOT COMPLETE`.
