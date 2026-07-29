@@ -7526,3 +7526,33 @@ zero-cost PST optimization with solver-backed Kocuk spatial branching,
 strict Luo aggregation, integrated certification, original-AC value, and
 factorized nonenumeration. The admissible comparator statement remains
 negative: no complete same-factor B2 interval or tap agreement is available.
+
+## Raw-dual fallback provenance for strict Luo certification
+
+For each scenario oracle \(O_s\), a master CGLP may be backed by either a
+complete leaf-parametric bundle \(B_s\) or the complete raw Kocuk frontier
+\(R_s\). An incomplete optional leaf-parametric attempt is never admitted as
+a cut source. If that attempt times out while
+\[
+\operatorname{coverage}(R_s)=\mathrm{PASS},\qquad
+n_s^{\mathrm{missing\ dual}}=0,
+\]
+the CGLP builder already uses \(R_s\). Its backing record must therefore be
+the raw-normalized view
+\[
+\widetilde O_s
+=O_s\setminus B_s,\qquad
+\operatorname{status}(B_s)
+=\texttt{NOT\_APPLICABLE\_RAW\_CGLP\_FALLBACK}.
+\]
+This is a certificate-provenance correction, not a new relaxation or
+fallback algorithm. The CGLP coefficients, constant, anchor, dual rows,
+Kocuk partition, and worst-case probability aggregation are unchanged:
+\[
+\gamma_s(y;O_s)=\gamma_s(y;\widetilde O_s).
+\]
+Only \(\widetilde O_s\), rather than the original record carrying an
+irrelevant failed optional attempt, is attached to the accepted raw-dual
+CGLP. Strict Luo still requires complete raw frontier coverage, zero missing
+dual rows, a valid CGLP certificate, and a feasible final master. A partial
+leaf-parametric bundle itself remains inadmissible.

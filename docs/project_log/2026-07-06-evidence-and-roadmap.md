@@ -9652,3 +9652,30 @@ large run for a valid decomposition.
   hashes for the immutable M run are verified against freeze commit `2f1b9b5`
   when later solver development changed the current worktree copy; no old
   protocol or result artifact is rewritten.
+
+## 2026-07-30 Robust Case30 Certificate-Provenance Audit
+
+- The strongest next publication experiment is not another low-prior case14
+  interpolation or a blind case118 run. The frozen four-scenario case30 V4
+  row already selects `(4,0)`, closes the M interval to
+  `[6721.1956203, 6721.1958160]`, passes its three-node branching
+  certificate, has zero missing dual leaves, and touches only `38/169`
+  combined tap vectors.
+- Its raw strict/integrated statuses are `PARTIAL` even though all accepted
+  CGLPs have complete raw-dual coverage. The audit locates a provenance
+  mismatch: when an optional leaf-parametric attempt was incomplete, the
+  CGLP correctly used the complete raw frontier, but the accepted cut kept
+  the original oracle record carrying the irrelevant timeout. The strict
+  checker then rejected that record rather than the dual rows actually used.
+- `_build_supported_scenario_cglp_cut` now normalizes only this case to the
+  existing raw-CGLP oracle view and labels the source as raw fallback. It
+  does not alter a coefficient, objective, partition, solver, tolerance,
+  selector, or accept an incomplete parametric cut. Complete parametric and
+  ordinary raw paths are unchanged.
+- A focused three-test regression passes. The complete Luo/leaf-parametric
+  suites produce `81` passes and one macOS semaphore sandbox failure; that
+  single multiprocessing test passes separately outside the sandbox, giving
+  all `82` logical tests plus `179` subtests green.
+- This correction creates a high-positive-prior route to the missing
+  multi-scenario 13-position closure. A fresh immutable V4 reproduction is
+  required; the historical artifact remains unchanged and `PARTIAL`.

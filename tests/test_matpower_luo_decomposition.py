@@ -1145,6 +1145,82 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         )
         self.assertIs(oracle.leaf_parametric_bundle, leaf_bundle)
 
+    def test_incomplete_optional_leaf_bundle_records_raw_backing_provenance(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        incomplete_bundle = SimpleNamespace(
+            complete=False,
+            frontier_leaf_count=1,
+            cuts=(),
+            max_dual_objective_gap=math.inf,
+            max_dual_relative_gap=math.inf,
+            dual_audit_pass=False,
+            max_selected_closure_gap=math.inf,
+        )
+        oracle = replace(
+            make_mock_zero_gap_oracle(100.0),
+            leaf_parametric_bundle=incomplete_bundle,
+            leaf_parametric_status="TIME_LIMIT",
+        )
+        leaf_id = "load_0_1_leaf_0"
+        node_ids = (leaf_id, "load_0_1_unvisited_tap_floor")
+        raw_cglp = MatpowerCGLPResult(
+            scenario_cut=ScenarioCut(
+                scenario="load_0_1",
+                coefficients=(0.0,) * layout.width,
+                constant=100.0,
+                leaf_count=len(node_ids),
+                cglp_objective=100.0,
+                node_ids=node_ids,
+            ),
+            certificates=tuple(
+                MatpowerCGLPCertificate(
+                    node_id=node_id,
+                    sigma_multipliers=(),
+                    gamma_multipliers=(),
+                    max_residual=0.0,
+                )
+                for node_id in node_ids
+            ),
+            max_certificate_residual=0.0,
+        )
+
+        with patch(
+            "pst_decomp.matpower_luo._build_scenario_cglp_cut",
+            return_value=raw_cglp,
+        ):
+            aggregate = matpower_luo._build_aggregated_luo_cut(
+                oracles=(oracle,),
+                contexts=(SimpleNamespace(floor=0.0),),
+                layout=layout,
+                selected_tap=(0,),
+                nominal=(1.0,),
+                total_variation_radius=0.0,
+                source="luo_bnu_cglp_m_spatial_refinement",
+            )
+
+        self.assertIsNotNone(aggregate)
+        self.assertEqual(
+            aggregate.cut.source,
+            "luo_bnu_cglp_m_spatial_refinement_raw_fallback",
+        )
+        self.assertAlmostEqual(
+            aggregate.cut.value(layout.encode((0,))),
+            100.0,
+        )
+        raw_backing = aggregate.backing_oracles[0]
+        self.assertIsNone(raw_backing.leaf_parametric_bundle)
+        self.assertEqual(
+            raw_backing.leaf_parametric_status,
+            "NOT_APPLICABLE_RAW_CGLP_FALLBACK",
+        )
+        self.assertTrue(
+            matpower_luo_support._oracle_has_complete_leaf_certificate(
+                raw_backing
+            )
+        )
+        self.assertIs(oracle.leaf_parametric_bundle, incomplete_bundle)
+
     def test_unclosed_leaf_cglp_rejects_incomplete_raw_frontier(self):
         study = build_case5_study(taps=(-1, 0, 1))
         layout = study.selector_layout

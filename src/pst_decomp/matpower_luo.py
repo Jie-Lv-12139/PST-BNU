@@ -3553,6 +3553,38 @@ def _build_supported_scenario_cglp_cut(
     if not _oracle_supports_cglp(oracle):
         return None
     y_current = layout.encode(tap_vector)
+    leaf_status = getattr(oracle, "leaf_parametric_status", None)
+    incomplete_optional_bundle = (
+        not _oracle_has_complete_leaf_parametric_bundle(oracle)
+        and (
+            getattr(oracle, "leaf_parametric_bundle", None) is not None
+            or leaf_status
+            not in {
+                None,
+                "NOT_ATTEMPTED",
+                "NOT_APPLICABLE_ROOT_VIEW",
+                "NOT_APPLICABLE_RAW_CGLP_FALLBACK",
+                "INFEASIBLE",
+            }
+        )
+    )
+    if incomplete_optional_bundle:
+        raw_oracle = _raw_cglp_oracle_view(oracle)
+        if raw_oracle is None:
+            return None
+        raw_cglp = _build_scenario_cglp_cut(
+            raw_oracle,
+            layout,
+            tap_vector,
+            floor,
+        )
+        if not _scenario_cglp_supports_master(
+            raw_cglp,
+            raw_oracle,
+            y_current,
+        ):
+            return None
+        return raw_cglp, raw_oracle, True
     cglp = _build_scenario_cglp_cut(oracle, layout, tap_vector, floor)
     if _scenario_cglp_supports_master(cglp, oracle, y_current):
         return cglp, oracle, False
