@@ -1,0 +1,198 @@
+{
+  "schema_version": "case57_pst4_13tap_sign_corrected_ac_preregistration_v1",
+  "status": "FROZEN_BEFORE_SIGN_CORRECTED_AC",
+  "purpose": "Execute the DC-selected case57 physical direction after correcting the preregistered AC tap sign error proven by branch-admittance linearization and the immutable wrong-sign path result.",
+  "protocol_correction": {
+    "error": "The earlier screens mapped each positive DC phase shift to a negative AC tap.",
+    "derivation": "With series admittance -j b and t=exp(j phi), the implemented branch admittance gives P_ij=b(theta_i-theta_j-phi)+o(phi), identical to the DC helper sign.",
+    "correct_mapping": "DC phase +2.5*r degrees maps to AC tap +r.",
+    "scope": "Only the signs of the five predeclared path taps are corrected. Network data, load factors, placement, tap magnitudes, solver, budgets, gates, and information firewalls are unchanged.",
+    "not_a_fallback": "The immutable negative path tested the opposite physical action and therefore cannot decide the DC-selected mechanism."
+  },
+  "zero_authorization_source": {
+    "path": "results/experiments/case57_pst4_13tap_congestion_migration_ac_screen_v1.json",
+    "sha256": "31328d762a42dffc7c0c5599c6679dde244f8399fd0a063f43a310072c687bf7",
+    "authorized_fact": "The amplitude-1.25 zero tap is original-AC physical."
+  },
+  "sign_audit_source": {
+    "path": "results/experiments/case57_pst4_13tap_interior_path_ac_v1.json",
+    "sha256": "a694b0937e205aadb8f4cb31518d665d40b7d2dd8589ea27df08a3036f188e84",
+    "observed_fact": "Negative taps increase bus-12 expensive generation and objective through the physical first three path points."
+  },
+  "network": {
+    "case": "pglib_opf_case57_ieee",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+    "source_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+    "non_load_case_fingerprint": "6328e1c7e1ae9e227725bc09a9e75bfaddd63fe54dba612ef51b344bafe6ea4a",
+    "line_parameters_changed": false,
+    "generator_limits_changed": false,
+    "generator_costs_changed": false,
+    "topology_changed": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [
+      7,
+      6,
+      10,
+      8
+    ],
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "profile": {
+    "profile_id": "migration_target_12_13_16_17_scale0p90_amp1p25",
+    "target_bus_set": [
+      12,
+      13,
+      16,
+      17
+    ],
+    "load_scale": 0.9,
+    "redistribution_amplitude": 1.25,
+    "factor_sha256": "e6419181ad1e7ee4357cfe508e8791737984424758ebb2b103ec4a22150d9583"
+  },
+  "path": {
+    "tap_vectors": [
+      [
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        0,
+        2,
+        2
+      ],
+      [
+        3,
+        0,
+        3,
+        3
+      ],
+      [
+        4,
+        0,
+        4,
+        4
+      ],
+      [
+        5,
+        0,
+        5,
+        5
+      ]
+    ],
+    "target_tap_vector": [
+      5,
+      0,
+      5,
+      5
+    ],
+    "target_maximum_phase_degrees": 12.5,
+    "target_nonzero_pst_count": 3,
+    "stop_at_first_nonphysical_step": true,
+    "candidate_pool_may_be_extended": false,
+    "dc_target_objective": 30965.382986640034,
+    "dc_zero_objective": 32783.42019712577,
+    "dc_relative_improvement": 0.05545599573058369,
+    "dc_target_maximum_loading_ratio": 0.9760612408287236
+  },
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "relative_gap_tolerance": 0.01,
+    "path_step_time_limit_seconds": 90.0,
+    "path_step_threads": 4,
+    "confirmation_time_limit_seconds": 300.0,
+    "confirmation_workers": 2,
+    "confirmation_threads_per_worker": 2,
+    "physical_tolerance": 1e-06,
+    "maximum_path_calls": 5,
+    "maximum_confirmation_calls": 2,
+    "maximum_original_ac_calls": 7
+  },
+  "go_gate": {
+    "zero_tap_original_ac_feasible": true,
+    "candidate_original_ac_feasible": true,
+    "minimum_relative_improvement": 0.05,
+    "minimum_certified_relative_advantage": 0.01,
+    "maximum_zero_certified_gap": 0.04,
+    "maximum_candidate_gap": 0.05,
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_nonzero_tap_count": 2,
+    "minimum_zero_loading_ratio": 0.9,
+    "minimum_positive_cheap_generation_increase_mw": 100.0,
+    "minimum_expensive_generation_decrease_mw": 100.0,
+    "minimum_top_branch_flow_change_mva": 30.0,
+    "worker_failures": 0
+  },
+  "information_firewall": {
+    "training_zero_ac_state_may_warm_only_this_path": true,
+    "wrong_sign_path_state_may_warm_corrected_path": false,
+    "formal_scenario_created": false,
+    "strict_root_may_run_before_corrected_path_go": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "screened_path_tap_objective_bound_or_ac_state_may_enter_future_root_or_master": false,
+    "factor_only_root_may_use_profile_factors_after_corrected_path_go": true,
+    "formal_scenarios_must_be_new_and_independently_frozen": true,
+    "formal_m_initial_tap_policy": "zero_tap_then_master",
+    "formal_m_may_read_training_path_truth": false
+  },
+  "final_stop_rule": "NO_GO freezes the sign-corrected case57 pressure direction. No additional path, candidate set, solver fallback, root, M, B2, or finalizer is authorized.",
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+      "sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+      "role": "unchanged official network"
+    },
+    {
+      "path": "results/experiments/case57_pst4_13tap_congestion_migration_ac_screen_v1.json",
+      "sha256": "31328d762a42dffc7c0c5599c6679dde244f8399fd0a063f43a310072c687bf7",
+      "role": "physical-zero authorization"
+    },
+    {
+      "path": "results/experiments/case57_pst4_13tap_interior_path_ac_v1.json",
+      "sha256": "a694b0937e205aadb8f4cb31518d665d40b7d2dd8589ea27df08a3036f188e84",
+      "role": "immutable sign-error evidence"
+    },
+    {
+      "path": "experiments/run_case57_pst4_13tap_congestion_migration_ac_screen.py",
+      "sha256": "d4076ab31e58509d6f5cce2ad7c7b39491d0ce426d2560aaf2a3eaf2236ac898",
+      "role": "unchanged four-PST original-AC solve implementation"
+    },
+    {
+      "path": "experiments/run_case57_pst4_13tap_sign_corrected_ac.py",
+      "sha256": "e897159ef4eb2ee59932ac6e0d146ed3fd990bcb57be8d0c0d98a530ef98cdb2",
+      "role": "frozen sign-corrected runner"
+    }
+  ]
+}

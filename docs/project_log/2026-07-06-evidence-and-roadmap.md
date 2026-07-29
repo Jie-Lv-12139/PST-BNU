@@ -9080,3 +9080,21 @@ large run for a valid decomposition.
   It is frozen `PARTIAL / NO_GO` for the registered negative path. Because
   the candidate itself was created by a sign error, this is a protocol
   correction boundary rather than evidence against the physical case.
+
+## 2026-07-30 Case57 Sign-Corrected AC Preregistration
+
+- The correction freezes the analytically consistent path
+  `(1,0,1,1),...,(5,0,5,5)`. It changes only tap signs relative to the
+  rejected path; magnitudes, profile, placement, AC solver, wall budgets,
+  economic gates, physical gates, and information firewall are identical.
+- The corrected path starts only from the independently physical zero state.
+  No wrong-sign AC state may warm it. At most five path and two matched
+  confirmation calls are allowed, with termination at the first missing
+  physical incumbent.
+- The terminal tap remains 12.5 degrees on three PSTs and retains the frozen
+  DC prediction: `5.546%` improvement and `97.61%` maximum loading. It is the
+  sole scientifically admissible test of the selected direction.
+- GO still releases only a separately preregistered factor-only root. NO_GO
+  freezes the case57 pressure direction. Four active protocol tests pass,
+  including a direct branch-admittance derivative check; the result test is
+  skipped before execution. Status remains `PARTIAL / NOT COMPLETE`.

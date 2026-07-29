@@ -6936,3 +6936,12 @@ This is the same sign used by the DC discriminator. Therefore mapping a
 positive DC phase to a negative AC tap was a protocol error. The negative
 path result remains immutable `PARTIAL / NO_GO`, but it cannot be interpreted
 as a test of the DC-selected physical direction.
+
+The corrected and final path is therefore
+\[
+\widehat k^{(r)}=(r,0,r,r),\qquad r=1,\ldots,5.
+\]
+No negative-path state is transferred. All AC, objective, interval, loading,
+generation-transfer, far-tap, and worker predicates remain unchanged. This
+is a correction of the phase convention used to construct the candidate,
+not a new physical term, cut family, solver fallback, or gate relaxation.
