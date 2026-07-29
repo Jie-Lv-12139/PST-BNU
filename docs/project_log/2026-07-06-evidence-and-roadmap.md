@@ -9277,3 +9277,22 @@ large run for a valid decomposition.
   case identity and placement to a separately frozen unchanged Clarabel
   root. Five tests pass (one result test skipped). Status is
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Official Case118 API Two-PST AC Result
+
+- All five authorized original-AC calls complete in `1201.37 s` with zero
+  worker failures. Zero, inward `(2,-2)`, and far `(4,-4)` all have physical
+  incumbents. The far incumbent objective `232355.27` improves the best zero
+  incumbent `249614.52` by `6.914%`.
+- The matched global bounds do not support that apparent benefit. The best
+  zero lower bound is only `176308.68`; zero/far incumbent gaps remain
+  `29.37%` and `31.25%`, and the certified far advantage is `-22.45%`.
+- The physical mechanism is directionally correct but misses two frozen
+  magnitude gates: expensive bus-12 generation falls `175.14 MW` versus the
+  required 200 MW, and the largest top-congested-branch flow change is
+  `22.86 MVA` versus 30 MVA. Replacement generation rises `213.68 MW`.
+- The result is therefore `NO_GO / PARTIAL`, SHA-256
+  `20fb910a585524004d594bd94181eef9d7b2c4dcc09d9f2e4fdf3ff313f0335b`.
+  It proves a real 118-bus far-tap AC mechanism, but not the registered
+  economic certificate. No strict root, M, B2, or finalizer is authorized;
+  all five protocol tests pass.

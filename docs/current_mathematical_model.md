@@ -7124,3 +7124,20 @@ with zero/far gaps at most \(0.02\), far loading at least \(0.8\), physical
 inward and far states, and material displacement of the high-cost bus-12
 generator. Only unchanged case identity and placement can enter a separately
 registered root; the screened taps and all AC results remain forbidden.
+
+The executed case118 API screen establishes
+\[
+F_{\rm AC}(0)=F_{\rm AC}(k_I)=F_{\rm AC}(k_F)=1
+\]
+and an incumbent improvement
+\[
+\frac{U_0-U_F}{|U_0|}=0.06914.
+\]
+However, the strongest zero lower bound gives
+\[
+\frac{L_0-U_F}{|U_0|}=-0.22453,
+\]
+while the zero and far nonconvex gaps are \(0.2937\) and \(0.3125\).
+Thus physical far-tap value is observed but not certified. The bus-12
+displacement and top-branch changes also remain below their frozen gates.
+The status is `PARTIAL / NO_GO`; no Kocuk root or Luo master is released.
