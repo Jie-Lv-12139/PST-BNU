@@ -6812,3 +6812,25 @@ same \(\mathcal E_{16}\). The \(4/8\), \(5/16\), and two-percent inequalities
 remain unchanged. This bridge cannot authorize M directly; a passing AC row
 must still pass a separately frozen default-Clarabel order-two root with the
 \(10^{-4}\) dual criterion.
+
+The bridge returns no admissible row. Its closest point is
+\((\eta,\alpha)=(0.99,1.035)\), where
+\[
+\neg F_{\rm AC}(0),\qquad F_{\rm AC}(k^F),\qquad
+\rho_{\max}(k^F)=0.83579,
+\]
+and
+\[
+\frac{Q_E-Q_F}{Q_E}=0.026321.
+\]
+Nevertheless,
+\[
+|\mathcal E_8^{\rm phys}|=3,\qquad
+|\mathcal E_{16}^{\rm phys}|=4,
+\]
+so the unchanged early-width inequalities fail. Stronger conditioning
+\(\eta\le0.975\) leaves at most one physical early tap at its first
+restoration boundary. Thus total-Q-preserving conditioning does not create
+overlap between physical restoration, early-master width, and strict conic
+compatibility. The family is frozen `PARTIAL / NO_GO`; no further case14
+interpolation or decomposition run is authorized.

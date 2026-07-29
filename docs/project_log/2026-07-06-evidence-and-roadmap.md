@@ -8958,3 +8958,28 @@ large run for a valid decomposition.
   architecture. NO_GO at its AC or root gate closes further case14 tuning.
   Four active protocol checks pass; status remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Targeted-P/Q Conditioning Bridge Result
+
+- All 56 stage-one and 48 released stage-two original-AC calls finish in
+  `88.08 s` with zero worker failures. Three elasticities expose an
+  exact-zero-infeasible/physical-far row; the strongest smoothing
+  `eta=0.90` never does so on the registered grid.
+- Conditioning preserves the far economic signal but moves its restoration
+  boundary beyond the broad early-anchor region. At `eta=0.95`, the first
+  retained row has `0/8` and `0/16` physical early taps. At `eta=0.975` it
+  has `1/8` and `1/16`.
+- The closest row is `eta=0.99`, contrast `1.035`: far is physical at
+  `83.58%` loading and beats the best physical early tap by `2.6321%`, but
+  only `3/8` and `4/16` early taps remain physical. It repeats the exact
+  one-anchor miss of the unsmoothed coarse boundary rather than creating a
+  strict-root-ready case.
+- The frozen result is `NO_GO / PARTIAL`. Per the predeclared final-stop rule,
+  no finer elasticity/contrast interpolation, root retry, fallback, M, B2,
+  formal scenario, or finalizer is authorized.
+- The case14 conclusion is now evidence-backed: permitting zero infeasibility
+  creates a real far-tap AC restoration and economic mechanism, but every
+  tested attempt to improve conic conditioning either loses early-master
+  width or still fails the unchanged order-two root. Result SHA-256 is
+  `3bc265ea17ae4da33bd2c9a2102168482190f9d08f0c7aafa547b4d966824c33`.
+  Overall case14 13-position closure remains `PARTIAL / NOT COMPLETE`.

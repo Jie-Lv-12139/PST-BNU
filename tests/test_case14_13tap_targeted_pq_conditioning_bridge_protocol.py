@@ -19,6 +19,9 @@ RESULT = (
     / "experiments"
     / "case14_13tap_targeted_pq_conditioning_bridge_training_v1.json"
 )
+RESULT_SHA256 = (
+    "3bc265ea17ae4da33bd2c9a2102168482190f9d08f0c7aafa547b4d966824c33"
+)
 
 
 class Case14TargetedPQConditioningBridgeProtocolTests(unittest.TestCase):
@@ -120,16 +123,28 @@ class Case14TargetedPQConditioningBridgeProtocolTests(unittest.TestCase):
         if not RESULT.is_file():
             self.skipTest("targeted P/Q conditioning bridge has not run")
         result = json.loads(RESULT.read_text(encoding="utf-8"))
+        self.assertEqual(
+            hashlib.sha256(RESULT.read_bytes()).hexdigest(),
+            RESULT_SHA256,
+        )
         self.assertEqual(result["profile_count"], 28)
         self.assertEqual(result["stage1_ac_call_count"], 56)
-        self.assertLessEqual(result["stage2_ac_call_count"], 64)
+        self.assertEqual(result["stage2_ac_call_count"], 48)
         self.assertEqual(result["worker_failure_count"], 0)
-        self.assertIn(
-            result["status"],
-            {"GO_ORDER2_ROOT_PREREGISTRATION", "NO_GO"},
+        self.assertEqual(result["status"], "NO_GO")
+        self.assertIsNone(result["selected_candidate"])
+        self.assertEqual(len(result["stage2_records"]), 3)
+        closest = max(
+            result["stage2_records"],
+            key=lambda row: row["reactive_spatial_elasticity"],
         )
-        if result["status"] == "GO_ORDER2_ROOT_PREREGISTRATION":
-            self.assertTrue(result["selected_candidate"]["stage2_pass"])
+        self.assertEqual(closest["reactive_spatial_elasticity"], 0.99)
+        self.assertEqual(closest["first8_feasible_count"], 3)
+        self.assertEqual(closest["first16_feasible_count"], 4)
+        self.assertGreater(
+            closest["far_over_best_early_advantage"],
+            0.02,
+        )
 
 
 if __name__ == "__main__":
