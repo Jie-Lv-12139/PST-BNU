@@ -8825,3 +8825,29 @@ large run for a valid decomposition.
   taps or AC states remain forbidden. Four active protocol checks pass and
   the result check is skipped before execution; status remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Targeted-P/Q Boundary Continuation Result
+
+- All 96 stage-one original-AC calls finish with zero worker failures. The
+  registered continuation finds genuine feasibility separation rather than a
+  simultaneous collapse: at direction scale `0.25`, zero first becomes
+  exactly infeasible at contrast `1.0300` while far `(1,-4,3,1)` remains
+  physical at `83.54%` loading. A second same-direction row at `1.0350` and
+  one scale-`0.50` row at `1.0500` confirm that the interval is not a single
+  solver accident.
+- The runner correctly evaluates early taps only at the first retained row
+  for each direction scale, adding 32 calls. At `(alpha,t)=(1.0300,0.25)`,
+  far objective `3338.6820` beats the best physical early tap
+  `3429.0842` by `2.6363%`, so the objective-separation gate passes.
+- The frozen result remains `NO_GO`: only `3/8` and `4/16` early taps are
+  physical, one below each predeclared width threshold. The scale-`0.50`
+  row has only `1/8` and `1/16`. No strict root or M is authorized.
+- The preceding registered contrast `1.0275` has physical zero and far,
+  whereas `1.0300` has exact-infeasible zero, physical far, and a one-anchor
+  width miss. This isolates one legitimate cheap follow-up: preregister a
+  fine contrast ladder strictly inside `(1.0275,1.0300)`, retaining only its
+  first exact-zero-infeasible row. It is not a new direction, tap, placement,
+  solver profile, or relaxed gate.
+- Result runtime is `112.86 s`; SHA-256 is
+  `031610862b6ab878a20c75f43af52703fb538cbdc157eb9c47dd3a597d2b5f1c`.
+  Status remains `PARTIAL / NOT COMPLETE`.

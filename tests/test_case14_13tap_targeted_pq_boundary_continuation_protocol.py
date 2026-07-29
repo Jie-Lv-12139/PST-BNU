@@ -22,6 +22,9 @@ RESULT = (
     / "experiments"
     / "case14_13tap_targeted_pq_boundary_continuation_training_v1.json"
 )
+RESULT_SHA256 = (
+    "031610862b6ab878a20c75f43af52703fb538cbdc157eb9c47dd3a597d2b5f1c"
+)
 
 
 class Case14TargetedPQBoundaryContinuationProtocolTests(unittest.TestCase):
@@ -129,16 +132,29 @@ class Case14TargetedPQBoundaryContinuationProtocolTests(unittest.TestCase):
         if not RESULT.is_file():
             self.skipTest("targeted P/Q boundary continuation has not run")
         result = json.loads(RESULT.read_text(encoding="utf-8"))
+        self.assertEqual(
+            hashlib.sha256(RESULT.read_bytes()).hexdigest(),
+            RESULT_SHA256,
+        )
         self.assertEqual(result["profile_count"], 48)
         self.assertEqual(result["stage1_ac_call_count"], 96)
-        self.assertLessEqual(result["stage2_ac_call_count"], 64)
+        self.assertEqual(result["stage2_ac_call_count"], 32)
         self.assertEqual(result["worker_failure_count"], 0)
-        self.assertIn(
-            result["status"],
-            {"GO_ORDER2_ROOT_PREREGISTRATION", "NO_GO"},
+        self.assertEqual(result["status"], "NO_GO")
+        self.assertIsNone(result["selected_candidate"])
+        self.assertEqual(len(result["stage2_records"]), 2)
+        closest = min(
+            result["stage2_records"],
+            key=lambda row: row["active_contrast_alpha"],
         )
-        if result["status"] == "GO_ORDER2_ROOT_PREREGISTRATION":
-            self.assertTrue(result["selected_candidate"]["stage2_pass"])
+        self.assertEqual(closest["direction_scale"], 0.25)
+        self.assertEqual(closest["active_contrast_alpha"], 1.03)
+        self.assertEqual(closest["first8_feasible_count"], 3)
+        self.assertEqual(closest["first16_feasible_count"], 4)
+        self.assertGreater(
+            closest["far_over_best_early_advantage"],
+            0.02,
+        )
 
 
 if __name__ == "__main__":

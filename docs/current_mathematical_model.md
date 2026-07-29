@@ -6682,3 +6682,25 @@ This is a training admission test only. Its taps, objectives, bounds, and AC
 states cannot enter the Luo master. A passing row authorizes one separately
 frozen unchanged-Clarabel order-two compatibility root; it does not authorize
 M, B2, a formal scenario, or a closure claim.
+
+The registered continuation finds
+\[
+F_{\rm AC}(0;1.0275,0.25),\qquad
+F_{\rm AC}(k^F;1.0275,0.25),
+\]
+but
+\[
+\neg F_{\rm AC}(0;1.0300,0.25),\qquad
+F_{\rm AC}(k^F;1.0300,0.25).
+\]
+At the latter point, far loading is \(83.54\%\) and its objective advantage
+over the best physical deterministic early tap is \(2.6363\%\). However,
+\[
+|\mathcal E_8^{\rm phys}|=3,\qquad
+|\mathcal E_{16}^{\rm phys}|=4,
+\]
+so the unchanged \(4/8\) and \(5/16\) admission inequalities fail by one.
+The result is therefore `PARTIAL / NO_GO`, not a root or decomposition
+closure. The only admissible refinement is a separately frozen contrast grid
+strictly inside \((1.0275,1.0300)\); all taps, direction coefficients,
+physical equations, gates, and solver settings remain fixed.
