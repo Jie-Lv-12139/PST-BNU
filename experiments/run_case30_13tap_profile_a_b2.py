@@ -4,8 +4,13 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sys
 import time
 from pathlib import Path
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 import experiments.run_case30_13tap_profile_a_deterministic_m as profile_runner
 from pst_decomp.pglib_publication_benchmark import (
@@ -21,6 +26,10 @@ from pst_decomp.pst_13tap_physical import (
 REGISTRATION = (
     ROOT
     / "experiments/case30_13tap_profile_a_b2_preregistration.json"
+)
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_profile_a_b2_execution_amendment.json"
 )
 OUTPUT = (
     ROOT
@@ -48,8 +57,18 @@ def _load_registration() -> tuple[dict, str, dict]:
     registration = json.loads(raw.decode("utf-8"))
     if registration["status"] != "FROZEN_BEFORE_INDEPENDENT_B2":
         raise ValueError("case30 profile-A B2 protocol is not frozen")
-    if _sha256(Path(__file__)) != registration["runner"]["sha256"]:
-        raise ValueError("case30 profile-A B2 runner drifted")
+    amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_EXECUTION":
+        raise ValueError("case30 profile-A B2 amendment is not frozen")
+    if amendment["base_preregistration_sha256"] != hashlib.sha256(raw).hexdigest():
+        raise ValueError("case30 profile-A B2 base protocol drifted")
+    if (
+        amendment["failed_pre_solve_invocation"]["runner_sha256"]
+        != registration["runner"]["sha256"]
+    ):
+        raise ValueError("case30 profile-A B2 failed runner identity drifted")
+    if _sha256(Path(__file__)) != amendment["corrected_runner_sha256"]:
+        raise ValueError("case30 profile-A B2 corrected runner drifted")
     for item in registration["frozen_inputs"]:
         if _sha256(ROOT / item["path"]) != item["sha256"]:
             raise ValueError(

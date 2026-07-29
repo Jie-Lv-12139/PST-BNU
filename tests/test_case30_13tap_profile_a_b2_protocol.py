@@ -16,6 +16,10 @@ REGISTRATION = (
     ROOT
     / "experiments/case30_13tap_profile_a_b2_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments/case30_13tap_profile_a_b2_execution_amendment.json"
+)
 
 
 def _sha256(path: Path) -> str:
@@ -26,6 +30,7 @@ class Case30ProfileAB2ProtocolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.registration = json.loads(REGISTRATION.read_text(encoding="utf-8"))
+        cls.amendment = json.loads(AMENDMENT.read_text(encoding="utf-8"))
         source_path = ROOT / cls.registration["scenario_source"]["path"]
         cls.source = json.loads(source_path.read_text(encoding="utf-8"))
         cls.physical = build_preregistered_physical_bundle(
@@ -42,9 +47,30 @@ class Case30ProfileAB2ProtocolTests(unittest.TestCase):
             registration["status"],
             "FROZEN_BEFORE_INDEPENDENT_B2",
         )
+        amendment = self.amendment
         self.assertEqual(
-            _sha256(ROOT / registration["runner"]["path"]),
+            amendment["status"],
+            "FROZEN_BEFORE_CORRECTED_EXECUTION",
+        )
+        self.assertEqual(
+            amendment["base_preregistration_sha256"],
+            _sha256(REGISTRATION),
+        )
+        self.assertEqual(
+            amendment["failed_pre_solve_invocation"]["runner_sha256"],
             registration["runner"]["sha256"],
+        )
+        self.assertFalse(
+            amendment["failed_pre_solve_invocation"]["solver_started"]
+        )
+        self.assertFalse(
+            amendment["failed_pre_solve_invocation"][
+                "output_artifact_created"
+            ]
+        )
+        self.assertEqual(
+            _sha256(ROOT / amendment["corrected_runner_path"]),
+            amendment["corrected_runner_sha256"],
         )
         for item in registration["frozen_inputs"]:
             self.assertEqual(_sha256(ROOT / item["path"]), item["sha256"])

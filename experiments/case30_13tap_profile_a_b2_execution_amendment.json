@@ -1,0 +1,34 @@
+{
+  "schema_version": "case30_13tap_profile_a_b2_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_CORRECTED_EXECUTION",
+  "base_preregistration_path": "experiments/case30_13tap_profile_a_b2_preregistration.json",
+  "base_preregistration_sha256": "a4b4ce0f2c74ca93154ac7c446ea4b1da392fb2ef1b399c2f5c563d99c617a00",
+  "failed_pre_solve_invocation": {
+    "observed_at_utc": "2026-07-29T22:48:20Z",
+    "runner_sha256": "048e963e0b6fbf7c2ebe3e2553302caedcfebf5fc80c8f3ae40b6ef3bf427a19",
+    "error_type": "ModuleNotFoundError",
+    "error": "No module named 'experiments'",
+    "cause": "The runner did not insert the repository root into sys.path before importing the experiments namespace when invoked by file path with PYTHONPATH=src.",
+    "solver_started": false,
+    "gurobi_log_created": false,
+    "output_artifact_created": false,
+    "scientific_information_observed": false
+  },
+  "correction": {
+    "scope": "invocation_bootstrap_only",
+    "change": "Insert the repository root into sys.path before importing the frozen profile-A scenario helper; add amendment identity checks.",
+    "unchanged": [
+      "public network and PST placement",
+      "profile-A factor and scenario fingerprint",
+      "tap domains and zero tap cost",
+      "B2 formulation and factorized selector",
+      "pOBBT, MISOCP, AC, thread, gap, and wall budgets",
+      "scientific acceptance gates",
+      "information firewall",
+      "single-run no-retuning rule"
+    ]
+  },
+  "corrected_runner_path": "experiments/run_case30_13tap_profile_a_b2.py",
+  "corrected_runner_sha256": "9a882e4d67bc44f59dc51fd2ffc2be234ab2d275d99e1911c4f0bd1008516e13",
+  "authorization": "Exactly one corrected execution is authorized because the first invocation stopped before model construction, solver launch, output creation, or scientific observation."
+}

@@ -9549,3 +9549,9 @@ large run for a valid decomposition.
   tests cover hashes, physical/scenario identity, factorization, and the M
   information firewall. Case and project completion remain false before
   execution and post-B2 benefit finalization.
+- The first file-path invocation stopped before imports completed with
+  `ModuleNotFoundError: No module named 'experiments'`; no model, solver log,
+  output, or scientific result existed. The frozen execution amendment changes
+  only repository-root bootstrap and runner identity checks. It preserves every
+  physical, mathematical, solver, budget, gate, and firewall field and
+  authorizes exactly one corrected run.
