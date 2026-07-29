@@ -1,0 +1,539 @@
+{
+  "counts": {
+    "continuous_gain_count": 264,
+    "dc_solve_count": 379118,
+    "dc_solver_failure_count": 0,
+    "loadability_compared_count": 12616,
+    "profile_count": 14322,
+    "ratio_filtered_count": 1706,
+    "retained_candidate_count": 3,
+    "sparse_four_pst_restoration_count": 3,
+    "sparse_projection_failure_count": 0,
+    "sparse_projection_solve_count": 264,
+    "unique_rounded_placement_count": 1
+  },
+  "design": {
+    "cartesian_domain_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "direct_tap_cost": 0.0,
+    "loadability_bisection_iterations": 12,
+    "loadability_search_range": [
+      0.5,
+      2.25
+    ],
+    "maximum_positive_load_multiplier_ratio": 6.0,
+    "minimum_continuous_loadability_gain": 0.01,
+    "placement_rule": "at the frozen midpoint stress, solve a direct Gurobi MILP for a far, at-most-four-branch 2.5-degree tap vector that minimizes the Linf residual to the continuous all-cycle cycle-space projection; independently verify fixed four-PST DC feasibility and loadability",
+    "positive_load_bus_ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "reactive_load_used": false,
+    "recipient_subsets": "all nonempty proper subsets",
+    "sparse_projection_solver": "GUROBI_NATIVE",
+    "sparse_projection_time_limit_seconds": 2.0,
+    "stress_scale_rule": "midpoint between the zero-tap and all-cycle continuous-PST DC loadability lower bounds",
+    "tap_positions_per_pst": 13,
+    "tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "tap_step_degrees": 2.5,
+    "transfer_shares": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ]
+  },
+  "information_firewall": {
+    "cartesian_tap_domain_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "original_ac_called": false,
+    "training_only": true
+  },
+  "network": {
+    "base_active_demand_mw": 259.0,
+    "name": "pglib_opf_case14_ieee",
+    "source_path": "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "source_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+  },
+  "next_gate": "If a rounded fixed-PST loadability interval exists, freeze a small original-AC funnel over zero, the far direction, inward points, and deterministic early-master taps. No DC solution value or state may enter the formal master.",
+  "placement_counts": [
+    {
+      "candidate_count": 3,
+      "pst_branch_indices": [
+        6,
+        12,
+        15,
+        17
+      ]
+    }
+  ],
+  "retained_candidates": [
+    {
+      "continuous_all_cycle_dc_loadability": 1.54046630859375,
+      "continuous_stress_cycle_shift_degrees": [
+        [
+          0,
+          -14.999999999999998
+        ],
+        [
+          1,
+          -5.668583007231316
+        ],
+        [
+          2,
+          -0.7052380857462199
+        ],
+        [
+          3,
+          14.999999999999998
+        ],
+        [
+          4,
+          2.4618822122681636
+        ],
+        [
+          5,
+          14.999999999999998
+        ],
+        [
+          6,
+          14.999999999999998
+        ],
+        [
+          7,
+          9.836581634820671
+        ],
+        [
+          8,
+          14.999999999999998
+        ],
+        [
+          9,
+          14.999999999999998
+        ],
+        [
+          10,
+          14.999999999999998
+        ],
+        [
+          11,
+          14.999999999999998
+        ],
+        [
+          12,
+          14.999999999999998
+        ],
+        [
+          14,
+          14.999999999999998
+        ],
+        [
+          15,
+          -14.999999999999998
+        ],
+        [
+          16,
+          14.999999999999998
+        ],
+        [
+          17,
+          -14.999999999999998
+        ],
+        [
+          18,
+          14.999999999999998
+        ],
+        [
+          19,
+          -14.999999999999998
+        ]
+      ],
+      "far_tap_vector": [
+        6,
+        -6,
+        -3,
+        -6
+      ],
+      "fixed_far_dc_loadability": 1.45556640625,
+      "fixed_far_dc_maximum_loading_ratio": 1.0,
+      "fixed_far_dc_objective": 3759.5574018821317,
+      "fixed_far_over_zero_loadability_gain": 0.08557902403495994,
+      "inward_dc_objectives": {
+        "half": 3463.9629655658537,
+        "three_quarters": 3463.9629655658537
+      },
+      "inward_dc_statuses": {
+        "half": "OPTIMAL",
+        "three_quarters": "OPTIMAL"
+      },
+      "positive_load_multiplier_ratio": 4.976458546571136,
+      "profile_sha256": "68d374ee57e0ec956306568776feb41b9f79253a6baa9e8d4522abaa3b22a073",
+      "pst_branch_indices": [
+        6,
+        12,
+        15,
+        17
+      ],
+      "recipient_buses": [
+        3,
+        11
+      ],
+      "sparse_projection_linf_residual": 1.9658020601150694,
+      "sparse_projection_status": "OPTIMAL",
+      "spatial_active_load_multipliers": [
+        1.0,
+        0.4,
+        1.9905834186284543,
+        0.4,
+        0.4,
+        0.4,
+        1.0,
+        1.0,
+        0.4,
+        0.4,
+        1.9905834186284543,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "stress_active_load_multipliers": [
+        1.440643310546875,
+        0.57625732421875,
+        2.8677206861326123,
+        0.57625732421875,
+        0.57625732421875,
+        0.57625732421875,
+        1.440643310546875,
+        1.440643310546875,
+        0.57625732421875,
+        0.57625732421875,
+        2.8677206861326123,
+        0.57625732421875,
+        0.57625732421875,
+        0.57625732421875
+      ],
+      "stress_active_load_scale": 1.440643310546875,
+      "stress_total_active_demand_mw": 373.1266174316406,
+      "transfer_share": 0.6,
+      "zero_dc_loadability": 1.3408203125
+    },
+    {
+      "continuous_all_cycle_dc_loadability": 1.54046630859375,
+      "continuous_stress_cycle_shift_degrees": [
+        [
+          0,
+          -14.999999999999998
+        ],
+        [
+          1,
+          -6.614108655048873
+        ],
+        [
+          2,
+          -2.216612095263592
+        ],
+        [
+          3,
+          14.999999999999998
+        ],
+        [
+          4,
+          1.516356564450607
+        ],
+        [
+          5,
+          14.999999999999998
+        ],
+        [
+          6,
+          14.999999999999998
+        ],
+        [
+          7,
+          10.919072021372342
+        ],
+        [
+          8,
+          14.999999999999998
+        ],
+        [
+          9,
+          14.999999999999998
+        ],
+        [
+          10,
+          14.999999999999998
+        ],
+        [
+          11,
+          14.999999999999998
+        ],
+        [
+          12,
+          14.999999999999998
+        ],
+        [
+          14,
+          14.999999999999998
+        ],
+        [
+          15,
+          -14.999999999999998
+        ],
+        [
+          16,
+          14.999999999999998
+        ],
+        [
+          17,
+          -14.999999999999998
+        ],
+        [
+          18,
+          14.999999999999998
+        ],
+        [
+          19,
+          -14.999999999999998
+        ]
+      ],
+      "far_tap_vector": [
+        6,
+        -6,
+        -2,
+        -6
+      ],
+      "fixed_far_dc_loadability": 1.465087890625,
+      "fixed_far_dc_maximum_loading_ratio": 1.0,
+      "fixed_far_dc_objective": 3584.304911955783,
+      "fixed_far_over_zero_loadability_gain": 0.11418492387671741,
+      "inward_dc_objectives": {
+        "half": 3385.979483110288,
+        "three_quarters": 3385.9794831102877
+      },
+      "inward_dc_statuses": {
+        "half": "OPTIMAL",
+        "three_quarters": "OPTIMAL"
+      },
+      "positive_load_multiplier_ratio": 5.12420382165605,
+      "profile_sha256": "4a548251b65773638855cadf7e211e00edd78800fc1120f52821edbad27bc82a",
+      "pst_branch_indices": [
+        6,
+        12,
+        15,
+        17
+      ],
+      "recipient_buses": [
+        3
+      ],
+      "sparse_projection_linf_residual": 2.0204985728918663,
+      "sparse_projection_status": "OPTIMAL",
+      "spatial_active_load_multipliers": [
+        1.0,
+        0.4,
+        2.04968152866242,
+        0.4,
+        0.4,
+        0.4,
+        1.0,
+        1.0,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "stress_active_load_multipliers": [
+        1.427703857421875,
+        0.57108154296875,
+        2.9263382249577026,
+        0.57108154296875,
+        0.57108154296875,
+        0.57108154296875,
+        1.427703857421875,
+        1.427703857421875,
+        0.57108154296875,
+        0.57108154296875,
+        0.57108154296875,
+        0.57108154296875,
+        0.57108154296875,
+        0.57108154296875
+      ],
+      "stress_active_load_scale": 1.427703857421875,
+      "stress_total_active_demand_mw": 369.7752990722656,
+      "transfer_share": 0.6,
+      "zero_dc_loadability": 1.31494140625
+    },
+    {
+      "continuous_all_cycle_dc_loadability": 1.54046630859375,
+      "continuous_stress_cycle_shift_degrees": [
+        [
+          0,
+          -14.999999999999998
+        ],
+        [
+          1,
+          -6.78454022919799
+        ],
+        [
+          2,
+          -0.27388095985524813
+        ],
+        [
+          3,
+          14.999999999999998
+        ],
+        [
+          4,
+          1.3459249903014887
+        ],
+        [
+          5,
+          14.999999999999998
+        ],
+        [
+          6,
+          14.999999999999998
+        ],
+        [
+          7,
+          11.016854361091523
+        ],
+        [
+          8,
+          14.999999999999998
+        ],
+        [
+          9,
+          14.999999999999998
+        ],
+        [
+          10,
+          14.999999999999998
+        ],
+        [
+          11,
+          14.999999999999998
+        ],
+        [
+          12,
+          14.999999999999998
+        ],
+        [
+          14,
+          14.999999999999998
+        ],
+        [
+          15,
+          -14.999999999999998
+        ],
+        [
+          16,
+          14.999999999999998
+        ],
+        [
+          17,
+          -14.999999999999998
+        ],
+        [
+          18,
+          14.999999999999998
+        ],
+        [
+          19,
+          -14.999999999999998
+        ]
+      ],
+      "far_tap_vector": [
+        6,
+        -5,
+        -2,
+        -6
+      ],
+      "fixed_far_dc_loadability": 1.53424072265625,
+      "fixed_far_dc_maximum_loading_ratio": 0.9998855567103334,
+      "fixed_far_dc_objective": 3962.119244412319,
+      "fixed_far_over_zero_loadability_gain": 0.018661479545316394,
+      "inward_dc_objectives": {
+        "half": 3962.1192444123185,
+        "three_quarters": 3962.119244412322
+      },
+      "inward_dc_statuses": {
+        "half": "OPTIMAL",
+        "three_quarters": "OPTIMAL"
+      },
+      "positive_load_multiplier_ratio": 5.953551912568305,
+      "profile_sha256": "1232c8dfdb06437f71114e664b3ca86a42fec55a711556b05f3dc8879e703fae",
+      "pst_branch_indices": [
+        6,
+        12,
+        15,
+        17
+      ],
+      "recipient_buses": [
+        2,
+        3,
+        12
+      ],
+      "sparse_projection_linf_residual": 2.1297874267525394,
+      "sparse_projection_status": "OPTIMAL",
+      "spatial_active_load_multipliers": [
+        1.0,
+        1.7860655737704918,
+        1.7860655737704918,
+        0.30000000000000004,
+        0.30000000000000004,
+        0.30000000000000004,
+        1.0,
+        1.0,
+        0.30000000000000004,
+        0.30000000000000004,
+        0.30000000000000004,
+        1.7860655737704918,
+        0.30000000000000004,
+        0.30000000000000004
+      ],
+      "stress_active_load_multipliers": [
+        1.5233001708984375,
+        2.720713993760406,
+        2.720713993760406,
+        0.4569900512695313,
+        0.4569900512695313,
+        0.4569900512695313,
+        1.5233001708984375,
+        1.5233001708984375,
+        0.4569900512695313,
+        0.4569900512695313,
+        0.4569900512695313,
+        2.720713993760406,
+        0.4569900512695313,
+        0.4569900512695313
+      ],
+      "stress_active_load_scale": 1.5233001708984375,
+      "stress_total_active_demand_mw": 394.5347442626953,
+      "transfer_share": 0.7,
+      "zero_dc_loadability": 1.506134033203125
+    }
+  ],
+  "schema_version": "case14_13tap_zero_infeasible_partition_loadability_audit_v2",
+  "scientific_question": "Across every moderate two-level case14 active-load partition, does a rounded four-PST setting have a strictly higher DC loadability boundary than zero tap?",
+  "status": "TRAINING_DC_LOADABILITY_ONLY_NOT_AC_NOT_CLOSURE",
+  "wall_seconds": 256.44612183305435
+}

@@ -1,0 +1,734 @@
+{
+  "candidate_records": [
+    {
+      "best_far_row": {
+        "amplitude": 5,
+        "dc_loadability": 1.53424072265625,
+        "maximum_absolute_tap": 5,
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ]
+      },
+      "best_near_row": {
+        "amplitude": 3,
+        "dc_loadability": 1.4658203125,
+        "maximum_absolute_tap": 3,
+        "tap_vector": [
+          3,
+          -3,
+          -2,
+          -3
+        ]
+      },
+      "boundary_dc_loadability": 1.4658203125,
+      "far_over_boundary_loadability_gain": 0.04667721518987342,
+      "path_gate_pass": true,
+      "path_rows": [
+        {
+          "amplitude": 1,
+          "dc_loadability": 1.383544921875,
+          "maximum_absolute_tap": 1,
+          "tap_vector": [
+            1,
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "amplitude": 2,
+          "dc_loadability": 1.424560546875,
+          "maximum_absolute_tap": 2,
+          "tap_vector": [
+            2,
+            -2,
+            -1,
+            -2
+          ]
+        },
+        {
+          "amplitude": 3,
+          "dc_loadability": 1.4658203125,
+          "maximum_absolute_tap": 3,
+          "tap_vector": [
+            3,
+            -3,
+            -2,
+            -3
+          ]
+        },
+        {
+          "amplitude": 4,
+          "dc_loadability": 1.508514404296875,
+          "maximum_absolute_tap": 4,
+          "tap_vector": [
+            4,
+            -4,
+            -2,
+            -4
+          ]
+        },
+        {
+          "amplitude": 5,
+          "dc_loadability": 1.53424072265625,
+          "maximum_absolute_tap": 5,
+          "tap_vector": [
+            5,
+            -5,
+            -2,
+            -5
+          ]
+        },
+        {
+          "amplitude": 6,
+          "dc_loadability": 1.45556640625,
+          "maximum_absolute_tap": 6,
+          "tap_vector": [
+            6,
+            -6,
+            -3,
+            -6
+          ]
+        }
+      ],
+      "positive_load_multiplier_ratio": 4.976458546571136,
+      "profile_sha256": "68d374ee57e0ec956306568776feb41b9f79253a6baa9e8d4522abaa3b22a073",
+      "pst_branch_indices": [
+        6,
+        12,
+        15,
+        17
+      ],
+      "recipient_buses": [
+        3,
+        11
+      ],
+      "selected_far_tap_vector": [
+        5,
+        -5,
+        -2,
+        -5
+      ],
+      "source_sparse_tap_vector": [
+        6,
+        -6,
+        -3,
+        -6
+      ],
+      "spatial_active_load_multipliers": [
+        1.0,
+        0.4,
+        1.9905834186284543,
+        0.4,
+        0.4,
+        0.4,
+        1.0,
+        1.0,
+        0.4,
+        0.4,
+        1.9905834186284543,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "stress_active_load_multipliers": [
+        1.4897674560546874,
+        0.595906982421875,
+        2.965506395634755,
+        0.595906982421875,
+        0.595906982421875,
+        0.595906982421875,
+        1.4897674560546874,
+        1.4897674560546874,
+        0.595906982421875,
+        0.595906982421875,
+        2.965506395634755,
+        0.595906982421875,
+        0.595906982421875,
+        0.595906982421875
+      ],
+      "stress_active_load_scale": 1.4897674560546874,
+      "stress_far_dc_maximum_loading_ratio": 0.9919100809771892,
+      "stress_far_dc_status": "OPTIMAL",
+      "stress_near_dc_statuses": [
+        {
+          "status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            -2,
+            -1,
+            -2
+          ]
+        },
+        {
+          "status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            -3,
+            -2,
+            -3
+          ]
+        }
+      ],
+      "stress_zero_dc_status": "INFEASIBLE",
+      "transfer_share": 0.6,
+      "zero_dc_loadability": 1.3408203125
+    },
+    {
+      "best_far_row": {
+        "amplitude": 5,
+        "dc_loadability": 1.52142333984375,
+        "maximum_absolute_tap": 5,
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ]
+      },
+      "best_near_row": {
+        "amplitude": 3,
+        "dc_loadability": 1.439208984375,
+        "maximum_absolute_tap": 3,
+        "tap_vector": [
+          3,
+          -3,
+          -1,
+          -3
+        ]
+      },
+      "boundary_dc_loadability": 1.439208984375,
+      "far_over_boundary_loadability_gain": 0.057124681933842236,
+      "path_gate_pass": true,
+      "path_rows": [
+        {
+          "amplitude": 1,
+          "dc_loadability": 1.35693359375,
+          "maximum_absolute_tap": 1,
+          "tap_vector": [
+            1,
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "amplitude": 2,
+          "dc_loadability": 1.397216796875,
+          "maximum_absolute_tap": 2,
+          "tap_vector": [
+            2,
+            -2,
+            -1,
+            -2
+          ]
+        },
+        {
+          "amplitude": 3,
+          "dc_loadability": 1.439208984375,
+          "maximum_absolute_tap": 3,
+          "tap_vector": [
+            3,
+            -3,
+            -1,
+            -3
+          ]
+        },
+        {
+          "amplitude": 4,
+          "dc_loadability": 1.48095703125,
+          "maximum_absolute_tap": 4,
+          "tap_vector": [
+            4,
+            -4,
+            -1,
+            -4
+          ]
+        },
+        {
+          "amplitude": 5,
+          "dc_loadability": 1.52142333984375,
+          "maximum_absolute_tap": 5,
+          "tap_vector": [
+            5,
+            -5,
+            -2,
+            -5
+          ]
+        },
+        {
+          "amplitude": 6,
+          "dc_loadability": 1.465087890625,
+          "maximum_absolute_tap": 6,
+          "tap_vector": [
+            6,
+            -6,
+            -2,
+            -6
+          ]
+        }
+      ],
+      "positive_load_multiplier_ratio": 5.12420382165605,
+      "profile_sha256": "4a548251b65773638855cadf7e211e00edd78800fc1120f52821edbad27bc82a",
+      "pst_branch_indices": [
+        6,
+        12,
+        15,
+        17
+      ],
+      "recipient_buses": [
+        3
+      ],
+      "selected_far_tap_vector": [
+        5,
+        -5,
+        -2,
+        -5
+      ],
+      "source_sparse_tap_vector": [
+        6,
+        -6,
+        -2,
+        -6
+      ],
+      "spatial_active_load_multipliers": [
+        1.0,
+        0.4,
+        2.04968152866242,
+        0.4,
+        0.4,
+        0.4,
+        1.0,
+        1.0,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "stress_active_load_multipliers": [
+        1.4679840087890625,
+        0.587193603515625,
+        3.008899707186753,
+        0.587193603515625,
+        0.587193603515625,
+        0.587193603515625,
+        1.4679840087890625,
+        1.4679840087890625,
+        0.587193603515625,
+        0.587193603515625,
+        0.587193603515625,
+        0.587193603515625,
+        0.587193603515625,
+        0.587193603515625
+      ],
+      "stress_active_load_scale": 1.4679840087890625,
+      "stress_far_dc_maximum_loading_ratio": 0.9800690782137182,
+      "stress_far_dc_status": "OPTIMAL",
+      "stress_near_dc_statuses": [
+        {
+          "status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            -2,
+            -1,
+            -2
+          ]
+        },
+        {
+          "status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            -3,
+            -1,
+            -3
+          ]
+        }
+      ],
+      "stress_zero_dc_status": "INFEASIBLE",
+      "transfer_share": 0.6,
+      "zero_dc_loadability": 1.31494140625
+    },
+    {
+      "best_far_row": {
+        "amplitude": 4,
+        "dc_loadability": 1.54046630859375,
+        "maximum_absolute_tap": 4,
+        "tap_vector": [
+          4,
+          -3,
+          -1,
+          -4
+        ]
+      },
+      "best_near_row": {
+        "amplitude": 1,
+        "dc_loadability": 1.54046630859375,
+        "maximum_absolute_tap": 1,
+        "tap_vector": [
+          1,
+          -1,
+          0,
+          -1
+        ]
+      },
+      "boundary_dc_loadability": 1.54046630859375,
+      "far_over_boundary_loadability_gain": 0.0,
+      "path_gate_pass": false,
+      "path_rows": [
+        {
+          "amplitude": 1,
+          "dc_loadability": 1.54046630859375,
+          "maximum_absolute_tap": 1,
+          "tap_vector": [
+            1,
+            -1,
+            0,
+            -1
+          ]
+        },
+        {
+          "amplitude": 2,
+          "dc_loadability": 1.54046630859375,
+          "maximum_absolute_tap": 2,
+          "tap_vector": [
+            2,
+            -2,
+            -1,
+            -2
+          ]
+        },
+        {
+          "amplitude": 3,
+          "dc_loadability": 1.54046630859375,
+          "maximum_absolute_tap": 3,
+          "tap_vector": [
+            3,
+            -2,
+            -1,
+            -3
+          ]
+        },
+        {
+          "amplitude": 4,
+          "dc_loadability": 1.54046630859375,
+          "maximum_absolute_tap": 4,
+          "tap_vector": [
+            4,
+            -3,
+            -1,
+            -4
+          ]
+        },
+        {
+          "amplitude": 5,
+          "dc_loadability": 1.54046630859375,
+          "maximum_absolute_tap": 5,
+          "tap_vector": [
+            5,
+            -4,
+            -2,
+            -5
+          ]
+        },
+        {
+          "amplitude": 6,
+          "dc_loadability": 1.53424072265625,
+          "maximum_absolute_tap": 6,
+          "tap_vector": [
+            6,
+            -5,
+            -2,
+            -6
+          ]
+        }
+      ],
+      "positive_load_multiplier_ratio": 5.953551912568305,
+      "profile_sha256": "1232c8dfdb06437f71114e664b3ca86a42fec55a711556b05f3dc8879e703fae",
+      "pst_branch_indices": [
+        6,
+        12,
+        15,
+        17
+      ],
+      "recipient_buses": [
+        2,
+        3,
+        12
+      ],
+      "selected_far_tap_vector": [
+        4,
+        -3,
+        -1,
+        -4
+      ],
+      "source_sparse_tap_vector": [
+        6,
+        -5,
+        -2,
+        -6
+      ],
+      "spatial_active_load_multipliers": [
+        1.0,
+        1.7860655737704918,
+        1.7860655737704918,
+        0.30000000000000004,
+        0.30000000000000004,
+        0.30000000000000004,
+        1.0,
+        1.0,
+        0.30000000000000004,
+        0.30000000000000004,
+        0.30000000000000004,
+        1.7860655737704918,
+        0.30000000000000004,
+        0.30000000000000004
+      ],
+      "stress_active_load_multipliers": null,
+      "stress_active_load_scale": null,
+      "stress_far_dc_maximum_loading_ratio": null,
+      "stress_far_dc_status": null,
+      "stress_near_dc_statuses": [],
+      "stress_zero_dc_status": null,
+      "transfer_share": 0.7,
+      "zero_dc_loadability": 1.506134033203125
+    }
+  ],
+  "counts": {
+    "candidate_count": 3,
+    "dc_solve_count": 271,
+    "dc_solver_failure_count": 0,
+    "eligible_candidate_count": 2
+  },
+  "gate": {
+    "far_definition": "maximum absolute tap at least four",
+    "minimum_far_over_boundary_loadability_gain": 0.005,
+    "near_definition": "maximum absolute tap below four",
+    "stress_far_requirement": "fixed-tap DC OPTIMAL",
+    "stress_interval_fraction": 0.35,
+    "stress_near_requirement": "every same-direction near tap exact DC INFEASIBLE",
+    "stress_zero_requirement": "exact DC INFEASIBLE"
+  },
+  "information_firewall": {
+    "cartesian_tap_domain_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "original_ac_called": false,
+    "training_dc_only": true
+  },
+  "schema_version": "case14_13tap_zero_infeasible_sparse_path_dc_refinement_v1",
+  "selected_candidate": {
+    "best_far_row": {
+      "amplitude": 5,
+      "dc_loadability": 1.53424072265625,
+      "maximum_absolute_tap": 5,
+      "tap_vector": [
+        5,
+        -5,
+        -2,
+        -5
+      ]
+    },
+    "best_near_row": {
+      "amplitude": 3,
+      "dc_loadability": 1.4658203125,
+      "maximum_absolute_tap": 3,
+      "tap_vector": [
+        3,
+        -3,
+        -2,
+        -3
+      ]
+    },
+    "boundary_dc_loadability": 1.4658203125,
+    "far_over_boundary_loadability_gain": 0.04667721518987342,
+    "path_gate_pass": true,
+    "path_rows": [
+      {
+        "amplitude": 1,
+        "dc_loadability": 1.383544921875,
+        "maximum_absolute_tap": 1,
+        "tap_vector": [
+          1,
+          -1,
+          0,
+          -1
+        ]
+      },
+      {
+        "amplitude": 2,
+        "dc_loadability": 1.424560546875,
+        "maximum_absolute_tap": 2,
+        "tap_vector": [
+          2,
+          -2,
+          -1,
+          -2
+        ]
+      },
+      {
+        "amplitude": 3,
+        "dc_loadability": 1.4658203125,
+        "maximum_absolute_tap": 3,
+        "tap_vector": [
+          3,
+          -3,
+          -2,
+          -3
+        ]
+      },
+      {
+        "amplitude": 4,
+        "dc_loadability": 1.508514404296875,
+        "maximum_absolute_tap": 4,
+        "tap_vector": [
+          4,
+          -4,
+          -2,
+          -4
+        ]
+      },
+      {
+        "amplitude": 5,
+        "dc_loadability": 1.53424072265625,
+        "maximum_absolute_tap": 5,
+        "tap_vector": [
+          5,
+          -5,
+          -2,
+          -5
+        ]
+      },
+      {
+        "amplitude": 6,
+        "dc_loadability": 1.45556640625,
+        "maximum_absolute_tap": 6,
+        "tap_vector": [
+          6,
+          -6,
+          -3,
+          -6
+        ]
+      }
+    ],
+    "positive_load_multiplier_ratio": 4.976458546571136,
+    "profile_sha256": "68d374ee57e0ec956306568776feb41b9f79253a6baa9e8d4522abaa3b22a073",
+    "pst_branch_indices": [
+      6,
+      12,
+      15,
+      17
+    ],
+    "recipient_buses": [
+      3,
+      11
+    ],
+    "selected_far_tap_vector": [
+      5,
+      -5,
+      -2,
+      -5
+    ],
+    "source_sparse_tap_vector": [
+      6,
+      -6,
+      -3,
+      -6
+    ],
+    "spatial_active_load_multipliers": [
+      1.0,
+      0.4,
+      1.9905834186284543,
+      0.4,
+      0.4,
+      0.4,
+      1.0,
+      1.0,
+      0.4,
+      0.4,
+      1.9905834186284543,
+      0.4,
+      0.4,
+      0.4
+    ],
+    "stress_active_load_multipliers": [
+      1.4897674560546874,
+      0.595906982421875,
+      2.965506395634755,
+      0.595906982421875,
+      0.595906982421875,
+      0.595906982421875,
+      1.4897674560546874,
+      1.4897674560546874,
+      0.595906982421875,
+      0.595906982421875,
+      2.965506395634755,
+      0.595906982421875,
+      0.595906982421875,
+      0.595906982421875
+    ],
+    "stress_active_load_scale": 1.4897674560546874,
+    "stress_far_dc_maximum_loading_ratio": 0.9919100809771892,
+    "stress_far_dc_status": "OPTIMAL",
+    "stress_near_dc_statuses": [
+      {
+        "status": "INFEASIBLE",
+        "tap_vector": [
+          1,
+          -1,
+          0,
+          -1
+        ]
+      },
+      {
+        "status": "INFEASIBLE",
+        "tap_vector": [
+          2,
+          -2,
+          -1,
+          -2
+        ]
+      },
+      {
+        "status": "INFEASIBLE",
+        "tap_vector": [
+          3,
+          -3,
+          -2,
+          -3
+        ]
+      }
+    ],
+    "stress_zero_dc_status": "INFEASIBLE",
+    "transfer_share": 0.6,
+    "zero_dc_loadability": 1.3408203125
+  },
+  "source": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_partition_loadability_audit_v2.json",
+    "sha256": "97a7f7c3e01317d69947eab9c04674238072805623b910a95c595ed047cd858f"
+  },
+  "status": "GO_ORIGINAL_AC_PREREGISTRATION",
+  "wall_seconds": 0.16266633290797472
+}

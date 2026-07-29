@@ -1,0 +1,77 @@
+{
+  "counts": {
+    "continuous_gain_count": 264,
+    "dc_solve_count": 379069,
+    "dc_solver_failure_count": 0,
+    "loadability_compared_count": 12616,
+    "profile_count": 14322,
+    "ratio_filtered_count": 1706,
+    "retained_candidate_count": 0,
+    "rounded_four_pst_restoration_count": 0,
+    "unique_rounded_placement_count": 0
+  },
+  "design": {
+    "cartesian_domain_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "direct_tap_cost": 0.0,
+    "loadability_bisection_iterations": 12,
+    "loadability_search_range": [
+      0.5,
+      2.25
+    ],
+    "maximum_positive_load_multiplier_ratio": 6.0,
+    "minimum_continuous_loadability_gain": 0.01,
+    "placement_rule": "at the frozen midpoint stress, retain the four cycle branches with largest absolute continuous shifts, round to 2.5-degree taps, and independently verify fixed four-PST DC feasibility and loadability",
+    "positive_load_bus_ids": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "reactive_load_used": false,
+    "recipient_subsets": "all nonempty proper subsets",
+    "stress_scale_rule": "midpoint between the zero-tap and all-cycle continuous-PST DC loadability lower bounds",
+    "tap_positions_per_pst": 13,
+    "tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "tap_step_degrees": 2.5,
+    "transfer_shares": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7
+    ]
+  },
+  "information_firewall": {
+    "cartesian_tap_domain_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "original_ac_called": false,
+    "training_only": true
+  },
+  "network": {
+    "base_active_demand_mw": 259.0,
+    "name": "pglib_opf_case14_ieee",
+    "source_path": "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "source_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+  },
+  "next_gate": "If a rounded fixed-PST loadability interval exists, freeze a small original-AC funnel over zero, the far direction, inward points, and deterministic early-master taps. No DC solution value or state may enter the formal master.",
+  "placement_counts": [],
+  "retained_candidates": [],
+  "schema_version": "case14_13tap_zero_infeasible_partition_loadability_audit_v1",
+  "scientific_question": "Across every moderate two-level case14 active-load partition, does a rounded four-PST setting have a strictly higher DC loadability boundary than zero tap?",
+  "status": "TRAINING_DC_LOADABILITY_ONLY_NOT_AC_NOT_CLOSURE",
+  "wall_seconds": 257.3786390419118
+}

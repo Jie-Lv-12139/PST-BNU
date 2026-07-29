@@ -8629,3 +8629,62 @@ large run for a valid decomposition.
   `51cd8d98...735994 / ca445934...60dd2`. The sole next stage is one
   unchanged-Clarabel order-two root compatibility solve on the fixed case and
   placement; M remains closed until that root passes.
+
+## 2026-07-30 Case14 Zero-Infeasible Partition Design
+
+- The new case14 scope explicitly permits zero tap to terminate original AC
+  exactly `INFEASIBLE`. A timeout, missing incumbent, worker failure, or DC
+  result is not an infeasibility certificate. The physical value claim becomes
+  feasibility restoration plus comparison against physical near and
+  deterministic early-master taps; PST direct tap cost remains zero.
+- A deterministic design audit exhausts all nonempty proper partitions of the
+  eleven positive-load buses and transfer shares `0.1,...,0.7`. It keeps total
+  active demand unchanged and caps the positive-load multiplier ratio at six.
+  At common scale one, all `12,616` admissible profiles remain zero-tap DC
+  feasible, so redistribution alone is insufficient.
+- A loadability audit then compares zero tap with continuous phase control on
+  every eligible cycle branch. Across `379,069` DC solves with zero solver
+  failures, `264` profiles have at least one-percent continuous-PST
+  loadability gain. Simply retaining the four largest shifts gives no fixed
+  four-PST restoration row; that representation is invalid because branch
+  phase shifts are redundant in cycle space.
+- The corrected training projection uses one direct Gurobi MILP to minimize
+  the cycle-projection `L-infinity` residual over at most four integer taps,
+  with at least one tap of magnitude four. It does not change the formal
+  Kocuk-Luo model. All `264` sparse projections solve, and three fixed
+  four-PST candidates restore DC feasibility. They share placement
+  `(6,12,15,17)`, whose four branches are all on cycles.
+- Six-point path refinement selects the total-preserving transfer that sends
+  `60%` of donor active demand to buses `(3,11)`. Its positive-load multiplier
+  ratio is `4.9765`. Zero, the best near path point, and far
+  `(5,-5,-2,-5)` have DC loadability lower bounds `1.34082`, `1.46582`, and
+  `1.53424`; the far boundary is `4.6677%` above the stronger zero/near
+  boundary. At the frozen stress `1.48977`, zero and all three same-direction
+  near taps are exact DC infeasible, while the far tap is fixed-DC optimal at
+  `99.19%` loading.
+- This is positive case-design prior only. It does not establish original AC,
+  a globally far optimum, strict Luo, integrated Kocuk-Luo, or
+  nonenumeration. The `13^4=28561` domain remains metadata and is never
+  constructed.
+
+## 2026-07-30 Case14 Partition Original-AC Preregistration
+
+- The independently frozen original-AC ladder keeps placement
+  `(6,12,15,17)`, the spatial partition, and far direction fixed. It evaluates
+  fifteen active scales from `1.0` through `1.5` and reactive elasticities
+  `(0.5,0.25,0)`, using
+  `mQ_i = 1 + eta (mP_i - 1)`. Zero and far require exactly 90 stage-one
+  solves with four workers, one solver thread each, a 60-second limit, and a
+  two-percent gap.
+- A restoration row requires exact zero infeasibility, a physical far
+  solution, and at least `85%` loading. At most two frozen rows proceed to the
+  six-point path and the first sixteen deterministic postzero master taps,
+  adding at most 42 AC calls.
+- Final training passage requires a physical tap of at least ten degrees,
+  two-percent far dominance over any physical near point and the best physical
+  early point, at least `2/8` and `4/16` feasible early points, and zero worker
+  failures. Passage releases only one separately preregistered unchanged
+  Clarabel order-two root. M, B2, formal scenarios, and finalization remain
+  forbidden until their preceding gates pass.
+- Seven protocol checks pass, with the result check skipped before execution.
+  Current status is `PARTIAL / NOT COMPLETE`, not case14 closure.

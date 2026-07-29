@@ -6452,3 +6452,91 @@ incumbent but are not infeasibility certificates. Consequently the admissible
 claim is only that a far physical restoration mechanism exists and merits the
 factorized solver run. Global or near-tap exclusion still requires the Luo
 master plus Kocuk certificates; the AC screen cannot supply it.
+
+## Case14 zero-infeasible partition candidate
+
+The revised case14 admission rule does not require \(k=0\) to be AC feasible.
+It accepts zero infeasibility only when the original-AC solver terminates
+exactly `INFEASIBLE`; a time limit or absent incumbent is unresolved. This
+changes the case data and admission predicate, not either optimization stage:
+
+\[
+k_j\in\{-6,\ldots,6\},\qquad
+\phi_j=2.5^\circ k_j,\qquad
+c_j^{\rm PST}=0,\qquad j=1,\ldots,4 .
+\]
+
+Let \(R\) be a nonempty proper subset of positive-load buses and let
+\(\tau\in(0,1)\) be the donor transfer share. With
+\[
+P_R=\sum_{i\in R}P_i^d,\qquad
+P_D=\sum_{i\notin R,\ P_i^d>0}P_i^d,
+\]
+the two-level spatial active multipliers are
+\[
+\bar m_i^P=
+\begin{cases}
+1+\tau P_D/P_R,&i\in R,\\
+1-\tau,&i\notin R,\ P_i^d>0,\\
+1,&P_i^d=0.
+\end{cases}
+\]
+Hence \(\sum_iP_i^d\bar m_i^P=\sum_iP_i^d\). For common active
+scale \(\lambda\) and reactive elasticity \(\eta\),
+\[
+m_i^P(\lambda)=\lambda\bar m_i^P,\qquad
+m_i^Q(\lambda,\eta)=1+\eta\bigl(m_i^P(\lambda)-1\bigr).
+\]
+The registered AC grid uses
+\(\eta\in\{0.5,0.25,0\}\); it modifies no branch, generator, cost, topology,
+AC equation, or PST cost.
+
+The deterministic design layer solves a continuous all-cycle DC loadability
+problem and then maps its redundant phase representation to four discrete
+PSTs. If \(\Pi_C\) is the network cycle-space projection and
+\(\hat k\) is the continuous phase vector in 2.5-degree units, the training
+projection is
+\[
+\begin{aligned}
+\min_{k,z,t}\quad &t+\epsilon\sum_e |k_e|\\
+\text{s.t.}\quad
+&-t\mathbf 1\le \Pi_C(k-\hat k)\le t\mathbf 1,\\
+&-6z_e\le k_e\le6z_e,\quad
+k_e\in\mathbb Z,\quad z_e\in\{0,1\},\\
+&\sum_ez_e\le4,\qquad \max_e|k_e|\ge4.
+\end{aligned}
+\]
+This small Gurobi MILP is only a case-design map. Its objective, solution,
+state, and bounds cannot enter the Luo master or Kocuk recourse.
+
+For the selected partition \(R=\{3,11\}\), \(\tau=0.6\), and placement
+\((6,12,15,17)\), the frozen directional path is
+\[
+\begin{split}
+&(1,-1,0,-1),\ (2,-2,-1,-2),\ (3,-3,-2,-3),\\
+&(4,-4,-2,-4),\ (5,-5,-2,-5),\ (6,-6,-3,-6).
+\end{split}
+\]
+The DC loadability lower bounds of zero, the strongest near point, and the
+selected far point are respectively
+\[
+\lambda_0=1.34082,\qquad
+\lambda_N=1.46582,\qquad
+\lambda_F=1.53424.
+\]
+The preregistered original-AC funnel, not these DC inequalities, determines
+whether the physical case exists. If zero is exact infeasible, let
+\(\mathcal P_N\) and \(\mathcal P_F\) denote physical near and far path
+points, and let \(\mathcal E\) denote physical deterministic early-master
+points. Training passage requires
+\[
+\mathcal P_F\ne\varnothing,\qquad
+\frac{Q_N-Q_F}{|Q_N|}\ge0.02
+\ \text{when }\mathcal P_N\ne\varnothing,\qquad
+\frac{Q_E-Q_F}{|Q_E|}\ge0.02,
+\]
+where \(Q_N,Q_F,Q_E\) are the corresponding best physical objectives.
+It additionally requires at least \(2/8\) and \(4/16\) early points and
+85-percent far loading. Even a passing row remains `PARTIAL`: strict
+order-two numerical compatibility, Luo-Kocuk closure, original-AC validation
+of the method-selected tap, and nonenumeration are separate mandatory gates.
