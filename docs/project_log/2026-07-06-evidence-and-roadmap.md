@@ -9468,3 +9468,24 @@ large run for a valid decomposition.
   It remains `PARTIAL / NOT COMPLETE`: only a separately frozen 196-anchor
   root is released, not a formal scenario or Luo master. All four protocol
   tests pass.
+
+## 2026-07-30 Case118 Two-PST Order-Two Root Preregistration
+
+- The 27-anchor gate passes all scale-aware dual and anchor-conservatism
+  checks. Its `74.54 s` runtime projects approximately `541 s` for the
+  complete 196-anchor family, so this is a bounded experiment with a strong
+  positive prior rather than a blind heavy run.
+- The order-two family is exactly `1 + 2*13 + 13^2 = 196` fractional
+  product-simplex anchors at core weight `0.9`. None is a one-hot fixed-tap
+  oracle, and no screened tap, objective, bound, or AC state enters.
+- Default Clarabel, recourse equations, dual reconstruction, full-gap safety
+  shift, and the pre-existing `absolute <= 1e-4 OR relative <= 1e-6`
+  criterion are unchanged. No fallback or alternate numerical profile is
+  allowed.
+- GO requires all 196 cuts, finite floor, solved statuses, zero rejected
+  scale-aware cuts, and anchor conservatism. It releases only independent
+  formal scenario preregistration, never M directly.
+- Any failure freezes the 118-bus route. Formal scenarios, M, B2, finalizer,
+  and fixed-tap Cartesian expansion remain forbidden. Three active protocol
+  tests pass; the result test is skipped. Status remains
+  `PARTIAL / NOT COMPLETE`.

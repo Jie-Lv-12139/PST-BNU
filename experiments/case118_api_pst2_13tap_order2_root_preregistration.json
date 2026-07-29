@@ -1,0 +1,140 @@
+{
+  "schema_version": "case118_api_pst2_13tap_order2_root_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORDER2_ROOT",
+  "research_question": "Does the complete 196-anchor order-two product-simplex root remain finite, conservative, and scale-dual-certified on unchanged official case118 API before any formal Luo scenario is constructed?",
+  "release_basis": {
+    "order_one_scale_audit_path": "results/experiments/case118_api_pst2_13tap_order1_scale_audit_v1.json",
+    "order_one_scale_audit_sha256": "7fba9488f34023cdbb2262be034824b30b747a8da354405a442998bd59099839",
+    "order_one_screen_result": "GO_ORDER2_ROOT_PREREGISTRATION",
+    "accepted_cut_count": 27,
+    "rejected_cut_count": 0,
+    "maximum_relative_dual_gap": 2.6080597858872574e-07,
+    "observed_wall_seconds": 74.53977050003596,
+    "linear_runtime_projection_seconds": 541.2538888150758,
+    "runtime_projection_is_diagnostic_not_gate": true
+  },
+  "factor_only_profile": {
+    "path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+    "sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+    "case": "pglib_opf_case118_ieee__api",
+    "pst_branch_indices": [
+      36,
+      50
+    ],
+    "tap_domains": [
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    ],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "fixed_tap_product_size": 169
+  },
+  "algorithm": {
+    "solver": "unchanged default Clarabel perspective SOCP",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 2,
+    "absolute_dual_gap_tolerance": 0.0001,
+    "relative_dual_gap_tolerance": 1e-06,
+    "dual_acceptance_rule": "absolute_gap <= 1e-4 OR relative_gap <= 1e-6",
+    "maximum_anchor_dual_dominance_relative": 1e-06,
+    "cut_certification_relative_safety": 1e-08,
+    "cut_certification_absolute_safety": 1e-08,
+    "solver_architecture_change": false,
+    "cut_formula_change": false,
+    "fallback_allowed": false,
+    "alternate_numerical_profile_allowed": false,
+    "alternate_solver_allowed": false,
+    "screened_anchor_allowed": false
+  },
+  "structural_gate": {
+    "expected_anchor_count": 196,
+    "expected_cut_count": 196,
+    "expected_selector_width": 26,
+    "expected_selector_block_sizes": [
+      13,
+      13
+    ],
+    "anchor_formula": "1 + 2*13 + 13^2",
+    "fractional_core_anchor_count": 196,
+    "pure_fixed_tap_anchor_count": 0,
+    "fixed_tap_oracle_calls": 0,
+    "anchor_count_is_not_a_fixed_tap_nonenumeration_metric": true
+  },
+  "decision_rule": {
+    "GO_FORMAL_SCENARIO_PREREGISTRATION": "All 196 default-profile fractional cuts are solved, finite, conservative at their anchors, and pass the frozen absolute-or-relative dual criterion. Release only independent formal scenario preregistration.",
+    "NO_GO_PARTIAL_NOT_CLOSURE": "Any structural, solver, finiteness, anchor-dominance, or scale-aware dual gate fails. Freeze case118 without formal scenarios, M, B2, or finalization."
+  },
+  "information_firewall": {
+    "profile_contains_only_case_domain_and_placement": true,
+    "root_reads_screened_ac_payload": false,
+    "screened_tap_may_enter_root": false,
+    "screened_objective_may_enter_root": false,
+    "screened_bound_may_enter_root": false,
+    "screened_ac_state_may_enter_root": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "fixed_tap_cartesian_domain_may_be_expanded": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "role": "unchanged official network"
+    },
+    {
+      "path": "data/pglib/v23.07/manifest.json",
+      "sha256": "ed0e4a45e0a96b7fd5d6e62c4b2131578aab4a1c65a8294f28d82e90ac13f6e1",
+      "role": "dataset integrity"
+    },
+    {
+      "path": "experiments/case118_api_pst2_13tap_root_profile_v1.json",
+      "sha256": "4d8a412584ab3f61bab71aa4976ab1c65ade7231e1912a610ad8bd7f395bb282",
+      "role": "factor-only root input"
+    },
+    {
+      "path": "experiments/run_case118_api_pst2_13tap_order1_scale_audit.py",
+      "sha256": "9b94b86c6edbd98a6286bb74499a3fa90c9bede1222af517d37bf11cb29297f5",
+      "role": "frozen scale-audit helpers"
+    },
+    {
+      "path": "results/experiments/case118_api_pst2_13tap_order1_scale_audit_v1.json",
+      "sha256": "7fba9488f34023cdbb2262be034824b30b747a8da354405a442998bd59099839",
+      "role": "order-one release certificate"
+    },
+    {
+      "path": "experiments/run_case118_api_pst2_13tap_order2_root.py",
+      "sha256": "1016b03b9a6092a18417609854791955f844ffbd820f6251c86edb9d5e837cef",
+      "role": "frozen order-two root runner"
+    }
+  ]
+}

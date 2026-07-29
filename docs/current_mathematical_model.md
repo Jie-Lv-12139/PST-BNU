@@ -7356,3 +7356,36 @@ The maximum normalized anchor dominance is
 anchor primal values. Therefore the scale-consistent gate passes and may
 release a separately frozen 196-anchor order-two root. No Luo or final
 closure follows from this order-one result alone.
+
+## Case118 API two-PST complete order-two root
+
+The released factor-only family is
+\[
+\mathcal A_2=\mathcal A_1\cup
+\{y^{1,\ell_1;2,\ell_2}:
+\ell_1,\ell_2\in\{-6,\ldots,6\}\},
+\]
+so
+\[
+|\mathcal A_2|=1+2(13)+13^2=196.
+\]
+Every pair anchor places weight \(0.9\) on one level in each block and
+distributes the remaining mass locally; no anchor is a one-hot fixed-tap
+vector. The 196-anchor count is therefore reported separately from later
+fixed-tap oracle visits and is not itself a nonenumeration statistic.
+
+For every \(a\in\mathcal A_2\), unchanged default Clarabel constructs the
+same certified affine recourse row. The root passes only if
+\[
+N_{\rm cut}=N_{\rm anchor}=196,\qquad
+Q_{\rm floor}\in\mathbb R,
+\]
+\[
+\Delta_a^{\rm abs}\le10^{-4}
+\quad\lor\quad
+\Delta_a^{\rm abs}/s_a\le10^{-6},
+\]
+and the shifted row remains below its anchor primal value within \(10^{-6}\)
+relative tolerance. A pass authorizes only an independently frozen formal
+scenario set. It does not instantiate the Luo master or claim spatial,
+integrated, AC, benefit, or nonenumeration closure.
