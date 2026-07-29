@@ -8798,3 +8798,30 @@ large run for a valid decomposition.
   family: first test whether its proven three-position Kocuk-Luo closure can
   support a 13-position, 2.5-degree far-tap physical mechanism before any
   large M run.
+
+## 2026-07-30 Case14 Targeted-P/Q Boundary Continuation Preregistration
+
+- The user-directed case14 scope keeps exact zero-tap infeasibility admissible.
+  Rather than repeat the rejected partition or localized-Q14 families, the
+  new screen reuses the frozen AC-sensitivity direction that previously
+  expanded physical deterministic early-master taps from `5/16` to `16/16`.
+- The prior direction experiment stopped at active contrast `1.0081`, where
+  positive direction scales kept zero, far, and all sixteen early taps
+  physical but left only about `1.2%` far-over-early benefit. The new
+  discriminator changes only that already defined contrast and measures
+  whether zero loses AC feasibility before the fixed far tap
+  `(1,-4,3,1)`.
+- Four direction scales and twelve predeclared contrasts give 48 profiles.
+  Stage one evaluates only zero and far, exactly 96 original-AC calls. For
+  each direction scale, only its first exact-zero-infeasible/far-physical row
+  may receive the first sixteen deterministic postzero master taps, so stage
+  two adds at most 64 calls. The `13^4=28561` domain is metadata only.
+- Passage requires at least `4/8` and `5/16` physical early taps, a
+  ten-degree physical far tap at 75% loading, and at least `2%`
+  far-over-best-early objective advantage. A timeout or missing incumbent is
+  unresolved, never zero infeasibility.
+- GO authorizes one separately preregistered unchanged-Clarabel order-two
+  root only. M, B2, formal scenarios, finalization, and transfer of screened
+  taps or AC states remain forbidden. Four active protocol checks pass and
+  the result check is skipped before execution; status remains
+  `PARTIAL / NOT COMPLETE`.

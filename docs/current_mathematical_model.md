@@ -6626,3 +6626,59 @@ physical for \(\gamma\le6.75\), while both are exactly AC infeasible for
 \(\gamma\ge7\). Therefore the restoration conjunction is false on every
 registered point. The Q14 candidate is `PARTIAL / NO_GO`; no path, root, or
 decomposition model is instantiated from it.
+
+## Case14 targeted-P/Q feasibility-boundary continuation
+
+The next case-design screen adds no optimization variable or constraint. It
+reuses the frozen total-P/total-Q-preserving sensitivity direction
+\((d^P,d^Q)\), active center \(\bar m=1.17\), placement
+\((0,2,5,9)\), and far tap
+\[
+k^F=(1,-4,3,1).
+\]
+For the immutable anchor factors \(m^A\), the registered load factors are
+\[
+m_i^P(\alpha,t)
+ =\bar m+\alpha(m_i^A-\bar m)+t d_i^P,\qquad
+m_i^Q(\alpha,t)
+ =\bar m+\alpha(m_i^A-\bar m)+t d_i^Q,
+\]
+where
+\[
+t\in\{0.25,0.5,0.75,1\}
+\]
+and \(\alpha\) belongs to the twelve-point frozen interval from \(1.01\) to
+\(1.05\). The direction satisfies
+\[
+\sum_i P_i^d d_i^P=0,\qquad
+\sum_i Q_i^d d_i^Q=0,
+\]
+so \(t\) changes only spatial distribution; \(\alpha\) follows the already
+defined pressure contrast.
+
+Let \(F_{\rm AC}(k;\alpha,t)\) mean that the original nonconvex AC OPF at tap
+\(k\) has a physical incumbent within the two-percent training gap. Stage one
+retains only the smallest registered \(\alpha\) for each \(t\) satisfying
+\[
+\neg F_{\rm AC}(0;\alpha,t)
+\ \land\
+F_{\rm AC}(k^F;\alpha,t)
+\ \land\
+\rho_{\max}(k^F;\alpha,t)\ge0.75,
+\]
+where the first predicate must be certified by exact solver
+`INFEASIBLE`. At most four retained rows evaluate the immutable first sixteen
+postzero factorized-master taps \(\mathcal E_{16}\). Passage additionally
+requires
+\[
+|\mathcal E_8^{\rm phys}|\ge4,\qquad
+|\mathcal E_{16}^{\rm phys}|\ge5,\qquad
+\frac{Q_E-Q_F}{|Q_E|}\ge0.02,
+\]
+with \(Q_E\) the best physical early-tap objective and \(Q_F\) the far-tap
+objective.
+
+This is a training admission test only. Its taps, objectives, bounds, and AC
+states cannot enter the Luo master. A passing row authorizes one separately
+frozen unchanged-Clarabel order-two compatibility root; it does not authorize
+M, B2, a formal scenario, or a closure claim.
