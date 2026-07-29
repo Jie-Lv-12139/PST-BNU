@@ -78,7 +78,12 @@ class Case24DirectionalPathACProtocolTests(unittest.TestCase):
         self.assertEqual(result["inherited_ac_row_count"], 2)
         self.assertEqual(result["worker_failure_count"], 0)
         self.assertFalse(result["tap_domain"]["cartesian_domain_expanded"])
-        self.assertIn(result["status"], {"GO_STRICT_ORDER2_ROOT", "NO_GO"})
+        self.assertEqual(result["status"], "GO_STRICT_ORDER2_ROOT")
+        decision = result["path_decision"]
+        self.assertEqual(decision["physical_near_count"], 0)
+        self.assertEqual(decision["physical_far_count"], 2)
+        self.assertEqual(decision["best_far"]["tap_vector"], [5, 3])
+        self.assertTrue(decision["passed"])
 
 
 if __name__ == "__main__":

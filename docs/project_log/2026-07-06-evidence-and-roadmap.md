@@ -8607,3 +8607,25 @@ large run for a valid decomposition.
 - Preregistration/runner SHA-256 values are
   `3fe3d053...a3b62e / 81067364...d3e94`; four active protocol checks pass and
   the result check is correctly skipped before execution.
+
+## 2026-07-30 RTS-24 Directional Path AC Result
+
+- All five missing path calls complete in `90.14 s` with zero worker failures.
+  Together with the two inherited rows, the result is
+  `GO_STRICT_ORDER2_ROOT`.
+- Amplitude one `(1,1)` is exactly infeasible. Amplitudes two through four
+  return Gurobi status 9 without a physical incumbent; they are unresolved,
+  not certified infeasible. Amplitudes five `(5,3)` and six `(6,4)` are
+  original-AC `OPTIMAL` and physical.
+- The best physical path point is `(5,3)`, corresponding to `12.5/7.5`
+  degrees, objective `68776.6815`, solver gap `1.999%`, residual
+  `3.58e-12`, zero material limit violation, and a binding branch limit.
+  Zero remains exact infeasible.
+- The AC funnel therefore supplies strong far-tap compute prior but does not
+  claim that every unmaterialized or unresolved near tap is AC infeasible.
+  That question belongs to the factorized master and solver-backed Kocuk
+  certification. No screened tap or state may initialize it.
+- Result JSON/Markdown SHA-256 values are
+  `51cd8d98...735994 / ca445934...60dd2`. The sole next stage is one
+  unchanged-Clarabel order-two root compatibility solve on the fixed case and
+  placement; M remains closed until that root passes.

@@ -6444,3 +6444,11 @@ where \(\mathcal P\) is the six-point frozen path and an empty minimum is
 \(+\infty\). The path passes when \(Q_F<+\infty\), branch loading is at least
 85%, and either \(Q_N=+\infty\) or
 \((Q_N-Q_F)/|Q_N|\ge0.02\). This is still only an AC admission condition.
+
+The completed path has two physical far points and no physical near
+incumbent. Its best physical row is \(k=(5,3)\), with
+\(\|k\|_\infty=5\). Near amplitudes two through four terminate without an
+incumbent but are not infeasibility certificates. Consequently the admissible
+claim is only that a far physical restoration mechanism exists and merits the
+factorized solver run. Global or near-tap exclusion still requires the Luo
+master plus Kocuk certificates; the AC screen cannot supply it.
