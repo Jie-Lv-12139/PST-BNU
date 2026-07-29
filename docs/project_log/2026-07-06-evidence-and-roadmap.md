@@ -8851,3 +8851,23 @@ large run for a valid decomposition.
 - Result runtime is `112.86 s`; SHA-256 is
   `031610862b6ab878a20c75f43af52703fb538cbdc157eb9c47dd3a597d2b5f1c`.
   Status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Targeted-P/Q Fine-Boundary Preregistration
+
+- The final refinement freezes direction scale `0.25` and nine contrasts
+  `1.02775,...,1.02975`, all strictly inside the measured
+  `(1.0275,1.0300)` zero-feasibility transition. No new load direction,
+  placement, tap vector, early sequence, gate, physical model, or solver
+  setting is introduced.
+- Stage one needs exactly 18 zero/far original-AC calls. Only the smallest
+  exact-zero-infeasible/far-physical point may receive the immutable first
+  sixteen postzero taps, adding at most 16 calls. Thus the complete decision
+  costs at most 34 case14 AC solves and never constructs the 28,561-point tap
+  product.
+- The unchanged passage gate is `4/8`, `5/16`, at least two-percent
+  far-over-best-early advantage, 75% far loading, and zero worker failures.
+  GO releases one separately preregistered Clarabel order-two root only;
+  strict root, M, B2, formal scenarios, and finalization remain unopened.
+- Four active protocol tests pass and the result check is skipped before
+  execution. This is a bounded boundary audit, not post-hoc gate weakening;
+  status remains `PARTIAL / NOT COMPLETE`.

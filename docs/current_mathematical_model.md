@@ -6704,3 +6704,17 @@ The result is therefore `PARTIAL / NO_GO`, not a root or decomposition
 closure. The only admissible refinement is a separately frozen contrast grid
 strictly inside \((1.0275,1.0300)\); all taps, direction coefficients,
 physical equations, gates, and solver settings remain fixed.
+
+That refinement fixes \(t=0.25\) and evaluates
+\[
+\alpha\in\{
+1.02775,1.02800,1.02825,1.02850,1.02875,
+1.02900,1.02925,1.02950,1.02975
+\}.
+\]
+Only the smallest \(\alpha\) satisfying the same exact-zero-infeasible,
+physical-far, and 75-percent-loading predicate may evaluate
+\(\mathcal E_{16}\). The \(4/8\), \(5/16\), and two-percent objective
+inequalities are unchanged. Therefore the refinement changes numerical
+resolution of one training parameter only; it neither relaxes the admission
+set nor adds information to the first-stage master.

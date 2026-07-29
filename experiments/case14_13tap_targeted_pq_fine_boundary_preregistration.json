@@ -1,0 +1,173 @@
+{
+  "schema_version": "case14_13tap_targeted_pq_fine_boundary_preregistration_v1",
+  "status": "FROZEN_BEFORE_FINE_BOUNDARY_AC",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "research_question": "Inside the already measured case14 zero-tap feasibility transition (1.0275,1.0300), is there a contrast where zero is exactly infeasible, the fixed ten-degree far tap remains physical and more economical, and one additional deterministic early-master tap remains physical so the unchanged 4/8 and 5/16 width gate passes?",
+  "scientific_rationale": {
+    "coarse_lower_endpoint": "At alpha 1.0275 and direction scale 0.25, zero and far are both physical.",
+    "coarse_upper_endpoint": "At alpha 1.0300 and direction scale 0.25, zero is exactly infeasible, far is physical and beats the best physical early tap by 2.6363 percent, but early width is 3/8 and 4/16.",
+    "scope_limit": "Only the contrast coordinate inside the immutable coarse bracket is refined. Direction, direction scale, placement, tap, early sequence, gates, physics, and solver settings are unchanged."
+  },
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "exact_zero_infeasibility_allowed": true,
+    "timeout_or_missing_incumbent_counts_as_infeasible": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "all_branches_on_cycles": true,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "far_tap_vector": [
+      1,
+      -4,
+      3,
+      1
+    ],
+    "far_tap_maximum_absolute_degrees": 10.0,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "coarse_boundary_source": {
+    "path": "results/experiments/case14_13tap_targeted_pq_boundary_continuation_training_v1.json",
+    "sha256": "031610862b6ab878a20c75f43af52703fb538cbdc157eb9c47dd3a597d2b5f1c"
+  },
+  "coarse_bracket": {
+    "direction_scale": 0.25,
+    "endpoints": [
+      1.0275,
+      1.03
+    ],
+    "lower_endpoint_state": "physical zero and physical far",
+    "upper_endpoint_state": "exact-infeasible zero and physical far"
+  },
+  "targeted_direction_source": {
+    "registration_path": "experiments/case14_13tap_targeted_pq_direction_preregistration.json",
+    "registration_sha256": "9ae006136f5cf6c1319cab478cc992b2c23fadd7d95e0ce68ba29a23f1ce33e7",
+    "direction_definition": "Reuse the exact total-P/total-Q-preserving five-bus direction without refitting."
+  },
+  "profile_grid": {
+    "active_center_multiplier": 1.17,
+    "direction_scale": 0.25,
+    "active_contrast_alphas": [
+      1.02775,
+      1.028,
+      1.02825,
+      1.0285,
+      1.02875,
+      1.029,
+      1.02925,
+      1.0295,
+      1.02975
+    ],
+    "profile_count": 9,
+    "strictly_inside_coarse_bracket": true,
+    "selection_order": "Retain only the smallest registered alpha with exact zero infeasibility, physical far, and sufficient far loading."
+  },
+  "stage1": {
+    "taps_per_profile": 2,
+    "roles": [
+      "zero",
+      "far"
+    ],
+    "maximum_original_ac_calls": 18,
+    "minimum_far_loading_ratio": 0.75,
+    "retention": "Zero terminates exactly INFEASIBLE, far is physical within the registered gap, and far maximum branch loading is at least 75 percent."
+  },
+  "stage2": {
+    "maximum_retained_profiles": 1,
+    "early_master_taps": 16,
+    "maximum_original_ac_calls": 16,
+    "minimum_first8_feasible": 4,
+    "minimum_first16_feasible": 5,
+    "minimum_far_over_early_advantage": 0.02,
+    "pass": "At least four of the first eight and five of the first sixteen deterministic postzero taps are physical, and far beats the best physical early tap by at least two percent."
+  },
+  "solver": {
+    "original_ac_solver": "GUROBI_NONCONVEX",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "maximum_total_original_ac_calls": 34
+  },
+  "decision_rule": {
+    "GO_ORDER2_ROOT_PREREGISTRATION": "The first retained fine-boundary row passes every unchanged stage-two gate with zero worker failures. Authorize one separately frozen unchanged-Clarabel order-two compatibility root only.",
+    "NO_GO": "No fine-boundary row passes or any worker fails. Freeze this targeted-P/Q continuation; do not run a strict root, M, B2, formal scenarios, or finalization."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_targeted_pq_fine_boundary.py",
+      "sha256": "a6e18fcbaa5395a2810c5652ad8f393b58451a004ecbe3fe30a75b16fcb25c30"
+    },
+    {
+      "path": "experiments/run_case14_13tap_targeted_pq_direction.py",
+      "sha256": "33e1182ff6abb44f1253824b6ee582d78a66bd3acb1fe4650da053244d9d12b6"
+    },
+    {
+      "path": "experiments/case14_reactive_spatial_ac_support.py",
+      "sha256": "644b424d613b22589f9aabca525868eabcb07ccdb3a47fa8e40452193a9aee61"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "experiments/case14_13tap_targeted_pq_direction_preregistration.json",
+      "sha256": "9ae006136f5cf6c1319cab478cc992b2c23fadd7d95e0ce68ba29a23f1ce33e7"
+    },
+    {
+      "path": "experiments/case14_13tap_targeted_pq_boundary_continuation_preregistration.json",
+      "sha256": "480730643185710188905d747dc3b524a990e00c8437b6341f429eefc851eddd"
+    },
+    {
+      "path": "results/experiments/case14_13tap_targeted_pq_boundary_continuation_training_v1.json",
+      "sha256": "031610862b6ab878a20c75f43af52703fb538cbdc157eb9c47dd3a597d2b5f1c"
+    }
+  ]
+}
