@@ -9059,3 +9059,24 @@ large run for a valid decomposition.
   this case57 pressure direction. Four active protocol tests pass and the
   result test is skipped before execution. Status is
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case57 Interior-Path AC Result And Sign Audit
+
+- The path completes taps `-1`, `-2`, and `-3` with physical original-AC
+  incumbents, then the `-4` point reaches `90 s` without an incumbent. Four
+  calls finish in `360.14 s` with zero worker failures; no confirmation,
+  root, M, B2, or finalizer is released.
+- More importantly, the physical path falsifies the preregistered DC-to-AC
+  sign mapping. Bus-12 expensive generation rises from `473.26 MW` at
+  `(-1,0,-1,-1)` to `500.90 MW` at `(-3,0,-3,-3)`, while objective also
+  rises. The path is moving against, not toward, the screened congestion-rent
+  release.
+- Direct linearization of the unchanged AC branch admittance gives
+  `P_ij = b(theta_i-theta_j-phi) + o(phi)`, identical to the DC helper's
+  phase sign. The prior rule that negated DC shifts was therefore wrong; its
+  apparent support came from loose-gap legacy AC incumbents.
+- Result SHA-256 is
+  `a694b0937e205aadb8f4cb31518d665d40b7d2dd8589ea27df08a3036f188e84`.
+  It is frozen `PARTIAL / NO_GO` for the registered negative path. Because
+  the candidate itself was created by a sign error, this is a protocol
+  correction boundary rather than evidence against the physical case.

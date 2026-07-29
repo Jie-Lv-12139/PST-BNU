@@ -11,6 +11,11 @@ from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_network import cycle_branch_indices
 
 
+RESULT_SHA256 = (
+    "a694b0937e205aadb8f4cb31518d665d40b7d2dd8589ea27df08a3036f188e84"
+)
+
+
 class Case57PST4InteriorPathACProtocolTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -113,10 +118,23 @@ class Case57PST4InteriorPathACProtocolTests(unittest.TestCase):
         if not OUTPUT.is_file():
             self.skipTest("case57 interior-path AC gate has not run")
         result = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        self.assertEqual(
+            hashlib.sha256(OUTPUT.read_bytes()).hexdigest(),
+            RESULT_SHA256,
+        )
         self.assertLessEqual(result["original_ac_call_count"], 7)
         self.assertEqual(result["cartesian_tap_vectors_evaluated"], 0)
         self.assertEqual(result["worker_failure_count"], 0)
         self.assertLessEqual(result["completed_path_depth"], 5)
+        self.assertEqual(result["screen_result"], "NO_GO")
+        self.assertEqual(result["completed_path_depth"], 3)
+        self.assertFalse(result["target_physical"])
+        self.assertEqual(result["original_ac_call_count"], 4)
+        physical = result["path_rows"][:3]
+        self.assertGreater(
+            physical[-1]["pg_mw"][6],
+            physical[0]["pg_mw"][6],
+        )
         if result["screen_result"] == "GO":
             self.assertTrue(result["target_physical"])
             self.assertTrue(result["comparison"]["gate_pass"])

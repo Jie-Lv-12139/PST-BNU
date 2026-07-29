@@ -6920,3 +6920,19 @@ limited to case design:
 The original-AC feasibility and interval inequalities remain exactly those
 defined above. A nonphysical intermediate point terminates the path, and a
 NO_GO authorizes no alternate path or decomposition solve.
+
+The executed negative path is physical only through \(r=3\) and moves
+generation in the wrong economic direction. For a lossless branch with
+series admittance \(-\mathrm j b\) and transformer
+\(t=e^{\mathrm j\phi}\), the implemented admittance terms satisfy
+\[
+Y_{ft}=\mathrm j b e^{\mathrm j\phi},
+\]
+so first-order real power is
+\[
+P_{ij}=b(\theta_i-\theta_j-\phi)+o(\phi).
+\]
+This is the same sign used by the DC discriminator. Therefore mapping a
+positive DC phase to a negative AC tap was a protocol error. The negative
+path result remains immutable `PARTIAL / NO_GO`, but it cannot be interpreted
+as a test of the DC-selected physical direction.
