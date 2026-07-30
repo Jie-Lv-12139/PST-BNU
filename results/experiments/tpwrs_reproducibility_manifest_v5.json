@@ -1,0 +1,144 @@
+{
+  "all_file_hashes_verified": true,
+  "base_revision4_files": [
+    {
+      "expected_sha256": "e69f03570e498b5c1d4a6b856cbb7f64e18147bfdb8417d517aa17d71ef23268",
+      "observed_sha256": "e69f03570e498b5c1d4a6b856cbb7f64e18147bfdb8417d517aa17d71ef23268",
+      "path": "results/experiments/tpwrs_reproducibility_manifest_v4.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "1f382e43cea159f549cf11ce220bc738cd7f725fc4903e6d5ac9fe901f709ce0",
+      "observed_sha256": "1f382e43cea159f549cf11ce220bc738cd7f725fc4903e6d5ac9fe901f709ce0",
+      "path": "results/experiments/tpwrs_reproducibility_manifest_v4.md",
+      "verified": true
+    },
+    {
+      "expected_sha256": "dc87f0bda1f78aac1ac78a62818013eea473f19601c351e519ca315a447a4636",
+      "observed_sha256": "dc87f0bda1f78aac1ac78a62818013eea473f19601c351e519ca315a447a4636",
+      "path": "results/validation/claim_integrity_audit_v4.md",
+      "verified": true
+    }
+  ],
+  "claim_boundary": {
+    "may_claim": [
+      "complete solver-backed Kocuk-Luo theory mainline",
+      "complete full-rank case57 requested-epsilon rows",
+      "complete paired case30 two-PST thirteen-position core",
+      "bounded case30 three-PST root-AC overlap and value NO-GO"
+    ],
+    "may_not_claim": [
+      "complete three-PST thirteen-position closure",
+      "four-independent-PST thirteen-position closure",
+      "broad large-network closure",
+      "agreeing independent case30 B2",
+      "project submission metadata completion"
+    ]
+  },
+  "evidence_files": [
+    {
+      "expected_sha256": "5d1268a94b978b691796b873cad42a46dd2754895eb56111fe843711c477f9b7",
+      "observed_sha256": "5d1268a94b978b691796b873cad42a46dd2754895eb56111fe843711c477f9b7",
+      "path": "experiments/case30_pst3_13tap_bridge_screen_preregistration.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "9be9c7f8fd684ed4bc63b1d970c7f6b90024fb769c05c66769db5e2a2fba5a3c",
+      "observed_sha256": "9be9c7f8fd684ed4bc63b1d970c7f6b90024fb769c05c66769db5e2a2fba5a3c",
+      "path": "experiments/run_case30_pst3_13tap_bridge_screen.py",
+      "verified": true
+    },
+    {
+      "expected_sha256": "4ec52351d5236bdcd718ea61032f01e842e6ae45a6a0b035b82dd4dc7f833f88",
+      "observed_sha256": "4ec52351d5236bdcd718ea61032f01e842e6ae45a6a0b035b82dd4dc7f833f88",
+      "path": "results/experiments/case30_pst3_13tap_bridge_screen_attempt1_incident.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "e84e0213425434240f70c47b6f6a80c2c1e9e9af4bc7148bccb943a34a560436",
+      "observed_sha256": "e84e0213425434240f70c47b6f6a80c2c1e9e9af4bc7148bccb943a34a560436",
+      "path": "experiments/case30_pst3_13tap_bridge_screen_execution_amendment.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "78d805bd4617d3ceabfc8554d0b928eade0f6520f05f5c6f8c6b70db23de1248",
+      "observed_sha256": "78d805bd4617d3ceabfc8554d0b928eade0f6520f05f5c6f8c6b70db23de1248",
+      "path": "experiments/run_case30_pst3_13tap_bridge_screen_v2.py",
+      "verified": true
+    },
+    {
+      "expected_sha256": "0065d17ddee281e300248af2a36179b8983d338be6332af51a33b7954b07a5af",
+      "observed_sha256": "0065d17ddee281e300248af2a36179b8983d338be6332af51a33b7954b07a5af",
+      "path": "results/experiments/case30_pst3_13tap_bridge_screen_training_v1.json",
+      "verified": true
+    }
+  ],
+  "evidence_freeze_commit": "dea0126521802d2670c590f954589d9e36d0cba0",
+  "generated_at_utc": "2026-07-31T18:00:00Z",
+  "positive_backbone": {
+    "case14_three_level": "COMPLETE",
+    "case30_two_pst_realistic_range": "COMPLETE_CORE",
+    "case57_four_pst_requested_epsilon": "COMPLETE",
+    "theory_mainline": "COMPLETE"
+  },
+  "revision5_boundaries": {
+    "case118_large_network": "PARTIAL_NO_GO",
+    "case14_four_selector_thirteen_position": "PARTIAL_NO_GO",
+    "case14_three_pst_thirteen_position": "PARTIAL_NO_GO",
+    "case30_independent_b2": "PARTIAL_NUMERIC_ERROR",
+    "case30_three_pst_thirteen_position": "PARTIAL_NO_GO"
+  },
+  "schema_version": "tpwrs_reproducibility_manifest_v5_extension",
+  "semantic_checks": {
+    "attempt_one_is_non_scientific_incident": true,
+    "completion_audit_matches_stop_decision": true,
+    "execution_amendment_preserves_science": true,
+    "formal_scenario_reserved_before_training": true,
+    "manuscript_and_revision_do_not_promote_closure": true,
+    "model_and_matrix_record_exact_boundary": true,
+    "no_heavy_or_cartesian_stage_opened": true,
+    "only_registered_value_conjunction_fails": true,
+    "revision4_positive_backbone_preserved": true,
+    "strict_root_and_ac_overlap_pass": true,
+    "three_pst_protocol_is_factorized_and_frozen": true
+  },
+  "status": "PASS_REVISION5_CASE30_THREE_PST_BRIDGE_FREEZE__SUBMISSION_METADATA_PENDING",
+  "support_files": [
+    {
+      "evidence_freeze_commit": "dea0126521802d2670c590f954589d9e36d0cba0",
+      "matches_evidence_freeze_commit": true,
+      "path": "docs/current_mathematical_model.md",
+      "sha256": "94c18b79db2f130f3476d457bd098662af13f884b62acdf73c00e80a2da67be4"
+    },
+    {
+      "evidence_freeze_commit": "dea0126521802d2670c590f954589d9e36d0cba0",
+      "matches_evidence_freeze_commit": true,
+      "path": "docs/project_log/2026-07-06-evidence-and-roadmap.md",
+      "sha256": "63218ac0b9509eb02ead18dd0ee3f6e990fb0fec4189eade248cb2e0f0b94501"
+    },
+    {
+      "evidence_freeze_commit": "dea0126521802d2670c590f954589d9e36d0cba0",
+      "matches_evidence_freeze_commit": true,
+      "path": "manuscript/pst_kocuk_luo_tpwrs_draft.tex",
+      "sha256": "eccde779f8c30e812d9d28cd7073f36dc89c8fe11209f59baaacdc1b163206ac"
+    },
+    {
+      "evidence_freeze_commit": "dea0126521802d2670c590f954589d9e36d0cba0",
+      "matches_evidence_freeze_commit": true,
+      "path": "manuscript/revision_v5_log.md",
+      "sha256": "402314361955e33d331c88b2b2f3acd6c4ab80dec6642d491d265e5954f4d169"
+    },
+    {
+      "evidence_freeze_commit": "dea0126521802d2670c590f954589d9e36d0cba0",
+      "matches_evidence_freeze_commit": true,
+      "path": "results/validation/tpwrs_case_evidence_matrix.md",
+      "sha256": "c70c37943a20d3438037c674187eb42d96dfd63ab940a9b01dccb19284b517f5"
+    },
+    {
+      "evidence_freeze_commit": "dea0126521802d2670c590f954589d9e36d0cba0",
+      "matches_evidence_freeze_commit": true,
+      "path": "results/validation/tpwrs_experiment_completion_audit_v5.md",
+      "sha256": "f459da0fc4831240aca2f6cde93d75109ec73cf8e016a601eb867d848cd24de9"
+    }
+  ]
+}
