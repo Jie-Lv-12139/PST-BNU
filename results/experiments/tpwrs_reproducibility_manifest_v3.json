@@ -1,0 +1,348 @@
+{
+  "all_file_hashes_verified": true,
+  "base_manifest": {
+    "files": [
+      {
+        "path": "results/experiments/tpwrs_reproducibility_manifest_v2.json",
+        "sha256": "5d4468f8339e44febc3bb5db86ab8efd5a34370949ac98bc1009bc68996e03cf"
+      },
+      {
+        "path": "results/experiments/tpwrs_reproducibility_manifest_v2.md",
+        "sha256": "1b79a574652c041f4743c14d74a03ddb2ea08bca799f1521c805ddd993aec1e9"
+      }
+    ],
+    "preserved": true,
+    "schema_version": "tpwrs_reproducibility_manifest_v2_extension",
+    "scope": "E1-E18"
+  },
+  "claim_boundary": {
+    "author_affiliation_and_funding_metadata": "PENDING_USER",
+    "case118_broad_network_closure": "PARTIAL_NO_GO",
+    "case14_four_pst_13_position_closure": "PARTIAL_NO_GO",
+    "case14_zero_infeasible_restoration": "PASS_PHYSICAL_PARTIAL_GAP",
+    "case30_independent_b2": "PARTIAL",
+    "case30_realistic_range_core": "PASS",
+    "public_repository_url": null,
+    "submission_ready": false,
+    "technical_revision3_evidence_extension": "PASS"
+  },
+  "evidence_files": [
+    {
+      "claim_tier": "TRAINING_PARTIAL_NO_GO",
+      "evidence_id": "E19a",
+      "expected_sha256": "6c6f5fec5f0391329f4ac163725d56cd51fd8371e691e4b94df8a6904a03a68f",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_zero_infeasible_root_placement_training_v1.json",
+      "role": "firewalled case14 root-placement training screen",
+      "sha256": "6c6f5fec5f0391329f4ac163725d56cd51fd8371e691e4b94df8a6904a03a68f"
+    },
+    {
+      "claim_tier": "FORMAL_RESTORATION_GATE_PASS",
+      "evidence_id": "E19b",
+      "expected_sha256": "c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_formal_gate_v1.json",
+      "role": "independent formal feasibility-restoration admission gate",
+      "sha256": "c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0"
+    },
+    {
+      "claim_tier": "PARTIAL_GAP_NO_GO_CORE_CERTIFICATES_PASS",
+      "evidence_id": "E19c",
+      "expected_sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+      "role": "formal four-PST 13-position Kocuk-Luo M result",
+      "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b"
+    },
+    {
+      "claim_tier": "PARTIAL_GAP_NO_GO_REPORT",
+      "evidence_id": "E19d",
+      "expected_sha256": "43daecab6d45a5828bd0fb07aa94df02905fce14619d8506e9db12914769d305",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.md",
+      "role": "human-readable formal M report",
+      "sha256": "43daecab6d45a5828bd0fb07aa94df02905fce14619d8506e9db12914769d305"
+    }
+  ],
+  "evidence_freeze_commit": "309717ff86d7bd02b9c6daf64cfcf2c36548a10a",
+  "extension_scope": "E19_AND_REVISION3_BOUNDED_CLAIM_GATE",
+  "generated_at_utc": "2026-07-30T17:54:01+00:00",
+  "paper_metrics": {
+    "case14_restoration": {
+      "cartesian_tap_vectors": 28561,
+      "cglp_rows": 98,
+      "combined_taps": 657,
+      "feasibility_no_goods": 613,
+      "full_oracle_taps": 651,
+      "gap_percent": 27.11270229487277,
+      "lower_bound": 2375.6181045988556,
+      "parametric_obbt_rows": 4240,
+      "phase_degrees": [
+        5.0,
+        -15.0,
+        12.5,
+        2.5
+      ],
+      "selected_tap": [
+        2,
+        -6,
+        5,
+        1
+      ],
+      "upper_bound": 3259.3033071546342
+    }
+  },
+  "schema_version": "tpwrs_reproducibility_manifest_v3_extension",
+  "semantic_checks": {
+    "base_v2_manifest_hashes_preserved": true,
+    "base_v2_was_pass_when_frozen": true,
+    "claim_integrity_gate_pass": true,
+    "failed_m_stops_b2_and_finalizer": true,
+    "formal_m_access_and_master_exact": true,
+    "formal_m_core_certificates_pass": true,
+    "formal_m_far_tap_and_interval_exact": true,
+    "formal_m_status_remains_partial": true,
+    "formal_restoration_gate_exact": true,
+    "manuscript_boundary_exact": true,
+    "readiness_gate_pass": true,
+    "training_boundary_preserved": true,
+    "zero_infeasible_value_semantics_preserved": true
+  },
+  "status": "PASS_REVISION3_TECHNICAL_EVIDENCE_FREEZE__SUBMISSION_METADATA_PENDING",
+  "support_files": [
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P19a",
+      "expected_sha256": "9d05fd6d2da8ff8bd31af5c74b517631c8a88e5f0068a31e9e83d1fcdd9964f0",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_zero_infeasible_root_placement_preregistration.json",
+      "role": "root-placement screen preregistration",
+      "sha256": "9d05fd6d2da8ff8bd31af5c74b517631c8a88e5f0068a31e9e83d1fcdd9964f0"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P19b",
+      "expected_sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+      "role": "factor-only formal scenario",
+      "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P19c",
+      "expected_sha256": "a3229fd9d653c9b4e591531f352587c35a7d9698dfaebfd15370116804ac3acc",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_gate_preregistration.json",
+      "role": "formal restoration gate preregistration",
+      "sha256": "a3229fd9d653c9b4e591531f352587c35a7d9698dfaebfd15370116804ac3acc"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P19d",
+      "expected_sha256": "5be90c9a9ec1fe1f7b655ab838f1e034499d60a8061f3682f5b39bdb6ade5e57",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_m_go_token_v1.json",
+      "role": "hash-only formal M authorization token",
+      "sha256": "5be90c9a9ec1fe1f7b655ab838f1e034499d60a8061f3682f5b39bdb6ade5e57"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P19e",
+      "expected_sha256": "3c39e776e1f33de58cb3594efae1937c06c3d88a3ddd70b3d8a41614a429a052",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_preregistration.json",
+      "role": "formal deterministic M preregistration",
+      "sha256": "3c39e776e1f33de58cb3594efae1937c06c3d88a3ddd70b3d8a41614a429a052"
+    },
+    {
+      "claim_tier": "REPRODUCTION_ENTRYPOINT",
+      "evidence_id": "R19a",
+      "expected_sha256": "fd1e0041359724c95d510dfaeb3d8f006d0ce78b6bf107a9fb3d58cc8034ca76",
+      "hash_verified": true,
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_placement_screen.py",
+      "role": "root-placement screen entry point",
+      "sha256": "fd1e0041359724c95d510dfaeb3d8f006d0ce78b6bf107a9fb3d58cc8034ca76"
+    },
+    {
+      "claim_tier": "REPRODUCTION_ENTRYPOINT",
+      "evidence_id": "R19b",
+      "expected_sha256": "4c9b1d575d24b514691ee2e0b1ed93fcf5f6b0c6c41f72ae16cd6a37db258b44",
+      "hash_verified": true,
+      "path": "experiments/run_case14_13tap_zero_infeasible_restoration_formal_gate.py",
+      "role": "formal restoration gate entry point",
+      "sha256": "4c9b1d575d24b514691ee2e0b1ed93fcf5f6b0c6c41f72ae16cd6a37db258b44"
+    },
+    {
+      "claim_tier": "REPRODUCTION_ENTRYPOINT",
+      "evidence_id": "R19c",
+      "expected_sha256": "876fb17a7e09b0a3261237b0c2c1502d526a7af9b5487bcc4eea29c38d96f287",
+      "hash_verified": true,
+      "path": "experiments/run_case14_13tap_zero_infeasible_restoration_deterministic_m.py",
+      "role": "formal deterministic M entry point",
+      "sha256": "876fb17a7e09b0a3261237b0c2c1502d526a7af9b5487bcc4eea29c38d96f287"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D19a",
+      "expected_sha256": "bff8043be6eabfef4f983ecfc0cd7904ecb07798f161fc415a493e9af1719784",
+      "hash_verified": true,
+      "path": "manuscript/pst_kocuk_luo_tpwrs_draft.tex",
+      "role": "Revision-3 manuscript source",
+      "sha256": "bff8043be6eabfef4f983ecfc0cd7904ecb07798f161fc415a493e9af1719784"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D19b",
+      "expected_sha256": "fe1286f3287b998a29e23e7f39bda5a3542f7172194cf2775c71b9c8416c6184",
+      "hash_verified": true,
+      "path": "manuscript/asset_register.md",
+      "role": "E1-E19 theory-code-test and evidence register",
+      "sha256": "fe1286f3287b998a29e23e7f39bda5a3542f7172194cf2775c71b9c8416c6184"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D19c",
+      "expected_sha256": "024bd12bd70a1f4f7942b4749fc1e2593df4936da398fb481e54244027893fa3",
+      "hash_verified": true,
+      "path": "manuscript/revision_v3_log.md",
+      "role": "Revision-3 change log",
+      "sha256": "024bd12bd70a1f4f7942b4749fc1e2593df4936da398fb481e54244027893fa3"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D19d",
+      "expected_sha256": "913f63ca29a7cfed9f5e3c2aff1e23dd7b2285f65731ebc4a5107fe15804f309",
+      "hash_verified": true,
+      "path": "results/validation/tpwrs_case_evidence_matrix.md",
+      "role": "authoritative bounded case-evidence matrix",
+      "sha256": "913f63ca29a7cfed9f5e3c2aff1e23dd7b2285f65731ebc4a5107fe15804f309"
+    },
+    {
+      "claim_tier": "REVISION_AUDIT",
+      "evidence_id": "D19e",
+      "expected_sha256": "ab76fdca6c965b01779f5a21bb78d55f1773903e7265ae3d491d50750ca5df41",
+      "hash_verified": true,
+      "path": "results/validation/trans_readiness_audit.md",
+      "role": "bounded technical readiness report",
+      "sha256": "ab76fdca6c965b01779f5a21bb78d55f1773903e7265ae3d491d50750ca5df41"
+    },
+    {
+      "claim_tier": "REVISION_AUDIT",
+      "evidence_id": "D19f",
+      "expected_sha256": "6d04c1636bd7657e667735e11b5bed4129532e125b1ea9a5c56b496b80e32962",
+      "hash_verified": true,
+      "path": "results/validation/claim_integrity_audit.md",
+      "role": "Revision-3 manuscript claim gate",
+      "sha256": "6d04c1636bd7657e667735e11b5bed4129532e125b1ea9a5c56b496b80e32962"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D19g",
+      "expected_sha256": "3a6d77ebd952663de2f88cdb7082c7c465acee5cb7df588439ed9d50ae91847d",
+      "hash_verified": true,
+      "path": "docs/current_mathematical_model.md",
+      "role": "current mathematical model and extended-value recourse boundary",
+      "sha256": "3a6d77ebd952663de2f88cdb7082c7c465acee5cb7df588439ed9d50ae91847d"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D19h",
+      "expected_sha256": "ee0f06f333fa35e267774d7c1858f7a3e73cd10b93cd41ab3b7a1a1802402287",
+      "hash_verified": true,
+      "path": "docs/project_log/2026-07-06-evidence-and-roadmap.md",
+      "role": "chronological experiment and decision ledger",
+      "sha256": "ee0f06f333fa35e267774d7c1858f7a3e73cd10b93cd41ab3b7a1a1802402287"
+    },
+    {
+      "claim_tier": "AUDIT_SOURCE",
+      "evidence_id": "S19a",
+      "expected_sha256": "e04fc5ff08c5c841c9eede9c0f50775035a388e03897cff851977db42dce09f3",
+      "hash_verified": true,
+      "path": "src/pst_decomp/readiness.py",
+      "role": "structured readiness evaluator",
+      "sha256": "e04fc5ff08c5c841c9eede9c0f50775035a388e03897cff851977db42dce09f3"
+    },
+    {
+      "claim_tier": "AUDIT_SOURCE",
+      "evidence_id": "S19b",
+      "expected_sha256": "b7efc0db9f4e0edbf748e56c5f74f48aae796913d83a04d8650864be18e63037",
+      "hash_verified": true,
+      "path": "src/pst_decomp/readiness_registry.py",
+      "role": "Revision-3 readiness registry composition",
+      "sha256": "b7efc0db9f4e0edbf748e56c5f74f48aae796913d83a04d8650864be18e63037"
+    },
+    {
+      "claim_tier": "AUDIT_SOURCE",
+      "evidence_id": "S19c",
+      "expected_sha256": "d62b6ca18e5a5627e72b79ede5cb1577fae380d9c178841d5ea810fe949065f2",
+      "hash_verified": true,
+      "path": "src/pst_decomp/readiness_registry_revision3.py",
+      "role": "Revision-3 evidence bindings and accepted statuses",
+      "sha256": "d62b6ca18e5a5627e72b79ede5cb1577fae380d9c178841d5ea810fe949065f2"
+    },
+    {
+      "claim_tier": "AUDIT_SOURCE",
+      "evidence_id": "S19d",
+      "expected_sha256": "91595b1e4bb28eca4fc700a357a1181b4f7ba1ee542fd42dfc46c7e13594e9db",
+      "hash_verified": true,
+      "path": "src/pst_decomp/readiness_registry_types.py",
+      "role": "structured evidence specification",
+      "sha256": "91595b1e4bb28eca4fc700a357a1181b4f7ba1ee542fd42dfc46c7e13594e9db"
+    },
+    {
+      "claim_tier": "AUDIT_SOURCE",
+      "evidence_id": "S19e",
+      "expected_sha256": "71d0a876bf2170b836f7db2e764c0e19e300fbd1bfaeae79d9427c735f65b56a",
+      "hash_verified": true,
+      "path": "src/pst_decomp/claim_integrity.py",
+      "role": "Revision-3 artifact and manuscript claim gate",
+      "sha256": "71d0a876bf2170b836f7db2e764c0e19e300fbd1bfaeae79d9427c735f65b56a"
+    },
+    {
+      "claim_tier": "TEST_SOURCE",
+      "evidence_id": "T19a",
+      "expected_sha256": "68c68944f6b34491d36e06c7f9558249ca9691a9b173c99e8d1e892042d57645",
+      "hash_verified": true,
+      "path": "tests/test_readiness.py",
+      "role": "structured readiness regression tests",
+      "sha256": "68c68944f6b34491d36e06c7f9558249ca9691a9b173c99e8d1e892042d57645"
+    },
+    {
+      "claim_tier": "TEST_SOURCE",
+      "evidence_id": "T19b",
+      "expected_sha256": "89a1190120ae2be312d1e44cc4727ee24287afd410776b469f66549630dc67eb",
+      "hash_verified": true,
+      "path": "tests/test_claim_integrity.py",
+      "role": "Revision-3 claim-gate regression tests",
+      "sha256": "89a1190120ae2be312d1e44cc4727ee24287afd410776b469f66549630dc67eb"
+    },
+    {
+      "claim_tier": "TEST_SOURCE",
+      "evidence_id": "T19c",
+      "expected_sha256": "e11209e861c29240722536862e3815f54034407466c906d80eb14d9a8223e0be",
+      "hash_verified": true,
+      "path": "tests/test_tpwrs_revision3_claim_integrity.py",
+      "role": "manuscript-to-E19 regression tests",
+      "sha256": "e11209e861c29240722536862e3815f54034407466c906d80eb14d9a8223e0be"
+    },
+    {
+      "claim_tier": "TEST_SOURCE",
+      "evidence_id": "T19d",
+      "expected_sha256": "5e806e148d80e2c79c0a76824fe50f929274c6245319c451d0fe1f15d10441b1",
+      "hash_verified": true,
+      "path": "tests/test_case14_13tap_zero_infeasible_restoration_formal_artifact.py",
+      "role": "formal gate artifact regression tests",
+      "sha256": "5e806e148d80e2c79c0a76824fe50f929274c6245319c451d0fe1f15d10441b1"
+    },
+    {
+      "claim_tier": "TEST_SOURCE",
+      "evidence_id": "T19e",
+      "expected_sha256": "7a625778dc1c913bd113ee95434dc0e9b5f513ea7bfe82e553170bc4271564c5",
+      "hash_verified": true,
+      "path": "tests/test_case14_13tap_zero_infeasible_restoration_m_artifact.py",
+      "role": "formal M artifact regression tests",
+      "sha256": "7a625778dc1c913bd113ee95434dc0e9b5f513ea7bfe82e553170bc4271564c5"
+    }
+  ]
+}
