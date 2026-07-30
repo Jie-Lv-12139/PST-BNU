@@ -1,0 +1,154 @@
+{
+  "schema_version": "case118_full13_m_trajectory_gate_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAJECTORY_GATE",
+  "frozen_git_commit": "6a2fee71578ca851e2bfc31a900b115e88d5f246",
+  "research_question": "Does one fixed 1800-second unchanged-V4 M trajectory on the official case118 four-PST thirteen-position domain create a complete strict Luo and integrated Kocuk-Luo cut chain and reduce the certified interval enough to justify a formal certificate run?",
+  "scientific_role": {
+    "primary_risk_addressed": "network-scale closure beyond 57 buses",
+    "why_this_route_is_distinct_from_the_sparse_no_go": "the sparse gate tested only the physical set {-6,0,+6} degrees and failed its nonzero-value admission; this route retains all thirteen pre-existing one-degree positions and does not change or reinterpret the sparse gate",
+    "positive_prior": {
+      "pre_existing_B2_gap_percent": 0.41127881694294777,
+      "pre_existing_B2_nonzero_tap": [
+        -6,
+        4,
+        -6,
+        -3
+      ],
+      "pre_existing_300s_M_gap_percent": 3.8422044141907947,
+      "pre_existing_300s_M_oracle_count": 1,
+      "interpretation": "The direct comparator already gives a physical nonzero sub-percent interval, while the old M budget ended before its first CGLP; a bounded V4 trajectory is therefore informative rather than blind."
+    },
+    "training_only": true,
+    "not_a_closure_claim": true,
+    "not_a_formal_run": true
+  },
+  "case": {
+    "case": "pglib_opf_case118_ieee",
+    "pst_count": 4,
+    "pst_branch_indices": [
+      105,
+      162,
+      104,
+      154
+    ],
+    "placement_reference_path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "all_psts_on_cycles": true,
+    "tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tap_step_degrees": 1.0,
+    "cartesian_size_metadata_only": 28561,
+    "direct_tap_cost": 0.0,
+    "scenario_count": 1,
+    "total_variation_radius": 0.0
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "luo_wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate_in_gate": false,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 1,
+    "scenario_parallel_backend": "sequential",
+    "ac_solver_threads_per_worker": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "leaf_artificial_penalty": 1000000.0,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "no_new_selector_fallback_or_hybrid": true,
+    "optional_reference_failures_are_diagnostic": true
+  },
+  "decision_thresholds": {
+    "maximum_gap_percent": 2.5,
+    "minimum_lower_bound": 95000.0,
+    "minimum_cglp_cut_count": 1,
+    "required_missing_dual_leaf_count": 0,
+    "maximum_combined_access_fraction": 0.5,
+    "required_strict_luo_status": "PASS",
+    "required_integrated_kocuk_luo_status": "PASS",
+    "required_nonzero_selected_tap": true,
+    "required_original_ac_physics": true,
+    "required_worker_failure_count": 0,
+    "required_master_model_build_count_at_most": 1
+  },
+  "decision_rule": {
+    "GO_FORMAL_M_PREREGISTRATION": "All trajectory checks pass. Release only a separate immutable formal M registration with a 1% target, a final branching certificate, selected-tap original-AC audit, unchanged V4 controls, and no B2 or trajectory input.",
+    "NO_GO": "Any trajectory check fails. Freeze the complete case118 direction; do not extend this run, weaken thresholds, change transfer families, inject B2, or launch a formal M, B2, or finalizer."
+  },
+  "information_firewall": {
+    "active_m_reads_only_public_case_domain_and_placement": true,
+    "active_m_reads_old_B2_payload": false,
+    "active_m_reads_old_M_payload": false,
+    "active_m_reads_sparse_gate_payload": false,
+    "active_m_reads_screened_tap_or_objective": false,
+    "active_m_reads_truth_or_bound": false,
+    "active_m_uses_candidate_warm_start": false,
+    "active_m_initializes_only_at_zero": true,
+    "cartesian_domain_may_be_materialized": false,
+    "formal_m_may_read_trajectory_result": false,
+    "formal_m_may_use_trajectory_tap_or_state": false,
+    "claim_status": "PARTIAL_NOT_COMPLETE"
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+      "role": "unchanged official network and active M input"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+      "sha256": "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda",
+      "role": "pre-existing placement input; branch indices only"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json",
+      "sha256": "5246c98ce80646df10c27d46b5223645b7f6e7f5d2ee523102622e6dd699c58b",
+      "role": "hash-only positive-prior provenance; payload is not passed to active M"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-m-strict-budget25-rho25-300s.json",
+      "sha256": "fedaf0885647b22b4205e45bab919e5d35c9fc703799c30c5415291ec48009b3",
+      "role": "hash-only trajectory prior; payload is not passed to active M"
+    },
+    {
+      "path": "results/experiments/case118_three_level_scale_gate_v1.json",
+      "sha256": "a62bb1c119eb508cd73ef4b952129db344b5193b8c37d3e52f138212a5ad0dfd",
+      "role": "hash-only proof that the distinct sparse route remains NO_GO"
+    },
+    {
+      "path": "experiments/run_case118_full13_m_trajectory_gate.py",
+      "sha256": "71e358752c1d3f9d652547924e30cd0b5b077f0958d19fa0651da419d1314a11",
+      "role": "frozen trajectory runner"
+    }
+  ]
+}
