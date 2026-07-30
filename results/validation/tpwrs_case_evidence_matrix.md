@@ -16,7 +16,7 @@ oracle is never promoted to end-to-end closure.
 | Realistic-range deterministic value | case30, 2 PST x 13 positions, 2.5 degrees | `(4,0)` = `(10,0)` degrees, `>5%` original-AC value, strict/integrated/branching/AC/nonenumeration | Independent B2 is partial | 39 of 169 | COMPLETE CORE; B2 PARTIAL |
 | Realistic-range robust core | case30, 2 PST x 13 positions, 4 scenarios, TV `0.1` | Interval `[6721.1956203,6721.1958160]`, strict Luo, integrated Kocuk-Luo, branching, AC, zero missing leaves | Fresh robust zero-benefit and B2 are not claimed | 38 of 169 | COMPLETE CORE |
 | Four-PST realistic-range boundary | case14, 4 PST x 13 positions, zero infeasible in one enforced scenario | Original-AC restoration, far-tap physics, early-tap dominance, 1067-anchor factorized structure | Third strict root dual gap is `2.183e-4 > 1e-4` | 1067 anchors below 28561 combinations | PARTIAL / NO-GO |
-| Large-network boundary | case118, 4 PST x 13 positions, 1 degree | B2 reaches `0.411%`; M reaches `3.842%` in 300 s | No strict/integrated/final certificate | 1 M tap in the fixed budget | PARTIAL |
+| Large-network boundary | case118, 4 PST x 13 positions, 1 degree | In 1800 s, strict Luo and integrated Kocuk-Luo PASS with 74 CGLPs, 8 dual-backed leaves, zero missing leaves, and physical nonzero AC | Gap is `4.030%`; no final branching certificate or formal closure | 5 full oracles and 10 combined touches of 28561 | PARTIAL / NO-GO |
 | Large-network sparse-domain gate | case118, 4 PST x 3 sparse levels at `-6/0/+6` degrees | All 13 factorized root cuts satisfy the existing absolute-or-relative dual rule | No preregistered nonzero AC point improves zero; root-to-best-nonzero AC interval is `5.1475%` | 13 root anchors below 81 combinations; no master call | PARTIAL / NO-GO |
 
 ## Claim coverage
@@ -33,8 +33,10 @@ oracle is never promoted to end-to-end closure.
 
 ## Risk ranking and next experiment
 
-1. **Primary risk: network scale.** The largest complete strict/integrated row
-   has 57 buses. This is the most direct remaining reviewer objection.
+1. **Primary risk: network scale.** The 118-bus trajectory now proves that the
+   strict/integrated chain executes without Cartesian expansion, but the
+   certified interval remains `4.030%` and has no final branching
+   certificate. The largest complete row therefore remains 57 buses.
 2. **Secondary risk: four PST x 13 positions in one row.** The two factors are
    already separately closed by case14/case57 and case30. The failed case14
    strict root is a useful numerical boundary, not the best place for more
@@ -56,6 +58,16 @@ than the 118-bus factorized conic root. Any further scale experiment must be a
 separately preregistered route with its own scientific rationale; it may not
 reinterpret this gate as a pass.
 
+A separate full 13-position trajectory then exercised the actual V4 M path
+for 1800 seconds. It selected the physical nonzero vector
+`(-6,-6,6,-6)`, formed 74 CGLP cuts from complete dual frontiers, passed
+strict Luo and integrated Kocuk-Luo, and touched only 10 of 28,561 vectors.
+Its interval `[94660.6918,98635.6693]` is `4.030%`, below neither the
+registered `2.5%` trajectory gate nor the `95000` lower-bound gate. No final
+branching certificate was requested in this training run. The full case118
+route is therefore frozen `PARTIAL / NO_GO`; a longer formal M is not
+released.
+
 ## Artifact authority
 
 - `results/validation/theory_mainline_pst_closure.md`
@@ -72,3 +84,5 @@ reinterpret this gate as a pass.
 - `results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-m-strict-budget25-rho25-300s.json`
 - `results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json`
 - `results/experiments/case118_three_level_scale_gate_v1.json`
+- `results/experiments/case118_full13_m_trajectory_gate_v1.json`
+- `results/experiments/case118_full13_m_trajectory_benchmark_v1.json`

@@ -7743,3 +7743,59 @@ U_{\mathrm{nz}}=98376.8109378>U_0=97213.6073951,
 so the observed improvement is \(-1.1965\%\), while the root-to-nonzero
 interval is \(5.1475\%\). The frozen status is `PARTIAL / NO_GO`; no master,
 B2, finalizer, or sparse-domain scale closure follows.
+
+## Case118 full-domain trajectory gate
+
+The distinct full-domain scale route restores all thirteen one-degree
+positions:
+\[
+\mathcal K_d=\{-6,-5,\ldots,5,6\},\quad d=1,\ldots,4,\qquad
+|\mathcal K|=13^4=28561.
+\]
+The active M model remains the unchanged factorized V4 construction with 52
+one-hot binaries, order-one perspective and fractional anchors, Gurobi-native
+ordinary OBBT, Clarabel Kocuk/leaf/CGLP solves, full inherited-partition
+transfer, and zero direct tap cost. The gate uses one deterministic scenario,
+an 1800-second main budget, a one-percent solver target, 31 spatial nodes,
+and zero-tap-first initialization. It deliberately omits a final branching
+certificate because its role is only to decide whether a longer formal run
+has sufficient prior support.
+
+The trajectory admission conditions include
+\[
+\frac{U-L}{|U|}\le0.025,\qquad L\ge95000,
+\]
+strict Luo and integrated Kocuk--Luo `PASS`, at least one complete CGLP,
+zero missing dual leaves, original-AC physics, a nonzero selected tap, and
+factorized access at no more than half of the analytical product.
+
+The executed path selects
+\[
+k=(-6,-6,6,-6)
+\]
+and returns
+\[
+L=94660.6917638,\qquad
+U=98635.6693312,\qquad
+\frac{U-L}{U}=4.02996\%.
+\]
+It produces 74 CGLP cuts, 8 dual-backed leaves, zero missing leaves, 848
+parametric OBBT rows, and 4490 cycle cuts. Strict Luo and integrated
+Kocuk--Luo both pass. The selected original-AC point has balance residual
+\(7.86\times10^{-11}\) and zero limit violation. Only 5 complete oracle
+vectors and 10 combined oracle/reference vectors are touched, i.e.,
+\(10/28561=0.0350\%\).
+
+The gap and lower-bound gates fail, and no final branching certificate is
+available. One optional partition reference, five ordinary OBBT attempts, and
+one selected-perspective attempt also fail within the fixed budget, without
+invalidating the accepted strict dual frontiers. The immutable status is
+`PARTIAL / NO_GO`; no longer formal case118 run, B2 rerun, or finalizer is
+released.
+
+The result artifact also records an extra diagnostic named `master_reused`
+as false because it compares logical-solve and low-level reoptimization
+counts that need not be ordered. The preregistered persistence requirement is
+the model-build count, which is exactly one and therefore passes. This
+diagnostic does not affect the `NO_GO` conclusion because both substantive
+trajectory inequalities fail.

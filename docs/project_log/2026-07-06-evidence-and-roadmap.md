@@ -9907,3 +9907,57 @@ large run for a valid decomposition.
   The result localizes the failure to the sparse physical domain, not to the
   factorized 118-bus root. Artifact SHA-256 is
   `a62bb1c119eb508cd73ef4b952129db344b5193b8c37d3e52f138212a5ad0dfd`.
+
+## 2026-07-30 Case118 Full-Domain Trajectory Preregistration
+
+- A distinct 1800-second gate restores the complete four-PST by 13-position
+  domain on the same official case118 placement. This is not a retry of the
+  sparse domain and does not reinterpret its `NO_GO`.
+- Positive prior is limited but concrete: the pre-existing B2 row reaches
+  `0.411%` at a physical nonzero tap, while the old 300-second M row ends at
+  `3.842%` after only one oracle and before any CGLP. The new gate therefore
+  asks whether unchanged V4 produces a complete strict cut chain and a
+  materially improving bound trajectory.
+- Passage requires strict and integrated `PASS`, at least one CGLP, zero
+  missing dual leaves, physical nonzero AC, no Cartesian expansion, lower
+  bound at least `95000`, and gap at most `2.5%`. A pass would release only a
+  separately frozen one-percent formal M with a final branching certificate.
+
+## 2026-07-30 Case118 Trajectory Execution Amendment
+
+- The first entry attempt stops before any solver, master, AC call, or output
+  because the resource API forbids combining `comparison_core_budget=4` with
+  explicit worker/backend/thread arguments.
+- The immutable V1 protocol and runner are retained. A V2 execution amendment
+  removes only the redundant explicit arguments. Existing resource logic
+  deterministically derives the same registered one sequential worker and
+  four AC threads from one active scenario and the four-core budget.
+- No model, domain, solver, cut family, tolerance, wall budget, firewall, or
+  decision gate changes.
+
+## 2026-07-30 Case118 Full-Domain Trajectory Result
+
+- The amended single execution finishes in `1802.86 s`. It selects the
+  physical nonzero tap `(-6,-6,6,-6)` with interval
+  `[94660.6917638,98635.6693312]`, or `4.02996%`.
+- The algorithmic chain is real rather than a root smoke test: strict Luo and
+  integrated Kocuk--Luo both pass; 74 CGLPs use 8 dual-backed leaves with zero
+  missing leaves; the selected AC residual is `7.86e-11` with zero limit
+  violation. It uses 5 complete oracle vectors and 10 combined vectors out
+  of 28,561.
+- The registered compute gate nevertheless fails because the gap exceeds
+  `2.5%` and the lower bound `94660.69` is below `95000`. No final branching
+  certificate was requested in this training trajectory. One optional
+  partition reference, five ordinary OBBT attempts, and one selected-
+  perspective attempt time out or fail, while accepted strict rows remain
+  complete.
+- The recorded `master_reused=false` is a nonbinding diagnostic caused by
+  comparing logical solves with lower-level reoptimizations. The binding
+  persistence condition, one master model build, passes. It does not change
+  the `NO_GO`, which already follows from both substantive bound gates.
+- The complete case118 direction is frozen without a longer formal run,
+  threshold weakening, B2 rerun, or finalizer. Gate/full/report SHA-256 values
+  are
+  `202b135d246689600dbbe2f550643a64363480bd918fa2b407ddaeef1405894d /
+  3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590 /
+  86dcddd9ac011b4b170dbaae11db3cc91d3b54413dfb761b88cb93e21bf9cf85`.

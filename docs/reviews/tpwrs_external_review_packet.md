@@ -24,8 +24,10 @@ stage receives globally valid cuts derived from selector-affine dualizations
 of covering Kocuk spatial AC leaves, convexified through a Luo--Mehrotra CGLP
 and aggregated across scenarios. Complete solver-backed closure is claimed on
 the theorem-bearing core cases and at declared one-percent case57 tolerances.
-Complete realistic-range 13-position closure, broad scalability, and universal
-speed superiority are not claimed.
+Complete two-PST 13-position closure is additionally claimed on case30 using
+a deterministic value certificate and a four-scenario strict/integrated core
+on the same physical setting. Four-PST 13-position closure, broad scalability,
+and universal speed superiority are not claimed.
 
 ## Recommended Reading Order
 
@@ -74,16 +76,18 @@ physics or hybrid master is part of the claimed method.
 
 ## Claim-Boundary Cross-Check
 
-The abstract (p. 1), contribution list (p. 2), experiment-scope discussion
-(p. 10), and conclusion (p. 11) use the same evidence boundary: complete
-Kocuk--Luo closure is claimed for the core case14 rows and declared-epsilon M
-closure for case57, whereas the 13-position case30 row is limited to far-tap
-AC feasibility, a `0.774%` M interval, strict/integrated PASS, certified
-zero-to-selected benefit, and factorized access.  The realistic-range
-benchmark row remains PARTIAL because reference-transfer failures prevent its
-aggregate method-status gate from passing; it also lacks B1/B2 and formal
-holdout closure. None claims broad large-network superiority, exact tap
-identity on case57, or globally certified held-out AC cost.
+The abstract, contribution list, experiment-scope discussion, and conclusion
+must use the same evidence boundary: complete Kocuk--Luo closure is claimed
+for the core case14 rows and declared-epsilon M closure for case57. On
+case30, deterministic profile A certifies a ten-degree zero-cost choice and
+more than five-percent original-AC value; the four-scenario row on the same
+case, placement, domain, and selected tap certifies strict Luo, integrated
+Kocuk--Luo, branching, original-AC physics, and 38/169 factorized access.
+No fresh robust zero-tap benefit or agreeing B2 comparator is inferred.
+Case118 supplies a strict/integrated 1800-second boundary at `4.030%`, not a
+complete large-network certificate. None claims four-PST 13-position closure,
+broad large-network superiority, exact tap identity on case57, or globally
+certified held-out AC cost.
 
 ## Certificate Chain to Challenge
 
@@ -115,7 +119,8 @@ identity on case57, or globally certified held-out AC cost.
 | Physical mechanism | `results/experiments/pglib_case14_pst4_physical_interpretation_v1.json` | The selected tap reduces active loss by `1.5337%` and objective by `1.9410` through loop-flow rerouting. Peak loading rises but remains within its rating, so peak-loading relief is explicitly not claimed. |
 | Additional network | `results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json` | The M row closes the declared 1% target at `0.5575%`, with strict/integrated/AC gates passing and three combined touches out of 81. The aggregate file remains PARTIAL because it does not provide B1 truth; exact tap identity is not claimed. |
 | Additional robust network | `results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json` | Three-scenario M closure passes at `0.5893%`; the independent B2 interval overlaps but its strict AC-status label is PARTIAL. |
-| Realistic PST range | `results/experiments/case30_13tap_transfer_reliability_m_continuation_v1.json` and `results/experiments/case30_13tap_original_ac_benefit_certificate_v1.json` | Two 13-position, `2.5`-degree PSTs select `(10,0)` degrees; M certifies a `0.774%` interval with strict Luo and integrated Kocuk--Luo PASS, original AC is physical, zero-to-selected improvement is `21.16%`, and 44/169 combined taps are touched. The aggregate benchmark remains PARTIAL because one partition-reference construction and two reference selections fail; B1/B2 and formal holdout closure are absent. |
+| Realistic PST range | `results/experiments/case30_13tap_publication_evidence_final_v1.json` | On one common case30 physical setting, deterministic profile A certifies a ten-degree zero-cost choice and more than five-percent original-AC value; the four-scenario robust row closes `[6721.1956203,6721.1958160]`, passes strict Luo, integrated Kocuk--Luo, branching and AC, and touches 38/169 vectors. Fresh robust zero-benefit and agreeing B2 are not claimed. |
+| Large-network boundary | `results/experiments/case118_full13_m_trajectory_gate_v1.json` | On case118 with four 13-position PSTs, the 1800-second M trajectory selects a physical nonzero tap, passes strict Luo and integrated Kocuk--Luo, forms 74 CGLPs with zero missing leaves, and touches 10/28561 vectors. Its `4.030%` interval and absent final branching certificate keep the row `PARTIAL / NO_GO`. |
 | Held-out policy value | `results/experiments/pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111.json` | On 36 disjoint test batches, the DRO policy's paired conditional-CVaR95 difference has mean `-0.08502` and 95% interval `[-0.08843,-0.08161]`, while mean cost rises `0.02779`. This is feasible-policy evidence, not globally certified out-of-sample AC cost. |
 
 ## Power-Systems Review Questions
@@ -130,8 +135,9 @@ identity on case57, or globally certified held-out AC cost.
    merely by an objective change?
 5. Are the controlled load-redistribution scenarios useful stress mechanisms
    despite not being calibrated utility forecasts?
-6. Is the 13-position case30 claim correctly limited to far-tap feasibility,
-   certified zero-to-selected benefit, and factorized access?
+6. Does the paired case30 evidence correctly separate deterministic
+   zero-to-selected value from four-scenario strict/integrated closure, without
+   transferring a fresh robust benefit or B2-agreement claim?
 7. Which single-period, base-topology assumptions most limit practical value,
    and are those limitations stated prominently enough?
 
@@ -195,3 +201,15 @@ before producing a usable four-PST mechanism. The common-P/Q, unchanged-network
 case14 13-position direction is therefore frozen `PARTIAL / NOT COMPLETE`; it
 must not replace the core three-position case14 evidence or be described as a
 realistic-range closure.
+
+Subsequent case30 work supersedes the old realistic-range boundary in this
+packet. The authoritative combined artifact is
+`results/experiments/case30_13tap_publication_evidence_final_v1.json` with
+status
+`PASS_CASE30_DETERMINISTIC_VALUE_AND_ROBUST_CORE__B2_PARTIAL`.
+
+The final case118 scale campaign remains development evidence. The sparse
+three-level gate is `NO_GO`; the distinct four-PST, 13-position trajectory
+passes strict Luo and integrated Kocuk--Luo but stops at `4.030%` without a
+final branching certificate. It is a useful large-network boundary, not
+closure, and does not release a longer formal run.
