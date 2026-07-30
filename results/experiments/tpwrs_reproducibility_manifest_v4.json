@@ -1,0 +1,143 @@
+{
+  "all_file_hashes_verified": true,
+  "base_revision3_files": [
+    {
+      "expected_sha256": "9df9e6c60334f6aea641d9b3da658267559099d6bf5283e21ef876e093325c19",
+      "observed_sha256": "9df9e6c60334f6aea641d9b3da658267559099d6bf5283e21ef876e093325c19",
+      "path": "results/experiments/tpwrs_reproducibility_manifest_v3.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "5ee96cc938660385a97e261b3880eb847a7bd499c8017faf295e44eab9af3eee",
+      "observed_sha256": "5ee96cc938660385a97e261b3880eb847a7bd499c8017faf295e44eab9af3eee",
+      "path": "results/experiments/tpwrs_reproducibility_manifest_v3.md",
+      "verified": true
+    }
+  ],
+  "claim_boundary": {
+    "may_claim": [
+      "complete solver-backed Kocuk-Luo theory mainline",
+      "complete full-rank case57 requested-epsilon rows",
+      "complete paired case30 two-PST thirteen-position core",
+      "bounded mechanistic case14 full-rank bridge NO-GO"
+    ],
+    "may_not_claim": [
+      "four-independent-PST thirteen-position closure",
+      "broad large-network closure",
+      "agreeing independent case30 B2",
+      "universal impossibility for case14 load design",
+      "project submission metadata completion"
+    ]
+  },
+  "evidence_files": [
+    {
+      "expected_sha256": "67e45d76513b599eaa4e591f81d6a445d39a37b432d765498339ed6c46049f1b",
+      "observed_sha256": "67e45d76513b599eaa4e591f81d6a445d39a37b432d765498339ed6c46049f1b",
+      "path": "results/validation/pst_cycle_identifiability_audit.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "51a7d9fe383237f6ae711c2d2e947529667592a85db1ce1124de7176a164f4e3",
+      "observed_sha256": "51a7d9fe383237f6ae711c2d2e947529667592a85db1ce1124de7176a164f4e3",
+      "path": "results/experiments/case14_pst3_13tap_bridge_compatibility_training_v1.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "2c9006e21df614d5c7bc0e1c96cf88f0e2a9942b3f7cf9a4b84c31c82977ae6e",
+      "observed_sha256": "2c9006e21df614d5c7bc0e1c96cf88f0e2a9942b3f7cf9a4b84c31c82977ae6e",
+      "path": "results/experiments/case14_pst3_13tap_bridge_compatibility_training_v2.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "b824d9d32b5bcfea2d3f835ef15548ecd9dca0eb1509b7f362a0919515026670",
+      "observed_sha256": "b824d9d32b5bcfea2d3f835ef15548ecd9dca0eb1509b7f362a0919515026670",
+      "path": "results/experiments/case14_pst3_13tap_base_root_placement_training_v1.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "838a98e76181e305e1dea25d8fc1e3f35cb108a6419c93faef3f938ab8a65e82",
+      "observed_sha256": "838a98e76181e305e1dea25d8fc1e3f35cb108a6419c93faef3f938ab8a65e82",
+      "path": "results/experiments/case14_pst3_13tap_greedy_congestion_dc_training_v1.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "dd3376c9cef69817ee78fc4f7785a89251c383b04cc9cf9950cbfbc4352efa46",
+      "observed_sha256": "dd3376c9cef69817ee78fc4f7785a89251c383b04cc9cf9950cbfbc4352efa46",
+      "path": "results/experiments/case14_pst3_13tap_root_aligned_ac_training_v1.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "a90462e1f370f85f5cdc9e582861b865078581a517149917d657d52617ffc393",
+      "observed_sha256": "a90462e1f370f85f5cdc9e582861b865078581a517149917d657d52617ffc393",
+      "path": "results/experiments/case30_13tap_publication_evidence_final_v1.json",
+      "verified": true
+    },
+    {
+      "expected_sha256": "38a256b25c0bd647a30ff799b8b2d3cec8ee6c6d30c76630b36dd3720ea4bee9",
+      "observed_sha256": "38a256b25c0bd647a30ff799b8b2d3cec8ee6c6d30c76630b36dd3720ea4bee9",
+      "path": "results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json",
+      "verified": true
+    }
+  ],
+  "evidence_freeze_commit": "d4641e30829397e39d88b936d4212818ff4fca68",
+  "generated_at_utc": "2026-07-31T16:00:00Z",
+  "positive_backbone": {
+    "case14_three_level": "COMPLETE",
+    "case30_realistic_range": "COMPLETE_CORE",
+    "case57_full_rank_requested_epsilon": "COMPLETE",
+    "theory_mainline": "COMPLETE"
+  },
+  "revision4_boundaries": {
+    "case118_large_network": "PARTIAL_NO_GO",
+    "case14_four_selector_thirteen_position": "PARTIAL_NO_GO",
+    "case14_full_rank_three_pst_bridge": "PARTIAL_NO_GO",
+    "case30_independent_b2": "PARTIAL_NUMERIC_ERROR"
+  },
+  "schema_version": "tpwrs_reproducibility_manifest_v4_extension",
+  "semantic_checks": {
+    "all_cycle_dc_route_has_zero_signal": true,
+    "bridge_v1_strict_but_ac_disjoint": true,
+    "bridge_v2_strict_but_ac_disjoint": true,
+    "cycle_identifiability_pass": true,
+    "evidence_matrix_no_longer_authorizes_bridge": true,
+    "manuscript_keeps_bounded_no_go_language": true,
+    "mathematical_model_resolves_bridge": true,
+    "new_placement_resolves_base_geometry_not_value": true,
+    "positive_case30_backbone_preserved": true,
+    "positive_case57_backbone_preserved": true,
+    "root_aligned_ac_route_is_strict_but_disjoint": true
+  },
+  "status": "PASS_REVISION4_CASE_EVIDENCE_FREEZE__SUBMISSION_METADATA_PENDING",
+  "support_files": [
+    {
+      "evidence_freeze_commit": "d4641e30829397e39d88b936d4212818ff4fca68",
+      "matches_evidence_freeze_commit": true,
+      "path": "docs/current_mathematical_model.md",
+      "sha256": "6c4d3369a7419711139b74c3e2308f74eaa00a3a2b1d6fcdf02a0094be9b724d"
+    },
+    {
+      "evidence_freeze_commit": "d4641e30829397e39d88b936d4212818ff4fca68",
+      "matches_evidence_freeze_commit": true,
+      "path": "docs/project_log/2026-07-06-evidence-and-roadmap.md",
+      "sha256": "659b93f2d67cfa046523cdcb3c64069048a01ce28ac655f077e759bf61f58d38"
+    },
+    {
+      "evidence_freeze_commit": "d4641e30829397e39d88b936d4212818ff4fca68",
+      "matches_evidence_freeze_commit": true,
+      "path": "manuscript/pst_kocuk_luo_tpwrs_draft.tex",
+      "sha256": "c9cd3176b4143c7c47f4882e7c628cf034c8633fddc14cfb316dc55d84f38df6"
+    },
+    {
+      "evidence_freeze_commit": "d4641e30829397e39d88b936d4212818ff4fca68",
+      "matches_evidence_freeze_commit": true,
+      "path": "manuscript/revision_v4_log.md",
+      "sha256": "b17263d7cdf03b3feefdc7568e2e1636fbce971855484f2e9677b201132ac9a5"
+    },
+    {
+      "evidence_freeze_commit": "d4641e30829397e39d88b936d4212818ff4fca68",
+      "matches_evidence_freeze_commit": true,
+      "path": "results/validation/tpwrs_case_evidence_matrix.md",
+      "sha256": "2cd7cb914e228c7cf52d3e98a92490199348c1bd239273312fd6f17cd3955050"
+    }
+  ]
+}
