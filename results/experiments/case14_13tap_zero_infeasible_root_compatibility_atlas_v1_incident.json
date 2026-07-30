@@ -1,0 +1,35 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_root_compatibility_atlas_v1_incident",
+  "status": "EXECUTION_INCIDENT_NO_SCIENTIFIC_RESULT",
+  "registered_protocol_commit": "32df1b4",
+  "command": "PYTHONPATH=src:. .venv/bin/python experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas.py --workers 4",
+  "result_artifact_created": false,
+  "failure_stage": "first strict root conversion into the diagnostic persistent factorized master",
+  "failure_type": "Exception",
+  "failure_message": "Error adding constraint to the model.",
+  "scientific_interpretation": "None. The root atlas completed enough work to encounter a strict root, but the process terminated before freezing the atlas or opening ranked AC labels. This is neither GO nor NO_GO.",
+  "diagnosis": {
+    "selected_diagnostic_weight": 0.4,
+    "unchanged_root_status": "PASS",
+    "unchanged_root_anchor_count": 53,
+    "unchanged_root_cut_count": 53,
+    "unchanged_root_max_dual_objective_gap": 1.549855551274959e-05,
+    "all_raw_values_finite": true,
+    "maximum_raw_absolute_value": 2408.7377286323594,
+    "fault": "The V1 training helper directly wrapped perspective rows as MatpowerMasterCut objects instead of using the production deterministic Luo aggregation path.",
+    "production_path_check": {
+      "function": "pst_decomp.matpower_luo._initial_master_cuts",
+      "persistent_master_status": "optimal",
+      "first_nonzero_tap_after_excluding_zero": [
+        0,
+        0,
+        -6,
+        0
+      ],
+      "lower_bound": 2407.199065888735,
+      "maximum_cut_violation": 0.0
+    }
+  },
+  "allowed_correction": "A separately preregistered V2 may rerun the unchanged atlas and replace only the diagnostic direct row wrapper with the already validated production _initial_master_cuts aggregation. It may not alter profiles, root anchors, thresholds, tap ranking rule, AC gates, solver ownership, or information firewall.",
+  "claim_status": "PARTIAL_NOT_COMPLETE"
+}

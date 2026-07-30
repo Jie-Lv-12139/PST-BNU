@@ -10225,3 +10225,19 @@ large run for a valid decomposition.
 - The model, thresholds, solver ownership, four-PST 13-position domain, and
   zero tap cost are unchanged. Six combined protocol tests pass. Status
   remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Root Atlas Execution Amendment
+
+- V1 terminates after the roots and before ranked AC while adding the first
+  strict root to its diagnostic persistent master. It writes no result
+  artifact, so the incident is neither GO nor NO-GO.
+- Diagnosis at `w=0.40` confirms a strict unchanged root: 53/53 cuts and
+  maximum dual gap `1.54986e-5`. Every raw value is finite and moderately
+  scaled. The defect is the training runner's direct row wrapper.
+- The existing production `_initial_master_cuts` path accepts the same root,
+  solves the persistent master optimally, selects `(0,0,-6,0)` after excluding
+  zero, and reports zero cut violation.
+- V1 and its incident remain immutable. A separately frozen V2 reruns the
+  complete atlas and substitutes only the production deterministic Luo
+  aggregation. Profiles, roots, gates, thresholds, AC protocol, solvers, and
+  firewalls are unchanged. Nine combined protocol tests pass before rerun.

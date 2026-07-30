@@ -1,0 +1,56 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_root_compatibility_atlas_v2_preregistration",
+  "status": "FROZEN_BEFORE_ROOT_ATLAS_V2",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "inherited_protocol": {
+    "path": "experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_preregistration.json",
+    "sha256": "1d42e97796d54492c38db6268238f24bd647905ca6d2dc04953b5fc2b79a9868",
+    "all_profiles_gates_thresholds_solvers_and_firewalls_unchanged": true
+  },
+  "incident": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_v1_incident.json",
+    "sha256": "641803a36d18cc4e6c6217b0f27fe4e9b91ad179c9a48e9215b86a8ef2c23914",
+    "v1_result_artifact_created": false,
+    "scientific_decision_from_v1": "NONE"
+  },
+  "correction_scope": {
+    "old_diagnostic_conversion": "Directly wrap perspective rows as MatpowerMasterCut objects.",
+    "new_conversion": "Use pst_decomp.matpower_luo._initial_master_cuts with one deterministic scenario, nominal probability 1, and total-variation radius 0.",
+    "production_path_already_used_by_M": true,
+    "changes_Kocuk_or_Luo_mathematics": false,
+    "changes_any_root_or_AC_gate": false,
+    "changes_solver_or_numerical_profile": false,
+    "changes_case_data_or_taps": false,
+    "reruns_complete_atlas_because_v1_wrote_no_checkpoint": true
+  },
+  "output": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_training_v2.json",
+    "overwrite_allowed": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas_v2.py",
+      "sha256": "bf8509b4f896e4a747989c456aaeea9276f57c498cf280c4a982be944a97d207"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas.py",
+      "sha256": "0dbab1738bea00e156e0c4b0069d71a8b62fd7c5227c697f402e2027da405d98"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_preregistration.json",
+      "sha256": "1d42e97796d54492c38db6268238f24bd647905ca6d2dc04953b5fc2b79a9868"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_v1_incident.json",
+      "sha256": "641803a36d18cc4e6c6217b0f27fe4e9b91ad179c9a48e9215b86a8ef2c23914"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    }
+  ]
+}

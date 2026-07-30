@@ -7979,3 +7979,22 @@ AC-blind root-master ranks. If \(\mathcal W_S=\varnothing\), the atlas stops
 without any AC call. If the ranked physical gate fails, it also stops without
 formal scenarios or M. This separates a local root warning from interval-wide
 incompatibility without a solver fallback or threshold change.
+
+The first atlas execution has no scientific decision because its diagnostic
+ranker directly wrapped perspective rows instead of using the deterministic
+Luo aggregation used by M. At \(w=0.40\), the unchanged root itself is strict:
+\[
+n_{\mathrm{cut}}=53,\qquad
+g_{\max}^{\mathrm{dual}}=1.54986\times10^{-5}.
+\]
+The direct wrapper fails while adding its first HiGHS constraint. With the
+production map
+\[
+\mathcal C^{(1)}
+=\operatorname{InitialMasterCuts}
+(\{\text{perspective rows}\},p_1=1,\rho=0),
+\]
+the same persistent master is optimal, selects \((0,0,-6,0)\) after excluding
+zero, and has zero cut violation. A frozen V2 reruns the original atlas with
+only this production conversion substituted. It changes no root, profile,
+gate, threshold, solver, or mathematical row.
