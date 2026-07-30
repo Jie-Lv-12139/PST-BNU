@@ -7945,3 +7945,18 @@ preregistered held-out factor-only formal scenario and unchanged original-AC
 and order-two gates. Screened taps, ranks, objectives, bounds, states, and
 cuts cannot enter M. Kocuk, Luo, CGLP, the master, solver ownership, network
 data, costs, topology, and zero PST direct cost are unchanged.
+
+The frozen execution locates the intended physical transition:
+\[
+w=0.30:\ 0\in\mathcal Y_F,\qquad
+w=0.35:\ 0\notin\mathcal Y_F,\quad k^F\in\mathcal Y_F.
+\]
+At \(w=0.35\), the sentinel loading is \(83.8103\%\). The order-one root
+forms all 53 cuts on 52 selectors, but its maximum audited dual objective gap
+is
+\[
+2.18618\times10^{-4}>10^{-4}.
+\]
+The preregistered strict-root condition therefore fails before root-ranked AC
+labels are opened. No rank, tap truth, objective, state, M, B2, or finalizer
+is released. The result is `PARTIAL / NO_GO`, not a case14 closure.

@@ -10193,3 +10193,19 @@ large run for a valid decomposition.
   `experiments/case14_13tap_zero_infeasible_root_order_boundary_preregistration.json`;
   all three protocol tests pass. Status remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 New Case14 Root-Order Screen Result
+
+- All 42 boundary AC calls resolve with zero worker failures in a total
+  `57.73 s` run. Zero is physical through interpolation weight `0.30` and
+  terminates exactly `INFEASIBLE` from `0.35` onward. The ten-degree sentinel
+  remains physical throughout; at the retained `0.35` row its maximum loading
+  is `83.8103%`.
+- The unchanged order-one root forms exactly 53 cuts on four 13-level blocks,
+  but returns `SOLVER_WARNING`: maximum audited dual objective gap is
+  `2.18618e-4`, above the frozen `1e-4` gate.
+- The runner therefore does not construct or AC-test the 32 root-ranked taps.
+  This is the intended firewall and stop rule, not missing data. No formal
+  scenario, M, B2, or finalizer is authorized.
+- Status is `NO_GO / PARTIAL`. Result SHA-256 is
+  `3220fa4bb85c7986bf2fa5b895690d38705e1d2102d2fce0ab30b0f1d3e04232`.
