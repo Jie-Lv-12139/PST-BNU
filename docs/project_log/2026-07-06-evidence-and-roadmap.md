@@ -10840,3 +10840,23 @@ large run for a valid decomposition.
   scaling. It must remain a training-only gate and cannot alter the frozen
   Kocuk-Luo solver architecture. Result SHA-256 is
   `838a98e7...a65e82`.
+
+## 2026-07-31 Case14 Root-Aligned AC Gate Preregistration
+
+- The next gate does not invent another load family. It reuses only the
+  factor direction from the frozen high-contrast case14 row that measured
+  `5.313%` original-AC value, while discarding its old taps, objectives,
+  states, bounds, roots, and cuts.
+- The factor is paired with `(0,8,12)`, the new cycle-rank-three placement
+  whose eight base-load production-root ranks were all original-AC physical.
+  Five fixed continuation weights from `0.85` through `1.005` test whether
+  removing the fourth gauge-redundant selector makes the known AC mechanism
+  compatible with the unchanged order-one Clarabel root.
+- Each strict root contributes only its first 12 AC-blind master ranks plus
+  zero, for at most 200 conic anchors and 65 one-thread Gurobi AC calls. The
+  2197-point product is metadata only and is never constructed.
+- GO requires a strict dual audit, early and broad multi-active far physical
+  ranks, at least 75-percent loading, root gap at most 45 percent, and either
+  five-percent value over physical zero or exact-zero-infeasible restoration.
+  GO releases only a separate independent formal-factor preregistration, not
+  M. Runner SHA-256 is `c76d6282...39f96`.
