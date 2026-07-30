@@ -10368,3 +10368,26 @@ large run for a valid decomposition.
   formal scenario and unchanged AC/root gate. M, B2, and finalization remain
   forbidden at this stage. Seven protocol tests pass; status is
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Zero-Infeasible Root-Placement Result
+
+- Both alternative placements produce strict 53-cut order-one roots in about
+  19 seconds each. Maximum dual-objective gaps are `1.8094e-5` for
+  `(0,2,5,9)` and `1.9197e-6` for `(0,7,11,14)`.
+- Placement `(0,2,5,9)` breaks the diagnosed root/physics basin mismatch.
+  Zero is exact AC-infeasible, rank 4 is the first physical far tap, and 6 of
+  24 AC-blind root ranks are physical far taps. The best is `(2,-6,6,1)` at
+  objective `3273.8871`, AC gap `0.3284%`, and `95.079%` maximum loading.
+  The preregistered far sentinel is also physical. There are zero worker
+  failures.
+- The frozen result is still `NO_GO`: no physical near tap appears in the
+  first 24 ranks, so the preregistered two-percent far-over-near comparison is
+  undefined. Exactly two checks fail: the near comparator and the resulting
+  claim mode. This result cannot be relabeled after execution.
+- The second placement remains mismatched: its registered far sentinel is
+  physical, but none of its first 24 root-ranked taps is physical.
+- The next admissible experiment is not a longer run or a relaxed reread of
+  this artifact. It is a separately frozen new factor-only row on placement
+  `(0,2,5,9)`, with feasibility restoration as the zero-infeasible claim.
+  Its AC/root gate must pass before any M. Artifact SHA-256 is
+  `6c6f5fec5f0391329f4ac163725d56cd51fd8371e691e4b94df8a6904a03a68f`.

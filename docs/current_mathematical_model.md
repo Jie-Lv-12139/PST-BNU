@@ -8197,3 +8197,24 @@ authorizes only a separately preregistered independent factor-only formal
 scenario. No training tap, objective, bound, state, cut, or rank may enter M.
 Until that screen and all downstream gates pass, this row is
 `PARTIAL / NOT COMPLETE`.
+
+The frozen execution returns `NO_GO` under that exact rule. Placement
+\((0,2,5,9)\) nevertheless resolves the previously identified basin
+mismatch: its 53-cut root is strict with maximum dual-objective gap
+\(1.8094\times10^{-5}\), zero is exact original-AC infeasible, and the first
+physical ranked far tap appears at rank four. Six of the first 24 ranked taps
+are physical and all six are far. The best is
+\[
+y^{F,\mathrm{rank}}=(2,-6,6,1),
+\]
+with original-AC objective 3273.8871, lower bound 3263.1360, relative gap
+\(0.3284\%\), and maximum branch loading \(95.0786\%\). The registered
+sentinel \((1,-4,3,1)\) is also physical.
+
+No physical near tap appears in the 24-point AC-blind ranking, so
+\(\mathcal R_N=\varnothing\). The preregistered near-value inequality is
+therefore undefined rather than passed, and the row correctly remains
+`PARTIAL / NO_GO`. This artifact cannot be reinterpreted as authorization for
+M. It does establish a positive prior for a separately frozen, independently
+generated load row whose claim is far-tap feasibility restoration rather than
+an objective percentage relative to an unavailable near comparator.
