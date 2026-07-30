@@ -10471,3 +10471,33 @@ large run for a valid decomposition.
   forbids an unchanged retry, B2, or finalization. No zero-relative percentage
   benefit is claimed because zero is exact infeasible. JSON/Markdown SHA-256
   values are `5134d360...9c57b` and `43daecab...d305`.
+
+## 2026-07-31 Revision-3 Evidence and Claim Freeze
+
+- The historical readiness ledger still treated early case54 smoke tests and
+  an obsolete case30 pilot as publication blockers. It has been replaced by a
+  structured Revision-3 registry that reads both Markdown and nested JSON
+  statuses and requires accepted evidence, not merely a `complete` label.
+- Required technical evidence now comprises theory-mainline closure, complete
+  deterministic and robust case14 three-level rows, deterministic and robust
+  case57 requested-epsilon rows, paired case30 13-position core evidence, the
+  case30 physical mechanism, and the matched transfer ablation. Every required
+  binding is accepted.
+- The case14 four-PST 13-position restoration M, case118 trajectory, and
+  independent case30 B2 comparator are retained as explicit nonblocking
+  `PARTIAL` boundaries. The case14 row is recorded at
+  `[2375.618105,3259.303307]`, `27.1127%`, with all core certificates passing;
+  it is not relabeled as closure.
+- The generated readiness verdict is
+  `technical_evidence_ready__submission_metadata_pending`. This means the
+  bounded technical evidence is ready for author review, not that affiliation,
+  funding, repository URL, or submission packaging is complete.
+- The claim-integrity registry now binds every positive and limitation claim
+  directly to its authoritative artifact and scans the manuscript for the
+  case30 B2, four-PST 13-position, case118/large-network, and case14 restoration
+  boundaries. The regenerated readiness and claim audits both report `PASS`;
+  13 focused unit tests pass.
+- No theory, physical model, cut family, selector, fallback, or solver
+  ownership changes were made. The next action is a hash-sealed Revision-3
+  reproducibility extension and full regression/LaTeX verification, not
+  another unchanged heavy trajectory.

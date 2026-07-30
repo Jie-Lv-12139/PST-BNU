@@ -1,6 +1,6 @@
 # TPWRS Case-Evidence Matrix
 
-Status date: 2026-07-30. This matrix treats only immutable result artifacts as
+Status date: 2026-07-31. This matrix treats only immutable result artifacts as
 evidence. A training screen, isolated root, optional comparator, or physical
 oracle is never promoted to end-to-end closure.
 
@@ -29,7 +29,7 @@ oracle is never promoted to end-to-end closure.
 | Cross-tap cut transfer has causal value | matched case14 and case57 ablations | No universal speed-dominance claim |
 | Multi-scenario ambiguity aggregation is strict | robust case14, case30, case57 | Scenarios are controlled stresses, not utility forecasts |
 | Representative 13-position physical range | deterministic and robust case30 | Four PST x 13 positions in one row remains partial |
-| Network-scale breadth | complete rows through 57 buses | No complete 118-bus strict/integrated row |
+| Network-scale breadth | complete rows through 57 buses; strict/integrated execution at 118 buses | No globally closed 118-bus row |
 
 ## Risk ranking and next experiment
 
@@ -38,26 +38,25 @@ oracle is never promoted to end-to-end closure.
    certified interval remains `4.030%` and has no final branching
    certificate. The largest complete row therefore remains 57 buses.
 2. **Secondary risk: four PST x 13 positions in one row.** The two factors are
-   already separately closed by case14/case57 and case30. The final case14
-   causal pair shows that zero infeasibility explains loss of the incumbent,
-   while the remaining `30.861%` deterministic interval comes from weak
-   cross-tap lower-bound migration. A longer run would not address that
-   identified mechanism.
+   already separately closed by case14/case57 and case30. The fresh case14
+   restoration row removes loss of the incumbent: zero is exactly infeasible,
+   a far original-AC solution is recovered, every core certificate passes, and
+   access is only `2.3003%`. The remaining `27.1127%` interval and 613
+   pointwise no-goods directly identify weak cross-tap lower-bound migration.
+   A longer unchanged run would not address that mechanism.
 3. **Secondary comparator risk: case30 B2.** B2 is independent corroboration,
    not part of the proposed strict closure. It should remain visibly partial
    rather than drive another engineering detour.
 
-**Current compute decision.** No further heavy case has a positive
-solver-backed prior. The remaining candidates fail before the expensive
-stage for different reasons: case57 lacks confirmed far-tap AC value,
-RTS-24 fails the unchanged strict root, case39 fails original-AC admission,
-case14 fails four-PST cross-tap migration, and case118 fails the complete
-interaction root or the declared final-gap gate. A new heavy M run is
-admissible only after one independently defined case passes both a
-firewalled original-AC far-value gate and the unchanged factorized conic-root
-gate. No current frozen candidate satisfies that conjunction. The
-acceptance-oriented next step is therefore claim/integrity review, not a
-longer trajectory or another load interpolation.
+**Current compute decision.** The case14 restoration experiment supplied the
+missing positive physical/root prior and was therefore run formally; it still
+failed only the declared global-gap gate. No further unchanged heavy retry,
+B2, or finalizer is authorized. The remaining candidates fail for different
+reasons: RTS-24 fails the unchanged strict root, case39 fails original-AC
+admission, case14 now fails cross-tap lower-bound migration, and case118 fails
+the declared final-gap/certificate gate. The acceptance-oriented next step is
+therefore Revision-3 claim and integrity freeze, not another load
+interpolation.
 
 The first scale-isolation gate on official case118 used four cycle PSTs and
 three sparse levels `{-6,0,6}`. All 13 factorized root cuts passed the
@@ -111,3 +110,5 @@ released.
 - `results/experiments/case118_full13_m_trajectory_benchmark_v1.json`
 - `results/experiments/tpwrs_reproducibility_manifest_v1.json`
 - `results/experiments/tpwrs_reproducibility_manifest_v2.json`
+- `results/validation/trans_readiness_audit.md`
+- `results/validation/claim_integrity_audit.md`

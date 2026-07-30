@@ -8319,3 +8319,37 @@ selected. Thus the new physical case removes the missing-incumbent mechanism
 but not the weak cross-tap global-lower-bound migration mechanism. The result
 is `PARTIAL_CASE14_RESTORATION_M_NO_GO`; no B2, final aggregation, or
 four-by-thirteen closure follows.
+
+## Revision-3 technical evidence boundary
+
+The restoration construction introduces no new optimization model. Allowing
+zero tap to be infeasible uses the existing extended-value recourse convention
+\[
+Q(y)=
+\begin{cases}
++\infty, & \mathcal X(y)=\varnothing,\\
+\min\{C(x):x\in\mathcal X(y)\}, & \mathcal X(y)\ne\varnothing,
+\end{cases}
+\]
+where \(\mathcal X(y)\) is the unchanged fixed-tap original-AC feasible set.
+The first-stage PST cost remains zero, and the finite tap vector still enters
+only through second-stage branch admittances. Hence feasibility restoration is
+a physical case property, not a slack penalty, feasibility surrogate, or
+solver fallback.
+
+The current technical package separates closed claims from diagnostic
+boundaries. Literature-to-code closure, deterministic and robust case14
+three-level closure, deterministic and robust case57 requested-epsilon
+closure, paired case30 13-position evidence, its physical mechanism, and the
+matched transfer ablation are required accepted evidence. The case14
+four-by-thirteen restoration row, case118 trajectory, and independent case30
+B2 row are accepted only as explicit `PARTIAL` limitations. They do not block
+the bounded technical story, but none may be converted into a broad scale,
+four-PST realistic-range, or agreeing-B2 completion claim.
+
+Accordingly, the machine-readable readiness verdict is
+`technical_evidence_ready__submission_metadata_pending`, not literal
+submission readiness. The remaining author-side items are public repository,
+affiliation, funding, and final submission metadata. Revision 3 freezes this
+claim partition without changing Kocuk, Luo, PST physics, cut families, or
+solver ownership.

@@ -547,7 +547,33 @@ Artifacts:
   and
   `460b578066dadef38855d076e83bc5147d824767075881ade0f0954084482766`.
 
-### Revision-2 reproducibility extension
+### E19 -- Case14 zero-infeasible restoration boundary: PARTIAL / NO-GO
+
+- Authoritative formal gate and M result:
+  `results/experiments/case14_13tap_zero_infeasible_restoration_formal_gate_v1.json`
+  and
+  `results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json`.
+- The independently frozen factor on placement `(0,2,5,9)` gives exact zero
+  infeasibility, a physical far tap at AC-blind root rank four, six physical
+  far taps among 24 ranks, a strict 53-cut root, and no unresolved AC outcome.
+- M does not receive the screening truth. It selects `(2,-6,5,1)`, passes
+  strict Luo, integrated Kocuk--Luo, final spatial branching, complete
+  dual-frontier, CGLP, persistent-master, selected-tap original-AC, and
+  nonenumeration checks. Combined access is `657/28561=2.3003%`.
+- The certified interval remains `[2375.618105,3259.303307]`, or `27.1127%`,
+  after 651 master iterations. The 613 pointwise infeasibility no-goods and
+  zero Pareto rows isolate weak cross-tap lower-bound migration after the
+  physical incumbent problem has been removed.
+- This evidence supports feasibility restoration and a solver-backed
+  four-by-thirteen limitation only. It does not authorize B2, finalization, a
+  percentage benefit against infeasible zero, or four-PST realistic-range
+  closure.
+- Formal-gate and M JSON SHA-256 values are
+  `c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0`
+  and
+  `5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b`.
+
+### Revision-2 base and Revision-3 reproducibility extension
 
 - V1 remains immutable and authoritative for E1--E14.
 - `results/experiments/tpwrs_reproducibility_manifest_v2.json` and its
@@ -557,12 +583,15 @@ Artifacts:
   model, revision log, and independent review.
 - V2 is an integrity extension, not a relabeling of V1 and not a public-release
   claim. Author metadata and the public repository URL remain pending.
+- `results/experiments/tpwrs_reproducibility_manifest_v3.json` extends the
+  immutable V2 base through E19 and freezes the bounded readiness registry,
+  claim-integrity gate, updated manuscript, mathematical model, evidence
+  matrix, project log, and their focused tests. It does not rewrite V1 or V2.
 
 ## Submission blockers
 
 1. Replace author, affiliation, funding, and public-repository placeholders.
-2. Complete the final IEEE reference/claim-integrity audit and independent
-   power-system, methodology, and adversarial reviewer checks.
+2. Complete author-side IEEE formatting, reference, and final editorial review.
 3. Retain the exact scale boundary: paired case30 evidence gives complete
    two-PST realistic-range core closure, whereas agreeing B2, four-PST
    13-position closure, and broad 118-bus closure remain `PARTIAL` or false.
@@ -597,8 +626,9 @@ manifest freezes the hardware/software environment, solver architecture,
 seeds, tolerances, source hashes, and evidence hashes. Public release metadata
 remains separate and pending.
 
-Until the remaining integrity/release blockers are addressed, the correct
-status is **theory-complete technical evidence package with deterministic and
-nonzero-radius primary certificates, paired case30 realistic-range core
-closure, requested-epsilon network breadth, and explicit four-PST/118-bus
-boundaries**, not yet a submission-ready manuscript.
+The bounded technical evidence and claim-integrity gates are now ready for
+author review. Until the remaining author/release items are addressed, the
+correct status is **theory-complete technical evidence package with
+deterministic and nonzero-radius primary certificates, paired case30
+realistic-range core closure, requested-epsilon network breadth, and explicit
+four-PST/118-bus boundaries**, not yet a submission-ready manuscript.

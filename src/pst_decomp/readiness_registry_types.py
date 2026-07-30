@@ -10,3 +10,5 @@ class EvidenceSpec:
     blocking: bool
     evidence_path: str
     note: str
+    status_path: tuple[str | int, ...] = ("status",)
+    accepted_statuses: tuple[str, ...] = ("PASS",)

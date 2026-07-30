@@ -1,15 +1,17 @@
 from __future__ import annotations
 
-from .readiness_registry_core import CORE_SPECS
-from .readiness_registry_publication import PUBLICATION_SPECS
-from .readiness_registry_relaxation import RELAXATION_SPECS
+from .readiness_registry_revision3 import (
+    BOUNDARY_SPECS,
+    PUBLICATION_CASE_SPECS,
+    THEORY_SPECS,
+)
 from .readiness_registry_types import EvidenceSpec
 
 
 READINESS_SPEC_GROUPS: tuple[tuple[str, tuple[EvidenceSpec, ...]], ...] = (
-    ("core", CORE_SPECS),
-    ("relaxation", RELAXATION_SPECS),
-    ("publication", PUBLICATION_SPECS),
+    ("theory", THEORY_SPECS),
+    ("publication_cases", PUBLICATION_CASE_SPECS),
+    ("boundaries", BOUNDARY_SPECS),
 )
 
 READINESS_SPECS: tuple[EvidenceSpec, ...] = tuple(
