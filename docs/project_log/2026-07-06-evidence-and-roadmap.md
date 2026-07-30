@@ -9846,3 +9846,26 @@ large run for a valid decomposition.
   `5e0f75327a70e5009c4ad9b39c1c553b0cdd5ea9f18f88069bc9bb01d86cd471 /
   2339f9fadd5cf00c50350d30fc717e6b7dfbe49caa5ceefb0b5712265d997419`.
   Current status remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Corrected Robust-Feasibility Root Result
+
+- Every semantic-correction check passes: V1 remains immutable `NO_GO`, its
+  root was not executed, only the overstrong all-scenario-zero predicate was
+  false, all zero rows are resolved, the anchor proves exact infeasibility,
+  and the root reads only the factor-only scenario artifact.
+- All three default-Clarabel solves form finite floors with exactly 1067
+  anchors/cuts, selector width 52, four 13-level blocks, and no Cartesian
+  expansion. Structural and nonenumeration gates pass.
+- The anchor and first jitter roots return `PASS`, with maximum audited dual
+  gaps `7.2314e-5` and `6.1789e-5`. The second jitter root returns
+  `SOLVER_WARNING`: its gap is `2.18292e-4`, above the frozen `1e-4`
+  threshold.
+- The registered result is therefore `NO_GO / PARTIAL`. No fallback,
+  alternate seed, numerical profile, threshold weakening, M, B2, or
+  finalizer is opened. Allowing zero infeasibility solved the physical case
+  design problem but did not create complete overlap with the strict
+  order-two Clarabel region.
+- Result/GO SHA-256 values are
+  `2c1bce0bc510d0d32fd8c25f1219044addf00949c8f9ffba9f34608c16d10e39 /
+  43f2f83f3a0f017fad8677cb4605d694e036f4f0ebc800bf64c587367ff2fe2a`.
+  Case14 4-PST by 13-position closure remains `PARTIAL / NOT COMPLETE`.

@@ -1,0 +1,96 @@
+{
+  "authorization": "NO_GO",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "information_firewall": {
+    "cartesian_tap_domain_may_be_expanded": false,
+    "future_master_may_read_boolean_go_and_hashes": true,
+    "future_master_may_read_factor_only_scenario_artifact": true,
+    "future_master_may_read_root_records": false,
+    "future_master_may_read_v1_ac_result": false,
+    "root_reads_factor_only_scenario_artifact": true,
+    "root_receives_screened_tap_objective_bound_or_ac_state": false
+  },
+  "preregistration_sha256": "2339f9fadd5cf00c50350d30fc717e6b7dfbe49caa5ceefb0b5712265d997419",
+  "root_checks": {
+    "all_floors_finite": true,
+    "all_scenarios_pass": false,
+    "exact_anchor_counts": true,
+    "exact_cut_counts": true,
+    "exact_selector_structure": true,
+    "noncartesian": true,
+    "strict_dual_gap": false
+  },
+  "root_records": [
+    {
+      "anchor_count": 1067,
+      "cut_count": 1067,
+      "floor_value": 2386.2426499638746,
+      "max_dual_objective_gap": 7.231449262690148e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "scenario_name": "formal_anchor",
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "status": "PASS",
+      "wall_seconds": 485.92556079197675
+    },
+    {
+      "anchor_count": 1067,
+      "cut_count": 1067,
+      "floor_value": 2386.0745242951443,
+      "max_dual_objective_gap": 6.17885566498444e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "scenario_name": "formal_seed2026073007_draw01",
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "status": "PASS",
+      "wall_seconds": 487.426663500024
+    },
+    {
+      "anchor_count": 1067,
+      "cut_count": 1067,
+      "floor_value": 2386.0719446972,
+      "max_dual_objective_gap": 0.00021829199977219105,
+      "numerical_profiles": [
+        "default"
+      ],
+      "scenario_name": "formal_seed2026073007_draw02",
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "status": "SOLVER_WARNING",
+      "wall_seconds": 487.2685312498361
+    }
+  ],
+  "scenario_set_artifact_sha256": "28c5d91c1cd1b096f155c3aee04a75333e2d1617ac25146669e933e14620d5f0",
+  "scenario_set_fingerprint": "82fcc622bef0efa946ced598e4f79b761750af8b5e1279e92842dcd1787d05bc",
+  "schema_version": "case14_13tap_zero_infeasible_strict_bridge_root_v2",
+  "semantic_correction_checks": {
+    "all_three_zero_rows_resolved_without_worker_failure": true,
+    "factor_only_scenario_artifact": true,
+    "only_overstrong_v1_check_failed": true,
+    "v1_remains_no_go": true,
+    "v1_root_not_executed": true,
+    "zero_infeasible_in_at_least_one_enforced_scenario": true
+  },
+  "status": "NO_GO_PARTIAL_CASE14_ZERO_INFEASIBLE_STRICT_ROOT_V2",
+  "v1_ac_result_sha256": "30ee2cc3a54557716307f68895148913195cb2a7e413786db704b1eb503b12bf",
+  "wall_seconds": 488.1226113331504
+}

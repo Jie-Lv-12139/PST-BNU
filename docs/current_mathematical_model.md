@@ -7676,3 +7676,23 @@ exact structural counts, and maximum audited dual gap at most \(10^{-4}\).
 Even a passing double gate authorizes only a separately preregistered M run
 with a \(0.5\%\) target; it is not strict Luo, integrated Kocuk--Luo, B2, or
 case closure.
+
+The executed held-out AC gate satisfies every physical, width, loading,
+dominance, cost, and worker predicate. Zero is exact infeasible in the anchor
+scenario and physical in the two jitter scenarios, so \(0\notin\mathcal Y_F\)
+under the common first-stage model. The far tap is robustly physical, five
+early taps are robustly physical, its observed advantage is \(0.8197\%\), and
+\[
+L_E-U_F=23.8638334>0.
+\]
+
+The corrected root gate nevertheless returns `NO_GO`. All three scenarios
+produce finite 1067-cut pools with the exact factorized selector structure.
+Two roots return `PASS`, but the third returns `SOLVER_WARNING` with maximum
+audited dual objective gap
+\[
+2.1829199977\times10^{-4}>10^{-4}.
+\]
+Thus structural nonenumeration passes while the frozen strict dual predicate
+fails. No M, strict Luo, integrated Kocuk--Luo, B2, or case14 13-position
+closure follows from this row.
