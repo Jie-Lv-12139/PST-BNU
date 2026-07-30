@@ -10817,3 +10817,26 @@ large run for a valid decomposition.
 - This remains DC-only. A GO releases a separate original-AC/root gate on at
   most six rows, never M directly. Preregistration/runner SHA-256 values are
   `92bcdce9...649a1e` and `94fc5a5b...eb969`.
+
+## 2026-07-31 Case14 Greedy Congestion DC Result
+
+- The complete 120-profile screen terminates in `0.180 s` after exactly 240
+  LPs: one zero-tap and one continuous all-cycle solve per profile. The
+  preliminary gate rejects every row, so no greedy placement, discrete
+  coordinate refinement, strict root, original AC call, or downstream
+  certificate stage is opened.
+- Zero and continuous all-cycle DC are feasible for every profile. Even when
+  ideal continuous phase control is allowed on all 19 cycle branches, the
+  largest objective improvement is only `1.33e-15` and the largest cheap-unit
+  generation recovery is `3.98e-13 MW`, both numerical zero.
+- This is stronger than failure of a particular three-PST placement: within
+  the registered common-P/Q load family, the official case14 ratings do not
+  create replaceable active-power DC congestion. More coordinate search,
+  different phase signs, or a larger DC grid cannot create the missing
+  economic mechanism.
+- Status is `PARTIAL / NO_GO`. The next scientifically distinct case14
+  screen must target an AC mechanism already present in this network:
+  voltage/reactive feasibility or loss reduction under common P/Q load
+  scaling. It must remain a training-only gate and cannot alter the frozen
+  Kocuk-Luo solver architecture. Result SHA-256 is
+  `838a98e7...a65e82`.
