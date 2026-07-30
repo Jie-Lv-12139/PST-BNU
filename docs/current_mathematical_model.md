@@ -7734,6 +7734,17 @@ A double PASS authorizes only a separately preregistered pure-V4 M run with a
 one-percent target. It is not itself strict Luo, integrated Kocuk--Luo, B2, or
 case closure.
 
+The frozen gate passes. The anchor exactly excludes zero while the fresh
+held-out row resolves zero physically, so the common first-stage zero vector
+is infeasible without treating a timeout as proof. The ten-degree sentinel is
+physical in both rows at loading ratios \(0.83767\) and \(0.83834\); five of
+the first sixteen master points are robustly physical. Its observed robust
+near-point advantage is \(0.8148\%\), and the conservative dominance margin is
+\(23.8441\). Both 1067-cut roots return `PASS`, with maximum audited dual gaps
+\(7.2314\times10^{-5}\) and \(6.4991\times10^{-5}\). The row therefore opens
+M preregistration but remains `PARTIAL / NOT COMPLETE` until the complete
+Luo--Kocuk decomposition and final certificates execute.
+
 ## Network-scale factor-isolation gate
 
 Network scale is tested independently of the already closed 13-position

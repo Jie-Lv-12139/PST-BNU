@@ -1,0 +1,12 @@
+{
+  "authorization": "GO_M_PREREGISTRATION",
+  "bridge_result_sha256": "afb5fedbf2f084515e9c8947c5a41ff6b8060885917caae894b98669d5afb654",
+  "information_release": "BOOLEAN_GO_AND_HASHES_ONLY",
+  "preregistration_sha256": "bc7b2f6f73830f494cf47c935c3559f8233e06bf795f145b47f66befdde38572",
+  "scenario_factor_sha256": [
+    "f51d688b7fd22f4544205602e2a3845cfcabb2cb445856cbff29ba8c3c9c2dfa",
+    "ace26a89f7b2e558450250fcefbb21a3644c82c4d5aad57b3be6cb1f738dc1e2"
+  ],
+  "scenario_set_artifact_sha256": "8d3be71f8af39934993248d8b72d1476ed78422d9e6c2bf761fdb32ba61208c6",
+  "schema_version": "case14_13tap_fresh_two_scenario_bridge_go_gate_v1"
+}

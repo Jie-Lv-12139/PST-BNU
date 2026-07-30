@@ -9989,3 +9989,25 @@ large run for a valid decomposition.
   `1e-4`, without constructing 28,561 tap combinations. A double PASS
   authorizes a separately preregistered pure-V4 M run with a one-percent
   target; it is not closure by itself.
+
+## 2026-07-30 Case14 Fresh Two-Scenario Bridge Result
+
+- The only registered execution completes in `793.58 s` and returns
+  `GO_M_PREREGISTRATION`. All 36 original-AC calls resolve with zero worker
+  failures. The anchor exactly excludes zero; the new held-out row resolves
+  zero physically. This is precisely the revised common-first-stage
+  zero-infeasible admission, not a failed zero solve.
+- The frozen ten-degree tap is physical in both scenarios at loading ratios
+  `0.837671` and `0.838336`. Exactly five of the first sixteen deterministic
+  postzero points are robustly physical. The far tap beats the best robust
+  near upper bound by `0.814782%`, and the solver-backed conservative margin
+  is `23.844108`.
+- Both unchanged Clarabel order-two roots pass. Each produces exactly 1067
+  cuts on 52 selectors without Cartesian materialization. Maximum audited
+  dual gaps are `7.23145e-5` and `6.49912e-5`, both below `1e-4`.
+- Scenario/result/GO SHA-256 values are
+  `8d3be71f8af39934993248d8b72d1476ed78422d9e6c2bf761fdb32ba61208c6 /
+  afb5fedbf2f084515e9c8947c5a41ff6b8060885917caae894b98669d5afb654 /
+  4f2fe3d38683ed63ae0c0ba50d7dac54d5bb91c4205d2789bbc4882a95ee8aa9`.
+  The result remains `PARTIAL / NOT COMPLETE`; only a separately frozen M
+  run is now authorized.

@@ -1,0 +1,79 @@
+{
+  "anchor_factor_sha256": "7865c78b21074078a129733e8cd320be084778c86ecf097966f65fe4f4826a5a",
+  "bus_load_multiplier_rows": [
+    [
+      1.1547865554764496,
+      0.6599266112629504,
+      0.6629779081093681,
+      2.16124055597258,
+      1.3495294310273631,
+      0.251851272951122,
+      1.1547865554764496,
+      1.1547865554764496,
+      0.38924399806131793,
+      1.479654813864568,
+      1.6204120114365042,
+      0.6274076971292731,
+      1.436811162641233,
+      3.7702983978240736
+    ],
+    [
+      1.1547091621987113,
+      0.6601007371448634,
+      0.6632092617198443,
+      2.1607388212605203,
+      1.349393318502965,
+      0.25222144503183236,
+      1.1547091621987113,
+      1.1547091621987113,
+      0.38973941771167797,
+      1.4794726635244624,
+      1.620354937513344,
+      0.6278343488594696,
+      1.4366367693675743,
+      3.769108825416029
+    ]
+  ],
+  "information_firewall": {
+    "contains_ac_state": false,
+    "contains_master_bound": false,
+    "contains_only_case_identity_and_load_factors": true,
+    "contains_screened_objective": false,
+    "contains_screened_tap_truth": false,
+    "future_master_may_read": true
+  },
+  "nominal_probabilities": [
+    0.5,
+    0.5
+  ],
+  "pst_branch_indices": [
+    0,
+    1,
+    2,
+    7
+  ],
+  "role": "INTEGRATION",
+  "scenario_factor_sha256": [
+    "f51d688b7fd22f4544205602e2a3845cfcabb2cb445856cbff29ba8c3c9c2dfa",
+    "ace26a89f7b2e558450250fcefbb21a3644c82c4d5aad57b3be6cb1f738dc1e2"
+  ],
+  "scenario_names": [
+    "formal_anchor",
+    "formal_seed2026073011_draw01"
+  ],
+  "schema_version": "case14_13tap_fresh_two_scenario_set_v1",
+  "selected_held_out_row_index": 1,
+  "source_generator_configuration": {
+    "jitter_weight": 0.0005,
+    "maximum_spatial_factor": 1.6,
+    "minimum_spatial_factor": 0.8,
+    "non_load_network_data": "unchanged",
+    "power_factor_rule": "same_bus_multiplier_for_pd_and_qd",
+    "scenario_count": 2,
+    "seed": 2026073011
+  },
+  "source_generator_name": "case14_load_level_spatial_pressure_v1",
+  "source_scenario_set_fingerprint": "9dc35fffa639e2c51f7b5255676ce903d0adc7e6b2cdbe8a4231a68e0d1eb0c1",
+  "status": "FROZEN_FROM_PREREGISTERED_GENERATOR_BEFORE_AC",
+  "total_variation_radius": 0.1
+}
