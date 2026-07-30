@@ -10094,3 +10094,25 @@ large run for a valid decomposition.
   M with a final branching certificate. NO-GO would show that four-by-thirteen
   master strength remains the blocker even after restoring an initial finite
   upper bound.
+
+## 2026-07-30 Case14 Deterministic Causal-Ablation Result
+
+- The immutable 1800-second run returns `NO_GO`, but it cleanly separates the
+  two blockers. A physical zero incumbent exists immediately, so strict Luo,
+  integrated Kocuk-Luo, 58 CGLPs, the complete leaf-dual frontier, and
+  original AC all pass. There are zero missing leaves and zero worker
+  failures.
+- The global interval remains weak: M retains tap `(0,0,0,0)` with
+  `[2407.14654,3481.61721]`, or `30.8613%`. It executes three master
+  iterations and three oracle calls, and touches only six distinct vectors.
+  The far-selection and ten-percent trajectory gates fail.
+- Therefore the zero-infeasible anchor explains the preceding absence of an
+  incumbent, but removing it does not solve the four-PST by 13-position
+  master-strength problem. The binding publication boundary is cross-tap
+  lower-bound migration: a complete local dual/CGLP chain still does not lift
+  unvisited far taps enough to move the master away from zero.
+- Benchmark/report/gate SHA-256 values are
+  `e1db4eaa78e4979c31dc3948bae0274106a7e65181ccb05a0e74ed5435a40b9b /
+  2628f1888043e8d0abad2c4a679756df2f756f00b83a30d694c32c2eb2edca6f /
+  08a06497caea7acaaf06f6168fdab7502ed01ab698e2564f58b45c56031257f2`.
+  No six-hour formal M, B2, or finalizer is authorized.

@@ -471,16 +471,67 @@ Artifacts:
   and that audit-kind literal. The refreshed reproducibility manifest verifies
   both sources, the erratum record, and all E14 evidence.
 
+### E15 -- Current paired case30 realistic-range evidence: core PASS; B2 PARTIAL
+
+- Authoritative aggregate:
+  `results/experiments/case30_13tap_publication_evidence_final_v1.json`.
+- Deterministic profile A selects `(4,0)`, or `(10,0)` degrees, with interval
+  `[6726.8434870,6727.2211164]`, `0.00561%` gap, and more than five-percent
+  original-AC value over zero. The benefit is 937.6 times the certified M
+  width.
+- The four-scenario row on the same case, placement, domain, and selected tap
+  closes `[6721.1956203,6721.1958160]`; strict Luo, integrated Kocuk--Luo,
+  final spatial branching, AC physics, and nonenumeration pass with 38/169
+  combined touches.
+- The conjunction is the complete realistic-range core claim. Independent B2
+  and a fresh robust zero-benefit claim remain partial or unclaimed.
+- Aggregate SHA-256:
+  `a90462e1f370f85f5cdc9e582861b865078581a517149917d657d52617ffc393`.
+
+### E16 -- Case118 network-scale boundary: PARTIAL / NO-GO
+
+- Authoritative gate:
+  `results/experiments/case118_full13_m_trajectory_gate_v1.json`.
+- The 1800-second four-PST, 13-position trajectory passes strict Luo and
+  integrated Kocuk--Luo, forms 74 CGLPs from eight dual-backed leaves with
+  zero missing leaves, and returns physical nonzero AC while touching only
+  10/28561 vectors.
+- Its interval remains `4.030%`, and no final branching certificate was
+  requested. The row demonstrates execution at 118 buses but is not
+  large-network closure.
+- Gate SHA-256:
+  `202b135d246689600dbbe2f550643a64363480bd918fa2b407ddaeef1405894d`.
+
+### E17 -- Case14 four-PST realistic-range causal boundary: PARTIAL / NO-GO
+
+- Authoritative gates:
+  `results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_gate_v2.json`
+  and
+  `results/experiments/case14_13tap_fresh_deterministic_m_trajectory_gate_v1.json`.
+- The physical/root bridge proves a ten-degree far-feasible region, five
+  robustly feasible early points, and two strict 1067-cut roots. With one
+  zero-infeasible scenario, M visits 236 vectors but obtains no incumbent,
+  forms zero CGLPs, and leaves two dual rows missing.
+- Removing only that scenario restores a finite zero incumbent, strict and
+  integrated Kocuk--Luo PASS, 58 CGLPs, complete leaf duals, and physical AC.
+  The interval nevertheless remains `[2407.14654,3481.61721]`
+  (`30.861%`) at zero after six combined touches.
+- This paired causal result isolates weak cross-tap lower-bound migration as
+  the four-by-thirteen bottleneck. It does not authorize formal M, B2,
+  finalization, or a four-PST realistic-range closure claim.
+- Gate SHA-256 values:
+  `f9a6998ee2c24e3d932b61d6639213722cd0fac14ad5b292ae68bac89ff5b5b3`
+  and
+  `08a06497caea7acaaf06f6168fdab7502ed01ab698e2564f58b45c56031257f2`.
+
 ## Submission blockers
 
 1. Replace author, affiliation, funding, and public-repository placeholders.
 2. Complete the final IEEE reference/claim-integrity audit and independent
    power-system, methodology, and adversarial reviewer checks.
-3. Retain the 13-position extension under its exact split scope: the physical
-   benefit, far-tap AC feasibility, and factorized nonenumeration pass, whereas
-   strict Luo, integrated Kocuk--Luo, B2 corroboration, and complete fixed-tap
-   objective intervals remain `PARTIAL` or false. Do not promote the row to a
-   complete realistic-range method certificate.
+3. Retain the exact scale boundary: paired case30 evidence gives complete
+   two-PST realistic-range core closure, whereas agreeing B2, four-PST
+   13-position closure, and broad 118-bus closure remain `PARTIAL` or false.
 
 Resolved release blocker: the hash-sealed finalizer erratum preserves the
 original preregistration hash, reproduces its logged multi-tap `TRUTH`
@@ -514,6 +565,6 @@ remains separate and pending.
 
 Until the remaining integrity/release blockers are addressed, the correct
 status is **theory-complete technical evidence package with deterministic and
-nonzero-radius primary certificates, repeated-run evidence, a one-percent
-extension benchmark, and a limited-scope held-out policy result**, not yet a
-submission-ready manuscript.
+nonzero-radius primary certificates, paired case30 realistic-range core
+closure, requested-epsilon network breadth, and explicit four-PST/118-bus
+boundaries**, not yet a submission-ready manuscript.

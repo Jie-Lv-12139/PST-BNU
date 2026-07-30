@@ -7781,6 +7781,20 @@ CGLP, complete-dual, AC, persistence, and nonenumeration gates. This isolates
 whether the missing initial upper bound, rather than the four-by-thirteen
 selector dimension itself, caused the two-scenario failure.
 
+The deterministic trajectory restores the complete decomposition chain but
+not a useful global interval. It forms 58 CGLP cuts, has two dual-backed and
+sixteen certified-infeasible leaves with zero missing leaves, and passes
+strict Luo, integrated Kocuk--Luo, and original AC. Yet after 1804 seconds it
+retains the zero tap and interval
+\[
+  [2407.1465,\ 3481.6172],
+  \qquad \mathrm{gap}=30.8613\%.
+\]
+Only six analytical taps are touched. Hence the zero-infeasible anchor explains
+the missing incumbent in the robust run, but not the weak four-by-thirteen
+lower bound or failure to discover a far optimizer. The deterministic formal
+run is also not authorized.
+
 ## Network-scale factor-isolation gate
 
 Network scale is tested independently of the already closed 13-position

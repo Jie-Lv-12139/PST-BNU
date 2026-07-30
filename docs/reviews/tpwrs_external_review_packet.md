@@ -120,6 +120,7 @@ certified held-out AC cost.
 | Additional network | `results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json` | The M row closes the declared 1% target at `0.5575%`, with strict/integrated/AC gates passing and three combined touches out of 81. The aggregate file remains PARTIAL because it does not provide B1 truth; exact tap identity is not claimed. |
 | Additional robust network | `results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json` | Three-scenario M closure passes at `0.5893%`; the independent B2 interval overlaps but its strict AC-status label is PARTIAL. |
 | Realistic PST range | `results/experiments/case30_13tap_publication_evidence_final_v1.json` | On one common case30 physical setting, deterministic profile A certifies a ten-degree zero-cost choice and more than five-percent original-AC value; the four-scenario robust row closes `[6721.1956203,6721.1958160]`, passes strict Luo, integrated Kocuk--Luo, branching and AC, and touches 38/169 vectors. Fresh robust zero-benefit and agreeing B2 are not claimed. |
+| Four-PST realistic-range boundary | `results/experiments/case14_13tap_fresh_deterministic_m_trajectory_gate_v1.json` | Removing the zero-infeasible anchor restores strict/integrated M, 58 CGLPs, complete leaf duals, and physical AC, but the interval remains `[2407.14654,3481.61721]` (`30.861%`) at zero. The paired two-scenario trajectory has no incumbent. This is a cross-tap migration boundary, not closure. |
 | Large-network boundary | `results/experiments/case118_full13_m_trajectory_gate_v1.json` | On case118 with four 13-position PSTs, the 1800-second M trajectory selects a physical nonzero tap, passes strict Luo and integrated Kocuk--Luo, forms 74 CGLPs with zero missing leaves, and touches 10/28561 vectors. Its `4.030%` interval and absent final branching certificate keep the row `PARTIAL / NO_GO`. |
 | Held-out policy value | `results/experiments/pglib_case30_pst2_dro_stress_formal-v1-s2111-s3111.json` | On 36 disjoint test batches, the DRO policy's paired conditional-CVaR95 difference has mean `-0.08502` and 95% interval `[-0.08843,-0.08161]`, while mean cost rises `0.02779`. This is feasible-policy evidence, not globally certified out-of-sample AC cost. |
 
@@ -188,19 +189,17 @@ review the paper.
 
 ## Post-Freeze Development Note
 
-The later case14 four-PST, 13-position order-two training run is recorded in
-`docs/reviews/2026-07-22-case14-order2-delta-review.md`. It is a preregistered
-`PARTIAL_ORDER2_TRAINING_NO_GO` development result, not formal manuscript
-evidence. It does not change the frozen paper boundary and does not authorize
-formal scenarios, B2, finalization, or a longer retry.
-
-The subsequent case14 reconstruction campaign is also training-only. Q/V
-economic profiles fail the unchanged strict order-two root, while remote
-thermal and local low-reactive load families lose original-AC feasibility
-before producing a usable four-PST mechanism. The common-P/Q, unchanged-network
-case14 13-position direction is therefore frozen `PARTIAL / NOT COMPLETE`; it
-must not replace the core three-position case14 evidence or be described as a
-realistic-range closure.
+The final case14 four-PST, 13-position campaign remains development evidence,
+not closure. Allowing exact zero-tap infeasibility exposes a genuine
+ten-degree AC-restoration mechanism and a fresh two-scenario bridge with two
+strict 1067-cut roots. Its one-hour M trajectory nevertheless evaluates 236
+vectors without finding an incumbent and forms no CGLP. A causal deterministic
+ablation removes only the zero-infeasible anchor: strict Luo, integrated
+Kocuk--Luo, 58 CGLPs, complete leaf duals, and AC physics then pass, but M
+retains zero at a `30.861%` gap. Thus the current boundary is weak cross-tap
+lower-bound migration on the four-by-thirteen master, not missing physical
+case construction. No formal M, B2, or finalizer is released, and this row
+must not replace the complete three-position case14 evidence.
 
 Subsequent case30 work supersedes the old realistic-range boundary in this
 packet. The authoritative combined artifact is
