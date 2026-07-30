@@ -106,3 +106,5 @@ released.
 - `results/experiments/case118_three_level_scale_gate_v1.json`
 - `results/experiments/case118_full13_m_trajectory_gate_v1.json`
 - `results/experiments/case118_full13_m_trajectory_benchmark_v1.json`
+- `results/experiments/tpwrs_reproducibility_manifest_v1.json`
+- `results/experiments/tpwrs_reproducibility_manifest_v2.json`

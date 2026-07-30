@@ -99,3 +99,6 @@ substitute for independent human peer review.
   four-PST realistic-range closure claim is added.
 - Compiled the 13-page IEEEtran manuscript successfully. The remaining
   diagnostics are pre-existing nonblocking underfull boxes.
+- Preserved the E1--E14 V1 manifest and added a separately hash-sealed V2
+  extension for E15--E18, the current manuscript/evidence boundary, and the
+  independent pre-submission review.

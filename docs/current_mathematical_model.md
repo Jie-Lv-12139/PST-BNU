@@ -8126,3 +8126,20 @@ Both fixed-tap solves are original-AC physical with gaps \(1.9680\%\) and
 not substituted for the independent ceiling proof above. The result status
 is `PASS_CASE30_PROFILE_A_PHYSICAL_MECHANISM`; its scope remains post-M
 physical interpretation only.
+
+## Revision-2 reproducibility boundary
+
+The immutable V1 manifest remains authoritative for E1--E14. A separate V2
+extension freezes E15--E18 rather than rewriting V1. Its mandatory evidence
+set contains the case30 deterministic/robust conjunction and physical
+mechanism, the case118 fixed-budget boundary, and both positive and negative
+case14 realistic-range diagnostics. Its support set freezes the current
+manuscript, asset register, evidence matrix, mathematical model, project log,
+revision log, and independent review.
+
+The portable V2 verifier must first revalidate V1 and then rehash every V2
+file. It also checks the exact scientific boundary: case30 core `PASS`,
+case30 B2 `PARTIAL`, case118 and four-PST case14 `PARTIAL / NO_GO`, and the
+E18 scope `POST_M_FIXED_TAP_ORIGINAL_AC_PHYSICAL_INTERPRETATION_ONLY`. This is
+an evidence-integrity certificate, not a new optimization result or a
+public-release claim.

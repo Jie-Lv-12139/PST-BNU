@@ -156,5 +156,6 @@ ownership boundary, tap choice, or certified objective interval.
 - `M4`: resolved by preserving the generic wrapper's `PARTIAL` label and
   naming the preregistered mandatory-gate conjunction as the complete-core
   authority.
-- `M2/A2`: pending until the separately hash-sealed Revision-2 V2 manifest and
-  verifier pass.
+- `M2/A2`: resolved by preserving V1 and adding the separately hash-sealed
+  Revision-2 V2 manifest/verifier over E15--E18, the current manuscript, and
+  positive and negative boundary evidence.

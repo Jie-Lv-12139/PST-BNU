@@ -10333,3 +10333,13 @@ large run for a valid decomposition.
   `POST_M_FIXED_TAP_ORIGINAL_AC_PHYSICAL_INTERPRETATION_ONLY`, and no result
   enters M, B2, a cut, or tap selection. Result SHA-256 is
   `861527a887cf3ccfacbff4ae240f1ffd1cea95b03fd307985f89d3365c30d953`.
+
+## 2026-07-30 Revision-2 Reproducibility Freeze
+
+- Preserve the existing V1 manifest byte-for-byte as the E1--E14 base.
+- Build a separate V2 extension over E15--E18, including positive case30
+  closure/mechanism evidence and negative case14/case118 boundaries.
+- Freeze the current manuscript, asset register, evidence matrix, mathematical
+  model, project log, revision log, and independent review at one git commit.
+- The V2 verifier must revalidate V1, all V2 hashes, and exact PASS/PARTIAL
+  semantics. It does not execute a solver and does not claim public release.

@@ -547,6 +547,17 @@ Artifacts:
   and
   `460b578066dadef38855d076e83bc5147d824767075881ade0f0954084482766`.
 
+### Revision-2 reproducibility extension
+
+- V1 remains immutable and authoritative for E1--E14.
+- `results/experiments/tpwrs_reproducibility_manifest_v2.json` and its
+  portable verifier extend the freeze through E15--E18. The extension includes
+  both positive case30 evidence and the PARTIAL/NO-GO case14 and case118
+  boundaries, plus the current manuscript, evidence matrix, mathematical
+  model, revision log, and independent review.
+- V2 is an integrity extension, not a relabeling of V1 and not a public-release
+  claim. Author metadata and the public repository URL remain pending.
+
 ## Submission blockers
 
 1. Replace author, affiliation, funding, and public-repository placeholders.
