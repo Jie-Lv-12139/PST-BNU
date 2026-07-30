@@ -10576,3 +10576,24 @@ large run for a valid decomposition.
   equivalence. A new independent factor and unchanged solver-backed run are
   still mandatory before any closure claim. Audit/preregistration SHA-256
   values are `67e45d76...49f1b` and `e49cccc1...e0fd7`.
+
+## 2026-07-31 Case14 Full-Rank 3-PST Bridge Preregistration
+
+- The new case14 protocol no longer requires zero tap to be AC feasible.
+  It also does not force zero tap to be infeasible: a physical zero-tap row
+  or an exact solver-backed infeasibility certificate is admissible, while a
+  timeout or missing incumbent remains unresolved and fails the gate.
+- The bounded TRAIN-only compatibility gate fixes the audited full-rank
+  placement `(0,2,9)`, three independent PSTs, 13 positions at `2.5` degrees
+  per step, zero direct tap cost, one unchanged 40-anchor Clarabel root, and
+  at most 22 parallel original-AC calls. The analytical domain size is 2197
+  and cannot be materialized.
+- The canonical `(2,-1,1)` sentinel is a preregistered physical positive
+  prior, not master input and not a far-tap claim. A GO only authorizes a
+  separately preregistered TRAIN M preflight; screened taps, ranks,
+  objectives, states, cuts, dual rows, and warm starts remain firewalled.
+- This compatibility gate claims neither zero-relative benefit nor formal
+  closure. A later formal scenario must distinguish infeasibility restoration
+  from objective improvement according to its independently resolved zero-tap
+  outcome. Preregistration/runner SHA-256 values are
+  `ed1c6cee...df3a7` and `ec42c892...bb90`.
