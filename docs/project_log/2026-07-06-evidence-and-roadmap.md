@@ -10501,3 +10501,24 @@ large run for a valid decomposition.
   ownership changes were made. The next action is a hash-sealed Revision-3
   reproducibility extension and full regression/LaTeX verification, not
   another unchanged heavy trajectory.
+
+## 2026-07-31 Case30 Four-PST Compatibility Screen V1
+
+- The first bounded case30 extension uses branches `(0,4,5,17)`, four
+  zero-cost 13-position PSTs, and the known TRAIN-only profile A. The
+  placement has cycle-projection rank four; `(0,2,4,5)` was rejected before
+  registration because its projection rank is only three.
+- The preregistered screen permits exact zero-tap infeasibility, but never
+  treats a timeout or missing incumbent as infeasible. It allows one strict
+  53-anchor order-one root followed by at most 26 original-AC calls and
+  forbids M, B2, finalization, or Cartesian expansion.
+- The root formed all 53 cuts and the expected 52-selector structure in
+  `31.95 s`, but its maximum dual-objective gap was `1.5067e-4`. This exceeds
+  the frozen `1e-4` strict threshold, so the root status is `SOLVER_WARNING`.
+  The stop rule correctly opened zero AC calls.
+- Status is `PARTIAL_TRAINING_ONLY_NOT_CLOSURE / NO_GO`. The threshold is not
+  relaxed after execution. The scientific outcome is only that this
+  placement is numerically incompatible with the strict production root
+  under the frozen protocol; it says nothing about its AC feasibility or
+  economic value. Preregistration/result SHA-256 values are
+  `e4ddf9a2...fccec` and `e3b1d8eb...dfa47`.

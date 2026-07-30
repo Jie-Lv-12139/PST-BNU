@@ -1,0 +1,125 @@
+{
+  "authorization": "GO authorizes only an independently generated factor-only formal scenario, a separately frozen formal AC/root gate, and then unchanged M. No training tap, rank, objective, bound, state, cut, or dual row may enter the formal master.",
+  "candidate_record": {
+    "ac_rows": [],
+    "candidate_pass": false,
+    "checks": {
+      "strict_root": false
+    },
+    "cycle_projection_minimum_singular_value": 0.39081054424122574,
+    "cycle_projection_rank": 4,
+    "pst_branch_indices": [
+      0,
+      4,
+      5,
+      17
+    ],
+    "registered_sentinel_tap": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "root": {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 3355.6549811803834,
+      "max_dual_objective_gap": 0.00015067057211126667,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "status": "SOLVER_WARNING",
+      "wall_seconds": 31.95349366683513
+    },
+    "root_ranked_taps": []
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "information_firewall": {
+    "allowed_downstream_payload_after_go": [
+      "selected PST branch indices",
+      "independently generated factor-only formal scenario",
+      "unchanged algorithm and gate settings"
+    ],
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "forbidden_downstream_payload": [
+      "training tap vectors",
+      "training root ranks",
+      "training objectives or bounds",
+      "training AC states or warm starts",
+      "training cuts or dual rows"
+    ],
+    "formal_ac_truth_opened": false,
+    "formal_scenario_generated_before_this_screen": false,
+    "master_called": false,
+    "training_truth_may_enter_formal_master": false,
+    "training_truth_may_select_case_and_placement": true
+  },
+  "physical_scope": {
+    "exact_zero_tap_infeasibility_allowed": true,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "line_parameters_changed": false,
+    "load_level_changed": false,
+    "load_profile": "congestion_profile_a",
+    "load_spatial_distribution_changed": true,
+    "model_or_solver_architecture_changed": false,
+    "network": "pglib_opf_case30_ieee",
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "same_bus_multiplier_applied_to_active_and_reactive_load": true,
+    "timeout_missing_incumbent_or_worker_failure_counts_as_infeasible": false,
+    "zero_tap_feasibility_required": false
+  },
+  "preregistration": "experiments/case30_pst4_13tap_compatibility_screen_preregistration.json",
+  "preregistration_sha256": "e4ddf9a27425395b4d59ccf963b8eb01d36ef75f67c040c92db3560a306fccec",
+  "pst": {
+    "all_candidate_branches_on_cycles": true,
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "count": 4,
+    "cycle_projection_full_rank": true,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Does a full-cycle-rank case30 placement that combines the previously closed (0,17) pair and the stronger-transfer (0,5) pair preserve the physical congestion benefit while making the unchanged order-one perspective root overlap a broad, multi-active four-PST feasible region?",
+  "schema_version": "case30_pst4_13tap_compatibility_screen_training_v1",
+  "screen_result": "NO_GO",
+  "selected_candidate": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "training_scenario": {
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "name": "congestion_profile_a",
+    "role": "TRAIN_ONLY"
+  },
+  "wall_seconds": 31.982070917030796
+}
