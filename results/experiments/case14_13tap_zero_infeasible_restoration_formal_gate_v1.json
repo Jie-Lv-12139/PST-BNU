@@ -1,0 +1,1606 @@
+{
+  "authorization": "A PASS authorizes only a separately preregistered deterministic M run on the frozen factor and placement. M may receive the factor row, placement, tap domain, and unchanged settings only; it may not receive any gate tap, rank, objective, bound, state, cut, or dual row.",
+  "best_far_maximum_loading_ratio": 0.9495942988596748,
+  "best_far_objective": 3286.575614874283,
+  "best_far_tap": [
+    2,
+    -6,
+    6,
+    1
+  ],
+  "checks": {
+    "admissible_claim_mode": true,
+    "all_original_ac_outcomes_resolved": true,
+    "cartesian_domain_not_materialized": true,
+    "far_loading_material": true,
+    "first_physical_far_rank_within_limit": true,
+    "first_physical_rank_within_limit": true,
+    "physical_far_breadth": true,
+    "physical_ranked_breadth": true,
+    "root_rank_count_exact": true,
+    "strict_root": true,
+    "worker_failures_zero": true,
+    "zero_direct_tap_cost": true,
+    "zero_resolved_as_feasible_or_exact_infeasible": true
+  },
+  "claim_mode": "ZERO_INFEASIBLE_FEASIBILITY_RESTORATION",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "conservative_zero_lower_minus_far_upper": null,
+  "decision": "GO_PREREGISTER_DETERMINISTIC_M",
+  "far_over_zero_observed_advantage": null,
+  "first_physical_far_rank": 4,
+  "first_physical_rank": 4,
+  "formal_scenario": {
+    "created_before_formal_ac_root_or_master": true,
+    "factor_sha256": "b3056ddadbc56ee455cb0ec15d146dbe2b0be066fee1cccd9fbdd206d6e67cc8",
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "role": "INTEGRATION",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+  },
+  "information_firewall": {
+    "cartesian_tap_domain_materialized": false,
+    "formal_factor_contains_tap_truth": false,
+    "formal_factor_fixed_before_gate": true,
+    "root_ranking_reads_ac_truth": false,
+    "training_result_may_enter_master": false,
+    "training_result_used_only_to_select_placement_and_design_claim_mode": true
+  },
+  "original_ac_rows": [
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.857522964477539,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.6226329803466797,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 3.3117058277130127,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6,
+        6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.431324005126953,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [
+        174.01452894681847,
+        95.32740228022121,
+        71.5019298364146,
+        80.35859324336877,
+        60.21642821642072,
+        15.63221242068501,
+        85.6846987879591,
+        40.421570858028375,
+        23.101085749060402,
+        55.62149428729984,
+        10.428333008455702,
+        11.690002224902846,
+        37.517659145936136,
+        16.0297989529006,
+        40.944729604721914,
+        12.990123660853039,
+        42.12214677930239,
+        4.854757740015103,
+        7.496824393266814,
+        22.219008747526768
+      ],
+      "branch_to_mva": [
+        169.78838244541373,
+        90.26896680794135,
+        70.0240166139944,
+        77.12048834186686,
+        58.2095600138155,
+        16.378612960002602,
+        85.9845223027737,
+        40.93409397100114,
+        23.006450777125398,
+        54.327206331067316,
+        10.218207206393226,
+        11.443577993201067,
+        36.008134686656646,
+        16.454249475225556,
+        40.64043264424765,
+        12.900383737024306,
+        38.62977445788291,
+        4.901402798144751,
+        7.350129466190547,
+        20.74861456673742
+      ],
+      "lower_bound": 3394.9119687057128,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 2.3366207588571534e-11,
+      "objective": 3460.5894683165766,
+      "pg_mw": [
+        268.30527276875273,
+        57.386574442643735,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [
+        0.0,
+        25.416511133348298,
+        40.0,
+        24.0,
+        16.45424947522562
+      ],
+      "relative_gap": 0.018978702967275985,
+      "runtime_seconds": 3.965520143508911,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        1
+      ],
+      "va_deg": [
+        0.0,
+        -5.444822037843255,
+        1.8153730913931314,
+        -13.229071319813029,
+        -11.061438037261023,
+        -20.483324599219703,
+        -17.802002894126467,
+        -17.802002894126467,
+        -20.193467268351675,
+        -20.69768164179121,
+        -20.803660149074286,
+        -21.732492433888066,
+        -22.202722160116487,
+        -25.367959462558566
+      ],
+      "vm": [
+        1.0599999999999947,
+        1.0375770123962464,
+        1.026366674699659,
+        0.9972928894097024,
+        1.0007825656719995,
+        1.048814153516922,
+        1.032656452405067,
+        1.0599999999999825,
+        1.0249818573420493,
+        1.017900955250185,
+        1.0276810620589176,
+        1.0267052422433394,
+        1.0066150756956236,
+        0.9400000000000246
+      ],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [
+        164.1504579328202,
+        108.25362564782704,
+        69.07785466192682,
+        75.45810957875182,
+        55.13835070959145,
+        15.740402096376059,
+        87.0793089503835,
+        36.57816905197322,
+        20.917127539262907,
+        61.57751268989295,
+        12.627217435022768,
+        12.073966625820574,
+        39.05458435696172,
+        15.983899304697307,
+        37.3400216749613,
+        9.990546910505312,
+        40.17760322281721,
+        5.968085980207413,
+        7.8648941101513365,
+        24.00202043263284
+      ],
+      "branch_to_mva": [
+        160.31099829945052,
+        102.29016192565349,
+        67.63719164773188,
+        72.47639606496357,
+        53.41674299211313,
+        16.548973086908685,
+        87.28767859932616,
+        37.00691847563032,
+        20.792786580511734,
+        60.24496414656617,
+        12.356591305714733,
+        11.818925996591961,
+        37.46149402069181,
+        16.405856845229806,
+        37.028774103831275,
+        9.923875700823087,
+        36.877156640610444,
+        6.030701505277653,
+        7.706867830926355,
+        22.391043784328616
+      ],
+      "lower_bound": 3342.45267892654,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 2.4453394319284467e-11,
+      "objective": 3409.684180534608,
+      "pg_mw": [
+        271.48765539104795,
+        54.11564880083904,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [
+        0.0,
+        26.40323644067401,
+        40.0,
+        24.0,
+        16.405856845229707
+      ],
+      "relative_gap": 0.019717809054540236,
+      "runtime_seconds": 2.816828966140747,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        1,
+        -6,
+        6,
+        0
+      ],
+      "va_deg": [
+        0.0,
+        -7.630515565916708,
+        -0.08920614043157897,
+        -14.883690387328137,
+        -12.678959833849046,
+        -20.380762801378143,
+        -19.01262886489597,
+        -19.012628864895966,
+        -21.17622669920508,
+        -21.488102373925145,
+        -21.15089336538683,
+        -21.698892035419252,
+        -22.23981158172114,
+        -25.943396133980585
+      ],
+      "vm": [
+        1.0599999999999945,
+        1.0386580442060351,
+        1.027399641963971,
+        0.9983149542715247,
+        1.0007037942733934,
+        1.0504810972758625,
+        1.0327368709123717,
+        1.0599999999999874,
+        1.024128497690579,
+        1.0172940484434339,
+        1.027967219239794,
+        1.0282915908489478,
+        1.0076305251328235,
+        0.9400000000000089
+      ],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.535223960876465,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        -6,
+        6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.5846338272094727,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6,
+        6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.813502073287964,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6,
+        6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.7401630878448486,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        -2
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.7594709396362305,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        2
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.985419988632202,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -6,
+        6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [
+        167.51037366992506,
+        108.49585228293633,
+        69.29175059203689,
+        75.91053885520537,
+        54.318386374705874,
+        15.812277696406792,
+        92.02464153272487,
+        40.17788982226277,
+        22.968280480088165,
+        55.97119456356157,
+        10.512431030274787,
+        11.711110554876491,
+        37.60271317794566,
+        15.991667459028763,
+        40.722870009744426,
+        12.796911625585368,
+        42.00817692134327,
+        4.816071758543971,
+        7.5168490153369465,
+        22.315699193397457
+      ],
+      "branch_to_mva": [
+        163.53677906664427,
+        102.50663517510017,
+        67.84128241767532,
+        72.88541003585063,
+        52.651218612736486,
+        16.609827999743978,
+        92.3080253368345,
+        40.68084407006637,
+        22.868888437635466,
+        54.68057517343975,
+        10.300309306632782,
+        11.464292692614027,
+        36.08897943691413,
+        16.414046372914637,
+        40.41729058596078,
+        12.70843998461132,
+        38.52555552097071,
+        4.862371090879884,
+        7.36956852010437,
+        20.838911922795184
+      ],
+      "lower_bound": 3350.482965150096,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 2.433253598610463e-11,
+      "objective": 3360.9191137273665,
+      "pg_mw": [
+        275.09006753067723,
+        50.793720234319714,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [
+        0.0,
+        27.265976772566304,
+        40.0,
+        24.0,
+        16.414046372914548
+      ],
+      "relative_gap": 0.0031051472005515163,
+      "runtime_seconds": 3.1596550941467285,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        1,
+        -6,
+        6,
+        1
+      ],
+      "va_deg": [
+        0.0,
+        -7.737124502122247,
+        -0.22540917241130848,
+        -15.039151667816256,
+        -12.708414344657022,
+        -22.179947229221337,
+        -19.583536572736016,
+        -19.583536572736016,
+        -21.960646208977586,
+        -22.45242235893944,
+        -22.52966999756919,
+        -23.433660299118674,
+        -23.90866141573804,
+        -27.108760518784997
+      ],
+      "vm": [
+        1.0599999999999947,
+        1.0382435935640841,
+        1.0267834913860534,
+        0.9975162570609215,
+        1.0005880424749034,
+        1.0488367459533805,
+        1.0327232616170743,
+        1.0599999999999887,
+        1.024973832877464,
+        1.0178876608694598,
+        1.0276731294949248,
+        1.0267319556104408,
+        1.006614804050674,
+        0.9400000000000054
+      ],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [
+        156.23866037319658,
+        121.24899306705665,
+        66.94317797882054,
+        71.21155788151687,
+        49.61014209349758,
+        16.341762056800146,
+        93.31086182441045,
+        36.34120357291157,
+        20.792311656741617,
+        61.92292191303544,
+        12.768760887387568,
+        12.094856181246493,
+        39.13905407105204,
+        15.932038485122618,
+        37.13431141775206,
+        9.849939371397978,
+        40.075155335639366,
+        6.087651427254315,
+        7.885056443093776,
+        24.10173473200875
+      ],
+      "branch_to_mva": [
+        152.71470687332948,
+        114.4013059452739,
+        65.52480540527796,
+        68.43087806515003,
+        48.25238506589397,
+        17.159792071138018,
+        93.48805338016633,
+        36.75956373910218,
+        20.662807518307268,
+        60.59534280129167,
+        12.494833229215029,
+        11.839429549546699,
+        37.541755833996945,
+        16.351188582898985,
+        36.82188054409993,
+        9.78407263857162,
+        36.78278374013425,
+        6.15146289555792,
+        7.726432110843373,
+        22.484352901790498
+      ],
+      "lower_bound": 3275.3616493837785,
+      "max_limit_violation": 7.771561172376096e-16,
+      "max_power_balance_residual_mva": 2.542685221536994e-11,
+      "objective": 3340.3517129569464,
+      "pg_mw": [
+        276.6022557154376,
+        49.395092086896916,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [
+        0.0,
+        29.049090965143805,
+        40.0,
+        24.0,
+        16.351188582898857
+      ],
+      "relative_gap": 0.019456054079897273,
+      "runtime_seconds": 4.136637926101685,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        2,
+        -6,
+        6,
+        0
+      ],
+      "va_deg": [
+        0.0,
+        -9.88072511973193,
+        -2.0910516257843517,
+        -16.6604845730486,
+        -14.296715934753149,
+        -22.047165141758743,
+        -20.761828089304327,
+        -20.761828089304327,
+        -22.911598415932552,
+        -23.211309069774657,
+        -22.846002576661107,
+        -23.369740816684374,
+        -23.91533236813001,
+        -27.652958925299544
+      ],
+      "vm": [
+        1.0599999999999945,
+        1.0397521935782505,
+        1.0280386759647109,
+        0.9986095094068148,
+        1.0005058071057618,
+        1.0504889952236092,
+        1.0328277182181251,
+        1.05999999999999,
+        1.024137984814835,
+        1.0172895545372844,
+        1.0279529016327378,
+        1.0283041207888297,
+        1.0076176417905305,
+        0.9399999999999992
+      ],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.7474441528320312,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -3,
+        -6,
+        6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.3531038761138916,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        -6,
+        6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.813204050064087,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        -6,
+        6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.256610155105591,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6,
+        6,
+        -2
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.7259938716888428,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -6,
+        6,
+        2
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.592033863067627,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        -3
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.8220739364624023,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        3
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.6914899349212646,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -6,
+        6,
+        -2
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [
+        162.98765498354734,
+        107.18352506218086,
+        69.7689308025306,
+        76.92137225419746,
+        54.23207205277619,
+        15.998657345939177,
+        96.26279848112725,
+        43.81423376951698,
+        25.065052688012077,
+        50.47288688114954,
+        9.470325209774597,
+        11.35963051020632,
+        36.198345094480636,
+        15.922009687844186,
+        44.21873118997748,
+        16.011859675044445,
+        43.919562628921284,
+        6.101876306886907,
+        7.1846491577473,
+        20.738518448387637
+      ],
+      "branch_to_mva": [
+        159.1899088644874,
+        101.31241488529695,
+        68.29645058528095,
+        73.80470640727847,
+        52.570383742193165,
+        16.774709718711577,
+        96.62500414733714,
+        44.382056846607,
+        24.98708982073553,
+        49.2170174581011,
+        9.290508573343729,
+        11.12056108218333,
+        34.759523212127995,
+        16.340618024587688,
+        43.92140318717324,
+        15.896575224719944,
+        40.242102194567735,
+        6.15495948567807,
+        7.047387725467833,
+        19.385021553068515
+      ],
+      "lower_bound": 3378.77278128501,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 2.4179873697152446e-11,
+      "objective": 3446.7116707445657,
+      "pg_mw": [
+        269.2627611801303,
+        56.46425028889977,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [
+        0.0,
+        26.899151988767315,
+        40.0,
+        24.0,
+        16.340618024587737
+      ],
+      "relative_gap": 0.019711219257536435,
+      "runtime_seconds": 3.29754900932312,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        1,
+        -6,
+        6,
+        2
+      ],
+      "va_deg": [
+        0.0,
+        -7.593230422368276,
+        -0.1264958149196562,
+        -14.983364291088117,
+        -12.54707827938842,
+        -23.78388099764469,
+        -19.94745618017184,
+        -19.947456180171844,
+        -22.5405550311057,
+        -23.21323339549794,
+        -23.70810553484188,
+        -24.972315605235607,
+        -25.380243492018522,
+        -28.071906621816247
+      ],
+      "vm": [
+        1.0599999999999947,
+        1.0387567065275358,
+        1.0268654130435881,
+        0.9971992001754397,
+        1.0009513371000098,
+        1.0472592332737811,
+        1.032845284292144,
+        1.0599999999999852,
+        1.0259004033034744,
+        1.0185139805841412,
+        1.027374527244457,
+        1.025219109198829,
+        1.0056324821779161,
+        0.9400000000000153
+      ],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.775547981262207,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        -6,
+        6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [
+        159.89892577801288,
+        121.54807025403838,
+        67.15054872518486,
+        71.6513518170586,
+        48.776716511631655,
+        16.38649478411838,
+        98.25568100645809,
+        39.939995956470746,
+        22.840459329140668,
+        56.307844305469054,
+        10.594111404233837,
+        11.731104394061573,
+        37.68346511986793,
+        15.94453708311305,
+        40.509124833155134,
+        12.613690536038186,
+        41.90015870233196,
+        4.784038362976197,
+        7.535824209096165,
+        22.407667726034475
+      ],
+      "branch_to_mva": [
+        156.23602825191287,
+        114.66658106397837,
+        65.72301605992016,
+        68.82890719330004,
+        47.47851365661914,
+        17.196104211736724,
+        98.50933030567236,
+        40.43248681415714,
+        22.73569865486729,
+        55.022309235733566,
+        10.38017510247228,
+        11.483933679629333,
+        36.165830252490686,
+        16.364362878799888,
+        40.202121550056894,
+        12.526350370859623,
+        38.426314340577946,
+        4.829992063242766,
+        7.387994977851087,
+        20.925127247929968
+      ],
+      "lower_bound": 3223.0602957386027,
+      "max_limit_violation": 1.7208456881689926e-13,
+      "max_power_balance_residual_mva": 2.5277638715557354e-11,
+      "objective": 3286.575614874283,
+      "pg_mw": [
+        280.5600845025056,
+        45.736831792478036,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "case14_restoration_seed2026073001_draw0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "qg_mvar": [
+        0.0,
+        29.962623563876438,
+        40.0,
+        24.0,
+        16.364362878799884
+      ],
+      "relative_gap": 0.019325683196888776,
+      "runtime_seconds": 3.0853350162506104,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        2,
+        -6,
+        6,
+        1
+      ],
+      "va_deg": [
+        0.0,
+        -9.996755051752814,
+        -2.236133643175023,
+        -16.823835514631853,
+        -14.333239745390436,
+        -23.85335878354271,
+        -21.34027164459176,
+        -21.340271644591756,
+        -23.703399412602952,
+        -24.18296269626084,
+        -24.231988030905345,
+        -25.111551846952814,
+        -25.591279475378183,
+        -28.82560510780563
+      ],
+      "vm": [
+        1.0599999999999945,
+        1.0393023428229924,
+        1.027391443176116,
+        0.9977806940237357,
+        1.0003564878222848,
+        1.0488389161023848,
+        1.03280582527267,
+        1.0600000000000334,
+        1.0249785818931196,
+        1.017881388697261,
+        1.0276587802426778,
+        1.0267402069349347,
+        1.006598784939396,
+        0.9399999999998279
+      ],
+      "worker_error": null
+    }
+  ],
+  "physical_far_taps": [
+    [
+      0,
+      -6,
+      6,
+      1
+    ],
+    [
+      1,
+      -6,
+      6,
+      0
+    ],
+    [
+      1,
+      -6,
+      6,
+      1
+    ],
+    [
+      2,
+      -6,
+      6,
+      0
+    ],
+    [
+      1,
+      -6,
+      6,
+      2
+    ],
+    [
+      2,
+      -6,
+      6,
+      1
+    ]
+  ],
+  "physical_root_ranked_taps": [
+    [
+      0,
+      -6,
+      6,
+      1
+    ],
+    [
+      1,
+      -6,
+      6,
+      0
+    ],
+    [
+      1,
+      -6,
+      6,
+      1
+    ],
+    [
+      2,
+      -6,
+      6,
+      0
+    ],
+    [
+      1,
+      -6,
+      6,
+      2
+    ],
+    [
+      2,
+      -6,
+      6,
+      1
+    ]
+  ],
+  "preregistration": "experiments/case14_13tap_zero_infeasible_restoration_formal_gate_preregistration.json",
+  "preregistration_sha256": "a3229fd9d653c9b4e591531f352587c35a7d9698dfaebfd15370116804ac3acc",
+  "pst": {
+    "all_branches_on_cycles": true,
+    "branch_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "count": 4,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "root": {
+    "anchor_count": 53,
+    "cut_count": 53,
+    "floor_value": 2135.9752144913145,
+    "max_dual_objective_gap": 1.7533302070660284e-05,
+    "numerical_profiles": [
+      "default"
+    ],
+    "selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "selector_width": 52,
+    "status": "PASS",
+    "wall_seconds": 18.837879250058904
+  },
+  "root_ranked_taps": [
+    [
+      0,
+      -6,
+      6,
+      0
+    ],
+    [
+      -1,
+      -6,
+      6,
+      0
+    ],
+    [
+      0,
+      -6,
+      6,
+      -1
+    ],
+    [
+      0,
+      -6,
+      6,
+      1
+    ],
+    [
+      1,
+      -6,
+      6,
+      0
+    ],
+    [
+      -2,
+      -6,
+      6,
+      0
+    ],
+    [
+      -1,
+      -6,
+      6,
+      -1
+    ],
+    [
+      -1,
+      -6,
+      6,
+      1
+    ],
+    [
+      0,
+      -6,
+      6,
+      -2
+    ],
+    [
+      0,
+      -6,
+      6,
+      2
+    ],
+    [
+      1,
+      -6,
+      6,
+      -1
+    ],
+    [
+      1,
+      -6,
+      6,
+      1
+    ],
+    [
+      2,
+      -6,
+      6,
+      0
+    ],
+    [
+      -3,
+      -6,
+      6,
+      0
+    ],
+    [
+      -2,
+      -6,
+      6,
+      -1
+    ],
+    [
+      -2,
+      -6,
+      6,
+      1
+    ],
+    [
+      -1,
+      -6,
+      6,
+      -2
+    ],
+    [
+      -1,
+      -6,
+      6,
+      2
+    ],
+    [
+      0,
+      -6,
+      6,
+      -3
+    ],
+    [
+      0,
+      -6,
+      6,
+      3
+    ],
+    [
+      1,
+      -6,
+      6,
+      -2
+    ],
+    [
+      1,
+      -6,
+      6,
+      2
+    ],
+    [
+      2,
+      -6,
+      6,
+      -1
+    ],
+    [
+      2,
+      -6,
+      6,
+      1
+    ]
+  ],
+  "schema_version": "case14_13tap_zero_infeasible_restoration_formal_gate_v1",
+  "status": "PASS_FORMAL_RESTORATION_GATE",
+  "unresolved_original_ac_count": 0,
+  "wall_seconds": 42.35520966700278,
+  "worker_failure_count": 0,
+  "zero_status": "EXACT_INFEASIBLE"
+}

@@ -10411,3 +10411,19 @@ large run for a valid decomposition.
   placement, domain, and unchanged V4 settings. Formal gate truth remains
   firewalled. Seven protocol tests pass; status is
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Fresh Restoration Gate Result
+
+- The fresh factor preserves the positive mechanism. Its 53-cut production
+  root is strict with maximum dual-objective gap `1.7533e-5`; zero is exact
+  original-AC infeasible.
+- Rank 4 is the first physical tap and is already far. Six of the first 24
+  AC-blind ranks are physical, all six are far, and the best is
+  `(2,-6,6,1)` with objective `3286.5756` and `94.959%` maximum branch
+  loading.
+- All 25 original-AC outcomes are resolved as physical or exact infeasible,
+  with zero worker failures. Every frozen gate passes in `42.36 s`.
+- Status is `PASS_FORMAL_RESTORATION_GATE`; it authorizes only a separately
+  preregistered deterministic M. It is not itself strict Luo, integrated
+  Kocuk--Luo, gap, branching, or nonenumeration closure. Artifact SHA-256 is
+  `c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0`.

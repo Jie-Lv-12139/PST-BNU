@@ -8245,3 +8245,17 @@ A gate PASS authorizes only a separately preregistered deterministic M run on
 the frozen factor and placement. The M must independently rediscover its tap
 and build all Kocuk--Luo evidence from factor-only inputs. This gate is not a
 closure result and remains `PARTIAL / NOT COMPLETE` before execution.
+
+The fresh gate passes every registered condition. Its root has 53 anchors and
+53 cuts, maximum dual-objective gap \(1.7533\times10^{-5}\), and the first
+physical tap is again a far tap at rank four. Six of 24 ranked taps are
+physical and all six are far. Zero terminates exact `INFEASIBLE`; all other
+nonphysical rows also resolve exactly rather than by timeout. The best
+AC-blind ranked physical point is
+\[
+y^{F,\mathrm{formal}}=(2,-6,6,1),
+\]
+with objective 3286.5756 and maximum branch loading \(94.9594\%\). Hence the
+formal gate status is `PASS_FORMAL_RESTORATION_GATE` and a deterministic M
+preregistration is authorized. This still does not establish a Kocuk--Luo
+closure, certified M gap, selected tap, or nonenumeration result.
