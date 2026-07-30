@@ -10391,3 +10391,23 @@ large run for a valid decomposition.
   `(0,2,5,9)`, with feasibility restoration as the zero-infeasible claim.
   Its AC/root gate must pass before any M. Artifact SHA-256 is
   `6c6f5fec5f0391329f4ac163725d56cd51fd8371e691e4b94df8a6904a03a68f`.
+
+## 2026-07-30 Case14 Fresh Restoration Gate Preregistration
+
+- A new factor-only integration row is frozen before any formal root, AC, or
+  master call. Seed `2026073001` applies bounded `0.05%` log-jitter around the
+  selected TRAIN anchor while preserving total active load. Its factor hash is
+  `b3056dda...7cc8`; it contains no tap or solver truth.
+- Placement `(0,2,5,9)`, four zero-cost 13-position PSTs, the network, line
+  data, costs, topology, Kocuk, Luo, cuts, and solver ownership are unchanged.
+- The gate forms one strict 53-cut order-one root and opens zero plus exactly
+  24 AC-blind root ranks. Exact zero infeasibility plus a physical far rank is
+  now the feasibility-restoration claim; no percentage benefit against zero
+  or an unavailable near tap is asserted. A zero-feasible outcome would still
+  need the old solver-backed five-percent value rule.
+- PASS additionally requires a physical far tap by rank 8, at least four
+  physical ranked far taps, material loading, and no unresolved AC outcome.
+  Only then may a separately preregistered deterministic M receive the factor,
+  placement, domain, and unchanged V4 settings. Formal gate truth remains
+  firewalled. Seven protocol tests pass; status is
+  `PARTIAL / NOT COMPLETE`.

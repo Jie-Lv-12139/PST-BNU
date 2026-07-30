@@ -1,0 +1,53 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_restoration_formal_scenario_v1",
+  "status": "FROZEN_FACTOR_ONLY_BEFORE_FORMAL_AC",
+  "created_at": "2026-07-30T00:00:00+08:00",
+  "role": "INTEGRATION",
+  "network": "pglib_opf_case14_ieee",
+  "pst_branch_indices": [
+    0,
+    2,
+    5,
+    9
+  ],
+  "scenario_name": "case14_restoration_seed2026073001_draw0000",
+  "load_scale": 1.1700000000000002,
+  "bus_load_multipliers": [
+    1.155323201237676,
+    0.6606865798103089,
+    0.6630291333213291,
+    2.1596949909187293,
+    1.3501883831316326,
+    0.2521564726282997,
+    1.155323201237676,
+    1.155323201237676,
+    0.38971029559638853,
+    1.481529939571356,
+    1.6202661993612317,
+    0.6274787037332735,
+    1.437056883127042,
+    3.7709871945709077
+  ],
+  "factor_sha256": "b3056ddadbc56ee455cb0ec15d146dbe2b0be066fee1cccd9fbdd206d6e67cc8",
+  "generator": {
+    "function": "pst_decomp.case14_congestion_protocol.build_anchor_jitter_pressure_profiles",
+    "anchor_path": "results/experiments/case14_13tap_zero_infeasible_alternative_placement_width_training_v1.json",
+    "anchor_field": "training_profile.bus_load_multipliers",
+    "seed": 2026073001,
+    "profile_count": 1,
+    "selected_draw_index": 0,
+    "relative_log_sigma": 0.0005,
+    "minimum_relative_factor": 0.998,
+    "maximum_relative_factor": 1.002,
+    "active_load_total_preserved": true,
+    "same_bus_multiplier_applied_to_active_and_reactive_load": true
+  },
+  "information_firewall": {
+    "created_after_training_placement_selection": true,
+    "created_before_any_formal_original_ac": true,
+    "created_before_any_formal_root": true,
+    "created_before_any_formal_master": true,
+    "contains_tap_truth": false,
+    "contains_objective_bound_state_cut_or_dual_truth": false
+  }
+}

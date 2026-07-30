@@ -8218,3 +8218,30 @@ therefore undefined rather than passed, and the row correctly remains
 M. It does establish a positive prior for a separately frozen, independently
 generated load row whose claim is far-tap feasibility restoration rather than
 an objective percentage relative to an unavailable near comparator.
+
+## Case14 fresh feasibility-restoration gate
+
+A new factor-only row is generated from the selected placement's TRAIN anchor
+with seed 2026073001 and a bounded \(5\times10^{-4}\) relative log-jitter. The
+factor is frozen before any root, original-AC solve, or master call. Its
+placement is \((0,2,5,9)\), while no training tap, rank, objective, bound,
+state, cut, or dual row is included.
+
+The gate again forms the 53-cut production order-one root and ranks exactly 24
+nonzero taps without AC labels. For exact zero infeasibility, admission now
+matches the physical statement:
+\[
+Q(0)=+\infty,\qquad
+\exists y^F\in\mathcal R_F:\ Q(y^F)<+\infty.
+\]
+No finite objective ratio against zero or unavailable near tap is asserted.
+The gate additionally requires a physical far point by rank eight, at least
+four physical ranked points and four physical far points, at least 75-percent
+branch loading, and only physical or exact-infeasible AC outcomes. If zero is
+instead physical, the separate five-percent and solver-backed zero-to-far
+value rule applies.
+
+A gate PASS authorizes only a separately preregistered deterministic M run on
+the frozen factor and placement. The M must independently rediscover its tap
+and build all Kocuk--Luo evidence from factor-only inputs. This gate is not a
+closure result and remains `PARTIAL / NOT COMPLETE` before execution.
