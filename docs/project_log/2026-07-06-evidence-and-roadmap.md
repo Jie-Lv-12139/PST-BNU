@@ -10427,3 +10427,24 @@ large run for a valid decomposition.
   preregistered deterministic M. It is not itself strict Luo, integrated
   Kocuk--Luo, gap, branching, or nonenumeration closure. Artifact SHA-256 is
   `c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0`.
+
+## 2026-07-30 Case14 Restoration Deterministic M Preregistration
+
+- M may read only a boolean/hash GO token, the frozen fresh factor, placement
+  `(0,2,5,9)`, four factorized 13-position domains, and unchanged V4
+  order-one settings. It does not parse the formal gate result and receives
+  no screened tap, rank, objective, bound, state, cut, or dual row.
+- The run receives 7200 seconds and four cores with a two-percent target.
+  Gurobi remains limited to reusable ordinary OBBT and original AC; Clarabel
+  remains responsible for Kocuk spatial nodes, leaf duals, Pareto selection,
+  CGLP, and Luo aggregation. No selector, fallback, cut family, or physical
+  model changes.
+- PASS requires a far tap, finite ordered interval within two percent, strict
+  Luo, integrated Kocuk--Luo, final spatial certificate, complete dual
+  frontier, CGLP, independent selected-tap AC, persistent master, and
+  factorized access at most `50%` of 28561 analytical vectors.
+- Because zero is exactly infeasible, the result may claim feasibility
+  restoration and certified optimization over feasible taps, but no
+  percentage benefit relative to zero. Independent B2 remains a separate
+  post-M stage. Six protocol tests pass; status is
+  `PARTIAL / NOT COMPLETE`.

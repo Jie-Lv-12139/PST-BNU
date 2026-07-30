@@ -1,0 +1,30 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_restoration_m_go_token_v1",
+  "status": "GO_DETERMINISTIC_M_PREREGISTRATION",
+  "information_release": "BOOLEAN_GO_AND_HASHES_ONLY",
+  "formal_gate_path": "results/experiments/case14_13tap_zero_infeasible_restoration_formal_gate_v1.json",
+  "formal_gate_sha256": "c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0",
+  "formal_scenario_path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+  "formal_scenario_sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+  "formal_factor_sha256": "b3056ddadbc56ee455cb0ec15d146dbe2b0be066fee1cccd9fbdd206d6e67cc8",
+  "pst_branch_indices": [
+    0,
+    2,
+    5,
+    9
+  ],
+  "released_to_master": [
+    "boolean GO",
+    "formal factor hash",
+    "formal scenario artifact hash",
+    "PST placement"
+  ],
+  "not_released_to_master": [
+    "formal gate tap vectors",
+    "formal gate root ranks",
+    "formal gate objectives or bounds",
+    "formal gate AC states",
+    "formal gate cuts or dual rows",
+    "training tap truth"
+  ]
+}

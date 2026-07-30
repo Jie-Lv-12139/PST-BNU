@@ -8259,3 +8259,35 @@ with objective 3286.5756 and maximum branch loading \(94.9594\%\). Hence the
 formal gate status is `PASS_FORMAL_RESTORATION_GATE` and a deterministic M
 preregistration is authorized. This still does not establish a Kocuk--Luo
 closure, certified M gap, selected tap, or nonenumeration result.
+
+## Case14 restoration M protocol
+
+The authorized deterministic M receives only the frozen factor
+\(f^{\rm formal}\), placement \((0,2,5,9)\), the factorized domain
+\(\mathcal Y_{13}^{4}\), and the unchanged V4 order-one settings. Its
+first-stage problem is
+\[
+\min_{y\in\mathcal Y_{13}^{4}}
+\left\{c_{\rm PST}^{\mathsf T}y+Q(y;f^{\rm formal})\right\},
+\qquad c_{\rm PST}=0,
+\]
+with exact zero-tap infeasibility handled as \(Q(0)=+\infty\), not as an
+objective datum or artificial penalty in the physical claim.
+
+The registered budget is 7200 seconds, four cores, 31 spatial nodes, a
+two-percent relative gap, Gurobi-native reusable ordinary OBBT and original
+AC, and Clarabel for Kocuk nodes, leaf-parametric SOCP duals, Pareto selection,
+CGLP, and Luo aggregation. Perspective and fractional anchors remain
+order one, partition transfer is full, and the final spatial branching
+certificate is mandatory.
+
+A complete row requires
+\[
+\frac{U_M-L_M}{\max\{1,|U_M|\}}\le 0.02,
+\quad \max_d|y_d|\ge4,
+\]
+strict Luo, integrated Kocuk--Luo, a complete dual frontier, at least one
+CGLP row, final spatial certificate, independent selected-tap original AC,
+and factorized access to at most 50 percent of the 28561 analytical vectors.
+No percentage benefit relative to infeasible zero is required or reported.
+Before execution this protocol remains `PARTIAL / NOT COMPLETE`.

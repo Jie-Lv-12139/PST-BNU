@@ -1,0 +1,219 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_restoration_deterministic_m_preregistration_v1",
+  "status": "FROZEN_BEFORE_DETERMINISTIC_M",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "authorization": "PASS_FORMAL_RESTORATION_GATE",
+  "experiment_question": "Can the frozen pure Kocuk-Luo path close within two percent on a fresh case14 instance with four zero-cost PSTs, 13 positions each, exact zero-tap infeasibility, and a production-root-ranked physical far-tap island?",
+  "claim_scope": {
+    "if_all_gates_pass": [
+      "a far zero-cost PST vector restores original-AC feasibility when zero tap is exactly infeasible",
+      "the factorized 52-binary master optimizes four 13-position PSTs without materializing 28561 tap vectors",
+      "strict Luo aggregation, integrated Kocuk-Luo spatial recourse, leaf dual rows, CGLP cuts, and a final spatial certificate pass in one solver-backed M run",
+      "the selected tap is original-AC physical and the global M interval is at most two percent"
+    ],
+    "not_claimed": [
+      "percentage objective benefit relative to infeasible zero tap",
+      "exact tap identity before M",
+      "independent B2 agreement before a separate post-M stage",
+      "universal four-PST scalability",
+      "out-of-sample generalization"
+    ]
+  },
+  "go_token": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_m_go_token_v1.json",
+    "sha256": "5be90c9a9ec1fe1f7b655ab838f1e034499d60a8061f3682f5b39bdb6ade5e57",
+    "information_release": "BOOLEAN_GO_AND_HASHES_ONLY"
+  },
+  "formal_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "factor_sha256": "b3056ddadbc56ee455cb0ec15d146dbe2b0be066fee1cccd9fbdd206d6e67cc8",
+    "scenario_factor_sha256": "1e90579058bceea3bd6b8749a1d3aca374bd2da46ae1c14430733ae50202029c",
+    "scenario_set_fingerprint": "367abf05fff27b8f1357b5b3451925484a12f3bf957b914a8317a4d1f97d324a",
+    "role": "INTEGRATION",
+    "nominal_probability": 1.0,
+    "total_variation_radius": 0.0
+  },
+  "network": {
+    "case": "pglib_opf_case14_ieee",
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867"
+  },
+  "pst": {
+    "branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "count": 4,
+    "all_branches_on_cycles": true,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "physical_invariants": {
+    "load_level_or_spatial_distribution_changed": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost_changed": false,
+    "model_or_solver_architecture_changed": false
+  },
+  "m_configuration": {
+    "method": "M",
+    "luo_wall_seconds": 7200.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "selected_ac_time_limit_seconds": 600.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_obbt_wall_fraction": 0.25,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "leaf_artificial_penalty": 1000000.0,
+    "initial_tap_policy": "zero_tap_then_master",
+    "pareto_row_count_policy": "diagnostic_only"
+  },
+  "scientific_acceptance": {
+    "maximum_gap_percent": 2.0,
+    "far_tap_minimum_max_abs_index": 4,
+    "far_tap_minimum_absolute_angle_degrees": 10.0,
+    "maximum_combined_access_fraction": 0.5,
+    "mandatory_gates": [
+      "benchmark M row PASS",
+      "finite ordered interval with gap at most two percent",
+      "selected far tap at least ten degrees",
+      "strict Luo PASS",
+      "integrated Kocuk-Luo PASS",
+      "final spatial branching certificate PASS",
+      "at least one CGLP cut and a complete dual frontier",
+      "independent selected-tap original AC PASS within two percent",
+      "factorized nonenumeration with at most 50 percent combined access",
+      "zero direct tap cost",
+      "zero scenario-worker failures",
+      "one persistent master build"
+    ],
+    "zero_tap_percentage_benefit_required": false,
+    "zero_tap_reason": "The formal gate certifies exact zero-tap infeasibility, so no finite relative objective improvement against zero exists."
+  },
+  "information_firewall": {
+    "allowed_m_inputs": [
+      "public case14 network",
+      "four PST branch indices",
+      "factorized 13-position domains",
+      "frozen formal factor row",
+      "boolean GO token and hashes",
+      "frozen V4 order-one algorithm settings"
+    ],
+    "forbidden_m_inputs": [
+      "formal gate tap vectors",
+      "formal gate root ranks",
+      "formal gate objectives or bounds",
+      "formal gate AC states",
+      "formal gate cuts or dual rows",
+      "training tap truth",
+      "any Cartesian list of 28561 tap vectors"
+    ],
+    "runner_must_not_parse_formal_gate_result": true,
+    "active_path_materializes_cartesian_product": false
+  },
+  "stopping_rule": {
+    "if_all_m_gates_pass": "Freeze the M artifact, then separately preregister an independent B2 comparator. Do not infer B2 agreement before that stage.",
+    "if_any_m_gate_fails": "Freeze PARTIAL and do not rerun unchanged or launch B2/finalization.",
+    "no_post_run_retuning": true
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_m_go_token_v1.json",
+      "sha256": "5be90c9a9ec1fe1f7b655ab838f1e034499d60a8061f3682f5b39bdb6ade5e57"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+      "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_formal_gate_v1.json",
+      "sha256": "c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "4ae77e0e9c7b54adb4d10b5a1c3c908c9ec1c27ab133b1fbffc03b7ed5cca92b"
+    },
+    {
+      "path": "src/pst_decomp/pglib_robust_ac_audit.py",
+      "sha256": "73a0c34b19b588b83003e1f3d964357209372bc229590f22f0201a5ab9c26b8c"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_dual_selection.py",
+      "sha256": "0f917b894f830eb336a8854fb6441e067376064bf427264889f06e9f6eaf04a3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_restoration_deterministic_m.py",
+      "sha256": "876fb17a7e09b0a3261237b0c2c1502d526a7af9b5487bcc4eea29c38d96f287"
+    }
+  ],
+  "claim_status": "PARTIAL_NOT_COMPLETE"
+}
