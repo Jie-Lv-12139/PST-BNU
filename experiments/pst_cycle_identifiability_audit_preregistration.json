@@ -1,0 +1,267 @@
+{
+  "schema_version": "pst_cycle_identifiability_audit_preregistration_v1",
+  "status": "FROZEN_BEFORE_AUDIT",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "claim_scope": "POSTHOC_TOPOLOGICAL_IDENTIFIABILITY_AND_GAUGE_EQUIVALENCE_AUDIT_NOT_OPTIMIZATION_EVIDENCE",
+  "research_question": "Do the reported selector-device counts and raw far-tap coordinates correspond to independent cycle-space PST effects, or do cut-space gauge directions create physically equivalent discrete tap vectors?",
+  "audit_rule": {
+    "network_space": "active-branch cycle projection I-A^T(AA^T)^dagger A",
+    "projection_tolerance": 1e-09,
+    "far_threshold_degrees": 10.0,
+    "canonicalization": "Among all in-domain discrete vectors with the same projected phase-shift effect, minimize maximum absolute degrees, then total absolute degrees, then active coordinate count, then lexicographic tap vector.",
+    "rank_definition": "Numerical rank of the selected branch columns in the active-network cycle projection.",
+    "enumeration_scope": "Only the finite equivalence class of already reported taps is audited post hoc. No master, recourse oracle, placement search, or formal optimization domain is enumerated.",
+    "physical_invariance": "Two tap vectors are gauge equivalent when their phase-shift difference lies in the branch-incidence cut space, so bus angles absorb the difference and branch cycle forcing is unchanged."
+  },
+  "evidence_rows": [
+    {
+      "label": "case14_three_level_core",
+      "claim_role": "deterministic_and_robust_theory_core",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+        "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+      },
+      "source": {
+        "path": "results/experiments/pglib_case14_pst4_comparators_transfer-multiscenario3-combined-certificate-core4.json",
+        "sha256": "b352e178f64c080decfcfa2ef5984d53a966a5232ce205948bcb5c8cdb15a8f9"
+      },
+      "branches_path": ["pst_branch_indices"],
+      "tap_path": ["rows", 1, "tap_vector"],
+      "domains_path": ["tap_domains"],
+      "steps_path": ["tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    },
+    {
+      "label": "case14_five_selector_breadth",
+      "claim_role": "five_selector_three_level_partial_breadth",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+        "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+      },
+      "source": {
+        "path": "results/experiments/pglib_case14_pst5_comparators_validation-case14-pst5-tap3-unit-m-preflight900s-core4.json",
+        "sha256": "fdb8ea18fc3df0db6fb8df8b25ad1b548930d71798166404a632384ba2fbdc44"
+      },
+      "branches_path": ["pst_branch_indices"],
+      "tap_path": ["rows", 0, "tap_vector"],
+      "domains_path": ["tap_domains"],
+      "steps_path": ["tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    },
+    {
+      "label": "case57_three_level_deterministic",
+      "claim_role": "full_rank_requested_epsilon_closure",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+        "sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22"
+      },
+      "source": {
+        "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json",
+        "sha256": "87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2"
+      },
+      "branches_path": ["pst_branch_indices"],
+      "tap_path": ["rows", 0, "tap_vector"],
+      "domains_path": ["tap_domains"],
+      "steps_path": ["tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    },
+    {
+      "label": "case57_three_level_robust",
+      "claim_role": "full_rank_robust_requested_epsilon_closure",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+        "sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22"
+      },
+      "source": {
+        "path": "results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json",
+        "sha256": "38a256b25c0bd647a30ff799b8b2d3cec8ee6c6d30c76630b36dd3720ea4bee9"
+      },
+      "branches_path": ["pst_branch_indices"],
+      "tap_path": ["m", "tap_vector"],
+      "domains_path": ["tap_domains"],
+      "steps_path": ["tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    },
+    {
+      "label": "case30_thirteen_position_deterministic",
+      "claim_role": "full_rank_far_tap_physical_value",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+        "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+      },
+      "source": {
+        "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+        "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+      },
+      "branches_path": ["benchmark", "pst_branch_indices"],
+      "tap_path": ["benchmark", "rows", 0, "tap_vector"],
+      "domains_path": ["benchmark", "tap_domains"],
+      "steps_path": ["benchmark", "tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    },
+    {
+      "label": "case30_thirteen_position_robust",
+      "claim_role": "full_rank_robust_realistic_range_closure",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+        "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+      },
+      "source": {
+        "path": "results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json",
+        "sha256": "ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f"
+      },
+      "branches_path": ["benchmark", "pst_branch_indices"],
+      "tap_path": ["benchmark", "rows", 0, "tap_vector"],
+      "domains_path": ["benchmark", "tap_domains"],
+      "steps_path": ["benchmark", "tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    },
+    {
+      "label": "case14_causal_pair_far_sentinel",
+      "claim_role": "partial_four_selector_thirteen_position_diagnostic",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+        "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+      },
+      "source": {
+        "path": "results/experiments/case14_13tap_fresh_two_scenario_bridge_gate_v1.json",
+        "sha256": "afb5fedbf2f084515e9c8947c5a41ff6b8060885917caae894b98669d5afb654"
+      },
+      "branches_path": ["pst", "branch_indices"],
+      "tap_path": ["pst", "far_tap_vector"],
+      "domains_path": ["pst", "tap_values"],
+      "steps_path": ["pst", "step_degrees"],
+      "domain_mode": "repeat",
+      "step_mode": "repeat"
+    },
+    {
+      "label": "case14_restoration_gate_best_far",
+      "claim_role": "partial_four_selector_thirteen_position_restoration_gate",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+        "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+      },
+      "source": {
+        "path": "results/experiments/case14_13tap_zero_infeasible_restoration_formal_gate_v1.json",
+        "sha256": "c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0"
+      },
+      "branches_path": ["pst", "branch_indices"],
+      "tap_path": ["best_far_tap"],
+      "domains_path": ["pst", "tap_values"],
+      "steps_path": ["pst", "step_degrees"],
+      "domain_mode": "repeat",
+      "step_mode": "repeat"
+    },
+    {
+      "label": "case14_restoration_m",
+      "claim_role": "partial_four_selector_thirteen_position_m",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+        "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+      },
+      "source": {
+        "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+        "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b"
+      },
+      "branches_path": ["benchmark", "pst_branch_indices"],
+      "tap_path": ["benchmark", "rows", 0, "tap_vector"],
+      "domains_path": ["benchmark", "tap_domains"],
+      "steps_path": ["benchmark", "tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    },
+    {
+      "label": "case118_thirteen_position_boundary",
+      "claim_role": "full_rank_large_network_partial_boundary",
+      "network": {
+        "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+        "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+      },
+      "source": {
+        "path": "results/experiments/case118_full13_m_trajectory_benchmark_v1.json",
+        "sha256": "3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590"
+      },
+      "branches_path": ["pst_branch_indices"],
+      "tap_path": ["rows", 0, "tap_vector"],
+      "domains_path": ["tap_domains"],
+      "steps_path": ["tap_steps_deg"],
+      "domain_mode": "per_device",
+      "step_mode": "per_device"
+    }
+  ],
+  "hypotheses_frozen_before_audit": {
+    "case30_and_case57_primary_rows_are_full_rank": true,
+    "case14_restoration_raw_far_coordinates_may_have_a_gauge_equivalent_near_representative": true,
+    "case14_restoration_m_may_release_a_full_rank_three_selector_bridge": true,
+    "no_solver_or_algorithm_change_is_authorized": true
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case57_ieee.m",
+      "sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    },
+    {
+      "path": "results/experiments/pglib_case14_pst4_comparators_transfer-multiscenario3-combined-certificate-core4.json",
+      "sha256": "b352e178f64c080decfcfa2ef5984d53a966a5232ce205948bcb5c8cdb15a8f9"
+    },
+    {
+      "path": "results/experiments/pglib_case14_pst5_comparators_validation-case14-pst5-tap3-unit-m-preflight900s-core4.json",
+      "sha256": "fdb8ea18fc3df0db6fb8df8b25ad1b548930d71798166404a632384ba2fbdc44"
+    },
+    {
+      "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json",
+      "sha256": "87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2"
+    },
+    {
+      "path": "results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json",
+      "sha256": "38a256b25c0bd647a30ff799b8b2d3cec8ee6c6d30c76630b36dd3720ea4bee9"
+    },
+    {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    {
+      "path": "results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json",
+      "sha256": "ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f"
+    },
+    {
+      "path": "results/experiments/case14_13tap_fresh_two_scenario_bridge_gate_v1.json",
+      "sha256": "afb5fedbf2f084515e9c8947c5a41ff6b8060885917caae894b98669d5afb654"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_formal_gate_v1.json",
+      "sha256": "c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+      "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b"
+    },
+    {
+      "path": "results/experiments/case118_full13_m_trajectory_benchmark_v1.json",
+      "sha256": "3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590"
+    },
+    {
+      "path": "experiments/run_pst_cycle_identifiability_audit.py",
+      "sha256": "0eb5e34166a5a007cf45a7960aaa247e878abbee97d39d5d830d33c92fe6311f"
+    }
+  ],
+  "output": "results/validation/pst_cycle_identifiability_audit.json"
+}
