@@ -1,0 +1,368 @@
+{
+  "all_file_hashes_verified": true,
+  "base_manifest": {
+    "files": [
+      {
+        "path": "results/experiments/tpwrs_reproducibility_manifest_v1.json",
+        "sha256": "319605bb487684abcb6f13152057341048bd8039f4e7389098ab82fe1ff708df"
+      },
+      {
+        "path": "results/experiments/tpwrs_reproducibility_manifest_v1.md",
+        "sha256": "cd353979926ea1daaed25e916a0594a1ebaef5fce381a6e048d382fa26607457"
+      }
+    ],
+    "preserved": true,
+    "schema_version": "tpwrs_reproducibility_manifest_v1",
+    "scope": "E1-E14"
+  },
+  "claim_boundary": {
+    "author_affiliation_and_funding_metadata": "PENDING_USER",
+    "case118_broad_network_closure": "PARTIAL_NO_GO",
+    "case14_four_pst_13_position_closure": "PARTIAL_NO_GO",
+    "case30_independent_b2": "PARTIAL",
+    "case30_realistic_range_core": "PASS",
+    "public_repository_url": null,
+    "submission_ready": false,
+    "technical_revision2_evidence_extension": "PASS"
+  },
+  "evidence_files": [
+    {
+      "claim_tier": "REALISTIC_RANGE_CORE_PASS_B2_PARTIAL",
+      "evidence_id": "E15a",
+      "expected_sha256": "a90462e1f370f85f5cdc9e582861b865078581a517149917d657d52617ffc393",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_publication_evidence_final_v1.json",
+      "role": "authoritative paired deterministic-value and robust-core conjunction",
+      "sha256": "a90462e1f370f85f5cdc9e582861b865078581a517149917d657d52617ffc393"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_DETERMINISTIC_PASS",
+      "evidence_id": "E15b",
+      "expected_sha256": "f18e41128df61e0ec88b5ddc41f83cc7f99a57b42d3d658ffecd493ecb2f2cee",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_profile_a_final_v1.json",
+      "role": "deterministic profile-A final certificate",
+      "sha256": "f18e41128df61e0ec88b5ddc41f83cc7f99a57b42d3d658ffecd493ecb2f2cee"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_DETERMINISTIC_M_PASS",
+      "evidence_id": "E15c",
+      "expected_sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "role": "deterministic profile-A Kocuk-Luo M source",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_BENEFIT_PASS",
+      "evidence_id": "E15d",
+      "expected_sha256": "95eaa8d6a213e12d1dcc5307e4fa1c95dc16b7470f09b3ea1cc0df7151279c15",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_profile_a_benefit_v1.json",
+      "role": "post-M zero-tap objective-ceiling benefit certificate",
+      "sha256": "95eaa8d6a213e12d1dcc5307e4fa1c95dc16b7470f09b3ea1cc0df7151279c15"
+    },
+    {
+      "claim_tier": "REALISTIC_RANGE_ROBUST_CORE_PASS",
+      "evidence_id": "E15e",
+      "expected_sha256": "ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json",
+      "role": "four-scenario strict and integrated Kocuk-Luo source row",
+      "sha256": "ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f"
+    },
+    {
+      "claim_tier": "NETWORK_SCALE_PARTIAL_NO_GO",
+      "evidence_id": "E16a",
+      "expected_sha256": "202b135d246689600dbbe2f550643a64363480bd918fa2b407ddaeef1405894d",
+      "hash_verified": true,
+      "path": "results/experiments/case118_full13_m_trajectory_gate_v1.json",
+      "role": "118-bus four-PST fixed-budget trajectory gate",
+      "sha256": "202b135d246689600dbbe2f550643a64363480bd918fa2b407ddaeef1405894d"
+    },
+    {
+      "claim_tier": "NETWORK_SCALE_SUPPORTING_RAW_ROW",
+      "evidence_id": "E16b",
+      "expected_sha256": "3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590",
+      "hash_verified": true,
+      "path": "results/experiments/case118_full13_m_trajectory_benchmark_v1.json",
+      "role": "118-bus raw trajectory benchmark",
+      "sha256": "3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590"
+    },
+    {
+      "claim_tier": "FOUR_PST_REALISTIC_RANGE_PARTIAL_NO_INCUMBENT",
+      "evidence_id": "E17a",
+      "expected_sha256": "f9a6998ee2c24e3d932b61d6639213722cd0fac14ad5b292ae68bac89ff5b5b3",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_gate_v2.json",
+      "role": "four-PST zero-infeasible two-scenario trajectory",
+      "sha256": "f9a6998ee2c24e3d932b61d6639213722cd0fac14ad5b292ae68bac89ff5b5b3"
+    },
+    {
+      "claim_tier": "FOUR_PST_REALISTIC_RANGE_PARTIAL_WEAK_MIGRATION",
+      "evidence_id": "E17b",
+      "expected_sha256": "08a06497caea7acaaf06f6168fdab7502ed01ab698e2564f58b45c56031257f2",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_fresh_deterministic_m_trajectory_gate_v1.json",
+      "role": "four-PST deterministic causal trajectory",
+      "sha256": "08a06497caea7acaaf06f6168fdab7502ed01ab698e2564f58b45c56031257f2"
+    },
+    {
+      "claim_tier": "FOUR_PST_REALISTIC_RANGE_TRAINING_NO_GO",
+      "evidence_id": "E17c",
+      "expected_sha256": "ef9bc003dc5018a813e5e8e824741fc260bd5791e6e6320329a13fd865f4bb3a",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_training_v2.json",
+      "role": "production-root basin versus physical-island atlas",
+      "sha256": "ef9bc003dc5018a813e5e8e824741fc260bd5791e6e6320329a13fd865f4bb3a"
+    },
+    {
+      "claim_tier": "FOUR_PST_REALISTIC_RANGE_TRAINING_NO_GO",
+      "evidence_id": "E17d",
+      "expected_sha256": "7fb44408fd866dc222c6c918ebcdefbbe74e6c1b97efdb2d81cde7e0658f5114",
+      "hash_verified": true,
+      "path": "results/experiments/case14_13tap_bus3_corridor_alignment_training_v1.json",
+      "role": "bus-3 corridor mechanism gate",
+      "sha256": "7fb44408fd866dc222c6c918ebcdefbbe74e6c1b97efdb2d81cde7e0658f5114"
+    },
+    {
+      "claim_tier": "PHYSICAL_INTERPRETATION_PASS",
+      "evidence_id": "E18a",
+      "expected_sha256": "861527a887cf3ccfacbff4ae240f1ffd1cea95b03fd307985f89d3365c30d953",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_profile_a_physical_mechanism_v1.json",
+      "role": "post-M two-point original-AC physical mechanism audit",
+      "sha256": "861527a887cf3ccfacbff4ae240f1ffd1cea95b03fd307985f89d3365c30d953"
+    },
+    {
+      "claim_tier": "PHYSICAL_INTERPRETATION_REPORT",
+      "evidence_id": "E18b",
+      "expected_sha256": "460b578066dadef38855d076e83bc5147d824767075881ade0f0954084482766",
+      "hash_verified": true,
+      "path": "results/experiments/case30_13tap_profile_a_physical_mechanism_v1.md",
+      "role": "human-readable physical mechanism report",
+      "sha256": "460b578066dadef38855d076e83bc5147d824767075881ade0f0954084482766"
+    }
+  ],
+  "evidence_freeze_commit": "dd656ba7e7eb35480f3b206c0c31d3d4b53643a9",
+  "extension_scope": "E15-E18_AND_REVISION2_CLAIM_BOUNDARY",
+  "generated_at_utc": "2026-07-30T14:54:25+00:00",
+  "paper_metrics": {
+    "case118": {
+      "combined_tap_access": 10,
+      "gap_percent": 4.02995954129815,
+      "status": "PARTIAL_NOT_COMPLETE"
+    },
+    "case14_four_pst_13_position": {
+      "atlas_screen": "NO_GO",
+      "corridor_screen": "NO_GO",
+      "deterministic_gap_percent": 30.86125223543374,
+      "deterministic_status": "PARTIAL_NOT_COMPLETE",
+      "two_scenario_combined_tap_access": 236,
+      "two_scenario_status": "PARTIAL_NOT_COMPLETE"
+    },
+    "case30": {
+      "b2_status": "PARTIAL_NUMERIC_ERROR",
+      "cartesian_tap_vectors": 169,
+      "combined_pure_taps": 38,
+      "full_oracle_taps": 34,
+      "mechanism_status": "PASS_CASE30_PROFILE_A_PHYSICAL_MECHANISM",
+      "phase_degrees": 10.0,
+      "robust_lower_bound": 6721.195620286526,
+      "robust_upper_bound": 6721.195815958056,
+      "selected_tap": [
+        4,
+        0
+      ]
+    }
+  },
+  "schema_version": "tpwrs_reproducibility_manifest_v2_extension",
+  "semantic_checks": {
+    "base_v1_manifest_hashes_preserved": true,
+    "case118_boundary_remains_partial": true,
+    "case14_deterministic_boundary_remains_partial": true,
+    "case14_training_no_go_rows_preserved": true,
+    "case14_two_scenario_boundary_remains_partial": true,
+    "case30_access_account_exact": true,
+    "case30_conjunction_status_exact": true,
+    "case30_physical_mechanism_scope_exact": true,
+    "case30_robust_strict_integrated_pass": true,
+    "case30_selected_far_tap_exact": true,
+    "manuscript_access_account_exact": true,
+    "manuscript_scale_boundary_preserved": true
+  },
+  "status": "PASS_REVISION2_EVIDENCE_EXTENSION__PARTIAL_PUBLIC_RELEASE_METADATA",
+  "support_files": [
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P15a",
+      "expected_sha256": "3944cf893281592cb2b0ef3a8280df6bb8abd94a4375d45037833a10490021a2",
+      "hash_verified": true,
+      "path": "experiments/case30_13tap_publication_evidence_finalizer_preregistration.json",
+      "role": "paired case30 conjunction preregistration",
+      "sha256": "3944cf893281592cb2b0ef3a8280df6bb8abd94a4375d45037833a10490021a2"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P15b",
+      "expected_sha256": "c2b3274cbae9f8b318f4d404daa3967ae1c5821051e5bf86a8200620ff19bdf5",
+      "hash_verified": true,
+      "path": "experiments/case30_13tap_profile_a_finalizer_preregistration.json",
+      "role": "deterministic profile-A finalizer preregistration",
+      "sha256": "c2b3274cbae9f8b318f4d404daa3967ae1c5821051e5bf86a8200620ff19bdf5"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P15c",
+      "expected_sha256": "6c28ed384b35e454ff909cb90fd70a8add72522eccaa6452d4a2c1b51e655ebf",
+      "hash_verified": true,
+      "path": "experiments/case30_13tap_robust_v4_provenance_replication_preregistration.json",
+      "role": "four-scenario robust replication preregistration",
+      "sha256": "6c28ed384b35e454ff909cb90fd70a8add72522eccaa6452d4a2c1b51e655ebf"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P16",
+      "expected_sha256": "cdc697fccee97bafc56fdf1edcdb6c09743a0ace376e310bf8570958c4e70feb",
+      "hash_verified": true,
+      "path": "experiments/case118_full13_m_trajectory_gate_preregistration.json",
+      "role": "118-bus trajectory gate preregistration",
+      "sha256": "cdc697fccee97bafc56fdf1edcdb6c09743a0ace376e310bf8570958c4e70feb"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P17a",
+      "expected_sha256": "31e8d7b0e52f39c9afe232fdde0d15fb2ee9ac1cf12c77f2c2294dd9bd2dd489",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_fresh_two_scenario_m_trajectory_preregistration.json",
+      "role": "case14 two-scenario trajectory preregistration",
+      "sha256": "31e8d7b0e52f39c9afe232fdde0d15fb2ee9ac1cf12c77f2c2294dd9bd2dd489"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P17b",
+      "expected_sha256": "9e8151ea5f686d5894af941baa47122c3938c541042dde900e735d9655cc7782",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_fresh_deterministic_m_trajectory_preregistration.json",
+      "role": "case14 deterministic causal trajectory preregistration",
+      "sha256": "9e8151ea5f686d5894af941baa47122c3938c541042dde900e735d9655cc7782"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P17c",
+      "expected_sha256": "c33de706351d69422bec6f84b1413073da54b9d93fcbdc6c62313158ca2d80d8",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_v2_preregistration.json",
+      "role": "case14 production-root atlas V2 preregistration",
+      "sha256": "c33de706351d69422bec6f84b1413073da54b9d93fcbdc6c62313158ca2d80d8"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P17d",
+      "expected_sha256": "25b3ff74a8dcb5e8caf589c2cb7722d9d655315e31d4b853f8ced77ea2edba0d",
+      "hash_verified": true,
+      "path": "experiments/case14_13tap_bus3_corridor_alignment_preregistration.json",
+      "role": "case14 bus-3 corridor preregistration",
+      "sha256": "25b3ff74a8dcb5e8caf589c2cb7722d9d655315e31d4b853f8ced77ea2edba0d"
+    },
+    {
+      "claim_tier": "PROTOCOL_INPUT",
+      "evidence_id": "P18a",
+      "expected_sha256": "63e09d55beb8f66682b4d7554d4b2ee725d0596ade8d67a005aa51be2ab98167",
+      "hash_verified": true,
+      "path": "experiments/case30_13tap_profile_a_physical_mechanism_preregistration.json",
+      "role": "case30 two-point physical audit preregistration",
+      "sha256": "63e09d55beb8f66682b4d7554d4b2ee725d0596ade8d67a005aa51be2ab98167"
+    },
+    {
+      "claim_tier": "REPRODUCTION_ENTRYPOINT",
+      "evidence_id": "P18b",
+      "expected_sha256": "c51aecad2f7f0f460b63200e67503caadc99c4b0ebf297d077fb6b7b7f4a6f32",
+      "hash_verified": true,
+      "path": "experiments/run_case30_13tap_profile_a_physical_mechanism.py",
+      "role": "case30 two-point physical audit entry point",
+      "sha256": "c51aecad2f7f0f460b63200e67503caadc99c4b0ebf297d077fb6b7b7f4a6f32"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D1",
+      "expected_sha256": "72581e69741f658ffc8b593cd92c2a55684c88ef08482cbec7c51dc19cb1830b",
+      "hash_verified": true,
+      "path": "manuscript/pst_kocuk_luo_tpwrs_draft.tex",
+      "role": "Revision-2 manuscript source",
+      "sha256": "72581e69741f658ffc8b593cd92c2a55684c88ef08482cbec7c51dc19cb1830b"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D2",
+      "expected_sha256": "d4305362bba825e6eb4e844ecab33ba024aa75819f5887b25404fa9c1bfe0692",
+      "hash_verified": true,
+      "path": "manuscript/asset_register.md",
+      "role": "E1-E18 theory-code-test and evidence register",
+      "sha256": "d4305362bba825e6eb4e844ecab33ba024aa75819f5887b25404fa9c1bfe0692"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D3",
+      "expected_sha256": "0e92e5779aae569cd2445809526b2859336ad34d3a03a123af71ceb816119e22",
+      "hash_verified": true,
+      "path": "results/validation/tpwrs_case_evidence_matrix.md",
+      "role": "authoritative positive and negative case matrix",
+      "sha256": "0e92e5779aae569cd2445809526b2859336ad34d3a03a123af71ceb816119e22"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D4",
+      "expected_sha256": "3d3d059220b6855571f4d01f99db8f681325b82eaa97478b7fe7d0f1a799b053",
+      "hash_verified": true,
+      "path": "docs/current_mathematical_model.md",
+      "role": "current mathematical model and certificate boundary",
+      "sha256": "3d3d059220b6855571f4d01f99db8f681325b82eaa97478b7fe7d0f1a799b053"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D5",
+      "expected_sha256": "1d03c637a5cacc6ac230cf66a7948ca584a231729e27905ec3a8c22773b04ee1",
+      "hash_verified": true,
+      "path": "docs/project_log/2026-07-06-evidence-and-roadmap.md",
+      "role": "chronological experiment and decision ledger",
+      "sha256": "1d03c637a5cacc6ac230cf66a7948ca584a231729e27905ec3a8c22773b04ee1"
+    },
+    {
+      "claim_tier": "REVISION_SOURCE",
+      "evidence_id": "D6",
+      "expected_sha256": "1e4ee3cb66e84e55148e3cea9a9f0fdde419c8e7c592b70e6787517a136b7ea0",
+      "hash_verified": true,
+      "path": "manuscript/revision_v2_log.md",
+      "role": "Revision-2 change log",
+      "sha256": "1e4ee3cb66e84e55148e3cea9a9f0fdde419c8e7c592b70e6787517a136b7ea0"
+    },
+    {
+      "claim_tier": "REVISION_REVIEW",
+      "evidence_id": "D7",
+      "expected_sha256": "0353aa64b96db98bc210ec6c3d53293bd12f49be748aec12c4a7841acd7a2743",
+      "hash_verified": true,
+      "path": "docs/reviews/2026-07-30-tpwrs-independent-presubmission-review.md",
+      "role": "independent domain, methodology, and adversarial review",
+      "sha256": "0353aa64b96db98bc210ec6c3d53293bd12f49be748aec12c4a7841acd7a2743"
+    },
+    {
+      "claim_tier": "TEST_SOURCE",
+      "evidence_id": "T1",
+      "expected_sha256": "3b3d8628dd25da11a71c70fcd3bb9768a2970b6f6b369607dee60dd0409d3c89",
+      "hash_verified": true,
+      "path": "tests/test_tpwrs_revision2_claim_integrity.py",
+      "role": "Revision-2 manuscript-to-artifact regression checks",
+      "sha256": "3b3d8628dd25da11a71c70fcd3bb9768a2970b6f6b369607dee60dd0409d3c89"
+    },
+    {
+      "claim_tier": "TEST_SOURCE",
+      "evidence_id": "T2",
+      "expected_sha256": "e8ebf195ab3df4e7e79ea64bc571dcacba8e7da77835ea67904a5b40d48ee246",
+      "hash_verified": true,
+      "path": "tests/test_case30_13tap_profile_a_physical_mechanism_protocol.py",
+      "role": "case30 physical-audit protocol checks",
+      "sha256": "e8ebf195ab3df4e7e79ea64bc571dcacba8e7da77835ea67904a5b40d48ee246"
+    }
+  ]
+}
