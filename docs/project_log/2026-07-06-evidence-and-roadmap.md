@@ -10709,3 +10709,29 @@ large run for a valid decomposition.
 - Status remains `PARTIAL / NOT COMPLETE`; the registered candidate family
   receives no stressed root or M. Result SHA-256 is
   `b824d9d3...26670`.
+
+## 2026-07-31 Case14 Source-Loop Pressure Preregistration
+
+- The base candidate family remains immutable NO_GO. A distinct placement
+  `(1,8,12)` is frozen for the next discriminator: branch 1 is the alternate
+  source-loop edge from cheap bus 1, while branches 8 and 12 control the
+  upper/lower network transfers. Its three cycle-space columns are full rank
+  with minimum singular value `0.612545`.
+- Two load-transfer families are fixed from branch orientation rather than a
+  screened tap. `lower_import` increases demand at buses `(9,13,14)` and
+  uses negative downstream phase extremes; `upper_return` increases demand
+  at buses `(3,4)` and uses positive extremes. The source PST alone receives
+  a 13-point coordinate sweep.
+- The deterministic DC prefilter evaluates 55 profiles with at most 770 LPs
+  and retains at most three factors. It admits either three-percent
+  zero-feasible DC value or exact-zero-infeasible DC restoration at material
+  loading; no 2197-point tap product is built.
+- Each retained factor receives one unchanged 40-cut root and at most ten
+  original-AC calls. A GO requires early and broad physical root ranks,
+  three multi-active far points, loading, root gap at most 40 percent, and
+  either exact-zero-infeasible AC restoration or a solver-backed
+  greater-than-five-percent zero-feasible value certificate.
+- A GO authorizes only an independently jittered factor-only formal gate.
+  No DC/root/AC tap, objective, state, bound, cut, dual row, or warm start may
+  enter M. Preregistration/runner SHA-256 values are
+  `2a89019b...74204` and `620b7632...6eb87`.
