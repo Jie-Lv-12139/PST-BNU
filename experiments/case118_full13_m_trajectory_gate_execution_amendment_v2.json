@@ -1,0 +1,74 @@
+{
+  "schema_version": "case118_full13_m_trajectory_gate_execution_amendment_v2",
+  "status": "FROZEN_EXECUTION_AMENDMENT_V2",
+  "frozen_git_commit": "86af2b72035e8b00e337495ba50325df4604a7ce",
+  "parent_preregistration": {
+    "path": "experiments/case118_full13_m_trajectory_gate_preregistration.json",
+    "sha256": "cdc697fccee97bafc56fdf1edcdb6c09743a0ace376e310bf8570958c4e70feb"
+  },
+  "incident": {
+    "stage": "pre_solver_resource_validation",
+    "exception_type": "ValueError",
+    "message": "comparison core budget cannot be combined with explicit Luo worker/backend/thread overrides",
+    "solver_started": false,
+    "master_started": false,
+    "fixed_tap_ac_started": false,
+    "result_artifact_created": false,
+    "report_artifact_created": false,
+    "gate_artifact_created": false,
+    "compute_budget_consumed_seconds": 0.0
+  },
+  "correction": {
+    "kind": "call_shape_only",
+    "removed_explicit_arguments": [
+      "scenario_parallel_workers=1",
+      "scenario_parallel_backend=sequential",
+      "ac_solver_threads_per_worker=4"
+    ],
+    "retained_argument": "comparison_core_budget=4",
+    "derivation_source": "_comparison_resource_profile",
+    "reason": "The existing resource API requires either a declared core budget or explicit Luo overrides, not both. With one active scenario, the declared four-core budget deterministically derives the preregistered one sequential worker and four AC threads.",
+    "mathematical_model_changed": false,
+    "case_or_domain_changed": false,
+    "solver_architecture_changed": false,
+    "wall_budget_changed": false,
+    "gap_or_gate_changed": false,
+    "cut_family_or_transfer_changed": false,
+    "information_firewall_changed": false
+  },
+  "resource_equivalence": {
+    "active_scenario_count": 1,
+    "comparison_core_budget": 4,
+    "derived_workers": 1,
+    "derived_backend": "sequential",
+    "derived_ac_threads_per_worker": 4
+  },
+  "execution_rule": {
+    "authorized_runner": "experiments/run_case118_full13_m_trajectory_gate_v2.py",
+    "single_execution_only": true,
+    "all_parent_thresholds_and_decision_rules_remain_binding": true,
+    "v1_runner_and_parent_preregistration_remain_immutable": true
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/case118_full13_m_trajectory_gate_preregistration.json",
+      "sha256": "cdc697fccee97bafc56fdf1edcdb6c09743a0ace376e310bf8570958c4e70feb",
+      "role": "immutable parent protocol"
+    },
+    {
+      "path": "experiments/run_case118_full13_m_trajectory_gate.py",
+      "sha256": "71e358752c1d3f9d652547924e30cd0b5b077f0958d19fa0651da419d1314a11",
+      "role": "immutable pre-solver incident runner"
+    },
+    {
+      "path": "experiments/run_case118_full13_m_trajectory_gate_v2.py",
+      "sha256": "34264a94f5b65bf0f74b34bf86d4743d7d8c57ed5006b03a7899a0a157da507f",
+      "role": "authorized call-shape correction"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "4ae77e0e9c7b54adb4d10b5a1c3c908c9ec1c27ab133b1fbffc03b7ed5cca92b",
+      "role": "frozen resource-derivation implementation"
+    }
+  ]
+}
