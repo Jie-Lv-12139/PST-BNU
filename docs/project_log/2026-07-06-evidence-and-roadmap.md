@@ -10052,3 +10052,25 @@ large run for a valid decomposition.
   Benchmark/report SHA-256 values are
   `105048ad71e705a7f5f1dbecccfd85548323037c9454ea52f20f386e5f7d0d0e /
   8d0aff395911c4d55d98e8ca5073da215e3d9d8127c20bdb36bfb983b2b117f1`.
+
+## 2026-07-30 Case14 Fresh M Trajectory NO-GO
+
+- The V2 postprocessor applies the original gates to the immutable result and
+  writes `NO_GO`. Failed checks are finite interval, gap, far selection,
+  strict Luo, integrated Kocuk-Luo, complete CGLP, complete dual frontier,
+  and original AC. No formal M, B2, or finalizer is authorized.
+- The trajectory preserves the structural controls: one master build, zero
+  worker failures, factorized selectors, and only `236/28561 = 0.8263%`
+  combined tap access. Those facts do not constitute nonenumerative closure
+  because the run has no incumbent and uses 235 individual feasibility
+  no-goods while producing no CGLP.
+- The principal blocker is now isolated. The physical/root bridge proves a
+  robustly feasible far region exists, but a common zero-infeasible scenario
+  deprives the unchanged M path of an initial upper bound; its current
+  feasibility information does not transfer strongly enough to locate that
+  region within the bounded run.
+- V2 gate SHA-256 is
+  `f9a6998ee2c24e3d932b61d6639213722cd0fac14ad5b292ae68bac89ff5b5b3`.
+  Status remains `PARTIAL / NOT COMPLETE`. Extending the same trajectory to
+  six hours would repeat one-at-a-time exclusion rather than address the
+  demonstrated blocker.

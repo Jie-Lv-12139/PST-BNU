@@ -7756,6 +7756,18 @@ with no missing dual leaf, preserves one persistent master build, and touches
 at most half of the analytical domain. No trajectory tap, cut, bound, or
 solver state may enter the formal run.
 
+The trajectory returns `NO_GO`. After 3601 seconds it has one persistent
+master build, 235 master iterations, 472 scenario calls, and 236 distinct tap
+vectors, but no feasible incumbent. Its finite lower bound is \(2407.2188\);
+the upper bound and relative gap are undefined. The run creates 235
+pointwise feasibility no-goods, 12 leaf feasibility cuts, 4 dual-backed
+leaves, and 496 certified-infeasible leaves, but zero CGLP cuts and two missing
+dual leaves. Strict Luo and integrated Kocuk--Luo therefore remain `PARTIAL`.
+This is a solver-backed diagnosis of a feasible-island discovery bottleneck:
+allowing zero infeasibility enlarges admissible case design, but the unchanged
+master cannot claim nonenumerative closure merely by excluding infeasible tap
+vectors one at a time. No six-hour formal M, B2, or finalizer is authorized.
+
 ## Network-scale factor-isolation gate
 
 Network scale is tested independently of the already closed 13-position
