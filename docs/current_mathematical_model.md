@@ -7577,3 +7577,25 @@ the selected tap in all four scenarios, a tap of at least ten degrees, and
 at most one-half of the analytical tap product accessed. Optional
 Pareto/reference construction failures remain diagnostic; they cannot
 substitute for any strict dual or branching requirement.
+
+The frozen reproduction returns
+\[
+y^\star=(4,0),\qquad
+[L_M,U_M]=[6721.195620286526,\ 6721.195815958056],
+\]
+so the certified relative gap is \(2.9113\times10^{-8}\), or
+\(2.9113\times10^{-6}\) percent. Strict Luo, integrated Kocuk--Luo, and the
+three-node branching certificate all pass. The accepted CGLPs cover 170
+dual-backed and 363 certified-infeasible leaves with zero missing dual
+leaves. The active path accesses 38 of 169 tap vectors and never materializes
+the Cartesian product.
+
+An independent selected-tap original-AC audit returns physical solutions for
+all four scenarios with maximum balance residual below
+\(3.3\times10^{-11}\) and zero limit violation. Its standalone Gurobi lower
+bounds are not used as a second global certificate; the robust M interval
+already supplies the global lower bound and the original-AC points supply its
+feasible upper bound. Accordingly, no fresh robust zero-tap benefit is
+claimed. The separate deterministic profile-A row remains the physical-value
+certificate, while this row closes the multi-scenario strict decomposition
+claim on the same network, PST placement, tap domain, and selected tap.

@@ -1,0 +1,99 @@
+{
+  "schema_version": "case30_13tap_publication_evidence_finalizer_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_NO_SOLVER_FINALIZER",
+  "preregistered_at": "2026-07-30T00:00:00+08:00",
+  "purpose": "Hash-lock the completed deterministic physical-value row and the completed four-scenario robust Kocuk-Luo core for the same case30 two-PST thirteen-position physical setting.",
+  "source_artifacts": [
+    {
+      "role": "robust_core",
+      "path": "results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json",
+      "sha256": "ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f"
+    },
+    {
+      "role": "robust_protocol",
+      "path": "experiments/case30_13tap_robust_v4_provenance_replication_preregistration.json",
+      "sha256": "6c28ed384b35e454ff909cb90fd70a8add72522eccaa6452d4a2c1b51e655ebf"
+    },
+    {
+      "role": "deterministic_final",
+      "path": "results/experiments/case30_13tap_profile_a_final_v1.json",
+      "sha256": "f18e41128df61e0ec88b5ddc41f83cc7f99a57b42d3d658ffecd493ecb2f2cee"
+    },
+    {
+      "role": "deterministic_m",
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    {
+      "role": "deterministic_finalizer_protocol",
+      "path": "experiments/case30_13tap_profile_a_finalizer_preregistration.json",
+      "sha256": "c2b3274cbae9f8b318f4d404daa3967ae1c5821051e5bf86a8200620ff19bdf5"
+    }
+  ],
+  "hard_gates": {
+    "same_case": "pglib_opf_case30_ieee",
+    "same_pst_branch_indices": [
+      0,
+      17
+    ],
+    "same_tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "same_step_degrees": 2.5,
+    "same_selected_tap": [
+      4,
+      0
+    ],
+    "direct_tap_cost": 0.0,
+    "profile_a_is_member_of_robust_scenario_set": true,
+    "deterministic_core_closed": true,
+    "deterministic_relative_benefit_strictly_above": 0.05,
+    "robust_core_status": "PASS_CASE30_ROBUST_V4_CORE",
+    "robust_scenario_count": 4,
+    "robust_total_variation_radius": 0.1,
+    "robust_strict_luo_status": "PASS",
+    "robust_integrated_kocuk_luo_status": "PASS",
+    "robust_branching_certificate_status": "PASS",
+    "robust_selected_tap_original_ac": true,
+    "robust_factorized_nonenumeration": true
+  },
+  "adjudication_policy": {
+    "generic_benchmark_optional_reference_partial_is_diagnostic": true,
+    "strict_dual_spatial_and_AC_gates_remain_hard": true,
+    "independent_B2_remains_partial": true,
+    "no_solver_calls": true,
+    "no_artifact_rewrite": true
+  },
+  "claim_boundary": {
+    "may_claim": [
+      "complete deterministic physical-value evidence for a ten-degree zero-cost PST choice on case30 profile A",
+      "complete four-scenario two-PST thirteen-position robust Kocuk-Luo core on the same physical setting",
+      "strict Luo, integrated Kocuk-Luo, branching, original-AC physics, and factorized nonenumeration in the robust row",
+      "profile A is one of the frozen robust scenarios"
+    ],
+    "may_not_claim": [
+      "fresh robust zero-to-selected benefit certificate",
+      "complete or agreeing independent B2 comparator",
+      "four-PST thirteen-position closure",
+      "large-network Kocuk-Luo closure",
+      "project or manuscript completion"
+    ]
+  },
+  "output": "results/experiments/case30_13tap_publication_evidence_final_v1.json",
+  "runner": {
+    "path": "experiments/finalize_case30_13tap_publication_evidence.py",
+    "sha256": "a36afe5530591f824258a307f1d8b5f250842eef2a996d629f7d13123bda877f"
+  }
+}

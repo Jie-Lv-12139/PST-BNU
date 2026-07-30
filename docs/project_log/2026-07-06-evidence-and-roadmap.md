@@ -9704,3 +9704,45 @@ large run for a valid decomposition.
 - The frozen registration hash is
   `6c28ed384b35e454ff909cb90fd70a8add72522eccaa6452d4a2c1b51e655ebf`;
   all four protocol tests and the physical/scenario dry validation pass.
+
+## 2026-07-30 Robust Case30 V4 Replication Result
+
+- The single frozen run completes without worker failure. M consumes
+  `8039.87 s`; the independent four-scenario selected-tap AC audit adds
+  `601.66 s`.
+- It exactly reproduces `(4,0)` and
+  `[6721.195620286526, 6721.195815958056]`, with
+  `0.0000029113%` gap. Strict Luo, integrated Kocuk--Luo, and the three-node
+  branching certificate all return `PASS`.
+- The proof contains 170 dual-backed and 363 certified-infeasible leaves,
+  zero missing dual leaves, 60 CGLP cuts, and over one million
+  leaf-parametric dual rows. All four fresh original-AC scenario points are
+  physical with residual below `3.3e-11` and zero limit violation.
+- The factorized master keeps 26 binaries, never materializes the 169-vector
+  product, reads no historical M/B2/truth artifact, and accesses
+  `38/169 = 22.49%` combined vectors.
+- The generic benchmark row remains `PARTIAL` solely because three optional
+  reference constructions failed; this was preregistered as diagnostic.
+  Every strict dual, spatial, AC, gap, and nonenumeration hard gate passes, so
+  the frozen case status is `PASS_CASE30_ROBUST_V4_CORE`. A fresh robust
+  zero-tap benefit and independent B2 remain explicitly unclaimed.
+- Artifact SHA-256 is
+  `ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f`.
+  Ten protocol/result/provenance tests pass.
+
+## 2026-07-30 Case30 Publication-Evidence Finalizer Preregistration
+
+- A no-solver finalizer hash-locks the robust core, its protocol, the
+  deterministic profile-A final evidence, its M artifact, and its finalizer
+  protocol. It verifies that both rows use the same case, branches `(0,17)`,
+  13-position domain, `2.5`-degree step, zero cost, and selected tap `(4,0)`.
+- It additionally proves that profile A is one of the four frozen robust
+  scenarios. The deterministic row supplies the certified `>5%` physical
+  value; the robust row supplies strict/integrated/spatial/AC/nonenumeration
+  closure. These claims are combined without pretending that the robust row
+  has a fresh zero-tap benefit.
+- B2 partial status, optional-reference diagnostics, lack of four-PST
+  13-position closure, and lack of large-network closure remain explicit.
+  The frozen finalizer registration hash is
+  `3944cf893281592cb2b0ef3a8280df6bb8abd94a4375d45037833a10490021a2`;
+  all three protocol tests pass.
