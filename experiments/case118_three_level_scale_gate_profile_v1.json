@@ -1,0 +1,66 @@
+{
+  "schema_version": "case118_three_level_scale_gate_profile_v1",
+  "status": "FROZEN_FACTOR_ONLY_SCALE_GATE_PROFILE",
+  "case": "pglib_opf_case118_ieee",
+  "dataset_version": "v23.07",
+  "source_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+  "source_sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+  "pst_branch_indices": [
+    105,
+    162,
+    104,
+    154
+  ],
+  "tap_domains": [
+    [
+      -6,
+      0,
+      6
+    ],
+    [
+      -6,
+      0,
+      6
+    ],
+    [
+      -6,
+      0,
+      6
+    ],
+    [
+      -6,
+      0,
+      6
+    ]
+  ],
+  "tap_step_degrees": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "selector_block_sizes": [
+    3,
+    3,
+    3,
+    3
+  ],
+  "selector_width": 12,
+  "cartesian_size_metadata_only": 81,
+  "direct_tap_cost": 0.0,
+  "placement_provenance": {
+    "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "sha256": "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda",
+    "role": "pre-existing zero-tap loading placement; branch indices only"
+  },
+  "information_firewall": {
+    "factor_only": true,
+    "contains_case_identity_domain_and_placement_only": true,
+    "contains_screened_tap_truth": false,
+    "contains_screened_objective": false,
+    "contains_screened_bound": false,
+    "contains_ac_state": false,
+    "contains_master_incumbent": false,
+    "contains_formal_scenario": false
+  }
+}
