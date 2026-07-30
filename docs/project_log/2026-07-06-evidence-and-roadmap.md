@@ -10033,3 +10033,22 @@ large run for a valid decomposition.
   50% combined tap access. GO releases only a separately preregistered
   six-hour formal M with a final branching certificate; trajectory state
   cannot be transferred.
+
+## 2026-07-30 Case14 Fresh M Trajectory Execution Incident
+
+- The full frozen solver budget completes and writes the immutable benchmark
+  and report before the V1 postprocessor fails. The completed M row has no
+  incumbent and therefore an empty `tap_vector`; the expression
+  `max(abs(tap))` raises `ValueError` while constructing the gate.
+- This is a postprocessing defect, not a solver crash. The benchmark records
+  3601.13 seconds, 235 master iterations, 472 scenario calls, and 236
+  distinct tap vectors. It has finite lower bound `2407.2188` but no upper
+  bound, no selected tap, strict/integrated status `PARTIAL`, zero CGLP cuts,
+  and two missing dual leaves. A formal run is substantively ineligible
+  regardless of the gate-writing exception.
+- A V2 postprocessing-only amendment is frozen. It cannot rerun a solver or
+  rewrite the benchmark/report; it maps an empty tap and null upper-bound,
+  gap, and AC fields to failed original checks and writes a new V2 gate.
+  Benchmark/report SHA-256 values are
+  `105048ad71e705a7f5f1dbecccfd85548323037c9454ea52f20f386e5f7d0d0e /
+  8d0aff395911c4d55d98e8ca5073da215e3d9d8127c20bdb36bfb983b2b117f1`.

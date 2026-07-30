@@ -1,0 +1,53 @@
+{
+  "schema_version": "case14_13tap_fresh_two_scenario_m_trajectory_finalization_v2",
+  "registered_at": "2026-07-30",
+  "status": "FROZEN_POSTPROCESSING_ONLY_V2",
+  "research_question": "Can the completed immutable trajectory benchmark be classified under its original gates without rerunning any solver after the V1 postprocessor encountered an empty tap vector?",
+  "execution_incident": {
+    "solver_execution_complete": true,
+    "benchmark_written_before_failure": true,
+    "report_written_before_failure": true,
+    "v1_gate_written": false,
+    "failure_type": "ValueError",
+    "failure_message": "max() iterable argument is empty",
+    "failure_location": "V1 far_selected_tap postprocessing check",
+    "cause": "The completed M row had no incumbent and therefore an empty tap_vector.",
+    "solver_rerun_allowed": false,
+    "benchmark_rewrite_allowed": false,
+    "report_rewrite_allowed": false
+  },
+  "correction_scope": {
+    "treat_empty_tap_as_far_gate_failure": true,
+    "treat_null_upper_bound_gap_and_ac_fields_as_failed_checks": true,
+    "reuse_original_decision_thresholds": true,
+    "change_model_solver_cut_case_or_budget": false,
+    "write_new_v2_gate_only": true
+  },
+  "preregistration_path": "experiments/case14_13tap_fresh_two_scenario_m_trajectory_preregistration.json",
+  "benchmark_path": "results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_benchmark_v1.json",
+  "report_path": "results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_benchmark_v1.md",
+  "source_freeze": [
+    {
+      "path": "experiments/finalize_case14_13tap_fresh_two_scenario_m_trajectory_v2.py",
+      "sha256": "9c254d0c60a35456c3835e53514e6674cabf7c29aa8f76dc49363711c35f7f60"
+    },
+    {
+      "path": "experiments/case14_13tap_fresh_two_scenario_m_trajectory_preregistration.json",
+      "sha256": "31e8d7b0e52f39c9afe232fdde0d15fb2ee9ac1cf12c77f2c2294dd9bd2dd489"
+    },
+    {
+      "path": "experiments/run_case14_13tap_fresh_two_scenario_m_trajectory.py",
+      "sha256": "88e890676b161b0909fe4e7b1c6f6ff7be653f80b3b7fc260080448a59dbc8b5"
+    },
+    {
+      "path": "results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_benchmark_v1.json",
+      "sha256": "105048ad71e705a7f5f1dbecccfd85548323037c9454ea52f20f386e5f7d0d0e"
+    },
+    {
+      "path": "results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_benchmark_v1.md",
+      "sha256": "8d0aff395911c4d55d98e8ca5073da215e3d9d8127c20bdb36bfb983b2b117f1"
+    }
+  ],
+  "decision_rule": "Write a V2 NO_GO gate from the immutable benchmark. Do not run formal M, B2, or finalizer.",
+  "claim_limit": "Postprocessing correction only. The trajectory remains PARTIAL / NOT COMPLETE."
+}
