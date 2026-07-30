@@ -1,0 +1,1811 @@
+{
+  "b2_called": false,
+  "cartesian_domain_materialized": false,
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "information_firewall": {
+    "allowed_pressure_design_payload_after_go": [
+      "selected branch indices",
+      "base-load zero and selected fixed-tap branch-flow difference",
+      "base-load generator redispatch direction",
+      "unchanged network load vector"
+    ],
+    "b2_called": false,
+    "base_training_flow_sensitivity_may_design_training_pressure": true,
+    "base_training_truth_may_enter_future_master": false,
+    "base_training_truth_may_select_placement": true,
+    "cartesian_tap_domain_materialized": false,
+    "forbidden_future_master_payload": [
+      "base root-ranked tap vectors",
+      "base AC objectives or bounds",
+      "base AC states or warm starts",
+      "base root ordering",
+      "base cuts or dual rows"
+    ],
+    "formal_scenario_generated": false,
+    "master_called": false
+  },
+  "master_called": false,
+  "original_ac_call_count": 36,
+  "physical_scope": {
+    "base_admission_requires_physical_zero": true,
+    "base_load_multipliers_only": true,
+    "future_exact_zero_tap_infeasibility_allowed": true,
+    "future_stressed_case_zero_tap_feasibility_required": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "line_parameters_changed": false,
+    "model_or_solver_architecture_changed": false,
+    "network": "pglib_opf_case14_ieee",
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0
+  },
+  "placement_records": [
+    {
+      "base_zero_objective": 2178.080428258573,
+      "best_physical_root_ranked_objective": null,
+      "best_physical_root_ranked_tap": null,
+      "best_ranked_maximum_loading_ratio": null,
+      "best_ranked_vs_zero_degradation": null,
+      "candidate_id": "condition_optimum",
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "best_ranked_not_materially_worse_than_zero": false,
+        "cartesian_domain_not_materialized": true,
+        "physical_multi_active_far_breadth": false,
+        "physical_ranked_breadth": false,
+        "physical_zero": true,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true
+      },
+      "cycle_projection_minimum_singular_value": 0.6198001459644153,
+      "cycle_projection_rank": 3,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            192.50430915968,
+            82.9536724109161,
+            72.53884098901158,
+            53.5583065588376,
+            38.26227175461092,
+            25.68144856251985,
+            65.49669283604302,
+            28.179926466004225,
+            15.905600194570765,
+            46.406542310087026,
+            9.113984284152533,
+            8.312449778921671,
+            19.62384649930087,
+            10.394599685296145,
+            27.830945942227444,
+            5.713885824383962,
+            9.567273770563878,
+            5.019732108583739,
+            1.9256995732715085,
+            6.454460350516599
+          ],
+          "branch_to_mva": [
+            187.10386785223258,
+            79.25194636038671,
+            70.49428753686101,
+            52.06125364121343,
+            37.507035292493825,
+            26.154884796703705,
+            65.67102902424367,
+            28.528158806494684,
+            15.906821827032692,
+            45.40382822322012,
+            8.976719181141794,
+            8.191347553573204,
+            19.23929263005566,
+            10.569745589270568,
+            27.74869174026821,
+            5.69242838297535,
+            9.398833494908853,
+            5.061346941113369,
+            1.9158750320927975,
+            6.341595082808318
+          ],
+          "label": "case14_base_placement_01",
+          "lower_bound": 2135.642832130066,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.751224832501574e-11,
+          "objective": 2178.080428258573,
+          "physical_status": "PASS",
+          "relative_gap": 0.01948394355778548,
+          "runtime_seconds": 3.3160030841827393,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.550462007522583,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            6,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.921422004699707,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.3741371631622314,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            5,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.7749099731445312,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -5,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.356633186340332,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            4,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.5591280460357666,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            3,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.460257053375244,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -4,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.897914171218872,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            2,
+            -6
+          ],
+          "worker_error": null
+        }
+      ],
+      "physical_multi_active_far_taps": [],
+      "physical_root_ranked_taps": [],
+      "placement_pass": false,
+      "pst_branch_endpoints": [
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          6,
+          13
+        ]
+      ],
+      "pst_branch_indices": [
+        4,
+        8,
+        12
+      ],
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1242.0308377203899,
+        "max_dual_objective_gap": 1.573697568346688e-05,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.756440249970183
+      },
+      "root_ranked_taps": [
+        [
+          -6,
+          6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          5,
+          -6
+        ],
+        [
+          -6,
+          -5,
+          -6
+        ],
+        [
+          -6,
+          4,
+          -6
+        ],
+        [
+          -6,
+          3,
+          -6
+        ],
+        [
+          -6,
+          -4,
+          -6
+        ],
+        [
+          -6,
+          2,
+          -6
+        ]
+      ],
+      "root_relative_gap": null,
+      "unresolved_taps": []
+    },
+    {
+      "base_zero_objective": 2178.080428258573,
+      "best_physical_root_ranked_objective": 2241.8765338809335,
+      "best_physical_root_ranked_tap": [
+        1,
+        6,
+        6
+      ],
+      "best_ranked_maximum_loading_ratio": 0.7663165439322718,
+      "best_ranked_vs_zero_degradation": 0.029290059629876384,
+      "candidate_id": "direct_source_variant",
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "best_ranked_not_materially_worse_than_zero": false,
+        "cartesian_domain_not_materialized": true,
+        "physical_multi_active_far_breadth": true,
+        "physical_ranked_breadth": true,
+        "physical_zero": true,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true
+      },
+      "cycle_projection_minimum_singular_value": 0.6125452801330639,
+      "cycle_projection_rank": 3,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            192.50430915968,
+            82.9536724109161,
+            72.53884098901158,
+            53.5583065588376,
+            38.26227175461092,
+            25.68144856251985,
+            65.49669283604302,
+            28.179926466004225,
+            15.905600194570765,
+            46.406542310087026,
+            9.113984284152533,
+            8.312449778921671,
+            19.62384649930087,
+            10.394599685296145,
+            27.830945942227444,
+            5.713885824383962,
+            9.567273770563878,
+            5.019732108583739,
+            1.9256995732715085,
+            6.454460350516599
+          ],
+          "branch_to_mva": [
+            187.10386785223258,
+            79.25194636038671,
+            70.49428753686101,
+            52.06125364121343,
+            37.507035292493825,
+            26.154884796703705,
+            65.67102902424367,
+            28.528158806494684,
+            15.906821827032692,
+            45.40382822322012,
+            8.976719181141794,
+            8.191347553573204,
+            19.23929263005566,
+            10.569745589270568,
+            27.74869174026821,
+            5.69242838297535,
+            9.398833494908853,
+            5.061346941113369,
+            1.9158750320927975,
+            6.341595082808318
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2135.642832130066,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.751224832501574e-11,
+          "objective": 2178.080428258573,
+          "physical_status": "PASS",
+          "relative_gap": 0.01948394355778548,
+          "runtime_seconds": 3.354027032852173,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            197.83863992087063,
+            86.12090353881726,
+            73.84639510378857,
+            55.24439996322595,
+            40.423242319776755,
+            26.26055302681986,
+            63.86888204993607,
+            59.824829586339376,
+            15.299752229012386,
+            53.60221863894175,
+            23.329112318286832,
+            41.51095659742705,
+            44.56893189247168,
+            17.38458518280942,
+            60.52642156666154,
+            14.707860431425438,
+            25.135595070292055,
+            19.620057091270176,
+            36.604619346311296,
+            12.456129484651434
+          ],
+          "branch_to_mva": [
+            191.7930071661083,
+            81.75149551061494,
+            71.83705753507955,
+            53.58052485841203,
+            39.60889019374599,
+            26.712141244179964,
+            64.0315396962203,
+            60.36903551613416,
+            15.180023378840849,
+            51.958921856511985,
+            22.933752327896038,
+            41.22368678289964,
+            43.20424240737827,
+            17.886122581013282,
+            60.06415222198558,
+            14.624439132579877,
+            24.507224932051688,
+            19.75373708327968,
+            35.7310661321849,
+            12.302463753970875
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2198.417116450628,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.773961267557235e-11,
+          "objective": 2242.8901092375936,
+          "physical_status": "PASS",
+          "relative_gap": 0.019828431452704142,
+          "runtime_seconds": 3.5911200046539307,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            210.30842177523297,
+            74.40218822337516,
+            75.81979736291173,
+            59.334505967604464,
+            45.87388285427174,
+            24.199968761151666,
+            58.01498651617699,
+            60.018229628550884,
+            15.171313235575058,
+            53.20603722232403,
+            23.134819166624222,
+            41.53289629060275,
+            44.774678569818164,
+            17.369137563261145,
+            60.683841064427554,
+            14.443758919476602,
+            25.278110271650256,
+            19.406632332285117,
+            36.62380222729419,
+            12.642255810138478
+          ],
+          "branch_to_mva": [
+            203.66222213607043,
+            70.9442467086689,
+            73.76251686801173,
+            57.487789673707006,
+            44.738461433583495,
+            24.678170294011085,
+            58.180399201155396,
+            60.58449193880175,
+            15.061093263797833,
+            51.61219793346165,
+            22.73958638916792,
+            41.244485362275135,
+            43.401460933721424,
+            17.8697576147613,
+            60.234203686442676,
+            14.363493399089174,
+            24.65030672133679,
+            19.54291148918,
+            35.748813359903586,
+            12.483257878667816
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2201.759373114478,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.788184166639613e-11,
+          "objective": 2246.537898914392,
+          "physical_status": "PASS",
+          "relative_gap": 0.019932236986321284,
+          "runtime_seconds": 4.2595438957214355,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            -1,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            185.54626680910775,
+            98.08851762333079,
+            71.883883453369,
+            51.21093078773308,
+            35.16254492365811,
+            28.27965077530286,
+            69.6209897621361,
+            59.60397250444385,
+            15.49009958952861,
+            53.86609628898101,
+            23.6198516374783,
+            41.65865225928538,
+            44.691158126082854,
+            17.072690750968604,
+            60.27743588790476,
+            14.845245197585102,
+            25.007812480534337,
+            19.872973869173876,
+            36.74968436924502,
+            12.413423002581025
+          ],
+          "branch_to_mva": [
+            180.090851462615,
+            92.88140240383476,
+            69.93098384118854,
+            49.751769572815874,
+            34.72757641353114,
+            28.70666827680982,
+            69.77839157130971,
+            60.13671848959431,
+            15.369651293591057,
+            52.28024238397778,
+            23.210232960180495,
+            41.36993890272762,
+            43.31945380797454,
+            17.555878659687536,
+            59.829466683480845,
+            14.763322854819652,
+            24.393041667091083,
+            20.015634620364704,
+            35.87032508030712,
+            12.255175476560273
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2198.2033767614344,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.756925908924171e-11,
+          "objective": 2241.8765338809335,
+          "physical_status": "PASS",
+          "relative_gap": 0.01948062547579109,
+          "runtime_seconds": 4.2954559326171875,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            1,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            222.968377102244,
+            62.97508400524361,
+            77.80656455967075,
+            63.48759346049744,
+            51.49499117109646,
+            22.09549904591733,
+            52.06934578895435,
+            60.18633420132491,
+            15.1059811103926,
+            52.688053859065654,
+            23.04149395422251,
+            41.72449679731325,
+            45.30979663988039,
+            17.02717902061024,
+            60.75579951499393,
+            14.052133933272886,
+            25.43889734476282,
+            19.237870437778565,
+            36.80724745228644,
+            12.973999760173916
+          ],
+          "branch_to_mva": [
+            215.71323681924994,
+            60.51047547789895,
+            75.71082168680742,
+            61.4825872081039,
+            50.091519411286825,
+            22.601070811825355,
+            52.23471691458364,
+            60.78542500829024,
+            15.013940762077635,
+            51.247629604622716,
+            22.63249100446934,
+            41.43234426004176,
+            43.9123520170093,
+            17.507719616598134,
+            60.34579506042139,
+            13.979415863425222,
+            24.825953480856853,
+            19.387991781671744,
+            35.923573230624946,
+            12.799296519584846
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2207.846260779972,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.788417030669918e-11,
+          "objective": 2252.846771188618,
+          "physical_status": "PASS",
+          "relative_gap": 0.019974953904611646,
+          "runtime_seconds": 3.112694025039673,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            -2,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            173.4206331917676,
+            110.28476303502876,
+            69.930237936008,
+            47.22851419864922,
+            30.1265203361995,
+            30.25947696211087,
+            75.26509126436017,
+            59.35450676953254,
+            15.743896678591597,
+            54.028997355141584,
+            24.01369255111048,
+            41.977515279577965,
+            45.144041385168514,
+            16.430840459309252,
+            59.939131254674706,
+            14.869657394915746,
+            24.896770000129063,
+            20.172734131112424,
+            37.060511814717394,
+            12.519810844689392
+          ],
+          "branch_to_mva": [
+            168.5427948005804,
+            104.31383226575495,
+            68.04126919275562,
+            45.9935899683439,
+            30.139006117860813,
+            30.665061799354397,
+            75.41501211338421,
+            59.88619248456356,
+            15.63184525135458,
+            52.607793687712615,
+            23.57508485396251,
+            41.684739971153114,
+            43.74960763863681,
+            16.877402856934093,
+            59.53200868182207,
+            14.793867602248197,
+            24.3094876931874,
+            20.336469476149883,
+            36.1680231061242,
+            12.346947405584618
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2199.226624862323,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.80814368116087e-11,
+          "objective": 2243.4975904959706,
+          "physical_status": "PASS",
+          "relative_gap": 0.01973301233805221,
+          "runtime_seconds": 4.01062798500061,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            2,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            235.2026233282615,
+            52.60656394993366,
+            79.70490668946024,
+            67.50001513260425,
+            56.83293357525393,
+            19.944346340435285,
+            46.976419769487,
+            60.02502091049201,
+            14.405500084989967,
+            51.77644927158928,
+            22.565335497067714,
+            41.156076834928655,
+            44.60944402278117,
+            20.40144668355403,
+            60.66364691865097,
+            13.71999516536729,
+            25.36037529585801,
+            18.78793798939059,
+            36.23144525528301,
+            12.826272580409
+          ],
+          "branch_to_mva": [
+            227.2291550076277,
+            51.076024768240025,
+            77.5693459532344,
+            65.37343469266659,
+            55.21482886596762,
+            20.45386980751609,
+            47.12313651138645,
+            60.90929319276631,
+            14.368355277853533,
+            50.51192780942442,
+            22.168575274647196,
+            40.86014966912853,
+            43.225480931845446,
+            21.099373760822104,
+            60.18261741341616,
+            13.64637686292315,
+            24.73342151040846,
+            18.930269821535205,
+            35.3616643737756,
+            12.655253934121648
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2220.553049975516,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.873435191101578e-11,
+          "objective": 2263.15578646637,
+          "physical_status": "PASS",
+          "relative_gap": 0.018824482497235805,
+          "runtime_seconds": 3.5653460025787354,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            -3,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            162.63478218891586,
+            121.74151801994734,
+            68.19526405096067,
+            43.64235593065088,
+            25.64878589239594,
+            31.868516331507113,
+            81.1552513335001,
+            58.71835038417612,
+            15.147358170731387,
+            53.68097810159883,
+            23.864830370362434,
+            41.28586565016243,
+            43.961757048604774,
+            20.556911453498035,
+            59.46473127306566,
+            14.95488712193494,
+            24.502046071127282,
+            20.0749147343835,
+            36.363391400837955,
+            11.995591278585605
+          ],
+          "branch_to_mva": [
+            158.17713792544566,
+            115.02825598813787,
+            66.34372877775309,
+            42.58050947469981,
+            26.077157603105995,
+            32.247076851229515,
+            81.24956800765962,
+            59.555717132103766,
+            15.091240837106591,
+            52.4306944811822,
+            23.435724092066337,
+            40.98974898363486,
+            42.59634014701444,
+            21.265898657221854,
+            58.95395982804632,
+            14.872994397962472,
+            23.902039426616426,
+            20.227764648487835,
+            35.48850964162399,
+            11.834981642170005
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2204.4195253549924,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.853749911078275e-11,
+          "objective": 2249.3728212399765,
+          "physical_status": "PASS",
+          "relative_gap": 0.019984813304627452,
+          "runtime_seconds": 4.242179870605469,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            3,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [
+            237.69082911383683,
+            41.26954497188163,
+            81.9167177814341,
+            72.12790604768314,
+            62.99213011019256,
+            17.671041291574106,
+            41.11319945350196,
+            60.05737902612473,
+            13.811053968733658,
+            51.03748089115347,
+            22.057833065118814,
+            40.60752943270998,
+            43.90142190720465,
+            23.09698825201503,
+            60.758975573022056,
+            13.498291112805566,
+            25.348368573442247,
+            18.341382633171545,
+            35.68108479810425,
+            12.66940653899291
+          ],
+          "branch_to_mva": [
+            229.64392744285234,
+            40.98841768985187,
+            79.7062942682382,
+            69.83251761054082,
+            61.142301256077864,
+            18.193780194680397,
+            41.23462384126356,
+            61.1520979384272,
+            13.806731882409128,
+            49.83890082094986,
+            21.681943326579617,
+            40.31065696687757,
+            42.53735253556105,
+            23.999999999965606,
+            60.20666950353521,
+            13.421360266824518,
+            24.698515180667354,
+            18.469429014028112,
+            34.82704371512271,
+            12.507815061555593
+          ],
+          "label": "case14_base_placement_02",
+          "lower_bound": 2412.1592482810397,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.4393825711691906e-11,
+          "objective": 2433.9872629576034,
+          "physical_status": "PASS",
+          "relative_gap": 0.008968006944309116,
+          "runtime_seconds": 5.57583212852478,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            -4,
+            6,
+            6
+          ],
+          "worker_error": null
+        }
+      ],
+      "physical_multi_active_far_taps": [
+        [
+          0,
+          6,
+          6
+        ],
+        [
+          -1,
+          6,
+          6
+        ],
+        [
+          1,
+          6,
+          6
+        ],
+        [
+          -2,
+          6,
+          6
+        ],
+        [
+          2,
+          6,
+          6
+        ],
+        [
+          -3,
+          6,
+          6
+        ],
+        [
+          3,
+          6,
+          6
+        ],
+        [
+          -4,
+          6,
+          6
+        ]
+      ],
+      "physical_root_ranked_taps": [
+        [
+          0,
+          6,
+          6
+        ],
+        [
+          -1,
+          6,
+          6
+        ],
+        [
+          1,
+          6,
+          6
+        ],
+        [
+          -2,
+          6,
+          6
+        ],
+        [
+          2,
+          6,
+          6
+        ],
+        [
+          -3,
+          6,
+          6
+        ],
+        [
+          3,
+          6,
+          6
+        ],
+        [
+          -4,
+          6,
+          6
+        ]
+      ],
+      "placement_pass": false,
+      "pst_branch_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          6,
+          13
+        ]
+      ],
+      "pst_branch_indices": [
+        0,
+        8,
+        12
+      ],
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1119.2496520550062,
+        "max_dual_objective_gap": 1.171335043181898e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.858304125024006
+      },
+      "root_ranked_taps": [
+        [
+          0,
+          6,
+          6
+        ],
+        [
+          -1,
+          6,
+          6
+        ],
+        [
+          1,
+          6,
+          6
+        ],
+        [
+          -2,
+          6,
+          6
+        ],
+        [
+          2,
+          6,
+          6
+        ],
+        [
+          -3,
+          6,
+          6
+        ],
+        [
+          3,
+          6,
+          6
+        ],
+        [
+          -4,
+          6,
+          6
+        ]
+      ],
+      "root_relative_gap": 0.500753214933981,
+      "unresolved_taps": []
+    },
+    {
+      "base_zero_objective": 2178.080428258573,
+      "best_physical_root_ranked_objective": null,
+      "best_physical_root_ranked_tap": null,
+      "best_ranked_maximum_loading_ratio": null,
+      "best_ranked_vs_zero_degradation": null,
+      "candidate_id": "source_upper_lower",
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "best_ranked_not_materially_worse_than_zero": false,
+        "cartesian_domain_not_materialized": true,
+        "physical_multi_active_far_breadth": false,
+        "physical_ranked_breadth": false,
+        "physical_zero": true,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true
+      },
+      "cycle_projection_minimum_singular_value": 0.5773502691896258,
+      "cycle_projection_rank": 3,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            192.50430915968,
+            82.9536724109161,
+            72.53884098901158,
+            53.5583065588376,
+            38.26227175461092,
+            25.68144856251985,
+            65.49669283604302,
+            28.179926466004225,
+            15.905600194570765,
+            46.406542310087026,
+            9.113984284152533,
+            8.312449778921671,
+            19.62384649930087,
+            10.394599685296145,
+            27.830945942227444,
+            5.713885824383962,
+            9.567273770563878,
+            5.019732108583739,
+            1.9256995732715085,
+            6.454460350516599
+          ],
+          "branch_to_mva": [
+            187.10386785223258,
+            79.25194636038671,
+            70.49428753686101,
+            52.06125364121343,
+            37.507035292493825,
+            26.154884796703705,
+            65.67102902424367,
+            28.528158806494684,
+            15.906821827032692,
+            45.40382822322012,
+            8.976719181141794,
+            8.191347553573204,
+            19.23929263005566,
+            10.569745589270568,
+            27.74869174026821,
+            5.69242838297535,
+            9.398833494908853,
+            5.061346941113369,
+            1.9158750320927975,
+            6.341595082808318
+          ],
+          "label": "case14_base_placement_03",
+          "lower_bound": 2135.642832130066,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.751224832501574e-11,
+          "objective": 2178.080428258573,
+          "physical_status": "PASS",
+          "relative_gap": 0.01948394355778548,
+          "runtime_seconds": 3.8957560062408447,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 0.25067615509033203,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            6,
+            -6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 0.3081810474395752,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 0.3145570755004883,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            6,
+            -5
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 0.25597596168518066,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            6,
+            5
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 0.28596997261047363,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            6,
+            -4
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 0.31226420402526855,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            6,
+            4
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 2.8369741439819336,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 3.341078996658325,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            -6
+          ],
+          "worker_error": null
+        }
+      ],
+      "physical_multi_active_far_taps": [],
+      "physical_root_ranked_taps": [],
+      "placement_pass": false,
+      "pst_branch_endpoints": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "pst_branch_indices": [
+        1,
+        3,
+        18
+      ],
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1164.5265915175594,
+        "max_dual_objective_gap": 2.183713377235108e-05,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.906760584097356
+      },
+      "root_ranked_taps": [
+        [
+          -6,
+          6,
+          -6
+        ],
+        [
+          -6,
+          6,
+          6
+        ],
+        [
+          -6,
+          6,
+          -5
+        ],
+        [
+          -6,
+          6,
+          5
+        ],
+        [
+          -6,
+          6,
+          -4
+        ],
+        [
+          -6,
+          6,
+          4
+        ],
+        [
+          -6,
+          -6,
+          6
+        ],
+        [
+          -6,
+          -6,
+          -6
+        ]
+      ],
+      "root_relative_gap": null,
+      "unresolved_taps": []
+    },
+    {
+      "base_zero_objective": 2178.080428258573,
+      "best_physical_root_ranked_objective": null,
+      "best_physical_root_ranked_tap": null,
+      "best_ranked_maximum_loading_ratio": null,
+      "best_ranked_vs_zero_degradation": null,
+      "candidate_id": "source_deep_loop",
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "best_ranked_not_materially_worse_than_zero": false,
+        "cartesian_domain_not_materialized": true,
+        "physical_multi_active_far_breadth": false,
+        "physical_ranked_breadth": false,
+        "physical_zero": true,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true
+      },
+      "cycle_projection_minimum_singular_value": 0.48335941763485996,
+      "cycle_projection_rank": 3,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            192.50430915968,
+            82.9536724109161,
+            72.53884098901158,
+            53.5583065588376,
+            38.26227175461092,
+            25.68144856251985,
+            65.49669283604302,
+            28.179926466004225,
+            15.905600194570765,
+            46.406542310087026,
+            9.113984284152533,
+            8.312449778921671,
+            19.62384649930087,
+            10.394599685296145,
+            27.830945942227444,
+            5.713885824383962,
+            9.567273770563878,
+            5.019732108583739,
+            1.9256995732715085,
+            6.454460350516599
+          ],
+          "branch_to_mva": [
+            187.10386785223258,
+            79.25194636038671,
+            70.49428753686101,
+            52.06125364121343,
+            37.507035292493825,
+            26.154884796703705,
+            65.67102902424367,
+            28.528158806494684,
+            15.906821827032692,
+            45.40382822322012,
+            8.976719181141794,
+            8.191347553573204,
+            19.23929263005566,
+            10.569745589270568,
+            27.74869174026821,
+            5.69242838297535,
+            9.398833494908853,
+            5.061346941113369,
+            1.9158750320927975,
+            6.341595082808318
+          ],
+          "label": "case14_base_placement_04",
+          "lower_bound": 2135.642832130066,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.751224832501574e-11,
+          "objective": 2178.080428258573,
+          "physical_status": "PASS",
+          "relative_gap": 0.01948394355778548,
+          "runtime_seconds": 3.4811320304870605,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.5432500839233398,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            0,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.311007022857666,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -1,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.5557169914245605,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            1,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.6680080890655518,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -2,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.5395400524139404,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            2,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.5620009899139404,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -3,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.8223679065704346,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            3,
+            6
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_base_placement_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "physical_status": "PARTIAL",
+          "relative_gap": null,
+          "runtime_seconds": 1.350430965423584,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -4,
+            6
+          ],
+          "worker_error": null
+        }
+      ],
+      "physical_multi_active_far_taps": [],
+      "physical_root_ranked_taps": [],
+      "placement_pass": false,
+      "pst_branch_endpoints": [
+        [
+          1,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "pst_branch_indices": [
+        1,
+        7,
+        19
+      ],
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1766.4435230083297,
+        "max_dual_objective_gap": 4.507647872742382e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.89658487495035
+      },
+      "root_ranked_taps": [
+        [
+          -6,
+          0,
+          6
+        ],
+        [
+          -6,
+          -1,
+          6
+        ],
+        [
+          -6,
+          1,
+          6
+        ],
+        [
+          -6,
+          -2,
+          6
+        ],
+        [
+          -6,
+          2,
+          6
+        ],
+        [
+          -6,
+          -3,
+          6
+        ],
+        [
+          -6,
+          3,
+          6
+        ],
+        [
+          -6,
+          -4,
+          6
+        ]
+      ],
+      "root_relative_gap": null,
+      "unresolved_taps": []
+    }
+  ],
+  "preregistration": "experiments/case14_pst3_13tap_base_root_placement_preregistration.json",
+  "preregistration_sha256": "0b0b4c8d1ce32a73570a8d9c2b0013a70e2ea0d348337b7fd61b833f93b3ab2e",
+  "pst": {
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only_per_placement": 2197,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count_per_placement": 39,
+    "selector_device_count": 3,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Before designing another stressed case14 factor, which genuinely different full-rank three-PST placement has a strict production root whose first AC-blind extreme ranks already overlap a broad original-AC feasible region at the unchanged base load?",
+  "schema_version": "case14_pst3_13tap_base_root_placement_training_v1",
+  "screen_result": "NO_GO",
+  "selected_placement": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "strict_root_count": 4,
+  "topology_prefilter": {
+    "candidate_count": 4,
+    "candidate_rule": "Freeze one global conditioning optimum, one direct cheap-source variant on the same two downstream bottleneck cycles, one source-upper-lower corridor placement, and one source-deep-loop placement. All must have rank three and use projected-column classes distinct from the failed parent basis as a tuple.",
+    "eligible_branch_count": 19,
+    "eligible_cycle_branch_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "projection_tolerance": 1e-09,
+    "rank_three_combination_count": 823,
+    "selection_uses_load_or_solver_truth": false,
+    "three_branch_combination_count": 969
+  },
+  "wall_seconds": 78.53361745900474,
+  "worker_failure_count": 0
+}

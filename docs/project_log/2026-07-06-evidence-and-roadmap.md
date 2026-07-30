@@ -10686,3 +10686,26 @@ large run for a valid decomposition.
   roots, cuts, and warm starts remain forbidden master inputs.
   Preregistration/runner SHA-256 values are
   `0b0b4c8d...b3ab2e` and `8f6a9fc6...cb4f0`.
+
+## 2026-07-31 Case14 New Full-Rank Placement Admission Result
+
+- All four base-load roots are strict, each with 40 cuts and maximum audited
+  dual gap below `2.19e-5`. All 36 original-AC calls resolve with zero worker
+  failures in `78.534 s`.
+- Three placements reproduce the old mismatch: none of their first eight
+  root ranks is AC physical. The direct-source placement `(0,8,12)` is
+  qualitatively different: all `8/8` root ranks are physical, multi-active,
+  and at least ten degrees. Its best is `(1,6,6)` with maximum loading
+  `76.63%`.
+- The frozen gate nevertheless returns `NO_GO`. At base load the best ranked
+  point costs `2241.876534` versus zero `2178.080428`, a `2.9290%`
+  degradation, and its root interval is `50.0753%`, above the registered
+  35-percent ceiling. These two failures cannot be relaxed post hoc.
+- This result removes one major uncertainty: a genuinely full-rank
+  three-PST 13-position placement can have broad production-root/original-AC
+  overlap. The remaining case-design problem is to create genuine congestion
+  value in that direction and materially strengthen the root floor, not to
+  add wall time or search another gauge basis.
+- Status remains `PARTIAL / NOT COMPLETE`; the registered candidate family
+  receives no stressed root or M. Result SHA-256 is
+  `b824d9d3...26670`.
