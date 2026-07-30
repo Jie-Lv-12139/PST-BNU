@@ -1,0 +1,124 @@
+{
+  "schema_version": "case30_pst4_13tap_compatibility_screen_v2_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_SCREEN",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "research_question": "Does the final full-rank case30 placement (0,2,4,17), whose three branch-0 pairs all have prior physical evidence, pass the unchanged strict root and physical compatibility gates that stopped (0,4,5,17) before AC?",
+  "scientific_rationale": {
+    "why_one_successor_is_admissible": "V1 stopped before every AC call because one root cut missed the fixed numerical tolerance by 5.07e-5. V2 changes only the fourth-dimensional placement geometry and keeps every scientific, physical, solver, numerical, and stopping gate unchanged.",
+    "why_this_placement": "The pairs (0,2), (0,4), and (0,17) each have prior profile-A physical evidence; (0,17) also has the successful two-PST M closure. Their union (0,2,4,17) has cycle-projection rank four and minimum singular value 0.3908105442.",
+    "anti_search_rule": "This is the final case30 placement screen. A NO_GO ends the series. No V3 selector, numerical threshold relaxation, fallback, additional placement, formal scenario, M, B2, or finalizer is authorized."
+  },
+  "inherited_protocol": {
+    "path": "experiments/case30_pst4_13tap_compatibility_screen_preregistration.json",
+    "sha256": "e4ddf9a27425395b4d59ccf963b8eb01d36ef75f67c040c92db3560a306fccec"
+  },
+  "unchanged_protocol_fields": [
+    "physical_scope",
+    "training_scenario",
+    "pst",
+    "root_order_stage",
+    "original_ac_stage",
+    "decision_gate"
+  ],
+  "v1_stop_provenance": {
+    "path": "results/experiments/case30_pst4_13tap_compatibility_screen_training_v1.json",
+    "sha256": "e3b1d8eb4c669ee9e41b85329ec5e0b01b5d2611e87ec69fce9e1a782fddfa47",
+    "required_status": "NO_GO",
+    "required_root_status": "SOLVER_WARNING",
+    "required_ac_call_count": 0
+  },
+  "candidate_placement": {
+    "pst_branch_indices": [
+      0,
+      2,
+      4,
+      17
+    ],
+    "branch_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        12,
+        15
+      ]
+    ],
+    "cycle_projection_rank": 4,
+    "cycle_projection_minimum_singular_value": 0.39081054424122585,
+    "sentinel_tap_vector": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "sentinel_degrees": [
+      10.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "sentinel_source": "The branch-0 +10 degree point is a feasibility and value sentinel only. It cannot seed the root, rank ordering, or formal master."
+  },
+  "information_firewall": {
+    "training_truth_may_select_case_and_placement": true,
+    "training_truth_may_enter_formal_master": false,
+    "formal_scenario_generated_before_this_screen": false,
+    "formal_ac_truth_opened": false,
+    "master_called": false,
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "allowed_downstream_payload_after_go": [
+      "selected PST branch indices",
+      "independently generated factor-only formal scenario",
+      "unchanged algorithm and gate settings"
+    ],
+    "forbidden_downstream_payload": [
+      "training tap vectors",
+      "training root ranks",
+      "training objectives or bounds",
+      "training AC states or warm starts",
+      "training cuts or dual rows",
+      "V1 or V2 numerical diagnostics"
+    ]
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/case30_pst4_13tap_compatibility_screen_preregistration.json",
+      "sha256": "e4ddf9a27425395b4d59ccf963b8eb01d36ef75f67c040c92db3560a306fccec"
+    },
+    {
+      "path": "results/experiments/case30_pst4_13tap_compatibility_screen_training_v1.json",
+      "sha256": "e3b1d8eb4c669ee9e41b85329ec5e0b01b5d2611e87ec69fce9e1a782fddfa47"
+    },
+    {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    {
+      "path": "results/experiments/case30_13tap_alternative_placement_funnel_v1.json",
+      "sha256": "ad78a5c14c744b84b5fda6ad25ee9e456386ee00cc797f56b21514bd1c79b031"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "experiments/run_case30_pst4_13tap_compatibility_screen.py",
+      "sha256": "20941a3a1526d11bded36e1b4d79f5bf12a5315d490be1a9662e29eac7bcb72a"
+    },
+    {
+      "path": "experiments/run_case30_pst4_13tap_compatibility_screen_v2.py",
+      "sha256": "7687f6af5f8b108dac145dba18b27efaff6e251ff36a0235c925049fa362592e"
+    }
+  ],
+  "output": "results/experiments/case30_pst4_13tap_compatibility_screen_training_v2.json"
+}
