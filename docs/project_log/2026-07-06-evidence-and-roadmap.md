@@ -10074,3 +10074,23 @@ large run for a valid decomposition.
   Status remains `PARTIAL / NOT COMPLETE`. Extending the same trajectory to
   six hours would repeat one-at-a-time exclusion rather than address the
   demonstrated blocker.
+
+## 2026-07-30 Case14 Deterministic Causal-Ablation Preregistration
+
+- The next experiment does not search another load or tap. It keeps the sole
+  fresh draw `formal_seed2026073011_draw01`, whose row index was fixed before
+  AC/root outcomes, and removes only the zero-infeasible anchor from the
+  scenario set.
+- This is the direct causal test suggested by the two-scenario NO-GO. The
+  deterministic M must solve zero afresh and receives no precomputed zero,
+  far tap, objective, bound, AC state, trajectory state, or Cartesian truth.
+  The network, four cycle PSTs, 13 positions, 2.5-degree step, zero cost,
+  pure-V4 transfer path, Gurobi/Clarabel ownership, and all cuts are unchanged.
+- A bounded 1800-second trajectory uses four cores and the same substantive
+  gates: at most 10% gap, selected tap at least ten degrees, strict and
+  integrated PASS, at least one CGLP, zero missing dual leaves, physical AC,
+  one master build, and at most 50% combined access.
+- GO would authorize only a separately preregistered six-hour deterministic
+  M with a final branching certificate. NO-GO would show that four-by-thirteen
+  master strength remains the blocker even after restoring an initial finite
+  upper bound.

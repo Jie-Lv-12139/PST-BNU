@@ -7768,6 +7768,19 @@ allowing zero infeasibility enlarges admissible case design, but the unchanged
 master cannot claim nonenumerative closure merely by excluding infeasible tap
 vectors one at a time. No six-hour formal M, B2, or finalizer is authorized.
 
+The corresponding causal ablation removes only the zero-infeasible anchor and
+keeps the sole fresh held-out draw whose index was fixed before any AC or root
+outcome. Its deterministic recourse is
+\[
+  \min_{y\in\mathcal Y_{13}^{4}} Q_{\mathrm{fresh}}(y).
+\]
+The M run still receives no precomputed zero or far solution; it must solve
+zero itself and then proceed through the same pure-V4 path. A frozen
+1800-second trajectory uses the same ten-percent, far-tap, strict/integrated,
+CGLP, complete-dual, AC, persistence, and nonenumeration gates. This isolates
+whether the missing initial upper bound, rather than the four-by-thirteen
+selector dimension itself, caused the two-scenario failure.
+
 ## Network-scale factor-isolation gate
 
 Network scale is tested independently of the already closed 13-position

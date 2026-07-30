@@ -1,0 +1,194 @@
+{
+  "schema_version": "case14_13tap_fresh_deterministic_m_trajectory_preregistration_v1",
+  "registered_at": "2026-07-30",
+  "status": "FROZEN_BEFORE_DETERMINISTIC_M_TRAJECTORY",
+  "research_question": "Holding the case14 network, four 13-position PSTs, fresh predeclared load row, and pure-V4 algorithm fixed, does removing only the zero-infeasible anchor recover a finite incumbent and a transferable Kocuk-Luo trajectory?",
+  "scientific_rationale": [
+    "The two-scenario run isolated a feasible-island discovery failure: 235 pointwise no-goods and no incumbent despite an independently verified far-feasible region.",
+    "The only fresh held-out draw was selected by index before any AC or root outcome. In the frozen bridge it individually has a resolved zero point, far physical value, and a strict root; it was not chosen from a post-outcome candidate list.",
+    "Using that row alone is a deterministic causal ablation of the zero-infeasible anchor, not a new load search, solver fallback, feasible-tap warm start, or transfer of screened truth.",
+    "A positive result would fill the missing deterministic four-PST 13-position scale row; a negative result would show that tap dimension, not merely the absent initial upper bound, remains the blocker."
+  ],
+  "input_firewall": {
+    "scenario_artifact_path": "experiments/case14_13tap_fresh_two_scenario_set_v1.json",
+    "scenario_artifact_sha256": "8d3be71f8af39934993248d8b72d1476ed78422d9e6c2bf761fdb32ba61208c6",
+    "go_gate_path": "results/experiments/case14_13tap_fresh_two_scenario_bridge_go_gate_v1.json",
+    "go_gate_sha256": "4f2fe3d38683ed63ae0c0ba50d7dac54d5bb91c4205d2789bbc4882a95ee8aa9",
+    "may_read_selected_factor_row": true,
+    "may_read_boolean_and_hash_go_gate": true,
+    "may_read_bridge_ac_or_root_result": false,
+    "may_read_two_scenario_m_result": false,
+    "may_read_training_artifact": false,
+    "may_read_screened_tap_objective_bound_or_ac_state": false,
+    "may_materialize_cartesian_tap_domain": false
+  },
+  "network": {
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "case": "pglib_opf_case14_ieee",
+    "dataset_version": "v23.07",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867",
+    "allowed_change_from_public_case": "the frozen selected bus active and reactive loads only"
+  },
+  "pst": {
+    "branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "device_count": 4,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "direct_tap_cost": 0.0,
+    "all_devices_on_cycles": true
+  },
+  "scenario": {
+    "count": 1,
+    "role": "INTEGRATION",
+    "selected_predeclared_row_index": 1,
+    "name": "formal_seed2026073011_draw01",
+    "factor_sha256": "ace26a89f7b2e558450250fcefbb21a3644c82c4d5aad57b3be6cb1f738dc1e2",
+    "deterministic_factor_sha256": "ace26a89f7b2e558450250fcefbb21a3644c82c4d5aad57b3be6cb1f738dc1e2",
+    "nominal_probability": 1.0,
+    "total_variation_radius": 0.0,
+    "selection_rule": "Use the sole fresh draw whose row index was fixed in commit 94470bb before its factors or outcomes were opened."
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "luo_wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 180.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": false,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 1,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "leaf_artificial_penalty": 1000000.0,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "precomputed_zero_or_far_solution_allowed": false,
+    "no_v6_selector_fallback_or_hybrid": true
+  },
+  "decision_thresholds": {
+    "maximum_gap_percent": 10.0,
+    "minimum_absolute_tap_index": 4,
+    "maximum_combined_access_fraction": 0.5,
+    "strict_luo_required": true,
+    "integrated_kocuk_luo_required": true,
+    "minimum_complete_cglp_count": 1,
+    "missing_dual_leaf_count": 0,
+    "master_model_build_count_maximum": 1
+  },
+  "authorized_formal_stage_if_go": {
+    "action": "Separately preregister one deterministic pure-V4 formal M run on the same single factor row.",
+    "maximum_wall_seconds": 21600,
+    "target_relative_gap": 0.01,
+    "require_branching_certificate": true,
+    "maximum_spatial_nodes": 63,
+    "trajectory_tap_cut_pool_bound_or_state_may_enter_formal_run": false,
+    "independent_b2_or_finalizer_authorized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_fresh_deterministic_m_trajectory.py",
+      "sha256": "d80c2300c631d7e2be95a3cdaee60600a120c8dd2d76c96e03485078ae132710"
+    },
+    {
+      "path": "experiments/run_case14_13tap_fresh_two_scenario_m_trajectory.py",
+      "sha256": "88e890676b161b0909fe4e7b1c6f6ff7be653f80b3b7fc260080448a59dbc8b5"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "4ae77e0e9c7b54adb4d10b5a1c3c908c9ec1c27ab133b1fbffc03b7ed5cca92b"
+    },
+    {
+      "path": "src/pst_decomp/luo_mehrotra_decomposition.py",
+      "sha256": "202eb7cba3a0a564212fbb2891731dcf371dec2c4fd6a6f0daf5e0fbdeb6c4a6"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_cut_transfer.py",
+      "sha256": "ba6aaf794f31298f4948ac6f4918bdb75e347cf1360866ca21d36ff571f08ccb"
+    },
+    {
+      "path": "src/pst_decomp/matpower_obbt.py",
+      "sha256": "312ad00401642398fe81dfbfb48379d65fb21ee86325cce0865682b77f49cd89"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    }
+  ],
+  "decision_rule": {
+    "GO_FORMAL_DETERMINISTIC_M_PREREGISTRATION": "Every identity, interval, far-tap, strict/integrated, CGLP, dual-frontier, AC, nonenumeration, worker, and persistent-master check passes.",
+    "NO_GO": "Any check fails. Freeze the deterministic causal ablation and do not run formal M, B2, or finalizer."
+  },
+  "claim_limit": "Training causal ablation only. Even GO is not a final spatial certificate, independent B2, finalizer, or case closure."
+}
