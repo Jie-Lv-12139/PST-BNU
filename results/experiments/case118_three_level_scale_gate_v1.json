@@ -1,0 +1,198 @@
+{
+  "ac_rows": [
+    {
+      "label": "zero",
+      "lower_bound": 46155.12324576579,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 8.876022158715832e-11,
+      "objective": 97213.60739514053,
+      "physical_status": "PASS",
+      "relative_gap": 0.5252195193399132,
+      "runtime_seconds": 120.00231719017029,
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "label": "b2_sparse_projection",
+      "lower_bound": 42927.99494092698,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "physical_status": "PARTIAL",
+      "relative_gap": null,
+      "runtime_seconds": 120.00306987762451,
+      "solver_status": "GUROBI_STATUS_9",
+      "tap_vector": [
+        -6,
+        6,
+        -6,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "label": "b2_negative_tail",
+      "lower_bound": 86409.16779376315,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "physical_status": "PARTIAL",
+      "relative_gap": null,
+      "runtime_seconds": 120.00080704689026,
+      "solver_status": "GUROBI_STATUS_9",
+      "tap_vector": [
+        -6,
+        6,
+        -6,
+        -6
+      ],
+      "worker_error": null
+    },
+    {
+      "label": "coordinate_pair",
+      "lower_bound": 43996.41543010064,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.2646816399873847e-11,
+      "objective": 112729.07166209123,
+      "physical_status": "PASS",
+      "relative_gap": 0.6097154462339474,
+      "runtime_seconds": 120.00344586372375,
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -6,
+        0,
+        -6,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "label": "first_cycle_pair",
+      "lower_bound": 45099.43983032549,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 5.6112545524538015e-12,
+      "objective": 111768.60505848982,
+      "physical_status": "PASS",
+      "relative_gap": 0.596492773559047,
+      "runtime_seconds": 120.00177788734436,
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -6,
+        6,
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    {
+      "label": "prior_m_extreme",
+      "lower_bound": 88610.76782064872,
+      "max_limit_violation": 6.6353589289747106e-12,
+      "max_power_balance_residual_mva": 9.766096809456924e-11,
+      "objective": 98376.81093784228,
+      "physical_status": "PASS",
+      "relative_gap": 0.09927180017416982,
+      "runtime_seconds": 120.00108194351196,
+      "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_vector": [
+        -6,
+        6,
+        6,
+        -6
+      ],
+      "worker_error": null
+    }
+  ],
+  "ac_wall_seconds": 240.95796658401377,
+  "best_nonzero_ac_candidate": {
+    "label": "prior_m_extreme",
+    "lower_bound": 88610.76782064872,
+    "max_limit_violation": 6.6353589289747106e-12,
+    "max_power_balance_residual_mva": 9.766096809456924e-11,
+    "objective": 98376.81093784228,
+    "physical_status": "PASS",
+    "relative_gap": 0.09927180017416982,
+    "runtime_seconds": 120.00108194351196,
+    "solver_status": "TIME_LIMIT_WITH_SOLUTION",
+    "tap_vector": [
+      -6,
+      6,
+      6,
+      -6
+    ],
+    "worker_error": null
+  },
+  "cartesian_tap_vectors_evaluated": 0,
+  "checks": {
+    "all_psts_on_cycles": true,
+    "factorized_root_structure": true,
+    "no_cartesian_expansion": true,
+    "nonzero_candidate_improves_zero": false,
+    "nonzero_original_ac_candidate_physical": true,
+    "root_is_a_lower_bound_at_best_candidate": true,
+    "root_to_best_ac_gap": false,
+    "scale_aware_root_duals": true,
+    "zero_direct_tap_cost": true,
+    "zero_tap_original_ac_physical": true,
+    "zero_worker_failures": true
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "fixed_tap_ac_calls": 6,
+  "information_firewall": {
+    "cartesian_tap_vectors_evaluated_in_gate": 0,
+    "formal_m_factor_profile_only": "experiments/case118_three_level_scale_gate_profile_v1.json",
+    "formal_m_initial_tap_policy_if_released": "zero_tap_then_master",
+    "formal_m_may_read_ac_objectives_or_bounds": false,
+    "formal_m_may_read_ac_states": false,
+    "formal_m_may_read_candidate_taps": false,
+    "formal_m_may_read_gate_result": false,
+    "formal_m_may_use_candidate_warm_start": false,
+    "gate_result_is_training_only": true,
+    "master_calls_in_gate": 0
+  },
+  "master_calls": 0,
+  "observed_relative_improvement": -0.011965439549771303,
+  "preregistration_path": "experiments/case118_three_level_scale_gate_preregistration.json",
+  "preregistration_sha256": "8005be471a9af53eeb3f43407cabe01ba11bf3df08ab8ba98293dffe5668e128",
+  "profile_path": "experiments/case118_three_level_scale_gate_profile_v1.json",
+  "profile_sha256": "4e0f6547323828b456839a8a61557b3985ec782d8d8358e4aada6c1381a0ca9b",
+  "research_question": "Can the unchanged factorized Kocuk-Luo architecture form a dual-valid non-Cartesian root and a small enough global root-to-AC interval on a 118-bus, four-PST, three-level row to justify one formal M execution?",
+  "root_floor": {
+    "anchor_count": 13,
+    "cut_count": 13,
+    "floor_value": 93312.85659528515,
+    "legacy_status": "SOLVER_WARNING",
+    "max_anchor_dual_dominance_relative": -1.0024392051504566e-08,
+    "max_dual_objective_gap": 0.023108050430892035,
+    "max_dual_relative_gap": 2.4358926286725744e-07,
+    "numerical_profiles": [
+      "default"
+    ],
+    "scale_acceptable_cut_count": 13,
+    "scale_rejected_cut_count": 0,
+    "selector_block_sizes": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "selector_width": 12,
+    "solver_statuses": [
+      "optimal",
+      "optimal_inaccurate"
+    ],
+    "wall_seconds": 33.644213165855035
+  },
+  "root_scale_aware_dual_pass": true,
+  "root_structural_pass": true,
+  "root_to_best_ac_relative_gap": 0.051475081315216706,
+  "schema_version": "case118_three_level_scale_gate_v1",
+  "screen_result": "NO_GO",
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE"
+}

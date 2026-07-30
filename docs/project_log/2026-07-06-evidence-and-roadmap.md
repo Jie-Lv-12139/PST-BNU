@@ -9869,3 +9869,41 @@ large run for a valid decomposition.
   `2c1bce0bc510d0d32fd8c25f1219044addf00949c8f9ffba9f34608c16d10e39 /
   43f2f83f3a0f017fad8677cb4605d694e036f4f0ebc800bf64c587367ff2fe2a`.
   Case14 4-PST by 13-position closure remains `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 TPWRS Case-Evidence Matrix
+
+- The current immutable evidence was reorganized by scientific claim rather
+  than chronology. Complete rows now cover exact four-PST identity on case14,
+  robust strict/integrated closure on case14 and case57, causal transfer
+  ablations, and deterministic plus four-scenario 13-position closure on
+  case30.
+- The matrix identifies network scale as the primary remaining reviewer risk:
+  the largest complete strict/integrated row has 57 buses. Four-PST by
+  13-position closure and the case30 B2 comparator remain secondary
+  boundaries because their constituent algorithmic factors are already
+  closed in separate rows.
+- A scale-isolation experiment was therefore designed on official case118
+  rather than reopening the frozen case14 numerical boundary.
+
+## 2026-07-30 Case118 Three-Level Scale Gate
+
+- The preregistered training gate uses four cycle PSTs on branches
+  `(105,162,104,154)`, physical angles `{-6,0,+6}` degrees, zero direct cost,
+  and 81 analytical first-stage combinations. It runs 13 factorized
+  order-one root anchors and six immutable fixed-tap original-AC points; it
+  makes no master call and never expands the Cartesian product.
+- All 13 Clarabel root cuts solve and pass the existing Kocuk
+  absolute-or-relative dual criterion. The root floor is `93312.8565953`,
+  maximum relative dual gap is `2.4359e-7`, and all selector and
+  nonenumeration counts are exact.
+- The physical/economic admission gate fails. The best resolved nonzero point
+  is `(-6,6,6,-6)` with objective `98376.8109378`, which is `1.1965%` worse
+  than the physical zero objective `97213.6073951`. The root-to-best-nonzero
+  interval is `5.1475%`, just above the frozen `5%` threshold. Two other
+  registered points return no incumbent within 120 seconds; they are not
+  treated as infeasible.
+- Status is `NO_GO / PARTIAL`. The sparse route is frozen without candidate
+  additions, longer AC solves, threshold changes, M, B2, or finalization.
+  The result localizes the failure to the sparse physical domain, not to the
+  factorized 118-bus root. Artifact SHA-256 is
+  `a62bb1c119eb508cd73ef4b952129db344b5193b8c37d3e52f138212a5ad0dfd`.

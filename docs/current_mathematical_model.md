@@ -7696,3 +7696,50 @@ audited dual objective gap
 Thus structural nonenumeration passes while the frozen strict dual predicate
 fails. No M, strict Luo, integrated Kocuk--Luo, B2, or case14 13-position
 closure follows from this row.
+
+## Network-scale factor-isolation gate
+
+Network scale is tested independently of the already closed 13-position
+dimension. On case118, four cycle PSTs use the sparse physical sets
+\[
+\Theta_d=\{-6^\circ,0^\circ,6^\circ\},\qquad d=1,\ldots,4,
+\]
+with zero direct tap cost. The factorized selector has 12 binaries and
+represents \(3^4=81\) analytical vectors without constructing their product.
+The order-one root uses
+\[
+1+\sum_{d=1}^4|\Theta_d|=13<81
+\]
+perspective anchors.
+
+For each root cut \(j\), the unchanged Kocuk dual acceptance rule is
+\[
+g_j^{\mathrm{abs}}\le10^{-4}
+\quad\text{or}\quad
+g_j^{\mathrm{rel}}\le10^{-6}.
+\]
+The training gate additionally compares the global factorized root floor
+\(L_0\) with the best physical upper bound \(U_{\mathrm{nz}}\) among six
+immutable AC screen points:
+\[
+\frac{U_{\mathrm{nz}}-L_0}{|U_{\mathrm{nz}}|}\le 0.05,
+\qquad
+\frac{U_0-U_{\mathrm{nz}}}{U_0}\ge0.002.
+\]
+These inequalities are compute-admission conditions, not a theorem or a
+publication certificate. Screened taps, objectives, bounds, and AC states may
+not enter a later master.
+
+The executed root has
+\[
+L_0=93312.8565953,\qquad
+\max_j g_j^{\mathrm{rel}}=2.4359\times10^{-7},
+\]
+and all 13 cuts pass the scale-aware dual rule. The physical gate fails:
+the best resolved nonzero screen point has
+\[
+U_{\mathrm{nz}}=98376.8109378>U_0=97213.6073951,
+\]
+so the observed improvement is \(-1.1965\%\), while the root-to-nonzero
+interval is \(5.1475\%\). The frozen status is `PARTIAL / NO_GO`; no master,
+B2, finalizer, or sparse-domain scale closure follows.

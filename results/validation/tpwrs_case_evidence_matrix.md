@@ -17,6 +17,7 @@ oracle is never promoted to end-to-end closure.
 | Realistic-range robust core | case30, 2 PST x 13 positions, 4 scenarios, TV `0.1` | Interval `[6721.1956203,6721.1958160]`, strict Luo, integrated Kocuk-Luo, branching, AC, zero missing leaves | Fresh robust zero-benefit and B2 are not claimed | 38 of 169 | COMPLETE CORE |
 | Four-PST realistic-range boundary | case14, 4 PST x 13 positions, zero infeasible in one enforced scenario | Original-AC restoration, far-tap physics, early-tap dominance, 1067-anchor factorized structure | Third strict root dual gap is `2.183e-4 > 1e-4` | 1067 anchors below 28561 combinations | PARTIAL / NO-GO |
 | Large-network boundary | case118, 4 PST x 13 positions, 1 degree | B2 reaches `0.411%`; M reaches `3.842%` in 300 s | No strict/integrated/final certificate | 1 M tap in the fixed budget | PARTIAL |
+| Large-network sparse-domain gate | case118, 4 PST x 3 sparse levels at `-6/0/+6` degrees | All 13 factorized root cuts satisfy the existing absolute-or-relative dual rule | No preregistered nonzero AC point improves zero; root-to-best-nonzero AC interval is `5.1475%` | 13 root anchors below 81 combinations; no master call | PARTIAL / NO-GO |
 
 ## Claim coverage
 
@@ -42,15 +43,18 @@ oracle is never promoted to end-to-end closure.
    not part of the proposed strict closure. It should remain visibly partial
    rather than drive another engineering detour.
 
-The next registered gate therefore isolates scale on official case118:
-four cycle PSTs, three sparse levels `{-6,0,6}` at one degree per index, zero
-direct tap cost, and 81 analytical combinations. The gate runs only 13
-factorized order-one root anchors and six preregistered original-AC points.
-A formal M row is released only if every root cut satisfies the existing
-absolute-or-relative dual criterion, a nonzero AC point improves zero by at
-least `0.2%`, and the global root-to-best-AC interval is at most `5%`.
-Candidate taps and AC outcomes are training-only and may not enter the formal
-master.
+The first scale-isolation gate on official case118 used four cycle PSTs and
+three sparse levels `{-6,0,6}`. All 13 factorized root cuts passed the
+existing absolute-or-relative dual rule, with maximum relative gap
+`2.436e-7`. The physical gate did not pass: the best preregistered nonzero
+AC point was `1.1965%` worse than zero, and the root-to-best-nonzero interval
+was `5.1475%`, above the frozen `5%` threshold. The route is frozen without
+M, B2, threshold relaxation, or candidate repair.
+
+This negative gate localizes the failure to the sparse physical domain rather
+than the 118-bus factorized conic root. Any further scale experiment must be a
+separately preregistered route with its own scientific rationale; it may not
+reinterpret this gate as a pass.
 
 ## Artifact authority
 
@@ -67,3 +71,4 @@ master.
 - `results/experiments/case14_13tap_zero_infeasible_strict_bridge_root_v2.json`
 - `results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-m-strict-budget25-rho25-300s.json`
 - `results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json`
+- `results/experiments/case118_three_level_scale_gate_v1.json`
