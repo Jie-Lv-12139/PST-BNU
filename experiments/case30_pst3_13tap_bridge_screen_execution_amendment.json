@@ -1,0 +1,53 @@
+{
+  "schema_version": "case30_pst3_13tap_bridge_screen_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_CORRECTED_EXECUTION",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "incident": {
+    "path": "results/experiments/case30_pst3_13tap_bridge_screen_attempt1_incident.json",
+    "sha256": "4ec52351d5236bdcd718ea61032f01e842e6ae45a6a0b035b82dd4dc7f833f88",
+    "required_status": "EXECUTION_INCIDENT_NO_SCIENTIFIC_RESULT",
+    "required_original_ac_call_count": 0,
+    "required_result_artifact_created": false
+  },
+  "inherited_preregistration": {
+    "path": "experiments/case30_pst3_13tap_bridge_screen_preregistration.json",
+    "sha256": "5d1268a94b978b691796b873cad42a46dd2754895eb56111fe843711c477f9b7",
+    "commit": "b9607f4c7856a5623596e401cc2ffbb6893c2168"
+  },
+  "correction_scope": {
+    "changed": "The corrected ranking helper initializes the excluded zero tap from the frozen three-PST runner, yielding width three.",
+    "unchanged": [
+      "network, profile, and load factors",
+      "PST placement, count, domain, step, and zero cost",
+      "Clarabel root construction and strict dual threshold",
+      "factorized master ranking objective and exclusion logic",
+      "ranked tap count and AC-blind ordering",
+      "Gurobi original-AC protocol and call budget",
+      "all decision gates and stopping rules",
+      "information firewall and output path"
+    ],
+    "scientific_threshold_changed": false,
+    "solver_architecture_changed": false,
+    "new_information_entered": false
+  },
+  "source_freeze": [
+    {
+      "path": "results/experiments/case30_pst3_13tap_bridge_screen_attempt1_incident.json",
+      "sha256": "4ec52351d5236bdcd718ea61032f01e842e6ae45a6a0b035b82dd4dc7f833f88"
+    },
+    {
+      "path": "experiments/case30_pst3_13tap_bridge_screen_preregistration.json",
+      "sha256": "5d1268a94b978b691796b873cad42a46dd2754895eb56111fe843711c477f9b7"
+    },
+    {
+      "path": "experiments/run_case30_pst3_13tap_bridge_screen.py",
+      "sha256": "9be9c7f8fd684ed4bc63b1d970c7f6b90024fb769c05c66769db5e2a2fba5a3c"
+    },
+    {
+      "path": "experiments/run_case30_pst3_13tap_bridge_screen_v2.py",
+      "sha256": "78d805bd4617d3ceabfc8554d0b928eade0f6520f05f5c6f8c6b70db23de1248"
+    }
+  ],
+  "corrected_command": "PYTHONPATH=src:. .venv/bin/python experiments/run_case30_pst3_13tap_bridge_screen_v2.py --workers 4",
+  "output": "results/experiments/case30_pst3_13tap_bridge_screen_training_v1.json"
+}
