@@ -1,0 +1,206 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_root_compatibility_atlas_preregistration_v1",
+  "status": "FROZEN_BEFORE_ROOT_ATLAS",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "research_question": "Is the strict order-one root warning at the first certified case14 zero-infeasible interpolation point local, or does it persist across the entire already certified zero-infeasible interval; and if a strict root exists, does its AC-blind factorized master ordering expose a sufficiently broad feasible far-tap basin?",
+  "scientific_rationale": {
+    "observed_blocker": "The first retained zero-infeasible row at weight 0.35 has physical ten-degree restoration but maximum order-one root dual gap 2.18618e-4, above the frozen 1e-4 gate.",
+    "bounded_test": "Reuse the immutable AC certificate for weights 0.35 through 1.0 and solve unchanged order-one roots only at the thirteen predeclared untested weights 0.40 through 1.0.",
+    "selection_rule": "If any new root is strict, select the smallest registered weight before opening any root-ranked AC label.",
+    "stop_rule": "No strict root means immediate NO-GO. A strict root opens only 32 AC-blind ranked taps plus the frozen sentinel, never M."
+  },
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "exact_zero_infeasibility_allowed": true,
+    "candidate_weights_have_immutable_exact_zero_infeasibility_certificates": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "all_branches_on_cycles": true,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "restoration_sentinel": [
+      -3,
+      -4,
+      -1,
+      -1
+    ],
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "predecessor": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_root_order_boundary_training_v1.json",
+    "sha256": "3220fa4bb85c7986bf2fa5b895690d38705e1d2102d2fce0ab30b0f1d3e04232",
+    "boundary_weight": 0.35,
+    "boundary_root_max_dual_objective_gap": 0.00021861803315914585,
+    "certified_zero_infeasible_weights": [
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ]
+  },
+  "source_pair": {
+    "path": "experiments/case14_13tap_fresh_two_scenario_set_v1.json",
+    "sha256": "8d3be71f8af39934993248d8b72d1476ed78422d9e6c2bf761fdb32ba61208c6",
+    "anchor_row_index": 0,
+    "fresh_row_index": 1,
+    "scenario_factor_sha256": [
+      "f51d688b7fd22f4544205602e2a3845cfcabb2cb445856cbff29ba8c3c9c2dfa",
+      "ace26a89f7b2e558450250fcefbb21a3644c82c4d5aad57b3be6cb1f738dc1e2"
+    ]
+  },
+  "atlas": {
+    "weights": [
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "new_root_count": 13,
+    "predecessor_root_reused_without_resolve": true,
+    "maximum_new_clarabel_anchor_solves": 689,
+    "selection_order": "Smallest registered weight whose unchanged order-one root is strict."
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "maximum_dual_objective_gap": 0.0001,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "ranked_tap_count": 32,
+    "maximum_original_ac_calls_after_strict_root": 33
+  },
+  "decision_gate": {
+    "maximum_first_physical_rank": 8,
+    "minimum_physical_ranked_taps": 8,
+    "minimum_physical_far_taps": 2,
+    "minimum_far_over_near_advantage": 0.005,
+    "minimum_far_loading_ratio": 0.75,
+    "solver_backed_dominance": "The minimum lower bound over every physical ranked near tap must exceed the incumbent objective of the best physical ranked far tap.",
+    "GO_INDEPENDENT_FORMAL_SCENARIO_PREREGISTRATION": "A strict root exists and every ranked physical gate passes. Authorize only a separately frozen held-out formal scenario and unchanged AC/order-two gate.",
+    "NO_GO": "No strict root exists or any ranked physical gate fails. Do not run M, B2, or finalization."
+  },
+  "solver": {
+    "original_ac_solver": "GUROBI_NONCONVEX",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 120.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06
+  },
+  "information_firewall": {
+    "training_only": true,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "root_selection_reads_ranked_ac_truth": false,
+    "screened_tap_rank_objective_bound_state_or_cut_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas.py",
+      "sha256": "0dbab1738bea00e156e0c4b0069d71a8b62fd7c5227c697f402e2027da405d98"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_order_boundary.py",
+      "sha256": "470faa9b065ff68b5c29d42e602fe51d82a047c6551bf1f4b696ada50ab2fad3"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_root_order_boundary_training_v1.json",
+      "sha256": "3220fa4bb85c7986bf2fa5b895690d38705e1d2102d2fce0ab30b0f1d3e04232"
+    },
+    {
+      "path": "experiments/case14_13tap_fresh_two_scenario_set_v1.json",
+      "sha256": "8d3be71f8af39934993248d8b72d1476ed78422d9e6c2bf761fdb32ba61208c6"
+    },
+    {
+      "path": "experiments/case14_ac_sensitivity_support.py",
+      "sha256": "ce202e0410021aaed4e332c168ed58179ebad6a3613ed55b5a1abb3a1a947fea"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ]
+}

@@ -10209,3 +10209,19 @@ large run for a valid decomposition.
   scenario, M, B2, or finalizer is authorized.
 - Status is `NO_GO / PARTIAL`. Result SHA-256 is
   `3220fa4bb85c7986bf2fa5b895690d38705e1d2102d2fce0ab30b0f1d3e04232`.
+
+## 2026-07-30 Case14 Zero-Infeasible Root Atlas Preregistration
+
+- The first root-order screen failed only at its strict order-one root. A
+  bounded atlas now distinguishes a local warning from incompatibility across
+  the complete already certified zero-infeasible interval.
+- The `w=0.35` root is reused unchanged. Exactly thirteen new default-Clarabel
+  roots are registered at `w=0.40,0.45,...,1.00`, for at most 689 anchor
+  solves. No boundary AC call is repeated.
+- The smallest strict weight, selected before any ranked AC label is opened,
+  may evaluate 32 root-master ranks plus the frozen sentinel. No strict root
+  means immediate `NO_GO`; a ranked-gate failure also stops before a formal
+  scenario or M.
+- The model, thresholds, solver ownership, four-PST 13-position domain, and
+  zero tap cost are unchanged. Six combined protocol tests pass. Status
+  remains `PARTIAL / NOT COMPLETE`.

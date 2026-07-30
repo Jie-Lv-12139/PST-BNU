@@ -7960,3 +7960,22 @@ is
 The preregistered strict-root condition therefore fails before root-ranked AC
 labels are opened. No rank, tap truth, objective, state, M, B2, or finalizer
 is released. The result is `PARTIAL / NO_GO`, not a case14 closure.
+
+The bounded follow-up does not alter this failed row. It treats all already
+certified zero-infeasible weights
+\[
+\mathcal W_I=\{0.35,0.40,\ldots,1.00\}
+\]
+as a fixed TRAIN atlas. The \(w=0.35\) root is reused byte-for-byte, and the
+unchanged 53-anchor order-one root is solved once at each of the thirteen
+untested weights. Let
+\[
+\mathcal W_S=\{w\in\mathcal W_I:
+g_{\max}^{\mathrm{dual}}(w)\le10^{-4},\
+n_{\mathrm{cut}}(w)=53\}.
+\]
+Only \(w^\star=\min\mathcal W_S\), if it exists, may generate the 32
+AC-blind root-master ranks. If \(\mathcal W_S=\varnothing\), the atlas stops
+without any AC call. If the ranked physical gate fails, it also stops without
+formal scenarios or M. This separates a local root warning from interval-wide
+incompatibility without a solver fallback or threshold change.
