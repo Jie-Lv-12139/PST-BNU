@@ -10795,3 +10795,25 @@ large run for a valid decomposition.
   scientifically distinct screen must let continuous DC identify the binding
   corridor and greedily choose a rank-three placement before discrete
   coordinate refinement. Result SHA-256 is `b4d27b2c...d66b5`.
+
+## 2026-07-31 Case14 Greedy Congestion DC Preregistration
+
+- The new screen no longer prescribes a PST placement or phase signs. For
+  each load profile, continuous phase control on all 19 cycle branches must
+  first show a replaceable congestion signal: at least three-percent value,
+  expensive generation, cheap-generator headroom, and at least `5 MW` cheap
+  generation recovery, or exact-zero-infeasible restoration.
+- A deterministic three-stage greedy rule then adds the objective-best
+  cycle-space-independent branch, requiring rank three. The continuous
+  solution is rounded to `2.5`-degree taps and refined by two 13-point
+  coordinate sweeps; the 2197-point product is never constructed.
+- The pressure family has four physically distinct target sets, six scales
+  from `1.0` to `1.4`, and five amplitudes, exactly 120 profiles. The total
+  cap is 16,200 small DC LPs.
+- A retained row needs at least five-percent fixed-DC value and `5 MW` cheap
+  recovery, or fixed-tap restoration, plus 80-percent loading, a multi-active
+  ten-degree tap, rank three, conditioning at least `0.2`, and a placement
+  different from the three exact failed placements.
+- This remains DC-only. A GO releases a separate original-AC/root gate on at
+  most six rows, never M directly. Preregistration/runner SHA-256 values are
+  `92bcdce9...649a1e` and `94fc5a5b...eb969`.
