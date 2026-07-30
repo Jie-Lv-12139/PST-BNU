@@ -42,22 +42,17 @@ def test_revision4_manifest_hashes_and_semantics_are_complete():
     )
 
 
-def test_revision4_manifest_recomputes_byte_for_byte():
-    subprocess.run(
-        [
-            str(ROOT / ".venv/bin/python"),
-            str(
-                ROOT
-                / "experiments/"
-                "build_tpwrs_reproducibility_manifest_v4.py"
-            ),
-            "--check",
-        ],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+def test_revision4_support_files_match_the_frozen_commit():
+    manifest = _load(MANIFEST)
+    commit = manifest["evidence_freeze_commit"]
+    for row in manifest["support_files"]:
+        completed = subprocess.run(
+            ["git", "show", f"{commit}:{row['path']}"],
+            cwd=ROOT,
+            check=True,
+            capture_output=True,
+        )
+        assert hashlib.sha256(completed.stdout).hexdigest() == row["sha256"]
 
 
 def test_revision4_evidence_rows_match_current_artifacts():

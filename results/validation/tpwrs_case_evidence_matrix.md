@@ -15,6 +15,7 @@ oracle is never promoted to end-to-end closure.
 | Additional robust network | case57, 4 PST x 3 levels, 3 scenarios, TV `0.1` | M gap `0.5893%`, strict Luo, integrated Kocuk-Luo, 9-node certificate, AC | B2 interval overlaps; strict B2 row remains partial | 1 combined touch of 81 | REQUESTED-EPSILON COMPLETE |
 | Realistic-range deterministic value | case30, 2 PST x 13 positions, 2.5 degrees | `(4,0)` = `(10,0)` degrees, `>5%` original-AC value, strict/integrated/branching/AC/nonenumeration; two-point AC audit identifies loop-flow relief and lower-cost redispatch | Independent benefit ceiling passes; B2 is partial | 39 of 169 | COMPLETE CORE; B2 PARTIAL |
 | Realistic-range robust core | case30, 2 PST x 13 positions, 4 scenarios, TV `0.1` | Interval `[6721.1956203,6721.1958160]`, strict Luo, integrated Kocuk-Luo, branching, AC, zero missing leaves | Fresh robust zero-benefit and B2 are not claimed | 38 of 169 | COMPLETE CORE |
+| Three-PST realistic-range bridge boundary | case30, 3 independent PSTs x 13 positions, 2.5 degrees | Strict 40-cut root; `10/20` AC-blind ranks are physical multi-active far taps; first rank physical; zero and the `10°` sentinel are physical | Best multi-active far point `(6,-6,0)` has only `3.7095%` conservative value and is `6.0809%` worse than the sentinel, failing the frozen `5%` value/degradation conjunction | 20 factorized ranks and 22 fixed-tap AC calls; no Cartesian product or M | PARTIAL / NO-GO |
 | Four-selector realistic-range boundary | case14, 4 PST selectors x 13 positions, cycle-space rank 3 | On a fresh factor-only row, zero is exact infeasible and M selects nonzero `(2,-6,5,1)` with strict Luo, integrated Kocuk-Luo, final spatial certificate, complete leaf frontier, exact AC, and raw-domain nonenumeration | The raw `15°` vector is gauge-equivalent to canonical `(2,-1,0,1)` at `5°`; interval `[2375.62,3259.30]` (`27.11%`) and 613 no-goods reflect both weak transfer and selector symmetry. No B2/finalizer | 657/28561 raw-domain touches (`2.30%`) | PARTIAL / NO-GO |
 | Full-rank realistic-range bridge boundary | case14, 3 independent PSTs x 13 positions, 2.5 degrees | Both restoration bases have strict order-one roots and the canonical sentinel is AC physical; a new placement `(0,8,12)` has `8/8` physical base-load root ranks | Both restoration bases have `0/20` physical stressed root ranks. Across five strict roots on the new placement, all 60 stressed AC-blind ranks are exact AC infeasible. All-cycle continuous DC has zero value on 120 registered profiles | No Cartesian product, M, B2, or finalizer opened | PARTIAL / NO-GO |
 | Large-network boundary | case118, 4 PST x 13 positions, 1 degree | In 1800 s, strict Luo and integrated Kocuk-Luo PASS with 74 CGLPs, 8 dual-backed leaves, zero missing leaves, and physical nonzero AC | Gap is `4.030%`; no final branching certificate or formal closure | 5 full oracles and 10 combined touches of 28561 | PARTIAL / NO-GO |
@@ -30,7 +31,7 @@ oracle is never promoted to end-to-end closure.
 | Cross-tap cut transfer has causal value | matched case14 and case57 ablations | No universal speed-dominance claim |
 | Multi-scenario ambiguity aggregation is strict | robust case14, case30, case57 | Scenarios are controlled stresses, not utility forecasts |
 | Representative 13-position physical range | deterministic and robust case30 | Four independent PSTs x 13 positions in one row remains partial |
-| Gauge-invariant PST range and independent-device count | cycle-space identifiability audit; full-rank case30 and case57 | case14 four-selector rows have rank three; the full-rank three-PST bridge is a frozen root/AC NO-GO |
+| Gauge-invariant PST range and independent-device count | cycle-space identifiability audit; full-rank case30 and case57 | case14 three-PST bridge is root/AC disjoint; case30 three-PST bridge has root/AC overlap but misses the frozen material-value conjunction |
 | Network-scale breadth | complete rows through 57 buses; strict/integrated execution at 118 buses | No globally closed 118-bus row |
 
 ## Risk ranking and compute decision
@@ -43,8 +44,11 @@ oracle is never promoted to end-to-end closure.
    row.** Case57 supplies four full-rank directions at three levels; case30
    supplies complete two-PST 13-position evidence with a gauge-invariant
    `10°` choice. The full-rank case14 three-PST bridge removes selector
-   symmetry but fails the preregistered physical/root conjunction, so it
-   cannot fill this cell.
+   symmetry but fails the preregistered physical/root conjunction. The
+   separately frozen case30 three-PST bridge repairs that overlap with
+   `10/20` physical multi-active far ranks, but its best such point certifies
+   only `3.7095%` value and degrades `6.0809%` from the sentinel. Neither row
+   fills this cell.
 3. **Secondary comparator risk: case30 B2.** B2 remains an independent
    corroboration attempt with a numeric failure, not part of the proposed
    strict closure.
@@ -57,13 +61,14 @@ a geometrically compatible new placement loses that compatibility under the
 known AC-value pressure. Independently, ideal all-cycle DC phase control has
 zero economic effect throughout the registered active-congestion family.
 
-No new heavy run has both required priors at present: a physical far-tap
-mechanism and a strict factorized root pointing into a physical basin. Until a
-new network/case supplies both in a preregistered cheap gate, the
-publication-positive evidence remains the complete case30 realistic-range
-pair and the complete full-rank case57 requested-epsilon rows. The case14 and
-case118 failures are retained as mechanistic boundaries rather than repaired
-post hoc.
+No new heavy run has both required priors at present: a material
+multi-active far-tap mechanism and a strict factorized root pointing into a
+physical basin. The case30 three-PST audit is the closest registered bridge,
+but it fails exactly the two predeclared value gates and therefore does not
+authorize a formal scenario or M. The publication-positive evidence remains
+the complete case30 realistic-range pair and the complete full-rank case57
+requested-epsilon rows. The case14, case30 bridge, and case118 failures are
+retained as mechanistic boundaries rather than repaired post hoc.
 
 ## Artifact authority
 
@@ -78,6 +83,7 @@ post hoc.
 - `results/experiments/case30_13tap_profile_a_physical_mechanism_v1.json`
 - `results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json`
 - `results/experiments/case30_13tap_publication_evidence_final_v1.json`
+- `results/experiments/case30_pst3_13tap_bridge_screen_training_v1.json`
 - `results/experiments/case14_13tap_zero_infeasible_strict_bridge_root_v2.json`
 - `results/experiments/case14_13tap_fresh_two_scenario_bridge_gate_v1.json`
 - `results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_gate_v2.json`

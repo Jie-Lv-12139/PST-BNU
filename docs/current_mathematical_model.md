@@ -8492,3 +8492,52 @@ known AC-value route is root/physics disjoint. No full-rank bridge M, B2, or
 finalizer is therefore authorized. The complete three-level case14
 Kocuk--Luo results and the full-rank case30/case57 positive rows are
 unchanged.
+
+## Case30 three-PST realistic-range bridge boundary
+
+The final post-freeze admission question is whether one intermediate device
+count can connect the two complete positive dimensions without reopening the
+failed four-PST search. The registered placement is
+\[
+S=(0,5,17),\qquad
+\mathcal Y_S=\{-6,\ldots,6\}^{3},\qquad
+\delta_d=2.5^\circ,\qquad c_{\rm PST}=0.
+\]
+Its cycle-space projection has rank three and minimum singular value \(0.5\).
+The placement is fixed from two independent positive priors: pair \((0,17)\)
+is the complete case30 publication row, and pair \((0,5)\) previously passed
+a \(1.97\%\) strict Kocuk--Luo preflight. This is a three-device bridge, not
+a third four-device placement search.
+
+The unchanged order-one perspective construction contains
+\[
+1+3(13)=40
+\]
+anchors and 40 selector-affine cuts over 39 one-hot binaries. Its Clarabel
+audit passes with floor \(3606.232350\) and maximum dual-objective gap
+\(4.692\times10^{-6}\). The factorized production master then supplies only
+the first 20 AC-blind pure-tap ranks. Together with zero and the registered
+\((4,0,0)\) sentinel, this opens exactly 22 original-AC calls; the
+\(13^3=2197\) product is never materialized.
+
+Unlike the failed full-rank case14 and four-PST case30 screens, the root and
+AC basin overlap broadly. Ten of 20 ranked vectors are original-AC physical,
+all ten are multi-active far taps, the first ranked vector is physical, nine
+are exact infeasible, one is unresolved, and no worker fails. The best ranked
+multi-active far point is \((6,-6,0)\), with loading ratio \(0.9707\) and
+root-to-physical relative interval \(49.4664\%\).
+
+The predeclared value conjunction nevertheless fails. Physical zero has
+solver lower bound \(7411.217955\), while the best multi-active far feasible
+upper bound is \(7136.299293\), giving only \(3.7095\%\) conservative value
+instead of the required \(5\%\). It is also \(6.0809\%\) worse than the
+known single-active ten-degree sentinel, above the registered \(5\%\)
+degradation limit. Every structural, strict-root, physical-breadth,
+non-Cartesian, and numerical gate passes; exactly these two value gates fail.
+
+The result is therefore `PARTIAL / NO_GO`. It proves neither a three-PST
+closure nor a negative theorem. It does resolve the remaining experiment
+decision: reducing from four to three independent 13-position devices repairs
+root/AC overlap, but the extra active direction does not preserve the
+registered material value. The frozen protocol forbids a second placement,
+threshold relaxation, formal scenario, M, B2, or finalizer.

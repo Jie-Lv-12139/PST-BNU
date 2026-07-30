@@ -10902,3 +10902,39 @@ large run for a valid decomposition.
   every immutable result unchanged. The technical manuscript compiles
   successfully; 21 focused claim/artifact tests pass before the evidence
   manifest stage.
+
+## 2026-07-31 Case30 Three-PST 13-Position Bridge Gate
+
+- A post-freeze evidence audit found one scientifically distinct bridge that
+  had not been tested: case30 branches `(0,5,17)`, three independent
+  zero-cost PSTs, 13 positions, and the already frozen profile A. The
+  placement has cycle-space rank three and minimum singular value `0.5`;
+  source pairs `(0,17)` and `(0,5)` already had positive Kocuk-Luo evidence.
+- The experiment was preregistered before execution with one 40-anchor
+  Clarabel root, 20 AC-blind factorized-master ranks, and at most 22
+  one-thread Gurobi fixed-tap AC calls. A separate factor-only formal scenario
+  was reserved before the screen, and no training tap, objective, bound,
+  state, cut, or dual row was allowed downstream.
+- Attempt 1 exposed no scientific result: the reused rank helper initialized
+  exclusions with a four-dimensional case14 zero vector. The incident was
+  frozen with zero AC calls and no output. A committed execution amendment
+  changed only that exclusion to the registered three-dimensional zero;
+  thresholds, solvers, ranking, placement, profile, and call budgets remained
+  unchanged.
+- The corrected root passes with 40 cuts, floor `3606.232350`, and maximum
+  dual-objective gap `4.692e-6`. Of 20 AC-blind ranks, 10 are physical and all
+  10 are multi-active far taps; the first rank is physical. Nine ranks are
+  exact infeasible, one is unresolved, and all four workers complete without
+  failure.
+- The best multi-active far point is `(6,-6,0)` at objective `7136.299293`
+  and loading `0.9707`. Against the physical-zero lower bound
+  `7411.217955`, its conservative improvement is only `3.7095%`, below the
+  frozen `5%` gate. It is also `6.0809%` worse than the registered
+  single-active ten-degree sentinel, above the frozen `5%` degradation cap.
+  Exactly these two gates fail.
+- Status is `PARTIAL_TRAINING_ONLY_NOT_CLOSURE / NO_GO`. The protocol forbids
+  the reserved formal gate, M, B2, finalizer, another placement, or threshold
+  relaxation. This result repairs the earlier root/AC-overlap diagnosis at
+  three devices but shows that the additional active direction does not
+  preserve material value. Result SHA-256 is
+  `0065d17d...b07a5af`.
