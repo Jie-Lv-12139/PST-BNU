@@ -10883,3 +10883,22 @@ large run for a valid decomposition.
   common-P/Q model: active-congestion value is absent, while the known AC
   value direction is root/physics disjoint. Result SHA-256 is
   `dd3376c9...2efa46`.
+
+## 2026-07-31 Revision 4 Case-Evidence Consolidation
+
+- A publication-level audit finds no remaining heavy experiment with both
+  required positive priors: a material original-AC far-tap mechanism and a
+  strict factorized root whose AC-blind ranks overlap a physical basin.
+  Launching another case14 M or random pressure search would therefore violate
+  the registered stopping evidence rather than improve publication strength.
+- The mathematical-model document now resolves the full-rank bridge instead
+  of ending at its candidate status. The evidence matrix replaces the stale
+  bridge authorization with the measured V1/V2, all-cycle DC, and root-aligned
+  AC NO-GO boundaries.
+- The manuscript limitation paragraph now reports the full-rank three-PST
+  diagnosis without weakening the positive case30 and case57 claims or
+  promoting a training failure to a universal impossibility theorem.
+- Revision 4 keeps the solver, cuts, PST physics, zero-cost convention, and
+  every immutable result unchanged. The technical manuscript compiles
+  successfully; 21 focused claim/artifact tests pass before the evidence
+  manifest stage.
