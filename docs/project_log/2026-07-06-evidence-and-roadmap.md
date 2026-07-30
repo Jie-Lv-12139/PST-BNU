@@ -10659,3 +10659,30 @@ large run for a valid decomposition.
   AC feasible. Recombining the same gauge-equivalent branches or extending
   wall time cannot address this measured mismatch. Result SHA-256 is
   `2c9006e2...7ae6e`.
+
+## 2026-07-31 Case14 New Full-Rank Placement Admission Preregistration
+
+- The next discriminator separates placement geometry from pressure design.
+  It first tests unchanged base load, where zero must be physical, and asks
+  whether a strict production root already ranks a broad original-AC
+  feasible extreme-tap basin. Only a passing placement may receive a later
+  root-aligned congestion pressure.
+- A topology-only scan covers all 969 triplets of the 19 cycle branches; 823
+  have projection rank three. Four placements are frozen without load or
+  solver truth: `(4,8,12)` is the global conditioning optimum with minimum
+  singular value `0.619800`; `(0,8,12)` retains the direct cheap-source
+  branch; `(1,3,18)` spans source, upper and lower corridors; `(1,7,19)`
+  reaches the deep network loop.
+- Each placement receives at most one unchanged 40-cut Clarabel root and, if
+  strict, zero plus eight AC-blind root ranks. The complete cap is 160 conic
+  anchors and 36 original-AC calls with four one-thread Gurobi workers; no
+  pressure search or 2197-point Cartesian expansion occurs.
+- Admission requires at least `6/8` physical ranks, at least two multi-active
+  ten-degree ranks, a best ranked point no more than one percent worse than
+  zero, root gap at most 35 percent, resolved AC outcomes, and zero direct
+  tap cost. A GO releases pressure design only, not M.
+- The future stressed case retains the user-authorized zero rule: zero may be
+  physical or exactly infeasible. Screened taps, objectives, bounds, states,
+  roots, cuts, and warm starts remain forbidden master inputs.
+  Preregistration/runner SHA-256 values are
+  `0b0b4c8d...b3ab2e` and `8f6a9fc6...cb4f0`.
