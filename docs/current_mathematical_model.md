@@ -7613,3 +7613,63 @@ distributionally robust Kocuk--Luo interval, strict aggregation, spatial
 branching, original-AC physics, and factorized nonenumeration. Profile A is
 one of the four robust scenarios, and both rows select \((4,0)\), but no fresh
 robust zero-tap benefit is inferred. Independent B2 remains partial.
+
+## Case14 zero-infeasible strict-bridge admission
+
+For the new case14 row, exact zero-tap infeasibility is admissible. This does
+not alter the two-stage model. It changes only which first-stage points have
+finite recourse:
+
+\[
+\mathcal Y_F
+=\{y\in\mathcal Y_{13}^4:Q_s(y)<+\infty\ \forall s\},\qquad
+0\notin\mathcal Y_F,
+\]
+\[
+\min_{y\in\mathcal Y_F}
+\max_{p\in\mathcal P}\sum_{s=1}^3p_sQ_s(y).
+\]
+
+If every second-stage AC oracle proves the all-zero vector infeasible, the
+ordinary factorized one-hot no-good
+\[
+\sum_{d=1}^{4}y_{d,0}\le3
+\]
+is valid. A timeout, missing incumbent, or worker failure is not such a
+proof. No finite percentage benefit relative to zero is defined or claimed.
+
+The preregistered strict bridge uses four cycle branches
+\((0,1,2,7)\), thirteen positions per PST, \(2.5^\circ\) per position,
+range \([-15^\circ,15^\circ]\), and zero direct tap cost. Its frozen far
+sentinel is
+\[
+k^F=(-3,-4,-1,-1),\qquad \|k^F\|_\infty=4.
+\]
+Let \(\mathcal E_{16}\) be the immutable first sixteen nonzero points emitted
+by the factorized master ordering. For scenario AC upper and lower bounds
+\(U_s(k)\) and \(L_s(k)\), define
+\[
+U_F=\max_{p\in\mathcal P}\sum_sp_sU_s(k^F),\qquad
+L_E=\min_{k\in\mathcal E_{16}\cap\mathcal Y_F}
+\max_{p\in\mathcal P}\sum_sp_sL_s(k).
+\]
+The physical gate requires \(k^F\in\mathcal Y_F\), at least four robustly
+feasible points among the first eight and five among all sixteen, and
+\[
+L_E-U_F>0,\qquad
+\frac{U_E-U_F}{U_E}\ge0.006,
+\]
+where \(U_E\) is the best robust feasible early-point upper bound. Thus the
+value statement is feasibility restoration plus solver-backed dominance over
+feasible near points, not improvement over an undefined zero objective.
+
+Only after that AC gate passes may the unchanged Clarabel order-two
+factorized root run. Four selector blocks give
+\[
+1+4(13)+\binom42(13^2)=1067<13^4=28561
+\]
+solver-backed anchors. All three roots must return `PASS`, finite floors,
+exact structural counts, and maximum audited dual gap at most \(10^{-4}\).
+Even a passing double gate authorizes only a separately preregistered M run
+with a \(0.5\%\) target; it is not strict Luo, integrated Kocuk--Luo, B2, or
+case closure.

@@ -9765,3 +9765,35 @@ large run for a valid decomposition.
 - The boundary remains explicit: no fresh robust zero-tap benefit,
   independent B2 agreement, four-PST 13-position closure, large-network
   closure, or project/manuscript completion is claimed.
+
+## 2026-07-30 Case14 Zero-Infeasible Strict Bridge Preregistration
+
+- The user-authorized case definition now permits zero tap to terminate
+  exactly `INFEASIBLE`. The claim is therefore AC feasibility restoration
+  plus dominance over the best robustly feasible deterministic near tap; no
+  percentage improvement over an undefined zero objective is used.
+- This does not repeat the rejected case14 partition, localized-Q,
+  active-scale, targeted-P/Q, or conditioning families. It returns to the
+  root-compatible placement `(0,1,2,7)` and the pre-existing alpha `1.00825`
+  training row, which has a physical ten-degree far tap
+  `(-3,-4,-1,-1)`, `4/8` and `5/16` early-master width, and about `0.808%`
+  far-over-best-early value.
+- A new held-out seed `2026073007` with jitter weight `0.0005` is frozen
+  before formal execution. The generated factor-only scenario artifact may
+  be read by a later master; AC outcomes, taps, objectives, bounds, and states
+  may not.
+- The compute gate is deliberately staged. First run exactly 54 original-AC
+  solves at a `0.2%` gap for zero, the first sixteen postzero master points,
+  and the far sentinel in three scenarios. Passage requires exact zero
+  infeasibility, robust far physics, `4/8` and `5/16` width, at least `0.6%`
+  observed far advantage, and a strictly positive early-lower-minus-far-upper
+  margin.
+- Only an AC pass releases three unchanged default-Clarabel order-two roots.
+  Each must return 1067 certified anchors/cuts, selector width 52, maximum
+  audited dual gap at most `1e-4`, and strict nonenumeration relative to
+  28,561 combinations. A double pass authorizes only a separate V4 M
+  preregistration with a `0.5%` target; M, B2, and finalization remain closed.
+- Runner/preregistration SHA-256 values are
+  `1beb95260c37c6af2ec84144194fb04c35f0fcb61fb58b11e97125e6387d3b4d /
+  587a38657ac60da88ef12a63fabe6a684d2b23b4516f5293acb75b2052bc7870`.
+  Current status is `PARTIAL / NOT COMPLETE`.
