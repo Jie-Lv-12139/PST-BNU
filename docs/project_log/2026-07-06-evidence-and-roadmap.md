@@ -10597,3 +10597,25 @@ large run for a valid decomposition.
   from objective improvement according to its independently resolved zero-tap
   outcome. Preregistration/runner SHA-256 values are
   `ed1c6cee...df3a7` and `ec42c892...bb90`.
+
+## 2026-07-31 Case14 Full-Rank 3-PST Bridge V1 Result
+
+- The frozen `(0,2,9)` gate completes in `29.265 s`. Its unchanged order-one
+  root passes with all 40 anchors/cuts, selector width 39, floor
+  `2376.393662`, and maximum dual-objective gap `1.67e-6`.
+- Original AC exactly classifies every requested point with no worker failure:
+  zero is infeasible, while the registered canonical `(2,-1,1)` sentinel is
+  physical at objective `3259.303307` and relative gap `0.6135%`.
+- None of the first 20 AC-blind production-root ranks is physical. They all
+  place the second coordinate at `-6`, whereas the known physical sentinel
+  uses `-1`. Consequently there is no first physical rank, no breadth, no
+  candidate objective, and no meaningful root-to-physical interval.
+- Status is `PARTIAL_TRAINING_ONLY_NOT_CLOSURE / NO_GO`; M, B2, finalization,
+  formal-factor generation, threshold relaxation, and Cartesian expansion
+  remain forbidden. The result independently confirms root/AC feasible-island
+  mismatch after selector-gauge removal.
+- Among the original four restoration branches `(0,2,5,9)`, only
+  `(0,2,9)` and `(0,5,9)` are three-column full-rank bases. The only bounded
+  next check is therefore a separately preregistered compatibility gate for
+  `(0,5,9)`; it is an exhaustive basis check, not an open placement search.
+  Result SHA-256 is `51a7d9fe...f4e3`.
