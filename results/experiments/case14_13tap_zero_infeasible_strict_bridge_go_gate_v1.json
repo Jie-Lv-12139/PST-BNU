@@ -1,0 +1,9 @@
+{
+  "authorization": "NO_GO",
+  "information_release": "BOOLEAN_GO_AND_HASHES_ONLY",
+  "preregistration_sha256": "587a38657ac60da88ef12a63fabe6a684d2b23b4516f5293acb75b2052bc7870",
+  "scenario_set_artifact_sha256": "28c5d91c1cd1b096f155c3aee04a75333e2d1617ac25146669e933e14620d5f0",
+  "scenario_set_fingerprint": "82fcc622bef0efa946ced598e4f79b761750af8b5e1279e92842dcd1787d05bc",
+  "schema_version": "case14_13tap_zero_infeasible_strict_bridge_go_gate_v1",
+  "strict_bridge_result_sha256": "30ee2cc3a54557716307f68895148913195cb2a7e413786db704b1eb503b12bf"
+}

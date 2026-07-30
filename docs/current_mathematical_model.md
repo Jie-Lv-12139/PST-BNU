@@ -7630,13 +7630,16 @@ finite recourse:
 \max_{p\in\mathcal P}\sum_{s=1}^3p_sQ_s(y).
 \]
 
-If every second-stage AC oracle proves the all-zero vector infeasible, the
-ordinary factorized one-hot no-good
+If at least one enforced scenario proves the all-zero vector infeasible, the
+first-stage vector is outside \(\mathcal Y_F\), even when zero is feasible in
+other scenarios. The ordinary factorized one-hot no-good
 \[
 \sum_{d=1}^{4}y_{d,0}\le3
 \]
-is valid. A timeout, missing incumbent, or worker failure is not such a
-proof. No finite percentage benefit relative to zero is defined or claimed.
+is then valid for the common first-stage master. Requiring zero infeasibility
+in every scenario is sufficient but not necessary. A timeout, missing
+incumbent, or worker failure in any scenario is not such a proof. No finite
+percentage benefit relative to zero is defined or claimed.
 
 The preregistered strict bridge uses four cycle branches
 \((0,1,2,7)\), thirteen positions per PST, \(2.5^\circ\) per position,

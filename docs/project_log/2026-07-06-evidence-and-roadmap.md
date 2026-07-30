@@ -9797,3 +9797,52 @@ large run for a valid decomposition.
   `1beb95260c37c6af2ec84144194fb04c35f0fcb61fb58b11e97125e6387d3b4d /
   587a38657ac60da88ef12a63fabe6a684d2b23b4516f5293acb75b2052bc7870`.
   Current status is `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Zero-Infeasible Strict Bridge V1 Result
+
+- All 54 preregistered original-AC calls finish in `46.87 s` with zero
+  worker failures. The far tap is physical in all three scenarios at
+  `83.77%-83.86%` maximum loading, and exactly the same five deterministic
+  early taps are robustly physical, satisfying `4/8` and `5/16`.
+- The far robust upper bound beats the best early robust upper bound by
+  `0.8197%`. More importantly, the best early robust lower bound exceeds the
+  far robust upper bound by `23.8638`, so the economic ordering is
+  solver-backed rather than an artifact of incumbent gaps.
+- The frozen V1 AC gate returns `NO_GO` solely because it required zero tap
+  to be exact infeasible in all three scenarios. The anchor scenario is exact
+  `INFEASIBLE`; both jitter scenarios are solved physical. Every other
+  physical, width, loading, dominance, cost, and worker check passes. The
+  preregistered runner correctly does not execute any order-two root.
+- For a common first-stage decision, one enforced infeasible scenario is
+  already sufficient to make zero absent from the robust feasible set. The
+  all-scenario condition was therefore stronger than the mathematical model,
+  not a requirement of Luo or Kocuk. V1 remains immutable `NO_GO`; a separate
+  semantic-correction preregistration may reuse only its hash-locked AC
+  certificate and factor-only scenario artifact to authorize the unchanged
+  root.
+- Scenario/result/GO artifact SHA-256 values are
+  `28c5d91c1cd1b096f155c3aee04a75333e2d1617ac25146669e933e14620d5f0 /
+  30ee2cc3a54557716307f68895148913195cb2a7e413786db704b1eb503b12bf /
+  de6751d47cced42cb9670abf32487219de1f99c043efef045429347fe688ee96`.
+  No M, B2, or closure claim is released.
+
+## 2026-07-30 Case14 Corrected Robust-Feasibility Root Preregistration
+
+- V1 is retained byte-for-byte as `NO_GO`. A separate V2 registration applies
+  the model-correct condition: because the four PST decisions are common to
+  all scenarios, one exact-infeasible enforced scenario is sufficient to
+  exclude the all-zero first-stage vector.
+- V2 verifies before solving that the sole false V1 predicate is the
+  all-scenarios-zero condition, all three zero rows are resolved without
+  worker failure, at least one is exact `INFEASIBLE`, every other V1 AC gate
+  is true, and the frozen scenario file contains no screened tap, objective,
+  bound, state, or master information.
+- The only numerical work is the previously unopened unchanged root:
+  three default-Clarabel order-two solves, expected 1067 anchors/cuts each,
+  selector width 52, dual gap at most `1e-4`, no fallback, and no Cartesian
+  expansion. The root receives only the factor-only scenario artifact.
+- A pass releases only a separate V4 M preregistration with a `0.5%` target.
+  Runner/preregistration SHA-256 values are
+  `5e0f75327a70e5009c4ad9b39c1c553b0cdd5ea9f18f88069bc9bb01d86cd471 /
+  2339f9fadd5cf00c50350d30fc717e6b7dfbe49caa5ceefb0b5712265d997419`.
+  Current status remains `PARTIAL / NOT COMPLETE`.

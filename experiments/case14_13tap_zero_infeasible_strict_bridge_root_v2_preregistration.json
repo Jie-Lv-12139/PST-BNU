@@ -1,0 +1,102 @@
+{
+  "schema_version": "case14_13tap_zero_infeasible_strict_bridge_root_v2_preregistration",
+  "status": "PREREGISTERED_ROOT_V2",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "semantic_correction": {
+    "model_statement": "A common first-stage tap vector is feasible only when every enforced scenario has feasible recourse. Therefore one exact-infeasible scenario is sufficient to exclude zero tap from the first-stage robust feasible set.",
+    "v1_preservation": "The V1 result and its NO_GO authorization remain immutable. V2 does not relabel V1 or weaken any AC, objective, loading, width, dual, or nonenumeration threshold.",
+    "empirical_scope": "V1 failed only the stronger all-scenarios-zero-infeasible predicate. The anchor scenario proves exact infeasibility; both other zero rows are resolved physical solutions; all other V1 AC checks pass.",
+    "algorithmic_effect": "The existing exact first-stage no-good for the all-zero one-hot vector is valid. No new cut, selector, fallback, solver, or numerical profile is introduced."
+  },
+  "scenario_source": {
+    "path": "experiments/case14_13tap_zero_infeasible_strict_bridge_scenario_set_v1.json",
+    "sha256": "28c5d91c1cd1b096f155c3aee04a75333e2d1617ac25146669e933e14620d5f0",
+    "scenario_set_fingerprint": "82fcc622bef0efa946ced598e4f79b761750af8b5e1279e92842dcd1787d05bc"
+  },
+  "v1_ac_source": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_strict_bridge_gate_v1.json",
+    "sha256": "30ee2cc3a54557716307f68895148913195cb2a7e413786db704b1eb503b12bf",
+    "required_status": "NO_GO_PARTIAL_CASE14_ZERO_INFEASIBLE_STRICT_BRIDGE",
+    "required_authorization": "NO_GO",
+    "required_only_false_check": "zero_infeasible_all_formal_scenarios",
+    "root_must_be_unexecuted": true
+  },
+  "root_gate": {
+    "solver": "CLARABEL",
+    "numerical_profile": "default",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 2,
+    "maximum_dual_objective_gap": 0.0001,
+    "fallback_allowed": false,
+    "solver_change_allowed": false,
+    "threshold_weakening_allowed": false,
+    "workers": 3,
+    "structural_expectation": {
+      "anchor_count": 1067,
+      "cut_count": 1067,
+      "selector_width": 52,
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ]
+    },
+    "pass": "All three roots return PASS with finite floors, exact structural counts, maximum dual objective gap no larger than 1e-4, and 1067 anchors strictly below 28561 combinations."
+  },
+  "cartesian_size_metadata_only": 28561,
+  "authorized_next_stage_if_go": {
+    "action": "Separately preregister one unchanged V4 M run.",
+    "target_relative_gap": 0.005,
+    "maximum_wall_seconds": 21600,
+    "initial_tap_policy": "zero_tap_then_master",
+    "zero_infeasibility_action": "existing exact no-good followed by persistent factorized master",
+    "master_may_read": "factor-only scenario artifact and boolean/hash GO gate",
+    "master_may_not_read": "V1 AC rows, taps, objectives, bounds, AC states, root records, or training truth",
+    "b2_or_finalizer_authorized": false
+  },
+  "information_firewall": {
+    "root_reads_factor_only_scenario_artifact": true,
+    "root_receives_screened_tap_objective_bound_or_ac_state": false,
+    "future_master_may_read_factor_only_scenario_artifact": true,
+    "future_master_may_read_boolean_go_and_hashes": true,
+    "future_master_may_read_v1_ac_result": false,
+    "future_master_may_read_root_records": false,
+    "cartesian_tap_domain_may_be_expanded": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_strict_bridge_root_v2.py",
+      "sha256": "5e0f75327a70e5009c4ad9b39c1c553b0cdd5ea9f18f88069bc9bb01d86cd471"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_strict_bridge_gate.py",
+      "sha256": "1beb95260c37c6af2ec84144194fb04c35f0fcb61fb58b11e97125e6387d3b4d"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_pressure_continuation.py",
+      "sha256": "0ce4d517f2fc8780b548a574efa330feffaf1afe72fae8bb1a5c1b340852e0a6"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_strict_bridge_scenario_set_v1.json",
+      "sha256": "28c5d91c1cd1b096f155c3aee04a75333e2d1617ac25146669e933e14620d5f0"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_strict_bridge_gate_v1.json",
+      "sha256": "30ee2cc3a54557716307f68895148913195cb2a7e413786db704b1eb503b12bf"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ],
+  "claim_limit": "Corrected root admission only. PASS authorizes M preregistration but is not strict Luo, integrated Kocuk-Luo, AC-M agreement, B2, or final closure."
+}
