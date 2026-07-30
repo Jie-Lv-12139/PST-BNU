@@ -1,0 +1,1749 @@
+{
+  "authorization": "A PASS authorizes only a separately preregistered held-out factor-only formal scenario and its original-AC/order-two gate. No atlas tap, rank, objective, bound, state, or cut may enter M.",
+  "best_far_maximum_loading_ratio": null,
+  "best_far_tap": null,
+  "best_near_tap": null,
+  "checks": {
+    "cartesian_domain_not_materialized": true,
+    "far_loading_material": false,
+    "far_over_near_observed": false,
+    "far_over_near_solver_backed": false,
+    "first_physical_rank_within_limit": false,
+    "multiple_physical_far_taps": false,
+    "physical_near_comparator_exists": false,
+    "physical_ranked_breadth": false,
+    "root_rank_count_exact": true,
+    "strict_root_exists": true,
+    "worker_failures_zero": true,
+    "zero_direct_tap_cost": true
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "conservative_near_lower_minus_far_upper": null,
+  "execution_amendment": {
+    "all_scientific_gates_unchanged": true,
+    "incident": {
+      "path": "results/experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_v1_incident.json",
+      "scientific_decision_from_v1": "NONE",
+      "sha256": "641803a36d18cc4e6c6217b0f27fe4e9b91ad179c9a48e9215b86a8ef2c23914",
+      "v1_result_artifact_created": false
+    },
+    "inherited_protocol": {
+      "all_profiles_gates_thresholds_solvers_and_firewalls_unchanged": true,
+      "path": "experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_preregistration.json",
+      "sha256": "1d42e97796d54492c38db6268238f24bd647905ca6d2dc04953b5fc2b79a9868"
+    },
+    "root_cut_conversion": "production_initial_master_cuts",
+    "scope": {
+      "changes_Kocuk_or_Luo_mathematics": false,
+      "changes_any_root_or_AC_gate": false,
+      "changes_case_data_or_taps": false,
+      "changes_solver_or_numerical_profile": false,
+      "new_conversion": "Use pst_decomp.matpower_luo._initial_master_cuts with one deterministic scenario, nominal probability 1, and total-variation radius 0.",
+      "old_diagnostic_conversion": "Directly wrap perspective rows as MatpowerMasterCut objects.",
+      "production_path_already_used_by_M": true,
+      "reruns_complete_atlas_because_v1_wrote_no_checkpoint": true
+    }
+  },
+  "first_physical_rank": null,
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "root_selection_reads_ranked_ac_truth": false,
+    "screened_tap_rank_objective_bound_state_or_cut_may_enter_future_master": false,
+    "training_only": true
+  },
+  "observed_far_over_near_advantage": null,
+  "physical_far_taps": [],
+  "physical_near_taps": [],
+  "physical_root_ranked_taps": [],
+  "physical_scope": {
+    "candidate_weights_have_immutable_exact_zero_infeasibility_certificates": true,
+    "exact_zero_infeasibility_allowed": true,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "line_parameters_changed": false,
+    "model_or_solver_architecture_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "zero_tap_feasibility_required": false
+  },
+  "predecessor": {
+    "boundary_root_max_dual_objective_gap": 0.00021861803315914585,
+    "boundary_weight": 0.35,
+    "certified_zero_infeasible_weights": [
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "path": "results/experiments/case14_13tap_zero_infeasible_root_order_boundary_training_v1.json",
+    "sha256": "3220fa4bb85c7986bf2fa5b895690d38705e1d2102d2fce0ab30b0f1d3e04232"
+  },
+  "preregistration": "experiments/case14_13tap_zero_infeasible_root_compatibility_atlas_v2_preregistration.json",
+  "preregistration_sha256": "c33de706351d69422bec6f84b1413073da54b9d93fcbdc6c62313158ca2d80d8",
+  "pst": {
+    "all_branches_on_cycles": true,
+    "branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "count": 4,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "restoration_sentinel": [
+      -3,
+      -4,
+      -1,
+      -1
+    ],
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Is the strict order-one root warning at the first certified case14 zero-infeasible interpolation point local, or does it persist across the entire already certified zero-infeasible interval; and if a strict root exists, does its AC-blind factorized master ordering expose a sufficiently broad feasible far-tap basin?",
+  "root_atlas_records": [
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.1510199564805,
+      "interpolation_weight": 0.35,
+      "max_dual_objective_gap": 0.00021861803315914585,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "immutable_predecessor",
+      "status": "SOLVER_WARNING",
+      "strict_pass": false,
+      "wall_seconds": 18.96336462511681
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.1575236458793,
+      "interpolation_weight": 0.4,
+      "max_dual_objective_gap": 1.549855551274959e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.75026400014758
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.1639927046167,
+      "interpolation_weight": 0.45,
+      "max_dual_objective_gap": 0.00021868930889468174,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "SOLVER_WARNING",
+      "strict_pass": false,
+      "wall_seconds": 18.961278249975294
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.1704864638723,
+      "interpolation_weight": 0.5,
+      "max_dual_objective_gap": 7.474656922568101e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.842149666976184
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.1770135577385,
+      "interpolation_weight": 0.55,
+      "max_dual_objective_gap": 1.4125489542493597e-06,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 19.646024208981544
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.1835279018665,
+      "interpolation_weight": 0.6,
+      "max_dual_objective_gap": 8.587768661527662e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 19.568565499968827
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.190104887298,
+      "interpolation_weight": 0.65,
+      "max_dual_objective_gap": 3.9783361899026204e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.8907524170354
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.1971991397186,
+      "interpolation_weight": 0.7,
+      "max_dual_objective_gap": 5.8298705425841035e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.863701957976446
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.203087581418,
+      "interpolation_weight": 0.75,
+      "max_dual_objective_gap": 6.670751372439554e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.8750599171035
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.2095594056714,
+      "interpolation_weight": 0.8,
+      "max_dual_objective_gap": 4.36601553701621e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 19.102314457995817
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.2161301772258,
+      "interpolation_weight": 0.85,
+      "max_dual_objective_gap": 6.984273977650446e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.95628216699697
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.222593880609,
+      "interpolation_weight": 0.9,
+      "max_dual_objective_gap": 5.6410096931358567e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.954843249870464
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.2290953619945,
+      "interpolation_weight": 0.95,
+      "max_dual_objective_gap": 4.09735234825348e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.9500778329093
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 2386.235793499951,
+      "interpolation_weight": 1.0,
+      "max_dual_objective_gap": 3.609202121879207e-05,
+      "numerical_profiles": [
+        "default"
+      ],
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "source": "new_frozen_root",
+      "status": "PASS",
+      "strict_pass": true,
+      "wall_seconds": 18.9388535420876
+    }
+  ],
+  "root_ranked_ac_rows": [
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.5394508838653564,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.3723011016845703,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        0,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.3479249477386475,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.2234439849853516,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        -6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.5908851623535156,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        -6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.403064012527466,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.3952419757843018,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        0,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.260759115219116,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        0,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.505707025527954,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.295958995819092,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        0,
+        -6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.6965739727020264,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        0,
+        -6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.409433126449585,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.4921720027923584,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -2,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.8124279975891113,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -1,
+        -6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.502782106399536,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        -1,
+        -6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.458425998687744,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        -6,
+        -2
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.3301808834075928,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        0,
+        -6,
+        2
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.60617995262146,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        1,
+        -6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.660942792892456,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        1,
+        -6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.4152400493621826,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        0,
+        2,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.6313769817352295,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        -1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.546312093734741,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        0,
+        -6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.7968790531158447,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        0,
+        -6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.599118947982788,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        1,
+        1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.3906500339508057,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        2,
+        0,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.462177038192749,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -3,
+        0,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.673431873321533,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        -1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.459581136703491,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        0,
+        -6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.2466070652008057,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        0,
+        -6,
+        1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.261680841445923,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -2,
+        1,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.4474079608917236,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -2,
+        -6,
+        0
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [],
+      "branch_to_mva": [],
+      "lower_bound": null,
+      "max_limit_violation": null,
+      "max_power_balance_residual_mva": null,
+      "objective": null,
+      "pg_mw": [],
+      "physical_status": "PARTIAL",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [],
+      "relative_gap": null,
+      "runtime_seconds": 2.4118640422821045,
+      "solver_status": "INFEASIBLE",
+      "tap_vector": [
+        -1,
+        -1,
+        -6,
+        -1
+      ],
+      "va_deg": [],
+      "vm": [],
+      "worker_error": null
+    },
+    {
+      "branch_from_mva": [
+        173.22290844006324,
+        107.27298399126815,
+        78.67528413223582,
+        71.03776396861024,
+        50.99596330679969,
+        17.42613627303134,
+        85.76964313436561,
+        44.16092351717428,
+        17.04129042684535,
+        57.715062993944976,
+        11.08794742696629,
+        11.822590539105649,
+        38.04634784837593,
+        16.21902060163365,
+        44.72923870133242,
+        11.834882302999349,
+        41.402488009906584,
+        4.929808332063009,
+        7.622138753214084,
+        22.830714645822905
+      ],
+      "branch_to_mva": [
+        169.01347418427224,
+        101.36401438610282,
+        77.09103430273656,
+        68.30493261238067,
+        49.547763743136414,
+        17.817109350143188,
+        86.0280044937153,
+        44.69523970298351,
+        16.9617947876816,
+        56.412856709964196,
+        10.859855565183734,
+        11.57328506239231,
+        36.508722623042765,
+        16.653830262490235,
+        44.3969143499018,
+        11.754202289273051,
+        37.98189740417379,
+        4.978602020772285,
+        7.47164987331716,
+        21.313381352392323
+      ],
+      "lower_bound": 3230.3166783050506,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 2.392754350672102e-11,
+      "objective": 3295.350788019758,
+      "pg_mw": [
+        279.57870481737217,
+        46.44800469309256,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "root_atlas_w0.40",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "qg_mvar": [
+        0.0,
+        28.20669234720506,
+        40.0,
+        24.0,
+        16.653830262490146
+      ],
+      "relative_gap": 0.019735109825375456,
+      "runtime_seconds": 3.845470905303955,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        -3,
+        -4,
+        -1,
+        -1
+      ],
+      "va_deg": [
+        0.0,
+        2.0816679964870453,
+        -3.944439997133062,
+        -4.727071657716948,
+        -2.555455584894148,
+        -9.756405159909352,
+        -7.236917006380417,
+        -7.236917006380416,
+        -9.857961878980017,
+        -10.292435640485982,
+        -10.23896516124682,
+        -11.030330862318367,
+        -11.525976228292803,
+        -14.884087058146806
+      ],
+      "vm": [
+        1.0599999999999947,
+        1.0375210404797286,
+        1.0264086509931938,
+        0.9975440620162739,
+        1.0005489344916085,
+        1.0493281896567777,
+        1.0323247905590685,
+        1.0599999999999898,
+        1.0246549379872636,
+        1.0176697249243012,
+        1.0277422990330864,
+        1.0272007833420767,
+        1.006920085191678,
+        0.9400000000000028
+      ],
+      "worker_error": null
+    }
+  ],
+  "root_ranked_taps": [
+    [
+      0,
+      0,
+      -6,
+      0
+    ],
+    [
+      -1,
+      0,
+      -6,
+      0
+    ],
+    [
+      0,
+      -1,
+      -6,
+      0
+    ],
+    [
+      0,
+      0,
+      -6,
+      -1
+    ],
+    [
+      0,
+      0,
+      -6,
+      1
+    ],
+    [
+      0,
+      1,
+      -6,
+      0
+    ],
+    [
+      1,
+      0,
+      -6,
+      0
+    ],
+    [
+      -2,
+      0,
+      -6,
+      0
+    ],
+    [
+      -1,
+      -1,
+      -6,
+      0
+    ],
+    [
+      -1,
+      0,
+      -6,
+      -1
+    ],
+    [
+      -1,
+      0,
+      -6,
+      1
+    ],
+    [
+      -1,
+      1,
+      -6,
+      0
+    ],
+    [
+      0,
+      -2,
+      -6,
+      0
+    ],
+    [
+      0,
+      -1,
+      -6,
+      -1
+    ],
+    [
+      0,
+      -1,
+      -6,
+      1
+    ],
+    [
+      0,
+      0,
+      -6,
+      -2
+    ],
+    [
+      0,
+      0,
+      -6,
+      2
+    ],
+    [
+      0,
+      1,
+      -6,
+      -1
+    ],
+    [
+      0,
+      1,
+      -6,
+      1
+    ],
+    [
+      0,
+      2,
+      -6,
+      0
+    ],
+    [
+      1,
+      -1,
+      -6,
+      0
+    ],
+    [
+      1,
+      0,
+      -6,
+      -1
+    ],
+    [
+      1,
+      0,
+      -6,
+      1
+    ],
+    [
+      1,
+      1,
+      -6,
+      0
+    ],
+    [
+      2,
+      0,
+      -6,
+      0
+    ],
+    [
+      -3,
+      0,
+      -6,
+      0
+    ],
+    [
+      -2,
+      -1,
+      -6,
+      0
+    ],
+    [
+      -2,
+      0,
+      -6,
+      -1
+    ],
+    [
+      -2,
+      0,
+      -6,
+      1
+    ],
+    [
+      -2,
+      1,
+      -6,
+      0
+    ],
+    [
+      -1,
+      -2,
+      -6,
+      0
+    ],
+    [
+      -1,
+      -1,
+      -6,
+      -1
+    ]
+  ],
+  "schema_version": "case14_13tap_zero_infeasible_root_compatibility_atlas_training_v2",
+  "screen_result": "NO_GO",
+  "selected_bus_load_multipliers": [
+    1.1547401195098068,
+    0.6600310867920982,
+    0.6631167202756538,
+    2.160939515145344,
+    1.3494477635127242,
+    0.25207337619954817,
+    1.1547401195098068,
+    1.1547401195098068,
+    0.38954124985153393,
+    1.4795455236605046,
+    1.620377767082608,
+    0.627663688167391,
+    1.4367065266770378,
+    3.769584654379247
+  ],
+  "selected_weight": 0.4,
+  "source_pair": {
+    "anchor_row_index": 0,
+    "fresh_row_index": 1,
+    "path": "experiments/case14_13tap_fresh_two_scenario_set_v1.json",
+    "scenario_factor_sha256": [
+      "f51d688b7fd22f4544205602e2a3845cfcabb2cb445856cbff29ba8c3c9c2dfa",
+      "ace26a89f7b2e558450250fcefbb21a3644c82c4d5aad57b3be6cb1f738dc1e2"
+    ],
+    "sha256": "8d3be71f8af39934993248d8b72d1476ed78422d9e6c2bf761fdb32ba61208c6"
+  },
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "strict_root_weights": [
+    0.4,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95,
+    1.0
+  ],
+  "wall_seconds": 273.5530794581864,
+  "worker_failure_count": 0
+}

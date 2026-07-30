@@ -10241,3 +10241,21 @@ large run for a valid decomposition.
   complete atlas and substitutes only the production deterministic Luo
   aggregation. Profiles, roots, gates, thresholds, AC protocol, solvers, and
   firewalls are unchanged. Nine combined protocol tests pass before rerun.
+
+## 2026-07-30 Case14 Root Atlas V2 Result
+
+- V2 completes in `273.55 s`. Twelve of thirteen new order-one roots are
+  strict; the predeclared first is `w=0.40`, with 53/53 cuts and maximum dual
+  gap `1.54986e-5`. Root numerical compatibility is therefore not the current
+  blocker.
+- The production factorized master ranks exactly 32 taps without Cartesian
+  expansion. Every rank fixes PST 3 at `-6`; all 32 original-AC solves return
+  exact `INFEASIBLE`, with zero worker failures. The frozen sentinel
+  `(-3,-4,-1,-1)` remains physical at objective `3295.3508`.
+- The result directly explains the earlier no-incumbent trajectory: the
+  root lower-bound basin and physical restoration island are disjoint. This
+  is a case-design problem, not insufficient wall time and not a reason to
+  weaken the strict dual gate.
+- Status is `NO_GO / PARTIAL`; no held-out scenario, order-two gate, M, B2,
+  or finalizer is authorized. Result SHA-256 is
+  `ef9bc003dc5018a813e5e8e824741fc260bd5791e6e6320329a13fd865f4bb3a`.

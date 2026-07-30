@@ -7998,3 +7998,21 @@ the same persistent master is optimal, selects \((0,0,-6,0)\) after excluding
 zero, and has zero cut violation. A frozen V2 reruns the original atlas with
 only this production conversion substituted. It changes no root, profile,
 gate, threshold, solver, or mathematical row.
+
+The corrected atlas shows that root strictness is not the binding case-design
+obstruction. Twelve of thirteen new roots pass; the selected \(w=0.40\) root
+has maximum dual gap \(1.54986\times10^{-5}\). Its first 32 factorized-master
+ranks all fix the third PST at \(-6\), beginning with
+\[
+(0,0,-6,0),\ (-1,0,-6,0),\ (0,-1,-6,0).
+\]
+Every one of the 32 is exactly original-AC infeasible. In contrast, the
+independently frozen sentinel \((-3,-4,-1,-1)\) remains physical with
+objective \(3295.3508\) at a \(1.9735\%\) fixed-tap gap.
+
+Thus the feasible restoration island and the root lower-bound basin are
+disjoint on this family. This is stronger than the earlier 236-point
+trajectory symptom: the unchanged production root itself ranks an
+AC-infeasible saturated third-PST face ahead of the known physical region.
+The atlas is `PARTIAL / NO_GO`; no held-out formal scenario, order-two gate,
+M, B2, or finalizer is authorized.
