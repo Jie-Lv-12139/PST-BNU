@@ -10294,3 +10294,20 @@ large run for a valid decomposition.
 - Status is `PARTIAL / NO_GO`; no formal scenario or M is authorized. Result
   SHA-256 is
   `7fb44408fd866dc222c6c918ebcdefbbe74e6c1b97efdb2d81cde7e0658f5114`.
+
+## 2026-07-30 Case30 Profile-A Physical Mechanism Preregistration
+
+- The independent pre-submission review finds no mathematical P0. Its sole
+  domain-level P1 is that the realistic-range case proves value without
+  explaining the congestion, loop-flow, loss, and redispatch mechanism.
+- The repair freezes exactly two sequential original-AC solves on profile A:
+  zero and the already certified selected tap `(4,0)`, corresponding to
+  `(0°,0°)` and `(10°,0°)` on cycle branches 0 `(1-2)` and 17 `(12-15)`.
+- No tap search, M/B2 rerun, spatial tree, CGLP, or cut construction is
+  allowed. The independent objective-ceiling certificate remains the sole
+  authority for the greater-than-five-percent claim.
+- Each solve has four threads, 600 seconds, and a two-percent gap target.
+  Physical balance/limits, generation-loss identity, at least 5 MW
+  redispatch, and at least 5 MVA branch-flow change are mandatory.
+- Two focused protocol tests pass. Status remains
+  `PARTIAL / NOT COMPLETE` before execution.

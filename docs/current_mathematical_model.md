@@ -8076,3 +8076,34 @@ Q_{\mathrm{DC}}(k^R)<Q_{\mathrm{DC}}(0)\right]
 \]
 never holds. No root or original-AC call is released. The result is
 `PARTIAL / NO_GO`.
+
+## Case30 profile-A post-M physical mechanism audit
+
+The representative-range case30 decision is already frozen as
+\[
+k^0=(0,0),\qquad k^\star=(4,0),
+\]
+with two 13-position zero-cost PSTs on branches 0 and 17. No optimization over
+\(k\) is reopened. The explanatory audit solves exactly two fixed-tap
+original-AC problems on the frozen profile-A load:
+\[
+U_0=\operatorname{ACOPF}(k^0),\qquad
+U_\star=\operatorname{ACOPF}(k^\star).
+\]
+Both use the same network, loads, generator costs and limits, and a registered
+two-percent fixed-tap gap. Their AC states define generator redispatch
+\(\Delta P_g=P_g^\star-P_g^0\), active-loss change, voltage extrema, loading
+change, and complex branch-flow changes at both ends.
+
+This pair is interpretation only. It cannot search taps, form a master or
+recourse row, change a spatial partition, or enter M/B2. The greater-than-five
+percent value statement remains certified independently by
+\[
+J_0>\frac{U_\star}{1-0.05}
+\quad\Longrightarrow\quad
+\frac{J_0-U_\star}{J_0}>0.05.
+\]
+The audit passes only if both registered points are original-AC physical,
+both fixed-tap gaps are at most two percent, the selected point remains within
+limits, and at least 5 MW of generator redispatch and 5 MVA of branch-flow
+change are observed.
