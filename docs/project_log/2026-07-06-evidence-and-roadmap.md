@@ -10522,3 +10522,27 @@ large run for a valid decomposition.
   under the frozen protocol; it says nothing about its AC feasibility or
   economic value. Preregistration/result SHA-256 values are
   `e4ddf9a2...fccec` and `e3b1d8eb...dfa47`.
+
+## 2026-07-31 Case30 Four-PST Compatibility Screen V2
+
+- V2 is the preregistered final placement check, not a relaxed V1 rerun. It
+  changes only the full-rank branch tuple to `(0,2,4,17)`; the profile,
+  53-anchor order-one root, `1e-4` dual threshold, 24 AC-blind ranks,
+  original-AC protocol, physical/value gates, and zero-cost 13-position
+  domains are identical.
+- The strict root passes with floor `3438.860713` and maximum dual-objective
+  gap `1.6924e-5`. Zero is physical, and the registered `(4,0,0,0)`
+  (`+10` degrees on branch 0) sentinel is physical at objective
+  `6727.221116`, below the zero objective.
+- Nevertheless, all 24 production-root-ranked vectors terminate exact
+  original-AC `INFEASIBLE`. There are zero physical ranked points, zero
+  unresolved outcomes, and zero worker failures. Thus case30 reproduces the
+  root-versus-AC-feasible-basin mismatch independently of the case14 pressure
+  construction.
+- Status is `PARTIAL_TRAINING_ONLY_NOT_CLOSURE /
+  NO_GO_FINAL_PLACEMENT_SCREEN`. No formal scenario, M, B2, finalizer,
+  numerical relaxation, or V3 placement search is authorized. The result
+  strengthens the diagnosis that the unresolved 4-PST x 13-position barrier
+  is cross-tap/global-feasible-region transfer, not missing physical PST
+  benefit or insufficient wall time. Preregistration/result SHA-256 values
+  are `29518657...fcaf8` and `b675310b...84340`.
