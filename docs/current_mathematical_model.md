@@ -8353,3 +8353,87 @@ submission readiness. The remaining author-side items are public repository,
 affiliation, funding, and final submission metadata. Revision 3 freezes this
 claim partition without changing Kocuk, Luo, PST physics, cut families, or
 solver ownership.
+
+## PST cycle-space identifiability and gauge-equivalent taps
+
+The first-stage selector dimension is not automatically the number of
+independent physical phase-shift directions. Let \(A\in\mathbb R^{n\times m}\)
+be the active branch-bus incidence matrix, let \(E_S\in\mathbb R^{m\times D}\)
+embed the \(D\) selected PST branches, and let
+\(\Delta=\operatorname{diag}(\delta_1,\ldots,\delta_D)\) contain degrees per
+tap. The cycle-space projector is
+\[
+\Pi_{\rm cyc}
+=I-A^{\mathsf T}(AA^{\mathsf T})^\dagger A.
+\]
+The physically identifiable phase-shift forcing is
+\[
+\psi(y)=\Pi_{\rm cyc}E_S\Delta y.
+\]
+Two discrete vectors are gauge equivalent when
+\[
+\psi(y)=\psi(y'),
+\qquad
+E_S\Delta(y-y')\in\operatorname{im}(A^{\mathsf T}).
+\]
+Their difference is a cut-space potential and can be absorbed by changing bus
+voltage angles, with an additive constant restoring the slack reference.
+Therefore the fixed-tap AC equations, injections, magnitudes, branch flows,
+and objective are unchanged. This is a physical invariance of ideal
+phase-shift branches, not a relaxation or solver approximation.
+
+Define the independent PST-effect rank
+\[
+r_S=\operatorname{rank}(\Pi_{\rm cyc}E_S\Delta)\le D.
+\]
+Device count \(D\), selector width, and the raw Cartesian domain remain the
+actual first-stage algorithmic dimensions. However, a claim of \(D\)
+independent actuators requires \(r_S=D\). When \(r_S<D\), access fractions may
+still use the raw selector denominator, but the gauge redundancy must be
+disclosed because several vectors can represent one physical phase-shift
+effect.
+
+For a reported tap, the audit uses the in-domain canonical representative
+\[
+\widehat y\in\arg\min_{\substack{y'\in\mathcal Y\\
+\psi(y')=\psi(y)}}
+\left(
+\|\Delta y'\|_\infty,\,
+\|\Delta y'\|_1,\,
+\|y'\|_0,\,
+y'_{\rm lex}
+\right).
+\]
+A representative-range or far-tap statement is gauge invariant only when
+\(\|\Delta\widehat y\|_\infty\) meets its threshold. A large raw coordinate
+alone is insufficient.
+
+The hash-frozen audit produces four consequences.
+
+1. The case30 two-PST placement has rank two and canonical tap \((4,0)\), so
+   its \(10^\circ\) value claim is unchanged. The deterministic and robust
+   case57 four-PST placements have rank four. The case118 four-PST boundary
+   placement also has rank four.
+2. The primary case14 four-selector placement has rank three. Its selected
+   three-level vector has no other equivalent vector inside the restricted
+   \(3^4\) domain, so the B1, MIQCP, Kocuk--Luo, and AC objective certificates
+   remain valid. It is nevertheless four installed/selected PST devices with
+   three independent cycle-space directions, not four independent directions.
+   The five-selector case14 breadth placement also has rank three and must be
+   interpreted as selector scaling rather than five independent actuators.
+3. The case14 13-position causal sentinel
+   \((-3,-4,-1,-1)\) is equivalent to \((0,-1,-1,-1)\), while the restoration
+   gate point \((2,-6,6,1)\) is equivalent to \((2,0,0,1)\). Their canonical
+   maximum shifts are \(2.5^\circ\) and \(5^\circ\), respectively. The
+   restoration M vector \((2,-6,5,1)\) is equivalent to
+   \((2,-1,0,1)\), also \(5^\circ\). These rows remain valid nonzero
+   feasibility and certificate diagnostics, but no longer support a
+   gauge-invariant \(10^\circ\) or \(15^\circ\) far-tap claim. Their weak
+   lower-bound migration cannot be attributed solely to cut transfer because
+   selector symmetry is also present.
+4. Removing the zero canonical coordinate from the restoration M vector
+   yields placement \((0,2,9)\), tap \((2,-1,1)\), and cycle-space rank three.
+   This is a full-rank three-PST, 13-position bridge candidate whose physical
+   feasibility on the audited factor follows from gauge equivalence. It is a
+   case-design prior only; an independently frozen factor and unchanged
+   Kocuk--Luo run are still required for closure.

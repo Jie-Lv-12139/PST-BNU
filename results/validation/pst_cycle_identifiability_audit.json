@@ -1,0 +1,1210 @@
+{
+  "audit_rule": {
+    "canonicalization": "Among all in-domain discrete vectors with the same projected phase-shift effect, minimize maximum absolute degrees, then total absolute degrees, then active coordinate count, then lexicographic tap vector.",
+    "enumeration_scope": "Only the finite equivalence class of already reported taps is audited post hoc. No master, recourse oracle, placement search, or formal optimization domain is enumerated.",
+    "far_threshold_degrees": 10.0,
+    "network_space": "active-branch cycle projection I-A^T(AA^T)^dagger A",
+    "physical_invariance": "Two tap vectors are gauge equivalent when their phase-shift difference lies in the branch-incidence cut space, so bus angles absorb the difference and branch cycle forcing is unchanged.",
+    "projection_tolerance": 1e-09,
+    "rank_definition": "Numerical rank of the selected branch columns in the active-network cycle projection."
+  },
+  "claim_scope": "POSTHOC_TOPOLOGICAL_IDENTIFIABILITY_AND_GAUGE_EQUIVALENCE_AUDIT_NOT_OPTIMIZATION_EVIDENCE",
+  "findings": {
+    "case14_restoration_full_rank_bridge_candidates": [
+      {
+        "cycle_projection_rank": 3,
+        "full_rank": true,
+        "pst_branch_indices": [
+          0,
+          2,
+          9
+        ],
+        "removed_branch_index": 5,
+        "removed_device_index": 2,
+        "selector_device_count": 3,
+        "tap_vector": [
+          2,
+          -1,
+          1
+        ]
+      }
+    ],
+    "coordinate_far_gauge_artifact_labels": [
+      "case14_causal_pair_far_sentinel",
+      "case14_restoration_gate_best_far",
+      "case14_restoration_m"
+    ],
+    "formal_domain_materialized": false,
+    "full_rank_labels": [
+      "case57_three_level_deterministic",
+      "case57_three_level_robust",
+      "case30_thirteen_position_deterministic",
+      "case30_thirteen_position_robust",
+      "case118_thirteen_position_boundary"
+    ],
+    "master_or_oracle_called": false,
+    "rank_deficient_labels": [
+      "case14_three_level_core",
+      "case14_five_selector_breadth",
+      "case14_causal_pair_far_sentinel",
+      "case14_restoration_gate_best_far",
+      "case14_restoration_m"
+    ]
+  },
+  "preregistration": "experiments/pst_cycle_identifiability_audit_preregistration.json",
+  "preregistration_sha256": "e49cccc1a61e5e2daa42f9ac0d04d9b9c75f595b5ee7c3175a3664ebc76e0fd7",
+  "records": [
+    {
+      "canonical_active_device_count": 4,
+      "canonical_degrees": [
+        -1.0,
+        -1.0,
+        1.0,
+        1.0
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 1.0,
+      "canonical_tap": [
+        -1,
+        -1,
+        1,
+        1
+      ],
+      "claim_role": "deterministic_and_robust_theory_core",
+      "coordinate_far_is_gauge_artifact": false,
+      "cycle_projection_minimum_positive_singular_value": 0.4329240948487944,
+      "cycle_projection_rank": 3,
+      "equivalent_discrete_tap_count": 1,
+      "independent_pst_effects": false,
+      "label": "case14_three_level_core",
+      "maximum_equivalence_residual_degrees": 0.0,
+      "network_case": "pglib_opf_case14_ieee",
+      "posthoc_equivalence_candidates_checked": 81,
+      "pst_branch_endpoints": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "pst_branch_indices": [
+        1,
+        2,
+        0,
+        3
+      ],
+      "rank_deficiency": 1,
+      "raw_far_by_coordinate": false,
+      "selected_raw_degrees": [
+        -1.0,
+        -1.0,
+        1.0,
+        1.0
+      ],
+      "selected_raw_maximum_absolute_degrees": 1.0,
+      "selected_raw_tap": [
+        -1,
+        -1,
+        1,
+        1
+      ],
+      "selector_device_count": 4,
+      "source": {
+        "path": "results/experiments/pglib_case14_pst4_comparators_transfer-multiscenario3-combined-certificate-core4.json",
+        "sha256": "b352e178f64c080decfcfa2ef5984d53a966a5232ce205948bcb5c8cdb15a8f9"
+      },
+      "tap_domains": [
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "tap_steps_degrees": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "canonical_active_device_count": 5,
+      "canonical_degrees": [
+        -1.0,
+        -1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 1.0,
+      "canonical_tap": [
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "claim_role": "five_selector_three_level_partial_breadth",
+      "coordinate_far_is_gauge_artifact": false,
+      "cycle_projection_minimum_positive_singular_value": 0.6976664959611669,
+      "cycle_projection_rank": 3,
+      "equivalent_discrete_tap_count": 1,
+      "independent_pst_effects": false,
+      "label": "case14_five_selector_breadth",
+      "maximum_equivalence_residual_degrees": 0.0,
+      "network_case": "pglib_opf_case14_ieee",
+      "posthoc_equivalence_candidates_checked": 243,
+      "pst_branch_endpoints": [
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "pst_branch_indices": [
+        1,
+        2,
+        0,
+        3,
+        4
+      ],
+      "rank_deficiency": 2,
+      "raw_far_by_coordinate": false,
+      "selected_raw_degrees": [
+        -1.0,
+        -1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "selected_raw_maximum_absolute_degrees": 1.0,
+      "selected_raw_tap": [
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ],
+      "selector_device_count": 5,
+      "source": {
+        "path": "results/experiments/pglib_case14_pst5_comparators_validation-case14-pst5-tap3-unit-m-preflight900s-core4.json",
+        "sha256": "fdb8ea18fc3df0db6fb8df8b25ad1b548930d71798166404a632384ba2fbdc44"
+      },
+      "tap_domains": [
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "tap_steps_degrees": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "canonical_active_device_count": 3,
+      "canonical_degrees": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 1.0,
+      "canonical_tap": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "claim_role": "full_rank_requested_epsilon_closure",
+      "coordinate_far_is_gauge_artifact": false,
+      "cycle_projection_minimum_positive_singular_value": 0.4335754345516512,
+      "cycle_projection_rank": 4,
+      "equivalent_discrete_tap_count": 1,
+      "independent_pst_effects": true,
+      "label": "case57_three_level_deterministic",
+      "maximum_equivalence_residual_degrees": 0.0,
+      "network_case": "pglib_opf_case57_ieee",
+      "posthoc_equivalence_candidates_checked": 81,
+      "pst_branch_endpoints": [
+        [
+          8,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "pst_branch_indices": [
+        7,
+        6,
+        10,
+        8
+      ],
+      "rank_deficiency": 0,
+      "raw_far_by_coordinate": false,
+      "selected_raw_degrees": [
+        0.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "selected_raw_maximum_absolute_degrees": 1.0,
+      "selected_raw_tap": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "selector_device_count": 4,
+      "source": {
+        "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json",
+        "sha256": "87a68a69c131f1bb550f90531b6c7302967f5be97971e86f7b939db02b80d2e2"
+      },
+      "tap_domains": [
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "tap_steps_degrees": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "canonical_active_device_count": 3,
+      "canonical_degrees": [
+        0.0,
+        1.0,
+        1.0,
+        -1.0
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 1.0,
+      "canonical_tap": [
+        0,
+        1,
+        1,
+        -1
+      ],
+      "claim_role": "full_rank_robust_requested_epsilon_closure",
+      "coordinate_far_is_gauge_artifact": false,
+      "cycle_projection_minimum_positive_singular_value": 0.4335754345516512,
+      "cycle_projection_rank": 4,
+      "equivalent_discrete_tap_count": 1,
+      "independent_pst_effects": true,
+      "label": "case57_three_level_robust",
+      "maximum_equivalence_residual_degrees": 0.0,
+      "network_case": "pglib_opf_case57_ieee",
+      "posthoc_equivalence_candidates_checked": 81,
+      "pst_branch_endpoints": [
+        [
+          8,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          9,
+          10
+        ]
+      ],
+      "pst_branch_indices": [
+        7,
+        6,
+        10,
+        8
+      ],
+      "rank_deficiency": 0,
+      "raw_far_by_coordinate": false,
+      "selected_raw_degrees": [
+        0.0,
+        1.0,
+        1.0,
+        -1.0
+      ],
+      "selected_raw_maximum_absolute_degrees": 1.0,
+      "selected_raw_tap": [
+        0,
+        1,
+        1,
+        -1
+      ],
+      "selector_device_count": 4,
+      "source": {
+        "path": "results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json",
+        "sha256": "38a256b25c0bd647a30ff799b8b2d3cec8ee6c6d30c76630b36dd3720ea4bee9"
+      },
+      "tap_domains": [
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ],
+        [
+          -1,
+          0,
+          1
+        ]
+      ],
+      "tap_steps_degrees": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "canonical_active_device_count": 1,
+      "canonical_degrees": [
+        10.0,
+        0.0
+      ],
+      "canonical_far_in_cycle_space": true,
+      "canonical_maximum_absolute_degrees": 10.0,
+      "canonical_tap": [
+        4,
+        0
+      ],
+      "claim_role": "full_rank_far_tap_physical_value",
+      "coordinate_far_is_gauge_artifact": false,
+      "cycle_projection_minimum_positive_singular_value": 0.5265342355151355,
+      "cycle_projection_rank": 2,
+      "equivalent_discrete_tap_count": 1,
+      "independent_pst_effects": true,
+      "label": "case30_thirteen_position_deterministic",
+      "maximum_equivalence_residual_degrees": 0.0,
+      "network_case": "pglib_opf_case30_ieee",
+      "posthoc_equivalence_candidates_checked": 169,
+      "pst_branch_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          12,
+          15
+        ]
+      ],
+      "pst_branch_indices": [
+        0,
+        17
+      ],
+      "rank_deficiency": 0,
+      "raw_far_by_coordinate": true,
+      "selected_raw_degrees": [
+        10.0,
+        0.0
+      ],
+      "selected_raw_maximum_absolute_degrees": 10.0,
+      "selected_raw_tap": [
+        4,
+        0
+      ],
+      "selector_device_count": 2,
+      "source": {
+        "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+        "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+      },
+      "tap_domains": [
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "tap_steps_degrees": [
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "canonical_active_device_count": 1,
+      "canonical_degrees": [
+        10.0,
+        0.0
+      ],
+      "canonical_far_in_cycle_space": true,
+      "canonical_maximum_absolute_degrees": 10.0,
+      "canonical_tap": [
+        4,
+        0
+      ],
+      "claim_role": "full_rank_robust_realistic_range_closure",
+      "coordinate_far_is_gauge_artifact": false,
+      "cycle_projection_minimum_positive_singular_value": 0.5265342355151355,
+      "cycle_projection_rank": 2,
+      "equivalent_discrete_tap_count": 1,
+      "independent_pst_effects": true,
+      "label": "case30_thirteen_position_robust",
+      "maximum_equivalence_residual_degrees": 0.0,
+      "network_case": "pglib_opf_case30_ieee",
+      "posthoc_equivalence_candidates_checked": 169,
+      "pst_branch_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          12,
+          15
+        ]
+      ],
+      "pst_branch_indices": [
+        0,
+        17
+      ],
+      "rank_deficiency": 0,
+      "raw_far_by_coordinate": true,
+      "selected_raw_degrees": [
+        10.0,
+        0.0
+      ],
+      "selected_raw_maximum_absolute_degrees": 10.0,
+      "selected_raw_tap": [
+        4,
+        0
+      ],
+      "selector_device_count": 2,
+      "source": {
+        "path": "results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json",
+        "sha256": "ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f"
+      },
+      "tap_domains": [
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "tap_steps_degrees": [
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "canonical_active_device_count": 3,
+      "canonical_degrees": [
+        0.0,
+        -2.5,
+        -2.5,
+        -2.5
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 2.5,
+      "canonical_tap": [
+        0,
+        -1,
+        -1,
+        -1
+      ],
+      "claim_role": "partial_four_selector_thirteen_position_diagnostic",
+      "coordinate_far_is_gauge_artifact": true,
+      "cycle_projection_minimum_positive_singular_value": 0.5975196044902948,
+      "cycle_projection_rank": 3,
+      "equivalent_discrete_tap_count": 12,
+      "independent_pst_effects": false,
+      "label": "case14_causal_pair_far_sentinel",
+      "maximum_equivalence_residual_degrees": 1.4349632593280148e-14,
+      "network_case": "pglib_opf_case14_ieee",
+      "posthoc_equivalence_candidates_checked": 28561,
+      "pst_branch_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        7
+      ],
+      "rank_deficiency": 1,
+      "raw_far_by_coordinate": true,
+      "selected_raw_degrees": [
+        -7.5,
+        -10.0,
+        -2.5,
+        -2.5
+      ],
+      "selected_raw_maximum_absolute_degrees": 10.0,
+      "selected_raw_tap": [
+        -3,
+        -4,
+        -1,
+        -1
+      ],
+      "selector_device_count": 4,
+      "source": {
+        "path": "results/experiments/case14_13tap_fresh_two_scenario_bridge_gate_v1.json",
+        "sha256": "afb5fedbf2f084515e9c8947c5a41ff6b8060885917caae894b98669d5afb654"
+      },
+      "tap_domains": [
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "tap_steps_degrees": [
+        2.5,
+        2.5,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "canonical_active_device_count": 2,
+      "canonical_degrees": [
+        5.0,
+        0.0,
+        0.0,
+        2.5
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 5.0,
+      "canonical_tap": [
+        2,
+        0,
+        0,
+        1
+      ],
+      "claim_role": "partial_four_selector_thirteen_position_restoration_gate",
+      "coordinate_far_is_gauge_artifact": true,
+      "cycle_projection_minimum_positive_singular_value": 0.5096102240600691,
+      "cycle_projection_rank": 3,
+      "equivalent_discrete_tap_count": 13,
+      "independent_pst_effects": false,
+      "label": "case14_restoration_gate_best_far",
+      "maximum_equivalence_residual_degrees": 4.285460875053104e-14,
+      "network_case": "pglib_opf_case14_ieee",
+      "posthoc_equivalence_candidates_checked": 28561,
+      "pst_branch_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "rank_deficiency": 1,
+      "raw_far_by_coordinate": true,
+      "selected_raw_degrees": [
+        5.0,
+        -15.0,
+        15.0,
+        2.5
+      ],
+      "selected_raw_maximum_absolute_degrees": 15.0,
+      "selected_raw_tap": [
+        2,
+        -6,
+        6,
+        1
+      ],
+      "selector_device_count": 4,
+      "source": {
+        "path": "results/experiments/case14_13tap_zero_infeasible_restoration_formal_gate_v1.json",
+        "sha256": "c720cc7e950604f281f7263f17a2570784d65439f07ab8dd57863b8c7cc436d0"
+      },
+      "tap_domains": [
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "tap_steps_degrees": [
+        2.5,
+        2.5,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "canonical_active_device_count": 3,
+      "canonical_degrees": [
+        5.0,
+        -2.5,
+        0.0,
+        2.5
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 5.0,
+      "canonical_tap": [
+        2,
+        -1,
+        0,
+        1
+      ],
+      "claim_role": "partial_four_selector_thirteen_position_m",
+      "coordinate_far_is_gauge_artifact": true,
+      "cycle_projection_minimum_positive_singular_value": 0.5096102240600691,
+      "cycle_projection_rank": 3,
+      "equivalent_discrete_tap_count": 12,
+      "independent_pst_effects": false,
+      "label": "case14_restoration_m",
+      "maximum_equivalence_residual_degrees": 3.9968028886505635e-14,
+      "network_case": "pglib_opf_case14_ieee",
+      "posthoc_equivalence_candidates_checked": 28561,
+      "pst_branch_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "rank_deficiency": 1,
+      "raw_far_by_coordinate": true,
+      "selected_raw_degrees": [
+        5.0,
+        -15.0,
+        12.5,
+        2.5
+      ],
+      "selected_raw_maximum_absolute_degrees": 15.0,
+      "selected_raw_tap": [
+        2,
+        -6,
+        5,
+        1
+      ],
+      "selector_device_count": 4,
+      "source": {
+        "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+        "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b"
+      },
+      "tap_domains": [
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "tap_steps_degrees": [
+        2.5,
+        2.5,
+        2.5,
+        2.5
+      ]
+    },
+    {
+      "canonical_active_device_count": 4,
+      "canonical_degrees": [
+        -6.0,
+        -6.0,
+        6.0,
+        -6.0
+      ],
+      "canonical_far_in_cycle_space": false,
+      "canonical_maximum_absolute_degrees": 6.0,
+      "canonical_tap": [
+        -6,
+        -6,
+        6,
+        -6
+      ],
+      "claim_role": "full_rank_large_network_partial_boundary",
+      "coordinate_far_is_gauge_artifact": false,
+      "cycle_projection_minimum_positive_singular_value": 0.45347560696924677,
+      "cycle_projection_rank": 4,
+      "equivalent_discrete_tap_count": 1,
+      "independent_pst_effects": true,
+      "label": "case118_thirteen_position_boundary",
+      "maximum_equivalence_residual_degrees": 0.0,
+      "network_case": "pglib_opf_case118_ieee",
+      "posthoc_equivalence_candidates_checked": 28561,
+      "pst_branch_endpoints": [
+        [
+          49,
+          69
+        ],
+        [
+          100,
+          103
+        ],
+        [
+          47,
+          69
+        ],
+        [
+          94,
+          100
+        ]
+      ],
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "rank_deficiency": 0,
+      "raw_far_by_coordinate": false,
+      "selected_raw_degrees": [
+        -6.0,
+        -6.0,
+        6.0,
+        -6.0
+      ],
+      "selected_raw_maximum_absolute_degrees": 6.0,
+      "selected_raw_tap": [
+        -6,
+        -6,
+        6,
+        -6
+      ],
+      "selector_device_count": 4,
+      "source": {
+        "path": "results/experiments/case118_full13_m_trajectory_benchmark_v1.json",
+        "sha256": "3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590"
+      },
+      "tap_domains": [
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          -6,
+          -5,
+          -4,
+          -3,
+          -2,
+          -1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      ],
+      "tap_steps_degrees": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  ],
+  "required_claim_corrections": {
+    "device_count": "Report selector-device count separately from independent cycle-space rank.",
+    "far_tap": "A far-tap statement must use the canonical cycle-space representative, not only the largest raw coordinate.",
+    "nonenumeration": "Retain raw selector access accounting, but disclose gauge redundancy when the Cartesian denominator contains physically equivalent tap vectors."
+  },
+  "schema_version": "pst_cycle_identifiability_audit_v1",
+  "status": "PASS_IDENTIFIABILITY_AUDIT"
+}

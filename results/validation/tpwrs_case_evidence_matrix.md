@@ -9,13 +9,13 @@ oracle is never promoted to end-to-end closure.
 | Row | Network and first stage | What is complete | Independent check | Access | Status |
 | --- | --- | --- | --- | --- | --- |
 | Theory demo | Meshed ring, one discrete zero-cost PST | DistFlow-to-AC bridge, Kocuk spatial tree, pOBBT, leaf duals, CGLP, strict Luo aggregation, AC audit | Direct ring truth | Small finite domain | COMPLETE |
-| Deterministic core | case14, 4 PST x 3 levels, 1 degree | M gap `1.414e-9`, strict Luo, integrated Kocuk-Luo, branching, AC | 81-vector B1 and nonconvex MIQCP agree on `(-1,-1,1,1)` | 19 full oracles; 24 combined touches of 81 | COMPLETE |
-| Robust core | case14, 4 PST x 3 levels, 3 scenarios, TV `0.1` | M gap `6.968e-7%`, strict Luo, integrated Kocuk-Luo, 9-node certificate, AC | 81-vector B1 agrees on `(-1,-1,1,1)` and objective | 25 combined touches of 81 | COMPLETE |
+| Deterministic core | case14, 4 PST selectors x 3 levels, cycle-space rank 3, 1 degree | M gap `1.414e-9`, strict Luo, integrated Kocuk-Luo, branching, AC | 81-vector B1 and nonconvex MIQCP agree on `(-1,-1,1,1)`; selected vector has no in-domain equivalent | 19 full oracles; 24 combined touches of raw 81-vector domain | COMPLETE |
+| Robust core | case14, 4 PST selectors x 3 levels, cycle-space rank 3, 3 scenarios, TV `0.1` | M gap `6.968e-7%`, strict Luo, integrated Kocuk-Luo, 9-node certificate, AC | 81-vector B1 agrees on `(-1,-1,1,1)` and objective; rank deficiency disclosed | 25 combined touches of raw 81-vector domain | COMPLETE |
 | Additional deterministic network | case57, 4 PST x 3 levels | M gap `0.5575%`, strict Luo, integrated Kocuk-Luo, 3-node certificate, AC | No exact B1 identity claim | 3 combined touches of 81 | REQUESTED-EPSILON COMPLETE |
 | Additional robust network | case57, 4 PST x 3 levels, 3 scenarios, TV `0.1` | M gap `0.5893%`, strict Luo, integrated Kocuk-Luo, 9-node certificate, AC | B2 interval overlaps; strict B2 row remains partial | 1 combined touch of 81 | REQUESTED-EPSILON COMPLETE |
 | Realistic-range deterministic value | case30, 2 PST x 13 positions, 2.5 degrees | `(4,0)` = `(10,0)` degrees, `>5%` original-AC value, strict/integrated/branching/AC/nonenumeration; two-point AC audit identifies loop-flow relief and lower-cost redispatch | Independent benefit ceiling passes; B2 is partial | 39 of 169 | COMPLETE CORE; B2 PARTIAL |
 | Realistic-range robust core | case30, 2 PST x 13 positions, 4 scenarios, TV `0.1` | Interval `[6721.1956203,6721.1958160]`, strict Luo, integrated Kocuk-Luo, branching, AC, zero missing leaves | Fresh robust zero-benefit and B2 are not claimed | 38 of 169 | COMPLETE CORE |
-| Four-PST realistic-range boundary | case14, 4 PST x 13 positions | On a fresh factor-only row, the new placement gives exact zero infeasibility, a physical far tap by root rank 4, and a formal M selecting `(2,-6,5,1)` with strict Luo, integrated Kocuk-Luo, final spatial certificate, complete leaf frontier, exact selected-tap AC, and nonenumeration | M interval is `[2375.62,3259.30]` (`27.11%`) after 651 iterations; 613 no-goods expose weak cross-tap lower-bound migration. No B2/finalizer | 657/28561 combined touches (`2.30%`) | PARTIAL / NO-GO |
+| Four-selector realistic-range boundary | case14, 4 PST selectors x 13 positions, cycle-space rank 3 | On a fresh factor-only row, zero is exact infeasible and M selects nonzero `(2,-6,5,1)` with strict Luo, integrated Kocuk-Luo, final spatial certificate, complete leaf frontier, exact AC, and raw-domain nonenumeration | The raw `15°` vector is gauge-equivalent to canonical `(2,-1,0,1)` at `5°`; interval `[2375.62,3259.30]` (`27.11%`) and 613 no-goods reflect both weak transfer and selector symmetry. No B2/finalizer | 657/28561 raw-domain touches (`2.30%`) | PARTIAL / NO-GO |
 | Large-network boundary | case118, 4 PST x 13 positions, 1 degree | In 1800 s, strict Luo and integrated Kocuk-Luo PASS with 74 CGLPs, 8 dual-backed leaves, zero missing leaves, and physical nonzero AC | Gap is `4.030%`; no final branching certificate or formal closure | 5 full oracles and 10 combined touches of 28561 | PARTIAL / NO-GO |
 | Large-network sparse-domain gate | case118, 4 PST x 3 sparse levels at `-6/0/+6` degrees | All 13 factorized root cuts satisfy the existing absolute-or-relative dual rule | No preregistered nonzero AC point improves zero; root-to-best-nonzero AC interval is `5.1475%` | 13 root anchors below 81 combinations; no master call | PARTIAL / NO-GO |
 
@@ -29,6 +29,7 @@ oracle is never promoted to end-to-end closure.
 | Cross-tap cut transfer has causal value | matched case14 and case57 ablations | No universal speed-dominance claim |
 | Multi-scenario ambiguity aggregation is strict | robust case14, case30, case57 | Scenarios are controlled stresses, not utility forecasts |
 | Representative 13-position physical range | deterministic and robust case30 | Four PST x 13 positions in one row remains partial |
+| Gauge-invariant PST range and independent-device count | cycle-space identifiability audit; full-rank case30 and case57 | case14 selector counts exceed cycle-space rank; its 13-position raw far coordinates canonicalize below 10 degrees |
 | Network-scale breadth | complete rows through 57 buses; strict/integrated execution at 118 buses | No globally closed 118-bus row |
 
 ## Risk ranking and next experiment
@@ -37,26 +38,26 @@ oracle is never promoted to end-to-end closure.
    strict/integrated chain executes without Cartesian expansion, but the
    certified interval remains `4.030%` and has no final branching
    certificate. The largest complete row therefore remains 57 buses.
-2. **Secondary risk: four PST x 13 positions in one row.** The two factors are
-   already separately closed by case14/case57 and case30. The fresh case14
-   restoration row removes loss of the incumbent: zero is exactly infeasible,
-   a far original-AC solution is recovered, every core certificate passes, and
-   access is only `2.3003%`. The remaining `27.1127%` interval and 613
-   pointwise no-goods directly identify weak cross-tap lower-bound migration.
-   A longer unchanged run would not address that mechanism.
+2. **Secondary risk: independent device count and 13-position dimension in
+   one row.** The positive case57 four-PST rows are full rank and the case30
+   `10°` tap is gauge invariant. The case14 restoration placement has four
+   selector blocks but cycle-space rank three; its raw `15°` M vector
+   canonicalizes to `5°`. Its `27.1127%` interval and 613 pointwise no-goods
+   therefore diagnose a mixture of weak cross-tap migration and selector
+   symmetry, not a clean full-rank four-PST barrier. A longer unchanged run
+   would not separate those mechanisms.
 3. **Secondary comparator risk: case30 B2.** B2 is independent corroboration,
    not part of the proposed strict closure. It should remain visibly partial
    rather than drive another engineering detour.
 
-**Current compute decision.** The case14 restoration experiment supplied the
-missing positive physical/root prior and was therefore run formally; it still
-failed only the declared global-gap gate. No further unchanged heavy retry,
-B2, or finalizer is authorized. The remaining candidates fail for different
-reasons: RTS-24 fails the unchanged strict root, case39 fails original-AC
-admission, case14 now fails cross-tap lower-bound migration, and case118 fails
-the declared final-gap/certificate gate. The acceptance-oriented next step is
-therefore Revision-3 claim and integrity freeze, not another load
-interpolation.
+**Current compute decision.** No further rank-deficient case14 four-selector
+retry, B2, or finalizer is authorized. The identifiability audit releases one
+targeted bridge: full-rank placement `(0,2,9)` with three 13-position PSTs.
+Its canonical nonzero tap `(2,-1,1)` is physically equivalent to the audited
+restoration incumbent on the training factor. A separately frozen
+factor-only gate may test this bridge without treating the screened vector as
+a master input. This targets the missing conjunction while removing the
+newly identified gauge symmetry.
 
 The first scale-isolation gate on official case118 used four cycle PSTs and
 three sparse levels `{-6,0,6}`. All 13 factorized root cuts passed the
@@ -108,6 +109,7 @@ released.
 - `results/experiments/case118_three_level_scale_gate_v1.json`
 - `results/experiments/case118_full13_m_trajectory_gate_v1.json`
 - `results/experiments/case118_full13_m_trajectory_benchmark_v1.json`
+- `results/validation/pst_cycle_identifiability_audit.json`
 - `results/experiments/tpwrs_reproducibility_manifest_v1.json`
 - `results/experiments/tpwrs_reproducibility_manifest_v2.json`
 - `results/validation/trans_readiness_audit.md`

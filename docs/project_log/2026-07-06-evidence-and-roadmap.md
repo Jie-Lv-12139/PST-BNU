@@ -10546,3 +10546,33 @@ large run for a valid decomposition.
   is cross-tap/global-feasible-region transfer, not missing physical PST
   benefit or insufficient wall time. Preregistration/result SHA-256 values
   are `29518657...fcaf8` and `b675310b...84340`.
+
+## 2026-07-31 PST Cycle-Space Identifiability Audit
+
+- Before opening another heavy case, the reported PST placements are audited
+  with the active-network cycle projector
+  `I - A^T (A A^T)^dagger A`. Selector-device count is now separated from
+  independent cycle-space rank, and reported far taps are canonicalized over
+  their in-domain gauge-equivalent discrete vectors.
+- The positive case30 two-PST placement is full rank and `(4,0)` remains a
+  canonical `10`-degree tap. Both deterministic and robust case57 four-PST
+  placements are rank four. The case118 four-PST boundary placement is also
+  rank four.
+- The primary case14 four-selector placement is rank three, while its
+  five-selector breadth placement is also rank three. Their optimization,
+  B1/MIQCP, Kocuk--Luo, and AC certificates remain valid, but the rows are
+  selector-scaling evidence rather than four/five independent actuator
+  directions. Raw access denominators are retained with this disclosure.
+- The case14 causal sentinel `(-3,-4,-1,-1)` canonicalizes from raw
+  `10` degrees to `(0,-1,-1,-1)` at `2.5` degrees. The restoration gate point
+  `(2,-6,6,1)` canonicalizes from raw `15` degrees to `(2,0,0,1)` at
+  `5` degrees. M's `(2,-6,5,1)` canonicalizes to `(2,-1,0,1)`, also
+  `5` degrees. These PARTIAL rows remain nonzero feasibility/certificate
+  diagnostics but no longer support far-tap claims, and selector symmetry
+  prevents attributing their lower-bound failure solely to cut transfer.
+- Removing the zero canonical coordinate releases the targeted bridge
+  placement `(0,2,9)`, rank three with three devices, and tap `(2,-1,1)`.
+  Its feasibility on the audited factor follows from exact gauge
+  equivalence. A new independent factor and unchanged solver-backed run are
+  still mandatory before any closure claim. Audit/preregistration SHA-256
+  values are `67e45d76...49f1b` and `e49cccc1...e0fd7`.

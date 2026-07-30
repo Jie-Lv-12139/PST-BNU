@@ -57,7 +57,10 @@ def test_manuscript_reports_restoration_result_without_promoting_it() -> None:
 
     assert "657/28561=2.3003\\%" in manuscript
     assert "27.1127\\% gap" in manuscript
-    assert "not four-PST 13-position or broad large-network closure" in (
-        manuscript
+    assert (
+        "not full-rank four-PST 13-position or broad large-network closure"
+        in manuscript
     )
+    assert "gauge-equivalent to canonical $(2,-1,0,1)$" in manuscript
+    assert "maximum phase shift is $5^\\circ$, not $15^\\circ$" in manuscript
     assert "complete four-PST 13-position closure" not in manuscript
