@@ -7745,6 +7745,17 @@ near-point advantage is \(0.8148\%\), and the conservative dominance margin is
 M preregistration but remains `PARTIAL / NOT COMPLETE` until the complete
 Luo--Kocuk decomposition and final certificates execute.
 
+Before a six-hour formal run, a frozen 3600-second trajectory tests the
+unchanged pure-V4 master on the factor-only scenario artifact. It starts from
+zero, uses the existing exact infeasibility no-good, Gurobi only for reused
+ordinary OBBT, and Clarabel for Kocuk nodes, leaf duals, CGLP, and Luo
+aggregation. The trajectory releases a formal run only if it selects a tap of
+at least ten degrees, reaches a relative interval no wider than ten percent,
+passes strict and integrated Kocuk--Luo, creates at least one complete CGLP
+with no missing dual leaf, preserves one persistent master build, and touches
+at most half of the analytical domain. No trajectory tap, cut, bound, or
+solver state may enter the formal run.
+
 ## Network-scale factor-isolation gate
 
 Network scale is tested independently of the already closed 13-position

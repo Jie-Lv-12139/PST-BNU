@@ -10011,3 +10011,25 @@ large run for a valid decomposition.
   4f2fe3d38683ed63ae0c0ba50d7dac54d5bb91c4205d2789bbc4882a95ee8aa9`.
   The result remains `PARTIAL / NOT COMPLETE`; only a separately frozen M
   run is now authorized.
+
+## 2026-07-30 Case14 Fresh M Trajectory Preregistration
+
+- A historical case14 four-PST M row ended at a large gap before the current
+  persistent-master, reused-Gurobi-OBBT, and complete-transfer implementation.
+  The strict bridge is now positive, but that does not by itself justify a
+  six-hour run. A one-hour complete-M trajectory is therefore the registered
+  compute discriminator.
+- The trajectory reads only the factor-only two-scenario artifact and the
+  boolean/hash GO gate. It cannot open the bridge AC/root result, training
+  truth, screened far tap, prior M/B2 artifact, or Cartesian tap product.
+- The solver architecture remains pure V4: full transfer for six rounds,
+  order-one perspective and fractional reanchors, reused native-Gurobi
+  ordinary OBBT, and Clarabel Kocuk/leaf/CGLP/Luo. It uses four cores,
+  3600 seconds, a one-percent internal target, 31 spatial nodes, and no final
+  branching certificate.
+- Passage requires a selected tap of at least ten degrees, gap at most 10%,
+  strict and integrated PASS, at least one CGLP, a complete dual frontier,
+  physical AC, no worker failure, one persistent master build, and at most
+  50% combined tap access. GO releases only a separately preregistered
+  six-hour formal M with a final branching certificate; trajectory state
+  cannot be transferred.
