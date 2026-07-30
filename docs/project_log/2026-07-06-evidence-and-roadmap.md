@@ -10343,3 +10343,28 @@ large run for a valid decomposition.
   model, project log, revision log, and independent review at one git commit.
 - The V2 verifier must revalidate V1, all V2 hashes, and exact PASS/PARTIAL
   semantics. It does not execute a solver and does not claim public release.
+
+## 2026-07-30 Case14 Zero-Infeasible Root-Placement Preregistration
+
+- The new case14 row no longer requires zero-tap original-AC feasibility.
+  Exact `INFEASIBLE` is admissible; timeout, missing incumbent, and worker
+  failure remain unresolved. This changes only case admission and claim
+  language, not the two-stage model, network, costs, topology, four zero-cost
+  PSTs, 13-position domain, Kocuk, Luo, cuts, or solver ownership.
+- Prior evidence isolates the useful next discriminator. On the original
+  placement, a strict 53-cut production root ranks 32 exact AC-infeasible
+  taps while a far sentinel is physical. Two alternative all-cycle placements
+  already have physical far sentinels, early physical width, and 2.41--2.83%
+  far-over-near separation, but have never received the successful V4
+  order-one production-root test.
+- The frozen screen builds one 53-anchor root for each placement. Only a
+  strict root opens 24 AC-blind ranked taps plus zero and the registered far
+  sentinel, for at most 52 original-AC calls and no Cartesian expansion.
+- If zero is physical, the old five-percent value rule remains. If zero is
+  exactly infeasible, the row instead needs a physical root-ranked far tap,
+  at least two-percent solver-backed advantage over feasible root-ranked near
+  taps, early physical rank, physical breadth, and material loading.
+- A GO authorizes only a separately preregistered independent factor-only
+  formal scenario and unchanged AC/root gate. M, B2, and finalization remain
+  forbidden at this stage. Seven protocol tests pass; status is
+  `PARTIAL / NOT COMPLETE`.

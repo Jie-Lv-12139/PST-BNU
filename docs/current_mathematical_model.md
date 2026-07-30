@@ -8143,3 +8143,57 @@ case30 B2 `PARTIAL`, case118 and four-PST case14 `PARTIAL / NO_GO`, and the
 E18 scope `POST_M_FIXED_TAP_ORIGINAL_AC_PHYSICAL_INTERPRETATION_ONLY`. This is
 an evidence-integrity certificate, not a new optimization result or a
 public-release claim.
+
+## Case14 zero-infeasible root-placement admission
+
+The new case14 training screen changes no optimization equation. It only
+removes the case-design restriction \(Q(0)<+\infty\). For a fixed load row,
+\[
+\mathcal Y_F=\{y\in\mathcal Y_{13}^{4}:Q(y)<+\infty\},
+\qquad 0\in\mathcal Y_F\ \text{is optional}.
+\]
+Only an exact original-AC `INFEASIBLE` termination proves
+\(0\notin\mathcal Y_F\); a timeout, missing incumbent, or worker failure is
+unresolved.
+
+The screen compares the two previously AC-positive cycle placements
+\((0,2,5,9)\) and \((0,7,11,14)\). For each placement, the unchanged
+order-one perspective construction forms 53 anchors and 53 cuts on four
+13-position selector blocks. The production factorized master then produces
+an AC-blind sequence
+\[
+y^{(r)}\in\arg\min_{y\in\mathcal Y_{13}^{4}
+  \setminus\{0,y^{(1)},\ldots,y^{(r-1)}\}}
+\underline Q_{\rm root}(y),
+\qquad r=1,\ldots,24.
+\]
+This uses 24 persistent-master optimizations and does not materialize the
+\(13^4=28561\) Cartesian product.
+
+Let \(\mathcal R_N\) and \(\mathcal R_F\) be the original-AC physical ranked
+taps with maximum absolute indices below four and at least four,
+respectively. A zero-feasible value row requires a far tap \(y^F\in
+\mathcal R_F\) satisfying
+\[
+\frac{U_{\rm AC}(0)-U_{\rm AC}(y^F)}
+     {U_{\rm AC}(0)}\ge 0.05,
+\qquad
+L_{\rm AC}(0)-U_{\rm AC}(y^F)>0.
+\]
+If zero is exactly infeasible, no percentage benefit relative to zero is
+defined. The admissible claim becomes feasibility restoration plus value
+relative to feasible near taps:
+\[
+\mathcal R_N\ne\varnothing,\qquad
+\frac{\min_{y\in\mathcal R_N}U_{\rm AC}(y)-U_{\rm AC}(y^F)}
+     {\min_{y\in\mathcal R_N}U_{\rm AC}(y)}\ge 0.02,
+\qquad
+\min_{y\in\mathcal R_N}L_{\rm AC}(y)-U_{\rm AC}(y^F)>0.
+\]
+The first physical ranked tap must appear by rank four, a physical far tap by
+rank twelve, at least four ranked taps must be physical, and the selected far
+tap must load some branch to at least 75 percent. Passing this TRAIN screen
+authorizes only a separately preregistered independent factor-only formal
+scenario. No training tap, objective, bound, state, cut, or rank may enter M.
+Until that screen and all downstream gates pass, this row is
+`PARTIAL / NOT COMPLETE`.
