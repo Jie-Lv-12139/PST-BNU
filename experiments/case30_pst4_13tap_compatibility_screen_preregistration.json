@@ -1,0 +1,251 @@
+{
+  "schema_version": "case30_pst4_13tap_compatibility_screen_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_SCREEN",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "research_question": "Does a full-cycle-rank case30 placement that combines the previously closed (0,17) pair and the stronger-transfer (0,5) pair preserve the physical congestion benefit while making the unchanged order-one perspective root overlap a broad, multi-active four-PST feasible region?",
+  "scientific_rationale": {
+    "paper_gap": "The paper has complete small and medium mathematical closures but no positive 4 PST by 13-position row. Case14 restoration found a physical far island and passed all local certificates, yet M stopped at 27.1 percent because 613 infeasibility no-goods did not migrate a global lower bound.",
+    "case_choice": "Case30 profile A already selected +10 degrees on branch 0, improved original AC objective by 18.2 percent over zero, and closed the two-PST M gap to 0.0057 percent. The alternative pair (0,5) also passed a 1.97 percent reference preflight. This is a stronger positive prior than another case14 pressure search.",
+    "placement_choice": "Branches (0,4), (0,5), and (0,17) all have prior pairwise evidence with branch 0. Their union (0,4,5,17) has cycle-projection rank four; the tempting union (0,2,4,5) is excluded because its projection rank is only three.",
+    "compute_rule": "Build exactly one 53-anchor order-one root and evaluate zero, the registered physical sentinel, and 24 root-ranked taps with original AC. Do not enumerate placements, tap vectors, formal scenarios, M, B2, or the finalizer."
+  },
+  "physical_scope": {
+    "network": "pglib_opf_case30_ieee",
+    "load_profile": "congestion_profile_a",
+    "load_level_changed": false,
+    "load_spatial_distribution_changed": true,
+    "zero_tap_feasibility_required": false,
+    "exact_zero_tap_infeasibility_allowed": true,
+    "timeout_missing_incumbent_or_worker_failure_counts_as_infeasible": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "same_bus_multiplier_applied_to_active_and_reactive_load": true,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "training_scenario": {
+    "source_path": "experiments/pst_13tap_physical_preregistration_v1.json",
+    "source_index": 1,
+    "name": "congestion_profile_a",
+    "factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "role": "TRAIN_ONLY",
+    "known_information": "The two-PST physical mechanism and objective separation are known before this screen.",
+    "formal_use": "FORBIDDEN"
+  },
+  "candidate_placement": {
+    "pst_branch_indices": [
+      0,
+      4,
+      5,
+      17
+    ],
+    "branch_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        12,
+        15
+      ]
+    ],
+    "cycle_projection_rank": 4,
+    "cycle_projection_minimum_singular_value": 0.39081054424122574,
+    "sentinel_tap_vector": [
+      4,
+      0,
+      0,
+      0
+    ],
+    "sentinel_degrees": [
+      10.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "sentinel_source": "The same branch-0 +10 degree physical point is independently feasible in prior placements (0,17), (0,4), and (0,5). It is a feasibility and value sentinel only, not a master warm start."
+  },
+  "pst": {
+    "count": 4,
+    "all_candidate_branches_on_cycles": true,
+    "cycle_projection_full_rank": true,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL",
+    "path": "production_initial_master_cuts",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "maximum_dual_objective_gap": 0.0001,
+    "ranked_tap_count": 24,
+    "ranking_excludes_zero": true,
+    "ranking_reads_ac_truth": false,
+    "maximum_root_anchor_solves": 106
+  },
+  "original_ac_stage": {
+    "solver": "GUROBI",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 180.0,
+    "relative_gap_tolerance": 0.1,
+    "physical_incumbent_definition": "An original-AC incumbent with balance and limit residuals no larger than 1e-6; screening breadth does not require a 1 percent fixed-tap gap.",
+    "value_certificate": "Economic separation uses the comparator solver lower bound and candidate feasible upper bound, not two incumbent objectives.",
+    "maximum_calls": 26
+  },
+  "decision_gate": {
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_active_devices": 2,
+    "maximum_first_physical_rank": 4,
+    "maximum_first_multi_far_rank": 12,
+    "minimum_physical_ranked_taps": 10,
+    "minimum_physical_far_taps": 6,
+    "minimum_physical_multi_far_taps": 4,
+    "maximum_exact_infeasible_ranked_taps": 8,
+    "maximum_unresolved_ranked_taps": 4,
+    "minimum_conservative_improvement": 0.05,
+    "maximum_candidate_vs_sentinel_degradation": 0.05,
+    "maximum_root_relative_gap": 0.25,
+    "minimum_candidate_loading_ratio": 0.75,
+    "minimum_cheap_generation_increase_mw": 20.0,
+    "minimum_expensive_generation_decrease_mw": 20.0,
+    "minimum_top_branch_flow_change_mva": 20.0,
+    "zero_feasible_mode": "The zero-tap solver lower bound must exceed the best multi-active far feasible upper bound by at least five percent.",
+    "zero_infeasible_mode": "Zero must terminate exact INFEASIBLE; every sampled physical near comparator lower bound must exceed the best multi-active far feasible upper bound by at least five percent.",
+    "root_compatibility_mode": "At least ten of 24 root-ranked taps must have physical incumbents, at least four must be multi-active far taps, and the best such tap must lie within five percent of the physical sentinel while the root floor gap is at most 25 percent.",
+    "go": "Authorize only an independently generated factor-only formal scenario and a separately frozen original-AC/root gate before unchanged M.",
+    "no_go": "Freeze PARTIAL and do not run formal M, B2, or finalization."
+  },
+  "information_firewall": {
+    "training_truth_may_select_case_and_placement": true,
+    "training_truth_may_enter_formal_master": false,
+    "formal_scenario_generated_before_this_screen": false,
+    "formal_ac_truth_opened": false,
+    "master_called": false,
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "allowed_downstream_payload_after_go": [
+      "selected PST branch indices",
+      "independently generated factor-only formal scenario",
+      "unchanged algorithm and gate settings"
+    ],
+    "forbidden_downstream_payload": [
+      "training tap vectors",
+      "training root ranks",
+      "training objectives or bounds",
+      "training AC states or warm starts",
+      "training cuts or dual rows"
+    ]
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/pst_13tap_physical_preregistration_v1.json",
+      "sha256": "59854c84ac9ff79d666075a4d8a82ed8a7d21ed7ecb83eeb75456f84cc0baf8f"
+    },
+    {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    {
+      "path": "results/experiments/case30_13tap_alternative_placement_funnel_v1.json",
+      "sha256": "ad78a5c14c744b84b5fda6ad25ee9e456386ee00cc797f56b21514bd1c79b031"
+    },
+    {
+      "path": "results/experiments/case30_13tap_alternative_placement_funnel_v2.json",
+      "sha256": "2c3061f1c611d234494a601ba65d08ddef7a62450019bb944723fdcd61d7ca07"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case30_ieee.m",
+      "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/pst_13tap_physical.py",
+      "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_order_boundary.py",
+      "sha256": "470faa9b065ff68b5c29d42e602fe51d82a047c6551bf1f4b696ada50ab2fad3"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas_v2.py",
+      "sha256": "bf8509b4f896e4a747989c456aaeea9276f57c498cf280c4a982be944a97d207"
+    },
+    {
+      "path": "experiments/run_case30_13tap_alternative_placement_funnel.py",
+      "sha256": "ba661dc3d635556d985e02d41b05f91ab433f188a10886817885971b5115737c"
+    },
+    {
+      "path": "experiments/run_case30_pst4_13tap_compatibility_screen.py",
+      "sha256": "20941a3a1526d11bded36e1b4d79f5bf12a5315d490be1a9662e29eac7bcb72a"
+    }
+  ],
+  "output": "results/experiments/case30_pst4_13tap_compatibility_screen_training_v1.json"
+}
