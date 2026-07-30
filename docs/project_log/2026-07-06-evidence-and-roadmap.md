@@ -10860,3 +10860,26 @@ large run for a valid decomposition.
   five-percent value over physical zero or exact-zero-infeasible restoration.
   GO releases only a separate independent formal-factor preregistration, not
   M. Runner SHA-256 is `c76d6282...39f96`.
+
+## 2026-07-31 Case14 Root-Aligned AC Gate Result
+
+- All five unchanged order-one roots are strict: each has 40 anchors and 40
+  cuts, and the maximum audited dual gap is `4.779e-5`. The complete gate
+  finishes in `107.96 s` with 65 original-AC calls and zero worker failures.
+- Zero is physical at every continuation weight. In contrast, all 60 AC-blind
+  root-ranked nonzero vectors are terminal Gurobi `INFEASIBLE`. At the first
+  four weights the root fixes the two downstream selectors at `(-6,-5)` and
+  only changes the source selector; the highest weight has the same downstream
+  pair in a different source-coordinate order.
+- The controlled recombination therefore fails for a physical, not numerical,
+  reason. Removing the redundant fourth selector repairs strict-root
+  compatibility, but the high-contrast pressure flips the root-preferred
+  extreme direction away from the broad base-load AC basin. There is no first
+  physical rank, far objective, root-to-physical interval, or admissible
+  formal center.
+- Status is `PARTIAL / NO_GO`; no formal scenario, M, B2, finalizer, or
+  Cartesian expansion is authorized. Together with the all-cycle continuous
+  DC no-go, this closes the two evidence-backed case14 routes under the frozen
+  common-P/Q model: active-congestion value is absent, while the known AC
+  value direction is root/physics disjoint. Result SHA-256 is
+  `dd3376c9...2efa46`.

@@ -1,0 +1,2849 @@
+{
+  "b2_called": false,
+  "candidate_records": [
+    {
+      "best_far_benefit_over_zero": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_far_operating_point": null,
+      "best_far_root_relative_gap": null,
+      "best_far_tap": null,
+      "bus_load_multipliers": [
+        1.13167438349118,
+        0.7144852413325146,
+        0.7170576215154603,
+        1.980160275305423,
+        1.2958513675906358,
+        0.3704594168196913,
+        1.13167438349118,
+        1.13167438349118,
+        0.48628765023765963,
+        1.4055529053160256,
+        1.5242175400158975,
+        0.6870703372773441,
+        1.3694337845227353,
+        3.3366682500872424
+      ],
+      "candidate_pass": false,
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "cartesian_domain_not_materialized": true,
+        "early_physical_anchor": false,
+        "economic_or_restoration_signal": false,
+        "material_loading": false,
+        "physical_far_multi_active_breadth": false,
+        "physical_root_ranked_breadth": false,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true,
+        "zero_resolved": true
+      },
+      "factor_sha256": "cf9537c026e756cca2a9a50ddc7aff1048a029215f4ea2260508a9a8ad0bd7a7",
+      "first_physical_root_rank": null,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            219.34600045826463,
+            102.35915498808244,
+            69.91233023370695,
+            72.64949949912518,
+            53.302796833674364,
+            12.862718236055006,
+            82.46570593327112,
+            35.3510679442449,
+            20.015895727659284,
+            58.784090431524675,
+            12.172111047891851,
+            11.457080651640979,
+            35.884086922593895,
+            16.25503544133069,
+            35.70995940140769,
+            9.233354808066343,
+            35.00740411452124,
+            5.918250784025574,
+            6.898491981913885,
+            21.162114991599974
+          ],
+          "branch_to_mva": [
+            212.69305047381468,
+            96.6144593975791,
+            68.42277539081552,
+            70.02196205222998,
+            51.74391756451228,
+            13.859537471602456,
+            82.7130084536125,
+            35.861346046622664,
+            19.9691985893459,
+            57.68251034243532,
+            11.919077459832174,
+            11.227342613805595,
+            34.544526586204356,
+            16.691831701617517,
+            35.44589868465226,
+            9.177207686910995,
+            32.529661954722805,
+            5.9803432234806415,
+            6.776859841006543,
+            19.91564251083073
+          ],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": 2490.7762317826982,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.804157571540373e-11,
+          "objective": 2541.264081464869,
+          "pg_mw": [
+            320.82815326907956,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physical_status": "PASS",
+          "qg_mvar": [
+            4.305129914273428,
+            29.99999998572559,
+            38.59586144348243,
+            23.999999994102577,
+            16.691831701617442
+          ],
+          "relative_gap": 0.019867218857895247,
+          "runtime_seconds": 3.523355007171631,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "va_deg": [
+            0.0,
+            -6.872851158973788,
+            -14.551241518511162,
+            -14.018803969167005,
+            -11.921341816170772,
+            -19.317881654075695,
+            -17.997142258288815,
+            -17.99714225828881,
+            -20.074368182790078,
+            -20.367854191287368,
+            -20.045568541657723,
+            -20.565557334874846,
+            -21.030260789813568,
+            -24.24243829342321
+          ],
+          "vm": [
+            1.059999999997453,
+            1.0300950734363132,
+            1.017736249793947,
+            0.9951867728746627,
+            0.9981711916019026,
+            1.0509292240569574,
+            1.032261640040019,
+            1.059999999986044,
+            1.0246284824246858,
+            1.0183978175430912,
+            1.0290825294849457,
+            1.029855931027103,
+            1.0116978202334161,
+            0.9521076756625289
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.391981840133667,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.224081039428711,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.430750846862793,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.4118130207061768,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.443192958831787,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.4260008335113525,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.1322619915008545,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.491960048675537,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.922914981842041,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.262537956237793,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.937041997909546,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_01",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.142136812210083,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      ],
+      "physical_far_multi_active_taps": [],
+      "physical_root_ranked_taps": [],
+      "profile_id": "high_contrast_w0p850",
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1426.4711204113148,
+        "max_dual_objective_gap": 4.778523998538731e-05,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.717440959066153
+      },
+      "root_ranked_taps": [
+        [
+          0,
+          -6,
+          -5
+        ],
+        [
+          -1,
+          -6,
+          -5
+        ],
+        [
+          1,
+          -6,
+          -5
+        ],
+        [
+          -2,
+          -6,
+          -5
+        ],
+        [
+          2,
+          -6,
+          -5
+        ],
+        [
+          -3,
+          -6,
+          -5
+        ],
+        [
+          3,
+          -6,
+          -5
+        ],
+        [
+          -4,
+          -6,
+          -5
+        ],
+        [
+          4,
+          -6,
+          -5
+        ],
+        [
+          -5,
+          -6,
+          -5
+        ],
+        [
+          5,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -5
+        ]
+      ],
+      "unresolved_taps": [],
+      "weight": 0.85,
+      "zero_exact_infeasible": false,
+      "zero_operating_point": {
+        "active_demand_mw": 296.4255,
+        "active_generation_mw": 320.82815326907956,
+        "active_loss_mw": 24.402653269079565,
+        "lower_bound": 2490.7762317826982,
+        "maximum_branch_loading_ratio": 0.799680898344394,
+        "maximum_voltage_pu": 1.059999999997453,
+        "minimum_voltage_pu": 0.9521076756625289,
+        "objective": 2541.264081464869,
+        "pg_mw": [
+          320.82815326907956,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "qg_mvar": [
+          4.305129914273428,
+          29.99999998572559,
+          38.59586144348243,
+          23.999999994102577,
+          16.691831701617442
+        ],
+        "relative_gap": 0.019867218857895247
+      },
+      "zero_physical": true
+    },
+    {
+      "best_far_benefit_over_zero": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_far_operating_point": null,
+      "best_far_root_relative_gap": null,
+      "best_far_tap": null,
+      "bus_load_multipliers": [
+        1.143292711446284,
+        0.6892927626265599,
+        0.6920921175315303,
+        2.066645005479431,
+        1.3219559000251038,
+        0.31491171830378173,
+        1.143292711446284,
+        1.143292711446284,
+        0.44096008996451186,
+        1.4413369851968514,
+        1.5704720288408296,
+        0.6594588964488746,
+        1.4020308831570945,
+        3.5428448603890583
+      ],
+      "candidate_pass": false,
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "cartesian_domain_not_materialized": true,
+        "early_physical_anchor": false,
+        "economic_or_restoration_signal": false,
+        "material_loading": false,
+        "physical_far_multi_active_breadth": false,
+        "physical_root_ranked_breadth": false,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true,
+        "zero_resolved": true
+      },
+      "factor_sha256": "8d256f5e0daf2e86d890fe1faede482739517ed1b60c2bf5035b070fc4104ef0",
+      "first_physical_root_rank": null,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            221.98976656211914,
+            104.1794596530092,
+            69.87402400415691,
+            74.4153669260679,
+            54.686507710422134,
+            13.905800755394962,
+            84.09495942645248,
+            36.08254400670434,
+            20.45182401538665,
+            60.02283388095494,
+            12.299648688496465,
+            11.742698141113246,
+            37.35243183180779,
+            17.178651871012676,
+            36.65001588555139,
+            9.67446650423634,
+            37.520037857778846,
+            5.850718577479931,
+            7.344929823692543,
+            22.453553736514817
+          ],
+          "branch_to_mva": [
+            215.18427551719736,
+            98.1799641823362,
+            68.44592602914416,
+            71.65088143454226,
+            53.03284979830716,
+            14.825967937067878,
+            84.34053547820024,
+            36.602925624392505,
+            20.384960699377842,
+            58.82684302637149,
+            12.041447340419092,
+            11.500306643827491,
+            35.891480104861465,
+            17.66803312166038,
+            36.34531414861263,
+            9.611783628543115,
+            34.64119140837954,
+            5.911173413811102,
+            7.206404134504386,
+            21.041983925430706
+          ],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": 2524.6132415746465,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 6.81801146263894e-11,
+          "objective": 2576.094457897906,
+          "pg_mw": [
+            325.22540006849005,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physical_status": "PASS",
+          "qg_mvar": [
+            5.1410615348137645,
+            29.999999986840393,
+            39.895651310533495,
+            23.999999994896843,
+            17.668033121660322
+          ],
+          "relative_gap": 0.019984211435037303,
+          "runtime_seconds": 2.67084002494812,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "va_deg": [
+            0.0,
+            -6.956971684964401,
+            -14.635102547887069,
+            -14.28247843192037,
+            -12.136128869205892,
+            -19.711863008693353,
+            -18.360038679983262,
+            -18.360038679983262,
+            -20.491009697061294,
+            -20.794850615077237,
+            -20.464064921056917,
+            -20.99981396583523,
+            -21.5037102522657,
+            -24.96549905917314
+          ],
+          "vm": [
+            1.0599999999975844,
+            1.0297177611579222,
+            1.0191438030992555,
+            0.9936351460145048,
+            0.9965367824229205,
+            1.0479401192843734,
+            1.0306393958890532,
+            1.0599999999873329,
+            1.0220708426020486,
+            1.0154486335584347,
+            1.0259411534312548,
+            1.0263086533702652,
+            1.006952428472202,
+            0.9436491462430873
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.5625059604644775,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.477363109588623,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.519443988800049,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.7294089794158936,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.323103904724121,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.5543129444122314,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.318246841430664,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.2351369857788086,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.000012159347534,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3258230686187744,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.3175368309020996,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_02",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.423053026199341,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      ],
+      "physical_far_multi_active_taps": [],
+      "physical_root_ranked_taps": [],
+      "profile_id": "high_contrast_w0p925",
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1483.5535782949078,
+        "max_dual_objective_gap": 9.088221077035996e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.787178958998993
+      },
+      "root_ranked_taps": [
+        [
+          0,
+          -6,
+          -5
+        ],
+        [
+          -1,
+          -6,
+          -5
+        ],
+        [
+          1,
+          -6,
+          -5
+        ],
+        [
+          -2,
+          -6,
+          -5
+        ],
+        [
+          2,
+          -6,
+          -5
+        ],
+        [
+          -3,
+          -6,
+          -5
+        ],
+        [
+          3,
+          -6,
+          -5
+        ],
+        [
+          -4,
+          -6,
+          -5
+        ],
+        [
+          4,
+          -6,
+          -5
+        ],
+        [
+          -5,
+          -6,
+          -5
+        ],
+        [
+          5,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -5
+        ]
+      ],
+      "unresolved_taps": [],
+      "weight": 0.925,
+      "zero_exact_infeasible": false,
+      "zero_operating_point": {
+        "active_demand_mw": 299.72775,
+        "active_generation_mw": 325.22540006849005,
+        "active_loss_mw": 25.49765006849003,
+        "lower_bound": 2524.6132415746465,
+        "maximum_branch_loading_ratio": 0.8139020285391344,
+        "maximum_voltage_pu": 1.0599999999975844,
+        "minimum_voltage_pu": 0.9436491462430873,
+        "objective": 2576.094457897906,
+        "pg_mw": [
+          325.22540006849005,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "qg_mvar": [
+          5.1410615348137645,
+          29.999999986840393,
+          39.895651310533495,
+          23.999999994896843,
+          17.668033121660322
+        ],
+        "relative_gap": 0.019984211435037303
+      },
+      "zero_physical": true
+    },
+    {
+      "best_far_benefit_over_zero": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_far_operating_point": null,
+      "best_far_root_relative_gap": null,
+      "best_far_tap": null,
+      "bus_load_multipliers": [
+        1.1510382634163534,
+        0.6724977768225903,
+        0.6754484482089104,
+        2.124301492262103,
+        1.3393589216480821,
+        0.27787991929317535,
+        1.1510382634163534,
+        1.1510382634163534,
+        0.4107417164490801,
+        1.4651930384507352,
+        1.6013083547241176,
+        0.6410512692298949,
+        1.423762282246667,
+        3.6802959339236017
+      ],
+      "candidate_pass": false,
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "cartesian_domain_not_materialized": true,
+        "early_physical_anchor": false,
+        "economic_or_restoration_signal": false,
+        "material_loading": false,
+        "physical_far_multi_active_breadth": false,
+        "physical_root_ranked_breadth": false,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true,
+        "zero_resolved": true
+      },
+      "factor_sha256": "5e7f208d90a2bf166380b55067fe580be7b2ce1faccf9df532b1154b536adfb3",
+      "first_physical_root_rank": null,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            207.5367908994717,
+            102.0374799810139,
+            70.27368556964043,
+            76.69553529200996,
+            57.094411854817174,
+            14.657940408210878,
+            83.64560084930407,
+            36.537470803896504,
+            20.782006495245454,
+            60.82280971259955,
+            12.407160448189659,
+            11.93567629316115,
+            38.340073053078925,
+            17.02191667463716,
+            37.232080398609426,
+            9.95253701663304,
+            39.192468611699205,
+            5.836073286759777,
+            7.645761242807016,
+            23.3263227276267
+          ],
+          "branch_to_mva": [
+            201.68457164474222,
+            96.27872561127539,
+            68.83706947860433,
+            73.74280900264453,
+            55.28348625022103,
+            15.506825441404331,
+            83.88530037425606,
+            37.03056293999297,
+            20.690033818761332,
+            59.547945505813566,
+            12.144129213405542,
+            11.685195134070485,
+            36.79853741043569,
+            17.50215166830517,
+            36.91341904571084,
+            9.886319711877201,
+            36.044634094141685,
+            5.896456126048704,
+            7.4956520138853975,
+            21.79864292395295
+          ],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": 2812.780936492975,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 3.0088011902378864e-11,
+          "objective": 2867.306319982792,
+          "pg_mw": [
+            308.5610773630866,
+            18.187294733721927,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physical_status": "PASS",
+          "qg_mvar": [
+            2.3559265714440025,
+            30.0,
+            40.0,
+            24.0,
+            17.5021516683051
+          ],
+          "relative_gap": 0.01901623942646783,
+          "runtime_seconds": 3.729884147644043,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "va_deg": [
+            0.0,
+            -6.506085511860893,
+            -14.182882222198627,
+            -14.006466478770951,
+            -11.876424789933093,
+            -19.532673674328517,
+            -18.139431819236012,
+            -18.13943181923601,
+            -20.301831499904743,
+            -20.615253953109068,
+            -20.288904403060968,
+            -20.841420102115034,
+            -21.367775057619085,
+            -24.974244564601417
+          ],
+          "vm": [
+            1.0599999999999896,
+            1.0327478860914192,
+            1.022134413985322,
+            0.994809455177077,
+            0.9976602369444686,
+            1.048013928368221,
+            1.0309150564493037,
+            1.059999999999983,
+            1.0220916766355903,
+            1.0152913848178282,
+            1.0257960809565783,
+            1.026020390920222,
+            1.0058765327944161,
+            0.9400000000000098
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.4920101165771484,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.381101131439209,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.4599721431732178,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.567707061767578,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.2628870010375977,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.74409818649292,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.248505115509033,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.2387828826904297,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.6316070556640625,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.378398895263672,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.1386711597442627,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_03",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.1668660640716553,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      ],
+      "physical_far_multi_active_taps": [],
+      "physical_root_ranked_taps": [],
+      "profile_id": "high_contrast_w0p975",
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1516.36954985556,
+        "max_dual_objective_gap": 5.8523646657704376e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.81554516707547
+      },
+      "root_ranked_taps": [
+        [
+          0,
+          -6,
+          -5
+        ],
+        [
+          -1,
+          -6,
+          -5
+        ],
+        [
+          1,
+          -6,
+          -5
+        ],
+        [
+          -2,
+          -6,
+          -5
+        ],
+        [
+          2,
+          -6,
+          -5
+        ],
+        [
+          -3,
+          -6,
+          -5
+        ],
+        [
+          3,
+          -6,
+          -5
+        ],
+        [
+          -4,
+          -6,
+          -5
+        ],
+        [
+          4,
+          -6,
+          -5
+        ],
+        [
+          -5,
+          -6,
+          -5
+        ],
+        [
+          5,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -5
+        ]
+      ],
+      "unresolved_taps": [],
+      "weight": 0.975,
+      "zero_exact_infeasible": false,
+      "zero_operating_point": {
+        "active_demand_mw": 301.92924999999997,
+        "active_generation_mw": 326.74837209680857,
+        "active_loss_mw": 24.8191220968086,
+        "lower_bound": 2812.780936492975,
+        "maximum_branch_loading_ratio": 0.7971678123516711,
+        "maximum_voltage_pu": 1.0599999999999896,
+        "minimum_voltage_pu": 0.9400000000000098,
+        "objective": 2867.306319982792,
+        "pg_mw": [
+          308.5610773630866,
+          18.187294733721927,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "qg_mvar": [
+          2.3559265714440025,
+          30.0,
+          40.0,
+          24.0,
+          17.5021516683051
+        ],
+        "relative_gap": 0.01901623942646783
+      },
+      "zero_physical": true
+    },
+    {
+      "best_far_benefit_over_zero": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_far_operating_point": null,
+      "best_far_root_relative_gap": null,
+      "best_far_tap": null,
+      "bus_load_multipliers": [
+        1.1549110394013882,
+        0.6641002839206054,
+        0.6671266135476004,
+        2.153129735653439,
+        1.3480604324595715,
+        0.2593640197878721,
+        1.1549110394013882,
+        1.1549110394013882,
+        0.3956325296913642,
+        1.4771210650776772,
+        1.6167265176657617,
+        0.6318474556204049,
+        1.4346279817914533,
+        3.7490214706908738
+      ],
+      "candidate_pass": false,
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "cartesian_domain_not_materialized": true,
+        "early_physical_anchor": false,
+        "economic_or_restoration_signal": false,
+        "material_loading": false,
+        "physical_far_multi_active_breadth": false,
+        "physical_root_ranked_breadth": false,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true,
+        "zero_resolved": true
+      },
+      "factor_sha256": "5db13d4f2fcf3bc9e5a589c54b97206ec8c98983ff2c99262982d1df5e24c996",
+      "first_physical_root_rank": null,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            180.76998089685392,
+            97.02845122801509,
+            71.08838285018213,
+            79.13473936337729,
+            60.047495333431215,
+            15.293998972470535,
+            81.59769175343152,
+            36.759540517454994,
+            20.98994999725904,
+            61.16169408761921,
+            12.467154608389318,
+            12.030510650332047,
+            38.82641462326617,
+            16.260898698922315,
+            37.48872220191454,
+            10.091630945336862,
+            40.02115204827046,
+            5.844768683091769,
+            7.795363900924311,
+            23.758547596920945
+          ],
+          "branch_to_mva": [
+            176.26900242767044,
+            91.80527504752382,
+            69.62398667241976,
+            75.99554548559598,
+            58.04951401048709,
+            16.07943781822986,
+            81.82776397615409,
+            37.21004843578271,
+            20.87608041882143,
+            59.83744404128232,
+            12.2009383528422,
+            11.77662100270192,
+            37.248379640000465,
+            16.698018832142406,
+            37.176038701664694,
+            10.024414258937075,
+            36.75102894625782,
+            5.905847323842653,
+            7.639762431144025,
+            22.173439322163862
+          ],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": 3272.8722951759555,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 2.342304236205462e-11,
+          "objective": 3339.419823780537,
+          "pg_mw": [
+            276.7457689899344,
+            49.306192397391506,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physical_status": "PASS",
+          "qg_mvar": [
+            0.0,
+            26.67347657945376,
+            40.0,
+            24.0,
+            16.69801883214249
+          ],
+          "relative_gap": 0.01992787134180799,
+          "runtime_seconds": 3.4223129749298096,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "va_deg": [
+            0.0,
+            -5.660348956351896,
+            -13.365670966276154,
+            -13.336370951270176,
+            -11.26905264515681,
+            -18.9263281906373,
+            -17.48873599926773,
+            -17.48873599926773,
+            -19.66345691987329,
+            -19.984821796522695,
+            -19.67160562050538,
+            -20.23951005653634,
+            -20.773308046073737,
+            -24.42741381782672
+          ],
+          "vm": [
+            1.059999999999995,
+            1.0368439322178946,
+            1.0258278407242354,
+            0.9973191464883326,
+            1.0001311798665524,
+            1.0498677198609097,
+            1.0322513583275181,
+            1.0599999999999892,
+            1.0236416232151533,
+            1.0168235183571657,
+            1.027449464695205,
+            1.0277115077763979,
+            1.007197594230789,
+            0.9400000000000053
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.4649550914764404,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.509519100189209,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.446524143218994,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.2981419563293457,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.629150152206421,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3221960067749023,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3764560222625732,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.346350908279419,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.18060302734375,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3185150623321533,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.0993740558624268,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_04",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.5332911014556885,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      ],
+      "physical_far_multi_active_taps": [],
+      "physical_root_ranked_taps": [],
+      "profile_id": "high_contrast_w1p000",
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1532.5377387119647,
+        "max_dual_objective_gap": 1.7757552086550277e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.96147945895791
+      },
+      "root_ranked_taps": [
+        [
+          0,
+          -6,
+          -5
+        ],
+        [
+          -1,
+          -6,
+          -5
+        ],
+        [
+          1,
+          -6,
+          -5
+        ],
+        [
+          -2,
+          -6,
+          -5
+        ],
+        [
+          2,
+          -6,
+          -5
+        ],
+        [
+          -3,
+          -6,
+          -5
+        ],
+        [
+          3,
+          -6,
+          -5
+        ],
+        [
+          -4,
+          -6,
+          -5
+        ],
+        [
+          4,
+          -6,
+          -5
+        ],
+        [
+          -5,
+          -6,
+          -5
+        ],
+        [
+          5,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -5
+        ]
+      ],
+      "unresolved_taps": [],
+      "weight": 1.0,
+      "zero_exact_infeasible": false,
+      "zero_operating_point": {
+        "active_demand_mw": 303.03,
+        "active_generation_mw": 326.0519613873259,
+        "active_loss_mw": 23.021961387325916,
+        "lower_bound": 3272.8722951759555,
+        "maximum_branch_loading_ratio": 0.7580347752188679,
+        "maximum_voltage_pu": 1.059999999999995,
+        "minimum_voltage_pu": 0.9400000000000053,
+        "objective": 3339.419823780537,
+        "pg_mw": [
+          276.7457689899344,
+          49.306192397391506,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "qg_mvar": [
+          0.0,
+          26.67347657945376,
+          40.0,
+          24.0,
+          16.69801883214249
+        ],
+        "relative_gap": 0.01992787134180799
+      },
+      "zero_physical": true
+    },
+    {
+      "best_far_benefit_over_zero": null,
+      "best_far_maximum_loading_ratio": null,
+      "best_far_operating_point": null,
+      "best_far_root_relative_gap": null,
+      "best_far_tap": null,
+      "bus_load_multipliers": [
+        1.155685594598395,
+        0.6624207853402084,
+        0.6654622466153384,
+        2.1588953843317062,
+        1.3498007346218692,
+        0.25566083988681165,
+        1.155685594598395,
+        1.155685594598395,
+        0.39261069233982104,
+        1.4795066704030655,
+        1.6198101502540905,
+        0.630006692898507,
+        1.4368011217004106,
+        3.762766578044328
+      ],
+      "candidate_pass": false,
+      "checks": {
+        "all_ac_outcomes_resolved": true,
+        "cartesian_domain_not_materialized": true,
+        "early_physical_anchor": false,
+        "economic_or_restoration_signal": false,
+        "material_loading": false,
+        "physical_far_multi_active_breadth": false,
+        "physical_root_ranked_breadth": false,
+        "root_floor_not_catastrophic": false,
+        "strict_root": true,
+        "zero_direct_tap_cost": true,
+        "zero_resolved": true
+      },
+      "factor_sha256": "44548af30b4187c37ec194eb8864b465c2858ce044b52f7d0fc9fc4e26284d90",
+      "first_physical_root_rank": null,
+      "original_ac_rows": [
+        {
+          "branch_from_mva": [
+            173.63531848304976,
+            95.69089433171774,
+            71.30927326203886,
+            79.74048999005062,
+            60.79509876453722,
+            15.439213984233021,
+            81.02372615125387,
+            36.81153831284393,
+            21.035246650369366,
+            61.220489882573595,
+            12.475462579837235,
+            12.048940859344288,
+            38.92153197689945,
+            16.109135376086158,
+            37.545939901203695,
+            10.123695836122735,
+            40.19002363000511,
+            5.843728140379179,
+            7.824765059335645,
+            23.842419258632418
+          ],
+          "branch_to_mva": [
+            169.42855941249925,
+            90.59646663825836,
+            69.83835719089545,
+            76.5572716743542,
+            58.75012827643375,
+            16.20863791994414,
+            81.25210465111054,
+            37.25370550576242,
+            20.91704503061625,
+            59.88625003555161,
+            12.208701357403585,
+            11.794377583434821,
+            37.33626562674551,
+            16.537913218218492,
+            37.23447805892418,
+            10.056251968001149,
+            36.89490849501207,
+            5.904914673060298,
+            7.668070618309989,
+            22.245884435649334
+          ],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": 3456.987835747881,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 2.356162390242238e-11,
+          "objective": 3464.165807783642,
+          "pg_mw": [
+            268.2811715055254,
+            57.54847071731682,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "physical_status": "PASS",
+          "qg_mvar": [
+            0.0,
+            25.25632417221119,
+            40.0,
+            24.0,
+            16.537913218218446
+          ],
+          "relative_gap": 0.0020720636465011663,
+          "runtime_seconds": 3.492475986480713,
+          "solver_status": "OPTIMAL",
+          "tap_vector": [
+            0,
+            0,
+            0
+          ],
+          "va_deg": [
+            0.0,
+            -5.433076476643776,
+            -13.150436845303972,
+            -13.156288610631977,
+            -11.105656444197466,
+            -18.7618574988407,
+            -17.31324440266376,
+            -17.313244402663756,
+            -19.490792096825963,
+            -19.814059635668357,
+            -19.50419954874047,
+            -20.075807672143434,
+            -20.61096722993104,
+            -24.273697506221094
+          ],
+          "vm": [
+            1.0599999999999947,
+            1.0376580709815353,
+            1.0265612837856735,
+            0.9978166166974087,
+            1.000629124500716,
+            1.050237559381907,
+            1.032517420628385,
+            1.0599999999999814,
+            1.0239521861753171,
+            1.0171306362863126,
+            1.0277804638318595,
+            1.0280487282870907,
+            1.0074615899379478,
+            0.940000000000027
+          ],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 0.453916072845459,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            6,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 0.5845210552215576,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.4200499057769775,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -6,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 1.8262078762054443,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.2266809940338135,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.5450401306152344,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -5,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.282297134399414,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.3593950271606445,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -4,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.6511590480804443,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            1,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.7505669593811035,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -3,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.5540249347686768,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            0,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "label": "case14_pst3_root_aligned_05",
+          "lower_bound": null,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 2.2836809158325195,
+          "solver_status": "INFEASIBLE",
+          "tap_vector": [
+            -2,
+            -6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      ],
+      "physical_far_multi_active_taps": [],
+      "physical_root_ranked_taps": [],
+      "profile_id": "high_contrast_w1p005",
+      "root": {
+        "anchor_count": 40,
+        "cut_count": 40,
+        "floor_value": 1535.7747967043458,
+        "max_dual_objective_gap": 2.9570579499704763e-05,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13
+        ],
+        "selector_width": 39,
+        "status": "PASS",
+        "wall_seconds": 12.863892582943663
+      },
+      "root_ranked_taps": [
+        [
+          6,
+          -6,
+          -5
+        ],
+        [
+          5,
+          -6,
+          -5
+        ],
+        [
+          -6,
+          -6,
+          -5
+        ],
+        [
+          4,
+          -6,
+          -5
+        ],
+        [
+          3,
+          -6,
+          -5
+        ],
+        [
+          -5,
+          -6,
+          -5
+        ],
+        [
+          2,
+          -6,
+          -5
+        ],
+        [
+          -4,
+          -6,
+          -5
+        ],
+        [
+          1,
+          -6,
+          -5
+        ],
+        [
+          -3,
+          -6,
+          -5
+        ],
+        [
+          0,
+          -6,
+          -5
+        ],
+        [
+          -2,
+          -6,
+          -5
+        ]
+      ],
+      "unresolved_taps": [],
+      "weight": 1.005,
+      "zero_exact_infeasible": false,
+      "zero_operating_point": {
+        "active_demand_mw": 303.25015,
+        "active_generation_mw": 325.8296422228422,
+        "active_loss_mw": 22.57949222284219,
+        "lower_bound": 3456.987835747881,
+        "maximum_branch_loading_ratio": 0.7475851119665449,
+        "maximum_voltage_pu": 1.0599999999999947,
+        "minimum_voltage_pu": 0.940000000000027,
+        "objective": 3464.165807783642,
+        "pg_mw": [
+          268.2811715055254,
+          57.54847071731682,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "qg_mvar": [
+          0.0,
+          25.25632417221119,
+          40.0,
+          24.0,
+          16.537913218218446
+        ],
+        "relative_gap": 0.0020720636465011663
+      },
+      "zero_physical": true
+    }
+  ],
+  "cartesian_domain_materialized": false,
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "cycle_projection_minimum_singular_value": 0.6125452801330639,
+  "cycle_projection_rank": 3,
+  "formal_scenario_generated": false,
+  "information_firewall": {
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "forbidden_future_master_payload": [
+      "training root-ranked tap vectors",
+      "training original-AC objectives or bounds",
+      "training original-AC states or warm starts",
+      "training root floors, cuts, dual rows, or ranking",
+      "old four-PST training taps, objectives, bounds, states, cuts, or warm starts"
+    ],
+    "formal_scenario_generated": false,
+    "master_called": false,
+    "scope": "TRAINING_ROOT_AND_ORIGINAL_AC_ONLY",
+    "training_factor_may_select_independent_formal_center_after_go": true,
+    "training_truth_may_enter_future_master": false
+  },
+  "master_called": false,
+  "original_ac_call_count": 65,
+  "physical_scope": {
+    "exact_zero_tap_infeasibility_allowed": true,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "line_parameters_changed": false,
+    "load_changes": "common multiplier applied to active and reactive demand at each bus",
+    "model_or_solver_architecture_changed": false,
+    "network": "pglib_opf_case14_ieee",
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "zero_tap_feasibility_required": false
+  },
+  "placement_source": {
+    "allowed_payload": "placement indices and the Boolean/base breadth admission evidence only",
+    "forbidden_payload": "base-load root taps, objectives, bounds, AC states, root cuts, and warm starts",
+    "path": "results/experiments/case14_pst3_13tap_base_root_placement_training_v1.json",
+    "physical_multi_active_far_count": 8,
+    "physical_root_ranked_count": 8,
+    "pst_branch_indices": [
+      0,
+      8,
+      12
+    ],
+    "sha256": "b824d9d32b5bcfea2d3f835ef15548ecd9dca0eb1509b7f362a0919515026670"
+  },
+  "preregistration": "experiments/case14_pst3_13tap_root_aligned_ac_preregistration.json",
+  "preregistration_sha256": "751e855796922fb0e39f59953492293330851aaecaab240167636897fbee341d",
+  "pressure_source": {
+    "allowed_payload": "selected profile bus-load multipliers only",
+    "factor_sha256": "5db13d4f2fcf3bc9e5a589c54b97206ec8c98983ff2c99262982d1df5e24c996",
+    "forbidden_payload": "old placement taps, objectives, bounds, AC states, root rows, cuts, and warm starts",
+    "path": "results/experiments/case14_13tap_joint_boundary_ac_training_v1.json",
+    "sha256": "22166cacc6c27a239e05f49cd6a65fc7da6bc269f4cc0e54604323e90422c982"
+  },
+  "profile_continuation": {
+    "profile_count": 5,
+    "profile_order": "increasing continuation weight",
+    "profiles": [
+      {
+        "factor_sha256": "cf9537c026e756cca2a9a50ddc7aff1048a029215f4ea2260508a9a8ad0bd7a7",
+        "maximum_bus_multiplier": 3.3366682500872424,
+        "minimum_bus_multiplier": 0.3704594168196913,
+        "profile_id": "high_contrast_w0p850",
+        "weight": 0.85,
+        "weighted_active_load_scale": 1.1445
+      },
+      {
+        "factor_sha256": "8d256f5e0daf2e86d890fe1faede482739517ed1b60c2bf5035b070fc4104ef0",
+        "maximum_bus_multiplier": 3.5428448603890583,
+        "minimum_bus_multiplier": 0.31491171830378173,
+        "profile_id": "high_contrast_w0p925",
+        "weight": 0.925,
+        "weighted_active_load_scale": 1.1572500000000001
+      },
+      {
+        "factor_sha256": "5e7f208d90a2bf166380b55067fe580be7b2ce1faccf9df532b1154b536adfb3",
+        "maximum_bus_multiplier": 3.6802959339236017,
+        "minimum_bus_multiplier": 0.27787991929317535,
+        "profile_id": "high_contrast_w0p975",
+        "weight": 0.975,
+        "weighted_active_load_scale": 1.1657499999999998
+      },
+      {
+        "factor_sha256": "5db13d4f2fcf3bc9e5a589c54b97206ec8c98983ff2c99262982d1df5e24c996",
+        "maximum_bus_multiplier": 3.7490214706908738,
+        "minimum_bus_multiplier": 0.2593640197878721,
+        "profile_id": "high_contrast_w1p000",
+        "weight": 1.0,
+        "weighted_active_load_scale": 1.17
+      },
+      {
+        "factor_sha256": "44548af30b4187c37ec194eb8864b465c2858ce044b52f7d0fc9fc4e26284d90",
+        "maximum_bus_multiplier": 3.762766578044328,
+        "minimum_bus_multiplier": 0.25566083988681165,
+        "profile_id": "high_contrast_w1p005",
+        "weight": 1.005,
+        "weighted_active_load_scale": 1.1708500000000002
+      }
+    ],
+    "rule": "f_i(weight) = 1 + weight * (f_i(source) - 1), with the source vector used bit-for-bit at weight one",
+    "selection_uses_new_solver_truth": false
+  },
+  "pst": {
+    "branch_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        6,
+        13
+      ]
+    ],
+    "branch_indices": [
+      0,
+      8,
+      12
+    ],
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 2197,
+    "cycle_projection_minimum_singular_value": 0.6125452801330639,
+    "cycle_projection_rank": 3,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 39,
+    "selector_device_count": 3,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Does the previously measured high-contrast case14 AC mechanism become simultaneously strict-root compatible and physically broad when it is paired with the new full-rank three-PST placement whose base-load production-root ranks already have complete original-AC overlap?",
+  "schema_version": "case14_pst3_13tap_root_aligned_ac_training_v1",
+  "scientific_rationale": {
+    "controlled_recombination": "Retain only the old factor direction and the independently admitted placement (0,8,12). The placement has cycle rank three and all eight base-load AC-blind root ranks physical. Removing the fourth gauge-redundant selector changes neither network data nor solver architecture and permits the unchanged production order-one root.",
+    "measured_bottleneck": "Continuous phase control on every case14 cycle branch produces no active-power DC value for the newly registered pressure families. The missing mechanism is therefore AC voltage, reactive support, or losses. Separately, the old high-contrast common-P/Q factor produces more than five-percent original-AC value but its rank-deficient four-PST order-two root is numerically incompatible.",
+    "why_not_more_dc": "The all-cycle continuous DC no-go is placement-independent for the registered profile family; more DC coordinates or load-grid density cannot create a missing active-dispatch signal.",
+    "why_this_precedes_m": "A formal scenario and M remain unjustified until one factor has a strict root, early physical root-ranked taps, a multi-active far basin, and either five-percent value over physical zero or exact zero-infeasible restoration."
+  },
+  "screen_result": "NO_GO",
+  "selected_training_candidate": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "strict_root_count": 5,
+  "wall_seconds": 107.96183862513863,
+  "worker_failure_count": 0
+}
