@@ -38,9 +38,11 @@ oracle is never promoted to end-to-end closure.
    certified interval remains `4.030%` and has no final branching
    certificate. The largest complete row therefore remains 57 buses.
 2. **Secondary risk: four PST x 13 positions in one row.** The two factors are
-   already separately closed by case14/case57 and case30. The failed case14
-   strict root is a useful numerical boundary, not the best place for more
-   compute.
+   already separately closed by case14/case57 and case30. The final case14
+   causal pair shows that zero infeasibility explains loss of the incumbent,
+   while the remaining `30.861%` deterministic interval comes from weak
+   cross-tap lower-bound migration. A longer run would not address that
+   identified mechanism.
 3. **Secondary comparator risk: case30 B2.** B2 is independent corroboration,
    not part of the proposed strict closure. It should remain visibly partial
    rather than drive another engineering detour.
@@ -81,6 +83,9 @@ released.
 - `results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json`
 - `results/experiments/case30_13tap_publication_evidence_final_v1.json`
 - `results/experiments/case14_13tap_zero_infeasible_strict_bridge_root_v2.json`
+- `results/experiments/case14_13tap_fresh_two_scenario_bridge_gate_v1.json`
+- `results/experiments/case14_13tap_fresh_two_scenario_m_trajectory_gate_v2.json`
+- `results/experiments/case14_13tap_fresh_deterministic_m_trajectory_gate_v1.json`
 - `results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-m-strict-budget25-rho25-300s.json`
 - `results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json`
 - `results/experiments/case118_three_level_scale_gate_v1.json`

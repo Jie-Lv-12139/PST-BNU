@@ -10116,3 +10116,20 @@ large run for a valid decomposition.
   2628f1888043e8d0abad2c4a679756df2f756f00b83a30d694c32c2eb2edca6f /
   08a06497caea7acaaf06f6168fdab7502ed01ab698e2564f58b45c56031257f2`.
   No six-hour formal M, B2, or finalizer is authorized.
+
+## 2026-07-30 Case14 Revised-Scope Freeze
+
+- The user-authorized zero-infeasible freedom has now been exercised through
+  physical screening, independent held-out scenario generation, strict
+  order-two roots, a two-scenario M trajectory, and a deterministic causal
+  ablation. It improves the physical case design but does not produce a
+  four-PST 13-position closure.
+- No further case14 load interpolation, selector fallback, solver change,
+  longer trajectory, B2, or finalizer has positive preregistered support.
+  The paper keeps complete case30 realistic-range core evidence and reports
+  case14 as a mechanistically localized boundary.
+- The manuscript compiles to 12 pages without overfull boxes or undefined
+  references. `experiments/verify_tpwrs_release.py` still returns
+  `PASS_FROZEN_ARTIFACT_INTEGRITY` with all eight checks true; the immutable
+  V1 release manifest remains a historical freeze while E15--E17 in the
+  asset register record post-freeze evidence.
