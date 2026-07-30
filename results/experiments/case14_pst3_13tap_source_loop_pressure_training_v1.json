@@ -1,0 +1,2442 @@
+{
+  "b2_called": false,
+  "cartesian_domain_materialized": false,
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "dc_profile_records": [
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.983463313299696,
+      "best_fixed_dc_objective": 1846.3736780999993,
+      "best_fixed_dc_relative_improvement": 3.694382315023191e-16,
+      "best_fixed_tap": [
+        5,
+        -6,
+        -6
+      ],
+      "bus_load_multipliers": [
+        0.9,
+        0.7704375932371954,
+        0.7704375932371954,
+        0.7704375932371954,
+        0.7704375932371954,
+        0.7704375932371954,
+        0.9,
+        0.9,
+        1.35,
+        0.7704375932371954,
+        0.7704375932371954,
+        0.7704375932371954,
+        1.35,
+        1.35
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "ecf8a5598e4eb787c36b96f4843cdc9c6df38653d17d6968f34338cd30d3ac62",
+      "family_id": "lower_import",
+      "load_scale": 0.9,
+      "profile_id": "lower_import__structured_target00_scale0.9000_amp0.5000",
+      "redistribution_amplitude": 0.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 1846.3736781,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        0.9,
+        0.6408751864743908,
+        0.6408751864743908,
+        0.6408751864743908,
+        0.6408751864743908,
+        0.6408751864743908,
+        0.9,
+        0.9,
+        1.8,
+        0.6408751864743908,
+        0.6408751864743908,
+        0.6408751864743908,
+        1.8,
+        1.8
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "0cd69b8ad2b3287f5ffce6174806a0019d397ffaa9a13ea88c798bab9fc6917e",
+      "family_id": "lower_import",
+      "load_scale": 0.9,
+      "profile_id": "lower_import__structured_target00_scale0.9000_amp1.0000",
+      "redistribution_amplitude": 1.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 1846.3736780999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        0.9,
+        0.5113127797115863,
+        0.5113127797115863,
+        0.5113127797115863,
+        0.5113127797115863,
+        0.5113127797115863,
+        0.9,
+        0.9,
+        2.25,
+        0.5113127797115863,
+        0.5113127797115863,
+        0.5113127797115863,
+        2.25,
+        2.25
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "454dbac3c5a7e74ac1a6e97ed750a3fe6cf64e6a89eec7cdc1f3494b0060725d",
+      "family_id": "lower_import",
+      "load_scale": 0.9,
+      "profile_id": "lower_import__structured_target00_scale0.9000_amp1.5000",
+      "redistribution_amplitude": 1.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 1846.3736780999998,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        0.9,
+        0.38175037294878167,
+        0.38175037294878167,
+        0.38175037294878167,
+        0.38175037294878167,
+        0.38175037294878167,
+        0.9,
+        0.9,
+        2.7,
+        0.38175037294878167,
+        0.38175037294878167,
+        0.38175037294878167,
+        2.7,
+        2.7
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "64ecf2f509bfeb2fb8b7f705302f36fcbf2a519d7e8dda0a4184425f4d4002a7",
+      "family_id": "lower_import",
+      "load_scale": 0.9,
+      "profile_id": "lower_import__structured_target00_scale0.9000_amp2.0000",
+      "redistribution_amplitude": 2.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 1846.3736781,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        0.9,
+        0.2521879661859771,
+        0.2521879661859771,
+        0.2521879661859771,
+        0.2521879661859771,
+        0.2521879661859771,
+        0.9,
+        0.9,
+        3.15,
+        0.2521879661859771,
+        0.2521879661859771,
+        0.2521879661859771,
+        3.15,
+        3.15
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "9681c2e0c426e5a2c8c6b590260e5bd8af52a2514830165fc0af8978272ef710",
+      "family_id": "lower_import",
+      "load_scale": 0.9,
+      "profile_id": "lower_import__structured_target00_scale0.9000_amp2.5000",
+      "redistribution_amplitude": 2.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 1846.3736781,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        0.9,
+        0.12262555942317258,
+        0.12262555942317258,
+        0.12262555942317258,
+        0.12262555942317258,
+        0.12262555942317258,
+        0.9,
+        0.9,
+        3.6,
+        0.12262555942317258,
+        0.12262555942317258,
+        0.12262555942317258,
+        3.6,
+        3.6
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "dcc6c18fe00a687ae7a70b123a4cba7ce4c1e1fa4c858b04d6df9e5215704e7c",
+      "family_id": "lower_import",
+      "load_scale": 0.9,
+      "profile_id": "lower_import__structured_target00_scale0.9000_amp3.0000",
+      "redistribution_amplitude": 3.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 1846.3736780999998,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.0,
+        0.8560417702635504,
+        0.8560417702635504,
+        0.8560417702635504,
+        0.8560417702635504,
+        0.8560417702635504,
+        1.0,
+        1.0,
+        1.5,
+        0.8560417702635504,
+        0.8560417702635504,
+        0.8560417702635504,
+        1.5,
+        1.5
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "c2202cf4240715c763c73331a40f2fb146c98ab1df2cd21308ccbdf36f33a4f7",
+      "family_id": "lower_import",
+      "load_scale": 1.0,
+      "profile_id": "lower_import__structured_target00_scale1.0000_amp0.5000",
+      "redistribution_amplitude": 0.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2051.5263089999994,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.0,
+        0.7120835405271009,
+        0.7120835405271009,
+        0.7120835405271009,
+        0.7120835405271009,
+        0.7120835405271009,
+        1.0,
+        1.0,
+        2.0,
+        0.7120835405271009,
+        0.7120835405271009,
+        0.7120835405271009,
+        2.0,
+        2.0
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "9daf22b1aeb56b813239d44acd2b39c27f27213823f239ff88f01f851e790f67",
+      "family_id": "lower_import",
+      "load_scale": 1.0,
+      "profile_id": "lower_import__structured_target00_scale1.0000_amp1.0000",
+      "redistribution_amplitude": 1.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2051.526309,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.0,
+        0.5681253107906514,
+        0.5681253107906514,
+        0.5681253107906514,
+        0.5681253107906514,
+        0.5681253107906514,
+        1.0,
+        1.0,
+        2.5,
+        0.5681253107906514,
+        0.5681253107906514,
+        0.5681253107906514,
+        2.5,
+        2.5
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "005a620985e9689b00244160cf76c4133ace844fc6a93893b4ce908694faa185",
+      "family_id": "lower_import",
+      "load_scale": 1.0,
+      "profile_id": "lower_import__structured_target00_scale1.0000_amp1.5000",
+      "redistribution_amplitude": 1.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2051.526309,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.0,
+        0.42416708105420187,
+        0.42416708105420187,
+        0.42416708105420187,
+        0.42416708105420187,
+        0.42416708105420187,
+        1.0,
+        1.0,
+        3.0,
+        0.42416708105420187,
+        0.42416708105420187,
+        0.42416708105420187,
+        3.0,
+        3.0
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "3ed2a5349dc57a0e6f08c69d0a3ea44af25ee769c0f73dd72cdb6238b5bc2b7d",
+      "family_id": "lower_import",
+      "load_scale": 1.0,
+      "profile_id": "lower_import__structured_target00_scale1.0000_amp2.0000",
+      "redistribution_amplitude": 2.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2051.526309,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.0,
+        0.2802088513177523,
+        0.2802088513177523,
+        0.2802088513177523,
+        0.2802088513177523,
+        0.2802088513177523,
+        1.0,
+        1.0,
+        3.5,
+        0.2802088513177523,
+        0.2802088513177523,
+        0.2802088513177523,
+        3.5,
+        3.5
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "50ff71b252b4a5d32fed298ecb72ef9de4ca56a60a2801b8b4cc3acec5adefc6",
+      "family_id": "lower_import",
+      "load_scale": 1.0,
+      "profile_id": "lower_import__structured_target00_scale1.0000_amp2.5000",
+      "redistribution_amplitude": 2.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2051.5263090000003,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.0,
+        0.13625062158130286,
+        0.13625062158130286,
+        0.13625062158130286,
+        0.13625062158130286,
+        0.13625062158130286,
+        1.0,
+        1.0,
+        4.0,
+        0.13625062158130286,
+        0.13625062158130286,
+        0.13625062158130286,
+        4.0,
+        4.0
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "cfbb0372928a0788997ce3740d688a7ff9907c7c4fd673b3d088c4da5fd34b7c",
+      "family_id": "lower_import",
+      "load_scale": 1.0,
+      "profile_id": "lower_import__structured_target00_scale1.0000_amp3.0000",
+      "redistribution_amplitude": 3.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2051.5263090000008,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.1,
+        0.9416459472899056,
+        0.9416459472899056,
+        0.9416459472899056,
+        0.9416459472899056,
+        0.9416459472899056,
+        1.1,
+        1.1,
+        1.6500000000000001,
+        0.9416459472899056,
+        0.9416459472899056,
+        0.9416459472899056,
+        1.6500000000000001,
+        1.6500000000000001
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "0252159d2411d9e3261fffcfff8c8785f6159f2e0bf42a0941d6d2771d3c66e4",
+      "family_id": "lower_import",
+      "load_scale": 1.1,
+      "profile_id": "lower_import__structured_target00_scale1.1000_amp0.5000",
+      "redistribution_amplitude": 0.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2256.6789399,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.1,
+        0.7832918945798111,
+        0.7832918945798111,
+        0.7832918945798111,
+        0.7832918945798111,
+        0.7832918945798111,
+        1.1,
+        1.1,
+        2.2,
+        0.7832918945798111,
+        0.7832918945798111,
+        0.7832918945798111,
+        2.2,
+        2.2
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "67b00396a4962f0487df6b7b4375d67ba36bb988d48ac78541f3dfd62b9c53c9",
+      "family_id": "lower_import",
+      "load_scale": 1.1,
+      "profile_id": "lower_import__structured_target00_scale1.1000_amp1.0000",
+      "redistribution_amplitude": 1.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2256.6789399000004,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.1,
+        0.6249378418697166,
+        0.6249378418697166,
+        0.6249378418697166,
+        0.6249378418697166,
+        0.6249378418697166,
+        1.1,
+        1.1,
+        2.75,
+        0.6249378418697166,
+        0.6249378418697166,
+        0.6249378418697166,
+        2.75,
+        2.75
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "93689d5ebafe436d93800d1d445075e9e976218e7b849187176073252d64c1bf",
+      "family_id": "lower_import",
+      "load_scale": 1.1,
+      "profile_id": "lower_import__structured_target00_scale1.1000_amp1.5000",
+      "redistribution_amplitude": 1.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2256.6789399000004,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.1,
+        0.46658378915962206,
+        0.46658378915962206,
+        0.46658378915962206,
+        0.46658378915962206,
+        0.46658378915962206,
+        1.1,
+        1.1,
+        3.3000000000000003,
+        0.46658378915962206,
+        0.46658378915962206,
+        0.46658378915962206,
+        3.3000000000000003,
+        3.3000000000000003
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "37873b7883f61813a4ba9dc0e4f9d9f1f802657d992f3a7a3a3a5b71ed51deae",
+      "family_id": "lower_import",
+      "load_scale": 1.1,
+      "profile_id": "lower_import__structured_target00_scale1.1000_amp2.0000",
+      "redistribution_amplitude": 2.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2256.6789399,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.1,
+        0.30822973644952756,
+        0.30822973644952756,
+        0.30822973644952756,
+        0.30822973644952756,
+        0.30822973644952756,
+        1.1,
+        1.1,
+        3.8500000000000005,
+        0.30822973644952756,
+        0.30822973644952756,
+        0.30822973644952756,
+        3.8500000000000005,
+        3.8500000000000005
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "664be771418410e502aaa47cda8d0dba4f140a717886f7463b76f029a58dc5a1",
+      "family_id": "lower_import",
+      "load_scale": 1.1,
+      "profile_id": "lower_import__structured_target00_scale1.1000_amp2.5000",
+      "redistribution_amplitude": 2.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2256.6789399000004,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.1,
+        0.14987568373943316,
+        0.14987568373943316,
+        0.14987568373943316,
+        0.14987568373943316,
+        0.14987568373943316,
+        1.1,
+        1.1,
+        4.4,
+        0.14987568373943316,
+        0.14987568373943316,
+        0.14987568373943316,
+        4.4,
+        4.4
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "4faa680863a883e9eedcd4da63d585a5a46de8863af3920a6698f78fcfbdd50f",
+      "family_id": "lower_import",
+      "load_scale": 1.1,
+      "profile_id": "lower_import__structured_target00_scale1.1000_amp3.0000",
+      "redistribution_amplitude": 3.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": null,
+      "zero_dc_status": "INFEASIBLE"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.2,
+        1.0272501243162604,
+        1.0272501243162604,
+        1.0272501243162604,
+        1.0272501243162604,
+        1.0272501243162604,
+        1.2,
+        1.2,
+        1.7999999999999998,
+        1.0272501243162604,
+        1.0272501243162604,
+        1.0272501243162604,
+        1.7999999999999998,
+        1.7999999999999998
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "007ba1e95630a78c4253304b9c6c9e8d46e618d7f024b5202098b8b09539a8f7",
+      "family_id": "lower_import",
+      "load_scale": 1.2,
+      "profile_id": "lower_import__structured_target00_scale1.2000_amp0.5000",
+      "redistribution_amplitude": 0.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2461.831570799999,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.2,
+        0.854500248632521,
+        0.854500248632521,
+        0.854500248632521,
+        0.854500248632521,
+        0.854500248632521,
+        1.2,
+        1.2,
+        2.4,
+        0.854500248632521,
+        0.854500248632521,
+        0.854500248632521,
+        2.4,
+        2.4
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "4ffc31eaaa795005e05a5a8f773a59168c89b7c7b5f031890e61803a2e05c119",
+      "family_id": "lower_import",
+      "load_scale": 1.2,
+      "profile_id": "lower_import__structured_target00_scale1.2000_amp1.0000",
+      "redistribution_amplitude": 1.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2461.8315707999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.2,
+        0.6817503729487817,
+        0.6817503729487817,
+        0.6817503729487817,
+        0.6817503729487817,
+        0.6817503729487817,
+        1.2,
+        1.2,
+        3.0,
+        0.6817503729487817,
+        0.6817503729487817,
+        0.6817503729487817,
+        3.0,
+        3.0
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "1a455d4176c9742a22191c84433604b6210b29a58e03429dd1940e263304df4c",
+      "family_id": "lower_import",
+      "load_scale": 1.2,
+      "profile_id": "lower_import__structured_target00_scale1.2000_amp1.5000",
+      "redistribution_amplitude": 1.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2461.8315708,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.2,
+        0.5090004972650423,
+        0.5090004972650423,
+        0.5090004972650423,
+        0.5090004972650423,
+        0.5090004972650423,
+        1.2,
+        1.2,
+        3.5999999999999996,
+        0.5090004972650423,
+        0.5090004972650423,
+        0.5090004972650423,
+        3.5999999999999996,
+        3.5999999999999996
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "1a497a546230a0c65a1f6cdb112d059d3b081330cf27ea11dfc973c602518f13",
+      "family_id": "lower_import",
+      "load_scale": 1.2,
+      "profile_id": "lower_import__structured_target00_scale1.2000_amp2.0000",
+      "redistribution_amplitude": 2.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2461.8315707999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.2,
+        0.33625062158130276,
+        0.33625062158130276,
+        0.33625062158130276,
+        0.33625062158130276,
+        0.33625062158130276,
+        1.2,
+        1.2,
+        4.2,
+        0.33625062158130276,
+        0.33625062158130276,
+        0.33625062158130276,
+        4.2,
+        4.2
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "62c76febf27cc878467c7e71f755290ea402c78ed79f389a530a70a75ba66c1a",
+      "family_id": "lower_import",
+      "load_scale": 1.2,
+      "profile_id": "lower_import__structured_target00_scale1.2000_amp2.5000",
+      "redistribution_amplitude": 2.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": null,
+      "zero_dc_status": "INFEASIBLE"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.2,
+        0.16350074589756342,
+        0.16350074589756342,
+        0.16350074589756342,
+        0.16350074589756342,
+        0.16350074589756342,
+        1.2,
+        1.2,
+        4.8,
+        0.16350074589756342,
+        0.16350074589756342,
+        0.16350074589756342,
+        4.8,
+        4.8
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "a9960fc66b61cdf2cce7dfde781f3101366815e0b9ab906ead8a2304b2d43efe",
+      "family_id": "lower_import",
+      "load_scale": 1.2,
+      "profile_id": "lower_import__structured_target00_scale1.2000_amp3.0000",
+      "redistribution_amplitude": 3.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": null,
+      "zero_dc_status": "INFEASIBLE"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.3,
+        1.1128543013426155,
+        1.1128543013426155,
+        1.1128543013426155,
+        1.1128543013426155,
+        1.1128543013426155,
+        1.3,
+        1.3,
+        1.9500000000000002,
+        1.1128543013426155,
+        1.1128543013426155,
+        1.1128543013426155,
+        1.9500000000000002,
+        1.9500000000000002
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "db9cd48e3ad57f6c4ea649c57705172af6104dabd015a3c3b30fb03f6274c358",
+      "family_id": "lower_import",
+      "load_scale": 1.3,
+      "profile_id": "lower_import__structured_target00_scale1.3000_amp0.5000",
+      "redistribution_amplitude": 0.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2666.9842016999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.3,
+        0.9257086026852311,
+        0.9257086026852311,
+        0.9257086026852311,
+        0.9257086026852311,
+        0.9257086026852311,
+        1.3,
+        1.3,
+        2.6,
+        0.9257086026852311,
+        0.9257086026852311,
+        0.9257086026852311,
+        2.6,
+        2.6
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "2d29faa7368a11eb8a40ca036c00048b2873385f4cac302030d97fe3ce927680",
+      "family_id": "lower_import",
+      "load_scale": 1.3,
+      "profile_id": "lower_import__structured_target00_scale1.3000_amp1.0000",
+      "redistribution_amplitude": 1.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2666.9842016999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.3,
+        0.7385629040278469,
+        0.7385629040278469,
+        0.7385629040278469,
+        0.7385629040278469,
+        0.7385629040278469,
+        1.3,
+        1.3,
+        3.25,
+        0.7385629040278469,
+        0.7385629040278469,
+        0.7385629040278469,
+        3.25,
+        3.25
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "37742a00cb941cde0ce06d49912c7a2945585e2a69fc33488319634ec2d161d1",
+      "family_id": "lower_import",
+      "load_scale": 1.3,
+      "profile_id": "lower_import__structured_target00_scale1.3000_amp1.5000",
+      "redistribution_amplitude": 1.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2666.9842017,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.3,
+        0.5514172053704625,
+        0.5514172053704625,
+        0.5514172053704625,
+        0.5514172053704625,
+        0.5514172053704625,
+        1.3,
+        1.3,
+        3.9000000000000004,
+        0.5514172053704625,
+        0.5514172053704625,
+        0.5514172053704625,
+        3.9000000000000004,
+        3.9000000000000004
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "5b3a95839202d0cd6f0b44b33a3fa0ae51d9582477111d2f02fc09d882772ad3",
+      "family_id": "lower_import",
+      "load_scale": 1.3,
+      "profile_id": "lower_import__structured_target00_scale1.3000_amp2.0000",
+      "redistribution_amplitude": 2.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": 2666.9842016999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.3,
+        0.364271506713078,
+        0.364271506713078,
+        0.364271506713078,
+        0.364271506713078,
+        0.364271506713078,
+        1.3,
+        1.3,
+        4.55,
+        0.364271506713078,
+        0.364271506713078,
+        0.364271506713078,
+        4.55,
+        4.55
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "77e21152ec8b34beeae4195f9c693156edcc9938d06bd64d01127b7ed9681092",
+      "family_id": "lower_import",
+      "load_scale": 1.3,
+      "profile_id": "lower_import__structured_target00_scale1.3000_amp2.5000",
+      "redistribution_amplitude": 2.5,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": null,
+      "zero_dc_status": "INFEASIBLE"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": null,
+      "best_fixed_dc_objective": null,
+      "best_fixed_dc_relative_improvement": null,
+      "best_fixed_tap": null,
+      "bus_load_multipliers": [
+        1.3,
+        0.17712580805569372,
+        0.17712580805569372,
+        0.17712580805569372,
+        0.17712580805569372,
+        0.17712580805569372,
+        1.3,
+        1.3,
+        5.2,
+        0.17712580805569372,
+        0.17712580805569372,
+        0.17712580805569372,
+        5.2,
+        5.2
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "factor_sha256": "a03362b5ef7558bada15433611c445f4c1f1e7ba591a9be5d113f9603a537223",
+      "family_id": "lower_import",
+      "load_scale": 1.3,
+      "profile_id": "lower_import__structured_target00_scale1.3000_amp3.0000",
+      "redistribution_amplitude": 3.0,
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ],
+      "zero_dc_objective": null,
+      "zero_dc_status": "INFEASIBLE"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.6336642667412695,
+      "best_fixed_dc_objective": 1846.3736780999993,
+      "best_fixed_dc_relative_improvement": 3.694382315023191e-16,
+      "best_fixed_tap": [
+        -1,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        0.9,
+        0.7361538461538462,
+        1.035,
+        1.035,
+        0.7361538461538462,
+        0.7361538461538462,
+        0.9,
+        0.9,
+        0.7361538461538462,
+        0.7361538461538462,
+        0.7361538461538462,
+        0.7361538461538462,
+        0.7361538461538462,
+        0.7361538461538462
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "3cca35e08f2e7741cdc066748920793971baa5bfabe279e76762926d6cdb2316",
+      "family_id": "upper_return",
+      "load_scale": 0.9,
+      "profile_id": "upper_return__structured_target00_scale0.9000_amp0.1500",
+      "redistribution_amplitude": 0.15,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 1846.3736781,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.5355211617351604,
+      "best_fixed_dc_objective": 1846.3736780999993,
+      "best_fixed_dc_relative_improvement": 2.4629215433487943e-16,
+      "best_fixed_tap": [
+        2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        0.9,
+        0.5723076923076923,
+        1.1700000000000002,
+        1.1700000000000002,
+        0.5723076923076923,
+        0.5723076923076923,
+        0.9,
+        0.9,
+        0.5723076923076923,
+        0.5723076923076923,
+        0.5723076923076923,
+        0.5723076923076923,
+        0.5723076923076923,
+        0.5723076923076923
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "f8d6eee196894bfc75dca0623b5d0e51f45452d4ef56479e0e998a80bb3d2298",
+      "family_id": "upper_return",
+      "load_scale": 0.9,
+      "profile_id": "upper_return__structured_target00_scale0.9000_amp0.3000",
+      "redistribution_amplitude": 0.3,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 1846.3736780999998,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.5897479250166038,
+      "best_fixed_dc_objective": 1846.3736780999993,
+      "best_fixed_dc_relative_improvement": 1.2314607716743972e-16,
+      "best_fixed_tap": [
+        3,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        0.9,
+        0.40846153846153854,
+        1.305,
+        1.305,
+        0.40846153846153854,
+        0.40846153846153854,
+        0.9,
+        0.9,
+        0.40846153846153854,
+        0.40846153846153854,
+        0.40846153846153854,
+        0.40846153846153854,
+        0.40846153846153854,
+        0.40846153846153854
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "fa562687bcc347af453d5bcaba1442c80049114369135e1ae19ed0be211e8027",
+      "family_id": "upper_return",
+      "load_scale": 0.9,
+      "profile_id": "upper_return__structured_target00_scale0.9000_amp0.4500",
+      "redistribution_amplitude": 0.45,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 1846.3736780999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.6140993065143618,
+      "best_fixed_dc_objective": 1846.3736780999998,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        -1,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        0.9,
+        0.24461538461538454,
+        1.4400000000000002,
+        1.4400000000000002,
+        0.24461538461538454,
+        0.24461538461538454,
+        0.9,
+        0.9,
+        0.24461538461538454,
+        0.24461538461538454,
+        0.24461538461538454,
+        0.24461538461538454,
+        0.24461538461538454,
+        0.24461538461538454
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "3039c4c713c0a04a4b71b7faab7700b9df008a541fcdf3cd4933e5bbfdf84c33",
+      "family_id": "upper_return",
+      "load_scale": 0.9,
+      "profile_id": "upper_return__structured_target00_scale0.9000_amp0.6000",
+      "redistribution_amplitude": 0.6,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 1846.3736780999998,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7942159867073563,
+      "best_fixed_dc_objective": 1846.3736780999996,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        -3,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        0.9,
+        0.08076923076923079,
+        1.575,
+        1.575,
+        0.08076923076923079,
+        0.08076923076923079,
+        0.9,
+        0.9,
+        0.08076923076923079,
+        0.08076923076923079,
+        0.08076923076923079,
+        0.08076923076923079,
+        0.08076923076923079,
+        0.08076923076923079
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "04fffd441708807a69f1cf982e099a904ab87cdf9af223403d065e53fa44976f",
+      "family_id": "upper_return",
+      "load_scale": 0.9,
+      "profile_id": "upper_return__structured_target00_scale0.9000_amp0.7500",
+      "redistribution_amplitude": 0.75,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 1846.3736780999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.5889426493273211,
+      "best_fixed_dc_objective": 2051.5263089999994,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        5,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.0,
+        0.8179487179487179,
+        1.15,
+        1.15,
+        0.8179487179487179,
+        0.8179487179487179,
+        1.0,
+        1.0,
+        0.8179487179487179,
+        0.8179487179487179,
+        0.8179487179487179,
+        0.8179487179487179,
+        0.8179487179487179,
+        0.8179487179487179
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "c782b3c7328c45176e94ddb311ab4f6fd8429f8f8bd3ad8325cfd9e3de5b2395",
+      "family_id": "upper_return",
+      "load_scale": 1.0,
+      "profile_id": "upper_return__structured_target00_scale1.0000_amp0.1500",
+      "redistribution_amplitude": 0.15,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2051.5263089999994,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7796692882392351,
+      "best_fixed_dc_objective": 2051.5263089999994,
+      "best_fixed_dc_relative_improvement": 2.2166293890139146e-16,
+      "best_fixed_tap": [
+        -2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.0,
+        0.6358974358974359,
+        1.3,
+        1.3,
+        0.6358974358974359,
+        0.6358974358974359,
+        1.0,
+        1.0,
+        0.6358974358974359,
+        0.6358974358974359,
+        0.6358974358974359,
+        0.6358974358974359,
+        0.6358974358974359,
+        0.6358974358974359
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "9d7dd71244d3bcd64ba978ad1e97f21319cf019ad6b252ca81d2ea2c5b2efcf3",
+      "family_id": "upper_return",
+      "load_scale": 1.0,
+      "profile_id": "upper_return__structured_target00_scale1.0000_amp0.3000",
+      "redistribution_amplitude": 0.3,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2051.526309,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.6507185664377957,
+      "best_fixed_dc_objective": 2051.5263089999994,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        3,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.0,
+        0.4538461538461539,
+        1.45,
+        1.45,
+        0.4538461538461539,
+        0.4538461538461539,
+        1.0,
+        1.0,
+        0.4538461538461539,
+        0.4538461538461539,
+        0.4538461538461539,
+        0.4538461538461539,
+        0.4538461538461539,
+        0.4538461538461539
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "9566c5920ba0339ad0b8421346f955868e89a2e69bd64f57db2185b18b62fa26",
+      "family_id": "upper_return",
+      "load_scale": 1.0,
+      "profile_id": "upper_return__structured_target00_scale1.0000_amp0.4500",
+      "redistribution_amplitude": 0.45,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2051.5263089999994,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.6816065249930331,
+      "best_fixed_dc_objective": 2051.5263089999994,
+      "best_fixed_dc_relative_improvement": 2.2166293890139146e-16,
+      "best_fixed_tap": [
+        2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.0,
+        0.2717948717948717,
+        1.6,
+        1.6,
+        0.2717948717948717,
+        0.2717948717948717,
+        1.0,
+        1.0,
+        0.2717948717948717,
+        0.2717948717948717,
+        0.2717948717948717,
+        0.2717948717948717,
+        0.2717948717948717,
+        0.2717948717948717
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "2bd38a9f3bd05447cb23621ba1a90d54dc5450c1e0e3a76044eeca48dd9ad6fb",
+      "family_id": "upper_return",
+      "load_scale": 1.0,
+      "profile_id": "upper_return__structured_target00_scale1.0000_amp0.6000",
+      "redistribution_amplitude": 0.6,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2051.526309,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7124944835482705,
+      "best_fixed_dc_objective": 2051.5263089999994,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        1,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.0,
+        0.08974358974358976,
+        1.75,
+        1.75,
+        0.08974358974358976,
+        0.08974358974358976,
+        1.0,
+        1.0,
+        0.08974358974358976,
+        0.08974358974358976,
+        0.08974358974358976,
+        0.08974358974358976,
+        0.08974358974358976,
+        0.08974358974358976
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "27955314304dcf47f73f79a61016782f8c290f6300494f43a3a80ee9a2c4e23e",
+      "family_id": "upper_return",
+      "load_scale": 1.0,
+      "profile_id": "upper_return__structured_target00_scale1.0000_amp0.7500",
+      "redistribution_amplitude": 0.75,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2051.5263089999994,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.585316792488379,
+      "best_fixed_dc_objective": 2256.6789398999995,
+      "best_fixed_dc_relative_improvement": 2.015117626376286e-16,
+      "best_fixed_tap": [
+        1,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.1,
+        0.8997435897435898,
+        1.265,
+        1.265,
+        0.8997435897435898,
+        0.8997435897435898,
+        1.1,
+        1.1,
+        0.8997435897435898,
+        0.8997435897435898,
+        0.8997435897435898,
+        0.8997435897435898,
+        0.8997435897435898,
+        0.8997435897435898
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "0585b6b4d8598842674063109d2e4f099f817a4bbb83bb6ada439e9e0fc348b8",
+      "family_id": "upper_return",
+      "load_scale": 1.1,
+      "profile_id": "upper_return__structured_target00_scale1.1000_amp0.1500",
+      "redistribution_amplitude": 0.15,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2256.6789399,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.9321959631461699,
+      "best_fixed_dc_objective": 2256.6789399,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        -3,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.1,
+        0.6994871794871795,
+        1.4300000000000002,
+        1.4300000000000002,
+        0.6994871794871795,
+        0.6994871794871795,
+        1.1,
+        1.1,
+        0.6994871794871795,
+        0.6994871794871795,
+        0.6994871794871795,
+        0.6994871794871795,
+        0.6994871794871795,
+        0.6994871794871795
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "614fc702dfa87bbe8e66c8db8e00999b61ffd93d01caddbad4b09a5e0b6cc99d",
+      "family_id": "upper_return",
+      "load_scale": 1.1,
+      "profile_id": "upper_return__structured_target00_scale1.1000_amp0.3000",
+      "redistribution_amplitude": 0.3,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2256.6789399,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7116892078589878,
+      "best_fixed_dc_objective": 2256.678939899999,
+      "best_fixed_dc_relative_improvement": 6.045352879128857e-16,
+      "best_fixed_tap": [
+        3,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.1,
+        0.4992307692307693,
+        1.595,
+        1.595,
+        0.4992307692307693,
+        0.4992307692307693,
+        1.1,
+        1.1,
+        0.4992307692307693,
+        0.4992307692307693,
+        0.4992307692307693,
+        0.4992307692307693,
+        0.4992307692307693,
+        0.4992307692307693
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "2ddb2db426fb40b52df9177f8ff00da834c5572efca37d0e33b2a710a30d4d6c",
+      "family_id": "upper_return",
+      "load_scale": 1.1,
+      "profile_id": "upper_return__structured_target00_scale1.1000_amp0.4500",
+      "redistribution_amplitude": 0.45,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2256.6789399000004,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.8229349769010409,
+      "best_fixed_dc_objective": 2256.6789398999995,
+      "best_fixed_dc_relative_improvement": 2.015117626376286e-16,
+      "best_fixed_tap": [
+        -2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.1,
+        0.2989743589743589,
+        1.7600000000000002,
+        1.7600000000000002,
+        0.2989743589743589,
+        0.2989743589743589,
+        1.1,
+        1.1,
+        0.2989743589743589,
+        0.2989743589743589,
+        0.2989743589743589,
+        0.2989743589743589,
+        0.2989743589743589,
+        0.2989743589743589
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "d294dd43a65a5257f8a3b53c1a878f7b3982c2e1c008d465b54a89bb63dce4fe",
+      "family_id": "upper_return",
+      "load_scale": 1.1,
+      "profile_id": "upper_return__structured_target00_scale1.1000_amp0.6000",
+      "redistribution_amplitude": 0.6,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2256.6789399,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7546060424451871,
+      "best_fixed_dc_objective": 2256.6789399,
+      "best_fixed_dc_relative_improvement": 2.0151176263762857e-16,
+      "best_fixed_tap": [
+        -1,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.1,
+        0.09871794871794874,
+        1.9250000000000003,
+        1.9250000000000003,
+        0.09871794871794874,
+        0.09871794871794874,
+        1.1,
+        1.1,
+        0.09871794871794874,
+        0.09871794871794874,
+        0.09871794871794874,
+        0.09871794871794874,
+        0.09871794871794874,
+        0.09871794871794874
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "903f4c8deede9e48691fb7347583e9c54542a0eedb1df078430264e48138763c",
+      "family_id": "upper_return",
+      "load_scale": 1.1,
+      "profile_id": "upper_return__structured_target00_scale1.1000_amp0.7500",
+      "redistribution_amplitude": 0.75,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2256.6789399000004,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.6512372529697779,
+      "best_fixed_dc_objective": 2461.831570799999,
+      "best_fixed_dc_relative_improvement": 1.8471911575115957e-16,
+      "best_fixed_tap": [
+        2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.2,
+        0.9815384615384615,
+        1.38,
+        1.38,
+        0.9815384615384615,
+        0.9815384615384615,
+        1.2,
+        1.2,
+        0.9815384615384615,
+        0.9815384615384615,
+        0.9815384615384615,
+        0.9815384615384615,
+        0.9815384615384615,
+        0.9815384615384615
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "4cb4549d8bb46f871eb7e53a6f58954a67fa1f91d39eb0aff61400b266071266",
+      "family_id": "upper_return",
+      "load_scale": 1.2,
+      "profile_id": "upper_return__structured_target00_scale1.2000_amp0.1500",
+      "redistribution_amplitude": 0.15,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2461.8315707999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.6910846559288765,
+      "best_fixed_dc_objective": 2461.831570799999,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        1,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.2,
+        0.763076923076923,
+        1.56,
+        1.56,
+        0.763076923076923,
+        0.763076923076923,
+        1.2,
+        1.2,
+        0.763076923076923,
+        0.763076923076923,
+        0.763076923076923,
+        0.763076923076923,
+        0.763076923076923,
+        0.763076923076923
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "5d96b654c7b69921dc31bc34120e6a863b8c2514c370ed8d7275d58abb5e392d",
+      "family_id": "upper_return",
+      "load_scale": 1.2,
+      "profile_id": "upper_return__structured_target00_scale1.2000_amp0.3000",
+      "redistribution_amplitude": 0.3,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2461.831570799999,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7587505858161115,
+      "best_fixed_dc_objective": 2461.8315707999996,
+      "best_fixed_dc_relative_improvement": 1.8471911575115955e-16,
+      "best_fixed_tap": [
+        2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.2,
+        0.5446153846153846,
+        1.74,
+        1.74,
+        0.5446153846153846,
+        0.5446153846153846,
+        1.2,
+        1.2,
+        0.5446153846153846,
+        0.5446153846153846,
+        0.5446153846153846,
+        0.5446153846153846,
+        0.5446153846153846,
+        0.5446153846153846
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "502648124f031528d1a315ef120ae78c2dda01fc63c59a4e2d54acf7bbf42cab",
+      "family_id": "upper_return",
+      "load_scale": 1.2,
+      "profile_id": "upper_return__structured_target00_scale1.2000_amp0.4500",
+      "redistribution_amplitude": 0.45,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2461.8315708,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.8681443060955516,
+      "best_fixed_dc_objective": 2461.831570799999,
+      "best_fixed_dc_relative_improvement": 3.694382315023191e-16,
+      "best_fixed_tap": [
+        6,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.2,
+        0.32615384615384607,
+        1.92,
+        1.92,
+        0.32615384615384607,
+        0.32615384615384607,
+        1.2,
+        1.2,
+        0.32615384615384607,
+        0.32615384615384607,
+        0.32615384615384607,
+        0.32615384615384607,
+        0.32615384615384607,
+        0.32615384615384607
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "9155eebb7d0d6adcd0e58d594e63e887e242870ec29fb88f166459385faf2784",
+      "family_id": "upper_return",
+      "load_scale": 1.2,
+      "profile_id": "upper_return__structured_target00_scale1.2000_amp0.6000",
+      "redistribution_amplitude": 0.6,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2461.8315708,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.8384453917343087,
+      "best_fixed_dc_objective": 2461.8315707999996,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        0,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.2,
+        0.10769230769230771,
+        2.1,
+        2.1,
+        0.10769230769230771,
+        0.10769230769230771,
+        1.2,
+        1.2,
+        0.10769230769230771,
+        0.10769230769230771,
+        0.10769230769230771,
+        0.10769230769230771,
+        0.10769230769230771,
+        0.10769230769230771
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "706431f7d4019cfbce40178353106dd17b07b4954da2188b01f70186b8f652cb",
+      "family_id": "upper_return",
+      "load_scale": 1.2,
+      "profile_id": "upper_return__structured_target00_scale1.2000_amp0.7500",
+      "redistribution_amplitude": 0.75,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2461.8315707999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7588855038433819,
+      "best_fixed_dc_objective": 2666.9842016999987,
+      "best_fixed_dc_relative_improvement": 1.705099530010704e-16,
+      "best_fixed_tap": [
+        6,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.3,
+        1.0633333333333332,
+        1.4949999999999999,
+        1.4949999999999999,
+        1.0633333333333332,
+        1.0633333333333332,
+        1.3,
+        1.3,
+        1.0633333333333332,
+        1.0633333333333332,
+        1.0633333333333332,
+        1.0633333333333332,
+        1.0633333333333332,
+        1.0633333333333332
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "132b8deb405b29f674c36bccac295d15c718cca33854614b3207c516ec25efa4",
+      "family_id": "upper_return",
+      "load_scale": 1.3,
+      "profile_id": "upper_return__structured_target00_scale1.3000_amp0.1500",
+      "redistribution_amplitude": 0.15,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2666.984201699999,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.7614848386122064,
+      "best_fixed_dc_objective": 2666.984201699999,
+      "best_fixed_dc_relative_improvement": 1.7050995300107036e-16,
+      "best_fixed_tap": [
+        2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.3,
+        0.8266666666666667,
+        1.6900000000000002,
+        1.6900000000000002,
+        0.8266666666666667,
+        0.8266666666666667,
+        1.3,
+        1.3,
+        0.8266666666666667,
+        0.8266666666666667,
+        0.8266666666666667,
+        0.8266666666666667,
+        0.8266666666666667,
+        0.8266666666666667
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "080606d3dff20810de770513b69a53e198fa1a7ede327e071f42e0deec6f0eac",
+      "family_id": "upper_return",
+      "load_scale": 1.3,
+      "profile_id": "upper_return__structured_target00_scale1.3000_amp0.3000",
+      "redistribution_amplitude": 0.3,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2666.9842016999996,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.8614490176295085,
+      "best_fixed_dc_objective": 2666.9842016999987,
+      "best_fixed_dc_relative_improvement": 1.705099530010704e-16,
+      "best_fixed_tap": [
+        5,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.3,
+        0.5900000000000001,
+        1.885,
+        1.885,
+        0.5900000000000001,
+        0.5900000000000001,
+        1.3,
+        1.3,
+        0.5900000000000001,
+        0.5900000000000001,
+        0.5900000000000001,
+        0.5900000000000001,
+        0.5900000000000001,
+        0.5900000000000001
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "a2a9b01a9603a228c72e0bb23efab420bf809ba27f91980d97a49b4b6cb439c3",
+      "family_id": "upper_return",
+      "load_scale": 1.3,
+      "profile_id": "upper_return__structured_target00_scale1.3000_amp0.4500",
+      "redistribution_amplitude": 0.45,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2666.984201699999,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.8640483523983324,
+      "best_fixed_dc_objective": 2666.984201699999,
+      "best_fixed_dc_relative_improvement": 0.0,
+      "best_fixed_tap": [
+        1,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.3,
+        0.3533333333333332,
+        2.08,
+        2.08,
+        0.3533333333333332,
+        0.3533333333333332,
+        1.3,
+        1.3,
+        0.3533333333333332,
+        0.3533333333333332,
+        0.3533333333333332,
+        0.3533333333333332,
+        0.3533333333333332,
+        0.3533333333333332
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "2e27c5f742126d3f08b7e8692d4bb7a95858ee0b43cca2aba6df445184ee1726",
+      "family_id": "upper_return",
+      "load_scale": 1.3,
+      "profile_id": "upper_return__structured_target00_scale1.3000_amp0.6000",
+      "redistribution_amplitude": 0.6,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2666.984201699999,
+      "zero_dc_status": "OPTIMAL"
+    },
+    {
+      "best_fixed_dc_maximum_loading_ratio": 0.9361940044874982,
+      "best_fixed_dc_objective": 2666.9842016999987,
+      "best_fixed_dc_relative_improvement": 1.705099530010704e-16,
+      "best_fixed_tap": [
+        2,
+        6,
+        6
+      ],
+      "bus_load_multipliers": [
+        1.3,
+        0.11666666666666668,
+        2.275,
+        2.275,
+        0.11666666666666668,
+        0.11666666666666668,
+        1.3,
+        1.3,
+        0.11666666666666668,
+        0.11666666666666668,
+        0.11666666666666668,
+        0.11666666666666668,
+        0.11666666666666668,
+        0.11666666666666668
+      ],
+      "dc_admission_mode": "NO_DC_ADMISSION",
+      "dc_admission_pass": false,
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "factor_sha256": "5fe69d1a8c5945eec5a8bb42264a87fb557f87c66edff727abda5b4bd98ebc33",
+      "family_id": "upper_return",
+      "load_scale": 1.3,
+      "profile_id": "upper_return__structured_target00_scale1.3000_amp0.7500",
+      "redistribution_amplitude": 0.75,
+      "target_bus_ids": [
+        3,
+        4
+      ],
+      "zero_dc_objective": 2666.984201699999,
+      "zero_dc_status": "OPTIMAL"
+    }
+  ],
+  "dc_solve_count": 770,
+  "information_firewall": {
+    "allowed_formal_payload_after_go": [
+      "selected branch indices",
+      "selected TRAIN factor row as a jitter anchor",
+      "factorized 13-position domains",
+      "unchanged V4 algorithm settings"
+    ],
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "dc_truth_may_select_training_factors": true,
+    "forbidden_future_master_payload": [
+      "DC coordinate taps",
+      "root-ranked tap vectors",
+      "DC or AC objectives and bounds",
+      "AC states or warm starts",
+      "root ordering",
+      "training cuts or dual rows"
+    ],
+    "formal_scenario_generated": false,
+    "master_called": false,
+    "root_or_ac_truth_may_enter_future_master": false
+  },
+  "master_called": false,
+  "original_ac_call_count": 0,
+  "physical_scope": {
+    "cycle_projection_minimum_singular_value": 0.6125452801330638,
+    "cycle_projection_rank": 3,
+    "exact_zero_tap_infeasibility_allowed": true,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "line_parameters_changed": false,
+    "model_or_solver_architecture_changed": false,
+    "network": "pglib_opf_case14_ieee",
+    "network_topology_changed": false,
+    "pst_branch_endpoints": [
+      [
+        1,
+        5
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        6,
+        13
+      ]
+    ],
+    "pst_branch_indices": [
+      1,
+      8,
+      12
+    ],
+    "pst_direct_cost": 0.0,
+    "selector_device_count": 3,
+    "zero_tap_feasibility_required": false
+  },
+  "preregistration": "experiments/case14_pst3_13tap_source_loop_pressure_preregistration.json",
+  "preregistration_sha256": "2a89019ba183643af264611d053137d54cc2cc5d860ca0d36fe761cb55d74204",
+  "pressure_families": [
+    {
+      "downstream_fixed_taps": [
+        -6,
+        -6
+      ],
+      "family_id": "lower_import",
+      "load_scales": [
+        0.9,
+        1.0,
+        1.1,
+        1.2,
+        1.3
+      ],
+      "physical_role": "Increase lower-network demand and admit negative phase forcing from buses 4 and 6 toward buses 9 and 13.",
+      "profile_count": 30,
+      "redistribution_amplitudes": [
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0
+      ],
+      "target_bus_ids": [
+        9,
+        13,
+        14
+      ]
+    },
+    {
+      "downstream_fixed_taps": [
+        6,
+        6
+      ],
+      "family_id": "upper_return",
+      "load_scales": [
+        0.9,
+        1.0,
+        1.1,
+        1.2,
+        1.3
+      ],
+      "physical_role": "Move demand back into the upper mesh and admit positive phase forcing that reduces lower-loop transfer.",
+      "profile_count": 25,
+      "redistribution_amplitudes": [
+        0.15,
+        0.3,
+        0.45,
+        0.6,
+        0.75
+      ],
+      "target_bus_ids": [
+        3,
+        4
+      ]
+    }
+  ],
+  "profile_records": [],
+  "pst": {
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 2197,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 39,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Can a full-rank source-loop placement and a physically directed upper/lower load transfer turn the previously observed broad root/AC overlap into either certified five-percent value or exact-zero-infeasible restoration while retaining a materially tighter strict root?",
+  "retained_dc_profiles": [],
+  "schema_version": "case14_pst3_13tap_source_loop_pressure_training_v1",
+  "screen_result": "NO_GO",
+  "selected_profile": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "strict_root_count": 0,
+  "wall_seconds": 0.44407449988648295,
+  "worker_failure_count": 0
+}

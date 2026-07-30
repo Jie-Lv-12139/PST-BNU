@@ -10735,3 +10735,25 @@ large run for a valid decomposition.
   No DC/root/AC tap, objective, state, bound, cut, dual row, or warm start may
   enter M. Preregistration/runner SHA-256 values are
   `2a89019b...74204` and `620b7632...6eb87`.
+
+## 2026-07-31 Case14 Source-Loop Pressure Result
+
+- The complete registered DC stage finishes in `0.444 s` after exactly 770
+  LPs. No factor reaches DC admission, so the runner correctly opens zero
+  Clarabel roots and zero original-AC calls.
+- Fifty of 55 zero-tap DC rows are feasible. Across all of them, the best
+  fixed-PST relative improvement is at most `6.05e-16`, numerical zero.
+  Five rows have infeasible zero, but none has a feasible fixed-PST
+  coordinate point. Thus neither value nor restoration exists in the frozen
+  pressure box.
+- The structural explanation is explicit: the maximum registered scale
+  `1.30` keeps total DC demand just below the `340 MW` capacity of the cheap
+  bus-1 generator (`340/259 = 1.31274`). With no losses in the screening
+  model, the expensive bus-2 unit need not be displaced, so a phase shift
+  cannot create generation-cost value even when branch loading reaches
+  `98.35%`.
+- Status is `PARTIAL / NO_GO`; no root, AC, formal scenario, M, B2, or
+  finalizer is authorized from this artifact. One bounded DC-only extension
+  immediately above the known generator-capacity threshold is scientifically
+  admissible; it changes the load regime rather than weakening a gate.
+  Result SHA-256 is `d8ddcf32...74715`.
