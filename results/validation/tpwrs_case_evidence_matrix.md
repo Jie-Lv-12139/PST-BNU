@@ -47,6 +47,18 @@ oracle is never promoted to end-to-end closure.
    not part of the proposed strict closure. It should remain visibly partial
    rather than drive another engineering detour.
 
+**Current compute decision.** No further heavy case has a positive
+solver-backed prior. The remaining candidates fail before the expensive
+stage for different reasons: case57 lacks confirmed far-tap AC value,
+RTS-24 fails the unchanged strict root, case39 fails original-AC admission,
+case14 fails four-PST cross-tap migration, and case118 fails the complete
+interaction root or the declared final-gap gate. A new heavy M run is
+admissible only after one independently defined case passes both a
+firewalled original-AC far-value gate and the unchanged factorized conic-root
+gate. No current frozen candidate satisfies that conjunction. The
+acceptance-oriented next step is therefore claim/integrity review, not a
+longer trajectory or another load interpolation.
+
 The first scale-isolation gate on official case118 used four cycle PSTs and
 three sparse levels `{-6,0,6}`. All 13 factorized root cuts passed the
 existing absolute-or-relative dual rule, with maximum relative gap

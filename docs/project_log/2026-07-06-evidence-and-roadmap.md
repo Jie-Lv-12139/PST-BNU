@@ -10133,3 +10133,37 @@ large run for a valid decomposition.
   `PASS_FROZEN_ARTIFACT_INTEGRITY` with all eight checks true; the immutable
   V1 release manifest remains a historical freeze while E15--E17 in the
   asset register record post-freeze evidence.
+
+## 2026-07-30 Case14 Causal Boundary Elevated into Main Results
+
+- The manuscript now states explicitly what the revised case14 experiment
+  contributes beyond the positive case30 closure and the partial case118
+  scale row. The fixed physical/root gate rules out a poor far-tap design and
+  invalid conic roots; the paired M trajectories then separate
+  feasible-island discovery from cross-tap lower-bound migration.
+- The two immutable trajectory rows are included in the main boundary table:
+  the zero-infeasible pair touches 236 vectors without an incumbent or CGLP,
+  while the retained fresh scenario restores strict/integrated/AC PASS and
+  58 CGLPs after six combined touches but remains at a `30.861%` interval.
+  Both remain visibly `PARTIAL`.
+- The same causal statement is synchronized in the contribution list,
+  limitations, and conclusion. The compact integration preserves the
+  12-page manuscript; visual inspection of pages 9--11 shows no clipping,
+  overlap, or unreadable table content, and the log has no overfull box,
+  undefined reference, or undefined citation.
+
+## 2026-07-30 Post-Case14 Compute Decision
+
+- The case inventory was re-audited before authorizing another experiment.
+  There is no remaining candidate with both required pieces of positive
+  prior: an independently screened original-AC far-tap mechanism and an
+  unchanged factorized conic root.
+- The failure modes are already localized rather than merely underfunded:
+  case57 fails confirmed far-tap AC value, RTS-24 fails its strict root,
+  case39 fails original-AC admission, case14 fails four-PST cross-tap
+  migration, and case118 fails the complete interaction root or final gap.
+- Consequently no heavy M, B2, finalizer, longer trajectory, or additional
+  interpolation is authorized. A future case may enter only after passing
+  both cheap gates without sending screened tap truth into M. Until then,
+  claim/integrity review has higher expected publication value than more
+  solver time.
