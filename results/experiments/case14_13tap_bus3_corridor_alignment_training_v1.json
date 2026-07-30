@@ -1,0 +1,1611 @@
+{
+  "authorization": "A PASS authorizes only a separately preregistered held-out factor-only formal scenario and unchanged original-AC/order-two gate. No training tap, rank, objective, bound, state, or cut may enter M.",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "dc_records": [
+    {
+      "bus_load_multipliers": [
+        1.1,
+        0.9900000000000001,
+        1.2924416135881105,
+        0.9900000000000001,
+        0.9900000000000001,
+        0.9900000000000001,
+        1.1,
+        1.1,
+        0.9900000000000001,
+        0.9900000000000001,
+        0.9900000000000001,
+        0.9900000000000001,
+        0.9900000000000001,
+        0.9900000000000001
+      ],
+      "dc_root_face_benefit": -2.0151176263762857e-16,
+      "profile_name": "bus3_corridor_s1.10_r0.10",
+      "root_face_dc": {
+        "balance_residual_mw": 9.592326932761353e-14,
+        "generation_mw": [
+          284.9000000000001,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.9769636703634826,
+        "objective": 2256.678939900001,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            -14.999999999999998
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      },
+      "total_scale": 1.1,
+      "transfer_share": 0.1,
+      "zero_dc": {
+        "balance_residual_mw": 2.2737367544323206e-13,
+        "generation_mw": [
+          284.90000000000003,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.6569229212785558,
+        "objective": 2256.6789399000004,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.1,
+        0.8800000000000001,
+        1.484883227176221,
+        0.8800000000000001,
+        0.8800000000000001,
+        0.8800000000000001,
+        1.1,
+        1.1,
+        0.8800000000000001,
+        0.8800000000000001,
+        0.8800000000000001,
+        0.8800000000000001,
+        0.8800000000000001,
+        0.8800000000000001
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.10_r0.20",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.1,
+      "transfer_share": 0.2,
+      "zero_dc": {
+        "balance_residual_mw": 1.4566126083082054e-13,
+        "generation_mw": [
+          284.9,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.646621433947482,
+        "objective": 2256.6789399,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.1,
+        0.77,
+        1.6773248407643313,
+        0.77,
+        0.77,
+        0.77,
+        1.1,
+        1.1,
+        0.77,
+        0.77,
+        0.77,
+        0.77,
+        0.77,
+        0.77
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.10_r0.30",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.1,
+      "transfer_share": 0.3,
+      "zero_dc": {
+        "balance_residual_mw": 8.881784197001252e-14,
+        "generation_mw": [
+          284.8999999999999,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.67958340303941,
+        "objective": 2256.6789398999995,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.1,
+        0.66,
+        1.8697664543524415,
+        0.66,
+        0.66,
+        0.66,
+        1.1,
+        1.1,
+        0.66,
+        0.66,
+        0.66,
+        0.66,
+        0.66,
+        0.66
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.10_r0.40",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.1,
+      "transfer_share": 0.4,
+      "zero_dc": {
+        "balance_residual_mw": 1.509903313490213e-13,
+        "generation_mw": [
+          284.9,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.7318291297294125,
+        "objective": 2256.6789399,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.1,
+        0.55,
+        2.062208067940552,
+        0.55,
+        0.55,
+        0.55,
+        1.1,
+        1.1,
+        0.55,
+        0.55,
+        0.55,
+        0.55,
+        0.55,
+        0.55
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.10_r0.50",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.1,
+      "transfer_share": 0.5,
+      "zero_dc": {
+        "balance_residual_mw": 7.815970093361102e-14,
+        "generation_mw": [
+          284.9,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.7840748564194143,
+        "objective": 2256.6789399,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.2,
+        1.08,
+        1.409936305732484,
+        1.08,
+        1.08,
+        1.08,
+        1.2,
+        1.2,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08,
+        1.08
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.20_r0.10",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.2,
+      "transfer_share": 0.1,
+      "zero_dc": {
+        "balance_residual_mw": 1.438849039914203e-13,
+        "generation_mw": [
+          310.79999999999995,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.7166431868493334,
+        "objective": 2461.8315707999996,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.2,
+        0.96,
+        1.619872611464968,
+        0.96,
+        0.96,
+        0.96,
+        1.2,
+        1.2,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.20_r0.20",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.2,
+      "transfer_share": 0.2,
+      "zero_dc": {
+        "balance_residual_mw": 1.4921397450962104e-13,
+        "generation_mw": [
+          310.79999999999995,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.7054052006699804,
+        "objective": 2461.8315707999996,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.2,
+        0.84,
+        1.829808917197452,
+        0.84,
+        0.84,
+        0.84,
+        1.2,
+        1.2,
+        0.84,
+        0.84,
+        0.84,
+        0.84,
+        0.84,
+        0.84
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.20_r0.30",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.2,
+      "transfer_share": 0.3,
+      "zero_dc": {
+        "balance_residual_mw": 1.1368683772161603e-13,
+        "generation_mw": [
+          310.79999999999995,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.7413637124066291,
+        "objective": 2461.8315707999996,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.2,
+        0.72,
+        2.039745222929936,
+        0.72,
+        0.72,
+        0.72,
+        1.2,
+        1.2,
+        0.72,
+        0.72,
+        0.72,
+        0.72,
+        0.72,
+        0.72
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.20_r0.40",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.2,
+      "transfer_share": 0.4,
+      "zero_dc": {
+        "balance_residual_mw": 1.318944953254686e-13,
+        "generation_mw": [
+          310.8,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.7983590506139046,
+        "objective": 2461.8315708,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.2,
+        0.6,
+        2.24968152866242,
+        0.6,
+        0.6,
+        0.6,
+        1.2,
+        1.2,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6,
+        0.6
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.20_r0.50",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.2,
+      "transfer_share": 0.5,
+      "zero_dc": {
+        "balance_residual_mw": 2.615685446016869e-13,
+        "generation_mw": [
+          310.7999999999999,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.855354388821179,
+        "objective": 2461.831570799999,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.3,
+        1.1700000000000002,
+        1.5274309978768577,
+        1.1700000000000002,
+        1.1700000000000002,
+        1.1700000000000002,
+        1.3,
+        1.3,
+        1.1700000000000002,
+        1.1700000000000002,
+        1.1700000000000002,
+        1.1700000000000002,
+        1.1700000000000002,
+        1.1700000000000002
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.30_r0.10",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.3,
+      "transfer_share": 0.1,
+      "zero_dc": {
+        "balance_residual_mw": 8.704148513061227e-14,
+        "generation_mw": [
+          336.69999999999993,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.776363452420111,
+        "objective": 2666.984201699999,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.3,
+        1.04,
+        1.7548619957537155,
+        1.04,
+        1.04,
+        1.04,
+        1.3,
+        1.3,
+        1.04,
+        1.04,
+        1.04,
+        1.04,
+        1.04,
+        1.04
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.30_r0.20",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.3,
+      "transfer_share": 0.2,
+      "zero_dc": {
+        "balance_residual_mw": 1.8429702208777599e-13,
+        "generation_mw": [
+          336.7,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.7641889673924787,
+        "objective": 2666.9842016999996,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.3,
+        0.9099999999999999,
+        1.982292993630573,
+        0.9099999999999999,
+        0.9099999999999999,
+        0.9099999999999999,
+        1.3,
+        1.3,
+        0.9099999999999999,
+        0.9099999999999999,
+        0.9099999999999999,
+        0.9099999999999999,
+        0.9099999999999999,
+        0.9099999999999999
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.30_r0.30",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.3,
+      "transfer_share": 0.3,
+      "zero_dc": {
+        "balance_residual_mw": 1.163513729807164e-13,
+        "generation_mw": [
+          336.69999999999993,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.8031440217738484,
+        "objective": 2666.984201699999,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.3,
+        0.78,
+        2.2097239915074307,
+        0.78,
+        0.78,
+        0.78,
+        1.3,
+        1.3,
+        0.78,
+        0.78,
+        0.78,
+        0.78,
+        0.78,
+        0.78
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.30_r0.40",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.3,
+      "transfer_share": 0.4,
+      "zero_dc": {
+        "balance_residual_mw": 1.0658141036401503e-13,
+        "generation_mw": [
+          336.7,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.8648889714983962,
+        "objective": 2666.9842016999996,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.3,
+        0.65,
+        2.4371549893842888,
+        0.65,
+        0.65,
+        0.65,
+        1.3,
+        1.3,
+        0.65,
+        0.65,
+        0.65,
+        0.65,
+        0.65,
+        0.65
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.30_r0.50",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.3,
+      "transfer_share": 0.5,
+      "zero_dc": {
+        "balance_residual_mw": 8.704148513061227e-14,
+        "generation_mw": [
+          336.7,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.9266339212229443,
+        "objective": 2666.9842016999996,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.4,
+        1.26,
+        1.6449256900212312,
+        1.26,
+        1.26,
+        1.26,
+        1.4,
+        1.4,
+        1.26,
+        1.26,
+        1.26,
+        1.26,
+        1.26,
+        1.26
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.40_r0.10",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.4,
+      "transfer_share": 0.1,
+      "zero_dc": {
+        "balance_residual_mw": 1.8474111129762605e-13,
+        "generation_mw": [
+          340.0,
+          22.59999999999989,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.8074838858139664,
+        "objective": 3219.0139043999975,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.4,
+        1.1199999999999999,
+        1.8898513800424626,
+        1.1199999999999999,
+        1.1199999999999999,
+        1.1199999999999999,
+        1.4,
+        1.4,
+        1.1199999999999999,
+        1.1199999999999999,
+        1.1199999999999999,
+        1.1199999999999999,
+        1.1199999999999999,
+        1.1199999999999999
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.40_r0.20",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.4,
+      "transfer_share": 0.2,
+      "zero_dc": {
+        "balance_residual_mw": 3.2507330161024584e-13,
+        "generation_mw": [
+          340.0,
+          22.599999999999913,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.8026925876505593,
+        "objective": 3219.013904399998,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.4,
+        0.9799999999999999,
+        2.134777070063694,
+        0.9799999999999999,
+        0.9799999999999999,
+        0.9799999999999999,
+        1.4,
+        1.4,
+        0.9799999999999999,
+        0.9799999999999999,
+        0.9799999999999999,
+        0.9799999999999999,
+        0.9799999999999999,
+        0.9799999999999999
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.40_r0.30",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.4,
+      "transfer_share": 0.3,
+      "zero_dc": {
+        "balance_residual_mw": 1.1191048088221578e-13,
+        "generation_mw": [
+          340.0,
+          22.599999999999845,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.8691871488923802,
+        "objective": 3219.0139043999966,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.4,
+        0.84,
+        2.379702760084925,
+        0.84,
+        0.84,
+        0.84,
+        1.4,
+        1.4,
+        0.84,
+        0.84,
+        0.84,
+        0.84,
+        0.84,
+        0.84
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.40_r0.40",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.4,
+      "transfer_share": 0.4,
+      "zero_dc": {
+        "balance_residual_mw": 8.881784197001252e-14,
+        "generation_mw": [
+          340.0,
+          22.599999999999753,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.9356817101342011,
+        "objective": 3219.0139043999943,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.4,
+        0.7,
+        2.6246284501061568,
+        0.7,
+        0.7,
+        0.7,
+        1.4,
+        1.4,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7,
+        0.7
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.40_r0.50",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.4,
+      "transfer_share": 0.5,
+      "zero_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.5,
+        1.35,
+        1.762420382165605,
+        1.35,
+        1.35,
+        1.35,
+        1.5,
+        1.5,
+        1.35,
+        1.35,
+        1.35,
+        1.35,
+        1.35,
+        1.35
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.50_r0.10",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.5,
+      "transfer_share": 0.1,
+      "zero_dc": {
+        "balance_residual_mw": 2.5579538487363607e-13,
+        "generation_mw": [
+          340.0,
+          48.49999999999987,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.8344282375182711,
+        "objective": 3821.693798999997,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.5,
+        1.2000000000000002,
+        2.02484076433121,
+        1.2000000000000002,
+        1.2000000000000002,
+        1.2000000000000002,
+        1.5,
+        1.5,
+        1.2000000000000002,
+        1.2000000000000002,
+        1.2000000000000002,
+        1.2000000000000002,
+        1.2000000000000002,
+        1.2000000000000002
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.50_r0.20",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.5,
+      "transfer_share": 0.2,
+      "zero_dc": {
+        "balance_residual_mw": 2.9665159217984183e-13,
+        "generation_mw": [
+          340.0,
+          48.499999999999815,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.8646085500916117,
+        "objective": 3821.693798999996,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.5,
+        1.0499999999999998,
+        2.287261146496815,
+        1.0499999999999998,
+        1.0499999999999998,
+        1.0499999999999998,
+        1.5,
+        1.5,
+        1.0499999999999998,
+        1.0499999999999998,
+        1.0499999999999998,
+        1.0499999999999998,
+        1.0499999999999998,
+        1.0499999999999998
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.50_r0.30",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.5,
+      "transfer_share": 0.3,
+      "zero_dc": {
+        "balance_residual_mw": 2.1538326677728037e-13,
+        "generation_mw": [
+          340.0,
+          48.49999999999988,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "maximum_loading_ratio": 0.9358527228507055,
+        "objective": 3821.6937989999974,
+        "pst_shift_deg": [
+          [
+            0,
+            0.0
+          ],
+          [
+            1,
+            0.0
+          ],
+          [
+            2,
+            0.0
+          ],
+          [
+            7,
+            0.0
+          ]
+        ],
+        "status": "OPTIMAL"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.5,
+        0.8999999999999999,
+        2.54968152866242,
+        0.8999999999999999,
+        0.8999999999999999,
+        0.8999999999999999,
+        1.5,
+        1.5,
+        0.8999999999999999,
+        0.8999999999999999,
+        0.8999999999999999,
+        0.8999999999999999,
+        0.8999999999999999,
+        0.8999999999999999
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.50_r0.40",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.5,
+      "transfer_share": 0.4,
+      "zero_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      }
+    },
+    {
+      "bus_load_multipliers": [
+        1.5,
+        0.75,
+        2.812101910828025,
+        0.75,
+        0.75,
+        0.75,
+        1.5,
+        1.5,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75,
+        0.75
+      ],
+      "dc_root_face_benefit": null,
+      "profile_name": "bus3_corridor_s1.50_r0.50",
+      "root_face_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      },
+      "total_scale": 1.5,
+      "transfer_share": 0.5,
+      "zero_dc": {
+        "balance_residual_mw": null,
+        "generation_mw": [],
+        "maximum_loading_ratio": null,
+        "objective": null,
+        "pst_shift_deg": [],
+        "status": "INFEASIBLE"
+      }
+    }
+  ],
+  "dc_selected_profiles": [],
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "root_ranking_reads_ac_truth": false,
+    "screened_profile_tap_rank_objective_bound_state_or_cut_may_enter_future_master": false,
+    "training_only": true
+  },
+  "noncartesian_check": {
+    "analytical_size": 28561,
+    "cartesian_domain_materialized": false,
+    "maximum_dc_solves": 50,
+    "maximum_original_ac_calls": 76,
+    "maximum_root_anchor_solves": 212
+  },
+  "physical_scope": {
+    "active_load_before_total_scale_preserved": true,
+    "exact_zero_infeasibility_allowed": true,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "line_parameters_changed": false,
+    "model_or_solver_architecture_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "same_bus_multiplier_applied_to_active_and_reactive_load": true,
+    "timeout_or_missing_incumbent_counts_as_infeasible": false,
+    "zero_tap_feasibility_required": false
+  },
+  "preregistration": "experiments/case14_13tap_bus3_corridor_alignment_preregistration.json",
+  "preregistration_sha256": "25b3ff74a8dcb5e8caf589c2cb7722d9d655315e31d4b853f8ced77ea2edba0d",
+  "profile_assessments": [],
+  "pst": {
+    "all_branches_on_cycles": true,
+    "branch_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        7
+      ]
+    ],
+    "branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "count": 4,
+    "direct_tap_cost": 0.0,
+    "inward_tap": [
+      0,
+      0,
+      -3,
+      0
+    ],
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "root_aligned_far_tap": [
+      0,
+      0,
+      -6,
+      0
+    ],
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Can a total-active-load-preserving transfer toward load-only bus 3 create a physically interpretable case14 corridor in which the unchanged perspective root's preferred branch-2 negative far phase is original-AC feasible, gives an early M incumbent, and materially outperforms a feasible zero or near tap?",
+  "schema_version": "case14_13tap_bus3_corridor_alignment_training_v1",
+  "screen_result": "NO_GO",
+  "selected_profile": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "training_grid": {
+    "donor_bus_rule": "All other buses with positive active demand.",
+    "profile_count": 25,
+    "recipient_bus_ids": [
+      3
+    ],
+    "total_scales": [
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "transfer_definition": "Move transfer_share of donor active demand to bus 3 using a common multiplier profile, then multiply every bus factor by total_scale.",
+    "transfer_shares": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ]
+  },
+  "wall_seconds": 0.03585450001992285,
+  "worker_failure_count": 0
+}

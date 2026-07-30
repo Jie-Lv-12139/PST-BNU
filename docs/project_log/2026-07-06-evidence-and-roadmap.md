@@ -10277,3 +10277,20 @@ large run for a valid decomposition.
   value. It authorizes only an independent formal scenario, not M.
 - Six focused protocol tests pass. Status remains
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Bus-3 Corridor Alignment Result
+
+- The 50 registered DC LPs finish in `0.036 s`. The root-aligned
+  `(0,0,-6,0)` face is feasible only at the least stressed profile
+  `(scale,transfer)=(1.10,0.10)`, where it reaches `97.696%` loading but has
+  no cost advantage over zero.
+- At every stronger transfer or load scale the root face is DC-infeasible.
+  All profiles with infeasible zero also have infeasible root face. Thus
+  moving demand toward bus 3 strengthens the wrong-sign saturation rather
+  than creating a restoration corridor.
+- No candidate reaches the predeclared retention stage, so zero Clarabel
+  roots and zero original-AC calls run. This is a high-value cheap NO-GO,
+  not missing downstream evidence.
+- Status is `PARTIAL / NO_GO`; no formal scenario or M is authorized. Result
+  SHA-256 is
+  `7fb44408fd866dc222c6c918ebcdefbbe74e6c1b97efdb2d81cde7e0658f5114`.

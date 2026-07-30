@@ -8061,3 +8061,18 @@ The maximum work is 50 DC LPs, 212 Clarabel anchors, and 76 original-AC
 solves. The 28,561-point tap product is not constructed. A pass releases only
 a separately preregistered held-out formal scenario and unchanged
 AC/order-two gate; it does not release M directly.
+
+The complete DC gate rejects the mechanism before any conic or AC work. Of
+25 profiles, \(k^R\) is DC feasible only at
+\((s,\tau)=(1.1,0.1)\), where its maximum loading is \(97.6964\%\) but its
+linear generation cost is identical to zero within numerical precision.
+At every stronger transfer or load scale, \(k^R\) is DC infeasible. The only
+profiles with infeasible zero also have infeasible \(k^R\). Hence the
+necessary ordering
+\[
+Q_{\mathrm{DC}}(k^R)<+\infty,\qquad
+\left[Q_{\mathrm{DC}}(0)=+\infty\ \lor\
+Q_{\mathrm{DC}}(k^R)<Q_{\mathrm{DC}}(0)\right]
+\]
+never holds. No root or original-AC call is released. The result is
+`PARTIAL / NO_GO`.
