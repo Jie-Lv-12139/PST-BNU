@@ -10167,3 +10167,29 @@ large run for a valid decomposition.
   both cheap gates without sending screened tap truth into M. Until then,
   claim/integrity review has higher expected publication value than more
   solver time.
+
+## 2026-07-30 New Case14 Zero-Admissible Root-Order Preregistration
+
+- The user reopens new case14 design with zero-tap feasibility optional.
+  Exact original-AC `INFEASIBLE` is admissible; timeout, missing incumbent,
+  and worker failure remain unresolved. Lines, generator data and costs,
+  topology, four zero-cost PSTs, 13 positions, Kocuk, Luo, cuts, and solver
+  ownership are unchanged.
+- This does not repeat the previous physical-only interpolation. That
+  trajectory touched 236 vectors without an incumbent because its feasible
+  island did not align with the actual cut-bearing master. The new
+  discriminator freezes the 32 taps ranked by the unchanged 53-cut
+  order-one perspective root before opening any AC label.
+- A 21-point interpolation between the frozen physical-zero fresh row and
+  exact-zero-infeasible anchor first locates the smallest registered
+  restoration boundary. Only that row receives the 32 root-ranked AC checks.
+  The complete bound is 75 original-AC calls and no Cartesian expansion.
+- GO requires a physical root-ranked point within the first eight, at least
+  8/32 physical ranked taps, at least two ten-degree far taps, material
+  loading, and solver-backed far-over-near ordering. It authorizes only a
+  separately preregistered held-out formal scenario and unchanged AC/order-two
+  gate. M, B2, and finalization remain forbidden at this training stage.
+- The preregistration is
+  `experiments/case14_13tap_zero_infeasible_root_order_boundary_preregistration.json`;
+  all three protocol tests pass. Status remains
+  `PARTIAL / NOT COMPLETE`.

@@ -7897,3 +7897,51 @@ counts that need not be ordered. The preregistered persistence requirement is
 the model-build count, which is exactly one and therefore passes. This
 diagnostic does not affect the `NO_GO` conclusion because both substantive
 trajectory inequalities fail.
+
+## New case14 zero-admissible root-order case screen
+
+The new case14 design does not impose finite recourse at the all-zero tap:
+\[
+\mathcal Y_F=\{y\in\mathcal Y_{13}^{4}:Q(y)<+\infty\},\qquad
+0\in\mathcal Y_F\ \text{is optional}.
+\]
+If the original-AC solve terminates exactly `INFEASIBLE`, then
+\(0\notin\mathcal Y_F\). A timeout, missing incumbent, or worker failure is
+unresolved and cannot establish this condition. With zero infeasible, no
+finite percentage improvement relative to zero is defined; the physical
+claim is feasibility restoration and certified comparison among feasible
+nonzero taps.
+
+The prior two-scenario trajectory showed that this admission rule alone is
+insufficient: 236 pointwise exclusions produced no incumbent. The new
+training discriminator therefore uses the same order-one perspective root as
+M before reading any AC label. For a deterministic load profile \(f\), let
+\(\mathcal C^{(1)}(f)\) be the 53 factorized root cuts and recursively define
+\[
+k^r=\arg\min_{k\in\mathcal Y_{13}^{4}
+ \setminus\{0,k^1,\ldots,k^{r-1}\}}
+\max\left\{\underline Q(f),\,
+ \max_{c\in\mathcal C^{(1)}(f)}c(y(k))\right\},
+\quad r=1,\ldots,32.
+\]
+This is a sequence of 32 persistent factorized-master solves, not a
+\(13^4\) tap expansion.
+
+The load family interpolates only between two previously frozen case14 rows:
+\[
+f(w)=(1-w)f_{\mathrm{fresh}}+wf_{\mathrm{anchor}},
+\qquad w\in\{0,0.05,\ldots,1\}.
+\]
+The smallest registered \(w\) after a physical-zero row for which zero is
+exactly infeasible and the frozen ten-degree sentinel remains physical is
+retained. Its root-ranked sequence must have a physical point among the first
+eight, at least eight physical points among 32, and at least two physical
+far points with \(\|k\|_\infty\ge4\). The best physical far point must beat
+every tested physical near point in solver-backed lower-versus-upper
+comparison and reach 75-percent branch loading.
+
+This is a TRAIN case-design gate only. A pass releases a separately
+preregistered held-out factor-only formal scenario and unchanged original-AC
+and order-two gates. Screened taps, ranks, objectives, bounds, states, and
+cuts cannot enter M. Kocuk, Luo, CGLP, the master, solver ownership, network
+data, costs, topology, and zero PST direct cost are unchanged.
