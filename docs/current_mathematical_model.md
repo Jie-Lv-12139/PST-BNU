@@ -8437,3 +8437,58 @@ The hash-frozen audit produces four consequences.
    feasibility on the audited factor follows from gauge equivalence. It is a
    case-design prior only; an independently frozen factor and unchanged
    Kocuk--Luo run are still required for closure.
+
+## Full-rank case14 bridge resolution
+
+The cycle-space audit changes the interpretation of case14 but introduces no
+new optimization equation. The full-rank three-PST bridge retains
+\[
+\mathcal Y_{13}^{3}=\{-6,\ldots,6\}^{3},\qquad
+\delta_d=2.5^\circ,\qquad c_{\rm PST}=0,
+\]
+and uses the same selector-affine AC recourse, perspective rows, Kocuk
+spatial nodes, leaf duals, CGLP, and Luo master. Only the physically redundant
+fourth selector is removed.
+
+The two full-rank bases contained in the restoration placement are
+\((0,2,9)\) and \((0,5,9)\). Both unchanged order-one roots are strict: their
+maximum audited dual gaps are \(1.67\times10^{-6}\) and
+\(2.33\times10^{-5}\). The gauge-equivalent sentinel \((2,-1,1)\) remains
+original-AC physical at objective \(3259.3033\), while zero is exactly
+infeasible. Nevertheless, none of the first 20 AC-blind production-master
+ranks is physical for either basis. The root fixes one selector at its
+\(-6\) extreme, whereas the physical sentinel uses \(-1\). Thus removal of
+gauge redundancy does not by itself create a usable root-to-AC handoff.
+
+A topology-only placement admission then tests genuinely different rank-three
+placements at base load. Placement \((0,8,12)\) has minimum projected singular
+value \(0.612545\), and all eight AC-blind root ranks are original-AC
+physical. This resolves the geometric-overlap question. It does not provide a
+valuable stressed case: its best ranked point \((1,6,6)\) costs
+\(2241.8765\), \(2.9290\%\) above zero, and the root-to-physical interval is
+\(50.0753\%\).
+
+Two independent pressure discriminators then separate the remaining physical
+mechanisms.
+
+1. Across 120 registered common-\(P/Q\) profiles, ideal continuous phase
+   control on all 19 eligible cycle branches changes neither the DC objective
+   nor cheap generation beyond numerical tolerances
+   (\(1.33\times10^{-15}\) and \(3.98\times10^{-13}\) MW). Hence those
+   profiles contain no replaceable active-power DC congestion for any
+   three-PST placement to preserve.
+2. The previously measured high-contrast AC-value direction is paired with
+   \((0,8,12)\) at five fixed continuation weights. All five order-one roots
+   are strict, with maximum dual gap \(4.78\times10^{-5}\), and zero is
+   original-AC physical in every row. Yet all 60 AC-blind ranked nonzero taps
+   are terminal original-AC `INFEASIBLE`; the root consistently fixes the two
+   downstream selectors near \((-6,-5)\).
+
+These are training-only `PARTIAL / NO_GO` results, not negative theorems over
+all possible case14 loads. They establish the bounded experiment-stopping
+claim needed by the current paper: within the preregistered unchanged-network
+and common-\(P/Q\) families, the active-congestion route has no value and the
+known AC-value route is root/physics disjoint. No full-rank bridge M, B2, or
+finalizer is therefore authorized. The complete three-level case14
+Kocuk--Luo results and the full-rank case30/case57 positive rows are
+unchanged.
