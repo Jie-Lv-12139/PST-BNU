@@ -8291,3 +8291,31 @@ CGLP row, final spatial certificate, independent selected-tap original AC,
 and factorized access to at most 50 percent of the 28561 analytical vectors.
 No percentage benefit relative to infeasible zero is required or reported.
 Before execution this protocol remains `PARTIAL / NOT COMPLETE`.
+
+The frozen run finds the far physical vector
+\[
+y^M=(2,-6,5,1)
+\]
+and its independent original-AC audit closes exactly at objective
+3259.3033. Strict Luo, integrated Kocuk--Luo, the final spatial branching
+certificate, 98 CGLP rows, 47 dual-backed leaves, 705 certified-infeasible
+leaves, and zero missing dual leaves all pass. The persistent master is built
+once, and combined access is only
+\[
+\frac{657}{28561}=2.3003\%.
+\]
+
+However, after 651 master iterations and 652 scenario-oracle calls the
+certified interval is
+\[
+[L_M,U_M]=[2375.6181,\ 3259.3033],
+\qquad
+\frac{U_M-L_M}{U_M}=27.1127\%.
+\]
+The row therefore fails both the two-percent gap gate and aggregate benchmark
+status. It contains 613 pointwise AC-infeasibility no-goods, versus 98 CGLP
+rows, 4240 pOBBT rows, and 53 fractional-reanchor rows; no Pareto row is
+selected. Thus the new physical case removes the missing-incumbent mechanism
+but not the weak cross-tap global-lower-bound migration mechanism. The result
+is `PARTIAL_CASE14_RESTORATION_M_NO_GO`; no B2, final aggregation, or
+four-by-thirteen closure follows.

@@ -10448,3 +10448,26 @@ large run for a valid decomposition.
   percentage benefit relative to zero. Independent B2 remains a separate
   post-M stage. Six protocol tests pass; status is
   `PARTIAL / NOT COMPLETE`.
+
+## 2026-07-30 Case14 Restoration Deterministic M Result
+
+- M selects far tap `(2,-6,5,1)`. Its independent original-AC audit is
+  physical and closes at objective `3259.303307`; strict Luo, integrated
+  Kocuk--Luo, final spatial branching, CGLP, complete dual frontier,
+  persistent master, zero worker failures, zero tap cost, and factorized
+  nonenumeration all PASS.
+- The run touches `657/28561 = 2.3003%` of analytical tap vectors, forms 98
+  CGLPs and 4240 pOBBT rows, and has 47 dual-backed plus 705
+  certified-infeasible leaves with zero missing leaves.
+- The mandatory gap fails. After 651 master iterations and 652 oracle calls,
+  the interval is `[2375.618105, 3259.303307]`, gap `27.1127%`, at the frozen
+  wall limit. Aggregate benchmark status is consequently PARTIAL.
+- The cut accounting isolates the remaining mechanism: 613 pointwise
+  infeasibility no-goods dominate, while 53 fractional reanchors and 98 CGLPs
+  do not transfer enough lower bound across unvisited taps; Pareto count is
+  zero. Case design solved the missing-incumbent/root-AC-basin problem but not
+  global cross-tap lower-bound migration.
+- Status is `PARTIAL_CASE14_RESTORATION_M_NO_GO`. The preregistered stop rule
+  forbids an unchanged retry, B2, or finalization. No zero-relative percentage
+  benefit is claimed because zero is exact infeasible. JSON/Markdown SHA-256
+  values are `5134d360...9c57b` and `43daecab...d305`.
