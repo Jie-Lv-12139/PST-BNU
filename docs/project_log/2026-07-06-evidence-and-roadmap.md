@@ -10757,3 +10757,22 @@ large run for a valid decomposition.
   immediately above the known generator-capacity threshold is scientifically
   admissible; it changes the load regime rather than weakening a gate.
   Result SHA-256 is `d8ddcf32...74715`.
+
+## 2026-07-31 Case14 Dispatch-Threshold DC Preregistration
+
+- The bounded extension is tied to an immutable network threshold rather than
+  a post-hoc objective. Official base active demand is `259 MW`; cheap bus-1
+  capacity is `340 MW`; therefore lossless DC first requires expensive
+  generation above scale `1.3127413`.
+- Five scales `1.325,...,1.425` are frozen immediately above that threshold.
+  The same source-loop placement `(1,8,12)` and the same oriented
+  lower-import/upper-return mechanisms are retained, while amplitudes are
+  reduced to avoid simply extending the known infeasible tail.
+- Exactly 50 profiles receive zero plus a 13-point source-coordinate DC
+  sweep, at most 700 LPs. The value, restoration, loading, far-tap,
+  active-device, retention, zero-cost, and non-Cartesian gates are unchanged
+  from V1.
+- This is DC-only. A GO may release a separately preregistered root/AC gate
+  on at most three retained factors; it cannot release M or transfer screened
+  taps/objectives to a master. Preregistration/runner SHA-256 values are
+  `f02f508d...bc1e1` and `3db6367f...be137`.

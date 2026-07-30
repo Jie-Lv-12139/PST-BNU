@@ -1,0 +1,118 @@
+{
+  "schema_version": "case14_pst3_13tap_dispatch_threshold_dc_preregistration_v1",
+  "status": "FROZEN_BEFORE_DC_THRESHOLD_EXTENSION",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "research_question": "Does moving the same physically directed source-loop pressure just above the cheap-generator DC capacity threshold create a nonzero generation-cost or restoration signal strong enough to justify any strict-root or original-AC computation?",
+  "scientific_rationale": {
+    "v1_no_go": "The immutable source-loop V1 screen evaluates 55 profiles and 770 DC solves. Fifty zero-tap rows are feasible, but every fixed-PST objective improvement is numerical zero; five zero-infeasible rows have no fixed-PST restoration.",
+    "structural_threshold": "Official case14 base active demand is 259 MW and the cheap bus-1 generator maximum is 340 MW, giving threshold scale 340/259 = 1.3127413127413128. V1 stops at 1.30, so its lossless DC model never needs the expensive bus-2 generator.",
+    "bounded_extension": "Freeze five scales immediately above the known capacity threshold, retain the same two oriented load-transfer mechanisms, and reduce redistribution amplitudes to avoid merely reproducing the infeasible tail.",
+    "compute_rule": "Run DC only. At most 700 LPs and source-coordinate sweeps may execute. A DC GO authorizes a separately preregistered strict-root/original-AC gate; it does not authorize AC, M, B2, a formal factor, or finalization by itself."
+  },
+  "physical_scope": {
+    "network": "pglib_opf_case14_ieee",
+    "pst_branch_indices": [1, 8, 12],
+    "pst_branch_endpoints": [[1, 5], [4, 9], [6, 13]],
+    "selector_device_count": 3,
+    "cycle_projection_rank": 3,
+    "cycle_projection_minimum_singular_value": 0.6125452801330638,
+    "base_active_demand_mw": 259.0,
+    "cheap_generator_bus": 1,
+    "cheap_generator_maximum_mw": 340.0,
+    "cheap_generator_capacity_scale": 1.3127413127413128,
+    "zero_tap_feasibility_required": false,
+    "exact_zero_tap_infeasibility_allowed": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "pst": {
+    "positions_per_pst": 13,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 2197,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "pressure_families": [
+    {
+      "family_id": "lower_import_threshold",
+      "target_bus_ids": [9, 13, 14],
+      "load_scales": [1.325, 1.35, 1.375, 1.4, 1.425],
+      "redistribution_amplitudes": [0.25, 0.5, 0.75, 1.0, 1.25],
+      "downstream_fixed_taps": [-6, -6],
+      "profile_count": 25,
+      "physical_role": "Increase lower-network demand with negative downstream phase forcing after expensive generation becomes structurally necessary."
+    },
+    {
+      "family_id": "upper_return_threshold",
+      "target_bus_ids": [3, 4],
+      "load_scales": [1.325, 1.35, 1.375, 1.4, 1.425],
+      "redistribution_amplitudes": [0.1, 0.2, 0.3, 0.4, 0.5],
+      "downstream_fixed_taps": [6, 6],
+      "profile_count": 25,
+      "physical_role": "Increase upper-mesh demand with positive downstream phase forcing after expensive generation becomes structurally necessary."
+    }
+  ],
+  "dc_stage": {
+    "solver": "SCIPY_HIGHS_LINEAR_DC_OPF",
+    "profile_count": 50,
+    "zero_solve_count_per_profile": 1,
+    "source_coordinate_values_per_profile": 13,
+    "maximum_dc_solve_count": 700,
+    "minimum_fixed_loading_ratio": 0.75,
+    "minimum_zero_feasible_relative_improvement": 0.03,
+    "zero_infeasible_restoration_allowed": true,
+    "far_tap_minimum_index": 4,
+    "minimum_active_devices": 2,
+    "retained_candidate_limit": 3,
+    "retention_rule": "Retain the strongest zero-feasible value row, the least severe zero-infeasible restoration row, and then the strongest unused passing row under the unchanged V1 deterministic ordering.",
+    "cartesian_tap_domain_may_be_expanded": false
+  },
+  "decision_gate": {
+    "go": "At least one row passes the unchanged DC value/restoration, loading, far-tap, and active-device gate. Authorize only a separately preregistered strict-root/original-AC screen on at most the three retained factors.",
+    "no_go": "Freeze PARTIAL and close this source-loop pressure route without root, AC, formal scenario, M, B2, or finalization.",
+    "thresholds_may_be_relaxed_after_execution": false
+  },
+  "information_firewall": {
+    "dc_truth_may_select_factors_for_separate_root_ac_gate": true,
+    "dc_truth_may_enter_future_master": false,
+    "strict_root_called": false,
+    "original_ac_called": false,
+    "formal_scenario_generated": false,
+    "master_called": false,
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "experiments/run_case14_pst3_13tap_source_loop_pressure_screen.py",
+      "sha256": "620b76327daa07e8ba6adf7569c68da7777b67123dadc2253a995e0280f6eb87"
+    },
+    {
+      "path": "results/experiments/case14_pst3_13tap_source_loop_pressure_training_v1.json",
+      "sha256": "d8ddcf3237c68d652ff0a7ee047cbedbf18495156988d9ee5e41123797874715"
+    },
+    {
+      "path": "experiments/run_case14_pst3_13tap_dispatch_threshold_dc_screen.py",
+      "sha256": "3db6367fe23df29a3d01da45b5adbe8bd2a9ac59ec0598cf8f2b4d8d19fbe137"
+    }
+  ],
+  "output": "results/experiments/case14_pst3_13tap_dispatch_threshold_dc_training_v1.json"
+}
