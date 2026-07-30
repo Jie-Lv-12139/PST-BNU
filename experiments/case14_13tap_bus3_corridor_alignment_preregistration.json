@@ -1,0 +1,214 @@
+{
+  "schema_version": "case14_13tap_bus3_corridor_alignment_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_FUNNEL",
+  "registered_at": "2026-07-30T00:00:00+08:00",
+  "research_question": "Can a total-active-load-preserving transfer toward load-only bus 3 create a physically interpretable case14 corridor in which the unchanged perspective root's preferred branch-2 negative far phase is original-AC feasible, gives an early M incumbent, and materially outperforms a feasible zero or near tap?",
+  "scientific_rationale": {
+    "diagnosed_mismatch": "On the prior load family the strict root ranks a face with PST branch 2 fixed at -15 degrees, but all first 32 ranked taps are AC infeasible while the screened sentinel uses only -2.5 degrees on branch 2.",
+    "physical_redesign": "Bus 3 has no active generator and is directly downstream of branch 2 (bus 2 to bus 3). Move demand from other positive-load buses toward bus 3 so negative phase on branch 2 carries cheap bus-1/bus-2-side generation into the bus-3 corridor.",
+    "case_only_change": "Only load level and spatial distribution vary. Lines, ratings, generator limits and costs, topology, PST locations and cost, Kocuk, Luo, cuts, and solver ownership remain unchanged.",
+    "compute_rule": "A 25-profile DC grid retains at most two zero-infeasible and two zero-feasible candidates. Only strict roots open their first 16 AC-blind master ranks and original-AC checks."
+  },
+  "physical_scope": {
+    "zero_tap_feasibility_required": false,
+    "exact_zero_infeasibility_allowed": true,
+    "timeout_or_missing_incumbent_counts_as_infeasible": false,
+    "active_load_before_total_scale_preserved": true,
+    "same_bus_multiplier_applied_to_active_and_reactive_load": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "branch_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        7
+      ]
+    ],
+    "all_branches_on_cycles": true,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "root_aligned_far_tap": [
+      0,
+      0,
+      -6,
+      0
+    ],
+    "inward_tap": [
+      0,
+      0,
+      -3,
+      0
+    ],
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "training_grid": {
+    "recipient_bus_ids": [
+      3
+    ],
+    "donor_bus_rule": "All other buses with positive active demand.",
+    "transfer_definition": "Move transfer_share of donor active demand to bus 3 using a common multiplier profile, then multiply every bus factor by total_scale.",
+    "total_scales": [
+      1.1,
+      1.2,
+      1.3,
+      1.4,
+      1.5
+    ],
+    "transfer_shares": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5
+    ],
+    "profile_count": 25
+  },
+  "dc_stage": {
+    "solver": "SCIPY_HIGHS_LP",
+    "taps_per_profile": 2,
+    "taps": [
+      "zero",
+      "root_aligned_far"
+    ],
+    "maximum_dc_solves": 50,
+    "maximum_per_zero_class": 2,
+    "maximum_retained_profiles": 4,
+    "retention": "Take up to two root-face-feasible/zero-infeasible rows by descending root-face loading, then up to two root-face-beneficial/zero-feasible rows by descending DC benefit. Break ties by lower scale then lower transfer."
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL",
+    "root_cut_conversion": "production_initial_master_cuts",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "maximum_dual_objective_gap": 0.0001,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "ranked_tap_count": 16,
+    "maximum_root_count": 4,
+    "maximum_root_anchor_solves": 212,
+    "ranking_reads_ac_truth": false
+  },
+  "decision_gate": {
+    "maximum_first_physical_rank": 4,
+    "minimum_physical_ranked_taps": 4,
+    "minimum_far_over_zero_advantage": 0.05,
+    "minimum_far_over_near_advantage": 0.02,
+    "minimum_far_loading_ratio": 0.75,
+    "root_aligned_far_tap_must_be_physical": true,
+    "solver_backed_advantage": "The relevant fixed-tap comparator lower bound must exceed the best physical ranked far incumbent objective.",
+    "GO_INDEPENDENT_FORMAL_SCENARIO_PREREGISTRATION": "At least one retained profile passes strict root, root-ranked AC breadth, far physicality/loading, and the zero-feasible or zero-infeasible solver-backed value rule. Select the lowest total scale then transfer share.",
+    "NO_GO": "No profile passes. Do not generate a formal scenario and do not run M, B2, or finalization."
+  },
+  "solver": {
+    "original_ac_solver": "GUROBI_NONCONVEX",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 120.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "maximum_original_ac_calls": 76
+  },
+  "information_firewall": {
+    "training_only": true,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "root_ranking_reads_ac_truth": false,
+    "screened_profile_tap_rank_objective_bound_state_or_cut_may_enter_future_master": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_bus3_corridor_alignment.py",
+      "sha256": "54e20417f1126c997b3a4a203cd340e082e25dfcc1030c3828b4ddea63eb7eb5"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "experiments/case14_ac_sensitivity_support.py",
+      "sha256": "ce202e0410021aaed4e332c168ed58179ebad6a3613ed55b5a1abb3a1a947fea"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_order_boundary.py",
+      "sha256": "470faa9b065ff68b5c29d42e602fe51d82a047c6551bf1f4b696ada50ab2fad3"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas_v2.py",
+      "sha256": "bf8509b4f896e4a747989c456aaeea9276f57c498cf280c4a982be944a97d207"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    }
+  ]
+}

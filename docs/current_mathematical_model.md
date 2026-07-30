@@ -8016,3 +8016,48 @@ trajectory symptom: the unchanged production root itself ranks an
 AC-infeasible saturated third-PST face ahead of the known physical region.
 The atlas is `PARTIAL / NO_GO`; no held-out formal scenario, order-two gate,
 M, B2, or finalizer is authorized.
+
+## Case14 bus-3 corridor alignment funnel
+
+The next case family changes the physical load distribution rather than the
+relaxation. Branch 2 connects buses 2 and 3, and bus 3 has active demand but
+no active generator. Let \(P_3^0\) be its base active load and
+\(P_D^0\) the sum at all other positive-load buses. For transfer share
+\(\tau\) and total scale \(s\), common bus multipliers are
+\[
+m_3(s,\tau)=s\left(1+\tau\frac{P_D^0}{P_3^0}\right),\qquad
+m_i(s,\tau)=s(1-\tau),\quad i\in D.
+\]
+Thus
+\[
+\sum_i m_i(s,\tau)P_i^0=s\sum_iP_i^0,
+\]
+while the same bus multiplier is applied to active and reactive demand. The
+registered grid is
+\[
+s\in\{1.1,1.2,1.3,1.4,1.5\},\qquad
+\tau\in\{0.1,0.2,0.3,0.4,0.5\}.
+\]
+
+The physical hypothesis is that the root-preferred tap
+\[
+k^R=(0,0,-6,0)
+\]
+uses a \(-15^\circ\) phase on branch 2 to move low-cost generation into the
+bus-3 corridor. Fifty DC LPs compare \(k=0\) and \(k^R\). At most two
+zero-infeasible and two beneficial zero-feasible profiles are retained by a
+predeclared order.
+
+Each retained factor-only profile receives the unchanged 53-anchor order-one
+root. Only a strict root freezes its first 16 production-master ranks before
+AC truth is opened. A training row passes only if \(k^R\) is physical, a
+physical rank appears among the first four, at least four ranks are physical,
+a physical far rank reaches 75-percent loading, and its incumbent is below
+the relevant fixed-tap comparator lower bound. The observed advantage must be
+at least five percent against feasible zero or two percent against the best
+physical near tap when zero is exactly infeasible.
+
+The maximum work is 50 DC LPs, 212 Clarabel anchors, and 76 original-AC
+solves. The 28,561-point tap product is not constructed. A pass releases only
+a separately preregistered held-out formal scenario and unchanged
+AC/order-two gate; it does not release M directly.

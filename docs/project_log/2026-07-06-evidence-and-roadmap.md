@@ -10259,3 +10259,21 @@ large run for a valid decomposition.
 - Status is `NO_GO / PARTIAL`; no held-out scenario, order-two gate, M, B2,
   or finalizer is authorized. Result SHA-256 is
   `ef9bc003dc5018a813e5e8e824741fc260bd5791e6e6320329a13fd865f4bb3a`.
+
+## 2026-07-30 Case14 Bus-3 Corridor Alignment Preregistration
+
+- The root atlas identifies a concrete case-design mismatch: branch-2
+  `-15°` dominates the root ordering, but current load at bus 3 is suppressed
+  and every point on that ranked face is AC-infeasible.
+- The new mechanism moves a registered share of active demand from all other
+  positive-load buses to load-only bus 3 while preserving total active demand
+  before a common total scale. This makes the root-preferred bus-2-to-bus-3
+  PST direction physically meaningful without changing network or algorithm.
+- A 25-profile DC grid costs 50 LPs and retains at most four rows. Only strict
+  53-cut roots freeze their first 16 AC-blind master ranks; at most 76
+  original-AC calls can follow.
+- GO requires early root-ranked AC feasibility, physical `-15°` root face,
+  far loading, and solver-backed five-percent zero or two-percent near-tap
+  value. It authorizes only an independent formal scenario, not M.
+- Six focused protocol tests pass. Status remains
+  `PARTIAL / NOT COMPLETE`.
