@@ -10776,3 +10776,22 @@ large run for a valid decomposition.
   on at most three retained factors; it cannot release M or transfer screened
   taps/objectives to a master. Preregistration/runner SHA-256 values are
   `f02f508d...bc1e1` and `3db6367f...be137`.
+
+## 2026-07-31 Case14 Dispatch-Threshold DC Result
+
+- The complete above-threshold grid finishes in `0.446 s` after exactly 700
+  DC solves. All 50 zero-tap rows are feasible, but none passes the unchanged
+  three-percent value/restoration gate; no root or AC call is opened.
+- All 25 lower-import fixed-extreme searches are infeasible. All 25
+  upper-return searches have a feasible fixed point and reach loading as high
+  as `99.46%`, yet their maximum objective improvement is only
+  `2.18e-15`, numerical zero.
+- Crossing `340/259` makes expensive generation mandatory but does not by
+  itself make it replaceable: PSTs cannot reduce the residual output imposed
+  by total demand. Value requires an additional spatial congestion that holds
+  cheap generation below its capacity and can be relieved by phase control.
+- Status is `PARTIAL / NO_GO`; the hand-directed source-loop route is closed
+  without root, AC, formal scenario, M, B2, or finalization. The next
+  scientifically distinct screen must let continuous DC identify the binding
+  corridor and greedily choose a rank-three placement before discrete
+  coordinate refinement. Result SHA-256 is `b4d27b2c...d66b5`.
