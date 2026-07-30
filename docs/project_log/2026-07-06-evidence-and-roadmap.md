@@ -9746,3 +9746,22 @@ large run for a valid decomposition.
   The frozen finalizer registration hash is
   `3944cf893281592cb2b0ef3a8280df6bb8abd94a4375d45037833a10490021a2`;
   all three protocol tests pass.
+
+## 2026-07-30 Case30 Combined Publication Evidence
+
+- The no-solver finalizer passes all 16 hard checks. Profile A is
+  hash-verified as one of the four robust scenarios; both rows share the
+  exact network, PST placement, 13-position domain, `2.5`-degree step, zero
+  direct cost, and selected tap `(4,0)`.
+- The resulting evidence pair now supports a clean paper statement:
+  deterministic profile A proves a ten-degree choice and `>5%` original-AC
+  value, while the four-scenario row proves strict/integrated Kocuk--Luo,
+  branching, AC physics, and `38/169` factorized nonenumeration on the same
+  physical setting.
+- Status is
+  `PASS_CASE30_DETERMINISTIC_VALUE_AND_ROBUST_CORE__B2_PARTIAL`.
+  Artifact SHA-256 is
+  `a90462e1f370f85f5cdc9e582861b865078581a517149917d657d52617ffc393`.
+- The boundary remains explicit: no fresh robust zero-tap benefit,
+  independent B2 agreement, four-PST 13-position closure, large-network
+  closure, or project/manuscript completion is claimed.

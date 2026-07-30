@@ -1,0 +1,96 @@
+{
+  "combined_evidence_closed": true,
+  "diagnostic_boundaries": {
+    "fresh_robust_zero_tap_benefit": "NOT_CLAIMED",
+    "generic_robust_benchmark_row_status": "PARTIAL",
+    "independent_B2": "PARTIAL_NUMERIC_ERROR",
+    "optional_partition_reference_failures": 3
+  },
+  "evidence_summary": {
+    "case": "pglib_opf_case30_ieee",
+    "deterministic_benefit_to_width_ratio": 937.5973576648158,
+    "deterministic_relative_benefit": 0.05,
+    "maximum_phase_shift_degrees": 10.0,
+    "profile_a_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "pst_branch_indices": [
+      0,
+      17
+    ],
+    "robust_branching_certificate_status": "PASS",
+    "robust_combined_tap_access": 38,
+    "robust_combined_tap_access_fraction": 0.22485207100591717,
+    "robust_gap_percent": 2.9112606721976586e-06,
+    "robust_integrated_kocuk_luo_status": "PASS",
+    "robust_lower_bound": 6721.195620286526,
+    "robust_scenario_count": 4,
+    "robust_strict_luo_status": "PASS",
+    "robust_total_variation_radius": 0.1,
+    "robust_upper_bound": 6721.195815958056,
+    "selected_tap": [
+      4,
+      0
+    ],
+    "step_degrees": 2.5,
+    "tap_domain_size_per_PST": 13
+  },
+  "hard_gate_checks": {
+    "B2_boundary_retained": true,
+    "deterministic_core": true,
+    "profile_a_in_robust_set": true,
+    "robust_branching_certificate": true,
+    "robust_core": true,
+    "robust_integrated_kocuk_luo": true,
+    "robust_nonenumeration": true,
+    "robust_original_AC": true,
+    "robust_scenario_protocol": true,
+    "robust_strict_luo": true,
+    "same_PST_placement": true,
+    "same_case": true,
+    "same_selected_tap": true,
+    "same_step": true,
+    "same_tap_domain": true,
+    "zero_direct_tap_cost": true
+  },
+  "preregistration_path": "experiments/case30_13tap_publication_evidence_finalizer_preregistration.json",
+  "preregistration_sha256": "3944cf893281592cb2b0ef3a8280df6bb8abd94a4375d45037833a10490021a2",
+  "project_complete": false,
+  "publication_boundary": {
+    "may_claim": [
+      "complete deterministic physical-value evidence for a ten-degree zero-cost PST choice on case30 profile A",
+      "complete four-scenario two-PST thirteen-position robust Kocuk-Luo core on the same physical setting",
+      "strict Luo, integrated Kocuk-Luo, branching, original-AC physics, and factorized nonenumeration in the robust row",
+      "profile A is one of the frozen robust scenarios"
+    ],
+    "may_not_claim": [
+      "fresh robust zero-to-selected benefit certificate",
+      "complete or agreeing independent B2 comparator",
+      "four-PST thirteen-position closure",
+      "large-network Kocuk-Luo closure",
+      "project or manuscript completion"
+    ]
+  },
+  "schema_version": "case30_13tap_publication_evidence_final_v1",
+  "source_artifacts": {
+    "deterministic_final": {
+      "path": "results/experiments/case30_13tap_profile_a_final_v1.json",
+      "sha256": "f18e41128df61e0ec88b5ddc41f83cc7f99a57b42d3d658ffecd493ecb2f2cee"
+    },
+    "deterministic_finalizer_protocol": {
+      "path": "experiments/case30_13tap_profile_a_finalizer_preregistration.json",
+      "sha256": "c2b3274cbae9f8b318f4d404daa3967ae1c5821051e5bf86a8200620ff19bdf5"
+    },
+    "deterministic_m": {
+      "path": "results/experiments/case30_13tap_profile_a_deterministic_m_v1.json",
+      "sha256": "5479e2b3d88351ccec8eaf38fc4655fd26775ca69ef063bf0aab15b219370364"
+    },
+    "robust_core": {
+      "path": "results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json",
+      "sha256": "ebe72e5808ea480fb6308eea510e3ba5126003adfa3924809d6c570b3e5c4b1f"
+    },
+    "robust_protocol": {
+      "path": "experiments/case30_13tap_robust_v4_provenance_replication_preregistration.json",
+      "sha256": "6c28ed384b35e454ff909cb90fd70a8add72522eccaa6452d4a2c1b51e655ebf"
+    }
+  },
+  "status": "PASS_CASE30_DETERMINISTIC_VALUE_AND_ROBUST_CORE__B2_PARTIAL"
+}

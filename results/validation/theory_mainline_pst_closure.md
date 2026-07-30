@@ -190,6 +190,31 @@ Status: PASS
 - active path materialized tap product: `False`
 - evidence scope: `DIAGNOSTIC_REPRODUCTION_NOT_PUBLICATION_EVIDENCE`, not formal G4
 
+## Realistic-Range Robust Case30 Summary
+
+- case: `pglib_opf_case30_ieee`
+- PST branches: `(0,17)`
+- PST count and positions: `2 x 13`
+- phase step and range: `2.5 degrees`, `[-15,15] degrees`
+- direct tap cost: `0.0`
+- scenario count / TV radius: `4 / 0.1`
+- selected tap: `(4,0)`, or `10 degrees`
+- robust M LB/UB:
+  `6721.195620286526 / 6721.195815958056`
+- robust M gap: `0.0000029113%`
+- strict Luo / integrated Kocuk-Luo: `PASS / PASS`
+- branching certificate: `PASS`, three solved nodes
+- dual-backed / certified-infeasible / missing leaves: `170 / 363 / 0`
+- selected-tap original AC: `PASS` in all four scenarios
+- factorized access: `38/169`; Cartesian product materialized: `False`
+- deterministic profile-A companion: same tap, certified `>5%` value
+- combined evidence:
+  `PASS_CASE30_DETERMINISTIC_VALUE_AND_ROBUST_CORE__B2_PARTIAL`
+- explicit boundary: independent B2, fresh robust zero-tap benefit,
+  four-PST 13-position, and large-network closure remain unclaimed
+- authority:
+  `results/experiments/case30_13tap_publication_evidence_final_v1.json`
+
 ## Interpretation
 
 The user-goal terminal condition is narrower than Transactions readiness:

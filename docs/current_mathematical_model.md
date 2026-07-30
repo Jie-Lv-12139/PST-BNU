@@ -7599,3 +7599,17 @@ feasible upper bound. Accordingly, no fresh robust zero-tap benefit is
 claimed. The separate deterministic profile-A row remains the physical-value
 certificate, while this row closes the multi-scenario strict decomposition
 claim on the same network, PST placement, tap domain, and selected tap.
+
+The final combined evidence statement is therefore a conjunction, not a
+transfer of one row's certificate to another:
+\[
+\mathcal C_{\mathrm{case30}}
+=\mathcal C_{\mathrm{profileA,value}}
+\cap\mathcal C_{\mathrm{four\ scenario,robust}}.
+\]
+The first set certifies the ten-degree zero-cost choice and strictly more than
+five-percent original-AC value. The second certifies the four-scenario
+distributionally robust Kocuk--Luo interval, strict aggregation, spatial
+branching, original-AC physics, and factorized nonenumeration. Profile A is
+one of the four robust scenarios, and both rows select \((4,0)\), but no fresh
+robust zero-tap benefit is inferred. Independent B2 remains partial.
