@@ -10619,3 +10619,22 @@ large run for a valid decomposition.
   next check is therefore a separately preregistered compatibility gate for
   `(0,5,9)`; it is an exhaustive basis check, not an open placement search.
   Result SHA-256 is `51a7d9fe...f4e3`.
+
+## 2026-07-31 Case14 Full-Rank 3-PST Bridge V2 Preregistration
+
+- V2 fixes `(0,5,9)`, the only remaining full-rank three-branch basis of the
+  parent restoration placement. Exhaustive removal ranks are `(2,3,3,2)`;
+  the other rank-three basis `(0,2,9)` is the immutable V1 NO_GO.
+- The cycle-projected columns of parent branches 2 and 5 agree within
+  `1.45e-15`, so V1 and V2 have the same factorized physical tap domain under
+  equal coordinates. This controls AC physics while testing whether the
+  unchanged branch-local relaxation representation changes root/AC overlap.
+- The zero-tap rule remains broadened but strict: physical or exactly
+  infeasible is accepted; unresolved is not. The same 40-cut Clarabel root,
+  first 20 AC-blind ranks, 22-call Gurobi cap, physical breadth, root-gap,
+  loading, sentinel, zero-cost, and firewall gates are retained.
+- A GO can release only a separately preregistered TRAIN M preflight. A
+  NO_GO closes further basis checks on this parent placement; no V3,
+  Cartesian search, fallback, formal factor, M, B2, or finalizer is
+  authorized. Preregistration/runner SHA-256 values are
+  `932597b4...6d0bb` and `a735b29a...08c21`.

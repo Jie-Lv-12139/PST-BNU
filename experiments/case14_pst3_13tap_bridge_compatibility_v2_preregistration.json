@@ -1,0 +1,219 @@
+{
+  "schema_version": "case14_pst3_13tap_bridge_compatibility_v2_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_GATE",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "research_question": "Does the only remaining full-rank three-branch basis of the frozen case14 restoration placement, (0,5,9), make the unchanged order-one root overlap the original-AC feasible island strongly enough to justify a bounded three-PST by 13-position M preflight?",
+  "scientific_rationale": {
+    "v1_diagnosis": "The full-rank (0,2,9) basis has a strict 40-cut root and a physical canonical sentinel, but all first 20 AC-blind root ranks are exactly infeasible because the root saturates the second coordinate at -6.",
+    "bounded_basis_rule": "The parent placement (0,2,5,9) has rank three. Its four three-branch subsets have ranks (2,3,3,2), so (0,5,9) is the only full-rank basis not already tested by V1.",
+    "physical_control": "The branch-2 and branch-5 projected columns agree within the registered numerical tolerance. Replacing branch 2 by branch 5 preserves the complete factorized physical tap domain under the same coordinate values, including sentinel (2,-1,1), while changing no line, generator, load, cost, equation, cut family, or solver.",
+    "compute_rule": "Build one 40-anchor order-one root, rank 20 AC-blind taps, and evaluate only zero, the canonical physical sentinel, and those ranks. No Cartesian product, M, B2, finalizer, formal factor, numerical fallback, or additional placement is opened."
+  },
+  "physical_scope": {
+    "network": "pglib_opf_case14_ieee",
+    "selector_device_count": 3,
+    "cycle_projection_rank": 3,
+    "zero_tap_feasibility_required": false,
+    "zero_tap_infeasibility_required": false,
+    "physical_zero_tap_allowed": true,
+    "exact_zero_tap_infeasibility_allowed": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "load_factor_changed_from_training_source": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "basis_release": {
+    "audit_path": "results/validation/pst_cycle_identifiability_audit.json",
+    "audit_sha256": "67e45d76513b599eaa4e591f81d6a445d39a37b432d765498339ed6c46049f1b",
+    "parent_record_label": "case14_restoration_m",
+    "parent_pst_branch_indices": [0, 2, 5, 9],
+    "parent_cycle_projection_rank": 3,
+    "parent_canonical_tap": [2, -1, 0, 1],
+    "three_branch_subsets": [
+      {
+        "removed_device_index": 0,
+        "pst_branch_indices": [2, 5, 9],
+        "cycle_projection_rank": 2,
+        "role": "RANK_DEFICIENT"
+      },
+      {
+        "removed_device_index": 1,
+        "pst_branch_indices": [0, 5, 9],
+        "cycle_projection_rank": 3,
+        "role": "V2_FINAL_UNTESTED_FULL_RANK_BASIS"
+      },
+      {
+        "removed_device_index": 2,
+        "pst_branch_indices": [0, 2, 9],
+        "cycle_projection_rank": 3,
+        "role": "V1_FROZEN_NO_GO",
+        "result_path": "results/experiments/case14_pst3_13tap_bridge_compatibility_training_v1.json",
+        "result_sha256": "51a7d9fe383237f6ae711c2d2e947529667592a85db1ce1124de7176a164f4e3"
+      },
+      {
+        "removed_device_index": 3,
+        "pst_branch_indices": [0, 2, 5],
+        "cycle_projection_rank": 2,
+        "role": "RANK_DEFICIENT"
+      }
+    ],
+    "target_pst_branch_indices": [0, 5, 9],
+    "target_tap_vector": [2, -1, 1],
+    "maximum_projection_equivalence_residual": 1e-9,
+    "additional_basis_after_v2_allowed": false
+  },
+  "training_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "factor_sha256": "b3056ddadbc56ee455cb0ec15d146dbe2b0be066fee1cccd9fbdd206d6e67cc8",
+    "role": "TRAIN_ONLY_REUSED_FROM_PARTIAL_FOUR_SELECTOR_CASE",
+    "formal_bridge_use": "FORBIDDEN"
+  },
+  "pst": {
+    "branch_indices": [0, 5, 9],
+    "branch_endpoints": [[1, 2], [3, 4], [5, 6]],
+    "selector_device_count": 3,
+    "cycle_projection_rank": 3,
+    "positions_per_pst": 13,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 39,
+    "cartesian_size_metadata_only": 2197,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "training_sentinel": {
+    "tap_vector": [2, -1, 1],
+    "degrees": [5.0, -2.5, 2.5],
+    "maximum_absolute_degrees": 5.0,
+    "active_device_count": 3,
+    "role": "TRAIN_GATE_ONLY_FORBIDDEN_FROM_MASTER",
+    "physical_basis": "Exact cycle-space equivalence to parent canonical tap (2,-1,0,1) and to the V1 sentinel over the complete equal-coordinate domain."
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL",
+    "path": "production_initial_master_cuts",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 40,
+    "expected_cut_count": 40,
+    "expected_selector_width": 39,
+    "expected_selector_block_sizes": [13, 13, 13],
+    "maximum_dual_objective_gap": 0.0001,
+    "ranked_tap_count": 20,
+    "ranking_excludes_zero": true,
+    "ranking_reads_ac_truth": false,
+    "maximum_root_anchor_solves": 80
+  },
+  "original_ac_stage": {
+    "solver": "GUROBI",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 120.0,
+    "relative_gap_tolerance": 0.02,
+    "maximum_calls": 22,
+    "timeout_or_missing_incumbent_counts_as_infeasible": false
+  },
+  "decision_gate": {
+    "minimum_nonzero_tap_index": 2,
+    "minimum_nonzero_degrees": 5.0,
+    "minimum_active_devices": 2,
+    "maximum_first_physical_rank": 6,
+    "maximum_first_nontrivial_rank": 10,
+    "minimum_physical_ranked_taps": 4,
+    "minimum_nontrivial_ranked_taps": 3,
+    "maximum_candidate_vs_sentinel_degradation": 0.05,
+    "maximum_root_relative_gap": 0.4,
+    "minimum_loading_ratio": 0.75,
+    "require_zero_outcome_resolved": true,
+    "require_all_ac_outcomes_resolved": true,
+    "zero_tap_role": "DIAGNOSTIC_ONLY_EITHER_PHYSICAL_OR_EXACTLY_INFEASIBLE",
+    "go": "Authorize only a separately preregistered TRAIN M preflight on the same factor and placement, with all screened truth firewalled.",
+    "no_go": "Freeze PARTIAL, close the parent-placement basis route, and do not generate a formal bridge factor or run M/B2/finalizer."
+  },
+  "information_firewall": {
+    "training_truth_may_select_final_full_rank_basis": true,
+    "training_truth_may_enter_preflight_master": false,
+    "formal_bridge_factor_generated": false,
+    "master_called": false,
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "allowed_preflight_payload_after_go": [
+      "TRAIN factor row",
+      "full-rank branch indices",
+      "factorized 13-position domains",
+      "unchanged V4 algorithm settings"
+    ],
+    "forbidden_preflight_payload": [
+      "sentinel or root-ranked tap vectors",
+      "AC objectives or bounds",
+      "AC states or warm starts",
+      "root ordering",
+      "training cuts or dual rows"
+    ]
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+      "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+    },
+    {
+      "path": "results/validation/pst_cycle_identifiability_audit.json",
+      "sha256": "67e45d76513b599eaa4e591f81d6a445d39a37b432d765498339ed6c46049f1b"
+    },
+    {
+      "path": "results/experiments/case14_pst3_13tap_bridge_compatibility_training_v1.json",
+      "sha256": "51a7d9fe383237f6ae711c2d2e947529667592a85db1ce1124de7176a164f4e3"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_order_boundary.py",
+      "sha256": "470faa9b065ff68b5c29d42e602fe51d82a047c6551bf1f4b696ada50ab2fad3"
+    },
+    {
+      "path": "experiments/run_case14_pst3_13tap_bridge_compatibility_gate.py",
+      "sha256": "ec42c892372edf73056b440f97705666aeb38e5a7a3efb953455d9d7d1c7bb90"
+    },
+    {
+      "path": "experiments/run_case14_pst3_13tap_bridge_compatibility_gate_v2.py",
+      "sha256": "a735b29a407b3b877888aae65c5195036d4ac46c90d242dbbd9f224ac5108c21"
+    }
+  ],
+  "output": "results/experiments/case14_pst3_13tap_bridge_compatibility_training_v2.json"
+}
