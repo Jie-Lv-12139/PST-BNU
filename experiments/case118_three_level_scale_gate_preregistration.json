@@ -1,0 +1,194 @@
+{
+  "schema_version": "case118_three_level_scale_gate_preregistration_v1",
+  "status": "FROZEN_BEFORE_SCALE_GATE",
+  "frozen_git_commit": "714d5bdf17158bfabd7dda80c07c9c7cd08e1da6",
+  "research_question": "Can the unchanged factorized Kocuk-Luo architecture form a dual-valid non-Cartesian root and a small enough global root-to-AC interval on a 118-bus, four-PST, three-level row to justify one formal M execution?",
+  "scientific_role": {
+    "primary_risk_addressed": "largest complete strict and integrated network currently has 57 buses",
+    "isolated_dimension": "network scale",
+    "why_three_levels": "case30 already closes the complete 13-position physical and robust Kocuk-Luo dimension, while case14 and case57 close the four-PST dimension; this row avoids forcing both dimensions into one high-risk experiment",
+    "why_sparse_levels": "the three choices are fixed physical angles -6, 0, and +6 degrees and retain a nontrivial 4-PST domain of 81 analytical combinations",
+    "training_only": true,
+    "not_a_closure_claim": true,
+    "not_a_thirteen_position_claim": true,
+    "not_a_speed_superiority_claim": true
+  },
+  "frozen_case": {
+    "case": "pglib_opf_case118_ieee",
+    "pst_branch_indices": [
+      105,
+      162,
+      104,
+      154
+    ],
+    "all_psts_on_cycles": true,
+    "tap_values": [
+      -6,
+      0,
+      6
+    ],
+    "tap_step_degrees": 1.0,
+    "physical_angles_degrees": [
+      -6.0,
+      0.0,
+      6.0
+    ],
+    "pst_count": 4,
+    "cartesian_size_metadata_only": 81,
+    "direct_tap_cost": 0.0
+  },
+  "root_gate": {
+    "solver": "unchanged default Clarabel perspective SOCP",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "absolute_dual_gap_tolerance": 0.0001,
+    "relative_dual_gap_tolerance": 0.000001,
+    "dual_acceptance_rule": "absolute_gap <= 1e-4 OR relative_gap <= 1e-6",
+    "maximum_anchor_dual_dominance_relative": 0.000001,
+    "fallback_allowed": false,
+    "alternate_solver_allowed": false,
+    "alternate_numerical_profile_allowed": false,
+    "cut_formula_change": false,
+    "solver_architecture_change": false,
+    "structural_gate": {
+      "expected_anchor_count": 13,
+      "expected_cut_count": 13,
+      "expected_selector_width": 12,
+      "expected_selector_block_sizes": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "full_tap_product_size": 81
+    }
+  },
+  "ac_screen": {
+    "solver": "Gurobi original nonconvex fixed-tap ACOPF",
+    "time_limit_seconds_per_tap": 120.0,
+    "relative_gap_tolerance": 0.02,
+    "parallel_workers": 4,
+    "threads_per_worker": 1,
+    "candidate_policy": "immutable sparse projections and coordinate ablations fixed before this gate; outcomes are training-only",
+    "candidates": [
+      {
+        "label": "zero",
+        "tap_vector": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "b2_sparse_projection",
+        "tap_vector": [
+          -6,
+          6,
+          -6,
+          0
+        ]
+      },
+      {
+        "label": "b2_negative_tail",
+        "tap_vector": [
+          -6,
+          6,
+          -6,
+          -6
+        ]
+      },
+      {
+        "label": "coordinate_pair",
+        "tap_vector": [
+          -6,
+          0,
+          -6,
+          0
+        ]
+      },
+      {
+        "label": "first_cycle_pair",
+        "tap_vector": [
+          -6,
+          6,
+          0,
+          0
+        ]
+      },
+      {
+        "label": "prior_m_extreme",
+        "tap_vector": [
+          -6,
+          6,
+          6,
+          -6
+        ]
+      }
+    ]
+  },
+  "decision_thresholds": {
+    "minimum_observed_relative_improvement": 0.002,
+    "maximum_root_to_best_ac_relative_gap": 0.05,
+    "bound_order_tolerance": 0.00001,
+    "required_root_structure_pass": true,
+    "required_scale_aware_dual_pass": true,
+    "required_zero_original_ac_physical": true,
+    "required_nonzero_original_ac_physical": true,
+    "required_worker_failure_count": 0,
+    "required_cartesian_expansion_count": 0
+  },
+  "decision_rule": {
+    "GO_FORMAL_M_PREREGISTRATION": "All registered checks pass. Release only a separate formal deterministic M preregistration on the factor-only profile, with a 1% target, zero-tap-first policy, unchanged V4 pure-cut path, and mandatory strict Luo, integrated Kocuk-Luo, branching, original-AC, and nonenumeration gates.",
+    "NO_GO": "Any registered check fails. Freeze this case118 scale route; do not lengthen the gate, change candidates, change levels, or run M, B2, or a finalizer."
+  },
+  "information_firewall": {
+    "gate_result_is_training_only": true,
+    "formal_m_may_read_gate_result": false,
+    "formal_m_may_read_candidate_taps": false,
+    "formal_m_may_read_ac_objectives_or_bounds": false,
+    "formal_m_may_read_ac_states": false,
+    "formal_m_may_use_candidate_warm_start": false,
+    "formal_m_initial_tap_policy_if_released": "zero_tap_then_master",
+    "formal_m_factor_profile_only": "experiments/case118_three_level_scale_gate_profile_v1.json",
+    "master_calls_in_gate": 0,
+    "cartesian_tap_vectors_evaluated_in_gate": 0
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+      "role": "unchanged official network"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+      "sha256": "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda",
+      "role": "pre-existing placement provenance; branch indices only"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json",
+      "sha256": "5246c98ce80646df10c27d46b5223645b7f6e7f5d2ee523102622e6dd699c58b",
+      "role": "training provenance for the immutable sparse AC screen list; never read by formal M"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-m-strict-budget25-rho25-300s.json",
+      "sha256": "fedaf0885647b22b4205e45bab919e5d35c9fc703799c30c5415291ec48009b3",
+      "role": "training provenance for one immutable diagnostic AC point; never read by formal M"
+    },
+    {
+      "path": "experiments/case118_three_level_scale_gate_profile_v1.json",
+      "sha256": "4e0f6547323828b456839a8a61557b3985ec782d8d8358e4aada6c1381a0ca9b",
+      "role": "factor-only gate and possible formal-M input"
+    },
+    {
+      "path": "experiments/run_case118_three_level_scale_gate.py",
+      "sha256": "0028cc033cea00cc1b3b1f3a996b7aedd2793415afaf2b7df11e70c0ae794a21",
+      "role": "frozen gate runner"
+    },
+    {
+      "path": "results/validation/tpwrs_case_evidence_matrix.md",
+      "sha256": "f71703a6fbc3f8816d06848c6ea2dfaa812851772359170f603e8df384b8ba4a",
+      "role": "pre-gate evidence and risk rationale"
+    }
+  ]
+}
