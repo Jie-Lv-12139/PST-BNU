@@ -8107,3 +8107,22 @@ The audit passes only if both registered points are original-AC physical,
 both fixed-tap gaps are at most two percent, the selected point remains within
 limits, and at least 5 MW of generator redispatch and 5 MVA of branch-flow
 change are observed.
+
+The registered pair passes. At \(k^0\), branch 0 (bus 1--2) binds at
+138 MVA. At \(k^\star\), its \(10^\circ\) shift lowers that branch loading
+from \(100\%\) to \(93.9122\%\) and reroutes the loop through branches 1
+(bus 1--3) and 3 (bus 3--4), whose loadings rise from \(53.5400\%\) to
+\(93.1453\%\) and from \(56.3464\%\) to \(98.4522\%\), respectively.
+The lower-cost bus-1 unit moves from 218.958 MW to its 271 MW limit while
+the higher-cost bus-2 unit falls from 80.339 MW to 33.249 MW. Active losses
+increase by 4.952 MW, so the cost benefit is caused by congestion-relieving
+redispatch, not loss reduction. The second PST stays at zero and changes its
+branch-17 active flow by only 0.799 MW.
+
+Both fixed-tap solves are original-AC physical with gaps \(1.9680\%\) and
+\(1.9377\%\), zero limit violation, and maximum balance residual
+\(3.2742\times10^{-11}\). Their feasible-point objectives fall from
+8225.7967 to 6727.2211, but that 18.218-percent descriptive difference is
+not substituted for the independent ceiling proof above. The result status
+is `PASS_CASE30_PROFILE_A_PHYSICAL_MECHANISM`; its scope remains post-M
+physical interpretation only.

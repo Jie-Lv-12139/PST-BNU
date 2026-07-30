@@ -524,6 +524,29 @@ Artifacts:
   and
   `08a06497caea7acaaf06f6168fdab7502ed01ab698e2564f58b45c56031257f2`.
 
+### E18 -- Case30 profile-A physical mechanism: PASS, interpretation only
+
+- Preregistered result:
+  `results/experiments/case30_13tap_profile_a_physical_mechanism_v1.json`.
+- The firewalled audit solves only zero and the previously selected `(4,0)`
+  tap. Both fixed-tap original-AC points pass balance and limits within the
+  registered two-percent gaps; no tap search, M, B2, spatial tree, or CGLP is
+  reopened.
+- A `+10°` phase on branch 0 lowers its loading from `100%` to `93.912%` and
+  transfers flow to the parallel bus 1--3--4 corridor. The lower-cost bus-1
+  unit rises by `52.042 MW`, the higher-cost bus-2 unit falls by `47.090 MW`,
+  and active losses increase by `4.952 MW`. The mechanism is therefore
+  congestion-relieving redispatch rather than loss reduction.
+- The feasible-point objective change is descriptive only. The separately
+  frozen objective-ceiling artifact remains authoritative for the certified
+  greater-than-five-percent benefit.
+- Preregistration, runner, JSON-result, and Markdown-result SHA-256 values are
+  `63e09d55beb8f66682b4d7554d4b2ee725d0596ade8d67a005aa51be2ab98167`,
+  `c51aecad2f7f0f460b63200e67503caadc99c4b0ebf297d077fb6b7b7f4a6f32`,
+  `861527a887cf3ccfacbff4ae240f1ffd1cea95b03fd307985f89d3365c30d953`,
+  and
+  `460b578066dadef38855d076e83bc5147d824767075881ade0f0954084482766`.
+
 ## Submission blockers
 
 1. Replace author, affiliation, funding, and public-repository placeholders.

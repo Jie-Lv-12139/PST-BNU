@@ -144,3 +144,17 @@ interpolation is authorized. The only new solver-backed evidence with positive
 prior and direct reviewer value is the bounded case30 physical-interpretation
 pair. Completion of that pair does not change any theorem, cut, solver
 ownership boundary, tap choice, or certified objective interval.
+
+## Revision Resolution
+
+- `D1/D2`: resolved by the preregistered two-point case30 audit. It identifies
+  binding branch-0 relief, bus 1--3--4 loop-flow transfer, and lower-cost
+  generation redispatch; the result is interpretation only.
+- `M1/M3/A3`: resolved in the manuscript by reporting `34 / 38`, defining the
+  38 as distinct pure tap vectors, and stating the zero-ceiling infeasibility
+  proof without calling it an exact zero-tap optimum.
+- `M4`: resolved by preserving the generic wrapper's `PARTIAL` label and
+  naming the preregistered mandatory-gate conjunction as the complete-core
+  authority.
+- `M2/A2`: pending until the separately hash-sealed Revision-2 V2 manifest and
+  verifier pass.

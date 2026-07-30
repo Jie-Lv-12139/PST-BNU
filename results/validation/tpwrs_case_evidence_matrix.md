@@ -13,7 +13,7 @@ oracle is never promoted to end-to-end closure.
 | Robust core | case14, 4 PST x 3 levels, 3 scenarios, TV `0.1` | M gap `6.968e-7%`, strict Luo, integrated Kocuk-Luo, 9-node certificate, AC | 81-vector B1 agrees on `(-1,-1,1,1)` and objective | 25 combined touches of 81 | COMPLETE |
 | Additional deterministic network | case57, 4 PST x 3 levels | M gap `0.5575%`, strict Luo, integrated Kocuk-Luo, 3-node certificate, AC | No exact B1 identity claim | 3 combined touches of 81 | REQUESTED-EPSILON COMPLETE |
 | Additional robust network | case57, 4 PST x 3 levels, 3 scenarios, TV `0.1` | M gap `0.5893%`, strict Luo, integrated Kocuk-Luo, 9-node certificate, AC | B2 interval overlaps; strict B2 row remains partial | 1 combined touch of 81 | REQUESTED-EPSILON COMPLETE |
-| Realistic-range deterministic value | case30, 2 PST x 13 positions, 2.5 degrees | `(4,0)` = `(10,0)` degrees, `>5%` original-AC value, strict/integrated/branching/AC/nonenumeration | Independent B2 is partial | 39 of 169 | COMPLETE CORE; B2 PARTIAL |
+| Realistic-range deterministic value | case30, 2 PST x 13 positions, 2.5 degrees | `(4,0)` = `(10,0)` degrees, `>5%` original-AC value, strict/integrated/branching/AC/nonenumeration; two-point AC audit identifies loop-flow relief and lower-cost redispatch | Independent benefit ceiling passes; B2 is partial | 39 of 169 | COMPLETE CORE; B2 PARTIAL |
 | Realistic-range robust core | case30, 2 PST x 13 positions, 4 scenarios, TV `0.1` | Interval `[6721.1956203,6721.1958160]`, strict Luo, integrated Kocuk-Luo, branching, AC, zero missing leaves | Fresh robust zero-benefit and B2 are not claimed | 38 of 169 | COMPLETE CORE |
 | Four-PST realistic-range boundary | case14, 4 PST x 13 positions | Two-scenario AC restoration and strict roots pass; removing the zero-infeasible anchor restores deterministic strict/integrated M, 58 CGLPs, complete leaf duals, and physical AC | Two-scenario M has no incumbent; deterministic M stays at zero with interval `[2407.15,3481.62]` (`30.86%`). A production-root atlas finds 12 strict roots, but all first 32 ranks are exact AC-infeasible while the far sentinel is physical. A bus-3 corridor redesign then rejects the root-preferred face at the DC gate. No formal M/B2/finalizer | Two-scenario 236/28561 touches; deterministic 6/28561 touches; root atlas 32/28561 ranks; corridor gate 50 LPs and zero AC calls | PARTIAL / NO-GO |
 | Large-network boundary | case118, 4 PST x 13 positions, 1 degree | In 1800 s, strict Luo and integrated Kocuk-Luo PASS with 74 CGLPs, 8 dual-backed leaves, zero missing leaves, and physical nonzero AC | Gap is `4.030%`; no final branching certificate or formal closure | 5 full oracles and 10 combined touches of 28561 | PARTIAL / NO-GO |
@@ -92,6 +92,7 @@ released.
 - `results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json`
 - `results/experiments/pglib_case57_pst4_multiscenario3_requested_epsilon_closure_v1.json`
 - `results/experiments/case30_13tap_profile_a_final_v1.json`
+- `results/experiments/case30_13tap_profile_a_physical_mechanism_v1.json`
 - `results/experiments/case30_13tap_robust_v4_provenance_replication_m_v1.json`
 - `results/experiments/case30_13tap_publication_evidence_final_v1.json`
 - `results/experiments/case14_13tap_zero_infeasible_strict_bridge_root_v2.json`

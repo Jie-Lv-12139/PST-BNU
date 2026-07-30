@@ -78,3 +78,24 @@ substitute for independent human peer review.
   to its manuscript equation/page, implementation, test, and frozen evidence.
   The abstract, contribution list, experiment boundary, and conclusion were
   cross-checked against the same PASS/PARTIAL scope.
+
+## 2026-07-30 Evidence Finalization
+
+- Superseded the earlier E14-only case30 boundary with the preregistered E15
+  conjunction: deterministic profile-A physical value plus four-scenario
+  strict/integrated Kocuk--Luo closure on the same two-PST, 13-position
+  setting. Independent B2 remains `PARTIAL`.
+- Corrected the robust access account to 34 full-oracle taps and 38 distinct
+  combined pure tap vectors out of 169. Fractional leaf-reference solves
+  remain separate work units.
+- Added the E18 firewalled two-point original-AC audit. The `+10°` first PST
+  relieves binding branch 0 and transfers flow through the bus 1--3--4 loop,
+  enabling lower-cost generation redispatch despite higher active losses.
+- Clarified that the greater-than-five-percent certificate follows from
+  infeasibility of the zero-tap problem below
+  \(U_\star/(1-0.05)\), not from an exact zero-tap optimum.
+- Preserved the four-PST 13-position case14 and 118-bus results as explicit
+  `PARTIAL / NO-GO` boundary evidence. No broad scalability, complete B2, or
+  four-PST realistic-range closure claim is added.
+- Compiled the 13-page IEEEtran manuscript successfully. The remaining
+  diagnostics are pre-existing nonblocking underfull boxes.

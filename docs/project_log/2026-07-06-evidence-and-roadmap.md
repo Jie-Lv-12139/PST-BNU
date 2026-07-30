@@ -10311,3 +10311,25 @@ large run for a valid decomposition.
   redispatch, and at least 5 MVA branch-flow change are mandatory.
 - Two focused protocol tests pass. Status remains
   `PARTIAL / NOT COMPLETE` before execution.
+
+## 2026-07-30 Case30 Profile-A Physical Mechanism Result
+
+- The exactly two registered original-AC solves both pass. Zero returns
+  objective `8225.796719`, gap `1.9680%`; `(4,0)` returns objective
+  `6727.221116`, gap `1.9377%`. Both have zero limit violation and the
+  selected maximum balance residual is `3.2742e-11`.
+- The `+10°` first PST relieves its binding bus-1--2 branch from `100%` to
+  `93.912%` loading and redirects flow through bus 1--3--4: branch 1 rises
+  from `53.540%` to `93.145%`, and branch 3 from `56.346%` to `98.452%`.
+- The lower-cost bus-1 generator rises by `52.042 MW` to its `271 MW` limit;
+  the higher-cost bus-2 unit falls by `47.090 MW`. Losses increase by
+  `4.952 MW`, so congestion-relieving redispatch, not loss reduction, is the
+  physical source of the cost improvement. The second PST stays at zero and
+  changes branch-17 active flow by only `0.799 MW`.
+- The feasible-incumbent objective difference is `18.218%`, reported only as
+  interpretation. The independent objective-ceiling artifact remains the
+  authority for certified benefit greater than five percent.
+- Status is `PASS_CASE30_PROFILE_A_PHYSICAL_MECHANISM`, claim scope is
+  `POST_M_FIXED_TAP_ORIGINAL_AC_PHYSICAL_INTERPRETATION_ONLY`, and no result
+  enters M, B2, a cut, or tap selection. Result SHA-256 is
+  `861527a887cf3ccfacbff4ae240f1ffd1cea95b03fd307985f89d3365c30d953`.
