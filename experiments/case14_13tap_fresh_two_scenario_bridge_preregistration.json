@@ -1,0 +1,203 @@
+{
+  "schema_version": "case14_13tap_fresh_two_scenario_bridge_preregistration_v1",
+  "registered_at": "2026-07-30",
+  "status": "PREREGISTERED_FRESH_TWO_SCENARIO_BRIDGE",
+  "research_question": "Can one newly generated held-out load row, paired with the already frozen zero-infeasible anchor, provide a strict-root-compatible 4-PST by 13-position case14 entry point without changing the Kocuk-Luo model or solver architecture?",
+  "scientific_rationale": [
+    "The missing publication conjunction is four interacting PSTs on the realistic 13-position domain, not another small-domain theory test.",
+    "The prior three-row bridge proved the AC restoration mechanism and produced two strict Clarabel roots; one held-out row alone missed the frozen dual-gap threshold.",
+    "This protocol freezes one new seed before opening its factors or outcomes. It does not select a previously observed passing row, repeat load interpolation, or weaken a numerical threshold.",
+    "The anchor plus one fresh held-out row is a distinct two-scenario robust case. Existing three- and four-scenario rows already support the broader ambiguity-aggregation claim."
+  ],
+  "user_authorized_scope": {
+    "zero_tap_feasibility_required": false,
+    "exact_zero_tap_infeasibility_allowed": true,
+    "timeout_or_missing_incumbent_counts_as_infeasibility": false,
+    "physical_value_claim_if_zero_is_excluded": "AC feasibility restoration plus conservative dominance over robustly feasible deterministic near taps",
+    "physical_value_claim_if_zero_is_physical": "At least five percent conservative objective improvement over zero plus dominance over robustly feasible deterministic near taps",
+    "objective_improvement_over_infeasible_zero_claimed": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [
+      0,
+      1,
+      2,
+      7
+    ],
+    "all_branches_on_cycles": true,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "far_tap_vector": [
+      -3,
+      -4,
+      -1,
+      -1
+    ],
+    "far_tap_maximum_absolute_degrees": 10.0,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "training_anchor": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_early_master_width_training_v1.json",
+    "sha256": "83c2253d2d6403daf434bead98f44907b0cbc2cd440db5f36254fb9776c4aaeb",
+    "profile_name": "case14_zero_infeasible_master_width_training_alpha1.0083",
+    "alpha": 1.00825,
+    "factor_sha256": "7865c78b21074078a129733e8cd320be084778c86ecf097966f65fe4f4826a5a",
+    "selection_rule": "Reuse the previously frozen physical anchor only as the center of the new generator and as one enforced scenario; no screened tap, objective, bound, or AC state may enter a future master."
+  },
+  "formal_scenario_generator": {
+    "seed": 2026073011,
+    "generated_row_count": 2,
+    "selected_held_out_row_index": 1,
+    "jitter_weight": 0.0005,
+    "minimum_spatial_factor": 0.8,
+    "maximum_spatial_factor": 1.6,
+    "role": "INTEGRATION",
+    "nominal_probabilities": [
+      0.5,
+      0.5
+    ],
+    "total_variation_radius": 0.1,
+    "power_factor_rule": "same bus multiplier for active and reactive demand",
+    "non_load_case_data": "unchanged",
+    "independence": "The seed, selected generated-row index, and generator are frozen before the new factor row, original-AC outcomes, or root outcome is opened."
+  },
+  "ac_gate": {
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds_per_tap_scenario": 180.0,
+    "relative_gap_tolerance": 0.002,
+    "physical_tolerance": 1e-06,
+    "tap_roles": "zero, immutable first 16 postzero factorized-master taps, and frozen far sentinel in both scenarios",
+    "exact_call_count": 36,
+    "minimum_robust_first8": 4,
+    "minimum_robust_first16": 5,
+    "minimum_far_loading_ratio": 0.75,
+    "minimum_near_observed_advantage": 0.006,
+    "minimum_conservative_far_advantage_over_physical_zero": 0.05,
+    "conservative_near_dominance_rule": "The best two-scenario ambiguity-robust early lower bound must exceed the far ambiguity-robust upper bound.",
+    "zero_rule": "Every zero row must be either a resolved physical solution or an exact infeasibility certificate, and at least one enforced scenario must exactly exclude zero.",
+    "pass": "The anchor and fresh held-out row resolve zero, jointly exclude zero, keep far and the registered early width physical, satisfy loading and dominance gates, and have no worker failure."
+  },
+  "root_gate": {
+    "solver": "CLARABEL",
+    "numerical_profile": "default",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 2,
+    "maximum_dual_objective_gap": 0.0001,
+    "fallback_allowed": false,
+    "solver_change_allowed": false,
+    "threshold_weakening_allowed": false,
+    "structural_expectation": {
+      "anchor_count": 1067,
+      "cut_count": 1067,
+      "selector_width": 52,
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ]
+    },
+    "pass": "Both unchanged Clarabel roots return PASS, finite floors, exact structural counts, maximum audited dual gap no larger than 1e-4, and 1067 anchors strictly below 28561 Cartesian combinations."
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_fresh_two_scenario_bridge_gate.py",
+      "sha256": "cb893b5fe4fb935dbe29779e1ef7438e6aa1718968dc9f01c6bc77dbdfdbdcba"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_strict_bridge_gate.py",
+      "sha256": "1beb95260c37c6af2ec84144194fb04c35f0fcb61fb58b11e97125e6387d3b4d"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_early_master_width_training_v1.json",
+      "sha256": "83c2253d2d6403daf434bead98f44907b0cbc2cd440db5f36254fb9776c4aaeb"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/luo_mehrotra_decomposition.py",
+      "sha256": "202eb7cba3a0a564212fbb2891731dcf371dec2c4fd6a6f0daf5e0fbdeb6c4a6"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "experiments/run_case14_13tap_congestion_training.py",
+      "sha256": "275b7a8091f2b79fe06dacebf8053494a1dbb8c4bad66c138e4764722cced20f"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_early_master_width_screen.py",
+      "sha256": "4a464e9a206ad764a610fe5a7f86c498beb36745c3e1f4baf4e9bf3b379c1ae2"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_pressure_continuation.py",
+      "sha256": "0ce4d517f2fc8780b548a574efa330feffaf1afe72fae8bb1a5c1b340852e0a6"
+    }
+  ],
+  "information_firewall": {
+    "new_seed_and_row_index_frozen_before_outcomes": true,
+    "scenario_artifact_contains_only_case_identity_and_load_factors": true,
+    "future_master_may_read_factor_only_scenario_artifact": true,
+    "future_master_may_read_boolean_go_and_hashes": true,
+    "future_master_may_read_this_ac_or_root_result": false,
+    "screened_tap_objective_bound_or_ac_state_may_enter_future_master": false,
+    "cartesian_tap_domain_may_be_expanded": false
+  },
+  "authorized_next_stage_if_go": {
+    "action": "Create a separate V4 M preregistration on the factor-only two-scenario artifact and boolean/hash gate.",
+    "architecture": "unchanged pure V4 Kocuk-Luo",
+    "target_relative_gap": 0.01,
+    "maximum_wall_seconds": 21600,
+    "initial_tap_policy": "zero_tap_then_master",
+    "zero_infeasibility_action": "existing exact all-zero no-good followed by persistent factorized master",
+    "screened_tap_objective_bound_or_ac_state_may_enter_master": false,
+    "b2_or_finalizer_authorized": false
+  },
+  "decision_rule": {
+    "GO_M_PREREGISTRATION": "Both the original-AC gate and both unchanged strict order-two roots pass.",
+    "NO_GO": "Any AC or root condition fails. Do not run M, B2, or a finalizer and retain PARTIAL / NOT COMPLETE status."
+  },
+  "claim_limit": "Preregistered two-scenario entry gate only. It is not M, strict Luo closure, integrated Kocuk-Luo closure, B2, or final case closure."
+}

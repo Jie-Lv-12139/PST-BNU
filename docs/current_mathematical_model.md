@@ -7697,6 +7697,43 @@ Thus structural nonenumeration passes while the frozen strict dual predicate
 fails. No M, strict Luo, integrated Kocuk--Luo, B2, or case14 13-position
 closure follows from this row.
 
+## Case14 fresh two-scenario zero-admissibility bridge
+
+The revised case definition does not require the all-zero first-stage tap to
+have finite recourse. The next bounded bridge keeps the previously frozen
+case14 anchor \(s=0\) and adds exactly one newly generated held-out row
+\(s=1\), whose seed and row index are fixed before its factors or outcomes are
+opened. With nominal probabilities \((1/2,1/2)\) and total-variation radius
+\(0.1\), the formal value is
+\[
+  \min_{y\in\mathcal Y_{13}^{4}}
+  \max_{p\in\mathcal P_{0.1}}
+  \sum_{s=0}^{1}p_s Q_s(y).
+\]
+If either scenario proves \(Q_s(0)=+\infty\), the common first-stage zero
+vector is excluded by the existing factorized no-good; no finite percentage
+benefit relative to zero is then claimed. If zero is physical in both
+scenarios, the far sentinel must instead beat its ambiguity-robust lower bound
+by at least five percent.
+
+The physical gate evaluates only zero, the immutable first sixteen postzero
+factorized-master points, and the frozen ten-degree sentinel
+\((-3,-4,-1,-1)\). It requires robust far feasibility, at least \(4/8\) and
+\(5/16\) robust early points, at least \(75\%\) far loading, a \(0.6\%\)
+observed far-over-near margin, and strictly positive solver-backed conservative
+dominance. These observations are gate data only and may not enter a future
+master.
+
+Only a physical PASS opens the two unchanged Clarabel order-two roots. Each
+must produce
+\[
+  1+4(13)+\binom42 13^2=1067<13^4=28561
+\]
+cuts with exact selector structure and audited dual gap at most \(10^{-4}\).
+A double PASS authorizes only a separately preregistered pure-V4 M run with a
+one-percent target. It is not itself strict Luo, integrated Kocuk--Luo, B2, or
+case closure.
+
 ## Network-scale factor-isolation gate
 
 Network scale is tested independently of the already closed 13-position

@@ -9961,3 +9961,31 @@ large run for a valid decomposition.
   `202b135d246689600dbbe2f550643a64363480bd918fa2b407ddaeef1405894d /
   3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590 /
   86dcddd9ac011b4b170dbaae11db3cc91d3b54413dfb761b88cb93e21bf9cf85`.
+
+## 2026-07-30 Case14 Fresh Two-Scenario Bridge Preregistration
+
+- The revised user scope explicitly permits exact zero-tap infeasibility.
+  This changes physical case admission only; the four zero-cost PSTs, 13
+  positions at 2.5 degrees, original AC equations, Kocuk construction, Luo
+  aggregation, cuts, and solver ownership remain unchanged.
+- Existing case14 evidence already proves the relevant physical mechanism:
+  the frozen ten-degree tap `(-3,-4,-1,-1)` restores AC feasibility at the
+  anchor and dominates the robustly feasible early-master points. The prior
+  three-scenario root gate produced two strict roots and one held-out
+  `2.183e-4` dual-gap warning. Repeating load interpolation is therefore not
+  the principal experiment.
+- One bounded new bridge pairs the frozen anchor with exactly one fresh
+  held-out draw from seed `2026073011`, selected by index before its factors
+  or outcomes are opened. The two-scenario ambiguity set has nominal
+  probabilities `(0.5,0.5)` and total-variation radius `0.1`.
+- The original-AC gate makes exactly 36 calls: zero, the immutable first 16
+  postzero factorized-master points, and the far sentinel in both scenarios.
+  It accepts zero only as a resolved physical point or exact infeasibility
+  certificate and requires the common first-stage zero vector to be excluded
+  by at least one scenario. Far physics, `4/8` and `5/16` early width, 75%
+  loading, and solver-backed near dominance remain mandatory.
+- Only AC PASS opens two unchanged Clarabel order-two roots. Each must return
+  1067 cuts, exact 52-selector structure, and maximum audited dual gap at most
+  `1e-4`, without constructing 28,561 tap combinations. A double PASS
+  authorizes a separately preregistered pure-V4 M run with a one-percent
+  target; it is not closure by itself.
