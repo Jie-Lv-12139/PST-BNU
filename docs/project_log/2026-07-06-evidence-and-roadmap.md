@@ -10638,3 +10638,24 @@ large run for a valid decomposition.
   Cartesian search, fallback, formal factor, M, B2, or finalizer is
   authorized. Preregistration/runner SHA-256 values are
   `932597b4...6d0bb` and `a735b29a...08c21`.
+
+## 2026-07-31 Case14 Full-Rank 3-PST Bridge V2 Result
+
+- The final `(0,5,9)` basis gate completes in `29.328 s`. The exhaustive
+  basis ranks remain `(2,3,3,2)`, and its projection-equivalence residual to
+  the parent canonical forcing is `1.44e-15`.
+- The unchanged root passes with all 40 cuts, floor `2137.060003`, and
+  maximum dual-objective gap `2.3321e-5`. As in V1, every one of its first 20
+  AC-blind ranks fixes the second PST at `-6`.
+- Original AC resolves all 22 points with no worker failure: zero is exactly
+  infeasible, the `(2,-1,1)` sentinel is physical at objective
+  `3259.303307`, and all 20 root-ranked vectors are exactly infeasible.
+- Status is `PARTIAL_TRAINING_ONLY_NOT_CLOSURE /
+  NO_GO_FINAL_EQUIVALENT_BASIS`. The two full-rank bases therefore give the
+  same substantive no-overlap result; the parent restoration pressure is
+  closed without V3, M, B2, finalization, or a threshold change.
+- The next case14 design must use a genuinely different full-rank physical
+  placement/pressure pair whose root-preferred extreme direction is itself
+  AC feasible. Recombining the same gauge-equivalent branches or extending
+  wall time cannot address this measured mismatch. Result SHA-256 is
+  `2c9006e2...7ae6e`.
