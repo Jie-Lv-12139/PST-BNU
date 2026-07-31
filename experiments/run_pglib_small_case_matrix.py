@@ -89,6 +89,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--record-truth-tap-audit", action="store_true")
     parser.add_argument("--comparison-core-budget", type=int)
     parser.add_argument("--luo-max-wall-seconds", type=float, default=1800.0)
+    parser.add_argument("--luo-max-iterations", type=int)
     parser.add_argument(
         "--luo-relative-gap-tolerance",
         type=float,
@@ -123,9 +124,19 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
     )
     parser.add_argument(
+        "--fractional-reanchor-max-rounds",
+        type=int,
+        default=1,
+    )
+    parser.add_argument(
         "--spatial-continuation-wall-fraction",
         type=float,
         default=0.25,
+    )
+    parser.add_argument(
+        "--branching-certificate-wall-fraction",
+        type=float,
+        default=0.0,
     )
     parser.add_argument(
         "--perspective-prepass-max-rounds",
@@ -226,6 +237,7 @@ def main() -> None:
         record_truth_tap_audit=args.record_truth_tap_audit,
         comparison_core_budget=args.comparison_core_budget,
         luo_max_wall_seconds=args.luo_max_wall_seconds,
+        luo_max_iterations=args.luo_max_iterations,
         luo_relative_gap_tolerance=args.luo_relative_gap_tolerance,
         oracle_ac_time_limit_seconds=args.oracle_ac_time_limit_seconds,
         scenario_parallel_workers=args.scenario_parallel_workers,
@@ -240,8 +252,14 @@ def main() -> None:
         fractional_reanchor_interaction_order=(
             args.fractional_reanchor_interaction_order
         ),
+        fractional_reanchor_max_rounds=(
+            args.fractional_reanchor_max_rounds
+        ),
         spatial_continuation_wall_fraction=(
             args.spatial_continuation_wall_fraction
+        ),
+        branching_certificate_wall_fraction=(
+            args.branching_certificate_wall_fraction
         ),
         perspective_prepass_max_rounds=(
             args.perspective_prepass_max_rounds

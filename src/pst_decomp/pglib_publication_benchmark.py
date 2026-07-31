@@ -513,6 +513,7 @@ def run_pglib_publication_benchmark(
     perspective_core_weight: float = 0.9,
     perspective_anchor_interaction_order: int = 1,
     fractional_reanchor_interaction_order: int | None = None,
+    fractional_reanchor_max_rounds: int = 1,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     direct_use_pobbt: bool = True,
     direct_time_limit_seconds: float = 300.0,
@@ -531,6 +532,7 @@ def run_pglib_publication_benchmark(
     record_truth_tap_audit: bool = False,
     comparison_core_budget: int | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
+    luo_max_iterations: int | None = None,
     luo_relative_gap_tolerance: float = 1e-6,
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
@@ -567,6 +569,15 @@ def run_pglib_publication_benchmark(
         raise ValueError("Luo relative gap tolerance must be in (0, 1]")
     luo_gap_tolerance = float(luo_relative_gap_tolerance)
     if (
+        luo_max_iterations is not None
+        and (
+            isinstance(luo_max_iterations, bool)
+            or not isinstance(luo_max_iterations, int)
+            or luo_max_iterations <= 0
+        )
+    ):
+        raise ValueError("Luo max iterations must be a positive integer or None")
+    if (
         isinstance(direct_relative_gap_tolerance, bool)
         or not isinstance(direct_relative_gap_tolerance, (int, float))
         or not math.isfinite(float(direct_relative_gap_tolerance))
@@ -587,6 +598,14 @@ def run_pglib_publication_benchmark(
         raise ValueError(
             "partition reference max rounds must be a nonnegative integer"
         )
+    if (
+        isinstance(fractional_reanchor_max_rounds, bool)
+        or not isinstance(fractional_reanchor_max_rounds, int)
+        or fractional_reanchor_max_rounds <= 0
+    ):
+        raise ValueError(
+            "fractional reanchor max rounds must be a positive integer"
+        )
     if partition_reference_max_rounds and not use_leaf_parametric_cuts:
         raise ValueError(
             "partition reference cuts require leaf-parametric cuts"
@@ -603,6 +622,15 @@ def run_pglib_publication_benchmark(
         raise ValueError(
             "nondefault partition transfer mode requires partition reference "
             "rounds"
+        )
+    if (
+        partition_reference_max_rounds
+        and partition_transfer_mode in {"fractional", "full"}
+        and fractional_reanchor_max_rounds > partition_reference_max_rounds
+    ):
+        raise ValueError(
+            "fractional reanchor max rounds cannot exceed partition "
+            "reference max rounds"
         )
     scenario_configuration = _normalise_publication_scenarios(
         study,
@@ -762,6 +790,8 @@ def run_pglib_publication_benchmark(
             configuration["luo_relative_gap_tolerance"] = (
                 luo_gap_tolerance
             )
+        if luo_max_iterations is not None:
+            configuration["luo_max_iterations"] = luo_max_iterations
     if "M" in selected_methods:
         configuration.update({
             "m_root_first_schedule": (
@@ -775,6 +805,9 @@ def run_pglib_publication_benchmark(
             ),
             "fractional_reanchor_interaction_order": (
                 fractional_reanchor_interaction_order
+            ),
+            "fractional_reanchor_max_rounds": (
+                fractional_reanchor_max_rounds
             ),
         })
     if perspective_prepass_max_rounds:
@@ -956,6 +989,7 @@ def run_pglib_publication_benchmark(
             direct_time_limit_seconds,
             effective_direct_ac_limit,
             luo_max_wall_seconds,
+            luo_max_iterations,
             oracle_ac_time_limit_seconds,
             resource_profile.luo_workers,
             resource_profile.luo_backend,
@@ -995,6 +1029,9 @@ def run_pglib_publication_benchmark(
             ),
             fractional_reanchor_interaction_order=(
                 fractional_reanchor_interaction_order
+            ),
+            fractional_reanchor_max_rounds=(
+                fractional_reanchor_max_rounds
             ),
             luo_relative_gap_tolerance=luo_gap_tolerance,
             direct_relative_gap_tolerance=direct_gap_tolerance,
@@ -1293,6 +1330,7 @@ def _run_method(
     direct_time_limit_seconds=300.0,
     direct_ac_time_limit_seconds=60.0,
     luo_max_wall_seconds=1800.0,
+    luo_max_iterations=None,
     oracle_ac_time_limit_seconds=300.0,
     scenario_parallel_workers=1,
     scenario_parallel_backend="auto",
@@ -1325,6 +1363,7 @@ def _run_method(
     truth_ac_solver_threads=1,
     perspective_anchor_interaction_order=1,
     fractional_reanchor_interaction_order=None,
+    fractional_reanchor_max_rounds=1,
     luo_relative_gap_tolerance=1e-6,
     direct_relative_gap_tolerance=1e-6,
     direct_solver_log_path=None,
@@ -1443,6 +1482,9 @@ def _run_method(
             fractional_reanchor_interaction_order
             if method == "M" else None
         ),
+        "fractional_reanchor_max_rounds": (
+            fractional_reanchor_max_rounds if method == "M" else 1
+        ),
         "parametric_obbt_variable_names": variable_names,
         "require_branching_certificate": (
             require_certificate if method in {"B4", "M"} else False
@@ -1488,6 +1530,8 @@ def _run_method(
             leaf_local_parametric_obbt_wall_fraction
         ),
     }
+    if luo_max_iterations is not None:
+        luo_kwargs["max_iterations"] = luo_max_iterations
     if not _is_deterministic_scenario_arguments(
         scenario_load_multipliers,
         nominal_probabilities,
@@ -1926,6 +1970,14 @@ def _luo_row(result: MatpowerLuoResult):
                 getattr(
                     result,
                     "partition_fractional_reanchor_master_cut_count",
+                    0,
+                ),
+            ),
+            (
+                "partition_fractional_reanchor_round",
+                getattr(
+                    result,
+                    "partition_fractional_reanchor_round_count",
                     0,
                 ),
             ),

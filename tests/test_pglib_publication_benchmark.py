@@ -334,6 +334,35 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         )
         self.assertIsNone(solve_luo.call_args.kwargs["initial_tap_vector"])
 
+    def test_explicit_luo_iteration_cap_is_threaded_without_product_size(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        sentinel = object()
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=sentinel,
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+        ):
+            row = benchmark_module._run_method(
+                "M",
+                study,
+                None,
+                0.0,
+                None,
+                None,
+                None,
+                False,
+                31,
+                0.9,
+                None,
+                luo_max_iterations=1,
+            )
+
+        self.assertIs(row, sentinel)
+        self.assertEqual(solve_luo.call_args.kwargs["max_iterations"], 1)
+
     def test_luo_native_obbt_solver_is_threaded_without_cvxpy_wrapper(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
         sentinel = object()
@@ -462,6 +491,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 None,
                 partition_reference_max_rounds=3,
                 partition_transfer_mode="pareto",
+                fractional_reanchor_max_rounds=3,
                 use_leaf_parametric_cuts=True,
                 leaf_parametric_wall_fraction=0.35,
                 leaf_artificial_penalty=2e6,
@@ -482,6 +512,10 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             solve_luo.call_args.kwargs["partition_transfer_mode"],
             "pareto",
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["fractional_reanchor_max_rounds"],
+            3,
         )
         self.assertEqual(
             solve_luo.call_args.kwargs["leaf_parametric_wall_fraction"],

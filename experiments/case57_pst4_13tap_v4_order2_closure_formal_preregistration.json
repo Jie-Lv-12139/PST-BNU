@@ -1,0 +1,181 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_order2_closure_formal_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_SINGLE_FORMAL_M_RUN",
+  "preregistered_at": "2026-07-31T00:00:00+08:00",
+  "scientific_question": "Does pairwise proper-face V4 transfer close the four-PST by thirteen-position case57 Kocuk-Luo problem without Cartesian enumeration?",
+  "selection_rationale": {
+    "order1_preflight_path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order1-preflight1800s-core4.json",
+    "order1_preflight_sha256": "7a23fedb1b4fb5c6ae35481688aa0274e6e1aa935786d0f1b413af4312b4ef39",
+    "order1_result_role": "design evidence only; forbidden as an optimizer input",
+    "order1_gap_percent": 3.142534946557675,
+    "order1_lower_bound": 36408.08019697284,
+    "order1_upper_bound": 37589.3382888807,
+    "order1_fractional_reference_cuts": 53,
+    "order1_main_loop_cglp_cuts": 69,
+    "order1_distinct_full_or_reference_taps": 14,
+    "diagnosis": "The pure V4 path is valid and nonenumerative, but one-block faces omit all pairwise PST interactions and leave the global master floor weak.",
+    "registered_correction": "Increase only the V4 fractional reanchor interaction order from one to two; retain every solver, Kocuk, Luo, BNU, leaf-dual, master, and AC component unchanged."
+  },
+  "immutable_physical_scope": {
+    "case": "pglib_opf_case57_ieee",
+    "dataset_version": "v23.07",
+    "network_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+    "placement_reference_artifact": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "placement_reference_sha256": "8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660",
+    "pst_branch_indices": [
+      7,
+      6,
+      10,
+      8
+    ],
+    "pst_endpoints": [
+      [
+        8,
+        9
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        9,
+        12
+      ],
+      [
+        9,
+        10
+      ]
+    ],
+    "pst_count": 4,
+    "pst_on_cycle": true,
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 1.0,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "selector_binary_count": 52
+  },
+  "registered_v4_transfer": {
+    "fractional_reanchor_interaction_order": 2,
+    "product_simplex_core_references": 1,
+    "one_block_face_references": 52,
+    "two_block_face_references": 1014,
+    "total_fractional_references": 1067,
+    "full_four_block_points_in_fractional_family": 0,
+    "proper_face_reference_fraction_of_cartesian_domain": 0.03735863590140401,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "no_new_selector_fallback_or_hybrid": true
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "total_wall_seconds": 18000.0,
+    "branching_certificate_wall_fraction": 0.2,
+    "main_loop_wall_seconds": 14400.0,
+    "relative_gap_tolerance": 0.01,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_obbt_wall_fraction": 0.25,
+    "perspective_anchor_interaction_order": 1,
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "leaf_artificial_penalty": 1000000.0,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "pareto_count_policy": "diagnostic_only"
+  },
+  "hard_gates": {
+    "finite_ordered_M_interval": true,
+    "M_relative_gap_at_most": 0.01,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS",
+    "minimum_branching_certificate_solved_nodes": 3,
+    "missing_dual_leaves": 0,
+    "partition_reference_failures": 0,
+    "scenario_worker_failures": 0,
+    "selected_tap_original_ac_physical": true,
+    "factorized_selector_without_cartesian_materialization": true,
+    "maximum_full_oracle_and_reference_tap_fraction": 0.5,
+    "direct_tap_cost": 0.0
+  },
+  "tap_identity_policy": {
+    "nonzero_tap_is_not_a_hard_gate_for_this_scale_experiment": true,
+    "reason": "This run repairs combinatorial closure evidence; nonzero physical PST value is established by the separate physical demo and cannot be manufactured by a tap cost or truth injection."
+  },
+  "information_firewall": {
+    "order1_artifact_opened_by_runner": false,
+    "historical_B2_artifact_opened_by_runner": false,
+    "exhaustive_truth_opened": false,
+    "screened_tap_injected": false,
+    "cartesian_tap_vectors_materialized": false,
+    "B2_rows_or_bounds_injected_into_master": false
+  },
+  "claim_boundary": {
+    "on_pass": "complete four-PST by thirteen-position case57 Kocuk-Luo strict/integrated/AC/nonenumeration scale closure at one degree per position",
+    "on_any_failure": "PARTIAL / NOT COMPLETE",
+    "not_claimed": [
+      "2.5 degree physical PST realism for this case",
+      "nonzero PST benefit in this case",
+      "independent exhaustive truth over 28561 vectors",
+      "universal large-network scalability",
+      "project or manuscript completion"
+    ]
+  },
+  "single_execution_rule": {
+    "authorized_formal_runs": 1,
+    "no_retry": true,
+    "no_parameter_retuning": true,
+    "no_warm_start_from_historical_M_or_B2": true
+  },
+  "output": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order2-formal18000s-cert20-core4.json",
+  "source_freeze": [
+    {
+      "path": "experiments/run_pglib_small_case_matrix.py",
+      "sha256": "75f57aa7a97b0c4f2d6fde661dde7bc938ca95feb30370c989e804956addbadd"
+    },
+    {
+      "path": "src/pst_decomp/pglib_small_case_matrix.py",
+      "sha256": "02b631b03071e3cc8a9a42ef0251c3e5c82ee59c592fce1eaa94b98dd90f98f1"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "4ae77e0e9c7b54adb4d10b5a1c3c908c9ec1c27ab133b1fbffc03b7ed5cca92b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_support.py",
+      "sha256": "7e1b169a2693d4b882e5e71e92b0cda14d81d462f7dd91d166b1808184d43926"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    }
+  ]
+}

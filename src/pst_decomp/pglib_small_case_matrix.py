@@ -627,6 +627,7 @@ def run_named_publication_matrix(
     placement_reference_artifact: str | Path | None = None,
     truth_reference_artifact: str | Path | None = None,
     luo_max_wall_seconds: float | None = 1800.0,
+    luo_max_iterations: int | None = None,
     luo_relative_gap_tolerance: float = 1e-6,
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
@@ -637,7 +638,9 @@ def run_named_publication_matrix(
     perspective_obbt_wall_fraction: float = 0.5,
     perspective_anchor_interaction_order: int = 1,
     fractional_reanchor_interaction_order: int | None = None,
+    fractional_reanchor_max_rounds: int = 1,
     spatial_continuation_wall_fraction: float | None = 0.25,
+    branching_certificate_wall_fraction: float = 0.0,
     perspective_prepass_max_rounds: int = 0,
     perspective_prepass_wall_fraction: float = 0.25,
     partition_reference_max_rounds: int = 0,
@@ -726,6 +729,7 @@ def run_named_publication_matrix(
         record_truth_tap_audit=record_truth_tap_audit,
         comparison_core_budget=comparison_core_budget,
         luo_max_wall_seconds=luo_max_wall_seconds,
+        luo_max_iterations=luo_max_iterations,
         luo_relative_gap_tolerance=luo_relative_gap_tolerance,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
@@ -740,8 +744,12 @@ def run_named_publication_matrix(
         fractional_reanchor_interaction_order=(
             fractional_reanchor_interaction_order
         ),
+        fractional_reanchor_max_rounds=fractional_reanchor_max_rounds,
         spatial_continuation_wall_fraction=(
             spatial_continuation_wall_fraction
+        ),
+        branching_certificate_wall_fraction=(
+            branching_certificate_wall_fraction
         ),
         truth_reference=truth_reference,
     )
@@ -775,6 +783,7 @@ def run_named_publication_matrix(
         record_truth_tap_audit=record_truth_tap_audit,
         comparison_core_budget=comparison_core_budget,
         luo_max_wall_seconds=luo_max_wall_seconds,
+        luo_max_iterations=luo_max_iterations,
         luo_relative_gap_tolerance=luo_relative_gap_tolerance,
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
@@ -789,8 +798,12 @@ def run_named_publication_matrix(
         fractional_reanchor_interaction_order=(
             fractional_reanchor_interaction_order
         ),
+        fractional_reanchor_max_rounds=fractional_reanchor_max_rounds,
         spatial_continuation_wall_fraction=(
             spatial_continuation_wall_fraction
+        ),
+        branching_certificate_wall_fraction=(
+            branching_certificate_wall_fraction
         ),
         perspective_prepass_max_rounds=perspective_prepass_max_rounds,
         perspective_prepass_wall_fraction=perspective_prepass_wall_fraction,
@@ -846,6 +859,7 @@ def _referenced_run_configuration(
     record_truth_tap_audit: bool,
     comparison_core_budget: int | None,
     luo_max_wall_seconds: float | None,
+    luo_max_iterations: int | None,
     luo_relative_gap_tolerance: float,
     oracle_ac_time_limit_seconds: float,
     scenario_parallel_workers: int,
@@ -856,7 +870,9 @@ def _referenced_run_configuration(
     perspective_obbt_wall_fraction: float,
     perspective_anchor_interaction_order: int,
     fractional_reanchor_interaction_order: int | None,
+    fractional_reanchor_max_rounds: int,
     spatial_continuation_wall_fraction: float | None,
+    branching_certificate_wall_fraction: float,
     truth_reference: PrecomputedPGLibTruthAudit | None = None,
 ) -> dict[str, object] | None:
     if named.placement_reference_path is None and truth_reference is None:
@@ -959,6 +975,11 @@ def _referenced_run_configuration(
                 **configuration,
                 "luo_relative_gap_tolerance": luo_relative_gap_tolerance,
             }
+        if luo_max_iterations is not None:
+            configuration = {
+                **configuration,
+                "luo_max_iterations": luo_max_iterations,
+            }
         if comparison_core_budget is None:
             configuration = {
                 **configuration,
@@ -975,8 +996,14 @@ def _referenced_run_configuration(
             "spatial_continuation_wall_fraction": (
                 spatial_continuation_wall_fraction
             ),
+            "branching_certificate_wall_fraction": (
+                branching_certificate_wall_fraction
+            ),
             "fractional_reanchor_interaction_order": (
                 fractional_reanchor_interaction_order
+            ),
+            "fractional_reanchor_max_rounds": (
+                fractional_reanchor_max_rounds
             ),
         }
     if certificate_limits:

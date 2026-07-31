@@ -166,6 +166,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertIsNone(defaults.placement_reference_artifact)
         self.assertIsNone(defaults.truth_reference_artifact)
         self.assertEqual(defaults.luo_max_wall_seconds, 1800.0)
+        self.assertIsNone(defaults.luo_max_iterations)
         self.assertEqual(defaults.luo_relative_gap_tolerance, 1e-6)
         self.assertEqual(defaults.oracle_ac_time_limit_seconds, 300.0)
         self.assertEqual(defaults.obbt_solver_name, "GUROBI_NATIVE")
@@ -173,6 +174,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(defaults.perspective_obbt_wall_fraction, 0.5)
         self.assertEqual(defaults.perspective_anchor_interaction_order, 1)
         self.assertIsNone(defaults.fractional_reanchor_interaction_order)
+        self.assertEqual(defaults.fractional_reanchor_max_rounds, 1)
+        self.assertEqual(defaults.branching_certificate_wall_fraction, 0.0)
         self.assertEqual(defaults.scenario_load_multipliers, (1.0,))
         self.assertIsNone(defaults.nominal_probabilities)
         self.assertEqual(defaults.total_variation_radius, 0.0)
@@ -233,6 +236,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             str(self.TRUTH_REFERENCE),
             "--luo-max-wall-seconds",
             "43",
+            "--luo-max-iterations",
+            "2",
             "--luo-relative-gap-tolerance",
             "0.01",
             "--oracle-ac-time-limit-seconds",
@@ -243,6 +248,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "2",
             "--fractional-reanchor-interaction-order",
             "3",
+            "--fractional-reanchor-max-rounds",
+            "4",
+            "--branching-certificate-wall-fraction",
+            "0.2",
             "--truth-ac-time-limit-seconds",
             "19",
             "--truth-global-gap-tolerance",
@@ -254,11 +263,17 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(referenced.placement_reference_artifact, self.PILOT_REFERENCE)
         self.assertEqual(referenced.truth_reference_artifact, self.TRUTH_REFERENCE)
         self.assertEqual(referenced.luo_max_wall_seconds, 43.0)
+        self.assertEqual(referenced.luo_max_iterations, 2)
         self.assertEqual(referenced.luo_relative_gap_tolerance, 0.01)
         self.assertEqual(referenced.oracle_ac_time_limit_seconds, 17.0)
         self.assertEqual(referenced.perspective_obbt_wall_fraction, 0.25)
         self.assertEqual(referenced.perspective_anchor_interaction_order, 2)
         self.assertEqual(referenced.fractional_reanchor_interaction_order, 3)
+        self.assertEqual(referenced.fractional_reanchor_max_rounds, 4)
+        self.assertEqual(
+            referenced.branching_certificate_wall_fraction,
+            0.2,
+        )
         self.assertEqual(referenced.truth_ac_time_limit_seconds, 19.0)
         self.assertEqual(referenced.truth_global_gap_tolerance, 1e-4)
         self.assertTrue(referenced.record_truth_tap_audit)
@@ -1305,6 +1320,8 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             str(self.TRUTH_REFERENCE),
             "--luo-max-wall-seconds",
             "43",
+            "--luo-max-iterations",
+            "2",
             "--luo-relative-gap-tolerance",
             "0.01",
             "--oracle-ac-time-limit-seconds",
@@ -1319,6 +1336,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             "2",
             "--fractional-reanchor-interaction-order",
             "3",
+            "--fractional-reanchor-max-rounds",
+            "4",
+            "--branching-certificate-wall-fraction",
+            "0.2",
             "--scenario-load-multipliers",
             "0.95,1.05",
             "--nominal-probabilities",
@@ -1351,6 +1372,7 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             self.TRUTH_REFERENCE,
         )
         self.assertEqual(run_matrix.call_args.kwargs["luo_max_wall_seconds"], 43.0)
+        self.assertEqual(run_matrix.call_args.kwargs["luo_max_iterations"], 2)
         self.assertEqual(
             run_matrix.call_args.kwargs["luo_relative_gap_tolerance"],
             0.01,
@@ -1379,6 +1401,18 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
                 "fractional_reanchor_interaction_order"
             ],
             3,
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs[
+                "fractional_reanchor_max_rounds"
+            ],
+            4,
+        )
+        self.assertEqual(
+            run_matrix.call_args.kwargs[
+                "branching_certificate_wall_fraction"
+            ],
+            0.2,
         )
         self.assertEqual(
             run_matrix.call_args.kwargs["scenario_load_multipliers"],

@@ -1,0 +1,125 @@
+{
+  "schema_version": "case57_pst4_13tap_closure_repair_summary_v1",
+  "status": "PARTIAL_NOT_COMPLETE",
+  "case": "pglib_opf_case57_ieee",
+  "pst_count": 4,
+  "tap_count_per_pst": 13,
+  "analytical_cartesian_count": 28561,
+  "direct_tap_cost": 0.0,
+  "repair_question": "Can the frozen pure factorized V4 Kocuk-Luo architecture close the four-PST by thirteen-position domain to one percent without Cartesian enumeration?",
+  "experiments": [
+    {
+      "name": "order1_preflight",
+      "artifact": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order1-preflight1800s-core4.json",
+      "sha256": "7a23fedb1b4fb5c6ae35481688aa0274e6e1aa935786d0f1b413af4312b4ef39",
+      "wall_seconds": 1802.9050638340414,
+      "lower_bound": 36408.08019697284,
+      "upper_bound": 37589.3382888807,
+      "gap_percent": 3.142534946557675,
+      "fractional_reanchor_rounds": 1,
+      "fractional_reanchor_cuts": 53,
+      "full_oracle_and_reference_taps": 14,
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PARTIAL",
+      "result": "FAILED_CLOSURE_GATE"
+    },
+    {
+      "name": "order2_formal",
+      "artifact": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order2-formal18000s-cert20-core4.json",
+      "sha256": "6eb3e936d6f32040a974408391860c2e2c40298c01f02b8a47f32e7a7d64b80c",
+      "wall_seconds": 15019.959689958021,
+      "lower_bound": 36463.69160361934,
+      "upper_bound": 37589.3382888807,
+      "gap_percent": 2.994590318697727,
+      "fractional_reanchor_rounds": 1,
+      "fractional_reanchor_cuts": 1067,
+      "full_oracle_and_reference_taps": 42,
+      "full_oracle_and_reference_tap_fraction": 0.001470536745912258,
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "branching_certificate_status": "PASS",
+      "branching_certificate_solved_nodes": 3,
+      "missing_dual_leaves": 1,
+      "result": "FAILED_ONE_PERCENT_AND_COMPLETE_DUAL_GATES"
+    },
+    {
+      "name": "maximal_order3_root_diagnostic",
+      "artifact": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order3-rootdiag10800s-iter1-core4.json",
+      "sha256": "98ce759417a549100f82d0e61bf303f536da893ff37b49af120837f93a1bc997",
+      "wall_seconds": 7431.061537708854,
+      "lower_bound": 36394.17697809281,
+      "upper_bound": 37589.3382888807,
+      "gap_percent": 3.1795220804443773,
+      "fractional_reanchor_rounds": 1,
+      "fractional_reanchor_cuts": 9855,
+      "full_oracle_and_reference_taps": 1,
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "result": "FAILED_PREREGISTERED_TWO_PERCENT_ESCALATION_GATE"
+    },
+    {
+      "name": "six_partition_order2_diagnostic",
+      "artifact": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-multipartition-order2-r6-iter6-18000s-core4.json",
+      "sha256": "84ae5da888c466cf65c666c39b07f75a7c5874902df673bfdd1d63b7027bdf47",
+      "wall_seconds": 15457.406965457834,
+      "lower_bound": 36395.016339899346,
+      "upper_bound": 37589.3382888807,
+      "gap_percent": 3.1772891020394702,
+      "fractional_reanchor_rounds": 5,
+      "fractional_reanchor_cuts": 5335,
+      "partition_reference_failures": 2,
+      "full_oracle_and_reference_taps": 9,
+      "full_oracle_and_reference_tap_fraction": 0.0003151150169811981,
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "missing_dual_leaves": 0,
+      "result": "FAILED_PREREGISTERED_TWO_PERCENT_ESCALATION_GATE"
+    }
+  ],
+  "findings": {
+    "nonenumeration": "PASS",
+    "selected_tap_original_ac_physics": "PASS",
+    "strict_luo_chain": "PASS_IN_ALL_DECISIVE_RUNS",
+    "integrated_kocuk_luo_chain": "PASS_IN_ORDER2_ORDER3_AND_MULTIPARTITION_RUNS",
+    "one_percent_large_domain_closure": "FAIL",
+    "strongest_certified_gap_percent": 2.994590318697727,
+    "best_combined_tap_access_fraction": 0.0003151150169811981,
+    "primary_bottleneck": "The y-only affine master remains near the global floor even after maximal proper-face coverage and multiple distinct Kocuk partitions.",
+    "compute_only_escalation": "NOT_JUSTIFIED"
+  },
+  "claim_boundary": {
+    "permitted": [
+      "The implementation remains nonenumerative on a 28561-vector domain.",
+      "Strict Luo and integrated Kocuk-Luo certificate chains execute successfully at this scale.",
+      "The frozen pure V4 architecture does not close this case to one percent under the registered tests."
+    ],
+    "forbidden": [
+      "four-PST by thirteen-position closure complete",
+      "large-domain scalability complete",
+      "solver-backed one-percent certificate for this case",
+      "manuscript closure evidence from these runs"
+    ]
+  },
+  "next_theoretical_boundary": {
+    "requires_new_branch_and_preregistration": true,
+    "options": [
+      "A native-SOCP dual or Pareto cut family that supplies a genuinely global projected lower bound.",
+      "An extended SOCP master retaining recourse variables, which is a hybrid architecture.",
+      "Accept the four-PST by thirteen-position result as an explicit scalability limitation."
+    ],
+    "not_authorized_here": "No architecture-changing follow-up was run after the preregistered V4 gates failed."
+  },
+  "implementation_changes": {
+    "branching_certificate_wall_fraction_cli": "added",
+    "luo_max_iterations_diagnostic_cap": "added",
+    "bounded_fractional_reanchor_rounds": "added with backward-compatible default of one",
+    "persistent_master": "unchanged",
+    "solver_ownership": "unchanged",
+    "hybrid_master": "not added"
+  },
+  "verification": {
+    "related_tests_passed_in_sandbox": 135,
+    "spawn_test_passed_outside_sandbox": 1,
+    "git_diff_check": "PASS"
+  }
+}

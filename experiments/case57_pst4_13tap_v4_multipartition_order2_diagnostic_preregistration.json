@@ -1,0 +1,124 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_multipartition_order2_diagnostic_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_SINGLE_MULTIPARTITION_DIAGNOSTIC",
+  "preregistered_at": "2026-07-31T00:00:00+08:00",
+  "scientific_question": "Do V4 order-two cuts transferred from six distinct Kocuk partitions raise the case57 master globally enough to justify a final closure run?",
+  "prior_diagnosis": {
+    "order2_formal_path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order2-formal18000s-cert20-core4.json",
+    "order2_gap_percent": 2.994590318697727,
+    "order2_fractional_rounds": 1,
+    "order2_fractional_cuts": 1067,
+    "order3_root_path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order3-rootdiag10800s-iter1-core4.json",
+    "order3_root_sha256": "98ce759417a549100f82d0e61bf303f536da893ff37b49af120837f93a1bc997",
+    "order3_root_gap_percent": 3.1795220804443773,
+    "order3_fractional_cuts": 9855,
+    "diagnosis": "More proper-face references from one spatial partition do not lift the global minimum; distinct Kocuk partitions are the missing dual geometry.",
+    "registered_correction": "Permit the unchanged V4 fractional preconditioner on up to six distinct full-oracle partition signatures. No new cut formula, selector, fallback, solver, hybrid formulation, or B2 information is introduced."
+  },
+  "immutable_scope": {
+    "case": "pglib_opf_case57_ieee",
+    "network_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+    "placement_reference_artifact": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "placement_reference_sha256": "8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660",
+    "pst_branch_indices": [
+      7,
+      6,
+      10,
+      8
+    ],
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pst_count": 4,
+    "tap_step_degrees": 1.0,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561
+  },
+  "diagnostic_algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "max_iterations": 6,
+    "max_wall_seconds": 18000.0,
+    "require_branching_certificate": false,
+    "relative_gap_tolerance": 0.01,
+    "max_spatial_nodes": 31,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 2,
+    "fractional_reanchor_max_rounds": 6,
+    "fractional_references_per_round": 1067,
+    "maximum_fractional_reference_cuts": 6402,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "perspective_obbt_wall_fraction": 0.25,
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "no_hybrid_or_selector_fallback": true
+  },
+  "escalation_gate": {
+    "fractional_reanchor_round_count": 6,
+    "fractional_reanchor_master_cut_count": 6402,
+    "partition_reference_failures": 0,
+    "scenario_worker_failures": 0,
+    "missing_dual_leaves": 0,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "finite_ordered_bounds": true,
+    "relative_gap_at_most": 0.02,
+    "selected_tap_original_ac_physical": true,
+    "active_path_materialized_tap_vectors": false,
+    "rule": "A final long run is forbidden unless every item passes."
+  },
+  "claim_boundary": {
+    "on_gate_pass": "multi-partition V4 transfer is promising enough for a separately preregistered final closure run",
+    "on_gate_failure": "four-PST by thirteen-position pure-M closure remains PARTIAL / NOT COMPLETE",
+    "diagnostic_is_not_closure_evidence": true
+  },
+  "information_firewall": {
+    "prior_M_artifacts_opened_by_runner": false,
+    "historical_B2_artifact_opened_by_runner": false,
+    "exhaustive_truth_opened": false,
+    "screened_tap_injected": false,
+    "cartesian_tap_vectors_materialized": false
+  },
+  "output": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-multipartition-order2-r6-iter6-18000s-core4.json",
+  "source_freeze": [
+    {
+      "path": "experiments/run_pglib_small_case_matrix.py",
+      "sha256": "cb5a6303f3532312ad5221534a05efd3a367798b4b03d3492e30d6303f2755d8"
+    },
+    {
+      "path": "src/pst_decomp/pglib_small_case_matrix.py",
+      "sha256": "d182310cbfddf15642a71d869c16bf815ad6aad6f87d0b56d38bb82df80b9f14"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "03d063bcd65912a991e1dcf246ebb51b0c2e20adde0798bfc33561545209689d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "ef531917b947b8fff4912c5acd453a2b1faaf2312f30251b5a9551bd3e631a66"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_order3_root_diagnostic_preregistration_v1",
+  "status": "PREREGISTERED_BEFORE_SINGLE_ROOT_DIAGNOSTIC",
+  "preregistered_at": "2026-07-31T00:00:00+08:00",
+  "scientific_question": "Is the maximal non-Cartesian V4 proper-face family strong enough at the root to justify another long case57 closure run?",
+  "failed_order2_evidence": {
+    "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order2-formal18000s-cert20-core4.json",
+    "sha256": "6eb3e936d6f32040a974408391860c2e2c40298c01f02b8a47f32e7a7d64b80c",
+    "role": "design evidence only; forbidden as an optimizer input",
+    "lower_bound": 36463.69160361934,
+    "upper_bound": 37589.3382888807,
+    "gap_percent": 2.994590318697727,
+    "fractional_reference_cuts": 1067,
+    "full_oracle_and_reference_tap_count": 42,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS"
+  },
+  "immutable_scope": {
+    "case": "pglib_opf_case57_ieee",
+    "network_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+    "placement_reference_artifact": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "placement_reference_sha256": "8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660",
+    "pst_branch_indices": [
+      7,
+      6,
+      10,
+      8
+    ],
+    "tap_indices": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "pst_count": 4,
+    "tap_step_degrees": 1.0,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561
+  },
+  "maximal_proper_face_family": {
+    "fractional_reanchor_interaction_order": 3,
+    "core_references": 1,
+    "one_block_references": 52,
+    "two_block_references": 1014,
+    "three_block_references": 8788,
+    "total_references": 9855,
+    "four_block_cartesian_references": 0,
+    "reference_fraction_of_cartesian_domain": 0.3454010713903575
+  },
+  "diagnostic_algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "max_iterations": 1,
+    "max_wall_seconds": 10800.0,
+    "require_branching_certificate": false,
+    "relative_gap_tolerance": 0.01,
+    "max_spatial_nodes": 31,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_anchor_interaction_order": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 1,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "spatial_continuation_wall_fraction": 0.25,
+    "initial_tap_policy": "zero_tap_then_master",
+    "no_hybrid_or_selector_fallback": true
+  },
+  "escalation_gate": {
+    "complete_fractional_reference_cut_count": 9855,
+    "partition_reference_failures": 0,
+    "scenario_worker_failures": 0,
+    "finite_ordered_bounds": true,
+    "root_relative_gap_at_most": 0.02,
+    "active_path_materialized_tap_vectors": false,
+    "rule": "A new long formal run is forbidden unless every item passes."
+  },
+  "claim_boundary": {
+    "on_gate_pass": "order3 root strengthening is promising enough for a separately preregistered formal run",
+    "on_gate_failure": "four-PST by thirteen-position pure-M closure remains PARTIAL / NOT COMPLETE; do not spend another long run",
+    "diagnostic_is_not_closure_evidence": true
+  },
+  "output": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order3-rootdiag10800s-iter1-core4.json",
+  "source_freeze": [
+    {
+      "path": "experiments/run_pglib_small_case_matrix.py",
+      "sha256": "78e513f5bf41e8fb6c75d8d519cbd63513d9ce614f9462694c28ea3a2696e018"
+    },
+    {
+      "path": "src/pst_decomp/pglib_small_case_matrix.py",
+      "sha256": "4670d7786e8b601d407f06084cd99538e3af1cb92da4aad33ba32c9ca9809a4d"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "d97dd07aa773409a777f74835edb93eb84e875f493d6f4b3db24852c97f56dd9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "9d99efa95fc361fae84a68727272b2a7f8dae26807524e5459dcc27ca03fe462"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    }
+  ]
+}

@@ -295,6 +295,8 @@ class MatpowerLuoResult:
     partition_reanchor_refinement_solve_count: int = 0
     partition_reanchor_refined_cut_count: int = 0
     partition_fractional_reanchor_interaction_order: int = 1
+    partition_fractional_reanchor_round_count: int = 0
+    partition_fractional_reanchor_max_rounds: int = 1
     partition_reference_tap_vectors: tuple[tuple[int, ...], ...] = ()
     partition_reference_distinct_tap_count: int = 0
     full_oracle_and_reference_distinct_tap_count: int = 0
@@ -983,6 +985,7 @@ def solve_matpower_luo_decomposition(
     perspective_core_weight: float = 0.9,
     perspective_anchor_interaction_order: int = 1,
     fractional_reanchor_interaction_order: int | None = None,
+    fractional_reanchor_max_rounds: int = 1,
     parametric_obbt_variable_names: Sequence[str] | None = None,
     require_branching_certificate: bool = True,
     branching_certificate_wall_fraction: float = 0.0,
@@ -1018,6 +1021,9 @@ def solve_matpower_luo_decomposition(
         fractional_reanchor_interaction_order,
         default_order=anchor_interaction_order,
     )
+    fractional_reanchor_round_limit = _normalise_fractional_reanchor_rounds(
+        fractional_reanchor_max_rounds
+    )
     continuation_wall_fraction = _normalise_continuation_wall_fraction(
         spatial_continuation_wall_fraction
     )
@@ -1038,6 +1044,15 @@ def solve_matpower_luo_decomposition(
     transfer_mode = _normalise_partition_transfer_mode(
         partition_transfer_mode
     )
+    if (
+        partition_round_limit
+        and transfer_mode in {"fractional", "full"}
+        and fractional_reanchor_round_limit > partition_round_limit
+    ):
+        raise ValueError(
+            "fractional reanchor max rounds cannot exceed partition "
+            "reference max rounds"
+        )
     if prepass_round_limit and method not in {"B5", "M"}:
         raise ValueError("perspective prepass requires method B5 or M")
     if partition_round_limit and method != "M":
@@ -1535,7 +1550,10 @@ def solve_matpower_luo_decomposition(
             )
             if (
                 transfer_mode in {"fractional", "full"}
-                and not partition_fractional_preconditioned_signatures
+                and source_signature
+                not in partition_fractional_preconditioned_signatures
+                and len(partition_fractional_preconditioned_signatures)
+                < fractional_reanchor_round_limit
             ):
                 fractional_round = _build_partition_fractional_preconditioner(
                     contexts=contexts,
@@ -2540,6 +2558,12 @@ def solve_matpower_luo_decomposition(
         partition_fractional_reanchor_interaction_order=(
             fractional_reanchor_order
         ),
+        partition_fractional_reanchor_round_count=len(
+            partition_fractional_preconditioned_signatures
+        ),
+        partition_fractional_reanchor_max_rounds=(
+            fractional_reanchor_round_limit
+        ),
         partition_reference_tap_vectors=tuple(partition_reference_taps),
         partition_reference_distinct_tap_count=len(
             frozenset(partition_reference_taps)
@@ -3051,6 +3075,14 @@ def _normalise_fractional_reanchor_interaction_order(
             "fractional reanchor interaction order must leave a fractional selector block"
         )
     return resolved
+
+
+def _normalise_fractional_reanchor_rounds(value):
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(
+            "fractional reanchor max rounds must be a positive integer"
+        )
+    return value
 
 
 def _normalise_continuation_wall_fraction(value):

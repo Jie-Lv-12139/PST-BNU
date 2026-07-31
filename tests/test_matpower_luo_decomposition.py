@@ -260,6 +260,29 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 default_order=2,
             )
 
+    def test_fractional_reanchor_round_limit_is_positive_and_bounded(self):
+        self.assertEqual(
+            matpower_luo._normalise_fractional_reanchor_rounds(3),
+            3,
+        )
+        for value in (0, -1, True):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    matpower_luo._normalise_fractional_reanchor_rounds(value)
+
+        study = build_two_pst_case5_study()
+        with self.assertRaisesRegex(
+            ValueError,
+            "cannot exceed partition reference",
+        ):
+            solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                use_leaf_parametric_cuts=True,
+                partition_reference_max_rounds=2,
+                fractional_reanchor_max_rounds=3,
+            )
+
     def test_fractional_preconditioner_runs_before_any_pure_reference(self):
         study = build_two_pst_case5_study()
         layout = study.selector_layout
@@ -348,6 +371,118 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 for start, stop in ((0, 3), (3, 6))
             )
             self.assertLess(pure_blocks, 2)
+
+    def test_fractional_preconditioner_can_follow_new_kocuk_partitions(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        leaf_bundle = make_complete_mock_leaf_bundle(layout.width)
+        oracle_template = replace(
+            make_mock_zero_gap_oracle(10.0),
+            tap_vector=(-1,),
+            method="M",
+            leaf_parametric_bundle=leaf_bundle,
+            leaf_parametric_status="PASS",
+        )
+        context = SimpleNamespace(
+            name=oracle_template.scenario_name,
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=None,
+            pobbt=None,
+        )
+        fractional_sources = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            return replace(oracle_template, tap_vector=tuple(tap_vector))
+
+        def build_fractional_round(**kwargs):
+            tap = tuple(kwargs["oracles"][0].tap_vector)
+            fractional_sources.append(tap)
+            encoded = layout.encode(tap)
+            cut = make_master_cut(
+                tuple(5.0 * value for value in encoded),
+                0.0,
+                source=(
+                    "luo_bnu_cglp_m_partition_block_face_"
+                    "reanchored_baseline_test"
+                ),
+            )
+            return matpower_luo._PartitionReferenceRound(
+                status="PASS",
+                cuts=(cut,),
+                leaf_solve_count=1,
+                selection_failure_count=0,
+                wall_seconds=0.0,
+            )
+
+        empty_round = matpower_luo._PartitionReferenceRound(
+            status="PASS",
+            cuts=(),
+            leaf_solve_count=0,
+            selection_failure_count=0,
+            wall_seconds=0.0,
+        )
+        with (
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "_initial_master_cuts",
+                return_value=(0.0, ()),
+            ),
+            patch.object(
+                matpower_luo,
+                "_solve_oracle",
+                side_effect=solve_oracle,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_partition_fractional_preconditioner",
+                side_effect=build_fractional_round,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_partition_reference_round",
+                return_value=empty_round,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_aggregated_luo_cut",
+                return_value=None,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_aggregated_selected_perspective_cut",
+                return_value=None,
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                relative_gap_tolerance=0.0,
+                max_iterations=3,
+                max_wall_seconds=None,
+                require_branching_certificate=False,
+                use_leaf_parametric_cuts=True,
+                partition_reference_max_rounds=3,
+                partition_transfer_mode="full",
+                fractional_reanchor_max_rounds=3,
+                initial_tap_vector=(-1,),
+            )
+
+        self.assertEqual(fractional_sources, [(-1,), (0,), (1,)])
+        self.assertEqual(
+            result.partition_fractional_reanchor_round_count,
+            3,
+        )
+        self.assertEqual(
+            result.partition_fractional_reanchor_master_cut_count,
+            3,
+        )
 
     def test_fractional_preconditioner_parallelizes_across_scenarios(self):
         study = build_two_pst_case5_study()
