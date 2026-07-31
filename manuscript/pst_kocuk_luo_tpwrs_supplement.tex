@@ -84,9 +84,16 @@ Aigner \emph{et al.}; Jabr \cite{aigner2023discrete,jabr2025outer} &
 General discrete AC decisions & Nonconvex ACOPF & Adaptive mixed-integer
 relaxations and outer approximation & Globally solve discrete ACOPF, but do
 not export scenario spatial-leaf epigraphs to a separate master \\
+Lou \emph{et al.} \cite{lou2026nonconvextwostage} & Continuous first-stage
+variables & Continuous nonconvex recourse & Barrier smoothing and
+second-order nonlinear optimization & Converges to first-order points rather
+than furnishing a global discrete-master certificate \\
 MUSE-BB \cite{langiu2025musebb} & General two-stage variables & General
 nonconvex recourse & Unified global branch-and-bound & Branches in one
 global tree rather than transferring AC leaf dual rows across a PST domain \\
+Yin--Charitopoulos \cite{yin2026robustacopf} & Robust uncertainty &
+Nonconvex ACOPF & Robust spatial branch-and-bound and uncertainty cuts & No
+discrete PST master or cross-tap leaf-epigraph transfer \\
 Proposed & Factorized one-hot, zero-cost PST taps & Original tap-dependent
 nonconvex AC recourse & Kocuk leaf cover, parametric duals, generalized Luo
 CGLP, exact aggregation & Transfers one AC spatial partition across
