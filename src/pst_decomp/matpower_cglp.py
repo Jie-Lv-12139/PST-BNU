@@ -211,6 +211,13 @@ def solve_matpower_local_cglp(
     node_cuts: Sequence[ScenarioNodeCut],
     node_regions: Sequence[FirstStageRegion],
 ) -> MatpowerCGLPResult:
+    """Separate the union of leaf epigraphs over leaf-specific y-regions.
+
+    The caller must supply regions whose union covers the current feasible
+    recourse point.  Regions may differ because a dual feasibility row can
+    exclude selector points at which a particular spatial leaf is certified
+    infeasible.
+    """
     if len(node_cuts) != len(node_regions) or not node_cuts:
         raise ValueError("CGLP node cuts and regions must be nonempty and aligned")
     y = tuple(float(value) for value in y_current)
@@ -219,6 +226,8 @@ def solve_matpower_local_cglp(
         raise ValueError("CGLP regions must share the master dimension")
     if any(len(node.coefficients) != y_dim for node in node_cuts):
         raise ValueError("CGLP node-cut width mismatch")
+    if not any(region.contains(y) for region in node_regions):
+        raise ValueError("current point is outside every CGLP leaf region")
 
     zeta_index = y_dim
     offsets: tuple[tuple[int, int], ...] = ()

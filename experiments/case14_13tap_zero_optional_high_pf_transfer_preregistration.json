@@ -1,0 +1,282 @@
+{
+  "schema_version": "case14_13tap_zero_optional_high_pf_transfer_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_SCREEN",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "research_question": "Can a total-preserving relocation of high-power-factor demand create a case14 active-power corridor or angle bottleneck that is infeasible at zero tap, restored by a far four-PST tap, and compatible with the unchanged production order-one perspective root?",
+  "scientific_rationale": {
+    "prior_result": "The frozen common-P/Q low-total screen found 76 exact zero-infeasible profiles but no physical far tap in 525 sparse probes. The last feasible boundary rows saturated multiple reactive generators while branch loading remained moderate, identifying a Q/V boundary rather than a PST-restorable active-flow mechanism.",
+    "physical_correction": "Transferred demand is modeled as a high-power-factor incremental load. Donor active and reactive demands decrease together, while the relocated incremental active demand carries a preregistered power factor of 0.95, 0.98, or 1.00. No line, generator, cost, topology, AC equation, PST equation, or solver architecture changes.",
+    "new_freedom": "Zero tap may terminate exactly infeasible. In that mode the paper may claim feasibility restoration but no percentage benefit over zero.",
+    "compute_rule": "A deterministic DC funnel must first prove zero infeasibility and rounded fixed far-tap feasibility. Only two candidates per placement receive sparse original-AC neighborhoods; at most two candidates receive the production root audit. No Cartesian tap product, M, B2, or finalizer is opened."
+  },
+  "physical_scope": {
+    "network": "pglib_opf_case14_ieee",
+    "dataset_version": "v23.07",
+    "zero_tap_feasibility_required": false,
+    "exact_zero_tap_infeasibility_allowed": true,
+    "zero_tap_percentage_benefit_claimed": false,
+    "load_level_or_spatial_distribution_may_change": true,
+    "incremental_relocated_load_power_factor_may_change": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false,
+    "timeout_missing_incumbent_or_worker_failure_counts_as_infeasible": false
+  },
+  "dc_grid": {
+    "recipient_bus_sets": [
+      [
+        14
+      ],
+      [
+        13,
+        14
+      ],
+      [
+        12,
+        13,
+        14
+      ],
+      [
+        9,
+        14
+      ],
+      [
+        9,
+        10,
+        14
+      ],
+      [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    ],
+    "transfer_shares": [
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8
+    ],
+    "load_scales": [
+      0.85,
+      0.9,
+      0.95,
+      1.0,
+      1.05
+    ],
+    "maximum_active_multiplier_ratio": 12.0,
+    "minimum_far_tap_steps": 4,
+    "continuous_phase_bounds_degrees": [
+      -15.0,
+      15.0
+    ],
+    "retained_candidates_per_placement": 2,
+    "retention_order": "Smallest absolute load-scale deviation from one, then smallest positive active multiplier ratio, fixed-DC loading, transfer share, recipient tuple, and tap tuple.",
+    "cartesian_tap_domain_materialized": false
+  },
+  "high_pf_load_model": {
+    "construction": "Donor P and Q are reduced by the same transfer share. Transferred MW is allocated among recipient buses proportional to their public base MW. The incremental recipient Mvar is transferred MW times tan(arccos(power_factor)). A common load scale is then applied to P and Q.",
+    "incremental_power_factors": [
+      0.95,
+      0.98,
+      1.0
+    ],
+    "minimum_bus_power_factor": 0.82,
+    "base_negative_reactive_loads_preserved_by_donor_scaling": true,
+    "independent_pq_factors_define_case_data_only": true
+  },
+  "placement_candidates": [
+    {
+      "name": "previous_restoration_reference",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "cycle_projection_rank": 3
+    },
+    {
+      "name": "rank4_bus14_corridor",
+      "pst_branch_indices": [
+        8,
+        12,
+        14,
+        19
+      ],
+      "cycle_projection_rank": 4
+    },
+    {
+      "name": "bus14_direct_balanced",
+      "pst_branch_indices": [
+        8,
+        12,
+        16,
+        18
+      ],
+      "cycle_projection_rank": 3
+    },
+    {
+      "name": "bus14_dual_entry",
+      "pst_branch_indices": [
+        8,
+        10,
+        16,
+        19
+      ],
+      "cycle_projection_rank": 3
+    }
+  ],
+  "pst": {
+    "count": 4,
+    "all_candidate_branches_on_cycles": true,
+    "minimum_cycle_projection_rank": 3,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "original_ac_stage": {
+    "solver": "GUROBI",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "tap_neighborhood": "rounded DC tap, 50 and 75 percent inward taps, every one-coordinate plus or minus one and two step neighbor, and one inward pair neighbor",
+    "maximum_candidates": 8,
+    "maximum_calls": 624
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL",
+    "path": "production_initial_master_cuts",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "maximum_dual_objective_gap": 0.0001,
+    "ranked_tap_count": 24,
+    "ranking_excludes_zero": true,
+    "maximum_candidates": 2,
+    "maximum_root_anchor_solves": 106
+  },
+  "decision_gate": {
+    "claim_mode": "ZERO_INFEASIBLE_FEASIBILITY_RESTORATION",
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_loading_ratio": 0.75,
+    "minimum_physical_root_ranked_taps": 6,
+    "maximum_first_physical_rank": 4,
+    "maximum_first_physical_far_rank": 12,
+    "maximum_initial_root_width": 0.1,
+    "go": "Authorize only a separately preregistered independent formal case-data realization and unchanged formal AC/root gate. Training taps, objectives, root ranks, AC states, cuts, and dual rows remain forbidden to the formal master.",
+    "no_go": "Freeze PARTIAL and do not run formal M, B2, or finalization.",
+    "claim_limit": "Training case design only. No strict Luo, integrated Kocuk-Luo, spatial closure, nonenumeration, or global optimality claim."
+  },
+  "information_firewall": {
+    "scope": "TRAINING_CASE_DESIGN_ONLY",
+    "formal_case_data_created": false,
+    "formal_ac_truth_opened": false,
+    "master_called": false,
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "training_truth_may_select_profile_family_coordinates": true,
+    "training_truth_may_select_placement": true,
+    "training_truth_may_enter_formal_master": false,
+    "allowed_downstream_payload_after_go": [
+      "selected PST branch indices",
+      "selected high-PF load-relocation family coordinates",
+      "independently generated and frozen formal P/Q case data",
+      "unchanged V4 solver settings"
+    ],
+    "forbidden_downstream_payload": [
+      "training tap vectors",
+      "training objectives or bounds",
+      "training root ranks",
+      "training AC states",
+      "training cuts or dual rows",
+      "any Cartesian list of 28561 tap vectors"
+    ]
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_optional_high_pf_transfer_screen.py",
+      "sha256": "5dbe18647e4a6b3a608895c1bb76ac35f724f1c6864fe35054dbb1a2aaebed16"
+    },
+    {
+      "path": "experiments/case14_independent_pq_ac_support.py",
+      "sha256": "17e75c8cd1a39c77aec6f4fbb76b38eefcfe9fc327ed32ef015a9f7c0dbee1a3"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "experiments/run_case14_13tap_congestion_training.py",
+      "sha256": "275b7a8091f2b79fe06dacebf8053494a1dbb8c4bad66c138e4764722cced20f"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_order_boundary.py",
+      "sha256": "470faa9b065ff68b5c29d42e602fe51d82a047c6551bf1f4b696ada50ab2fad3"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas_v2.py",
+      "sha256": "bf8509b4f896e4a747989c456aaeea9276f57c498cf280c4a982be944a97d207"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    }
+  ]
+}

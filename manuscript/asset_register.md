@@ -573,6 +573,30 @@ Artifacts:
   and
   `5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b`.
 
+### E20 -- Case14 zero-optional low-total compatibility atlas: PARTIAL / NO-GO
+
+- Four independently preregistered training screens allow exact zero-tap
+  infeasibility without defining a percentage benefit against zero:
+  fixed-total common-P/Q relocation, high-power-factor active relocation,
+  a zero-feasible economic boundary, and a fixed-sentinel restoration atlas.
+- The atlas checks all 76 exact-zero-infeasible profiles retained by the
+  fixed-total screen against 15 predeclared far taps. Its 1140 original-AC
+  solves find five genuine nonzero-tap feasibility-restoration points with no
+  worker failures and without expanding the `13^4` selector product.
+- Three retained points receive the unchanged factorized root audit. Two roots
+  pass the strict dual gate but have initial certified widths of `34.16%` and
+  `42.49%`; the third misses the registered absolute dual-gap tolerance.
+  Consequently no row passes the compatibility gate, no training truth enters
+  M, and no formal M, B2, or finalizer is authorized.
+- The evidence separates a physical restoration witness from transferable
+  master strength. It supports only the negative four-PST 13-position boundary.
+- The four result SHA-256 values are
+  `03717ae967de9bc2f8e79e14c048d9a1cc074c810a37edbc94b5bd19c8e86f9d`,
+  `be119d142b570b7ad0d275ecc1ac4c7fe2c994370b5b55642815d11df519a613`,
+  `ef13b1064611d18daf8fd5bd80704a539c39449933fb7e8cf9c6e3c39b5c1932`,
+  and
+  `ec0537ac805c7474573cd088dcbc6fbc99d7521cc6c235e48c57b097f35a0436`.
+
 ### Revision-2 base and Revision-3 reproducibility extension
 
 - V1 remains immutable and authoritative for E1--E14.

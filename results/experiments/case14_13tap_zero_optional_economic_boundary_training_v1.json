@@ -1,0 +1,1148 @@
+{
+  "claim_scope": "TRAINING_CASE_DESIGN_ONLY_NOT_FORMAL_TRUTH_NOT_KOCUK_LUO_CLOSURE",
+  "information_firewall": {
+    "allowed_downstream_payload_after_go": [
+      "selected PST branch indices",
+      "selected common-P/Q load-transfer family coordinates",
+      "independently generated and frozen formal factor row",
+      "unchanged V4 solver settings"
+    ],
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "forbidden_downstream_payload": [
+      "training tap vectors",
+      "training objectives or bounds",
+      "training root ranks",
+      "training AC states",
+      "training cuts or dual rows",
+      "any Cartesian list of 28561 tap vectors"
+    ],
+    "formal_ac_truth_opened": false,
+    "formal_scenario_created": false,
+    "master_called": false,
+    "scope": "TRAINING_CASE_DESIGN_ONLY",
+    "training_truth_may_enter_formal_master": false,
+    "training_truth_may_select_placement": true,
+    "training_truth_may_select_profile_family_coordinates": true
+  },
+  "preregistration": "experiments/case14_13tap_zero_optional_economic_boundary_preregistration.json",
+  "preregistration_sha256": "cb63d976ddb946ccc4a01145a7f13526c965173802e1cceb9b165b4b6a4995b5",
+  "probe_call_count": 699,
+  "probe_records": [
+    {
+      "best_far_maximum_loading_ratio": 0.682165599942429,
+      "best_far_objective": 2403.6663235539922,
+      "best_far_tap": [
+        0,
+        -4,
+        4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -36.73709248835121,
+      "dc_seed_tap": [
+        2,
+        6,
+        6,
+        6
+      ],
+      "expensive_generation_reduction_mw": 4.0820680169417756e-12,
+      "far_over_zero_improvement": 2.6108089050206628e-14,
+      "physical_far_count": 11,
+      "profile_name": "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 11.191151978592355,
+      "zero_lower_bound": 2366.929231065641,
+      "zero_objective": 2403.666323554055
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.700018277146711,
+      "best_far_objective": 2652.9051393695054,
+      "best_far_tap": [
+        -4,
+        0,
+        -4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -285.97590830386434,
+      "dc_seed_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -16.725983086973976,
+      "far_over_zero_improvement": -0.1036911044486934,
+      "physical_far_count": 17,
+      "profile_name": "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+      "pst_branch_indices": [
+        8,
+        12,
+        14,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 11.191151978592355,
+      "zero_lower_bound": 2366.929231065641,
+      "zero_objective": 2403.666323554055
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6579078661385479,
+      "best_far_objective": 2655.642219522435,
+      "best_far_tap": [
+        0,
+        0,
+        -4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -288.71298845679394,
+      "dc_seed_tap": [
+        -6,
+        -6,
+        6,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -16.463283675053514,
+      "far_over_zero_improvement": -0.10482981497856535,
+      "physical_far_count": 17,
+      "profile_name": "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+      "pst_branch_indices": [
+        8,
+        12,
+        16,
+        18
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 11.191151978592355,
+      "zero_lower_bound": 2366.929231065641,
+      "zero_objective": 2403.666323554055
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6821655999424268,
+      "best_far_objective": 2403.666323554019,
+      "best_far_tap": [
+        0,
+        0,
+        -4,
+        -4
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -36.73709248837804,
+      "dc_seed_tap": [
+        6,
+        6,
+        3,
+        -6
+      ],
+      "expensive_generation_reduction_mw": 2.3288038164537284e-12,
+      "far_over_zero_improvement": 1.4945935035987852e-14,
+      "physical_far_count": 22,
+      "profile_name": "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+      "pst_branch_indices": [
+        8,
+        10,
+        16,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 11.191151978592355,
+      "zero_lower_bound": 2366.929231065641,
+      "zero_objective": 2403.666323554055
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6670613723147241,
+      "best_far_objective": 2457.277798984773,
+      "best_far_tap": [
+        0,
+        -4,
+        4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -41.472472328854565,
+      "dc_seed_tap": [
+        2,
+        6,
+        6,
+        6
+      ],
+      "expensive_generation_reduction_mw": 3.147704319417244e-12,
+      "far_over_zero_improvement": 1.961651190348908e-14,
+      "physical_far_count": 7,
+      "profile_name": "target9_14_structured_target00_scale1.0000_amp1.5000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.50573841685877,
+      "zero_lower_bound": 2415.8053266559186,
+      "zero_objective": 2457.2777989848214
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.7403907350747512,
+      "best_far_objective": 2706.496776422132,
+      "best_far_tap": [
+        -4,
+        0,
+        -4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -290.6914497662133,
+      "dc_seed_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -16.78026208084016,
+      "far_over_zero_improvement": -0.10142075818219279,
+      "physical_far_count": 4,
+      "profile_name": "target9_14_structured_target00_scale1.0000_amp1.5000",
+      "pst_branch_indices": [
+        8,
+        12,
+        14,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.50573841685877,
+      "zero_lower_bound": 2415.8053266559186,
+      "zero_objective": 2457.2777989848214
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.655088959921464,
+      "best_far_objective": 2788.027937469007,
+      "best_far_tap": [
+        0,
+        0,
+        -4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -372.2226108130885,
+      "dc_seed_tap": [
+        -5,
+        -6,
+        6,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -21.779447894923898,
+      "far_over_zero_improvement": -0.1346002224985832,
+      "physical_far_count": 4,
+      "profile_name": "target9_14_structured_target00_scale1.0000_amp1.5000",
+      "pst_branch_indices": [
+        8,
+        12,
+        16,
+        18
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.50573841685877,
+      "zero_lower_bound": 2415.8053266559186,
+      "zero_objective": 2457.2777989848214
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6670613723147243,
+      "best_far_objective": 2457.277798984762,
+      "best_far_tap": [
+        0,
+        0,
+        4,
+        4
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -41.472472328843196,
+      "dc_seed_tap": [
+        6,
+        6,
+        2,
+        -6
+      ],
+      "expensive_generation_reduction_mw": 3.7623237858497305e-12,
+      "far_over_zero_improvement": 2.4243047729783674e-14,
+      "physical_far_count": 7,
+      "profile_name": "target9_14_structured_target00_scale1.0000_amp1.5000",
+      "pst_branch_indices": [
+        8,
+        10,
+        16,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.50573841685877,
+      "zero_lower_bound": 2415.8053266559186,
+      "zero_objective": 2457.2777989848214
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6656864806245065,
+      "best_far_objective": 2471.5333508982976,
+      "best_far_tap": [
+        0,
+        -4,
+        4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -42.588767109738455,
+      "dc_seed_tap": [
+        2,
+        6,
+        6,
+        6
+      ],
+      "expensive_generation_reduction_mw": -1.3109513474773848e-12,
+      "far_over_zero_improvement": -6.807778651533825e-15,
+      "physical_far_count": 9,
+      "profile_name": "target13_14_structured_target00_scale1.0000_amp2.0000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.793084327789465,
+      "zero_lower_bound": 2428.944583788559,
+      "zero_objective": 2471.533350898281
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6903148338504007,
+      "best_far_objective": 2959.536684292947,
+      "best_far_tap": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -530.5921005043879,
+      "dc_seed_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -32.7441098935124,
+      "far_over_zero_improvement": -0.19744962503431362,
+      "physical_far_count": 1,
+      "profile_name": "target13_14_structured_target00_scale1.0000_amp2.0000",
+      "pst_branch_indices": [
+        8,
+        12,
+        14,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.793084327789465,
+      "zero_lower_bound": 2428.944583788559,
+      "zero_objective": 2471.533350898281
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6903148338504007,
+      "best_far_objective": 2959.536684292947,
+      "best_far_tap": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -530.5921005043879,
+      "dc_seed_tap": [
+        -6,
+        -6,
+        1,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -32.7441098935124,
+      "far_over_zero_improvement": -0.19744962503431362,
+      "physical_far_count": 1,
+      "profile_name": "target13_14_structured_target00_scale1.0000_amp2.0000",
+      "pst_branch_indices": [
+        8,
+        12,
+        16,
+        18
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.793084327789465,
+      "zero_lower_bound": 2428.944583788559,
+      "zero_objective": 2471.533350898281
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6656864806245065,
+      "best_far_objective": 2471.533350898304,
+      "best_far_tap": [
+        0,
+        0,
+        -4,
+        -4
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -42.58876710974482,
+      "dc_seed_tap": [
+        6,
+        6,
+        4,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -1.63069557856943e-12,
+      "far_over_zero_improvement": -9.383694898060137e-15,
+      "physical_far_count": 3,
+      "profile_name": "target13_14_structured_target00_scale1.0000_amp2.0000",
+      "pst_branch_indices": [
+        8,
+        10,
+        16,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 17.793084327789465,
+      "zero_lower_bound": 2428.944583788559,
+      "zero_objective": 2471.533350898281
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6337568444647685,
+      "best_far_objective": 2486.88624832117,
+      "best_far_tap": [
+        0,
+        4,
+        -4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -22.264166771290093,
+      "dc_seed_tap": [
+        2,
+        6,
+        6,
+        6
+      ],
+      "expensive_generation_reduction_mw": 4.725109192804666e-13,
+      "far_over_zero_improvement": 2.925729964165111e-15,
+      "physical_far_count": 6,
+      "profile_name": "target9_10_14_structured_target00_scale0.9400_amp1.5000",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 28.51304901368034,
+      "zero_lower_bound": 2464.62208154988,
+      "zero_objective": 2486.8862483211774
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.7762469767549862,
+      "best_far_objective": 2671.1909277062414,
+      "best_far_tap": [
+        -4,
+        0,
+        -4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -206.56884615636136,
+      "dc_seed_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -12.453440315538767,
+      "far_over_zero_improvement": -0.07411061905605155,
+      "physical_far_count": 2,
+      "profile_name": "target9_10_14_structured_target00_scale0.9400_amp1.5000",
+      "pst_branch_indices": [
+        8,
+        12,
+        14,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 28.51304901368034,
+      "zero_lower_bound": 2464.62208154988,
+      "zero_objective": 2486.8862483211774
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6936566455957339,
+      "best_far_objective": 2877.477485922941,
+      "best_far_tap": [
+        0,
+        0,
+        -4,
+        0
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -412.855404373061,
+      "dc_seed_tap": [
+        -5,
+        -6,
+        6,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -25.71225103003602,
+      "far_over_zero_improvement": -0.15706035523958528,
+      "physical_far_count": 2,
+      "profile_name": "target9_10_14_structured_target00_scale0.9400_amp1.5000",
+      "pst_branch_indices": [
+        8,
+        12,
+        16,
+        18
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 28.51304901368034,
+      "zero_lower_bound": 2464.62208154988,
+      "zero_objective": 2486.8862483211774
+    },
+    {
+      "best_far_maximum_loading_ratio": 0.6337568444647699,
+      "best_far_objective": 2486.886248321221,
+      "best_far_tap": [
+        0,
+        0,
+        -4,
+        -4
+      ],
+      "checks": {
+        "conservative_value": false,
+        "expensive_generation_reduced": false,
+        "far_improvement": false,
+        "material_loading": true,
+        "physical_far_exists": true
+      },
+      "conservative_zero_lower_minus_far_upper": -22.264166771341024,
+      "dc_seed_tap": [
+        6,
+        6,
+        2,
+        -6
+      ],
+      "expensive_generation_reduction_mw": -2.8173019472887972e-12,
+      "far_over_zero_improvement": -1.7554379784990667e-14,
+      "physical_far_count": 6,
+      "profile_name": "target9_10_14_structured_target00_scale0.9400_amp1.5000",
+      "pst_branch_indices": [
+        8,
+        10,
+        16,
+        19
+      ],
+      "training_probe_pass": false,
+      "zero_expensive_generation_mw": 28.51304901368034,
+      "zero_lower_bound": 2464.62208154988,
+      "zero_objective": 2486.8862483211774
+    }
+  ],
+  "pst": {
+    "all_candidate_branches_on_cycles": true,
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "count": 4,
+    "direct_tap_cost": 0.0,
+    "minimum_cycle_projection_rank": 3,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Among the frozen near-base-total case14 profiles that force material output from the expensive generator at zero tap, does a far four-PST tap produce a solver-separated cost reduction and remain compatible with the unchanged production order-one perspective root?",
+  "root_compatibility_records": [],
+  "schema_version": "case14_13tap_zero_optional_economic_boundary_training_v1",
+  "screen_result": "NO_GO",
+  "selected_candidate": null,
+  "selected_profile_names": [
+    "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+    "target9_14_structured_target00_scale1.0000_amp1.5000",
+    "target13_14_structured_target00_scale1.0000_amp2.0000",
+    "target9_10_14_structured_target00_scale0.9400_amp1.5000"
+  ],
+  "selected_profile_records": {
+    "target13_14_structured_target00_scale1.0000_amp2.0000": {
+      "active_load_mw": 259.0,
+      "active_load_ratio": 1.0,
+      "bus_load_multipliers": [
+        1.0,
+        0.753686036426713,
+        0.753686036426713,
+        0.753686036426713,
+        0.753686036426713,
+        0.753686036426713,
+        1.0,
+        1.0,
+        0.753686036426713,
+        0.753686036426713,
+        0.753686036426713,
+        0.753686036426713,
+        3.0,
+        3.0
+      ],
+      "factor_sha256": "b93a129ef956eea6ea18a01199264762dd304338ee92719e36488f79585dca70",
+      "load_scale": 1.0,
+      "maximum_positive_load_multiplier": 3.0,
+      "minimum_positive_load_multiplier": 0.753686036426713,
+      "name": "target13_14_structured_target00_scale1.0000_amp2.0000",
+      "positive_load_multiplier_ratio": 3.9804372842347524,
+      "reactive_load_mvar": 79.6561144839549,
+      "reactive_load_ratio": 1.0837566596456447,
+      "source": "structured_weighted_load_transfer"
+    },
+    "target9_10_14_structured_target00_scale0.9400_amp1.5000": {
+      "active_load_mw": 243.46,
+      "active_load_ratio": 0.9400000000000001,
+      "bus_load_multipliers": [
+        0.94,
+        0.5737840466926071,
+        0.5737840466926071,
+        0.5737840466926071,
+        0.5737840466926071,
+        0.5737840466926071,
+        0.94,
+        0.94,
+        2.3499999999999996,
+        2.3499999999999996,
+        0.5737840466926071,
+        0.5737840466926071,
+        0.5737840466926071,
+        2.3499999999999996
+      ],
+      "factor_sha256": "b6639eedc07a62fbf850d6aa92dd3dd57f4cbcc3d887edb76feef3288e4c8820",
+      "load_scale": 0.94,
+      "maximum_positive_load_multiplier": 2.3499999999999996,
+      "minimum_positive_load_multiplier": 0.5737840466926071,
+      "name": "target9_10_14_structured_target00_scale0.9400_amp1.5000",
+      "positive_load_multiplier_ratio": 4.095617529880477,
+      "reactive_load_mvar": 90.84144455252918,
+      "reactive_load_ratio": 1.2359380211228461,
+      "source": "structured_weighted_load_transfer"
+    },
+    "target9_10_14_structured_target00_scale1.0200_amp1.0000": {
+      "active_load_mw": 264.18,
+      "active_load_ratio": 1.02,
+      "bus_load_multipliers": [
+        1.02,
+        0.7550778210116732,
+        0.7550778210116732,
+        0.7550778210116732,
+        0.7550778210116732,
+        0.7550778210116732,
+        1.02,
+        1.02,
+        2.04,
+        2.04,
+        0.7550778210116732,
+        0.7550778210116732,
+        0.7550778210116732,
+        2.04
+      ],
+      "factor_sha256": "91ae6f789c32e363ab825c1d57698ee2b1e203997cf2317c77a9731d947cd3b0",
+      "load_scale": 1.02,
+      "maximum_positive_load_multiplier": 2.04,
+      "minimum_positive_load_multiplier": 0.7550778210116732,
+      "name": "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+      "positive_load_multiplier_ratio": 2.7017082785808144,
+      "reactive_load_mvar": 90.70508754863813,
+      "reactive_load_ratio": 1.234082823790995,
+      "source": "structured_weighted_load_transfer"
+    },
+    "target9_14_structured_target00_scale1.0000_amp1.5000": {
+      "active_load_mw": 259.0,
+      "active_load_ratio": 1.0,
+      "bus_load_multipliers": [
+        1.0,
+        0.6896551724137931,
+        0.6896551724137931,
+        0.6896551724137931,
+        0.6896551724137931,
+        0.6896551724137931,
+        1.0,
+        1.0,
+        2.5,
+        0.6896551724137931,
+        0.6896551724137931,
+        0.6896551724137931,
+        0.6896551724137931,
+        2.5
+      ],
+      "factor_sha256": "60a7210e84aaa568b4719a96f532709f7a472e1fd69a551a2ab7f1d4f0e3c944",
+      "load_scale": 1.0,
+      "maximum_positive_load_multiplier": 2.5,
+      "minimum_positive_load_multiplier": 0.6896551724137931,
+      "name": "target9_14_structured_target00_scale1.0000_amp1.5000",
+      "positive_load_multiplier_ratio": 3.6249999999999996,
+      "reactive_load_mvar": 89.79310344827586,
+      "reactive_load_ratio": 1.2216748768472905,
+      "source": "structured_weighted_load_transfer"
+    }
+  },
+  "source_eligible_profile_names": [
+    "target14_structured_target00_scale1.0000_amp3.0000",
+    "target9_14_structured_target00_scale1.0000_amp1.5000",
+    "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+    "target9_10_14_structured_target00_scale0.9400_amp1.5000",
+    "target13_14_structured_target00_scale1.0000_amp2.0000"
+  ],
+  "source_training_artifact": {
+    "formal_use": "FORBIDDEN",
+    "path": "results/experiments/case14_13tap_zero_optional_fixed_total_corridor_training_v1.json",
+    "screen_result": "NO_GO",
+    "sha256": "03717ae967de9bc2f8e79e14c048d9a1cc074c810a37edbc94b5bd19c8e86f9d",
+    "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE"
+  },
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 683.0099240839481,
+  "worker_failure_count": 0,
+  "zero_rows": {
+    "target13_14_structured_target00_scale1.0000_amp2.0000": {
+      "branch_from_mva": [
+        175.6311103870842,
+        85.20786951993713,
+        65.19276371019039,
+        59.61926614982258,
+        47.44067613076756,
+        17.71851551943624,
+        54.99410892996733,
+        41.63518907979454,
+        24.0869425688456,
+        72.63324954128795,
+        4.336089282180826,
+        15.044084664920243,
+        48.9512596118266,
+        16.689605117117043,
+        42.96937158441932,
+        7.5143111145399875,
+        38.86294158625057,
+        2.3422321215567843,
+        9.880515150844827,
+        11.803205517842914
+      ],
+      "branch_to_mva": [
+        171.1875360797627,
+        80.86835764113106,
+        63.76472807900545,
+        57.649122202721315,
+        46.23049641167963,
+        18.49572931687851,
+        54.97490615873298,
+        41.9729515827687,
+        23.810696953001276,
+        69.71059026703688,
+        4.297231787471625,
+        14.628728613048677,
+        46.3307066012016,
+        17.150749726218045,
+        42.52609856872559,
+        7.485008794503973,
+        35.78476481217834,
+        2.3515076742851746,
+        9.617093235911218,
+        11.379635918441366
+      ],
+      "lower_bound": 2428.944583788559,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 2.8592465703663143e-11,
+      "objective": 2471.533350898281,
+      "pg_mw": [
+        259.75382020306523,
+        17.793084327789465,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "target13_14_structured_target00_scale1.0000_amp2.0000",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "qg_mvar": [
+        3.1494523215048993,
+        30.0,
+        40.0,
+        24.0,
+        17.150749726218073
+      ],
+      "relative_gap": 0.017231718558134247,
+      "runtime_seconds": 4.914592027664185,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    "target9_10_14_structured_target00_scale0.9400_amp1.5000": {
+      "branch_from_mva": [
+        152.47274185849096,
+        79.08355744493214,
+        57.57179121595003,
+        60.547079138079326,
+        47.95853849687996,
+        20.248702115913158,
+        53.9830195231345,
+        55.676066979219804,
+        33.58911275663279,
+        64.60247753047834,
+        24.44632346933177,
+        9.247327478559393,
+        28.7401860039323,
+        23.061174948591166,
+        61.219432868674126,
+        5.315597972858559,
+        14.297548522911926,
+        20.4743575828984,
+        5.4803819692473015,
+        24.809228548790447
+      ],
+      "branch_to_mva": [
+        148.94229216804416,
+        75.12486652137619,
+        56.35115313934013,
+        58.279656913845564,
+        46.7137197137722,
+        20.827313522734865,
+        54.28012357195176,
+        54.788868064455606,
+        31.810506785357845,
+        62.83577208589022,
+        23.457849351752404,
+        9.09509158787208,
+        27.86623317887484,
+        23.999999999993108,
+        59.46379959795863,
+        5.289078943648913,
+        13.85146341205182,
+        21.199921186484747,
+        5.402672996080675,
+        23.087738882641126
+      ],
+      "lower_bound": 2464.62208154988,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 2.7043750313985302e-11,
+      "objective": 2486.8862483211774,
+      "pg_mw": [
+        230.19988703069075,
+        28.51304901368034,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "target9_10_14_structured_target00_scale0.9400_amp1.5000",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "qg_mvar": [
+        5.872988637231858,
+        30.0,
+        40.0,
+        24.0,
+        24.0
+      ],
+      "relative_gap": 0.008952627723253222,
+      "runtime_seconds": 3.759566068649292,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    "target9_10_14_structured_target00_scale1.0200_amp1.0000": {
+      "branch_from_mva": [
+        184.37529766818693,
+        87.3171967926303,
+        65.95130703515864,
+        61.27702087383132,
+        46.77325117408038,
+        18.28921826760571,
+        61.92588324093263,
+        49.096271363118824,
+        29.261096383691363,
+        62.01652522811849,
+        20.633711602151756,
+        9.490712097129737,
+        27.359175852807095,
+        23.079442158529947,
+        53.918459114330446,
+        5.675906977500146,
+        13.57155982047027,
+        16.502165270821912,
+        4.575762964218204,
+        19.991979693969327
+      ],
+      "branch_to_mva": [
+        179.17412465959046,
+        82.61247055030805,
+        64.43261567534793,
+        59.07360319088893,
+        45.59266873913216,
+        19.02193392778352,
+        62.23533098685937,
+        48.88361493632026,
+        28.198514105427712,
+        60.55520174777121,
+        19.932410970676923,
+        9.330687789222253,
+        26.578025087396295,
+        23.999999999986454,
+        52.67121976575086,
+        5.647823043545038,
+        13.185180826515044,
+        16.961281137237368,
+        4.521352383734876,
+        18.884755890062472
+      ],
+      "lower_bound": 2366.929231065641,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.637100331810634e-11,
+      "objective": 2403.666323554055,
+      "pg_mw": [
+        270.5803734595899,
+        11.191151978592355,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "target9_10_14_structured_target00_scale1.0200_amp1.0000",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "qg_mvar": [
+        10.0,
+        30.0,
+        40.0,
+        24.0,
+        24.0
+      ],
+      "relative_gap": 0.015283773845154426,
+      "runtime_seconds": 3.782971143722534,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worker_error": null
+    },
+    "target9_14_structured_target00_scale1.0000_amp1.5000": {
+      "branch_from_mva": [
+        174.6520245010715,
+        85.38385565628418,
+        63.29780238760179,
+        61.81960901157429,
+        47.82844760169969,
+        18.46602032446231,
+        59.71240691017698,
+        52.64913374480315,
+        31.527261298963346,
+        63.62026968732529,
+        19.678627191097867,
+        9.978172321548932,
+        30.099024234058163,
+        23.068701953048933,
+        57.70980632984446,
+        8.578687851084952,
+        17.222604908972315,
+        15.914073902184734,
+        5.456531435554347,
+        24.369441284126754
+      ],
+      "branch_to_mva": [
+        169.95946006674444,
+        80.78917728887072,
+        61.88629495937339,
+        59.510347843468466,
+        46.57665242318441,
+        19.1902407918197,
+        60.04036411712101,
+        52.16371967881201,
+        30.163826240781912,
+        62.06475686011868,
+        19.046742513649388,
+        9.80129857823232,
+        29.14711476773603,
+        23.99999999998729,
+        56.245470791549124,
+        8.624081080720309,
+        16.573497588507824,
+        16.33244826196415,
+        5.379317726876524,
+        22.718610987540576
+      ],
+      "lower_bound": 2415.8053266559186,
+      "max_limit_violation": 0.0,
+      "max_power_balance_residual_mva": 1.5955338388653573e-11,
+      "objective": 2457.2777989848214,
+      "pg_mw": [
+        258.7982331828788,
+        17.50573841685877,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "physical_status": "PASS",
+      "profile_name": "target9_14_structured_target00_scale1.0000_amp1.5000",
+      "pst_branch_indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "qg_mvar": [
+        10.0,
+        30.0,
+        40.0,
+        24.0,
+        24.0
+      ],
+      "relative_gap": 0.016877404885209293,
+      "runtime_seconds": 3.3465089797973633,
+      "solver_status": "OPTIMAL",
+      "tap_vector": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "worker_error": null
+    }
+  }
+}

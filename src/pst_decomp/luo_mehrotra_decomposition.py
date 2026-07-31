@@ -10,7 +10,12 @@ TOLERANCE = 1e-8
 
 @dataclass(frozen=True)
 class FirstStageRegion:
-    """Polytope V' = {y | F y >= a, 0 <= y <= 1} used by the CGLP."""
+    """Possibly leaf-specific polytope {y | F y >= a, 0 <= y <= 1}.
+
+    A common region recovers the Luo--Mehrotra CGLP.  A leaf-specific
+    region additionally carries a certified selector-feasibility row for a
+    spatial leaf that is infeasible at the source tap.
+    """
 
     f_matrix: tuple[tuple[float, ...], ...]
     a_vector: tuple[float, ...]

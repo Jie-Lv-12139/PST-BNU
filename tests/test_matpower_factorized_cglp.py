@@ -13,7 +13,10 @@ from pst_decomp.matpower_cglp import (
     selector_complement_region,
     solve_matpower_local_cglp,
 )
-from pst_decomp.luo_mehrotra_decomposition import ScenarioNodeCut
+from pst_decomp.luo_mehrotra_decomposition import (
+    FirstStageRegion,
+    ScenarioNodeCut,
+)
 
 
 def _cartesian_pure_points(block_sizes):
@@ -259,6 +262,69 @@ class FactorizedCGLPRegionTests(unittest.TestCase):
                     result.scenario_cut.value(point),
                     applicable_bounds[0] + 1e-7,
                 )
+
+    def test_leaf_feasibility_region_can_exclude_an_infeasible_anchor_leaf(self):
+        block_sizes = (2, 2)
+        base = product_simplex_region(block_sizes)
+        y_current = (0, 1, 1, 0)
+        # g(y) = y_1 + y_2 - 1.5 is positive only at y_current among
+        # the four pure points.  A physically feasible point in this leaf
+        # must satisfy g(y) <= 0, represented as F y >= a below.
+        screened = FirstStageRegion(
+            base.f_matrix + ((0.0, -1.0, -1.0, 0.0),),
+            base.a_vector + (-1.5,),
+        )
+        node_cuts = (
+            ScenarioNodeCut("source_infeasible_leaf", (0.0,) * 4, 0.0),
+            ScenarioNodeCut("covering_leaf", (0.0,) * 4, 10.0),
+        )
+        node_regions = (screened, base)
+
+        result = solve_matpower_local_cglp(
+            scenario="leaf_feasibility_screen",
+            y_current=y_current,
+            node_cuts=node_cuts,
+            node_regions=node_regions,
+        )
+
+        self.assertFalse(screened.contains(y_current))
+        self.assertAlmostEqual(
+            result.scenario_cut.value(y_current),
+            node_cuts[1].value(y_current),
+            places=7,
+        )
+        self.assertLessEqual(result.max_certificate_residual, 1e-7)
+        for point in _cartesian_pure_points(block_sizes):
+            applicable_bounds = tuple(
+                node_cut.value(point)
+                for node_cut, region in zip(node_cuts, node_regions)
+                if region.contains(point)
+            )
+            with self.subTest(point=point):
+                self.assertTrue(applicable_bounds)
+                self.assertLessEqual(
+                    result.scenario_cut.value(point),
+                    min(applicable_bounds) + 1e-7,
+                )
+
+    def test_local_cglp_rejects_a_current_point_outside_all_leaf_regions(self):
+        block_sizes = (2, 2)
+        selected = (0, 2)
+        current = (0, 1, 0, 1)
+        region = fixed_product_selector_region(block_sizes, selected)
+
+        with self.assertRaisesRegex(
+            ValueError,
+            "outside every CGLP leaf region",
+        ):
+            solve_matpower_local_cglp(
+                scenario="missing_cover",
+                y_current=current,
+                node_cuts=(
+                    ScenarioNodeCut("only_leaf", (0.0,) * 4, 0.0),
+                ),
+                node_regions=(region,),
+            )
 
     def _continuous_support(self, region, direction):
         result = linprog(

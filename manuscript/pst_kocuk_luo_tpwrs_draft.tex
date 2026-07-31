@@ -304,35 +304,73 @@ Although the dual is selected by solving at $\bar y$, its feasibility does not d
 \section{Luo Master Cuts and Partition Transfer}
 \label{sec:luo}
 
-\subsection{Factorized Leaf-Epigraph CGLP}
+\subsection{Feasibility-Screened Leaf Epigraphs}
+
+A leaf that is conically infeasible at the source tap cannot simply be
+discarded: the same spatial box may be feasible at another tap.  For such a
+leaf, let $\rho_{v\omega}(y)$ be the optimum of its complete-recourse
+feasibility relaxation, whose nonnegative artificial slack is zero whenever
+the original leaf relaxation is feasible.  A dual-feasible point gives an
+affine lower bound
+\begin{equation}
+ g_{v\omega}(y)=u_{v\omega}^{\top}y+t_{v\omega}
+ \le \rho_{v\omega}(y).
+ \label{eq:leaffeasibility}
+\end{equation}
+Every selector admitting an original AC-feasible point in leaf $v$ therefore
+satisfies $g_{v\omega}(y)\le0$.  Define the leaf-specific selector outer
+region
+\begin{equation}
+ \bar\Y_{v\omega}:=\{y\in\bar\Y:
+ F_{v\omega}y\ge d_{v\omega}\},
+ \label{eq:leafregion}
+\end{equation}
+where $F_{v\omega}y\ge d_{v\omega}$ contains
+$-g_{v\omega}(y)\ge0$ when that row is active; otherwise
+$\bar\Y_{v\omega}=\bar\Y$.  A recourse row obtained from the corresponding
+softened conic model is used only on $\bar\Y_{v\omega}$.  It remains a lower
+bound on the original leaf objective because every original feasible point
+has zero artificial slack.
+
+\subsection{Generalized Factorized CGLP}
 
 For a fixed scenario, the leaf rows imply
 \begin{equation}
  Q_\omega(y)\ge
- \min_{v\in\mathcal L_\omega^k}h_{v\omega}(y).
+ \min_{\substack{v\in\mathcal L_\omega^k:\\
+                  y\in\bar\Y_{v\omega}}}h_{v\omega}(y).
  \label{eq:minleaf}
 \end{equation}
 An affine scenario cut $\ell_\omega(y)=a_\omega^\top y+b_\omega$ is valid if
 \begin{equation}
  \ell_\omega(y)\le h_{v\omega}(y),
- \quad y\in\bar\Y,\quad v\in\mathcal L_\omega^k.
+ \quad y\in\bar\Y_{v\omega},\quad v\in\mathcal L_\omega^k.
  \label{eq:cglpvalidity}
 \end{equation}
-Rather than enumerate vertices of $\Y$, the CGLP exploits its product-simplex structure. Write $h_{v\omega}(y)=r_{v\omega}^\top y+s_{v\omega}$. At a separation point $\hat y$, one equivalent factorized CGLP is
+Write $h_{v\omega}(y)=r_{v\omega}^\top y+s_{v\omega}$.  Dualizing the
+linear maximization implicit in \eqref{eq:cglpvalidity} gives the CGLP
 \begin{subequations}
 \label{eq:cglp}
 \begin{align}
- \max_{a,b,\gamma}\quad &a^\top\hat y+b,\label{eq:cglpa}\\
+ \max_{a,b,\sigma,\gamma}\quad &a^\top\hat y+b,\label{eq:cglpa}\\
  \text{s.t.}\quad
- &b\le s_{v\omega}+\sum_{d\in\D}\gamma_{vd}, &&v\in\mathcal L_\omega^k,
- \label{eq:cglpb}\\
- &\gamma_{vd}\le r_{v\omega,dk}-a_{dk},
- &&v\in\mathcal L_\omega^k,\ d\in\D,\ k\in\K_d,\label{eq:cglpc}\\
- &\sum_{k\in\K_d}a_{dk}=0, &&d\in\D.
+ &a-r_{v\omega}+F_{v\omega}^{\top}\sigma_v-\gamma_v\le0,
+ &&v\in\mathcal L_\omega^k,\label{eq:cglpb}\\
+ &b-d_{v\omega}^{\top}\sigma_v-s_{v\omega}
+   +\one^{\top}\gamma_v\le0,
+ &&v\in\mathcal L_\omega^k,\label{eq:cglpc}\\
+ &\sigma_v\ge0,\quad\gamma_v\ge0,
+ &&v\in\mathcal L_\omega^k.
  \label{eq:cglpd}
 \end{align}
 \end{subequations}
-Constraint \eqref{eq:cglpd} merely centers coefficients on each simplex block. Equations \eqref{eq:cglpb}--\eqref{eq:cglpc} dualize the minimum of $(r_{v\omega}-a)^\top y$ over each one-hot block. The resulting cut is valid over all of $\bar\Y$ and, a fortiori, over $\Y$. This is the Luo-type disjunctive handoff from solver-backed spatial leaves to the first-stage master.
+The box constraints $0\le y\le1$ produce $\gamma_v$.  The two equality
+rows for each one-hot block and at most one selector-feasibility row per leaf
+make $F_{v\omega}$ linear in the number of selector entries; no Cartesian tap
+vector is generated.  With no feasibility row, eliminating the block
+multipliers recovers the compact product-simplex CGLP.  Thus
+\eqref{eq:cglp} is the Luo-type disjunctive handoff actually used for both
+ordinary and source-infeasible spatial leaves.
 
 \subsection{Worst-Distribution Aggregation}
 
@@ -390,6 +428,9 @@ Each re-solve produces new rows \eqref{eq:leafdualrow}; CGLP \eqref{eq:cglp} the
   \STATE Solve the master; obtain $y^k$ and the valid lower bound $L$.
   \FOR{each scenario $\omega$}
     \STATE Solve the original fixed-tap AC problem for a feasible operating point and candidate upper bound.
+    \IF{global infeasibility is certified in any scenario}
+      \STATE Add the exact point no-good for $y^k$ and continue to the next master iteration.
+    \ENDIF
     \STATE Run the Kocuk-type spatial SOCP branch-and-cut oracle at $y^k$; retain every terminal/frontier leaf and audit coverage.
     \STATE Generate selector-parametric OBBT rows and a dual-backed affine row for each covering leaf.
     \STATE Solve the factorized leaf CGLP \eqref{eq:cglp} at $y^k$.
@@ -416,15 +457,15 @@ The first-stage set $\Y$ is the finite product of one-hot blocks in \eqref{eq:Y}
 \end{assumption}
 
 \begin{assumption}[Valid selector-affine leaves]
-For every scenario and exported leaf, \eqref{eq:leafouter} holds for all $y\in\Y$. The cone matrices do not depend on $y$; first-stage dependence appears affinely on the right-hand side through the perspective construction. Every leaf used by a CGLP has a certified dual row or a globally valid feasibility treatment.
+For every scenario and exported leaf, \eqref{eq:leafouter} holds for all $y\in\Y$. The cone matrices do not depend on $y$; first-stage dependence appears affinely on the right-hand side through the perspective construction. Every leaf used by a CGLP has a certified recourse row and, when needed, a dual-feasible row \eqref{eq:leaffeasibility} whose region \eqref{eq:leafregion} contains every selector admitting an original AC-feasible point in that leaf.
 \end{assumption}
 
 \begin{assumption}[Coverage and strong duality]
-The exported leaves satisfy \eqref{eq:cover}. Each dual row is obtained from a dual-feasible conic solution, and the anchor value is used as a tight value only when the corresponding primal-dual gap satisfies the declared tolerance.
+The exported spatial boxes satisfy \eqref{eq:cover}. Each dual row is obtained from a dual-feasible conic solution, and the anchor value is used as a tight value only when the corresponding primal-dual gap satisfies the declared tolerance. At every selector with feasible recourse, at least one covering leaf region \eqref{eq:leafregion} contains that selector.
 \end{assumption}
 
 \begin{assumption}[Exact outer oracles for finite convergence]
-For the finite-convergence statement only, every revisited first-stage incumbent has globally solved original AC recourse in every scenario, an exact worst-distribution solution, and a scenario cut tight at that incumbent. Feasible AC solutions provide upper bounds.
+For the finite-convergence statement only, every first-stage incumbent either has globally solved original AC recourse in every scenario, an exact worst-distribution solution, and a scenario cut tight at that incumbent, or is globally certified infeasible in at least one scenario and removed by an exact point no-good. Feasible AC solutions provide upper bounds.
 \end{assumption}
 
 \begin{proposition}[Exact selector bridge]
@@ -456,12 +497,20 @@ The equality $A_{v\omega}^\top\pi_{v\omega}=q_\omega$ and cone membership remain
 Re-solving an unchanged covering partition at any collection of integer or fractional references in $\bar\Y$ can change cut strength but cannot invalidate a leaf row. It requires neither a new spatial split nor a new nonconvex AC oracle.
 \end{corollary}
 
+\begin{proposition}[Validity of a screened leaf region]
+If \eqref{eq:leaffeasibility} is dual feasible, every selector having an original AC-feasible point in leaf $v$ belongs to \eqref{eq:leafregion}.  Excluding selectors outside that region from the leaf epigraph cannot remove any feasible recourse point.
+\end{proposition}
+
+\begin{proof}
+An original feasible point is feasible in the complete-recourse model with zero artificial slack, so $\rho_{v\omega}(y)=0$.  Weak duality gives $g_{v\omega}(y)\le0$, which is exactly the additional row in \eqref{eq:leafregion}.
+\end{proof}
+
 \begin{proposition}[Scenario CGLP validity]
 If \eqref{eq:cglpvalidity} holds, then $\ell_\omega(y)\le Q_\omega(y)$ for all $y\in\Y$.
 \end{proposition}
 
 \begin{proof}
-Coverage gives $Q_\omega(y)=\min_v Q_{v\omega}(y)$ over nonempty original-AC leaf intersections. Every dual row satisfies $h_{v\omega}(y)\le Q_{v\omega}(y)$. Since $\ell_\omega(y)\le h_{v\omega}(y)$ for every leaf, it follows that $\ell_\omega(y)\le\min_v h_{v\omega}(y)\le Q_\omega(y)$. Constraints \eqref{eq:cglpb}--\eqref{eq:cglpc} are exactly the blockwise dual representation of \eqref{eq:cglpvalidity} over $\bar\Y$.
+For feasible recourse, an optimal AC point belongs to some covering leaf $v^*$.  The screened-region proposition gives $y\in\bar\Y_{v^*\omega}$, and hence $\ell_\omega(y)\le h_{v^*\omega}(y)\le Q_\omega(y)$.  The claim is immediate when recourse is infeasible.  Constraints \eqref{eq:cglpb}--\eqref{eq:cglpd} are the LP-dual certificate of \eqref{eq:cglpvalidity} on each leaf-specific region.
 \end{proof}
 
 \begin{proposition}[Ambiguity aggregation]
@@ -482,7 +531,7 @@ Under the first three assumptions, every master value $L^k$ is a valid lower bou
 \end{theorem}
 
 \begin{proof}
-The preceding propositions show that every row in \eqref{eq:master} lower-bounds $\mathcal Q(y)$ on $\Y$. Minimizing the pointwise maximum of a subset of valid lower bounds cannot exceed $\min_{y\in\Y}\mathcal Q(y)=z^*$. Spatial depth affects strength, not validity, as long as coverage and dual feasibility remain intact.
+The preceding propositions show that every row in \eqref{eq:master} lower-bounds $\mathcal Q(y)$ on $\Y$. An exact point no-good removes only a selector with infeasible original recourse and therefore cannot remove an optimizer with finite objective. Minimizing the pointwise maximum of a subset of valid lower bounds over the remaining selectors cannot exceed $z^*$. Spatial depth affects strength, not validity, as long as coverage and dual feasibility remain intact.
 \end{proof}
 
 \begin{theorem}[Finite convergence and epsilon-global certificate]
@@ -495,7 +544,7 @@ then the reported solution is epsilon-globally optimal for \eqref{eq:twostage}.
 \end{theorem}
 
 \begin{proof}
-There are finitely many $y\in\Y$. When an incumbent $y^k$ is evaluated exactly, the exact worst distribution and tight scenario cuts produce an aggregate cut whose value at $y^k$ equals $\mathcal Q(y^k)$. If the same point is returned later, its master epigraph value cannot underestimate its exact recourse. Thus the algorithm either terminates or selects a previously unevaluated first-stage point; only finitely many such selections are possible. At numerical termination, $L\le z^*\le U$ by the anytime theorem and AC feasibility, so \eqref{eq:epsgap} is the stated certificate.
+There are finitely many $y\in\Y$. An exactly certified infeasible incumbent is excluded and cannot recur. At an exactly evaluated feasible incumbent, the exact worst distribution and tight scenario cuts produce an aggregate cut whose value equals $\mathcal Q(y^k)$. If that point is returned later, its master epigraph value cannot underestimate its exact recourse. Thus the algorithm either terminates or selects a previously unevaluated first-stage point; only finitely many such selections are possible. At numerical termination, $L\le z^*\le U$ by the anytime theorem and AC feasibility, so \eqref{eq:epsgap} is the stated certificate.
 \end{proof}
 
 \begin{remark}
@@ -745,7 +794,7 @@ PGLib 118, 1800 s & $13^4=28561$ & 94660.691764 & 98635.669331 & 5 & 10 & PARTIA
 
 The primary and robust experiments verify the complete solver-backed chain on a meshed case with multiple zero-cost PST selector blocks, nonzero optima, independent truth, strict Luo aggregation, integrated Kocuk leaf certificates, and original-AC checks. Their case14 placement has three independent cycle-space directions; the full-rank case57 rows separately establish four independent PST directions. The matched ablations attribute the case14 oracle reduction to globally valid fractional inherited-partition reanchoring and the case57 reduction to native Pareto transfer, rather than to cut count or a hybrid surrogate. Repetition establishes deterministic algorithmic reproducibility under the frozen configuration. The paired full-rank 13-position case30 rows add gauge-invariant deterministic far-tap value and four-scenario strict/integrated closure on one common setting, while the held-out study supplies a separate, narrowly scoped policy-value signal.
 
-The suite does not demonstrate asymptotic or broad large-network superiority. The five-selector case14 row supplies a positive wider first-stage benchmark but has only three independent cycle-space directions and partial integrated M closure; the 57-bus deterministic and three-scenario rows supply complete full-rank requested-epsilon M closure with low tap access but not exact tap identity. The three-scenario B2 row supports an overlapping physical interval while retaining a partial strict-AC label. The case14 causal and restoration rows recover nonzero feasible points but retain rank-deficient selector spaces and large intervals; they expose a conjunction of feasible-island discovery, selector symmetry, and weak lower-bound migration rather than a clean four-independent-PST realistic-range barrier. A subsequent full-rank three-PST bridge removes that symmetry but does not convert the row into closure: both restoration bases have strict roots yet zero physical points among their first 20 AC-blind ranks, and a new placement with complete base-load root/AC overlap has zero active-DC value in the registered congestion family and 60/60 exact-infeasible stressed root ranks. A separately preregistered case30 three-PST, 13-position bridge repairs the root/AC overlap with 10 physical multi-active far points among 20 AC-blind ranks, but its best point certifies only 3.7095\% value and is 6.0809\% worse than the registered ten-degree sentinel, so the frozen five-percent conjunction rejects M. These training-only NO-GO rows bound the case-design search rather than proving a universal network impossibility. On case118 with four full-rank 13-position PSTs, a preregistered 1800-second trajectory forms 74 CGLPs, passes strict Luo and integrated Kocuk--Luo, and touches 10 of 28561 vectors, but its 4.030\% interval and absent final branching certificate remain PARTIAL. This boundary shows execution of the strict chain at scale, not large-network closure. All experiments are single-period base-topology ACOPF studies; they do not include unit commitment, intertemporal ramping, reserve deployment, or $N-1$ security constraints. The congestion scenarios are controlled load redistributions rather than a calibrated utility forecast. Independent comparators support or bound objectives without entering the proposed algorithm. Forcing every extension below $10^{-6}$ would not change the proved lower-bound construction.
+The suite does not demonstrate asymptotic or broad large-network superiority. This is not a four-PST 13-position closure claim. The five-selector case14 row supplies a positive wider first-stage benchmark but has only three independent cycle-space directions and partial integrated M closure; the 57-bus deterministic and three-scenario rows supply complete full-rank requested-epsilon M closure with low tap access but not exact tap identity. The three-scenario B2 row supports an overlapping physical interval while retaining a partial strict-AC label. The case14 causal and restoration rows recover nonzero feasible points but retain rank-deficient selector spaces and large intervals; they expose a conjunction of feasible-island discovery, selector symmetry, and weak lower-bound migration rather than a clean four-independent-PST realistic-range barrier. A subsequent full-rank three-PST bridge removes that symmetry but does not convert the row into closure: both restoration bases have strict roots yet zero physical points among their first 20 AC-blind ranks, and a new placement with complete base-load root/AC overlap has zero active-DC value in the registered congestion family and 60/60 exact-infeasible stressed root ranks. A separately preregistered case30 three-PST, 13-position bridge repairs the root/AC overlap with 10 physical multi-active far points among 20 AC-blind ranks, but its best point certifies only 3.7095\% value and is 6.0809\% worse than the registered ten-degree sentinel, so the frozen five-percent conjunction rejects M. These training-only NO-GO rows bound the case-design search rather than proving a universal network impossibility. On case118 with four full-rank 13-position PSTs, a preregistered 1800-second trajectory forms 74 CGLPs, passes strict Luo and integrated Kocuk--Luo, and touches 10 of 28561 vectors, but its 4.030\% interval and absent final branching certificate remain PARTIAL. This boundary shows execution of the strict chain at scale, not large-network closure. All experiments are single-period base-topology ACOPF studies; they do not include unit commitment, intertemporal ramping, reserve deployment, or $N-1$ security constraints. The congestion scenarios are controlled load redistributions rather than a calibrated utility forecast. Independent comparators support or bound objectives without entering the proposed algorithm. Forcing every extension below $10^{-6}$ would not change the proved lower-bound construction.
 
 \section{Discussion}
 

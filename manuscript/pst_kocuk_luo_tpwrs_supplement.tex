@@ -1,0 +1,682 @@
+\documentclass[journal,onecolumn]{IEEEtran}
+
+\usepackage{amsmath,amssymb,bm,amsthm}
+\usepackage{booktabs,array,multirow}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{algorithmic}
+
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Y}{\mathcal{Y}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\Pset}{\mathcal{P}}
+\newcommand{\one}{\bm{1}}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\begin{document}
+
+\title{Supplementary Material for ``Globally Certified Two-Stage Discrete
+Phase-Shifting Transformer Optimization with Nonconvex AC Recourse''}
+
+\author{First~A.~Author, Second~B.~Author, and Third~C.~Author}
+
+\maketitle
+
+This supplement records the detailed literature boundary, PST derivation,
+solver-backed algorithm, complete validity arguments, implementation
+firewalls, theory-to-code map, and the positive and negative numerical
+evidence underlying the claims in the main paper.
+
+\section{Detailed Positioning}
+
+The contribution is the certified handoff between a factorized discrete PST
+master and a covering spatial certificate for original nonconvex AC
+recourse.  It is not a claim to be the first global discrete-AC solver or a
+replacement for general global two-stage solvers.  Table~\ref{tab:position}
+separates the closest strands.
+
+\begin{table}[h]
+\caption{Positioning Relative to Closest Methodological Strands}
+\label{tab:position}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{P{2.4cm}P{2.6cm}P{2.8cm}P{3.0cm}P{4.5cm}}
+\toprule
+Work & First-stage structure & Second-stage physics & Global mechanism &
+Distinction from the proposed method \\
+\midrule
+Ding \emph{et al.} \cite{ding2017pst} & Discrete PST adjustment &
+Linear shift factors & MILP optimum of a linear model &
+Does not certify original nonconvex AC recourse \\
+Kocuk \emph{et al.} \cite{kocuk2018matrix} & None & Nonconvex ACOPF &
+Spatial SOCP branch-and-cut & Supplies spatial AC machinery, not a
+two-stage discrete master \\
+Luo--Mehrotra \cite{luo2022decomposition} & Binary conic master &
+Mixed-integer convex conic recourse & Disjunctive CGLP and finite
+convergence & Supplies two-stage logic; does not start from nonconvex AC
+recourse and its spatial outer certificates \\
+Phan--Ghosh \cite{phan2014twostage} & Continuous generation commitments &
+Nonconvex stochastic AC dispatch & Global outer approximation under
+structural duality assumptions & No factorized network-control master or
+spatial-leaf CGLP \\
+Lan \emph{et al.} \cite{lan2021stochastic} & Discrete transmission
+switching & Stochastic ACOPF & Generalized Benders on a convex relaxation
+plus original-AC validation & Original AC is validated outside the relaxed
+inner certificate \\
+Aigner \emph{et al.}; Jabr \cite{aigner2023discrete,jabr2025outer} &
+General discrete AC decisions & Nonconvex ACOPF & Adaptive mixed-integer
+relaxations and outer approximation & Globally solve discrete ACOPF, but do
+not export scenario spatial-leaf epigraphs to a separate master \\
+MUSE-BB \cite{langiu2025musebb} & General two-stage variables & General
+nonconvex recourse & Unified global branch-and-bound & Branches in one
+global tree rather than transferring AC leaf dual rows across a PST domain \\
+Proposed & Factorized one-hot, zero-cost PST taps & Original tap-dependent
+nonconvex AC recourse & Kocuk leaf cover, parametric duals, generalized Luo
+CGLP, exact aggregation & Transfers one AC spatial partition across
+unvisited PST settings, including source-infeasible leaves \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{PST Physics and DistFlow Specialization}
+
+\subsection{Exact Transformer Map}
+
+For branch $(i,j)$, let
+$y_{ij}=1/(r_{ij}+{\rm j}x_{ij})$, let $b^c_{ij}$ be line charging, and set
+\begin{align}
+t_{ij}&=\tau_{ij}e^{{\rm j}\phi_{ij}},&
+Y_{tt}&=y_{ij}+{\rm j}b^c_{ij}/2, \label{eq:stap1}\\
+Y_{ff}&=Y_{tt}/|t_{ij}|^2,&
+Y_{ft}&=-y_{ij}/t_{ij}^*,&
+Y_{tf}&=-y_{ij}/t_{ij}. \label{eq:stap2}
+\end{align}
+Each PST level replaces $\phi_{ij}$ by its fixed base shift plus the
+selected discrete increment.  With
+$w_i=|V_i|^2$, $c_{ij}=\Re(V_iV_j^*)$, and
+$s_{ij}=\Im(V_iV_j^*)$, the from-end powers are
+\begin{align}
+P_{ij}&=\Re(Y_{ff})w_i+\Re(Y_{ft})c_{ij}+\Im(Y_{ft})s_{ij},\\
+Q_{ij}&=-\Im(Y_{ff})w_i-\Im(Y_{ft})c_{ij}+\Re(Y_{ft})s_{ij}.
+\end{align}
+The to-end expressions follow from $Y_{tf}$ and $Y_{tt}$.  This is the
+exact MATPOWER transformer convention used in the original AC oracle and
+in every integer selector branch of the perspective model.
+
+\subsection{Phase-Shifted DistFlow Identity}
+
+For a unit magnitude ratio and no shunt element, write the sending-end
+current as
+\begin{equation}
+I_{ij}=y_{ij}\left(V_i-e^{{\rm j}\phi_{ij}}V_j\right),\qquad
+S_{ij}=V_iI_{ij}^*=P_{ij}+{\rm j}Q_{ij}.
+\end{equation}
+Since
+$e^{{\rm j}\phi_{ij}}V_j=V_i-(r_{ij}+{\rm j}x_{ij})I_{ij}$,
+taking squared magnitudes and substituting
+$I_{ij}=S_{ij}^*/V_i^*$ gives
+\begin{align}
+w_j={}&w_i-2\big[(r_{ij}P_{ij}+x_{ij}Q_{ij})\cos\phi_{ij}\nonumber\\
+&\quad +(r_{ij}Q_{ij}-x_{ij}P_{ij})\sin\phi_{ij}\big]
+(r_{ij}^2+x_{ij}^2)\ell_{ij}, \label{eq:spstdistflow}\\
+P_{ij}^2+Q_{ij}^2={}&w_i\ell_{ij}. \label{eq:sdistflowrank}
+\end{align}
+At $\phi_{ij}=0$, \eqref{eq:spstdistflow} reduces exactly to standard
+DistFlow \cite{farivar2013branchflow}.  The implementation uses the lifted
+bus-injection form because meshed cycles require phase consistency; the
+DistFlow form is a physical specialization, not a different computational
+model.
+
+\subsection{Cycle-Space Identifiability}
+
+Installed selector count need not equal independent physical control count.
+With active branch-bus incidence $A$, selected-branch embedding $E_S$, and
+tap-step matrix $\Delta$, define
+\begin{equation}
+\Pi_{\rm cyc}=I-A^{\mathsf T}(AA^{\mathsf T})^\dagger A,\qquad
+r_{\rm PST}=\operatorname{rank}(\Pi_{\rm cyc}E_S\Delta).
+\end{equation}
+Tap vectors with the same cycle projection differ by a cut-space potential
+absorbed by bus angles.  The experiments therefore report both raw selector
+domain and $r_{\rm PST}$; a far-tap claim uses the minimum-maximum-angle
+in-domain representative.
+
+\section{Complete Solver-Backed Algorithm}
+
+\subsection{Kocuk Spatial Oracle}
+
+At a spatial node $v$, the edge equality
+$c_{ij}^2+s_{ij}^2=w_iw_j$ is relaxed to a rotated SOC.  Edge-minor
+envelopes, arctangent envelopes, Type-2/3 cycle minors, McCormick and
+discretized-McCormick rows, and valid cycle-SDP cuts strengthen the node.
+The implementation follows best-bound selection, branches on the largest
+angle-product residual, chooses $c$ or $s$ by the interior-margin rule,
+runs local OBBT around the branch, and separates cycles containing the
+selected edge, following \cite{kocuk2018matrix}.  Both children cover the
+parent box.
+
+Every terminal, bound-pruned, resource-frontier, and certified-infeasible
+node remains in the exported cover.  A node infeasible only after fixing the
+source tap is not deleted globally.  It is either retained through the
+feasibility-screened region below or, if infeasibility is global in the
+first-stage vector, handled by an exact point no-good.
+
+\subsection{Parametric Rows and Reference Family}
+
+A selector-affine leaf has conic form
+\begin{equation}
+\phi_{v\omega}(y)=\min_x\{q_\omega^\top x:
+A_{v\omega}x\succeq_{\K_{v\omega}}b_{v\omega}-B_{v\omega}y\}.
+\label{eq:sleaf}
+\end{equation}
+Dual-feasible OBBT multipliers give affine lower and upper rows, and a
+dual-feasible objective multiplier $\pi_{v\omega}$ gives
+\begin{equation}
+h_{v\omega}(y)=
+\pi_{v\omega}^{\mathsf T}b_{v\omega}
+-\pi_{v\omega}^{\mathsf T}B_{v\omega}y.
+\label{eq:sleafrow}
+\end{equation}
+For $D$ selector blocks, bounded interaction order $r$ produces
+\begin{equation}
+1+\sum_{q=1}^{r}\sum_{\substack{S\subseteq\D\\|S|=q}}
+\prod_{d\in S}|\mathcal K_d|
+\label{eq:srefcount}
+\end{equation}
+core/face references.  A face fixes selected blocks and leaves at least one
+block at the product-simplex core.  Re-solving \eqref{eq:sleaf} at these
+references changes only the selected dual support; it creates no physical
+fractional tap, new spatial split, or AC upper-bound call.
+
+\subsection{Source-Infeasible Leaves and Generalized CGLP}
+
+Let $\rho_{v\omega}(y)$ be the minimum artificial slack in a complete-
+recourse version of leaf $v$.  A dual-feasible point yields
+\begin{equation}
+g_{v\omega}(y)=u_{v\omega}^{\mathsf T}y+t_{v\omega}
+\le \rho_{v\omega}(y).
+\end{equation}
+Every selector with an original feasible point in the leaf has zero
+artificial slack, hence belongs to
+\begin{equation}
+\bar\Y_{v\omega}=\{y\in\bar\Y:F_{v\omega}y\ge d_{v\omega}\},
+\end{equation}
+where $F_{v\omega}y\ge d_{v\omega}$ includes
+$-g_{v\omega}(y)\ge0$ when needed.  For
+$h_{v\omega}(y)=r_{v\omega}^{\mathsf T}y+s_{v\omega}$, the generalized CGLP
+at $\hat y$ is
+\begin{subequations}
+\begin{align}
+\max\quad &a^{\mathsf T}\hat y+b\\
+\text{s.t.}\quad&
+a-r_{v\omega}+F_{v\omega}^{\mathsf T}\sigma_v-\gamma_v\le0,
+&&v\in\mathcal L_\omega,\\
+&b-d_{v\omega}^{\mathsf T}\sigma_v-s_{v\omega}
++\one^{\mathsf T}\gamma_v\le0,
+&&v\in\mathcal L_\omega,\\
+&\sigma_v,\gamma_v\ge0,&&v\in\mathcal L_\omega.
+\end{align}
+\label{eq:scglp}
+\end{subequations}
+The CGLP uses one-hot block equalities, box rows, and at most one
+feasibility row per leaf.  Its size is linear in selector entries and leaves;
+it never generates the Cartesian tap-vector disjunction.
+
+\subsection{Outer Loop}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}{0.94\textwidth}
+\begin{algorithmic}[1]
+\REQUIRE Network/PST data, scenarios, ambiguity set, tolerances, and certified budgets.
+\STATE Build one persistent factorized master and globally valid perspective/pOBBT rows.
+\STATE Initialize a tap candidate; set the best original-AC upper bound $U\leftarrow+\infty$.
+\WHILE{the certified relative master gap exceeds $\epsilon$ and budget remains}
+  \STATE Solve the master for $(y^k,L^k)$.
+  \FOR{each scenario $\omega$}
+    \STATE Solve fixed-$y^k$ original AC for a feasible upper candidate.
+    \IF{original recourse is globally infeasible}
+      \STATE Add the exact point no-good for $y^k$ and restart the master loop.
+    \ENDIF
+    \STATE Run Kocuk spatial SOCP branch-and-cut; export and audit the complete cover.
+    \STATE Recover pOBBT, leaf objective, and leaf feasibility dual rows.
+    \STATE Solve \eqref{eq:scglp} at $y^k$ and inherited-partition references.
+  \ENDFOR
+  \STATE Solve the exact worst-distribution LP and aggregate valid scenario cuts.
+  \STATE Add cuts to the persistent master and update $U$ from original-AC feasible points.
+\ENDWHILE
+\STATE Run the final selected-tap spatial certificate and independent AC audit.
+\RETURN Tap, dispatches, $L$, $U$, gap, cover, dual/CGLP residuals, counts, and status.
+\end{algorithmic}
+\end{minipage}
+\caption{Complete decomposition algorithm.}
+\label{fig:salgorithm}
+\end{figure}
+
+\section{Validity and Convergence Proofs}
+
+\begin{assumption}[Finite selector domain]
+$\Y$ is a finite product of one-hot blocks.
+\end{assumption}
+
+\begin{assumption}[Valid selector-affine leaves]
+Every exported leaf is an outer approximation of the original AC points in
+its spatial box for every $y\in\Y$.  Its cone matrices are independent of
+$y$, and selector dependence is affine on the right-hand side.  Every CGLP
+leaf has a dual-backed objective row and, when required, a dual-backed
+feasibility region containing all original feasible selectors for that leaf.
+\end{assumption}
+
+\begin{assumption}[Coverage and accepted duals]
+Exported spatial boxes cover the AC root box.  Every row passes dual
+feasibility and finiteness checks; tightness at an anchor is asserted only
+after its primal-dual gap passes tolerance.  Every feasible selector belongs
+to at least one covering leaf region.
+\end{assumption}
+
+\begin{assumption}[Exact outer oracles]
+For finite convergence only, each first-stage incumbent receives either
+globally solved original recourse in every scenario and a tight scenario
+cut, or a global infeasibility certificate and an exact point no-good.  The
+worst-distribution problem is exact, and original-AC feasible points supply
+upper bounds.
+\end{assumption}
+
+\begin{proposition}[Exact selector bridge]
+At integer $y$, the perspective copies activate exactly the admittance map
+of the selected PST level.
+\end{proposition}
+\begin{proof}
+Each one-hot block has a unique active level.  Perspective bounds force all
+inactive local copies to zero, while their sum identifies the shared branch
+variables with the active copy.  The active flow equations therefore use
+exactly \eqref{eq:stap1}--\eqref{eq:stap2}; no coefficient averaging remains.
+\end{proof}
+
+\begin{proposition}[Global validity of parametric OBBT]
+Every lower or upper pOBBT row obtained from a dual-feasible conic point is
+valid on its stated global or leaf-local domain.
+\end{proposition}
+\begin{proof}
+For the lower problem
+$\min\{e_j^{\mathsf T}x:Ax\succeq_\K b-By\}$, any
+$\lambda\in\K^*$ satisfying $A^{\mathsf T}\lambda=e_j$ gives
+$e_j^{\mathsf T}x\ge\lambda^{\mathsf T}(b-By)$ by weak duality.  Apply the
+same argument to $-e_j^{\mathsf T}x$ for the upper row.  Optimality at the
+anchor is unnecessary.  Additional spatial-box rows determine whether the
+domain is global or leaf local.
+\end{proof}
+
+\begin{proposition}[Transferred leaf-row validity]
+If $\pi_{v\omega}(\bar y)$ is dual feasible for \eqref{eq:sleaf}, then
+\eqref{eq:sleafrow} lower-bounds the original AC objective restricted to
+leaf $v$ for every $y$ in the leaf's selector region.
+\end{proposition}
+\begin{proof}
+Dual cone membership and
+$A_{v\omega}^{\mathsf T}\pi_{v\omega}=q_\omega$ are unchanged when $y$
+changes because $y$ appears only on the right-hand side.  Weak duality
+lower-bounds the conic leaf value.  Since the conic leaf is an outer
+approximation, its minimum is no larger than the corresponding original AC
+minimum.
+\end{proof}
+
+\begin{corollary}[Inherited-partition reanchoring]
+Resolving unchanged leaves at any integer or fractional point of $\bar\Y$
+can change cut strength but not validity, and requires neither a new spatial
+split nor a nonconvex AC solve.
+\end{corollary}
+
+\begin{proposition}[Screened-region validity]
+Every selector with an original AC-feasible point in leaf $v$ belongs to
+the dual-backed region $\bar\Y_{v\omega}$.
+\end{proposition}
+\begin{proof}
+An original feasible point has zero artificial slack in complete recourse,
+so $\rho_{v\omega}(y)=0$.  Weak duality gives
+$g_{v\omega}(y)\le0$, which is the added selector-region row.  Excluding
+points outside that outer region therefore cannot remove original feasible
+recourse.
+\end{proof}
+
+\begin{proposition}[Generalized scenario-CGLP validity]
+Any affine row produced by \eqref{eq:scglp} lower-bounds scenario recourse
+$Q_\omega(y)$ for every $y\in\Y$.
+\end{proposition}
+\begin{proof}
+An optimal original-AC point lies in a covering leaf $v^*$.  The preceding
+proposition places its selector in $\bar\Y_{v^*\omega}$.  The LP-dual
+certificate in \eqref{eq:scglp} gives
+$a^{\mathsf T}y+b\le h_{v^*\omega}(y)$ on this region, and leaf-row validity
+gives $h_{v^*\omega}(y)\le Q_\omega(y)$.  Infeasible recourse is immediate
+under the extended-value convention.
+\end{proof}
+
+\begin{proposition}[Ambiguity aggregation]
+For any $p^k\in\Pset$ and valid scenario rows $\ell_\omega^k$,
+\begin{equation}
+\eta\ge\sum_\omega p_\omega^k\ell_\omega^k(y)
+\end{equation}
+is valid for the worst-distribution recourse epigraph.
+\end{proposition}
+\begin{proof}
+\[
+\max_{p\in\Pset}\sum_\omega p_\omega Q_\omega(y)
+\ge\sum_\omega p_\omega^kQ_\omega(y)
+\ge\sum_\omega p_\omega^k\ell_\omega^k(y).
+\]
+\end{proof}
+
+\begin{theorem}[Anytime lower bound]
+Under Assumptions 1--3, the persistent master objective is a valid lower
+bound on the original two-stage problem even when spatial trees stop at a
+resource limit, provided their exported leaves retain coverage.
+\end{theorem}
+\begin{proof}
+All master rows lower-bound recourse by the preceding propositions.  An
+exact infeasibility no-good removes no finite-valued optimizer.  Minimizing
+the maximum of any subset of valid lower rows over the remaining selectors
+cannot exceed the true optimum.  Spatial depth affects strength, not
+validity, while coverage and dual feasibility hold.
+\end{proof}
+
+\begin{theorem}[Finite convergence and epsilon certificate]
+Under Assumptions 1--4, the exact algorithm terminates after finitely many
+distinct first-stage incumbents.  With valid $L$, original-AC feasible $U$,
+and
+\[
+(U-L)/\max\{1,|U|\}\le\epsilon,
+\]
+the reported solution is epsilon-globally optimal.
+\end{theorem}
+\begin{proof}
+The selector set is finite.  A globally infeasible incumbent is excluded
+and cannot recur.  At an exactly evaluated feasible incumbent, exact
+aggregation of tight scenario cuts makes its master epigraph equal its true
+recourse value, so it cannot recur with an underestimate.  The algorithm
+therefore terminates or selects a previously unevaluated point.  Finally,
+$L\le z^*\le U$ proves the numerical certificate.
+\end{proof}
+
+\begin{remark}
+A fixed-tap OBBT scalar, a noncovering leaf subset, or a leaf discarded
+solely because it is infeasible at the source tap violates these assumptions
+and cannot support a global master claim.
+\end{remark}
+
+\section{Implementation, Firewalls, and Traceability}
+
+\subsection{Solver Ownership and Acceptance Gates}
+
+The persistent factorized MILP master and CGLPs use SciPy.  Kocuk root/child
+relaxations, perspective pOBBT, leaf-parameterized SOCP dual rows, and Luo
+aggregation use the audited CVXPY/Clarabel path.  Ordinary fixed-node OBBT
+reuses one native Gurobi convex-QCP model across objectives; it exports no
+selector derivative.  Fixed-tap nonconvex AC, exhaustive B1, and direct
+MIQCP comparators use Gurobi \cite{gurobi2026}.  Validation comparators send
+no tap, incumbent, bound, or row to the proposed method.
+
+Accepted conic rows must pass solver status, coefficient finiteness,
+primal-dual gap, anchor underestimation, and multiplier-residual checks.
+Leaf coverage is audited independently of the active search queue.  PASS
+additionally requires strict Luo aggregation, integrated Kocuk--Luo leaf
+accounting, a selected-tap final spatial certificate, and original-AC
+balance and engineering-limit checks.
+
+\subsection{Theory-to-Code-to-Test Map}
+
+\begin{table}[h]
+\caption{Theory, Implementation, and Direct Verification}
+\label{tab:trace}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{P{2.8cm}P{5.7cm}P{6.7cm}}
+\toprule
+Mathematical component & Implementation modules & Direct tests \\
+\midrule
+One-hot first stage and exact tap data &
+\path{matpower_network.py}; \path{matpower_luo_master.py} &
+\path{test_matpower_factorized_selector.py};
+\path{test_pst_tap_bridge.py} \\
+Exact AC and PST DistFlow convention &
+\path{matpower_network.py}; \path{matpower_perspective.py};
+\path{matpower_acopf.py} &
+\path{test_matpower_conventions.py}; \path{test_ac_pf_tap.py} \\
+Perspective selector bridge &
+\path{matpower_perspective.py} &
+\path{test_matpower_factorized_perspective.py} \\
+Kocuk edge/cycle relaxations &
+\path{matpower_kocuk.py}; \path{matpower_cycle.py};
+\path{edge_soc.py} &
+\path{test_matpower_kocuk_node.py};
+\path{test_edge_soc_cut_validity.py};
+\path{test_at_envelope_analytic.py} \\
+Spatial cover and branching &
+\path{matpower_spatial_bnb.py}; \path{spatial_tree.py} &
+\path{test_ring_solver_backed_spatial_bnb.py};
+\path{test_spatial_tree.py} \\
+Selector-parametric OBBT &
+\path{parametric_obbt.py}; \path{matpower_obbt.py} &
+\path{test_parametric_obbt_global_validity.py} \\
+Leaf objective/feasibility dual rows &
+\path{matpower_leaf_parametric.py} &
+\path{test_matpower_leaf_parametric.py} \\
+Generalized factorized CGLP &
+\path{matpower_cglp.py}; \path{luo_mehrotra_decomposition.py} &
+\path{test_matpower_factorized_cglp.py} \\
+Exact ambiguity aggregation and master &
+\path{total_variation.py}; \path{matpower_luo.py};
+\path{matpower_luo_master.py} &
+\path{test_luo_mehrotra_decomposition.py};
+\path{test_matpower_multiscenario_direct.py} \\
+Inherited-partition reanchoring &
+\path{matpower_cut_transfer.py}; \path{matpower_luo.py} &
+\path{test_matpower_cut_transfer.py} \\
+PASS/PARTIAL integrity &
+\path{claim_integrity.py}; \path{readiness.py} &
+\path{test_claim_integrity.py}; \path{test_readiness.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Detailed Numerical Evidence}
+
+\subsection{Case14 Core and Transfer Ablation}
+
+\begin{table}[h]
+\caption{Detailed Case14 Deterministic Certificate}
+\label{tab:scase14}
+\centering
+\footnotesize
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Metric & Value & Metric & Value \\
+\midrule
+Domain & $3^4=81$ & Cycle-space rank & 3 \\
+Selected tap & $(-1,-1,1,1)$ & Zero-tap objective & 2178.080428260 \\
+Master LB & 2176.139426900 & AC UB & 2176.139429977 \\
+Relative gap & $1.4139\times10^{-9}$ & B1 objective & 2176.139429978 \\
+Full oracles & 19 & Combined touches & 24 \\
+pOBBT rows/failures & 1072/0 & Fractional references & 175 \\
+Final spatial nodes & 3 & Strict/integrated & PASS/PASS \\
+AC balance/limit & $6.76\times10^{-11}$/0 & Wall time & 230.672 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{Matched Case14 Cross-Tap Transfer Ablation}
+\label{tab:sablation14}
+\centering
+\footnotesize
+\begin{tabular}{lrrrrrrl}
+\toprule
+Variant & LB & UB & Rel. gap & Full & Combined & Wall (s) & Status \\
+\midrule
+Baseline & 2153.797242 & 2176.139430 & 1.0267\% & 24 & 24 & 198.096 & PARTIAL \\
+Pareto current/core & 2160.822840 & 2176.139430 & 0.70384\% & 24 & 30 & 224.450 & PARTIAL \\
+Fractional reanchor & 2176.139427 & 2176.139430 & $1.41{\times}10^{-9}$ & 19 & 24 & 217.768 & PASS \\
+Full & 2176.139427 & 2176.139430 & $1.41{\times}10^{-9}$ & 19 & 24 & 230.672 & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Among 57 pure tap vectors untouched by a full oracle or integer reference,
+native current/core selection lifts the standalone lower envelope at three
+points.  Fractional reanchoring lifts all 57, with median lift 12.413935.
+Thus pOBBT row count alone does not explain closure.  The robust
+three-scenario case14 run selects the same tap, closes
+$[2180.813739151,2180.813754347]$, uses 19 full and 25 combined taps, and
+matches the B1 interval.  Three repeats reproduce every discrete output;
+walls are 385.587, 362.283, and 344.299~s.
+
+\subsection{Case30 Realistic-Range Certificate}
+
+\begin{table}[h]
+\caption{Paired Preregistered Case30 Evidence}
+\label{tab:scase30}
+\centering
+\footnotesize
+\begin{tabular}{lr@{\qquad}lr}
+\toprule
+Metric & Value & Metric & Value \\
+\midrule
+Domain & $13^2=169$ & Step/range & $2.5^\circ/\pm15^\circ$ \\
+Selected index/angle & $(4,0)/(10^\circ,0^\circ)$ &
+Cycle-space rank & 2 \\
+Deterministic interval & $[6726.8434870,6727.2211164]$ &
+Certified zero benefit & $>5\%$ \\
+Benefit/interval width & 937.6 & Robust scenarios/TV & 4/0.1 \\
+Robust interval & $[6721.1956203,6721.1958160]$ &
+Robust relative gap & $2.91\times10^{-8}$ \\
+Full/combined & 34/38 & Combined access & 22.49\% \\
+Dual/infeasible leaves & 170/363 & Feasibility cuts & 141 \\
+Missing leaves/CGLPs & 0/60 & Final spatial & PASS \\
+AC balance/limit & $3.27\times10^{-11}$/0 &
+Strict/integrated & PASS/PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The deterministic two-point audit shows congestion-relieving redispatch:
+the binding 1--2 branch falls from 100\% to 93.91\%, parallel-corridor
+loadings rise, the bus-1 generator increases from 218.96 to 271.00~MW, and
+the bus-2 unit decreases from 80.34 to 33.25~MW.  Active loss rises, ruling
+out a loss-minimization explanation.  Three optional reference candidates
+failed quality gates and were not used; all accepted CGLPs and all
+preregistered mandatory gates pass.  The independent B2 comparator remains
+PARTIAL and is not used to support the core claim.
+
+\subsection{Case57 Transfer Contrast}
+
+\begin{table}[h]
+\caption{Matched Pure-Transfer Ablation on Full-Rank Case57}
+\label{tab:sablation57}
+\centering
+\footnotesize
+\begin{tabular}{lrrrrrl}
+\toprule
+Variant & Full & Combined & Baseline/Pareto/Fractional cuts & Wall (s) & Gap & Status \\
+\midrule
+Baseline & 3 & 3 & 0/0/0 & 914.071 & 0.5575\% & PASS \\
+Pareto current/core & 2 & 3 & 1/2/0 & 837.109 & 0.5575\% & PASS \\
+Fractional reanchor & 3 & 3 & 2/0/175 & 1015.458 & 0.5575\% & PASS \\
+Full & 2 & 3 & 1/2/175 & 845.919 & 0.5575\% & PASS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This contrast prevents a universal-dominance claim.  Fractional
+reanchoring is decisive on case14, while Pareto selection
+\cite{magnanti1981accelerating} replaces one
+complete oracle on case57.  All case57 taps use one degree per level and
+serve as full-rank theory-closure evidence, not representative-range
+evidence.
+
+\subsection{Complete Boundary Matrix}
+
+\begin{table}[h]
+\caption{Positive and Negative Extension Matrix}
+\label{tab:sboundary}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrll}
+\toprule
+Case & Domain & LB & UB & Full & Combined & Status & Permitted interpretation \\
+\midrule
+30, one scen. & $3^2=9$ & 8013.705699 & 8013.706667 & 9 & 9 & PASS & B1-matched but enumerative \\
+14, three PST & $5^3=125$ & 2175.825150 & 2175.825164 & 80 & 85 & PARTIAL & Near enumeration \\
+14, four PST & $5^4=625$ & 2154.637642 & 2175.994869 & 52 & 58 & PARTIAL & 0.9815\% gap \\
+14, five PST & $3^5=243$ & 2166.589283 & 2175.825164 & 84 & 90 & BENCH & Direct tap/objective match; integrated partial \\
+30, four PST & $3^4=81$ & 7190.157421 & 7991.709389 & 15 & 21 & PARTIAL & Nonzero incumbent; 10.03\% gap \\
+30, four scen. & $13^2=169$ & 6721.195620 & 6721.195816 & 34 & 38 & CORE PASS & Complete claimed realistic-range row \\
+57, one scen. & $3^4=81$ & 37390.913560 & 37600.524113 & 2 & 3 & PASS & Full-rank 0.5575\% closure \\
+57, three scen. & $3^4=81$ & 37460.154498 & 37682.229531 & 1 & 1 & PASS & Full-rank 0.5893\% closure \\
+14, zero anchor & $13^4=28561$ & 2407.218754 & -- & 236 & 236 & PARTIAL & No incumbent/CGLP \\
+14, factor-only & $13^4=28561$ & 2407.146540 & 3481.617209 & 3 & 6 & PARTIAL & 30.861\% gap \\
+14, restoration & $13^4=28561$ & 2375.618105 & 3259.303307 & 651 & 657 & PARTIAL & 27.1127\%; rank deficient \\
+118, 1800 s & $13^4=28561$ & 94660.691764 & 98635.669331 & 5 & 10 & PARTIAL & 4.030\%; no final certificate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The zero-infeasible case14 restoration demonstrates why a nonzero AC
+incumbent is not closure.  It passes strict Luo, integrated Kocuk--Luo,
+final spatial branching, complete frontier accounting, and original AC,
+but its rank-three selector space, 613 infeasibility no-goods, and 27.11\%
+interval remain unresolved.  Case118 similarly shows execution of the
+strict chain, not large-network optimality.
+
+A separate low-total case14 screen allowed the zero tap to be exactly
+infeasible rather than requiring a percentage comparison against it.  Across
+76 such frozen load profiles and 15 predeclared far-tap sentinels, 1140
+original-AC solves found five genuine feasibility-restoration points.  The
+three most favorable points were then subjected to the unchanged factorized
+root audit.  Two roots passed the strict dual gate, but their certified
+initial widths were 34.16\% and 42.49\%; the third missed the registered dual
+gap tolerance.  No point passed the preregistered compatibility gate, so none
+was supplied to M.  This negative screen distinguishes physical restoration
+from a transferable master bound and prevents an infeasible zero anchor from
+being reported as algorithmic scale evidence.
+
+\section{Claim Boundary and Reproducibility}
+
+The evidence establishes: (i) a complete Kocuk--Luo solver-backed chain on
+meshed original AC recourse; (ii) nonenumerative transfer on the registered
+case14 and case30 domains; (iii) source-infeasible-leaf handling exercised by
+the case30 certificate; (iv) a nonzero, ten-degree, zero-cost PST choice with
+more than 5\% certified deterministic value; and (v) requested-1\% full-rank
+case57 closure.  It does not establish asymptotic superiority, broad
+large-network closure, a full-rank four-PST 13-position certificate, or tap
+uniqueness when only a 1\% objective interval is requested.
+
+The artifact freezes source revision, environment, seeds, solver options,
+input hashes, evidence hashes, accepted/rejected dual rows, complete access
+sets, spatial covers, CGLP residuals, original-AC residuals, and independent
+comparator firewalls.  Machine-readable PASS/PARTIAL gates prevent a small
+master gap, a feasible AC point, or an isolated module test from being
+promoted to end-to-end closure.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

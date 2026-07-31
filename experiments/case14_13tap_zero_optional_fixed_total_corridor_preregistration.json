@@ -1,0 +1,406 @@
+{
+  "schema_version": "case14_13tap_zero_optional_fixed_total_corridor_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_SCREEN",
+  "registered_at": "2026-07-31T00:00:00+08:00",
+  "research_question": "Can a near-base-total spatial load transfer on the unchanged case14 network make zero tap exactly infeasible while retaining a broad, far-tap original-AC feasible island that is ranked early by the unchanged production order-one perspective master?",
+  "scientific_rationale": {
+    "new_authorization": "Zero-tap feasibility is not required. Exact zero-tap infeasibility is an admissible feasibility-restoration case and no percentage benefit over zero will be claimed.",
+    "identified_failure": "The prior zero-infeasible restoration case used approximately 1.17 times total load. Its formal AC gate passed, but M stopped at 27.11 percent gap because the root floor near 2136 was far below the feasible objective near 3259 and the feasible tap island was narrow.",
+    "case_design_target": "Keep total active load between 0.90 and 1.02 times the public base case and create a local corridor or voltage bottleneck by spatial redistribution only. This targets a feasible objective near the perspective floor while preserving a genuine PST feasibility-restoration mechanism.",
+    "non_repetition": "Earlier structured screens discarded exact zero-infeasible profiles before placement search or started at total load 1.08 or higher. This screen is the first preregistered low-total-load restoration search that couples AC probes to the production root ordering.",
+    "compute_rule": "Use only zero, continuous-DC-directed probes, single-coordinate probes, pair probes, one coordinate sweep, and at most two 24-point production-root audits. Never materialize the 13^4 Cartesian domain and do not run M, B2, or a finalizer."
+  },
+  "physical_scope": {
+    "network": "pglib_opf_case14_ieee",
+    "dataset_version": "v23.07",
+    "zero_tap_feasibility_required": false,
+    "exact_zero_tap_infeasibility_allowed": true,
+    "zero_tap_percentage_benefit_claimed": false,
+    "load_level_or_spatial_distribution_may_change": true,
+    "same_bus_multiplier_applied_to_active_and_reactive_load": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false,
+    "timeout_missing_incumbent_or_worker_failure_counts_as_infeasible": false
+  },
+  "profile_family": {
+    "generator": "structured_weighted_load_transfer",
+    "load_scales": [
+      0.9,
+      0.94,
+      0.98,
+      1.0,
+      1.02
+    ],
+    "target_specs": [
+      {
+        "name": "target14",
+        "target_buses": [
+          14
+        ],
+        "redistribution_amplitudes": [
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ]
+      },
+      {
+        "name": "target13_14",
+        "target_buses": [
+          13,
+          14
+        ],
+        "redistribution_amplitudes": [
+          2.0,
+          3.0,
+          4.0
+        ]
+      },
+      {
+        "name": "target9_14",
+        "target_buses": [
+          9,
+          14
+        ],
+        "redistribution_amplitudes": [
+          1.5,
+          2.0,
+          2.5,
+          3.0
+        ]
+      },
+      {
+        "name": "target9_10_14",
+        "target_buses": [
+          9,
+          10,
+          14
+        ],
+        "redistribution_amplitudes": [
+          1.0,
+          1.5,
+          2.0,
+          2.5
+        ]
+      },
+      {
+        "name": "target12_13_14",
+        "target_buses": [
+          12,
+          13,
+          14
+        ],
+        "redistribution_amplitudes": [
+          1.5,
+          2.0,
+          2.5,
+          3.0
+        ]
+      },
+      {
+        "name": "target9_to14",
+        "target_buses": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "redistribution_amplitudes": [
+          0.5,
+          1.0,
+          1.5,
+          2.0
+        ]
+      }
+    ],
+    "minimum_positive_bus_multiplier": 0.3,
+    "maximum_positive_bus_multiplier": 7.2,
+    "maximum_profiles": 115,
+    "non_load_network_data": "unchanged",
+    "power_factor_rule": "same multiplier for active and reactive demand"
+  },
+  "zero_screen": {
+    "exact_infeasibility_definition": "Gurobi terminates INFEASIBLE with no incumbent and no worker failure.",
+    "maximum_retained_exact_infeasible_profiles": 3,
+    "retention_order": "Smallest absolute deviation of total active-load scale from one, then smallest positive bus-multiplier ratio, then smallest maximum multiplier, then deterministic profile name."
+  },
+  "placement_candidates": [
+    {
+      "name": "previous_restoration_reference",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "branch_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "cycle_projection_rank": 3
+    },
+    {
+      "name": "rank4_bus14_corridor",
+      "pst_branch_indices": [
+        8,
+        12,
+        14,
+        19
+      ],
+      "branch_endpoints": [
+        [
+          4,
+          9
+        ],
+        [
+          6,
+          13
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "cycle_projection_rank": 4
+    },
+    {
+      "name": "bus14_direct_balanced",
+      "pst_branch_indices": [
+        8,
+        12,
+        16,
+        18
+      ],
+      "branch_endpoints": [
+        [
+          4,
+          9
+        ],
+        [
+          6,
+          13
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "cycle_projection_rank": 3
+    },
+    {
+      "name": "bus14_dual_entry",
+      "pst_branch_indices": [
+        8,
+        10,
+        16,
+        19
+      ],
+      "branch_endpoints": [
+        [
+          4,
+          9
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          9,
+          14
+        ],
+        [
+          13,
+          14
+        ]
+      ],
+      "cycle_projection_rank": 3
+    }
+  ],
+  "pst": {
+    "count": 4,
+    "all_candidate_branches_on_cycles": true,
+    "minimum_cycle_projection_rank": 3,
+    "positions_per_pst": 13,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "step_degrees": 2.5,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "probe_stage": {
+    "continuous_dc_phase_bounds_degrees": [
+      -15.0,
+      15.0
+    ],
+    "single_coordinate_taps": [
+      -6,
+      -4,
+      -2,
+      -1,
+      1,
+      2,
+      4,
+      6
+    ],
+    "pair_probe_magnitude": 4,
+    "maximum_calls": 720,
+    "cartesian_domain_materialized": false
+  },
+  "coordinate_refinement": {
+    "maximum_candidates": 3,
+    "sweeps": 1,
+    "far_tap_constraint_retained": true,
+    "maximum_calls": 156
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL",
+    "path": "production_initial_master_cuts",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "maximum_dual_objective_gap": 0.0001,
+    "ranked_tap_count": 24,
+    "ranking_excludes_zero": true,
+    "maximum_candidates": 2,
+    "maximum_root_anchor_solves": 106
+  },
+  "original_ac_stage": {
+    "solver": "GUROBI",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02
+  },
+  "decision_gate": {
+    "claim_mode": "ZERO_INFEASIBLE_FEASIBILITY_RESTORATION",
+    "far_tap_minimum_index": 4,
+    "far_tap_minimum_degrees": 10.0,
+    "minimum_physical_root_ranked_taps": 6,
+    "maximum_first_physical_rank": 4,
+    "maximum_first_physical_far_rank": 12,
+    "maximum_initial_root_width": 0.1,
+    "minimum_loading_ratio": 0.75,
+    "go": "Authorize only a separately preregistered independent formal scenario gate. The formal M may receive the selected placement and frozen formal factors, but no training tap, objective, root ordering, AC state, cut, or dual row.",
+    "no_go": "Freeze PARTIAL and do not run formal M, B2, or finalization.",
+    "claim_limit": "Training case design only. No strict Luo, integrated Kocuk-Luo, spatial closure, nonenumeration, or global optimality claim."
+  },
+  "information_firewall": {
+    "scope": "TRAINING_CASE_DESIGN_ONLY",
+    "formal_scenario_created": false,
+    "formal_ac_truth_opened": false,
+    "master_called": false,
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "training_truth_may_select_profile_family_coordinates": true,
+    "training_truth_may_select_placement": true,
+    "training_truth_may_enter_formal_master": false,
+    "allowed_downstream_payload_after_go": [
+      "selected PST branch indices",
+      "selected load-transfer family coordinates",
+      "independently generated and frozen formal factor row",
+      "unchanged V4 solver settings"
+    ],
+    "forbidden_downstream_payload": [
+      "training tap vectors",
+      "training objectives or bounds",
+      "training root ranks",
+      "training AC states",
+      "training cuts or dual rows",
+      "any Cartesian list of 28561 tap vectors"
+    ]
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_13tap_zero_optional_fixed_total_corridor_screen.py",
+      "sha256": "98d56770ac0a0d5fc42e00ad4e3c8e6cf4ca9ecd327b2643048a097f00ed4a36"
+    },
+    {
+      "path": "experiments/run_case14_13tap_congestion_training.py",
+      "sha256": "275b7a8091f2b79fe06dacebf8053494a1dbb8c4bad66c138e4764722cced20f"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_order_boundary.py",
+      "sha256": "470faa9b065ff68b5c29d42e602fe51d82a047c6551bf1f4b696ada50ab2fad3"
+    },
+    {
+      "path": "experiments/run_case14_13tap_zero_infeasible_root_compatibility_atlas_v2.py",
+      "sha256": "bf8509b4f896e4a747989c456aaeea9276f57c498cf280c4a982be944a97d207"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "src/pst_decomp/case14_congestion_protocol.py",
+      "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    }
+  ]
+}

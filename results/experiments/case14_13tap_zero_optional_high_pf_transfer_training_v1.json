@@ -1,0 +1,92 @@
+{
+  "ac_call_count": 0,
+  "ac_records": [],
+  "claim_scope": "TRAINING_CASE_DESIGN_ONLY_NOT_FORMAL_TRUTH_NOT_KOCUK_LUO_CLOSURE",
+  "dc_profile_count": 135,
+  "dc_zero_infeasible_count": 0,
+  "high_pf_profile_records": [],
+  "information_firewall": {
+    "allowed_downstream_payload_after_go": [
+      "selected PST branch indices",
+      "selected high-PF load-relocation family coordinates",
+      "independently generated and frozen formal P/Q case data",
+      "unchanged V4 solver settings"
+    ],
+    "b2_called": false,
+    "cartesian_tap_domain_materialized": false,
+    "forbidden_downstream_payload": [
+      "training tap vectors",
+      "training objectives or bounds",
+      "training root ranks",
+      "training AC states",
+      "training cuts or dual rows",
+      "any Cartesian list of 28561 tap vectors"
+    ],
+    "formal_ac_truth_opened": false,
+    "formal_case_data_created": false,
+    "master_called": false,
+    "scope": "TRAINING_CASE_DESIGN_ONLY",
+    "training_truth_may_enter_formal_master": false,
+    "training_truth_may_select_placement": true,
+    "training_truth_may_select_profile_family_coordinates": true
+  },
+  "physical_scope": {
+    "dataset_version": "v23.07",
+    "exact_zero_tap_infeasibility_allowed": true,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "incremental_relocated_load_power_factor_may_change": true,
+    "line_parameters_changed": false,
+    "load_level_or_spatial_distribution_may_change": true,
+    "model_or_solver_architecture_changed": false,
+    "network": "pglib_opf_case14_ieee",
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "timeout_missing_incumbent_or_worker_failure_counts_as_infeasible": false,
+    "zero_tap_feasibility_required": false,
+    "zero_tap_percentage_benefit_claimed": false
+  },
+  "preregistration": "experiments/case14_13tap_zero_optional_high_pf_transfer_preregistration.json",
+  "preregistration_sha256": "d0396429dd0773a38ed0b960553e8d56db39e49d42bd35a6929d797a78b9bb1a",
+  "pst": {
+    "all_candidate_branches_on_cycles": true,
+    "cartesian_domain_may_be_expanded": false,
+    "cartesian_size_metadata_only": 28561,
+    "count": 4,
+    "direct_tap_cost": 0.0,
+    "minimum_cycle_projection_rank": 3,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "raw_dc_restoration_candidate_count": 0,
+  "research_question": "Can a total-preserving relocation of high-power-factor demand create a case14 active-power corridor or angle bottleneck that is infeasible at zero tap, restored by a far four-PST tap, and compatible with the unchanged production order-one perspective root?",
+  "retained_dc_candidates": [],
+  "root_compatibility_records": [],
+  "schema_version": "case14_13tap_zero_optional_high_pf_transfer_training_v1",
+  "screen_result": "NO_GO",
+  "selected_candidate": null,
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "wall_seconds": 0.09999216697178781,
+  "worker_failure_count": 0
+}
