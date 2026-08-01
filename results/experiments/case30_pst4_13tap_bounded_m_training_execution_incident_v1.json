@@ -1,0 +1,25 @@
+{
+  "schema_version": "case30_pst4_13tap_bounded_m_training_execution_incident_v1",
+  "status": "EXECUTION_INCIDENT_NO_SCIENTIFIC_RESULT",
+  "recorded_at": "2026-08-01T00:00:00+08:00",
+  "preregistration_path": "experiments/case30_pst4_13tap_bounded_m_training_preregistration.json",
+  "preregistration_sha256": "aa0f15389a34d638945a865f9c032c0e8895afcf6697586fe15bc0785835d1d8",
+  "base_execution_amendment_path": "experiments/case30_pst4_13tap_bounded_m_training_execution_amendment.json",
+  "base_execution_amendment_sha256": "7b8566bbb4d6a53be77e308d6bb9ab5df93ac43d9ad7377ad34645eda172aa9c",
+  "failure_stage": "load_scenario_set_metadata_construction_before_benchmark_call",
+  "exception_type": "ValueError",
+  "exception_message": "generator configuration values must be JSON scalars",
+  "root_cause": "Three provenance-only generator_configuration values were Python booleans; this API deliberately rejects bool even though JSON itself accepts bool.",
+  "scientific_state": {
+    "run_pglib_publication_benchmark_called": false,
+    "master_called": false,
+    "oracle_called": false,
+    "spatial_node_solved": false,
+    "formal_holdout_truth_opened": false,
+    "output_artifact_created": false,
+    "tap_objective_bound_state_cut_or_dual_observed": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "allowed_correction": "Change only the three provenance-only generator_configuration bool values to the strings 'false' and point the runner to a corrected execution amendment. All case, placement, scenario, theory, solver, budget, and acceptance settings remain byte-identical in the frozen preregistration.",
+  "claim_status": "NO_SCIENTIFIC_RESULT"
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": "case30_pst4_13tap_bounded_m_training_execution_amendment_v2",
+  "status": "FROZEN_BEFORE_CORRECTED_BOUNDED_M_TRAINING_EXECUTION",
+  "frozen_at": "2026-08-01T00:00:00+08:00",
+  "scope": "Correct only the provenance-metadata scalar representation after a pre-benchmark execution incident; preserve every scientific and numerical setting.",
+  "preregistration_path": "experiments/case30_pst4_13tap_bounded_m_training_preregistration.json",
+  "preregistration_sha256": "aa0f15389a34d638945a865f9c032c0e8895afcf6697586fe15bc0785835d1d8",
+  "base_execution_amendment_path": "experiments/case30_pst4_13tap_bounded_m_training_execution_amendment.json",
+  "base_execution_amendment_sha256": "7b8566bbb4d6a53be77e308d6bb9ab5df93ac43d9ad7377ad34645eda172aa9c",
+  "incident_path": "results/experiments/case30_pst4_13tap_bounded_m_training_execution_incident_v1.json",
+  "incident_sha256": "6a92e6ef066bc500e82ed1588b02d0ea925309c92953df0ce7e0dfc2cad4961a",
+  "corrected_runner_path": "experiments/run_case30_pst4_13tap_bounded_m_training.py",
+  "runner_sha256": "d818e311ab1193dbce6bc63d3415b25f130b88153829776c25c81999f88080b5",
+  "correction": "Replace exactly three generator_configuration values from false to the string 'false'; these fields are provenance only and never enter a mathematical model.",
+  "scientific_settings_changed": false,
+  "solver_settings_changed": false,
+  "budget_changed": false,
+  "acceptance_gate_changed": false,
+  "formal_holdout_truth_opened": false,
+  "training_ac_tap_or_bound_injected": false,
+  "B1_or_exhaustive_truth_opened": false,
+  "cartesian_tap_domain_materialized": false
+}

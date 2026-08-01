@@ -33,7 +33,7 @@ PREREGISTRATION = (
     ROOT / "experiments/case30_pst4_13tap_bounded_m_training_preregistration.json"
 )
 AMENDMENT = (
-    ROOT / "experiments/case30_pst4_13tap_bounded_m_training_execution_amendment.json"
+    ROOT / "experiments/case30_pst4_13tap_bounded_m_training_execution_amendment_v2.json"
 )
 OUTPUT = ROOT / "results/experiments/case30_pst4_13tap_bounded_m_training_v1.json"
 
@@ -46,12 +46,20 @@ def _load_protocol() -> tuple[dict[str, object], tuple[int, ...], str, str]:
         raise ValueError("case30 bounded-M TRAIN protocol is not frozen")
     amendment_raw = AMENDMENT.read_bytes()
     amendment = json.loads(amendment_raw.decode("utf-8"))
-    if amendment["status"] != "FROZEN_BEFORE_BOUNDED_M_TRAINING_EXECUTION":
+    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_BOUNDED_M_TRAINING_EXECUTION":
         raise ValueError("case30 bounded-M execution amendment is not frozen")
     if amendment["preregistration_sha256"] != registration_sha:
         raise ValueError("case30 bounded-M preregistration drifted")
     if amendment["runner_sha256"] != _sha256(Path(__file__)):
         raise ValueError("case30 bounded-M runner drifted")
+    if _sha256(ROOT / amendment["base_execution_amendment_path"]) != amendment[
+        "base_execution_amendment_sha256"
+    ]:
+        raise ValueError("case30 bounded-M base execution amendment drifted")
+    if _sha256(ROOT / amendment["incident_path"]) != amendment[
+        "incident_sha256"
+    ]:
+        raise ValueError("case30 bounded-M execution incident drifted")
     for source in registration["source_freeze"]:
         if _sha256(ROOT / source["path"]) != source["sha256"]:
             raise ValueError(f"case30 bounded-M source drifted: {source['path']}")
@@ -117,9 +125,9 @@ def main() -> int:
         generator_name="case30_pst4_profile_a_bounded_m_training_v1",
         generator_configuration={
             "placement_source": registration["selected_placement_source"]["path"],
-            "formal_holdout_truth_opened": False,
-            "screened_tap_or_bound_injected": False,
-            "cartesian_tap_domain_materialized": False,
+            "formal_holdout_truth_opened": "false",
+            "screened_tap_or_bound_injected": "false",
+            "cartesian_tap_domain_materialized": "false",
         },
     )
     config = registration["method"]
