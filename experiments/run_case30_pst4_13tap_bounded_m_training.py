@@ -33,7 +33,7 @@ PREREGISTRATION = (
     ROOT / "experiments/case30_pst4_13tap_bounded_m_training_preregistration.json"
 )
 AMENDMENT = (
-    ROOT / "experiments/case30_pst4_13tap_bounded_m_training_execution_amendment_v2.json"
+    ROOT / "experiments/case30_pst4_13tap_bounded_m_training_execution_amendment_v3.json"
 )
 OUTPUT = ROOT / "results/experiments/case30_pst4_13tap_bounded_m_training_v1.json"
 
@@ -46,7 +46,7 @@ def _load_protocol() -> tuple[dict[str, object], tuple[int, ...], str, str]:
         raise ValueError("case30 bounded-M TRAIN protocol is not frozen")
     amendment_raw = AMENDMENT.read_bytes()
     amendment = json.loads(amendment_raw.decode("utf-8"))
-    if amendment["status"] != "FROZEN_BEFORE_CORRECTED_BOUNDED_M_TRAINING_EXECUTION":
+    if amendment["status"] != "FROZEN_BEFORE_RESOURCE_CORRECTED_BOUNDED_M_TRAINING_EXECUTION":
         raise ValueError("case30 bounded-M execution amendment is not frozen")
     if amendment["preregistration_sha256"] != registration_sha:
         raise ValueError("case30 bounded-M preregistration drifted")
@@ -146,9 +146,6 @@ def main() -> int:
         luo_max_wall_seconds=float(config["luo_max_wall_seconds"]),
         luo_relative_gap_tolerance=float(config["luo_relative_gap_tolerance"]),
         oracle_ac_time_limit_seconds=float(config["oracle_ac_time_limit_seconds"]),
-        scenario_parallel_workers=int(config["scenario_parallel_workers"]),
-        scenario_parallel_backend=str(config["scenario_parallel_backend"]),
-        ac_solver_threads_per_worker=int(config["ac_solver_threads_per_worker"]),
         obbt_solver_name=str(config["ordinary_obbt_solver"]),
         obbt_solver_threads=int(config["ordinary_obbt_threads"]),
         perspective_obbt_wall_fraction=float(config["perspective_obbt_wall_fraction"]),

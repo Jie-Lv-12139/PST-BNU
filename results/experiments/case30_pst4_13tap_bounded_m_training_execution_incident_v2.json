@@ -1,0 +1,26 @@
+{
+  "schema_version": "case30_pst4_13tap_bounded_m_training_execution_incident_v2",
+  "status": "EXECUTION_INCIDENT_NO_SCIENTIFIC_RESULT",
+  "recorded_at": "2026-08-01T00:00:00+08:00",
+  "preregistration_path": "experiments/case30_pst4_13tap_bounded_m_training_preregistration.json",
+  "preregistration_sha256": "aa0f15389a34d638945a865f9c032c0e8895afcf6697586fe15bc0785835d1d8",
+  "prior_execution_amendment_path": "experiments/case30_pst4_13tap_bounded_m_training_execution_amendment_v2.json",
+  "prior_execution_amendment_sha256": "095896e3df1b38fc493591003422976d6288e31da5727e46f034df01fffc2cf6",
+  "failure_stage": "benchmark_resource_policy_validation_before_any_solver_or_model_construction",
+  "exception_type": "ValueError",
+  "exception_message": "comparison core budget cannot be combined with explicit Luo worker/backend/thread overrides",
+  "root_cause": "The runner supplied the frozen unified four-core budget and also repeated its single-scenario derived worker/backend/thread values. The benchmark API requires exactly one resource-policy source.",
+  "scientific_state": {
+    "run_pglib_publication_benchmark_entered": true,
+    "resource_profile_constructed": false,
+    "master_called": false,
+    "oracle_called": false,
+    "spatial_node_solved": false,
+    "formal_holdout_truth_opened": false,
+    "output_artifact_created": false,
+    "tap_objective_bound_state_cut_or_dual_observed": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "allowed_correction": "Remove only the three redundant scenario_parallel_workers, scenario_parallel_backend, and ac_solver_threads_per_worker keyword arguments. Keep comparison_core_budget=4 so the unchanged benchmark resource policy derives one sequential worker with four AC threads for the single active scenario.",
+  "claim_status": "NO_SCIENTIFIC_RESULT"
+}
