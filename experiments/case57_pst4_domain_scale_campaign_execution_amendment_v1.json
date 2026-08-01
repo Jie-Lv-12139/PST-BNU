@@ -1,0 +1,34 @@
+{
+  "schema_version": "case57_pst4_domain_scale_campaign_execution_amendment_v1",
+  "status": "FROZEN_AFTER_PRE_SOLVE_CLI_VALIDATION_FAILURE",
+  "amended_at": "2026-08-01T00:00:00+08:00",
+  "preregistration_path": "experiments/case57_pst4_domain_scale_campaign_preregistration.json",
+  "preregistration_commit": "275e5b6",
+  "affected_stage": "five-position formal M",
+  "failure_stage": "comparison resource-profile argument validation before model construction",
+  "failure": "ValueError: comparison core budget cannot be combined with explicit Luo worker/backend/thread overrides",
+  "solver_started": false,
+  "model_constructed": false,
+  "formal_result_artifact_created": false,
+  "scientific_information_released": false,
+  "correction": {
+    "remove_cli_options": [
+      "--scenario-parallel-workers 1",
+      "--scenario-parallel-backend sequential",
+      "--ac-solver-threads-per-worker 4"
+    ],
+    "retain_cli_option": "--comparison-core-budget 4",
+    "effective_resource_profile": {
+      "active_scenario_count": 1,
+      "scenario_parallel_workers": 1,
+      "scenario_parallel_backend": "sequential",
+      "ac_solver_threads_per_worker": 4,
+      "maximum_concurrent_ac_solver_threads": 4
+    },
+    "scientific_inputs_changed": false,
+    "physical_inputs_changed": false,
+    "method_or_gate_changed": false,
+    "reason": "The retained core-budget option deterministically derives exactly the preregistered one-worker, sequential, four-thread profile for the single active scenario. The removed options duplicated that profile but are rejected by the public API."
+  },
+  "authorization": "One corrected first scientific execution is authorized because the failed invocation stopped before model construction and produced no result or optimizer information. No later retry or retuning is authorized."
+}
