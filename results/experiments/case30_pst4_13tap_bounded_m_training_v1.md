@@ -1,0 +1,114 @@
+# Case30 Four-PST 13-Position Bounded-M TRAIN Preflight
+
+Status: `PARTIAL_NO_GO_FORMAL_HOLDOUT`
+Placement: `[0, 5, 17, 24]`
+Tap: `[3, 4, 3, 5]`
+Interval: `[4783.452436555977, 7087.27128102192]`
+Gap: `32.50642952859783%`
+Strict Luo: `PASS`
+Integrated Kocuk-Luo: `PASS`
+Spatial certificate: `PASS`
+Missing dual leaves: `0`
+Combined access: `111/28561`
+Failed checks: `['gap_at_most_two_percent', 'material_conservative_benefit']`
+
+This is TRAIN-only placement reliability evidence. It cannot be
+reported as the independent formal four-PST closure row.
+
+# pglib_opf_case30_ieee PST Comparator Gate
+
+Status: PARTIAL
+Trans readiness: PARTIAL
+
+## Immutable Input
+
+- dataset: `PGLib-OPF v23.07`
+- SHA-256: `cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70`
+- PST branches: `(0, 5, 17, 24)`
+- PST on cycle: `True`
+- tap domains: `((-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6), (-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6), (-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6), (-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6))`
+- direct tap cost: `0.0`
+- placement rule: `predeclared_external`
+- placement information: `no_discrete_optimum_used`
+
+## Run Configuration
+
+- ac_solver_threads_per_worker: `4`
+- active_path_materialized_cartesian_taps: `false`
+- branching_certificate_wall_fraction: `0.2`
+- candidate_placement: `[0, 5, 17, 24]`
+- claim_scope: `TRAIN_ONLY_ALGORITHM_RELIABILITY_PREFLIGHT_NOT_FORMAL_CLOSURE`
+- comparison_core_budget: `4`
+- comparison_resource_policy: `stagewise_concurrency_not_above_declared_core_budget`
+- execution_amendment_sha256: `3ad99bfb8c0378435fc50cb5bc1864409e447806763f52a8ecebaffb10294106`
+- formal_holdout_truth_opened: `false`
+- fractional_reanchor_interaction_order: `2`
+- fractional_reanchor_max_rounds: `1`
+- leaf_artificial_penalty: `1000000.0`
+- leaf_local_parametric_obbt_max_targets: `0`
+- leaf_local_parametric_obbt_wall_fraction: `0.4`
+- leaf_parametric_wall_fraction: `0.4`
+- luo_initial_tap_policy: `zero_tap_then_master`
+- luo_relative_gap_tolerance: `0.02`
+- m_root_first_schedule: `b5_equivalent_root_cut_then_same_tree_continuation`
+- maximum_concurrent_ac_solver_threads: `4`
+- nominal_probabilities_json: `[1.0]`
+- obbt_solver_name: `GUROBI_NATIVE`
+- obbt_solver_threads: `4`
+- partition_reference_max_rounds: `6`
+- partition_transfer_mode: `full`
+- perspective_anchor_interaction_order: `1`
+- preregistration_sha256: `aa0f15389a34d638945a865f9c032c0e8895afcf6697586fe15bc0785835d1d8`
+- scenario_count_active: `1`
+- scenario_count_declared: `1`
+- scenario_definition_kind: `bus_profile`
+- scenario_factor_hashes_json: `["fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a"]`
+- scenario_generator_configuration_json: `{"cartesian_tap_domain_materialized":"false","formal_holdout_truth_opened":"false","placement_source":"results/experiments/case30_pst4_13tap_placement_ac_gate_training_v1.json","screened_tap_or_bound_injected":"false"}`
+- scenario_generator_name: `case30_pst4_profile_a_bounded_m_training_v1`
+- scenario_load_multipliers_json: `[1.0000000000000002]`
+- scenario_names_json: `["congestion_profile_a"]`
+- scenario_parallel_backend: `sequential`
+- scenario_parallel_policy: `all_active_scenarios_declared_order`
+- scenario_parallel_stage_policy: `scenario_preprocessing_and_fixed_tap_oracles`
+- scenario_parallel_workers: `1`
+- scenario_power_factor_convention: `same_bus_multiplier_for_pd_and_qd`
+- scenario_role: `TRAIN`
+- scenario_set_fingerprint: `11eb40eaac7583f87ed1ae9d99a7fcfab3f6887f6aa456f25f3cbdb79060dbff`
+- spatial_continuation_wall_fraction: `0.25`
+- total_variation_radius: `0.0`
+- total_variation_radius_convention: `l1_probability_distance`
+- training_ac_tap_or_bound_injected: `false`
+- use_leaf_parametric_cuts: `true`
+
+## Comparator Results
+
+| Method | Status | Tap | UB | LB | Gap (%) | AC residual | Limit violation | Iterations | Unique taps | Root-only oracles | Branching oracles | Main nodes | Certificate nodes | OBBT | pOBBT | Time (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| M | PARTIAL | (3, 4, 3, 5) | 7087.271281 | 4783.452437 | 32.506430 | 3.451e-11 | 0.000e+00 | 105 | 105 | 103 | 3 | 134 | 0 | 17941 | 8692 | 4385.236 |
+
+## Factorization Evidence
+
+| Method | Selector encoding | Selector binaries | Cartesian points | Product materialized | Perspective local copies | Perspective anchors | Termination | Repeated master points |
+| --- | --- | ---: | ---: | --- | ---: | ---: | --- | ---: |
+| M | factorized_per_pst_one_hot | 52 | 28561 | False | 208 | 53 | wall_time_limit | 0 |
+
+## Solver Resources
+
+| Method | Core budget | Primary threads | Parallel stage | Backend | Workers requested | Workers effective | Threads/worker | Batch wall (s) | Work (s) | Work/wall | Worker failures |
+| --- | ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| M | 4 | 4 | scenario_preprocessing_and_fixed_tap_oracles | sequential | 1 | 1 | 4 | 2099.034 | 2099.022 | 1.000 | 0 |
+
+## Leaf Feasibility Regions
+
+| Method | Attempts | Required | Accepted | Max absolute dual gap | Max relative dual gap | Min anchor margin |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M | 3 | 0 | 0 | 0.000e+00 | 0.000e+00 | NA |
+
+## Interpretation
+
+M permits the solver-backed Kocuk spatial tree in the active Luo loop.
+This run records `3` M branching oracles; zero means the case supplies no spatial-branching benefit evidence.
+Scenario parallelism changes only the execution schedule: every active scenario oracle is solved, and cuts are aggregated in the declared scenario order.
+This run installs `100` exact no-good feasibility cuts for first-stage tap vectors with a global AC infeasibility proof; no time-limited vector is excluded.
+Certificate work is reported separately and is disabled in performance comparisons.
+This gate does not by itself establish multi-PST scalability, DRO risk benefit, repeated-runtime superiority, or Transactions-level readiness.
