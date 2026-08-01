@@ -1,0 +1,147 @@
+{
+  "schema_version": "case57_pst4_domain_scale_campaign_preregistration_v1",
+  "status": "FROZEN_BEFORE_DOMAIN_SCALE_EXECUTION",
+  "preregistered_at": "2026-08-01T00:00:00+08:00",
+  "scientific_question": "On one unchanged official case57 instance and one unchanged four-PST placement, how does pure V4 Kocuk-Luo closure degrade as each factorized PST domain grows from 3 to 5, 7, 9, and 13 positions?",
+  "evidence_gap_addressed": "The current publication evidence has a complete four-PST three-position row and a partial four-PST thirteen-position row, but no matched intermediate-domain trajectory. The missing trajectory permits the objection that the endpoints are isolated demonstrations rather than evidence of controlled combinatorial scaling.",
+  "immutable_scope": {
+    "case": "pglib_opf_case57_ieee",
+    "dataset_version": "v23.07",
+    "network_sha256": "aa3b48f7cbaade2afd69cb3790ef72be981db8494dcef9277bee460f754bdb22",
+    "pst_branch_indices": [7, 6, 10, 8],
+    "pst_endpoints": [[8, 9], [6, 8], [9, 12], [9, 10]],
+    "pst_count": 4,
+    "pst_on_cycle": true,
+    "step_degrees": 1.0,
+    "direct_tap_cost": 0.0,
+    "scenario": "unchanged official base-load case",
+    "load_or_network_retuning": false,
+    "architecture": "pure_factorized_kocuk_luo_v4"
+  },
+  "fixed_method": {
+    "method": "M",
+    "fractional_reanchor_interaction_order": 2,
+    "fractional_reanchor_max_rounds": 1,
+    "perspective_anchor_interaction_order": 1,
+    "partition_transfer_mode": "full",
+    "partition_reference_max_rounds": 6,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "max_spatial_nodes": 31,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.20,
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.40,
+    "leaf_artificial_penalty": 1000000.0,
+    "luo_initial_tap_policy": "zero_tap_then_master",
+    "luo_relative_gap_tolerance": 0.01,
+    "comparison_core_budget": 4,
+    "require_branching_certificate": true
+  },
+  "existing_anchors": {
+    "three_position": {
+      "artifact": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap3-eps1pct-complete-cert1200s-core4.json",
+      "role": "previous complete endpoint; not opened by any new M run",
+      "domain": [-1, 0, 1],
+      "analytical_cartesian_count": 81,
+      "gap_percent": 0.5574671037871918,
+      "tap_vector": [0, 1, 1, 1],
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS"
+    },
+    "thirteen_position": {
+      "artifact": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-order2-formal18000s-cert20-core4.json",
+      "sha256": "6eb3e936d6f32040a974408391860c2e2c40298c01f02b8a47f32e7a7d64b80c",
+      "role": "previous partial endpoint; not opened by any new M run",
+      "domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+      "analytical_cartesian_count": 28561,
+      "gap_percent": 2.994590318697727,
+      "tap_vector": [0, 0, 0, 0],
+      "strict_luo_status": "PASS",
+      "integrated_kocuk_luo_status": "PASS",
+      "branching_certificate_status": "PASS"
+    }
+  },
+  "stages": [
+    {
+      "positions_per_pst": 5,
+      "tap_domain": [-2, -1, 0, 1, 2],
+      "analytical_cartesian_count": 625,
+      "placement_artifact_suffix": "case57-pst4-tap5-domain-scale-placement60s",
+      "formal_artifact_suffix": "case57-pst4-tap5-domain-scale-v4-order2-3600s-cert20-core4",
+      "luo_max_wall_seconds": 3600.0,
+      "execution": "unconditional first stage"
+    },
+    {
+      "positions_per_pst": 7,
+      "tap_domain": [-3, -2, -1, 0, 1, 2, 3],
+      "analytical_cartesian_count": 2401,
+      "placement_artifact_suffix": "case57-pst4-tap7-domain-scale-placement60s",
+      "formal_artifact_suffix": "case57-pst4-tap7-domain-scale-v4-order2-7200s-cert20-core4",
+      "luo_max_wall_seconds": 7200.0,
+      "execution": "only if the five-position stage passes every escalation gate"
+    },
+    {
+      "positions_per_pst": 9,
+      "tap_domain": [-4, -3, -2, -1, 0, 1, 2, 3, 4],
+      "analytical_cartesian_count": 6561,
+      "placement_artifact_suffix": "case57-pst4-tap9-domain-scale-placement60s",
+      "formal_artifact_suffix": "case57-pst4-tap9-domain-scale-v4-order2-10800s-cert20-core4",
+      "luo_max_wall_seconds": 10800.0,
+      "execution": "only if the seven-position stage passes every escalation gate"
+    }
+  ],
+  "fixed_escalation_gates": {
+    "finite_ordered_M_interval": true,
+    "M_relative_gap_at_most_percent": 2.0,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS",
+    "minimum_branching_certificate_solved_nodes": 3,
+    "missing_dual_leaves": 0,
+    "scenario_worker_failures": 0,
+    "selected_tap_original_ac_physical": true,
+    "factorized_selector_without_cartesian_materialization": true,
+    "maximum_full_oracle_and_reference_tap_fraction": 0.40,
+    "direct_tap_cost": 0.0,
+    "placement_must_equal": [7, 6, 10, 8]
+  },
+  "information_firewall": {
+    "new_M_runs_open_previous_M_artifacts": false,
+    "new_M_runs_open_B1_or_exhaustive_truth": false,
+    "screened_tap_injected": false,
+    "cartesian_tap_vectors_materialized": false,
+    "B2_rows_or_bounds_injected_into_master": false,
+    "placement_selection_uses_only_a_fresh_zero_tap_AC_loading_pilot": true
+  },
+  "stop_rules": {
+    "placement_mismatch": "stop before M",
+    "stage_gate_failure": "freeze that stage as PARTIAL and do not launch any larger new domain",
+    "solver_or_worker_failure": "freeze without retry or parameter retuning",
+    "no_blind_extension": true
+  },
+  "claim_boundary": {
+    "on_positive_trajectory": "matched official-network evidence that pure factorized Kocuk-Luo retains strict, integrated, AC, and nonenumerative closure as the four-PST domain grows through the largest passed intermediate stage",
+    "on_failure": "PARTIAL / NOT COMPLETE; report the observed scaling boundary",
+    "not_claimed": [
+      "2.5 degree physical realism for this theoretical scale row",
+      "nonzero PST benefit at every domain size",
+      "independent exhaustive truth for the intermediate domains",
+      "four-PST thirteen-position one-percent closure",
+      "universal scalability"
+    ]
+  },
+  "source_freeze": [
+    {"path": "experiments/run_pglib_small_case_matrix.py", "sha256": "cb5a6303f3532312ad5221534a05efd3a367798b4b03d3492e30d6303f2755d8"},
+    {"path": "src/pst_decomp/pglib_small_case_matrix.py", "sha256": "d182310cbfddf15642a71d869c16bf815ad6aad6f87d0b56d38bb82df80b9f14"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "03d063bcd65912a991e1dcf246ebb51b0c2e20adde0798bfc33561545209689d"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "ef531917b947b8fff4912c5acd453a2b1faaf2312f30251b5a9551bd3e631a66"},
+    {"path": "src/pst_decomp/matpower_luo_support.py", "sha256": "7e1b169a2693d4b882e5e71e92b0cda14d81d462f7dd91d166b1808184d43926"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"}
+  ],
+  "registration_commit": "500a2716b0a3d5a35f1e96944f23eedf44c239c2"
+}
