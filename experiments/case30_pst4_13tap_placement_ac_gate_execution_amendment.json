@@ -1,0 +1,13 @@
+{
+  "schema_version": "case30_pst4_13tap_placement_ac_gate_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_TRAINING_AC_EXECUTION",
+  "frozen_at": "2026-08-01T00:00:00+08:00",
+  "scope": "Freeze the exact original-AC placement-gate runner before execution; no tap, candidate, gate, or solver setting may change.",
+  "preregistration_path": "experiments/case30_pst4_13tap_placement_ac_gate_preregistration.json",
+  "preregistration_sha256": "9e6d35801f97d6ae1f1f16a057fb98574536c6f145125f2a29bbd7e71947dacb",
+  "runner_path": "experiments/run_case30_pst4_13tap_placement_ac_gate.py",
+  "runner_sha256": "5fbaa0bf3678b2d3f39e9baa58803e97282722749809d54892bf9d1db9577c2a",
+  "formal_holdout_truth_opened": false,
+  "bounded_M_called": false,
+  "cartesian_tap_domain_materialized": false
+}

@@ -1,0 +1,98 @@
+{
+  "schema_version": "case30_pst4_13tap_placement_ac_gate_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_AC_GATE",
+  "registered_at": "2026-08-01T00:00:00+08:00",
+  "research_question": "Do the three placements fixed by the preregistered strict-root atlas overlap both the known case30 congestion-value region and at least one of their own first eight unchanged root-ranked four-PST points?",
+  "claim_scope": "TRAIN_ONLY_PLACEMENT_COMPATIBILITY_NOT_FORMAL_CLOSURE",
+  "source_root_atlas": {
+    "path": "results/experiments/case30_pst4_13tap_placement_root_atlas_training_v1.json",
+    "sha256": "61a7485cf21ba1263cb07b76d10d8e72307c94a79273e32071a39b3c02f60aad",
+    "required_screen_result": "GO_AC_M_TRAINING",
+    "required_advanced_placements": [[0, 5, 17, 24], [0, 5, 24, 26], [0, 5, 6, 24]]
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case30_ieee",
+    "dataset_version": "v23.07",
+    "training_profile": "congestion_profile_a",
+    "training_source_index": 1,
+    "training_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "same_bus_multiplier_for_active_and_reactive_load": true,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "formal_holdout_truth_opened": false
+  },
+  "pst": {
+    "count": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "registered_taps_per_placement": {
+    "zero": [0, 0, 0, 0],
+    "far_value_sentinel": [4, 0, 0, 0],
+    "pair_preflight_point": [3, 1, 0, 0],
+    "local_extra_device_perturbations": [[3, 1, -1, 0], [3, 1, 1, 0], [3, 1, 0, -1], [3, 1, 0, 1]],
+    "root_ranked_points": "Exactly the first eight already frozen in the root-atlas artifact; no AC result may change or extend the ranking.",
+    "maximum_calls_per_placement": 15,
+    "maximum_total_calls": 45
+  },
+  "solver": {
+    "original_ac_solver": "GUROBI",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 180.0,
+    "relative_gap_tolerance": 0.10,
+    "physical_residual_tolerance": 0.000001,
+    "timeout_with_physical_incumbent_counts_as_physical": true,
+    "timeout_without_incumbent_counts_as_unresolved": true,
+    "exact_infeasible_requires_solver_status": "INFEASIBLE"
+  },
+  "eligibility_gate": {
+    "strict_root_required": true,
+    "zero_physical_required": true,
+    "far_value_sentinel_physical_required": true,
+    "pair_preflight_point_physical_required": true,
+    "minimum_conservative_far_improvement": 0.05,
+    "minimum_physical_local_extra_perturbations": 3,
+    "minimum_physical_root_ranked_points": 1,
+    "maximum_unresolved_calls": 2,
+    "maximum_worker_failures": 0
+  },
+  "selection_rule": {
+    "maximum_placements_advanced_to_bounded_M_training": 2,
+    "ordering": [
+      "eligible before ineligible",
+      "more physical root-ranked points",
+      "smaller first physical root rank",
+      "more physical local extra-device perturbations",
+      "fewer exact-infeasible root-ranked points",
+      "larger frozen root floor",
+      "lexicographically smaller branch tuple"
+    ],
+    "go": "At least one eligible placement authorizes a separately frozen bounded-M TRAIN preflight. AC taps, objectives, bounds, states, cuts, and warm starts remain forbidden from that M input.",
+    "no_go": "Freeze PARTIAL and do not run bounded-M or formal holdout M."
+  },
+  "information_firewall": {
+    "training_ac_may_select_placement": true,
+    "training_ac_taps_or_states_may_seed_M": false,
+    "training_ac_objectives_or_bounds_may_enter_M": false,
+    "B1_or_exhaustive_truth_opened": false,
+    "formal_holdout_factor_sha256": "1ce625507dfc8f9a65e20c8559e0fab12615a3453cd42d94000cc19aa78ae039",
+    "formal_holdout_truth_opened": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {"path": "results/experiments/case30_pst4_13tap_placement_root_atlas_training_v1.json", "sha256": "61a7485cf21ba1263cb07b76d10d8e72307c94a79273e32071a39b3c02f60aad"},
+    {"path": "experiments/run_case30_pst4_13tap_compatibility_screen.py", "sha256": "20941a3a1526d11bded36e1b4d79f5bf12a5315d490be1a9662e29eac7bcb72a"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"},
+    {"path": "src/pst_decomp/matpower_network.py", "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"},
+    {"path": "src/pst_decomp/pst_13tap_physical.py", "sha256": "27378d98c4ec1cabd10c6d262a71e8afd8be22e4e0f5de45b164148bb81e0bad"}
+  ],
+  "execution_amendment": "experiments/case30_pst4_13tap_placement_ac_gate_execution_amendment.json",
+  "output": "results/experiments/case30_pst4_13tap_placement_ac_gate_training_v1.json"
+}
