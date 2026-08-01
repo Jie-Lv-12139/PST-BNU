@@ -1,0 +1,90 @@
+{
+  "schema_version": "case30_pst4_13tap_placement_root_atlas_preregistration_v1",
+  "status": "FROZEN_BEFORE_ROOT_ATLAS",
+  "registered_at": "2026-08-01T00:00:00+08:00",
+  "authorization": "The user explicitly reopened case-design work after the prior final-placement NO_GO and asked to remove the remaining four-PST thirteen-position evidence risk. This is a new exploratory TRAIN-only placement atlas, not a relabeling of either prior confirmatory screen.",
+  "research_question": "Among six previously unopened, full-cycle-rank case30 four-PST placements containing the solver-compatible and physically valuable pair (0,5), which placements produce the strongest numerically strict unchanged order-one perspective root before any new AC truth is opened?",
+  "scientific_rationale": {
+    "paper_gap": "No single row yet combines four PSTs, thirteen 2.5-degree positions, material nonzero value, a sub-two-percent M gap, complete leaf dual recovery, original AC, and factorized nonenumeration.",
+    "prior_failure_diagnosis": "Placement (0,2,4,17) passed the strict root but all first 24 root-ranked points were exact AC infeasible. Placement (0,4,5,17) stopped on a numerical root warning. Neither result refutes the known case30 physical value mechanism.",
+    "candidate_rule": "Retain pair (0,5), which closed its unchanged two-PST TRAIN preflight at 1.9688 percent with no missing dual leaves. Add two branches from the prior branch-0 physical candidate pool (2,4,6,17,24,26), retain only cycle-projection rank four, and take the six placements with the largest topology-only minimum singular value. No root, AC, M, or formal truth was used to form or order this list.",
+    "why_root_first": "A strict root costs about thirty seconds per placement and directly tests the failure mode observed in the previous screen. Only three fixed winners may proceed to the separately preregistered AC and bounded-M TRAIN stage."
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case30_ieee",
+    "dataset_version": "v23.07",
+    "training_profile": "congestion_profile_a",
+    "training_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "training_source_index": 1,
+    "formal_holdout_truth_opened": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "model_or_solver_architecture_changed": false
+  },
+  "pst": {
+    "count": 4,
+    "positions_per_pst": 13,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "candidate_placements": [
+    {"pst_branch_indices": [0, 5, 17, 26], "cycle_projection_rank": 4, "minimum_singular_value": 0.5000000000000001, "endpoints": [[1, 2], [2, 6], [12, 15], [10, 21]]},
+    {"pst_branch_indices": [0, 5, 6, 26], "cycle_projection_rank": 4, "minimum_singular_value": 0.5, "endpoints": [[1, 2], [2, 6], [4, 6], [10, 21]]},
+    {"pst_branch_indices": [0, 5, 6, 17], "cycle_projection_rank": 4, "minimum_singular_value": 0.4824460353156291, "endpoints": [[1, 2], [2, 6], [4, 6], [12, 15]]},
+    {"pst_branch_indices": [0, 5, 24, 26], "cycle_projection_rank": 4, "minimum_singular_value": 0.43220380468112773, "endpoints": [[1, 2], [2, 6], [10, 20], [10, 21]]},
+    {"pst_branch_indices": [0, 5, 6, 24], "cycle_projection_rank": 4, "minimum_singular_value": 0.41053336324697426, "endpoints": [[1, 2], [2, 6], [4, 6], [10, 20]]},
+    {"pst_branch_indices": [0, 5, 17, 24], "cycle_projection_rank": 4, "minimum_singular_value": 0.40981758189557277, "endpoints": [[1, 2], [2, 6], [12, 15], [10, 20]]}
+  ],
+  "root_stage": {
+    "solver": "CLARABEL",
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "path": "production_initial_master_cuts",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_dual_objective_gap": 0.0001,
+    "ranked_tap_count": 8,
+    "maximum_root_anchor_solves_per_placement": 106
+  },
+  "selection_rule": {
+    "minimum_strict_placements_to_continue": 2,
+    "number_advanced": 3,
+    "ordering": [
+      "strict root PASS before any non-PASS placement",
+      "larger root floor value",
+      "larger topology-only minimum singular value",
+      "lexicographically smaller branch tuple"
+    ],
+    "go": "At least two strict placements authorize one separately frozen TRAIN-only AC and bounded-M stage for at most the first three placements.",
+    "no_go": "Freeze PARTIAL and do not open new AC truth or formal holdout truth."
+  },
+  "information_firewall": {
+    "new_ac_truth_opened_by_this_stage": false,
+    "new_M_called_by_this_stage": false,
+    "B1_or_exhaustive_truth_opened": false,
+    "formal_holdout_factor_sha256": "1ce625507dfc8f9a65e20c8559e0fab12615a3453cd42d94000cc19aa78ae039",
+    "formal_holdout_truth_opened": false,
+    "formal_master_may_read_training_taps_bounds_states_cuts_or_duals": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {"path": "data/pglib/v23.07/pglib_opf_case30_ieee.m", "sha256": "cae3290639d989731d32428aacf30c0b918bc91db73bc54791f3aa62d3f76c70"},
+    {"path": "results/experiments/case30_pst4_13tap_compatibility_screen_training_v2.json", "sha256": "b675310ba4701f506580a0b65b00783b5794c451661372c650f469c007684340"},
+    {"path": "results/experiments/case30_13tap_alternative_placement_funnel_v2.json", "sha256": "2c3061f1c611d234494a601ba65d08ddef7a62450019bb944723fdcd61d7ca07"},
+    {"path": "experiments/run_case30_pst4_13tap_compatibility_screen.py", "sha256": "20941a3a1526d11bded36e1b4d79f5bf12a5315d490be1a9662e29eac7bcb72a"},
+    {"path": "src/pst_decomp/matpower_perspective.py", "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"}
+  ],
+  "execution_amendment": "experiments/case30_pst4_13tap_placement_root_atlas_execution_amendment.json",
+  "output": "results/experiments/case30_pst4_13tap_placement_root_atlas_training_v1.json"
+}

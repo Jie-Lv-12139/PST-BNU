@@ -1,0 +1,14 @@
+{
+  "schema_version": "case30_pst4_13tap_placement_root_atlas_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_ROOT_ATLAS_EXECUTION",
+  "frozen_at": "2026-08-01T00:00:00+08:00",
+  "scope": "Freeze the exact root-atlas runner before execution; no scientific or numerical gate is changed.",
+  "preregistration_path": "experiments/case30_pst4_13tap_placement_root_atlas_preregistration.json",
+  "preregistration_sha256": "493f63446c369003ee90db74e308be5ae89babdd0ed688f3b4735a5f1601171c",
+  "runner_path": "experiments/run_case30_pst4_13tap_placement_root_atlas.py",
+  "runner_sha256": "68c416804e72cd0f08eb39d56b239867a2adb411c6b58b3ffc0859a652e6023e",
+  "formal_holdout_truth_opened": false,
+  "new_ac_truth_opened": false,
+  "new_M_called": false,
+  "cartesian_tap_domain_materialized": false
+}
