@@ -1,0 +1,14 @@
+{
+  "schema_version": "case30_pst4_13tap_pressure_homotopy_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_TRAINING_HOMOTOPY_EXECUTION",
+  "frozen_at": "2026-08-01T00:00:00+08:00",
+  "scope": "Freeze the exact seven-point pressure-homotopy root and original-AC runner before execution; no alpha, tap, gate, or solver setting may change.",
+  "preregistration_path": "experiments/case30_pst4_13tap_pressure_homotopy_preregistration.json",
+  "preregistration_sha256": "f042149f26254c6afbd6dbb523c38cf5d23cb2d729ba21b9bc000c58b7569dde",
+  "runner_path": "experiments/run_case30_pst4_13tap_pressure_homotopy.py",
+  "runner_sha256": "b4ce194e8d24eb2c61c67d9c9818d46cb0067163431d512901c83773c1e18c3e",
+  "formal_holdout_truth_opened": false,
+  "M_called": false,
+  "B1_or_exhaustive_truth_opened": false,
+  "cartesian_tap_domain_materialized": false
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": "case30_pst4_13tap_pressure_homotopy_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_HOMOTOPY",
+  "registered_at": "2026-08-01T00:00:00+08:00",
+  "research_question": "Is there a preregistered profile-A pressure intensity that retains at least five percent conservative +10-degree PST value while materially reducing the four-PST global perspective-root gap that blocked the first bounded-M run?",
+  "claim_scope": "TRAIN_ONLY_CASE_DESIGN_NOT_FORMAL_CLOSURE",
+  "failure_motivation": {
+    "source_path": "results/experiments/case30_pst4_13tap_bounded_m_training_v1.json",
+    "source_sha256": "5bc62a8526316bdd1545f77471bdecb600455ca035dff50bc901f7d3d314f5a5",
+    "observed_gap_percent": 32.50642952859783,
+    "observed_lower_bound": 4783.452436555977,
+    "observed_upper_bound": 7087.27128102192,
+    "observed_root_floor": 3277.9441505748478,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS",
+    "missing_dual_leaves": 0,
+    "diagnosis": "The physical path and all closure certificates worked, but the stressed profile retained a large relaxation gap after 105 oracle calls. The next experiment therefore changes only load-pressure intensity, not theory or solver architecture."
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case30_ieee",
+    "dataset_version": "v23.07",
+    "pst_branch_indices": [0, 5, 17, 24],
+    "pst_endpoints": [[1, 2], [2, 6], [12, 15], [10, 20]],
+    "cycle_projection_rank": 4,
+    "base_training_profile": "congestion_profile_a",
+    "base_training_source_index": 1,
+    "base_training_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "same_bus_multiplier_for_active_and_reactive_load": true,
+    "pst_direct_cost": 0.0,
+    "formal_holdout_truth_opened": false
+  },
+  "pressure_family": {
+    "formula": "factor_i(alpha) = 1 + alpha * (profile_a_factor_i - 1)",
+    "alpha_values": [0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85],
+    "candidate_count": 7,
+    "selection_uses_only_registered_candidates": true,
+    "load_level_and_spatial_distribution_may_change": true,
+    "all_nonload_data_unchanged": true
+  },
+  "pst": {
+    "count": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "registered_ac_taps": {
+    "zero": [0, 0, 0, 0],
+    "far_value_sentinel": [4, 0, 0, 0],
+    "pair_competitor": [3, 1, 0, 0],
+    "maximum_calls_per_alpha": 3,
+    "maximum_total_calls": 21
+  },
+  "root_stage": {
+    "solver": "CLARABEL",
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "path": "production_initial_master_cuts",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_dual_objective_gap": 0.0001
+  },
+  "ac_stage": {
+    "solver": "GUROBI",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 180.0,
+    "relative_gap_tolerance": 0.10,
+    "physical_residual_tolerance": 0.000001
+  },
+  "selection_gate": {
+    "strict_root_required": true,
+    "zero_far_and_competitor_physical_required": true,
+    "minimum_far_sentinel_conservative_improvement": 0.05,
+    "maximum_far_sentinel_degradation_vs_pair_competitor": 0.01,
+    "maximum_root_relative_gap_to_best_registered_physical_point": 0.40,
+    "maximum_worker_failures": 0,
+    "ordering": [
+      "eligible before ineligible",
+      "smaller root relative gap",
+      "larger far-sentinel conservative improvement",
+      "larger alpha",
+      "smaller factor hash"
+    ],
+    "go": "The first eligible intensity authorizes a separately frozen TRAIN-only M reliability run. No screened tap, objective, bound, state, cut, or dual may enter M.",
+    "no_go": "Freeze PARTIAL; do not open the pre-existing formal holdout and do not run another M on this family."
+  },
+  "information_firewall": {
+    "homotopy_truth_may_select_pressure_intensity": true,
+    "homotopy_tap_or_bound_may_enter_M": false,
+    "B1_or_exhaustive_truth_opened": false,
+    "pre_existing_formal_holdout_factor_sha256": "1ce625507dfc8f9a65e20c8559e0fab12615a3453cd42d94000cc19aa78ae039",
+    "pre_existing_formal_holdout_remains_forbidden": true,
+    "new_independent_holdout_may_be_generated_only_after_TRAIN_M_pass": true,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {"path": "results/experiments/case30_pst4_13tap_bounded_m_training_v1.json", "sha256": "5bc62a8526316bdd1545f77471bdecb600455ca035dff50bc901f7d3d314f5a5"},
+    {"path": "results/experiments/case30_pst4_13tap_placement_ac_gate_training_v1.json", "sha256": "139eaeddc092fee733cb1d03af1d25319b9cf390fea68745a29f1b36fce339ed"},
+    {"path": "experiments/run_case30_pst4_13tap_compatibility_screen.py", "sha256": "20941a3a1526d11bded36e1b4d79f5bf12a5315d490be1a9662e29eac7bcb72a"},
+    {"path": "src/pst_decomp/matpower_uncertainty.py", "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"}
+  ],
+  "execution_amendment": "experiments/case30_pst4_13tap_pressure_homotopy_execution_amendment.json",
+  "output": "results/experiments/case30_pst4_13tap_pressure_homotopy_training_v1.json"
+}
