@@ -1,0 +1,15 @@
+{
+  "schema_version": "case57_api_pst4_13tap_moderate_migration_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_TRAINING_AC_EXECUTION",
+  "frozen_at": "2026-08-01T00:00:00+08:00",
+  "scope": "Freeze the exact five-profile, six-tap-per-profile original-AC runner before execution; no pressure, tap, gate, or solver setting may change.",
+  "preregistration_path": "experiments/case57_api_pst4_13tap_moderate_migration_preregistration.json",
+  "preregistration_sha256": "23e40acbd0af7fc5c4181fee5755eb1ca016b4664df26072b673561b54357008",
+  "runner_path": "experiments/run_case57_api_pst4_13tap_moderate_migration.py",
+  "runner_sha256": "8aec0e85c43719631376c918bc42d71420cff398e220549d6f7de95165b76cb6",
+  "strict_root_called": false,
+  "M_called": false,
+  "formal_scenario_created": false,
+  "B1_or_exhaustive_truth_opened": false,
+  "cartesian_tap_domain_materialized": false
+}

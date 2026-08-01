@@ -1,0 +1,93 @@
+{
+  "schema_version": "case57_api_pst4_13tap_moderate_migration_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_AC_SCREEN",
+  "registered_at": "2026-08-01T00:00:00+08:00",
+  "authorization": "The user requested continued case-design work to remove the residual four-PST thirteen-position evidence risk. This exploratory TRAIN-only continuation supersedes the prior API screen's no-successor rule but does not relabel any prior NO_GO.",
+  "research_question": "On the official case57 active-power-increase network, can a moderate total-load-preserving migration toward the expensive bus-12 region make one 10-degree coordinate of the already physical strict-transfer path deliver at least five percent original-AC value without the severe-profile feasibility collapse?",
+  "claim_scope": "TRAIN_ONLY_ORIGINAL_AC_CASE_SCREEN_NOT_KOCUK_LUO_CLOSURE",
+  "scientific_rationale": {
+    "closure_prior": "The same placement has strict and integrated four-PST closure at three positions and a 2.995-percent partial thirteen-position row on case57. This is the strongest available lower-bound prior.",
+    "physical_prior": "On the official API network, zero tap is physical and (-3,-3,-3,-3) is physical with 1.37-percent apparent value, increasing cheaper bus-1/bus-8 generation and reducing expensive bus-12 generation.",
+    "prior_failure": "The previous far test moved all four controls to -15 degrees at once; the custom migration used amplitude 1.25 or larger and lost physical feasibility. This screen instead keeps three coordinates at the physical -7.5-degree interior point and moves exactly one coordinate to -10 degrees under amplitudes 0.15 through 0.75.",
+    "why_not_more_case30": "A preregistered case30 pressure homotopy retained about nine percent far-tap value but left the global root gap invariant near 51 percent, so load-intensity tuning cannot repair that lower-bound bottleneck."
+  },
+  "network": {
+    "case": "pglib_opf_case57_ieee__api",
+    "benchmark_group": "Active Power Increase",
+    "dataset_version": "v23.07",
+    "source_path": "data/pglib/v23.07/pglib_opf_case57_ieee__api.m",
+    "source_sha256": "cebfab0abc5daff48b1d58cb9026d11d018e389941c9853c1398d464990e0b76",
+    "project_side_line_change": false,
+    "project_side_generator_limit_change": false,
+    "project_side_generator_cost_change": false,
+    "project_side_topology_change": false
+  },
+  "pst": {
+    "count": 4,
+    "branch_indices": [7, 6, 10, 8],
+    "endpoints": [[8, 9], [6, 8], [9, 12], [9, 10]],
+    "cycle_projection_rank": 4,
+    "positions_per_pst": 13,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "pressure_ladder": [
+    {"profile_id": "api_bus12_migration_amp0p15", "target_bus_set": [12, 13, 16, 17], "load_scale": 1.0, "redistribution_amplitude": 0.15, "factor_sha256": "484840bcadac4d6778aa62c646fd537601fbe225ac7b868b05484bebd425941e", "minimum_multiplier": 0.906591339221341, "maximum_multiplier": 1.15},
+    {"profile_id": "api_bus12_migration_amp0p30", "target_bus_set": [12, 13, 16, 17], "load_scale": 1.0, "redistribution_amplitude": 0.30, "factor_sha256": "7d87d44500fcd9626cb8fe258e82c76b77fee9e6c163b53749b9e84d742178d3", "minimum_multiplier": 0.8131826784426821, "maximum_multiplier": 1.30},
+    {"profile_id": "api_bus12_migration_amp0p45", "target_bus_set": [12, 13, 16, 17], "load_scale": 1.0, "redistribution_amplitude": 0.45, "factor_sha256": "ee6b784e8ead85c1f40ddd4e6fdfc3a09e9878f7883dcd8efee2b467272f05e5", "minimum_multiplier": 0.719774017664023, "maximum_multiplier": 1.45},
+    {"profile_id": "api_bus12_migration_amp0p60", "target_bus_set": [12, 13, 16, 17], "load_scale": 1.0, "redistribution_amplitude": 0.60, "factor_sha256": "2508c6e50f3144b499490f1cc19fb09945e1a5e1a38c2a1cafa07b51d57832cc", "minimum_multiplier": 0.6263653568853642, "maximum_multiplier": 1.60},
+    {"profile_id": "api_bus12_migration_amp0p75", "target_bus_set": [12, 13, 16, 17], "load_scale": 1.0, "redistribution_amplitude": 0.75, "factor_sha256": "97a5b5a79cd10defbb81388ef5514d014f5fe7a2392e26ef126d4bb8348f4699", "minimum_multiplier": 0.5329566961067052, "maximum_multiplier": 1.75}
+  ],
+  "registered_taps": {
+    "zero": [0, 0, 0, 0],
+    "physical_interior_reference": [-3, -3, -3, -3],
+    "far_coordinate_candidates": [[-4, -3, -3, -3], [-3, -4, -3, -3], [-3, -3, -4, -3], [-3, -3, -3, -4]],
+    "far_tap_minimum_index": 4,
+    "minimum_nonzero_tap_count": 4,
+    "maximum_calls_per_profile": 6,
+    "maximum_original_ac_calls": 30
+  },
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "screen_zero_time_limit_seconds": 120.0,
+    "screen_zero_threads": 4,
+    "screen_candidate_time_limit_seconds": 120.0,
+    "screen_candidate_workers": 4,
+    "screen_candidate_threads_per_worker": 1,
+    "relative_gap_tolerance": 0.10,
+    "physical_tolerance": 0.000001
+  },
+  "go_gate": {
+    "zero_tap_physical": true,
+    "far_candidate_physical": true,
+    "minimum_apparent_relative_improvement": 0.05,
+    "maximum_candidate_relative_gap": 0.15,
+    "minimum_positive_cheap_generation_increase_mw": 80.0,
+    "minimum_expensive_bus12_generation_decrease_mw": 60.0,
+    "minimum_top_loaded_branch_flow_change_mva": 20.0,
+    "maximum_worker_failures": 0,
+    "selection_order": ["lower redistribution amplitude", "larger apparent improvement", "smaller candidate relative gap", "lexicographically smaller tap"],
+    "go": "Release only the selected factor hash and placement to a separately frozen strict-root gate. No AC tap, objective, bound, state, or warm start may enter root or M.",
+    "no_go": "Freeze PARTIAL and do not run root or M on this ladder."
+  },
+  "information_firewall": {
+    "training_truth_may_select_factor": true,
+    "training_tap_objective_bound_or_state_may_enter_root_or_M": false,
+    "B1_or_exhaustive_truth_opened": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_expanded": false
+  },
+  "source_freeze": [
+    {"path": "data/pglib/v23.07/pglib_opf_case57_ieee__api.m", "sha256": "cebfab0abc5daff48b1d58cb9026d11d018e389941c9853c1398d464990e0b76"},
+    {"path": "results/experiments/case57_api_pst4_13tap_original_ac_screen_v1.json", "sha256": "fd3b173b416f2a041db02ceb71f4e536c2be6fed507f7830125cd372f4cf1217"},
+    {"path": "src/pst_decomp/case14_congestion_protocol.py", "sha256": "4e5c01038e434d62b18af8580e8b467b8a1d15b44d079b3d24be28e9686e7cd7"},
+    {"path": "src/pst_decomp/matpower_acopf.py", "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"}
+  ],
+  "execution_amendment": "experiments/case57_api_pst4_13tap_moderate_migration_execution_amendment.json",
+  "output": "results/experiments/case57_api_pst4_13tap_moderate_migration_training_v1.json"
+}
