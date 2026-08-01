@@ -1,0 +1,647 @@
+{
+  "advanced_placements": [
+    [
+      0,
+      5,
+      17,
+      24
+    ],
+    [
+      0,
+      5,
+      24,
+      26
+    ],
+    [
+      0,
+      5,
+      6,
+      24
+    ]
+  ],
+  "candidate_records": [
+    {
+      "cycle_projection_rank": 4,
+      "endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          10,
+          21
+        ]
+      ],
+      "minimum_singular_value": 0.5000000000000001,
+      "pst_branch_indices": [
+        0,
+        5,
+        17,
+        26
+      ],
+      "root": {
+        "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+        "cause_type": "SolverError",
+        "failure_message": "perspective SOCP solver failed",
+        "failure_type": "PerspectiveSolverFailure",
+        "status": "SOLVER_FAILURE",
+        "wall_seconds": 3.183199791936204
+      },
+      "root_ranked_taps_diagnostic_only": [],
+      "strict_root_pass": false
+    },
+    {
+      "cycle_projection_rank": 4,
+      "endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          10,
+          21
+        ]
+      ],
+      "minimum_singular_value": 0.5,
+      "pst_branch_indices": [
+        0,
+        5,
+        6,
+        26
+      ],
+      "root": {
+        "anchor_count": 53,
+        "cut_count": 53,
+        "floor_value": 2454.2592242925957,
+        "max_dual_objective_gap": 3.609252416936215e-07,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "selector_width": 52,
+        "status": "PASS",
+        "wall_seconds": 32.98606258397922
+      },
+      "root_ranked_taps_diagnostic_only": [
+        [
+          6,
+          6,
+          6,
+          0
+        ],
+        [
+          6,
+          6,
+          6,
+          -1
+        ],
+        [
+          6,
+          6,
+          6,
+          1
+        ],
+        [
+          6,
+          6,
+          6,
+          -2
+        ],
+        [
+          6,
+          6,
+          6,
+          2
+        ],
+        [
+          6,
+          6,
+          6,
+          -3
+        ],
+        [
+          6,
+          6,
+          6,
+          3
+        ],
+        [
+          6,
+          6,
+          6,
+          -4
+        ]
+      ],
+      "strict_root_pass": true
+    },
+    {
+      "cycle_projection_rank": 4,
+      "endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          12,
+          15
+        ]
+      ],
+      "minimum_singular_value": 0.4824460353156291,
+      "pst_branch_indices": [
+        0,
+        5,
+        6,
+        17
+      ],
+      "root": {
+        "anchor_count": 53,
+        "cut_count": 53,
+        "floor_value": 2385.0675673510364,
+        "max_dual_objective_gap": 4.942811756336596e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "selector_width": 52,
+        "status": "PASS",
+        "wall_seconds": 32.9915057499893
+      },
+      "root_ranked_taps_diagnostic_only": [
+        [
+          6,
+          6,
+          6,
+          0
+        ],
+        [
+          6,
+          6,
+          6,
+          -1
+        ],
+        [
+          6,
+          6,
+          6,
+          1
+        ],
+        [
+          6,
+          6,
+          6,
+          -2
+        ],
+        [
+          6,
+          6,
+          6,
+          2
+        ],
+        [
+          6,
+          6,
+          6,
+          -3
+        ],
+        [
+          6,
+          6,
+          6,
+          3
+        ],
+        [
+          6,
+          6,
+          6,
+          -4
+        ]
+      ],
+      "strict_root_pass": true
+    },
+    {
+      "cycle_projection_rank": 4,
+      "endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          10,
+          21
+        ]
+      ],
+      "minimum_singular_value": 0.43220380468112773,
+      "pst_branch_indices": [
+        0,
+        5,
+        24,
+        26
+      ],
+      "root": {
+        "anchor_count": 53,
+        "cut_count": 53,
+        "floor_value": 3126.7905077319297,
+        "max_dual_objective_gap": 3.472842763585504e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "selector_width": 52,
+        "status": "PASS",
+        "wall_seconds": 32.35664087487385
+      },
+      "root_ranked_taps_diagnostic_only": [
+        [
+          6,
+          -6,
+          6,
+          0
+        ],
+        [
+          6,
+          -6,
+          6,
+          -1
+        ],
+        [
+          6,
+          -6,
+          6,
+          1
+        ],
+        [
+          6,
+          -6,
+          6,
+          2
+        ],
+        [
+          6,
+          -6,
+          6,
+          -2
+        ],
+        [
+          6,
+          -6,
+          6,
+          3
+        ],
+        [
+          6,
+          -6,
+          6,
+          -3
+        ],
+        [
+          6,
+          -6,
+          -6,
+          0
+        ]
+      ],
+      "strict_root_pass": true
+    },
+    {
+      "cycle_projection_rank": 4,
+      "endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          10,
+          20
+        ]
+      ],
+      "minimum_singular_value": 0.41053336324697426,
+      "pst_branch_indices": [
+        0,
+        5,
+        6,
+        24
+      ],
+      "root": {
+        "anchor_count": 53,
+        "cut_count": 53,
+        "floor_value": 2552.9848239027815,
+        "max_dual_objective_gap": 1.3020187907386571e-05,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "selector_width": 52,
+        "status": "PASS",
+        "wall_seconds": 32.39679841697216
+      },
+      "root_ranked_taps_diagnostic_only": [
+        [
+          6,
+          6,
+          6,
+          0
+        ],
+        [
+          6,
+          6,
+          6,
+          -1
+        ],
+        [
+          6,
+          6,
+          6,
+          1
+        ],
+        [
+          6,
+          6,
+          6,
+          -2
+        ],
+        [
+          6,
+          6,
+          6,
+          2
+        ],
+        [
+          6,
+          6,
+          6,
+          -3
+        ],
+        [
+          6,
+          6,
+          6,
+          3
+        ],
+        [
+          6,
+          6,
+          6,
+          -4
+        ]
+      ],
+      "strict_root_pass": true
+    },
+    {
+      "cycle_projection_rank": 4,
+      "endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          10,
+          20
+        ]
+      ],
+      "minimum_singular_value": 0.40981758189557277,
+      "pst_branch_indices": [
+        0,
+        5,
+        17,
+        24
+      ],
+      "root": {
+        "anchor_count": 53,
+        "cut_count": 53,
+        "floor_value": 3277.9441505748478,
+        "max_dual_objective_gap": 3.8030402720323764e-06,
+        "numerical_profiles": [
+          "default"
+        ],
+        "selector_block_sizes": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "selector_width": 52,
+        "status": "PASS",
+        "wall_seconds": 32.29653108306229
+      },
+      "root_ranked_taps_diagnostic_only": [
+        [
+          6,
+          -6,
+          0,
+          0
+        ],
+        [
+          6,
+          -6,
+          -1,
+          0
+        ],
+        [
+          6,
+          -6,
+          0,
+          -1
+        ],
+        [
+          6,
+          -6,
+          0,
+          1
+        ],
+        [
+          6,
+          -6,
+          1,
+          0
+        ],
+        [
+          6,
+          -6,
+          -2,
+          0
+        ],
+        [
+          6,
+          -6,
+          -1,
+          -1
+        ],
+        [
+          6,
+          -6,
+          -1,
+          1
+        ]
+      ],
+      "strict_root_pass": true
+    }
+  ],
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "execution_amendment_path": "experiments/case30_pst4_13tap_placement_root_atlas_execution_amendment.json",
+  "execution_amendment_sha256": "900a5bd047f202b932867ba7f9eaeb2a91611dd17533686e6c1e2faeeb702987",
+  "information_firewall": {
+    "B1_or_exhaustive_truth_opened": false,
+    "cartesian_tap_domain_materialized": false,
+    "formal_holdout_factor_sha256": "1ce625507dfc8f9a65e20c8559e0fab12615a3453cd42d94000cc19aa78ae039",
+    "formal_holdout_truth_opened": false,
+    "formal_master_may_read_training_taps_bounds_states_cuts_or_duals": false,
+    "new_M_called_by_this_stage": false,
+    "new_ac_truth_opened_by_this_stage": false
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case30_ieee",
+    "dataset_version": "v23.07",
+    "formal_holdout_truth_opened": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "line_parameters_changed": false,
+    "model_or_solver_architecture_changed": false,
+    "network_topology_changed": false,
+    "pst_direct_cost": 0.0,
+    "training_factor_sha256": "fa62aff6e4c97e5d00e11e2695c22a7b3491d1248b40a408077d8a0735b6ca2a",
+    "training_profile": "congestion_profile_a",
+    "training_source_index": 1
+  },
+  "preregistration_path": "experiments/case30_pst4_13tap_placement_root_atlas_preregistration.json",
+  "preregistration_sha256": "493f63446c369003ee90db74e308be5ae89babdd0ed688f3b4735a5f1601171c",
+  "pst": {
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "count": 4,
+    "positions_per_pst": 13,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "research_question": "Among six previously unopened, full-cycle-rank case30 four-PST placements containing the solver-compatible and physically valuable pair (0,5), which placements produce the strongest numerically strict unchanged order-one perspective root before any new AC truth is opened?",
+  "schema_version": "case30_pst4_13tap_placement_root_atlas_training_v1",
+  "screen_result": "GO_AC_M_TRAINING",
+  "selection_order": [
+    [
+      0,
+      5,
+      17,
+      24
+    ],
+    [
+      0,
+      5,
+      24,
+      26
+    ],
+    [
+      0,
+      5,
+      6,
+      24
+    ],
+    [
+      0,
+      5,
+      6,
+      26
+    ],
+    [
+      0,
+      5,
+      6,
+      17
+    ],
+    [
+      0,
+      5,
+      17,
+      26
+    ]
+  ],
+  "status": "TRAINING_ONLY_NOT_FORMAL_CLOSURE",
+  "strict_placement_count": 5,
+  "wall_seconds": 170.0699780411087
+}
