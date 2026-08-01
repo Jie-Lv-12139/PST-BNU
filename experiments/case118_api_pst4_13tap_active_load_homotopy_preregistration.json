@@ -1,0 +1,151 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_homotopy_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "research_question": "Can a scalar active-load homotopy on the unchanged official case118 API network retain a physical far-tap congestion-transfer benefit above five percent while moving away from the numerically loose API endpoint?",
+  "scientific_role": {
+    "training_only": true,
+    "primary_risk_addressed": "The existing four-PST by thirteen-position evidence does not combine a persuasive far-tap physical mechanism with a root geometry likely to close below two percent.",
+    "why_scalar_homotopy": "It changes only active demand level between two official PGLib load vectors and avoids spatial load redistribution, line edits, cost edits, topology edits, and solver changes.",
+    "what_this_can_release": "A separately frozen factor-only order-one root atlas over AC-admitted alpha values.",
+    "what_this_cannot_claim": "This is not a strict root, Luo master, Kocuk spatial certificate, integrated closure, formal holdout, or benefit certificate."
+  },
+  "network_policy": {
+    "base_network": "pglib_opf_case118_ieee__api",
+    "generator_parameters": "unchanged from official API file",
+    "generator_costs": "unchanged from official API file",
+    "branches": "unchanged from official API file",
+    "topology": "unchanged from official API file",
+    "reactive_loads": "unchanged from official API file",
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API)",
+    "direct_pst_tap_cost": 0.0
+  },
+  "pst": {
+    "branch_indices": [36, 50, 76, 154],
+    "branch_endpoints": [[8, 30], [38, 37], [54, 55], [94, 100]],
+    "placement_rule": "The previously screened independent API pair 36 and 50 is retained; deterministic continuous-DC greedy augmentation adds branches 76 and 154 while requiring full cycle-projection rank after each addition.",
+    "cycle_projection_rank": 4,
+    "cycle_projection_minimum_singular_value": 0.49189974761203514,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "positions_per_pst": 13,
+    "cartesian_size_metadata_only": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0
+  },
+  "profiles": [
+    {
+      "alpha": 0.55,
+      "far_tap_vector": [4, -3, -3, -3],
+      "inward_tap_vector": [2, -2, -2, -2],
+      "dc_design_evidence": {
+        "zero_objective": 145198.47217522684,
+        "continuous_objective": 134906.4205458669,
+        "continuous_phase_shifts_deg": [9.319478458262328, -8.094679334256698, -6.486420103827488, -7.867350243529963],
+        "discrete_objective": 137000.57590640648,
+        "discrete_relative_improvement": 0.05645993477759921
+      }
+    },
+    {
+      "alpha": 0.6,
+      "far_tap_vector": [3, -4, -3, -4],
+      "inward_tap_vector": [2, -2, -2, -2],
+      "dc_design_evidence": {
+        "zero_objective": 152417.5857784113,
+        "continuous_objective": 139310.91799384935,
+        "continuous_phase_shifts_deg": [8.355261068922424, -9.922662864997177, -6.477589245099245, -9.793893278001987],
+        "discrete_objective": 141377.28657023647,
+        "discrete_relative_improvement": 0.07243454980467619
+      }
+    },
+    {
+      "alpha": 0.65,
+      "far_tap_vector": [3, -5, -3, -4],
+      "inward_tap_vector": [2, -2, -2, -2],
+      "dc_design_evidence": {
+        "zero_objective": 161827.70392213276,
+        "continuous_objective": 143771.7418534375,
+        "continuous_phase_shifts_deg": [7.376567783326003, -11.671472645835943, -6.475925946123824, -10.82727077320297],
+        "discrete_objective": 145689.9708654885,
+        "discrete_relative_improvement": 0.09972169576359634
+      }
+    },
+    {
+      "alpha": 0.7,
+      "far_tap_vector": [3, -5, -3, -5],
+      "inward_tap_vector": [2, -2, -2, -2],
+      "dc_design_evidence": {
+        "zero_objective": 171564.03589467687,
+        "continuous_objective": 148232.56571302557,
+        "continuous_phase_shifts_deg": [6.397874497729588, -13.420282426674728, -6.474262647148399, -11.860648268403944],
+        "discrete_objective": 150780.49251657253,
+        "discrete_relative_improvement": 0.12114160913574773
+      }
+    }
+  ],
+  "solver": {
+    "engine": "Gurobi direct nonconvex original-AC fixed-tap model",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 180.0,
+    "relative_gap_tolerance": 0.02,
+    "feasibility_focus": true,
+    "maximum_original_ac_calls": 12,
+    "physical_tolerance": 1e-6
+  },
+  "go_gate": {
+    "zero_far_and_inward_original_ac_physical": true,
+    "minimum_relative_improvement": 0.05,
+    "minimum_far_tap_index": 4,
+    "minimum_far_degrees": 10.0,
+    "minimum_nonzero_pst_count": 4,
+    "minimum_branch_flow_change_mva": 5.0,
+    "minimum_generation_redispatch_mw": 5.0,
+    "worker_failures": 0
+  },
+  "selection_rule_for_future_root_atlas": "Retain every alpha passing all AC gates. The future root runner may receive alpha and placement only; it may not read the tap vectors, objectives, bounds, or AC states in the result.",
+  "information_firewall": {
+    "training_only": true,
+    "ac_result_may_select_alpha": true,
+    "root_may_receive_case_identity_alpha_and_placement_only": true,
+    "screened_tap_may_enter_root_or_master": false,
+    "screened_objective_may_enter_root_or_master": false,
+    "screened_bound_may_enter_root_or_master": false,
+    "screened_ac_state_may_enter_root_or_master": false,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+      "role": "official typical active-load endpoint only"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "role": "unchanged official API network, generators, costs, reactive loads, and active-load endpoint"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c",
+      "role": "training-only deterministic DC design engine"
+    },
+    {
+      "path": "experiments/run_case57_13tap_continuation_training_v2.py",
+      "sha256": "07d3211a704df883eb76144afcc095cc422d100341867ca924a9fb1b48e8190d",
+      "role": "validated AC result serialization and warm-start helpers"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9",
+      "role": "unchanged original-AC fixed-tap solver"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_api_pst4_13tap_active_load_homotopy.py",
+    "sha256": "85eeac873b7fe6fa79f176daa7a57bdb3960816af0ef55e52d676d509bb09460"
+  }
+}
