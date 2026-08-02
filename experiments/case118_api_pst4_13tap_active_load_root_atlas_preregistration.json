@@ -1,0 +1,112 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_root_atlas_preregistration_v1",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "research_question": "Which AC-admitted scalar active-load pressure retains a strict, finite, scale-valid, non-Cartesian four-PST order-one Kocuk perspective root before any Luo master is authorized?",
+  "scientific_role": {
+    "training_only": true,
+    "factor_only": true,
+    "why_order_one": "The 53-anchor root measures lower-bound geometry for all four 13-position selector blocks at a small fraction of the 28561-point discrete domain.",
+    "what_this_can_release": "A separate geometry comparison against the external physical incumbents, followed by at most one preregistered pure-V4 M run.",
+    "what_this_cannot_claim": "It is not a fixed-tap oracle, AC truth, Luo iteration, spatial closure, formal scenario, benefit certificate, or final result."
+  },
+  "physical_admission_reference": {
+    "path": "results/experiments/case118_api_pst4_13tap_active_load_homotopy_training_v1.json",
+    "sha256": "2e07cc742c0ea93342f51c5e570629c283cf99d9c40aebd96651723c68eab6b6",
+    "role": "external admission provenance only",
+    "runner_reads_json_payload": false,
+    "runner_may_hash_raw_bytes": true,
+    "may_supply_tap_objective_bound_or_ac_state": false
+  },
+  "case": "pglib_opf_case118_ieee__api active-load homotopy",
+  "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API); all other API data unchanged",
+  "admitted_alphas": [0.6, 0.65, 0.7],
+  "pst_branch_indices": [36, 50, 76, 154],
+  "selector_block_sizes": [13, 13, 13, 13],
+  "tap_step_degrees": 2.5,
+  "direct_tap_cost": 0.0,
+  "cartesian_size_metadata_only": 28561,
+  "algorithm": {
+    "solver": "Clarabel through the unchanged validated perspective SOCP path",
+    "solver_architecture_change": false,
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "absolute_dual_gap_tolerance": 0.0001,
+    "relative_dual_gap_tolerance": 0.000001,
+    "maximum_anchor_dual_dominance_relative": 0.000001,
+    "cut_certification_absolute_safety": 1e-8,
+    "cut_certification_relative_safety": 1e-8,
+    "fallback_allowed": false,
+    "alternate_solver_allowed": false,
+    "screened_anchor_allowed": false
+  },
+  "structural_gate": {
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "anchor_formula": "1+4*13",
+    "full_tap_product_size": 28561,
+    "anchor_count_must_be_strictly_less_than_product": true,
+    "fixed_tap_oracle_calls": 0
+  },
+  "resources": {
+    "workers": 3,
+    "parallel_stage": "independent alpha roots",
+    "threads_per_root": 1
+  },
+  "decision_rule": {
+    "GO_ROOT_GEOMETRY_COMPARISON": "At least one alpha forms all 53 cuts, has a finite floor, passes scale-aware dual validity and anchor dominance, and uses no fixed-tap oracle.",
+    "NO_GO": "No alpha passes every strict root gate; freeze this case118 homotopy route before M."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "root_receives_only_case_identity_alpha_domain_and_placement": true,
+    "root_parses_physical_admission_payload": false,
+    "screened_tap_may_enter_root": false,
+    "screened_objective_may_enter_root": false,
+    "screened_bound_may_enter_root": false,
+    "screened_ac_state_may_enter_root": false,
+    "fixed_tap_oracle_calls": 0,
+    "master_may_run": false,
+    "b2_may_run": false,
+    "finalizer_may_run": false,
+    "formal_scenario_created": false,
+    "cartesian_tap_domain_may_be_expanded": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+      "role": "official typical active-load endpoint"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef",
+      "role": "unchanged official API network and active-load endpoint"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_homotopy.py",
+      "sha256": "85eeac873b7fe6fa79f176daa7a57bdb3960816af0ef55e52d676d509bb09460",
+      "role": "frozen factor-only study constructor"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8",
+      "role": "unchanged Kocuk bounds and scale-aware dual tolerances"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544",
+      "role": "unchanged factorized perspective root"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b",
+      "role": "unchanged Clarabel perspective SOCP path"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_api_pst4_13tap_active_load_root_atlas.py",
+    "sha256": "35d978206915c95f3583e286bbc2b60ba77cbbb132e6edd931d2ec15c7aaa01d"
+  }
+}
