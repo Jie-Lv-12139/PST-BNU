@@ -1,0 +1,29 @@
+{
+  "schema_version": "four_cycle_pst4_13tap_order2_admission_numerical_incident_v1",
+  "recorded_at": "2026-08-02T17:46:54+08:00",
+  "classification": "NUMERICAL_EXECUTION_INCIDENT_NO_SCIENTIFIC_OUTPUT",
+  "preregistration": "experiments/four_cycle_pst4_13tap_order2_admission_preregistration.json",
+  "preregistration_sha256": "884713dd7ec79bd9f8fc73f3ea24192ac5eb8962992cee1331bc6ee62274d48a",
+  "runner": "experiments/run_four_cycle_pst4_13tap_order2_admission.py",
+  "runner_sha256": "aba9c0bf52fb71108d01e1400591699988a35c8862ac21bf7209f170f908ba1b",
+  "command": "PYTHONPATH=src:experiments .venv/bin/python experiments/run_four_cycle_pst4_13tap_order2_admission.py",
+  "exit_code": 1,
+  "failure_stage": "Sequential construction of the 1067-cut order-two perspective root",
+  "failure_type": "pst_decomp.matpower_perspective_solver.PerspectiveSolverFailure",
+  "failure_message": "Solver 'CLARABEL' failed for an intermediate anchor and build_matpower_perspective_root_floor aborted on the first exception.",
+  "elapsed_seconds_before_failure_approximate": 28.0,
+  "output_artifact_created": false,
+  "root_floor_completed": false,
+  "root_candidates_generated": 0,
+  "new_fixed_tap_ac_calls": 0,
+  "scientific_gate_evaluated": false,
+  "truth_information_revealed": false,
+  "authorized_correction": {
+    "scope": "Execution-only amendment using the already implemented Clarabel numerical profiles default, balanced_equilibration and wide_equilibration, with every registered anchor retained.",
+    "solver_change_allowed": false,
+    "anchor_omission_allowed": false,
+    "physics_or_gate_change_allowed": false,
+    "hybrid_fallback_or_truth_injection_allowed": false,
+    "new_preregistration_required_before_retry": true
+  }
+}
