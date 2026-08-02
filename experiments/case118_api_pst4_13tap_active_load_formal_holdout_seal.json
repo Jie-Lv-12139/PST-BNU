@@ -1,0 +1,67 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_formal_holdout_seal_v1",
+  "status": "SEALED_PROFILE_BEFORE_TRAINING_M",
+  "sealed_question": "Does unchanged pure V4 Kocuk-Luo reproduce the four-PST thirteen-position far-tap mechanism on a neighboring active-load pressure whose AC truth, root, tap, objective, bound, and state have never been screened?",
+  "profile": {
+    "case": "pglib_opf_case118_ieee__api",
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API); every other API datum unchanged",
+    "alpha": 0.72,
+    "alpha_derivation": "training-selected alpha 0.70 plus a frozen +0.02 pressure increment toward the official API endpoint",
+    "scenario_name": "case118_api_active_homotopy_alpha0p72_formal_holdout",
+    "scenario_role": "FORMAL_HOLDOUT",
+    "pst_branch_indices": [36, 50, 76, 154],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "release_rule": {
+    "may_open_after_training_m_only": true,
+    "required_training_status": "GO_BENEFIT_CERTIFICATE_AND_FORMAL_HOLDOUT",
+    "required_training_gap_percent_at_most": 2.0,
+    "required_training_strict_luo": "PASS",
+    "required_training_integrated_kocuk_luo": "PASS",
+    "required_training_branching_certificate": "PASS",
+    "required_training_missing_dual_leaves": 0,
+    "required_training_original_ac_physical": true,
+    "required_training_nonenumeration": true,
+    "if_training_fails": "Keep the holdout sealed and report PARTIAL."
+  },
+  "formal_acceptance_gate": {
+    "maximum_gap_percent": 2.0,
+    "minimum_far_tap_index": 4,
+    "minimum_far_degrees": 10.0,
+    "minimum_nonzero_pst_count": 2,
+    "minimum_apparent_improvement_over_zero": 0.05,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS",
+    "minimum_branching_certificate_solved_nodes": 3,
+    "missing_dual_leaves": 0,
+    "maximum_ac_balance_residual": 1e-6,
+    "maximum_ac_limit_violation": 1e-6,
+    "maximum_combined_access_fraction": 0.45,
+    "benefit_certificate_required": true
+  },
+  "information_firewall": {
+    "holdout_original_ac_screened": false,
+    "holdout_root_screened": false,
+    "holdout_m_run": false,
+    "holdout_tap_known": false,
+    "holdout_objective_known": false,
+    "holdout_bound_known": false,
+    "holdout_ac_state_known": false,
+    "training_tap_cut_dual_row_bound_or_state_may_transfer": false,
+    "only_architecture_case_alpha_domain_and_placement_may_transfer": true,
+    "B1_or_B2_truth_may_transfer": false
+  },
+  "frozen_architecture": {
+    "path": "experiments/case118_api_pst4_13tap_active_load_m_training_preregistration.json",
+    "sha256": "2f01fad356e6f513bb136256e000d0a04efa863a436bc072dcf9efc3f3c6b48b",
+    "runner_path": "experiments/run_case118_api_pst4_13tap_active_load_m_training.py",
+    "runner_sha256": "60ef783920b9e5ac6583bf22ee7dfec394c4a453f1fe541ec06aaf313f4e26bf",
+    "formal_execution_runner_not_yet_created": true
+  }
+}

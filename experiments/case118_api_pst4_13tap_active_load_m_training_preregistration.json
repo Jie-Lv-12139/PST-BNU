@@ -1,0 +1,160 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_m_training_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_M",
+  "research_question": "Can the unchanged pure V4 Kocuk-Luo method close the uniquely dominant case118 API active-load four-PST thirteen-position training profile to two percent without screened truth or Cartesian tap enumeration?",
+  "claim_scope": "TRAIN_ONLY_FOUR_PST_THIRTEEN_POSITION_SCALE_CLOSURE_NOT_YET_FORMAL_HOLDOUT",
+  "selection_rationale": {
+    "selected_alpha": 0.7,
+    "rule": "Among AC-admitted profiles with strict order-one roots, select a weak Pareto-dominant profile in both apparent physical benefit and root gap. Alpha 0.70 dominates alpha 0.60 on both recorded axes.",
+    "screened_values_are_post_run_audit_only": true,
+    "m_receives_only_case_identity_alpha_domain_and_placement": true
+  },
+  "selection_provenance": [
+    {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_homotopy_training_v1.json",
+      "sha256": "2e07cc742c0ea93342f51c5e570629c283cf99d9c40aebd96651723c68eab6b6",
+      "role": "AC admission; raw bytes are hash-checked before M and JSON is opened only after M returns"
+    },
+    {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_root_atlas_training_v1.json",
+      "sha256": "e896cb8f05be1b9157d582ec2feb561e299cac917e44918591b6141d45b5f3b1",
+      "role": "strict root admission; raw bytes are hash-checked before M and JSON is opened only after M returns"
+    }
+  ],
+  "factor_only_profile": {
+    "case": "pglib_opf_case118_ieee__api",
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API); every other API datum unchanged",
+    "alpha": 0.7,
+    "scenario_name": "case118_api_active_homotopy_alpha0p70_train",
+    "scenario_role": "TRAIN",
+    "pst_branch_indices": [36, 50, 76, 154],
+    "pst_branch_endpoints": [[8, 30], [38, 37], [54, 55], [94, 100]],
+    "cycle_projection_rank": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0
+  },
+  "method": {
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "method": "M",
+    "luo_max_wall_seconds": 18000.0,
+    "luo_relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 180.0,
+    "max_spatial_nodes": 31,
+    "require_branching_certificate": true,
+    "comparison_core_budget": 4,
+    "scenario_parallel_workers": 1,
+    "scenario_parallel_backend": "sequential",
+    "ac_solver_threads_per_worker": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_core_weight": 0.9,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 2,
+    "fractional_reanchor_max_rounds": 1,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.2,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "leaf_artificial_penalty": 1000000.0,
+    "leaf_local_parametric_obbt_max_targets": 0,
+    "leaf_local_parametric_obbt_wall_fraction": 0.4,
+    "luo_initial_tap_policy": "zero_tap_then_master",
+    "pareto_count_policy": "diagnostic_only",
+    "hybrid_master": false,
+    "b2_truth_or_bounds_injected": false,
+    "solver_architecture_frozen": true
+  },
+  "acceptance_gate": {
+    "finite_ordered_interval": true,
+    "maximum_gap_percent": 2.0,
+    "minimum_far_tap_index": 4,
+    "minimum_far_degrees": 10.0,
+    "minimum_nonzero_pst_count": 2,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "branching_certificate_status": "PASS",
+    "minimum_branching_certificate_solved_nodes": 3,
+    "missing_dual_leaves": 0,
+    "maximum_selected_ac_balance_residual": 1e-6,
+    "maximum_selected_ac_limit_violation": 1e-6,
+    "maximum_combined_access_fraction": 0.45,
+    "selector_binary_count": 52,
+    "scenario_worker_failures": 0,
+    "zero_direct_tap_cost": 0.0,
+    "minimum_apparent_improvement_over_zero": 0.05,
+    "benefit_certificate_required_later": true,
+    "independent_formal_holdout_required_later": true
+  },
+  "information_firewall": {
+    "m_reads_screened_tap_objective_bound_or_ac_state": false,
+    "m_reads_root_floor_or_root_cut_payload": false,
+    "selection_payloads_opened_only_after_m_returns": true,
+    "m_reads_B1_or_exhaustive_truth": false,
+    "m_reads_B2_rows_or_bounds": false,
+    "screened_tap_injected": false,
+    "screened_warm_start_injected": false,
+    "formal_holdout_truth_opened": false,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_homotopy.py",
+      "sha256": "85eeac873b7fe6fa79f176daa7a57bdb3960816af0ef55e52d676d509bb09460"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "03d063bcd65912a991e1dcf246ebb51b0c2e20adde0798bfc33561545209689d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "ef531917b947b8fff4912c5acd453a2b1faaf2312f30251b5a9551bd3e631a66"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_support.py",
+      "sha256": "7e1b169a2693d4b882e5e71e92b0cda14d81d462f7dd91d166b1808184d43926"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "ad0a950c41511d1fc666c6accaa566934bfa119cc3c07e35a29a970d2083305b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_api_pst4_13tap_active_load_m_training.py",
+    "sha256": "60ef783920b9e5ac6583bf22ee7dfec394c4a453f1fe541ec06aaf313f4e26bf"
+  },
+  "output": "results/experiments/case118_api_pst4_13tap_active_load_m_training_v1.json"
+}
