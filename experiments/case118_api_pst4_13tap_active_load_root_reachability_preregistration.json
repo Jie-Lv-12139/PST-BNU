@@ -1,0 +1,137 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_root_reachability_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_DIAGNOSTIC",
+  "registered_at": "2026-08-02T16:10:00+08:00",
+  "research_question": "After the alpha=0.70 pure-V4 M failure spent 17 of 19 visited taps on infeasibility no-goods, does the already AC-admitted and strict-root alpha=0.60 profile expose a materially broader, economically useful feasible basin among the unchanged production order-one root-master candidates?",
+  "scientific_rationale": {
+    "observed_failure": "The preregistered alpha=0.70 M ended at the zero tap with a 14.1085 percent gap. It visited only 19 of 28561 vectors, but 17 exact no-goods prevented any useful leaf-transfer sequence.",
+    "candidate_reason": "Alpha=0.60 was admitted before M with 6.4600 percent screened original-AC value, a far four-PST tap, and a strict 53-cut order-one root. Its lower pressure may enlarge the feasible tap basin without changing the network, costs, topology, PST domain, or solver architecture.",
+    "why_not_blind_M": "A second five-hour M is authorized only if a cheap factorized-root ordering and independent fixed-tap AC diagnostic show early feasible far candidates, material polished value, and a clear breadth advantage over the failed alpha=0.70 control.",
+    "claim_limit": "This is training-only case selection. It is not strict Luo closure, integrated Kocuk-Luo closure, a global lower bound, or a formal value certificate."
+  },
+  "alphas": [0.6, 0.7],
+  "candidate_alpha": 0.6,
+  "control_alpha": 0.7,
+  "pst_branch_indices": [36, 50, 76, 154],
+  "tap_domain": {
+    "pst_count": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL",
+    "path": "unchanged production order-one perspective root cuts plus persistent factorized master",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": -1e-08,
+    "ranked_tap_count": 20,
+    "ranking_excludes_zero": true,
+    "no_fixed_tap_result_enters_the_root_master": true
+  },
+  "original_ac_stage": {
+    "solver": "Gurobi direct nonconvex fixed-tap original AC",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "feasibility_time_limit_seconds": 60.0,
+    "feasibility_relative_gap_tolerance": 0.05,
+    "feasibility_solution_limit": 1,
+    "polish_selection": "For each alpha, polish the first three physical ranked candidates and the first three physical far ranked candidates, removing duplicates.",
+    "maximum_polish_taps_per_alpha": 6,
+    "polish_time_limit_seconds": 180.0,
+    "polish_relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "maximum_calls": 52
+  },
+  "decision_gate": {
+    "maximum_first_physical_rank": 4,
+    "minimum_physical_candidate_count": 8,
+    "minimum_physical_far_candidate_count": 4,
+    "minimum_polished_improvement_over_zero": 0.05,
+    "minimum_physical_count_advantage_over_control": 3,
+    "worker_failures_required": 0,
+    "go": "Authorize a separately preregistered alpha=0.60 pure-V4 M run. The M may receive alpha, case identity, domain, and placement only.",
+    "no_go": "Freeze the active-load homotopy route as PARTIAL. Do not rerun M with more time and do not open the sealed alpha=0.72 holdout."
+  },
+  "source_artifacts": {
+    "ac_admission": {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_homotopy_training_v1.json",
+      "sha256": "2e07cc742c0ea93342f51c5e570629c283cf99d9c40aebd96651723c68eab6b6"
+    },
+    "strict_root_atlas": {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_root_atlas_training_v1.json",
+      "sha256": "e896cb8f05be1b9157d582ec2feb561e299cac917e44918591b6141d45b5f3b1"
+    },
+    "failed_m": {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_m_training_v1.json",
+      "sha256": "85abc4d0a978c171996d22ba2d04fdb2f3fae1759d3d93488bc04b8da5168c95",
+      "status": "PARTIAL_NO_GO"
+    }
+  },
+  "information_firewall": {
+    "scope": "TRAINING_CASE_SELECTION_ONLY",
+    "diagnostic_may_read_prior_training_ac_states_for_warm_start": true,
+    "diagnostic_may_compare_candidate_and_control_feasible_breadth": true,
+    "diagnostic_taps_objectives_bounds_states_cuts_or_duals_may_enter_future_m": false,
+    "future_m_may_receive_only_case_alpha_domain_and_placement": true,
+    "B1_or_B2_truth_may_enter_future_m": false,
+    "sealed_alpha0p72_holdout_remains_closed": true,
+    "cartesian_tap_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_homotopy_training_v1.json",
+      "sha256": "2e07cc742c0ea93342f51c5e570629c283cf99d9c40aebd96651723c68eab6b6"
+    },
+    {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_root_atlas_training_v1.json",
+      "sha256": "e896cb8f05be1b9157d582ec2feb561e299cac917e44918591b6141d45b5f3b1"
+    },
+    {
+      "path": "results/experiments/case118_api_pst4_13tap_active_load_m_training_v1.json",
+      "sha256": "85abc4d0a978c171996d22ba2d04fdb2f3fae1759d3d93488bc04b8da5168c95"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_homotopy.py",
+      "sha256": "85eeac873b7fe6fa79f176daa7a57bdb3960816af0ef55e52d676d509bb09460"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+    "sha256": "2df8ef29117f17a656bcd03146a28517d722ab23be397611ac293c013869e4ab"
+  },
+  "output": "results/experiments/case118_api_pst4_13tap_active_load_root_reachability_training_v1.json"
+}
