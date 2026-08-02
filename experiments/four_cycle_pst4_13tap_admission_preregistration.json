@@ -1,0 +1,169 @@
+{
+  "schema_version": "four_cycle_pst4_13tap_admission_preregistration_v1",
+  "status": "FROZEN_BEFORE_ADMISSION",
+  "registered_at": "2026-08-02T17:36:21+08:00",
+  "research_question": "Can a transparent four-independent-cycle benchmark expose a material interior far-tap mechanism and an AC-feasible basin to the unchanged pure-V4 order-one factorized root before any Kocuk-Luo M run?",
+  "scientific_rationale": {
+    "gap_addressed": "No completed row currently combines four physically independent PSTs, 13 positions at 2.5 degrees, a materially far zero-cost decision, strict Luo coupling, complete Kocuk spatial certification and a sub-two-percent certificate.",
+    "benchmark_role": "This is an analytically designed mechanism-and-combinatorics benchmark. It does not replace, and must not be reported as, large-network PGLib evidence.",
+    "independent_cycle_design": "Four triangles share only the source bus. Each PST occupies the direct edge of exactly one triangle, giving network cycle rank four and a rank-four PST cycle projection.",
+    "economic_mechanism": "Each loop has a cheap remote source and an expensive local generator. The PST transfers loading between a 110 MVA direct path and a two-edge 280 MVA alternate path without a direct tap cost.",
+    "interior_tap_derivation": "In the lossless triangle approximation, the two path limits intersect at phi = X_alt*rate_alt - X_direct*rate_direct = 0.1*2.8 - 0.05*1.1 = 0.225 rad = 12.89 degrees. The nearest registered position is +5 (12.5 degrees); +4 and +6 are limited by opposite paths.",
+    "load_derivation": "The 450 MW load per loop exceeds the approximately 390 MW maximum remote transfer at the path-limit intersection, so local generation remains marginal and both inward and outward tap errors retain an objective penalty.",
+    "feasibility_design": "Each local generator has 650 MW active capacity, permitting controlled export under negative phase shifts. The purpose is a broad physical recourse basin rather than infeasibility-driven no-good enumeration.",
+    "failure_lesson_used": "Case118 and case5 showed that AC value alone is insufficient. Admission therefore jointly requires strict root duals, first-candidate physical reachability, broad physical root candidates and a material far candidate discovered without injecting screened taps.",
+    "claim_limit": "Training-only admission. No tap, objective, bound, AC state, cut or dual row from this run may enter a future M or formal certificate."
+  },
+  "network_design": {
+    "name": "four_cycle_pst13_load_450.0",
+    "dataset_version": "ANALYTIC_FOUR_CYCLE_V1",
+    "base_mva": 100.0,
+    "bus_count": 9,
+    "branch_count": 12,
+    "generator_count": 5,
+    "cycle_rank": 4,
+    "load_mw_per_loop": 450.0,
+    "load_mvar_per_loop": 45.0,
+    "total_load_mw": 1800.0,
+    "source_generator": {
+      "bus": 1,
+      "pmin_mw": 0.0,
+      "pmax_mw": 1600.0,
+      "linear_cost_per_mwh": 10.0
+    },
+    "local_generator_per_loop": {
+      "bus_role": "load bus",
+      "pmin_mw": 0.0,
+      "pmax_mw": 650.0,
+      "linear_cost_per_mwh": 50.0
+    },
+    "direct_pst_branch_per_loop": {
+      "r_pu": 0.001,
+      "x_pu": 0.05,
+      "rate_mva": 110.0
+    },
+    "alternate_branch_per_loop": {
+      "count": 2,
+      "r_pu": 0.001,
+      "x_pu": 0.05,
+      "rate_mva": 280.0
+    },
+    "voltage_bounds_pu": [0.9, 1.1],
+    "branch_angle_bounds_degrees": [-60.0, 60.0],
+    "network_topology_or_parameters_may_change_after_registration": false
+  },
+  "pst_branch_indices": [0, 3, 6, 9],
+  "pst_endpoints": [[1, 3], [1, 5], [1, 7], [1, 9]],
+  "all_psts_on_cycles": true,
+  "tap_domain": {
+    "pst_count": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "original_ac_stage": {
+    "solver": "Gurobi direct nonconvex fixed-tap original AC",
+    "threads": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "registered_tap_vectors": [
+      [0, 0, 0, 0],
+      [4, 4, 4, 4],
+      [5, 5, 5, 5],
+      [6, 6, 6, 6],
+      [-4, -4, -4, -4],
+      [-5, -5, -5, -5],
+      [-6, -6, -6, -6]
+    ],
+    "minimum_far_tap_index": 4,
+    "all_registered_taps_must_be_physical": true,
+    "maximum_registered_calls": 7
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL root perspective SOCP and HiGHS persistent factorized master",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": -1e-08,
+    "ranked_tap_count": 20,
+    "ranking_excludes_zero": true,
+    "minimum_far_tap_index": 4,
+    "no_registered_tap_objective_or_state_is_injected_into_root_master": true,
+    "maximum_fixed_tap_ac_calls": 20
+  },
+  "decision_gate": {
+    "minimum_projection_sigma": 0.5,
+    "minimum_far_tap_index": 4,
+    "minimum_relative_improvement": 0.20,
+    "minimum_neighbor_advantage": 0.05,
+    "minimum_source_dispatch_lift_mw": 500.0,
+    "minimum_physical_root_candidate_count": 16,
+    "minimum_physical_far_root_candidate_count": 4,
+    "maximum_initial_root_gap": 0.10,
+    "worker_failures_required": 0,
+    "go": "Authorize a separately frozen factor-only pure-V4 M run on network identity, placement and tap domain only.",
+    "no_go": "Freeze this benchmark as PARTIAL and do not run M, a truth comparator, holdout or finalizer."
+  },
+  "information_firewall": {
+    "scope": "TRAINING_ADMISSION_ONLY",
+    "cartesian_tap_domain_materialized": false,
+    "registered_truth_used_only_for_admission": true,
+    "training_tap_objective_bound_AC_state_cut_or_dual_may_enter_future_M": false,
+    "future_M_may_receive_only_network_builder_load_placement_domain_and_frozen_solver_configuration": true,
+    "B1_or_B2_truth_may_enter_future_M": false,
+    "formal_holdout_created": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/four_cycle_pst13_support.py",
+      "sha256": "a0bc5dbc4149c97e2e66a967483be8161f7efecd2c954f7b64b22c0ebbcd4873"
+    },
+    {
+      "path": "experiments/run_four_cycle_pst4_13tap_admission.py",
+      "sha256": "6af9229b4b0cc2a1b0acbb4cb4eda89432a4a16e34bd064fce06cc166bf28ddf"
+    },
+    {
+      "path": "experiments/run_pst_cycle_identifiability_audit.py",
+      "sha256": "0eb5e34166a5a007cf45a7960aaa247e878abbee97d39d5d830d33c92fe6311f"
+    },
+    {
+      "path": "src/pst_decomp/matpower_case.py",
+      "sha256": "00add405cb46502044a06de163485c5ba45ae5dbfcfb2cfd571d3cf7b10328ca"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_four_cycle_pst4_13tap_admission.py",
+    "sha256": "6af9229b4b0cc2a1b0acbb4cb4eda89432a4a16e34bd064fce06cc166bf28ddf"
+  },
+  "output": "results/experiments/four_cycle_pst4_13tap_admission_training_v1.json"
+}
