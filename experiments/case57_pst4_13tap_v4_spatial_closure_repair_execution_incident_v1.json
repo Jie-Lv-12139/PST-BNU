@@ -1,0 +1,23 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_spatial_closure_repair_execution_incident_v1",
+  "recorded_at": "2026-08-02T18:21:56+08:00",
+  "classification": "WRAPPER_RESOURCE_VALIDATION_INCIDENT_NO_SOLVER_CALLS",
+  "preregistration": "experiments/case57_pst4_13tap_v4_spatial_closure_repair_preregistration.json",
+  "runner": "experiments/run_case57_pst4_13tap_v4_spatial_closure_repair.py",
+  "command": "PYTHONPATH=src:experiments .venv/bin/python experiments/run_case57_pst4_13tap_v4_spatial_closure_repair.py",
+  "exit_code": 1,
+  "failure_type": "ValueError",
+  "failure_message": "comparison core budget cannot be combined with explicit Luo worker/backend/thread overrides",
+  "failure_stage": "Static comparison resource-profile validation",
+  "output_artifact_created": false,
+  "perspective_or_obbt_solves_started": false,
+  "fixed_tap_ac_calls": 0,
+  "master_iterations": 0,
+  "information_revealed": false,
+  "authorized_correction": {
+    "change": "Remove the redundant scenario_parallel_workers, scenario_parallel_backend and ac_solver_threads_per_worker wrapper arguments. comparison_core_budget=4 remains the sole resource policy and still derives one scenario worker with four AC threads.",
+    "algorithm_or_budget_change": false,
+    "physics_or_gate_change": false,
+    "new_preregistration_required": true
+  }
+}
