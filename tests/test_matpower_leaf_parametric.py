@@ -857,6 +857,81 @@ class MatpowerLeafParametricTests(unittest.TestCase):
         )
         solve_hard.assert_called_once()
 
+    def test_infeasible_leaf_refines_feasibility_anchor_margin(self):
+        leaf = next(
+            item
+            for item in self.spatial.leaves
+            if item.node.solver_status not in SOLVED_STATUSES
+        )
+        anchor = tuple(float(value) for value in self.layout.encode(self.taps))
+        artificial = MatpowerPerspectiveRecourseCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=10.0,
+            anchor=anchor,
+            primal_objective=10.0,
+            dual_objective=10.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            artificial_slack=1e-4,
+            artificial_penalty=1e6,
+            softened_constraint_count=1,
+        )
+        zero_margin = MatpowerPerspectiveFeasibilityCut(
+            coefficients=tuple(0.0 for _value in anchor),
+            constant=0.0,
+            anchor=anchor,
+            primal_slack=1e-4,
+            dual_objective=0.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            softened_constraint_count=1,
+        )
+        refined = replace(
+            zero_margin,
+            constant=5e-5,
+            dual_objective=5e-5,
+            numerical_profile="balanced_equilibration",
+        )
+
+        with (
+            patch.object(
+                leaf_parametric_module,
+                "_solve_leaf_parametric_recourse_cut",
+                return_value=artificial,
+            ),
+            patch.object(
+                leaf_parametric_module,
+                "solve_matpower_perspective_feasibility_cut",
+                side_effect=(zero_margin, refined),
+            ) as solve_feasibility,
+        ):
+            bundle = solve_matpower_leaf_parametric_bundle(
+                self.study,
+                self.taps,
+                (leaf,),
+                max_wall_seconds=5.0,
+            )
+
+        self.assertEqual(bundle.status, "PASS")
+        self.assertEqual(bundle.feasibility_cut_attempted_count, 1)
+        self.assertEqual(bundle.feasibility_cut_required_count, 1)
+        self.assertEqual(bundle.feasibility_cut_count, 1)
+        self.assertEqual(bundle.feasibility_cut_refinement_solve_count, 1)
+        self.assertEqual(
+            bundle.feasibility_cut_refinement_solver_failure_count,
+            0,
+        )
+        self.assertIs(bundle.cuts[0].feasibility_cut, refined)
+        self.assertEqual(solve_feasibility.call_count, 2)
+        self.assertNotIn(
+            "numerical_profile",
+            solve_feasibility.call_args_list[0].kwargs,
+        )
+        self.assertEqual(
+            solve_feasibility.call_args_list[1].kwargs["numerical_profile"],
+            "balanced_equilibration",
+        )
+
     def test_failed_hard_strengthening_retains_valid_artificial_row(self):
         leaf = next(
             item

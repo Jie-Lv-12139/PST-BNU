@@ -778,7 +778,10 @@ def solve_matpower_leaf_parametric_bundle(
                 feasibility_cut,
                 anchor,
             )
-            if feasibility_reason == "dual_objective_gap":
+            if feasibility_reason in {
+                "dual_objective_gap",
+                "anchor_not_excluded",
+            }:
                 for numerical_profile in LEAF_DUAL_REFINEMENT_PROFILES:
                     retry_remaining = leaf_deadline - time.perf_counter()
                     if deadline is not None:
@@ -813,10 +816,12 @@ def solve_matpower_leaf_parametric_bundle(
                         candidate,
                         anchor,
                     )
-                    if candidate_reason is None or (
-                        candidate_reason == "dual_objective_gap"
-                        and _dual_gap_violation_score(candidate)
-                        < _dual_gap_violation_score(feasibility_cut)
+                    if _prefer_feasibility_refinement(
+                        feasibility_cut,
+                        feasibility_reason,
+                        candidate,
+                        candidate_reason,
+                        anchor,
                     ):
                         feasibility_cut = candidate
                         feasibility_reason = candidate_reason
@@ -2156,6 +2161,30 @@ def _dual_gap_violation_score(cut) -> float:
         cut.dual_objective_gap / LEAF_DUAL_ABSOLUTE_GAP_TOLERANCE,
         cut.dual_relative_gap / LEAF_DUAL_RELATIVE_GAP_TOLERANCE,
     )
+
+
+def _prefer_feasibility_refinement(
+    current,
+    current_reason,
+    candidate,
+    candidate_reason,
+    anchor,
+) -> bool:
+    if candidate_reason is None:
+        return True
+    if current_reason == "dual_objective_gap":
+        if candidate_reason == "anchor_not_excluded":
+            return True
+        if candidate_reason == "dual_objective_gap":
+            return _dual_gap_violation_score(candidate) < _dual_gap_violation_score(
+                current
+            )
+    if (
+        current_reason == "anchor_not_excluded"
+        and candidate_reason == "anchor_not_excluded"
+    ):
+        return candidate.value(anchor) > current.value(anchor)
+    return False
 
 
 def _selected_closure_gap(leaf, cut) -> float:
