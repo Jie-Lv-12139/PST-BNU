@@ -1,0 +1,132 @@
+{
+  "algorithm": {
+    "absolute_dual_gap_tolerance": 0.0001,
+    "alternate_solver_allowed": false,
+    "anchor_interaction_order": 1,
+    "core_weight": 0.9,
+    "cut_certification_absolute_safety": 1e-08,
+    "cut_certification_relative_safety": 1e-08,
+    "fallback_allowed": false,
+    "maximum_anchor_dual_dominance_relative": 1e-06,
+    "relative_dual_gap_tolerance": 1e-06,
+    "screened_anchor_allowed": false,
+    "solver": "Clarabel through the unchanged validated perspective SOCP path",
+    "solver_architecture_change": false
+  },
+  "cartesian_tap_vectors_materialized": 0,
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "fixed_tap_oracle_calls": 0,
+  "formal_scenario_count": 0,
+  "information_firewall": {
+    "b2_may_run": false,
+    "cartesian_tap_domain_may_be_expanded": false,
+    "finalizer_may_run": false,
+    "fixed_tap_oracle_calls": 0,
+    "formal_scenario_created": false,
+    "master_may_run": false,
+    "root_parses_physical_admission_payload": false,
+    "root_receives_only_case_identity_alpha_domain_and_placement": true,
+    "screened_ac_state_may_enter_root": false,
+    "screened_bound_may_enter_root": false,
+    "screened_objective_may_enter_root": false,
+    "screened_tap_may_enter_root": false,
+    "training_only": true
+  },
+  "master_call_count": 0,
+  "preregistration": "experiments/case118_api_pst4_13tap_active_load_root_atlas_preregistration.json",
+  "preregistration_sha256": "08af96db524460313493f4f986794e5307da90444b7f323d5c3e322efc56c90c",
+  "pst_branch_indices": [
+    36,
+    50,
+    76,
+    154
+  ],
+  "rows": [
+    {
+      "alpha": 0.6,
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 140223.5696652458,
+      "legacy_floor_status": "SOLVER_WARNING",
+      "max_anchor_dual_dominance": -0.0014291999686975032,
+      "max_anchor_dual_dominance_relative": -1.0002550931550661e-08,
+      "max_dual_objective_gap": 0.0018178333702962846,
+      "max_dual_relative_gap": 1.2724840446390388e-08,
+      "minimum_certification_margin": 0.0014288902623119312,
+      "numerical_profiles": [
+        "default"
+      ],
+      "scale_acceptable_cut_count": 53,
+      "scale_aware_dual_pass": true,
+      "scale_rejected_cut_count": 0,
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "solver_statuses": [
+        "optimal",
+        "optimal_inaccurate"
+      ],
+      "status": "SOLVED",
+      "strict_root_pass": true,
+      "structural_pass": true,
+      "wall_seconds": 189.76218137494288
+    },
+    {
+      "alpha": 0.65,
+      "cause_message": "Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.",
+      "cause_type": "SolverError",
+      "failure_message": "perspective SOCP solver failed",
+      "failure_type": "PerspectiveSolverFailure",
+      "scale_aware_dual_pass": false,
+      "status": "SOLVER_FAILURE",
+      "strict_root_pass": false,
+      "structural_pass": false,
+      "wall_seconds": 53.83331137499772
+    },
+    {
+      "alpha": 0.7,
+      "anchor_count": 53,
+      "cut_count": 53,
+      "floor_value": 149264.92813575358,
+      "legacy_floor_status": "SOLVER_WARNING",
+      "max_anchor_dual_dominance": -0.0015215135063044727,
+      "max_anchor_dual_dominance_relative": -1.0004177142243432e-08,
+      "max_dual_objective_gap": 0.06501620009657927,
+      "max_dual_relative_gap": 4.2365094068555356e-07,
+      "minimum_certification_margin": 0.0015204075142089505,
+      "numerical_profiles": [
+        "default"
+      ],
+      "scale_acceptable_cut_count": 53,
+      "scale_aware_dual_pass": true,
+      "scale_rejected_cut_count": 0,
+      "selector_block_sizes": [
+        13,
+        13,
+        13,
+        13
+      ],
+      "selector_width": 52,
+      "solver_statuses": [
+        "optimal",
+        "optimal_inaccurate"
+      ],
+      "status": "SOLVED",
+      "strict_root_pass": true,
+      "structural_pass": true,
+      "wall_seconds": 185.49026566697285
+    }
+  ],
+  "runtime_seconds": 190.49146245792508,
+  "schema_version": "case118_api_pst4_13tap_active_load_root_atlas_training_v1",
+  "screen_result": "GO_ROOT_GEOMETRY_COMPARISON",
+  "status": "TRAINING_ONLY_NOT_FORMAL_CLOSURE",
+  "strict_root_alphas": [
+    0.6,
+    0.7
+  ]
+}
