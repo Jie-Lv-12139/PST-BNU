@@ -1,0 +1,27 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v2",
+  "status": "FROZEN_BEFORE_SECOND_NUMERIC_CORRECTED_EXECUTION",
+  "frozen_at": "2026-08-02T16:38:00+08:00",
+  "preregistration_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_preregistration.json",
+  "preregistration_sha256": "ea3d6bddea84e2a734e97fe27ef22a3dc2cf120e01e503c8ee8c83a46ce701f1",
+  "prior_amendment_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v1.json",
+  "prior_amendment_sha256": "02b95993b377ef795a91bd64ecd785abf5389f79ff5271acc39aafd87de1edd9",
+  "incident_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_execution_incident_v2.json",
+  "incident_sha256": "54a69a4eb81b48e660a931ec9ccc6ee59dfaa0d25016fb578744acb4d8ca5bb5",
+  "corrected_runner_path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+  "corrected_runner_sha256": "1d35222d6c4a080479422e29f1f2fb7d4f8e1dc861f68078ac224e1346dd0285",
+  "correction": {
+    "scope": "HIGHS_ROW_LOADING_TOLERANCE_ONLY",
+    "highs_option": "small_matrix_value",
+    "old_value": 1e-09,
+    "new_value": 1e-12,
+    "minimum_observed_nonzero_cut_magnitude": 2.845013113983441e-11,
+    "all_observed_nonzero_coefficients_retained": true,
+    "cut_coefficients_or_constants_changed_beyond_prior_exact_canonicalization": false,
+    "candidate_order_rule_changed": false,
+    "case_alpha_domain_cost_or_AC_budget_changed": false,
+    "decision_gate_changed": false,
+    "solver_architecture_changed": false
+  },
+  "execution_rule": "Execute once. Any further pre-AC numerical failure freezes this diagnostic as an incident rather than authorizing another correction."
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_root_reachability_execution_incident_v2",
+  "status": "RECORDED_PRE_AC_SMALL_MATRIX_THRESHOLD_FAILURE",
+  "recorded_at": "2026-08-02T16:36:00+08:00",
+  "preregistration_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_preregistration.json",
+  "preregistration_sha256": "ea3d6bddea84e2a734e97fe27ef22a3dc2cf120e01e503c8ee8c83a46ce701f1",
+  "prior_amendment_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v1.json",
+  "prior_amendment_sha256": "02b95993b377ef795a91bd64ecd785abf5389f79ff5271acc39aafd87de1edd9",
+  "failed_runner_sha256": "6d5b1b6ade7fb8b937a1d8cba5633a88744f0f49119080720d45fb118f487dc4",
+  "failure": {
+    "type": "Exception",
+    "message": "Error adding constraint to the model.",
+    "location": "FactorizedMasterWorkspace._append_new_cuts during alpha=0.60 root-cut loading",
+    "cause": "The exact block-affine canonicalization removed common offsets, but some valid within-block coefficient differences remained below HiGHS' default 1e-9 small_matrix_value. The highspy wrapper again promoted the add-row warning to an exception.",
+    "minimum_observed_nonzero_original_cut_magnitude": 2.845013113983441e-11,
+    "root_floor_completed": true,
+    "root_ranked_taps_created": 0,
+    "master_optimization_calls": 0,
+    "fixed_tap_ac_calls": 0,
+    "output_artifact_created": false
+  },
+  "scientific_effect": "No scientific observation or gate input was produced. The correction remains limited to loading the already frozen exact affine rows.",
+  "permitted_correction": "Set the diagnostic workspace's HiGHS small_matrix_value to 1e-12 before loading cuts. This retains every observed nonzero coefficient and changes no coefficient, floor, objective, integrality, exclusion, ranking rule, AC solve, or acceptance gate."
+}

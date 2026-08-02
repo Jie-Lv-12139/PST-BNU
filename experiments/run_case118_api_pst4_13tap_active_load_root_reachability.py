@@ -9,6 +9,8 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import highspy
+
 from run_case118_api_pst4_13tap_active_load_homotopy import _study
 from run_case57_13tap_continuation_training_v2 import _row, _warm_start
 from pst_decomp.case14_congestion_protocol import ROOT
@@ -40,7 +42,7 @@ PREREGISTRATION = (
 AMENDMENT = (
     ROOT
     / "experiments"
-    / "case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v1.json"
+    / "case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v2.json"
 )
 OUTPUT = (
     ROOT
@@ -67,7 +69,7 @@ def _load_registration() -> tuple[dict[str, object], str, str]:
     registration_sha = hashlib.sha256(raw).hexdigest()
     amendment_raw = AMENDMENT.read_bytes()
     amendment = json.loads(amendment_raw.decode("utf-8"))
-    if amendment["status"] != "FROZEN_BEFORE_NUMERIC_CORRECTED_EXECUTION":
+    if amendment["status"] != "FROZEN_BEFORE_SECOND_NUMERIC_CORRECTED_EXECUTION":
         raise ValueError("case118 reachability amendment is not frozen")
     if amendment["preregistration_sha256"] != registration_sha:
         raise ValueError("case118 reachability preregistration drifted")
@@ -134,6 +136,12 @@ def _rank_taps(study, floor, alpha: float, count: int):
     excluded = [ZERO]
     ranked = []
     workspace = FactorizedMasterWorkspace(study, float(floor.floor_value))
+    option_status = workspace._model.setOptionValue(
+        "small_matrix_value",
+        1e-12,
+    )
+    if option_status != highspy.HighsStatus.kOk:
+        raise ValueError("could not lower HiGHS small-matrix threshold")
     for _ in range(int(count)):
         solution = solve_factorized_master(
             study,
