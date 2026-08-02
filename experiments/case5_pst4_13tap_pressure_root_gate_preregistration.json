@@ -1,0 +1,189 @@
+{
+  "schema_version": "case5_pst4_13tap_pressure_root_gate_preregistration_v1",
+  "status": "FROZEN_BEFORE_TRAINING_GATE",
+  "registered_at": "2026-08-02T17:15:00+08:00",
+  "research_question": "Can an unchanged-network PGLib case5 load pressure produce a 10-degree-or-farther, zero-cost, four-PST 13-position original-AC mechanism whose feasible basin is reached early by the unchanged production order-one factorized root master?",
+  "scientific_rationale": {
+    "gap_addressed": "The positive suite separately proves realistic 13-position value with two PSTs and four-PST scale on smaller domains, but no single row yet combines four PSTs, 13 positions at 2.5 degrees, a materially nonzero decision, complete dual coverage, and a sub-two-percent certificate.",
+    "why_case5": "Official PGLib case5 is meshed, has two cycles, and already has independent three-position original-AC evidence on the same four cycle branches. Its fixed-tap AC solves are cheap enough to require a joint physical-and-root reachability gate before any heavy M run.",
+    "case_design_rule": "Only active and reactive load levels and their spatial shares may change. Network topology, branches, ratings, generators, generator costs and limits remain the official case. Active and reactive demand at each bus use the same multiplier.",
+    "failure_lesson_used": "The case118 route showed that a good screened far tap and a strict root are insufficient when early master candidates are AC-infeasible. This gate therefore requires a broad physical basin among the first 20 production-root candidates.",
+    "claim_limit": "Training-only case design. No candidate tap, objective, bound, AC state, cut, or dual row may enter a future M."
+  },
+  "network": "pglib_opf_case5_pjm",
+  "dataset_version": "v23.07",
+  "pst_branch_indices": [5, 2, 0, 1],
+  "pst_endpoints": [[4, 5], [1, 5], [1, 2], [1, 4]],
+  "all_psts_on_cycles": true,
+  "cycle_projection_rank": 2,
+  "tap_domain": {
+    "pst_count": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "profile_grid": {
+    "positive_load_buses": [2, 3, 4],
+    "same_multiplier_for_active_and_reactive_load": true,
+    "total_load_scales": [0.9, 1.0, 1.1, 1.2, 1.3, 1.4],
+    "load_shares": [
+      ["base", [0.30, 0.30, 0.40]],
+      ["bus2_heavy", [0.45, 0.25, 0.30]],
+      ["bus3_heavy", [0.25, 0.45, 0.30]],
+      ["bus2_bus3_heavy", [0.40, 0.40, 0.20]],
+      ["bus4_heavy", [0.20, 0.25, 0.55]],
+      ["balanced", [0.3333333333333333, 0.3333333333333333, 0.3333333333333334]]
+    ],
+    "profile_count": 36,
+    "profile_values_are_training_only": true
+  },
+  "dc_stage": {
+    "solver": "SciPy HiGHS DC OPF",
+    "continuous_phase_bounds_degrees": [-15.0, 15.0],
+    "discretization": "nearest 2.5-degree tap with deterministic half-away-from-zero rounding",
+    "minimum_far_tap_index": 4,
+    "minimum_nonzero_pst_count": 2,
+    "minimum_relative_improvement": 0.05,
+    "zero_infeasible_restoration_allowed": true,
+    "maximum_ac_profiles": 8,
+    "selection_priority": "zero-feasible economic profiles first by larger DC improvement, then exact-zero-infeasible restoration profiles, farther tap and deterministic name"
+  },
+  "original_ac_stage": {
+    "solver": "Gurobi direct nonconvex fixed-tap original AC",
+    "workers": 4,
+    "threads_per_worker": 1,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "minimum_far_tap_index": 4,
+    "minimum_nonzero_pst_count": 2,
+    "minimum_relative_improvement": 0.05,
+    "zero_infeasible_restoration_allowed": true,
+    "minimum_physical_neighbor_count": 3,
+    "minimum_loading_ratio": 0.75,
+    "minimum_flow_change_mva": 20.0,
+    "neighborhood": "zero, DC far tap, half-inward tap, one-step all-coordinate inward tap, and each one-coordinate inward neighbor",
+    "maximum_calls": 64
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL root SOCP and HiGHS persistent factorized master",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": -1e-08,
+    "maximum_profiles": 3,
+    "ranked_tap_count": 20,
+    "ranking_excludes_zero": true,
+    "workers": 4,
+    "ac_time_limit_seconds": 30.0,
+    "ac_relative_gap_tolerance": 0.02,
+    "maximum_fixed_tap_calls": 60,
+    "no_screened_far_tap_is_injected_into_root_master": true
+  },
+  "decision_gate": {
+    "maximum_first_physical_rank": 4,
+    "minimum_physical_root_candidate_count": 8,
+    "minimum_physical_far_root_candidate_count": 4,
+    "minimum_far_tap_index": 4,
+    "minimum_nonzero_pst_count": 2,
+    "minimum_relative_improvement": 0.05,
+    "maximum_initial_root_gap": 0.10,
+    "worker_failures_required": 0,
+    "go": "Authorize a separately frozen factor-only pure-V4 M training run on the selected load factors and placement only.",
+    "no_go": "Freeze case5 as PARTIAL and do not run M, B2, a holdout, or finalizer."
+  },
+  "physical_scope": {
+    "line_parameters_changed": false,
+    "line_ratings_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false,
+    "network_topology_changed": false,
+    "load_level_or_spatial_distribution_may_change": true,
+    "same_active_reactive_bus_multiplier": true,
+    "zero_tap_feasibility_required": false,
+    "direct_tap_cost": 0.0,
+    "solver_architecture_changed": false
+  },
+  "information_firewall": {
+    "scope": "TRAINING_CASE_DESIGN_ONLY",
+    "cartesian_tap_domain_materialized": false,
+    "training_truth_may_select_load_profile": true,
+    "training_truth_may_select_existing_placement": false,
+    "training_tap_objective_bound_AC_state_cut_or_dual_may_enter_future_M": false,
+    "future_M_may_receive_only_case_identity_load_factors_domain_and_placement": true,
+    "B1_or_B2_truth_may_enter_future_M": false,
+    "formal_holdout_created": false
+  },
+  "prior_evidence": [
+    {
+      "path": "results/experiments/pglib_case5_pst4_comparators_transfer-pst4-tap3-b1-prescreen.json",
+      "sha256": "cf0f7cb7cdd9d5c9f0a60f33f95e802307512520b8e501b227ac765d5a3cdd9a",
+      "use": "placement and prior three-position nonzero direction evidence only"
+    },
+    {
+      "path": "results/experiments/case5_13tap_physical_funnel_training_v1.json",
+      "sha256": "4d0f718d333163b68e87770ee9c5eba6f2c470ade8fba08c2abda3c74984b574",
+      "use": "negative base-load far-tap boundary only"
+    }
+  ],
+  "source_freeze": [
+    {
+      "path": "experiments/run_case5_pst4_13tap_pressure_root_gate.py",
+      "sha256": "d3c32dcc9cdb9d0336eb89d1a5dd969410135180e61598e64e90b27b67892ac0"
+    },
+    {
+      "path": "experiments/case5_13tap_ac_support.py",
+      "sha256": "570bacdcb3cda828a1d9fa8c9f5e35aa0420bbbcc1e2fd1911caa24e1ec50745"
+    },
+    {
+      "path": "experiments/case14_dc_congestion_support.py",
+      "sha256": "e5719d393517bfb1891ce6e1348e1ea69ddc4b872118f3c5b0ba534aeeade04c"
+    },
+    {
+      "path": "results/experiments/pglib_case5_pst4_comparators_transfer-pst4-tap3-b1-prescreen.json",
+      "sha256": "cf0f7cb7cdd9d5c9f0a60f33f95e802307512520b8e501b227ac765d5a3cdd9a"
+    },
+    {
+      "path": "results/experiments/case5_13tap_physical_funnel_training_v1.json",
+      "sha256": "4d0f718d333163b68e87770ee9c5eba6f2c470ade8fba08c2abda3c74984b574"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_uncertainty.py",
+      "sha256": "02c4138a9de4f7ca56644e5d64a7307f57d7232f06ade67bc1bd29687339334e"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case5_pjm.m",
+      "sha256": "cadf7501a15c2d508820493cef6acc85757274197e74c40bcec4fc4ecf619e6f"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case5_pst4_13tap_pressure_root_gate.py",
+    "sha256": "d3c32dcc9cdb9d0336eb89d1a5dd969410135180e61598e64e90b27b67892ac0"
+  },
+  "output": "results/experiments/case5_pst4_13tap_pressure_root_gate_training_v1.json"
+}
