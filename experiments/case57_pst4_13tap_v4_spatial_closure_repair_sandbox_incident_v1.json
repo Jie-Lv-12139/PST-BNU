@@ -1,0 +1,19 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_spatial_closure_repair_sandbox_incident_v1",
+  "recorded_at": "2026-08-02T18:26:00+08:00",
+  "classification": "HOST_SANDBOX_INCIDENT_NO_SCIENTIFIC_OUTPUT",
+  "runner": "experiments/run_case57_pst4_13tap_v4_spatial_closure_repair_v2.py",
+  "failure_stage": "Creation of the four-worker perspective-OBBT ProcessPoolExecutor",
+  "failure_type": "PermissionError",
+  "failure_message": "macOS sandbox denied os.sysconf(SC_SEM_NSEMS_MAX)",
+  "output_artifact_created": false,
+  "parallel_tasks_started": false,
+  "master_iterations": 0,
+  "scientific_information_revealed": false,
+  "retry": {
+    "command_changed": false,
+    "configuration_changed": false,
+    "execution_environment": "same frozen command outside the macOS filesystem/process sandbox",
+    "approval": "user-approved escalated execution"
+  }
+}
