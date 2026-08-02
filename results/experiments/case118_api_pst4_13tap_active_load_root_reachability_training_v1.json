@@ -1,0 +1,1679 @@
+{
+  "cartesian_tap_vectors_materialized": 0,
+  "checks": {
+    "both_order1_roots_strict": true,
+    "candidate_breadth_exceeds_failed_control": false,
+    "candidate_far_breadth": false,
+    "candidate_first_physical_early": false,
+    "candidate_material_polished_value": false,
+    "candidate_physical_breadth": false,
+    "cartesian_domain_not_materialized": true,
+    "worker_failures_zero": true,
+    "zero_direct_tap_cost": true
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "execution_amendment": "experiments/case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v2.json",
+  "execution_amendment_sha256": "cc0eff1f282809ffbb5202fb5c8f5c7a872b67205433c20c5c11ad1f1957e262",
+  "failed_m_reference": {
+    "path": "results/experiments/case118_api_pst4_13tap_active_load_m_training_v1.json",
+    "sha256": "85abc4d0a978c171996d22ba2d04fdb2f3fae1759d3d93488bc04b8da5168c95",
+    "status": "PARTIAL_NO_GO"
+  },
+  "information_firewall": {
+    "B1_or_B2_truth_may_enter_future_m": false,
+    "cartesian_tap_domain_materialized": false,
+    "diagnostic_may_compare_candidate_and_control_feasible_breadth": true,
+    "diagnostic_may_read_prior_training_ac_states_for_warm_start": true,
+    "diagnostic_taps_objectives_bounds_states_cuts_or_duals_may_enter_future_m": false,
+    "future_m_may_receive_only_case_alpha_domain_and_placement": true,
+    "scope": "TRAINING_CASE_SELECTION_ONLY",
+    "sealed_alpha0p72_holdout_remains_closed": true
+  },
+  "master_logical_solve_count": 40,
+  "original_ac_call_count": 40,
+  "preregistration": "experiments/case118_api_pst4_13tap_active_load_root_reachability_preregistration.json",
+  "preregistration_sha256": "ea3d6bddea84e2a734e97fe27ef22a3dc2cf120e01e503c8ee8c83a46ce701f1",
+  "profile_records": [
+    {
+      "alpha": 0.6,
+      "best_polished_improvement_over_zero": null,
+      "best_polished_objective": null,
+      "best_polished_tap": null,
+      "first_physical_rank": null,
+      "physical_candidate_count": 0,
+      "physical_candidate_fraction": 0.0,
+      "physical_far_candidate_count": 0,
+      "physical_far_ranked_taps": [],
+      "physical_ranked_taps": [],
+      "polish_rows": [],
+      "polish_selection": [],
+      "ranked_candidate_count": 20,
+      "root": {
+        "alpha": 0.6,
+        "anchor_count": 53,
+        "cut_count": 53,
+        "floor_value": 140223.5696652458,
+        "max_anchor_dual_dominance_relative": -1.0002550931550661e-08,
+        "max_dual_objective_gap": 0.0018178333702962846,
+        "max_dual_relative_gap": 1.2724840446390388e-08,
+        "ranked_taps": [
+          [
+            -6,
+            -5,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -6,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -4,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -3,
+            6,
+            -6
+          ],
+          [
+            -6,
+            6,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -2,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -1,
+            6,
+            -6
+          ],
+          [
+            -6,
+            0,
+            6,
+            -6
+          ],
+          [
+            -6,
+            1,
+            6,
+            -6
+          ],
+          [
+            -6,
+            2,
+            6,
+            -6
+          ],
+          [
+            -6,
+            3,
+            6,
+            -6
+          ],
+          [
+            -6,
+            4,
+            6,
+            -6
+          ],
+          [
+            -6,
+            5,
+            6,
+            -6
+          ],
+          [
+            -6,
+            0,
+            6,
+            -5
+          ],
+          [
+            -6,
+            -1,
+            6,
+            -5
+          ],
+          [
+            -6,
+            1,
+            6,
+            -5
+          ],
+          [
+            -6,
+            -2,
+            6,
+            -5
+          ],
+          [
+            -6,
+            2,
+            6,
+            -5
+          ],
+          [
+            -6,
+            -3,
+            6,
+            -5
+          ],
+          [
+            -6,
+            3,
+            6,
+            -5
+          ]
+        ],
+        "scale_rejected_cut_count": 0,
+        "selector_block_sizes": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "selector_width": 52,
+        "status": "SOLVER_WARNING",
+        "strict_root_pass": true,
+        "wall_seconds": 153.83016195800155
+      },
+      "screening_rows": [
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 69841.78788032231,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-5_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.006367921829224,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -5,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 75853.41077068614,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-6_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00758385658264,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -6,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 74627.50234905569,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-4_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.0054931640625,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -4,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 74028.54345707386,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-3_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00385284423828,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -3,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 72092.94485898846,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_6_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.003937005996704,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            6,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 72080.54816748344,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-2_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.02821898460388,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -2,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 74700.57550782859,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-1_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.005393981933594,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -1,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 71175.84518325052,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_0_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.003170013427734,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            0,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 74942.79509718542,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_1_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00928592681885,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            1,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 73883.26630929188,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_2_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00396704673767,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            2,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 72331.12624699995,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_3_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00211000442505,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            3,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 70480.98557293665,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_4_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00465703010559,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            4,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 73477.83207175619,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_5_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00206518173218,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            5,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 71227.35290066549,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_0_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00472283363342,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            0,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 71676.80088255578,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-1_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00226902961731,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -1,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 76550.74716303466,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_1_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.003077030181885,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            1,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 73865.59532650045,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-2_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.003828048706055,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -2,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 72343.3575549984,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_2_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00361394882202,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            2,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 75348.40378930772,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_-3_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.003039836883545,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -3,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.6,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 70249.70283654027,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.60_feasibility_-6_3_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00274610519409,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            3,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      ],
+      "zero_original_ac_objective": 158234.2208102716
+    },
+    {
+      "alpha": 0.7,
+      "best_polished_improvement_over_zero": null,
+      "best_polished_objective": null,
+      "best_polished_tap": null,
+      "first_physical_rank": null,
+      "physical_candidate_count": 0,
+      "physical_candidate_fraction": 0.0,
+      "physical_far_candidate_count": 0,
+      "physical_far_ranked_taps": [],
+      "physical_ranked_taps": [],
+      "polish_rows": [],
+      "polish_selection": [],
+      "ranked_candidate_count": 20,
+      "root": {
+        "alpha": 0.7,
+        "anchor_count": 53,
+        "cut_count": 53,
+        "floor_value": 149264.92813575358,
+        "max_anchor_dual_dominance_relative": -1.0004177142243432e-08,
+        "max_dual_objective_gap": 0.06501620009657927,
+        "max_dual_relative_gap": 4.2365094068555356e-07,
+        "ranked_taps": [
+          [
+            -6,
+            0,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -1,
+            6,
+            -6
+          ],
+          [
+            -6,
+            1,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -2,
+            6,
+            -6
+          ],
+          [
+            -6,
+            2,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -3,
+            6,
+            -6
+          ],
+          [
+            -6,
+            3,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -4,
+            6,
+            -6
+          ],
+          [
+            -6,
+            4,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -5,
+            6,
+            -6
+          ],
+          [
+            -6,
+            5,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -6,
+            6,
+            -6
+          ],
+          [
+            -6,
+            6,
+            6,
+            -6
+          ],
+          [
+            -6,
+            -4,
+            6,
+            -5
+          ],
+          [
+            -6,
+            -5,
+            6,
+            -5
+          ],
+          [
+            -6,
+            5,
+            6,
+            -5
+          ],
+          [
+            -6,
+            -6,
+            6,
+            -5
+          ],
+          [
+            -6,
+            0,
+            6,
+            -5
+          ],
+          [
+            -6,
+            -1,
+            6,
+            -5
+          ],
+          [
+            -6,
+            1,
+            6,
+            -5
+          ]
+        ],
+        "scale_rejected_cut_count": 0,
+        "selector_block_sizes": [
+          13,
+          13,
+          13,
+          13
+        ],
+        "selector_width": 52,
+        "status": "SOLVER_WARNING",
+        "strict_root_pass": true,
+        "wall_seconds": 219.1339680829551
+      },
+      "screening_rows": [
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 82324.8475396589,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_0_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00275802612305,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            0,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 83333.20407915949,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-1_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00114893913269,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -1,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 81396.95500800142,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_1_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00196599960327,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            1,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 79007.46525898883,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-2_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00416302680969,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -2,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 81774.48669761878,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_2_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00545883178711,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            2,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 79839.2540266533,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-3_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.006816148757935,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -3,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 77042.70621089464,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_3_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.01193308830261,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            3,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 79304.83150451598,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-4_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00325298309326,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -4,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 75501.35579499343,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_4_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.0025999546051,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            4,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 84113.20805398232,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-5_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00380802154541,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -5,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 77918.63936503182,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_5_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00306296348572,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            5,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 78688.78971067892,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-6_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00498604774475,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -6,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 81768.70829336932,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_6_6_-6",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.001983880996704,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            6,
+            6,
+            -6
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 77896.64302897446,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-4_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00214099884033,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -4,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 80176.40048419248,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-5_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.002254009246826,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -5,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 80873.90476018758,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_5_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00180792808533,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            5,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 77565.58506072842,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-6_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00511598587036,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -6,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 81129.9967792877,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_0_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00605297088623,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            0,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 84326.95752132285,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_-1_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.0055468082428,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            -1,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        },
+        {
+          "alpha": 0.7,
+          "branch_from_mva": [],
+          "branch_to_mva": [],
+          "lower_bound": 76533.00765109182,
+          "max_limit_violation": null,
+          "max_power_balance_residual_mva": null,
+          "objective": null,
+          "pg_mw": [],
+          "physical_status": "PARTIAL",
+          "profile_name": "alpha_0.70_feasibility_-6_1_6_-5",
+          "pst_branch_indices": [
+            36,
+            50,
+            76,
+            154
+          ],
+          "qg_mvar": [],
+          "relative_gap": null,
+          "runtime_seconds": 60.00408101081848,
+          "solver_status": "GUROBI_STATUS_9",
+          "stage": "feasibility",
+          "tap_vector": [
+            -6,
+            1,
+            6,
+            -5
+          ],
+          "va_deg": [],
+          "vm": [],
+          "worker_error": null
+        }
+      ],
+      "zero_original_ac_objective": 177196.38661018002
+    }
+  ],
+  "pst_branch_indices": [
+    36,
+    50,
+    76,
+    154
+  ],
+  "research_question": "After the alpha=0.70 pure-V4 M failure spent 17 of 19 visited taps on infeasibility no-goods, does the already AC-admitted and strict-root alpha=0.60 profile expose a materially broader, economically useful feasible basin among the unchanged production order-one root-master candidates?",
+  "root_call_count": 2,
+  "schema_version": "case118_api_pst4_13tap_active_load_root_reachability_training_v1",
+  "screen_result": "NO_GO",
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "tap_domain": {
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0,
+    "pst_count": 4,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "wall_seconds": 977.7667445829138,
+  "worker_failure_count": 0
+}
