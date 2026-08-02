@@ -1,0 +1,29 @@
+{
+  "schema_version": "four_cycle_v2_holdout_scenarios_sealed_v1",
+  "status": "SEALED_BEFORE_ANY_V2_AC",
+  "role": "TEST",
+  "base_case": "four_cycle_pst13_complete_recourse_v2",
+  "bus_ids": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "power_factor_convention": "same multiplier for active and reactive load at each bus",
+  "scenario_names": [
+    "holdout_balanced_cross",
+    "holdout_reverse_cross",
+    "holdout_tail_cross"
+  ],
+  "bus_load_multiplier_rows": [
+    [1.0, 1.0, 0.96, 1.0, 1.04, 1.0, 0.98, 1.0, 1.02],
+    [1.0, 1.0, 1.03, 1.0, 0.97, 1.0, 1.04, 1.0, 0.96],
+    [1.0, 1.0, 1.0, 1.0, 1.02, 1.0, 0.96, 1.0, 1.02]
+  ],
+  "nominal_probabilities": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333334
+  ],
+  "aggregate_active_load_multiplier_each": 1.0,
+  "maximum_loop_load_mw": 468.0,
+  "minimum_loop_load_mw": 432.0,
+  "sealed_use_rule": "Do not solve, inspect outcomes, tune against, or expose these scenarios to M until the future M artifact and its selected tap are frozen and committed.",
+  "permitted_post_M_use": "Independent original-AC and strict/integrated certificate evaluation with architecture-only transfer",
+  "forbidden_use": "No holdout tap, objective, AC state, cut or dual row may enter M"
+}

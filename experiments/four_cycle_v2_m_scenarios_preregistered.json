@@ -1,0 +1,28 @@
+{
+  "schema_version": "four_cycle_v2_m_scenarios_preregistered_v1",
+  "status": "FROZEN_BEFORE_ANY_V2_AC",
+  "role": "TRAIN",
+  "base_case": "four_cycle_pst13_complete_recourse_v2",
+  "bus_ids": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "power_factor_convention": "same multiplier for active and reactive load at each bus",
+  "scenario_names": [
+    "train_shift_13",
+    "train_shift_24",
+    "train_shift_12"
+  ],
+  "bus_load_multiplier_rows": [
+    [1.0, 1.0, 0.95, 1.0, 1.0, 1.0, 1.05, 1.0, 1.0],
+    [1.0, 1.0, 1.0, 1.0, 1.05, 1.0, 1.0, 1.0, 0.95],
+    [1.0, 1.0, 1.05, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0]
+  ],
+  "nominal_probabilities": [
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333334
+  ],
+  "aggregate_active_load_multiplier_each": 1.0,
+  "maximum_loop_load_mw": 472.5,
+  "minimum_loop_load_mw": 427.5,
+  "permitted_use": "Future separately preregistered pure-V4 M and its training-only certificates",
+  "forbidden_use": "No tap, objective, AC state, cut, dual row or Cartesian truth may be added to this manifest"
+}
