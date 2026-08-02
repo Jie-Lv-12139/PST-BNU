@@ -38,6 +38,9 @@ from .parametric_obbt import ParametricOBBTCut
 
 
 LEAF_CUT_MAX_WALL_SECONDS = 10.0
+# A certified-infeasible leaf needs both a complete-recourse row and a
+# feasibility row. Give those two solves the same per-cut allowance.
+LEAF_INFEASIBLE_CUT_MAX_WALL_SECONDS = 2.0 * LEAF_CUT_MAX_WALL_SECONDS
 LEAF_DUAL_ABSOLUTE_GAP_TOLERANCE = 1e-4
 LEAF_DUAL_RELATIVE_GAP_TOLERANCE = 1e-6
 LEAF_DUAL_REFINEMENT_PROFILES = (
@@ -503,18 +506,23 @@ def solve_matpower_leaf_parametric_bundle(
             break
         attempted += 1
         leaf_start = time.perf_counter()
+        fixed_node_infeasible = (
+            leaf.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES
+        )
+        leaf_wall_cap = (
+            LEAF_INFEASIBLE_CUT_MAX_WALL_SECONDS
+            if fixed_node_infeasible
+            else LEAF_CUT_MAX_WALL_SECONDS
+        )
         solve_limit = (
-            LEAF_CUT_MAX_WALL_SECONDS
+            leaf_wall_cap
             if remaining is None
-            else min(LEAF_CUT_MAX_WALL_SECONDS, remaining)
+            else min(leaf_wall_cap, remaining)
         )
         leaf_deadline = time.perf_counter() + solve_limit
         cycle_mccormick = (
             tuple(leaf.cycle_mccormick_cuts)
             + tuple(leaf.cycle_discretized_mccormick_cuts)
-        )
-        fixed_node_infeasible = (
-            leaf.node.solver_status in CERTIFIED_INFEASIBLE_STATUSES
         )
         local_parametric_obbt = None
         leaf_parametric_obbt_cuts = tuple(parametric_obbt_cuts)
