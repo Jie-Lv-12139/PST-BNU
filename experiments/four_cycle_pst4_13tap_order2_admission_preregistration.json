@@ -1,0 +1,133 @@
+{
+  "schema_version": "four_cycle_pst4_13tap_order2_admission_preregistration_v1",
+  "status": "FROZEN_BEFORE_ORDER2_ADMISSION",
+  "registered_at": "2026-08-02T17:43:36+08:00",
+  "research_question": "Does the existing pure-V4 order-two perspective hierarchy repair the order-one cross-tap ranking failure on the unchanged four-independent-cycle benchmark strongly enough to authorize a solver-backed Kocuk-Luo M run?",
+  "scientific_rationale": {
+    "frozen_physics": "Network topology, all electrical parameters, generator data, load, PST placement and the 13-position zero-cost domain are identical to the frozen order-one admission.",
+    "observed_order1_boundary": "The registered order-one run found the intended +5 all-PST mechanism with 55.64 percent improvement, a strict 53-cut root and 20 of 20 physical root candidates, but its best first-20 master candidate remained 27.14 percent above the root floor.",
+    "single_change": "Increase only the already implemented factorized perspective anchor interaction order from one to two. This produces 1067 solver-backed SOCP dual cuts and remains inside pure V4; no hybrid master, fallback selector, B2 floor, truth cut or engineering surrogate is introduced.",
+    "why_order2": "The failure is cut migration across four selector blocks, not AC feasibility or absence of value. Pairwise product-simplex anchors are the registered theoretical strengthening for this failure mode.",
+    "removed_irrelevant_order1_gates": "Whole-domain feasibility and a five-percent +5 versus +6 separation are not requirements of the formal research question. The order-two gate instead requires exact rediscovery of the registered training optimum, material benefit and a root width no larger than two percent.",
+    "claim_limit": "Training-only architecture admission. Prior truth is used only after root ranking to score the gate and may not enter the root master or any future M."
+  },
+  "network_design": {
+    "name": "four_cycle_pst13_load_450.0",
+    "dataset_version": "ANALYTIC_FOUR_CYCLE_V1",
+    "load_mw_per_loop": 450.0,
+    "cycle_rank": 4,
+    "cycle_projection_rank": 4,
+    "pst_branch_indices": [0, 3, 6, 9],
+    "physics_changed_from_order1_admission": false
+  },
+  "tap_domain": {
+    "pst_count": 4,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "prior_training": {
+    "path": "results/experiments/four_cycle_pst4_13tap_admission_training_v1.json",
+    "sha256": "b3e40808ac9785d53b88d0eb002f201d143b5379ca8c54bc8dfc0c9dd57b8fd6",
+    "allowed_use": "Score independently generated order-two root candidates after ranking only",
+    "forbidden_use": "No tap, objective, lower bound, AC state, cut or dual row may enter the root model or future M"
+  },
+  "root_order_stage": {
+    "solver": "CLARABEL perspective SOCP and HiGHS persistent factorized master",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 2,
+    "expected_anchor_count": 1067,
+    "expected_cut_count": 1067,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": -1e-08,
+    "ranked_tap_count": 20,
+    "ranking_excludes_zero": true,
+    "minimum_far_tap_index": 4,
+    "prior_training_tap_objective_state_cut_or_dual_injected": false
+  },
+  "original_ac_stage": {
+    "solver": "Gurobi direct nonconvex fixed-tap original AC",
+    "threads": 4,
+    "time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 1e-06,
+    "maximum_fixed_tap_calls": 20
+  },
+  "decision_gate": {
+    "registered_target": [5, 5, 5, 5],
+    "minimum_far_tap_index": 4,
+    "minimum_relative_improvement": 0.50,
+    "minimum_physical_root_candidate_count": 18,
+    "minimum_physical_far_root_candidate_count": 12,
+    "maximum_registered_target_rank": 10,
+    "maximum_target_objective_relative_deviation": 0.005,
+    "maximum_initial_root_gap": 0.02,
+    "best_root_candidate_must_match_registered_target": true,
+    "go": "Authorize a separately frozen factor-only pure-V4 Kocuk-Luo M run that receives only the network builder, load, placement, domain and solver configuration.",
+    "no_go": "Freeze order two as PARTIAL and do not run M, a truth comparator, holdout or finalizer on this benchmark."
+  },
+  "information_firewall": {
+    "scope": "TRAINING_ORDER2_ADMISSION_ONLY",
+    "cartesian_tap_domain_materialized": false,
+    "prior_truth_available_to_root_model": false,
+    "prior_truth_used_only_after_candidate_ranking": true,
+    "training_tap_objective_bound_AC_state_cut_or_dual_may_enter_future_M": false,
+    "future_M_may_receive_only_network_builder_load_placement_domain_and_frozen_solver_configuration": true,
+    "B1_or_B2_truth_may_enter_future_M": false,
+    "formal_holdout_created": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_four_cycle_pst4_13tap_order2_admission.py",
+      "sha256": "aba9c0bf52fb71108d01e1400591699988a35c8862ac21bf7209f170f908ba1b"
+    },
+    {
+      "path": "experiments/four_cycle_pst13_support.py",
+      "sha256": "a0bc5dbc4149c97e2e66a967483be8161f7efecd2c954f7b64b22c0ebbcd4873"
+    },
+    {
+      "path": "experiments/run_four_cycle_pst4_13tap_admission.py",
+      "sha256": "6af9229b4b0cc2a1b0acbb4cb4eda89432a4a16e34bd064fce06cc166bf28ddf"
+    },
+    {
+      "path": "results/experiments/four_cycle_pst4_13tap_admission_training_v1.json",
+      "sha256": "b3e40808ac9785d53b88d0eb002f201d143b5379ca8c54bc8dfc0c9dd57b8fd6"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_anchors.py",
+      "sha256": "045a31864f3b9ec319443792be781a403e1ff7336ac44e243000ea5f3e5b7aa3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective_solver.py",
+      "sha256": "50e08c1ec95873fb7e991f396298b2d0ae10318ffc00c6ec5762bccd2e689f1b"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_four_cycle_pst4_13tap_order2_admission.py",
+    "sha256": "aba9c0bf52fb71108d01e1400591699988a35c8862ac21bf7209f170f908ba1b"
+  },
+  "output": "results/experiments/four_cycle_pst4_13tap_order2_admission_training_v1.json"
+}
