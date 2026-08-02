@@ -1,0 +1,145 @@
+{
+  "best_root_improvement_over_zero": null,
+  "best_root_objective": null,
+  "best_root_rank": null,
+  "best_root_tap": null,
+  "cartesian_tap_vectors_materialized": 0,
+  "checks": {
+    "best_root_candidate_matches_target": false,
+    "cartesian_domain_not_materialized": true,
+    "clarabel_recovery_complete": false,
+    "material_far_value_discovered": false,
+    "order2_root_width": false,
+    "registered_target_discovered": false,
+    "registered_target_reproduced": false,
+    "root_far_breadth": false,
+    "root_first_candidate_physical": false,
+    "root_physical_breadth": false,
+    "strict_order2_root": false,
+    "zero_direct_tap_cost": true
+  },
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "fixed_tap_ac_call_count": 0,
+  "information_firewall": {
+    "B1_or_B2_truth_may_enter_future_M": false,
+    "cartesian_tap_domain_materialized": false,
+    "formal_holdout_created": false,
+    "future_M_may_receive_only_network_builder_load_placement_domain_and_frozen_solver_configuration": true,
+    "prior_truth_available_to_root_model": false,
+    "prior_truth_used_only_after_candidate_ranking": true,
+    "scope": "TRAINING_ORDER2_ADMISSION_ONLY",
+    "training_tap_objective_bound_AC_state_cut_or_dual_may_enter_future_M": false
+  },
+  "initial_root_gap_against_best_root_ac": null,
+  "network_design": {
+    "cycle_projection_rank": 4,
+    "cycle_rank": 4,
+    "dataset_version": "ANALYTIC_FOUR_CYCLE_V1",
+    "load_mw_per_loop": 450.0,
+    "name": "four_cycle_pst13_load_450.0",
+    "physics_changed_from_order1_admission": false,
+    "pst_branch_indices": [
+      0,
+      3,
+      6,
+      9
+    ]
+  },
+  "numerical_incident": {
+    "path": "experiments/four_cycle_pst4_13tap_order2_admission_numerical_incident_v1.json",
+    "sha256": "01b7ade2f69e215c08c00041409c4b10cf94d3388f72b2b415a5a62c6e21db19"
+  },
+  "order2_root": {
+    "anchor_count": 1067,
+    "cut_count": 750,
+    "floor_status": "NUMERICAL_RECOVERY_EXHAUSTED",
+    "floor_value": null,
+    "max_anchor_dual_dominance_relative": null,
+    "max_dual_objective_gap": null,
+    "max_dual_relative_gap": null,
+    "profile_attempt_counts": {
+      "balanced_equilibration": 23,
+      "default": 751,
+      "wide_equilibration": 2
+    },
+    "profile_success_counts": {
+      "balanced_equilibration": 21,
+      "default": 728,
+      "wide_equilibration": 1
+    },
+    "ranked_taps": [],
+    "recovered_anchor_count": 22,
+    "recovery_failures": [
+      {
+        "anchor_index": 750,
+        "last_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+      }
+    ],
+    "scale_rejected_cut_count": null,
+    "selector_block_sizes": [
+      13,
+      13,
+      13,
+      13
+    ],
+    "selector_width": 52,
+    "strict_root_pass": false,
+    "wall_seconds": 213.4278572080657
+  },
+  "physical_far_root_candidate_count": 0,
+  "physical_root_candidate_count": 0,
+  "preregistration": "experiments/four_cycle_pst4_13tap_order2_admission_v2_preregistration.json",
+  "preregistration_sha256": "9986ef3c37b46576fae9c090a7142194ac9cfdbeee0ca91e3719ddbcddba4215",
+  "prior_training": {
+    "allowed_use": "Score independently generated order-two root candidates after ranking only",
+    "forbidden_use": "No tap, objective, lower bound, AC state, cut or dual row may enter the root model or future M",
+    "path": "results/experiments/four_cycle_pst4_13tap_admission_training_v1.json",
+    "sha256": "b3e40808ac9785d53b88d0eb002f201d143b5379ca8c54bc8dfc0c9dd57b8fd6"
+  },
+  "registered_target": [
+    5,
+    5,
+    5,
+    5
+  ],
+  "registered_target_objective": 28225.89496884663,
+  "registered_target_objective_relative_deviation": null,
+  "registered_target_rank": null,
+  "registered_target_root_objective": null,
+  "registered_zero_objective": 63630.09884306208,
+  "root_call_count": 1,
+  "root_ranked_ac_rows": [],
+  "schema_version": "four_cycle_pst4_13tap_order2_admission_training_v2",
+  "screen_result": "NO_GO",
+  "status": "PARTIAL_TRAINING_ONLY_NOT_CLOSURE",
+  "tap_domain": {
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0,
+    "positions_per_pst": 13,
+    "pst_count": 4,
+    "range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "selector_binary_count": 52,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "step_degrees": 2.5,
+    "tap_values": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "wall_seconds": 213.42935624998063
+}
