@@ -1,0 +1,21 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_m_training_execution_incident_v1",
+  "status": "RECORDED_PRE_SOLVER_CONFIGURATION_REJECTION",
+  "preregistration_path": "experiments/case118_api_pst4_13tap_active_load_m_training_preregistration.json",
+  "preregistration_sha256": "2f01fad356e6f513bb136256e000d0a04efa863a436bc072dcf9efc3f3c6b48b",
+  "original_runner_path": "experiments/run_case118_api_pst4_13tap_active_load_m_training.py",
+  "original_runner_sha256": "60ef783920b9e5ac6583bf22ee7dfec394c4a453f1fe541ec06aaf313f4e26bf",
+  "failure_stage": "run_pglib_publication_benchmark resource-profile validation before root, OBBT, master, oracle, spatial tree, or AC solve",
+  "failure_type": "ValueError",
+  "failure_message": "comparison core budget cannot be combined with explicit Luo worker/backend/thread overrides",
+  "solver_calls_started": 0,
+  "master_calls_started": 0,
+  "fixed_tap_oracle_calls_started": 0,
+  "spatial_nodes_started": 0,
+  "result_artifact_created": false,
+  "scientific_information_revealed": false,
+  "correction_scope": "Remove only the three redundant explicit scenario_parallel_workers, scenario_parallel_backend, and ac_solver_threads_per_worker call arguments. Keep comparison_core_budget=4, which deterministically derives the preregistered one-worker four-thread resource profile.",
+  "algorithm_change": false,
+  "solver_architecture_change": false,
+  "case_or_gate_change": false
+}

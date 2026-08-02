@@ -22,6 +22,11 @@ PREREGISTRATION = (
     / "experiments"
     / "case118_api_pst4_13tap_active_load_m_training_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments"
+    / "case118_api_pst4_13tap_active_load_m_training_execution_amendment_v1.json"
+)
 OUTPUT = (
     ROOT
     / "results"
@@ -34,11 +39,20 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _load_protocol() -> tuple[dict[str, object], str]:
+def _load_protocol() -> tuple[dict[str, object], str, str]:
     raw = PREREGISTRATION.read_bytes()
     registration = json.loads(raw.decode("utf-8"))
     if registration["status"] != "FROZEN_BEFORE_TRAINING_M":
         raise ValueError("case118 active-load M protocol is not frozen")
+    registration_sha = hashlib.sha256(raw).hexdigest()
+    amendment_raw = AMENDMENT.read_bytes()
+    amendment = json.loads(amendment_raw.decode("utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_RESOURCE_CORRECTED_EXECUTION":
+        raise ValueError("case118 active-load M amendment is not frozen")
+    if amendment["preregistration_sha256"] != registration_sha:
+        raise ValueError("case118 active-load M preregistration drifted")
+    if _sha256(ROOT / amendment["incident_path"]) != amendment["incident_sha256"]:
+        raise ValueError("case118 active-load M incident record drifted")
     for item in registration["source_freeze"]:
         path = ROOT / item["path"]
         if _sha256(path) != item["sha256"]:
@@ -47,9 +61,13 @@ def _load_protocol() -> tuple[dict[str, object], str]:
         path = ROOT / item["path"]
         if _sha256(path) != item["sha256"]:
             raise ValueError(f"case118 M selection provenance drifted: {path}")
-    if _sha256(Path(__file__)) != registration["runner"]["sha256"]:
+    if _sha256(Path(__file__)) != amendment["corrected_runner_sha256"]:
         raise ValueError("case118 active-load M runner drifted")
-    return registration, hashlib.sha256(raw).hexdigest()
+    return (
+        registration,
+        registration_sha,
+        hashlib.sha256(amendment_raw).hexdigest(),
+    )
 
 
 def _post_run_external_audit(registration, row):
@@ -122,7 +140,7 @@ def _render(record, benchmark_report):
 def main() -> int:
     if OUTPUT.exists():
         raise FileExistsError("refusing to overwrite case118 active-load M result")
-    registration, registration_sha = _load_protocol()
+    registration, registration_sha, amendment_sha = _load_protocol()
     profile = registration["factor_only_profile"]
     alpha = float(profile["alpha"])
     branches = tuple(int(value) for value in profile["pst_branch_indices"])
@@ -165,9 +183,6 @@ def main() -> int:
         luo_max_wall_seconds=float(config["luo_max_wall_seconds"]),
         luo_relative_gap_tolerance=float(config["luo_relative_gap_tolerance"]),
         oracle_ac_time_limit_seconds=float(config["oracle_ac_time_limit_seconds"]),
-        scenario_parallel_workers=int(config["scenario_parallel_workers"]),
-        scenario_parallel_backend=str(config["scenario_parallel_backend"]),
-        ac_solver_threads_per_worker=int(config["ac_solver_threads_per_worker"]),
         obbt_solver_name=str(config["ordinary_obbt_solver"]),
         obbt_solver_threads=int(config["ordinary_obbt_threads"]),
         perspective_obbt_wall_fraction=float(
@@ -199,6 +214,7 @@ def main() -> int:
         run_configuration={
             "claim_scope": registration["claim_scope"],
             "preregistration_sha256": registration_sha,
+            "execution_amendment_sha256": amendment_sha,
             "scenario_role": "TRAIN",
             "factor_only_alpha": f"{alpha:.12g}",
             "candidate_placement": str(list(branches)),
@@ -280,6 +296,8 @@ def main() -> int:
         "information_firewall": registration["information_firewall"],
         "preregistration": str(PREREGISTRATION.relative_to(ROOT)),
         "preregistration_sha256": registration_sha,
+        "execution_amendment": str(AMENDMENT.relative_to(ROOT)),
+        "execution_amendment_sha256": amendment_sha,
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
