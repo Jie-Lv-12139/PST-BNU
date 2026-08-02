@@ -1,0 +1,44 @@
+{
+  "checks": {
+    "certified_gap_at_most_two_percent": false,
+    "complete_leaf_dual_coverage": false,
+    "factorized_non_enumeration": true,
+    "finite_ordered_interval": true,
+    "frozen_case_and_domain": true,
+    "integrated_kocuk_luo": true,
+    "method_M_only": true,
+    "original_ac_physical": true,
+    "reference_transfer_complete": true,
+    "row_status_pass": false,
+    "scenario_workers_complete": true,
+    "spatial_branching_certificate": true,
+    "strict_luo": true,
+    "zero_direct_tap_cost": true
+  },
+  "claim_boundary": "This certificate covers the 57-bus, four-PST by 13-position, one-degree pure-V4 scale row only. It does not claim a nonzero case57 benefit or standard 2.5-degree realism for this row.",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "metrics": {
+    "branching_certificate_solved_nodes": 3,
+    "distinct_tap_fraction": 0.0015405623052414132,
+    "distinct_taps": 44,
+    "gap_percent": 2.9915760554566138,
+    "lower_bound": 36464.82464522596,
+    "master_iterations": 38,
+    "missing_dual_leaves": 1,
+    "spatial_nodes": 103,
+    "tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "upper_bound": 37589.3382888807,
+    "wall_seconds": 14777.212205332937
+  },
+  "preregistration": "experiments/case57_pst4_13tap_v4_spatial_closure_repair_audit_preregistration.json",
+  "preregistration_sha256": "f28ddf88d65159559e46c1091f682c454f5324ce992bb70f5675b379b10e8917",
+  "result": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-spatial-repair36000s-cert60-gap2pct-core4.json",
+  "result_sha256": "aa2ff2314a95dfe80eb2ea73761f0d72df72693184e81f0684fa216fab68f935",
+  "schema_version": "case57_pst4_13tap_v4_spatial_closure_repair_certificate_v1",
+  "status": "PARTIAL"
+}
