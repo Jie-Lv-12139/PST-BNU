@@ -1,0 +1,24 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v1",
+  "status": "FROZEN_BEFORE_NUMERIC_CORRECTED_EXECUTION",
+  "frozen_at": "2026-08-02T16:27:00+08:00",
+  "preregistration_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_preregistration.json",
+  "preregistration_sha256": "ea3d6bddea84e2a734e97fe27ef22a3dc2cf120e01e503c8ee8c83a46ce701f1",
+  "incident_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_execution_incident_v1.json",
+  "incident_sha256": "c6ae828bc4792066d7db98a9de99453cd9c29cb0f91f81981798bdf048a40693",
+  "corrected_runner_path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+  "corrected_runner_sha256": "6d5b1b6ade7fb8b937a1d8cba5633a88744f0f49119080720d45fb118f487dc4",
+  "correction": {
+    "scope": "NUMERIC_REPRESENTATION_ONLY",
+    "operation": "For each one-hot selector block b, set a'_bi=a_bi-min_i(a_bi) and c'=c+sum_b min_i(a_bi) before loading the cut eta >= c' + a' y into highspy.",
+    "identity": "For every product-simplex point, sum_i y_bi=1, so c' + sum_bi a'_bi y_bi = c + sum_bi a_bi y_bi exactly in real arithmetic.",
+    "cut_validity_changed": false,
+    "candidate_order_rule_changed": false,
+    "case_or_alpha_changed": false,
+    "tap_domain_or_cost_changed": false,
+    "AC_solver_or_budget_changed": false,
+    "decision_gate_changed": false,
+    "solver_architecture_changed": false
+  },
+  "execution_rule": "Run once with the corrected hash. Any later scientific or resource change requires a new preregistration; a second numeric incident must be recorded separately."
+}

@@ -37,6 +37,11 @@ PREREGISTRATION = (
     / "experiments"
     / "case118_api_pst4_13tap_active_load_root_reachability_preregistration.json"
 )
+AMENDMENT = (
+    ROOT
+    / "experiments"
+    / "case118_api_pst4_13tap_active_load_root_reachability_execution_amendment_v1.json"
+)
 OUTPUT = (
     ROOT
     / "results"
@@ -50,7 +55,7 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _load_registration() -> tuple[dict[str, object], str]:
+def _load_registration() -> tuple[dict[str, object], str, str]:
     raw = PREREGISTRATION.read_bytes()
     registration = json.loads(raw.decode("utf-8"))
     if registration["status"] != "FROZEN_BEFORE_TRAINING_DIAGNOSTIC":
@@ -59,9 +64,23 @@ def _load_registration() -> tuple[dict[str, object], str]:
         path = ROOT / item["path"]
         if _sha256(path) != item["sha256"]:
             raise ValueError(f"case118 reachability input drifted: {path}")
-    if _sha256(Path(__file__)) != registration["runner"]["sha256"]:
-        raise ValueError("case118 root-reachability runner drifted")
-    return registration, hashlib.sha256(raw).hexdigest()
+    registration_sha = hashlib.sha256(raw).hexdigest()
+    amendment_raw = AMENDMENT.read_bytes()
+    amendment = json.loads(amendment_raw.decode("utf-8"))
+    if amendment["status"] != "FROZEN_BEFORE_NUMERIC_CORRECTED_EXECUTION":
+        raise ValueError("case118 reachability amendment is not frozen")
+    if amendment["preregistration_sha256"] != registration_sha:
+        raise ValueError("case118 reachability preregistration drifted")
+    incident = ROOT / amendment["incident_path"]
+    if _sha256(incident) != amendment["incident_sha256"]:
+        raise ValueError("case118 reachability incident record drifted")
+    if _sha256(Path(__file__)) != amendment["corrected_runner_sha256"]:
+        raise ValueError("case118 corrected reachability runner drifted")
+    return (
+        registration,
+        registration_sha,
+        hashlib.sha256(amendment_raw).hexdigest(),
+    )
 
 
 def _dual_acceptable(cut) -> bool:
@@ -73,12 +92,31 @@ def _dual_acceptable(cut) -> bool:
     )
 
 
+def _canonical_selector_affine(cut, block_sizes):
+    coefficients = list(float(value) for value in cut.coefficients)
+    constant = float(cut.constant)
+    start = 0
+    for size in block_sizes:
+        stop = start + int(size)
+        shift = min(coefficients[start:stop])
+        constant += shift
+        for index in range(start, stop):
+            coefficients[index] -= shift
+        start = stop
+    return tuple(coefficients), constant
+
+
 def _master_cuts(floor, alpha: float) -> tuple[MatpowerMasterCut, ...]:
     scenario = f"case118_active_alpha_{alpha:.2f}_reachability"
-    return tuple(
-        MatpowerMasterCut(
-            coefficients=tuple(float(value) for value in cut.coefficients),
-            constant=float(cut.constant),
+    rows = []
+    for cut in floor.cuts:
+        coefficients, constant = _canonical_selector_affine(
+            cut,
+            floor.selector_block_sizes,
+        )
+        rows.append(MatpowerMasterCut(
+            coefficients=coefficients,
+            constant=constant,
             source="training_order1_perspective_root",
             selected_tap_vector=None,
             scenario_names=(scenario,),
@@ -87,9 +125,8 @@ def _master_cuts(floor, alpha: float) -> tuple[MatpowerMasterCut, ...]:
             max_cglp_certificate_residual=0.0,
             raw_dual_row_count=0,
             missing_dual_row_count=0,
-        )
-        for cut in floor.cuts
-    )
+        ))
+    return tuple(rows)
 
 
 def _rank_taps(study, floor, alpha: float, count: int):
@@ -272,7 +309,7 @@ def _polish_selection(ranked, rows_by_tap, maximum):
 
 
 def main() -> int:
-    registration, registration_sha = _load_registration()
+    registration, registration_sha, amendment_sha = _load_registration()
     if OUTPUT.exists():
         raise FileExistsError(f"refusing to overwrite reachability result: {OUTPUT}")
     alphas = tuple(float(value) for value in registration["alphas"])
@@ -445,6 +482,8 @@ def main() -> int:
         "research_question": registration["research_question"],
         "preregistration": str(PREREGISTRATION.relative_to(ROOT)),
         "preregistration_sha256": registration_sha,
+        "execution_amendment": str(AMENDMENT.relative_to(ROOT)),
+        "execution_amendment_sha256": amendment_sha,
         "pst_branch_indices": list(branches),
         "tap_domain": registration["tap_domain"],
         "profile_records": profile_records,

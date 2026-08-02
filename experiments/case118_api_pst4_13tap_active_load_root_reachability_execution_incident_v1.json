@@ -1,0 +1,22 @@
+{
+  "schema_version": "case118_api_pst4_13tap_active_load_root_reachability_execution_incident_v1",
+  "status": "RECORDED_PRE_AC_NUMERIC_REPRESENTATION_FAILURE",
+  "recorded_at": "2026-08-02T16:25:00+08:00",
+  "preregistration_path": "experiments/case118_api_pst4_13tap_active_load_root_reachability_preregistration.json",
+  "preregistration_sha256": "ea3d6bddea84e2a734e97fe27ef22a3dc2cf120e01e503c8ee8c83a46ce701f1",
+  "original_runner_path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+  "original_runner_sha256": "2df8ef29117f17a656bcd03146a28517d722ab23be397611ac293c013869e4ab",
+  "failure": {
+    "type": "Exception",
+    "message": "Error adding constraint to the model.",
+    "location": "FactorizedMasterWorkspace._append_new_cuts while adding the seventh alpha=0.60 plain-root cut to highspy",
+    "cause": "A selector block contained valid approximately 1e-9 coefficients. The highspy expression-to-row path rejected the small-coefficient warning as an add-row error even though every coefficient, constant, and floor was finite.",
+    "root_floor_completed": true,
+    "root_ranked_taps_created": 0,
+    "master_optimization_calls": 0,
+    "fixed_tap_ac_calls": 0,
+    "output_artifact_created": false
+  },
+  "scientific_effect": "No candidate tap, AC state, objective, bound, cut ranking, or decision-gate observation was produced. The preregistered scientific question, alphas, case, domain, ranking count, AC budgets, and acceptance gate remain unchanged.",
+  "permitted_correction": "Apply an exact product-simplex affine canonicalization to every root cut before passing it to highspy: subtract each selector block minimum from that block and add the same minimum to the constant. Because each block sums to one, the cut value is algebraically unchanged for every feasible master point."
+}
