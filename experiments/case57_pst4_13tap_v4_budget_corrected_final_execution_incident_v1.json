@@ -1,0 +1,54 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_budget_corrected_final_execution_incident_v1",
+  "status": "FROZEN_EXECUTION_FAILURE_NO_RESULT",
+  "recorded_at": "2026-08-03T23:16:31+08:00",
+  "preregistration": {
+    "path": "experiments/case57_pst4_13tap_v4_budget_corrected_final_preregistration.json",
+    "sha256": "1ac3d7c09549e447dc8961c1d1fe5bc41e7be56026b7b32ee3386d097039889d"
+  },
+  "runner": {
+    "path": "experiments/run_case57_pst4_13tap_v4_budget_corrected_final.py",
+    "sha256": "cf031ee7b91e00798b4b78b19f5de98408ab29576ede24046c16df60c826b0bb"
+  },
+  "command": "PYTHONPATH=src:experiments .venv/bin/python experiments/run_case57_pst4_13tap_v4_budget_corrected_final.py",
+  "execution": {
+    "started_at_approx": "2026-08-02T22:56:00+08:00",
+    "failed_at_approx": "2026-08-03T23:10:00+08:00",
+    "elapsed_seconds_approx": 87240.0,
+    "exit_code": 1,
+    "result_json_created": false,
+    "result_report_created": false,
+    "formal_audit_run": false
+  },
+  "failure": {
+    "exception_type": "TypeError",
+    "exception_message": "Wrong number or type of arguments for overloaded function 'IntIntMap___setitem__'",
+    "top_project_frame": "src/pst_decomp/ring_cycle_mccormick.py:419 in separate_ring_cycle_mccormick_cuts",
+    "cvxpy_frame": "cvxpy/cvxcore/python/cppbackend.py:46 in build_matrix",
+    "cvxpy_version": "1.9.2",
+    "phase": "Kocuk spatial node cycle-McCormick separation during a Luo main-loop oracle",
+    "not_a_physical_or_convergence_result": true
+  },
+  "root_cause_evidence": {
+    "cvxpy_global_id_counter": "cvxpy.lin_ops.lin_utils.ID_COUNTER is monotonically incremented for variables, parameters, constraints and atoms in the long-lived process.",
+    "cpp_map_key_type": "cvxpy cvxcore IntIntMap uses signed C++ int keys.",
+    "independent_reproduction_command": ".venv/bin/python -c 'from cvxpy.cvxcore.python import cvxcore; m=cvxcore.IntIntMap(); m[2147483648]=0'",
+    "independent_reproduction": "The command reproduces the identical TypeError at the first value above signed 32-bit range.",
+    "diagnosis": "Repeated CVXPY model construction in one process exhausted the signed 32-bit canonicalizer ID range. The failed run is therefore an execution-lifecycle failure, not evidence that the preregistered mathematical gap or certificate gates failed."
+  },
+  "claim_boundary": {
+    "result_status": "NO_RESULT",
+    "may_not_claim": [
+      "PARTIAL numerical closure",
+      "a final lower or upper bound",
+      "a final tap vector",
+      "a failed strict Luo or integrated Kocuk-Luo gate",
+      "case57 four-PST by 13-position closure"
+    ]
+  },
+  "retry_condition": {
+    "required": "A tested process-lifecycle or non-C++-canonicalization fix that prevents CVXPY ID overflow without changing any mathematical model, solver, cut, tolerance, physics, or master information.",
+    "no_resume_from_failed_process": true,
+    "fresh_run_required": true
+  }
+}
