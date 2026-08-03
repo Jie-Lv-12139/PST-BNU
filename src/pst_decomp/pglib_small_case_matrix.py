@@ -632,6 +632,7 @@ def run_named_publication_matrix(
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: str = "auto",
+    scenario_worker_max_tasks_per_child: int | None = None,
     ac_solver_threads_per_worker: int = 1,
     obbt_solver_name: str = "CLARABEL",
     obbt_solver_threads: int = 1,
@@ -734,6 +735,9 @@ def run_named_publication_matrix(
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
         scenario_parallel_backend=scenario_parallel_backend,
+        scenario_worker_max_tasks_per_child=(
+            scenario_worker_max_tasks_per_child
+        ),
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
         obbt_solver_name=obbt_solver_name,
         obbt_solver_threads=obbt_solver_threads,
@@ -788,6 +792,9 @@ def run_named_publication_matrix(
         oracle_ac_time_limit_seconds=oracle_ac_time_limit_seconds,
         scenario_parallel_workers=scenario_parallel_workers,
         scenario_parallel_backend=scenario_parallel_backend,
+        scenario_worker_max_tasks_per_child=(
+            scenario_worker_max_tasks_per_child
+        ),
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
         obbt_solver_name=obbt_solver_name,
         obbt_solver_threads=obbt_solver_threads,
@@ -864,6 +871,7 @@ def _referenced_run_configuration(
     oracle_ac_time_limit_seconds: float,
     scenario_parallel_workers: int,
     scenario_parallel_backend: str,
+    scenario_worker_max_tasks_per_child: int | None,
     ac_solver_threads_per_worker: int,
     obbt_solver_name: str,
     obbt_solver_threads: int,
@@ -987,6 +995,10 @@ def _referenced_run_configuration(
                 "scenario_parallel_backend": scenario_parallel_backend,
                 "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
             }
+        if scenario_worker_max_tasks_per_child is not None:
+            configuration["scenario_worker_max_tasks_per_child"] = (
+                scenario_worker_max_tasks_per_child
+            )
     if "M" in methods:
         configuration = {
             **configuration,

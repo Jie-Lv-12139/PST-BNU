@@ -1,5 +1,6 @@
 import inspect
 import math
+import os
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +9,15 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pst_decomp.matpower_luo as luo_module
+
+
+def _spawned_cvxpy_probe():
+    import cvxpy as cp
+
+    value = cp.Variable()
+    problem = cp.Problem(cp.Minimize(value), [value >= 1.0])
+    problem.solve(solver="CLARABEL")
+    return os.getpid(), value.id, problem.status, float(problem.value)
 
 
 def _dual_node(*, lower_bound=98.0):
@@ -53,6 +63,11 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         self.assertEqual(
             signature.parameters["scenario_parallel_backend"].default,
             "auto",
+        )
+        self.assertIsNone(
+            signature.parameters[
+                "scenario_worker_max_tasks_per_child"
+            ].default
         )
         self.assertEqual(
             signature.parameters["ac_solver_threads_per_worker"].default,
@@ -141,7 +156,7 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
         )
         self.assertEqual(
             luo_module._normalise_parallel_backend("spawn_process", 1),
-            "sequential",
+            "spawn_process",
         )
         self.assertEqual(
             luo_module._normalise_parallel_backend("auto", 2),
@@ -151,6 +166,10 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             luo_module._normalise_parallel_backend("sequential", 2)
         with self.assertRaisesRegex(ValueError, "scenario parallel backend"):
             luo_module._normalise_parallel_backend("threads", 2)
+        for invalid in (True, 0, -1, 1.5, "4"):
+            with self.subTest(invalid_recycle_limit=invalid):
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    luo_module._normalise_worker_recycle_limit(invalid)
 
     def test_sequential_oracle_waves_roll_unused_wall_budget_forward(self):
         contexts = tuple(_context(f"scenario_{index}") for index in range(3))
@@ -286,7 +305,91 @@ class MatpowerLuoBudgetTests(unittest.TestCase):
             self.assertIs(executor._process_pool(2), pool)
 
         self.assertEqual(process_pool.call_args.kwargs["max_workers"], 2)
+        self.assertIsNone(
+            process_pool.call_args.kwargs["max_tasks_per_child"]
+        )
         executor.close()
+
+    def test_single_scenario_recycling_uses_spawn_pool_and_child_task_cap(self):
+        pool = SimpleNamespace(shutdown=lambda **_kwargs: None)
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="auto",
+            ac_solver_threads_per_worker=4,
+            max_tasks_per_child=4,
+        )
+        with patch.object(
+            luo_module,
+            "ProcessPoolExecutor",
+            return_value=pool,
+        ) as process_pool:
+            self.assertIs(executor._process_pool(1), pool)
+
+        self.assertEqual(executor.backend, "spawn_process")
+        self.assertEqual(process_pool.call_args.kwargs["max_workers"], 1)
+        self.assertEqual(
+            process_pool.call_args.kwargs["max_tasks_per_child"],
+            4,
+        )
+        executor.close()
+
+    def test_single_scenario_recycling_routes_oracle_through_process_pool(self):
+        context = _context("isolated")
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="auto",
+            ac_solver_threads_per_worker=4,
+            max_tasks_per_child=4,
+        )
+
+        def execute(task):
+            return luo_module._incomplete_scenario_oracle(
+                task.context,
+                task.tap_vector,
+                task.method,
+                status="ISOLATED_TEST",
+            )
+
+        with (
+            ThreadPoolExecutor(max_workers=1) as pool,
+            patch.object(executor, "_process_pool", return_value=pool),
+            patch.object(
+                luo_module,
+                "_execute_scenario_oracle_task",
+                side_effect=execute,
+            ),
+        ):
+            batch = executor.solve_batch(
+                (context,),
+                (0,),
+                "M",
+                3,
+                5.0,
+                max_wall_seconds=10.0,
+            )
+
+        self.assertEqual(batch.oracles[0].spatial_status, "ISOLATED_TEST")
+        self.assertEqual(batch.effective_workers, 1)
+
+    def test_recycled_spawn_worker_resets_cvxpy_process_lifecycle(self):
+        executor = luo_module._ScenarioOracleExecutor(
+            workers=1,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+            max_tasks_per_child=1,
+        )
+        try:
+            pool = executor._process_pool(1)
+            first = pool.submit(_spawned_cvxpy_probe).result(timeout=30.0)
+            second = pool.submit(_spawned_cvxpy_probe).result(timeout=30.0)
+        finally:
+            executor.close()
+
+        self.assertNotEqual(first[0], second[0])
+        for _pid, variable_id, status, objective in (first, second):
+            self.assertLess(variable_id, 1_000_000)
+            self.assertIn(status, {"optimal", "optimal_inaccurate"})
+            self.assertAlmostEqual(objective, 1.0, places=6)
 
     def test_parallel_completion_order_cannot_reorder_scenario_aggregation(self):
         contexts = (_context("slow_first"), _context("fast_second"))

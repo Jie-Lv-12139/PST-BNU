@@ -419,6 +419,7 @@ def _comparison_resource_profile(
     scenario_parallel_workers: int,
     scenario_parallel_backend: str,
     ac_solver_threads_per_worker: int,
+    scenario_worker_max_tasks_per_child: int | None = None,
 ) -> _ComparisonResourceProfile:
     if (
         isinstance(active_scenario_count, bool)
@@ -426,6 +427,14 @@ def _comparison_resource_profile(
         or active_scenario_count <= 0
     ):
         raise ValueError("active scenario count must be a positive integer")
+    recycle_limit = (
+        None
+        if scenario_worker_max_tasks_per_child is None
+        else _positive_integer(
+            scenario_worker_max_tasks_per_child,
+            label="scenario worker max tasks per child",
+        )
+    )
     if comparison_core_budget is None:
         workers = _positive_integer(
             scenario_parallel_workers,
@@ -435,10 +444,19 @@ def _comparison_resource_profile(
             ac_solver_threads_per_worker,
             label="AC solver threads per worker",
         )
+        requested_backend = (
+            "spawn_process"
+            if recycle_limit is not None and scenario_parallel_backend == "auto"
+            else scenario_parallel_backend
+        )
         backend = _resource_backend(
-            scenario_parallel_backend,
+            requested_backend,
             workers,
         )
+        if recycle_limit is not None and backend != "spawn_process":
+            raise ValueError(
+                "scenario worker recycling requires spawn_process backend"
+            )
         return _ComparisonResourceProfile(
             declared_core_budget=None,
             active_scenario_count=active_scenario_count,
@@ -466,7 +484,11 @@ def _comparison_resource_profile(
         )
     workers = min(core_budget, active_scenario_count)
     threads_per_worker = max(1, core_budget // workers)
-    backend = "sequential" if workers == 1 else "spawn_process"
+    backend = (
+        "spawn_process"
+        if workers > 1 or recycle_limit is not None
+        else "sequential"
+    )
     return _ComparisonResourceProfile(
         declared_core_budget=core_budget,
         active_scenario_count=active_scenario_count,
@@ -492,7 +514,7 @@ def _resource_backend(value, workers):
             "scenario parallel backend must be auto, sequential, or spawn_process"
         )
     if workers == 1:
-        return "sequential"
+        return "spawn_process" if value == "spawn_process" else "sequential"
     if value == "sequential":
         raise ValueError(
             "sequential scenario backend requires exactly one worker"
@@ -537,6 +559,7 @@ def run_pglib_publication_benchmark(
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: str = "auto",
+    scenario_worker_max_tasks_per_child: int | None = None,
     ac_solver_threads_per_worker: int = 1,
     obbt_solver_name: str = "CLARABEL",
     obbt_solver_threads: int = 1,
@@ -645,6 +668,9 @@ def run_pglib_publication_benchmark(
         scenario_parallel_workers=scenario_parallel_workers,
         scenario_parallel_backend=scenario_parallel_backend,
         ac_solver_threads_per_worker=ac_solver_threads_per_worker,
+        scenario_worker_max_tasks_per_child=(
+            scenario_worker_max_tasks_per_child
+        ),
     )
     uses_deterministic_reference = (
         "B0" in selected_methods and precomputed_zero_tap_ac is not None
@@ -786,6 +812,10 @@ def run_pglib_publication_benchmark(
             "obbt_solver_name": obbt_solver_name,
             "obbt_solver_threads": obbt_solver_threads,
         })
+        if scenario_worker_max_tasks_per_child is not None:
+            configuration["scenario_worker_max_tasks_per_child"] = (
+                scenario_worker_max_tasks_per_child
+            )
         if luo_gap_tolerance != 1e-6:
             configuration["luo_relative_gap_tolerance"] = (
                 luo_gap_tolerance
@@ -1040,6 +1070,9 @@ def run_pglib_publication_benchmark(
             direct_numeric_focus=direct_numeric_focus,
             branching_certificate_wall_fraction=(
                 branching_certificate_wall_fraction
+            ),
+            scenario_worker_max_tasks_per_child=(
+                scenario_worker_max_tasks_per_child
             ),
         )
         for method in selected_methods
@@ -1370,6 +1403,7 @@ def _run_method(
     direct_best_bound_stop=None,
     direct_numeric_focus=None,
     branching_certificate_wall_fraction=0.0,
+    scenario_worker_max_tasks_per_child=None,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1493,6 +1527,9 @@ def _run_method(
         "oracle_ac_time_limit_seconds": oracle_ac_time_limit_seconds,
         "scenario_parallel_workers": scenario_parallel_workers,
         "scenario_parallel_backend": scenario_parallel_backend,
+        "scenario_worker_max_tasks_per_child": (
+            scenario_worker_max_tasks_per_child
+        ),
         "ac_solver_threads_per_worker": ac_solver_threads_per_worker,
         "obbt_solver_name": obbt_solver_name,
         "obbt_solver_threads": obbt_solver_threads,

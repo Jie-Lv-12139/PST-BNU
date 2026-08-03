@@ -929,6 +929,26 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             2,
         )
 
+        recycled_single_scenario = (
+            benchmark_module._comparison_resource_profile(
+                active_scenario_count=1,
+                comparison_core_budget=4,
+                scenario_parallel_workers=1,
+                scenario_parallel_backend="auto",
+                ac_solver_threads_per_worker=1,
+                scenario_worker_max_tasks_per_child=4,
+            )
+        )
+        self.assertEqual(recycled_single_scenario.luo_workers, 1)
+        self.assertEqual(
+            recycled_single_scenario.luo_backend,
+            "spawn_process",
+        )
+        self.assertEqual(
+            recycled_single_scenario.luo_ac_threads_per_worker,
+            4,
+        )
+
         with self.assertRaisesRegex(ValueError, "cannot be combined"):
             benchmark_module._comparison_resource_profile(
                 active_scenario_count=2,
@@ -1001,6 +1021,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 scenario_load_multipliers=(0.95, 1.05),
                 nominal_probabilities=(0.5, 0.5),
                 comparison_core_budget=5,
+                scenario_worker_max_tasks_per_child=4,
             )
 
         self.assertEqual(solve_direct.call_args.kwargs["misocp_solver_threads"], 5)
@@ -1021,6 +1042,18 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             solve_luo.call_args.kwargs["ac_solver_threads_per_worker"],
             2,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs[
+                "scenario_worker_max_tasks_per_child"
+            ],
+            4,
+        )
+        self.assertEqual(
+            dict(result.run_configuration)[
+                "scenario_worker_max_tasks_per_child"
+            ],
+            4,
         )
         self.assertTrue(all(row.declared_core_budget == 5 for row in result.rows))
         configuration = result.run_configuration_dict

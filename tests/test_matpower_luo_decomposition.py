@@ -3366,6 +3366,69 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             )
         )
 
+    def test_single_scenario_recycled_worker_solves_real_m_oracle(self):
+        result = solve_matpower_luo_decomposition(
+            build_case5_study(taps=(-1, 0, 1)),
+            method="M",
+            relative_gap_tolerance=0.05,
+            max_iterations=2,
+            max_wall_seconds=120.0,
+            max_spatial_nodes=3,
+            scenario_parallel_workers=1,
+            scenario_parallel_backend="auto",
+            scenario_worker_max_tasks_per_child=1,
+            ac_solver_threads_per_worker=1,
+            parametric_obbt_variable_names=("cij_5", "sij_5"),
+            perspective_obbt_wall_fraction=0.1,
+            require_branching_certificate=False,
+        )
+
+        self.assertEqual(result.scenario_parallel_backend, "spawn_process")
+        self.assertEqual(result.scenario_parallel_workers_effective, 1)
+        self.assertEqual(result.scenario_parallel_worker_failure_count, 0)
+        self.assertGreater(len(result.oracles), 0)
+        self.assertTrue(math.isfinite(result.lower_bound))
+        self.assertTrue(math.isfinite(result.upper_bound))
+
+    def test_recycled_worker_survives_parent_cvxpy_id_above_cpp_range(self):
+        from cvxpy.lin_ops import lin_utils
+
+        executor = matpower_luo._ScenarioOracleExecutor(
+            workers=1,
+            backend="spawn_process",
+            ac_solver_threads_per_worker=1,
+            max_tasks_per_child=1,
+        )
+        contexts = matpower_luo._build_scenario_contexts(
+            build_case5_study(taps=(-1, 0, 1)),
+            "B4",
+            (1.0,),
+            0.9,
+            None,
+            deadline=None,
+            perspective_obbt_wall_fraction=0.1,
+            scenario_executor=executor,
+        )
+        executor.close()
+        original_counter = lin_utils.ID_COUNTER.count
+        try:
+            lin_utils.ID_COUNTER.count = 2**31 + 1
+            batch = executor.solve_batch(
+                contexts,
+                (0,),
+                "B4",
+                3,
+                30.0,
+                max_wall_seconds=60.0,
+            )
+        finally:
+            lin_utils.ID_COUNTER.count = original_counter
+            executor.close()
+
+        self.assertEqual(len(batch.oracles), 1)
+        self.assertIsNone(batch.oracles[0].worker_error)
+        self.assertGreaterEqual(batch.oracles[0].spatial_nodes, 1)
+
     def test_m_keeps_b5_equivalent_root_cut_before_spatial_refinement_cut(self):
         study = build_case5_study(taps=(-1, 0, 1))
 

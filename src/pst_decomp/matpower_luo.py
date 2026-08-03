@@ -521,9 +521,25 @@ class _ScenarioOracleExecutor:
         obbt_solver_name: str = "CLARABEL",
         obbt_solver_threads: int = 1,
         main_oracle_relative_gap_tolerance: float = 1e-7,
+        max_tasks_per_child: int | None = None,
     ) -> None:
         self.workers = _normalise_parallel_worker_count(workers)
-        self.backend = _normalise_parallel_backend(backend, self.workers)
+        self.max_tasks_per_child = _normalise_worker_recycle_limit(
+            max_tasks_per_child
+        )
+        requested_backend = (
+            "spawn_process"
+            if self.max_tasks_per_child is not None and backend == "auto"
+            else backend
+        )
+        self.backend = _normalise_parallel_backend(
+            requested_backend,
+            self.workers,
+        )
+        if self.max_tasks_per_child is not None and self.backend != "spawn_process":
+            raise ValueError(
+                "scenario worker recycling requires spawn_process backend"
+            )
         self.ac_solver_threads_per_worker = _normalise_parallel_worker_count(
             ac_solver_threads_per_worker,
             label="AC solver threads per worker",
@@ -625,10 +641,7 @@ class _ScenarioOracleExecutor:
                 "branching-certificate AC warm starts have the wrong type"
             )
         effective_workers = min(self.workers, len(ordered_contexts))
-        effective_backend = (
-            "sequential"
-            if effective_workers == 1 else self.backend
-        )
+        effective_backend = self.backend
         start = time.perf_counter()
         deadline = (
             start + max_wall_seconds
@@ -770,9 +783,7 @@ class _ScenarioOracleExecutor:
         if len(ordered_improve_upper_bounds) != len(ordered_contexts):
             raise ValueError("scenario AC recovery quality-flag width mismatch")
         effective_workers = min(self.workers, len(ordered_contexts))
-        effective_backend = (
-            "sequential" if effective_workers == 1 else self.backend
-        )
+        effective_backend = self.backend
         start = time.perf_counter()
         deadline = start + max_wall_seconds
         results: list[_ScenarioACRecoveryResult] = []
@@ -868,9 +879,7 @@ class _ScenarioOracleExecutor:
         if not ordered_contexts or len(ordered_contexts) != len(ordered_oracles):
             raise ValueError("fractional re-anchor scenario width mismatch")
         effective_workers = min(self.workers, len(ordered_contexts))
-        effective_backend = (
-            "sequential" if effective_workers == 1 else self.backend
-        )
+        effective_backend = self.backend
         start = time.perf_counter()
         deadline = (
             start + max_wall_seconds
@@ -947,6 +956,7 @@ class _ScenarioOracleExecutor:
             self._pool = ProcessPoolExecutor(
                 max_workers=effective_workers,
                 mp_context=multiprocessing.get_context("spawn"),
+                max_tasks_per_child=self.max_tasks_per_child,
             )
             self._pool_workers = effective_workers
         return self._pool
@@ -966,6 +976,7 @@ def solve_matpower_luo_decomposition(
     oracle_ac_time_limit_seconds: float = 300.0,
     scenario_parallel_workers: int = 1,
     scenario_parallel_backend: ScenarioParallelBackend = "auto",
+    scenario_worker_max_tasks_per_child: int | None = None,
     ac_solver_threads_per_worker: int = 1,
     obbt_solver_name: str = "CLARABEL",
     obbt_solver_threads: int = 1,
@@ -1094,6 +1105,7 @@ def solve_matpower_luo_decomposition(
         obbt_solver_name=obbt_solver_name,
         obbt_solver_threads=obbt_solver_threads,
         main_oracle_relative_gap_tolerance=main_oracle_gap_tolerance,
+        max_tasks_per_child=scenario_worker_max_tasks_per_child,
     )
     main_wall_limit = wall_limit
     if (
@@ -2356,11 +2368,7 @@ def solve_matpower_luo_decomposition(
         scenario_parallel_workers_effective=(
             scenario_parallel_workers_effective
         ),
-        scenario_parallel_backend=(
-            "sequential"
-            if scenario_parallel_workers_effective == 1
-            else scenario_executor.backend
-        ),
+        scenario_parallel_backend=scenario_executor.backend,
         ac_solver_threads_per_worker=(
             scenario_executor.ac_solver_threads_per_worker
         ),
@@ -2836,12 +2844,21 @@ def _normalise_parallel_backend(value, workers):
             "scenario parallel backend must be auto, sequential, or spawn_process"
         )
     if workers == 1:
-        return "sequential"
+        return "spawn_process" if value == "spawn_process" else "sequential"
     if value == "sequential":
         raise ValueError(
             "sequential scenario backend requires exactly one worker"
         )
     return "spawn_process"
+
+
+def _normalise_worker_recycle_limit(value):
+    if value is None:
+        return None
+    return _normalise_parallel_worker_count(
+        value,
+        label="scenario worker max tasks per child",
+    )
 
 
 def _execute_scenario_oracle_task(task):
