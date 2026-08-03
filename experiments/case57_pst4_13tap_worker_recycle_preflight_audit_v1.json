@@ -1,0 +1,39 @@
+{
+  "schema_version": "case57_pst4_13tap_worker_recycle_preflight_audit_v1",
+  "status": "PASS",
+  "audited_at": "2026-08-04T00:12:00+08:00",
+  "claim": "The bounded-lifetime spawn-worker remedy is ready for a separately preregistered formal retry; this preflight is not scale-closure evidence.",
+  "preregistration": {
+    "path": "experiments/case57_pst4_13tap_worker_recycle_preflight_preregistration.json",
+    "sha256": "4873c00d9f33f8f7e74e6573c6fc505819118b5aa1b6eb87ead77e742a744464"
+  },
+  "result": {
+    "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-worker-recycle-preflight-i3-wall1800-core4.json",
+    "sha256": "e8d34fd34edbcc4d63d8eabd9593ba22785ca1766aa519e1a2fccacdb1cb3feb"
+  },
+  "checks": {
+    "one_M_row_written": true,
+    "scenario_parallel_backend": "spawn_process",
+    "scenario_parallel_workers_effective": 1,
+    "scenario_worker_max_tasks_per_child": 1,
+    "scenario_oracle_calls": 3,
+    "scenario_worker_failure_count": 0,
+    "master_iterations": 3,
+    "lower_bound": 36394.84286604254,
+    "upper_bound": 37589.3382888807,
+    "finite_ordered_bounds": true,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "active_path_materialized_tap_vectors": false,
+    "active_path_uses_exhaustive_truth": false,
+    "cartesian_tap_vector_count": 28561,
+    "forbidden_overflow_recurred": false
+  },
+  "scientific_boundary": {
+    "row_status": "PARTIAL",
+    "termination_reason": "iteration_limit",
+    "gap_percent": 3.177750599540361,
+    "closure_claimed": false,
+    "reason": "The preflight intentionally stopped after three master iterations and did not request a branching certificate."
+  }
+}
