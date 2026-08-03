@@ -1,0 +1,82 @@
+{
+  "schema_version": "case57_pst4_13tap_worker_recycle_preflight_preregistration_v1",
+  "status": "FROZEN_BEFORE_LIFECYCLE_PREFLIGHT",
+  "registered_at": "2026-08-03T23:51:16+08:00",
+  "purpose": "Exercise the exact case57 four-PST by 13-position Kocuk-Luo data path across repeated recycled spawn workers before authorizing another long formal closure run.",
+  "scope": {
+    "engineering_preflight_only": true,
+    "scientific_result": false,
+    "may_not_be_used_as_scale_closure_evidence": true,
+    "mathematical_model_or_solver_path_changed": false,
+    "only_new_runtime_control": "restart the one-scenario worker after every completed task"
+  },
+  "failure_being_tested": {
+    "incident": "experiments/case57_pst4_13tap_v4_budget_corrected_final_execution_incident_v1.json",
+    "incident_sha256": "479afeb0083d4318b3144942bf5955e29cefe30f8dc3240abf603e59d55c0933",
+    "failure": "CVXPY C++ canonicalizer signed-int key overflow after long-lived process-local expression IDs crossed 2^31",
+    "remedy": "spawn worker isolation with a bounded task count per child"
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case57_ieee",
+    "placement_reference_artifact": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "pst_branch_indices": [7, 6, 10, 8],
+    "pst_count": 4,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "total_wall_seconds": 1800.0,
+    "max_iterations": 3,
+    "relative_gap_tolerance": 0.02,
+    "max_spatial_nodes": 3,
+    "comparison_core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "oracle_ac_time_limit_seconds": 120.0,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "leaf_parametric_wall_fraction": 0.4,
+    "scenario_parallel_backend": "spawn_process",
+    "scenario_workers": 1,
+    "scenario_worker_max_tasks_per_child": 1,
+    "ac_solver_threads_per_worker": 4,
+    "branching_certificate": false,
+    "initial_tap_policy": "zero_tap_then_master"
+  },
+  "pass_conditions": {
+    "runner_exit_code": 0,
+    "one_M_row_written": true,
+    "scenario_parallel_backend": "spawn_process",
+    "scenario_parallel_workers_effective": 1,
+    "minimum_scenario_oracle_calls": 2,
+    "scenario_worker_failure_count": 0,
+    "forbidden_failure_text": "IntIntMap___setitem__",
+    "finite_lower_and_upper_bounds": true
+  },
+  "decision_rule": {
+    "on_pass": "The lifecycle remedy is eligible for a separately preregistered formal retry.",
+    "on_failure": "Do not launch the long formal retry; diagnose the worker boundary first."
+  },
+  "source_commit": "3ee0e8afa600040b970ca3631e780cba32ab3f41",
+  "source_freeze": [
+    {"path": "experiments/run_case57_pst4_13tap_worker_recycle_preflight.py", "sha256": "b19d29f7417b3355b66c0deae64d48066d5c30a3adb837477f39b040c2d17380"},
+    {"path": "src/pst_decomp/pglib_small_case_matrix.py", "sha256": "31318a6493b644ada6245616fdd6b0bc65f6d9244b9f0c1dc99180cd70a37b83"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "5fec21781a2e9c1af209175c507f4337d388b8e452d87a748046af77a521a346"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "bb80db00d6afec3f3fad044f0e10f0d4aa6aebfb1bc33c37979193fc135f51a0"},
+    {"path": "src/pst_decomp/matpower_spatial_bnb.py", "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"},
+    {"path": "src/pst_decomp/matpower_leaf_parametric.py", "sha256": "939c41d8a9869599dc62d0eedb854846fb2dbf54569844ed1811af9bc6f2ac8d"},
+    {"path": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json", "sha256": "8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660"}
+  ],
+  "runner": {
+    "path": "experiments/run_case57_pst4_13tap_worker_recycle_preflight.py",
+    "sha256": "b19d29f7417b3355b66c0deae64d48066d5c30a3adb837477f39b040c2d17380"
+  },
+  "output": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-worker-recycle-preflight-i3-wall1800-core4.json",
+  "report": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-worker-recycle-preflight-i3-wall1800-core4.md"
+}
