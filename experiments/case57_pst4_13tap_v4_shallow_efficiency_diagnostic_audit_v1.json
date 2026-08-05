@@ -1,0 +1,57 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_shallow_efficiency_diagnostic_audit_v1",
+  "audited_at": "2026-08-05T13:03:47+08:00",
+  "status": "PASS_FORMAL_SHALLOW_RUN_AUTHORIZED",
+  "preregistration": {
+    "path": "experiments/case57_pst4_13tap_v4_shallow_efficiency_diagnostic_preregistration.json",
+    "sha256": "6c35da23a4a2150afa7ad7d133e7037e59e3c4a2d57b00910996c19b2e5c3aa0"
+  },
+  "result": {
+    "path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-shallow3-i20-wall7200-recycle1-core4.json",
+    "sha256": "91ae2a318433cfc572530d66b2427d72096918a6e851c3476feb6fc0a5634525"
+  },
+  "checks": {
+    "runner_exit_code_zero": true,
+    "master_iterations_equal_20": true,
+    "termination_reason_iteration_limit": true,
+    "strict_luo_pass": true,
+    "integrated_kocuk_luo_pass": true,
+    "scenario_worker_failures_zero": true,
+    "finite_ordered_bounds": true,
+    "lower_bound_at_least_36420": true,
+    "branch_work_share_at_most_0p1": true,
+    "root_first_cglp_cuts_at_least_19": true,
+    "no_cartesian_materialization": true
+  },
+  "metrics": {
+    "master_iterations": 20,
+    "lower_bound": 36450.530145522396,
+    "upper_bound": 37589.3382888807,
+    "gap_percent": 3.0296041249951378,
+    "wall_seconds": 6365.367824166,
+    "root_phase_work_seconds": 5533.470693665001,
+    "branch_phase_work_seconds": 182.04425921100074,
+    "branch_work_share": 0.03185089370108244,
+    "root_first_cglp_cuts": 20,
+    "spatial_refinement_cglp_cuts": 2,
+    "main_loop_spatial_nodes": 24,
+    "missing_dual_leaves": 0,
+    "leaf_parametric_failure_count": 0,
+    "full_oracle_and_reference_distinct_taps": 26
+  },
+  "locked_projection": {
+    "iteration_3_lower_bound": 36394.84286604254,
+    "iteration_3_wall_seconds": 1156.1585744579788,
+    "incremental_iterations": 17,
+    "incremental_lower_bound_gain_per_iteration": 3.2757223223443894,
+    "incremental_seconds_per_iteration": 306.42407351223653,
+    "two_percent_target_lower_bound": 36837.55152310308,
+    "additional_iterations_at_observed_rate": 118.14840804445791,
+    "additional_iterations_at_half_observed_rate": 236.29681608891582,
+    "projected_total_seconds_at_half_observed_rate": 78772.40076810337,
+    "formal_main_loop_budget_seconds": 116400.0,
+    "projected_budget_fraction": 0.6767388382148056,
+    "interpretation": "The formal run is authorized by the preregistered checks. The projection sizes resources but does not guarantee convergence."
+  },
+  "claim_boundary": "This diagnostic does not close the scale row. It authorizes one separately preregistered max-three-node formal run with the final three-node Kocuk branching certificate retained."
+}
