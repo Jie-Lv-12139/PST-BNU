@@ -1,0 +1,101 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_shallow_efficiency_diagnostic_preregistration_v1",
+  "status": "FROZEN_BEFORE_SHALLOW_EFFICIENCY_DIAGNOSTIC",
+  "registered_at": "2026-08-05T09:13:19+08:00",
+  "purpose": "Test whether the unchanged pure-V4 main loop should spend its finite budget on many transferable root cuts rather than deep per-tap spatial continuation before authorizing another formal scale run.",
+  "scientific_scope": {
+    "diagnostic_only": true,
+    "closure_claimed": false,
+    "branching_certificate_requested": false,
+    "may_authorize_one_separately_preregistered_formal_run": true
+  },
+  "measured_bottleneck": {
+    "deep_run": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-final120000s-cert3-recycle1-gap2pct-core4.json",
+    "deep_run_sha256": "ae6622b6b8d47bea86fbb5bb2e0858e4b03fb88b8cf44a009fe700de965f0190",
+    "deep_root_work_seconds": 41190.27370695234,
+    "deep_branch_work_seconds": 69907.56238762266,
+    "deep_root_first_cglp_cuts": 104,
+    "deep_spatial_refinement_cglp_cuts": 20,
+    "deep_root_seconds_per_cglp": 396.060324105311,
+    "deep_branch_seconds_per_cglp": 3495.378119381133,
+    "deep_master_iterations": 104,
+    "deep_lower_bound": 36522.51932764647,
+    "deep_gap_percent": 2.8380892290136637,
+    "finding": "Deep continuation consumed 62.9 percent of root-plus-branch oracle work but produced only 20 transferable spatial-refinement CGLPs, versus 104 root-first CGLPs."
+  },
+  "locked_shallow_baseline": {
+    "result": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-worker-recycle-preflight-i3-wall1800-core4.json",
+    "result_sha256": "e8d34fd34edbcc4d63d8eabd9593ba22785ca1766aa519e1a2fccacdb1cb3feb",
+    "master_iterations": 3,
+    "lower_bound": 36394.84286604254,
+    "wall_seconds": 1156.1585744579788,
+    "root_phase_work_seconds": 581.6913209580816,
+    "branch_phase_work_seconds": 0.00025575002655386925,
+    "root_first_cglp_cuts": 3,
+    "spatial_refinement_cglp_cuts": 0
+  },
+  "physical_scope": {
+    "case": "pglib_opf_case57_ieee",
+    "placement_reference_artifact": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "pst_branch_indices": [7, 6, 10, 8],
+    "pst_count": 4,
+    "positions_per_pst": 13,
+    "analytical_cartesian_count": 28561,
+    "direct_tap_cost": 0.0
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "total_wall_seconds": 7200.0,
+    "max_iterations": 20,
+    "relative_gap_tolerance": 0.02,
+    "max_spatial_nodes": 3,
+    "comparison_core_budget": 4,
+    "scenario_worker_max_tasks_per_child": 1,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "fractional_reanchor_interaction_order": 2,
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "hybrid_master_or_selector_fallback": false
+  },
+  "diagnostic_checks": {
+    "runner_exit_code": 0,
+    "master_iterations": 20,
+    "termination_reason": "iteration_limit",
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "scenario_worker_failures": 0,
+    "finite_ordered_bounds": true,
+    "minimum_lower_bound": 36420.0,
+    "maximum_branch_share_of_root_plus_branch_work": 0.1,
+    "minimum_root_first_cglp_cuts": 19,
+    "no_cartesian_materialization": true
+  },
+  "decision_rule": {
+    "on_all_checks_pass": "Use max_spatial_nodes=3 in a fresh formal run while retaining the separately budgeted three-node final Kocuk branching certificate and every other V4 setting.",
+    "on_any_check_fail": "Do not authorize a long shallow run; retain the 2.838-percent result as PARTIAL and reassess the case-evidence claim boundary.",
+    "no_posthoc_threshold_change": true
+  },
+  "source_commit": "1c2c2be4b8054c161137bc1f3c5b8818422a6277",
+  "source_freeze": [
+    {"path": "experiments/run_case57_pst4_13tap_v4_shallow_efficiency_diagnostic.py", "sha256": "ee37ff3304ddd4cb192efbb26abc0afc733cb14c4b6c9dc1424a64a04eb9992c"},
+    {"path": "src/pst_decomp/pglib_small_case_matrix.py", "sha256": "31318a6493b644ada6245616fdd6b0bc65f6d9244b9f0c1dc99180cd70a37b83"},
+    {"path": "src/pst_decomp/pglib_publication_benchmark.py", "sha256": "5fec21781a2e9c1af209175c507f4337d388b8e452d87a748046af77a521a346"},
+    {"path": "src/pst_decomp/matpower_luo.py", "sha256": "bb80db00d6afec3f3fad044f0e10f0d4aa6aebfb1bc33c37979193fc135f51a0"},
+    {"path": "results/experiments/pglib_case57_pst4_comparators_scale-pst4-tap13-placement60s.json", "sha256": "8e65a1ceea6d1ed8c3fc4a999d672ee6a0d08524a06eb3c63eae0cef39f7d660"},
+    {"path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-worker-recycle-preflight-i3-wall1800-core4.json", "sha256": "e8d34fd34edbcc4d63d8eabd9593ba22785ca1766aa519e1a2fccacdb1cb3feb"},
+    {"path": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-final120000s-cert3-recycle1-gap2pct-core4.json", "sha256": "ae6622b6b8d47bea86fbb5bb2e0858e4b03fb88b8cf44a009fe700de965f0190"}
+  ],
+  "runner": {
+    "path": "experiments/run_case57_pst4_13tap_v4_shallow_efficiency_diagnostic.py",
+    "sha256": "ee37ff3304ddd4cb192efbb26abc0afc733cb14c4b6c9dc1424a64a04eb9992c"
+  },
+  "output": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-shallow3-i20-wall7200-recycle1-core4.json",
+  "report": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-shallow3-i20-wall7200-recycle1-core4.md"
+}
