@@ -1,0 +1,62 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_shallow_final_audit_preregistration_v1",
+  "status": "FROZEN_BEFORE_SHALLOW_FINAL_OUTPUT",
+  "registered_at": "2026-08-05T13:08:51+08:00",
+  "purpose": "Apply a solve-free fixed-gate audit to the preregistered shallow-main case57 final artifact without post-outcome gate selection.",
+  "formal_run_preregistration": {
+    "path": "experiments/case57_pst4_13tap_v4_shallow_final_preregistration.json",
+    "sha256": "0ae022496a4e2f42a7dc24659284f7ba5c93c7b2bad43036b4e9c3d3d36750e6"
+  },
+  "expected_result": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-shallow3-final120000s-cert3-recycle1-gap2pct-core4.json",
+  "maximum_relative_gap": 0.02,
+  "minimum_branching_certificate_solved_nodes": 3,
+  "maximum_distinct_tap_fraction": 0.05,
+  "physical_tolerance": 0.000001,
+  "fixed_checks": [
+    "one M row with PASS status",
+    "finite ordered upper and lower bounds",
+    "certified relative gap at most two percent",
+    "strict Luo PASS",
+    "integrated Kocuk-Luo PASS",
+    "spatial branching certificate PASS with at least three solved nodes",
+    "zero missing dual leaves and zero leaf feasibility or parametric certificate failures",
+    "zero partition reference and reference-selection failures",
+    "zero scenario worker failures",
+    "spawn backend with one task per child",
+    "three-node main-loop cap and three-node final certificate recorded",
+    "original AC residual and limit violation at most 1e-6",
+    "no Cartesian materialization or exhaustive truth and at most five percent distinct full/reference tap access",
+    "four PSTs, 13 positions each, 52 selector binaries, 28561 analytical vectors, one-degree steps and zero tap cost"
+  ],
+  "claim_boundary": {
+    "on_pass": "Complete case57 four-PST by 13-position one-degree scale row only.",
+    "on_failure": "PARTIAL_NOT_COMPLETE",
+    "never_claimed": [
+      "nonzero case57 PST benefit",
+      "2.5-degree physical realism for this row",
+      "exhaustive truth",
+      "universal scalability",
+      "overall manuscript completion"
+    ]
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case57_pst4_13tap_v4_shallow_final_audit.py",
+      "sha256": "a7d77324313db3157b611c4683f3d84737c77a0fb36687932162536586b694ff"
+    },
+    {
+      "path": "experiments/case57_pst4_13tap_v4_shallow_final_preregistration.json",
+      "sha256": "0ae022496a4e2f42a7dc24659284f7ba5c93c7b2bad43036b4e9c3d3d36750e6"
+    },
+    {
+      "path": "experiments/run_case57_pst4_13tap_v4_shallow_final.py",
+      "sha256": "b329c9d580cf4f18adff0971e1aba79372216549fa72d478eae2e413c7de947b"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case57_pst4_13tap_v4_shallow_final_audit.py",
+    "sha256": "a7d77324313db3157b611c4683f3d84737c77a0fb36687932162536586b694ff"
+  },
+  "output": "results/experiments/case57_pst4_13tap_v4_shallow_final_certificate_v1.json",
+  "report": "results/experiments/case57_pst4_13tap_v4_shallow_final_certificate_v1.md"
+}
