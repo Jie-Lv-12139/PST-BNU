@@ -1,0 +1,32 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_shallow_efficiency_diagnostic_execution_incident_v1",
+  "recorded_at": "2026-08-05T11:13:18+08:00",
+  "status": "NO_SCIENTIFIC_RESULT_RERUN_AUTHORIZED",
+  "preregistration": {
+    "path": "experiments/case57_pst4_13tap_v4_shallow_efficiency_diagnostic_preregistration.json",
+    "sha256": "6c35da23a4a2150afa7ad7d133e7037e59e3c4a2d57b00910996c19b2e5c3aa0"
+  },
+  "runner": {
+    "path": "experiments/run_case57_pst4_13tap_v4_shallow_efficiency_diagnostic.py",
+    "sha256": "ee37ff3304ddd4cb192efbb26abc0afc733cb14c4b6c9dc1424a64a04eb9992c"
+  },
+  "incident": {
+    "orchestration_wait_status": "aborted",
+    "solver_process_present_after_incident": false,
+    "expected_json_present": false,
+    "expected_report_present": false,
+    "python_exit_code_available": false,
+    "scientific_metrics_available": false,
+    "interpretation": "The orchestration cell termination killed the attached run before the atomic result writer executed. This supplies no favorable or unfavorable algorithmic observation."
+  },
+  "rerun_authorization": {
+    "authorized_attempts": 1,
+    "same_runner_required": true,
+    "same_preregistration_required": true,
+    "same_output_paths_required": true,
+    "parameter_or_gate_change_allowed": false,
+    "execution_transport_change": "Run detached with an explicit stdout log and monitor PID until exit so a Codex wait-cell interruption cannot kill the solver.",
+    "output_overwrite": false
+  },
+  "claim_boundary": "The interrupted attempt is not counted as an experiment and may not be cited as evidence. Only the authorized unchanged rerun can populate the preregistered output."
+}
