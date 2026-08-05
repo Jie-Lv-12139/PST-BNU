@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "certified_gap_at_most_two_percent": false,
+    "complete_leaf_dual_coverage": false,
+    "factorized_non_enumeration": true,
+    "finite_ordered_interval": true,
+    "frozen_case_and_domain": true,
+    "integrated_kocuk_luo": true,
+    "method_M_only": true,
+    "original_ac_physical": true,
+    "reference_transfer_complete": true,
+    "row_status_pass": false,
+    "scenario_workers_complete": true,
+    "spatial_branching_certificate": true,
+    "strict_luo": true,
+    "worker_lifecycle_isolated": true,
+    "zero_direct_tap_cost": true
+  },
+  "claim_boundary": "This certificate covers the 57-bus, four-PST by 13-position, one-degree pure-V4 scale row only. It does not claim a nonzero case57 benefit or standard 2.5-degree realism for this row.",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "metrics": {
+    "branching_certificate_solved_nodes": 3,
+    "distinct_tap_fraction": 0.0038514057631035326,
+    "distinct_taps": 110,
+    "gap_percent": 2.8380892290136637,
+    "lower_bound": 36522.51932764647,
+    "master_iterations": 104,
+    "missing_dual_leaves": 0,
+    "scenario_oracle_calls": 105,
+    "spatial_nodes": 1239,
+    "tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "upper_bound": 37589.3382888807,
+    "wall_seconds": 117267.20689929114
+  },
+  "preregistration": "experiments/case57_pst4_13tap_v4_recycled_final_audit_preregistration.json",
+  "preregistration_sha256": "22820cc95d435cd23a083108d1ec8a007b42a4f588a1ceb304e536c511844b22",
+  "result": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-final120000s-cert3-recycle1-gap2pct-core4.json",
+  "result_sha256": "ae6622b6b8d47bea86fbb5bb2e0858e4b03fb88b8cf44a009fe700de965f0190",
+  "schema_version": "case57_pst4_13tap_v4_recycled_final_certificate_v1",
+  "status": "PARTIAL"
+}
