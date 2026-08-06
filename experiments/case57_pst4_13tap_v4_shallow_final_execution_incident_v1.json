@@ -1,0 +1,39 @@
+{
+  "schema_version": "case57_pst4_13tap_v4_shallow_final_execution_incident_v1",
+  "status": "EXECUTION_INCIDENT_NO_SCIENTIFIC_RESULT",
+  "recorded_at": "2026-08-06T09:49:43+08:00",
+  "affected_preregistration": "experiments/case57_pst4_13tap_v4_shallow_final_preregistration.json",
+  "affected_runner": "experiments/run_case57_pst4_13tap_v4_shallow_final.py",
+  "expected_output": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-shallow3-final120000s-cert3-recycle1-gap2pct-core4.json",
+  "observed_execution": {
+    "started_at_approximately": "2026-08-05T13:09:00+08:00",
+    "last_observed_state": "The solver was still producing fresh worker startup output after approximately 11.7 hours, with no reported worker or CVXPY overflow failure.",
+    "recovery_check_at": "2026-08-06T09:43:00+08:00",
+    "process_present": false,
+    "expected_json_present": false,
+    "expected_report_present": false,
+    "machine_reboot_after_start": false,
+    "captured_exception": null,
+    "cause": "UNKNOWN_EXECUTION_TRANSPORT_OR_PROCESS_TERMINATION"
+  },
+  "scientific_accounting": {
+    "completed_solver_run_count": 0,
+    "result_available_for_inspection": false,
+    "may_be_used_as_positive_or_negative_evidence": false,
+    "may_change_any_registered_gate": false
+  },
+  "replacement_authorization": {
+    "status": "ONE_IDENTICAL_REPLACEMENT_EXECUTION_AUTHORIZED",
+    "reason": "The first execution produced no inspectable result and therefore cannot consume the preregistered scientific trial.",
+    "parameter_changes": false,
+    "model_changes": false,
+    "solver_changes": false,
+    "tolerance_changes": false,
+    "cut_changes": false,
+    "warm_start_or_cut_resume": false,
+    "replacement_output_path_unchanged": true,
+    "execution_transport_change_only": "Run in a detached screen session with an append-only stdout log so transport loss is diagnosable; the frozen Python runner remains byte-identical.",
+    "additional_replacement_after_this_one": false
+  },
+  "source_commit": "74dcee2df1b7357e34d795577c8d2a8728bd9fff"
+}
