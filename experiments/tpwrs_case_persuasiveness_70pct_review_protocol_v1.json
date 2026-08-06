@@ -1,0 +1,107 @@
+{
+  "schema_version": "tpwrs_case_persuasiveness_70pct_review_protocol_v1",
+  "status": "FROZEN_BEFORE_CASE57_SHALLOW_FINAL_OUTPUT",
+  "registered_at": "2026-08-06T11:08:35+08:00",
+  "purpose": "Prevent an outcome-driven claim that the case portfolio has become persuasive enough for a credible at-least-70-percent internal acceptance path.",
+  "probability_boundary": {
+    "meaning": "A reasoned internal submission-risk judgment, not a measured editorial probability or a guarantee of acceptance.",
+    "forbidden": [
+      "Converting a solver PASS directly into an acceptance probability",
+      "Relaxing the registered two-percent case57 gate after seeing its output",
+      "Counting a PARTIAL row as complete closure",
+      "Hiding case118, B2, security-constrained, or joint 2.5-degree four-PST limitations"
+    ]
+  },
+  "candidate_new_evidence": {
+    "result": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-shallow3-final120000s-cert3-recycle1-gap2pct-core4.json",
+    "fixed_audit": "results/experiments/case57_pst4_13tap_v4_shallow_final_certificate_v1.json",
+    "required_audit_status": "PASS",
+    "required_claim_status": "COMPLETE_CASE57_SCALE_ROW",
+    "scientific_role": "Close one public 57-bus row with four independent cycle-space PST directions and 13 factorized positions under the pure V4 Kocuk-Luo chain.",
+    "not_its_role": [
+      "Nonzero case57 economic value",
+      "2.5-degree realism on case57",
+      "Exhaustive truth over 28561 vectors",
+      "Broad 118-bus or security-constrained scalability"
+    ]
+  },
+  "portfolio_conjunction_required": [
+    {
+      "axis": "mathematical_correctness",
+      "evidence": "Meshed theory demo plus deterministic and robust complete Kocuk-Luo rows with strict leaf dual, CGLP, aggregation, spatial, and AC gates"
+    },
+    {
+      "axis": "physical_value_and_standard_range",
+      "evidence": "Independent complete case30 two-PST 13-position rows at 2.5 degrees per position, including a ten-degree choice and greater-than-five-percent original-AC value"
+    },
+    {
+      "axis": "joint_network_device_domain_scale",
+      "evidence": "The candidate complete case57 57-bus, four-independent-PST, 13-position row"
+    },
+    {
+      "axis": "uncertainty",
+      "evidence": "Complete robust case14, case30, and case57 rows with strict ambiguity aggregation"
+    },
+    {
+      "axis": "nonenumeration",
+      "evidence": "Factorized selectors, no Cartesian materialization, and disclosed pure-tap access on every claimed scale row"
+    },
+    {
+      "axis": "independent_checks_and_mechanism",
+      "evidence": "B1 or MIQCP checks where claimed and the firewalled case30 original-AC loop-flow mechanism audit"
+    },
+    {
+      "axis": "negative_controls_and_claim_discipline",
+      "evidence": "Immutable PARTIAL/NO-GO case14, case30 three-PST, case118, and B2 boundaries remain visible"
+    }
+  ],
+  "independent_review_protocol": {
+    "manuscript_must_first_be_updated_from_the_passing_artifact": true,
+    "review_cards": [
+      "TPWRS editor and journal-fit review",
+      "global-optimization methodology review",
+      "power-systems physical-domain review",
+      "computational reproducibility review",
+      "adversarial selective-reporting and scalability review"
+    ],
+    "cards_must_be_written_independently_before_synthesis": true,
+    "minimum_cards_judging_submission_viable_without_a_case_evidence_P1": 4,
+    "maximum_case_evidence_P0": 0,
+    "maximum_case_evidence_P1": 0,
+    "case_evidence_must_not_be_the_dominant_remaining_manuscript_weakness": true,
+    "remaining_risks_must_be_named_and_outside_claimed_scope": true,
+    "required_editorial_judgment": "CREDIBLE_INTERNAL_ACCEPTANCE_PATH_AT_OR_ABOVE_70_PERCENT_WITH_BOUNDED_CLAIMS"
+  },
+  "decision_rule": {
+    "if_candidate_audit_fails": "The new row is PARTIAL and this protocol cannot support a 70-percent judgment.",
+    "if_any_portfolio_axis_is_missing": "The case portfolio remains the dominant weakness.",
+    "if_any_case_evidence_P0_or_P1_remains": "The case portfolio remains submission-blocking regardless of solver status.",
+    "only_if_all_conditions_pass": "The paper may state that case evidence is no longer its dominant weakness and that the internal acceptance path is credibly at least 70 percent, with the probability boundary above repeated verbatim."
+  },
+  "frozen_inputs": [
+    {
+      "path": "docs/reviews/2026-07-31-tpwrs-revision4-case-evidence-review.md",
+      "sha256": "e19fc3e58c1b042e80c294206c541ebb56f6c64e08c21d992baba2d7553fb1db"
+    },
+    {
+      "path": "results/validation/tpwrs_case_evidence_matrix.md",
+      "sha256": "c70c37943a20d3438037c674187eb42d96dfd63ab940a9b01dccb19284b517f5"
+    },
+    {
+      "path": "results/validation/tpwrs_experiment_completion_audit_v5.md",
+      "sha256": "f459da0fc4831240aca2f6cde93d75109ec73cf8e016a601eb867d848cd24de9"
+    },
+    {
+      "path": "manuscript/pst_kocuk_luo_tpwrs_submission.tex",
+      "sha256": "09fbd1c385ea0e5e4a7ba6574c67e87c604275a7cfd1b3910d775c769319b592"
+    },
+    {
+      "path": "experiments/case57_pst4_13tap_v4_shallow_final_preregistration.json",
+      "sha256": "0ae022496a4e2f42a7dc24659284f7ba5c93c7b2bad43036b4e9c3d3d36750e6"
+    },
+    {
+      "path": "experiments/case57_pst4_13tap_v4_shallow_final_audit_preregistration.json",
+      "sha256": "e05d1bc1a1177ae23bc1141420b7b729b9458b9ff09983304f8e2f13c121047d"
+    }
+  ]
+}
