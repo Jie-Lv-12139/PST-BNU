@@ -1,0 +1,32 @@
+{
+  "schema_version": "case118_pst4_13tap_v4_reentry_diagnostic_execution_amendment_v1",
+  "status": "FROZEN_POSTSOLVE_AUDIT_ONLY",
+  "registered_at": "2026-08-07T22:39:00+08:00",
+  "incident": {
+    "stage": "postsolve_audit_serialization",
+    "solver_completed": true,
+    "benchmark_written": true,
+    "report_written": true,
+    "audit_written": false,
+    "exception_type": "ValueError",
+    "exception_message": "relative benchmark path is not in the subpath of absolute ROOT",
+    "root_cause": "The runner called Path(raw_path).relative_to(ROOT) although write_named_publication_matrix returned a repository-relative path.",
+    "scientific_result_affected": false
+  },
+  "allowed_action": {
+    "solver_rerun": false,
+    "benchmark_mutation": false,
+    "report_mutation": false,
+    "threshold_change": false,
+    "postsolve_audit_only": true,
+    "finalizer": "experiments/finalize_case118_pst4_13tap_v4_reentry_diagnostic.py"
+  },
+  "preregistration_sha256": "a273777fe04d7bab7c63735a1aa808a623e8a7d2e02b2e08f3bf99debf4533f2",
+  "runner_sha256": "f89bb978e32b18c289a7731ef6cc35cdb50b179fe8024bbe446b7958e63675ed",
+  "solver_output": "results/experiments/pglib_case118_pst4_comparators_case118-pst4-tap13-v4-shallow3-order2-i30-wall10800-zeroac-recycle1-core4.json",
+  "solver_output_sha256": "4cc2694ece716c3a9aeae3f73b23e17db84128cdba507de3a358bb236fbafa3d",
+  "solver_report": "results/experiments/pglib_case118_pst4_comparators_case118-pst4-tap13-v4-shallow3-order2-i30-wall10800-zeroac-recycle1-core4.md",
+  "solver_report_sha256": "7422f97e35f21c5774e2f5caec80c0605f2791ce414eded16631662666f215e3",
+  "finalizer_sha256": "ee1180ef7c2c3f70f306e0bed96a0d6c5325b129b1b9d3674a97325af96dfedb",
+  "expected_audit": "results/experiments/case118_pst4_13tap_v4_reentry_diagnostic_v1.json"
+}
