@@ -1,0 +1,179 @@
+{
+  "schema_version": "case118_pst4_13tap_v4_reentry_diagnostic_preregistration_v1",
+  "status": "FROZEN_BEFORE_V4_REENTRY_DIAGNOSTIC",
+  "registered_at": "2026-08-07T19:27:15+08:00",
+  "source_commit": "ef6fdd8330f53750b494aa1b93fc62a0bd5b537f",
+  "research_question": "Can the frozen pure-V4 Kocuk-Luo path, with shallow spatial continuation, second-order fractional re-anchoring, and an independently audited zero-tap AC upper incumbent, produce a genuinely nonzero improving case118 incumbent and move the certified interval close enough to two percent to justify one formal certificate run?",
+  "scientific_scope": {
+    "diagnostic_only": true,
+    "closure_claimed": false,
+    "branching_certificate_requested": false,
+    "may_authorize_one_separately_preregistered_formal_run": true,
+    "theory_or_solver_architecture_changed": false,
+    "incumbent_reuse_changes_lower_bound_or_cuts": false
+  },
+  "case": {
+    "network_name": "pglib_opf_case118_ieee",
+    "pst_count": 4,
+    "pst_branch_indices": [105, 162, 104, 154],
+    "placement_reference": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "all_psts_on_cycles": true,
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 1.0,
+    "analytical_cartesian_count": 28561,
+    "direct_tap_cost": 0.0,
+    "scenario_count": 1,
+    "total_variation_radius": 0.0
+  },
+  "evidence": {
+    "zero_incumbent_artifact": "results/experiments/case118_pst4_13tap_zero_incumbent_replication_v1.json",
+    "zero_incumbent_sha256": "602d2aad55f116f09915d2ac2a61af73b6c693b34452c9bf8d5ff5cd64f1c4ba",
+    "zero_incumbent_objective": 97213.60739514051,
+    "zero_incumbent_relative_gap_percent": 1.9405414077387217,
+    "old_m_artifact": "results/experiments/case118_full13_m_trajectory_benchmark_v1.json",
+    "old_m_sha256": "3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590",
+    "old_m_lower_bound": 94660.69176381921,
+    "old_m_gap_with_audited_zero_percent": 2.6260887747,
+    "old_m_iterations": 5,
+    "old_b2_artifact": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json",
+    "old_b2_sha256": "5246c98ce80646df10c27d46b5223645b7f6e7f5d2ee523102622e6dd699c58b",
+    "old_b2_nonzero_tap": [-6, 4, -6, -3],
+    "old_b2_upper_bound": 96744.3174271635,
+    "old_b2_lower_bound": 96346.42854298954,
+    "interpretation": "The audited zero point immediately reduces the old M interval to 2.626 percent, while independent B2 supplies a hash-only positive prior that a better nonzero physical incumbent exists. Neither old payload is passed to M."
+  },
+  "algorithm": {
+    "method": "M",
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "wall_seconds": 10800.0,
+    "max_iterations": 30,
+    "relative_gap_tolerance": 0.02,
+    "max_spatial_nodes": 3,
+    "comparison_core_budget": 4,
+    "scenario_worker_max_tasks_per_child": 1,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 4,
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_obbt_wall_fraction": 0.25,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 2,
+    "fractional_reanchor_max_rounds": 1,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "initial_ac_incumbent_role": "upper_bound_only_full_luo_oracle_still_solved",
+    "hybrid_master_or_selector_fallback": false
+  },
+  "diagnostic_gates": {
+    "maximum_gap_percent": 2.2,
+    "minimum_lower_bound": 94850.0,
+    "minimum_zero_improvement_fraction": 0.001,
+    "maximum_access_fraction": 0.35,
+    "minimum_cglp_cut_count": 1,
+    "minimum_root_first_cglp_cut_count": 1,
+    "physical_tolerance": 1e-06,
+    "objective_tolerance": 1e-06,
+    "required_strict_luo_status": "PASS",
+    "required_integrated_kocuk_luo_status": "PASS",
+    "required_missing_dual_leaf_count": 0,
+    "required_partition_reference_failure_count": 0,
+    "required_worker_failure_count": 0,
+    "required_master_model_build_count_at_most": 1
+  },
+  "decision_rule": {
+    "GO_FORMAL_CERTIFICATE": "All diagnostic gates pass. Freeze a separate formal M run with a two-percent target, a final at-least-three-node branching certificate, the same audited incumbent, unchanged V4 settings, and no B2 or diagnostic tap/cut/state injection.",
+    "NO_GO": "Any diagnostic gate fails. Keep the result PARTIAL and do not start a long formal case118 run from this trajectory; reassess the scale-evidence claim rather than weakening thresholds post hoc.",
+    "no_posthoc_threshold_change": true
+  },
+  "information_firewall": {
+    "active_m_reads_public_case_domain_and_placement": true,
+    "active_m_reads_audited_zero_ac_state": true,
+    "audited_zero_ac_role": "upper_bound_only",
+    "active_m_still_solves_full_zero_tap_luo_oracle": true,
+    "active_m_reads_old_b2_payload": false,
+    "active_m_reads_old_m_payload": false,
+    "active_m_reads_truth_or_screened_tap": false,
+    "active_m_uses_old_cut_or_master_state": false,
+    "cartesian_domain_may_be_materialized": false,
+    "formal_m_may_use_diagnostic_tap_cut_or_state": false,
+    "claim_status": "DIAGNOSTIC_ONLY_NOT_CLOSURE"
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/pglib_small_case_matrix.py",
+      "sha256": "e9af026cb5820a3148c4461555009bde59a9a6756ced06b47e74f429406ffcba",
+      "role": "named study and artifact writer"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "602cbd8ebcf6485de8f749afaf2bbaea2b94024e9ccf37973f797911ff4d5445",
+      "role": "benchmark orchestration and validated zero incumbent threading"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "509101a695501b619ca0ec3863869fa765a736044236fdc095b8bc80cd1b9e98",
+      "role": "frozen pure-V4 master, recourse, aggregation, and upper-only incumbent retention"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8",
+      "role": "Kocuk node relaxation"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "939c41d8a9869599dc62d0eedb854846fb2dbf54569844ed1811af9bc6f2ac8d",
+      "role": "leaf dual and parameterized cut path"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544",
+      "role": "perspective pOBBT path"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0",
+      "role": "spatial branch-and-bound path"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9",
+      "role": "original AC oracle"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78",
+      "role": "unchanged official case118 network"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+      "sha256": "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda",
+      "role": "predeclared placement input"
+    },
+    {
+      "path": "results/experiments/case118_pst4_13tap_zero_incumbent_replication_v1.json",
+      "sha256": "602d2aad55f116f09915d2ac2a61af73b6c693b34452c9bf8d5ff5cd64f1c4ba",
+      "role": "validated original-AC upper incumbent input"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-b2-pobbt75-misocp165-ac60-budget300s.json",
+      "sha256": "5246c98ce80646df10c27d46b5223645b7f6e7f5d2ee523102622e6dd699c58b",
+      "role": "hash-only positive prior; payload not passed to M"
+    },
+    {
+      "path": "results/experiments/case118_full13_m_trajectory_benchmark_v1.json",
+      "sha256": "3e3dbf47d8a1a79a9191939e01de03f6837062df016a53b30da129972299b590",
+      "role": "hash-only baseline trajectory; payload not passed to M"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_v4_reentry_diagnostic.py",
+    "sha256": "f89bb978e32b18c289a7731ef6cc35cdb50b179fe8024bbe446b7958e63675ed"
+  },
+  "output": "results/experiments/pglib_case118_pst4_comparators_case118-pst4-tap13-v4-shallow3-order2-i30-wall10800-zeroac-recycle1-core4.json",
+  "report": "results/experiments/pglib_case118_pst4_comparators_case118-pst4-tap13-v4-shallow3-order2-i30-wall10800-zeroac-recycle1-core4.md",
+  "audit": "results/experiments/case118_pst4_13tap_v4_reentry_diagnostic_v1.json"
+}
