@@ -57,6 +57,10 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
             Path("data/pglib/v23.07/pglib_opf_case30_ieee.m"),
         )
         self.assertEqual(
+            publication_case_path("case39"),
+            Path("data/pglib/v23.07/pglib_opf_case39_epri.m"),
+        )
+        self.assertEqual(
             publication_case_path("case57"),
             Path("data/pglib/v23.07/pglib_opf_case57_ieee.m"),
         )
@@ -107,6 +111,20 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
         self.assertEqual(len(case.generators), 7)
         self.assertEqual(len(case.branches), 80)
         self.assertEqual(case.cycle_rank, 24)
+
+    def test_case39_input_has_pinned_identity_and_expected_mesh_scale(self):
+        case = load_pglib_case(publication_case_path("case39"))
+
+        self.assertEqual(case.name, "pglib_opf_case39_epri")
+        self.assertEqual(case.dataset_version, "v23.07")
+        self.assertEqual(
+            case.source_sha256,
+            "83a1a6ec49c9a0533b51e928f6bd95b93aea745a620e5123bedcd88f716c286b",
+        )
+        self.assertEqual(len(case.buses), 39)
+        self.assertEqual(len(case.generators), 10)
+        self.assertEqual(len(case.branches), 46)
+        self.assertEqual(case.cycle_rank, 8)
 
     def test_case118_input_has_pinned_identity_and_expected_mesh_scale(self):
         case_path = publication_case_path("case118")
@@ -183,6 +201,9 @@ class PGLibSmallCaseMatrixTests(unittest.TestCase):
 
         case57 = _parser().parse_args(("--case", "case57", "--taps=-1,0,1"))
         self.assertEqual(case57.case, "case57")
+
+        case39 = _parser().parse_args(("--case", "case39", "--taps=-1,0,1"))
+        self.assertEqual(case39.case, "case39")
 
         case118 = _parser().parse_args(("--case", "case118", "--taps=-1,0,1"))
         self.assertEqual(case118.case, "case118")

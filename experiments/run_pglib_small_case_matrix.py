@@ -20,7 +20,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--case",
-        choices=("case5", "case14", "case30", "case57", "case118"),
+        choices=("case5", "case14", "case24", "case30", "case39", "case57", "case118"),
         required=True,
     )
     parser.add_argument("--taps", required=True)

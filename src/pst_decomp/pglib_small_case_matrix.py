@@ -45,6 +45,7 @@ _CASE_PATHS = {
     "case14": PGLIB_DIR / "pglib_opf_case14_ieee.m",
     "case24": PGLIB_DIR / "pglib_opf_case24_ieee_rts.m",
     "case30": PGLIB_DIR / "pglib_opf_case30_ieee.m",
+    "case39": PGLIB_DIR / "pglib_opf_case39_epri.m",
     "case57": PGLIB_DIR / "pglib_opf_case57_ieee.m",
     "case118": PGLIB_DIR / "pglib_opf_case118_ieee.m",
 }
