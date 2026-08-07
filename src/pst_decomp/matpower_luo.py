@@ -358,6 +358,8 @@ class MatpowerLuoResult:
     final_master_ac_recovery_scenario_upper_bounds: tuple[float, ...] = ()
     final_master_ac_recovery_batch_wall_seconds: float = 0.0
     final_master_ac_recovery_work_seconds: float = 0.0
+    initial_ac_incumbent_used: bool = False
+    initial_ac_incumbent_upper_bound: float | None = None
 
 
 @dataclass(frozen=True)
@@ -1001,6 +1003,7 @@ def solve_matpower_luo_decomposition(
     require_branching_certificate: bool = True,
     branching_certificate_wall_fraction: float = 0.0,
     initial_tap_vector: Sequence[int] | None = None,
+    initial_ac_incumbent: MatpowerACOPFResult | None = None,
 ) -> MatpowerLuoResult:
     start = time.perf_counter()
     if method not in {"B3", "B4", "B5", "M"}:
@@ -1135,6 +1138,17 @@ def solve_matpower_luo_decomposition(
     declared_multipliers = resolved_scenarios.aggregate_load_multipliers
     declared_nominal = resolved_scenarios.nominal_probabilities
     total_variation_radius = _normalise_tv_radius(total_variation_radius)
+    validated_initial_ac_incumbent = _validate_initial_ac_incumbent(
+        study,
+        initial_tap,
+        initial_ac_incumbent,
+        deterministic_original_case=(
+            load_scenario_set is None
+            and declared_multipliers == (1.0,)
+            and declared_nominal == (1.0,)
+            and total_variation_radius == 0.0
+        ),
+    )
     scenario_indices = _ambiguity_support_indices(
         declared_nominal,
         total_variation_radius,
@@ -1184,9 +1198,17 @@ def solve_matpower_luo_decomposition(
     cglp_backing_oracles: list[MatpowerLuoOracle] = []
     iterations: list[MatpowerLuoIteration] = []
     evaluated: list[tuple[int, ...]] = []
-    incumbent_tap: tuple[int, ...] | None = None
-    incumbent_upper = inf
-    incumbent_probabilities: tuple[float, ...] = ()
+    incumbent_tap = (
+        validated_initial_ac_incumbent.tap_vector
+        if validated_initial_ac_incumbent is not None else None
+    )
+    incumbent_upper = (
+        validated_initial_ac_incumbent.objective
+        if validated_initial_ac_incumbent is not None else inf
+    )
+    incumbent_probabilities = (
+        (1.0,) if validated_initial_ac_incumbent is not None else ()
+    )
     repeated_master_point_count = 0
     selected_lower_bounds: dict[tuple[int, ...], float] = {}
     excluded_tap_vectors: list[tuple[int, ...]] = []
@@ -2806,6 +2828,13 @@ def solve_matpower_luo_decomposition(
             oracle.leaf_parametric_bundle.hard_recourse_strengthening_refinement_solver_failure_count
             if oracle.leaf_parametric_bundle is not None else 0
             for oracle in oracles
+        ),
+        initial_ac_incumbent_used=(
+            validated_initial_ac_incumbent is not None
+        ),
+        initial_ac_incumbent_upper_bound=(
+            validated_initial_ac_incumbent.objective
+            if validated_initial_ac_incumbent is not None else None
         ),
     )
 def _normalise_parallel_worker_count(value, *, label="scenario parallel workers"):
@@ -4699,6 +4728,51 @@ def _ac_result_is_physical_upper_bound(ac_result):
         and ac_result.max_power_balance_residual_mva <= 1e-6
         and ac_result.max_limit_violation <= 1e-6
     )
+
+
+def _validate_initial_ac_incumbent(
+    study,
+    initial_tap,
+    result,
+    *,
+    deterministic_original_case,
+):
+    if result is None:
+        return None
+    if not isinstance(result, MatpowerACOPFResult):
+        raise ValueError("initial AC incumbent must be a MatpowerACOPFResult")
+    if initial_tap is None or result.tap_vector != initial_tap:
+        raise ValueError("initial AC incumbent must match the declared initial tap")
+    if not deterministic_original_case:
+        raise ValueError(
+            "initial AC incumbent reuse requires the deterministic original case"
+        )
+    if result.status not in {
+        "OPTIMAL",
+        "TIME_LIMIT_WITH_SOLUTION",
+        "SUBOPTIMAL_WITH_SOLUTION",
+    }:
+        raise ValueError("initial AC incumbent has no reusable feasible solution")
+    if not _ac_result_is_physical_upper_bound(result) or any(
+        value < 0.0
+        for value in (
+            result.max_power_balance_residual_mva,
+            result.max_limit_violation,
+        )
+    ):
+        raise ValueError("initial AC incumbent failed its physical audit")
+    network = study.network
+    expected_lengths = (
+        (len(result.pg_mw), len(network.generators)),
+        (len(result.qg_mvar), len(network.generators)),
+        (len(result.vm), len(network.buses)),
+        (len(result.va_deg), len(network.buses)),
+        (len(result.branch_from_mva), len(network.branches)),
+        (len(result.branch_to_mva), len(network.branches)),
+    )
+    if any(actual != expected for actual, expected in expected_lengths):
+        raise ValueError("initial AC incumbent does not match the study dimensions")
+    return result
 
 
 def _oracle_has_physical_ac_upper_bound(oracle):

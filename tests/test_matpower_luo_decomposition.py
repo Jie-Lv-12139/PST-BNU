@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pst_decomp.matpower_luo as matpower_luo
 import pst_decomp.matpower_luo_support as matpower_luo_support
-from pst_decomp.matpower_acopf import solve_fixed_tap_acopf
+from pst_decomp.matpower_acopf import MatpowerACOPFResult, solve_fixed_tap_acopf
 from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_cglp import MatpowerCGLPCertificate, MatpowerCGLPResult
 from pst_decomp.matpower_luo import (
@@ -1928,6 +1928,64 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         )
         self.assertEqual(result.cglp_cut_count, 1)
         self.assertEqual(result.termination_reason, "gap_tolerance")
+
+    def test_initial_ac_incumbent_preserves_upper_bound_without_skipping_oracle(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        template = replace(
+            make_mock_zero_gap_oracle(110.0),
+            lower_bound=90.0,
+            upper_bound=110.0,
+        )
+        selected_taps = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            selected_taps.append(tuple(tap_vector))
+            return replace(template, tap_vector=tuple(tap_vector))
+
+        network = study.network
+        incumbent = MatpowerACOPFResult(
+            status="TIME_LIMIT_WITH_SOLUTION",
+            tap_vector=(0,),
+            objective=100.0,
+            lower_bound=98.0,
+            relative_gap=0.02,
+            runtime_seconds=12.0,
+            pg_mw=tuple(0.0 for _ in network.generators),
+            qg_mvar=tuple(0.0 for _ in network.generators),
+            vm=tuple(1.0 for _ in network.buses),
+            va_deg=tuple(0.0 for _ in network.buses),
+            branch_from_mva=tuple(0.0 for _ in network.branches),
+            branch_to_mva=tuple(0.0 for _ in network.branches),
+            max_power_balance_residual_mva=0.0,
+            max_limit_violation=0.0,
+            solver_status_code=0,
+        )
+        with (
+            patch.object(matpower_luo, "_solve_oracle", side_effect=solve_oracle),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(
+                    study.selector_layout.width,
+                    90.0,
+                ),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="B3",
+                initial_tap_vector=(0,),
+                initial_ac_incumbent=incumbent,
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(selected_taps, [(0,)])
+        self.assertEqual(result.evaluated_tap_vectors, ((0,),))
+        self.assertEqual(result.best_tap_vector, (0,))
+        self.assertEqual(result.upper_bound, 100.0)
+        self.assertTrue(result.initial_ac_incumbent_used)
+        self.assertEqual(result.initial_ac_incumbent_upper_bound, 100.0)
 
     def test_proven_ac_infeasibility_adds_no_good_and_continues(self):
         study = build_case5_study(taps=(-1, 0, 1))

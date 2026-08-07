@@ -428,6 +428,85 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             solve_luo.call_args.kwargs["initial_tap_vector"],
             (0,),
         )
+        self.assertIsNone(
+            solve_luo.call_args.kwargs["initial_ac_incumbent"]
+        )
+
+    def test_luo_zero_seed_threads_validated_ac_incumbent_as_upper_only(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        zero = self._zero_ac_result(study)
+        sentinel = object()
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=sentinel,
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+        ):
+            row = benchmark_module._run_method(
+                "M",
+                study,
+                zero,
+                zero.runtime_seconds,
+                None,
+                None,
+                None,
+                False,
+                3,
+                0.9,
+                None,
+                luo_initial_tap_policy="zero_tap_then_master",
+            )
+
+        self.assertIs(row, sentinel)
+        self.assertIs(
+            solve_luo.call_args.kwargs["initial_ac_incumbent"],
+            zero,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["initial_tap_vector"],
+            (0,),
+        )
+
+    def test_m_only_benchmark_validates_and_records_precomputed_zero_incumbent(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        baseline = self._precomputed_zero_ac(study)
+        row = replace(
+            benchmark_module._ac_row(
+                "B0",
+                baseline.ac_result,
+                baseline.ac_result.runtime_seconds,
+                exhaustive=False,
+                oracle_calls=1,
+                cartesian_tap_vector_count=study.tap_vector_count,
+            ),
+            method="M",
+        )
+        with patch.object(
+            benchmark_module,
+            "_run_method",
+            return_value=row,
+        ) as run_method:
+            result = run_pglib_publication_benchmark(
+                study,
+                methods=("M",),
+                precomputed_zero_tap_ac=baseline,
+                luo_initial_tap_policy="zero_tap_then_master",
+            )
+
+        threaded_zero = run_method.call_args.args[2]
+        self.assertEqual(threaded_zero.tap_vector, (0,))
+        self.assertEqual(threaded_zero.objective, baseline.ac_result.objective)
+        configuration = dict(result.run_configuration)
+        self.assertEqual(
+            configuration["m_initial_ac_incumbent_source"],
+            "validated_precomputed_zero_tap_ac",
+        )
+        self.assertEqual(
+            configuration["m_initial_ac_incumbent_reuse_scope"],
+            "upper_bound_only_full_luo_oracle_still_solved",
+        )
 
     def test_luo_perspective_prepass_policy_is_threaded(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))

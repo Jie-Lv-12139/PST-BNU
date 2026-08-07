@@ -672,9 +672,14 @@ def run_pglib_publication_benchmark(
             scenario_worker_max_tasks_per_child
         ),
     )
+    reuses_zero_for_m = (
+        "M" in selected_methods
+        and luo_initial_tap_policy == "zero_tap_then_master"
+        and precomputed_zero_tap_ac is not None
+    )
     uses_deterministic_reference = (
         "B0" in selected_methods and precomputed_zero_tap_ac is not None
-    ) or (
+    ) or reuses_zero_for_m or (
         "B1" in selected_methods
         and precomputed_truth_audit is not None
         and isinstance(
@@ -720,6 +725,18 @@ def run_pglib_publication_benchmark(
     ):
         raise ValueError("robust B0 AC time limit must be finite and positive")
     configuration = dict(_normalise_run_configuration(run_configuration))
+    if reuses_zero_for_m:
+        configuration.update({
+            "m_initial_ac_incumbent_source": (
+                "validated_precomputed_zero_tap_ac"
+            ),
+            "m_initial_ac_incumbent_reuse_scope": (
+                "upper_bound_only_full_luo_oracle_still_solved"
+            ),
+            "m_initial_ac_incumbent_objective": float(
+                precomputed_zero_tap_ac.ac_result.objective
+            ),
+        })
     if not scenario_configuration.is_deterministic_default:
         configuration.update(
             _scenario_run_configuration(scenario_configuration)
@@ -905,6 +922,13 @@ def run_pglib_publication_benchmark(
                 zero_tap_vector,
             )
             zero_wall = zero.runtime_seconds
+    elif reuses_zero_for_m:
+        zero = _validated_precomputed_zero_tap_ac(
+            study,
+            precomputed_zero_tap_ac,
+            zero_tap_vector,
+        )
+        zero_wall = zero.runtime_seconds
     truth_audit: PGLibACTruthAudit | PGLibRobustACAudit | None = None
     truth: MatpowerACOPFResult | _CertifiedTruthPoint | None = None
     if "B1" in selected_methods:
@@ -1543,6 +1567,12 @@ def _run_method(
         "initial_tap_vector": (
             tuple(0 for _ in study.pst_devices)
             if luo_initial_tap_policy == "zero_tap_then_master"
+            else None
+        ),
+        "initial_ac_incumbent": (
+            zero
+            if method == "M"
+            and luo_initial_tap_policy == "zero_tap_then_master"
             else None
         ),
         "perspective_prepass_max_rounds": perspective_prepass_max_rounds,
