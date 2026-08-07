@@ -1,0 +1,85 @@
+{
+  "schema_version": "case118_pst4_13tap_zero_incumbent_replication_preregistration_v1",
+  "status": "FROZEN_BEFORE_ZERO_INCUMBENT_REPLICATION",
+  "registered_at": "2026-08-07T18:49:28+08:00",
+  "reopening_authority": "The user explicitly requested a fresh case118 attempt after the earlier trajectory was frozen.",
+  "research_question": "Can the audited physical zero-tap incumbent that was lost by the placement-reference path be independently replicated with a complete reusable AC state before any new M call?",
+  "diagnosis": {
+    "placement_zero_objective": 97213.60739514051,
+    "old_trajectory_retained_upper_bound": 98635.66933115332,
+    "old_trajectory_lower_bound": 94660.69176381921,
+    "old_reported_gap_percent": 4.02995954129815,
+    "counterfactual_gap_with_audited_zero_incumbent_percent": 2.6260887747376374,
+    "interpretation": "The old trajectory rebuilt the fixed-placement study without carrying the already physical zero-tap AC state, then retained a worse local zero incumbent. Restoring a zero-only incumbent changes no SOCP lower bound, cut, tap search, or selector information."
+  },
+  "case": {
+    "case": "pglib_opf_case118_ieee",
+    "dataset_version": "v23.07",
+    "pst_count": 4,
+    "pst_branch_indices": [105, 162, 104, 154],
+    "placement_reference": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 1.0,
+    "direct_tap_cost": 0.0,
+    "all_psts_on_cycles": true,
+    "cycle_projection_rank": 4,
+    "analytical_cartesian_count": 28561
+  },
+  "algorithm": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "wall_seconds": 600.0,
+    "relative_gap_tolerance": 0.01,
+    "threads": 4,
+    "tap_vector": [0, 0, 0, 0],
+    "warm_start": false,
+    "objective_cutoff_or_ceiling": false,
+    "B2_or_master_call": false
+  },
+  "hard_gates": {
+    "maximum_objective": 97310.8211,
+    "maximum_relative_gap": 0.025,
+    "physical_tolerance": 1e-6,
+    "complete_AC_state_required": true,
+    "exact_zero_tap_required": true
+  },
+  "decision_rule": {
+    "PASS": "Freeze the full AC state and authorize only a separately preregistered pure-V4 case118 M diagnostic that may use this zero-tap incumbent but no B2 tap, bound, cut, or state.",
+    "PARTIAL": "Do not launch M. The incumbent-loss diagnosis lacks an independently reusable physical state."
+  },
+  "information_firewall": {
+    "tap_search": false,
+    "B2_payload_read": false,
+    "old_M_payload_read_by_solver": false,
+    "truth_or_screened_tap_read": false,
+    "master_or_SOCP_call": false,
+    "only_public_network_domain_fixed_placement_and_zero_tap_enter_solver": true
+  },
+  "source_commit": "3507de993b77983c77999dffd012345c9c4064fe",
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_pst4_13tap_zero_incumbent_replication.py",
+      "sha256": "f10c631b4525e1ddcb6471792363910b43ed33e243df4f89dcb023d666b30a43"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/pglib_small_case_matrix.py",
+      "sha256": "e9af026cb5820a3148c4461555009bde59a9a6756ced06b47e74f429406ffcba"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    },
+    {
+      "path": "results/experiments/pglib_case118_pst4_comparators_scale-pst4-tap13-placement60s.json",
+      "sha256": "c30836323bff384ea639e30864901c6fade5afcd4066ba67b497f7c83a6afbda"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_zero_incumbent_replication.py",
+    "sha256": "f10c631b4525e1ddcb6471792363910b43ed33e243df4f89dcb023d666b30a43"
+  },
+  "output": "results/experiments/case118_pst4_13tap_zero_incumbent_replication_v1.json"
+}
