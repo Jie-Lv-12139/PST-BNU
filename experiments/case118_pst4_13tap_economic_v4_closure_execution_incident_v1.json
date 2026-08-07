@@ -1,0 +1,24 @@
+{
+  "schema_version": "case118_pst4_13tap_economic_v4_closure_execution_incident_v1",
+  "recorded_at": "2026-08-07T23:24:32+08:00",
+  "status": "ENVIRONMENT_FAILURE_BEFORE_M_ROOT",
+  "preregistration": "experiments/case118_pst4_13tap_economic_v4_closure_preregistration.json",
+  "runner": "experiments/run_case118_pst4_13tap_economic_v4_closure.py",
+  "failed_stdout_log": "results/experiments/case118_pst4_13tap_economic_v4_closure_v1.stdout.log",
+  "failed_stdout_sha256": "f98ad00148ea0a396d8580f5451e25d6824cb5b4c6e45cca1c2820517ab631c7",
+  "failure": "PermissionError: [Errno 1] Operation not permitted while ProcessPoolExecutor queried SC_SEM_NSEMS_MAX for parallel pOBBT",
+  "solver_progress": {
+    "zero_tap_ac_completed": true,
+    "M_root_started": false,
+    "master_solve_started": false,
+    "result_json_created": false,
+    "result_report_created": false
+  },
+  "authorized_reexecution": {
+    "same_preregistration": true,
+    "same_runner_bytes": true,
+    "same_case_method_parameters_and_gates": true,
+    "execution_environment_change_only": "Run outside the restricted macOS semaphore sandbox.",
+    "result_from_failed_attempt_may_enter_solver": false
+  }
+}
