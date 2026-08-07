@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "certified_gap_at_most_two_percent": false,
+    "complete_leaf_dual_coverage": false,
+    "factorized_non_enumeration": true,
+    "finite_ordered_interval": true,
+    "frozen_case_and_domain": true,
+    "integrated_kocuk_luo": true,
+    "method_M_only": true,
+    "original_ac_physical": true,
+    "reference_transfer_complete": true,
+    "row_status_pass": false,
+    "scenario_workers_complete": true,
+    "shallow_main_and_three_node_certificate": true,
+    "spatial_branching_certificate": true,
+    "strict_luo": true,
+    "worker_lifecycle_isolated": true,
+    "zero_direct_tap_cost": true
+  },
+  "claim_boundary": "This certificate covers the 57-bus, four-PST by 13-position, one-degree pure-V4 scale row only. Main-loop spatial work is capped at three nodes per fixed tap and the final Kocuk certificate must itself solve at least three nodes. It does not claim nonzero case57 benefit or 2.5-degree realism for this row.",
+  "claim_status": "PARTIAL_NOT_COMPLETE",
+  "metrics": {
+    "branching_certificate_solved_nodes": 3,
+    "distinct_tap_fraction": 0.01428521410314765,
+    "distinct_taps": 408,
+    "gap_percent": 2.6354346038045415,
+    "lower_bound": 36598.69586027439,
+    "master_iterations": 402,
+    "missing_dual_leaves": 1,
+    "scenario_oracle_calls": 403,
+    "spatial_nodes": 550,
+    "tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "upper_bound": 37589.3382888807,
+    "wall_seconds": 116745.191142584
+  },
+  "preregistration": "experiments/case57_pst4_13tap_v4_shallow_final_audit_preregistration.json",
+  "preregistration_sha256": "e05d1bc1a1177ae23bc1141420b7b729b9458b9ff09983304f8e2f13c121047d",
+  "result": "results/experiments/pglib_case57_pst4_comparators_case57-pst4-tap13-v4-shallow3-final120000s-cert3-recycle1-gap2pct-core4.json",
+  "result_sha256": "b231f1d4718ff22c5fc7cbcaa87cecc00c2b9a8c0484b404e201f219309e2c8f",
+  "schema_version": "case57_pst4_13tap_v4_shallow_final_certificate_v1",
+  "status": "PARTIAL"
+}
