@@ -1,0 +1,103 @@
+{
+  "schema_version": "case118_pst4_13tap_lowstress_ac_shortlist_preregistration_v1",
+  "status": "FROZEN_BEFORE_LOWSTRESS_AC_SHORTLIST",
+  "registered_at": "2026-08-08T12:03:24+08:00",
+  "source_commit": "828e2719aea49a702260c594630d43e04c4dc268",
+  "research_question": "Among the three preregistered strict-root low-stress profiles, does any profile have a physical zero point, a physical root-first tap, and at least five percent original-AC value at its independently recomputed rounded DC tap?",
+  "scientific_role": {
+    "training_ac_shortlist_only": true,
+    "closure_claimed": false,
+    "why_root_first_is_solved": "The prior tau-0.35 gate was inconclusive because all short probes timed out. A full fixed budget on the preregistered root-first vector directly distinguishes physical reachability from a weak 60-second feasibility probe.",
+    "maximum_profiles": 3,
+    "maximum_original_ac_calls": 9,
+    "no_master_or_B1_or_B2": true
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.70,
+    "pst_branch_indices": [105, 162, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "pressure_ray": {
+    "uniform_load_scale": 1.0,
+    "receiver_bus_ids": [70, 74, 75, 76, 92, 93, 94, 95, 96, 97, 118],
+    "donor_bus_ids": [77, 78, 88],
+    "formula": "donor_factor=scale*(1-tau); shifted_MW=scale*tau*sum(Pd_donor); receiver_factor=scale+shifted_MW/sum(Pd_receiver); all other factors=scale"
+  },
+  "profiles": [
+    {"name": "LS2_s1p075_t0p45", "uniform_load_scale": 1.075, "tau": 0.45},
+    {"name": "LS5_s1p025_t0p55", "uniform_load_scale": 1.025, "tau": 0.55},
+    {"name": "LS6_s1p025_t0p60", "uniform_load_scale": 1.025, "tau": 0.60}
+  ],
+  "root_first_tap_vector": [-6, -6, -6, -6],
+  "root_atlas_provenance_not_runtime_input": {
+    "path": "results/experiments/case118_pst4_13tap_lowstress_root_atlas_v1.json",
+    "sha256": "58ab74b4f0db79117d7ea866a8470b04d0d8e1d6d549f0feeb087e5f783e8c72",
+    "runner_opens_payload": false,
+    "profiles_and_root_first_pattern_are_redeclared_above": true
+  },
+  "original_ac": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "profile_workers": 3,
+    "threads_per_profile": 2,
+    "wall_seconds_per_tap": 600.0,
+    "relative_gap_tolerance": 0.02,
+    "per_profile_sequence": ["zero", "root_first", "rounded_DC_candidate"]
+  },
+  "gate": {
+    "zero_original_ac_physical": true,
+    "root_first_original_ac_physical": true,
+    "dc_candidate_original_ac_physical": true,
+    "minimum_root_first_improvement_fraction": 0.02,
+    "minimum_economic_improvement_fraction": 0.05,
+    "physical_tolerance": 1e-6,
+    "worker_failures": 0
+  },
+  "selection_rule": {
+    "order": ["LS2_s1p075_t0p45", "LS5_s1p025_t0p55", "LS6_s1p025_t0p60"],
+    "selected_profile": "The first profile in frozen order passing every gate. Frozen order is the root-atlas low-stress ordering.",
+    "future_M_receives": "Only the selected fixed case, multiplier vector, placement, domain, and an independently recomputed zero AC upper incumbent.",
+    "future_M_receives_screened_tap_objective_bound_or_state": false
+  },
+  "decision_rule": {
+    "GO_LONG_M": "A profile passes every gate. Freeze one long pure-V4 M run; neither root-first nor rounded-DC tap may be injected.",
+    "PARTIAL_NO_GO": "No profile passes. Stop this low-stress family and do not run M."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "future_M_may_read_this_result_payload": false,
+    "future_M_may_receive_root_first_or_dc_tap": false,
+    "future_M_may_receive_screened_objective_bound_or_state": false,
+    "future_M_may_receive_B1_or_B2_data": false,
+    "future_M_may_receive_fixed_case_and_multiplier_vector": true,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_pst4_13tap_solver_aligned_pressure_screen.py",
+      "sha256": "bfbad3ff43ffcc65af511cbf908953d84f79d5021572e386884705df73c04049"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee__api.m",
+      "sha256": "8a2c3bc2f086181a67d786b93397477189563d3c5615fc47c7df063f5a64a7ef"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_lowstress_ac_shortlist.py",
+    "sha256": "fbc0df370599bef0c1fd664bea9480e4beb0f4ef8dc323b2ccb30536ff1cc4ba"
+  },
+  "output": "results/experiments/case118_pst4_13tap_lowstress_ac_shortlist_v1.json"
+}
