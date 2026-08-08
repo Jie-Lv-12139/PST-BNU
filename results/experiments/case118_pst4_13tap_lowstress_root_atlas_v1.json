@@ -1,0 +1,686 @@
+{
+  "case": {
+    "alpha": 0.7,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "dataset_version": "v23.07",
+    "direct_tap_cost": 0.0,
+    "network": "pglib_opf_case118_ieee__api",
+    "pst_branch_indices": [
+      105,
+      162,
+      104,
+      154
+    ],
+    "tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tap_step_degrees": 2.5
+  },
+  "checks": {
+    "admitted_rows_have_no_solver_failure": true,
+    "at_least_one_strict_economic_root": true,
+    "cartesian_domain_not_materialized": true,
+    "shortlist_nonempty": true,
+    "zero_direct_tap_cost": true
+  },
+  "claim_status": "TRAINING_ROOT_ATLAS_ONLY_NOT_CLOSURE",
+  "information_firewall": {
+    "atlas_reads_original_ac_or_B1_or_B2": false,
+    "cartesian_domain_materialized": false,
+    "future_AC_or_M_may_read_this_result_payload": false,
+    "future_AC_or_M_may_receive_fixed_case_pressure_profile": true,
+    "future_AC_or_M_may_receive_root_tap_floor_cut_or_dual": false,
+    "training_only": true
+  },
+  "preregistration": "experiments/case118_pst4_13tap_lowstress_root_atlas_preregistration.json",
+  "preregistration_sha256": "ece7cc55ad7e25449ea84d15af859928cc515a308f718945288d5528ad1f75f5",
+  "pressure_ray": {
+    "active_load_total_policy": "For each fixed scale, total active load is constant across tau.",
+    "donor_bus_ids": [
+      77,
+      78,
+      88
+    ],
+    "formula": "donor_factor=scale*(1-tau); shifted_MW=scale*tau*sum(Pd_donor); receiver_factor=scale+shifted_MW/sum(Pd_receiver); all other factors=scale",
+    "power_factor_policy": "The same factor multiplies Pd and Qd at each bus.",
+    "receiver_bus_ids": [
+      70,
+      74,
+      75,
+      76,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      118
+    ],
+    "uniform_load_scale": 1.0
+  },
+  "rows": [
+    {
+      "dc_improvement_fraction": 0.08430677052487907,
+      "dc_rounded_tap_vector": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "failure_message": "perspective SOCP solver failed",
+      "failure_type": "PerspectiveSolverFailure",
+      "name": "LS1_s1p075_t0p40",
+      "ranked_taps": [],
+      "status": "SOLVER_FAILURE",
+      "stress_metric": 1.0,
+      "strict_root_pass": false,
+      "tau": 0.4,
+      "uniform_load_scale": 1.075,
+      "wall_seconds": 65.97414345800644
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "dc_improvement_fraction": 0.09429160404742785,
+      "dc_rounded_tap_vector": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "failure_message": null,
+      "failure_type": null,
+      "floor_value": 164488.63238436347,
+      "max_anchor_dual_dominance_relative": -1.000249965733595e-08,
+      "max_dual_objective_gap": 0.0039299070194829255,
+      "max_dual_relative_gap": 2.3223521514319345e-08,
+      "maximum_multiplier": 1.2549074176765238,
+      "minimum_multiplier": 0.59125,
+      "name": "LS2_s1p075_t0p45",
+      "ranked_taps": [
+        [
+          -6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          -5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -5,
+          -6
+        ],
+        [
+          -5,
+          6,
+          -6,
+          -6
+        ]
+      ],
+      "scale_rejected_cut_count": 0,
+      "status": "SOLVER_WARNING",
+      "stress_metric": 0.40874999999999995,
+      "strict_root_pass": true,
+      "tau": 0.45,
+      "total_active_load_mw": 6541.347049999999,
+      "uniform_load_scale": 1.075,
+      "wall_seconds": 229.80786554096267
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "dc_improvement_fraction": 0.0782513946944861,
+      "dc_rounded_tap_vector": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "failure_message": null,
+      "failure_type": null,
+      "floor_value": 159076.91140088622,
+      "max_anchor_dual_dominance_relative": -1.000483934254448e-08,
+      "max_dual_objective_gap": 0.006288959615631029,
+      "max_dual_relative_gap": 3.8712794600832476e-08,
+      "maximum_multiplier": 1.225723524242186,
+      "minimum_multiplier": 0.5775000000000001,
+      "name": "LS3_s1p05_t0p45",
+      "ranked_taps": [
+        [
+          -6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          -5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -5,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -5,
+          -6
+        ]
+      ],
+      "scale_rejected_cut_count": 0,
+      "status": "SOLVER_WARNING",
+      "stress_metric": 0.4224999999999999,
+      "strict_root_pass": true,
+      "tau": 0.45,
+      "total_active_load_mw": 6389.2227,
+      "uniform_load_scale": 1.05,
+      "wall_seconds": 227.92310354101937
+    },
+    {
+      "dc_improvement_fraction": 0.08958520628975962,
+      "dc_rounded_tap_vector": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "failure_message": "perspective SOCP solver failed",
+      "failure_type": "PerspectiveSolverFailure",
+      "name": "LS4_s1p05_t0p50",
+      "ranked_taps": [],
+      "status": "SOLVER_FAILURE",
+      "stress_metric": 1.0,
+      "strict_root_pass": false,
+      "tau": 0.5,
+      "uniform_load_scale": 1.05,
+      "wall_seconds": 212.9641053749947
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "dc_improvement_fraction": 0.0802224485225752,
+      "dc_rounded_tap_vector": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "failure_message": null,
+      "failure_type": null,
+      "floor_value": 153754.09655224707,
+      "max_anchor_dual_dominance_relative": -1.0004221325857399e-08,
+      "max_dual_objective_gap": 0.036416740593267605,
+      "max_dual_relative_gap": 2.317174847941673e-07,
+      "maximum_multiplier": 1.2346595487651477,
+      "minimum_multiplier": 0.46124999999999994,
+      "name": "LS5_s1p025_t0p55",
+      "ranked_taps": [
+        [
+          -6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          -5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -5,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -5,
+          -6
+        ]
+      ],
+      "scale_rejected_cut_count": 0,
+      "status": "SOLVER_WARNING",
+      "stress_metric": 0.5387500000000001,
+      "strict_root_pass": true,
+      "tau": 0.55,
+      "total_active_load_mw": 6237.098349999999,
+      "uniform_load_scale": 1.025,
+      "wall_seconds": 231.2360127909924
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "dc_improvement_fraction": 0.0926828511033794,
+      "dc_rounded_tap_vector": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "failure_message": null,
+      "failure_type": null,
+      "floor_value": 153774.73111624652,
+      "max_anchor_dual_dominance_relative": -1.0004906855220067e-08,
+      "max_dual_objective_gap": 0.04136818106053397,
+      "max_dual_relative_gap": 2.6083321663474013e-07,
+      "maximum_multiplier": 1.2537195077437975,
+      "minimum_multiplier": 0.41,
+      "name": "LS6_s1p025_t0p60",
+      "ranked_taps": [
+        [
+          -6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -5,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -5,
+          -6
+        ]
+      ],
+      "scale_rejected_cut_count": 0,
+      "status": "SOLVER_WARNING",
+      "stress_metric": 0.5900000000000001,
+      "strict_root_pass": true,
+      "tau": 0.6,
+      "total_active_load_mw": 6237.098349999999,
+      "uniform_load_scale": 1.025,
+      "wall_seconds": 201.0357867089915
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "dc_improvement_fraction": 0.07614007228217108,
+      "dc_rounded_tap_vector": [
+        -6,
+        -5,
+        -6,
+        -4
+      ],
+      "failure_message": null,
+      "failure_type": null,
+      "floor_value": 148467.68694260553,
+      "max_anchor_dual_dominance_relative": -1.0008409088549925e-08,
+      "max_dual_objective_gap": 0.02400275450781919,
+      "max_dual_relative_gap": 1.5802547809005347e-07,
+      "maximum_multiplier": 1.2417360650950706,
+      "minimum_multiplier": 0.35,
+      "name": "LS7_s1p00_t0p65",
+      "ranked_taps": [
+        [
+          -6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          -5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -5,
+          -6
+        ],
+        [
+          -6,
+          -5,
+          -6,
+          -6
+        ]
+      ],
+      "scale_rejected_cut_count": 0,
+      "status": "SOLVER_WARNING",
+      "stress_metric": 0.65,
+      "strict_root_pass": true,
+      "tau": 0.65,
+      "total_active_load_mw": 6084.974,
+      "uniform_load_scale": 1.0,
+      "wall_seconds": 201.11926962499274
+    },
+    {
+      "anchor_count": 53,
+      "cut_count": 53,
+      "dc_improvement_fraction": 0.088024233424534,
+      "dc_rounded_tap_vector": [
+        -6,
+        -5,
+        -6,
+        -4
+      ],
+      "failure_message": null,
+      "failure_type": null,
+      "floor_value": 148486.47845304798,
+      "max_anchor_dual_dominance_relative": -1.0009055061893655e-08,
+      "max_dual_objective_gap": 0.00677110708784312,
+      "max_dual_relative_gap": 4.417865271402884e-08,
+      "maximum_multiplier": 1.2603311470254606,
+      "minimum_multiplier": 0.30000000000000004,
+      "name": "LS8_s1p00_t0p70",
+      "ranked_taps": [
+        [
+          -6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          6,
+          6,
+          -6,
+          -6
+        ],
+        [
+          5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -5,
+          -6,
+          -6,
+          -6
+        ],
+        [
+          -6,
+          -6,
+          -5,
+          -6
+        ],
+        [
+          -6,
+          -5,
+          -6,
+          -6
+        ]
+      ],
+      "scale_rejected_cut_count": 0,
+      "status": "SOLVER_WARNING",
+      "stress_metric": 0.7,
+      "strict_root_pass": true,
+      "tau": 0.7,
+      "total_active_load_mw": 6084.974,
+      "uniform_load_scale": 1.0,
+      "wall_seconds": 200.0197431250126
+    }
+  ],
+  "schema_version": "case118_pst4_13tap_lowstress_root_atlas_v1",
+  "shortlist_factor_only_profiles": [
+    {
+      "analytical_cartesian_count": 28561,
+      "cartesian_domain_may_be_materialized": false,
+      "direct_tap_cost": 0.0,
+      "maximum_multiplier": 1.2549074176765238,
+      "minimum_multiplier": 0.59125,
+      "name": "LS2_s1p075_t0p45",
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "tap_domain": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tap_step_degrees": 2.5,
+      "tau": 0.45,
+      "total_active_load_mw": 6541.347049999999,
+      "uniform_load_scale": 1.075
+    },
+    {
+      "analytical_cartesian_count": 28561,
+      "cartesian_domain_may_be_materialized": false,
+      "direct_tap_cost": 0.0,
+      "maximum_multiplier": 1.2346595487651477,
+      "minimum_multiplier": 0.46124999999999994,
+      "name": "LS5_s1p025_t0p55",
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "tap_domain": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tap_step_degrees": 2.5,
+      "tau": 0.55,
+      "total_active_load_mw": 6237.098349999999,
+      "uniform_load_scale": 1.025
+    },
+    {
+      "analytical_cartesian_count": 28561,
+      "cartesian_domain_may_be_materialized": false,
+      "direct_tap_cost": 0.0,
+      "maximum_multiplier": 1.2537195077437975,
+      "minimum_multiplier": 0.41,
+      "name": "LS6_s1p025_t0p60",
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "tap_domain": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tap_step_degrees": 2.5,
+      "tau": 0.6,
+      "total_active_load_mw": 6237.098349999999,
+      "uniform_load_scale": 1.025
+    }
+  ],
+  "status": "GO_ORIGINAL_AC_SHORTLIST",
+  "wall_seconds": 431.30911799997557
+}

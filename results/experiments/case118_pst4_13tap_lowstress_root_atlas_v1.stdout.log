@@ -1,0 +1,211 @@
+{
+  "failed_checks": [],
+  "output": "results/experiments/case118_pst4_13tap_lowstress_root_atlas_v1.json",
+  "rows": [
+    {
+      "dc_improvement_fraction": 0.08430677052487907,
+      "failure_type": "PerspectiveSolverFailure",
+      "name": "LS1_s1p075_t0p40",
+      "root_first_tap": null,
+      "scale": 1.075,
+      "strict_root_pass": false,
+      "tau": 0.4
+    },
+    {
+      "dc_improvement_fraction": 0.09429160404742785,
+      "failure_type": null,
+      "name": "LS2_s1p075_t0p45",
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "scale": 1.075,
+      "strict_root_pass": true,
+      "tau": 0.45
+    },
+    {
+      "dc_improvement_fraction": 0.0782513946944861,
+      "failure_type": null,
+      "name": "LS3_s1p05_t0p45",
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "scale": 1.05,
+      "strict_root_pass": true,
+      "tau": 0.45
+    },
+    {
+      "dc_improvement_fraction": 0.08958520628975962,
+      "failure_type": "PerspectiveSolverFailure",
+      "name": "LS4_s1p05_t0p50",
+      "root_first_tap": null,
+      "scale": 1.05,
+      "strict_root_pass": false,
+      "tau": 0.5
+    },
+    {
+      "dc_improvement_fraction": 0.0802224485225752,
+      "failure_type": null,
+      "name": "LS5_s1p025_t0p55",
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "scale": 1.025,
+      "strict_root_pass": true,
+      "tau": 0.55
+    },
+    {
+      "dc_improvement_fraction": 0.0926828511033794,
+      "failure_type": null,
+      "name": "LS6_s1p025_t0p60",
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "scale": 1.025,
+      "strict_root_pass": true,
+      "tau": 0.6
+    },
+    {
+      "dc_improvement_fraction": 0.07614007228217108,
+      "failure_type": null,
+      "name": "LS7_s1p00_t0p65",
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "scale": 1.0,
+      "strict_root_pass": true,
+      "tau": 0.65
+    },
+    {
+      "dc_improvement_fraction": 0.088024233424534,
+      "failure_type": null,
+      "name": "LS8_s1p00_t0p70",
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "scale": 1.0,
+      "strict_root_pass": true,
+      "tau": 0.7
+    }
+  ],
+  "shortlist": [
+    {
+      "analytical_cartesian_count": 28561,
+      "cartesian_domain_may_be_materialized": false,
+      "direct_tap_cost": 0.0,
+      "maximum_multiplier": 1.2549074176765238,
+      "minimum_multiplier": 0.59125,
+      "name": "LS2_s1p075_t0p45",
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "tap_domain": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tap_step_degrees": 2.5,
+      "tau": 0.45,
+      "total_active_load_mw": 6541.347049999999,
+      "uniform_load_scale": 1.075
+    },
+    {
+      "analytical_cartesian_count": 28561,
+      "cartesian_domain_may_be_materialized": false,
+      "direct_tap_cost": 0.0,
+      "maximum_multiplier": 1.2346595487651477,
+      "minimum_multiplier": 0.46124999999999994,
+      "name": "LS5_s1p025_t0p55",
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "tap_domain": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tap_step_degrees": 2.5,
+      "tau": 0.55,
+      "total_active_load_mw": 6237.098349999999,
+      "uniform_load_scale": 1.025
+    },
+    {
+      "analytical_cartesian_count": 28561,
+      "cartesian_domain_may_be_materialized": false,
+      "direct_tap_cost": 0.0,
+      "maximum_multiplier": 1.2537195077437975,
+      "minimum_multiplier": 0.41,
+      "name": "LS6_s1p025_t0p60",
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "tap_domain": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tap_step_degrees": 2.5,
+      "tau": 0.6,
+      "total_active_load_mw": 6237.098349999999,
+      "uniform_load_scale": 1.025
+    }
+  ],
+  "status": "GO_ORIGINAL_AC_SHORTLIST",
+  "wall_seconds": 431.30911799997557
+}
