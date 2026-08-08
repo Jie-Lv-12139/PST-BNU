@@ -1,0 +1,69 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [
+    "worker_failures_zero",
+    "tight_economic_profile_found"
+  ],
+  "output": "results/experiments/case118_typical_pst4_13tap_pressure_continuation_v1.json",
+  "rows": [
+    {
+      "candidate_error": null,
+      "candidate_gain": 0.019365912571151434,
+      "candidate_physical": true,
+      "name": "TC1_s1p100_t0p45",
+      "root_gap": 0.04914645092256522,
+      "strict_root": true,
+      "tap": [
+        -5,
+        3,
+        -5,
+        3
+      ],
+      "worker_error": null,
+      "zero_error": null,
+      "zero_physical": true
+    },
+    {
+      "candidate_error": null,
+      "candidate_gain": null,
+      "candidate_physical": true,
+      "name": "TC2_s1p100_t0p48",
+      "root_gap": 0.04913191124120844,
+      "strict_root": true,
+      "tap": [
+        -5,
+        3,
+        -5,
+        3
+      ],
+      "worker_error": null,
+      "zero_error": null,
+      "zero_physical": false
+    },
+    {
+      "candidate_error": null,
+      "candidate_gain": null,
+      "candidate_physical": false,
+      "name": "TC3_s1p100_t0p50",
+      "root_gap": null,
+      "strict_root": null,
+      "tap": [
+        -5,
+        3,
+        -5,
+        3
+      ],
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed",
+      "zero_error": null,
+      "zero_physical": false
+    }
+  ],
+  "selected_factor_only_profile": null,
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 2159.1864819580223
+}
