@@ -1,0 +1,11 @@
+# Case14 Extended Exact Discrete AC-MIQCP
+
+Status: **TIME_LIMIT_WITH_SOLUTION**
+Globality: **PARTIAL_TIME_LIMIT_WITH_GAP**
+Tap: `(2, 4, -5, 1)`
+Objective: `3259.303307154596`
+Lower bound: `2554.2466791264296`
+Gap: `21.63212691744506%`
+Runtime: `3600.0622041225433 s`
+
+JSON SHA-256: `be808c12e87656e13e58bfffafdb876c2808081b4b67dd7dbb59f0f03c4e1356`

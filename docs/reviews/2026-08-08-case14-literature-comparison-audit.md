@@ -1,5 +1,13 @@
 # IEEE 14-Bus PST Literature-Comparison Audit
 
+> **Superseded budget note (2026-08-08):** the 0.829% incumbent-economy
+> statement below describes only the frozen 900-second MIQCP run. A later,
+> separately preregistered 3,600-second MIQCP run matches method M's stored AC
+> objective with a cycle-space-equivalent tap. Do not cite the old economy
+> statement without this qualification; use
+> `2026-08-08-case14-jabr-extended-comparison-audit.md` and the extended
+> comparison artifact for the current paper conclusion.
+
 Date: 2026-08-08  
 Deliverable classification: **COMPLETE**  
 Component completeness: **PARTIAL** where explicitly identified below
@@ -176,4 +184,3 @@ AI assistance was used to audit the two sources, implement the documented
 baseline adaptations, run the frozen experiments, and draft the comparison
 text. Every quantitative claim above is linked to stored solver output or a
 verified source locator and was checked by executable tests.
-

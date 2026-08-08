@@ -1,0 +1,330 @@
+{
+  "checks": {
+    "four_psts_thirteen_zero_cost_taps": true,
+    "jabr_twenty_solver_backed_master_and_ac_attempts": true,
+    "method_m_certificate_chain": true,
+    "method_m_independent_original_ac": true,
+    "miqcp_independent_original_ac": true,
+    "no_cartesian_truth_materialized": true,
+    "same_frozen_scenario": true
+  },
+  "completion_classification": "COMPLETE",
+  "finalized_at_utc": "2026-08-08T11:41:48.221408+00:00",
+  "information_firewall": {
+    "miqcp_forbidden_inputs": [
+      "proposed M or OA tap and AC state",
+      "complete Cartesian tap enumeration"
+    ],
+    "oa_forbidden_inputs": [
+      "proposed M tap, bound, incumbent, AC state, cuts, or dual rows",
+      "exact AC-MIQCP tap, bound, incumbent, or state",
+      "complete Cartesian tap enumeration"
+    ],
+    "proposed_m_forbidden_inputs": [
+      "OA or MIQCP tap, objective, bound, state, cuts, or dual rows",
+      "prior M incumbent or solver state",
+      "complete Cartesian tap enumeration"
+    ]
+  },
+  "jabr_adaptation_boundary": {
+    "classification": "STRUCTURAL_ADAPTATION_NOT_VERBATIM_REPRODUCTION",
+    "comparable_components": [
+      "MISOCP master followed by fixed-discrete original-AC nonlinear subproblem",
+      "no-good integer cut after each returned discrete vector",
+      "rank-one and angle-link equality relaxation represented by penalized affine OA rows",
+      "termination when the next feasible NLP objective fails to improve the incumbent",
+      "paper equation (83) OAG computed from the same-iteration master cost and fixed-tap AC cost"
+    ],
+    "fixed_penalty_weight": 1000000.0,
+    "fresh_independent_ac_wall_seconds": 600.0,
+    "master_angle_envelope": "existing Kocuk arctangent envelope with edge-minor cuts",
+    "master_relative_gap_tolerance": 1e-05,
+    "maximum_iterations": 20,
+    "noncomparable_components": [
+      "the source switches generator commitment and capacitor or inductor banks, not PST phase shifts",
+      "the repository AC subproblem is Gurobi factorized original AC rather than IPOPT extended-conic NLP",
+      "nonconvex-QCP dual multipliers are unavailable, so fixed preregistered exact-penalty weights replace 100 times multiplier magnitudes",
+      "the source initial NLP relaxation and multiplier-sign cut selection are not claimed reproduced"
+    ],
+    "per_ac_subproblem_wall_seconds": 120.0,
+    "per_master_wall_seconds": 180.0,
+    "post_run_retuning": false,
+    "threads": 4,
+    "total_wall_seconds": 1800.0
+  },
+  "jabr_adaptation_reporting_clarification": {
+    "finite_penalty_mathematical_exactness_claimed": false,
+    "fixed_penalty_weight": 1000000.0,
+    "valid_original_problem_global_lower_bound_from_penalized_master_claimed": false
+  },
+  "metric_completeness": "PARTIAL",
+  "observations": {
+    "extended_miqcp_and_extended_method_m_cost_tie": true,
+    "extended_miqcp_and_extended_method_m_cycle_space_equivalent": true,
+    "extended_miqcp_matches_prior_method_m_cost": true
+  },
+  "paper_ready_conclusion": "On the same preregistered meshed IEEE 14-bus four-PST stress instance, the strengthened Chowdhury cyclic-envelope adaptation selected an original-AC-infeasible tap, while the disclosed Jabr OA structural adaptation visited 20 distinct master tap vectors but obtained no AC-feasible subproblem and hence no OA incumbent or OAG. The fresh strict Kocuk--Luo run and the 3,600-second exact AC-MIQCP both returned independently AC-feasible cost 3259.3033072; their stored cost difference is 9.09e-13, and their raw taps are cycle-space equivalent with projection residual 3.6e-14 degrees. Thus the earlier 0.829% incumbent-economy advantage over the 900-second MIQCP is superseded. MIQCP retains the stronger reported lower bound on this run. The defensible advantage of method M in this controlled comparison is AC-consistent incumbent production and its explicit strict/integrated/branching certificate chain relative to the two relaxation/OA transfers, not speed, unique raw-tap optimality, economy over extended MIQCP, or a closed global interval.",
+  "paper_ready_rows": [
+    {
+      "branch_p_max_abs_error_mw": 1.9895196601282805e-13,
+      "branch_p_rmse_mw": 7.129881307600907e-14,
+      "branch_q_max_abs_error_mvar": 7.531752999057062e-13,
+      "branch_q_rmse_mvar": 1.8613138500069322e-13,
+      "canonical_tap_vector": [
+        2,
+        -1,
+        0,
+        1
+      ],
+      "distinct_complete_tap_vectors_visited": 871,
+      "global_gap_percent": 27.05111116029354,
+      "independent_ac_balance_residual_mva": 2.984010846423064e-11,
+      "independent_ac_max_limit_violation": 0.0,
+      "independent_original_ac_objective": 3259.3033071546342,
+      "independent_original_ac_status": "OPTIMAL",
+      "lower_bound": 2377.6255464851106,
+      "maximum_recovered_cycle_residual_deg": 0.0,
+      "maximum_soc_slack": null,
+      "method": "Strict Kocuk--Luo M (extended fresh run)",
+      "model_objective": 3259.3033071546342,
+      "oag_percent": null,
+      "relative_ac_cost_percent": 0.0,
+      "solver_node_count": null,
+      "solver_solution_count": null,
+      "status": "PARTIAL",
+      "tap_phase_degrees": [
+        5.0,
+        -15.0,
+        12.5,
+        2.5
+      ],
+      "tap_vector": [
+        2,
+        -6,
+        5,
+        1
+      ],
+      "tap_visit_metric_status": "MEASURED",
+      "voltage_max_abs_error_pu": 2.220446049250313e-16,
+      "voltage_rmse_pu": 1.5978838632889058e-16,
+      "wall_seconds": 10854.807864250033
+    },
+    {
+      "branch_p_max_abs_error_mw": null,
+      "branch_p_rmse_mw": null,
+      "branch_q_max_abs_error_mvar": null,
+      "branch_q_rmse_mvar": null,
+      "canonical_tap_vector": null,
+      "distinct_complete_tap_vectors_visited": null,
+      "global_gap_percent": 0.00011149300923042794,
+      "independent_ac_balance_residual_mva": null,
+      "independent_ac_max_limit_violation": null,
+      "independent_original_ac_objective": null,
+      "independent_original_ac_status": "INFEASIBLE",
+      "lower_bound": 3213.5860379565993,
+      "maximum_recovered_cycle_residual_deg": 4.1676392756546266,
+      "maximum_soc_slack": 2.291767922137089e-09,
+      "method": "Strengthened Chowdhury cyclic-envelope MISOCP adaptation",
+      "model_objective": 3213.589620884372,
+      "oag_percent": null,
+      "relative_ac_cost_percent": null,
+      "solver_node_count": null,
+      "solver_solution_count": null,
+      "status": "PARTIAL_AC_INFEASIBLE",
+      "tap_phase_degrees": [
+        7.5,
+        -2.5,
+        0.0,
+        2.5
+      ],
+      "tap_vector": [
+        3,
+        -1,
+        0,
+        1
+      ],
+      "tap_visit_metric_status": "PARTIAL_NOT_EXPOSED_BY_SOLVER",
+      "voltage_max_abs_error_pu": null,
+      "voltage_rmse_pu": null,
+      "wall_seconds": 23.3043542910018
+    },
+    {
+      "adaptation_status": "STRUCTURAL_ADAPTATION_NOT_VERBATIM_REPRODUCTION",
+      "branch_p_max_abs_error_mw": null,
+      "branch_p_rmse_mw": null,
+      "branch_q_max_abs_error_mvar": null,
+      "branch_q_rmse_mvar": null,
+      "canonical_tap_vector": null,
+      "distinct_complete_tap_vectors_visited": 20,
+      "feasible_ac_subproblem_count": 0,
+      "global_gap_percent": null,
+      "global_optimality_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+      "independent_ac_balance_residual_mva": null,
+      "independent_ac_max_limit_violation": null,
+      "independent_original_ac_objective": null,
+      "independent_original_ac_status": "NA_NO_OA_INCUMBENT",
+      "infeasible_ac_subproblem_count": 20,
+      "lower_bound": null,
+      "maximum_recovered_cycle_residual_deg": 22.630913608709097,
+      "maximum_soc_slack": 3.835588620326735e-08,
+      "method": "Jabr 2025 MISOCP--NLP OA PST structural adaptation",
+      "minimum_recovered_cycle_residual_deg": 6.506328874952005,
+      "model_objective": null,
+      "oa_anchor_count": 0,
+      "oag_percent": null,
+      "outer_iterations": 20,
+      "relative_ac_cost_percent": null,
+      "solver_node_count": null,
+      "solver_solution_count": null,
+      "status": "PARTIAL_NO_OA_INCUMBENT",
+      "tap_phase_degrees": null,
+      "tap_vector": null,
+      "tap_visit_metric_status": "MEASURED_BY_OUTER_LOOP",
+      "voltage_max_abs_error_pu": null,
+      "voltage_rmse_pu": null,
+      "wall_seconds": 1509.359882583958
+    },
+    {
+      "branch_p_max_abs_error_mw": 2.1316282072803006e-12,
+      "branch_p_rmse_mw": 4.810343746817747e-13,
+      "branch_q_max_abs_error_mvar": 5.009326287108706e-13,
+      "branch_q_rmse_mvar": 1.66865331336065e-13,
+      "canonical_tap_vector": [
+        2,
+        -1,
+        0,
+        1
+      ],
+      "distinct_complete_tap_vectors_visited": null,
+      "global_gap_percent": 21.63212691744506,
+      "independent_ac_balance_residual_mva": 2.959766106964715e-11,
+      "independent_ac_max_limit_violation": 0.0,
+      "independent_original_ac_objective": 3259.303307154635,
+      "independent_original_ac_status": "OPTIMAL",
+      "lower_bound": 2554.2466791264296,
+      "maximum_recovered_cycle_residual_deg": 0.0,
+      "maximum_soc_slack": null,
+      "method": "Exact factorized discrete AC-MIQCP (3600 s)",
+      "model_objective": 3259.303307154596,
+      "oag_percent": null,
+      "relative_ac_cost_percent": 2.7904573955313027e-14,
+      "solver_node_count": 217232.0,
+      "solver_solution_count": 5,
+      "status": "TIME_LIMIT_WITH_SOLUTION",
+      "tap_phase_degrees": [
+        5.0,
+        10.0,
+        -12.5,
+        2.5
+      ],
+      "tap_vector": [
+        2,
+        4,
+        -5,
+        1
+      ],
+      "tap_visit_metric_status": "PARTIAL_NOT_EXPOSED_BY_SOLVER",
+      "voltage_max_abs_error_pu": 4.440892098500626e-16,
+      "voltage_rmse_pu": 1.18687833744435e-16,
+      "wall_seconds": 3600.0622041225433
+    }
+  ],
+  "partial_items": [
+    {
+      "item": "Jabr OA incumbent, OAG, and AC-state errors",
+      "reason": "All 20 master-selected tap vectors were fixed-tap original-AC infeasible.",
+      "status": "PARTIAL_NO_OA_INCUMBENT"
+    },
+    {
+      "item": "Jabr source reproduction fidelity",
+      "reason": "The source generator/bank variables and multiplier-scaled IPOPT cuts are not device- or solver-equivalent to the PST adaptation.",
+      "status": "PARTIAL_STRUCTURAL_ADAPTATION"
+    },
+    {
+      "item": "global discrete optimality",
+      "reason": "Jabr OA has no intrinsic global guarantee; extended MIQCP and method M retain their reported nonzero intervals unless closed.",
+      "status": "PARTIAL_NONZERO_INTERVAL_OR_HEURISTIC"
+    },
+    {
+      "item": "baseline complete tap visits",
+      "reason": "The exact MIQCP node and incumbent counts are reported, but are not relabeled as distinct complete tap assignments.",
+      "status": "PARTIAL_NOT_EXPOSED_BY_SOLVER"
+    }
+  ],
+  "preregistration_path": "experiments/case14_jabr_extended_comparison_preregistration_v1.json",
+  "preregistration_sha256": "39bc3cf15cc17bdcf0e5096ba0f7b0b44ac37775b3a292c6c1181cb742065ae5",
+  "scenario_set_fingerprint": "a5e88df86c39db7680abe66542f95b5352238a248f9e1291da453669bc8c0f01",
+  "schema_version": "case14_jabr_extended_comparison_v1",
+  "source_artifacts": {
+    "extended_method_m": {
+      "path": "results/experiments/case14_extended_m_v1.json",
+      "sha256": "87445613ad04e6772d293fa78f5ae0451d033d27a4fb38958fdb10783195759f"
+    },
+    "extended_miqcp": {
+      "path": "results/experiments/case14_extended_miqcp_v1.json",
+      "sha256": "be808c12e87656e13e58bfffafdb876c2808081b4b67dd7dbb59f0f03c4e1356"
+    },
+    "jabr_oa": {
+      "path": "results/experiments/case14_jabr_oa_extended_v1.json",
+      "sha256": "3f524052cb32757f3f2fdd6bbf5a13bae4c02cde03637465a7d1f1d668c940a7"
+    },
+    "prior_comparison": {
+      "path": "results/experiments/case14_literature_comparison_v2.json",
+      "sha256": "1e2d0747493236fd1c868950669f1fccd6230771fcb01f50ce56345fb93bb974"
+    }
+  },
+  "source_paper": {
+    "citation": "Rabih A. Jabr, Outer Approximation Method for Discrete AC Optimal Power Flow, IEEE Transactions on Power Systems, vol. 40, no. 2, pp. 1943-1954, March 2025",
+    "doi": "10.1109/TPWRS.2024.3442088",
+    "local_sha256": "3b2015384170fe8ff4cec3ffeb3445afd2f2f864e017724d31dd18860a95f332",
+    "verified_scope": [
+      "extended conic quadratic master",
+      "MISOCP-NLP outer-approximation loop",
+      "fixed-discrete nonlinear subproblems",
+      "integer cuts excluding previously returned binary vectors",
+      "OAG definition in equation (83)",
+      "no intrinsic global-optimality guarantee for the nonconvex MINLP OA method"
+    ]
+  },
+  "status": "COMPLETE",
+  "superseded_claims": [
+    {
+      "claim": "Method M is 0.829% cheaper than exact discrete AC-MIQCP.",
+      "replacement": "At 3,600 seconds, MIQCP matches method M's AC cost and returns a cycle-space-equivalent tap representative.",
+      "status": "SUPERSEDED_BY_EXTENDED_BUDGET_RESULT"
+    }
+  ],
+  "tap_cycle_space_equivalence": {
+    "cycle_projection_rank": 3,
+    "equivalent": true,
+    "left_canonical_tap": [
+      2,
+      -1,
+      0,
+      1
+    ],
+    "left_equivalent_discrete_tap_count": 12,
+    "left_raw_tap": [
+      2,
+      -6,
+      5,
+      1
+    ],
+    "maximum_projection_residual_degrees": 3.597122599785507e-14,
+    "rank_deficiency": 1,
+    "right_canonical_tap": [
+      2,
+      -1,
+      0,
+      1
+    ],
+    "right_equivalent_discrete_tap_count": 12,
+    "right_raw_tap": [
+      2,
+      4,
+      -5,
+      1
+    ],
+    "selector_count": 4
+  }
+}

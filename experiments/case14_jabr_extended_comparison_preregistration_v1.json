@@ -1,0 +1,122 @@
+{
+  "schema_version": "case14_jabr_extended_comparison_preregistration_v1",
+  "status": "FROZEN_BEFORE_JABR_ADAPTATION_IMPLEMENTATION_OR_EXTENDED_EXECUTION",
+  "registered_at": "2026-08-08T15:05:00+08:00",
+  "research_question": "On the same frozen meshed IEEE 14-bus restoration instance, how does a disclosed PST adaptation of Jabr's MISOCP-NLP outer-approximation structure compare with a longer exact discrete AC-MIQCP run and a longer fresh strict Kocuk-Luo M run?",
+  "source_paper": {
+    "citation": "Rabih A. Jabr, Outer Approximation Method for Discrete AC Optimal Power Flow, IEEE Transactions on Power Systems, vol. 40, no. 2, pp. 1943-1954, March 2025",
+    "doi": "10.1109/TPWRS.2024.3442088",
+    "local_sha256": "3b2015384170fe8ff4cec3ffeb3445afd2f2f864e017724d31dd18860a95f332",
+    "verified_scope": [
+      "extended conic quadratic master",
+      "MISOCP-NLP outer-approximation loop",
+      "fixed-discrete nonlinear subproblems",
+      "integer cuts excluding previously returned binary vectors",
+      "OAG definition in equation (83)",
+      "no intrinsic global-optimality guarantee for the nonconvex MINLP OA method"
+    ]
+  },
+  "frozen_inputs": {
+    "network_path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "network_sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "scenario_path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "scenario_sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "prior_comparison_path": "results/experiments/case14_literature_comparison_v2.json",
+    "prior_comparison_sha256": "1e2d0747493236fd1c868950669f1fccd6230771fcb01f50ce56345fb93bb974",
+    "new_scenario_created": false,
+    "topology_line_load_cost_or_generator_data_changed": false
+  },
+  "pst": {
+    "branch_indices": [0, 2, 5, 9],
+    "all_on_cycles": true,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561
+  },
+  "jabr_pst_adaptation": {
+    "classification": "STRUCTURAL_ADAPTATION_NOT_VERBATIM_REPRODUCTION",
+    "comparable_components": [
+      "MISOCP master followed by fixed-discrete original-AC nonlinear subproblem",
+      "no-good integer cut after each returned discrete vector",
+      "rank-one and angle-link equality relaxation represented by penalized affine OA rows",
+      "termination when the next feasible NLP objective fails to improve the incumbent",
+      "paper equation (83) OAG computed from the same-iteration master cost and fixed-tap AC cost"
+    ],
+    "noncomparable_components": [
+      "the source switches generator commitment and capacitor or inductor banks, not PST phase shifts",
+      "the repository AC subproblem is Gurobi factorized original AC rather than IPOPT extended-conic NLP",
+      "nonconvex-QCP dual multipliers are unavailable, so fixed preregistered exact-penalty weights replace 100 times multiplier magnitudes",
+      "the source initial NLP relaxation and multiplier-sign cut selection are not claimed reproduced"
+    ],
+    "master_angle_envelope": "existing Kocuk arctangent envelope with edge-minor cuts",
+    "total_wall_seconds": 1800.0,
+    "per_master_wall_seconds": 180.0,
+    "per_ac_subproblem_wall_seconds": 120.0,
+    "fresh_independent_ac_wall_seconds": 600.0,
+    "maximum_iterations": 20,
+    "master_relative_gap_tolerance": 0.00001,
+    "fixed_penalty_weight": 1000000.0,
+    "threads": 4,
+    "post_run_retuning": false
+  },
+  "extended_exact_ac_miqcp": {
+    "wall_seconds": 3600.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 4,
+    "bound_focus": true,
+    "warm_start": "none; no M, OA, Chowdhury, or prior MIQCP tap/state is supplied"
+  },
+  "extended_proposed_m": {
+    "fresh_run": true,
+    "luo_max_wall_seconds": 14400.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "selected_ac_time_limit_seconds": 600.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "branching_certificate_wall_fraction": 0.25,
+    "leaf_parametric_wall_fraction": 0.4,
+    "partition_reference_max_rounds": 6,
+    "warm_start_or_continuation": "none; the prior M incumbent, master state, cuts, duals, OA result, and MIQCP result are not supplied"
+  },
+  "information_firewall": {
+    "oa_forbidden_inputs": [
+      "proposed M tap, bound, incumbent, AC state, cuts, or dual rows",
+      "exact AC-MIQCP tap, bound, incumbent, or state",
+      "complete Cartesian tap enumeration"
+    ],
+    "miqcp_forbidden_inputs": [
+      "proposed M or OA tap and AC state",
+      "complete Cartesian tap enumeration"
+    ],
+    "proposed_m_forbidden_inputs": [
+      "OA or MIQCP tap, objective, bound, state, cuts, or dual rows",
+      "prior M incumbent or solver state",
+      "complete Cartesian tap enumeration"
+    ]
+  },
+  "uniform_metrics": [
+    "tap vector and phase shifts",
+    "model and independently verified original-AC objective",
+    "relative economic difference among independently AC-feasible incumbents",
+    "voltage magnitude max and RMSE",
+    "directed branch-end P and Q max and RMSE",
+    "AC balance residual and maximum limit violation",
+    "SOC and recovered-angle cycle residual where defined",
+    "solver bound, reported gap, OA OAG, iteration count, nodes, solutions, complete tap visits when exposed, and time"
+  ],
+  "stopping_and_reporting": {
+    "runtime_is_descriptive_only": true,
+    "oa_global_optimality_not_claimed_without_external_bound_closure": true,
+    "m_and_miqcp_global_status_is_partial_if_gap_remains": true,
+    "unavailable_complete_tap_visit_counts_are_partial_not_imputed": true,
+    "all_ac_infeasibility_or_missing_metrics_are_reported_as_partial_or_na": true,
+    "no_alternative_scenario_or_post_run_tuning": true
+  }
+}
