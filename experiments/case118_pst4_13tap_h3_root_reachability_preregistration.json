@@ -1,0 +1,121 @@
+{
+  "schema_version": "case118_pst4_13tap_h3_root_reachability_preregistration_v1",
+  "status": "FROZEN_BEFORE_FACTOR_ONLY_ROOT",
+  "registered_at": "2026-08-08T10:44:19+08:00",
+  "source_commit": "67e3830bf790fefc3c6acbba73df8d1b8357a01f",
+  "research_question": "Does the selected H3 mixed placement make the alpha-0.70 economic mechanism reachable from the unchanged strict V4 order-one root before another long M run is authorized?",
+  "scientific_role": {
+    "training_diagnostic_only": true,
+    "closure_claimed": false,
+    "why_required": "The prior economically strong placement had a 5.2-percent root interval but zero physical candidates among its first 20 master points. A cheap reachability gate is therefore more informative than another long wall-time increase.",
+    "controlled_inputs": "The root receives only case identity, alpha, H3 branch indices, the 13-position domain, and zero tap cost. It receives no rounded AC screen tap, objective, bound, or state."
+  },
+  "factor_only_profile": {
+    "name": "H3_solver2_economic2",
+    "case": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.70,
+    "active_load_rule": "Pd(alpha)=(1-alpha)*Pd(official typical)+alpha*Pd(official API)",
+    "pst_branch_indices": [105, 50, 76, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0
+  },
+  "selection_provenance_not_runtime_input": {
+    "path": "results/experiments/case118_pst4_13tap_solver_economic_placement_screen_v1.json",
+    "sha256": "6d02e867aef96bdc382cb231a8c7f4fcb54200c92d69c54cf1d203cd2439371e",
+    "declared_selection_rule": "More retained solver-proven branches first, then larger original-AC improvement.",
+    "runner_opens_payload": false
+  },
+  "root": {
+    "solver": "Clarabel through unchanged perspective SOCP path",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": 0.000001,
+    "ranked_tap_count": 24,
+    "zero_excluded_from_ranking": true,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "original_ac_probe": {
+    "role": "Training-only physical reachability audit of root-ranked taps",
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "zero_wall_seconds": 300.0,
+    "zero_threads": 8,
+    "workers": 8,
+    "feasibility_wall_seconds": 60.0,
+    "feasibility_relative_gap_tolerance": 0.02,
+    "feasibility_solution_limit": 1,
+    "maximum_polish_taps": 4,
+    "polish_wall_seconds": 300.0,
+    "polish_relative_gap_tolerance": 0.02,
+    "threads_per_worker": 1
+  },
+  "gate": {
+    "maximum_first_physical_rank": 12,
+    "minimum_physical_candidate_count": 2,
+    "minimum_far_physical_candidate_count": 1,
+    "minimum_far_tap_index": 4,
+    "minimum_economic_improvement_fraction": 0.05,
+    "maximum_root_gap_fraction": 0.08,
+    "worker_failures": 0,
+    "strict_root_required": true
+  },
+  "decision_rule": {
+    "GO_LONG_M": "All gates pass. Freeze one long pure-V4 M run using only the factor-only profile and a separately resolved zero upper incumbent; do not inject any tap found here.",
+    "PARTIAL_NO_GO": "Any gate fails. Do not run long M on H3; retain the AC mechanism as training evidence only."
+  },
+  "information_firewall": {
+    "root_reads_selection_result_payload": false,
+    "root_reads_screened_tap_objective_bound_or_state": false,
+    "root_reads_B1_or_B2_data": false,
+    "future_M_may_read_this_result_payload": false,
+    "future_M_may_receive_ranked_or_polished_tap": false,
+    "future_M_may_receive_root_floor_or_cuts": false,
+    "future_M_may_receive_case_alpha_domain_and_placement": true,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+      "sha256": "1d35222d6c4a080479422e29f1f2fb7d4f8e1dc861f68078ac224e1346dd0285"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_homotopy.py",
+      "sha256": "85eeac873b7fe6fa79f176daa7a57bdb3960816af0ef55e52d676d509bb09460"
+    },
+    {
+      "path": "experiments/run_case57_13tap_continuation_training_v2.py",
+      "sha256": "07d3211a704df883eb76144afcc095cc422d100341867ca924a9fb1b48e8190d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_h3_root_reachability.py",
+    "sha256": "e331cddb14e5c15faee8244ed0cbc4c160d98d90db33f20bdc336232b8b5a3af"
+  },
+  "output": "results/experiments/case118_pst4_13tap_h3_root_reachability_v1.json"
+}
