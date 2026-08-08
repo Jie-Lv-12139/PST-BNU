@@ -1,0 +1,53 @@
+% Standalone paper insert generated from case14_literature_comparison_v2.json.
+% Do not claim global discrete optimality or a runtime advantage from this table.
+\subsection{Controlled IEEE 14-Bus Literature Comparisons}
+
+We additionally compare the proposed method on a preregistered restoration
+stress instance with four zero-cost, 13-position PSTs on meshed branches.  The
+first comparator extends the cyclic-envelope SOCP constraints (14)--(17) of
+Chowdhury et al.~\cite{chowdhury2024cyclic} with factorized one-hot PST
+selectors.  Because that source treats continuous OPF and identifies mixed-
+integer OPF as future work, we call this a PST adaptation rather than a direct
+reproduction.  The implementation also retains the same edge-minor cuts used
+elsewhere in our direct relaxation, making the comparator stronger than the
+bare cyclic envelope.  Hayward et al.~\cite{hayward2026sht} instead optimize
+three-phase distribution SHT placement and lifetime NPV with converter
+investment and control constraints; those semantics are not interchangeable
+with zero-cost transmission PST operation.  We therefore use an exact
+factorized discrete AC-MIQCP as the second, stronger operational comparator.
+
+\begin{table*}[t]
+\caption{Controlled Case14 Four-PST Literature Comparisons}
+\label{tab:case14_literature_comparison}
+\centering
+\scriptsize
+\begin{tabular}{lcccccccc}
+\hline
+Method & Tap vector & Original AC & AC cost & Lower bound & Gap (\%) & Rel. cost (\%) & Cycle residual & Time (s) \\
+\hline
+Strict Kocuk--Luo M & $(2,-6,5,1)$ & feasible & 3259.3033 & 2375.6181 & 27.1127 & 0.0000 & $0^\circ$ & 5424.2 \\
+Strengthened cyclic-envelope MISOCP & $(3,-1,0,1)$ & infeasible & -- & 3213.5860 & 0.000111 & -- & $4.1676^\circ$ & 23.3 \\
+Exact factorized discrete AC-MIQCP & $(2,-3,1,1)$ & feasible & 3286.3256 & 2513.6149 & 23.5129 & 0.8291 & $0^\circ$ & 900.0 \\
+\hline
+\end{tabular}
+\begin{minipage}{0.98\linewidth}
+\footnotesize
+All taps are indices with $2.5^\circ$ per step.  ``Original AC'' denotes a
+fresh fixed-tap nonconvex AC solve.  The cyclic-envelope row has maximum
+edge-SOC slack $2.29\times10^{-9}$ and zero explicit-theta cycle residual, but
+its angle recovered from the lifted state has a $4.1676^\circ$ maximum cycle
+residual and the selected tap is AC-infeasible.  Times are descriptive.  The
+proposed and exact-AC rows retain 27.11\% and 23.51\% global intervals,
+respectively, so neither is reported as globally optimal.
+\end{minipage}
+\end{table*}
+
+On this frozen instance, the proposed method preserves an independently
+AC-feasible incumbent and its strict Luo, integrated Kocuk--Luo, and final
+branching checks, whereas the numerically tight cyclic-envelope MISOCP selects
+an AC-infeasible tap.  Its feasible incumbent is also 0.829\% cheaper than the
+incumbent returned by the 900-s exact discrete AC-MIQCP.  Conversely, that
+MIQCP provides the stronger lower bound and smaller reported gap.  The result
+therefore supports an AC-consistency and incumbent-economy claim for this
+instance, but neither a runtime nor a global-optimality-gap advantage.
+

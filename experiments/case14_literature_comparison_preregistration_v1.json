@@ -1,0 +1,117 @@
+{
+  "schema_version": "case14_literature_comparison_preregistration_v1",
+  "status": "FROZEN_BEFORE_BASELINE_IMPLEMENTATION_OR_EXECUTION",
+  "registered_at": "2026-08-08T13:10:00+08:00",
+  "research_question": "On one already-frozen meshed IEEE 14-bus restoration instance with four zero-cost 13-position PSTs, how do the strict Kocuk-Luo method, a Chowdhury cyclic-envelope MISOCP adaptation, and an exact factorized discrete AC-MIQCP compare in relaxation quality, discrete solution quality, independent original-AC consistency, and certificate strength?",
+  "hard_wall_budget_hours": 5,
+  "network": {
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "topology_changed": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "generator_limits_changed": false
+  },
+  "frozen_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "name": "case14_restoration_seed2026073001_draw0000",
+    "new_scenario_created": false,
+    "same_bus_multiplier_for_pd_and_qd": true
+  },
+  "pst": {
+    "branch_indices": [0, 2, 5, 9],
+    "all_on_cycles": true,
+    "tap_indices": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561
+  },
+  "proposed_method": {
+    "artifact_path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+    "artifact_sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b",
+    "use": "immutable solver-backed prior result plus fresh independent fixed-tap original-AC verification only",
+    "master_rerun": false,
+    "reason": "the immutable run already consumed 5424 seconds and passed strict Luo, integrated Kocuk-Luo, final branching, and selected-tap AC gates; the comparison budget is reserved for new baselines and uniform independent metrics",
+    "forbidden_inputs_to_master": [
+      "baseline tap vectors or objectives",
+      "independent AC states or objectives",
+      "screening truth",
+      "complete Cartesian tap vectors",
+      "direct AC-MIQCP incumbent or bound"
+    ]
+  },
+  "group_a": {
+    "label": "CHOWDHURY_CYCLIC_ENVELOPE_RELAXATION_FIDELITY",
+    "baseline": "one-hot discrete extension of Chowdhury equations (14)-(17), with bus-angle cycle consistency inherited from theta_i-theta_j and the original PST admittance disjunction retained",
+    "paper_scope_boundary": "Chowdhury et al. study continuous OPF without PSTs and explicitly leave mixed-integer OPF to future work; therefore this is a documented PST adaptation, not a verbatim reproduction",
+    "misocp_time_limit_seconds": 900.0,
+    "misocp_relative_gap_tolerance": 0.02,
+    "independent_ac_time_limit_seconds": 300.0,
+    "independent_ac_relative_gap_tolerance": 0.02,
+    "threads": 4
+  },
+  "group_b": {
+    "label": "EXACT_FACTORIZED_DISCRETE_AC_BENCHMARK",
+    "baseline": "factorized one-hot nonconvex discrete AC-MIQCP with exact PST-dependent branch equations",
+    "hayward_scope_boundary": "Hayward et al. optimize three-phase distribution SHT placement and operation by MILP/SLP for NPV with converter costs and voltage compensation. Those device, network, and objective semantics are not interchangeable with zero-cost transmission PST operation. A stronger exact discrete AC benchmark is used instead of a misleading SHT transplant.",
+    "miqcp_time_limit_seconds": 900.0,
+    "miqcp_relative_gap_tolerance": 0.02,
+    "independent_ac_time_limit_seconds": 300.0,
+    "independent_ac_relative_gap_tolerance": 0.02,
+    "threads": 4,
+    "warm_start": "none beyond the solver's deterministic zero-selector start; no M or Group A result is supplied"
+  },
+  "uniform_metrics": {
+    "economic": [
+      "selected original-AC objective",
+      "relative economic difference against the best independently AC-feasible comparator"
+    ],
+    "voltage": [
+      "maximum absolute voltage-magnitude error in pu",
+      "voltage-magnitude RMSE in pu"
+    ],
+    "branch_flow": [
+      "maximum and RMSE directed-end active-flow error in MW",
+      "maximum and RMSE directed-end reactive-flow error in Mvar"
+    ],
+    "physics": [
+      "maximum AC power-balance residual in MVA",
+      "maximum AC limit violation",
+      "maximum cycle-angle residual in degrees"
+    ],
+    "optimization": [
+      "relaxation or optimality gap",
+      "lower and upper bounds",
+      "distinct complete tap combinations visited",
+      "solver wall time and status"
+    ]
+  },
+  "error_definition": {
+    "voltage_reference": "fresh independent fixed-tap original nonconvex AC solve at the method-selected tap",
+    "branch_reference": "fresh independent directed from/to complex branch flows reconstructed from the same AC voltage phasors and network admittances",
+    "max": "maximum absolute componentwise difference",
+    "rmse": "square root of the arithmetic mean of squared componentwise differences",
+    "cycle_residual": "maximum absolute oriented sum of recovered bus-angle differences over a cycle basis; PST phase shifts are device terms in branch flows and are not added to the telescoping bus-angle sum"
+  },
+  "literature_sources": [
+    {
+      "citation": "Chowdhury, Kamalasadan, and Paudyal, IEEE Transactions on Power Systems, DOI 10.1109/TPWRS.2023.3247891",
+      "local_sha256": "ba5c5c50ec12f1947b13b673fd113a33c7c5c33c8b5a7a6e1ce3429e85a34d25"
+    },
+    {
+      "citation": "Hayward, Merlin, Williams, and Morstyn, IEEE Transactions on Smart Grid, DOI 10.1109/TSG.2025.3628489",
+      "local_sha256": "c84bcfac7190a97714a679d53600283d283594ea2eadd0867d1168edcc780d17"
+    }
+  ],
+  "stopping_and_reporting": {
+    "no_post_run_retuning": true,
+    "solver_time_limit_is_not_a_failure_to_report": true,
+    "hard_gate": "Both groups must contain the immutable M row, one newly executed solver-backed baseline, and a fresh independent original-AC verification. If either baseline has no incumbent or its selected tap is AC-infeasible, report that fact and mark the affected claim PARTIAL.",
+    "advantage_gate": "At least one group must show a material proposed-method advantage in AC consistency, discrete/certificate strength, or economy. If no such result occurs under the frozen design, the overall deliverable is PARTIAL and no alternative scenario is opened.",
+    "timing_claim": "descriptive only"
+  }
+}

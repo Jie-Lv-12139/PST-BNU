@@ -50,6 +50,8 @@ from .total_variation import (
 
 
 SOLVED_STATUSES = {"optimal", "optimal_inaccurate"}
+ANGLE_ENVELOPE_METHODS = ("kocuk_at", "chowdhury_cyclic")
+AngleEnvelopeMethod = Literal["kocuk_at", "chowdhury_cyclic"]
 RECOURSE_DUAL_ABSOLUTE_SAFETY = 1e-8
 RECOURSE_DUAL_RELATIVE_SAFETY = 1e-8
 PERSPECTIVE_SOLVER_RECOVERY_PROFILES = (
@@ -321,6 +323,7 @@ def build_matpower_direct_disjunction_model(
     bounds: Bounds | None = None,
     parametric_obbt_cuts: Sequence[ParametricOBBTCut] = (),
     selector_integrality: Literal["binary", "continuous"] = "binary",
+    angle_envelope_method: AngleEnvelopeMethod = "kocuk_at",
 ) -> MatpowerDirectDisjunctionModel:
     spatial_bounds = bounds or build_matpower_root_bounds(study)
     layout = study.selector_layout
@@ -335,6 +338,7 @@ def build_matpower_direct_disjunction_model(
         selector,
         tuple(parametric_obbt_cuts),
         name_suffix="",
+        angle_envelope_method=angle_envelope_method,
     )
     constraints = selector_constraints + block.constraints
     return MatpowerDirectDisjunctionModel(
@@ -442,7 +446,12 @@ def _build_direct_scenario_block(
     parametric_obbt_cuts: Sequence[ParametricOBBTCut],
     *,
     name_suffix: str,
+    angle_envelope_method: AngleEnvelopeMethod = "kocuk_at",
 ) -> _DirectScenarioBlock:
+    if angle_envelope_method not in ANGLE_ENVELOPE_METHODS:
+        raise ValueError(
+            "angle envelope method must be kocuk_at or chowdhury_cyclic"
+        )
     names = _x_names(study)
     variables = _make_variables(study, name_suffix=name_suffix)
     x = cp.hstack((variables.v_sq, variables.c_var, variables.s_var))
@@ -452,7 +461,13 @@ def _build_direct_scenario_block(
         *(link.upper for link in links),
         *aggregate_links,
     ]
-    _add_aggregate_constraints(study, bounds, variables, constraints)
+    _add_aggregate_constraints(
+        study,
+        bounds,
+        variables,
+        constraints,
+        angle_envelope_method=angle_envelope_method,
+    )
     _add_global_parametric_obbt_constraints(
         names,
         selector,
@@ -1975,7 +1990,12 @@ def _add_aggregate_constraints(
     *,
     use_edge_minor_cuts: bool = True,
     use_angle_envelopes: bool = True,
+    angle_envelope_method: AngleEnvelopeMethod = "kocuk_at",
 ) -> None:
+    if angle_envelope_method not in ANGLE_ENVELOPE_METHODS:
+        raise ValueError(
+            "angle envelope method must be kocuk_at or chowdhury_cyclic"
+        )
     case = study.network
     positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
     add = lambda _row_id, _category, constraint: constraints.append(constraint)
@@ -2026,6 +2046,7 @@ def _add_aggregate_constraints(
             positions,
             use_edge_minor_cuts=use_edge_minor_cuts,
             use_angle_envelopes=use_angle_envelopes,
+            angle_envelope_method=angle_envelope_method,
         )
         if branch.rate_a_mva > 0.0:
             constraints.extend((
@@ -2121,6 +2142,7 @@ def _add_edge_and_at(
     *,
     use_edge_minor_cuts: bool = True,
     use_angle_envelopes: bool = True,
+    angle_envelope_method: AngleEnvelopeMethod = "kocuk_at",
 ):
     case = study.network
     branch = case.branches[branch_idx]
@@ -2154,6 +2176,16 @@ def _add_edge_and_at(
     ):
         return
     theta_difference = variables.theta[from_idx] - variables.theta[to_idx]
+    if angle_envelope_method == "chowdhury_cyclic":
+        _add_chowdhury_cyclic_envelope(
+            constraints,
+            theta_difference,
+            variables.s_var[branch_idx],
+            from_bus,
+            to_bus,
+            supported_angle_interval(branch),
+        )
+        return
     for plane in compute_at_planes(bounds[f"cij_{branch_idx}"], bounds[f"sij_{branch_idx}"]):
         affine = (
             plane.gamma + plane.alpha * variables.c_var[branch_idx]
@@ -2164,6 +2196,53 @@ def _add_edge_and_at(
             if plane.is_upper
             else theta_difference >= affine
         )
+
+
+def _add_chowdhury_cyclic_envelope(
+    constraints,
+    theta_difference,
+    sine_product,
+    from_bus,
+    to_bus,
+    angle_interval_deg,
+) -> None:
+    """Add Chowdhury et al. (2024), equations (16)-(17).
+
+    ``sine_product`` is the lifted quantity
+    ``V_i V_j sin(theta_i-theta_j)``.  Explicit bus-angle variables make
+    every oriented cycle sum telescope to zero, reproducing equation (15)
+    without enumerating cycles.  The paper derives the envelope on the
+    symmetric interval ``[-theta_m, theta_m]``; for an asymmetric MATPOWER
+    interval we conservatively use its largest absolute endpoint and retain
+    the original interval as an explicit domain restriction.
+    """
+    if angle_interval_deg is None:
+        return
+    lower_deg, upper_deg = angle_interval_deg
+    theta_m = math.radians(max(abs(lower_deg), abs(upper_deg)))
+    if not 0.0 < theta_m < math.pi / 2.0:
+        raise ValueError(
+            "Chowdhury cyclic envelope requires a nonzero angle width below 90 degrees"
+        )
+    half = 0.5 * theta_m
+    cosine_half = math.cos(half)
+    tangent_half = math.tan(half)
+    lower = math.radians(lower_deg)
+    upper = math.radians(upper_deg)
+    constraints.extend((
+        theta_difference >= lower,
+        theta_difference <= upper,
+        theta_difference
+        >= sine_product
+        / (from_bus.vmax * to_bus.vmax * cosine_half)
+        - tangent_half
+        + half,
+        theta_difference
+        <= sine_product
+        / (from_bus.vmin * to_bus.vmin * cosine_half)
+        + tangent_half
+        - half,
+    ))
 
 
 def _add_balances(study, variables, constraints, flows) -> None:
