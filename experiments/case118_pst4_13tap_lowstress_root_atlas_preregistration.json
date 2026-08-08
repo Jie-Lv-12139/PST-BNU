@@ -1,0 +1,109 @@
+{
+  "schema_version": "case118_pst4_13tap_lowstress_root_atlas_preregistration_v1",
+  "status": "FROZEN_BEFORE_LOWSTRESS_ROOT_ATLAS",
+  "registered_at": "2026-08-08T11:52:52+08:00",
+  "source_commit": "052b0edc303e7abd252b8cf980a75462e2475bfc",
+  "research_question": "Which preregistered lower-total-load point on the same one-dimensional donor-to-receiver pressure family simultaneously retains at least eight percent quantized DC value and a strict factor-only Clarabel root?",
+  "scientific_role": {
+    "training_root_atlas_only": true,
+    "original_ac_calls": 0,
+    "closure_claimed": false,
+    "why_lower_total_load": "The 1.10-scale tau-0.35 case has 5.13-percent original-AC value, but every 60-second root-ranked AC probe ended at time limit without a feasible point. Lower total load is tested while stronger spatial transfer preserves the economic mechanism.",
+    "controlled_family": "The same case, placement, receiver buses, donor buses, active-load-preserving formula, domain, and zero-cost convention are retained. Only the preregistered pair (uniform scale, tau) changes.",
+    "no_original_ac_or_master_in_atlas": true
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.70,
+    "pst_branch_indices": [105, 162, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "pressure_ray": {
+    "uniform_load_scale": 1.0,
+    "receiver_bus_ids": [70, 74, 75, 76, 92, 93, 94, 95, 96, 97, 118],
+    "donor_bus_ids": [77, 78, 88],
+    "formula": "donor_factor=scale*(1-tau); shifted_MW=scale*tau*sum(Pd_donor); receiver_factor=scale+shifted_MW/sum(Pd_receiver); all other factors=scale",
+    "active_load_total_policy": "For each fixed scale, total active load is constant across tau.",
+    "power_factor_policy": "The same factor multiplies Pd and Qd at each bus."
+  },
+  "profiles": [
+    {"name": "LS1_s1p075_t0p40", "uniform_load_scale": 1.075, "tau": 0.40},
+    {"name": "LS2_s1p075_t0p45", "uniform_load_scale": 1.075, "tau": 0.45},
+    {"name": "LS3_s1p05_t0p45", "uniform_load_scale": 1.05, "tau": 0.45},
+    {"name": "LS4_s1p05_t0p50", "uniform_load_scale": 1.05, "tau": 0.50},
+    {"name": "LS5_s1p025_t0p55", "uniform_load_scale": 1.025, "tau": 0.55},
+    {"name": "LS6_s1p025_t0p60", "uniform_load_scale": 1.025, "tau": 0.60},
+    {"name": "LS7_s1p00_t0p65", "uniform_load_scale": 1.00, "tau": 0.65},
+    {"name": "LS8_s1p00_t0p70", "uniform_load_scale": 1.00, "tau": 0.70}
+  ],
+  "root": {
+    "solver": "Clarabel through unchanged perspective SOCP path",
+    "workers": 4,
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": 0.000001,
+    "ranked_tap_count": 8,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "gate": {
+    "minimum_dc_improvement_fraction": 0.08,
+    "minimum_allowed_multiplier": 0.30,
+    "maximum_allowed_multiplier": 1.30,
+    "strict_root_required": true,
+    "scale_rejected_cuts": 0
+  },
+  "selection_rule": {
+    "shortlist_count": 3,
+    "admission": "Strict root, at least eight-percent quantized DC improvement, and multiplier bounds.",
+    "ordering": "Minimize maximum absolute multiplier deviation from one, then maximize DC improvement, then frozen profile order.",
+    "future_original_ac_receives": "Only the shortlisted factor-only profiles; no root taps, floors, cuts, or dual rows."
+  },
+  "decision_rule": {
+    "GO_ORIGINAL_AC_SHORTLIST": "At least one profile is admitted. Freeze a separate original-AC screen over at most three factor-only profiles.",
+    "PARTIAL_NO_GO": "No profile is admitted. Stop the low-stress pressure family without an AC or M run."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "atlas_reads_original_ac_or_B1_or_B2": false,
+    "future_AC_or_M_may_read_this_result_payload": false,
+    "future_AC_or_M_may_receive_root_tap_floor_cut_or_dual": false,
+    "future_AC_or_M_may_receive_fixed_case_pressure_profile": true,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_pst4_13tap_solver_aligned_pressure_screen.py",
+      "sha256": "bfbad3ff43ffcc65af511cbf908953d84f79d5021572e386884705df73c04049"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+      "sha256": "1d35222d6c4a080479422e29f1f2fb7d4f8e1dc861f68078ac224e1346dd0285"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_lowstress_root_atlas.py",
+    "sha256": "7241d19500073cf3ebe92def070ecd6d2095ccb25566b09cce0dc95fff572983"
+  },
+  "output": "results/experiments/case118_pst4_13tap_lowstress_root_atlas_v1.json"
+}
