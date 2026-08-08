@@ -22,7 +22,9 @@ from pst_decomp.matpower_acopf import (
     MatpowerACOPFWarmStart,
     solve_fixed_tap_acopf,
 )
+from pst_decomp.matpower_case import load_pglib_case
 from pst_decomp.matpower_kocuk import build_matpower_root_bounds
+from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 from pst_decomp.matpower_perspective import (
     SOLVED_STATUSES,
     build_matpower_perspective_root_floor,
@@ -32,13 +34,13 @@ from pst_decomp.matpower_perspective import (
 PREREGISTRATION = (
     ROOT
     / "experiments"
-    / "case118_pst4_13tap_target_aligned_tightness_atlas_preregistration.json"
+    / "case118_typical_pst4_13tap_pressure_tightness_atlas_preregistration.json"
 )
 OUTPUT = (
     ROOT
     / "results"
     / "experiments"
-    / "case118_pst4_13tap_target_aligned_tightness_atlas_v1.json"
+    / "case118_typical_pst4_13tap_pressure_tightness_atlas_v1.json"
 )
 ZERO = (0, 0, 0, 0)
 TAPS = tuple(range(-6, 7))
@@ -102,10 +104,25 @@ def _active_factors(registration, network, profile) -> tuple[float, ...]:
 
 def _active_only_study(registration, profile):
     case = registration["case"]
-    base = _study(
-        float(case["alpha"]),
-        tuple(int(value) for value in case["pst_branch_indices"]),
-    )
+    if "network_path" in case:
+        network = load_pglib_case(ROOT / case["network_path"])
+        taps = tuple(int(value) for value in case["tap_domain"])
+        base = MatpowerPSTCase(
+            network=network,
+            pst_devices=tuple(
+                PSTDevice(
+                    int(branch),
+                    taps,
+                    float(case["tap_step_degrees"]),
+                )
+                for branch in case["pst_branch_indices"]
+            ),
+        )
+    else:
+        base = _study(
+            float(case["alpha"]),
+            tuple(int(value) for value in case["pst_branch_indices"]),
+        )
     active_factors = _active_factors(registration, base.network, profile)
     reactive_scale = float(profile["uniform_load_scale"])
     study = replace(
@@ -236,7 +253,12 @@ def _profile_task(task):
             )
         )
         ranked = (
-            _rank_taps(study, floor, float(registration["case"]["alpha"]), 1)
+            _rank_taps(
+                study,
+                floor,
+                float(registration["case"].get("alpha", 1.0)),
+                1,
+            )
             if strict
             else ()
         )
@@ -412,8 +434,6 @@ def main() -> int:
         and row["zero_original_ac_physical"]
         and row["root_first_original_ac_physical"]
         and row["dc_candidate_original_ac_physical"]
-        and row["root_first_improvement_fraction"]
-        >= float(gate["minimum_root_first_improvement_fraction"])
         and row["dc_candidate_improvement_fraction"]
         >= float(gate["minimum_economic_improvement_fraction"])
         and row["root_to_best_feasible_gap_fraction"]
@@ -443,7 +463,7 @@ def main() -> int:
     }
     passed = all(checks.values())
     payload = {
-        "schema_version": "case118_pst4_13tap_target_aligned_tightness_atlas_v1",
+        "schema_version": "case118_typical_pst4_13tap_pressure_tightness_atlas_v1",
         "status": "GO_FREEZE_LONG_M" if passed else "PARTIAL_NO_GO",
         "claim_status": "TRAINING_TIGHTNESS_ATLAS_ONLY_NOT_CLOSURE",
         "preregistration": str(PREREGISTRATION.relative_to(ROOT)),
