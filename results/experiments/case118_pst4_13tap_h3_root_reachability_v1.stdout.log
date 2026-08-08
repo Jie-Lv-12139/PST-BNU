@@ -1,0 +1,50 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "best_polished_improvement_over_zero": null,
+  "best_polished_tap": null,
+  "checks": {
+    "factorized_domain_not_materialized": true,
+    "far_physical_candidate": false,
+    "first_physical_candidate_early": false,
+    "material_polished_economic_value": false,
+    "physical_candidate_breadth": false,
+    "root_interval_plausibly_closable": false,
+    "strict_order1_root": true,
+    "worker_failures_zero": true,
+    "zero_direct_tap_cost": true
+  },
+  "first_physical_rank": null,
+  "output": "results/experiments/case118_pst4_13tap_h3_root_reachability_v1.json",
+  "physical_candidate_count": 0,
+  "physical_far_candidate_count": 0,
+  "root_floor": 149922.69679841714,
+  "root_gap_against_best_polished": null,
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 650.5601125830144
+}
