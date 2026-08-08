@@ -1,0 +1,119 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "candidates": [
+    {
+      "improvement": -0.04529681993017996,
+      "label": "root_rank_1",
+      "objective": 101617.0746640814,
+      "physical": true,
+      "tap": [
+        -6,
+        6,
+        6,
+        -6
+      ]
+    },
+    {
+      "improvement": -0.03475725158295248,
+      "label": "root_rank_2",
+      "objective": 100592.48520465978,
+      "physical": true,
+      "tap": [
+        6,
+        6,
+        6,
+        -6
+      ]
+    },
+    {
+      "improvement": 0.001873568111654687,
+      "label": "root_rank_3",
+      "objective": 97031.47108030606,
+      "physical": true,
+      "tap": [
+        -6,
+        6,
+        -6,
+        -6
+      ]
+    },
+    {
+      "improvement": 0.0004028850928123598,
+      "label": "dc_rounded",
+      "objective": 97174.4414819025,
+      "physical": true,
+      "tap": [
+        -1,
+        6,
+        0,
+        -2
+      ]
+    },
+    {
+      "improvement": 0.004441634282216074,
+      "label": "rounded_prior_1deg_phase",
+      "objective": 96781.82010383636,
+      "physical": true,
+      "tap": [
+        -2,
+        2,
+        -2,
+        -2
+      ]
+    },
+    {
+      "improvement": 0.0023858602650777736,
+      "label": "prior_1deg_indices_as_physical",
+      "objective": 96981.66931203158,
+      "physical": true,
+      "tap": [
+        -6,
+        5,
+        -5,
+        -6
+      ]
+    },
+    {
+      "improvement": -0.008821180997719112,
+      "label": "moderate_root_direction",
+      "objective": 98071.14622141425,
+      "physical": true,
+      "tap": [
+        -2,
+        2,
+        2,
+        -2
+      ]
+    }
+  ],
+  "failed_checks": [],
+  "output": "results/experiments/case118_typical_pst4_13tap_physical_base_screen_v1.json",
+  "root_floor": 91504.7950117979,
+  "root_to_best_gap": 0.054524962295364805,
+  "status": "TRAINING_SCREEN_COMPLETE",
+  "wall_seconds": 749.1021266250173,
+  "zero_objective": 97213.60739514051
+}
