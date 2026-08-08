@@ -1,0 +1,76 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [
+    "worker_failures_zero",
+    "tight_economic_solver_reachable_profile_found"
+  ],
+  "output": "results/experiments/case118_typical_pst4_13tap_focused_pressure_v1.json",
+  "rows": [
+    {
+      "candidate_gain": 0.019206872144610716,
+      "dc_candidate_tap": [
+        -5,
+        3,
+        -5,
+        3
+      ],
+      "name": "TF1_s1p100_t0p42",
+      "root_first_gain": null,
+      "root_first_tap": [
+        6,
+        6,
+        6,
+        -6
+      ],
+      "root_to_best_gap": 0.049230064995980954,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -5,
+        3,
+        -5,
+        3
+      ],
+      "name": "TF2_s1p100_t0p45",
+      "root_first_gain": null,
+      "root_first_tap": [
+        6,
+        6,
+        6,
+        -6
+      ],
+      "root_to_best_gap": 0.06756059762196787,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -5,
+        3,
+        -5,
+        3
+      ],
+      "name": "TF3_s1p100_t0p48",
+      "root_first_gain": null,
+      "root_first_tap": null,
+      "root_to_best_gap": null,
+      "strict_root_pass": false,
+      "worker_error": "ValueError: ACOPF warm start dimensions do not match the network"
+    }
+  ],
+  "selected_factor_only_profile": null,
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 1993.8122782920254
+}
