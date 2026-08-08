@@ -1,0 +1,136 @@
+{
+  "schema_version": "case118_pst4_13tap_solver_aligned_pressure_root_preregistration_v1",
+  "status": "FROZEN_BEFORE_FACTOR_ONLY_ROOT",
+  "registered_at": "2026-08-08T11:29:13+08:00",
+  "source_commit": "d69c9cd76dcb0f879ca4617e405ab08baa3dc4a8",
+  "research_question": "Does the strict factor-only V4 root retain early physical reachability after the frozen tau-0.35 load transfer raises the solver-aligned placement's original-AC economic value above five percent?",
+  "scientific_role": {
+    "training_diagnostic_only": true,
+    "closure_claimed": false,
+    "why_required": "The economic effect now passes, but two earlier economically strong placements had zero physical candidates among their first 20 or 24 root-ranked taps. This gate prevents another blind long M run.",
+    "screened_information_used_by_root": "None. The fixed bus multipliers are the scenario definition; screened taps, objectives, bounds, cuts, and states are forbidden."
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee__api",
+    "dataset_version": "v23.07",
+    "alpha": 0.70,
+    "pst_branch_indices": [105, 162, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "pressure_ray": {
+    "uniform_load_scale": 1.10,
+    "receiver_bus_ids": [70, 74, 75, 76, 92, 93, 94, 95, 96, 97, 118],
+    "donor_bus_ids": [77, 78, 88],
+    "tau_grid": [0.20, 0.25, 0.30, 0.35],
+    "formula": "donor_factor=1.10*(1-tau); shifted_MW=1.10*tau*sum(Pd_donor); receiver_factor=1.10+shifted_MW/sum(Pd_receiver); all other factors=1.10"
+  },
+  "factor_only_profile": {
+    "scenario_name": "case118_solver_aligned_active_transfer_tau0p35",
+    "scenario_role": "TRAIN_LOCKED",
+    "tau": 0.35,
+    "minimum_bus_load_multiplier": 0.715,
+    "maximum_bus_load_multiplier": 1.2431821308640034,
+    "total_active_load_mw": 6693.4714,
+    "pst_branch_indices": [105, 162, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "direct_tap_cost": 0.0,
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "selection_provenance_not_runtime_input": {
+    "path": "results/experiments/case118_pst4_13tap_solver_aligned_pressure_screen_v1.json",
+    "sha256": "49e97f44c00c43e73152d09b016003ed9156e1bf1645aac812229b08a448b37c",
+    "screened_original_ac_improvement_fraction": 0.05125833012808682,
+    "runner_opens_payload": false
+  },
+  "root": {
+    "solver": "Clarabel through unchanged perspective SOCP path",
+    "core_weight": 0.9,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": 0.000001,
+    "ranked_tap_count": 24,
+    "zero_excluded_from_ranking": true,
+    "cartesian_domain_may_be_expanded": false
+  },
+  "original_ac_probe": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "zero_wall_seconds": 600.0,
+    "zero_threads": 8,
+    "workers": 8,
+    "feasibility_wall_seconds": 60.0,
+    "feasibility_relative_gap_tolerance": 0.02,
+    "maximum_polish_taps": 4,
+    "polish_wall_seconds": 300.0,
+    "polish_relative_gap_tolerance": 0.02,
+    "threads_per_worker": 1
+  },
+  "gate": {
+    "maximum_first_physical_rank": 12,
+    "minimum_physical_candidate_count": 2,
+    "minimum_far_physical_candidate_count": 1,
+    "minimum_far_tap_index": 4,
+    "minimum_economic_improvement_fraction": 0.05,
+    "maximum_root_gap_fraction": 0.08,
+    "worker_failures": 0,
+    "strict_root_required": true
+  },
+  "decision_rule": {
+    "GO_LONG_M": "All gates pass. Freeze one long pure-V4 M run using only this fixed scenario and an independently resolved zero upper incumbent; no tap found here may be injected.",
+    "PARTIAL_NO_GO": "Any gate fails. Do not run long M on this pressure profile and do not weaken the reachability gates."
+  },
+  "information_firewall": {
+    "root_reads_pressure_screen_result_payload": false,
+    "root_reads_screened_tap_objective_bound_or_state": false,
+    "root_reads_B1_or_B2_data": false,
+    "future_M_may_read_this_result_payload": false,
+    "future_M_may_receive_ranked_or_polished_tap": false,
+    "future_M_may_receive_root_floor_or_cuts": false,
+    "future_M_may_receive_fixed_case_and_multiplier_vector": true,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_pst4_13tap_solver_aligned_pressure_screen.py",
+      "sha256": "bfbad3ff43ffcc65af511cbf908953d84f79d5021572e386884705df73c04049"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+      "sha256": "1d35222d6c4a080479422e29f1f2fb7d4f8e1dc861f68078ac224e1346dd0285"
+    },
+    {
+      "path": "experiments/run_case57_13tap_continuation_training_v2.py",
+      "sha256": "07d3211a704df883eb76144afcc095cc422d100341867ca924a9fb1b48e8190d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_pst4_13tap_solver_aligned_pressure_root.py",
+    "sha256": "eb882888cf801bb73537cf250e2a1e99abb84e87768effd0a170a22fe70fd4a4"
+  },
+  "output": "results/experiments/case118_pst4_13tap_solver_aligned_pressure_root_v1.json"
+}
