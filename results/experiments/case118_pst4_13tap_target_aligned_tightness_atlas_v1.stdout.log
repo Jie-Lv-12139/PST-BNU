@@ -1,0 +1,118 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [
+    "worker_failures_zero",
+    "tight_economic_solver_reachable_profile_found"
+  ],
+  "output": "results/experiments/case118_pst4_13tap_target_aligned_tightness_atlas_v1.json",
+  "rows": [
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -6,
+        0,
+        -6,
+        -4
+      ],
+      "name": "TA1_s1p000_t0p35",
+      "root_first_gain": null,
+      "root_first_tap": null,
+      "root_to_best_gap": null,
+      "strict_root_pass": false,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+    },
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -6,
+        1,
+        -6,
+        -4
+      ],
+      "name": "TA2_s1p000_t0p40",
+      "root_first_gain": null,
+      "root_first_tap": null,
+      "root_to_best_gap": null,
+      "strict_root_pass": false,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+    },
+    {
+      "candidate_gain": 0.043292968912372415,
+      "dc_candidate_tap": [
+        -6,
+        1,
+        -6,
+        -4
+      ],
+      "name": "TA3_s1p000_t0p45",
+      "root_first_gain": 0.0412520117763984,
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.23631360164627271,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.046808010221400624,
+      "dc_candidate_tap": [
+        -6,
+        1,
+        -6,
+        -4
+      ],
+      "name": "TA4_s1p000_t0p50",
+      "root_first_gain": 0.01080635781889911,
+      "root_first_tap": [
+        6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.2512070081003997,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -6,
+        1,
+        -6,
+        -5
+      ],
+      "name": "TA5_s1p000_t0p55",
+      "root_first_gain": null,
+      "root_first_tap": null,
+      "root_to_best_gap": null,
+      "strict_root_pass": false,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP failed: infeasible"
+    },
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -6,
+        1,
+        -6,
+        -5
+      ],
+      "name": "TA6_s1p000_t0p60",
+      "root_first_gain": null,
+      "root_first_tap": null,
+      "root_to_best_gap": null,
+      "strict_root_pass": false,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP failed: infeasible"
+    }
+  ],
+  "selected_factor_only_profile": null,
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 1083.817981374974
+}
