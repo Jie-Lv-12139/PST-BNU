@@ -1,0 +1,44 @@
+Set parameter Username
+Set parameter Username
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter LicenseID to value 2744947
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [
+    "material_root_reachable_profile_found"
+  ],
+  "output": "results/experiments/case118_pst4_13tap_lowstress_ac_shortlist_v2.json",
+  "rows": [
+    {
+      "candidate_improvement_fraction": 0.044600817315707086,
+      "candidate_physical": true,
+      "name": "LS2_s1p075_t0p45",
+      "root_first_improvement_fraction": -0.005221141965403394,
+      "root_first_physical": true,
+      "zero_physical": true
+    },
+    {
+      "candidate_improvement_fraction": 0.0341192343267687,
+      "candidate_physical": true,
+      "name": "LS5_s1p025_t0p55",
+      "root_first_improvement_fraction": 0.015924921288469264,
+      "root_first_physical": true,
+      "zero_physical": true
+    },
+    {
+      "candidate_improvement_fraction": 0.04106907430980568,
+      "candidate_physical": true,
+      "name": "LS6_s1p025_t0p60",
+      "root_first_improvement_fraction": 0.0217144074330234,
+      "root_first_physical": true,
+      "zero_physical": true
+    }
+  ],
+  "selected_factor_only_profile": null,
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 1800.9168503339752
+}
