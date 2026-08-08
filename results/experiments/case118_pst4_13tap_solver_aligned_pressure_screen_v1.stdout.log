@@ -1,0 +1,74 @@
+Set parameter Username
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter LicenseID to value 2744947
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [],
+  "output": "results/experiments/case118_pst4_13tap_solver_aligned_pressure_screen_v1.json",
+  "rows": [
+    {
+      "candidate_physical": true,
+      "dc_improvement_fraction": 0.05797517266267795,
+      "original_ac_improvement_fraction": 0.026499010298298185,
+      "tap_vector": [
+        -6,
+        -3,
+        -6,
+        -4
+      ],
+      "tau": 0.2,
+      "zero_physical": true
+    },
+    {
+      "candidate_physical": true,
+      "dc_improvement_fraction": 0.0682483142174455,
+      "original_ac_improvement_fraction": 0.029765912942575228,
+      "tap_vector": [
+        -6,
+        -3,
+        -6,
+        -4
+      ],
+      "tau": 0.25,
+      "zero_physical": true
+    },
+    {
+      "candidate_physical": true,
+      "dc_improvement_fraction": 0.07819016751331678,
+      "original_ac_improvement_fraction": 0.03507776682306629,
+      "tap_vector": [
+        -6,
+        -3,
+        -6,
+        -4
+      ],
+      "tau": 0.3,
+      "zero_physical": true
+    },
+    {
+      "candidate_physical": true,
+      "dc_improvement_fraction": 0.08791796041098413,
+      "original_ac_improvement_fraction": 0.05125833012808682,
+      "tap_vector": [
+        -6,
+        -3,
+        -6,
+        -4
+      ],
+      "tau": 0.35,
+      "zero_physical": true
+    }
+  ],
+  "selected_improvement_fraction": 0.05125833012808682,
+  "selected_tau": 0.35,
+  "status": "GO_FACTOR_ONLY_ROOT",
+  "wall_seconds": 1200.7182126249827
+}
