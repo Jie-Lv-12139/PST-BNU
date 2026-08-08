@@ -26,19 +26,31 @@ from pst_decomp.matpower_acopf import (
 PREREGISTRATION = (
     ROOT
     / "experiments"
-    / "case118_pst4_13tap_lowstress_ac_shortlist_preregistration.json"
+    / "case118_pst4_13tap_lowstress_ac_shortlist_retry_preregistration.json"
 )
 OUTPUT = (
     ROOT
     / "results"
     / "experiments"
-    / "case118_pst4_13tap_lowstress_ac_shortlist_v1.json"
+    / "case118_pst4_13tap_lowstress_ac_shortlist_v2.json"
 )
 ZERO = (0, 0, 0, 0)
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _json_safe(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_json_safe(item) for item in value)
+    return value
 
 
 def _load_registration() -> tuple[dict[str, object], str]:
@@ -267,10 +279,13 @@ def main() -> int:
     }
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(
-        json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        json.dumps(
+            _json_safe(payload), indent=2, sort_keys=True, allow_nan=False
+        )
+        + "\n",
         encoding="utf-8",
     )
-    print(json.dumps({
+    print(json.dumps(_json_safe({
         "output": str(OUTPUT.relative_to(ROOT)),
         "status": payload["status"],
         "selected_factor_only_profile": payload["selected_factor_only_profile"],
@@ -287,7 +302,7 @@ def main() -> int:
         ],
         "failed_checks": [name for name, value in checks.items() if not value],
         "wall_seconds": payload["wall_seconds"],
-    }, indent=2, sort_keys=True, allow_nan=False))
+    }), indent=2, sort_keys=True, allow_nan=False))
     return 0 if passed else 2
 
 

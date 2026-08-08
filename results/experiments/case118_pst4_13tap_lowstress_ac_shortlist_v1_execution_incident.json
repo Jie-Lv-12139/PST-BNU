@@ -1,0 +1,33 @@
+{
+  "schema_version": "case118_pst4_13tap_lowstress_ac_shortlist_execution_incident_v1",
+  "status": "EXECUTION_FAILED_DURING_RESULT_SERIALIZATION",
+  "detected_at": "2026-08-08T12:38:39+08:00",
+  "scientific_result_available": false,
+  "failed_preregistration": {
+    "path": "experiments/case118_pst4_13tap_lowstress_ac_shortlist_preregistration.json",
+    "sha256": "5d891f9a939a429f96a3e35f26f950ba4e3320054faf78939c485c15f1d0f9d6"
+  },
+  "failed_runner": {
+    "path": "experiments/run_case118_pst4_13tap_lowstress_ac_shortlist.py",
+    "source_commit": "7f9d06b9667062a75c785a49df4c869b76b093e2",
+    "sha256": "fbc0df370599bef0c1fd664bea9480e4beb0f4ef8dc323b2ccb30536ff1cc4ba"
+  },
+  "stdout_log": {
+    "path": "results/experiments/case118_pst4_13tap_lowstress_ac_shortlist_v1.stdout.log",
+    "sha256": "5ec982509e62a6029f98f525908d903da35fd87b4ca9bf6a72da4ce44ac7478d"
+  },
+  "failure": {
+    "stage": "final JSON serialization after all worker futures returned",
+    "exception": "ValueError: Out of range float values are not JSON compliant: inf",
+    "output_payload_written": false
+  },
+  "retry_scope": {
+    "scientific_design_changed": false,
+    "case_changed": false,
+    "profiles_changed": false,
+    "tap_vectors_changed": false,
+    "solver_budget_changed": false,
+    "gates_changed": false,
+    "only_change": "Map non-finite diagnostic floats to JSON null before serialization."
+  }
+}
