@@ -1,0 +1,144 @@
+{
+  "schema_version": "case118_typical_pst4_13tap_highscale_continuation_preregistration_v1",
+  "status": "FROZEN_BEFORE_PRESSURE_CONTINUATION",
+  "registered_at": "2026-08-08T16:12:19+08:00",
+  "source_commit": "35ad38397b2c1548489739d334fd4a8f34f5c4e0",
+  "research_question": "Can a small increase in uniform load scale, while holding the validated active-transfer direction near tau 0.40, move the 1.94 percent physical PST benefit above 2 percent without losing the strict root or the 8 percent tightness gate?",
+  "motivation_from_prior_training": {
+    "continuation_result": "results/experiments/case118_typical_pst4_13tap_pressure_continuation_v1.json",
+    "tau_0p45_improvement_fraction": 0.019365912571151434,
+    "tau_0p45_root_gap_fraction": 0.04914645092256522,
+    "observed_tau_saturation": true,
+    "focused_change": "Do not increase tau beyond the difficult region. Raise only total active and reactive load scale from 1.10 to 1.12-1.18 while preserving the same active transfer and zero-cost physical PST model."
+  },
+  "scientific_role": {
+    "training_continuation_only": true,
+    "closure_claimed": false,
+    "maximum_profiles": 4,
+    "maximum_original_ac_calls": 8,
+    "no_B1_or_B2_or_cartesian_truth": true,
+    "solver_or_theory_architecture_changed": false
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "dataset_version": "v23.07",
+    "pst_branch_indices": [105, 162, 104, 154],
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "tap_range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "line_parameters_changed": false,
+    "generator_costs_changed": false,
+    "network_topology_changed": false
+  },
+  "pressure_ray": {
+    "name": "typical_mixed_sign_target_aligned_active_only_transfer",
+    "base_active_load_mw": 4242.0,
+    "base_reactive_load_mvar": 1438.0,
+    "receiver_bus_ids": [103, 112, 110, 49, 48, 105, 50, 104, 51, 46, 107, 45, 52, 57, 58, 53, 47, 44],
+    "donor_bus_ids": [92, 100, 94, 75, 99, 74, 95, 70, 76, 98, 77, 78, 96, 79, 97],
+    "active_formula": "donor_factor=scale*(1-tau); shifted_MW=scale*tau*sum(Pd_donor); receiver_factor=scale+shifted_MW/sum(Pd_receiver); all other active factors=scale",
+    "reactive_formula": "all reactive loads are multiplied only by scale; reactive load is not spatially transferred",
+    "active_load_preserved_within_each_scale": true,
+    "all_active_loads_nonnegative": true
+  },
+  "profiles": [
+    {"name": "HS1_s1p120_t0p40", "uniform_load_scale": 1.12, "tau": 0.40},
+    {"name": "HS2_s1p150_t0p35", "uniform_load_scale": 1.15, "tau": 0.35},
+    {"name": "HS3_s1p150_t0p40", "uniform_load_scale": 1.15, "tau": 0.40},
+    {"name": "HS4_s1p180_t0p35", "uniform_load_scale": 1.18, "tau": 0.35}
+  ],
+  "training_warm_source": {
+    "path": "results/experiments/case118_typical_pst4_13tap_pressure_continuation_v1.json",
+    "sha256": "c11c6a711ead1594e51303edcc6b7a50a733b31848cec9ba0fee22ead7fa39ee",
+    "profile": "TC1_s1p100_t0p45",
+    "zero_warm_used_only_for_training_zero_solves": true,
+    "candidate_warm_used_only_for_training_candidate_solves": true,
+    "future_M_may_receive_any_warm_state": false
+  },
+  "workers": 4,
+  "root": {
+    "solver": "CLARABEL",
+    "core_weight": 0.5,
+    "anchor_interaction_order": 1,
+    "expected_anchor_count": 53,
+    "expected_cut_count": 53,
+    "expected_selector_width": 52,
+    "expected_selector_block_sizes": [13, 13, 13, 13],
+    "maximum_anchor_dual_dominance_relative": 1e-7
+  },
+  "original_ac": {
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "threads_per_profile": 2,
+    "wall_seconds": 900.0,
+    "relative_gap_tolerance": 0.02,
+    "per_profile_solves": ["zero_from_training_zero_warm", "rounded_DC_candidate_from_training_candidate_warm"]
+  },
+  "gate": {
+    "strict_root_pass": true,
+    "zero_original_ac_physical": true,
+    "candidate_original_ac_physical": true,
+    "minimum_economic_improvement_fraction": 0.02,
+    "maximum_root_to_candidate_gap_fraction": 0.08,
+    "physical_tolerance": 1e-6,
+    "worker_and_continuation_errors": 0
+  },
+  "selection_rule": {
+    "eligible": "Every gate passes.",
+    "ranking": [
+      "smallest root-to-candidate gap",
+      "largest candidate original-AC improvement",
+      "frozen profile order"
+    ],
+    "future_M_receives": "Only the selected fixed load construction, PST placement, physical tap domain, and an independently recomputed zero AC upper incumbent.",
+    "future_M_receives_training_warm_screened_tap_objective_bound_cut_or_solver_state": false
+  },
+  "decision_rule": {
+    "GO_FREEZE_LONG_M": "At least one profile passes every gate. Freeze one independent pure-V4 M run.",
+    "PARTIAL_NO_GO": "No profile passes. Stop this pressure direction."
+  },
+  "information_firewall": {
+    "training_only": true,
+    "future_M_may_read_this_result_payload": false,
+    "future_M_may_receive_training_warm_state": false,
+    "future_M_may_receive_root_or_dc_tap": false,
+    "future_M_may_receive_screened_objective_bound_cut_or_solver_state": false,
+    "future_M_may_receive_B1_or_B2_data": false,
+    "future_M_may_receive_selected_load_construction": true,
+    "cartesian_domain_materialized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_pst4_13tap_active_only_tightness_atlas.py",
+      "sha256": "fffd51f39fd54b124539e3680f72c43d8d1f5fdd3448309c31a7039f61065334"
+    },
+    {
+      "path": "experiments/run_case118_api_pst4_13tap_active_load_root_reachability.py",
+      "sha256": "1d35222d6c4a080479422e29f1f2fb7d4f8e1dc861f68078ac224e1346dd0285"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_typical_pst4_13tap_pressure_continuation.py",
+    "sha256": "7210332a9b2cee15f9d180f8168acdd3157829837a3b4238ca01903f1afd9167"
+  },
+  "output": "results/experiments/case118_typical_pst4_13tap_highscale_continuation_v1.json"
+}

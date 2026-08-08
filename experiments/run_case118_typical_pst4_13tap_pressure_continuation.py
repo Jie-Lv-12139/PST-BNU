@@ -34,13 +34,13 @@ from pst_decomp.matpower_perspective import (
 PREREGISTRATION = (
     ROOT
     / "experiments"
-    / "case118_typical_pst4_13tap_pressure_continuation_preregistration.json"
+    / "case118_typical_pst4_13tap_highscale_continuation_preregistration.json"
 )
 OUTPUT = (
     ROOT
     / "results"
     / "experiments"
-    / "case118_typical_pst4_13tap_pressure_continuation_v1.json"
+    / "case118_typical_pst4_13tap_highscale_continuation_v1.json"
 )
 
 
@@ -275,7 +275,7 @@ def main() -> int:
     }
     passed = all(checks.values())
     payload = {
-        "schema_version": "case118_typical_pst4_13tap_pressure_continuation_v1",
+        "schema_version": "case118_typical_pst4_13tap_highscale_continuation_v1",
         "status": "GO_FREEZE_LONG_M" if passed else "PARTIAL_NO_GO",
         "claim_status": "TRAINING_CONTINUATION_ONLY_NOT_CLOSURE",
         "preregistration": str(PREREGISTRATION.relative_to(ROOT)),
