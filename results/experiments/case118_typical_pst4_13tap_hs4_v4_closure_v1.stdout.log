@@ -1,0 +1,60 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Traceback (most recent call last):
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_perspective_solver.py", line 122, in solve_perspective_problem
+    problem.solve(**solve_options)
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/.venv/lib/python3.12/site-packages/cvxpy/problems/problem.py", line 687, in solve
+    return solve_func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/.venv/lib/python3.12/site-packages/cvxpy/problems/problem.py", line 1148, in _solve
+    self.unpack_results(solution, solving_chain, inverse_data)
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/.venv/lib/python3.12/site-packages/cvxpy/problems/problem.py", line 1453, in unpack_results
+    raise error.SolverError(
+cvxpy.error.SolverError: Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/run_case118_typical_pst4_13tap_hs4_v4_closure.py", line 410, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/run_case118_typical_pst4_13tap_hs4_v4_closure.py", line 180, in main
+    benchmark = run_pglib_publication_benchmark(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_publication_benchmark.py", line 1030, in run_pglib_publication_benchmark
+    rows = tuple(
+           ^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_publication_benchmark.py", line 1031, in <genexpr>
+    _run_method(
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_publication_benchmark.py", line 1617, in _run_method
+    luo = solve_matpower_luo_decomposition(study, **luo_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 1160, in solve_matpower_luo_decomposition
+    contexts = _build_scenario_contexts(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3328, in _build_scenario_contexts
+    prepared = _execute_context_tasks_in_order(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3488, in _execute_context_tasks_in_order
+    return tuple(function(task) for task in ordered)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3488, in <genexpr>
+    return tuple(function(task) for task in ordered)
+                 ^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3375, in _prepare_scenario
+    build_matpower_perspective_root_floor(
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_perspective.py", line 594, in build_matpower_perspective_root_floor
+    cuts = tuple(
+           ^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_perspective.py", line 595, in <genexpr>
+    solve_matpower_perspective_recourse_cut(
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_perspective.py", line 876, in solve_matpower_perspective_recourse_cut
+    return _solve_recourse_model_cut(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_perspective.py", line 1319, in _solve_recourse_model_cut
+    primal, dual, gap = solve_perspective_problem(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_perspective_solver.py", line 124, in solve_perspective_problem
+    raise PerspectiveSolverFailure("perspective SOCP solver failed") from exc
+pst_decomp.matpower_perspective_solver.PerspectiveSolverFailure: perspective SOCP solver failed

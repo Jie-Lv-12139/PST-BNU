@@ -24,13 +24,13 @@ from pst_decomp.pglib_publication_benchmark import (
 PREREGISTRATION = (
     ROOT
     / "experiments"
-    / "case118_typical_pst4_13tap_hs4_v4_closure_preregistration.json"
+    / "case118_typical_pst4_13tap_hs4_v4_closure_retry_preregistration.json"
 )
 OUTPUT = (
     ROOT
     / "results"
     / "experiments"
-    / "case118_typical_pst4_13tap_hs4_v4_closure_v1.json"
+    / "case118_typical_pst4_13tap_hs4_v4_closure_v2.json"
 )
 REPORT = OUTPUT.with_suffix(".md")
 
@@ -367,7 +367,7 @@ def main() -> int:
         "cuts_by_family": cuts,
     }
     record = {
-        "schema_version": "case118_typical_pst4_13tap_hs4_v4_closure_v1",
+        "schema_version": "case118_typical_pst4_13tap_hs4_v4_closure_v2",
         "status": (
             "PASS_CASE118_TYPICAL_HS4_V4_CLOSURE"
             if passed else "PARTIAL_NOT_COMPLETE"

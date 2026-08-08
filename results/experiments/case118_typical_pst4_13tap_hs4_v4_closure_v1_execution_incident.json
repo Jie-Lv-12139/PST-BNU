@@ -1,0 +1,40 @@
+{
+  "schema_version": "case118_typical_pst4_13tap_hs4_v4_closure_execution_incident_v1",
+  "status": "EXECUTION_FAILED_DURING_PERSPECTIVE_ROOT_PREPARATION",
+  "detected_at": "2026-08-08T17:32:54+08:00",
+  "scientific_result_available": false,
+  "failed_preregistration": {
+    "path": "experiments/case118_typical_pst4_13tap_hs4_v4_closure_preregistration.json",
+    "sha256": "f3c0b9ade7320534dae583c00ef706f0d7753378f7debe8bf7a143c63a730fd2"
+  },
+  "failed_runner": {
+    "path": "experiments/run_case118_typical_pst4_13tap_hs4_v4_closure.py",
+    "source_commit": "4bb25f1",
+    "sha256": "b2191cc4201266f59d849c3ec5c1f97d82d3f7dfddd3e284dddfbdf07dcc351d"
+  },
+  "stdout_log": {
+    "path": "results/experiments/case118_typical_pst4_13tap_hs4_v4_closure_v1.stdout.log",
+    "sha256": "cf2b5f623bfe9a4f63b1e7f9a242d49ca8ad2d4f1da17d5606adf2322bf05365"
+  },
+  "failure": {
+    "stage": "scenario perspective-root preparation after independent zero AC solve and before the first M master iteration",
+    "exception": "PerspectiveSolverFailure: perspective SOCP solver failed",
+    "failed_core_weight": 0.9,
+    "solver": "CLARABEL",
+    "master_iterations_started": 0,
+    "output_payload_written": false
+  },
+  "registered_numeric_repair": {
+    "new_core_weight": 0.5,
+    "prior_strict_root_evidence": "results/experiments/case118_typical_pst4_13tap_highscale_continuation_v2.json",
+    "prior_anchor_count": 53,
+    "prior_cut_count": 53,
+    "prior_root_status": "SOLVER_WARNING",
+    "scientific_case_changed": false,
+    "solver_changed": false,
+    "theory_or_solver_architecture_changed": false,
+    "fallback_added": false,
+    "screened_tap_or_state_injected": false,
+    "all_budgets_and_acceptance_gates_unchanged": true
+  }
+}

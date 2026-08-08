@@ -1,0 +1,199 @@
+{
+  "schema_version": "case118_typical_pst4_13tap_hs4_v4_closure_retry_preregistration_v2",
+  "status": "FROZEN_BEFORE_SOLVER_BACKED_CLOSURE",
+  "registered_at": "2026-08-08T17:32:54+08:00",
+  "source_commit": "4bb25f1",
+  "research_question": "Can the frozen pure-V4 Kocuk-Luo path close the solver-aligned physical case118 HS4 scenario to at most 2 percent while proving a materially larger zero-versus-PST economic difference without Cartesian enumeration or screened-state injection?",
+  "scientific_role": {
+    "designed_formal_case": true,
+    "independent_holdout": false,
+    "why_this_case": "A preregistered sequence isolated the original typical case118 as the tight physical base, then fixed one active-load pressure profile with 2.516 percent original-AC value and a 4.549 percent strict-root-to-feasible gap. This is the first screened case118 profile that simultaneously enlarges economics and remains plausibly closable by the frozen V4 path.",
+    "primary_claim_if_pass": "A four-PST, 13-position, 28561-vector physical case118 instance is closed below two percent by solver-backed pure V4, with strict Luo, integrated Kocuk-Luo, original AC, full mandatory leaf dual recovery, final spatial certification, and nonenumeration gates all passing.",
+    "no_posthoc_case_solver_or_threshold_change": true
+  },
+  "case": {
+    "network": "pglib_opf_case118_ieee",
+    "network_path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+    "dataset_version": "v23.07",
+    "pst_count": 4,
+    "pst_branch_indices": [105, 162, 104, 154],
+    "pst_branch_endpoints": [[49, 69], [100, 103], [47, 69], [94, 100]],
+    "all_psts_on_cycles": true,
+    "tap_domain": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "tap_step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "selector_encoding": "factorized_per_pst_one_hot",
+    "selector_binary_count": 52,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0,
+    "unchanged_data": [
+      "network topology",
+      "branch parameters and limits",
+      "generator parameters",
+      "generator costs"
+    ]
+  },
+  "pressure_ray": {
+    "name": "typical_mixed_sign_target_aligned_active_only_transfer",
+    "base_active_load_mw": 4242.0,
+    "base_reactive_load_mvar": 1438.0,
+    "receiver_bus_ids": [103, 112, 110, 49, 48, 105, 50, 104, 51, 46, 107, 45, 52, 57, 58, 53, 47, 44],
+    "donor_bus_ids": [92, 100, 94, 75, 99, 74, 95, 70, 76, 98, 77, 78, 96, 79, 97],
+    "active_formula": "donor_factor=scale*(1-tau); shifted_MW=scale*tau*sum(Pd_donor); receiver_factor=scale+shifted_MW/sum(Pd_receiver); all other active factors=scale",
+    "reactive_formula": "all reactive loads are multiplied only by scale; reactive load is not spatially transferred",
+    "active_load_preserved_within_scale": true,
+    "all_active_loads_nonnegative": true
+  },
+  "formal_profile": {
+    "name": "HS4_s1p180_t0p35",
+    "uniform_load_scale": 1.18,
+    "tau": 0.35,
+    "total_active_load_mw": 5005.56,
+    "total_reactive_load_mvar": 1696.84
+  },
+  "positive_training_prior_not_solver_input": {
+    "path": "results/experiments/case118_typical_pst4_13tap_highscale_continuation_v2.json",
+    "sha256": "98d1fb9b26474183fe494c25971d12f55755d0ace424aab26ea14932863a7ee8",
+    "strict_root_floor": 116095.21386134952,
+    "zero_original_ac_objective": 124767.81706952902,
+    "candidate_original_ac_objective": 121628.64659530179,
+    "apparent_improvement_fraction": 0.025160097755640543,
+    "root_to_candidate_gap_fraction": 0.04549448578807103,
+    "screened_candidate_tap_vector": [-5, 3, -5, 3],
+    "firewall": "The formal runner does not open this payload. No screened tap, objective, bound, cut, dual row, warm start, or solver state is passed to M. Only the fixed load construction above is redeclared."
+  },
+  "zero_incumbent": {
+    "policy": "Independently resolve zero tap from the frozen case immediately before M and reuse only that physical AC point as an upper incumbent; the full zero-tap Luo oracle is still solved.",
+    "solver": "GUROBI_NATIVE_NONCONVEX_ACOPF",
+    "wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 8,
+    "tap_vector": [0, 0, 0, 0],
+    "training_payload_or_warm_state_read": false
+  },
+  "method": {
+    "architecture": "pure_factorized_kocuk_luo_v4",
+    "method": "M",
+    "wall_seconds": 64800.0,
+    "max_iterations": 60,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 300.0,
+    "max_spatial_nodes": 15,
+    "require_branching_certificate": true,
+    "branching_certificate_wall_fraction": 0.15,
+    "comparison_core_budget": 8,
+    "scenario_worker_max_tasks_per_child": 1,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "ordinary_obbt_threads": 8,
+    "ordinary_obbt_target_scope": "the eight PST cij/sij variables only",
+    "kocuk_leaf_dual_cglp_solver": "CLARABEL",
+    "perspective_core_weight": 0.5,
+    "perspective_anchor_interaction_order": 1,
+    "fractional_reanchor_interaction_order": 2,
+    "fractional_reanchor_max_rounds": 2,
+    "perspective_obbt_wall_fraction": 0.18,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 10,
+    "partition_transfer_mode": "full",
+    "use_leaf_parametric_cuts": true,
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "pareto_count_policy": "diagnostic_only",
+    "hybrid_master": false,
+    "selector_or_fallback": false,
+    "B1_or_B2_truth_bound_or_tap_injected": false,
+    "solver_architecture_changed": false
+  },
+  "acceptance_gate": {
+    "maximum_gap_percent": 2.0,
+    "minimum_economic_improvement_fraction": 0.02,
+    "minimum_benefit_minus_gap_fraction": 0.0025,
+    "minimum_far_tap_index": 4,
+    "minimum_far_degrees": 10.0,
+    "minimum_nonzero_pst_count": 2,
+    "strict_luo_status": "PASS",
+    "integrated_kocuk_luo_status": "PASS",
+    "minimum_branching_certificate_solved_nodes": 3,
+    "missing_dual_leaves": 0,
+    "physical_tolerance": 1e-6,
+    "maximum_access_fraction": 0.45,
+    "master_model_build_count_at_most": 1,
+    "pareto_cut_count_is_not_a_gate": true
+  },
+  "decision_rule": {
+    "PASS": "All acceptance gates pass. Record this as the designed physical case118 solver-backed closure.",
+    "PARTIAL": "Any gate fails. Label the result PARTIAL_NOT_COMPLETE; do not describe it as scalable closure and do not inject the screened candidate or weaken gates after seeing M."
+  },
+  "information_firewall": {
+    "m_reads_only_frozen_case_pressure_domain_and_placement": true,
+    "m_reads_independently_resolved_zero_ac_upper_incumbent": true,
+    "m_still_solves_full_zero_tap_luo_oracle": true,
+    "m_reads_training_result_payload": false,
+    "m_reads_screened_candidate_tap": false,
+    "m_reads_screened_objective_bound_cut_or_warm_state": false,
+    "m_reads_B1_or_B2_payload": false,
+    "m_reads_old_master_cut_dual_or_state": false,
+    "cartesian_domain_materialized": false
+  },
+  "execution_retry": {
+    "prior_incident_path": "results/experiments/case118_typical_pst4_13tap_hs4_v4_closure_v1_execution_incident.json",
+    "prior_incident_sha256": "d56a68aa719cb7640013589eb98d62b77c1fe7b556517287a7bcd1e7b13d0865",
+    "prior_master_iterations_started": 0,
+    "scientific_case_changed": false,
+    "solver_changed": false,
+    "theory_or_solver_architecture_changed": false,
+    "fallback_added": false,
+    "screened_tap_or_state_injected": false,
+    "all_budgets_and_acceptance_gates_unchanged": true,
+    "only_change": "Use perspective core weight 0.5, which produced the preregistered 53-of-53 strict HS4 root, instead of the failed inherited value 0.9."
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "602cbd8ebcf6485de8f749afaf2bbaea2b94024e9ccf37973f797911ff4d5445"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "509101a695501b619ca0ec3863869fa765a736044236fdc095b8bc80cd1b9e98"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    },
+    {
+      "path": "src/pst_decomp/matpower_leaf_parametric.py",
+      "sha256": "939c41d8a9869599dc62d0eedb854846fb2dbf54569844ed1811af9bc6f2ac8d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_perspective.py",
+      "sha256": "884210966e4b71c55baf8ab54dab7ddf7e6acd408f29ee1188f46649c44df544"
+    },
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "a8e62fb7c5ca56f94dfffcb790f680198fa5edc8821cc0bac8c348426ba8e4e0"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "0d83e4ef981eecf0bd147493cf09b35a59a4048a0556340239a0e3cffa3e45d9"
+    },
+    {
+      "path": "src/pst_decomp/matpower_obbt.py",
+      "sha256": "312ad00401642398fe81dfbfb48379d65fb21ee86325cce0865682b77f49cd89"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "e00451d27693c49b9f26512dbd9a0cfbed0d65f1fb686816b806e9d5450c93a2"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case118_ieee.m",
+      "sha256": "b1af0833849040c04babc3700631cff0d9afa66b79c5d3e13ae79bdf516cec78"
+    }
+  ],
+  "runner": {
+    "path": "experiments/run_case118_typical_pst4_13tap_hs4_v4_closure.py",
+    "sha256": "8cdca80d6825c7379c672bb40c66c8ff60efe49d434bc08afcec774c8705d34a"
+  },
+  "output": "results/experiments/case118_typical_pst4_13tap_hs4_v4_closure_v2.json",
+  "report": "results/experiments/case118_typical_pst4_13tap_hs4_v4_closure_v2.md"
+}
