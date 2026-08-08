@@ -1,0 +1,43 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Traceback (most recent call last):
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/run_case118_pst4_13tap_economic_v4_closure.py", line 349, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/run_case118_pst4_13tap_economic_v4_closure.py", line 124, in main
+    benchmark = run_pglib_publication_benchmark(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_publication_benchmark.py", line 1030, in run_pglib_publication_benchmark
+    rows = tuple(
+           ^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_publication_benchmark.py", line 1031, in <genexpr>
+    _run_method(
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/pglib_publication_benchmark.py", line 1617, in _run_method
+    luo = solve_matpower_luo_decomposition(study, **luo_kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 1160, in solve_matpower_luo_decomposition
+    contexts = _build_scenario_contexts(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3340, in _build_scenario_contexts
+    _build_scenario_pobbt_pools(
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3451, in _build_scenario_pobbt_pools
+    _execute_context_tasks_in_order(
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3488, in _execute_context_tasks_in_order
+    return tuple(function(task) for task in ordered)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3488, in <genexpr>
+    return tuple(function(task) for task in ordered)
+                 ^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_luo.py", line 3467, in _prepare_scenario_pobbt
+    return build_matpower_perspective_obbt_pool(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/src/pst_decomp/matpower_perspective.py", line 666, in build_matpower_perspective_obbt_pool
+    with ProcessPoolExecutor(
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/process.py", line 676, in __init__
+    _check_system_limits()
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/process.py", line 619, in _check_system_limits
+    nsems_max = os.sysconf("SC_SEM_NSEMS_MAX")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted
