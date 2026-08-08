@@ -1,0 +1,31 @@
+{
+  "schema_version": "case118_typical_pst4_13tap_highscale_execution_incident_v1",
+  "status": "EXECUTION_FAILED_BEFORE_ANY_SOLVER_CALL",
+  "detected_at": "2026-08-08T16:14:23+08:00",
+  "scientific_result_available": false,
+  "failed_preregistration": {
+    "path": "experiments/case118_typical_pst4_13tap_highscale_continuation_preregistration.json",
+    "sha256": "64f07caf06c6258d00439ea067003861f2cc5a3e3659443c048e7c665b614f19"
+  },
+  "failed_runner": {
+    "path": "experiments/run_case118_typical_pst4_13tap_pressure_continuation.py",
+    "source_commit": "629c7b9",
+    "sha256": "7210332a9b2cee15f9d180f8168acdd3157829837a3b4238ca01903f1afd9167"
+  },
+  "stdout_log": {
+    "path": "results/experiments/case118_typical_pst4_13tap_highscale_continuation_v1.stdout.log",
+    "sha256": "019e27cb221900288892dca9ffc1856b3f3ed21f2b5341cde887422d37f58ca4"
+  },
+  "failure": {
+    "stage": "training warm-source field lookup before process creation",
+    "exception": "KeyError: dc_candidate_result",
+    "root_calls_started": 0,
+    "original_ac_calls_started": 0,
+    "output_payload_written": false
+  },
+  "retry_scope": {
+    "scientific_design_changed": false,
+    "profiles_solver_budgets_and_gates_changed": false,
+    "only_change": "Accept candidate_result as the candidate warm-source field used by continuation outputs."
+  }
+}

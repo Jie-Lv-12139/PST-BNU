@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/run_case118_typical_pst4_13tap_pressure_continuation.py", line 345, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/experiments/run_case118_typical_pst4_13tap_pressure_continuation.py", line 201, in main
+    candidate_warm = _warm(source_row["dc_candidate_result"])
+                           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'dc_candidate_result'
