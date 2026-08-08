@@ -1,0 +1,149 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [
+    "tight_economic_solver_reachable_profile_found"
+  ],
+  "output": "results/experiments/case118_pst4_13tap_active_only_tightness_atlas_v1.json",
+  "rows": [
+    {
+      "candidate_gain": 0.04286935072082788,
+      "dc_candidate_tap": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "name": "AO1_s1p025_t0p60",
+      "root_first_gain": 0.022403125137788242,
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.18896463064835858,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.05198832486226745,
+      "dc_candidate_tap": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "name": "AO2_s1p025_t0p65",
+      "root_first_gain": null,
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.19262291970024434,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.06314592248036385,
+      "dc_candidate_tap": [
+        -6,
+        -4,
+        -6,
+        -4
+      ],
+      "name": "AO3_s1p025_t0p70",
+      "root_first_gain": 0.03144931519985644,
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.19639370434573358,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.04384133760355432,
+      "dc_candidate_tap": [
+        -6,
+        -5,
+        -6,
+        -4
+      ],
+      "name": "AO4_s1p000_t0p70",
+      "root_first_gain": 0.031126357220229727,
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.1645221678546052,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.051737333594731455,
+      "dc_candidate_tap": [
+        -6,
+        -5,
+        -6,
+        -4
+      ],
+      "name": "AO5_s1p000_t0p75",
+      "root_first_gain": 0.037070629939550764,
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.16806216755780276,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.060302212077913656,
+      "dc_candidate_tap": [
+        -6,
+        -5,
+        -6,
+        -4
+      ],
+      "name": "AO6_s1p000_t0p80",
+      "root_first_gain": 0.041968744422661484,
+      "root_first_tap": [
+        -6,
+        -6,
+        -6,
+        -6
+      ],
+      "root_to_best_gap": 0.17261002669438746,
+      "strict_root_pass": true,
+      "worker_error": null
+    }
+  ],
+  "selected_factor_only_profile": null,
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 1145.3476886669523
+}
