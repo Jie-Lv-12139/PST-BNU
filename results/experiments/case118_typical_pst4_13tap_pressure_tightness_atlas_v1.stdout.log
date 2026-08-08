@@ -1,0 +1,137 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [
+    "worker_failures_zero",
+    "tight_economic_solver_reachable_profile_found"
+  ],
+  "output": "results/experiments/case118_typical_pst4_13tap_pressure_tightness_atlas_v1.json",
+  "rows": [
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -3,
+        4,
+        -3,
+        -3
+      ],
+      "name": "TP1_s1p000_t0p40",
+      "root_first_gain": null,
+      "root_first_tap": null,
+      "root_to_best_gap": null,
+      "strict_root_pass": false,
+      "worker_error": "PerspectiveSolverFailure: perspective SOCP solver failed"
+    },
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -4,
+        3,
+        -4,
+        3
+      ],
+      "name": "TP2_s1p000_t0p60",
+      "root_first_gain": null,
+      "root_first_tap": null,
+      "root_to_best_gap": null,
+      "strict_root_pass": false,
+      "worker_error": "ValueError: ACOPF warm start dimensions do not match the network"
+    },
+    {
+      "candidate_gain": 0.014965116340878035,
+      "dc_candidate_tap": [
+        -4,
+        5,
+        -4,
+        -1
+      ],
+      "name": "TP3_s1p050_t0p20",
+      "root_first_gain": null,
+      "root_first_tap": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "root_to_best_gap": 0.05201439680822169,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": null,
+      "dc_candidate_tap": [
+        -4,
+        4,
+        -4,
+        3
+      ],
+      "name": "TP4_s1p050_t0p40",
+      "root_first_gain": -0.07275825153481116,
+      "root_first_tap": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "root_to_best_gap": 0.07047270680835377,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.015608786880102435,
+      "dc_candidate_tap": [
+        -5,
+        4,
+        -4,
+        3
+      ],
+      "name": "TP5_s1p100_t0p20",
+      "root_first_gain": -0.06852708540433083,
+      "root_first_tap": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "root_to_best_gap": 0.051078149343620656,
+      "strict_root_pass": true,
+      "worker_error": null
+    },
+    {
+      "candidate_gain": 0.01900276010183257,
+      "dc_candidate_tap": [
+        -5,
+        3,
+        -5,
+        3
+      ],
+      "name": "TP6_s1p100_t0p40",
+      "root_first_gain": null,
+      "root_first_tap": [
+        6,
+        6,
+        6,
+        -6
+      ],
+      "root_to_best_gap": 0.049384552210517824,
+      "strict_root_pass": true,
+      "worker_error": null
+    }
+  ],
+  "selected_factor_only_profile": null,
+  "status": "PARTIAL_NO_GO",
+  "wall_seconds": 1134.089732374996
+}
