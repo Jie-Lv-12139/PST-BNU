@@ -1,0 +1,104 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter Username
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Set parameter LicenseID to value 2744947
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "ac_summary": [
+    {
+      "improvement_fraction": 0.016314774765744243,
+      "name": "S_solver_proven",
+      "physical": true,
+      "pst_branch_indices": [
+        105,
+        162,
+        104,
+        154
+      ],
+      "tap_vector": [
+        -6,
+        -5,
+        -6,
+        -3
+      ]
+    },
+    {
+      "improvement_fraction": 0.11272773130485066,
+      "name": "H3_solver2_economic2",
+      "physical": true,
+      "pst_branch_indices": [
+        105,
+        50,
+        76,
+        154
+      ],
+      "tap_vector": [
+        1,
+        -6,
+        -2,
+        -3
+      ]
+    },
+    {
+      "improvement_fraction": 0.10566242056481279,
+      "name": "H2_solver2_economic2",
+      "physical": true,
+      "pst_branch_indices": [
+        36,
+        50,
+        104,
+        154
+      ],
+      "tap_vector": [
+        3,
+        -6,
+        1,
+        -3
+      ]
+    }
+  ],
+  "dc_shortlist": [
+    "S_solver_proven",
+    "H3_solver2_economic2",
+    "H2_solver2_economic2"
+  ],
+  "failed_checks": [],
+  "output": "results/experiments/case118_pst4_13tap_solver_economic_placement_screen_v1.json",
+  "selected_factor_only_profile": {
+    "alpha": 0.7,
+    "analytical_cartesian_count": 28561,
+    "cartesian_domain_may_be_materialized": false,
+    "direct_tap_cost": 0.0,
+    "name": "H3_solver2_economic2",
+    "pst_branch_indices": [
+      105,
+      50,
+      76,
+      154
+    ],
+    "tap_domain": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tap_step_degrees": 2.5
+  },
+  "status": "GO_FACTOR_ONLY_ROOT"
+}
