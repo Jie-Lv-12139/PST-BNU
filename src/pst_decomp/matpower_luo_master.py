@@ -55,6 +55,10 @@ class MatpowerMasterFeasibilityCut:
     dual_relative_gap: float
     anchor_margin: float
     numerical_profile: str
+    certificate_kind: str = "conic_dual"
+    certified_completion_count: int = 0
+    excluded_pure_selector_count: int = 0
+    support_literal_count: int = 0
 
     def value(self, y: Sequence[int | float]) -> float:
         if len(y) != len(self.coefficients):

@@ -1,0 +1,18 @@
+{
+  "schema_version": "case14_root_conflict_pipeline_smoke_recovery_v2_serialization_incident",
+  "status": "RECORDED_POST_AUDIT_SERIALIZATION_FAILURE_WITH_CHECKPOINT",
+  "recorded_at": "2026-08-09T23:55:00+08:00",
+  "preregistration_path": "experiments/case14_root_conflict_pipeline_smoke_recovery_v2_preregistration.json",
+  "failure_stage": "final combined JSON serialization after benchmark checkpoint and selector audit",
+  "exception_type": "TypeError",
+  "exception_message": "MatpowerMasterFeasibilityCut is not JSON serializable",
+  "artifact_state": {
+    "benchmark_checkpoint_created": true,
+    "benchmark_checkpoint_path": "results/experiments/case14_root_conflict_pipeline_smoke_recovery_v2_benchmark_checkpoint.json",
+    "benchmark_checkpoint_sha256": "52739e447b0466998efe33bc6e10186123bb7c1479ee267bd0fb226378a4eb36",
+    "final_json_created": false,
+    "final_markdown_created": false
+  },
+  "classification": "post-processing serialization defect; the immutable benchmark checkpoint is valid and sufficient for a no-resolve recovery",
+  "recovery_policy": "Create a separately preregistered postprocessor that consumes only the checkpoint and frozen physical inputs, repeats selector geometry and independent AC if a selected tap exists, and serializes only JSON-native records."
+}

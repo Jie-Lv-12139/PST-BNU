@@ -25,6 +25,10 @@ from .matpower_cglp import (
     product_selector_complement_region,
     solve_matpower_local_cglp,
 )
+from .matpower_conflict_cuts import (
+    MatpowerHammingOneRootConflictAttempt,
+    solve_matpower_hamming_one_root_conflict_cut,
+)
 from .matpower_kocuk import (
     CERTIFIED_INFEASIBLE_STATUSES,
     MatpowerKocukNodeResult,
@@ -97,6 +101,9 @@ ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS = 5.0
 ROOT_FEASIBILITY_DUAL_ABSOLUTE_GAP_TOLERANCE = 1e-4
 ROOT_FEASIBILITY_DUAL_RELATIVE_GAP_TOLERANCE = 1e-6
 ROOT_FEASIBILITY_ANCHOR_MARGIN_TOLERANCE = 1e-7
+ROOT_CONFLICT_COMPLETION_MAX_WALL_SECONDS = 12.0
+ROOT_CONFLICT_TOTAL_MAX_WALL_SECONDS = 180.0
+ROOT_CONFLICT_TARGET_CERTIFIED_COMPLETIONS = 6
 LEAF_CGLP_SELECTED_ABSOLUTE_TOLERANCE = 1e-4
 LEAF_CGLP_SELECTED_RELATIVE_TOLERANCE = 2e-6
 FINAL_MASTER_AC_RECOVERY_MAX_RESERVE_FRACTION = 0.25
@@ -275,6 +282,28 @@ class MatpowerLuoResult:
     root_feasibility_cuts: tuple[MatpowerMasterFeasibilityCut, ...] = ()
     root_feasibility_cut_attempts: tuple[
         MatpowerRootFeasibilityCutAttempt, ...
+    ] = ()
+    root_conflict_cut_enabled: bool = False
+    root_conflict_cut_attempted_count: int = 0
+    root_conflict_cut_count: int = 0
+    root_conflict_cut_fallback_no_good_count: int = 0
+    root_conflict_cut_work_seconds: float = 0.0
+    root_conflict_certified_completion_count: int = 0
+    root_conflict_excluded_pure_selector_count: int = 0
+    root_conflict_completion_max_wall_seconds: float = (
+        ROOT_CONFLICT_COMPLETION_MAX_WALL_SECONDS
+    )
+    root_conflict_total_max_wall_seconds: float = (
+        ROOT_CONFLICT_TOTAL_MAX_WALL_SECONDS
+    )
+    root_conflict_dropped_device_indices: tuple[int, ...] = ()
+    root_conflict_target_certified_completions: int = (
+        ROOT_CONFLICT_TARGET_CERTIFIED_COMPLETIONS
+    )
+    root_conflict_anchor_first: bool = True
+    root_conflict_cuts: tuple[MatpowerMasterFeasibilityCut, ...] = ()
+    root_conflict_cut_attempts: tuple[
+        MatpowerHammingOneRootConflictAttempt, ...
     ] = ()
     scenario_definition_kind: str = "uniform_scalar"
     scenario_set_fingerprint: str | None = None
@@ -1039,6 +1068,16 @@ def solve_matpower_luo_decomposition(
     root_feasibility_cut_max_wall_seconds: float = (
         ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS
     ),
+    use_root_conflict_cuts: bool = False,
+    root_conflict_completion_max_wall_seconds: float = (
+        ROOT_CONFLICT_COMPLETION_MAX_WALL_SECONDS
+    ),
+    root_conflict_total_max_wall_seconds: float = (
+        ROOT_CONFLICT_TOTAL_MAX_WALL_SECONDS
+    ),
+    root_conflict_dropped_device_indices: Sequence[int] = (0,),
+    root_conflict_min_certified_completions: int = 2,
+    root_conflict_target_certified_completions: int | None = None,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -1078,6 +1117,35 @@ def solve_matpower_luo_decomposition(
             root_feasibility_cut_max_wall_seconds
         )
     )
+    root_conflict_completion_wall_limit = (
+        _normalise_root_feasibility_cut_wall_limit(
+            root_conflict_completion_max_wall_seconds
+        )
+    )
+    root_conflict_total_wall_limit = (
+        _normalise_root_feasibility_cut_wall_limit(
+            root_conflict_total_max_wall_seconds
+        )
+    )
+    root_conflict_device_indices: tuple[int, ...] = ()
+    root_conflict_minimum = 2
+    root_conflict_target = ROOT_CONFLICT_TARGET_CERTIFIED_COMPLETIONS
+    if use_root_conflict_cuts:
+        root_conflict_device_indices = _normalise_root_conflict_device_indices(
+            study,
+            root_conflict_dropped_device_indices,
+        )
+        root_conflict_minimum = _normalise_root_conflict_minimum(
+            study,
+            root_conflict_min_certified_completions,
+            root_conflict_device_indices,
+        )
+        root_conflict_target = _normalise_root_conflict_target(
+            study,
+            root_conflict_target_certified_completions,
+            root_conflict_minimum,
+            root_conflict_device_indices,
+        )
     pobbt_wall_fraction = _normalise_pobbt_wall_fraction(
         perspective_obbt_wall_fraction
     )
@@ -1130,6 +1198,8 @@ def solve_matpower_luo_decomposition(
         raise ValueError(
             "root perspective feasibility cuts require method B5 or M"
         )
+    if use_root_conflict_cuts and method not in {"B5", "M"}:
+        raise ValueError("root conflict cuts require method B5 or M")
     if (
         transfer_mode in {"pareto", "fractional"}
         and not partition_round_limit
@@ -1271,9 +1341,15 @@ def solve_matpower_luo_decomposition(
     repeated_master_point_count = 0
     selected_lower_bounds: dict[tuple[int, ...], float] = {}
     excluded_tap_vectors: list[tuple[int, ...]] = []
+    master_feasibility_cuts: list[MatpowerMasterFeasibilityCut] = []
     root_feasibility_cuts: list[MatpowerMasterFeasibilityCut] = []
     root_feasibility_attempts: list[MatpowerRootFeasibilityCutAttempt] = []
     root_feasibility_fallback_no_good_count = 0
+    root_conflict_cuts: list[MatpowerMasterFeasibilityCut] = []
+    root_conflict_attempts: list[
+        MatpowerHammingOneRootConflictAttempt
+    ] = []
+    root_conflict_fallback_no_good_count = 0
     perspective_prepass_oracles: list[MatpowerLuoOracle] = []
     perspective_prepass_taps: list[tuple[int, ...]] = []
     perspective_prepass_deadline: float | None = None
@@ -1313,7 +1389,7 @@ def solve_matpower_luo_decomposition(
         study,
         cuts,
         global_floor,
-        feasibility_cuts=root_feasibility_cuts,
+        feasibility_cuts=master_feasibility_cuts,
         excluded_tap_vectors=excluded_tap_vectors,
         workspace=master_workspace,
     )
@@ -1391,7 +1467,7 @@ def solve_matpower_luo_decomposition(
                     study,
                     cuts,
                     global_floor,
-                    feasibility_cuts=root_feasibility_cuts,
+                    feasibility_cuts=master_feasibility_cuts,
                     excluded_tap_vectors=excluded_tap_vectors,
                     workspace=master_workspace,
                 )
@@ -1506,7 +1582,7 @@ def solve_matpower_luo_decomposition(
                     study,
                     cuts,
                     global_floor,
-                    feasibility_cuts=root_feasibility_cuts,
+                    feasibility_cuts=master_feasibility_cuts,
                     excluded_tap_vectors=excluded_tap_vectors,
                     workspace=master_workspace,
                 )
@@ -1617,15 +1693,88 @@ def solve_matpower_luo_decomposition(
                     root_feasibility_attempts.append(attempt)
                     if attempt.cut is not None:
                         accepted_feasibility_cuts.append(attempt.cut)
+                        root_feasibility_cuts.append(attempt.cut)
+            if use_root_conflict_cuts and not accepted_feasibility_cuts:
+                remaining = (
+                    None
+                    if deadline is None
+                    else deadline - time.perf_counter()
+                )
+                conflict_budget = (
+                    root_conflict_total_wall_limit
+                    if remaining is None
+                    else min(root_conflict_total_wall_limit, remaining)
+                )
+                conflict_deadline = (
+                    time.perf_counter() + conflict_budget
+                    if conflict_budget > 0.0
+                    else time.perf_counter()
+                )
+                for context, oracle in zip(contexts, scenario_oracles):
+                    if (
+                        accepted_feasibility_cuts
+                        or oracle.ac_status != "INFEASIBLE"
+                        or oracle.root_node is None
+                        or oracle.root_node.solver_status
+                        not in CERTIFIED_INFEASIBLE_STATUSES
+                    ):
+                        continue
+                    for dropped_device_index in root_conflict_device_indices:
+                        remaining_conflict = (
+                            conflict_deadline - time.perf_counter()
+                        )
+                        if remaining_conflict <= 0.0:
+                            break
+                        attempt = (
+                            solve_matpower_hamming_one_root_conflict_cut(
+                                context.study,
+                                selected_tap,
+                                scenario_name=context.name,
+                                dropped_device_index=dropped_device_index,
+                                completion_wall_seconds=min(
+                                    root_conflict_completion_wall_limit,
+                                    remaining_conflict,
+                                ),
+                                total_wall_seconds=remaining_conflict,
+                                stop_on_first_noncertificate=False,
+                                allow_certified_subset=True,
+                                minimum_certified_completion_count=(
+                                    root_conflict_minimum
+                                ),
+                                target_certified_completion_count=(
+                                    root_conflict_target
+                                ),
+                                anchor_first=True,
+                                certificate_solver_kwargs={
+                                    "use_kocuk_callback_policy": True,
+                                    "solver_name": "CLARABEL",
+                                    "obbt_solver_name": (
+                                        scenario_executor.obbt_solver_name
+                                    ),
+                                    "obbt_solver_threads": (
+                                        scenario_executor.obbt_solver_threads
+                                    ),
+                                },
+                            )
+                        )
+                        root_conflict_attempts.append(attempt)
+                        if attempt.cut is not None:
+                            accepted_feasibility_cuts.append(attempt.cut)
+                            root_conflict_cuts.append(attempt.cut)
+                            break
             if accepted_feasibility_cuts:
-                root_feasibility_cuts.extend(accepted_feasibility_cuts)
+                master_feasibility_cuts.extend(accepted_feasibility_cuts)
                 generated_feasibility_source = (
-                    "luo_root_perspective_feasibility_cut"
+                    "luo_hamming_one_root_conflict_cut"
+                    if accepted_feasibility_cuts[0] in root_conflict_cuts
+                    else "luo_root_perspective_feasibility_cut"
                 )
             else:
                 excluded_tap_vectors += (selected_tap,)
                 if use_root_perspective_feasibility_cuts:
                     root_feasibility_fallback_no_good_count += 1
+                if use_root_conflict_cuts:
+                    root_conflict_fallback_no_good_count += 1
                 generated_feasibility_source = (
                     "luo_ac_infeasibility_no_good"
                 )
@@ -1633,7 +1782,7 @@ def solve_matpower_luo_decomposition(
                 study,
                 cuts,
                 global_floor,
-                feasibility_cuts=root_feasibility_cuts,
+                feasibility_cuts=master_feasibility_cuts,
                 excluded_tap_vectors=excluded_tap_vectors,
                 workspace=master_workspace,
             )
@@ -1887,7 +2036,7 @@ def solve_matpower_luo_decomposition(
             study,
             cuts,
             global_floor,
-            feasibility_cuts=root_feasibility_cuts,
+            feasibility_cuts=master_feasibility_cuts,
             excluded_tap_vectors=excluded_tap_vectors,
             workspace=master_workspace,
         )
@@ -2251,13 +2400,13 @@ def solve_matpower_luo_decomposition(
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
     assert all(
         len(cut.coefficients) == layout.width
-        for cut in root_feasibility_cuts
+        for cut in master_feasibility_cuts
     )
     final_master = solve_factorized_master(
         study,
         cuts,
         global_floor,
-        feasibility_cuts=root_feasibility_cuts,
+        feasibility_cuts=master_feasibility_cuts,
         excluded_tap_vectors=excluded_tap_vectors,
         workspace=master_workspace,
     )
@@ -2535,6 +2684,37 @@ def solve_matpower_luo_decomposition(
         ),
         root_feasibility_cuts=tuple(root_feasibility_cuts),
         root_feasibility_cut_attempts=tuple(root_feasibility_attempts),
+        root_conflict_cut_enabled=use_root_conflict_cuts,
+        root_conflict_cut_attempted_count=len(root_conflict_attempts),
+        root_conflict_cut_count=len(root_conflict_cuts),
+        root_conflict_cut_fallback_no_good_count=(
+            root_conflict_fallback_no_good_count
+        ),
+        root_conflict_cut_work_seconds=sum(
+            attempt.wall_seconds for attempt in root_conflict_attempts
+        ),
+        root_conflict_certified_completion_count=sum(
+            attempt.certified_infeasible_completion_count
+            for attempt in root_conflict_attempts
+        ),
+        root_conflict_excluded_pure_selector_count=sum(
+            cut.excluded_pure_selector_count for cut in root_conflict_cuts
+        ),
+        root_conflict_completion_max_wall_seconds=(
+            root_conflict_completion_wall_limit
+        ),
+        root_conflict_total_max_wall_seconds=(
+            root_conflict_total_wall_limit
+        ),
+        root_conflict_dropped_device_indices=(
+            root_conflict_device_indices
+        ),
+        root_conflict_target_certified_completions=(
+            root_conflict_target
+        ),
+        root_conflict_anchor_first=True,
+        root_conflict_cuts=tuple(root_conflict_cuts),
+        root_conflict_cut_attempts=tuple(root_conflict_attempts),
         scenario_definition_kind=resolved_scenarios.definition_kind,
         scenario_set_fingerprint=(
             resolved_scenarios.scenario_set_fingerprint
@@ -3236,6 +3416,61 @@ def _normalise_root_feasibility_cut_wall_limit(value):
         raise ValueError(
             "root feasibility cut wall limit must be finite and positive"
         ) from exc
+
+
+def _normalise_root_conflict_device_indices(study, values):
+    try:
+        indices = tuple(values)
+    except TypeError as exc:
+        raise ValueError(
+            "root conflict dropped device indices must be a sequence"
+        ) from exc
+    if not indices:
+        raise ValueError("root conflict dropped device indices must be nonempty")
+    if any(isinstance(index, bool) or not isinstance(index, int) for index in indices):
+        raise ValueError("root conflict dropped device indices must be integers")
+    if len(frozenset(indices)) != len(indices):
+        raise ValueError("root conflict dropped device indices must be unique")
+    for index in indices:
+        study.selector_layout.block_slice(index)
+    return indices
+
+
+def _normalise_root_conflict_minimum(study, value, device_indices):
+    if isinstance(value, bool) or not isinstance(value, int) or value < 2:
+        raise ValueError(
+            "root conflict minimum certified completions must be an integer at least two"
+        )
+    if value > min(
+        study.selector_layout.block_sizes[index] for index in device_indices
+    ):
+        raise ValueError(
+            "root conflict minimum exceeds a selected selector block size"
+        )
+    return value
+
+
+def _normalise_root_conflict_target(
+    study,
+    value,
+    minimum,
+    device_indices,
+):
+    maximum = min(
+        study.selector_layout.block_sizes[index] for index in device_indices
+    )
+    if value is None:
+        return max(minimum, min(ROOT_CONFLICT_TARGET_CERTIFIED_COMPLETIONS, maximum))
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ValueError(
+            "root conflict target certified completions must be an integer "
+            "at least the configured minimum"
+        )
+    if value > maximum:
+        raise ValueError(
+            "root conflict target exceeds a selected selector block size"
+        )
+    return value
 
 
 def _normalise_pobbt_wall_fraction(value):

@@ -305,6 +305,20 @@ class PGLibPublicationComparatorRow:
     root_feasibility_cut_records: tuple[object, ...] = ()
     root_feasibility_cut_attempt_records: tuple[dict[str, object], ...] = ()
     root_feasibility_cut_failure_reasons: tuple[str, ...] = ()
+    root_conflict_cut_enabled: bool = False
+    root_conflict_cut_attempts: int = 0
+    root_conflict_cuts: int = 0
+    root_conflict_cut_fallback_no_goods: int = 0
+    root_conflict_cut_work_seconds: float = 0.0
+    root_conflict_certified_completions: int = 0
+    root_conflict_excluded_pure_selectors: int = 0
+    root_conflict_completion_max_wall_seconds: float = 12.0
+    root_conflict_total_max_wall_seconds: float = 180.0
+    root_conflict_dropped_device_indices: tuple[int, ...] = ()
+    root_conflict_target_certified_completions: int = 6
+    root_conflict_anchor_first: bool = True
+    root_conflict_cut_records: tuple[object, ...] = ()
+    root_conflict_cut_attempt_records: tuple[dict[str, object], ...] = ()
     partition_transfer_mode: str = "not_applicable"
     partition_reference_distinct_taps: int = 0
     full_oracle_and_reference_distinct_taps: int = 0
@@ -587,6 +601,12 @@ def run_pglib_publication_benchmark(
     partition_transfer_mode: str = "full",
     use_root_perspective_feasibility_cuts: bool = False,
     root_feasibility_cut_max_wall_seconds: float = 5.0,
+    use_root_conflict_cuts: bool = False,
+    root_conflict_completion_max_wall_seconds: float = 12.0,
+    root_conflict_total_max_wall_seconds: float = 180.0,
+    root_conflict_dropped_device_indices: Sequence[int] = (0,),
+    root_conflict_min_certified_completions: int = 2,
+    root_conflict_target_certified_completions: int | None = None,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -1119,6 +1139,22 @@ def run_pglib_publication_benchmark(
             root_feasibility_cut_max_wall_seconds=(
                 root_feasibility_cut_max_wall_seconds
             ),
+            use_root_conflict_cuts=use_root_conflict_cuts,
+            root_conflict_completion_max_wall_seconds=(
+                root_conflict_completion_max_wall_seconds
+            ),
+            root_conflict_total_max_wall_seconds=(
+                root_conflict_total_max_wall_seconds
+            ),
+            root_conflict_dropped_device_indices=(
+                root_conflict_dropped_device_indices
+            ),
+            root_conflict_min_certified_completions=(
+                root_conflict_min_certified_completions
+            ),
+            root_conflict_target_certified_completions=(
+                root_conflict_target_certified_completions
+            ),
         )
         for method in selected_methods
     )
@@ -1451,6 +1487,12 @@ def _run_method(
     branching_certificate_wall_fraction=0.0,
     scenario_worker_max_tasks_per_child=None,
     root_feasibility_cut_max_wall_seconds=5.0,
+    use_root_conflict_cuts=False,
+    root_conflict_completion_max_wall_seconds=12.0,
+    root_conflict_total_max_wall_seconds=180.0,
+    root_conflict_dropped_device_indices=(0,),
+    root_conflict_min_certified_completions=2,
+    root_conflict_target_certified_completions=None,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1614,6 +1656,24 @@ def _run_method(
         ),
         "root_feasibility_cut_max_wall_seconds": (
             root_feasibility_cut_max_wall_seconds
+        ),
+        "use_root_conflict_cuts": (
+            use_root_conflict_cuts and method in {"B5", "M"}
+        ),
+        "root_conflict_completion_max_wall_seconds": (
+            root_conflict_completion_max_wall_seconds
+        ),
+        "root_conflict_total_max_wall_seconds": (
+            root_conflict_total_max_wall_seconds
+        ),
+        "root_conflict_dropped_device_indices": tuple(
+            root_conflict_dropped_device_indices
+        ),
+        "root_conflict_min_certified_completions": (
+            root_conflict_min_certified_completions
+        ),
+        "root_conflict_target_certified_completions": (
+            root_conflict_target_certified_completions
         ),
         "use_leaf_parametric_cuts": (
             use_leaf_parametric_cuts and method in {"B5", "M"}
@@ -2006,6 +2066,14 @@ def _luo_row(result: MatpowerLuoResult):
             )
             + getattr(result, "partition_reference_leaf_solve_count", 0)
             + getattr(result, "root_feasibility_cut_attempted_count", 0)
+            + sum(
+                attempt.attempted_completion_count
+                for attempt in getattr(
+                    result,
+                    "root_conflict_cut_attempts",
+                    (),
+                )
+            )
         ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
@@ -2297,6 +2365,35 @@ def _luo_row(result: MatpowerLuoResult):
                 ),
             )
             if getattr(result, "root_feasibility_cut_enabled", False)
+            else ()
+        ) + (
+            (
+                (
+                    "root_conflict_cut_attempt",
+                    getattr(result, "root_conflict_cut_attempted_count", 0),
+                ),
+                (
+                    "root_conflict_cut",
+                    getattr(result, "root_conflict_cut_count", 0),
+                ),
+                (
+                    "root_conflict_certified_completion",
+                    getattr(
+                        result,
+                        "root_conflict_certified_completion_count",
+                        0,
+                    ),
+                ),
+                (
+                    "root_conflict_cut_fallback_no_good",
+                    getattr(
+                        result,
+                        "root_conflict_cut_fallback_no_good_count",
+                        0,
+                    ),
+                ),
+            )
+            if getattr(result, "root_conflict_cut_enabled", False)
             else ()
         ) + (
             (("feasibility_no_good", result.feasibility_no_good_cut_count),)
@@ -2738,6 +2835,119 @@ def _luo_row(result: MatpowerLuoResult):
                 (),
             )
             if attempt.failure_reason is not None
+        ),
+        root_conflict_cut_enabled=getattr(
+            result,
+            "root_conflict_cut_enabled",
+            False,
+        ),
+        root_conflict_cut_attempts=getattr(
+            result,
+            "root_conflict_cut_attempted_count",
+            0,
+        ),
+        root_conflict_cuts=getattr(
+            result,
+            "root_conflict_cut_count",
+            0,
+        ),
+        root_conflict_cut_fallback_no_goods=getattr(
+            result,
+            "root_conflict_cut_fallback_no_good_count",
+            0,
+        ),
+        root_conflict_cut_work_seconds=getattr(
+            result,
+            "root_conflict_cut_work_seconds",
+            0.0,
+        ),
+        root_conflict_certified_completions=getattr(
+            result,
+            "root_conflict_certified_completion_count",
+            0,
+        ),
+        root_conflict_excluded_pure_selectors=getattr(
+            result,
+            "root_conflict_excluded_pure_selector_count",
+            0,
+        ),
+        root_conflict_completion_max_wall_seconds=getattr(
+            result,
+            "root_conflict_completion_max_wall_seconds",
+            12.0,
+        ),
+        root_conflict_total_max_wall_seconds=getattr(
+            result,
+            "root_conflict_total_max_wall_seconds",
+            180.0,
+        ),
+        root_conflict_dropped_device_indices=tuple(
+            getattr(result, "root_conflict_dropped_device_indices", ())
+        ),
+        root_conflict_target_certified_completions=getattr(
+            result,
+            "root_conflict_target_certified_completions",
+            6,
+        ),
+        root_conflict_anchor_first=getattr(
+            result,
+            "root_conflict_anchor_first",
+            True,
+        ),
+        root_conflict_cut_records=tuple(
+            getattr(result, "root_conflict_cuts", ())
+        ),
+        root_conflict_cut_attempt_records=tuple(
+            {
+                "status": attempt.status,
+                "failure_reason": attempt.failure_reason,
+                "scenario_name": attempt.scenario_name,
+                "anchor_tap_vector": tuple(attempt.anchor_tap_vector),
+                "dropped_device_index": attempt.dropped_device_index,
+                "fixed_device_indices": tuple(attempt.fixed_device_indices),
+                "required_completion_count": (
+                    attempt.required_completion_count
+                ),
+                "attempted_completion_count": (
+                    attempt.attempted_completion_count
+                ),
+                "certified_infeasible_completion_count": (
+                    attempt.certified_infeasible_completion_count
+                ),
+                "wall_seconds": attempt.wall_seconds,
+                "completion_certificates": tuple(
+                    {
+                        "tap_vector": tuple(certificate.tap_vector),
+                        "status": certificate.status,
+                        "solver_status": certificate.solver_status,
+                        "lower_bound": certificate.lower_bound,
+                        "wall_seconds": certificate.wall_seconds,
+                        "time_limit_reached": (
+                            certificate.time_limit_reached
+                        ),
+                        "obbt_problem_count": (
+                            certificate.obbt_problem_count
+                        ),
+                        "cycle_cut_count": (
+                            certificate.cycle_mccormick_cut_count
+                            + certificate.cycle_discretized_mccormick_cut_count
+                            + certificate.cycle_sdp_cut_count
+                        ),
+                        "edge_minor_cut_count": (
+                            certificate.edge_minor_cut_count
+                        ),
+                        "angle_envelope_count": (
+                            certificate.angle_envelope_count
+                        ),
+                    }
+                    for certificate in attempt.completion_certificates
+                ),
+            }
+            for attempt in getattr(
+                result,
+                "root_conflict_cut_attempts",
+                (),
+            )
         ),
         partition_transfer_mode=getattr(
             result,

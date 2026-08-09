@@ -2255,6 +2255,187 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             "luo_ac_infeasibility_no_good",
         )
 
+    def test_root_conflict_cut_replaces_no_good_when_subset_is_certified(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        template = replace(make_mock_zero_gap_oracle(100.0), method="M")
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=SimpleNamespace(local_copy_count=0, anchor_count=0),
+            pobbt=None,
+        )
+        selected_taps = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            tap = tuple(tap_vector)
+            selected_taps.append(tap)
+            if tap == (0,):
+                return replace(
+                    template,
+                    tap_vector=tap,
+                    upper_bound=math.inf,
+                    ac_status="INFEASIBLE",
+                    root_node=SimpleNamespace(solver_status="infeasible"),
+                )
+            return replace(template, tap_vector=tap)
+
+        conflict_cut = replace(
+            make_master_feasibility_cut(
+                (1.0, 1.0, 0.0),
+                0.0,
+                tap=(0,),
+                scenario="load_0_1",
+            ),
+            source="luo_hamming_one_root_conflict_cut",
+            certificate_kind="enumerated_discrete_root_infeasibility",
+            certified_completion_count=2,
+            excluded_pure_selector_count=2,
+            support_literal_count=2,
+        )
+        conflict_attempt = matpower_luo.MatpowerHammingOneRootConflictAttempt(
+            status="PASS",
+            failure_reason=None,
+            scenario_name="load_0_1",
+            anchor_tap_vector=(0,),
+            dropped_device_index=0,
+            fixed_device_indices=(),
+            required_completion_count=3,
+            attempted_completion_count=3,
+            certified_infeasible_completion_count=2,
+            wall_seconds=0.02,
+            completion_certificates=(),
+            cut=conflict_cut,
+        )
+        with (
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "_initial_master_cuts",
+                return_value=(0.0, ()),
+            ),
+            patch.object(matpower_luo, "_solve_oracle", side_effect=solve_oracle),
+            patch.object(
+                matpower_luo,
+                "solve_matpower_hamming_one_root_conflict_cut",
+                return_value=conflict_attempt,
+            ) as solve_conflict,
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(layout.width, 100.0),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                use_root_conflict_cuts=True,
+                root_conflict_completion_max_wall_seconds=4.0,
+                root_conflict_total_max_wall_seconds=17.0,
+                root_conflict_dropped_device_indices=(0,),
+                root_conflict_min_certified_completions=2,
+                require_branching_certificate=False,
+                relative_gap_tolerance=0.0,
+                max_iterations=3,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(selected_taps[0], (0,))
+        self.assertEqual(result.root_conflict_cut_count, 1)
+        self.assertEqual(result.root_conflict_cut_attempted_count, 1)
+        self.assertEqual(result.root_conflict_excluded_pure_selector_count, 2)
+        self.assertEqual(result.feasibility_no_good_cut_count, 0)
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_hamming_one_root_conflict_cut",
+        )
+        self.assertEqual(
+            solve_conflict.call_args.kwargs["completion_wall_seconds"],
+            4.0,
+        )
+        self.assertEqual(
+            solve_conflict.call_args.kwargs[
+                "minimum_certified_completion_count"
+            ],
+            2,
+        )
+
+    def test_root_conflict_failure_preserves_exact_no_good_fallback(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        template = replace(make_mock_zero_gap_oracle(100.0), method="M")
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=SimpleNamespace(local_copy_count=0, anchor_count=0),
+            pobbt=None,
+        )
+        failed = matpower_luo.MatpowerHammingOneRootConflictAttempt(
+            status="REJECTED",
+            failure_reason="anchor_not_certified_infeasible",
+            scenario_name="load_0_1",
+            anchor_tap_vector=(0,),
+            dropped_device_index=0,
+            fixed_device_indices=(),
+            required_completion_count=3,
+            attempted_completion_count=3,
+            certified_infeasible_completion_count=2,
+            wall_seconds=0.02,
+            completion_certificates=(),
+            cut=None,
+        )
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            return replace(
+                template,
+                tap_vector=tuple(tap_vector),
+                upper_bound=math.inf,
+                ac_status="INFEASIBLE",
+                root_node=SimpleNamespace(solver_status="infeasible"),
+            )
+
+        with (
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "_initial_master_cuts",
+                return_value=(0.0, ()),
+            ),
+            patch.object(matpower_luo, "_solve_oracle", side_effect=solve_oracle),
+            patch.object(
+                matpower_luo,
+                "solve_matpower_hamming_one_root_conflict_cut",
+                return_value=failed,
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                use_root_conflict_cuts=True,
+                require_branching_certificate=False,
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(result.root_conflict_cut_count, 0)
+        self.assertEqual(result.root_conflict_cut_fallback_no_good_count, 1)
+        self.assertEqual(result.feasibility_no_good_cut_count, 1)
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_ac_infeasibility_no_good",
+        )
+
     def test_root_feasibility_certificate_audit_requires_anchor_exclusion(self):
         study = build_case5_study(taps=(-1, 0, 1))
         anchor = tuple(float(value) for value in study.selector_layout.encode((0,)))

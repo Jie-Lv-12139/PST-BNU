@@ -17,7 +17,10 @@ from pst_decomp.matpower_kocuk import (
 from pst_decomp.matpower_luo import MatpowerLuoOracle
 from pst_decomp.matpower_network import MatpowerPSTCase, PSTDevice
 from pst_decomp.matpower_obbt import solve_matpower_obbt_bounds
-from pst_decomp.matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
+from pst_decomp.matpower_spatial_bnb import (
+    solve_matpower_fixed_tap_root_certificate,
+    solve_matpower_fixed_tap_spatial_bnb,
+)
 CASE_PATH = Path("data/pglib/v23.07/pglib_opf_case5_pjm.m")
 
 
@@ -29,6 +32,92 @@ def build_case5_study() -> MatpowerPSTCase:
 
 
 class MatpowerWallBudgetTests(unittest.TestCase):
+    def test_root_certificate_is_root_only_and_classifies_strict_statuses(self):
+        study = build_case5_study()
+        loop = SimpleNamespace(
+            cycle_mccormick_cut_count=2,
+            cycle_discretized_mccormick_cut_count=3,
+            cycle_sdp_cut_count=4,
+            cycle_sdp_solver_error_count=0,
+            cycle_sdp_skipped_cycle_count=0,
+            min_cycle_sdp_eigenvalue=0.0,
+            time_limit_reached=False,
+        )
+        for solver_status, expected in (
+            ("infeasible", "CERTIFIED_INFEASIBLE"),
+            ("optimal", "RELAXATION_FEASIBLE"),
+            ("solver_error", "UNPROVEN"),
+        ):
+            with self.subTest(solver_status=solver_status):
+                node = SimpleNamespace(
+                    solver_status=solver_status,
+                    lower_bound=123.0,
+                    edge_minor_cut_count=5,
+                    angle_envelope_count=6,
+                )
+                solve = SimpleNamespace(node=node, loop=loop, obbt=None)
+                with (
+                    patch.object(
+                        spatial_module,
+                        "_solve_node",
+                        return_value=solve,
+                    ) as solve_node,
+                    patch.object(
+                        spatial_module,
+                        "solve_fixed_tap_acopf",
+                    ) as solve_ac,
+                ):
+                    result = solve_matpower_fixed_tap_root_certificate(
+                        study,
+                        (-2,),
+                        max_wall_seconds=7.0,
+                    )
+
+                self.assertEqual(result.status, expected)
+                self.assertEqual(result.tap_vector, (-2,))
+                self.assertEqual(result.solver_status, solver_status)
+                self.assertEqual(result.cycle_mccormick_cut_count, 2)
+                self.assertEqual(result.edge_minor_cut_count, 5)
+                self.assertEqual(
+                    solve_node.call_args.kwargs["max_wall_seconds"],
+                    7.0,
+                )
+                self.assertTrue(
+                    solve_node.call_args.kwargs["use_cycle_mccormick"]
+                )
+                solve_ac.assert_not_called()
+
+    def test_root_certificate_reports_final_root_time_limit(self):
+        study = build_case5_study()
+        node = SimpleNamespace(
+            solver_status="user_limit",
+            lower_bound=float("-inf"),
+            edge_minor_cut_count=0,
+            angle_envelope_count=0,
+        )
+        loop = SimpleNamespace(
+            cycle_mccormick_cut_count=0,
+            cycle_discretized_mccormick_cut_count=0,
+            cycle_sdp_cut_count=0,
+            cycle_sdp_solver_error_count=0,
+            cycle_sdp_skipped_cycle_count=0,
+            min_cycle_sdp_eigenvalue=math.inf,
+            time_limit_reached=True,
+        )
+        with patch.object(
+            spatial_module,
+            "_solve_node",
+            return_value=SimpleNamespace(node=node, loop=loop, obbt=None),
+        ):
+            result = solve_matpower_fixed_tap_root_certificate(
+                study,
+                (-2,),
+                max_wall_seconds=1.0,
+            )
+
+        self.assertEqual(result.status, "TIME_LIMIT")
+        self.assertTrue(result.time_limit_reached)
+
     def test_obbt_stops_after_solver_reports_its_time_limit(self):
         study = build_case5_study()
         bounds = build_matpower_root_bounds(study)

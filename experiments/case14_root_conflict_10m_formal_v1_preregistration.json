@@ -1,0 +1,122 @@
+{
+  "schema_version": "case14_root_conflict_10m_formal_v1_preregistration",
+  "output_schema_version": "case14_root_conflict_10m_formal_v1",
+  "status": "FROZEN_BEFORE_PIPELINE_SMOKE",
+  "role": "FORMAL_EFFECT",
+  "created_at": "2026-08-10T00:35:00+08:00",
+  "purpose": "Evaluate the trained anchor-first six-certificate subset-conflict policy in the full standard case14 4x13 Luo path for 600 seconds, independently verify the selected tap with original AC, and compare to the already preregistered matched 600-second no-conflict control.",
+  "claim_boundary": {
+    "paper_table_eligible_if_complete": true,
+    "equal_configured_main_wall_time": true,
+    "allowed_claims": [
+      "strict multi-point selector coverage",
+      "finite-budget lower-bound and reported-gap difference",
+      "independent original-AC feasibility",
+      "factual work and runtime"
+    ],
+    "forbidden_claims": [
+      "global optimality unless certified",
+      "speed superiority from one run",
+      "economic superiority unless both AC objectives support it",
+      "benefit if the simultaneous LB and gap gate fails"
+    ],
+    "partial_rule": "Mark PARTIAL if no conflict cut enters the master, selector coverage fails, no AC incumbent exists, independent original AC fails, or the matched control identity drifts."
+  },
+  "training_to_formal_boundary": {
+    "training_artifacts": [
+      "results/experiments/case14_hamming_one_root_conflict_diagnostic_v1.json",
+      "results/experiments/case14_hamming_one_root_conflict_subset_v2.json",
+      "results/experiments/case14_root_conflict_pipeline_smoke_postprocess_v3.json"
+    ],
+    "frozen_policy": "For each root-infeasible selected anchor, test the anchor first and then the remaining dropped-device domain in declared ascending order; stop when six strict root-infeasibility certificates have been collected; include only those six values in the cut; retain no-good fallback if fewer than two or the anchor is unproven.",
+    "policy_uses_ac_or_optimum_truth": false
+  },
+  "network": {
+    "case": "pglib_opf_case14_ieee",
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867"
+  },
+  "frozen_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "scenario_set_fingerprint": "367abf05fff27b8f1357b5b3451925484a12f3bf957b914a8317a4d1f97d324a"
+  },
+  "pst": {
+    "branch_indices": [0, 2, 5, 9],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561,
+    "all_devices_on_cycles": true
+  },
+  "configuration": {
+    "main_wall_seconds": 600.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 60.0,
+    "selected_ac_time_limit_seconds": 180.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "leaf_parametric_wall_fraction": 0.4,
+    "use_root_perspective_feasibility_cuts": false,
+    "use_root_conflict_cuts": true,
+    "root_conflict_completion_max_wall_seconds": 12.0,
+    "root_conflict_total_max_wall_seconds": 90.0,
+    "root_conflict_dropped_device_indices": [0],
+    "root_conflict_min_certified_completions": 2,
+    "root_conflict_target_certified_completions": 6,
+    "root_conflict_anchor_first": true,
+    "require_branching_certificate": false,
+    "initial_tap_policy": "zero_tap_then_master"
+  },
+  "matched_control": {
+    "path": "results/experiments/case14_root_feasibility_cut_10m_no_root_control_v1.json",
+    "sha256": "809d24314b4f6bc3356eadc9b6e1f12b91fdcde987d93e26ef0a5b4c3d4279c1",
+    "configured_main_wall_seconds": 600.0,
+    "root_perspective_feasibility_cuts": false,
+    "root_conflict_cuts": false,
+    "independent_original_ac": true,
+    "reuse_reason": "Already preregistered and run on the identical frozen network, scenario, physical domain, standard zero-tap policy, 4-core budget, and 600-second main budget."
+  },
+  "information_firewall": {
+    "master_receives_b1_truth": false,
+    "master_receives_original_ac_solution": false,
+    "master_receives_cartesian_grid": false,
+    "conflict_builder_receives_objective_or_incumbent": false,
+    "post_run_cartesian_geometry_only": true
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "1aba639c227a5d1b3a0ffc2cc7fadff9c4b2911d71f9d848d7515faa83b6b617"
+    },
+    {
+      "path": "src/pst_decomp/matpower_conflict_cuts.py",
+      "sha256": "8d7a41971e282c51826bed88f0be8dbae453d2aca1565ef7ccaf642b5499b27d"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "6f358bd2856b7ea371e13106a47a17d6f8649cf2122cbf2e665fb2e1bc4a122c"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "8cc5cc2cad83440abfd344a7fa3fba59a359a0698feb2fe73e620e138f857042"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "97c8e3f8bcc51a1644e90e7947bdf842f73e578c36bac2d71351c46e6a1b6eb9"
+    },
+    {
+      "path": "experiments/run_case14_root_conflict_10m_formal_v1.py",
+      "sha256": "806bcbc5d9e64f25c0071ec0d12ef05b1440546b95605e4a24f3fddba9d639b3"
+    }
+  ],
+  "git_head_before_implementation_commit": "e125e6cf7bf8159fa0a182cf4c301a7cbb112bd4"
+}

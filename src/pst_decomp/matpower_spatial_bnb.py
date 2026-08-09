@@ -109,10 +109,150 @@ class MatpowerFixedTapSpatialBNBResult:
 
 
 @dataclass(frozen=True)
+class MatpowerFixedTapRootCertificate:
+    """Strict fixed-tap root-relaxation certificate without an AC solve.
+
+    ``CERTIFIED_INFEASIBLE`` is the only status that may support a discrete
+    feasibility conflict. ``RELAXATION_FEASIBLE`` merely means that the root
+    relaxation did not prove infeasibility; it is not an AC-feasibility claim.
+    """
+
+    status: str
+    tap_vector: tuple[int, ...]
+    solver_status: str
+    lower_bound: float
+    wall_seconds: float
+    wall_time_limit_seconds: float | None
+    time_limit_reached: bool
+    kocuk_callback_policy: bool
+    parametric_obbt_cut_count: int
+    obbt_problem_count: int
+    obbt_improved_bound_count: int
+    dual_obbt_improved_bound_count: int
+    obbt_solver_failure_count: int
+    obbt_model_build_count: int
+    obbt_native_reoptimization_count: int
+    cycle_mccormick_cut_count: int
+    cycle_discretized_mccormick_cut_count: int
+    cycle_sdp_cut_count: int
+    cycle_sdp_solver_error_count: int
+    cycle_sdp_skipped_cycle_count: int
+    edge_minor_cut_count: int
+    angle_envelope_count: int
+    min_cycle_sdp_eigenvalue: float
+    root_node: MatpowerKocukNodeResult
+
+
+@dataclass(frozen=True)
 class _NodeSolve:
     node: MatpowerKocukNodeResult
     loop: MatpowerKocukCutLoopResult
     obbt: MatpowerOBBTResult | None
+
+
+def solve_matpower_fixed_tap_root_certificate(
+    study: MatpowerPSTCase,
+    tap_vector: Sequence[int],
+    *,
+    root_bounds: Bounds | None = None,
+    use_kocuk_callback_policy: bool = True,
+    use_obbt_bound_tightening: bool = False,
+    use_obbt_dual_improvement: bool = False,
+    use_edge_minor_cuts: bool = False,
+    use_angle_envelopes: bool = False,
+    use_cycle_mccormick: bool = False,
+    use_cycle_discretized_mccormick: bool = False,
+    use_cycle_sdp: bool = False,
+    max_cut_rounds: int = 8,
+    cut_tolerance: float = 1e-7,
+    solver_name: str = "CLARABEL",
+    obbt_solver_name: str = "CLARABEL",
+    obbt_solver_threads: int = 1,
+    parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
+    max_wall_seconds: float | None = None,
+) -> MatpowerFixedTapRootCertificate:
+    """Solve only the strong fixed-tap Kocuk root relaxation.
+
+    This intentionally omits original-AC recovery and spatial continuation so
+    that a family of discrete completions can be checked without importing AC
+    feasibility or incumbent information into the first-stage master.
+    """
+
+    wall_limit = _normalise_wall_limit(max_wall_seconds)
+    start = time.perf_counter()
+    taps = study.validate_tap_vector(tap_vector)
+    root = dict(root_bounds or build_matpower_root_bounds(study))
+    if use_kocuk_callback_policy:
+        use_obbt_bound_tightening = True
+        use_obbt_dual_improvement = True
+        use_edge_minor_cuts = True
+        use_angle_envelopes = True
+        use_cycle_mccormick = True
+        use_cycle_discretized_mccormick = True
+        use_cycle_sdp = True
+    solve = _solve_node(
+        study,
+        taps,
+        root,
+        use_obbt_bound_tightening=use_obbt_bound_tightening,
+        use_obbt_dual_improvement=use_obbt_dual_improvement,
+        use_edge_minor_cuts=use_edge_minor_cuts,
+        use_angle_envelopes=use_angle_envelopes,
+        use_cycle_mccormick=use_cycle_mccormick,
+        use_cycle_discretized_mccormick=use_cycle_discretized_mccormick,
+        use_cycle_sdp=use_cycle_sdp,
+        max_cut_rounds=max_cut_rounds,
+        cut_tolerance=cut_tolerance,
+        solver_name=solver_name,
+        obbt_solver_name=obbt_solver_name,
+        obbt_solver_threads=obbt_solver_threads,
+        parametric_obbt_cuts=parametric_obbt_cuts,
+        obbt_branch_indices=None,
+        cycle_branch_indices=None,
+        initial_cycle_mccormick_cuts=(),
+        initial_cycle_discretized_mccormick_cuts=(),
+        initial_cycle_sdp_cuts=(),
+        cut_id_namespace="fixed_tap_root_certificate",
+        max_wall_seconds=wall_limit,
+    )
+    solver_status = str(solve.node.solver_status)
+    timed_out = _node_time_limit(solve)
+    status = (
+        "CERTIFIED_INFEASIBLE"
+        if solver_status in CERTIFIED_INFEASIBLE_STATUSES
+        else "RELAXATION_FEASIBLE"
+        if solver_status in SOLVED_STATUSES
+        else "TIME_LIMIT"
+        if timed_out
+        else "UNPROVEN"
+    )
+    metrics = _metrics_from_solve(solve)
+    return MatpowerFixedTapRootCertificate(
+        status=status,
+        tap_vector=taps,
+        solver_status=solver_status,
+        lower_bound=float(solve.node.lower_bound),
+        wall_seconds=time.perf_counter() - start,
+        wall_time_limit_seconds=wall_limit,
+        time_limit_reached=timed_out,
+        kocuk_callback_policy=use_kocuk_callback_policy,
+        parametric_obbt_cut_count=len(parametric_obbt_cuts),
+        obbt_problem_count=metrics[0],
+        obbt_improved_bound_count=metrics[1],
+        dual_obbt_improved_bound_count=metrics[2],
+        obbt_solver_failure_count=metrics[8],
+        obbt_model_build_count=metrics[11],
+        obbt_native_reoptimization_count=metrics[12],
+        cycle_mccormick_cut_count=metrics[3],
+        cycle_discretized_mccormick_cut_count=metrics[4],
+        cycle_sdp_cut_count=metrics[5],
+        cycle_sdp_solver_error_count=metrics[9],
+        cycle_sdp_skipped_cycle_count=metrics[10],
+        edge_minor_cut_count=metrics[6],
+        angle_envelope_count=metrics[7],
+        min_cycle_sdp_eigenvalue=metrics[13],
+        root_node=solve.node,
+    )
 
 
 def solve_matpower_fixed_tap_spatial_bnb(

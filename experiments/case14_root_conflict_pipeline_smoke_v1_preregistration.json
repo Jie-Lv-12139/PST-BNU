@@ -1,0 +1,97 @@
+{
+  "schema_version": "case14_root_conflict_pipeline_smoke_v1_preregistration",
+  "output_schema_version": "case14_root_conflict_pipeline_smoke_v1",
+  "status": "FROZEN_BEFORE_PIPELINE_SMOKE",
+  "role": "INTEGRATION_SMOKE",
+  "created_at": "2026-08-09T23:00:00+08:00",
+  "purpose": "Run the complete standard case14 4x13 Luo path with certified-subset root conflicts enabled, verify that a multi-point conflict actually enters the persistent master, then independently re-optimize the selected tap with original nonconvex AC.",
+  "claim_boundary": {
+    "paper_effect_claim": false,
+    "equal_time_comparison": false,
+    "allowed_claim": "Pipeline reachability, strict selector coverage, no-good fallback safety, and independent original-AC feasibility only.",
+    "partial_rule": "Mark PARTIAL if no root-conflict attempt occurs, no multi-point cut enters the master, selector geometry fails, or independent original AC fails.",
+    "forbidden_claims": [
+      "speed superiority",
+      "gap improvement",
+      "economic superiority",
+      "global optimality"
+    ]
+  },
+  "network": {
+    "case": "pglib_opf_case14_ieee",
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867"
+  },
+  "frozen_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "scenario_set_fingerprint": "367abf05fff27b8f1357b5b3451925484a12f3bf957b914a8317a4d1f97d324a"
+  },
+  "pst": {
+    "branch_indices": [0, 2, 5, 9],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561,
+    "all_devices_on_cycles": true
+  },
+  "configuration": {
+    "main_wall_seconds": 240.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 60.0,
+    "selected_ac_time_limit_seconds": 180.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "leaf_parametric_wall_fraction": 0.4,
+    "use_root_perspective_feasibility_cuts": false,
+    "use_root_conflict_cuts": true,
+    "root_conflict_completion_max_wall_seconds": 12.0,
+    "root_conflict_total_max_wall_seconds": 90.0,
+    "root_conflict_dropped_device_indices": [0],
+    "root_conflict_min_certified_completions": 2,
+    "require_branching_certificate": false,
+    "initial_tap_policy": "zero_tap_then_master"
+  },
+  "information_firewall": {
+    "master_receives_b1_truth": false,
+    "master_receives_original_ac_solution": false,
+    "master_receives_cartesian_grid": false,
+    "conflict_builder_receives_objective_or_incumbent": false,
+    "post_run_cartesian_geometry_only": true
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "1aba639c227a5d1b3a0ffc2cc7fadff9c4b2911d71f9d848d7515faa83b6b617"
+    },
+    {
+      "path": "src/pst_decomp/matpower_conflict_cuts.py",
+      "sha256": "64b83c544ec362030be65a95a6acf8ffc2a73bbedf4e6ae7ce3558d1affc084f"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "6f358bd2856b7ea371e13106a47a17d6f8649cf2122cbf2e665fb2e1bc4a122c"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "a94dd65ea3f9393668ba26c971f9b09519c71b3594160a1b104833872d31d59a"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "5c22607d075baceac1709f5e79ec9d64df1e8a63bffa40eb3ed7b5864bdc5468"
+    },
+    {
+      "path": "experiments/run_case14_root_conflict_pipeline_smoke_v1.py",
+      "sha256": "f46fe791868e44381a769f618f5208c8de500f39636dee77c244235a3b84df1e"
+    }
+  ],
+  "git_head_before_implementation_commit": "e125e6cf7bf8159fa0a182cf4c301a7cbb112bd4"
+}

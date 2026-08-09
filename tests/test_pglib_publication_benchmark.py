@@ -629,6 +629,60 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             3,
         )
 
+    def test_luo_root_conflict_policy_is_threaded(self):
+        study = build_case5_publication_study(tap_values=(-2, 0, 2))
+        sentinel = object()
+        with (
+            patch.object(
+                benchmark_module,
+                "solve_matpower_luo_decomposition",
+                return_value=sentinel,
+            ) as solve_luo,
+            patch.object(benchmark_module, "_luo_row", return_value=sentinel),
+        ):
+            row = benchmark_module._run_method(
+                "M",
+                study,
+                None,
+                0.0,
+                None,
+                None,
+                None,
+                False,
+                31,
+                0.9,
+                None,
+                use_root_conflict_cuts=True,
+                root_conflict_completion_max_wall_seconds=4.0,
+                root_conflict_total_max_wall_seconds=17.0,
+                root_conflict_dropped_device_indices=(0,),
+                root_conflict_min_certified_completions=2,
+                root_conflict_target_certified_completions=3,
+            )
+
+        self.assertIs(row, sentinel)
+        self.assertTrue(solve_luo.call_args.kwargs["use_root_conflict_cuts"])
+        self.assertEqual(
+            solve_luo.call_args.kwargs[
+                "root_conflict_completion_max_wall_seconds"
+            ],
+            4.0,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["root_conflict_total_max_wall_seconds"],
+            17.0,
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs["root_conflict_dropped_device_indices"],
+            (0,),
+        )
+        self.assertEqual(
+            solve_luo.call_args.kwargs[
+                "root_conflict_target_certified_completions"
+            ],
+            3,
+        )
+
     def test_publication_benchmark_rejects_unknown_luo_seed_policy(self):
         study = build_case5_publication_study(tap_values=(-2, 0, 2))
 

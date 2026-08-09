@@ -1,0 +1,76 @@
+{
+  "schema_version": "case14_hamming_one_root_conflict_diagnostic_v1_preregistration",
+  "output_schema_version": "case14_hamming_one_root_conflict_diagnostic_v1",
+  "status": "FROZEN_BEFORE_DIAGNOSTIC_RUN",
+  "role": "TRAINING_DIAGNOSTIC",
+  "created_at": "2026-08-09T22:00:00+08:00",
+  "purpose": "Test whether one actual Luo root-infeasible anchor supports a strict single-coordinate discrete conflict that excludes 13 selector combinations instead of one no-good point.",
+  "claim_boundary": {
+    "formal_algorithm_effect_claim": false,
+    "paper_table_eligible": false,
+    "allowed_claim": "Component-level certificate feasibility and exact pure-selector coverage only.",
+    "failure_rule": "If any of the 13 fixed-tap root relaxations is feasible, unproven, mismatched, or time-limited, reject the generalized cut and mark PARTIAL.",
+    "forbidden_inputs": [
+      "B1 or Cartesian optimum",
+      "screening-best tap",
+      "original-AC solution or objective",
+      "full Cartesian tap vectors passed to the master"
+    ]
+  },
+  "network": {
+    "case": "pglib_opf_case14_ieee",
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867"
+  },
+  "frozen_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "scenario_set_fingerprint": "367abf05fff27b8f1357b5b3451925484a12f3bf957b914a8317a4d1f97d324a"
+  },
+  "pst": {
+    "branch_indices": [0, 2, 5, 9],
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "cartesian_size_metadata_only": 28561
+  },
+  "anchor": {
+    "tap_vector": [-1, -6, 6, 0],
+    "dropped_device_index": 0,
+    "fixed_literals": [[1, -6], [2, 6], [3, 0]],
+    "selection_rule": "First completed root-infeasible master anchor recorded by the earlier preregistered cap30 run; no AC or optimum screening.",
+    "source_path": "results/experiments/case14_root_feasibility_cut_10m_cap30_probe_v1.json",
+    "source_sha256": "8feb3110d92fbb92c3701abbb9c4257dc9ef309c0540027d5b4c41eebba277d0"
+  },
+  "configuration": {
+    "completion_wall_seconds": 12.0,
+    "total_wall_seconds": 180.0,
+    "stop_on_first_noncertificate": false,
+    "root_solver": "CLARABEL",
+    "obbt_solver": "GUROBI_NATIVE",
+    "obbt_threads": 4,
+    "kocuk_callback_policy": true,
+    "max_cut_rounds": 8,
+    "cut_tolerance": 1e-7,
+    "parallel_workers": 1,
+    "original_ac_called": false
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_spatial_bnb.py",
+      "sha256": "1aba639c227a5d1b3a0ffc2cc7fadff9c4b2911d71f9d848d7515faa83b6b617"
+    },
+    {
+      "path": "src/pst_decomp/matpower_conflict_cuts.py",
+      "sha256": "32fdf7bf73e16024c993143535a1112a9a0fe71928f2d819ce4e858a67276ed6"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "6f358bd2856b7ea371e13106a47a17d6f8649cf2122cbf2e665fb2e1bc4a122c"
+    }
+  ],
+  "git_head_before_implementation_commit": "e125e6cf7bf8159fa0a182cf4c301a7cbb112bd4"
+}

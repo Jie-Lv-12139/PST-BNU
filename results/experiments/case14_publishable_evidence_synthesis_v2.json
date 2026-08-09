@@ -1,0 +1,1161 @@
+{
+  "checks": {
+    "all_reported_incumbents_original_ac_checked": true,
+    "extended_miqcp_supersedes_900s_economy_claim": true,
+    "four_psts_thirteen_taps_zero_direct_cost": true,
+    "group_a_independent_original_ac_attempted": true,
+    "group_b_independent_original_ac_evidence": true,
+    "information_firewall_preserved": true,
+    "method_m_material_ac_consistency_advantage": true,
+    "root_conflict_matched_control_identity": true,
+    "root_conflict_performance_nonbenefit_disclosed": true,
+    "root_conflict_preregistration_and_source_freeze_match": true,
+    "root_conflict_selector_certificate_valid": true,
+    "same_frozen_meshed_case14": true,
+    "two_primary_solver_backed_groups_complete": true
+  },
+  "claim_boundary": {
+    "not_supported": [
+      "speed superiority",
+      "global discrete optimality",
+      "global-gap superiority of M over MIQCP",
+      "economic superiority of M over the extended MIQCP",
+      "unique raw-tap optimality where cycle-space equivalence applies",
+      "performance benefit from the root conflict cut",
+      "population-level superiority beyond the frozen case14 stress instance"
+    ],
+    "supported": [
+      "AC-consistency advantage over the two disclosed relaxation/OA transfers on this frozen instance",
+      "independently AC-feasible incumbent production by M and exact AC-MIQCP",
+      "explicit strict/integrated/branching certificate chain for M",
+      "exact selector coverage of the generalized root conflict cuts",
+      "factual objectives, bounds, gaps, residuals, visits/nodes, and runtimes"
+    ]
+  },
+  "completion_classification": "COMPLETE",
+  "evidence_date": "2026-08-09",
+  "literature_mapping": {
+    "chowdhury_2024": {
+      "boundary": "The source is continuous transmission OPF and leaves mixed-integer OPF to future work; the PST one-hot disjunction is a disclosed adaptation.",
+      "citation": "Chowdhury, Kamalasadan, and Paudyal, IEEE Transactions on Power Systems, DOI 10.1109/TPWRS.2023.3247891",
+      "mapping": "strengthened cyclic-envelope SOCP/MISOCP adaptation"
+    },
+    "hayward_2026": {
+      "boundary": "Three-phase distribution SHT placement, converter physics, multi-period NPV, and investment decisions are not device/network/objective-equivalent to zero-cost operational transmission PST taps; exact AC-MIQCP is the fair Group B operational benchmark.",
+      "citation": "Hayward et al., IEEE Transactions on Smart Grid 17(1), 161-177, DOI 10.1109/TSG.2025.3628489",
+      "experimental_status": "NOT_TRANSPLANTED_FAIRNESS_BOUNDARY"
+    },
+    "jabr_2025": {
+      "boundary": "The source discrete devices are generators and switched banks, not PSTs; multiplier-scaled IPOPT cuts are not solver-equivalent to the disclosed fixed-penalty transfer.",
+      "citation": "Jabr, IEEE Transactions on Power Systems 40(2), 1943-1954, DOI 10.1109/TPWRS.2024.3442088",
+      "mapping": "MISOCP-NLP OA structural adaptation with no-good cuts"
+    }
+  },
+  "material_passport": {
+    "artifact_integrity": "SHA256_PINNED_AND_EXECUTABLE_TESTED",
+    "manual_edits_to_solver_results": false,
+    "origin_mode": "validate",
+    "origin_skill": "academic-research-suite/experiment-agent",
+    "solver_backed": true,
+    "verification_status": "ANALYZED",
+    "version_label": "case14_publishable_evidence_synthesis_v2"
+  },
+  "metric_completeness": "PARTIAL",
+  "metric_definitions": {
+    "ac_balance_residual": "maximum original-AC nodal power-balance residual in MVA",
+    "branch_p_q_errors": "maximum absolute error and RMSE after concatenating both directed ends of every branch; P in MW and Q in Mvar",
+    "independent_original_ac": "fresh fixed-tap nonconvex original-AC optimization at each reported incumbent or selected baseline tap",
+    "reported_gap": "100*(upper_bound-lower_bound)/abs(upper_bound) for methods with a valid global interval; Jabr OAG is kept separate and remains NA",
+    "runtime": "observed wall time only; formulations and budgets differ, so no speed ranking is inferred",
+    "voltage_errors": "maximum absolute error and RMSE of voltage magnitudes in p.u. against the independent original-AC state at the same tap"
+  },
+  "paper_files_modified_by_this_synthesis": [],
+  "paper_usable_conclusions": {
+    "group_a": "The strengthened Chowdhury cyclic-envelope MISOCP reported a 0.0001115% solver gap and 2.29e-9 maximum SOC slack, but its selected tap was infeasible in the independent original-AC problem and had a 4.17-degree recovered cycle residual. Method M returned an independently AC-feasible incumbent with cost 3259.3033072. This is evidence of an AC-consistency advantage on the frozen instance, not a speed or global-gap advantage.",
+    "group_b": "The disclosed Jabr OA PST structural adaptation completed 20 solver-backed master/AC iterations but obtained no AC-feasible subproblem, so its incumbent, OAG, and AC-state errors remain NA. Method M and the 3600-second exact AC-MIQCP both returned independently AC-feasible cost 3259.3033072 and cycle-space-equivalent taps. MIQCP retained the stronger lower bound and smaller open global interval. The defensible M advantage is reliable AC-feasible incumbent production plus its explicit certificate chain, not economy over extended MIQCP.",
+    "overall": "Across two preregistered, solver-backed comparison groups on the same meshed IEEE 14-bus four-PST instance, method M consistently produced an independently original-AC-feasible incumbent and retained its explicit certificate chain, whereas the strengthened Chowdhury adaptation selected an AC-infeasible tap and the disclosed Jabr OA transfer found no feasible AC subproblem in 20 iterations. The extended exact AC-MIQCP matched M's AC cost with a cycle-space-equivalent tap and supplied the stronger lower bound. Therefore the publishable advantage is narrow AC consistency and certificate transparency, not speed, economy over MIQCP, or closed global optimality.",
+    "root_conflict_supplement": "The certified-subset conflict was solver-backed and its selector coverage was exact, but the matched 600-second comparison did not show a material simultaneous lower-bound and gap improvement. Treat the mechanism as valid feasibility compression, not as a performance advantage."
+  },
+  "partial_items": [
+    {
+      "evidence": "27.0511112% reported interval in the fresh extended run",
+      "item": "method M global discrete optimality",
+      "status": "PARTIAL_NONZERO_INTERVAL"
+    },
+    {
+      "evidence": "21.6321269% reported interval after 3600 seconds",
+      "item": "extended AC-MIQCP global discrete optimality",
+      "status": "PARTIAL_NONZERO_INTERVAL"
+    },
+    {
+      "evidence": "no feasible original-AC state exists at the selected tap",
+      "item": "Chowdhury selected-tap AC state errors",
+      "status": "PARTIAL_AC_INFEASIBLE"
+    },
+    {
+      "evidence": "0 of 20 fixed-tap original-AC subproblems were feasible",
+      "item": "Jabr OA incumbent, OAG, and AC state errors",
+      "status": "PARTIAL_NO_OA_INCUMBENT"
+    },
+    {
+      "evidence": "device and multiplier/solver mappings are not verbatim",
+      "item": "Jabr source reproduction fidelity",
+      "status": "PARTIAL_STRUCTURAL_ADAPTATION"
+    },
+    {
+      "evidence": "217232 nodes and 5 incumbents are reported without relabeling them as tap visits",
+      "item": "exact MIQCP distinct complete tap visits",
+      "status": "PARTIAL_NOT_EXPOSED_BY_SOLVER"
+    },
+    {
+      "evidence": "LB delta -0.0093577 and gap delta +0.0002704 percentage points against the matched 600-second no-conflict control",
+      "item": "root conflict finite-budget performance advantage",
+      "status": "PARTIAL_NO_MATERIAL_IMPROVEMENT"
+    },
+    {
+      "evidence": "all primary claims are limited to one preregistered stress scenario",
+      "item": "population-level generalization",
+      "status": "PARTIAL_SINGLE_FROZEN_INSTANCE"
+    }
+  ],
+  "primary_groups": [
+    {
+      "comparison": "Strict Kocuk-Luo M versus strengthened Chowdhury cyclic-envelope MISOCP",
+      "conclusion": "The strengthened Chowdhury cyclic-envelope MISOCP reported a 0.0001115% solver gap and 2.29e-9 maximum SOC slack, but its selected tap was infeasible in the independent original-AC problem and had a 4.17-degree recovered cycle residual. Method M returned an independently AC-feasible incumbent with cost 3259.3033072. This is evidence of an AC-consistency advantage on the frozen instance, not a speed or global-gap advantage.",
+      "group": "A",
+      "independent_original_ac": "ATTEMPTED_FOR_EVERY_SELECTED_TAP",
+      "rows": [
+        {
+          "branch_p_max_abs_error_mw": 1.9895196601282805e-13,
+          "branch_p_rmse_mw": 7.129881307600907e-14,
+          "branch_q_max_abs_error_mvar": 7.531752999057062e-13,
+          "branch_q_rmse_mvar": 1.8613138500069322e-13,
+          "distinct_complete_tap_vectors_visited": 651,
+          "gap_percent": 27.11270229487277,
+          "independent_ac_balance_residual_mva": 2.984010846423064e-11,
+          "independent_original_ac_objective": 3259.3033071546342,
+          "independent_original_ac_status": "OPTIMAL",
+          "lower_bound": 2375.6181045988556,
+          "maximum_recovered_cycle_residual_deg": 0.0,
+          "maximum_soc_slack": null,
+          "method": "Strict Kocuk-Luo M",
+          "model_objective": 3259.3033071546342,
+          "relative_economic_difference_percent": 0.0,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "tap_phase_degrees": [
+            5.0,
+            -15.0,
+            12.5,
+            2.5
+          ],
+          "tap_vector": [
+            2,
+            -6,
+            5,
+            1
+          ],
+          "tap_visit_metric_status": "MEASURED",
+          "voltage_max_abs_error_pu": 2.220446049250313e-16,
+          "voltage_rmse_pu": 1.5978838632889058e-16,
+          "wall_seconds": 5424.209956833161
+        },
+        {
+          "branch_p_max_abs_error_mw": null,
+          "branch_p_rmse_mw": null,
+          "branch_q_max_abs_error_mvar": null,
+          "branch_q_rmse_mvar": null,
+          "distinct_complete_tap_vectors_visited": null,
+          "gap_percent": 0.00011149300923042794,
+          "independent_ac_balance_residual_mva": null,
+          "independent_original_ac_objective": null,
+          "independent_original_ac_status": "INFEASIBLE",
+          "lower_bound": 3213.5860379565993,
+          "maximum_recovered_cycle_residual_deg": 4.1676392756546266,
+          "maximum_soc_slack": 2.291767922137089e-09,
+          "method": "Chowdhury cyclic-envelope MISOCP adaptation",
+          "model_objective": 3213.589620884372,
+          "relative_economic_difference_percent": null,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "tap_phase_degrees": [
+            7.5,
+            -2.5,
+            0.0,
+            2.5
+          ],
+          "tap_vector": [
+            3,
+            -1,
+            0,
+            1
+          ],
+          "tap_visit_metric_status": "PARTIAL_NOT_EXPOSED_BY_SOLVER",
+          "voltage_max_abs_error_pu": null,
+          "voltage_rmse_pu": null,
+          "wall_seconds": 23.3043542910018
+        }
+      ]
+    },
+    {
+      "comparison": "Strict Kocuk-Luo M versus Jabr OA PST transfer with exact AC-MIQCP operational reference",
+      "conclusion": "The disclosed Jabr OA PST structural adaptation completed 20 solver-backed master/AC iterations but obtained no AC-feasible subproblem, so its incumbent, OAG, and AC-state errors remain NA. Method M and the 3600-second exact AC-MIQCP both returned independently AC-feasible cost 3259.3033072 and cycle-space-equivalent taps. MIQCP retained the stronger lower bound and smaller open global interval. The defensible M advantage is reliable AC-feasible incumbent production plus its explicit certificate chain, not economy over extended MIQCP.",
+      "group": "B",
+      "independent_original_ac": "M_AND_MIQCP_INCUMBENTS_CHECKED;_ALL_20_JABR_SELECTED_TAPS_AC_INFEASIBLE",
+      "rows": [
+        {
+          "branch_p_max_abs_error_mw": 1.9895196601282805e-13,
+          "branch_p_rmse_mw": 7.129881307600907e-14,
+          "branch_q_max_abs_error_mvar": 7.531752999057062e-13,
+          "branch_q_rmse_mvar": 1.8613138500069322e-13,
+          "canonical_tap_vector": [
+            2,
+            -1,
+            0,
+            1
+          ],
+          "distinct_complete_tap_vectors_visited": 871,
+          "global_gap_percent": 27.05111116029354,
+          "independent_ac_balance_residual_mva": 2.984010846423064e-11,
+          "independent_ac_max_limit_violation": 0.0,
+          "independent_original_ac_objective": 3259.3033071546342,
+          "independent_original_ac_status": "OPTIMAL",
+          "lower_bound": 2377.6255464851106,
+          "maximum_recovered_cycle_residual_deg": 0.0,
+          "maximum_soc_slack": null,
+          "method": "Strict Kocuk--Luo M (extended fresh run)",
+          "model_objective": 3259.3033071546342,
+          "oag_percent": null,
+          "relative_ac_cost_percent": 0.0,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "status": "PARTIAL",
+          "tap_phase_degrees": [
+            5.0,
+            -15.0,
+            12.5,
+            2.5
+          ],
+          "tap_vector": [
+            2,
+            -6,
+            5,
+            1
+          ],
+          "tap_visit_metric_status": "MEASURED",
+          "voltage_max_abs_error_pu": 2.220446049250313e-16,
+          "voltage_rmse_pu": 1.5978838632889058e-16,
+          "wall_seconds": 10854.807864250033
+        },
+        {
+          "adaptation_status": "STRUCTURAL_ADAPTATION_NOT_VERBATIM_REPRODUCTION",
+          "branch_p_max_abs_error_mw": null,
+          "branch_p_rmse_mw": null,
+          "branch_q_max_abs_error_mvar": null,
+          "branch_q_rmse_mvar": null,
+          "canonical_tap_vector": null,
+          "distinct_complete_tap_vectors_visited": 20,
+          "feasible_ac_subproblem_count": 0,
+          "global_gap_percent": null,
+          "global_optimality_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+          "independent_ac_balance_residual_mva": null,
+          "independent_ac_max_limit_violation": null,
+          "independent_original_ac_objective": null,
+          "independent_original_ac_status": "NA_NO_OA_INCUMBENT",
+          "infeasible_ac_subproblem_count": 20,
+          "lower_bound": null,
+          "maximum_recovered_cycle_residual_deg": 22.630913608709097,
+          "maximum_soc_slack": 3.835588620326735e-08,
+          "method": "Jabr 2025 MISOCP--NLP OA PST structural adaptation",
+          "minimum_recovered_cycle_residual_deg": 6.506328874952005,
+          "model_objective": null,
+          "oa_anchor_count": 0,
+          "oag_percent": null,
+          "outer_iterations": 20,
+          "relative_ac_cost_percent": null,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "status": "PARTIAL_NO_OA_INCUMBENT",
+          "tap_phase_degrees": null,
+          "tap_vector": null,
+          "tap_visit_metric_status": "MEASURED_BY_OUTER_LOOP",
+          "voltage_max_abs_error_pu": null,
+          "voltage_rmse_pu": null,
+          "wall_seconds": 1509.359882583958
+        },
+        {
+          "branch_p_max_abs_error_mw": 2.1316282072803006e-12,
+          "branch_p_rmse_mw": 4.810343746817747e-13,
+          "branch_q_max_abs_error_mvar": 5.009326287108706e-13,
+          "branch_q_rmse_mvar": 1.66865331336065e-13,
+          "canonical_tap_vector": [
+            2,
+            -1,
+            0,
+            1
+          ],
+          "distinct_complete_tap_vectors_visited": null,
+          "global_gap_percent": 21.63212691744506,
+          "independent_ac_balance_residual_mva": 2.959766106964715e-11,
+          "independent_ac_max_limit_violation": 0.0,
+          "independent_original_ac_objective": 3259.303307154635,
+          "independent_original_ac_status": "OPTIMAL",
+          "lower_bound": 2554.2466791264296,
+          "maximum_recovered_cycle_residual_deg": 0.0,
+          "maximum_soc_slack": null,
+          "method": "Exact factorized discrete AC-MIQCP (3600 s)",
+          "model_objective": 3259.303307154596,
+          "oag_percent": null,
+          "relative_ac_cost_percent": 2.7904573955313027e-14,
+          "solver_node_count": 217232.0,
+          "solver_solution_count": 5,
+          "status": "TIME_LIMIT_WITH_SOLUTION",
+          "tap_phase_degrees": [
+            5.0,
+            10.0,
+            -12.5,
+            2.5
+          ],
+          "tap_vector": [
+            2,
+            4,
+            -5,
+            1
+          ],
+          "tap_visit_metric_status": "PARTIAL_NOT_EXPOSED_BY_SOLVER",
+          "voltage_max_abs_error_pu": 4.440892098500626e-16,
+          "voltage_rmse_pu": 1.18687833744435e-16,
+          "wall_seconds": 3600.0622041225433
+        }
+      ],
+      "tap_cycle_space_equivalence": {
+        "cycle_projection_rank": 3,
+        "equivalent": true,
+        "left_canonical_tap": [
+          2,
+          -1,
+          0,
+          1
+        ],
+        "left_equivalent_discrete_tap_count": 12,
+        "left_raw_tap": [
+          2,
+          -6,
+          5,
+          1
+        ],
+        "maximum_projection_residual_degrees": 3.597122599785507e-14,
+        "rank_deficiency": 1,
+        "right_canonical_tap": [
+          2,
+          -1,
+          0,
+          1
+        ],
+        "right_equivalent_discrete_tap_count": 12,
+        "right_raw_tap": [
+          2,
+          4,
+          -5,
+          1
+        ],
+        "selector_count": 4
+      }
+    }
+  ],
+  "schema_version": "case14_publishable_evidence_synthesis_v2",
+  "scope": {
+    "all_psts_on_cycles": true,
+    "cartesian_size_metadata_only": 28561,
+    "claim_population": "one preregistered meshed IEEE 14-bus PST stress instance",
+    "direct_tap_cost": 0.0,
+    "factorized_selector_binary_count": 52,
+    "network": "PGLib-OPF v23.07 pglib_opf_case14_ieee",
+    "pst_branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "pst_endpoints": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "scenario": "case14_restoration_seed2026073001_draw0000",
+    "scenario_load_multiplier": 1.1700000000000004,
+    "tap_indices_per_pst": [
+      -6,
+      -5,
+      -4,
+      -3,
+      -2,
+      -1,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "tap_step_degrees": 2.5
+  },
+  "source_manifest": {
+    "extended_miqcp": {
+      "path": "results/experiments/case14_extended_miqcp_v1.json",
+      "sha256": "be808c12e87656e13e58bfffafdb876c2808081b4b67dd7dbb59f0f03c4e1356"
+    },
+    "jabr_audit": {
+      "path": "docs/reviews/2026-08-08-case14-jabr-extended-comparison-audit.md",
+      "sha256": "b9824654deedd02454b77e092504231a82b2834bbc817bf875be02b155b9fd22"
+    },
+    "jabr_extended_comparison": {
+      "path": "results/experiments/case14_jabr_extended_comparison_v1.json",
+      "sha256": "a4ead3601b87b09bd1064317205130725cebad41f4e8c8c4fa0f7e82a3dcbebc"
+    },
+    "literature_audit": {
+      "path": "docs/reviews/2026-08-08-case14-literature-comparison-audit.md",
+      "sha256": "8a848d1e6755c3be6c36c02e5c09cdb01e3415400f021dc05f28fcbb6696130c"
+    },
+    "literature_comparison": {
+      "path": "results/experiments/case14_literature_comparison_v2.json",
+      "sha256": "1e2d0747493236fd1c868950669f1fccd6230771fcb01f50ce56345fb93bb974"
+    },
+    "network": {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    "root_conflict_checkpoint": {
+      "path": "results/experiments/case14_root_conflict_10m_formal_v1_benchmark_checkpoint.json",
+      "sha256": "ed5c96a3dddb5018597100c6f30408d58e53234d1329e816b908fe751dcfed76"
+    },
+    "root_conflict_control": {
+      "path": "results/experiments/case14_root_feasibility_cut_10m_no_root_control_v1.json",
+      "sha256": "809d24314b4f6bc3356eadc9b6e1f12b91fdcde987d93e26ef0a5b4c3d4279c1"
+    },
+    "root_conflict_formal": {
+      "path": "results/experiments/case14_root_conflict_10m_formal_v1.json",
+      "sha256": "8d0f8a9833171eff56fb25aa20631a993b3e18e4f719fb5ffc217aca3f85a6c0"
+    },
+    "root_conflict_preregistration": {
+      "path": "experiments/case14_root_conflict_10m_formal_v1_preregistration.json",
+      "sha256": "6680c7a3d2601de103387c6cbc217d9a8c684724e2d9796ebadfef661dc59825"
+    },
+    "scenario": {
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+      "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+    }
+  },
+  "status": "COMPLETE_CASE14_PUBLISHABLE_EVIDENCE",
+  "supplemental_root_conflict": {
+    "certificate_effect": {
+      "accepted_cuts": 2,
+      "attempts": 2,
+      "cartesian_vectors_checked_post_run": 28561,
+      "certified_completions": 12,
+      "excluded_pure_selectors": 12,
+      "selector_geometry_status": "PASS"
+    },
+    "comparison": {
+      "convention": "root_conflict_minus_matched_no_conflict_control",
+      "gap_delta_percentage_points": 0.00027040869547434454,
+      "lower_bound_delta": -0.009357734837067255,
+      "main_wall_seconds_both": 600.0,
+      "master_iteration_delta": -1,
+      "no_good_count_conflict": 2,
+      "no_good_count_control": 5,
+      "objective_delta": 0.0,
+      "unique_tap_vector_delta": -1,
+      "wall_seconds_delta": 0.6369702919619158
+    },
+    "conclusion": "The certified-subset conflict was solver-backed and its selector coverage was exact, but the matched 600-second comparison did not show a material simultaneous lower-bound and gap improvement. Treat the mechanism as valid feasibility compression, not as a performance advantage.",
+    "independent_original_ac": {
+      "ac_oracle_calls": 1,
+      "audit_kind": "BASELINE",
+      "best_feasible_tap_vector": [
+        0,
+        -6,
+        6,
+        1
+      ],
+      "budget_policy": "PER_TAP_SCENARIO",
+      "certified_truth_objective": null,
+      "certified_truth_tap_vector": null,
+      "coverage_status": "COMPLETE",
+      "eliminated_tap_vectors": [],
+      "gap_percent": 1.3140748277964086e-14,
+      "global_gap_tolerance": 0.02,
+      "lower_bound": 3460.5894677172723,
+      "nominal_probabilities": [
+        1.0
+      ],
+      "objective_gap_closed": true,
+      "parallel_backend": "sequential",
+      "parallel_workers_effective": 1,
+      "parallel_workers_requested": 1,
+      "physical_tolerance": 1e-06,
+      "relative_gap": 1.3140748277964087e-16,
+      "scenario_load_multipliers": [
+        1.1700000000000004
+      ],
+      "scenario_names": [
+        "case14_restoration_seed2026073001_draw0000"
+      ],
+      "solver_threads_per_worker": 4,
+      "status": "PASS",
+      "surviving_tap_vectors": [
+        [
+          0,
+          -6,
+          6,
+          1
+        ]
+      ],
+      "tap_identity_certified": false,
+      "tap_rows": [
+        {
+          "ac_balance_residual": 8.743358259432937e-10,
+          "gap_percent": 1.3140748277964086e-14,
+          "lower_bound": 3460.5894677172723,
+          "lower_worst_case_probabilities": [
+            1.0
+          ],
+          "max_limit_violation": 8.215650382226158e-15,
+          "physical_status": "PASS",
+          "runtime_seconds": 4.617265224456787,
+          "scenario_rows": [
+            {
+              "ac_balance_residual": 8.743358259432937e-10,
+              "gap_percent": 1.3140748277964086e-14,
+              "load_multiplier": 1.1700000000000004,
+              "lower_bound": 3460.5894677172723,
+              "max_limit_violation": 8.215650382226158e-15,
+              "physical_status": "PASS",
+              "runtime_seconds": 4.617265224456787,
+              "scenario_name": "case14_restoration_seed2026073001_draw0000",
+              "solver_status": "OPTIMAL",
+              "upper_bound": 3460.589467717273
+            }
+          ],
+          "solver_status": "COMPLETE",
+          "tap_vector": [
+            0,
+            -6,
+            6,
+            1
+          ],
+          "upper_bound": 3460.589467717273,
+          "upper_worst_case_probabilities": [
+            1.0
+          ]
+        }
+      ],
+      "tap_separation_tolerance": 1e-06,
+      "termination_reason": "physical_baseline_feasible",
+      "total_variation_radius": 0.0,
+      "total_variation_radius_convention": "l1_probability_distance",
+      "upper_bound": 3460.589467717273,
+      "wall_seconds": 4.6256944999913685,
+      "winner_dominance_margin": null,
+      "work_seconds": 4.617265224456787
+    },
+    "matched_control": {
+      "gap_percent": 31.411398695677416,
+      "independent_original_ac": true,
+      "lower_bound": 2373.5699132029804,
+      "master_iterations": 7,
+      "objective": 3460.5894683164993,
+      "path": "results/experiments/case14_root_feasibility_cut_10m_no_root_control_v1.json",
+      "sha256": "809d24314b4f6bc3356eadc9b6e1f12b91fdcde987d93e26ef0a5b4c3d4279c1",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        1
+      ],
+      "unique_tap_vectors_evaluated": 7,
+      "upper_bound": 3460.5894683164993,
+      "wall_seconds": 602.9558468750329
+    },
+    "method_row": {
+      "ac_balance_residual": 2.3352004306784237e-11,
+      "ac_solver_threads_per_worker": 4,
+      "active_path_materialized_tap_vectors": false,
+      "active_path_uses_exhaustive_truth": false,
+      "branch_phase_work_seconds": 82.53215466695838,
+      "branching_certificate_solved_nodes": 0,
+      "branching_certificate_status": "NOT_APPLICABLE",
+      "branching_oracles": 2,
+      "cartesian_tap_vector_count": 28561,
+      "certificate_spatial_nodes": 0,
+      "certified_infeasible_leaves": 4,
+      "continuation_budget_oracles": 2,
+      "cuts_by_family": {
+        "certificate_cglp": 0,
+        "cglp": 56,
+        "cycle": 284,
+        "feasibility_no_good": 2,
+        "full_oracle_and_reference_distinct_tap": 7,
+        "leaf_feasibility_cut": 0,
+        "leaf_feasibility_cut_attempt": 0,
+        "leaf_feasibility_cut_refinement_solve": 0,
+        "leaf_feasibility_cut_required": 0,
+        "leaf_hard_recourse_strengthening_attempt": 0,
+        "leaf_hard_recourse_strengthening_cut": 0,
+        "leaf_hard_recourse_strengthening_refinement_solve": 0,
+        "leaf_local_parametric_obbt_attempt": 0,
+        "leaf_local_parametric_obbt_candidate": 0,
+        "leaf_local_parametric_obbt_cut": 0,
+        "leaf_parametric_artificial": 0,
+        "leaf_parametric_dual_rows": 0,
+        "leaf_parametric_master": 0,
+        "leaf_parametric_oracle": 2,
+        "leaf_parametric_refined_leaf": 0,
+        "leaf_parametric_refinement_solve": 0,
+        "leaf_parametric_refinement_solver_failure": 0,
+        "main_loop_cglp": 56,
+        "parametric_obbt": 2745,
+        "partition_baseline_master": 1,
+        "partition_fractional_reanchor_master": 53,
+        "partition_fractional_reanchor_round": 1,
+        "partition_pareto_master": 0,
+        "partition_reference_distinct_tap": 1,
+        "partition_reference_failure": 1,
+        "partition_reference_leaf_solve": 55,
+        "partition_reference_master": 54,
+        "partition_reference_round": 1,
+        "partition_reference_selection_failure": 2,
+        "partition_reference_selection_fallback": 0,
+        "perspective_master": 53,
+        "perspective_obbt_time_limit": 1,
+        "perspective_prepass_master": 0,
+        "perspective_prepass_oracle": 0,
+        "root_conflict_certified_completion": 12,
+        "root_conflict_cut": 2,
+        "root_conflict_cut_attempt": 2,
+        "root_conflict_cut_fallback_no_good": 2,
+        "root_first_cglp": 2,
+        "selected_perspective_master": 2,
+        "selected_perspective_oracle": 2,
+        "spatial_refinement_cglp": 0
+      },
+      "declared_core_budget": 4,
+      "dual_backed_leaves": 4,
+      "full_oracle_and_reference_distinct_taps": 7,
+      "full_oracle_and_reference_tap_fraction": 0.000245089457652043,
+      "gap_percent": 31.41166910437289,
+      "integrated_kocuk_luo_status": "PASS",
+      "leaf_feasibility_cut_max_dual_objective_gap": 0.0,
+      "leaf_feasibility_cut_max_dual_relative_gap": 0.0,
+      "leaf_feasibility_cut_min_anchor_margin": null,
+      "leaf_local_parametric_obbt_work_seconds": 0.0,
+      "leaf_parametric_failures": [],
+      "leaf_parametric_max_dual_objective_gap": 1.6771809896454215e-07,
+      "leaf_parametric_max_dual_relative_gap": 4.939738759071944e-11,
+      "leaves": 8,
+      "lower_bound": 2373.5605554681433,
+      "main_loop_spatial_nodes": 10,
+      "master_iterations": 6,
+      "master_logical_solve_count": 9,
+      "master_model_build_count": 1,
+      "master_reoptimization_count": 18,
+      "max_limit_violation": 0.0,
+      "method": "M",
+      "missing_dual_leaves": 0,
+      "model_solve_count": 81,
+      "obbt_problems": 541,
+      "objective": 3460.5894683164993,
+      "parallel_stage": "scenario_preprocessing_and_fixed_tap_oracles",
+      "partition_reference_distinct_taps": 1,
+      "partition_transfer_mode": "full",
+      "perspective_anchor_count": 53,
+      "perspective_local_copy_count": 208,
+      "perspective_obbt_workers_effective": 4,
+      "perspective_obbt_workers_requested": 4,
+      "primary_solver_threads": 4,
+      "repeated_master_point_count": 0,
+      "root_conflict_anchor_first": true,
+      "root_conflict_certified_completions": 12,
+      "root_conflict_completion_max_wall_seconds": 12.0,
+      "root_conflict_cut_attempt_records": [
+        {
+          "anchor_tap_vector": [
+            -1,
+            -6,
+            6,
+            0
+          ],
+          "attempted_completion_count": 6,
+          "certified_infeasible_completion_count": 6,
+          "completion_certificates": [
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 11,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -1,
+                -6,
+                6,
+                0
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 5.562343291996513
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -6,
+                -6,
+                6,
+                0
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 2.528506667003967
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 69,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -5,
+                -6,
+                6,
+                0
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 4.061685124994256
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -4,
+                -6,
+                6,
+                0
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 3.6815610409830697
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 70,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -3,
+                -6,
+                6,
+                0
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 4.9068166660144925
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -2,
+                -6,
+                6,
+                0
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 3.6773919580155052
+            }
+          ],
+          "dropped_device_index": 0,
+          "failure_reason": null,
+          "fixed_device_indices": [
+            1,
+            2,
+            3
+          ],
+          "required_completion_count": 13,
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "status": "PASS",
+          "wall_seconds": 24.418755042017438
+        },
+        {
+          "anchor_tap_vector": [
+            0,
+            -6,
+            6,
+            -1
+          ],
+          "attempted_completion_count": 6,
+          "certified_infeasible_completion_count": 6,
+          "completion_certificates": [
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                0,
+                -6,
+                6,
+                -1
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 3.0473142500268295
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -6,
+                -6,
+                6,
+                -1
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 2.0939412910374813
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 69,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -5,
+                -6,
+                6,
+                -1
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 4.051553042023443
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 70,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -4,
+                -6,
+                6,
+                -1
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 4.524497082980815
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -3,
+                -6,
+                6,
+                -1
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 4.011333542002831
+            },
+            {
+              "angle_envelope_count": 80,
+              "cycle_cut_count": 0,
+              "edge_minor_cut_count": 80,
+              "lower_bound": null,
+              "obbt_problem_count": 80,
+              "solver_status": "infeasible",
+              "status": "CERTIFIED_INFEASIBLE",
+              "tap_vector": [
+                -2,
+                -6,
+                6,
+                -1
+              ],
+              "time_limit_reached": false,
+              "wall_seconds": 2.362885499955155
+            }
+          ],
+          "dropped_device_index": 0,
+          "failure_reason": null,
+          "fixed_device_indices": [
+            1,
+            2,
+            3
+          ],
+          "required_completion_count": 13,
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "status": "PASS",
+          "wall_seconds": 20.091925290995277
+        }
+      ],
+      "root_conflict_cut_attempts": 2,
+      "root_conflict_cut_enabled": true,
+      "root_conflict_cut_fallback_no_goods": 2,
+      "root_conflict_cut_records": [
+        {
+          "anchor_margin": 1.0,
+          "certificate_kind": "enumerated_discrete_root_infeasibility",
+          "certified_completion_count": 6,
+          "coefficients": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "constant": -3.0,
+          "dual_objective": 1.0,
+          "dual_objective_gap": 0.0,
+          "dual_relative_gap": 0.0,
+          "excluded_pure_selector_count": 6,
+          "numerical_profile": "enumerated_fixed_tap_root_infeasibility",
+          "primal_slack": 1.0,
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "selected_tap_vector": [
+            -1,
+            -6,
+            6,
+            0
+          ],
+          "source": "luo_hamming_one_root_conflict_cut",
+          "support_literal_count": 9
+        },
+        {
+          "anchor_margin": 1.0,
+          "certificate_kind": "enumerated_discrete_root_infeasibility",
+          "certified_completion_count": 6,
+          "coefficients": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "constant": -3.0,
+          "dual_objective": 1.0,
+          "dual_objective_gap": 0.0,
+          "dual_relative_gap": 0.0,
+          "excluded_pure_selector_count": 6,
+          "numerical_profile": "enumerated_fixed_tap_root_infeasibility",
+          "primal_slack": 1.0,
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "selected_tap_vector": [
+            0,
+            -6,
+            6,
+            -1
+          ],
+          "source": "luo_hamming_one_root_conflict_cut",
+          "support_literal_count": 9
+        }
+      ],
+      "root_conflict_cut_work_seconds": 44.510680333012715,
+      "root_conflict_cuts": 2,
+      "root_conflict_dropped_device_indices": [
+        0
+      ],
+      "root_conflict_excluded_pure_selectors": 12,
+      "root_conflict_target_certified_completions": 6,
+      "root_conflict_total_max_wall_seconds": 90.0,
+      "root_feasibility_cut_attempt_records": [],
+      "root_feasibility_cut_attempts": 0,
+      "root_feasibility_cut_certificate_failures": 0,
+      "root_feasibility_cut_enabled": false,
+      "root_feasibility_cut_failure_reasons": [],
+      "root_feasibility_cut_fallback_no_goods": 0,
+      "root_feasibility_cut_max_dual_objective_gap": 0.0,
+      "root_feasibility_cut_max_dual_relative_gap": 0.0,
+      "root_feasibility_cut_max_wall_seconds": 5.0,
+      "root_feasibility_cut_min_anchor_margin": null,
+      "root_feasibility_cut_records": [],
+      "root_feasibility_cut_solver_failures": 0,
+      "root_feasibility_cut_time_limits": 0,
+      "root_feasibility_cut_work_seconds": 0,
+      "root_feasibility_cuts": 0,
+      "root_first_cglp_cuts": 2,
+      "root_only_oracles": 4,
+      "root_phase_work_seconds": 142.678146834136,
+      "root_snapshot_oracles": 6,
+      "scenario_oracle_batch_wall_seconds": 278.9625719990581,
+      "scenario_oracle_calls": 6,
+      "scenario_oracle_concurrency_ratio": 0.99999370644963,
+      "scenario_oracle_work_seconds": 278.9608163340599,
+      "scenario_parallel_backend": "sequential",
+      "scenario_parallel_worker_failure_count": 0,
+      "scenario_parallel_workers_effective": 1,
+      "scenario_parallel_workers_requested": 1,
+      "selector_binary_count": 52,
+      "selector_encoding": "factorized_per_pst_one_hot",
+      "spatial_continuation_wall_fraction": 0.25,
+      "spatial_nodes": 10,
+      "spatial_refinement_cglp_cuts": 0,
+      "status": "PARTIAL",
+      "strict_luo_status": "PASS",
+      "tap_cost": 0.0,
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        1
+      ],
+      "termination_reason": "wall_time_limit",
+      "unique_tap_vectors_evaluated": 6,
+      "upper_bound": 3460.5894683164993,
+      "wall_seconds": 603.5928171669948
+    },
+    "status": "COMPLETE_VALIDITY_NEGATIVE_PERFORMANCE_EFFECT"
+  }
+}

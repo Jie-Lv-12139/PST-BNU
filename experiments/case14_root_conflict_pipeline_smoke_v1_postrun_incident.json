@@ -1,0 +1,24 @@
+{
+  "schema_version": "case14_root_conflict_pipeline_smoke_v1_postrun_incident",
+  "status": "RECORDED_POST_BENCHMARK_RUNNER_FAILURE",
+  "recorded_at": "2026-08-09T23:30:00+08:00",
+  "preregistration_path": "experiments/case14_root_conflict_pipeline_smoke_v1_preregistration.json",
+  "failure_stage": "post-benchmark pure-selector geometry audit",
+  "exception_type": "AttributeError",
+  "exception_message": "MatpowerPSTCase has no attribute iter_tap_vectors; the public method is tap_vectors",
+  "algorithm_state_reached": {
+    "pobbt_preprocessing_completed": true,
+    "luo_benchmark_returned_in_memory": true,
+    "post_run_selector_audit_started": true,
+    "independent_ac_audit_started": false
+  },
+  "artifact_state": {
+    "json_created": false,
+    "markdown_created": false,
+    "benchmark_checkpoint_created": false,
+    "recoverable_numeric_result": false
+  },
+  "classification": "post-processing runner API defect, not an algorithm or solver outcome",
+  "evidence_rule": "Do not quote or infer any numeric benchmark outcome from this failed run because no immutable artifact was written.",
+  "recovery_policy": "Use a new preregistered recovery runner with the same solver configuration, correct streaming selector enumeration, and an immediate benchmark checkpoint before post-run audits."
+}

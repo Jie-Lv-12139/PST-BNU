@@ -1,0 +1,24 @@
+{
+  "schema_version": "case14_root_conflict_pipeline_smoke_v1_execution_incident",
+  "status": "RECORDED_PRE_SOLVE_ENVIRONMENT_FAILURE",
+  "recorded_at": "2026-08-09T23:15:00+08:00",
+  "preregistration_path": "experiments/case14_root_conflict_pipeline_smoke_v1_preregistration.json",
+  "command": "PYTHONPATH=src <project-venv-python> experiments/run_case14_root_conflict_pipeline_smoke_v1.py",
+  "failure_stage": "perspective OBBT preprocessing process-pool construction",
+  "exception_type": "PermissionError",
+  "exception_message": "[Errno 1] Operation not permitted while Python ProcessPoolExecutor queried os.sysconf('SC_SEM_NSEMS_MAX')",
+  "algorithm_state_reached": {
+    "pobbt_worker_pool_created": false,
+    "luo_master_started": false,
+    "fixed_tap_oracle_started": false,
+    "root_conflict_attempted": false,
+    "original_ac_audit_started": false
+  },
+  "artifact_state": {
+    "json_created": false,
+    "markdown_created": false,
+    "numeric_result_available": false
+  },
+  "classification": "execution sandbox limitation, not an algorithm or solver outcome",
+  "retry_policy": "Repeat the identical frozen command and parameters in an execution context that permits the preregistered process pool. Do not alter the network, scenario, tap domain, budgets, or method configuration."
+}
