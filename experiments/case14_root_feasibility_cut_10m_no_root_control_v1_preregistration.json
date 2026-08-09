@@ -1,0 +1,114 @@
+{
+  "schema_version": "case14_root_feasibility_cut_10m_no_root_control_v1_preregistration",
+  "output_schema_version": "case14_root_feasibility_cut_10m_no_root_control_v1",
+  "status": "FROZEN_BEFORE_30M_ROOT_FEASIBILITY_RUN",
+  "registered_at": "2026-08-09T21:10:58+08:00",
+  "evidence_mode": "EQUAL_TIME_NO_ROOT_BASELINE",
+  "claim_scope": "MATCHED_600S_NO_ROOT_CONTROL_FOR_CAP30_DIAGNOSTIC",
+  "purpose": "Measure the same frozen case14 4x13 method under the same 600-second budget with root-feasibility cuts disabled, after the cap30 diagnostic accepted no root cuts.",
+  "comparison_design": {
+    "enabled_result": {
+      "path": "results/experiments/case14_root_feasibility_cut_10m_cap30_probe_v1.json",
+      "sha256": "8feb3110d92fbb92c3701abbb9c4257dc9ef309c0540027d5b4c41eebba277d0",
+      "status": "PARTIAL_EXPLORATORY_ROOT_CUT_CAP_DIAGNOSTIC"
+    },
+    "single_changed_setting": "use_root_perspective_feasibility_cuts true to false",
+    "matched": [
+      "network, topology, generator costs, frozen load scenario, and four PST placements",
+      "thirteen zero-cost tap positions per PST and factorized information scope",
+      "600-second main budget, four-core budget, AC budgets, gap tolerance, and spatial-node cap",
+      "OBBT, partition-reference, leaf-parametric, initialization, and original-AC audit settings"
+    ],
+    "interpretation_boundary": "This control can quantify observed enabled-run overhead and bound/incumbent differences at 600 seconds. Because the enabled budget was selected after the 5-second failures, it is diagnostic rather than confirmatory superiority evidence."
+  },
+  "network": {
+    "case": "pglib_opf_case14_ieee",
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867"
+  },
+  "frozen_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "scenario_set_fingerprint": "367abf05fff27b8f1357b5b3451925484a12f3bf957b914a8317a4d1f97d324a"
+  },
+  "pst": {
+    "branch_indices": [0, 2, 5, 9],
+    "all_on_cycles": true,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561
+  },
+  "configuration": {
+    "method": "M",
+    "main_wall_seconds": 600.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 60.0,
+    "selected_ac_time_limit_seconds": 180.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "leaf_parametric_wall_fraction": 0.4,
+    "use_root_perspective_feasibility_cuts": false,
+    "root_feasibility_cut_max_wall_seconds": 30.0,
+    "root_feasibility_dual_absolute_gap_tolerance": 0.0001,
+    "root_feasibility_dual_relative_gap_tolerance": 0.000001,
+    "root_feasibility_anchor_margin_tolerance": 0.0000001,
+    "require_branching_certificate": false,
+    "initial_tap_policy": "zero_tap_then_master"
+  },
+  "historical_reference": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+    "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b",
+    "comparison_scope": "non_equal_time_reference_only_no_speedup_claim"
+  },
+  "outcome_rule": {
+    "pass": "The real frozen 4x13 run consumes the preregistered budget or closes its gap, root-feasibility cuts remain disabled, independent selected-tap original AC passes, no Cartesian truth enters the active path, and all artifacts serialize.",
+    "partial": "Mark PARTIAL if any control integrity or AC gate fails. Do not infer formal superiority from this post-failure diagnostic pair."
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "b633b3d4376a01c9cf7ffabf250a37536713a9b37732a85c15d3b008c4218880"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "09e46658b10974c5687bb2d66129b00c59616a130855295304369016520bc750"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "5f558fc5304f79be92b5f8506553ebdc8773bb845764d0b22f3d5d9f60ff1413"
+    },
+    {
+      "path": "experiments/run_case14_root_feasibility_cut_30m.py",
+      "sha256": "def62f3a124c24ad783509d8797fccfd5a5933dc7ed94ba41c153e3061b50174"
+    },
+    {
+      "path": "experiments/run_case14_root_feasibility_cut_10m_no_root_control_v1.py",
+      "sha256": "796c69707a3c340add907052a167e27dd93999b0f0dd41b28cac50c5c8696e56"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+      "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+      "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b"
+    },
+    {
+      "path": "results/experiments/case14_root_feasibility_cut_10m_cap30_probe_v1.json",
+      "sha256": "8feb3110d92fbb92c3701abbb9c4257dc9ef309c0540027d5b4c41eebba277d0"
+    }
+  ]
+}
