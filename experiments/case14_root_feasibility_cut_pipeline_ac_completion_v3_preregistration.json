@@ -1,0 +1,85 @@
+{
+  "schema_version": "case14_root_feasibility_cut_pipeline_ac_completion_v3_preregistration",
+  "status": "FROZEN_BEFORE_AC_COMPONENT_RECOVERY",
+  "registered_at": "2026-08-09T20:11:54+08:00",
+  "evidence_mode": "PIPELINE_COMPONENT_RECOVERY_NOT_ALGORITHM_EVIDENCE",
+  "purpose": "Exercise and serialize the independent original-AC branch omitted by the completed 120-second short run because that run produced no incumbent tap.",
+  "prior_short_run": {
+    "result_path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2.json",
+    "result_sha256": "c2ad648ba6d8c32b6b543665e8828326d17ea41f9c49a63f94770721387f0d62",
+    "markdown_path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2.md",
+    "markdown_sha256": "01114c706a789a45837040920933c1a0cac44e9a3e3fe0a8b7a873ef22a24bf2",
+    "checkpoint_path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2_benchmark_checkpoint.json",
+    "checkpoint_sha256": "cf447dd74dd7c6ad65d76a902cd6101128b08f6cd3874c121479475aaeeb63f1",
+    "observed_status": "PARTIAL_PIPELINE_SMOKE_NOT_EVIDENCE",
+    "observed_reason": "A finite lower bound and all serialization artifacts were produced, but no incumbent tap was available for the selected-tap AC call."
+  },
+  "audit_target": {
+    "tap_vector": [2, -6, 5, 1],
+    "source_path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+    "source_sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b",
+    "selection_rule": "Use the already frozen historical run tap solely to exercise the post-run independent original-AC and serialization code path.",
+    "may_enter_master_or_cut_generation": false,
+    "may_support_algorithm_effect_claim": false
+  },
+  "configuration": {
+    "selected_ac_time_limit_seconds": 60.0,
+    "relative_gap_tolerance": 0.02,
+    "physical_tolerance": 0.000001,
+    "core_budget": 4,
+    "parallel_backend": "sequential"
+  },
+  "outcome_rule": {
+    "pass": "The independent original-AC routine returns one COMPLETE/PASS tap row within the frozen tolerance, the audit serializes to strict JSON and Markdown, and the artifact states that the historical tap never entered the master or cut generator.",
+    "partial": "Mark PARTIAL on any missing audit object, incomplete solver status, physical failure, or serialization failure. Never reinterpret the 120-second main run as incumbent-producing.",
+    "single_process_end_to_end_required": false,
+    "component_chain_end_to_end_required": true,
+    "algorithm_effect_claim_authorized": false
+  },
+  "source_freeze": [
+    {
+      "path": "experiments/run_case14_root_feasibility_cut_pipeline_ac_completion_v3.py",
+      "sha256": "67ce1fc5a9065c3f4db82ad7ffb13ba842ad5ad28e91605c54813d6cbf0696c3"
+    },
+    {
+      "path": "experiments/run_case14_root_feasibility_cut_pipeline_smoke_recovery_v2.py",
+      "sha256": "7210811ef6e1ace7fd5c44e079a3af5069d5e4ef4248577dd8c5769b304465ae"
+    },
+    {
+      "path": "experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2_preregistration.json",
+      "sha256": "70c0f29175ff94afe5a606a9b2fef8fa7b583d1accef212278a2ae735b0adace"
+    },
+    {
+      "path": "experiments/run_case14_root_feasibility_cut_30m.py",
+      "sha256": "9b834e64e3cfd90c5f13464f316b9544abd4315d2b94bff0302ab996075dfa3c"
+    },
+    {
+      "path": "src/pst_decomp/pglib_robust_ac_audit.py",
+      "sha256": "73a0c34b19b588b83003e1f3d964357209372bc229590f22f0201a5ab9c26b8c"
+    },
+    {
+      "path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2.json",
+      "sha256": "c2ad648ba6d8c32b6b543665e8828326d17ea41f9c49a63f94770721387f0d62"
+    },
+    {
+      "path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2.md",
+      "sha256": "01114c706a789a45837040920933c1a0cac44e9a3e3fe0a8b7a873ef22a24bf2"
+    },
+    {
+      "path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2_benchmark_checkpoint.json",
+      "sha256": "cf447dd74dd7c6ad65d76a902cd6101128b08f6cd3874c121479475aaeeb63f1"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+      "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+      "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    }
+  ]
+}
