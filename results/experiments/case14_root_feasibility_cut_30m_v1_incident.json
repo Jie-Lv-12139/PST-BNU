@@ -1,0 +1,15 @@
+{
+  "schema_version": "case14_root_feasibility_cut_30m_v1_incident_v1",
+  "recorded_at_utc": "2026-08-09T11:22:03Z",
+  "status": "INFRASTRUCTURE_ABORT_BEFORE_ALGORITHM_RUN",
+  "git_commit": "60b9c8e12526cb35154cb862e0ad8511aab0acdd",
+  "command": "PYTHONPATH=src project-venv/bin/python experiments/run_case14_root_feasibility_cut_30m.py",
+  "failure_stage": "perspective_obbt_process_pool_initialization",
+  "exception": "PermissionError: [Errno 1] Operation not permitted",
+  "blocked_operation": "os.sysconf(SC_SEM_NSEMS_MAX)",
+  "algorithm_main_loop_started": false,
+  "solver_result_generated": false,
+  "output_artifact_generated": false,
+  "model_or_parameter_change_before_retry": false,
+  "retry_policy": "Rerun the identical frozen command once outside the restrictive filesystem/process sandbox so the preregistered four-worker pool can initialize."
+}

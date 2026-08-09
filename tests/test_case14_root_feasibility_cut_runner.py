@@ -1,6 +1,8 @@
+import math
 import unittest
 
 from experiments.run_case14_root_feasibility_cut_30m import (
+    _json_safe,
     _selector_coverage_audit,
 )
 from pst_decomp.case14_congestion_protocol import build_case14_study
@@ -8,6 +10,12 @@ from pst_decomp.matpower_luo_master import MatpowerMasterFeasibilityCut
 
 
 class Case14RootFeasibilityCutRunnerTests(unittest.TestCase):
+    def test_json_safe_maps_nested_nonfinite_values_to_null(self):
+        self.assertEqual(
+            _json_safe({"value": math.inf, "rows": (1.0, -math.inf)}),
+            {"value": None, "rows": (1.0, None)},
+        )
+
     def test_post_run_selector_audit_counts_multi_tap_exclusion(self):
         study = build_case14_study((0, 2, 5, 9))
         layout = study.selector_layout

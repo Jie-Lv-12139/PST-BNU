@@ -62,6 +62,18 @@ def _finite_or_none(value):
     return float(value) if math.isfinite(float(value)) else None
 
 
+def _json_safe(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_json_safe(item) for item in value)
+    return value
+
+
 def _load_inputs():
     registration = json.loads(PREREGISTRATION.read_text(encoding="utf-8"))
     if registration["status"] != "FROZEN_BEFORE_30M_ROOT_FEASIBILITY_RUN":
@@ -263,7 +275,7 @@ def _render(record, benchmark_report):
     effect = record["root_feasibility_effect"]
     checks = record["checks"]
     return "\n".join((
-        "# Case14 4x13 Root Feasibility Cut — 30 Minute Probe",
+        "# Case14 4x13 Root Feasibility Cut Probe",
         "",
         f"Status: `{record['status']}`",
         f"Tap: `{tuple(row['tap_vector'])}`",
@@ -296,6 +308,7 @@ def main() -> int:
         raise FileExistsError("refusing to overwrite root-feasibility artifact")
     registration, study, scenario_set = _load_inputs()
     config = registration["configuration"]
+    evidence_mode = registration.get("evidence_mode", "FORMAL_EFFECT")
     started_at = _utc_now()
     total_start = time.perf_counter()
     benchmark = run_pglib_publication_benchmark(
@@ -335,7 +348,10 @@ def main() -> int:
         luo_initial_tap_policy="zero_tap_then_master",
         require_nonzero_truth=False,
         run_configuration={
-            "claim_scope": "ROOT_FEASIBILITY_CUT_30M_EFFECT_PROBE",
+            "claim_scope": registration.get(
+                "claim_scope",
+                "ROOT_FEASIBILITY_CUT_30M_EFFECT_PROBE",
+            ),
             "root_feasibility_cut_enabled": "true",
             "root_feasibility_cut_max_wall_seconds": 5.0,
             "historical_reference_is_equal_time": "false",
@@ -345,6 +361,23 @@ def main() -> int:
     )
     main_finished_wall = time.perf_counter() - total_start
     row, = benchmark.rows
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    checkpoint = OUTPUT.parent / f"{OUTPUT.stem}_benchmark_checkpoint.json"
+    checkpoint.write_text(
+        json.dumps(
+            _json_safe({
+                "status": "BENCHMARK_COMPLETE_POST_RUN_AUDITS_PENDING",
+                "recorded_at_utc": _utc_now(),
+                "main_and_preprocessing_wall_seconds": main_finished_wall,
+                "benchmark": benchmark.to_record(),
+            }),
+            indent=2,
+            sort_keys=True,
+            allow_nan=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
     reference_path = ROOT / registration["historical_reference"]["path"]
     reference = json.loads(reference_path.read_text(encoding="utf-8"))
@@ -373,6 +406,12 @@ def main() -> int:
         for cut in cuts
     )
     checks = {
+        "real_4x13_model_and_solver_invocation": (
+            row.cartesian_tap_vector_count == 28561
+            and row.selector_binary_count == 52
+            and row.wall_seconds > 0.0
+            and bool(row.termination_reason)
+        ),
         "real_4x13_solver_run": (
             row.cartesian_tap_vector_count == 28561
             and row.selector_binary_count == 52
@@ -412,11 +451,21 @@ def main() -> int:
         and checks["accepted_certificates_pass"]
         and checks["at_least_one_cut_stronger_than_no_good"]
     )
-    status = (
-        "COMPLETE_MATERIAL_ROOT_FEASIBILITY_CUT_EFFECT"
-        if material and all(checks.values())
-        else "PARTIAL_ROOT_FEASIBILITY_CUT_EFFECT"
-    )
+    if evidence_mode == "PIPELINE_SMOKE_NOT_EVIDENCE":
+        status = (
+            "PASS_PIPELINE_SMOKE_NOT_EVIDENCE"
+            if checks["real_4x13_model_and_solver_invocation"]
+            and checks["root_feasibility_feature_enabled"]
+            and ac_audit is not None
+            and checks["no_cartesian_selector_vectors_entered_active_path"]
+            else "PARTIAL_PIPELINE_SMOKE_NOT_EVIDENCE"
+        )
+    else:
+        status = (
+            "COMPLETE_MATERIAL_ROOT_FEASIBILITY_CUT_EFFECT"
+            if material and all(checks.values())
+            else "PARTIAL_ROOT_FEASIBILITY_CUT_EFFECT"
+        )
     effect = {
         "attempted": row.root_feasibility_cut_attempts,
         "accepted": row.root_feasibility_cuts,
@@ -440,7 +489,11 @@ def main() -> int:
         "selector_coverage": coverage,
     }
     record = {
-        "schema_version": "case14_root_feasibility_cut_30m_v1",
+        "schema_version": registration.get(
+            "output_schema_version",
+            "case14_root_feasibility_cut_30m_v1",
+        ),
+        "evidence_mode": evidence_mode,
         "status": status,
         "started_at_utc": started_at,
         "finished_at_utc": _utc_now(),
@@ -473,23 +526,27 @@ def main() -> int:
         },
         "checks": checks,
         "conclusion": (
-            "The certified root-feasibility cut materially dominates exact "
-            "no-good exclusion on this run."
+            "SMOKE_NOT_EVIDENCE: the end-to-end artifact pipeline completed; "
+            "no algorithm-effect claim is authorized."
+            if evidence_mode == "PIPELINE_SMOKE_NOT_EVIDENCE"
+            else "The certified root-feasibility cut materially dominates "
+            "exact no-good exclusion on this run."
             if material
             else "PARTIAL: the run did not demonstrate a material certified "
             "root-feasibility-cut advantage over exact no-good exclusion."
         ),
     }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    safe_record = _json_safe(record)
     OUTPUT.write_text(
-        json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        json.dumps(safe_record, indent=2, sort_keys=True, allow_nan=False)
+        + "\n",
         encoding="utf-8",
     )
     report.write_text(
         _render(record, render_pglib_publication_benchmark_report(benchmark)),
         encoding="utf-8",
     )
-    print(json.dumps({
+    print(json.dumps(_json_safe({
         "output": str(OUTPUT.relative_to(ROOT)),
         "status": status,
         "tap_vector": list(row.tap_vector),
@@ -501,7 +558,7 @@ def main() -> int:
         "root_fallback_no_goods": row.root_feasibility_cut_fallback_no_goods,
         "union_excluded_count": coverage["union_excluded_count"],
         "checks": checks,
-    }, indent=2, sort_keys=True, allow_nan=False))
+    }), indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 

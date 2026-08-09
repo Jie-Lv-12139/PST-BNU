@@ -1,0 +1,115 @@
+{
+  "schema_version": "case14_root_feasibility_cut_30m_recovery_v2_preregistration",
+  "status": "FROZEN_BEFORE_30M_ROOT_FEASIBILITY_RUN",
+  "registered_at": "2026-08-09T20:00:00+08:00",
+  "recovery_scope": {
+    "reason": "The v1 algorithm run and independent AC audit completed, but its final JSON write rejected a remaining infinity before any artifact was created.",
+    "v1_preregistration": {
+      "path": "experiments/case14_root_feasibility_cut_30m_preregistration_v1.json",
+      "sha256": "d0f7e3d740186e4d708be030223eb5c69c72d46c5f600941807db6eadecb303c"
+    },
+    "infrastructure_incident": {
+      "path": "results/experiments/case14_root_feasibility_cut_30m_v1_incident.json",
+      "sha256": "a203c981c2583c3b9492b84ee4613465c9419a6ee4f9c96490e1da10d27d2bab"
+    },
+    "serialization_incident": {
+      "path": "results/experiments/case14_root_feasibility_cut_30m_v1_serialization_incident.json",
+      "sha256": "5763e942eb2178d347d8b59f7549d580c30ecfa7297cb92e971867589c539907"
+    },
+    "only_changes": [
+      "recursively map non-finite report values to JSON null",
+      "write a benchmark checkpoint before post-run audits",
+      "write recovery outputs under a distinct v2 filename"
+    ],
+    "algorithmic_changes": false,
+    "physical_or_scenario_changes": false,
+    "solver_or_cut_threshold_changes": false,
+    "time_budget_changes": false,
+    "post_run_retuning": false
+  },
+  "network": {
+    "case": "pglib_opf_case14_ieee",
+    "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+    "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106",
+    "non_load_fingerprint": "d8b3e561d8c31cfb995c01dbe1fed8fc453763f362553f5fe12543cafffc4867"
+  },
+  "frozen_scenario": {
+    "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+    "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd",
+    "scenario_set_fingerprint": "367abf05fff27b8f1357b5b3451925484a12f3bf957b914a8317a4d1f97d324a"
+  },
+  "pst": {
+    "branch_indices": [0, 2, 5, 9],
+    "all_on_cycles": true,
+    "tap_values": [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6],
+    "positions_per_pst": 13,
+    "step_degrees": 2.5,
+    "range_degrees": [-15.0, 15.0],
+    "direct_tap_cost": 0.0,
+    "selector_binary_count": 52,
+    "cartesian_size_metadata_only": 28561
+  },
+  "configuration": {
+    "method": "M",
+    "main_wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 120.0,
+    "selected_ac_time_limit_seconds": 600.0,
+    "max_spatial_nodes": 31,
+    "core_budget": 4,
+    "ordinary_obbt_solver": "GUROBI_NATIVE",
+    "perspective_obbt_wall_fraction": 0.25,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 6,
+    "leaf_parametric_wall_fraction": 0.4,
+    "root_feasibility_cut_max_wall_seconds": 5.0,
+    "root_feasibility_dual_absolute_gap_tolerance": 0.0001,
+    "root_feasibility_dual_relative_gap_tolerance": 0.000001,
+    "root_feasibility_anchor_margin_tolerance": 0.0000001,
+    "require_branching_certificate": false,
+    "initial_tap_policy": "zero_tap_then_master"
+  },
+  "historical_reference": {
+    "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+    "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b",
+    "comparison_scope": "non_equal_time_reference_only_no_speedup_claim"
+  },
+  "outcome_rule": {
+    "complete": "Identical to v1: at least one audited accepted cut, at least one multi-selector exclusion, certificate and anchor gates, both known AC-feasible taps satisfy all cuts, and independent selected-tap original AC passes.",
+    "partial": "Freeze PARTIAL if any complete gate fails. Do not make an economic or speed superiority claim against the 5424-second historical row."
+  },
+  "source_freeze": [
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "f919ab94776ec1a450cc52797666f19dde1556b9f026b218bfc5578d12f23535"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo_master.py",
+      "sha256": "09e46658b10974c5687bb2d66129b00c59616a130855295304369016520bc750"
+    },
+    {
+      "path": "src/pst_decomp/pglib_publication_benchmark.py",
+      "sha256": "14e60994faabea15e4224e401abbc15bf68585ad9500e1862fdd56971a16b7ae"
+    },
+    {
+      "path": "experiments/run_case14_root_feasibility_cut_30m.py",
+      "sha256": "9b834e64e3cfd90c5f13464f316b9544abd4315d2b94bff0302ab996075dfa3c"
+    },
+    {
+      "path": "experiments/run_case14_root_feasibility_cut_30m_recovery_v2.py",
+      "sha256": "53951b72f1b3d5e259e24df1abc922924e5add02e285f86f4cd768b4a58ec1a0"
+    },
+    {
+      "path": "experiments/case14_13tap_zero_infeasible_restoration_formal_scenario_v1.json",
+      "sha256": "43abe411714dea357059443c4633e41baf9f328e6458fd9b09a86261e88c71fd"
+    },
+    {
+      "path": "data/pglib/v23.07/pglib_opf_case14_ieee.m",
+      "sha256": "bd5c568621de65e4b0922317010868bc7fa94173807faa10ea8fdbbe77c28106"
+    },
+    {
+      "path": "results/experiments/case14_13tap_zero_infeasible_restoration_deterministic_m_v1.json",
+      "sha256": "5134d36077d577ce82305d6590f475735b2331b9ffe97b4c485290e49229c57b"
+    }
+  ]
+}

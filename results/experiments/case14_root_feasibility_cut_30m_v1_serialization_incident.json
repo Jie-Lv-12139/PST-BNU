@@ -1,0 +1,16 @@
+{
+  "schema_version": "case14_root_feasibility_cut_30m_v1_serialization_incident_v1",
+  "recorded_at_utc": "2026-08-09T11:53:43Z",
+  "status": "ALGORITHM_AND_AUDITS_COMPLETED_ARTIFACT_SERIALIZATION_FAILED",
+  "git_commit": "60b9c8e12526cb35154cb862e0ad8511aab0acdd",
+  "command": "PYTHONPATH=src project-venv/bin/python experiments/run_case14_root_feasibility_cut_30m.py",
+  "algorithm_main_loop_started": true,
+  "algorithm_main_loop_completed": true,
+  "independent_ac_audit_completed": true,
+  "output_artifact_generated": false,
+  "failure_stage": "final_json_serialization_before_output_write",
+  "exception": "ValueError: Out of range float values are not JSON compliant: inf",
+  "known_result_metrics": {},
+  "inference_not_result": "The remaining infinity may be the no-accepted-cut sentinel for minimum anchor margin, but no metric is claimed without a written artifact.",
+  "recovery_policy": "Create a separately preregistered v2 exact repeat. Change only recursive JSON finite-value conversion and early checkpointing; keep all physical, algorithmic, solver, cut, and time-budget settings identical."
+}
