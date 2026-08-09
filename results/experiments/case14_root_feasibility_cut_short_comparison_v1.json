@@ -1,0 +1,307 @@
+{
+  "analysis_source": {
+    "path": "experiments/summarize_case14_root_feasibility_cut_short_comparison_v1.py",
+    "sha256": "8e60fe084ac5bb64a18c562eff18d16d49758727891172de386949a490eb0950"
+  },
+  "cap_diagnostic": {
+    "cap30_attempt_status_counts": {
+      "CERTIFICATE_FAILURE": 3,
+      "TIME_LIMIT": 1
+    },
+    "cap30_completed_anchor_values": [
+      -2.0002710081710966e-08,
+      -2.0045671638733352e-08,
+      -2.2895767353502331e-07
+    ],
+    "cap30_completed_attempts_exclude_anchor": false,
+    "cap30_completed_attempts_have_positive_slack": false,
+    "cap30_completed_certificate_attempts": 3,
+    "cap30_completed_primal_slacks": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "cap30_failure_reason_counts": {
+      "anchor_not_excluded": 3,
+      "root_feasibility_cut_wall_time_limit": 1
+    },
+    "cap5_formal_result": "Five of five attempts ended at the root-cut time limit; per-attempt numerical telemetry is PARTIAL because that artifact predates attempt-record serialization.",
+    "required_positive_anchor_margin": 1e-07,
+    "time_only_failure_hypothesis": "REJECTED"
+  },
+  "generated_at_utc": "2026-08-09T13:26:51.434890+00:00",
+  "input_evidence": {
+    "exploratory_cap30_600s": {
+      "path": "results/experiments/case14_root_feasibility_cut_10m_cap30_probe_v1.json",
+      "sha256": "8feb3110d92fbb92c3701abbb9c4257dc9ef309c0540027d5b4c41eebba277d0"
+    },
+    "formal_cap5_1800s": {
+      "path": "results/experiments/case14_root_feasibility_cut_30m_recovery_v2.json",
+      "sha256": "1be646a5a36299720d034b20a8480d82af9fec7e09943e2e40b8d82379ea3acc"
+    },
+    "matched_no_root_600s": {
+      "path": "results/experiments/case14_root_feasibility_cut_10m_no_root_control_v1.json",
+      "sha256": "809d24314b4f6bc3356eadc9b6e1f12b91fdcde987d93e26ef0a5b4c3d4279c1"
+    }
+  },
+  "matched_600s_delta": {
+    "convention": "matched_no_root_minus_cap30_enabled",
+    "feasibility_no_good_cuts": -1,
+    "gap_percentage_points": -0.0002714344140066771,
+    "lower_bound": 0.009393230744535686,
+    "main_and_preprocessing_wall_seconds": -5.572695541952271,
+    "master_iterations": 0,
+    "model_solve_count": -4,
+    "root_cut_work_seconds": -76.19120091595687,
+    "spatial_nodes": -2,
+    "unique_tap_vectors_evaluated": 0,
+    "upper_bound": 0.0
+  },
+  "material_passport": {
+    "origin_mode": "post-run evidence synthesis",
+    "origin_skill": "academic-research-suite/experiment-agent",
+    "verification_status": "VERIFIED_INPUTS_PARTIAL_CLAIM",
+    "version_label": "case14_root_feasibility_cut_short_comparison_v1"
+  },
+  "mechanism_analysis": {
+    "implementation_facts": [
+      "The fixed-tap Kocuk root enables OBBT, edge-minor cuts, angle envelopes, cycle McCormick cuts, discretized cycle McCormick cuts, and cycle SDP cuts.",
+      "The globally transferable perspective feasibility model receives global parametric OBBT rows and root SDP rows, while fixed-tap-dependent root McCormick rows are deliberately not transferred.",
+      "A selector feasibility cut is accepted only when its certified affine value excludes the selected anchor by more than 1e-7."
+    ],
+    "inference": "The fixed-tap root infeasibility is being proved by a tighter constraint system than the globally transferable perspective feasibility model. Once the latter is solved, its zero artificial slack shows that it is feasible at the anchor, so no valid separating selector cut exists in that relaxation. The principal blocker is therefore missing globally parameterized conflict information, not merely insufficient wall time or an overly strict dual-gap test.",
+    "observed": [
+      "At 5 seconds, every recorded root-cut attempt timed out.",
+      "At 30 seconds, three attempts completed all recovery profiles but returned zero artificial slack and a nonpositive certified anchor value.",
+      "The completed dual gaps were small, so the rejection was anchor_not_excluded rather than a loose dual-gap gate.",
+      "The matched no-root control selected the same tap and incumbent, with a 0.009393 higher lower bound and a 0.000271 percentage-point lower gap."
+    ]
+  },
+  "paper_usable_conclusion": "PARTIAL: On the frozen meshed IEEE 14-bus case with four zero-cost 13-position PSTs, the solver-backed root-feasibility extension accepted no globally valid cut. Raising the per-attempt cap from 5 s to 30 s converted three timeouts into completed certificate checks, but each had zero artificial slack and a nonpositive anchor margin. A matched 600 s no-root control chose the same AC-feasible tap and incumbent and achieved a marginally stronger lower bound. Thus the present globally transferable root model lacks the tap-dependent conflict information used to prove fixed-tap infeasibility; exact no-good fallback remains necessary, and no root-cut advantage is claimed.",
+  "physical_identity": {
+    "all_psts_on_cycles": true,
+    "cartesian_size_metadata_only": 28561,
+    "case": "pglib_opf_case14_ieee",
+    "direct_tap_cost": 0.0,
+    "factorized_selector_binaries": 52,
+    "meshed": true,
+    "positions_per_pst": 13,
+    "pst_branch_indices": [
+      0,
+      2,
+      5,
+      9
+    ],
+    "pst_count": 4,
+    "tap_range_degrees": [
+      -15.0,
+      15.0
+    ],
+    "tap_step_degrees": 2.5
+  },
+  "recommendation": {
+    "current_safe_policy": "Keep exact no-good fallback and leave the experimental root cut disabled for this frozen case14 setting; do not weaken the positive anchor-margin gate.",
+    "next_cut_design": [
+      "Expose the tap dependence of the fixed-tap OBBT and McCormick tightening explicitly in selector variables, then derive a Farkas or perspective certificate from that fully parameterized model.",
+      "Alternatively derive a solver-backed conflict cut over a proven subset of tap choices; use a generalized no-good only when an IIS or conflict certificate proves that the subset alone is infeasible.",
+      "Validate every proposed generalized cut over independent feasible taps and retain no-good fallback whenever the certificate is absent or numerically weak."
+    ],
+    "not_recommended": [
+      "Increasing the root-cut cap again without changing the certificate model.",
+      "Accepting zero-slack or nonpositive-anchor rows by relaxing the gate.",
+      "Claiming convergence, economic, or certificate superiority from these runs."
+    ]
+  },
+  "rows": {
+    "exploratory_cap30_600s": {
+      "attempt_records": [
+        {
+          "anchor_value": -2.0002710081710966e-08,
+          "dual_objective": -1.3550408554838722e-12,
+          "dual_objective_gap": 1.3550408554838722e-12,
+          "dual_relative_gap": 1.3550408554838722e-12,
+          "failure_reason": "anchor_not_excluded",
+          "numerical_profile": "wide_equilibration",
+          "primal_slack": 0.0,
+          "root_solver_status": "infeasible",
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "status": "CERTIFICATE_FAILURE",
+          "tap_vector": [
+            -1,
+            -6,
+            6,
+            0
+          ],
+          "wall_seconds": 21.660098457999993
+        },
+        {
+          "anchor_value": -2.0045671638733352e-08,
+          "dual_objective": -2.2835819366675225e-11,
+          "dual_objective_gap": 2.2835819366675225e-11,
+          "dual_relative_gap": 2.2835819366675225e-11,
+          "failure_reason": "anchor_not_excluded",
+          "numerical_profile": "wide_equilibration",
+          "primal_slack": 0.0,
+          "root_solver_status": "infeasible",
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "status": "CERTIFICATE_FAILURE",
+          "tap_vector": [
+            0,
+            -6,
+            6,
+            -1
+          ],
+          "wall_seconds": 22.803363125014585
+        },
+        {
+          "anchor_value": -2.2895767353502331e-07,
+          "dual_objective": -1.0447883676751167e-07,
+          "dual_objective_gap": 1.0447883676751167e-07,
+          "dual_relative_gap": 1.0447883676751167e-07,
+          "failure_reason": "anchor_not_excluded",
+          "numerical_profile": "wide_equilibration",
+          "primal_slack": 0.0,
+          "root_solver_status": "infeasible",
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "status": "CERTIFICATE_FAILURE",
+          "tap_vector": [
+            5,
+            -6,
+            5,
+            2
+          ],
+          "wall_seconds": 24.394407707965
+        },
+        {
+          "anchor_value": -2.0028179422234972e-08,
+          "dual_objective": -1.4089711117485113e-11,
+          "dual_objective_gap": 1.4089711117485113e-11,
+          "dual_relative_gap": 1.4089711117485113e-11,
+          "failure_reason": "root_feasibility_cut_wall_time_limit",
+          "numerical_profile": "default",
+          "primal_slack": 0.0,
+          "root_solver_status": "infeasible",
+          "scenario_name": "case14_restoration_seed2026073001_draw0000",
+          "status": "TIME_LIMIT",
+          "tap_vector": [
+            6,
+            -6,
+            5,
+            0
+          ],
+          "wall_seconds": 7.333331624977291
+        }
+      ],
+      "branching_oracles": 2,
+      "evidence_mode": "EXPLORATORY_CAP_DIAGNOSTIC_NOT_FORMAL_EFFECT",
+      "feasibility_no_good_cuts": 6,
+      "gap_percent": 31.411670130091423,
+      "lower_bound": 2373.560519972236,
+      "main_and_preprocessing_wall_seconds": 608.5487687919522,
+      "master_iterations": 7,
+      "model_solve_count": 76,
+      "original_ac_balance_residual": 8.743358259432937e-10,
+      "original_ac_max_limit_violation": 8.215650382226158e-15,
+      "original_ac_objective": 3460.589467717273,
+      "original_ac_physical_status": "PASS",
+      "original_ac_solver_status": "COMPLETE",
+      "root_cut_attempts": 4,
+      "root_cut_cap_seconds": 30.0,
+      "root_cut_certificate_failures": 3,
+      "root_cut_enabled": true,
+      "root_cut_time_limits": 1,
+      "root_cut_work_seconds": 76.19120091595687,
+      "root_cuts_accepted": 0,
+      "root_only_oracles": 5,
+      "scenario_oracle_batch_wall_seconds": 248.73132220795378,
+      "scenario_oracle_calls": 7,
+      "spatial_nodes": 15,
+      "status": "PARTIAL_EXPLORATORY_ROOT_CUT_CAP_DIAGNOSTIC",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        1
+      ],
+      "total_wall_seconds_including_independent_ac": 616.3210906669847,
+      "unique_tap_vectors_evaluated": 7,
+      "upper_bound": 3460.5894683164993
+    },
+    "formal_cap5_1800s": {
+      "attempt_records": [],
+      "branching_oracles": 3,
+      "evidence_mode": "FORMAL_EFFECT",
+      "feasibility_no_good_cuts": 8,
+      "gap_percent": 28.379314412429718,
+      "lower_bound": 2373.6033799623037,
+      "main_and_preprocessing_wall_seconds": 1806.8271837920183,
+      "master_iterations": 13,
+      "model_solve_count": 100,
+      "original_ac_balance_residual": 2.3344969171061503e-11,
+      "original_ac_max_limit_violation": 5.908828981660008e-12,
+      "original_ac_objective": 3314.1310495338503,
+      "original_ac_physical_status": "PASS",
+      "original_ac_solver_status": "COMPLETE",
+      "root_cut_attempts": 5,
+      "root_cut_cap_seconds": 5.0,
+      "root_cut_certificate_failures": 0,
+      "root_cut_enabled": true,
+      "root_cut_time_limits": 5,
+      "root_cut_work_seconds": 94.25037879199954,
+      "root_cuts_accepted": 0,
+      "root_only_oracles": 9,
+      "scenario_oracle_batch_wall_seconds": 1019.9605561230564,
+      "scenario_oracle_calls": 13,
+      "spatial_nodes": 32,
+      "status": "PARTIAL_ROOT_FEASIBILITY_CUT_EFFECT",
+      "tap_vector": [
+        1,
+        -6,
+        5,
+        1
+      ],
+      "total_wall_seconds_including_independent_ac": 1819.0284649170353,
+      "unique_tap_vectors_evaluated": 13,
+      "upper_bound": 3314.1310509519067
+    },
+    "matched_no_root_600s": {
+      "attempt_records": [],
+      "branching_oracles": 2,
+      "evidence_mode": "EQUAL_TIME_NO_ROOT_BASELINE",
+      "feasibility_no_good_cuts": 5,
+      "gap_percent": 31.411398695677416,
+      "lower_bound": 2373.5699132029804,
+      "main_and_preprocessing_wall_seconds": 602.9760732499999,
+      "master_iterations": 7,
+      "model_solve_count": 72,
+      "original_ac_balance_residual": 8.743358259432937e-10,
+      "original_ac_max_limit_violation": 8.215650382226158e-15,
+      "original_ac_objective": 3460.589467717273,
+      "original_ac_physical_status": "PASS",
+      "original_ac_solver_status": "COMPLETE",
+      "root_cut_attempts": 0,
+      "root_cut_cap_seconds": 30.0,
+      "root_cut_certificate_failures": 0,
+      "root_cut_enabled": false,
+      "root_cut_time_limits": 0,
+      "root_cut_work_seconds": 0,
+      "root_cuts_accepted": 0,
+      "root_only_oracles": 5,
+      "scenario_oracle_batch_wall_seconds": 301.6047282500076,
+      "scenario_oracle_calls": 7,
+      "spatial_nodes": 13,
+      "status": "PASS_EQUAL_TIME_NO_ROOT_BASELINE",
+      "tap_vector": [
+        0,
+        -6,
+        6,
+        1
+      ],
+      "total_wall_seconds_including_independent_ac": 613.8677369580255,
+      "unique_tap_vectors_evaluated": 7,
+      "upper_bound": 3460.5894683164993
+    }
+  },
+  "schema_version": "case14_root_feasibility_cut_short_comparison_v1",
+  "status": "PARTIAL_ROOT_FEASIBILITY_CUT_NOT_EFFECTIVE"
+}
