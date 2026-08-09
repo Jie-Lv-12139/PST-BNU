@@ -44,6 +44,7 @@ from .matpower_luo_master import (
     DEFAULT_MAX_WALL_SECONDS,
     FactorizedMasterWorkspace,
     MatpowerMasterCut,
+    MatpowerMasterFeasibilityCut,
     MatpowerMasterSolution,
     master_lb_improved as _master_lb_improved,
     normalise_iteration_limit as _normalise_iteration_limit,
@@ -61,17 +62,20 @@ from .matpower_luo_support import (
     strict_luo_status as _strict_luo_status,
 )
 from .matpower_perspective import (
+    MatpowerPerspectiveFeasibilityCut,
     MatpowerPerspectiveOBBTPool,
     MatpowerPerspectiveRecourseCut,
     MatpowerPerspectiveRootFloor,
     PERSPECTIVE_SOLVER_RECOVERY_PROFILES,
     build_matpower_perspective_obbt_pool,
     build_matpower_perspective_root_floor,
+    solve_matpower_perspective_feasibility_cut,
     solve_matpower_perspective_recourse_cut,
 )
 from .matpower_perspective_solver import (
     PerspectiveSolverFailure,
     PerspectiveTimeLimit,
+    PerspectiveUserLimit,
 )
 from .matpower_spatial_bnb import solve_matpower_fixed_tap_spatial_bnb
 from .matpower_uncertainty import (
@@ -89,6 +93,10 @@ PARTITION_TRANSFER_MODES: tuple[PartitionTransferMode, ...] = (
     "full",
 )
 SELECTED_PERSPECTIVE_CUT_MAX_WALL_SECONDS = 10.0
+ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS = 5.0
+ROOT_FEASIBILITY_DUAL_ABSOLUTE_GAP_TOLERANCE = 1e-4
+ROOT_FEASIBILITY_DUAL_RELATIVE_GAP_TOLERANCE = 1e-6
+ROOT_FEASIBILITY_ANCHOR_MARGIN_TOLERANCE = 1e-7
 LEAF_CGLP_SELECTED_ABSOLUTE_TOLERANCE = 1e-4
 LEAF_CGLP_SELECTED_RELATIVE_TOLERANCE = 2e-6
 FINAL_MASTER_AC_RECOVERY_MAX_RESERVE_FRACTION = 0.25
@@ -145,6 +153,7 @@ class MatpowerLuoOracle:
     cycle_sdp_skipped_cycle_count: int = 0
     root_cycle_sdp_solver_error_count: int = 0
     root_cycle_sdp_skipped_cycle_count: int = 0
+    root_cycle_sdp_cuts: tuple[object, ...] = ()
 @dataclass(frozen=True)
 class MatpowerLuoIteration:
     iteration: int
@@ -160,6 +169,25 @@ class MatpowerLuoIteration:
     scenario_oracle_batch_wall_seconds: float = 0.0
     scenario_oracle_work_seconds: float = 0.0
     scenario_parallel_workers_effective: int = 1
+
+
+@dataclass(frozen=True)
+class MatpowerRootFeasibilityCutAttempt:
+    scenario_name: str
+    tap_vector: tuple[int, ...]
+    root_solver_status: str
+    status: str
+    failure_reason: str | None
+    wall_seconds: float
+    numerical_profile: str | None = None
+    primal_slack: float = float("inf")
+    dual_objective: float = float("-inf")
+    dual_objective_gap: float = float("inf")
+    dual_relative_gap: float = float("inf")
+    anchor_value: float = float("-inf")
+    cut: MatpowerMasterFeasibilityCut | None = None
+
+
 @dataclass(frozen=True)
 class MatpowerLuoResult:
     status: str
@@ -230,6 +258,21 @@ class MatpowerLuoResult:
     perspective_obbt_workers_requested: int = 1
     perspective_obbt_workers_effective: int = 1
     feasibility_no_good_cut_count: int = 0
+    root_feasibility_cut_enabled: bool = False
+    root_feasibility_cut_attempted_count: int = 0
+    root_feasibility_cut_count: int = 0
+    root_feasibility_cut_fallback_no_good_count: int = 0
+    root_feasibility_cut_solver_failure_count: int = 0
+    root_feasibility_cut_certificate_failure_count: int = 0
+    root_feasibility_cut_time_limit_count: int = 0
+    root_feasibility_cut_work_seconds: float = 0.0
+    root_feasibility_cut_max_dual_objective_gap: float = 0.0
+    root_feasibility_cut_max_dual_relative_gap: float = 0.0
+    root_feasibility_cut_min_anchor_margin: float = float("inf")
+    root_feasibility_cuts: tuple[MatpowerMasterFeasibilityCut, ...] = ()
+    root_feasibility_cut_attempts: tuple[
+        MatpowerRootFeasibilityCutAttempt, ...
+    ] = ()
     scenario_definition_kind: str = "uniform_scalar"
     scenario_set_fingerprint: str | None = None
     scenario_parallel_workers_requested: int = 1
@@ -989,6 +1032,7 @@ def solve_matpower_luo_decomposition(
     perspective_prepass_wall_fraction: float = 0.25,
     partition_reference_max_rounds: int = 0,
     partition_transfer_mode: PartitionTransferMode = "full",
+    use_root_perspective_feasibility_cuts: bool = False,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -1071,6 +1115,10 @@ def solve_matpower_luo_decomposition(
         raise ValueError("perspective prepass requires method B5 or M")
     if partition_round_limit and method != "M":
         raise ValueError("partition reference cuts require method M")
+    if use_root_perspective_feasibility_cuts and method not in {"B5", "M"}:
+        raise ValueError(
+            "root perspective feasibility cuts require method B5 or M"
+        )
     if (
         transfer_mode in {"pareto", "fractional"}
         and not partition_round_limit
@@ -1212,6 +1260,9 @@ def solve_matpower_luo_decomposition(
     repeated_master_point_count = 0
     selected_lower_bounds: dict[tuple[int, ...], float] = {}
     excluded_tap_vectors: list[tuple[int, ...]] = []
+    root_feasibility_cuts: list[MatpowerMasterFeasibilityCut] = []
+    root_feasibility_attempts: list[MatpowerRootFeasibilityCutAttempt] = []
+    root_feasibility_fallback_no_good_count = 0
     perspective_prepass_oracles: list[MatpowerLuoOracle] = []
     perspective_prepass_taps: list[tuple[int, ...]] = []
     perspective_prepass_deadline: float | None = None
@@ -1251,6 +1302,7 @@ def solve_matpower_luo_decomposition(
         study,
         cuts,
         global_floor,
+        feasibility_cuts=root_feasibility_cuts,
         excluded_tap_vectors=excluded_tap_vectors,
         workspace=master_workspace,
     )
@@ -1328,6 +1380,7 @@ def solve_matpower_luo_decomposition(
                     study,
                     cuts,
                     global_floor,
+                    feasibility_cuts=root_feasibility_cuts,
                     excluded_tap_vectors=excluded_tap_vectors,
                     workspace=master_workspace,
                 )
@@ -1442,6 +1495,7 @@ def solve_matpower_luo_decomposition(
                     study,
                     cuts,
                     global_floor,
+                    feasibility_cuts=root_feasibility_cuts,
                     excluded_tap_vectors=excluded_tap_vectors,
                     workspace=master_workspace,
                 )
@@ -1524,11 +1578,50 @@ def solve_matpower_luo_decomposition(
         scenario_upper = tuple(oracle.upper_bound for oracle in scenario_oracles)
         evaluated += (selected_tap,)
         if any(oracle.ac_status == "INFEASIBLE" for oracle in scenario_oracles):
-            excluded_tap_vectors += (selected_tap,)
+            accepted_feasibility_cuts: list[
+                MatpowerMasterFeasibilityCut
+            ] = []
+            if use_root_perspective_feasibility_cuts:
+                for context, oracle in zip(contexts, scenario_oracles):
+                    if (
+                        oracle.ac_status != "INFEASIBLE"
+                        or oracle.root_node is None
+                        or oracle.root_node.solver_status
+                        not in CERTIFIED_INFEASIBLE_STATUSES
+                        or context.perspective is None
+                    ):
+                        continue
+                    remaining = (
+                        None
+                        if deadline is None
+                        else deadline - time.perf_counter()
+                    )
+                    attempt = _solve_root_perspective_feasibility_cut(
+                        context,
+                        oracle,
+                        selected_tap,
+                        remaining_wall_seconds=remaining,
+                    )
+                    root_feasibility_attempts.append(attempt)
+                    if attempt.cut is not None:
+                        accepted_feasibility_cuts.append(attempt.cut)
+            if accepted_feasibility_cuts:
+                root_feasibility_cuts.extend(accepted_feasibility_cuts)
+                generated_feasibility_source = (
+                    "luo_root_perspective_feasibility_cut"
+                )
+            else:
+                excluded_tap_vectors += (selected_tap,)
+                if use_root_perspective_feasibility_cuts:
+                    root_feasibility_fallback_no_good_count += 1
+                generated_feasibility_source = (
+                    "luo_ac_infeasibility_no_good"
+                )
             updated_master = solve_factorized_master(
                 study,
                 cuts,
                 global_floor,
+                feasibility_cuts=root_feasibility_cuts,
                 excluded_tap_vectors=excluded_tap_vectors,
                 workspace=master_workspace,
             )
@@ -1548,7 +1641,7 @@ def solve_matpower_luo_decomposition(
                     scenario_upper_bounds=scenario_upper,
                     lower_cut_probabilities=(),
                     upper_bound_probabilities=(),
-                    generated_cut_source="luo_ac_infeasibility_no_good",
+                    generated_cut_source=generated_feasibility_source,
                     scenario_oracle_batch_wall_seconds=(
                         oracle_batch.wall_seconds
                     ),
@@ -1782,6 +1875,7 @@ def solve_matpower_luo_decomposition(
             study,
             cuts,
             global_floor,
+            feasibility_cuts=root_feasibility_cuts,
             excluded_tap_vectors=excluded_tap_vectors,
             workspace=master_workspace,
         )
@@ -2143,10 +2237,15 @@ def solve_matpower_luo_decomposition(
     ):
         branching_certificate_status = "PARTIAL"
     assert all(len(cut.coefficients) == layout.width for cut in cuts)
+    assert all(
+        len(cut.coefficients) == layout.width
+        for cut in root_feasibility_cuts
+    )
     final_master = solve_factorized_master(
         study,
         cuts,
         global_floor,
+        feasibility_cuts=root_feasibility_cuts,
         excluded_tap_vectors=excluded_tap_vectors,
         workspace=master_workspace,
     )
@@ -2382,6 +2481,45 @@ def solve_matpower_luo_decomposition(
             for context in contexts
         ),
         feasibility_no_good_cut_count=len(excluded_tap_vectors),
+        root_feasibility_cut_enabled=(
+            use_root_perspective_feasibility_cuts
+        ),
+        root_feasibility_cut_attempted_count=len(
+            root_feasibility_attempts
+        ),
+        root_feasibility_cut_count=len(root_feasibility_cuts),
+        root_feasibility_cut_fallback_no_good_count=(
+            root_feasibility_fallback_no_good_count
+        ),
+        root_feasibility_cut_solver_failure_count=sum(
+            attempt.status == "SOLVER_FAILURE"
+            for attempt in root_feasibility_attempts
+        ),
+        root_feasibility_cut_certificate_failure_count=sum(
+            attempt.status == "CERTIFICATE_FAILURE"
+            for attempt in root_feasibility_attempts
+        ),
+        root_feasibility_cut_time_limit_count=sum(
+            attempt.status in {"TIME_LIMIT", "WALL_TIME_LIMIT"}
+            for attempt in root_feasibility_attempts
+        ),
+        root_feasibility_cut_work_seconds=sum(
+            attempt.wall_seconds for attempt in root_feasibility_attempts
+        ),
+        root_feasibility_cut_max_dual_objective_gap=max(
+            (cut.dual_objective_gap for cut in root_feasibility_cuts),
+            default=0.0,
+        ),
+        root_feasibility_cut_max_dual_relative_gap=max(
+            (cut.dual_relative_gap for cut in root_feasibility_cuts),
+            default=0.0,
+        ),
+        root_feasibility_cut_min_anchor_margin=min(
+            (cut.anchor_margin for cut in root_feasibility_cuts),
+            default=float("inf"),
+        ),
+        root_feasibility_cuts=tuple(root_feasibility_cuts),
+        root_feasibility_cut_attempts=tuple(root_feasibility_attempts),
         scenario_definition_kind=resolved_scenarios.definition_kind,
         scenario_set_fingerprint=(
             resolved_scenarios.scenario_set_fingerprint
@@ -4870,6 +5008,229 @@ def _solve_selected_perspective_cut(
     return None, last_status, time.perf_counter() - cut_start
 
 
+def _solve_root_perspective_feasibility_cut(
+    context,
+    oracle,
+    tap_vector,
+    *,
+    remaining_wall_seconds,
+) -> MatpowerRootFeasibilityCutAttempt:
+    """Build a globally valid selector cut from an infeasible root SOCP."""
+
+    start = time.perf_counter()
+    root_status = (
+        oracle.root_node.solver_status
+        if oracle.root_node is not None else "MISSING"
+    )
+    tap = context.study.validate_tap_vector(tap_vector)
+    if (
+        remaining_wall_seconds is not None
+        and remaining_wall_seconds <= 0.0
+    ):
+        return MatpowerRootFeasibilityCutAttempt(
+            scenario_name=context.name,
+            tap_vector=tap,
+            root_solver_status=root_status,
+            status="WALL_TIME_LIMIT",
+            failure_reason="main_loop_wall_time_limit",
+            wall_seconds=0.0,
+        )
+    cut_limit = (
+        ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS
+        if remaining_wall_seconds is None
+        else min(
+            ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS,
+            remaining_wall_seconds,
+        )
+    )
+    deadline = start + cut_limit
+    y = context.study.selector_layout.encode(tap)
+    pobbt_cuts: tuple[ParametricOBBTCut, ...] = (
+        context.pobbt.cuts if context.pobbt is not None else ()
+    )
+    last_status = "SOLVER_FAILURE"
+    last_reason = "solver_failure"
+    last_candidate: MatpowerPerspectiveFeasibilityCut | None = None
+    for numerical_profile in PERSPECTIVE_SOLVER_RECOVERY_PROFILES:
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0.0:
+            return _root_feasibility_attempt_from_candidate(
+                context,
+                tap,
+                root_status,
+                "TIME_LIMIT",
+                "root_feasibility_cut_wall_time_limit",
+                start,
+                last_candidate,
+                y,
+            )
+        try:
+            candidate = solve_matpower_perspective_feasibility_cut(
+                context.study,
+                y,
+                bounds=build_matpower_root_bounds(context.study),
+                parametric_obbt_cuts=pobbt_cuts,
+                # SDP support rows are globally PSD-valid. Root McCormick rows
+                # may depend on fixed-tap OBBT bounds and are not transferred.
+                cycle_sdp_cuts=oracle.root_cycle_sdp_cuts,
+                time_limit_seconds=remaining,
+                numerical_profile=numerical_profile,
+            )
+        except PerspectiveTimeLimit:
+            return _root_feasibility_attempt_from_candidate(
+                context,
+                tap,
+                root_status,
+                "TIME_LIMIT",
+                "perspective_solver_time_limit",
+                start,
+                last_candidate,
+                y,
+            )
+        except PerspectiveUserLimit:
+            last_status = "SOLVER_FAILURE"
+            last_reason = "perspective_solver_user_limit"
+            continue
+        except PerspectiveSolverFailure:
+            last_status = "SOLVER_FAILURE"
+            last_reason = "perspective_solver_failure"
+            continue
+        last_candidate = candidate
+        failure_reason = _root_feasibility_cut_failure_reason(
+            context.study,
+            root_status,
+            candidate,
+            y,
+        )
+        if failure_reason is None:
+            anchor_value = candidate.value(y)
+            master_cut = MatpowerMasterFeasibilityCut(
+                coefficients=tuple(candidate.coefficients),
+                constant=float(candidate.constant),
+                source="luo_root_perspective_feasibility_cut",
+                selected_tap_vector=tap,
+                scenario_name=context.name,
+                primal_slack=float(candidate.primal_slack),
+                dual_objective=float(candidate.dual_objective),
+                dual_objective_gap=float(candidate.dual_objective_gap),
+                dual_relative_gap=float(candidate.dual_relative_gap),
+                anchor_margin=float(anchor_value),
+                numerical_profile=candidate.numerical_profile,
+            )
+            return MatpowerRootFeasibilityCutAttempt(
+                scenario_name=context.name,
+                tap_vector=tap,
+                root_solver_status=root_status,
+                status="PASS",
+                failure_reason=None,
+                wall_seconds=time.perf_counter() - start,
+                numerical_profile=candidate.numerical_profile,
+                primal_slack=float(candidate.primal_slack),
+                dual_objective=float(candidate.dual_objective),
+                dual_objective_gap=float(candidate.dual_objective_gap),
+                dual_relative_gap=float(candidate.dual_relative_gap),
+                anchor_value=float(anchor_value),
+                cut=master_cut,
+            )
+        last_status = "CERTIFICATE_FAILURE"
+        last_reason = failure_reason
+    return _root_feasibility_attempt_from_candidate(
+        context,
+        tap,
+        root_status,
+        last_status,
+        last_reason,
+        start,
+        last_candidate,
+        y,
+    )
+
+
+def _root_feasibility_attempt_from_candidate(
+    context,
+    tap_vector,
+    root_status,
+    status,
+    failure_reason,
+    start,
+    candidate,
+    y,
+) -> MatpowerRootFeasibilityCutAttempt:
+    return MatpowerRootFeasibilityCutAttempt(
+        scenario_name=context.name,
+        tap_vector=tap_vector,
+        root_solver_status=root_status,
+        status=status,
+        failure_reason=failure_reason,
+        wall_seconds=time.perf_counter() - start,
+        numerical_profile=(
+            candidate.numerical_profile if candidate is not None else None
+        ),
+        primal_slack=(
+            float(candidate.primal_slack)
+            if candidate is not None else float("inf")
+        ),
+        dual_objective=(
+            float(candidate.dual_objective)
+            if candidate is not None else float("-inf")
+        ),
+        dual_objective_gap=(
+            float(candidate.dual_objective_gap)
+            if candidate is not None else float("inf")
+        ),
+        dual_relative_gap=(
+            float(candidate.dual_relative_gap)
+            if candidate is not None else float("inf")
+        ),
+        anchor_value=(
+            float(candidate.value(y))
+            if candidate is not None else float("-inf")
+        ),
+    )
+
+
+def _root_feasibility_cut_failure_reason(
+    study,
+    root_solver_status,
+    cut,
+    anchor,
+) -> str | None:
+    if root_solver_status not in CERTIFIED_INFEASIBLE_STATUSES:
+        return "root_not_certified_infeasible"
+    if cut.solver_status not in SOLVED_STATUSES:
+        return "solver_status"
+    if len(cut.coefficients) != study.selector_layout.width:
+        return "selector_width"
+    if tuple(cut.anchor) != tuple(float(value) for value in anchor):
+        return "anchor_mismatch"
+    anchor_value = cut.value(anchor)
+    if (
+        not math.isfinite(cut.constant)
+        or any(not math.isfinite(value) for value in cut.coefficients)
+        or not math.isfinite(cut.primal_slack)
+        or not math.isfinite(cut.dual_objective)
+        or not math.isfinite(cut.dual_objective_gap)
+        or not math.isfinite(cut.dual_relative_gap)
+        or not math.isfinite(anchor_value)
+    ):
+        return "nonfinite_certificate"
+    if not (
+        cut.dual_objective_gap
+        <= ROOT_FEASIBILITY_DUAL_ABSOLUTE_GAP_TOLERANCE
+        or cut.dual_relative_gap
+        <= ROOT_FEASIBILITY_DUAL_RELATIVE_GAP_TOLERANCE
+    ):
+        return "dual_objective_gap"
+    if anchor_value > cut.primal_slack + 1e-6 * max(
+        1.0,
+        abs(cut.primal_slack),
+    ):
+        return "anchor_dual_dominance"
+    if anchor_value <= ROOT_FEASIBILITY_ANCHOR_MARGIN_TOLERANCE:
+        return "anchor_not_excluded"
+    return None
+
+
 def _solve_perspective_only_oracle(
     context,
     tap_vector,
@@ -5083,6 +5444,10 @@ def _solve_oracle(
         selected_cut = None
         selected_cut_status = "INFEASIBLE"
         leaf_status = "INFEASIBLE"
+    root_leaf = next(
+        (leaf for leaf in spatial.leaves if leaf.depth == 0),
+        None,
+    )
     return _oracle_record(
         context,
         tap_vector,
@@ -5138,6 +5503,9 @@ def _solve_oracle(
         ),
         root_cycle_sdp_skipped_cycle_count=getattr(
             spatial, "root_cycle_sdp_skipped_cycle_count", 0
+        ),
+        root_cycle_sdp_cuts=(
+            () if root_leaf is None else root_leaf.cycle_sdp_cuts
         ),
         root_phase_wall_seconds=getattr(
             spatial, "root_phase_wall_seconds", 0.0
@@ -5355,6 +5723,7 @@ def _oracle_record(
     cycle_sdp_skipped_cycle_count=0,
     root_cycle_sdp_solver_error_count=0,
     root_cycle_sdp_skipped_cycle_count=0,
+    root_cycle_sdp_cuts=(),
     selected_perspective_cut=None,
     selected_perspective_cut_status="NOT_ATTEMPTED",
     selected_perspective_cut_wall_seconds=0.0,
@@ -5428,6 +5797,7 @@ def _oracle_record(
         cycle_sdp_skipped_cycle_count=cycle_sdp_skipped_cycle_count,
         root_cycle_sdp_solver_error_count=root_cycle_sdp_solver_error_count,
         root_cycle_sdp_skipped_cycle_count=root_cycle_sdp_skipped_cycle_count,
+        root_cycle_sdp_cuts=tuple(root_cycle_sdp_cuts),
         root_phase_wall_seconds=root_phase_wall_seconds,
         branch_phase_wall_seconds=branch_phase_wall_seconds,
         continuation_wall_fraction=continuation_wall_fraction,

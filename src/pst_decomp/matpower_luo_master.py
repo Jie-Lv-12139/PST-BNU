@@ -41,6 +41,34 @@ class MatpowerMasterCut:
 
 
 @dataclass(frozen=True)
+class MatpowerMasterFeasibilityCut:
+    """Globally valid selector-space feasibility condition ``phi(y) <= 0``."""
+
+    coefficients: tuple[float, ...]
+    constant: float
+    source: str
+    selected_tap_vector: tuple[int, ...]
+    scenario_name: str
+    primal_slack: float
+    dual_objective: float
+    dual_objective_gap: float
+    dual_relative_gap: float
+    anchor_margin: float
+    numerical_profile: str
+
+    def value(self, y: Sequence[int | float]) -> float:
+        if len(y) != len(self.coefficients):
+            raise ValueError("master feasibility cut y width mismatch")
+        return float(
+            self.constant
+            + sum(
+                coefficient * float(value)
+                for coefficient, value in zip(self.coefficients, y)
+            )
+        )
+
+
+@dataclass(frozen=True)
 class MatpowerMasterSolution:
     status: str
     selected_tap_vector: tuple[int, ...]
@@ -85,6 +113,7 @@ class FactorizedMasterWorkspace:
             )
         self._tie_objective = _additive_tie_objective(self.layout)
         self._cuts: list[MatpowerMasterCut] = []
+        self._feasibility_cuts: list[MatpowerMasterFeasibilityCut] = []
         self._excluded: list[tuple[int, ...]] = []
         self._excluded_set: set[tuple[int, ...]] = set()
         self.model_build_count = 1
@@ -100,13 +129,19 @@ class FactorizedMasterWorkspace:
     def excluded_tap_count(self) -> int:
         return len(self._excluded)
 
+    @property
+    def feasibility_cut_count(self) -> int:
+        return len(self._feasibility_cuts)
+
     def solve(
         self,
         cuts: Sequence[MatpowerMasterCut],
         *,
+        feasibility_cuts: Sequence[MatpowerMasterFeasibilityCut] = (),
         excluded_tap_vectors: Sequence[Sequence[int]] = (),
     ) -> MatpowerMasterSolution:
         self._append_new_cuts(cuts)
+        self._append_new_feasibility_cuts(feasibility_cuts)
         self._append_new_exclusions(excluded_tap_vectors)
         self.logical_solve_count += 1
         self._set_primary_objective()
@@ -132,6 +167,7 @@ class FactorizedMasterWorkspace:
         solution = _master_solution_from_values(
             self.study,
             self._cuts,
+            self._feasibility_cuts,
             self.global_floor,
             values,
         )
@@ -156,6 +192,33 @@ class FactorizedMasterWorkspace:
                 >= float(cut.constant)
             )
             self._cuts.append(cut)
+
+    def _append_new_feasibility_cuts(
+        self,
+        cuts: Sequence[MatpowerMasterFeasibilityCut],
+    ) -> None:
+        if len(cuts) < len(self._feasibility_cuts):
+            raise ValueError(
+                "persistent master feasibility cuts must be append-only"
+            )
+        for index, prior in enumerate(self._feasibility_cuts):
+            if cuts[index] != prior:
+                raise ValueError(
+                    "persistent master feasibility cuts must be append-only"
+                )
+        for cut in cuts[len(self._feasibility_cuts):]:
+            if len(cut.coefficients) != self.layout.width:
+                raise ValueError(
+                    "master feasibility cut width must match the selector layout"
+                )
+            self._model.addConstr(
+                self._model.qsum(
+                    float(coefficient) * self._y[index]
+                    for index, coefficient in enumerate(cut.coefficients)
+                )
+                <= -float(cut.constant)
+            )
+            self._feasibility_cuts.append(cut)
 
     def _append_new_exclusions(
         self,
@@ -197,6 +260,8 @@ class FactorizedMasterWorkspace:
         if self._last_tap is None or self._last_tap in self._excluded_set:
             return
         y = self.layout.encode(self._last_tap)
+        if any(cut.value(y) > 1e-9 for cut in self._feasibility_cuts):
+            return
         eta = max(
             self.global_floor,
             max((cut.value(y) for cut in self._cuts), default=self.global_floor),
@@ -268,6 +333,7 @@ def solve_factorized_master(
     cuts: Sequence[MatpowerMasterCut],
     global_floor: float,
     *,
+    feasibility_cuts: Sequence[MatpowerMasterFeasibilityCut] = (),
     excluded_tap_vectors: Sequence[Sequence[int]] = (),
     workspace: FactorizedMasterWorkspace | None = None,
 ) -> MatpowerMasterSolution:
@@ -278,15 +344,24 @@ def solve_factorized_master(
             raise ValueError("persistent master workspace floor mismatch")
         return workspace.solve(
             cuts,
+            feasibility_cuts=feasibility_cuts,
             excluded_tap_vectors=excluded_tap_vectors,
         )
     layout = study.selector_layout
     master_cuts = tuple(cuts)
+    master_feasibility_cuts = tuple(feasibility_cuts)
     floor = float(global_floor)
     if not math.isfinite(floor):
         raise ValueError("master global floor must be finite")
     if any(len(cut.coefficients) != layout.width for cut in master_cuts):
         raise ValueError("master cut width must match the selector layout")
+    if any(
+        len(cut.coefficients) != layout.width
+        for cut in master_feasibility_cuts
+    ):
+        raise ValueError(
+            "master feasibility cut width must match the selector layout"
+        )
     excluded = tuple(
         study.validate_tap_vector(tap_vector)
         for tap_vector in excluded_tap_vectors
@@ -313,6 +388,10 @@ def solve_factorized_master(
         rows.append([-value for value in cut.coefficients] + [1.0])
         lower.append(cut.constant)
         upper.append(inf)
+    for cut in master_feasibility_cuts:
+        rows.append([float(value) for value in cut.coefficients] + [0.0])
+        lower.append(-inf)
+        upper.append(-float(cut.constant))
     for tap_vector in excluded:
         encoded = layout.encode(tap_vector)
         rows.append([float(value) for value in encoded] + [0.0])
@@ -359,6 +438,7 @@ def solve_factorized_master(
     return _master_solution_from_values(
         study,
         master_cuts,
+        master_feasibility_cuts,
         floor,
         values,
     )
@@ -381,6 +461,7 @@ def _infeasible_master_solution(study) -> MatpowerMasterSolution:
 def _master_solution_from_values(
     study,
     cuts: Sequence[MatpowerMasterCut],
+    feasibility_cuts: Sequence[MatpowerMasterFeasibilityCut],
     floor: float,
     values,
 ) -> MatpowerMasterSolution:
@@ -390,6 +471,8 @@ def _master_solution_from_values(
         tolerance=MASTER_SELECTOR_DECODE_TOLERANCE,
     )
     y = layout.encode(selected_tap)
+    if any(cut.value(y) > 1e-7 for cut in feasibility_cuts):
+        raise RuntimeError("master returned a selector violating a feasibility cut")
     eta = max(floor, max((cut.value(y) for cut in cuts), default=floor))
     slacks = [eta - cut.value(y) for cut in cuts]
     return MatpowerMasterSolution(

@@ -16,6 +16,7 @@ from pst_decomp.matpower_luo import (
     FactorizedMasterWorkspace,
     MatpowerLuoOracle,
     MatpowerMasterCut,
+    MatpowerMasterFeasibilityCut,
     MatpowerMasterSolution,
     solve_factorized_master,
     solve_matpower_luo_decomposition,
@@ -30,7 +31,10 @@ from pst_decomp.matpower_network import (
     PSTDevice,
     PSTSelectorLayout,
 )
-from pst_decomp.matpower_perspective import MatpowerPerspectiveRecourseCut
+from pst_decomp.matpower_perspective import (
+    MatpowerPerspectiveFeasibilityCut,
+    MatpowerPerspectiveRecourseCut,
+)
 from pst_decomp.matpower_uncertainty import (
     build_load_scenario_set_from_bus_factors,
 )
@@ -73,6 +77,28 @@ def make_master_cut(
         max_cglp_certificate_residual=0.0,
         raw_dual_row_count=0,
         missing_dual_row_count=0,
+    )
+
+
+def make_master_feasibility_cut(
+    coefficients,
+    constant,
+    *,
+    tap=(0,),
+    scenario="test",
+) -> MatpowerMasterFeasibilityCut:
+    return MatpowerMasterFeasibilityCut(
+        coefficients=tuple(coefficients),
+        constant=float(constant),
+        source="test_root_feasibility_cut",
+        selected_tap_vector=tuple(tap),
+        scenario_name=scenario,
+        primal_slack=1.0,
+        dual_objective=1.0,
+        dual_objective_gap=0.0,
+        dual_relative_gap=0.0,
+        anchor_margin=1.0,
+        numerical_profile="default",
     )
 
 
@@ -1533,6 +1559,35 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(workspace.cut_count, 3)
         self.assertEqual(workspace.excluded_tap_count, 1)
 
+    def test_factorized_master_installs_selector_feasibility_cuts(self):
+        study = build_two_pst_case5_study()
+        layout = study.selector_layout
+        zero_first_device = make_master_feasibility_cut(
+            (0.0, 1.0, 0.0, 0.0, 0.0, 0.0),
+            0.0,
+            tap=(0, 0),
+        )
+        workspace = FactorizedMasterWorkspace(study, -100.0)
+
+        stateless = solve_factorized_master(
+            study,
+            (make_master_cut((0.0,) * layout.width, 4.0),),
+            -100.0,
+            feasibility_cuts=(zero_first_device,),
+        )
+        persistent = solve_factorized_master(
+            study,
+            (make_master_cut((0.0,) * layout.width, 4.0),),
+            -100.0,
+            feasibility_cuts=(zero_first_device,),
+            workspace=workspace,
+        )
+
+        self.assertEqual(stateless.selected_tap_vector, persistent.selected_tap_vector)
+        self.assertNotEqual(stateless.selected_tap_vector[0], 0)
+        self.assertLessEqual(zero_first_device.value(stateless.y), 0.0)
+        self.assertEqual(workspace.feasibility_cut_count, 1)
+
     def test_persistent_master_rejects_nonappend_mutation(self):
         study = build_two_pst_case5_study()
         layout = study.selector_layout
@@ -2037,6 +2092,195 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         )
         self.assertEqual(result.cglp_cut_count, 1)
         self.assertEqual(result.status, "PASS")
+
+    def test_root_feasibility_cut_replaces_no_good_when_certified(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        layout = study.selector_layout
+        template = replace(make_mock_zero_gap_oracle(100.0), method="M")
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=SimpleNamespace(local_copy_count=0, anchor_count=0),
+            pobbt=None,
+        )
+        selected_taps = []
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            tap = tuple(tap_vector)
+            selected_taps.append(tap)
+            if tap == (0,):
+                return replace(
+                    template,
+                    tap_vector=tap,
+                    upper_bound=math.inf,
+                    ac_status="INFEASIBLE",
+                    root_node=SimpleNamespace(solver_status="infeasible"),
+                )
+            return replace(template, tap_vector=tap)
+
+        feasibility_cut = make_master_feasibility_cut(
+            (0.0, 1.0, 0.0),
+            0.0,
+            tap=(0,),
+            scenario="load_0_1",
+        )
+        attempt = matpower_luo.MatpowerRootFeasibilityCutAttempt(
+            scenario_name="load_0_1",
+            tap_vector=(0,),
+            root_solver_status="infeasible",
+            status="PASS",
+            failure_reason=None,
+            wall_seconds=0.01,
+            numerical_profile="default",
+            primal_slack=1.0,
+            dual_objective=1.0,
+            dual_objective_gap=0.0,
+            dual_relative_gap=0.0,
+            anchor_value=1.0,
+            cut=feasibility_cut,
+        )
+        with (
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "_initial_master_cuts",
+                return_value=(0.0, ()),
+            ),
+            patch.object(matpower_luo, "_solve_oracle", side_effect=solve_oracle),
+            patch.object(
+                matpower_luo,
+                "_solve_root_perspective_feasibility_cut",
+                return_value=attempt,
+            ),
+            patch.object(
+                matpower_luo,
+                "_build_scenario_cglp_cut",
+                return_value=make_mock_zero_gap_cglp(layout.width, 100.0),
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                use_root_perspective_feasibility_cuts=True,
+                require_branching_certificate=False,
+                relative_gap_tolerance=0.0,
+                max_iterations=3,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(selected_taps[0], (0,))
+        self.assertNotEqual(selected_taps[1], (0,))
+        self.assertEqual(result.root_feasibility_cut_count, 1)
+        self.assertEqual(result.feasibility_no_good_cut_count, 0)
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_root_perspective_feasibility_cut",
+        )
+
+    def test_root_feasibility_certificate_failure_falls_back_to_no_good(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        template = replace(make_mock_zero_gap_oracle(100.0), method="M")
+        context = SimpleNamespace(
+            name="load_0_1",
+            load_multiplier=1.0,
+            study=study,
+            floor=0.0,
+            perspective=SimpleNamespace(local_copy_count=0, anchor_count=0),
+            pobbt=None,
+        )
+
+        def solve_oracle(_context, tap_vector, *_args, **_kwargs):
+            tap = tuple(tap_vector)
+            return replace(
+                template,
+                tap_vector=tap,
+                upper_bound=math.inf,
+                ac_status="INFEASIBLE",
+                root_node=SimpleNamespace(solver_status="infeasible"),
+            )
+
+        failed_attempt = matpower_luo.MatpowerRootFeasibilityCutAttempt(
+            scenario_name="load_0_1",
+            tap_vector=(0,),
+            root_solver_status="infeasible",
+            status="CERTIFICATE_FAILURE",
+            failure_reason="anchor_not_excluded",
+            wall_seconds=0.01,
+        )
+        with (
+            patch.object(
+                matpower_luo,
+                "_build_scenario_contexts",
+                return_value=(context,),
+            ),
+            patch.object(
+                matpower_luo,
+                "_initial_master_cuts",
+                return_value=(0.0, ()),
+            ),
+            patch.object(matpower_luo, "_solve_oracle", side_effect=solve_oracle),
+            patch.object(
+                matpower_luo,
+                "_solve_root_perspective_feasibility_cut",
+                return_value=failed_attempt,
+            ),
+        ):
+            result = solve_matpower_luo_decomposition(
+                study,
+                method="M",
+                use_root_perspective_feasibility_cuts=True,
+                require_branching_certificate=False,
+                max_iterations=1,
+                max_wall_seconds=None,
+            )
+
+        self.assertEqual(result.root_feasibility_cut_count, 0)
+        self.assertEqual(result.root_feasibility_cut_certificate_failure_count, 1)
+        self.assertEqual(result.root_feasibility_cut_fallback_no_good_count, 1)
+        self.assertEqual(result.feasibility_no_good_cut_count, 1)
+        self.assertEqual(
+            result.iterations[0].generated_cut_source,
+            "luo_ac_infeasibility_no_good",
+        )
+
+    def test_root_feasibility_certificate_audit_requires_anchor_exclusion(self):
+        study = build_case5_study(taps=(-1, 0, 1))
+        anchor = tuple(float(value) for value in study.selector_layout.encode((0,)))
+        accepted = MatpowerPerspectiveFeasibilityCut(
+            coefficients=(0.0, 1.0, 0.0),
+            constant=0.0,
+            anchor=anchor,
+            primal_slack=1.0,
+            dual_objective=1.0,
+            dual_objective_gap=0.0,
+            solver_status="optimal",
+            softened_constraint_count=1,
+        )
+        rejected = replace(accepted, coefficients=(0.0, 0.0, 0.0))
+
+        self.assertIsNone(
+            matpower_luo._root_feasibility_cut_failure_reason(
+                study,
+                "infeasible",
+                accepted,
+                anchor,
+            )
+        )
+        self.assertEqual(
+            matpower_luo._root_feasibility_cut_failure_reason(
+                study,
+                "infeasible",
+                rejected,
+                anchor,
+            ),
+            "anchor_not_excluded",
+        )
 
     def test_zero_nominal_scenario_is_inactive_when_tv_radius_is_zero(self):
         study = build_case5_study(taps=(-1, 0, 1))

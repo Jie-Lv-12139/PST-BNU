@@ -290,6 +290,19 @@ class PGLibPublicationComparatorRow:
     leaf_feasibility_cut_max_dual_objective_gap: float | None = None
     leaf_feasibility_cut_max_dual_relative_gap: float | None = None
     leaf_feasibility_cut_min_anchor_margin: float | None = None
+    root_feasibility_cut_enabled: bool = False
+    root_feasibility_cut_attempts: int = 0
+    root_feasibility_cuts: int = 0
+    root_feasibility_cut_fallback_no_goods: int = 0
+    root_feasibility_cut_solver_failures: int = 0
+    root_feasibility_cut_certificate_failures: int = 0
+    root_feasibility_cut_time_limits: int = 0
+    root_feasibility_cut_work_seconds: float = 0.0
+    root_feasibility_cut_max_dual_objective_gap: float | None = None
+    root_feasibility_cut_max_dual_relative_gap: float | None = None
+    root_feasibility_cut_min_anchor_margin: float | None = None
+    root_feasibility_cut_records: tuple[object, ...] = ()
+    root_feasibility_cut_failure_reasons: tuple[str, ...] = ()
     partition_transfer_mode: str = "not_applicable"
     partition_reference_distinct_taps: int = 0
     full_oracle_and_reference_distinct_taps: int = 0
@@ -570,6 +583,7 @@ def run_pglib_publication_benchmark(
     perspective_prepass_wall_fraction: float = 0.25,
     partition_reference_max_rounds: int = 0,
     partition_transfer_mode: str = "full",
+    use_root_perspective_feasibility_cuts: bool = False,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -1068,6 +1082,7 @@ def run_pglib_publication_benchmark(
             perspective_prepass_wall_fraction,
             partition_reference_max_rounds,
             partition_transfer_mode,
+            use_root_perspective_feasibility_cuts,
             use_leaf_parametric_cuts,
             leaf_parametric_wall_fraction,
             leaf_artificial_penalty,
@@ -1412,6 +1427,7 @@ def _run_method(
     perspective_prepass_wall_fraction=0.25,
     partition_reference_max_rounds=0,
     partition_transfer_mode="full",
+    use_root_perspective_feasibility_cuts=False,
     use_leaf_parametric_cuts=False,
     leaf_parametric_wall_fraction=0.4,
     leaf_artificial_penalty=1e6,
@@ -1584,6 +1600,10 @@ def _run_method(
         ),
         "partition_transfer_mode": (
             partition_transfer_mode if method == "M" else "full"
+        ),
+        "use_root_perspective_feasibility_cuts": (
+            use_root_perspective_feasibility_cuts
+            and method in {"B5", "M"}
         ),
         "use_leaf_parametric_cuts": (
             use_leaf_parametric_cuts and method in {"B5", "M"}
@@ -1975,6 +1995,7 @@ def _luo_row(result: MatpowerLuoResult):
                 0,
             )
             + getattr(result, "partition_reference_leaf_solve_count", 0)
+            + getattr(result, "root_feasibility_cut_attempted_count", 0)
         ),
         spatial_nodes=result.spatial_node_count,
         main_loop_spatial_nodes=result.main_loop_spatial_nodes,
@@ -2245,6 +2266,27 @@ def _luo_row(result: MatpowerLuoResult):
                 "leaf_hard_recourse_strengthening_refinement_solver_failure_count",
                 0,
             )
+            else ()
+        ) + (
+            (
+                (
+                    "root_feasibility_cut_attempt",
+                    getattr(result, "root_feasibility_cut_attempted_count", 0),
+                ),
+                (
+                    "root_feasibility_cut",
+                    getattr(result, "root_feasibility_cut_count", 0),
+                ),
+                (
+                    "root_feasibility_cut_fallback_no_good",
+                    getattr(
+                        result,
+                        "root_feasibility_cut_fallback_no_good_count",
+                        0,
+                    ),
+                ),
+            )
+            if getattr(result, "root_feasibility_cut_enabled", False)
             else ()
         ) + (
             (("feasibility_no_good", result.feasibility_no_good_cut_count),)
@@ -2593,6 +2635,73 @@ def _luo_row(result: MatpowerLuoResult):
             result,
             "leaf_feasibility_cut_min_anchor_margin",
             None,
+        ),
+        root_feasibility_cut_enabled=getattr(
+            result,
+            "root_feasibility_cut_enabled",
+            False,
+        ),
+        root_feasibility_cut_attempts=getattr(
+            result,
+            "root_feasibility_cut_attempted_count",
+            0,
+        ),
+        root_feasibility_cuts=getattr(
+            result,
+            "root_feasibility_cut_count",
+            0,
+        ),
+        root_feasibility_cut_fallback_no_goods=getattr(
+            result,
+            "root_feasibility_cut_fallback_no_good_count",
+            0,
+        ),
+        root_feasibility_cut_solver_failures=getattr(
+            result,
+            "root_feasibility_cut_solver_failure_count",
+            0,
+        ),
+        root_feasibility_cut_certificate_failures=getattr(
+            result,
+            "root_feasibility_cut_certificate_failure_count",
+            0,
+        ),
+        root_feasibility_cut_time_limits=getattr(
+            result,
+            "root_feasibility_cut_time_limit_count",
+            0,
+        ),
+        root_feasibility_cut_work_seconds=getattr(
+            result,
+            "root_feasibility_cut_work_seconds",
+            0.0,
+        ),
+        root_feasibility_cut_max_dual_objective_gap=getattr(
+            result,
+            "root_feasibility_cut_max_dual_objective_gap",
+            None,
+        ),
+        root_feasibility_cut_max_dual_relative_gap=getattr(
+            result,
+            "root_feasibility_cut_max_dual_relative_gap",
+            None,
+        ),
+        root_feasibility_cut_min_anchor_margin=getattr(
+            result,
+            "root_feasibility_cut_min_anchor_margin",
+            None,
+        ),
+        root_feasibility_cut_records=tuple(
+            getattr(result, "root_feasibility_cuts", ())
+        ),
+        root_feasibility_cut_failure_reasons=tuple(
+            attempt.failure_reason
+            for attempt in getattr(
+                result,
+                "root_feasibility_cut_attempts",
+                (),
+            )
+            if attempt.failure_reason is not None
         ),
         partition_transfer_mode=getattr(
             result,

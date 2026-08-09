@@ -878,6 +878,41 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
             2,
         )
 
+        root_feasibility_result = SimpleNamespace(
+            **{
+                **vars(result),
+                "root_feasibility_cut_enabled": True,
+                "root_feasibility_cut_attempted_count": 3,
+                "root_feasibility_cut_count": 2,
+                "root_feasibility_cut_fallback_no_good_count": 1,
+                "root_feasibility_cut_solver_failure_count": 0,
+                "root_feasibility_cut_certificate_failure_count": 1,
+                "root_feasibility_cut_time_limit_count": 0,
+                "root_feasibility_cut_work_seconds": 0.4,
+                "root_feasibility_cut_max_dual_objective_gap": 2e-7,
+                "root_feasibility_cut_max_dual_relative_gap": 3e-8,
+                "root_feasibility_cut_min_anchor_margin": 4e-4,
+            }
+        )
+        root_feasibility_row = benchmark_module._luo_row(
+            root_feasibility_result
+        )
+        self.assertEqual(
+            root_feasibility_row.cuts_by_family_dict[
+                "root_feasibility_cut_attempt"
+            ],
+            3,
+        )
+        self.assertEqual(
+            root_feasibility_row.cuts_by_family_dict["root_feasibility_cut"],
+            2,
+        )
+        self.assertEqual(root_feasibility_row.root_feasibility_cuts, 2)
+        self.assertEqual(
+            root_feasibility_row.root_feasibility_cut_min_anchor_margin,
+            4e-4,
+        )
+
     def test_luo_budgets_and_declared_epsilon_are_threaded(self):
         sentinel = object()
         for method in ("B3", "B5", "M"):
