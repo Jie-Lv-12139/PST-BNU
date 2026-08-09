@@ -1,0 +1,131 @@
+{
+  "audit_target": {
+    "entered_master_or_cut_generation": false,
+    "source": "frozen_historical_ac_feasible_result_post_run_only",
+    "tap_vector": [
+      2,
+      -6,
+      5,
+      1
+    ]
+  },
+  "checks": {
+    "checkpoint_component_completed": true,
+    "component_chain_end_to_end": true,
+    "historical_tap_entered_master_or_cut_generation": false,
+    "independent_original_ac_invoked": true,
+    "independent_original_ac_pass": true,
+    "json_and_markdown_component_completed": true,
+    "main_component_completed": true,
+    "single_process_end_to_end": false
+  },
+  "claim_boundary": "This split recovery verifies the previously missing AC audit and serialization component only. It does not convert the 120-second main run into an incumbent-producing run and authorizes no algorithm-effect claim.",
+  "evidence_mode": "PIPELINE_COMPONENT_RECOVERY_NOT_ALGORITHM_EVIDENCE",
+  "finished_at_utc": "2026-08-09T12:15:21.646041+00:00",
+  "independent_original_ac": {
+    "ac_oracle_calls": 1,
+    "audit_kind": "BASELINE",
+    "best_feasible_tap_vector": [
+      2,
+      -6,
+      5,
+      1
+    ],
+    "budget_policy": "PER_TAP_SCENARIO",
+    "certified_truth_objective": null,
+    "certified_truth_tap_vector": null,
+    "coverage_status": "COMPLETE",
+    "eliminated_tap_vectors": [],
+    "gap_percent": 0.0,
+    "global_gap_tolerance": 0.02,
+    "lower_bound": 3259.3033071546424,
+    "nominal_probabilities": [
+      1.0
+    ],
+    "objective_gap_closed": true,
+    "parallel_backend": "sequential",
+    "parallel_workers_effective": 1,
+    "parallel_workers_requested": 1,
+    "physical_tolerance": 1e-06,
+    "relative_gap": 0.0,
+    "scenario_load_multipliers": [
+      1.1700000000000004
+    ],
+    "scenario_names": [
+      "case14_restoration_seed2026073001_draw0000"
+    ],
+    "solver_threads_per_worker": 4,
+    "status": "PASS",
+    "surviving_tap_vectors": [
+      [
+        2,
+        -6,
+        5,
+        1
+      ]
+    ],
+    "tap_identity_certified": false,
+    "tap_rows": [
+      {
+        "ac_balance_residual": 2.992820257702973e-11,
+        "gap_percent": 0.0,
+        "lower_bound": 3259.3033071546424,
+        "lower_worst_case_probabilities": [
+          1.0
+        ],
+        "max_limit_violation": 0.0,
+        "physical_status": "PASS",
+        "runtime_seconds": 11.688241958618164,
+        "scenario_rows": [
+          {
+            "ac_balance_residual": 2.992820257702973e-11,
+            "gap_percent": 0.0,
+            "load_multiplier": 1.1700000000000004,
+            "lower_bound": 3259.3033071546424,
+            "max_limit_violation": 0.0,
+            "physical_status": "PASS",
+            "runtime_seconds": 11.688241958618164,
+            "scenario_name": "case14_restoration_seed2026073001_draw0000",
+            "solver_status": "OPTIMAL",
+            "upper_bound": 3259.3033071546424
+          }
+        ],
+        "solver_status": "COMPLETE",
+        "tap_vector": [
+          2,
+          -6,
+          5,
+          1
+        ],
+        "upper_bound": 3259.3033071546424,
+        "upper_worst_case_probabilities": [
+          1.0
+        ]
+      }
+    ],
+    "tap_separation_tolerance": 1e-06,
+    "termination_reason": "physical_baseline_feasible",
+    "total_variation_radius": 0.0,
+    "total_variation_radius_convention": "l1_probability_distance",
+    "upper_bound": 3259.3033071546424,
+    "wall_seconds": 11.73348120803712,
+    "winner_dominance_margin": null,
+    "work_seconds": 11.688241958618164
+  },
+  "preregistration_path": "experiments/case14_root_feasibility_cut_pipeline_ac_completion_v3_preregistration.json",
+  "preregistration_sha256": "1c4f63da6ff2d987972c00c0a889784fd50ff3ac46b5edec4855d7eb4d87097d",
+  "prior_short_run": {
+    "checkpoint_path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2_benchmark_checkpoint.json",
+    "checkpoint_sha256": "cf447dd74dd7c6ad65d76a902cd6101128b08f6cd3874c121479475aaeeb63f1",
+    "main_lower_bound": 2364.768683828155,
+    "main_termination_reason": "wall_time_limit",
+    "main_wall_seconds": 122.2730708749732,
+    "result_path": "results/experiments/case14_root_feasibility_cut_pipeline_smoke_recovery_v2.json",
+    "result_sha256": "c2ad648ba6d8c32b6b543665e8828326d17ea41f9c49a63f94770721387f0d62",
+    "selected_tap_available": false
+  },
+  "schema_version": "case14_root_feasibility_cut_pipeline_ac_completion_v3",
+  "started_at_utc": "2026-08-09T12:15:09.895459+00:00",
+  "status": "PASS_COMPONENT_COMPLETE_PIPELINE_SMOKE_NOT_EVIDENCE",
+  "wall_seconds": 11.750570792006329
+}
