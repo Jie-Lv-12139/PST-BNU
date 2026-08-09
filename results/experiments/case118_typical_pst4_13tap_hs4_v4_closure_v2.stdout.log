@@ -1,0 +1,226 @@
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+Set parameter Username
+Set parameter LicenseID to value 2744947
+Academic license - for non-commercial use only - expires 2026-11-26
+{
+  "failed_checks": [
+    "gap_at_most_two_percent",
+    "material_economic_improvement",
+    "benefit_exceeds_certified_gap",
+    "far_nonzero_tap",
+    "complete_leaf_dual_frontier"
+  ],
+  "output": "results/experiments/case118_typical_pst4_13tap_hs4_v4_closure_v2.json",
+  "report": "results/experiments/case118_typical_pst4_13tap_hs4_v4_closure_v2.md",
+  "status": "PARTIAL_NOT_COMPLETE",
+  "summary": {
+    "access_fraction": 0.0017156262035643009,
+    "benefit_minus_gap_fraction": -0.06220536946313767,
+    "branching_certificate_solved_nodes": 7,
+    "branching_certificate_status": "PASS",
+    "cuts_by_family": {
+      "certificate_cglp": 1,
+      "cglp": 2167,
+      "cycle": 21874,
+      "feasibility_no_good": 37,
+      "full_oracle_and_reference_distinct_tap": 49,
+      "leaf_feasibility_cut": 2,
+      "leaf_feasibility_cut_attempt": 4,
+      "leaf_feasibility_cut_refinement_solve": 0,
+      "leaf_feasibility_cut_required": 2,
+      "leaf_hard_recourse_strengthening_attempt": 2,
+      "leaf_hard_recourse_strengthening_cut": 0,
+      "leaf_hard_recourse_strengthening_refinement_solve": 0,
+      "leaf_hard_recourse_strengthening_time_limit": 2,
+      "leaf_local_parametric_obbt_attempt": 0,
+      "leaf_local_parametric_obbt_candidate": 0,
+      "leaf_local_parametric_obbt_cut": 0,
+      "leaf_parametric_artificial": 4,
+      "leaf_parametric_dual_rows": 19972,
+      "leaf_parametric_master": 3,
+      "leaf_parametric_oracle": 20,
+      "leaf_parametric_refined_leaf": 0,
+      "leaf_parametric_refinement_solve": 0,
+      "leaf_parametric_refinement_solver_failure": 0,
+      "leaf_parametric_time_limit": 1,
+      "main_loop_cglp": 2166,
+      "obbt_solver_failure": 693,
+      "parametric_obbt": 848,
+      "partition_baseline_master": 10,
+      "partition_fractional_reanchor_master": 2134,
+      "partition_fractional_reanchor_round": 2,
+      "partition_pareto_master": 17,
+      "partition_reference_distinct_tap": 10,
+      "partition_reference_failure": 3,
+      "partition_reference_leaf_solve": 9735,
+      "partition_reference_master": 2161,
+      "partition_reference_round": 10,
+      "partition_reference_selection_failure": 3,
+      "partition_reference_selection_fallback": 0,
+      "perspective_master": 53,
+      "perspective_prepass_master": 0,
+      "perspective_prepass_oracle": 0,
+      "root_first_cglp": 3,
+      "selected_perspective_master": 5,
+      "selected_perspective_oracle": 5,
+      "spatial_refinement_cglp": 2
+    },
+    "distinct_taps_accessed": 49,
+    "dual_backed_leaves": 15,
+    "economic_improvement_fraction": 0.0,
+    "gap_percent": 6.220536946313767,
+    "integrated_kocuk_luo_status": "PASS",
+    "lower_bound": 117006.5889116099,
+    "master_iterations": 42,
+    "master_model_build_count": 1,
+    "missing_dual_leaves": 2,
+    "pareto_cut_count_diagnostic_only": 17,
+    "partition_reference_failure_count_diagnostic_only": 3,
+    "scenario_oracle_calls": 43,
+    "strict_luo_status": "PASS",
+    "tap_degrees": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "tap_vector": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "termination_reason": "wall_time_limit",
+    "upper_bound": 124767.81706952913,
+    "wall_seconds": 58136.63847645902,
+    "zero_objective": 124767.81706952913
+  }
+}
