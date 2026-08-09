@@ -892,6 +892,23 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 "root_feasibility_cut_max_dual_objective_gap": 2e-7,
                 "root_feasibility_cut_max_dual_relative_gap": 3e-8,
                 "root_feasibility_cut_min_anchor_margin": 4e-4,
+                "root_feasibility_cut_max_wall_seconds": 19.0,
+                "root_feasibility_cut_attempts": (
+                    SimpleNamespace(
+                        scenario_name="load_0_1",
+                        tap_vector=(0,),
+                        root_solver_status="infeasible",
+                        status="TIME_LIMIT",
+                        failure_reason="root_feasibility_cut_wall_time_limit",
+                        wall_seconds=18.5,
+                        numerical_profile="default",
+                        primal_slack=None,
+                        dual_objective=None,
+                        dual_objective_gap=None,
+                        dual_relative_gap=None,
+                        anchor_value=None,
+                    ),
+                ),
             }
         )
         root_feasibility_row = benchmark_module._luo_row(
@@ -911,6 +928,19 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
         self.assertEqual(
             root_feasibility_row.root_feasibility_cut_min_anchor_margin,
             4e-4,
+        )
+        self.assertEqual(
+            root_feasibility_row.root_feasibility_cut_max_wall_seconds,
+            19.0,
+        )
+        attempt_record, = (
+            root_feasibility_row.root_feasibility_cut_attempt_records
+        )
+        self.assertEqual(attempt_record["tap_vector"], (0,))
+        self.assertEqual(attempt_record["status"], "TIME_LIMIT")
+        self.assertEqual(
+            attempt_record["failure_reason"],
+            "root_feasibility_cut_wall_time_limit",
         )
 
     def test_luo_budgets_and_declared_epsilon_are_threaded(self):
@@ -944,6 +974,7 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                         scenario_parallel_backend="spawn_process",
                         ac_solver_threads_per_worker=2,
                         perspective_obbt_wall_fraction=0.25,
+                        root_feasibility_cut_max_wall_seconds=19.0,
                     )
 
                 self.assertIs(row, sentinel)
@@ -972,6 +1003,12 @@ class PGLibPublicationBenchmarkStructureTests(unittest.TestCase):
                 self.assertEqual(
                     solve_luo.call_args.kwargs["ac_solver_threads_per_worker"],
                     2,
+                )
+                self.assertEqual(
+                    solve_luo.call_args.kwargs[
+                        "root_feasibility_cut_max_wall_seconds"
+                    ],
+                    19.0,
                 )
 
     def test_luo_declared_epsilon_rejects_invalid_values(self):

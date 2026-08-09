@@ -269,6 +269,9 @@ class MatpowerLuoResult:
     root_feasibility_cut_max_dual_objective_gap: float = 0.0
     root_feasibility_cut_max_dual_relative_gap: float = 0.0
     root_feasibility_cut_min_anchor_margin: float = float("inf")
+    root_feasibility_cut_max_wall_seconds: float = (
+        ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS
+    )
     root_feasibility_cuts: tuple[MatpowerMasterFeasibilityCut, ...] = ()
     root_feasibility_cut_attempts: tuple[
         MatpowerRootFeasibilityCutAttempt, ...
@@ -1033,6 +1036,9 @@ def solve_matpower_luo_decomposition(
     partition_reference_max_rounds: int = 0,
     partition_transfer_mode: PartitionTransferMode = "full",
     use_root_perspective_feasibility_cuts: bool = False,
+    root_feasibility_cut_max_wall_seconds: float = (
+        ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS
+    ),
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -1067,6 +1073,11 @@ def solve_matpower_luo_decomposition(
     )
     wall_limit = _normalise_wall_limit(max_wall_seconds)
     oracle_ac_limit = _normalise_oracle_ac_limit(oracle_ac_time_limit_seconds)
+    root_feasibility_cut_wall_limit = (
+        _normalise_root_feasibility_cut_wall_limit(
+            root_feasibility_cut_max_wall_seconds
+        )
+    )
     pobbt_wall_fraction = _normalise_pobbt_wall_fraction(
         perspective_obbt_wall_fraction
     )
@@ -1601,6 +1612,7 @@ def solve_matpower_luo_decomposition(
                         oracle,
                         selected_tap,
                         remaining_wall_seconds=remaining,
+                        max_wall_seconds=root_feasibility_cut_wall_limit,
                     )
                     root_feasibility_attempts.append(attempt)
                     if attempt.cut is not None:
@@ -2518,6 +2530,9 @@ def solve_matpower_luo_decomposition(
             (cut.anchor_margin for cut in root_feasibility_cuts),
             default=float("inf"),
         ),
+        root_feasibility_cut_max_wall_seconds=(
+            root_feasibility_cut_wall_limit
+        ),
         root_feasibility_cuts=tuple(root_feasibility_cuts),
         root_feasibility_cut_attempts=tuple(root_feasibility_attempts),
         scenario_definition_kind=resolved_scenarios.definition_kind,
@@ -3208,6 +3223,19 @@ def _normalise_oracle_ac_limit(value):
         return _normalise_wall_limit(value)
     except ValueError as exc:
         raise ValueError("oracle AC time limit must be finite and positive") from exc
+
+
+def _normalise_root_feasibility_cut_wall_limit(value):
+    if value is None:
+        raise ValueError(
+            "root feasibility cut wall limit must be finite and positive"
+        )
+    try:
+        return _normalise_wall_limit(value)
+    except ValueError as exc:
+        raise ValueError(
+            "root feasibility cut wall limit must be finite and positive"
+        ) from exc
 
 
 def _normalise_pobbt_wall_fraction(value):
@@ -5014,6 +5042,7 @@ def _solve_root_perspective_feasibility_cut(
     tap_vector,
     *,
     remaining_wall_seconds,
+    max_wall_seconds,
 ) -> MatpowerRootFeasibilityCutAttempt:
     """Build a globally valid selector cut from an infeasible root SOCP."""
 
@@ -5036,10 +5065,10 @@ def _solve_root_perspective_feasibility_cut(
             wall_seconds=0.0,
         )
     cut_limit = (
-        ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS
+        max_wall_seconds
         if remaining_wall_seconds is None
         else min(
-            ROOT_FEASIBILITY_CUT_MAX_WALL_SECONDS,
+            max_wall_seconds,
             remaining_wall_seconds,
         )
     )

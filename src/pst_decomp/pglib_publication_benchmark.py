@@ -301,7 +301,9 @@ class PGLibPublicationComparatorRow:
     root_feasibility_cut_max_dual_objective_gap: float | None = None
     root_feasibility_cut_max_dual_relative_gap: float | None = None
     root_feasibility_cut_min_anchor_margin: float | None = None
+    root_feasibility_cut_max_wall_seconds: float = 5.0
     root_feasibility_cut_records: tuple[object, ...] = ()
+    root_feasibility_cut_attempt_records: tuple[dict[str, object], ...] = ()
     root_feasibility_cut_failure_reasons: tuple[str, ...] = ()
     partition_transfer_mode: str = "not_applicable"
     partition_reference_distinct_taps: int = 0
@@ -584,6 +586,7 @@ def run_pglib_publication_benchmark(
     partition_reference_max_rounds: int = 0,
     partition_transfer_mode: str = "full",
     use_root_perspective_feasibility_cuts: bool = False,
+    root_feasibility_cut_max_wall_seconds: float = 5.0,
     use_leaf_parametric_cuts: bool = False,
     leaf_parametric_wall_fraction: float = 0.4,
     leaf_artificial_penalty: float = 1e6,
@@ -1113,6 +1116,9 @@ def run_pglib_publication_benchmark(
             scenario_worker_max_tasks_per_child=(
                 scenario_worker_max_tasks_per_child
             ),
+            root_feasibility_cut_max_wall_seconds=(
+                root_feasibility_cut_max_wall_seconds
+            ),
         )
         for method in selected_methods
     )
@@ -1444,6 +1450,7 @@ def _run_method(
     direct_numeric_focus=None,
     branching_certificate_wall_fraction=0.0,
     scenario_worker_max_tasks_per_child=None,
+    root_feasibility_cut_max_wall_seconds=5.0,
 ):
     if method == "B0":
         if zero_scenario_audit is not None:
@@ -1604,6 +1611,9 @@ def _run_method(
         "use_root_perspective_feasibility_cuts": (
             use_root_perspective_feasibility_cuts
             and method in {"B5", "M"}
+        ),
+        "root_feasibility_cut_max_wall_seconds": (
+            root_feasibility_cut_max_wall_seconds
         ),
         "use_leaf_parametric_cuts": (
             use_leaf_parametric_cuts and method in {"B5", "M"}
@@ -2691,8 +2701,34 @@ def _luo_row(result: MatpowerLuoResult):
             "root_feasibility_cut_min_anchor_margin",
             None,
         ),
+        root_feasibility_cut_max_wall_seconds=getattr(
+            result,
+            "root_feasibility_cut_max_wall_seconds",
+            5.0,
+        ),
         root_feasibility_cut_records=tuple(
             getattr(result, "root_feasibility_cuts", ())
+        ),
+        root_feasibility_cut_attempt_records=tuple(
+            {
+                "scenario_name": attempt.scenario_name,
+                "tap_vector": tuple(attempt.tap_vector),
+                "root_solver_status": attempt.root_solver_status,
+                "status": attempt.status,
+                "failure_reason": attempt.failure_reason,
+                "wall_seconds": attempt.wall_seconds,
+                "numerical_profile": attempt.numerical_profile,
+                "primal_slack": attempt.primal_slack,
+                "dual_objective": attempt.dual_objective,
+                "dual_objective_gap": attempt.dual_objective_gap,
+                "dual_relative_gap": attempt.dual_relative_gap,
+                "anchor_value": attempt.anchor_value,
+            }
+            for attempt in getattr(
+                result,
+                "root_feasibility_cut_attempts",
+                (),
+            )
         ),
         root_feasibility_cut_failure_reasons=tuple(
             attempt.failure_reason

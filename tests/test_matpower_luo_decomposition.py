@@ -2157,7 +2157,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 matpower_luo,
                 "_solve_root_perspective_feasibility_cut",
                 return_value=attempt,
-            ),
+            ) as solve_root_feasibility_cut,
             patch.object(
                 matpower_luo,
                 "_build_scenario_cglp_cut",
@@ -2168,6 +2168,7 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
                 study,
                 method="M",
                 use_root_perspective_feasibility_cuts=True,
+                root_feasibility_cut_max_wall_seconds=17.0,
                 require_branching_certificate=False,
                 relative_gap_tolerance=0.0,
                 max_iterations=3,
@@ -2177,6 +2178,11 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
         self.assertEqual(selected_taps[0], (0,))
         self.assertNotEqual(selected_taps[1], (0,))
         self.assertEqual(result.root_feasibility_cut_count, 1)
+        self.assertEqual(result.root_feasibility_cut_max_wall_seconds, 17.0)
+        self.assertEqual(
+            solve_root_feasibility_cut.call_args.kwargs["max_wall_seconds"],
+            17.0,
+        )
         self.assertEqual(result.feasibility_no_good_cut_count, 0)
         self.assertEqual(
             result.iterations[0].generated_cut_source,
@@ -3404,6 +3410,16 @@ class MatpowerLuoDecompositionTests(unittest.TestCase):
             with self.subTest(max_wall_seconds=invalid):
                 with self.assertRaises(ValueError):
                     solve_matpower_luo_decomposition(study, max_wall_seconds=invalid)
+        for invalid in (None, 0.0, -1.0, math.inf, math.nan, True):
+            with self.subTest(root_feasibility_cut_max_wall_seconds=invalid):
+                with self.assertRaisesRegex(
+                    ValueError,
+                    "root feasibility cut wall limit",
+                ):
+                    solve_matpower_luo_decomposition(
+                        study,
+                        root_feasibility_cut_max_wall_seconds=invalid,
+                    )
         for invalid in (-1.0, math.inf, math.nan, True):
             with self.subTest(total_variation_radius=invalid):
                 with self.assertRaises(ValueError):

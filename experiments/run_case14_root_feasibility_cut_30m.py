@@ -309,6 +309,14 @@ def main() -> int:
     registration, study, scenario_set = _load_inputs()
     config = registration["configuration"]
     evidence_mode = registration.get("evidence_mode", "FORMAL_EFFECT")
+    root_feasibility_cut_enabled = config.get(
+        "use_root_perspective_feasibility_cuts",
+        True,
+    )
+    if not isinstance(root_feasibility_cut_enabled, bool):
+        raise ValueError(
+            "use_root_perspective_feasibility_cuts must be a boolean"
+        )
     started_at = _utc_now()
     total_start = time.perf_counter()
     benchmark = run_pglib_publication_benchmark(
@@ -339,7 +347,12 @@ def main() -> int:
             config["partition_reference_max_rounds"]
         ),
         partition_transfer_mode="full",
-        use_root_perspective_feasibility_cuts=True,
+        use_root_perspective_feasibility_cuts=(
+            root_feasibility_cut_enabled
+        ),
+        root_feasibility_cut_max_wall_seconds=float(
+            config["root_feasibility_cut_max_wall_seconds"]
+        ),
         use_leaf_parametric_cuts=True,
         leaf_parametric_wall_fraction=float(
             config["leaf_parametric_wall_fraction"]
@@ -352,8 +365,12 @@ def main() -> int:
                 "claim_scope",
                 "ROOT_FEASIBILITY_CUT_30M_EFFECT_PROBE",
             ),
-            "root_feasibility_cut_enabled": "true",
-            "root_feasibility_cut_max_wall_seconds": 5.0,
+            "root_feasibility_cut_enabled": str(
+                root_feasibility_cut_enabled
+            ).lower(),
+            "root_feasibility_cut_max_wall_seconds": float(
+                config["root_feasibility_cut_max_wall_seconds"]
+            ),
             "historical_reference_is_equal_time": "false",
             "post_run_cartesian_selector_audit_enters_master": "false",
             "preregistration_sha256": _sha256(PREREGISTRATION),
@@ -460,6 +477,27 @@ def main() -> int:
             and checks["no_cartesian_selector_vectors_entered_active_path"]
             else "PARTIAL_PIPELINE_SMOKE_NOT_EVIDENCE"
         )
+    elif evidence_mode == "EXPLORATORY_CAP_DIAGNOSTIC_NOT_FORMAL_EFFECT":
+        status = (
+            "PASS_EXPLORATORY_ROOT_CUT_ACCEPTED_NOT_FORMAL_EFFECT"
+            if checks["real_4x13_solver_run"]
+            and checks["root_feasibility_feature_enabled"]
+            and checks["at_least_one_root_cut_accepted"]
+            and checks["accepted_certificates_pass"]
+            and checks["accepted_cuts_exclude_their_anchors"]
+            and checks["selected_tap_original_ac"]
+            and checks["no_cartesian_selector_vectors_entered_active_path"]
+            else "PARTIAL_EXPLORATORY_ROOT_CUT_CAP_DIAGNOSTIC"
+        )
+    elif evidence_mode == "EQUAL_TIME_NO_ROOT_BASELINE":
+        status = (
+            "PASS_EQUAL_TIME_NO_ROOT_BASELINE"
+            if checks["real_4x13_solver_run"]
+            and not checks["root_feasibility_feature_enabled"]
+            and checks["selected_tap_original_ac"]
+            and checks["no_cartesian_selector_vectors_entered_active_path"]
+            else "PARTIAL_EQUAL_TIME_NO_ROOT_BASELINE"
+        )
     else:
         status = (
             "COMPLETE_MATERIAL_ROOT_FEASIBILITY_CUT_EFFECT"
@@ -478,6 +516,9 @@ def main() -> int:
         "certificate_failures": row.root_feasibility_cut_certificate_failures,
         "time_limits": row.root_feasibility_cut_time_limits,
         "work_seconds": row.root_feasibility_cut_work_seconds,
+        "configured_max_wall_seconds": (
+            row.root_feasibility_cut_max_wall_seconds
+        ),
         "max_dual_objective_gap": (
             row.root_feasibility_cut_max_dual_objective_gap
         ),
@@ -486,6 +527,9 @@ def main() -> int:
         ),
         "min_anchor_margin": row.root_feasibility_cut_min_anchor_margin,
         "failure_reasons": list(row.root_feasibility_cut_failure_reasons),
+        "attempt_records": list(
+            row.root_feasibility_cut_attempt_records
+        ),
         "selector_coverage": coverage,
     }
     record = {
@@ -529,6 +573,14 @@ def main() -> int:
             "SMOKE_NOT_EVIDENCE: the end-to-end artifact pipeline completed; "
             "no algorithm-effect claim is authorized."
             if evidence_mode == "PIPELINE_SMOKE_NOT_EVIDENCE"
+            else "EXPLORATORY_NOT_FORMAL_EFFECT: this post-failure budget "
+            "diagnostic tests whether the previous five-second root-cut cap "
+            "was binding; it does not authorize an algorithm superiority claim."
+            if evidence_mode == "EXPLORATORY_CAP_DIAGNOSTIC_NOT_FORMAL_EFFECT"
+            else "CONTROL_BASELINE: root-feasibility cuts were disabled under "
+            "the preregistered comparison budget; this row is evidence only "
+            "when interpreted with its matched enabled run."
+            if evidence_mode == "EQUAL_TIME_NO_ROOT_BASELINE"
             else "The certified root-feasibility cut materially dominates "
             "exact no-good exclusion on this run."
             if material
