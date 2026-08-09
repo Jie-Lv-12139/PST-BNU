@@ -1,0 +1,72 @@
+{
+  "schema_version": "case118_typical_hs4_oracle_reentry_diagnostic_preregistration_v1",
+  "status": "FROZEN_DIAGNOSTIC_BEFORE_EXECUTION",
+  "claim_scope": "TRAINING_DIAGNOSTIC_ONLY_NOT_CLOSURE",
+  "research_question": "Did the locked HS4 formal run fail to improve its zero incumbent because the 300-second fixed-tap AC recovery budget was too short for early nonzero master points?",
+  "formal_scenario_preregistration": "experiments/case118_typical_pst4_13tap_hs4_v4_closure_retry_preregistration.json",
+  "diagnostic_change": {
+    "changed_parameter": "oracle_ac_time_limit_seconds",
+    "formal_value_seconds": 300.0,
+    "diagnostic_value_seconds": 900.0,
+    "purpose": "Test nonzero physical AC reentry on the first two unchanged-V4 master-selected taps.",
+    "unchanged_theory_and_solver_architecture": true
+  },
+  "zero_incumbent": {
+    "wall_seconds": 1800.0,
+    "relative_gap_tolerance": 0.02,
+    "threads": 8
+  },
+  "method": {
+    "name": "M",
+    "max_iterations": 3,
+    "main_wall_seconds": 55080.0,
+    "relative_gap_tolerance": 0.02,
+    "oracle_ac_time_limit_seconds": 900.0,
+    "threads": 8,
+    "max_spatial_nodes": 15,
+    "perspective_core_weight": 0.5,
+    "perspective_obbt_wall_fraction": 0.18,
+    "spatial_continuation_wall_fraction": 0.25,
+    "partition_reference_max_rounds": 10,
+    "leaf_parametric_wall_fraction": 0.4,
+    "initial_tap_policy": "zero_tap_then_master",
+    "obbt_solver": "GUROBI_NATIVE_ORDINARY_OBBT_ONLY",
+    "kocuk_leaf_cglp_solver": "CLARABEL",
+    "partition_transfer_mode": "full",
+    "persistent_master": true
+  },
+  "information_firewall": {
+    "reads_screened_candidate_tap": false,
+    "reads_screened_candidate_objective": false,
+    "reads_previous_m_tap_cut_dual_or_state": false,
+    "reads_b2_truth_or_cartesian_payload": false,
+    "fresh_zero_ac_solve": true,
+    "fresh_master_and_oracle_state": true,
+    "formal_scenario_is_unchanged": true,
+    "cartesian_domain_may_be_materialized": false
+  },
+  "runner_sha256": "d8cfb3cd69e1236c114eee4a17c8cbd08d120254f3558075f9d988ea0bbe5dba",
+  "source_freeze": [
+    {
+      "path": "experiments/run_case118_typical_pst4_13tap_hs4_v4_closure.py",
+      "sha256": "8cdca80d6825c7379c672bb40c66c8ff60efe49d434bc08afcec774c8705d34a"
+    },
+    {
+      "path": "experiments/case118_typical_pst4_13tap_hs4_v4_closure_retry_preregistration.json",
+      "sha256": "2e704174a7d416012d2d004170fd2592ffde2252c238fa9a53b09661d52c648f"
+    },
+    {
+      "path": "src/pst_decomp/matpower_luo.py",
+      "sha256": "509101a695501b619ca0ec3863869fa765a736044236fdc095b8bc80cd1b9e98"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "d17160babb8acfc7f28f4f061ee7ea901434a6c882994c4609fd0ae99c8a31c8"
+    }
+  ],
+  "decision_rule": {
+    "go": "At least one nonzero master-selected tap obtains a finite physical original-AC upper bound.",
+    "no_go": "No nonzero physical AC upper bound is recovered; stop increasing oracle time and redesign placement or pressure instead.",
+    "closure_claim_permitted": false
+  }
+}
