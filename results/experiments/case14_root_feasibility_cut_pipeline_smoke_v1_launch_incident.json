@@ -1,0 +1,16 @@
+{
+  "schema_version": "case14_root_feasibility_cut_pipeline_smoke_v1_launch_incident",
+  "recorded_at": "2026-08-09T20:01:52+08:00",
+  "status": "INFRASTRUCTURE_ABORT_BEFORE_ALGORITHM",
+  "launch_command": "env PYTHONPATH=src /Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/.venv/bin/python experiments/run_case14_root_feasibility_cut_pipeline_smoke_v1.py",
+  "exit_code": 1,
+  "error": "ModuleNotFoundError: No module named 'experiments'",
+  "cause": "The script imports the repository namespace package experiments, but the launch environment included src and omitted the repository root from PYTHONPATH.",
+  "algorithm_started": false,
+  "case118_touched": false,
+  "primary_json_created": false,
+  "primary_markdown_created": false,
+  "benchmark_checkpoint_created": false,
+  "proposed_corrected_launch": "Use PYTHONPATH=src:. with the same frozen code, preregistration, scenario, solver settings, and output paths.",
+  "retry_status": "AWAITING_EXPLICIT_USER_DECISION"
+}
