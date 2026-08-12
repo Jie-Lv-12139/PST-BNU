@@ -1,0 +1,514 @@
+{
+  "checks": {
+    "all_reported_incumbents_original_ac_checked": true,
+    "extended_miqcp_supersedes_900s_economy_claim": true,
+    "four_psts_thirteen_taps_zero_direct_cost": true,
+    "group_a_independent_original_ac_attempted": true,
+    "group_b_independent_original_ac_evidence": true,
+    "information_firewall_preserved": true,
+    "method_m_material_ac_consistency_advantage": true,
+    "native_and_transfer_interpretations_separated": true,
+    "native_jabr_and_method_m_original_ac_verified": true,
+    "native_jabr_and_method_m_same_configuration_and_ac_objective": true,
+    "native_jabr_public_pipeline_matches_paper_rounded_row": true,
+    "native_method_m_joint_root_dual_certified": true,
+    "pst_jabr_row_explicitly_structural_not_verbatim": true,
+    "pst_jabr_transfer_had_no_ac_feasible_subproblem": true,
+    "root_conflict_matched_control_identity": true,
+    "root_conflict_performance_nonbenefit_disclosed": true,
+    "root_conflict_preregistration_and_source_freeze_match": true,
+    "root_conflict_selector_certificate_valid": true,
+    "same_frozen_meshed_case14": true,
+    "two_primary_solver_backed_groups_complete": true
+  },
+  "claim_boundary": {
+    "not_supported": [
+      "a claim that Jabr's native algorithm fails",
+      "speed superiority of method M over Jabr or MIQCP",
+      "global discrete optimality of any open-interval or heuristic row",
+      "strict Luo/CGLP/parametric-OBBT certification for generator/shunt decisions",
+      "economic superiority of method M over the extended exact AC-MIQCP",
+      "population-level superiority beyond the frozen PST scenario or the single native Jabr public case"
+    ],
+    "supported": [
+      "AC-consistency advantage of method M over the two disclosed PST transfers on the one frozen four-PST instance",
+      "independent agreement of Jabr OA and method M on the one native public NESTA IEEE-14 device configuration and AC objective",
+      "healthy faithful Jabr reproduction on its native IEEE-14 model",
+      "dual-audited 0.120878% method-M joint-root interval on the native public diagnostic",
+      "stronger lower bound from the 3600-second exact AC-MIQCP on the frozen four-PST instance",
+      "explicit separation of native-method validity from cross-device transfer compatibility"
+    ]
+  },
+  "completion_classification": "COMPLETE",
+  "evidence_date": "2026-08-13",
+  "finalized_at_utc": "2026-08-12T16:25:02.630525+00:00",
+  "interpretation_correction": {
+    "replacement": "The faithful public NESTA IEEE-14 reproduction reaches Jabr's reported rounded configuration and objective in two OA iterations and passes an independent original-AC audit. Therefore the earlier 0-of-20 PST outcome diagnoses a cross-device structural-transfer limitation: generator/shunt OA behavior cannot be assumed to transfer to four zero-cost phase-shifter decisions. It is not evidence against Jabr's native formulation or solver.",
+    "status": "CORRECTED_BY_NATIVE_PUBLIC_REPRODUCTION",
+    "superseded_overbroad_interpretation": "The 20 infeasible fixed-tap subproblems in the PST structural adaptation could be read as evidence that Jabr OA itself is defective."
+  },
+  "material_passport": {
+    "manual_edits_to_solver_results": false,
+    "origin_mode": "post-run evidence synthesis",
+    "solver_backed": true,
+    "supersedes": "case14_publishable_evidence_synthesis_v2",
+    "verification_status": "ANALYZED_AND_HASH_GATED"
+  },
+  "metric_completeness": "PARTIAL",
+  "paper_files_modified_by_this_synthesis": [],
+  "paper_usable_conclusions": {
+    "group_a": "The strengthened Chowdhury cyclic-envelope MISOCP reported a 0.0001115% solver gap and 2.29e-9 maximum SOC slack, but its selected tap was infeasible in the independent original-AC problem and had a 4.17-degree recovered cycle residual. Method M returned an independently AC-feasible incumbent with cost 3259.3033072. This is evidence of an AC-consistency advantage on the frozen instance, not a speed or global-gap advantage.",
+    "group_b": "The disclosed Jabr OA PST structural adaptation completed 20 solver-backed master/AC iterations but obtained no AC-feasible subproblem, so its incumbent, OAG, and AC-state errors remain NA. Method M and the 3600-second exact AC-MIQCP both returned independently AC-feasible cost 3259.3033072 and cycle-space-equivalent taps. MIQCP retained the stronger lower bound and smaller open global interval. The defensible M advantage is reliable AC-feasible incumbent production plus its explicit certificate chain, not economy over extended MIQCP.",
+    "native_jabr": "On the frozen public NESTA IEEE-14 discrete AC-OPF case, the independent Jabr MISOCP-NLP reproduction and the truth-isolated factorized Kocuk diagnostic select the same all-generators-on, two-capacitors-on, inductor-off configuration and reproduce the same independently verified original-AC objective 243.993216593. Jabr reaches this configuration in two OA iterations and is clearly more efficient on its native model. The method-M portability extension provides a dual-audited global joint-root lower bound 243.698282158 and a remaining 0.120878% interval, but its strict PST Luo/CGLP/parametric-OBBT certificate is not applicable and is therefore PARTIAL. The defensible result is independent agreement and certificate transparency, not a speed or economic advantage over Jabr.",
+    "overall": "Across the frozen four-PST comparison, method M retains a narrow AC-consistency and certificate-transparency advantage over the Chowdhury and Jabr structural transfers, while exact AC-MIQCP matches its AC objective and supplies the stronger lower bound. On Jabr's own public NESTA IEEE-14 generator/shunt model, however, the faithful MISOCP-NLP OA reproduction is AC-consistent, reaches the published rounded solution in two iterations, and is much more efficient than the method-M portability diagnostic. The combined evidence supports a model-scope conclusion: method M is robust on the preregistered PST instance, whereas Jabr is strong on its native device class; neither result establishes general speed or global-optimality superiority.",
+    "overall_v2_superseded": "Across two preregistered, solver-backed comparison groups on the same meshed IEEE 14-bus four-PST instance, method M consistently produced an independently original-AC-feasible incumbent and retained its explicit certificate chain, whereas the strengthened Chowdhury adaptation selected an AC-infeasible tap and the disclosed Jabr OA transfer found no feasible AC subproblem in 20 iterations. The extended exact AC-MIQCP matched M's AC cost with a cycle-space-equivalent tap and supplied the stronger lower bound. Therefore the publishable advantage is narrow AC consistency and certificate transparency, not speed, economy over MIQCP, or closed global optimality.",
+    "root_conflict_supplement": "The certified-subset conflict was solver-backed and its selector coverage was exact, but the matched 600-second comparison did not show a material simultaneous lower-bound and gap improvement. Treat the mechanism as valid feasibility compression, not as a performance advantage."
+  },
+  "partial_items": [
+    {
+      "evidence": "27.0511112% reported interval in the fresh extended run",
+      "item": "method M global discrete optimality",
+      "status": "PARTIAL_NONZERO_INTERVAL"
+    },
+    {
+      "evidence": "21.6321269% reported interval after 3600 seconds",
+      "item": "extended AC-MIQCP global discrete optimality",
+      "status": "PARTIAL_NONZERO_INTERVAL"
+    },
+    {
+      "evidence": "no feasible original-AC state exists at the selected tap",
+      "item": "Chowdhury selected-tap AC state errors",
+      "status": "PARTIAL_AC_INFEASIBLE"
+    },
+    {
+      "evidence": "0 of 20 fixed-tap original-AC subproblems were feasible",
+      "item": "Jabr OA incumbent, OAG, and AC state errors",
+      "status": "PARTIAL_NO_OA_INCUMBENT"
+    },
+    {
+      "evidence": "device and multiplier/solver mappings are not verbatim",
+      "item": "Jabr source reproduction fidelity",
+      "status": "PARTIAL_STRUCTURAL_ADAPTATION"
+    },
+    {
+      "evidence": "217232 nodes and 5 incumbents are reported without relabeling them as tap visits",
+      "item": "exact MIQCP distinct complete tap visits",
+      "status": "PARTIAL_NOT_EXPOSED_BY_SOLVER"
+    },
+    {
+      "evidence": "LB delta -0.0093577 and gap delta +0.0002704 percentage points against the matched 600-second no-conflict control",
+      "item": "root conflict finite-budget performance advantage",
+      "status": "PARTIAL_NO_MATERIAL_IMPROVEMENT"
+    },
+    {
+      "evidence": "all primary claims are limited to one preregistered stress scenario",
+      "item": "population-level generalization",
+      "status": "PARTIAL_SINGLE_FROZEN_INSTANCE"
+    },
+    {
+      "evidence": "Algorithm 1 stops at the first non-improving feasible fixed-integer NLP",
+      "item": "native Jabr global discrete optimality",
+      "status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE"
+    },
+    {
+      "evidence": "joint-root interval 0.120878%; strict PST certificate is not applicable",
+      "item": "method-M strict certificate on native Jabr device semantics",
+      "status": "PARTIAL_JOINT_ROOT_ONLY_NO_ITERATIVE_CGLP_OBBT"
+    },
+    {
+      "evidence": "only NESTA IEEE-14 was run faithfully in this extension",
+      "item": "native Jabr public-suite generalization",
+      "status": "PARTIAL_SINGLE_NATIVE_PUBLIC_INSTANCE"
+    }
+  ],
+  "primary_groups": [
+    {
+      "comparison": "Strict Kocuk-Luo M versus strengthened Chowdhury cyclic-envelope MISOCP",
+      "conclusion": "The strengthened Chowdhury cyclic-envelope MISOCP reported a 0.0001115% solver gap and 2.29e-9 maximum SOC slack, but its selected tap was infeasible in the independent original-AC problem and had a 4.17-degree recovered cycle residual. Method M returned an independently AC-feasible incumbent with cost 3259.3033072. This is evidence of an AC-consistency advantage on the frozen instance, not a speed or global-gap advantage.",
+      "group": "A",
+      "independent_original_ac": "ATTEMPTED_FOR_EVERY_SELECTED_TAP",
+      "rows": [
+        {
+          "branch_p_max_abs_error_mw": 1.9895196601282805e-13,
+          "branch_p_rmse_mw": 7.129881307600907e-14,
+          "branch_q_max_abs_error_mvar": 7.531752999057062e-13,
+          "branch_q_rmse_mvar": 1.8613138500069322e-13,
+          "distinct_complete_tap_vectors_visited": 651,
+          "gap_percent": 27.11270229487277,
+          "independent_ac_balance_residual_mva": 2.984010846423064e-11,
+          "independent_original_ac_objective": 3259.3033071546342,
+          "independent_original_ac_status": "OPTIMAL",
+          "lower_bound": 2375.6181045988556,
+          "maximum_recovered_cycle_residual_deg": 0.0,
+          "maximum_soc_slack": null,
+          "method": "Strict Kocuk-Luo M",
+          "model_objective": 3259.3033071546342,
+          "relative_economic_difference_percent": 0.0,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "tap_phase_degrees": [
+            5.0,
+            -15.0,
+            12.5,
+            2.5
+          ],
+          "tap_vector": [
+            2,
+            -6,
+            5,
+            1
+          ],
+          "tap_visit_metric_status": "MEASURED",
+          "voltage_max_abs_error_pu": 2.220446049250313e-16,
+          "voltage_rmse_pu": 1.5978838632889058e-16,
+          "wall_seconds": 5424.209956833161
+        },
+        {
+          "branch_p_max_abs_error_mw": null,
+          "branch_p_rmse_mw": null,
+          "branch_q_max_abs_error_mvar": null,
+          "branch_q_rmse_mvar": null,
+          "distinct_complete_tap_vectors_visited": null,
+          "gap_percent": 0.00011149300923042794,
+          "independent_ac_balance_residual_mva": null,
+          "independent_original_ac_objective": null,
+          "independent_original_ac_status": "INFEASIBLE",
+          "lower_bound": 3213.5860379565993,
+          "maximum_recovered_cycle_residual_deg": 4.1676392756546266,
+          "maximum_soc_slack": 2.291767922137089e-09,
+          "method": "Chowdhury cyclic-envelope MISOCP adaptation",
+          "model_objective": 3213.589620884372,
+          "relative_economic_difference_percent": null,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "tap_phase_degrees": [
+            7.5,
+            -2.5,
+            0.0,
+            2.5
+          ],
+          "tap_vector": [
+            3,
+            -1,
+            0,
+            1
+          ],
+          "tap_visit_metric_status": "PARTIAL_NOT_EXPOSED_BY_SOLVER",
+          "voltage_max_abs_error_pu": null,
+          "voltage_rmse_pu": null,
+          "wall_seconds": 23.3043542910018
+        }
+      ]
+    },
+    {
+      "comparison": "Strict Kocuk-Luo M versus Jabr OA PST transfer with exact AC-MIQCP operational reference",
+      "conclusion": "The disclosed Jabr OA PST structural adaptation completed 20 solver-backed master/AC iterations but obtained no AC-feasible subproblem, so its incumbent, OAG, and AC-state errors remain NA. Method M and the 3600-second exact AC-MIQCP both returned independently AC-feasible cost 3259.3033072 and cycle-space-equivalent taps. MIQCP retained the stronger lower bound and smaller open global interval. The defensible M advantage is reliable AC-feasible incumbent production plus its explicit certificate chain, not economy over extended MIQCP.",
+      "group": "B",
+      "independent_original_ac": "M_AND_MIQCP_INCUMBENTS_CHECKED;_ALL_20_JABR_SELECTED_TAPS_AC_INFEASIBLE",
+      "rows": [
+        {
+          "branch_p_max_abs_error_mw": 1.9895196601282805e-13,
+          "branch_p_rmse_mw": 7.129881307600907e-14,
+          "branch_q_max_abs_error_mvar": 7.531752999057062e-13,
+          "branch_q_rmse_mvar": 1.8613138500069322e-13,
+          "canonical_tap_vector": [
+            2,
+            -1,
+            0,
+            1
+          ],
+          "distinct_complete_tap_vectors_visited": 871,
+          "global_gap_percent": 27.05111116029354,
+          "independent_ac_balance_residual_mva": 2.984010846423064e-11,
+          "independent_ac_max_limit_violation": 0.0,
+          "independent_original_ac_objective": 3259.3033071546342,
+          "independent_original_ac_status": "OPTIMAL",
+          "lower_bound": 2377.6255464851106,
+          "maximum_recovered_cycle_residual_deg": 0.0,
+          "maximum_soc_slack": null,
+          "method": "Strict Kocuk--Luo M (extended fresh run)",
+          "model_objective": 3259.3033071546342,
+          "oag_percent": null,
+          "relative_ac_cost_percent": 0.0,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "status": "PARTIAL",
+          "tap_phase_degrees": [
+            5.0,
+            -15.0,
+            12.5,
+            2.5
+          ],
+          "tap_vector": [
+            2,
+            -6,
+            5,
+            1
+          ],
+          "tap_visit_metric_status": "MEASURED",
+          "voltage_max_abs_error_pu": 2.220446049250313e-16,
+          "voltage_rmse_pu": 1.5978838632889058e-16,
+          "wall_seconds": 10854.807864250033
+        },
+        {
+          "adaptation_status": "STRUCTURAL_ADAPTATION_NOT_VERBATIM_REPRODUCTION",
+          "branch_p_max_abs_error_mw": null,
+          "branch_p_rmse_mw": null,
+          "branch_q_max_abs_error_mvar": null,
+          "branch_q_rmse_mvar": null,
+          "canonical_tap_vector": null,
+          "distinct_complete_tap_vectors_visited": 20,
+          "feasible_ac_subproblem_count": 0,
+          "global_gap_percent": null,
+          "global_optimality_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+          "independent_ac_balance_residual_mva": null,
+          "independent_ac_max_limit_violation": null,
+          "independent_original_ac_objective": null,
+          "independent_original_ac_status": "NA_NO_OA_INCUMBENT",
+          "infeasible_ac_subproblem_count": 20,
+          "lower_bound": null,
+          "maximum_recovered_cycle_residual_deg": 22.630913608709097,
+          "maximum_soc_slack": 3.835588620326735e-08,
+          "method": "Jabr 2025 MISOCP--NLP OA PST structural adaptation",
+          "minimum_recovered_cycle_residual_deg": 6.506328874952005,
+          "model_objective": null,
+          "oa_anchor_count": 0,
+          "oag_percent": null,
+          "outer_iterations": 20,
+          "relative_ac_cost_percent": null,
+          "solver_node_count": null,
+          "solver_solution_count": null,
+          "status": "PARTIAL_NO_OA_INCUMBENT",
+          "tap_phase_degrees": null,
+          "tap_vector": null,
+          "tap_visit_metric_status": "MEASURED_BY_OUTER_LOOP",
+          "voltage_max_abs_error_pu": null,
+          "voltage_rmse_pu": null,
+          "wall_seconds": 1509.359882583958
+        },
+        {
+          "branch_p_max_abs_error_mw": 2.1316282072803006e-12,
+          "branch_p_rmse_mw": 4.810343746817747e-13,
+          "branch_q_max_abs_error_mvar": 5.009326287108706e-13,
+          "branch_q_rmse_mvar": 1.66865331336065e-13,
+          "canonical_tap_vector": [
+            2,
+            -1,
+            0,
+            1
+          ],
+          "distinct_complete_tap_vectors_visited": null,
+          "global_gap_percent": 21.63212691744506,
+          "independent_ac_balance_residual_mva": 2.959766106964715e-11,
+          "independent_ac_max_limit_violation": 0.0,
+          "independent_original_ac_objective": 3259.303307154635,
+          "independent_original_ac_status": "OPTIMAL",
+          "lower_bound": 2554.2466791264296,
+          "maximum_recovered_cycle_residual_deg": 0.0,
+          "maximum_soc_slack": null,
+          "method": "Exact factorized discrete AC-MIQCP (3600 s)",
+          "model_objective": 3259.303307154596,
+          "oag_percent": null,
+          "relative_ac_cost_percent": 2.7904573955313027e-14,
+          "solver_node_count": 217232.0,
+          "solver_solution_count": 5,
+          "status": "TIME_LIMIT_WITH_SOLUTION",
+          "tap_phase_degrees": [
+            5.0,
+            10.0,
+            -12.5,
+            2.5
+          ],
+          "tap_vector": [
+            2,
+            4,
+            -5,
+            1
+          ],
+          "tap_visit_metric_status": "PARTIAL_NOT_EXPOSED_BY_SOLVER",
+          "voltage_max_abs_error_pu": 4.440892098500626e-16,
+          "voltage_rmse_pu": 1.18687833744435e-16,
+          "wall_seconds": 3600.0622041225433
+        }
+      ],
+      "tap_cycle_space_equivalence": {
+        "cycle_projection_rank": 3,
+        "equivalent": true,
+        "left_canonical_tap": [
+          2,
+          -1,
+          0,
+          1
+        ],
+        "left_equivalent_discrete_tap_count": 12,
+        "left_raw_tap": [
+          2,
+          -6,
+          5,
+          1
+        ],
+        "maximum_projection_residual_degrees": 3.597122599785507e-14,
+        "rank_deficiency": 1,
+        "right_canonical_tap": [
+          2,
+          -1,
+          0,
+          1
+        ],
+        "right_equivalent_discrete_tap_count": 12,
+        "right_raw_tap": [
+          2,
+          4,
+          -5,
+          1
+        ],
+        "selector_count": 4
+      }
+    },
+    {
+      "ac_consistency_rows": [
+        {
+          "method": "Jabr fixed NLP vs independent original AC",
+          "p_max": 8.936508208989835e-07,
+          "p_rmse": 3.4345950349548063e-07,
+          "q_max": 8.403241941401518e-06,
+          "q_rmse": 2.5644192602983554e-06,
+          "relative_economic_difference": -3.0884483307025363e-09,
+          "vm_max": 1.9888455105032676e-08,
+          "vm_rmse": 6.928762038040642e-09
+        },
+        {
+          "definition": "fixed-selector Kocuk lifted state and flows compared with the independent original-AC recovery at the same configuration",
+          "kocuk_node": {
+            "certified_lower_bound": 243.72630603177643,
+            "maximum_angle_residual_rad": 0.03352107473031538,
+            "maximum_rank_residual": 6.506527165920544e-09,
+            "primal_relaxation_objective": 243.72630875702976
+          },
+          "method": "Method-M fixed-config Kocuk SOCP vs independent original AC",
+          "p_max": 10.272989420453499,
+          "p_rmse": 4.924939534912333,
+          "q_max": 4.1316585602295,
+          "q_rmse": 1.5193620990828696,
+          "relative_economic_difference": -0.0010939149864794763,
+          "vm_max": 0.001778749216795772,
+          "vm_rmse": 0.000632238901278316
+        }
+      ],
+      "comparison": "Jabr MISOCP-NLP OA versus method-M joint-root portability diagnostic on Jabr's native public NESTA IEEE-14 device model",
+      "conclusion": "On the frozen public NESTA IEEE-14 discrete AC-OPF case, the independent Jabr MISOCP-NLP reproduction and the truth-isolated factorized Kocuk diagnostic select the same all-generators-on, two-capacitors-on, inductor-off configuration and reproduce the same independently verified original-AC objective 243.993216593. Jabr reaches this configuration in two OA iterations and is clearly more efficient on its native model. The method-M portability extension provides a dual-audited global joint-root lower bound 243.698282158 and a remaining 0.120878% interval, but its strict PST Luo/CGLP/parametric-OBBT certificate is not applicable and is therefore PARTIAL. The defensible result is independent agreement and certificate transparency, not a speed or economic advantage over Jabr.",
+      "group": "C",
+      "independent_original_ac": "BOTH_RETURNED_CONFIGURATIONS_CHECKED",
+      "rows": [
+        {
+          "ac_residual": 3.9428229871242034e-10,
+          "capacitors_connected": 2,
+          "certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+          "gap_percent": null,
+          "generators_off": 0,
+          "independent_ac_objective": 243.99321659326046,
+          "inductors_connected": 0,
+          "iterations_or_visits": 2,
+          "lower_bound": null,
+          "method": "Jabr 2025 MISOCP-NLP OA reproduction",
+          "runtime_scope": "OA only; separate relaxation audit excluded",
+          "wall_seconds": 0.16381854200153612
+        },
+        {
+          "ac_residual": 3.9428229871242034e-10,
+          "capacitors_connected": 2,
+          "certificate_status": "PARTIAL_JOINT_ROOT_ONLY_NO_ITERATIVE_CGLP_OBBT",
+          "gap_percent": 0.12087812888771313,
+          "generators_off": 0,
+          "independent_ac_objective": 243.99321659326046,
+          "inductors_connected": 0,
+          "iterations_or_visits": 12,
+          "lower_bound": 243.69828215842958,
+          "method": "Factorized Kocuk method-M joint-root diagnostic",
+          "runtime_scope": "joint root plus master/fixed Kocuk and AC calls; two separate validation roots excluded",
+          "wall_seconds": 28.738722166992375
+        }
+      ],
+      "scope": "NO_PST_GENERATOR_SELECTION_AND_TWO_STATE_SHUNT_SWITCHING"
+    }
+  ],
+  "schema_version": "case14_publishable_evidence_synthesis_v3",
+  "scope": {
+    "native_public_group": {
+      "device_decisions": "five generator binaries, two capacitor banks, one inductor bank",
+      "direct_switching_cost": 0.0,
+      "network": "NESTA v0.7.0 IEEE-14",
+      "psts": 0,
+      "role": "native-versus-transfer diagnosis; does not replace the four-PST experiment"
+    },
+    "pst_groups": {
+      "all_psts_on_cycles": true,
+      "cartesian_size_metadata_only": 28561,
+      "claim_population": "one preregistered meshed IEEE 14-bus PST stress instance",
+      "direct_tap_cost": 0.0,
+      "factorized_selector_binary_count": 52,
+      "network": "PGLib-OPF v23.07 pglib_opf_case14_ieee",
+      "pst_branch_indices": [
+        0,
+        2,
+        5,
+        9
+      ],
+      "pst_endpoints": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "scenario": "case14_restoration_seed2026073001_draw0000",
+      "scenario_load_multiplier": 1.1700000000000004,
+      "tap_indices_per_pst": [
+        -6,
+        -5,
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tap_range_degrees": [
+        -15.0,
+        15.0
+      ],
+      "tap_step_degrees": 2.5
+    }
+  },
+  "source_manifest": {
+    "native_jabr_public_comparison": {
+      "path": "results/experiments/jabr_nesta_case14_table_v_style_v1.json",
+      "sha256": "4a6c389559b1beb1f57054cd0417bdc8917288c05c189ab313eb6364425b6a7f"
+    },
+    "prior_synthesis": {
+      "path": "results/experiments/case14_publishable_evidence_synthesis_v2.json",
+      "sha256": "6d5853ee77fbd5afa727edb622a71015407b4adac9436980fd329909e53ba836"
+    },
+    "pst_jabr_transfer_comparison": {
+      "path": "results/experiments/case14_jabr_extended_comparison_v1.json",
+      "sha256": "a4ead3601b87b09bd1064317205130725cebad41f4e8c8c4fa0f7e82a3dcbebc"
+    }
+  },
+  "status": "COMPLETE_CASE14_PUBLISHABLE_EVIDENCE_WITH_NATIVE_JABR"
+}

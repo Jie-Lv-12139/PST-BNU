@@ -1,0 +1,23 @@
+{
+  "dataset": "Electronic Companion: Outer Approximation Method for Discrete AC Optimal Power Flow",
+  "author": "Rabih A. Jabr",
+  "release_date": "2024-03-19",
+  "paper_doi": "10.1109/TPWRS.2024.3442088",
+  "files": {
+    "nesta_case14_ieee_lc": {
+      "sha256": "5b640472b977f8da777647265553642c7acb561866aec3f201d9cf92945edbf6",
+      "source_path_supplied_by_user": "case/OAOPF_DATA/nesta_case14_ieee_lc",
+      "capacitor_banks": [
+        {"bus": 4, "min_mvar_at_1pu": 0.0, "max_mvar_at_1pu": 10.0},
+        {"bus": 14, "min_mvar_at_1pu": 0.0, "max_mvar_at_1pu": 12.0}
+      ],
+      "inductor_banks": [
+        {"bus": 10, "min_mvar_at_1pu": -11.0, "max_mvar_at_1pu": 0.0}
+      ]
+    },
+    "case14_discrete_controls.json": {
+      "interpretation": "Each companion min/max bank is represented by its two endpoint states; no intermediate levels are supplied by the companion.",
+      "derived_from": "nesta_case14_ieee_lc"
+    }
+  }
+}

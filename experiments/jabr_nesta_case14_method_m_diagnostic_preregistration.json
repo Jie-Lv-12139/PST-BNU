@@ -1,0 +1,55 @@
+{
+  "registered_at": "2026-08-13T00:35:00+08:00",
+  "purpose": "Short no-PST portability diagnostic of the existing factorized master and fixed-configuration Kocuk relaxation on the public Jabr IEEE-14 case",
+  "classification": "DIAGNOSTIC_NOT_PST_MAIN_RESULT",
+  "frozen_inputs": {
+    "network_path": "data/nesta/v0.7.0/nesta_case14_ieee.m",
+    "network_sha256": "a18c8e6c974020f7e5b773aed2df66c022ef97442eb88fa994a30fb0daa0797b",
+    "controls_path": "data/jabr/2024/case14_discrete_controls.json",
+    "controls_sha256": "2e825daca595e7f7909af67e4472dc11c85dc7dcb537f4644d768880b7ebf639"
+  },
+  "selector": {
+    "blocks": 8,
+    "states_per_block": 2,
+    "one_hot_binary_count": 16,
+    "cartesian_count_metadata_only": 256,
+    "initial_configuration": {
+      "rule": "all online generators retained; all companion switched shunts off",
+      "selector_tap": [1, 1, 1, 1, 1, 0, 0, 1],
+      "truth_independent": true
+    }
+  },
+  "method": {
+    "master": "persistent factorized one-hot HiGHS master",
+    "global_floor": "exact unrestricted affine economic-dispatch floor, excluding losses and Pmin",
+    "global_feasibility_cuts": [
+      "aggregate active-generation capacity",
+      "conservative aggregate reactive-generation plus voltage-scaled shunt and line-charging capacity"
+    ],
+    "fixed_configuration_lower_bound": "Kocuk edge SOCP with audited conic dual, active-flow thermal limits",
+    "cross_configuration_cut": "globally valid point-support cut only",
+    "infeasible_configuration_cut": "no-good only when fixed Kocuk relaxation is certified infeasible",
+    "strict_luo_status": "PARTIAL_DEVICE_SEMANTICS_NOT_PST",
+    "integrated_kocuk_luo_status": "PARTIAL_NO_CROSS_CONFIGURATION_CGLP_OBBT"
+  },
+  "limits": {
+    "maximum_master_iterations": 8,
+    "total_wall_seconds": 120,
+    "fixed_kocuk_seconds": 5,
+    "fixed_original_ac_seconds": 12,
+    "threads": 1
+  },
+  "information_firewall": {
+    "forbidden": [
+      "Jabr final switching vector",
+      "Jabr fixed-NLP objective",
+      "enumerated best configuration",
+      "complete 256-point Cartesian list"
+    ],
+    "allowed": [
+      "frozen network/control data",
+      "truth-independent zero-control initial rule",
+      "this method's own Kocuk and original-AC outcomes"
+    ]
+  }
+}

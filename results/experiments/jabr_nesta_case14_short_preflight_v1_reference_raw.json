@@ -1,0 +1,178 @@
+{
+  "case_key": "nesta_case14_ieee",
+  "continuous_nlp_relaxation_audit": {
+    "certificate_status": "NOT_A_GLOBAL_LOWER_BOUND_LOCAL_NLP",
+    "maximum_binary_fractionality": 0.4007230382626324,
+    "objective": 243.9657668061266,
+    "status": "optimal",
+    "wall_seconds": 0.2208830419986043
+  },
+  "environment": {
+    "cyipopt": "1.7.0",
+    "gurobipy": "13.0.0",
+    "numpy": "2.3.5",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "scipy": "1.16.3"
+  },
+  "global_optimality_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+  "implementation_status": "INDEPENDENT_REPRODUCTION_NOT_AUTHOR_CODE",
+  "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION",
+  "model_dimensions": {
+    "ac_equalities": 20,
+    "binary_variables": 11,
+    "branches": 20,
+    "buses": 14,
+    "capacitor_banks": 2,
+    "continuous_variables": 114,
+    "generators": 5,
+    "inductor_banks": 1,
+    "qc_equalities": 20
+  },
+  "network": "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/nesta/v0.7.0/nesta_case14_ieee.m",
+  "oa_result": {
+    "diagnostics": {
+      "cost_model_gap": -8.23817174477881e-08,
+      "master_obj": 243.99328616570082,
+      "max_ac_residual": 1.7121720707891086e-14,
+      "max_binary_violation": 0.0,
+      "max_gen_bound_violation": 9.892253682863839e-09,
+      "max_p_balance": 1.8041124150158794e-15,
+      "max_penalty_slack": 0.0,
+      "max_q_balance": 4.440892098500626e-15,
+      "max_qc_residual": 3.1952218648712005e-13,
+      "max_shunt_violation": 6.001794256027537e-09,
+      "nlp_obj": 243.9932159220817,
+      "objective_gap": -7.024361912044697e-05,
+      "penalty_value": 0.0,
+      "quadratic_cost": 243.9932158397
+    },
+    "fixed_nlp_objective": 243.9932159220817,
+    "fixed_nlp_state": {
+      "generator_active_power_mw": [
+        208.25967234663497,
+        63.00000098922537,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "generator_reactive_power_mvar": [
+        7.181907915901653e-07,
+        19.111935736592734,
+        27.117666703960808,
+        3.099041463354588,
+        5.869812344567424
+      ],
+      "voltage_angle_deg": [
+        22.442145820541803,
+        18.20728489611896,
+        10.277517688440497,
+        12.627821268696579,
+        14.157414204467743,
+        8.705286876740276,
+        9.516283857307258,
+        9.516283857307256,
+        7.900249128751204,
+        7.7502447375156605,
+        8.090052635259742,
+        7.794243467327545,
+        7.605087425798474,
+        6.279325168955179
+      ],
+      "voltage_magnitude_pu": [
+        1.0600000064701278,
+        1.0393500295155056,
+        1.0080608606611035,
+        1.0156852923052777,
+        1.0164148031740206,
+        1.060000004674292,
+        1.0502455626842766,
+        1.059999972788551,
+        1.0515388755236694,
+        1.0455617246392892,
+        1.0492142815768761,
+        1.0480982025392147,
+        1.0458907353881561,
+        1.0503353585580046
+      ]
+    },
+    "history": [
+      {
+        "I": 1,
+        "int_cuts_total": 0,
+        "master_status": "optimal",
+        "max_penalty_slack": 0.0,
+        "oa_cuts_total": 20,
+        "obj_master": 243.99328616570082,
+        "obj_original": 243.99328616570082,
+        "penalty_value": 0.0,
+        "step": "Step 3"
+      },
+      {
+        "I": 1,
+        "nlp_status": "optimal",
+        "oag_current": 2.8789168934467013e-05,
+        "obj_master_for_y": 243.99328616570082,
+        "obj_nlp": 243.9932159220817,
+        "step": "Step 4"
+      },
+      {
+        "I": 2,
+        "int_cuts_total": 1,
+        "master_status": "optimal",
+        "max_penalty_slack": 0.0,
+        "oa_cuts_total": 40,
+        "obj_master": 244.00427380840807,
+        "obj_original": 244.00427380840807,
+        "penalty_value": 0.0,
+        "step": "Step 5"
+      },
+      {
+        "I": 2,
+        "nlp_status": "optimal",
+        "oag_current": 5.269209742165404e-05,
+        "obj_master_for_y": 244.00427380840807,
+        "obj_nlp": 244.00414523750615,
+        "step": "Step 4"
+      }
+    ],
+    "iterations": 2,
+    "maximum_penalty_slack": 0.0,
+    "penalty_value": 0.0,
+    "reported_oag_percent": 2.8789168934467013e-05,
+    "runtime_seconds_excluding_relaxation_audit": 0.16381854200153612,
+    "selected_configuration_master_objective": 243.99328616570082,
+    "status": "optimal",
+    "switching": {
+      "alpha": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "capacitor_levels": [
+        10.0,
+        12.0
+      ],
+      "capacitors_connected": 2,
+      "generators_off": 0,
+      "inductor_levels": [
+        0.0
+      ],
+      "inductors_connected": 0
+    }
+  },
+  "schema_version": "jabr_independent_oa_reproduction_v1",
+  "solver_configuration": {
+    "gurobi_mipgap": 1e-05,
+    "gurobi_timelimit_seconds_per_master": 600.0,
+    "ipopt_tolerance": 1e-08,
+    "master": "MISOCP",
+    "max_iterations": 3,
+    "penalty_multiplier": 100.0,
+    "perspective_points": 5,
+    "pmin_fraction": 0.2
+  },
+  "supplement": "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/jabr/2024/case14_discrete_controls.json"
+}

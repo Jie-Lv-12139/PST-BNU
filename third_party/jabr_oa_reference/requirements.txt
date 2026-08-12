@@ -1,0 +1,6 @@
+# Exact environment used for the recorded IEEE-14 Jabr reproduction.
+# cyipopt additionally requires a system IPOPT installation.
+numpy==2.3.5
+scipy==1.16.3
+gurobipy==13.0.0
+cyipopt==1.7.0

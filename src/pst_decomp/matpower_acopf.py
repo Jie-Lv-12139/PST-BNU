@@ -70,6 +70,7 @@ class MatpowerACOPFSolveOptions:
     objective_ceiling: float | None = None
     solution_limit: int | None = None
     threads: int | None = None
+    thermal_limit_model: str = "apparent_power"
 
     def __post_init__(self) -> None:
         if not isinstance(self.bound_focus, bool):
@@ -109,6 +110,10 @@ class MatpowerACOPFSolveOptions:
             or self.threads <= 0
         ):
             raise ValueError("ACOPF threads must be a positive integer")
+        if self.thermal_limit_model not in {"apparent_power", "active_power"}:
+            raise ValueError(
+                "ACOPF thermal limit model must be apparent_power or active_power"
+            )
 
 
 @dataclass(frozen=True)
@@ -435,7 +440,7 @@ def solve_fixed_tap_acopf(
             c_value,
             s_value,
         )
-        if branch.rate_a_mva > 0.0:
+        if branch.rate_a_mva > 0.0 and options.thermal_limit_model == "apparent_power":
             rate_square = branch.rate_a_mva * branch.rate_a_mva
             model.addQConstr(
                 pf_vars[branch_idx] * pf_vars[branch_idx]
@@ -448,6 +453,23 @@ def solve_fixed_tap_acopf(
                 + qt_vars[branch_idx] * qt_vars[branch_idx]
                 <= rate_square,
                 name=f"thermal_to_{branch_idx}",
+            )
+        elif branch.rate_a_mva > 0.0:
+            model.addConstr(
+                pf_vars[branch_idx] >= -branch.rate_a_mva,
+                name=f"active_thermal_from_lower_{branch_idx}",
+            )
+            model.addConstr(
+                pf_vars[branch_idx] <= branch.rate_a_mva,
+                name=f"active_thermal_from_upper_{branch_idx}",
+            )
+            model.addConstr(
+                pt_vars[branch_idx] >= -branch.rate_a_mva,
+                name=f"active_thermal_to_lower_{branch_idx}",
+            )
+            model.addConstr(
+                pt_vars[branch_idx] <= branch.rate_a_mva,
+                name=f"active_thermal_to_upper_{branch_idx}",
             )
 
     for bus_idx, bus in enumerate(case.buses):

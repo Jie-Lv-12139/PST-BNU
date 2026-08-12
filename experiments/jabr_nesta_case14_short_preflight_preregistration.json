@@ -1,0 +1,27 @@
+{
+  "registered_at": "2026-08-12T23:10:00+08:00",
+  "purpose": "Short end-to-end diagnostic before any formal Table-V-style case matrix run",
+  "network": {
+    "path": "data/nesta/v0.7.0/nesta_case14_ieee.m",
+    "sha256": "a18c8e6c974020f7e5b773aed2df66c022ef97442eb88fa994a30fb0daa0797b",
+    "public_ac_fingerprint": 244.05
+  },
+  "discrete_controls": {
+    "generator_selection": 5,
+    "capacitor_banks": 2,
+    "inductor_banks": 1,
+    "total_binary_controls": 8,
+    "pmin_rule": "Pmin = 0.2 Pmax when selected",
+    "shunt_state_rule": "official companion min/max endpoints",
+    "direct_switching_cost": 0.0
+  },
+  "methods": [
+    "Jabr-2025 MISOCP outer approximation",
+    "independent fixed-discrete original AC verification"
+  ],
+  "limits": {
+    "jabr_max_iterations": 3,
+    "purpose_only": "pipeline and semantics validation; not a publishable timing run"
+  },
+  "leakage_firewall": "No enumerated truth, paper optimum, or independently screened best switch vector is passed to the MISOCP algorithm."
+}

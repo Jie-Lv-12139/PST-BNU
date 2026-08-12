@@ -1,0 +1,28 @@
+{
+  "dataset": "NICTA Energy System Test Case Archive (NESTA)",
+  "license": "LICENSE_NOT_STATED_IN_RECOVERED_CASE_FILE",
+  "source_repository": "https://github.com/NICTA/nesta (removed upstream; verified mirrors recorded below)",
+  "source_tag": "v0.7.0",
+  "source_commit_used_by_powermodels": "ce1ecc76f5f6d3afec9fc5e9d23c82862d96667e",
+  "files": {
+    "nesta_case14_ieee.m": {
+      "sha256": "a18c8e6c974020f7e5b773aed2df66c022ef97442eb88fa994a30fb0daa0797b",
+      "upstream_path": "opf/nesta_case14_ieee.m",
+      "verified_mirrors": [
+        {
+          "repository": "haoxiangyang89/robustACOPF",
+          "commit": "a325321484a5879ecfe5ae39b3e758c2f9727675",
+          "path": "data/nesta_case14_ieee.m",
+          "git_blob_sha": "d23747a3bd84f72837186b59c49b32c6ae138a47"
+        },
+        {
+          "repository": "RAISELab-atUVA/dnn-opf",
+          "commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+          "path": "data/inputs/nesta_case14_ieee.m",
+          "git_blob_sha": "c49670b6d3e7384a219c34b213d2e1a3ac187992"
+        }
+      ],
+      "cross_check": "The two v0.7.0 mirrors are identical after removing MATLAB comments and whitespace. v0.5.0 and v0.6.0 mirrors were inspected and excluded."
+    }
+  }
+}

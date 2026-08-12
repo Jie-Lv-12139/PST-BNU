@@ -194,12 +194,17 @@ def solve_matpower_kocuk_node(
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...] = (),
     time_limit_seconds: float | None = None,
+    thermal_limit_model: Literal["apparent_power", "active_power"] = "apparent_power",
 ) -> MatpowerKocukNodeResult:
     taps = study.validate_tap_vector(tap_vector)
     time_limit = _normalise_time_limit(time_limit_seconds)
     if solver_name not in cp.installed_solvers():
         raise ValueError(f"conic solver is not installed: {solver_name}")
     _validate_bounds(study, bounds)
+    if thermal_limit_model not in {"apparent_power", "active_power"}:
+        raise ValueError(
+            "Kocuk thermal limit model must be apparent_power or active_power"
+        )
     model = _build_node_model(
         study,
         taps,
@@ -211,6 +216,7 @@ def solve_matpower_kocuk_node(
         cycle_mccormick_cuts=cycle_mccormick_cuts,
         cycle_sdp_cuts=cycle_sdp_cuts,
         parametric_obbt_cuts=parametric_obbt_cuts,
+        thermal_limit_model=thermal_limit_model,
     )
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
@@ -484,6 +490,7 @@ def _build_node_model(
     cycle_mccormick_cuts: tuple[RingCycleMcCormickCut, ...],
     cycle_sdp_cuts: tuple[RingCycleSDPCut, ...],
     parametric_obbt_cuts: tuple[ParametricOBBTCut, ...],
+    thermal_limit_model: Literal["apparent_power", "active_power"],
 ) -> _NodeModel:
     case = study.network
     variables = _make_variables(case)
@@ -496,7 +503,14 @@ def _build_node_model(
 
     _add_voltage_generator_constraints(case, variables, add)
     add_kocuk_quadratic_cost_constraints(case, variables, add)
-    _add_branch_constraints(study, taps, bounds, variables, add)
+    _add_branch_constraints(
+        study,
+        taps,
+        bounds,
+        variables,
+        add,
+        thermal_limit_model=thermal_limit_model,
+    )
     edge_count = _add_edge_minor_constraints(
         study, bounds, variables, add
     ) if use_edge_minor_cuts else 0
@@ -592,6 +606,8 @@ def _add_branch_constraints(
     bounds: Bounds,
     variables: _NodeVariables,
     add,
+    *,
+    thermal_limit_model: Literal["apparent_power", "active_power"],
 ) -> None:
     case = study.network
     positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
@@ -637,9 +653,30 @@ def _add_branch_constraints(
         pf, qf, pt, qt = _branch_flow_expressions(
             study, taps, idx, variables, positions
         )
-        if branch.rate_a_mva > 0.0:
+        if branch.rate_a_mva > 0.0 and thermal_limit_model == "apparent_power":
             add(f"thermal_from_{idx}", "thermal_soc", cp.SOC(branch.rate_a_mva, cp.hstack((pf, qf))))
             add(f"thermal_to_{idx}", "thermal_soc", cp.SOC(branch.rate_a_mva, cp.hstack((pt, qt))))
+        elif branch.rate_a_mva > 0.0:
+            add(
+                f"active_thermal_from_lower_{idx}",
+                "thermal_linear",
+                pf >= -branch.rate_a_mva,
+            )
+            add(
+                f"active_thermal_from_upper_{idx}",
+                "thermal_linear",
+                pf <= branch.rate_a_mva,
+            )
+            add(
+                f"active_thermal_to_lower_{idx}",
+                "thermal_linear",
+                pt >= -branch.rate_a_mva,
+            )
+            add(
+                f"active_thermal_to_upper_{idx}",
+                "thermal_linear",
+                pt <= branch.rate_a_mva,
+            )
 
 
 def _branch_flow_expressions(study, taps, branch_idx, variables, positions):

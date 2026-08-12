@@ -1,0 +1,53 @@
+{
+  "registered_at": "2026-08-13T00:52:00+08:00",
+  "purpose": "Second preregistered no-PST portability diagnostic adding a globally valid joint continuous Kocuk-SOCP root relaxation",
+  "supersedes_for_diagnostic_iteration": "experiments/jabr_nesta_case14_method_m_diagnostic_preregistration.json",
+  "classification": "DIAGNOSTIC_NOT_PST_MAIN_RESULT",
+  "frozen_inputs": {
+    "network_path": "data/nesta/v0.7.0/nesta_case14_ieee.m",
+    "network_sha256": "a18c8e6c974020f7e5b773aed2df66c022ef97442eb88fa994a30fb0daa0797b",
+    "controls_path": "data/jabr/2024/case14_discrete_controls.json",
+    "controls_sha256": "2e825daca595e7f7909af67e4472dc11c85dc7dcb537f4644d768880b7ebf639"
+  },
+  "joint_root": {
+    "selector_relaxation": "eight two-state one-hot blocks relaxed to product simplices",
+    "generator_mapping": "P/Q bounds multiplied by generator on selector; affine cost includes on-state constant",
+    "shunt_mapping": "exact per-bank disaggregated voltage-square convex hull: sum_k w_k=v_i^2 and Vmin^2*y_k<=w_k<=Vmax^2*y_k",
+    "network_relaxation": "Kocuk edge SOCP plus edge-minor and arctangent-envelope cuts",
+    "thermal_limit_model": "Jabr equations 17-18 active power at both ends",
+    "lower_bound": "audited conic dual minus explicit numerical safety margin",
+    "candidate_rule": "argmax state independently in every selector block; used only after the truth-independent zero-control initial point",
+    "fixed_selector_validation": "must agree with the existing fixed-configuration Kocuk root on preregistered zero-control and all-on/all-shunt-on pure points"
+  },
+  "master": {
+    "initial_configuration": [1, 1, 1, 1, 1, 0, 0, 1],
+    "initial_rule": "all online generators retained; all companion switched shunts off",
+    "global_floor": "maximum of unrestricted dispatch floor and certified joint-root lower bound",
+    "analytic_feasibility_cuts": 2,
+    "cross_configuration_objective_cuts_after_root": "point support only",
+    "strict_luo_status": "PARTIAL_DEVICE_SEMANTICS_NOT_PST",
+    "integrated_kocuk_luo_status": "PARTIAL_JOINT_ROOT_ONLY_NO_ITERATIVE_CGLP_OBBT"
+  },
+  "limits": {
+    "joint_root_seconds": 15,
+    "maximum_master_iterations": 12,
+    "total_wall_seconds": 180,
+    "fixed_kocuk_seconds": 5,
+    "fixed_original_ac_seconds": 12,
+    "threads": 1
+  },
+  "information_firewall": {
+    "forbidden": [
+      "Jabr final switching vector",
+      "Jabr fixed-NLP objective",
+      "enumerated best configuration",
+      "complete 256-point Cartesian list"
+    ],
+    "allowed": [
+      "frozen network/control data",
+      "truth-independent zero-control initial rule",
+      "joint-root selector and certified dual bound",
+      "this method's own Kocuk and original-AC outcomes"
+    ]
+  }
+}

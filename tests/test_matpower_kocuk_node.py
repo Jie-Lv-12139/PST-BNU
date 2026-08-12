@@ -97,6 +97,25 @@ class MatpowerKocukNodeTests(unittest.TestCase):
                         time_limit_seconds=invalid,
                     )
 
+    def test_kocuk_node_exposes_active_flow_thermal_variant(self):
+        study = build_case5_study()
+        bounds = build_matpower_root_bounds(study)
+
+        active = solve_matpower_kocuk_node(
+            study,
+            (0,),
+            bounds,
+            thermal_limit_model="active_power",
+        )
+        self.assertIn(active.solver_status, {"optimal", "optimal_inaccurate"})
+        with self.assertRaisesRegex(ValueError, "thermal limit model"):
+            solve_matpower_kocuk_node(
+                study,
+                (0,),
+                bounds,
+                thermal_limit_model="unspecified",
+            )
+
     def test_obbt_stops_between_targets_at_wall_deadline(self):
         study = build_case5_study()
         bounds = build_matpower_root_bounds(study)

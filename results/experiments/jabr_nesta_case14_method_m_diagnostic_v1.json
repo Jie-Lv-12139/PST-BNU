@@ -1,0 +1,893 @@
+{
+  "environment": {
+    "git_branch": "codex/case14-literature-comparison",
+    "git_commit": "056d5752ca9574e615177d6d981359142357ec1b",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]"
+  },
+  "finished_at_utc": "2026-08-12T15:41:23.727804+00:00",
+  "information_firewall": {
+    "allowed": [
+      "frozen network/control data",
+      "truth-independent zero-control initial rule",
+      "this method's own Kocuk and original-AC outcomes"
+    ],
+    "forbidden": [
+      "Jabr final switching vector",
+      "Jabr fixed-NLP objective",
+      "enumerated best configuration",
+      "complete 256-point Cartesian list"
+    ]
+  },
+  "preregistration": {
+    "path": "experiments/jabr_nesta_case14_method_m_diagnostic_preregistration.json",
+    "sha256": "b7ad4071770d20f0915be92552df5fe86f352ca625eca8f4f09c1e7f8217d43d"
+  },
+  "result": {
+    "classification": "NON_PST_PORTABILITY_DIAGNOSTIC",
+    "final_master_lower_bound": 231.41316099999997,
+    "global_optimality_status": "PARTIAL_OPEN_INTERVAL",
+    "incumbent": {
+      "configuration": {
+        "capacitor_mvar_at_1pu": [
+          0.0,
+          0.0
+        ],
+        "generator_on": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "inductor_mvar_at_1pu": [
+          0.0
+        ]
+      },
+      "kocuk": {
+        "angle_envelope_count": 80,
+        "certified_lower_bound": 243.7843241435945,
+        "dual_available": true,
+        "dual_objective_gap": 1.2671202398450987e-06,
+        "edge_minor_cut_count": 80,
+        "lower_bound_safety_margin": 3.714963531101881e-06,
+        "lower_bound_source": "audited_conic_dual",
+        "maximum_angle_residual_rad": 0.03363854975395369,
+        "maximum_constraint_violation": 6.622906332423456e-09,
+        "maximum_rank_residual": 7.624344933176853e-09,
+        "primal_relaxation_objective": 243.78432912567825,
+        "solver_status": "optimal_inaccurate",
+        "wall_seconds": 0.5057645839988254
+      },
+      "original_ac": {
+        "branch_from_mva": [
+          137.01594559280073,
+          71.84106966656107,
+          74.19300524279191,
+          57.38557099263559,
+          43.376805354485995,
+          23.555625853818082,
+          60.32027973080446,
+          28.281290444068553,
+          16.089106795790688,
+          46.42922235208503,
+          8.75903784179764,
+          8.264224638958233,
+          19.44166347323796,
+          9.47291120229269,
+          28.097450303647044,
+          6.05522218479059,
+          9.78128360452177,
+          4.67832468207406,
+          1.8777430387449319,
+          6.233070408490011
+        ],
+        "branch_to_mva": [
+          134.06450668087075,
+          69.01368905733216,
+          71.84964496362367,
+          55.660579286375935,
+          42.408362363409616,
+          24.01901918044581,
+          60.48783789238825,
+          28.57847737957673,
+          16.061357049088134,
+          45.26910581107862,
+          8.63289457559403,
+          8.14470332353554,
+          19.06522752171752,
+          9.617933388289737,
+          28.015116139944517,
+          6.03099459615504,
+          9.60399222914645,
+          4.71416002687209,
+          1.8684073880705678,
+          6.128816623086224
+        ],
+        "lower_bound": 236.71936090733882,
+        "max_limit_violation": 0.0,
+        "max_power_balance_residual_mva": 1.7982663127452478e-12,
+        "objective": 244.05249905579885,
+        "pg_mw": [
+          208.3174462341705,
+          62.99999999831701,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "qg_mvar": [
+          2.1907152797100458e-07,
+          26.963886890891654,
+          29.630372790962515,
+          13.230064960899458,
+          9.61793338828914
+        ],
+        "relative_gap": 0.030047379874538444,
+        "runtime_seconds": 12.000306129455566,
+        "solver_status_code": 9,
+        "status": "TIME_LIMIT_WITH_SOLUTION",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          0.0,
+          -4.253028704828745,
+          -12.188814007244796,
+          -9.734102951311318,
+          -8.249226565014597,
+          -13.80994268819911,
+          -12.835164172298853,
+          -12.835164172298857,
+          -14.453718427855113,
+          -14.630182076138409,
+          -14.350823031265305,
+          -14.678688732385153,
+          -14.750383013719567,
+          -15.608426965650668
+        ],
+        "vm": [
+          1.0599999999560734,
+          1.0401689947662867,
+          1.0078848811965089,
+          1.01043075532469,
+          1.0132375380605374,
+          1.0599999994487757,
+          1.0440169904281837,
+          1.0599999995514309,
+          1.040957699821058,
+          1.0367927172376574,
+          1.0447344115473023,
+          1.044669753743095,
+          1.0394759270640526,
+          1.0220897444717736
+        ]
+      },
+      "selector_tap": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    "master": {
+      "analytic_feasibility_cut_count": 2,
+      "analytic_feasibility_cut_sources": [
+        "jabr_active_generation_capacity_necessary",
+        "jabr_reactive_capacity_shunt_charging_necessary"
+      ],
+      "cartesian_configuration_count_metadata": 256,
+      "cartesian_configurations_materialized": false,
+      "certified_infeasible_no_good_count": 7,
+      "cross_configuration_parametric_cuts": 0,
+      "evaluated_configuration_count": 8,
+      "evaluated_configurations": [
+        [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "global_floor": 231.41316099999997,
+      "integrated_kocuk_luo_status": "PARTIAL_NO_CROSS_CONFIGURATION_CGLP_OBBT",
+      "method": "FACTORIZED_ONE_HOT_MASTER_WITH_POINT_SUPPORT_CUTS",
+      "point_support_cut_count": 1,
+      "selector_binary_count": 16,
+      "steps": [
+        {
+          "evaluated_configuration_count": 1,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 1,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "evaluated_configuration_count": 2,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 2,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "evaluated_configuration_count": 3,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 3,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "evaluated_configuration_count": 4,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 4,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "evaluated_configuration_count": 5,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 5,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "evaluated_configuration_count": 6,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 6,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "evaluated_configuration_count": 7,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 7,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "evaluated_configuration_count": 8,
+          "incumbent_upper_bound": 244.05249905579885,
+          "iteration": 8,
+          "master_lower_bound": 231.41316099999997,
+          "relative_gap": 0.05178942278689424,
+          "selected_configuration": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0
+          ]
+        }
+      ],
+      "strict_luo_status": "PARTIAL_DEVICE_SEMANTICS_NOT_PST"
+    },
+    "relative_gap": 0.05178942278689424,
+    "termination_reason": "MAXIMUM_MASTER_ITERATIONS",
+    "visited_configuration_count": 8,
+    "visits": [
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0
+          ]
+        },
+        "iteration": 1,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": 243.7843241435945,
+          "dual_available": true,
+          "dual_objective_gap": 1.2671202398450987e-06,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 3.714963531101881e-06,
+          "lower_bound_source": "audited_conic_dual",
+          "maximum_angle_residual_rad": 0.03363854975395369,
+          "maximum_constraint_violation": 6.622906332423456e-09,
+          "maximum_rank_residual": 7.624344933176853e-09,
+          "primal_relaxation_objective": 243.78432912567825,
+          "solver_status": "optimal_inaccurate",
+          "wall_seconds": 0.5057645839988254
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": {
+          "branch_from_mva": [
+            137.01594559280073,
+            71.84106966656107,
+            74.19300524279191,
+            57.38557099263559,
+            43.376805354485995,
+            23.555625853818082,
+            60.32027973080446,
+            28.281290444068553,
+            16.089106795790688,
+            46.42922235208503,
+            8.75903784179764,
+            8.264224638958233,
+            19.44166347323796,
+            9.47291120229269,
+            28.097450303647044,
+            6.05522218479059,
+            9.78128360452177,
+            4.67832468207406,
+            1.8777430387449319,
+            6.233070408490011
+          ],
+          "branch_to_mva": [
+            134.06450668087075,
+            69.01368905733216,
+            71.84964496362367,
+            55.660579286375935,
+            42.408362363409616,
+            24.01901918044581,
+            60.48783789238825,
+            28.57847737957673,
+            16.061357049088134,
+            45.26910581107862,
+            8.63289457559403,
+            8.14470332353554,
+            19.06522752171752,
+            9.617933388289737,
+            28.015116139944517,
+            6.03099459615504,
+            9.60399222914645,
+            4.71416002687209,
+            1.8684073880705678,
+            6.128816623086224
+          ],
+          "lower_bound": 236.71936090733882,
+          "max_limit_violation": 0.0,
+          "max_power_balance_residual_mva": 1.7982663127452478e-12,
+          "objective": 244.05249905579885,
+          "pg_mw": [
+            208.3174462341705,
+            62.99999999831701,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "qg_mvar": [
+            2.1907152797100458e-07,
+            26.963886890891654,
+            29.630372790962515,
+            13.230064960899458,
+            9.61793338828914
+          ],
+          "relative_gap": 0.030047379874538444,
+          "runtime_seconds": 12.000306129455566,
+          "solver_status_code": 9,
+          "status": "TIME_LIMIT_WITH_SOLUTION",
+          "tap_vector": [
+            0
+          ],
+          "va_deg": [
+            0.0,
+            -4.253028704828745,
+            -12.188814007244796,
+            -9.734102951311318,
+            -8.249226565014597,
+            -13.80994268819911,
+            -12.835164172298853,
+            -12.835164172298857,
+            -14.453718427855113,
+            -14.630182076138409,
+            -14.350823031265305,
+            -14.678688732385153,
+            -14.750383013719567,
+            -15.608426965650668
+          ],
+          "vm": [
+            1.0599999999560734,
+            1.0401689947662867,
+            1.0078848811965089,
+            1.01043075532469,
+            1.0132375380605374,
+            1.0599999994487757,
+            1.0440169904281837,
+            1.0599999995514309,
+            1.040957699821058,
+            1.0367927172376574,
+            1.0447344115473023,
+            1.044669753743095,
+            1.0394759270640526,
+            1.0220897444717736
+          ]
+        },
+        "selector_tap": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": [
+            -11.0
+          ]
+        },
+        "iteration": 2,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": null,
+          "dual_available": false,
+          "dual_objective_gap": null,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 0.0,
+          "lower_bound_source": "certified_infeasible",
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "primal_relaxation_objective": null,
+          "solver_status": "infeasible",
+          "wall_seconds": 0.42807654100761283
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": null,
+        "selector_tap": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": [
+            -11.0
+          ]
+        },
+        "iteration": 3,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": null,
+          "dual_available": false,
+          "dual_objective_gap": null,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 0.0,
+          "lower_bound_source": "certified_infeasible",
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "primal_relaxation_objective": null,
+          "solver_status": "infeasible",
+          "wall_seconds": 0.4251354169973638
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": null,
+        "selector_tap": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0
+          ]
+        },
+        "iteration": 4,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": null,
+          "dual_available": false,
+          "dual_objective_gap": null,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 0.0,
+          "lower_bound_source": "certified_infeasible",
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "primal_relaxation_objective": null,
+          "solver_status": "infeasible",
+          "wall_seconds": 0.4217520840029465
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": null,
+        "selector_tap": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            12.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            -11.0
+          ]
+        },
+        "iteration": 5,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": null,
+          "dual_available": false,
+          "dual_objective_gap": null,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 0.0,
+          "lower_bound_source": "certified_infeasible",
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "primal_relaxation_objective": null,
+          "solver_status": "infeasible",
+          "wall_seconds": 0.4213517499883892
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": null,
+        "selector_tap": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            10.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": [
+            -11.0
+          ]
+        },
+        "iteration": 6,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": null,
+          "dual_available": false,
+          "dual_objective_gap": null,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 0.0,
+          "lower_bound_source": "certified_infeasible",
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "primal_relaxation_objective": null,
+          "solver_status": "infeasible",
+          "wall_seconds": 0.42007358399860095
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": null,
+        "selector_tap": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": [
+            0.0
+          ]
+        },
+        "iteration": 7,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": null,
+          "dual_available": false,
+          "dual_objective_gap": null,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 0.0,
+          "lower_bound_source": "certified_infeasible",
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "primal_relaxation_objective": null,
+          "solver_status": "infeasible",
+          "wall_seconds": 0.42534729099133983
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": null,
+        "selector_tap": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0,
+            12.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0,
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": [
+            -11.0
+          ]
+        },
+        "iteration": 8,
+        "kocuk": {
+          "angle_envelope_count": 80,
+          "certified_lower_bound": null,
+          "dual_available": false,
+          "dual_objective_gap": null,
+          "edge_minor_cut_count": 80,
+          "lower_bound_safety_margin": 0.0,
+          "lower_bound_source": "certified_infeasible",
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "primal_relaxation_objective": null,
+          "solver_status": "infeasible",
+          "wall_seconds": 0.4040934170043329
+        },
+        "master_lower_bound_before_evaluation": 231.41316099999997,
+        "original_ac": null,
+        "selector_tap": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "wall_seconds": 15.622108875002596
+  },
+  "schema_version": "jabr_nesta_case14_method_m_diagnostic_v1",
+  "status": "PASS_DIAGNOSTIC_PARTIAL_CERTIFICATE"
+}

@@ -1,0 +1,38 @@
+{
+  "implementation_kind": "independent reproduction, not author-supplied source",
+  "source_project": "16 OA复现",
+  "source_git_commit": "db609ae04a707e37092f9dae32380bec773fa536",
+  "snapshot_includes_audited_source_worktree_fixes": true,
+  "copied_source_sha256": {
+    "src/__init__.py": "b02f02964bb138b24f68a8b35c041fa809d6c1e6c184313ef9be628f1b362eb3",
+    "src/config.py": "7ea469ae7cc0044989765391d80e1ef9a076930a85146ab72215b2618329a295",
+    "src/cut_generator.py": "6f4be0ff724c0ae62fd6b6e4e0234b17164f6d020f5028b076b4990b8e18a731",
+    "src/io/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/io/matpower_parser.py": "a71084e11c52d3c15be6e3685586598a51127acb4047e6b86bd146df8ddab4b3",
+    "src/master_solver/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/master_solver/base.py": "a461626bc5fb5aa03cb76fba1d5158e315a38965de732df5dc3bffc07c7333a3",
+    "src/master_solver/gurobi_adapter.py": "f4c2244be123981174c630e443ffe8319409df72f22d6da577d773f0a104522b",
+    "src/master_solver/strategies/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/master_solver/strategies/milp_strategy.py": "8ca5a50ec3fd5f5f4788d40092db288398441670bf9897001555bf7b6968983e",
+    "src/master_solver/strategies/misocp_strategy.py": "25d0bfbf7e10e43c0a64ae536a5d94da10269e847c3353706da556c78733e407",
+    "src/model_builder.py": "6176721d8e0519affd567669a967bb6797adaa8f5d8295e05c818dc3c882c80f",
+    "src/nlp_solver/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/nlp_solver/base.py": "7018bee44b0f0f67efe1ddf74aa26b04dc50f35a340fbce9844fc0e4d147dedf",
+    "src/nlp_solver/ipopt_adapter.py": "ff59825105aae5bf10ed41c2ddaed87e3e4a779353e104e5bcb67b787ffefca0",
+    "src/oa_solver.py": "0f7b7136dbb930a44b393ead04cdd4d92632d424eb83b60d35712fd344d245df",
+    "src/power_system_model.py": "8760c789bb18d6ff5c6718b7db86c525768bed85fb0777558e8f107447ac6de9",
+    "src/utils/__init__.py": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/utils/admittance.py": "1051702d027fa84f5c0a621c72c80da59a7ffe0d046e206fa670ccd31ff9e591",
+    "src/utils/constraint_indexer.py": "869434779c2d8bff6457cccac6af4602126ae33a27b96648d2370980f1e63139",
+    "src/utils/diagnostics.py": "207cce65bdbbf4ef8d269f083409191b28b28caaf4b6b3bb6008b1679c7d3bd5",
+    "src/utils/logger.py": "7939a7ac9c9ecf852c44c731984e91ca39b65877a01b2852e6b2f680064dbc00",
+    "src/utils/metrics.py": "a856badb3778b3cb1dcb1f55df7cb4fedcafc9acc4b56a3909d9429fee2efa2f",
+    "src/utils/variable_mapper.py": "8c254d38572216861be167ba75d4bef99557b7ef2d269b18b61fb65b424990f7"
+  },
+  "instrumentation_files_not_in_source_snapshot": [
+    "README.md",
+    "SOURCE_MANIFEST.json",
+    "run_json.py",
+    "requirements.txt"
+  ]
+}

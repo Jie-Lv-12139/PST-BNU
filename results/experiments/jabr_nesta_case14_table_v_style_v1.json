@@ -1,0 +1,109 @@
+{
+  "ac_consistency_rows": [
+    {
+      "method": "Jabr fixed NLP vs independent original AC",
+      "p_max": 8.936508208989835e-07,
+      "p_rmse": 3.4345950349548063e-07,
+      "q_max": 8.403241941401518e-06,
+      "q_rmse": 2.5644192602983554e-06,
+      "relative_economic_difference": -3.0884483307025363e-09,
+      "vm_max": 1.9888455105032676e-08,
+      "vm_rmse": 6.928762038040642e-09
+    },
+    {
+      "definition": "fixed-selector Kocuk lifted state and flows compared with the independent original-AC recovery at the same configuration",
+      "kocuk_node": {
+        "certified_lower_bound": 243.72630603177643,
+        "maximum_angle_residual_rad": 0.03352107473031538,
+        "maximum_rank_residual": 6.506527165920544e-09,
+        "primal_relaxation_objective": 243.72630875702976
+      },
+      "method": "Method-M fixed-config Kocuk SOCP vs independent original AC",
+      "p_max": 10.272989420453499,
+      "p_rmse": 4.924939534912333,
+      "q_max": 4.1316585602295,
+      "q_rmse": 1.5193620990828696,
+      "relative_economic_difference": -0.0010939149864794763,
+      "vm_max": 0.001778749216795772,
+      "vm_rmse": 0.000632238901278316
+    }
+  ],
+  "checks": {
+    "jabr_original_ac_verified": true,
+    "method_joint_root_certified": true,
+    "method_original_ac_verified": true,
+    "method_strict_luo_complete": false,
+    "same_frozen_network_hash": true,
+    "same_independent_ac_objective": true,
+    "same_returned_physical_configuration": true
+  },
+  "finalized_at_utc": "2026-08-12T16:13:46.739816+00:00",
+  "paper_ready_conclusion": "On the frozen public NESTA IEEE-14 discrete AC-OPF case, the independent Jabr MISOCP-NLP reproduction and the truth-isolated factorized Kocuk diagnostic select the same all-generators-on, two-capacitors-on, inductor-off configuration and reproduce the same independently verified original-AC objective 243.993216593. Jabr reaches this configuration in two OA iterations and is clearly more efficient on its native model. The method-M portability extension provides a dual-audited global joint-root lower bound 243.698282158 and a remaining 0.120878% interval, but its strict PST Luo/CGLP/parametric-OBBT certificate is not applicable and is therefore PARTIAL. The defensible result is independent agreement and certificate transparency, not a speed or economic advantage over Jabr.",
+  "paper_ready_rows": [
+    {
+      "ac_residual": 3.9428229871242034e-10,
+      "capacitors_connected": 2,
+      "certificate_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+      "gap_percent": null,
+      "generators_off": 0,
+      "independent_ac_objective": 243.99321659326046,
+      "inductors_connected": 0,
+      "iterations_or_visits": 2,
+      "lower_bound": null,
+      "method": "Jabr 2025 MISOCP-NLP OA reproduction",
+      "runtime_scope": "OA only; separate relaxation audit excluded",
+      "wall_seconds": 0.16381854200153612
+    },
+    {
+      "ac_residual": 3.9428229871242034e-10,
+      "capacitors_connected": 2,
+      "certificate_status": "PARTIAL_JOINT_ROOT_ONLY_NO_ITERATIVE_CGLP_OBBT",
+      "gap_percent": 0.12087812888771313,
+      "generators_off": 0,
+      "independent_ac_objective": 243.99321659326046,
+      "inductors_connected": 0,
+      "iterations_or_visits": 12,
+      "lower_bound": 243.69828215842958,
+      "method": "Factorized Kocuk method-M joint-root diagnostic",
+      "runtime_scope": "joint root plus master/fixed Kocuk and AC calls; two separate validation roots excluded",
+      "wall_seconds": 28.738722166992375
+    }
+  ],
+  "partial_items": [
+    {
+      "item": "Jabr global optimality",
+      "status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE"
+    },
+    {
+      "item": "Method-M strict Luo/Kocuk certificate",
+      "status": "PARTIAL_JOINT_ROOT_ONLY_NO_ITERATIVE_CGLP_OBBT"
+    },
+    {
+      "item": "Cross-implementation speed comparison",
+      "status": "PARTIAL_FACT_ONLY"
+    }
+  ],
+  "reporting_boundary": {
+    "global_discrete_optimality": "PARTIAL_FOR_BOTH_METHODS",
+    "method_m_classification": "NON_PST_PORTABILITY_DIAGNOSTIC",
+    "milp_comparator_included": false,
+    "runtime_claim": "FACT_ONLY_NO_SPEED_CLAIM",
+    "table_v_style_not_verbatim_table_v_methods": true
+  },
+  "schema_version": "jabr_nesta_case14_table_v_style_v1",
+  "source_artifacts": {
+    "jabr": {
+      "path": "results/experiments/jabr_nesta_case14_short_preflight_v1.json",
+      "sha256": "9ce6cb4c0c66be89ed13ffd13c337d010d930b7b8851bf270e0c85c733926e12"
+    },
+    "method_m": {
+      "path": "results/experiments/jabr_nesta_case14_method_m_joint_root_v2.json",
+      "sha256": "822e50df928b6e4193c10623bcab8896310fe7cec7fae7db45ed7baa21dd9b52"
+    },
+    "model_audit": {
+      "path": "docs/reviews/2026-08-13-jabr-public-nesta-case14-model-audit.md",
+      "sha256": "a7ad3e4a381545e360841004084578b1ef240dbbff6b7faf0ae2f46d7b1e8483"
+    }
+  },
+  "status": "PASS_PUBLISHABLE_NARROW_COMPARISON_PARTIAL_CERTIFICATE"
+}

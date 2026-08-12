@@ -1,0 +1,11 @@
+{
+  "nesta_case14_ieee": {
+    "capacitors": [
+      {"bus": 4, "levels": [10.0]},
+      {"bus": 14, "levels": [12.0]}
+    ],
+    "inductors": [
+      {"bus": 10, "levels": [-11.0]}
+    ]
+  }
+}
