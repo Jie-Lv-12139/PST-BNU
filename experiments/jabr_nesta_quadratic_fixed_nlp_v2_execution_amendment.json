@@ -1,0 +1,24 @@
+{
+  "registered_at": "2026-08-13T02:18:00+08:00",
+  "scope": ["nesta_case6_ww", "nesta_case9_wscc", "all later quadratic-cost cases"],
+  "superseded_results": {
+    "results/experiments/jabr_nesta_table_v_case6_ww_misocp_v1.json": "0b8da5ee01bf694ac17c5c16fc30213bc03687a2a508c1c0f11b2d63d3876360",
+    "results/experiments/jabr_nesta_table_v_case9_wscc_misocp_v1.json": "6900856bc75d242e273c325da776e7cbcfde4c1abdbb96b1658ea727e9966fc9"
+  },
+  "observed_issue": "The independent reproduction optimized the finite perspective-cut epigraph c_i in the fixed-integer Step-4 NLP. For quadratic-cost cases this made the reported fixed-NLP objective differ from the original quadratic production cost and from Jabr Table III.",
+  "paper_basis": "Jabr equations (6), (35)-(38), and Step 4 equations (61)-(65); Table III defines Obj as the fixed NLP/IPOPT objective and equation (83) contrasts it with the mixed-integer relaxed objective.",
+  "correction": "Keep five perspective cuts in the relaxed NLP and MISOCP master, but evaluate the exact equation-(6) quadratic generation objective in fixed-integer Step-4 NLP subproblems.",
+  "unchanged": [
+    "NESTA network and Jabr companion data",
+    "MISOCP master constraints and five perspective points",
+    "OA cuts, integer cuts, penalty weights and stopping rule",
+    "all Method-M runs and information firewall"
+  ],
+  "truth_independence": "Correction was diagnosed from paper equations and the reproduction's own objective definitions. It does not pass Method-M or enumeration solutions into Jabr OA.",
+  "validation_before_formal_rerun": {
+    "nesta_case4_gs": "linear-cost objective and switching unchanged",
+    "nesta_case6_ww": "temporary run recovered 3125.5299616, rounding to Table III 3125.53",
+    "nesta_case9_wscc": "temporary run recovered I=2 and OAG 2.64%, but objective 5295.1053 remains 0.0137% below the printed 5295.83 and will remain PARTIAL"
+  },
+  "overwrite_policy": "retain v1; write corrected formal results as v2"
+}

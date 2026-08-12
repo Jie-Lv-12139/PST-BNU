@@ -150,12 +150,13 @@ def selector_tap_from_configuration(
     )
 
 
-def load_jabr_case14_inputs(
+def load_jabr_inputs(
     network_path: str | Path,
     control_path: str | Path,
     companion_manifest_path: str | Path,
     *,
-    case_key: str = "nesta_case14_ieee",
+    case_key: str,
+    companion_name: str | None = None,
 ) -> tuple[MatpowerCase, JabrControlData]:
     """Load frozen NESTA/Jabr inputs and cross-check their physical mapping."""
     network = load_pglib_case(network_path)
@@ -164,7 +165,7 @@ def load_jabr_case14_inputs(
     controls_raw = json.loads(control_file.read_text(encoding="utf-8"))
     manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
     case_controls = controls_raw[case_key]
-    companion_name = "nesta_case14_ieee_lc"
+    companion_name = companion_name or f"{case_key}_lc"
     companion = manifest["files"][companion_name]
     companion_file = manifest_file.parent / companion_name
     companion_digest = hashlib.sha256(companion_file.read_bytes()).hexdigest()
@@ -181,13 +182,16 @@ def load_jabr_case14_inputs(
         tuple(float(value) for value in row["levels"]) + (0.0,)
         for row in case_controls["inductors"]
     )
+    parsed_capacitors, parsed_inductors = _parse_jabr_companion_rows(
+        companion_file.read_text(encoding="utf-8")
+    )
     manifest_capacitors = tuple(
         (
             int(row["bus"]),
             float(row["min_mvar_at_1pu"]),
             float(row["max_mvar_at_1pu"]),
         )
-        for row in companion["capacitor_banks"]
+        for row in companion.get("capacitor_banks", ())
     )
     manifest_inductors = tuple(
         (
@@ -195,17 +199,23 @@ def load_jabr_case14_inputs(
             float(row["min_mvar_at_1pu"]),
             float(row["max_mvar_at_1pu"]),
         )
-        for row in companion["inductor_banks"]
+        for row in companion.get("inductor_banks", ())
     )
+    if manifest_capacitors and manifest_capacitors != parsed_capacitors:
+        raise ValueError("capacitor companion rows disagree with the manifest")
+    if manifest_inductors and manifest_inductors != parsed_inductors:
+        raise ValueError("inductor companion rows disagree with the manifest")
+    companion_capacitors = manifest_capacitors or parsed_capacitors
+    companion_inductors = manifest_inductors or parsed_inductors
     if tuple(
         (bus, min(domain), max(domain))
         for bus, domain in zip(capacitor_buses, capacitor_domains)
-    ) != manifest_capacitors:
+    ) != companion_capacitors:
         raise ValueError("capacitor control JSON disagrees with the companion manifest")
     if tuple(
         (bus, min(domain), max(domain))
         for bus, domain in zip(inductor_buses, inductor_domains)
-    ) != manifest_inductors:
+    ) != companion_inductors:
         raise ValueError("inductor control JSON disagrees with the companion manifest")
     known_buses = frozenset(bus.bus_id for bus in network.buses)
     if any(bus not in known_buses for bus in capacitor_buses + inductor_buses):
@@ -216,6 +226,22 @@ def load_jabr_case14_inputs(
         inductor_bus_ids=inductor_buses,
         inductor_domains_mvar=inductor_domains,
         source_sha256=companion_digest,
+    )
+
+
+def load_jabr_case14_inputs(
+    network_path: str | Path,
+    control_path: str | Path,
+    companion_manifest_path: str | Path,
+    *,
+    case_key: str = "nesta_case14_ieee",
+) -> tuple[MatpowerCase, JabrControlData]:
+    """Backward-compatible IEEE-14 wrapper around the generic frozen loader."""
+    return load_jabr_inputs(
+        network_path,
+        control_path,
+        companion_manifest_path,
+        case_key=case_key,
     )
 
 
@@ -419,8 +445,74 @@ def audit_oa_state_against_original_ac(
     return comparison
 
 
+def audit_relaxation_state_against_original_ac(
+    study: MatpowerPSTCase,
+    predicted_voltage_magnitudes: Sequence[float],
+    predicted_branch_flows_mw_mvar: Sequence[Sequence[float]],
+    independent_ac: MatpowerACOPFResult,
+) -> dict:
+    """Compare a recorded lifted relaxation state with the same fixed AC case."""
+    if len(predicted_branch_flows_mw_mvar) != len(study.network.branches):
+        raise ValueError("predicted branch-flow count does not match the network")
+    if any(len(row) != 4 for row in predicted_branch_flows_mw_mvar):
+        raise ValueError("predicted branch flow must contain from/to P/Q")
+    flows = tuple(
+        (
+            complex(float(row[0]), float(row[1])),
+            complex(float(row[2]), float(row[3])),
+        )
+        for row in predicted_branch_flows_mw_mvar
+    )
+    comparison = _independent_ac_comparison(
+        study,
+        predicted_voltage_magnitudes,
+        flows,
+        independent_ac,
+    )
+    comparison["predicted_flow_definition"] = (
+        "lifted MISOCP branch expressions (from-P, from-Q, to-P, to-Q)"
+    )
+    return comparison
+
+
 def configuration_record(configuration: JabrDiscreteConfiguration) -> dict:
     return asdict(configuration)
+
+
+def _parse_jabr_companion_rows(
+    source: str,
+) -> tuple[
+    tuple[tuple[int, float, float], ...],
+    tuple[tuple[int, float, float], ...],
+]:
+    """Parse author-supplied min/max rows without interpreting prose counts."""
+    rows = []
+    for line in source.splitlines():
+        fields = line.split()
+        if len(fields) != 3:
+            continue
+        try:
+            bus = int(fields[0])
+            lower = float(fields[1])
+            upper = float(fields[2])
+        except ValueError:
+            continue
+        if bus <= 0 or lower > upper:
+            raise ValueError("invalid Jabr companion shunt row")
+        rows.append((bus, lower, upper))
+    if len({bus for bus, _lower, _upper in rows}) != len(rows):
+        raise ValueError("Jabr companion repeats a shunt bus")
+    capacitors = tuple(
+        row for row in rows
+        if abs(row[1]) <= 1e-12 and row[2] > 0.0
+    )
+    inductors = tuple(
+        row for row in rows
+        if row[1] < 0.0 and abs(row[2]) <= 1e-12
+    )
+    if len(capacitors) + len(inductors) != len(rows):
+        raise ValueError("Jabr companion row is neither capacitor nor inductor")
+    return capacitors, inductors
 
 
 def _require_domain_membership(

@@ -1,0 +1,120 @@
+{
+  "registered_at": "2026-08-13T01:52:00+08:00",
+  "purpose": "Table-V-scope comparison on Jabr's public NESTA cases: independent Jabr MISOCP-OA versus the no-PST Method-M Kocuk MISOCP master, both independently verified by original nonconvex AC",
+  "classification": "NON_PST_PORTABILITY_BENCHMARK_NOT_A_PST_MAIN_RESULT",
+  "case_order": [
+    "nesta_case3_lmbd",
+    "nesta_case4_gs",
+    "nesta_case5_pjm",
+    "nesta_case6_c",
+    "nesta_case6_ww",
+    "nesta_case9_wscc",
+    "nesta_case14_ieee",
+    "nesta_case24_ieee_rts",
+    "nesta_case29_edin",
+    "nesta_case30_as",
+    "nesta_case30_fsr",
+    "nesta_case30_ieee",
+    "nesta_case39_epri"
+  ],
+  "frozen_inputs": {
+    "nesta_manifest": "data/nesta/v0.7.0/manifest.json",
+    "nesta_manifest_sha256": "dd19c7aae9aabcec49ea7081ccfe5a1c3197decc203c31e3d2776c04315a0a1f",
+    "jabr_manifest": "data/jabr/2024/manifest.json",
+    "jabr_manifest_sha256": "ae0df7872116c0a968b023b8dfb2477a350239404788935df0a7129068bda30b",
+    "controls": "data/jabr/2024/table_v_discrete_controls.json",
+    "controls_sha256": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "jabr_reproduction_source_manifest": "third_party/jabr_oa_reference/SOURCE_MANIFEST.json",
+    "jabr_reproduction_source_manifest_sha256": "12c3254c95d4daac6b677804630b2fded9e52fb1d05250b207842a42cb0bf020"
+  },
+  "shared_model_mapping": {
+    "network": "NESTA v0.7.0 typical-operation case",
+    "discrete_generators": "every listed generator has off/on states; on implies Pmin=0.2*Pmax",
+    "discrete_shunts": "each author companion bank has exactly its min/max endpoints",
+    "thermal_limits": "Jabr equations (17)-(18): absolute active power at both ends <= rateA",
+    "direct_discrete_cost": 0,
+    "threads": 1,
+    "gurobi_relative_gap": 1e-5
+  },
+  "methods": {
+    "jabr_misocp_oa": {
+      "implementation": "independent solver-backed reproduction, not author code",
+      "master": "MISOCP only; MILP is not run",
+      "perspective_points": 5,
+      "maximum_oa_iterations": 20,
+      "gurobi_seconds_per_master": 600,
+      "ipopt_tolerance": 1e-8,
+      "certificate_boundary": "reported OAG is model-consistency gap for the selected configuration, not a global discrete optimality certificate"
+    },
+    "method_m_misocp": {
+      "continuous_root": "joint Kocuk SOCP with exact selector-voltage disaggregation, edge-minor cuts, arctangent envelopes and audited conic dual",
+      "integer_master": "same joint Kocuk relaxation with binary selector blocks solved as MISOCP",
+      "candidate_rule": "MISOCP selector only; no Jabr solution, enumeration truth or AC solution enters the master",
+      "candidate_verification": "independent original nonconvex AC under matched active-flow limits",
+      "exclusion_rule": "a complete no-good is added only after the fixed configuration is globally solved by original AC or is globally certified infeasible",
+      "closure_rule": "certificate closes only when the remaining-configuration MISOCP bound is no lower than the independent-AC incumbent",
+      "strict_luo_status": "PARTIAL_DEVICE_SEMANTICS_NOT_PST",
+      "cross_configuration_cglp_obbt_status": "PARTIAL_NOT_TRANSFERRED_TO_GENERATOR_SHUNT_SELECTORS"
+    }
+  },
+  "budgets": {
+    "small_full_enumeration_cartesian_threshold": 256,
+    "maximum_method_m_candidates_small": 256,
+    "maximum_method_m_candidates_large": 12,
+    "method_m_joint_root_seconds": 60,
+    "method_m_misocp_seconds_per_iteration": 600,
+    "method_m_fixed_kocuk_seconds_per_candidate": 60,
+    "method_m_original_ac_seconds_per_candidate": 300,
+    "jabr_gurobi_seconds_per_master": 600,
+    "overall_seconds_per_method_per_case": 1800,
+    "independent_enumeration_seconds_per_small_case": 1800,
+    "original_ac_max_balance_residual_mva": 1e-7,
+    "original_ac_max_limit_violation": 1e-7
+  },
+  "paper_reference_rows": {
+    "source": "Jabr 2025 Table III MISOCP columns, visually transcribed from the supplied PDF; objectives are rounded as printed",
+    "nesta_case3_lmbd": {"iterations": 1, "objective": null, "status": "infeasible"},
+    "nesta_case4_gs": {"iterations": 2, "objective": 111.94, "go": 1, "cc": 1, "lc": 0},
+    "nesta_case5_pjm": {"iterations": 2, "objective": 17494.97, "go": 0, "cc": 1, "lc": 0},
+    "nesta_case6_c": {"iterations": 1, "objective": null, "status": "infeasible"},
+    "nesta_case6_ww": {"iterations": 3, "objective": 3125.53, "go": 0, "cc": 0, "lc": 0},
+    "nesta_case9_wscc": {"iterations": 2, "objective": 5295.83, "go": 0, "cc": 1, "lc": 1},
+    "nesta_case14_ieee": {"iterations": 2, "objective": 244.00, "go": 0, "cc": 2, "lc": 0},
+    "nesta_case24_ieee_rts": {"iterations": 2, "objective": 54938.60, "go": 11, "cc": 2, "lc": 0},
+    "nesta_case29_edin": {"iterations": 2, "objective": 29898.07, "go": 30, "cc": 0, "lc": 0},
+    "nesta_case30_as": {"iterations": 3, "objective": 803.07, "go": 0, "cc": 2, "lc": 0},
+    "nesta_case30_fsr": {"iterations": 3, "objective": 574.27, "go": 0, "cc": 4, "lc": 0},
+    "nesta_case30_ieee": {"iterations": 2, "objective": 204.48, "go": 0, "cc": 4, "lc": 0},
+    "nesta_case39_epri": {"iterations": 2, "objective": 96524.74, "go": 0, "cc": 4, "lc": 1}
+  },
+  "paper_internal_inconsistency": {
+    "text_claim": "Section IV-B says 3_lmbd and 5_pjm are infeasible",
+    "table_evidence": "Tables III and V report a feasible 5_pjm objective and identify 6_c as infeasible",
+    "treatment": "Do not resolve by assumption; report local reproductions and mark the prose statement as an apparent typo"
+  },
+  "information_firewall": {
+    "forbidden_inputs_to_method_m": [
+      "Jabr selected selector vector",
+      "Jabr fixed-NLP objective or state",
+      "enumerated best configuration",
+      "original-AC solution from an unevaluated configuration"
+    ],
+    "allowed_inputs_to_method_m": [
+      "frozen network and companion control data",
+      "its own continuous Kocuk root",
+      "its own MISOCP selector and certified bound",
+      "its own evaluated fixed-configuration Kocuk and original-AC results"
+    ]
+  },
+  "required_metrics": [
+    "configuration and GO/CC/LC",
+    "objective and relative economic difference",
+    "certified lower bound and relative gap",
+    "voltage magnitude maximum error and RMSE",
+    "branch active/reactive flow maximum error and RMSE",
+    "original-AC balance residual and limit violation",
+    "rank/SOC and angle-consistency residuals",
+    "visited configurations, MISOCP nodes and runtime"
+  ],
+  "overwrite_policy": "refuse to overwrite any formal v1 output"
+}

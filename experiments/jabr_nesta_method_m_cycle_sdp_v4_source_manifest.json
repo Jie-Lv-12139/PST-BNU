@@ -1,0 +1,62 @@
+{
+  "schema_version": "jabr_nesta_method_m_cycle_sdp_source_manifest_v1",
+  "purpose": "Freeze the Method-M implementation used by the preregistered v4 cycle-SDP and certified-partition-bound runs",
+  "files": [
+    {
+      "path": "experiments/run_jabr_nesta_table_v_case_v1.py",
+      "sha256": "9ef6a075a7d9e97a0918a4e678c29f5933ab69b68c7efd7d5410beb40147e72a"
+    },
+    {
+      "path": "src/pst_decomp/jabr_joint_root.py",
+      "sha256": "a12a72b4c6c1b690f20b3d3a99134d1bab858db03226e410ed6ddc163acabd78"
+    },
+    {
+      "path": "src/pst_decomp/jabr_public_case.py",
+      "sha256": "b143df7deee8f8dd381fcb4681a176bdc5dd477b9f63bd56d0b0274e48489adc"
+    },
+    {
+      "path": "src/pst_decomp/jabr_diagnostic_master.py",
+      "sha256": "19848b7fec29e07220f980390cc993257b4053508b6738c0dbc9e31e444a4a4e"
+    },
+    {
+      "path": "src/pst_decomp/matpower_acopf.py",
+      "sha256": "d3628556e678cd6dd3cdd94c30b4992deb3ab2e578e19202c2c4b828a4aa5433"
+    },
+    {
+      "path": "src/pst_decomp/matpower_kocuk.py",
+      "sha256": "022c0bf9bb80d7d204919e4616110522c692c23b9ab94833ef24e9d86ec242b3"
+    },
+    {
+      "path": "src/pst_decomp/matpower_bounds.py",
+      "sha256": "cf532d7d944e57888d172c4627a811c6c144f13c008a06dcb285e43c93781bdf"
+    },
+    {
+      "path": "src/pst_decomp/matpower_cycle.py",
+      "sha256": "05b722c95f97ea6e650ac9e737373d3ed438430cf63aac13b10d18545b8c977c"
+    },
+    {
+      "path": "src/pst_decomp/ring_cycle_sdp.py",
+      "sha256": "1868d1011d2d709e58eb903c9d4c0ebbf936e7596150844aa5c3ff7172f34b3b"
+    },
+    {
+      "path": "src/pst_decomp/ring_socp_duals.py",
+      "sha256": "b245fef2d987971822feae6131f472f90c2771dd8725f4621a9f05ab12bd870d"
+    },
+    {
+      "path": "src/pst_decomp/at_envelopes.py",
+      "sha256": "a4e154a71f6c99ec9c255d1b7b370af01106b83717d2cf926df07e37b6c230de"
+    },
+    {
+      "path": "src/pst_decomp/kocuk_edge.py",
+      "sha256": "06b7566093ec205f006f0bedc978b91de84c0734b36b81ff31991d48c86ad414"
+    },
+    {
+      "path": "src/pst_decomp/matpower_network.py",
+      "sha256": "bc9d4a7e4c284006948629cab6c5599334bfb5c12f9fc57192bad45cd14b8242"
+    },
+    {
+      "path": "src/pst_decomp/matpower_semantics.py",
+      "sha256": "bcb9574e830f29975cc94b4e5ce128dbbcb30ede601d69059ec315a721bce6a0"
+    }
+  ]
+}

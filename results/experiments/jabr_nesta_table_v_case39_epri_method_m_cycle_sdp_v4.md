@@ -1,0 +1,8 @@
+# nesta_case39_epri Method M cycle-SDP v4
+
+Status: **PASS_METHOD_M_AC_VERIFIED**
+Certificate: PARTIAL_OPEN_INTERVAL
+Gap: 0.013582492924424483%
+Visited: 6
+Root cycle-SDP cuts: 23
+JSON SHA-256: 6f937dd796b2c706f00e41a0e9dcc9aa22153326c1d8a2274067b5fe3954d9bc

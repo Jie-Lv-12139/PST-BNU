@@ -1,0 +1,1392 @@
+{
+  "case_key": "nesta_case6_ww",
+  "comparison": {
+    "jabr_original_ac_objective": 3125.529962048294,
+    "method_m_original_ac_objective": 3125.529962048294,
+    "relative_economic_difference_method_m_minus_jabr": 0.0
+  },
+  "environment": {
+    "git_commit": "16fd972da460787e65de64f4c4759af5aafbc23b",
+    "jabr_python_executable": "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+    "method_m_python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "method_m_python_executable": "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/.venv/bin/python",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "threads": 1
+  },
+  "finished_at_utc": "2026-08-12T18:03:51.410256+00:00",
+  "independent_small_space_enumeration": {
+    "best": {
+      "configuration": {
+        "capacitor_mvar_at_1pu": [
+          0.0
+        ],
+        "generator_on": [
+          1,
+          1,
+          1
+        ],
+        "inductor_mvar_at_1pu": []
+      },
+      "globally_classified": true,
+      "lower_bound": 3125.529931560483,
+      "max_limit_violation": 5.102585021177219e-13,
+      "max_power_balance_residual_mva": 1.0763960286486976e-12,
+      "objective": 3125.529962048294,
+      "relative_gap": 9.75444522636358e-09,
+      "runtime_seconds": 0.5142269134521484,
+      "selector_tap": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "status": "OPTIMAL"
+    },
+    "configuration_count": 16,
+    "rows": [
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            0,
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.005711793899536133,
+        "selector_tap": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            0,
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.005445957183837891,
+        "selector_tap": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            0,
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.008852958679199219,
+        "selector_tap": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            0,
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.008430957794189453,
+        "selector_tap": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            0,
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.007328987121582031,
+        "selector_tap": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            0,
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.006624937057495117,
+        "selector_tap": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            0,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.007871866226196289,
+        "selector_tap": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            0,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.007154941558837891,
+        "selector_tap": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.008682012557983398,
+        "selector_tap": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.006515026092529297,
+        "selector_tap": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.008388042449951172,
+        "selector_tap": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            1,
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.013131141662597656,
+        "selector_tap": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.009956121444702148,
+        "selector_tap": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.011995077133178711,
+        "selector_tap": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": 3125.529931560483,
+        "max_limit_violation": 5.102585021177219e-13,
+        "max_power_balance_residual_mva": 1.0763960286486976e-12,
+        "objective": 3125.529962048294,
+        "relative_gap": 9.75444522636358e-09,
+        "runtime_seconds": 0.5142269134521484,
+        "selector_tap": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "status": "OPTIMAL"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            105.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.06154894828796387,
+        "selector_tap": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "status": "INFEASIBLE"
+      }
+    ],
+    "status": "PASS_COMPLETE_GLOBAL_ENUMERATION",
+    "visited": 16,
+    "wall_seconds": 0.7544848749967059
+  },
+  "information_firewall": {
+    "enumeration_started_after_both_methods": true,
+    "method_m_completed_before_jabr_subprocess": true
+  },
+  "input_hashes": {
+    "companion": "58be055fdc6690d58fd5a6ff6e2f15013a21b46f7990a66d6e85c67695f1add2",
+    "controls": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "network": "4a711ea5f569cf56521c1b323f526d8c45360fbc2c5bbdd41556b25417c1d226",
+    "preregistration": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14"
+  },
+  "jabr_misocp_oa": {
+    "execution": {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+        "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/third_party/jabr_oa_reference/run_json.py",
+        "--network",
+        "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/nesta/v0.7.0/nesta_case6_ww.m",
+        "--supplement",
+        "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/jabr/2024/table_v_discrete_controls.json",
+        "--case-key",
+        "nesta_case6_ww",
+        "--output",
+        "/var/folders/pq/6mw3tc716_sg6lhq6mxtjfkh0000gn/T/jabr_nesta_case6_ww_ttlidqkw/jabr_raw.json",
+        "--max-iter",
+        "20",
+        "--perspective-points",
+        "5",
+        "--gurobi-mipgap",
+        "1e-05",
+        "--gurobi-timelimit",
+        "600",
+        "--threads",
+        "1",
+        "--ipopt-tol",
+        "1e-08"
+      ],
+      "process_exit_code": 0,
+      "raw": {
+        "case_key": "nesta_case6_ww",
+        "continuous_nlp_relaxation_audit": {
+          "certificate_status": "NOT_A_GLOBAL_LOWER_BOUND_LOCAL_NLP",
+          "maximum_binary_fractionality": 0.3926259529111197,
+          "objective": 2883.94931577386,
+          "status": "optimal",
+          "wall_seconds": 0.2431634170061443
+        },
+        "environment": {
+          "cyipopt": "1.7.0",
+          "gurobipy": "13.0.0",
+          "numpy": "2.3.5",
+          "platform": "macOS-26.5.2-arm64-arm-64bit",
+          "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+          "scipy": "1.16.3"
+        },
+        "global_optimality_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+        "implementation_status": "INDEPENDENT_REPRODUCTION_NOT_AUTHOR_CODE",
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION",
+        "model_dimensions": {
+          "ac_equalities": 11,
+          "binary_variables": 5,
+          "branches": 11,
+          "buses": 6,
+          "capacitor_banks": 1,
+          "continuous_variables": 56,
+          "generators": 3,
+          "inductor_banks": 0,
+          "qc_equalities": 11
+        },
+        "network": "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/nesta/v0.7.0/nesta_case6_ww.m",
+        "oa_result": {
+          "diagnostics": {
+            "cost_model_gap": 2.4935733571669516,
+            "master_obj": 3124.302624217275,
+            "max_ac_residual": 1.3877787807814457e-17,
+            "max_binary_violation": 0.0,
+            "max_gen_bound_violation": 9.300162751024743e-09,
+            "max_p_balance": 5.551115123125783e-16,
+            "max_penalty_slack": 0.0,
+            "max_q_balance": 3.774758283725532e-15,
+            "max_qc_residual": 2.8515734746230445e-16,
+            "max_shunt_violation": 1.0036270371982464e-08,
+            "nlp_obj": 3124.416040642573,
+            "objective_gap": 0.1134164252980554,
+            "penalty_value": 0.0,
+            "quadratic_cost": 3126.90961399974
+          },
+          "fixed_nlp_objective": 3124.416040642573,
+          "fixed_nlp_state": {
+            "generator_active_power_mw": [
+              39.99999906998373,
+              86.77026241498383,
+              89.99999970303585
+            ],
+            "generator_reactive_power_mvar": [
+              38.903320590192756,
+              55.64792575788998,
+              81.6432627536831
+            ],
+            "voltage_angle_deg": [
+              1.1586170908518674,
+              1.1917729990927748,
+              1.747374779378411,
+              -0.5430151607760451,
+              -0.9949782674952581,
+              -0.526441249143571
+            ],
+            "voltage_magnitude_pu": [
+              1.05,
+              1.05,
+              1.07,
+              0.986467707511518,
+              0.9842034878746606,
+              1.0049317710085832
+            ]
+          },
+          "history": [
+            {
+              "I": 1,
+              "int_cuts_total": 0,
+              "master_best_bound": 3124.2946144758034,
+              "master_node_count": 6.0,
+              "master_relative_gap": 2.5636893844760517e-06,
+              "master_runtime_seconds": 0.033210039138793945,
+              "master_solution_count": 2,
+              "master_solver_status_code": 2,
+              "master_status": "optimal",
+              "max_penalty_slack": 0.0,
+              "oa_cuts_total": 11,
+              "obj_master": 3124.302624217275,
+              "obj_original": 3124.302624217275,
+              "penalty_value": 0.0,
+              "step": "Step 3"
+            },
+            {
+              "I": 1,
+              "nlp_status": "optimal",
+              "oag_current": 0.003630003937463142,
+              "obj_master_for_y": 3124.302624217275,
+              "obj_nlp": 3124.416040642573,
+              "step": "Step 4"
+            },
+            {
+              "I": 2,
+              "int_cuts_total": 1,
+              "master_best_bound": 3142.513583656404,
+              "master_node_count": 6.0,
+              "master_relative_gap": 3.4604887918001186e-06,
+              "master_runtime_seconds": 0.03228902816772461,
+              "master_solution_count": 2,
+              "master_solver_status_code": 2,
+              "master_status": "optimal",
+              "max_penalty_slack": 8.122667579070897e-05,
+              "oa_cuts_total": 22,
+              "obj_master": 3142.52445832707,
+              "obj_original": 3142.506722350018,
+              "penalty_value": 0.017735977051944053,
+              "step": "Step 5"
+            },
+            {
+              "I": 2,
+              "nlp_status": "infeasible",
+              "step": "Step 4"
+            },
+            {
+              "I": 3,
+              "int_cuts_total": 2,
+              "master_best_bound": null,
+              "master_node_count": 3.0,
+              "master_relative_gap": null,
+              "master_runtime_seconds": 0.03171586990356445,
+              "master_solution_count": 0,
+              "master_solver_status_code": 3,
+              "master_status": "infeasible",
+              "max_penalty_slack": 0.0,
+              "oa_cuts_total": 22,
+              "obj_master": null,
+              "obj_original": null,
+              "penalty_value": 0.0,
+              "step": "Step 5"
+            }
+          ],
+          "iterations": 3,
+          "maximum_penalty_slack": 0.0,
+          "penalty_value": 0.0,
+          "reported_oag_percent": 0.003630003937463142,
+          "runtime_seconds_excluding_relaxation_audit": 0.22441120899748057,
+          "selected_configuration_master_objective": 3124.302624217275,
+          "status": "optimal",
+          "switching": {
+            "alpha": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "capacitor_levels": [
+              0.0
+            ],
+            "capacitors_connected": 0,
+            "generators_off": 0,
+            "inductor_levels": [],
+            "inductors_connected": 0
+          }
+        },
+        "schema_version": "jabr_independent_oa_reproduction_v1",
+        "solver_configuration": {
+          "gurobi_mipgap": 1e-05,
+          "gurobi_threads": 1,
+          "gurobi_timelimit_seconds_per_master": 600.0,
+          "ipopt_tolerance": 1e-08,
+          "master": "MISOCP",
+          "max_iterations": 20,
+          "penalty_multiplier": 100.0,
+          "perspective_points": 5,
+          "pmin_fraction": 0.2
+        },
+        "supplement": "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/jabr/2024/table_v_discrete_controls.json"
+      },
+      "stderr_tail": "[OA] Step 0: status=initialized\n[OA] Step 1: status=NLP Relaxation, obj=2883.9493, y_integer=False\n[OA] Step 2: OA_cuts=11, AC=11, QC=0\n[OA] Step 3: master_type=misocp, I=1, obj=3124.3026, status=optimal\n[OA] Step 4: I=1, obj=3124.4160, z_old=inf\n[OA] Step 5: master_type=misocp, I=2, obj=3142.5067, status=optimal\n[OA] Step 4: I=2, status=NLP infeasible \u2192 Step 5\n[OA] Step 5: I=3, status=INFEASIBLE\n[OA] Result: optimal, I=3, Obj=3124.4160, OAG=0.0036%\n",
+      "stdout_tail": "{\n  \"iterations\": 3,\n  \"objective\": 3124.416040642573,\n  \"output\": \"/private/var/folders/pq/6mw3tc716_sg6lhq6mxtjfkh0000gn/T/jabr_nesta_case6_ww_ttlidqkw/jabr_raw.json\",\n  \"status\": \"optimal\",\n  \"switching\": {\n    \"alpha\": [\n      1.0,\n      1.0,\n      1.0\n    ],\n    \"capacitor_levels\": [\n      0.0\n    ],\n    \"capacitors_connected\": 0,\n    \"generators_off\": 0,\n    \"inductor_levels\": [],\n    \"inductors_connected\": 0\n  }\n}\n",
+      "wall_seconds_including_relaxation_audit": 0.7552014579996467
+    },
+    "global_certificate_boundary": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+    "independent_original_ac_audit": {
+      "configuration": {
+        "capacitor_mvar_at_1pu": [
+          0.0
+        ],
+        "generator_on": [
+          1,
+          1,
+          1
+        ],
+        "inductor_mvar_at_1pu": []
+      },
+      "counts": {
+        "capacitors_connected": 0,
+        "generators_off": 0,
+        "inductors_connected": 0
+      },
+      "fixed_nlp_vs_original_ac": {
+        "branch_active_flow_max_abs_error_mw": 3.8177468558417043,
+        "branch_active_flow_rmse_mw": 1.9339068246951665,
+        "branch_reactive_flow_max_abs_error_mvar": 1.0290250155996858,
+        "branch_reactive_flow_rmse_mvar": 0.5512843852397072,
+        "independent_ac_balance_residual_mva": 1.0763960286486976e-12,
+        "independent_ac_lower_bound": 3125.529931560483,
+        "independent_ac_max_limit_violation": 5.102585021177219e-13,
+        "independent_ac_objective": 3125.529962048294,
+        "independent_ac_relative_gap": 9.75444522636358e-09,
+        "independent_ac_runtime_seconds": 0.5218501091003418,
+        "independent_ac_status": "OPTIMAL",
+        "jabr_fixed_nlp_quadratic_cost": 3126.90961399974,
+        "predicted_flow_definition": "complex branch flows reconstructed from the Jabr fixed-NLP voltage phasors",
+        "relative_economic_difference": 0.00044141376604884755,
+        "voltage_magnitude_max_abs_error_pu": 0.00022964095104671678,
+        "voltage_magnitude_rmse_pu": 0.00011582484776884736
+      },
+      "independent_original_ac_feasible": true,
+      "original_ac": {
+        "branch_from_mva": [
+          2.3719078884464397,
+          34.4026212985651,
+          24.28746755965161,
+          11.483032797943817,
+          65.55415383265233,
+          24.46921909508452,
+          27.408240127363833,
+          34.06374420200155,
+          78.23449496308166,
+          5.05579288284953,
+          9.128996418437268
+        ],
+        "branch_to_mva": [
+          2.0778234128733875,
+          35.37903758683237,
+          26.782317665261818,
+          5.1359925229846,
+          62.817269695458855,
+          25.45773972115505,
+          28.940661839434977,
+          34.47633831892187,
+          75.0260121752932,
+          3.9906278798672568,
+          4.505452317029005
+        ],
+        "lower_bound": 3125.529931560483,
+        "max_limit_violation": 5.102585021177219e-13,
+        "max_power_balance_residual_mva": 1.0763960286486976e-12,
+        "objective": 3125.529962048294,
+        "pg_mw": [
+          42.496721870922784,
+          93.5332096468891,
+          80.71469438178205
+        ],
+        "qg_mvar": [
+          38.09716477469384,
+          54.04100557761759,
+          83.95730888096931
+        ],
+        "relative_gap": 9.75444522636358e-09,
+        "runtime_seconds": 0.5218501091003418,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          0.0,
+          -0.038552395809063104,
+          0.011365903989410892,
+          -1.7733732804779203,
+          -2.3918696924209826,
+          -2.0713808173718946
+        ],
+        "vm": [
+          1.05,
+          1.0499999999999992,
+          1.0700000000005103,
+          0.9865642744674888,
+          0.9843392532192112,
+          1.0047021300575365
+        ]
+      },
+      "total_master_node_count": 15.0
+    },
+    "paper_row_match": {
+      "actual": {
+        "capacitors_connected": 0,
+        "generators_off": 0,
+        "inductors_connected": 0,
+        "iterations": 3,
+        "objective": 3124.416040642573
+      },
+      "checks": {
+        "cc": true,
+        "go": true,
+        "iterations": true,
+        "lc": true,
+        "objective_rounds_to_printed": false
+      },
+      "expected": {
+        "cc": 0,
+        "go": 0,
+        "iterations": 3,
+        "lc": 0,
+        "objective": 3125.53
+      },
+      "status": "PARTIAL_PAPER_ROW_MISMATCH"
+    }
+  },
+  "method_m": {
+    "cartesian_configuration_count_metadata": 16,
+    "cartesian_configurations_materialized_by_master": false,
+    "certificate_status": "PASS_GLOBAL_OPTIMUM",
+    "cross_configuration_cglp_obbt_status": "PARTIAL_NOT_TRANSFERRED_TO_GENERATOR_SHUNT_SELECTORS",
+    "excluded_configuration_count": 1,
+    "global_lower_bound": 3125.529962048294,
+    "incumbent": {
+      "configuration": {
+        "capacitor_mvar_at_1pu": [
+          0.0
+        ],
+        "generator_on": [
+          1,
+          1,
+          1
+        ],
+        "inductor_mvar_at_1pu": []
+      },
+      "counts": {
+        "capacitors_connected": 0,
+        "generators_off": 0,
+        "inductors_connected": 0
+      },
+      "fixed_kocuk_lower_bound": 3123.2883394432765,
+      "misocp_relaxation_objective": 3123.2869323124464,
+      "original_ac": {
+        "branch_from_mva": [
+          2.3719078884464397,
+          34.4026212985651,
+          24.28746755965161,
+          11.483032797943817,
+          65.55415383265233,
+          24.46921909508452,
+          27.408240127363833,
+          34.06374420200155,
+          78.23449496308166,
+          5.05579288284953,
+          9.128996418437268
+        ],
+        "branch_to_mva": [
+          2.0778234128733875,
+          35.37903758683237,
+          26.782317665261818,
+          5.1359925229846,
+          62.817269695458855,
+          25.45773972115505,
+          28.940661839434977,
+          34.47633831892187,
+          75.0260121752932,
+          3.9906278798672568,
+          4.505452317029005
+        ],
+        "lower_bound": 3125.529931560483,
+        "max_limit_violation": 5.102585021177219e-13,
+        "max_power_balance_residual_mva": 1.0763960286486976e-12,
+        "objective": 3125.529962048294,
+        "pg_mw": [
+          42.496721870922784,
+          93.5332096468891,
+          80.71469438178205
+        ],
+        "qg_mvar": [
+          38.09716477469384,
+          54.04100557761759,
+          83.95730888096931
+        ],
+        "relative_gap": 9.75444522636358e-09,
+        "runtime_seconds": 0.5607559680938721,
+        "solver_status_code": 2,
+        "status": "OPTIMAL",
+        "tap_vector": [
+          0
+        ],
+        "va_deg": [
+          0.0,
+          -0.038552395809063104,
+          0.011365903989410892,
+          -1.7733732804779203,
+          -2.3918696924209826,
+          -2.0713808173718946
+        ],
+        "vm": [
+          1.05,
+          1.0499999999999992,
+          1.0700000000005103,
+          0.9865642744674888,
+          0.9843392532192112,
+          1.0047021300575365
+        ]
+      },
+      "relaxation_vs_original_ac": {
+        "branch_active_flow_max_abs_error_mw": 9.069819240987385,
+        "branch_active_flow_rmse_mw": 4.903090069117994,
+        "branch_reactive_flow_max_abs_error_mvar": 2.8771532760074834,
+        "branch_reactive_flow_rmse_mvar": 1.71849756970789,
+        "independent_ac_balance_residual_mva": 1.0763960286486976e-12,
+        "independent_ac_lower_bound": 3125.529931560483,
+        "independent_ac_max_limit_violation": 5.102585021177219e-13,
+        "independent_ac_objective": 3125.529962048294,
+        "independent_ac_relative_gap": 9.75444522636358e-09,
+        "independent_ac_runtime_seconds": 0.5607559680938721,
+        "independent_ac_status": "OPTIMAL",
+        "predicted_flow_definition": "lifted MISOCP branch expressions (from-P, from-Q, to-P, to-Q)",
+        "voltage_magnitude_max_abs_error_pu": 0.000982965673030023,
+        "voltage_magnitude_rmse_pu": 0.0006278495388195622
+      },
+      "selector_tap": [
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    "joint_root": {
+      "angle_envelope_count": 44,
+      "certified_lower_bound": 2883.107791723229,
+      "dual_constraint_count": 276,
+      "dual_objective": 2883.1078215303596,
+      "dual_objective_gap": 9.660520845500287e-07,
+      "dual_soc_constraint_count": 14,
+      "edge_minor_cut_count": 44,
+      "maximum_constraint_violation": 1.202232799113335e-08,
+      "maximum_selector_fractionality": 0.4132849489449345,
+      "missing_dual_constraint_count": 0,
+      "primal_objective": 2883.1078224964117,
+      "safety_margin": 2.9807130309514147e-05,
+      "selector_values": [
+        0.8848271563176107,
+        0.11517284368253004,
+        0.41328494894492035,
+        0.5867150510550655,
+        0.2794483633696201,
+        0.7205516366303392,
+        0.10918250216880501,
+        0.8908174978247467
+      ],
+      "solver_status": "optimal",
+      "status": "PASS_CERTIFIED_JOINT_ROOT",
+      "suggested_selector_tap": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "thermal_limit_model": "active_power",
+      "wall_seconds": 0.195207417011261
+    },
+    "joint_root_certified": true,
+    "method": "METHOD_M_KOCUK_MISOCP_MASTER_WITH_ORIGINAL_AC_NOGOODS",
+    "relative_gap": 0.0,
+    "strict_luo_status": "PARTIAL_DEVICE_SEMANTICS_NOT_PST",
+    "termination_reason": "REMAINING_MISOCP_BOUND_MEETS_AC_INCUMBENT",
+    "total_misocp_node_count": 10.0,
+    "visited_configuration_count": 1,
+    "visits": [
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "exclusion_status": "EXCLUDED_BY_GLOBAL_ORIGINAL_AC_OPTIMUM",
+        "iteration": 1,
+        "kocuk": {
+          "angle_envelope_count": 44,
+          "certified_lower_bound": 3123.2883394432765,
+          "dual_available": true,
+          "dual_objective_gap": 5.6088538258336484e-08,
+          "edge_minor_cut_count": 44,
+          "lower_bound_source": "audited_conic_dual",
+          "maximum_angle_residual_rad": 0.017629673316666067,
+          "maximum_constraint_violation": 9.243085555917895e-09,
+          "maximum_rank_residual": 5.074098541509031e-11,
+          "primal_objective": 3123.2883707983374,
+          "solver_status": "optimal",
+          "wall_seconds": 0.36731716599024367
+        },
+        "misocp": {
+          "best_bound": 3123.272293902368,
+          "bound_safety_margin": 0.00031332869323124463,
+          "branch_flows_mw_mvar": [
+            [
+              -4.93919457069199,
+              0.2993391276936236,
+              4.966988044570103,
+              -4.653752179937423
+            ],
+            [
+              27.918947876614812,
+              24.077786474675815,
+              -27.2521662317934,
+              -25.56589499580139
+            ],
+            [
+              19.813120057647893,
+              14.376846605985607,
+              -19.30134024263711,
+              -18.67775192482334
+            ],
+            [
+              1.7848396272301095,
+              -12.050592761445392,
+              -1.7487337949222117,
+              5.488921922985016
+            ],
+            [
+              45.31881568273419,
+              42.15434716392076,
+              -43.538791596238255,
+              -40.6719165411345
+            ],
+            [
+              21.68248653228405,
+              13.595644986082378,
+              -21.029614729904818,
+              -15.783749329030206
+            ],
+            [
+              19.42347281033563,
+              14.008256643003486,
+              -19.005491168600642,
+              -18.09759879382095
+            ],
+            [
+              22.124370189270238,
+              21.915559444415965,
+              -20.967837612498375,
+              -24.699138549017018
+            ],
+            [
+              60.20963581181085,
+              56.97904226881938,
+              -58.98619272925445,
+              -53.01765702120391
+            ],
+            [
+              0.7909960875885031,
+              -3.762097805859178,
+              -0.7896672528757482,
+              -4.019154225708898
+            ],
+            [
+              -7.911507366553054,
+              -6.820118378906502,
+              7.991711653395532,
+              1.1153611188049677
+            ]
+          ],
+          "certified_best_bound": 3123.2719805736747,
+          "generator_active_power_mw": [
+            42.79287336175267,
+            93.17660268731831,
+            80.58527220636797
+          ],
+          "generator_reactive_power_mvar": [
+            38.75397220835476,
+            53.05393633247286,
+            84.38355612714015
+          ],
+          "inf_or_unbd_disambiguation_used": false,
+          "maximum_angle_residual_rad": 0.02496009589367859,
+          "maximum_constraint_violation": 0.00010530378011708308,
+          "maximum_rank_residual": 1.2526261515592935e-07,
+          "maximum_selector_fractionality": 0.0,
+          "node_count": 6.0,
+          "objective": 3123.2869323124464,
+          "relative_gap": 4.6868604760864865e-06,
+          "selected_selector_tap": [
+            1,
+            1,
+            1,
+            0
+          ],
+          "selector_values": [
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            1.0,
+            0.0
+          ],
+          "solution_count": 2,
+          "solver_status": "optimal",
+          "solver_status_code": 2,
+          "status": "PASS_OPTIMAL_MISOCP",
+          "thermal_limit_model": "active_power",
+          "voltage_angle_deg": [
+            0.0,
+            0.5239118518657918,
+            0.3063039931851595,
+            -1.2959192093895646,
+            -1.6338433928808642,
+            -0.8519608007173823
+          ],
+          "voltage_magnitude_pu": [
+            1.05,
+            1.05,
+            1.07,
+            0.9874804049730121,
+            0.9853222188922413,
+            1.0054502300795054
+          ],
+          "wall_seconds": 0.22298125000088476
+        },
+        "original_ac": {
+          "branch_from_mva": [
+            2.3719078884464397,
+            34.4026212985651,
+            24.28746755965161,
+            11.483032797943817,
+            65.55415383265233,
+            24.46921909508452,
+            27.408240127363833,
+            34.06374420200155,
+            78.23449496308166,
+            5.05579288284953,
+            9.128996418437268
+          ],
+          "branch_to_mva": [
+            2.0778234128733875,
+            35.37903758683237,
+            26.782317665261818,
+            5.1359925229846,
+            62.817269695458855,
+            25.45773972115505,
+            28.940661839434977,
+            34.47633831892187,
+            75.0260121752932,
+            3.9906278798672568,
+            4.505452317029005
+          ],
+          "lower_bound": 3125.529931560483,
+          "max_limit_violation": 5.102585021177219e-13,
+          "max_power_balance_residual_mva": 1.0763960286486976e-12,
+          "objective": 3125.529962048294,
+          "pg_mw": [
+            42.496721870922784,
+            93.5332096468891,
+            80.71469438178205
+          ],
+          "qg_mvar": [
+            38.09716477469384,
+            54.04100557761759,
+            83.95730888096931
+          ],
+          "relative_gap": 9.75444522636358e-09,
+          "runtime_seconds": 0.5607559680938721,
+          "solver_status_code": 2,
+          "status": "OPTIMAL",
+          "tap_vector": [
+            0
+          ],
+          "va_deg": [
+            0.0,
+            -0.038552395809063104,
+            0.011365903989410892,
+            -1.7733732804779203,
+            -2.3918696924209826,
+            -2.0713808173718946
+          ],
+          "vm": [
+            1.05,
+            1.0499999999999992,
+            1.0700000000005103,
+            0.9865642744674888,
+            0.9843392532192112,
+            1.0047021300575365
+          ]
+        },
+        "relaxation_vs_original_ac": {
+          "branch_active_flow_max_abs_error_mw": 9.069819240987385,
+          "branch_active_flow_rmse_mw": 4.903090069117994,
+          "branch_reactive_flow_max_abs_error_mvar": 2.8771532760074834,
+          "branch_reactive_flow_rmse_mvar": 1.71849756970789,
+          "independent_ac_balance_residual_mva": 1.0763960286486976e-12,
+          "independent_ac_lower_bound": 3125.529931560483,
+          "independent_ac_max_limit_violation": 5.102585021177219e-13,
+          "independent_ac_objective": 3125.529962048294,
+          "independent_ac_relative_gap": 9.75444522636358e-09,
+          "independent_ac_runtime_seconds": 0.5607559680938721,
+          "independent_ac_status": "OPTIMAL",
+          "predicted_flow_definition": "lifted MISOCP branch expressions (from-P, from-Q, to-P, to-Q)",
+          "voltage_magnitude_max_abs_error_pu": 0.000982965673030023,
+          "voltage_magnitude_rmse_pu": 0.0006278495388195622
+        },
+        "selector_tap": [
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "configuration": null,
+        "exclusion_status": "NOT_EXCLUDED",
+        "iteration": 2,
+        "kocuk": null,
+        "misocp": {
+          "best_bound": 3140.3130113708576,
+          "bound_safety_margin": 0.0003150322901620707,
+          "branch_flows_mw_mvar": [
+            [
+              -0.8342651798193167,
+              -1.7868810455235522,
+              0.8350542714727581,
+              -2.62154077116959
+            ],
+            [
+              9.605199933138111,
+              -0.9908468579152625,
+              -7.903809366199835,
+              3.3864091110334735
+            ],
+            [
+              31.229067248414598,
+              8.277680752889811,
+              -30.424008832062533,
+              -11.544381776976227
+            ],
+            [
+              -1.0451656203024338,
+              -11.498076682870138,
+              1.0760849253291225,
+              4.910473208003494
+            ],
+            [
+              60.0000004912571,
+              -28.632052239987555,
+              -58.02363915974485,
+              30.379774895694506
+            ],
+            [
+              18.035565680277365,
+              10.827753632035323,
+              -17.58646418477664,
+              -13.670895869137704
+            ],
+            [
+              18.227193442019434,
+              13.330625305337767,
+              -17.85194376451353,
+              -17.55233683612058
+            ],
+            [
+              22.984736525724706,
+              17.068951930156917,
+              -22.014641964632702,
+              -20.31113878562976
+            ],
+            [
+              57.8787436431331,
+              55.17059327548085,
+              -56.7395377558729,
+              -51.634505225785595
+            ],
+            [
+              -4.072549175908039,
+              11.996321817135787,
+              4.590922431143621,
+              -19.340468783143567
+            ],
+            [
+              -4.565805473784536,
+              -5.133109509054049,
+              4.591483205168958,
+              -0.8131515420159635
+            ]
+          ],
+          "certified_best_bound": 3140.3126963385675,
+          "generator_active_power_mw": [
+            40.00000200236449,
+            96.05264827609246,
+            81.9395651010496
+          ],
+          "generator_reactive_power_mvar": [
+            5.499952849450703,
+            -18.593288760159545,
+            77.15002041359922
+          ],
+          "inf_or_unbd_disambiguation_used": false,
+          "maximum_angle_residual_rad": 0.04936143028189517,
+          "maximum_constraint_violation": 6.396077864678773e-06,
+          "maximum_rank_residual": 0.015545786707586119,
+          "maximum_selector_fractionality": 0.0,
+          "node_count": 4.0,
+          "objective": 3140.322901620707,
+          "relative_gap": 3.149437226430705e-06,
+          "selected_selector_tap": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "selector_values": [
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0,
+            0.0,
+            1.0
+          ],
+          "solution_count": 2,
+          "solver_status": "optimal",
+          "solver_status_code": 2,
+          "status": "PASS_OPTIMAL_MISOCP",
+          "thermal_limit_model": "active_power",
+          "voltage_angle_deg": [
+            0.0,
+            0.8721502419071856,
+            0.782226317285386,
+            -1.849184702617128,
+            -1.8002118520842854,
+            -0.9090937641751679
+          ],
+          "voltage_magnitude_pu": [
+            1.05,
+            1.05,
+            1.07,
+            1.0500000034845232,
+            0.9963550380272287,
+            1.007492623598574
+          ],
+          "wall_seconds": 0.20438587499666028
+        },
+        "original_ac": null,
+        "relaxation_vs_original_ac": null,
+        "selector_tap": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "wall_seconds": 1.9764527920051478
+  },
+  "model_dimensions": {
+    "branches": 11,
+    "buses": 6,
+    "capacitor_banks": 1,
+    "cartesian_configurations": 16,
+    "generators": 3,
+    "inductor_banks": 0
+  },
+  "schema_version": "jabr_nesta_table_v_case_misocp_v1",
+  "status": "PASS_REAL_CASE_COMPARISON",
+  "wall_seconds": 4.015825124995899
+}

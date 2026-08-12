@@ -1,0 +1,498 @@
+{
+  "case_key": "nesta_case6_c",
+  "comparison": {
+    "jabr_original_ac_objective": null,
+    "method_m_original_ac_objective": null,
+    "relative_economic_difference_method_m_minus_jabr": null
+  },
+  "environment": {
+    "git_commit": "16fd972da460787e65de64f4c4759af5aafbc23b",
+    "jabr_python_executable": "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+    "method_m_python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+    "method_m_python_executable": "/Users/jielv/Desktop/02_work & project/02_project/02_SOP/06_personal_code/23 re_PST/.venv/bin/python",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "threads": 1
+  },
+  "finished_at_utc": "2026-08-12T18:03:49.089765+00:00",
+  "independent_small_space_enumeration": {
+    "best": null,
+    "configuration_count": 8,
+    "rows": [
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.019784927368164062,
+        "selector_tap": [
+          0,
+          0,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            25.0
+          ],
+          "generator_on": [
+            0,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.014765024185180664,
+        "selector_tap": [
+          0,
+          0,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.020454883575439453,
+        "selector_tap": [
+          0,
+          1,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            25.0
+          ],
+          "generator_on": [
+            0,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.018169164657592773,
+        "selector_tap": [
+          0,
+          1,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.0817880630493164,
+        "selector_tap": [
+          1,
+          0,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            25.0
+          ],
+          "generator_on": [
+            1,
+            0
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.11872100830078125,
+        "selector_tap": [
+          1,
+          0,
+          1
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            0.0
+          ],
+          "generator_on": [
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.12053585052490234,
+        "selector_tap": [
+          1,
+          1,
+          0
+        ],
+        "status": "INFEASIBLE"
+      },
+      {
+        "configuration": {
+          "capacitor_mvar_at_1pu": [
+            25.0
+          ],
+          "generator_on": [
+            1,
+            1
+          ],
+          "inductor_mvar_at_1pu": []
+        },
+        "globally_classified": true,
+        "lower_bound": null,
+        "max_limit_violation": null,
+        "max_power_balance_residual_mva": null,
+        "objective": null,
+        "relative_gap": null,
+        "runtime_seconds": 0.12380504608154297,
+        "selector_tap": [
+          1,
+          1,
+          1
+        ],
+        "status": "INFEASIBLE"
+      }
+    ],
+    "status": "PASS_COMPLETE_GLOBAL_ENUMERATION",
+    "visited": 8,
+    "wall_seconds": 0.5410465000022668
+  },
+  "information_firewall": {
+    "enumeration_started_after_both_methods": true,
+    "method_m_completed_before_jabr_subprocess": true
+  },
+  "input_hashes": {
+    "companion": "c1392bcf57d55a9bf5b4472ad0fecbe021791429589fc2c6db68a34f3faed526",
+    "controls": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "network": "0c2e41e84ce8ce1c2994903943fea5f2253ee15623ef3f546ac1e6b627f34c9d",
+    "preregistration": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14"
+  },
+  "jabr_misocp_oa": {
+    "execution": {
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.12/bin/python3",
+        "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/third_party/jabr_oa_reference/run_json.py",
+        "--network",
+        "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/nesta/v0.7.0/nesta_case6_c.m",
+        "--supplement",
+        "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/jabr/2024/table_v_discrete_controls.json",
+        "--case-key",
+        "nesta_case6_c",
+        "--output",
+        "/var/folders/pq/6mw3tc716_sg6lhq6mxtjfkh0000gn/T/jabr_nesta_case6_c_kqlqwm5j/jabr_raw.json",
+        "--max-iter",
+        "20",
+        "--perspective-points",
+        "5",
+        "--gurobi-mipgap",
+        "1e-05",
+        "--gurobi-timelimit",
+        "600",
+        "--threads",
+        "1",
+        "--ipopt-tol",
+        "1e-08"
+      ],
+      "process_exit_code": 2,
+      "raw": {
+        "case_key": "nesta_case6_c",
+        "continuous_nlp_relaxation_audit": {
+          "certificate_status": "NOT_A_GLOBAL_LOWER_BOUND_LOCAL_NLP",
+          "maximum_binary_fractionality": 0.46859825511894254,
+          "objective": 23.204654962400983,
+          "status": "optimal",
+          "wall_seconds": 0.2723013750073733
+        },
+        "environment": {
+          "cyipopt": "1.7.0",
+          "gurobipy": "13.0.0",
+          "numpy": "2.3.5",
+          "platform": "macOS-26.5.2-arm64-arm-64bit",
+          "python": "3.12.7 (v3.12.7:0b05ead877f, Sep 30 2024, 23:18:00) [Clang 13.0.0 (clang-1300.0.29.30)]",
+          "scipy": "1.16.3"
+        },
+        "global_optimality_status": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_GUARANTEE",
+        "implementation_status": "INDEPENDENT_REPRODUCTION_NOT_AUTHOR_CODE",
+        "method": "JABR_2025_MISOCP_NLP_OUTER_APPROXIMATION",
+        "model_dimensions": {
+          "ac_equalities": 7,
+          "binary_variables": 4,
+          "branches": 7,
+          "buses": 6,
+          "capacitor_banks": 1,
+          "continuous_variables": 45,
+          "generators": 2,
+          "inductor_banks": 0,
+          "qc_equalities": 7
+        },
+        "network": "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/nesta/v0.7.0/nesta_case6_c.m",
+        "oa_result": {
+          "diagnostics": {},
+          "fixed_nlp_objective": null,
+          "fixed_nlp_state": {
+            "generator_active_power_mw": [
+              0.0,
+              0.0
+            ],
+            "generator_reactive_power_mvar": [
+              0.0,
+              0.0
+            ],
+            "voltage_angle_deg": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "voltage_magnitude_pu": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "history": [
+            {
+              "I": 1,
+              "int_cuts_total": 0,
+              "master_best_bound": null,
+              "master_node_count": 1.0,
+              "master_relative_gap": null,
+              "master_runtime_seconds": 0.021739959716796875,
+              "master_solution_count": 0,
+              "master_solver_status_code": 3,
+              "master_status": "infeasible",
+              "max_penalty_slack": 0.0,
+              "oa_cuts_total": 7,
+              "obj_master": null,
+              "obj_original": null,
+              "penalty_value": 0.0,
+              "step": "Step 3"
+            }
+          ],
+          "iterations": 1,
+          "maximum_penalty_slack": 0.0,
+          "penalty_value": 0.0,
+          "reported_oag_percent": 0.0,
+          "runtime_seconds_excluding_relaxation_audit": 0.10253866700804792,
+          "selected_configuration_master_objective": null,
+          "status": "infeasible",
+          "switching": {
+            "alpha": [
+              0.0,
+              0.0
+            ],
+            "capacitor_levels": [
+              0.0
+            ],
+            "capacitors_connected": 0,
+            "generators_off": 2,
+            "inductor_levels": [],
+            "inductors_connected": 0
+          }
+        },
+        "schema_version": "jabr_independent_oa_reproduction_v1",
+        "solver_configuration": {
+          "gurobi_mipgap": 1e-05,
+          "gurobi_threads": 1,
+          "gurobi_timelimit_seconds_per_master": 600.0,
+          "ipopt_tolerance": 1e-08,
+          "master": "MISOCP",
+          "max_iterations": 20,
+          "penalty_multiplier": 100.0,
+          "perspective_points": 5,
+          "pmin_fraction": 0.2
+        },
+        "supplement": "/Users/jielv/.codex/worktrees/7cd8/23 re_PST/data/jabr/2024/table_v_discrete_controls.json"
+      },
+      "stderr_tail": "[OA] Step 0: status=initialized\n[OA] Step 1: status=NLP Relaxation, obj=23.2047, y_integer=False\n[OA] Step 2: OA_cuts=7, AC=7, QC=0\n[OA] Step 3: I=1, status=INFEASIBLE\n",
+      "stdout_tail": "{\n  \"iterations\": 1,\n  \"objective\": null,\n  \"output\": \"/private/var/folders/pq/6mw3tc716_sg6lhq6mxtjfkh0000gn/T/jabr_nesta_case6_c_kqlqwm5j/jabr_raw.json\",\n  \"status\": \"infeasible\",\n  \"switching\": {\n    \"alpha\": [\n      0.0,\n      0.0\n    ],\n    \"capacitor_levels\": [\n      0.0\n    ],\n    \"capacitors_connected\": 0,\n    \"generators_off\": 2,\n    \"inductor_levels\": [],\n    \"inductors_connected\": 0\n  }\n}\n",
+      "wall_seconds_including_relaxation_audit": 0.7001011660031509
+    },
+    "global_certificate_boundary": "PARTIAL_HEURISTIC_OA_NO_GLOBAL_DISCRETE_GUARANTEE",
+    "independent_original_ac_audit": null,
+    "paper_row_match": {
+      "actual_status": "infeasible",
+      "expected": {
+        "iterations": 1,
+        "objective": null,
+        "status": "infeasible"
+      },
+      "status": "PASS_MATCHED_PAPER_INFEASIBLE"
+    }
+  },
+  "method_m": {
+    "cartesian_configuration_count_metadata": 8,
+    "cartesian_configurations_materialized_by_master": false,
+    "certificate_status": "PASS_GLOBAL_INFEASIBLE",
+    "cross_configuration_cglp_obbt_status": "PARTIAL_NOT_TRANSFERRED_TO_GENERATOR_SHUNT_SELECTORS",
+    "excluded_configuration_count": 0,
+    "global_lower_bound": null,
+    "incumbent": null,
+    "joint_root": {
+      "angle_envelope_count": 28,
+      "certified_lower_bound": 23.136582918451147,
+      "dual_constraint_count": 186,
+      "dual_objective": 23.13658574161829,
+      "dual_objective_gap": 2.581801261669625e-06,
+      "dual_soc_constraint_count": 7,
+      "edge_minor_cut_count": 28,
+      "maximum_constraint_violation": 1.0473537807374344e-09,
+      "maximum_selector_fractionality": 0.43316297500370315,
+      "missing_dual_constraint_count": 0,
+      "primal_objective": 23.136588323419552,
+      "safety_margin": 2.8231671449038203e-06,
+      "selector_values": [
+        0.566837024996297,
+        0.43316297500370315,
+        0.999998890253144,
+        1.1097468560622276e-06,
+        0.12334308523012753,
+        0.8766569147698724
+      ],
+      "solver_status": "optimal_inaccurate",
+      "status": "PASS_CERTIFIED_JOINT_ROOT",
+      "suggested_selector_tap": [
+        0,
+        0,
+        1
+      ],
+      "thermal_limit_model": "active_power",
+      "wall_seconds": 0.133838708003168
+    },
+    "joint_root_certified": true,
+    "method": "METHOD_M_KOCUK_MISOCP_MASTER_WITH_ORIGINAL_AC_NOGOODS",
+    "relative_gap": null,
+    "strict_luo_status": "PARTIAL_DEVICE_SEMANTICS_NOT_PST",
+    "termination_reason": "ALL_REMAINING_CONFIGURATIONS_RELAXATION_INFEASIBLE",
+    "total_misocp_node_count": 1.0,
+    "visited_configuration_count": 0,
+    "visits": [
+      {
+        "configuration": null,
+        "exclusion_status": "NOT_EXCLUDED",
+        "iteration": 1,
+        "kocuk": null,
+        "misocp": {
+          "best_bound": null,
+          "bound_safety_margin": 1.1e-06,
+          "branch_flows_mw_mvar": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "certified_best_bound": null,
+          "generator_active_power_mw": [],
+          "generator_reactive_power_mvar": [],
+          "inf_or_unbd_disambiguation_used": true,
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "maximum_selector_fractionality": null,
+          "node_count": 1.0,
+          "objective": null,
+          "relative_gap": null,
+          "selected_selector_tap": [],
+          "selector_values": [],
+          "solution_count": 0,
+          "solver_status": "infeasible",
+          "solver_status_code": 3,
+          "status": "PASS_MISOCP_INFEASIBLE",
+          "thermal_limit_model": "active_power",
+          "voltage_angle_deg": [],
+          "voltage_magnitude_pu": [],
+          "wall_seconds": 0.15476720900915097
+        },
+        "original_ac": null,
+        "relaxation_vs_original_ac": null,
+        "selector_tap": null
+      }
+    ],
+    "wall_seconds": 0.4629172079876298
+  },
+  "model_dimensions": {
+    "branches": 7,
+    "buses": 6,
+    "capacitor_banks": 1,
+    "cartesian_configurations": 8,
+    "generators": 2,
+    "inductor_banks": 0
+  },
+  "schema_version": "jabr_nesta_table_v_case_misocp_v1",
+  "status": "PASS_BOTH_METHODS_AGREE_INFEASIBLE",
+  "wall_seconds": 1.706581249993178
+}

@@ -34,5 +34,42 @@
     "SOURCE_MANIFEST.json",
     "run_json.py",
     "requirements.txt"
+  ],
+  "runtime_instrumentation_overlays": [
+    {
+      "path": "src/config.py",
+      "current_sha256": "d19bd73fd91fef3b60625c79503f9fa504ab64abb71b3961696d9717b1c2ec77",
+      "change": "add explicit Gurobi thread-count field only"
+    },
+    {
+      "path": "src/master_solver/base.py",
+      "current_sha256": "f96d4cbbdf3f55023e94aee47678ba9bdb1e0188888f6c93a59444d9e811c1d5",
+      "change": "add result-only best-bound, gap, node, runtime and status fields"
+    },
+    {
+      "path": "src/master_solver/gurobi_adapter.py",
+      "current_sha256": "af461311c75ef8f04f0d93268a6ddce02d90cfbf69d888db28b345f89659c77b",
+      "change": "set requested thread count and read result-only solver statistics"
+    },
+    {
+      "path": "src/oa_solver.py",
+      "current_sha256": "3a542bdf78c8e746e939346b2835989569303b137feeb7804c24e3b2e5f47f31",
+      "change": "copy result-only master statistics into iteration history"
+    },
+    {
+      "path": "run_json.py",
+      "current_sha256": "36feaa5233112795c91f8a168842e5683323b041e00adb6cfe67b7dd9bb3d03d",
+      "change": "expose thread parameter and serialize it"
+    },
+    {
+      "path": "src/nlp_solver/ipopt_adapter.py",
+      "current_sha256": "06db2f791f2e66f60c1e4a7109d01c9513381cd1e042342d2a1931e28ea8613c",
+      "change": "fixed-integer Step-4 NLP evaluates the exact quadratic generation cost in equation (6); relaxed NLP and MISOCP retain the preregistered five perspective cuts"
+    },
+    {
+      "path": "src/utils/diagnostics.py",
+      "current_sha256": "3f0ab89e9be27a77d7621024aa0d7efeeb2eac84de4bc9ef52c2f174e0d4c535",
+      "change": "construct diagnostics in fixed-integer exact-objective mode"
+    }
   ]
 }

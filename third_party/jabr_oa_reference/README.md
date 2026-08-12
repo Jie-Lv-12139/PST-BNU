@@ -21,7 +21,9 @@ Model/reproduction boundary:
 - all online generators are switchable and use `Pmin = 0.2 Pmax`;
 - the MISOCP master uses five perspective sample points, Gurobi MIP gap
   `1e-5` (0.001%), and multiplier-scaled OA penalties;
-- fixed integer configurations are solved by IPOPT;
+- fixed integer configurations are solved by IPOPT with the original
+  quadratic generation cost in (6); the relaxed NLP and MISOCP master retain
+  the paper's five-point perspective outer approximation in (36)--(37);
 - Algorithm 1 stops at the first non-improving feasible fixed-integer NLP and
   therefore does not provide a global discrete optimality certificate.
 

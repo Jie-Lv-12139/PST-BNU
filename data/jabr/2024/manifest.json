@@ -3,10 +3,18 @@
   "author": "Rabih A. Jabr",
   "release_date": "2024-03-19",
   "paper_doi": "10.1109/TPWRS.2024.3442088",
+  "author_readme_sha256": "7282f6711aafbb4ee850a76c522ab31a169de2ac5e6be31842b78360425d2fd2",
+  "source_path_supplied_by_user": "case/OAOPF_DATA",
+  "endpoint_interpretation": "Each author-supplied min/max bank is represented by its two endpoints; the companion supplies no intermediate levels.",
   "files": {
+    "nesta_case3_lmbd_lc": {"sha256": "3e9f2144d146bd255d0bfdc66c04332d73016c427e4776ccca2e86f9ff880c21"},
+    "nesta_case4_gs_lc": {"sha256": "b34a6894590b89232c141d9ae477427a04c99f2cb47705a7ab579f8e3258e324"},
+    "nesta_case5_pjm_lc": {"sha256": "d5b0736dffa4ab08376febb2de1224106d4cea4792ed4a672a1d587452d85a66"},
+    "nesta_case6_c_lc": {"sha256": "c1392bcf57d55a9bf5b4472ad0fecbe021791429589fc2c6db68a34f3faed526"},
+    "nesta_case6_ww_lc": {"sha256": "58be055fdc6690d58fd5a6ff6e2f15013a21b46f7990a66d6e85c67695f1add2"},
+    "nesta_case9_wscc_lc": {"sha256": "a021803040ea5835af93aa9089b78ef9ff04855a0b3606b5a52f38f805167781"},
     "nesta_case14_ieee_lc": {
       "sha256": "5b640472b977f8da777647265553642c7acb561866aec3f201d9cf92945edbf6",
-      "source_path_supplied_by_user": "case/OAOPF_DATA/nesta_case14_ieee_lc",
       "capacitor_banks": [
         {"bus": 4, "min_mvar_at_1pu": 0.0, "max_mvar_at_1pu": 10.0},
         {"bus": 14, "min_mvar_at_1pu": 0.0, "max_mvar_at_1pu": 12.0}
@@ -15,9 +23,19 @@
         {"bus": 10, "min_mvar_at_1pu": -11.0, "max_mvar_at_1pu": 0.0}
       ]
     },
+    "nesta_case24_ieee_rts_lc": {"sha256": "baca423a91cbe1cc968ce4945548378c3509987fc15474a27594b8d34d1cdf34"},
+    "nesta_case29_edin_lc": {"sha256": "126d43ea8ff7ef99bc8ed9bb7627ff6585827576ce400ac3b3684772bdf38808"},
+    "nesta_case30_as_lc": {"sha256": "89666ea58cbe137aaf9ceb946ea599010981d15aa1c7966e2516aae9fd47d03c"},
+    "nesta_case30_fsr_lc": {"sha256": "5d429b432ca03e6a6f3f87441831cdb23d5df044cfabe4b5ccdf74dd15f1dd84"},
+    "nesta_case30_ieee_lc": {"sha256": "330c2cbaa515e47e0fe49cbee9d6b5f30b0d871a51fcc7802ccd05a4df436780"},
+    "nesta_case39_epri_lc": {"sha256": "ad3330e035521655c67665b1a9b66269ea3b550a55ae253c5428ff458393d07a"},
     "case14_discrete_controls.json": {
-      "interpretation": "Each companion min/max bank is represented by its two endpoint states; no intermediate levels are supplied by the companion.",
+      "interpretation": "Legacy IEEE-14-only view retained for frozen evidence compatibility.",
       "derived_from": "nesta_case14_ieee_lc"
+    },
+    "table_v_discrete_controls.json": {
+      "interpretation": "Unified endpoint-state view of the 13 Table V companion files.",
+      "derived_from": "all nesta_case*_lc files in Table V scope"
     }
   }
 }

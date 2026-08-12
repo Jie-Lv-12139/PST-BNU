@@ -1,0 +1,17 @@
+{
+  "registered_at": "2026-08-13T02:55:00+08:00",
+  "purpose": "Case29 offline-generator audit correction; all data, solve models, budgets and information-firewall rules remain inherited unchanged",
+  "extends": {
+    "path": "experiments/jabr_nesta_table_v_misocp_matrix_v1_preregistration.json",
+    "sha256": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14"
+  },
+  "overrides": {
+    "frozen_inputs": {
+      "jabr_reproduction_source_manifest_sha256": "2fa880ab0eff28c1b1acd4df3be8328dc8b75d33088e0b5413a86126b5b8cd52"
+    },
+    "execution_fidelity_amendments": [
+      "experiments/jabr_nesta_quadratic_fixed_nlp_v2_execution_amendment.json",
+      "experiments/jabr_nesta_case29_off_generator_audit_v3_execution_amendment.json"
+    ]
+  }
+}

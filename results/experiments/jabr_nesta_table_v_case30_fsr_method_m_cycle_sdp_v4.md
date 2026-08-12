@@ -1,0 +1,8 @@
+# nesta_case30_fsr Method M cycle-SDP v4
+
+Status: **PASS_METHOD_M_AC_VERIFIED**
+Certificate: PARTIAL_OPEN_INTERVAL
+Gap: 0.004297368378808931%
+Visited: 3
+Root cycle-SDP cuts: 80
+JSON SHA-256: 065d48649c52f660ddd40a25dddf2c936c746a6ab973dda45dbc462921c57992

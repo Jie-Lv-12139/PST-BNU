@@ -43,6 +43,12 @@ class MIPResult:
     obj_original: float
     penalty_value: float = 0.0
     max_penalty_slack: float = 0.0
+    best_bound: float = float("-inf")
+    relative_gap: float = float("inf")
+    node_count: float = 0.0
+    runtime_seconds: float = 0.0
+    solution_count: int = 0
+    solver_status_code: int = -1
 
 
 class MIPSolver(ABC):

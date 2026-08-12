@@ -60,9 +60,14 @@ class JabrNestaCase14ArtifactTests(unittest.TestCase):
             manifest["implementation_kind"],
             "independent reproduction, not author-supplied source",
         )
-        for relative, expected in manifest["copied_source_sha256"].items():
+        overlays = {
+            row["path"]: row["current_sha256"]
+            for row in manifest["runtime_instrumentation_overlays"]
+        }
+        for relative, copied in manifest["copied_source_sha256"].items():
             path = base / relative
             self.assertTrue(path.is_file(), relative)
+            expected = overlays.get(relative, copied)
             self.assertEqual(_sha256(path), expected, relative)
 
 

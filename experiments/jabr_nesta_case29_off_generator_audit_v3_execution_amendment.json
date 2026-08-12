@@ -1,0 +1,15 @@
+{
+  "registered_at": "2026-08-13T02:54:00+08:00",
+  "scope": "nesta_case29_edin independent original-AC feasibility audit only",
+  "trigger": "The Method-M-selected fixed configuration returned a 236.64 limit violation, exactly equal to the original positive Qmin of a generator that the fixed configuration had switched off.",
+  "diagnosis": "The original-AC optimization correctly fixes every off generator's Pg and Qg to zero, but the post-solve audit incorrectly compared Qg=0 against the offline unit's original online Qmin. Jabr's formulation makes alpha=0 imply zero P/Q; online Q limits do not survive shutdown.",
+  "correction": "For status=0 generators, audit only |Pg| and |Qg| against zero and skip online capability/power-factor rows.",
+  "information_firewall": "The correction is a status-semantics audit fix. It uses neither Jabr's selector nor objective to select a Method-M candidate; the unchanged Method-M MISOCP candidate had already been selected before the audit failure.",
+  "data_changed": false,
+  "method_m_master_changed": false,
+  "budgets_changed": false,
+  "supersedes": [
+    "results/experiments/jabr_nesta_table_v_case29_edin_misocp_v2.json",
+    "results/experiments/jabr_nesta_table_v_case29_edin_misocp_v2.md"
+  ]
+}

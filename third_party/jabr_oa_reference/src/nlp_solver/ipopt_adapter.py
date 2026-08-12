@@ -131,8 +131,14 @@ class IPOPTAdapter(NLPSolver):
         nlp = cyipopt.Problem(
             n=n_z,
             m=m,
-            problem_obj=_Callbacks(prob_data, jac_rows, jac_cols,
-                                   hess_rows, hess_cols),
+            problem_obj=_Callbacks(
+                prob_data,
+                jac_rows,
+                jac_cols,
+                hess_rows,
+                hess_cols,
+                exact_quadratic_objective=y_fixed is not None,
+            ),
             lb=z_lb,
             ub=z_ub,
             cl=cl,
@@ -372,18 +378,28 @@ class _Callbacks:
         jac_cols: np.ndarray,
         hess_rows: np.ndarray,
         hess_cols: np.ndarray,
+        *,
+        exact_quadratic_objective: bool,
     ) -> None:
         self.pd = pd
         self._jac_rows = jac_rows
         self._jac_cols = jac_cols
         self._hess_rows = hess_rows
         self._hess_cols = hess_cols
+        self._exact_quadratic_objective = exact_quadratic_objective
 
     # ---- Objective -------------------------------------------------- #
 
     def objective(self, z: np.ndarray) -> float:
         pd = self.pd
         vm = pd.vmap
+        if self._exact_quadratic_objective:
+            return float(sum(
+                pd.gen_c0[g] * z[pd.y_off + vm.alpha_idx(g)]
+                + pd.gen_c1[g] * pd.base * z[vm.Pg_idx(g)]
+                + pd.gen_c2[g] * (pd.base * z[vm.Pg_idx(g)]) ** 2
+                for g in range(pd.G)
+            ))
         # Paper problem (39) minimizes c^T x. The nonlinear generation cost is
         # represented by perspective cuts (36)-(37), so the NLP must optimize
         # the same c_i variables as the master problem rather than a separate
@@ -395,8 +411,17 @@ class _Callbacks:
         vm = pd.vmap
         n = len(z)
         grad = np.zeros(n)
-        for g in range(pd.G):
-            grad[vm.ci_idx(g)] = 1.0
+        if self._exact_quadratic_objective:
+            for g in range(pd.G):
+                pg = z[vm.Pg_idx(g)]
+                grad[vm.Pg_idx(g)] = (
+                    pd.gen_c1[g] * pd.base
+                    + 2.0 * pd.gen_c2[g] * pd.base ** 2 * pg
+                )
+                grad[pd.y_off + vm.alpha_idx(g)] = pd.gen_c0[g]
+        else:
+            for g in range(pd.G):
+                grad[vm.ci_idx(g)] = 1.0
         return grad
 
     # ---- Constraints ------------------------------------------------ #
@@ -436,8 +461,16 @@ class _Callbacks:
         return (self._hess_rows, self._hess_cols)
 
     def hessian(self, z: np.ndarray, lagrange: np.ndarray, obj_factor: float) -> np.ndarray:
-        return _eval_hessian_values(z, self.pd, self.pd.vmap, lagrange,
-                                    obj_factor, self._hess_rows, self._hess_cols)
+        return _eval_hessian_values(
+            z,
+            self.pd,
+            self.pd.vmap,
+            lagrange,
+            obj_factor,
+            self._hess_rows,
+            self._hess_cols,
+            exact_quadratic_objective=self._exact_quadratic_objective,
+        )
 
 
 # ====================================================================== #
@@ -1044,6 +1077,14 @@ def _build_hessian_structure(pd: _ProblemData) -> tuple[np.ndarray, np.ndarray]:
     rows = []
     cols = []
 
+    # Exact fixed-integer NLP objective: one Pg diagonal per generator.
+    # These entries are retained with zero values for the relaxed NLP so both
+    # callback modes share a stable sparsity pattern.
+    for g in range(pd.G):
+        pg_index = vm.Pg_idx(g)
+        rows.append(pg_index)
+        cols.append(pg_index)
+
     # QC constraint Hessian: for each branch e
     #   d²g/d(u_i)d(u_j) = 2  (but we need lower-tri: max(u_i,u_j), min(u_i,u_j))
     #   d²g/d(R)² = -2
@@ -1092,10 +1133,18 @@ def _eval_hessian_values(
     obj_factor: float,
     rows: np.ndarray,
     cols: np.ndarray,
+    *,
+    exact_quadratic_objective: bool,
 ) -> np.ndarray:
     """Compute Hessian of Lagrangian values at z."""
     vals = np.zeros(len(rows))
     idx = 0
+    for g in range(pd.G):
+        vals[idx] = (
+            obj_factor * 2.0 * pd.gen_c2[g] * pd.base ** 2
+            if exact_quadratic_objective else 0.0
+        )
+        idx += 1
     # QC Hessian
     for e in range(pd.E):
         lam = lagrange[pd.qc_off + e]

@@ -536,7 +536,15 @@ def solve_fixed_tap_acopf(
         math.degrees(math.atan2(f_value, e_value))
         for e_value, f_value in zip(e_values, f_values)
     )
-    audit = _audit_solution(study, taps, pg, qg, e_values, f_values)
+    audit = _audit_solution(
+        study,
+        taps,
+        pg,
+        qg,
+        e_values,
+        f_values,
+        thermal_limit_model=options.thermal_limit_model,
+    )
     objective = evaluate_generator_costs(case, pg, qg)
     lower_bound = float(model.ObjBound)
     relative_gap = max(0.0, objective - lower_bound) / max(abs(objective), 1e-12)
@@ -616,6 +624,8 @@ def _audit_solution(
     qg: tuple[float, ...],
     e_values: tuple[float, ...],
     f_values: tuple[float, ...],
+    *,
+    thermal_limit_model: str = "apparent_power",
 ) -> _SolutionAudit:
     case = study.network
     positions = {bus.bus_id: idx for idx, bus in enumerate(case.buses)}
@@ -638,7 +648,15 @@ def _audit_solution(
         from_flows += (case.base_mva * v_from * from_current.conjugate(),)
         to_flows += (case.base_mva * v_to * to_current.conjugate(),)
     balances = _balance_residuals(case, pg, qg, voltages, from_flows, to_flows)
-    violations = _limit_violations(case, pg, qg, voltages, from_flows, to_flows)
+    violations = _limit_violations(
+        case,
+        pg,
+        qg,
+        voltages,
+        from_flows,
+        to_flows,
+        thermal_limit_model=thermal_limit_model,
+    )
     return _SolutionAudit(
         branch_from_mva=tuple(abs(value) for value in from_flows),
         branch_to_mva=tuple(abs(value) for value in to_flows),
@@ -670,26 +688,45 @@ def _balance_residuals(case, pg, qg, voltages, from_flows, to_flows):
     return residuals
 
 
-def _limit_violations(case, pg, qg, voltages, from_flows, to_flows):
+def _limit_violations(
+    case,
+    pg,
+    qg,
+    voltages,
+    from_flows,
+    to_flows,
+    *,
+    thermal_limit_model: str = "apparent_power",
+):
     voltage_violations = tuple(
         max(0.0, bus.vmin - abs(voltages[idx]), abs(voltages[idx]) - bus.vmax)
         for idx, bus in enumerate(case.buses)
     )
     generator_violations = tuple(
-        max(
-            0.0,
-            gen.pmin_mw - pg[idx],
-            pg[idx] - gen.pmax_mw,
-            gen.qmin_mvar - qg[idx],
-            qg[idx] - gen.qmax_mvar,
+        (
+            max(
+                0.0,
+                gen.pmin_mw - pg[idx],
+                pg[idx] - gen.pmax_mw,
+                gen.qmin_mvar - qg[idx],
+                qg[idx] - gen.qmax_mvar,
+            )
+            if gen.status > 0
+            else max(abs(pg[idx]), abs(qg[idx]))
         )
         for idx, gen in enumerate(case.generators)
     )
+    if thermal_limit_model == "apparent_power":
+        thermal_measure = abs
+    elif thermal_limit_model == "active_power":
+        thermal_measure = lambda value: abs(value.real)
+    else:
+        raise ValueError(f"unknown thermal limit model: {thermal_limit_model}")
     thermal_violations = tuple(
         max(
             0.0,
-            abs(from_flows[idx]) - branch.rate_a_mva,
-            abs(to_flows[idx]) - branch.rate_a_mva,
+            thermal_measure(from_flows[idx]) - branch.rate_a_mva,
+            thermal_measure(to_flows[idx]) - branch.rate_a_mva,
         )
         for idx, branch in enumerate(case.branches)
         if branch.status > 0 and branch.rate_a_mva > 0.0
@@ -713,6 +750,8 @@ def _limit_violations(case, pg, qg, voltages, from_flows, to_flows):
 
 
 def _generator_semantic_violation(generator, pg_value: float, qg_value: float) -> float:
+    if generator.status <= 0:
+        return max(abs(pg_value), abs(qg_value))
     violation = 0.0
     capability = generator_capability_lines(generator)
     if capability:

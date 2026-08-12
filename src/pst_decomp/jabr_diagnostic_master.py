@@ -289,17 +289,24 @@ def build_jabr_analytic_feasibility_cuts(
 
 
 def dispatch_cost_floor(network: MatpowerCase) -> float:
-    """Exact unrestricted affine economic-dispatch floor for the frozen Jabr case."""
+    """Safe network-free floor for nonnegative convex quadratic costs.
+
+    The quadratic and on-state constant terms are nonnegative and may therefore
+    be dropped.  Dispatching total demand against the remaining nonnegative
+    linear marginal costs gives a valid (not generally exact) lower bound.
+    """
     costs = network.generator_costs[:len(network.generators)]
     if any(cost.model != 2 or len(cost.coefficients) > 3 for cost in costs):
         raise ValueError("dispatch floor requires polynomial active-power costs")
     rows = []
     for generator, cost in zip(network.generators, costs):
-        quadratic, linear, _constant = (
+        quadratic, linear, constant = (
             (0.0,) * (3 - len(cost.coefficients)) + cost.coefficients
         )
-        if abs(quadratic) > 1e-12 or linear < -1e-12:
-            raise ValueError("frozen Jabr dispatch floor requires nonnegative affine costs")
+        if quadratic < -1e-12 or linear < -1e-12 or constant < -1e-12:
+            raise ValueError(
+                "frozen Jabr dispatch floor requires nonnegative convex costs"
+            )
         rows.append((float(linear), float(generator.pmax_mw)))
     remaining = float(network.total_load_mw)
     floor = 0.0

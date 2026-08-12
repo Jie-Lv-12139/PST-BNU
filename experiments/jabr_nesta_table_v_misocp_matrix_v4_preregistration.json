@@ -1,0 +1,54 @@
+{
+  "registered_at": "2026-08-13T03:10:00+08:00",
+  "purpose": "Uniform Method-M strengthening on all 13 frozen Jabr Table-V-scope cases after the v1-v3 diagnostics identified weak meshed-network cycle consistency; no Jabr selector, enumeration optimum, or original-AC truth is provided to the master",
+  "classification": "PROSPECTIVE_UNIFORM_ALGORITHM_AMENDMENT_AFTER_BASELINE_DIAGNOSTIC",
+  "extends": {
+    "path": "experiments/jabr_nesta_table_v_misocp_matrix_v1_preregistration.json",
+    "sha256": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14"
+  },
+  "overrides": {
+    "frozen_inputs": {
+      "jabr_reproduction_source_manifest_sha256": "2fa880ab0eff28c1b1acd4df3be8328dc8b75d33088e0b5413a86126b5b8cd52",
+      "method_m_source_manifest": "experiments/jabr_nesta_method_m_cycle_sdp_v4_source_manifest.json",
+      "method_m_source_manifest_sha256": "e8e8906650b58bbad484cddb2261c044e74b3947265f930f5a5ca3169084de64"
+    },
+    "execution_fidelity_amendments": [
+      "experiments/jabr_nesta_quadratic_fixed_nlp_v2_execution_amendment.json",
+      "experiments/jabr_nesta_case29_off_generator_audit_v3_execution_amendment.json"
+    ],
+    "methods": {
+      "method_m_misocp": {
+        "continuous_root": "joint Kocuk SOCP plus globally valid network-only cycle-SDP cuts separated only from Method M's own continuous root",
+        "integer_master": "same joint Kocuk relaxation with binary selector blocks and the frozen root cycle-SDP cut pool, solved as MISOCP",
+        "candidate_rule": "MISOCP selector only; no Jabr solution, enumeration truth or original-AC solution from an unevaluated configuration enters the master",
+        "candidate_verification": "independent original nonconvex AC under matched active-flow limits",
+        "exclusion_rule": "after evaluating a selected configuration, retain its certified fixed-configuration Kocuk lower bound as a partition bound before adding its complete no-good",
+        "closure_rule": "global lower bound is the minimum of every retained evaluated-partition lower bound and the current remaining-configuration MISOCP bound; close only at exact dominance or the preregistered relative gap tolerance",
+        "use_root_cycle_sdp": true,
+        "root_cycle_sdp_rounds": 8,
+        "fixed_cycle_sdp_rounds": 8,
+        "root_cycle_sdp_tolerance": 1e-7,
+        "use_certified_fixed_partition_exclusion": true,
+        "certificate_relative_gap_tolerance": 1e-5,
+        "truth_leakage_status": "PASS_ROOT_CUTS_AND_PARTITION_BOUNDS_USE_NO_JABR_OR_ENUMERATION_TRUTH"
+      }
+    },
+    "budgets": {
+      "maximum_method_m_candidates_small": 24,
+      "maximum_method_m_candidates_large": 12,
+      "method_m_joint_root_seconds": 120,
+      "method_m_misocp_seconds_per_iteration": 600,
+      "method_m_fixed_kocuk_seconds_per_candidate": 60,
+      "method_m_original_ac_seconds_per_candidate": 300,
+      "overall_seconds_per_method_per_case": 1800
+    },
+    "prospective_analysis_rules": {
+      "application": "run the same v4 Method-M variant on all 13 cases, including cases where v1 already performed well",
+      "replacement": "v4 replaces only the Method-M column; frozen v1-v3 Jabr and independent enumeration artifacts remain the comparator evidence",
+      "negative_results": "if v4 worsens the incumbent or fails to close, report it without reverting to a favorable per-case algorithm",
+      "certificate_label": "PASS_GLOBAL_GAP_TOLERANCE means a relative interval no larger than 1e-5, not an exact optimum",
+      "timing": "single-thread factual timing under potentially concurrent runs; no speed claim"
+    },
+    "overwrite_policy": "refuse to overwrite any formal v4 output"
+  }
+}

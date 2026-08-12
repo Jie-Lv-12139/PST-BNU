@@ -190,6 +190,12 @@ class OASolver:
             "master_status": master_res.status,
             "oa_cuts_total": len(oa_cuts),
             "int_cuts_total": len(integer_cuts),
+            "master_best_bound": master_res.best_bound,
+            "master_relative_gap": master_res.relative_gap,
+            "master_node_count": master_res.node_count,
+            "master_runtime_seconds": master_res.runtime_seconds,
+            "master_solution_count": master_res.solution_count,
+            "master_solver_status_code": master_res.solver_status_code,
         })
 
         if master_res.status == "infeasible":
@@ -391,6 +397,12 @@ class OASolver:
                 "master_status": master_res.status,
                 "oa_cuts_total": len(oa_cuts),
                 "int_cuts_total": len(integer_cuts),
+                "master_best_bound": master_res.best_bound,
+                "master_relative_gap": master_res.relative_gap,
+                "master_node_count": master_res.node_count,
+                "master_runtime_seconds": master_res.runtime_seconds,
+                "master_solution_count": master_res.solution_count,
+                "master_solver_status_code": master_res.solver_status_code,
             })
 
             if master_res.status != "optimal":

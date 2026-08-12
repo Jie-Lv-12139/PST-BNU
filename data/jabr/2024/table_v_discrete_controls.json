@@ -1,0 +1,99 @@
+{
+  "nesta_case3_lmbd": {
+    "capacitors": [{"bus": 1, "levels": [65.0]}],
+    "inductors": []
+  },
+  "nesta_case4_gs": {
+    "capacitors": [{"bus": 2, "levels": [155.0]}],
+    "inductors": []
+  },
+  "nesta_case5_pjm": {
+    "capacitors": [{"bus": 2, "levels": [164.0]}],
+    "inductors": []
+  },
+  "nesta_case6_c": {
+    "capacitors": [{"bus": 3, "levels": [25.0]}],
+    "inductors": []
+  },
+  "nesta_case6_ww": {
+    "capacitors": [{"bus": 4, "levels": [105.0]}],
+    "inductors": []
+  },
+  "nesta_case9_wscc": {
+    "capacitors": [{"bus": 9, "levels": [26.0]}],
+    "inductors": [{"bus": 4, "levels": [-23.0]}]
+  },
+  "nesta_case14_ieee": {
+    "capacitors": [
+      {"bus": 4, "levels": [10.0]},
+      {"bus": 14, "levels": [12.0]}
+    ],
+    "inductors": [{"bus": 10, "levels": [-11.0]}]
+  },
+  "nesta_case24_ieee_rts": {
+    "capacitors": [
+      {"bus": 3, "levels": [58.0]},
+      {"bus": 12, "levels": [73.0]},
+      {"bus": 24, "levels": [80.0]}
+    ],
+    "inductors": [{"bus": 8, "levels": [-65.0]}]
+  },
+  "nesta_case29_edin": {
+    "capacitors": [{"bus": 24, "levels": [3656.0]}],
+    "inductors": [{"bus": 8, "levels": [-3250.0]}]
+  },
+  "nesta_case30_as": {
+    "capacitors": [
+      {"bus": 3, "levels": [7.0]},
+      {"bus": 11, "levels": [9.0]},
+      {"bus": 16, "levels": [10.0]},
+      {"bus": 25, "levels": [7.0]},
+      {"bus": 30, "levels": [8.0]}
+    ],
+    "inductors": [
+      {"bus": 7, "levels": [-8.0]},
+      {"bus": 19, "levels": [-11.0]}
+    ]
+  },
+  "nesta_case30_fsr": {
+    "capacitors": [
+      {"bus": 3, "levels": [6.0]},
+      {"bus": 11, "levels": [8.0]},
+      {"bus": 16, "levels": [8.0]},
+      {"bus": 25, "levels": [6.0]},
+      {"bus": 30, "levels": [7.0]}
+    ],
+    "inductors": [
+      {"bus": 7, "levels": [-7.0]},
+      {"bus": 19, "levels": [-9.0]}
+    ]
+  },
+  "nesta_case30_ieee": {
+    "capacitors": [
+      {"bus": 3, "levels": [7.0]},
+      {"bus": 15, "levels": [9.0]},
+      {"bus": 19, "levels": [10.0]},
+      {"bus": 26, "levels": [7.0]},
+      {"bus": 30, "levels": [8.0]}
+    ],
+    "inductors": [
+      {"bus": 9, "levels": [-8.0]},
+      {"bus": 22, "levels": [-11.0]}
+    ]
+  },
+  "nesta_case39_epri": {
+    "capacitors": [
+      {"bus": 1, "levels": [62.0]},
+      {"bus": 8, "levels": [77.0]},
+      {"bus": 12, "levels": [85.0]},
+      {"bus": 19, "levels": [62.0]},
+      {"bus": 22, "levels": [69.0]},
+      {"bus": 29, "levels": [85.0]}
+    ],
+    "inductors": [
+      {"bus": 5, "levels": [-69.0]},
+      {"bus": 15, "levels": [-92.0]},
+      {"bus": 26, "levels": [-77.0]}
+    ]
+  }
+}

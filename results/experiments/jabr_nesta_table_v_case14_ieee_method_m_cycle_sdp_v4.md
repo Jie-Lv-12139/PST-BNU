@@ -1,0 +1,8 @@
+# nesta_case14_ieee Method M cycle-SDP v4
+
+Status: **PASS_METHOD_M_AC_VERIFIED**
+Certificate: PASS_GLOBAL_GAP_TOLERANCE
+Gap: 2.093909704654824e-06%
+Visited: 1
+Root cycle-SDP cuts: 19
+JSON SHA-256: c0c93efd4b382ebce401ab2295947e3165e316f49acf8c5e496d140768f30436

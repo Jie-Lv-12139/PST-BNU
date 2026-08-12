@@ -121,6 +121,7 @@ def compute_solution_diagnostics(
         np.array([], dtype=np.int32),
         np.array([], dtype=np.int32),
         np.array([], dtype=np.int32),
+        exact_quadratic_objective=True,
     )
     z = np.concatenate([x, y])
     c = callbacks.constraints(z)

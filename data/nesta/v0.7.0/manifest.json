@@ -1,10 +1,67 @@
 {
   "dataset": "NICTA Energy System Test Case Archive (NESTA)",
-  "license": "LICENSE_NOT_STATED_IN_RECOVERED_CASE_FILE",
-  "source_repository": "https://github.com/NICTA/nesta (removed upstream; verified mirrors recorded below)",
+  "license": "LICENSE_NOT_STATED_IN_RECOVERED_CASE_FILES",
+  "source_repository": "https://github.com/NICTA/nesta (removed upstream; frozen mirrors recorded below)",
   "source_tag": "v0.7.0",
   "source_commit_used_by_powermodels": "ce1ecc76f5f6d3afec9fc5e9d23c82862d96667e",
+  "table_v_scope": [
+    "nesta_case3_lmbd.m",
+    "nesta_case4_gs.m",
+    "nesta_case5_pjm.m",
+    "nesta_case6_c.m",
+    "nesta_case6_ww.m",
+    "nesta_case9_wscc.m",
+    "nesta_case14_ieee.m",
+    "nesta_case24_ieee_rts.m",
+    "nesta_case29_edin.m",
+    "nesta_case30_as.m",
+    "nesta_case30_fsr.m",
+    "nesta_case30_ieee.m",
+    "nesta_case39_epri.m"
+  ],
   "files": {
+    "nesta_case3_lmbd.m": {
+      "sha256": "e4fb14582fc6fe8721394556bd2175bd66e9098498e8736444d1706f516fe75a",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case3_lmbd.m",
+      "git_blob_sha": "244c2cdd64ff8abbb91fe944c87c38e0952d8820"
+    },
+    "nesta_case4_gs.m": {
+      "sha256": "2941afc1dbf4ebecd797e66ad957a0e259a882a7fe32f9349f758fbbd255d131",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case4_gs.m",
+      "git_blob_sha": "e0375a0030ec80613d63291f7aa6394e0a72e6a6"
+    },
+    "nesta_case5_pjm.m": {
+      "sha256": "bb26e05d4168a4c0ba49060892305673abbb5a8d5640ebaf1a0f2a223888b9bb",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case5_pjm.m",
+      "git_blob_sha": "1d1ce5825372f798b683603f8d037fc60915bc99"
+    },
+    "nesta_case6_c.m": {
+      "sha256": "0c2e41e84ce8ce1c2994903943fea5f2253ee15623ef3f546ac1e6b627f34c9d",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case6_c.m",
+      "git_blob_sha": "c4e63e5465e6c94e9bbef676ed24b1db5d2f311f"
+    },
+    "nesta_case6_ww.m": {
+      "sha256": "4a711ea5f569cf56521c1b323f526d8c45360fbc2c5bbdd41556b25417c1d226",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case6_ww.m",
+      "git_blob_sha": "4c6dfd45a5f1affab2244a1c3594a9698c134ab8"
+    },
+    "nesta_case9_wscc.m": {
+      "sha256": "6c7a55c007b47d27bba0ae3404b84651da10c9d847a119819f634d5e08520794",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case9_wscc.m",
+      "git_blob_sha": "827ff84712f1dcb30a3daada4f4c829665eaf547"
+    },
     "nesta_case14_ieee.m": {
       "sha256": "a18c8e6c974020f7e5b773aed2df66c022ef97442eb88fa994a30fb0daa0797b",
       "upstream_path": "opf/nesta_case14_ieee.m",
@@ -23,6 +80,48 @@
         }
       ],
       "cross_check": "The two v0.7.0 mirrors are identical after removing MATLAB comments and whitespace. v0.5.0 and v0.6.0 mirrors were inspected and excluded."
+    },
+    "nesta_case24_ieee_rts.m": {
+      "sha256": "ee7ebb5729605c499bf3a02ceff696febf6a89359e21df5275f8091bb77154e7",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case24_ieee_rts.m",
+      "git_blob_sha": "749715ec2756c3a40e683f41d2920e77fd08f8c7"
+    },
+    "nesta_case29_edin.m": {
+      "sha256": "34e24d97eb15d0079ba386517aef7ef4e3254761ee782ad962c1858cf4786ceb",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case29_edin.m",
+      "git_blob_sha": "09a796d38685d6881e64d40d287f9334139ef62c"
+    },
+    "nesta_case30_as.m": {
+      "sha256": "49aa347bc936c2303bdc79d044bc783726fca8a9a36235965eadf6b0228fc806",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case30_as.m",
+      "git_blob_sha": "2593b60891224141f7d04979b1b060c945d30323"
+    },
+    "nesta_case30_fsr.m": {
+      "sha256": "d878f0f28930751d336e0c15e542683ae637bf289eb074acc4ee7e9e97cefd78",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case30_fsr.m",
+      "git_blob_sha": "0fdc606f36da1e85d9831e46bdba0abb42bc358d"
+    },
+    "nesta_case30_ieee.m": {
+      "sha256": "43bd01b44ee6a2161ca8b039a226bbf16097de1df4d33c4b34069ac2c8a55bdf",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case30_ieee.m",
+      "git_blob_sha": "354e95de21af3bf6fcc37b2313524bf1d54d05c4"
+    },
+    "nesta_case39_epri.m": {
+      "sha256": "7128bf5e13b23fb0866ba24e19f5ab03a717f1707480662bc1a17ea7cf62208e",
+      "mirror_repository": "RAISELab-atUVA/dnn-opf",
+      "mirror_commit": "6bb5bba80e41b055e70e2ed0942e3dfd3a0d275f",
+      "mirror_path": "data/inputs/nesta_case39_epri.m",
+      "git_blob_sha": "f870c694ff5d73f9939d6bcd576f2d5a36d0c010"
     }
   }
 }

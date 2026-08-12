@@ -36,6 +36,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--perspective-points", type=int, default=5)
     parser.add_argument("--gurobi-mipgap", type=float, default=1e-5)
     parser.add_argument("--gurobi-timelimit", type=float, default=600.0)
+    parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--ipopt-tol", type=float, default=1e-8)
     parser.add_argument("--verbose", action="store_true")
     return parser.parse_args()
@@ -84,6 +85,7 @@ def main() -> int:
         pmin_fraction=0.2,
         gurobi_mipgap=args.gurobi_mipgap,
         gurobi_timelimit=args.gurobi_timelimit,
+        gurobi_threads=args.threads,
         ipopt_tol=args.ipopt_tol,
         verbose=args.verbose,
     )
@@ -154,6 +156,7 @@ def main() -> int:
             "pmin_fraction": config.pmin_fraction,
             "gurobi_mipgap": config.gurobi_mipgap,
             "gurobi_timelimit_seconds_per_master": config.gurobi_timelimit,
+            "gurobi_threads": config.gurobi_threads,
             "ipopt_tolerance": config.ipopt_tol,
         },
         "continuous_nlp_relaxation_audit": {

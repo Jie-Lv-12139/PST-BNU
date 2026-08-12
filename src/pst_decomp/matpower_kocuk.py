@@ -279,6 +279,9 @@ def solve_matpower_kocuk_root_cut_loop(
     initial_cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
     cut_id_namespace: str = "matpower",
     max_wall_seconds: float | None = None,
+    thermal_limit_model: Literal[
+        "apparent_power", "active_power"
+    ] = "apparent_power",
 ) -> MatpowerKocukCutLoopResult:
     if max_cut_rounds < 0:
         raise ValueError("max_cut_rounds must be nonnegative")
@@ -323,6 +326,7 @@ def solve_matpower_kocuk_root_cut_loop(
         cycle_sdp_cuts=active_s,
         parametric_obbt_cuts=parametric_obbt_cuts,
         time_limit_seconds=remaining,
+        thermal_limit_model=thermal_limit_model,
     )
     solve_count = 1
     max_violation = 0.0
@@ -418,6 +422,7 @@ def solve_matpower_kocuk_root_cut_loop(
             cycle_sdp_cuts=candidate_s,
             parametric_obbt_cuts=parametric_obbt_cuts,
             time_limit_seconds=remaining,
+            thermal_limit_model=thermal_limit_model,
         )
         solve_count += 1
         if candidate_node.solver_status in CERTIFIED_INFEASIBLE_STATUSES:

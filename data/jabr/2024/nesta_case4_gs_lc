@@ -1,0 +1,16 @@
+   19-Mar-2024
+   Capacitor Bank and Inductor Bank Data
+
+   Problem Statistics
+   ------------------
+   Number of buses           : 4
+   Number of branches        : 4
+   Number of generators      : 2
+   Number of capacitor banks : 1
+   Number of inductor  banks : 0
+
+   Reactive Power Shunt Compensation (Mvar at 1 pu) 
+   ------------------------------------------------ 
+       Bus        min              max
+       No.        Mvar             Mvar
+       2          0.000          155.000

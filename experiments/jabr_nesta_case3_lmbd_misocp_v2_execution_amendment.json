@@ -1,0 +1,16 @@
+{
+  "registered_at": "2026-08-13T02:02:57+08:00",
+  "scope": "nesta_case3_lmbd only",
+  "supersedes_result": "results/experiments/jabr_nesta_table_v_case3_lmbd_misocp_v1.json",
+  "superseded_result_sha256": "9cba06c34a748cd9c6e0dac35e33a8d7716561fd354b680b076dd10349802c22",
+  "original_preregistration": "experiments/jabr_nesta_table_v_misocp_matrix_v1_preregistration.json",
+  "original_preregistration_sha256": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14",
+  "observed_issue": "The first Method-M MISOCP returned Gurobi status 4 (INF_OR_UNBD), which is not a valid infeasibility certificate, so v1 correctly remained PARTIAL despite a complete post-method enumeration.",
+  "correction": "Only when the first solve returns INF_OR_UNBD, re-solve the identical MISOCP with Gurobi DualReductions=0 and the remaining preregistered time budget.",
+  "truth_independence": "The correction is triggered solely by the MISOCP solver status. It does not use Jabr's selector, Jabr's objective, the post-method enumeration, or any original-AC solution.",
+  "algorithmic_change": "NONE; only disambiguation of a Gurobi status on the identical model",
+  "corrected_source": "src/pst_decomp/jabr_joint_root.py",
+  "corrected_source_sha256": "5f5ff720100f475e15b0c974466aafc1d9a5e08b1f107bbf9410f18b5eeb8fb3",
+  "output": "results/experiments/jabr_nesta_table_v_case3_lmbd_misocp_v2.json",
+  "overwrite_policy": "refuse to overwrite v1 or v2"
+}

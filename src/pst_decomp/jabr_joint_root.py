@@ -27,6 +27,13 @@ from .matpower_case import MatpowerCase
 from .matpower_kocuk import solve_matpower_kocuk_node
 from .matpower_network import branch_admittance
 from .matpower_semantics import supported_angle_interval
+from .matpower_cycle import build_matpower_cycle_topology
+from .ring_cycle_sdp import (
+    RingCycleSDPCut,
+    RingCycleSDPSeparationDiagnostics,
+    _build_cycle_sdp_separation_workspace,
+    separate_ring_cycle_sdp_cuts,
+)
 from .ring_socp_duals import audit_problem_duals
 
 
@@ -54,6 +61,10 @@ class JabrJointRootResult:
     angle_envelope_count: int
     wall_seconds: float
     thermal_limit_model: str = "active_power"
+    cycle_sdp_cut_count: int = 0
+    cycle_sdp_round_count: int = 0
+    cycle_sdp_solver_error_count: int = 0
+    cycle_sdp_skipped_cycle_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -67,13 +78,50 @@ class JabrJointPurePointValidation:
 
 
 @dataclass(frozen=True)
+class JabrJointMISOCPResult:
+    status: str
+    solver_status: str
+    solver_status_code: int
+    objective: float
+    best_bound: float
+    certified_best_bound: float
+    bound_safety_margin: float
+    relative_gap: float
+    selector_values: tuple[float, ...]
+    selected_selector_tap: tuple[int, ...]
+    maximum_selector_fractionality: float
+    maximum_constraint_violation: float
+    maximum_rank_residual: float
+    maximum_angle_residual_rad: float
+    voltage_magnitude_pu: tuple[float, ...]
+    voltage_angle_deg: tuple[float, ...]
+    generator_active_power_mw: tuple[float, ...]
+    generator_reactive_power_mvar: tuple[float, ...]
+    branch_flows_mw_mvar: tuple[tuple[float, float, float, float], ...]
+    node_count: float
+    solution_count: int
+    inf_or_unbd_disambiguation_used: bool
+    wall_seconds: float
+    thermal_limit_model: str = "active_power"
+    cycle_sdp_cut_count: int = 0
+
+
+@dataclass(frozen=True)
 class _JointModel:
     problem: cp.Problem
     selector: cp.Variable
+    v_sq: cp.Variable
+    c_var: cp.Variable
+    s_var: cp.Variable
+    theta: cp.Variable
+    pg: cp.Variable
+    qg: cp.Variable
+    flows: tuple
     constraints: tuple
     objective_constant: float
     edge_minor_cut_count: int
     angle_envelope_count: int
+    cycle_sdp_cut_count: int
 
 
 def solve_jabr_joint_root(
@@ -82,6 +130,7 @@ def solve_jabr_joint_root(
     *,
     time_limit_seconds: float = 15.0,
     fixed_selector_tap: Sequence[int] | None = None,
+    cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
 ) -> JabrJointRootResult:
     if not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0.0:
         raise ValueError("joint-root time limit must be finite and positive")
@@ -91,7 +140,14 @@ def solve_jabr_joint_root(
         if fixed_selector_tap is None
         else selector_study.validate_tap_vector(fixed_selector_tap)
     )
-    model = _build_joint_model(network, controls, selector_study, fixed_tap)
+    model = _build_joint_model(
+        network,
+        controls,
+        selector_study,
+        fixed_tap,
+        selector_integral=False,
+        cycle_sdp_cuts=cycle_sdp_cuts,
+    )
     started = time.perf_counter()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
@@ -169,6 +225,292 @@ def solve_jabr_joint_root(
         edge_minor_cut_count=model.edge_minor_cut_count,
         angle_envelope_count=model.angle_envelope_count,
         wall_seconds=wall,
+        cycle_sdp_cut_count=model.cycle_sdp_cut_count,
+    )
+
+
+def solve_jabr_joint_root_cycle_sdp_loop(
+    network: MatpowerCase,
+    controls: JabrControlData,
+    *,
+    time_limit_seconds: float = 60.0,
+    max_cut_rounds: int = 8,
+    cut_tolerance: float = 1e-7,
+) -> tuple[JabrJointRootResult, tuple[RingCycleSDPCut, ...]]:
+    """Separate globally valid network-only cycle-SDP rows at the root."""
+    if max_cut_rounds < 0:
+        raise ValueError("joint cycle-SDP rounds must be nonnegative")
+    started = time.perf_counter()
+    deadline = started + float(time_limit_seconds)
+    topology = build_matpower_cycle_topology(network)
+    workspace = _build_cycle_sdp_separation_workspace(topology)
+    diagnostics = RingCycleSDPSeparationDiagnostics()
+    active: tuple[RingCycleSDPCut, ...] = ()
+    rounds = 0
+    result = solve_jabr_joint_root(
+        network,
+        controls,
+        time_limit_seconds=max(0.01, deadline - time.perf_counter()),
+    )
+    for round_index in range(max_cut_rounds):
+        if time.perf_counter() >= deadline:
+            break
+        if not (
+            result.selector_values
+            and result.status == "PASS_CERTIFIED_JOINT_ROOT"
+        ):
+            break
+        # Rebuild once in continuous mode to expose the lifted state used by
+        # the separator. This does not use any integer candidate or AC truth.
+        selector_study = build_jabr_selector_study(network, controls)
+        model = _build_joint_model(
+            network,
+            controls,
+            selector_study,
+            fixed_tap=None,
+            selector_integral=False,
+            cycle_sdp_cuts=active,
+        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            model.problem.solve(
+                solver="CLARABEL",
+                tol_gap_abs=1e-9,
+                tol_gap_rel=1e-9,
+                tol_feas=1e-9,
+                max_iter=1000,
+                time_limit=max(0.01, deadline - time.perf_counter()),
+            )
+        v_values = _variable_values(model.v_sq)
+        c_values = _variable_values(model.c_var)
+        s_values = _variable_values(model.s_var)
+        if not (v_values and c_values and s_values):
+            break
+        new_cuts = separate_ring_cycle_sdp_cuts(
+            topology,
+            c_values,
+            s_values,
+            v_values,
+            tolerance=cut_tolerance,
+            cut_id_prefix=f"jabr_joint_cycle_sdp_round_{round_index}",
+            workspace=workspace,
+            diagnostics=diagnostics,
+        )
+        if not new_cuts:
+            break
+        remaining = deadline - time.perf_counter()
+        if remaining <= 0.05:
+            break
+        candidate = active + new_cuts
+        candidate_result = solve_jabr_joint_root(
+            network,
+            controls,
+            time_limit_seconds=remaining,
+            cycle_sdp_cuts=candidate,
+        )
+        if candidate_result.status != "PASS_CERTIFIED_JOINT_ROOT":
+            break
+        active = candidate
+        rounds += 1
+        result = candidate_result
+    return (
+        JabrJointRootResult(
+            **{
+                **result.__dict__,
+                "wall_seconds": time.perf_counter() - started,
+                "cycle_sdp_cut_count": len(active),
+                "cycle_sdp_round_count": rounds,
+                "cycle_sdp_solver_error_count": diagnostics.solver_error_count,
+                "cycle_sdp_skipped_cycle_count": diagnostics.skipped_cycle_count,
+            }
+        ),
+        active,
+    )
+
+
+def solve_jabr_joint_misocp(
+    network: MatpowerCase,
+    controls: JabrControlData,
+    *,
+    time_limit_seconds: float = 600.0,
+    relative_gap_tolerance: float = 1e-5,
+    threads: int = 1,
+    verbose: bool = False,
+    excluded_selector_taps: Sequence[Sequence[int]] = (),
+    cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
+) -> JabrJointMISOCPResult:
+    """Solve the integer-selector Kocuk master without using OA/AC truth."""
+    if not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0.0:
+        raise ValueError("joint MISOCP time limit must be finite and positive")
+    if (
+        not math.isfinite(relative_gap_tolerance)
+        or relative_gap_tolerance < 0.0
+    ):
+        raise ValueError("joint MISOCP relative gap must be finite and nonnegative")
+    if not isinstance(threads, int) or threads <= 0:
+        raise ValueError("joint MISOCP threads must be a positive integer")
+    selector_study = build_jabr_selector_study(network, controls)
+    excluded = tuple(
+        selector_study.validate_tap_vector(tap)
+        for tap in excluded_selector_taps
+    )
+    if len(frozenset(excluded)) != len(excluded):
+        raise ValueError("joint MISOCP exclusions must be unique")
+    model = _build_joint_model(
+        network,
+        controls,
+        selector_study,
+        fixed_tap=None,
+        selector_integral=True,
+        excluded_taps=excluded,
+        cycle_sdp_cuts=cycle_sdp_cuts,
+    )
+    started = time.perf_counter()
+    solve_options = {
+        "solver": "GUROBI",
+        "MIPGap": float(relative_gap_tolerance),
+        "TimeLimit": float(time_limit_seconds),
+        "Threads": int(threads),
+        "OutputFlag": 1 if verbose else 0,
+    }
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)
+        model.problem.solve(**solve_options)
+    disambiguation_used = False
+    if str(model.problem.status) == "infeasible_or_unbounded":
+        disambiguation_used = True
+        elapsed = time.perf_counter() - started
+        remaining = max(0.01, float(time_limit_seconds) - elapsed)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", UserWarning)
+            model.problem.solve(
+                **{
+                    **solve_options,
+                    "TimeLimit": remaining,
+                    "DualReductions": 0,
+                }
+            )
+    wall = time.perf_counter() - started
+    solver_status = str(model.problem.status)
+    raw_selector = (
+        tuple(float(value) for value in np.asarray(model.selector.value).ravel())
+        if model.selector.value is not None else ()
+    )
+    selected = (
+        _argmax_tap(selector_study, raw_selector)
+        if raw_selector else ()
+    )
+    fractionality = max(
+        (min(abs(value), abs(1.0 - value)) for value in raw_selector),
+        default=float("inf"),
+    )
+    v_sq_values = _variable_values(model.v_sq)
+    c_values = _variable_values(model.c_var)
+    s_values = _variable_values(model.s_var)
+    theta_values = _variable_values(model.theta)
+    pg_values = _variable_values(model.pg)
+    qg_values = _variable_values(model.qg)
+    branch_flows = tuple(
+        tuple(_expression_scalar_value(value) for value in flow)
+        if all(
+            _expression_scalar_value(value, missing=None) is not None
+            for value in flow
+        )
+        else ()
+        for flow in model.flows
+    )
+    maximum_violation = (
+        max(
+            (
+                float(np.max(np.asarray(constraint.violation(), dtype=float)))
+                for constraint in model.constraints
+            ),
+            default=0.0,
+        )
+        if raw_selector else float("inf")
+    )
+    positions = {
+        bus.bus_id: index for index, bus in enumerate(network.buses)
+    }
+    rank_residuals = []
+    angle_residuals = []
+    if v_sq_values and c_values and s_values and theta_values:
+        for branch_index, branch in enumerate(network.branches):
+            if branch.status <= 0:
+                continue
+            left = positions[branch.from_bus]
+            right = positions[branch.to_bus]
+            rank_residuals.append(abs(
+                v_sq_values[left] * v_sq_values[right]
+                - c_values[branch_index] ** 2
+                - s_values[branch_index] ** 2
+            ))
+            angle_residuals.append(abs(
+                theta_values[left] - theta_values[right]
+                - math.atan2(s_values[branch_index], c_values[branch_index])
+            ))
+    extra = model.problem.solver_stats.extra_stats
+    objective = (
+        float(model.problem.value)
+        if model.problem.value is not None else float("inf")
+    )
+    best_bound = float(getattr(extra, "ObjBound", float("-inf")))
+    solver_status_code = int(getattr(extra, "Status", -1))
+    node_count = float(getattr(extra, "NodeCount", float("nan")))
+    solution_count = int(getattr(extra, "SolCount", 0))
+    if solver_status == "optimal" and math.isfinite(objective):
+        best_bound = min(objective, best_bound) if math.isfinite(best_bound) else objective
+    bound_scale = max(
+        1.0,
+        abs(objective) if math.isfinite(objective) else 1.0,
+        abs(best_bound) if math.isfinite(best_bound) else 1.0,
+    )
+    bound_safety_margin = 1e-6 + 1e-7 * bound_scale
+    certified_best_bound = (
+        best_bound - bound_safety_margin
+        if math.isfinite(best_bound) else float("-inf")
+    )
+    relative_gap = (
+        max(0.0, objective - best_bound) / max(abs(objective), 1.0)
+        if math.isfinite(objective) and math.isfinite(best_bound)
+        else float("inf")
+    )
+    integral = bool(raw_selector) and fractionality <= 1e-6
+    if solver_status == "infeasible":
+        status = "PASS_MISOCP_INFEASIBLE"
+    elif solver_status == "optimal" and integral:
+        status = "PASS_OPTIMAL_MISOCP"
+    elif integral and math.isfinite(best_bound):
+        status = "PARTIAL_MISOCP_WITH_INCUMBENT"
+    else:
+        status = "PARTIAL_MISOCP_NO_INTEGER_INCUMBENT"
+    return JabrJointMISOCPResult(
+        status=status,
+        solver_status=solver_status,
+        solver_status_code=solver_status_code,
+        objective=objective,
+        best_bound=best_bound,
+        certified_best_bound=certified_best_bound,
+        bound_safety_margin=bound_safety_margin,
+        relative_gap=relative_gap,
+        selector_values=raw_selector,
+        selected_selector_tap=selected,
+        maximum_selector_fractionality=fractionality,
+        maximum_constraint_violation=maximum_violation,
+        maximum_rank_residual=max(rank_residuals, default=float("inf")),
+        maximum_angle_residual_rad=max(angle_residuals, default=float("inf")),
+        voltage_magnitude_pu=tuple(
+            math.sqrt(max(0.0, value)) for value in v_sq_values
+        ),
+        voltage_angle_deg=tuple(math.degrees(value) for value in theta_values),
+        generator_active_power_mw=pg_values,
+        generator_reactive_power_mvar=qg_values,
+        branch_flows_mw_mvar=branch_flows,
+        node_count=node_count,
+        solution_count=solution_count,
+        inf_or_unbd_disambiguation_used=disambiguation_used,
+        wall_seconds=wall,
+        cycle_sdp_cut_count=model.cycle_sdp_cut_count,
     )
 
 
@@ -221,12 +563,20 @@ def _build_joint_model(
     controls: JabrControlData,
     selector_study: JabrSelectorStudy,
     fixed_tap: tuple[int, ...] | None,
+    *,
+    selector_integral: bool,
+    excluded_taps: tuple[tuple[int, ...], ...] = (),
+    cycle_sdp_cuts: tuple[RingCycleSDPCut, ...] = (),
 ) -> _JointModel:
     layout = selector_study.selector_layout
     bus_count = len(network.buses)
     branch_count = len(network.branches)
     generator_count = len(network.generators)
-    selector = cp.Variable(layout.width, name="jabr_joint_selector")
+    selector = cp.Variable(
+        layout.width,
+        boolean=selector_integral,
+        name="jabr_joint_selector",
+    )
     v_sq = cp.Variable(bus_count, name="jabr_joint_v_sq")
     c_var = cp.Variable(branch_count, name="jabr_joint_c")
     s_var = cp.Variable(branch_count, name="jabr_joint_s")
@@ -242,6 +592,12 @@ def _build_joint_model(
         constraints.append(selector[block] <= 1.0)
     if fixed_tap is not None:
         constraints.append(selector == np.asarray(layout.encode(fixed_tap), dtype=float))
+    for excluded in excluded_taps:
+        selected_indices = layout.selected_indices(excluded)
+        constraints.append(
+            cp.sum(selector[list(selected_indices)])
+            <= len(layout.block_sizes) - 1
+        )
 
     reference_position = positions[network.reference_bus_id]
     constraints.append(theta[reference_position] == 0.0)
@@ -404,6 +760,22 @@ def _build_joint_model(
             ))
         flows.append((pf, qf, pt, qt))
 
+    for cut in cycle_sdp_cuts:
+        if cut.psd_min_eigenvalue < 0.0:
+            raise ValueError("joint cycle-SDP cut lacks a PSD certificate")
+        lhs = sum(
+            cut.alpha[2 * local_index] * c_var[branch_index]
+            + cut.alpha[2 * local_index + 1]
+            * cut.s_signs[local_index]
+            * s_var[branch_index]
+            for local_index, branch_index in enumerate(cut.branch_indices)
+        ) + sum(
+            cut.alpha[2 * len(cut.branch_indices) + local_index]
+            * v_sq[bus_index]
+            for local_index, bus_index in enumerate(cut.cycle)
+        )
+        constraints.append(lhs >= cut.beta)
+
     for bus_index, bus in enumerate(network.buses):
         generators = tuple(
             index for index, generator in enumerate(network.generators)
@@ -438,11 +810,34 @@ def _build_joint_model(
     return _JointModel(
         problem=cp.Problem(cp.Minimize(objective), constraints),
         selector=selector,
+        v_sq=v_sq,
+        c_var=c_var,
+        s_var=s_var,
+        theta=theta,
+        pg=pg,
+        qg=qg,
+        flows=tuple(flows),
         constraints=tuple(constraints),
         objective_constant=objective_constant,
         edge_minor_cut_count=edge_count,
         angle_envelope_count=angle_count,
+        cycle_sdp_cut_count=len(cycle_sdp_cuts),
     )
+
+
+def _variable_values(variable: cp.Variable) -> tuple[float, ...]:
+    if variable.value is None:
+        return ()
+    return tuple(float(value) for value in np.asarray(variable.value).ravel())
+
+
+def _expression_scalar_value(value, *, missing=float("nan")):
+    if isinstance(value, (int, float, np.number)):
+        return float(value)
+    raw = getattr(value, "value", None)
+    if raw is None:
+        return missing
+    return float(np.asarray(raw))
 
 
 def _argmax_tap(

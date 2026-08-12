@@ -1,0 +1,133 @@
+{
+  "case_key": "nesta_case3_lmbd",
+  "finished_at_utc": "2026-08-12T19:24:47.008628+00:00",
+  "information_firewall": {
+    "enumeration_result_read": false,
+    "jabr_result_read": false,
+    "method_uses_only_frozen_inputs_and_own_solver_states": true
+  },
+  "input_hashes": {
+    "companion": "3e9f2144d146bd255d0bfdc66c04332d73016c427e4776ccca2e86f9ff880c21",
+    "controls": "5487b5135b1d9d5c6fae762c8b087eac3208bf846247df106030851320527e2a",
+    "network": "e4fb14582fc6fe8721394556bd2175bd66e9098498e8736444d1706f516fe75a",
+    "preregistration": "2a1110cd7a403c983c57900c7757a8ba7bba02a586e48e0bd46d45556121fb8e"
+  },
+  "method_m": {
+    "cartesian_configuration_count_metadata": 16,
+    "cartesian_configurations_materialized_by_master": false,
+    "certificate_relative_gap_tolerance": 1e-05,
+    "certificate_status": "PASS_GLOBAL_INFEASIBLE",
+    "certified_fixed_partition_exclusion_enabled": true,
+    "cross_configuration_cglp_obbt_status": "PARTIAL_NOT_TRANSFERRED_TO_GENERATOR_SHUNT_SELECTORS",
+    "evaluated_partition_lower_bounds": [],
+    "excluded_configuration_count": 0,
+    "global_lower_bound": null,
+    "incumbent": null,
+    "joint_root": {
+      "angle_envelope_count": 12,
+      "certified_lower_bound": 13075.822025686164,
+      "cycle_sdp_cut_count": 8,
+      "cycle_sdp_round_count": 8,
+      "cycle_sdp_skipped_cycle_count": 0,
+      "cycle_sdp_solver_error_count": 0,
+      "dual_constraint_count": 111,
+      "dual_objective": 13075.82215845586,
+      "dual_objective_gap": 2.001474058488384e-06,
+      "dual_soc_constraint_count": 5,
+      "edge_minor_cut_count": 12,
+      "maximum_constraint_violation": 7.448688421618499e-07,
+      "maximum_selector_fractionality": 0.49883601070193595,
+      "missing_dual_constraint_count": 0,
+      "primal_objective": 13075.822156454386,
+      "safety_margin": 0.00013276969564304697,
+      "selector_values": [
+        0.6685172734180256,
+        0.33148272658431616,
+        0.532758397565227,
+        0.4672416024352881,
+        0.34133223039195976,
+        0.6586677696056434,
+        0.5011639892989291,
+        0.49883601070193595
+      ],
+      "solver_status": "optimal",
+      "status": "PASS_CERTIFIED_JOINT_ROOT",
+      "suggested_selector_tap": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "thermal_limit_model": "active_power",
+      "wall_seconds": 1.6114927500020713
+    },
+    "joint_root_certified": true,
+    "method": "METHOD_M_KOCUK_MISOCP_WITH_CYCLE_SDP_AND_CERTIFIED_FIXED_PARTITION_BOUNDS",
+    "relative_gap": null,
+    "root_cycle_sdp_cut_count": 8,
+    "strict_luo_status": "PARTIAL_DEVICE_SEMANTICS_NOT_PST",
+    "termination_reason": "ALL_REMAINING_CONFIGURATIONS_RELAXATION_INFEASIBLE",
+    "total_misocp_node_count": 0.0,
+    "visited_configuration_count": 0,
+    "visits": [
+      {
+        "configuration": null,
+        "exclusion_status": "NOT_EXCLUDED",
+        "iteration": 1,
+        "kocuk": null,
+        "misocp": {
+          "best_bound": null,
+          "bound_safety_margin": 1.1e-06,
+          "branch_flows_mw_mvar": [
+            [],
+            [],
+            []
+          ],
+          "certified_best_bound": null,
+          "cycle_sdp_cut_count": 8,
+          "generator_active_power_mw": [],
+          "generator_reactive_power_mvar": [],
+          "inf_or_unbd_disambiguation_used": true,
+          "maximum_angle_residual_rad": null,
+          "maximum_constraint_violation": null,
+          "maximum_rank_residual": null,
+          "maximum_selector_fractionality": null,
+          "node_count": 0.0,
+          "objective": null,
+          "relative_gap": null,
+          "selected_selector_tap": [],
+          "selector_values": [],
+          "solution_count": 0,
+          "solver_status": "infeasible",
+          "solver_status_code": 3,
+          "status": "PASS_MISOCP_INFEASIBLE",
+          "thermal_limit_model": "active_power",
+          "voltage_angle_deg": [],
+          "voltage_magnitude_pu": [],
+          "wall_seconds": 0.04950283300422598
+        },
+        "original_ac": null,
+        "relaxation_vs_original_ac": null,
+        "selector_tap": null
+      }
+    ],
+    "wall_seconds": 1.687812957999995
+  },
+  "model_dimensions": {
+    "branches": 3,
+    "buses": 3,
+    "cartesian_configurations": 16,
+    "generators": 3
+  },
+  "preregistration_provenance": {
+    "base": {
+      "path": "experiments/jabr_nesta_table_v_misocp_matrix_v1_preregistration.json",
+      "sha256": "dad74da4c068c9a13363778f93105b15eeff8395500d3044f91b5f3002befb14"
+    },
+    "path": "experiments/jabr_nesta_table_v_misocp_matrix_v4_preregistration.json",
+    "sha256": "2a1110cd7a403c983c57900c7757a8ba7bba02a586e48e0bd46d45556121fb8e"
+  },
+  "schema_version": "jabr_nesta_method_m_cycle_sdp_v4",
+  "status": "PASS_METHOD_M_GLOBAL_INFEASIBLE",
+  "wall_seconds": 1.688020041998243
+}

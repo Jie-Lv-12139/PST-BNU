@@ -38,5 +38,6 @@ class OAConfig:
     pmin_fraction: float = 0.2
     gurobi_mipgap: float = 1e-5  # 0.001%
     gurobi_timelimit: float = 600.0
+    gurobi_threads: int = 0       # 0 lets Gurobi choose automatically
     ipopt_tol: float = 1e-8
     verbose: bool = False

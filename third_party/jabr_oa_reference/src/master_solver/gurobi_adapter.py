@@ -45,6 +45,8 @@ class GurobiAdapter(MIPSolver):
         # ---- Gurobi parameters ----
         m.Params.MIPGap = cfg.gurobi_mipgap
         m.Params.TimeLimit = cfg.gurobi_timelimit
+        if cfg.gurobi_threads > 0:
+            m.Params.Threads = cfg.gurobi_threads
 
         # ---- Decision variables ----
         x_vars = []
@@ -86,6 +88,22 @@ class GurobiAdapter(MIPSolver):
         m.optimize()
 
         # ---- Extract result ----
+        best_bound = (
+            float(m.ObjBound)
+            if np.isfinite(float(m.ObjBound)) else float("-inf")
+        )
+        common = {
+            "best_bound": best_bound,
+            "relative_gap": (
+                float(m.MIPGap)
+                if m.SolCount > 0 and np.isfinite(float(m.MIPGap))
+                else float("inf")
+            ),
+            "node_count": float(m.NodeCount),
+            "runtime_seconds": float(m.Runtime),
+            "solution_count": int(m.SolCount),
+            "solver_status_code": int(m.Status),
+        }
         if m.Status == GRB.OPTIMAL:
             x_sol = np.array([v.X for v in x_vars])
             y_sol = np.array([v.X for v in y_vars])
@@ -107,6 +125,7 @@ class GurobiAdapter(MIPSolver):
                 obj_original=obj_original,
                 penalty_value=penalty_value,
                 max_penalty_slack=max_penalty_slack,
+                **common,
             )
         elif m.Status == GRB.INFEASIBLE:
             return MIPResult(
@@ -115,6 +134,7 @@ class GurobiAdapter(MIPSolver):
                 y=np.zeros(vm.num_y),
                 obj_value=float("inf"),
                 obj_original=float("inf"),
+                **common,
             )
         else:
             status_map = {
@@ -129,4 +149,5 @@ class GurobiAdapter(MIPSolver):
                 y=np.zeros(vm.num_y),
                 obj_value=float("inf"),
                 obj_original=float("inf"),
+                **common,
             )
